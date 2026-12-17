@@ -4138,7 +4138,8 @@ section.al-attr__colonna-6, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr
 .al-c-carta__blocco-1[data-anello="linea"] { box-shadow: inset 0 0 0 var(--s-1) var(--linea); }
 .al-c-carta__blocco-1[data-entrata="si"] { animation: alIn var(--durata-entrata) var(--curva-entrata) both paused; animation-delay: var(--carta-ritardo); }
 .al-c-carta__blocco-1[data-entrata="si"][data-vista="si"] { animation-play-state: running; }
-.al-sel__sotto-grafico { margin-left: var(--grafico-ml); margin-right: var(--grafico-mr); }
+.al-grafico-misura__sotto { margin-left: var(--grafico-ml); margin-right: var(--grafico-mr); }
+.al-grafico-misura__sotto-sinistra { margin-left: var(--grafico-ml); }
 }
 @layer telefono {
 /* Frame measures · Bortle center · under 1099px wide */
