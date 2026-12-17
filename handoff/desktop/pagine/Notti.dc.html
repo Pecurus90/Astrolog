@@ -72,7 +72,7 @@
 <div class="al-notti__griglia-5 al-testo al-testo--nota al-testo--tenue" aria-hidden="true"><span>giorno</span><span>sito e oggetti</span><span>integrazione</span><span>filtri</span><span>{{ lista.cieloH }}</span><span>Luna</span></div>
 <sc-for list="{{ gruppi }}" as="g" hint-placeholder-count="2"><div class="al-colonna al-spazio-1">
 <span class="al-notti__riga-16 al-separato al-testo al-testo--piccolo al-testo--tenue"><b class="al-testo al-testo--forte al-testo--pieno">{{ g.mese }}</b><span>{{ g.sub }}</span></span>
-<sc-for list="{{ g.righe }}" as="r" hint-placeholder-count="4"><a class="al-notti__griglia-6" data-an="riga" href="#" onClick="{{ r.on }}" aria-pressed="{{ r.sel }}" aria-label="{{ r.aria }}">
+<sc-for list="{{ g.righe }}" as="r" hint-placeholder-count="4"><a class="al-riga-elenco al-notti__griglia-6" data-an="riga" href="#" onClick="{{ r.on }}" aria-current="{{ r.sel }}" aria-label="{{ r.aria }}">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--titolo-grande">{{ r.g }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ r.dow }}</span></span>
 <span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ r.sito }}</b><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--una-riga">{{ r.ogg }}</span></span>
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio al-testo--di-fila">{{ r.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ r.frame }}</span></span>
