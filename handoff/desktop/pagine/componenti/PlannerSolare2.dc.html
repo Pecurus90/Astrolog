@@ -231,13 +231,12 @@ class Component extends DCLogic {
     const cmJ = this.tw('cmJ', grsL + 870.27 * (dt - tRefG), 500), cmM = this.tw('cmM', 312 + 350.89 * dt, 500), m360 = v => ((v % 360) + 360) % 360;
     // Marte: mappa Viking MDIM 2.1 (NASA/USGS, pubblico dominio), cilindrica, girata al meridiano centrale
     const URL_M = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mars_Viking_MDIM21_ClrMosaic_1km.jpg?width=1024';
-    const disco = [];
+    const disco = [], posto = { '--disco-x': cx - Rpx + 'px', '--disco-y': cy - Rpx + 'px', '--disco-d': 2 * Rpx + 'px' };
     if (corpo === 'marte') { const W4 = 4 * Rpx, fr = m360(-m360(cmM) + 180) / 360;
-      disco.push(ce('span', { key: 'ma', style: { position: 'absolute', left: cx - Rpx, top: cy - Rpx, width: 2 * Rpx, height: 2 * Rpx, borderRadius: '50%', backgroundColor: pc, pointerEvents: 'none',
-        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' + (net ? ', url(' + URL_M + ')' : ''), backgroundSize: '100% 100%, ' + W4 + 'px ' + 2 * Rpx + 'px', backgroundPosition: '0 0, ' + (Rpx - fr * W4) + 'px 0', backgroundRepeat: 'no-repeat, repeat-x' } })); }
+      disco.push(ce('span', { key: 'ma', className: 'al-c-planner-solare__disco', 'data-corpo': 'marte', style: { ...posto, '--disco-colore': pc, '--marte-mappa': net ? 'url(' + URL_M + ')' : 'none', '--marte-l': W4 + 'px', '--marte-x': (Rpx - fr * W4) + 'px' } })); }
     if (isMoon || isSun) {
-      disco.push(ce('span', { key: 'gr', style: { position: 'absolute', left: cx - Rpx, top: cy - Rpx, width: 2 * Rpx, height: 2 * Rpx, borderRadius: '50%', background: AL.CIELO_D.disco, boxShadow: 'inset 0 0 0 1px ' + AL.CIELO_D.discoBordo } }));
-      if (imgOk) disco.push(ce('img', { key: 'im', src: imgS, alt: '', draggable: false, style: { position: 'absolute', left: cx - Rpx / discoF / 2 * (isMoon ? 1 : 1), top: cy - Rpx / discoF / 2, width: Rpx / discoF, height: Rpx / discoF, maxWidth: 'none', pointerEvents: 'none', borderRadius: isMoon ? '50%' : 0, transform: isMoon ? 'rotate(' + asse + 'deg)' : 'none' } }));
+      disco.push(ce('span', { key: 'gr', className: 'al-c-planner-solare__disco', 'data-corpo': 'fondo', style: posto }));
+      if (imgOk) disco.push(ce('img', { key: 'im', src: imgS, alt: '', draggable: false, className: 'al-c-planner-solare__foto', 'data-luna': isMoon ? 'si' : 'no', style: { '--foto-x': cx - Rpx / discoF / 2 + 'px', '--foto-y': cy - Rpx / discoF / 2 + 'px', '--foto-d': Rpx / discoF + 'px', '--foto-giro': asse + 'deg' } }));
     }
     const ruota = 'translate(' + cx + ' ' + cy + ') rotate(' + this.tw('ang', ang, 500) + ')';
     const pianetaEl = pianeta ? ce('g', null,
@@ -249,7 +248,7 @@ class Component extends DCLogic {
     // Lune di Giove: distanza in raggi di Giove e periodo in giorni (NASA); fase di partenza simulata
     const luneEl = corpo === 'giove' ? [['Io', 5.9, 1.769, 0.3], ['Europa', 9.4, 3.551, 2.1], ['Ganimede', 15.0, 7.155, 4.0], ['Callisto', 26.4, 16.69, 5.2]].map(([n2, a2, P2, f2], i) => { const ph = f2 + 2 * Math.PI * dt / P2, xx = Math.sin(ph) * a2;
       if (Math.abs(xx) < 1 && Math.cos(ph) < 0) return null; const lx = cx + xx * Rpx, ly = cy + (i % 2 ? 1 : -1) * 0.04 * Rpx;
-      return ce('g', { key: 'lj' + i }, ce('circle', { cx: lx, cy: ly, r: Math.max(1.8, Rpx * 0.04), fill: AL.CIELO_D.stella }), ce('text', { x: lx, y: ly + (i % 2 ? 18 : -10), fill: AL.CIELO_D.testo, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle', style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.7 } }, n2)); }) : null;
+      return ce('g', { key: 'lj' + i }, ce('circle', { cx: lx, cy: ly, r: Math.max(1.8, Rpx * 0.04), fill: AL.CIELO_D.stella }), ce('text', { x: lx, y: ly + (i % 2 ? 18 : -10), fill: AL.CIELO_D.testo, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, n2)); }) : null;
     const fasEl = (isMoon || interno) && illum < 0.995 ? ce('g', { transform: ruota }, ce('path', { d: ombra(Rpx), fill: AL.NERO, fillOpacity: isMoon ? 0.72 : 0.85 }), ce('path', { d: termin(Rpx), fill: 'none', stroke: tm.accent, strokeWidth: 1.25, strokeOpacity: 0.9 })) : null;
     // Mosaico (Luna e Sole): tessere sugli assi della camera
     // Sovrapposizione vuota: 20%, nel mosaico e nella stima
@@ -273,15 +272,15 @@ class Component extends DCLogic {
             tessere.push({ u, v, r, q, dT: Math.abs(lx + cosI * Math.sqrt(Math.max(0, 1 - ly * ly))) }); } }
         tessere.grid = [nc, nr]; } }
     if (isMoon && !zonaM) tessere.sort((p1, p2) => p1.dT - p2.dT); else tessere.sort((p1, p2) => p1.r - p2.r || p1.q - p2.q);
-    const tessEl = tessere.map((ts, i) => ce('g', { key: 'ts' + i, style: { animation: 'alFade .3s ease-out ' + (i * 40) + 'ms both' } }, ce('rect', { x: ts.u, y: ts.v, width: tW, height: tH, fill: tm.accent, fillOpacity: i === 0 && isMoon ? 0.14 : 0.04, stroke: tm.accent, strokeWidth: 1.25 }),
-      ce('text', { x: ts.u + tW / 2, y: ts.v + tH / 2 + 5, fill: AL.BIANCO, fontSize: Math.max(11, Math.min(18, tH / 5)), fontWeight: 700, textAnchor: 'middle', style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.6 } }, String(i + 1))));
+    const tessEl = tessere.map((ts, i) => ce('g', { key: 'ts' + i, 'data-moto': 'compare', style: { '--grafico-ritardo': (i * 40) + 'ms' } }, ce('rect', { x: ts.u, y: ts.v, width: tW, height: tH, fill: tm.accent, fillOpacity: i === 0 && isMoon ? 0.14 : 0.04, stroke: tm.accent, strokeWidth: 1.25 }),
+      ce('text', { x: ts.u + tW / 2, y: ts.v + tH / 2 + 5, fill: AL.BIANCO, fontSize: Math.max(11, Math.min(18, tH / 5)), fontWeight: 700, textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, String(i + 1))));
     const zonaEl = zonaM && zona ? (() => { const z = zona.map(v => v * k); return ce('rect', { x: cx + Math.min(z[0], z[2]), y: cy + Math.min(z[1], z[3]), width: Math.abs(z[2] - z[0]), height: Math.abs(z[3] - z[1]), fill: 'none', stroke: AL.BIANCO, strokeWidth: 1.25, strokeDasharray: '5 4' }); })() : null;
     const sensEl = !mos ? ce('g', { transform: AL_MX(SW / 2, CYs, (-rot)) }, ce('rect', { x: -tW / 2, y: -tH / 2, width: tW, height: tH, fill: 'none', stroke: tm.accent, strokeWidth: 2 }),
-      ce('text', { x: -tW / 2, y: -tH / 2 - 8, fill: tm.accent, fontSize: 10.5, fontWeight: 600, style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.7 } }, c.n)) : null;
+      ce('text', { x: -tW / 2, y: -tH / 2 - 8, fill: tm.accent, fontSize: 10.5, fontWeight: 600, className: 'al-c-planner-eventi__etichetta' }, c.n)) : null;
     const rosa = ce('g', { transform: 'translate(' + (SW - 28) + ' ' + (tel ? 176 : Math.max(168, (this.state.rb || 0) + 52)) + ')' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: -26, stroke: AL.BIANCO, strokeWidth: 1.5 }), ce('line', { x1: 0, y1: 0, x2: -26, y2: 0, stroke: AL.BIANCO, strokeWidth: 1.5 }),
       ce('text', { x: 0, y: -31, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'N'), ce('text', { x: -33, y: 4, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'E'));
-    const scena = ce('div', { style: { position: 'absolute', inset: 0 } }, disco,
-      ce('svg', { width: SW, height: SH, style: { position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none' } }, pianetaEl, luneEl, fasEl, mos ? ce('g', { transform: AL_MX(cx, cy, (-rot)) }, tessEl) : null, zonaEl, sensEl, rosa));
+    const scena = ce('div', { className: 'al-c-planner-solare__scena' }, disco,
+      ce('svg', { width: SW, height: SH, className: 'al-c-planner-solare__scena al-c-planner-solare__scena--disegno' }, pianetaEl, luneEl, fasEl, mos ? ce('g', { transform: AL_MX(cx, cy, (-rot)) }, tessEl) : null, zonaEl, sensEl, rosa));
     // Nomi ufficiali dei crateri e dei mari (lat, lon)
     const NOMI = [['Copernicus', 9.62, -20.08], ['Tycho', -43.3, -11.36], ['Kepler', 8.1, -38.0], ['Plato', 51.6, -9.4], ['Clavius', -58.4, -14.4], ['Aristarchus', 23.7, -47.4], ['Grimaldi', -5.2, -68.6], ['Ptolemaeus', -9.3, -1.9], ['Langrenus', -8.9, 61.1], ['Petavius', -25.1, 60.4], ['Theophilus', -11.4, 26.4], ['Posidonius', 31.8, 29.9], ['Archimedes', 29.7, -4.0], ['Eratosthenes', 14.5, -11.3], ['Gassendi', -17.5, -39.9], ['Schickard', -44.3, -54.6],
       ['Mare Imbrium', 32.8, -15.6], ['Mare Serenitatis', 28.0, 17.5], ['Mare Tranquillitatis', 8.5, 31.4], ['Mare Crisium', 17.0, 59.1], ['Oceanus Procellarum', 18.4, -57.4], ['Mare Nubium', -21.3, -16.6], ['Mare Fecunditatis', -7.8, 51.3], ['Mare Frigoris', 56.0, 1.4]];
@@ -388,10 +387,10 @@ class Component extends DCLogic {
     const mvC = ev => { const rc = ev.currentTarget.getBoundingClientRect(), i = Math.max(0, Math.min(NC - 1, Math.round((ev.clientX - rc.left) / rc.width * (NC - 1)))); if (i !== g('hov')) set({ hov: i }); };
     const clkC = () => { const i = g('hov'); if (i == null) return; const T = Tc(i); let d = T - ora; set({ dt: dt + d / 24, hov: null, nome: null }); };
     const hcI = i => ((Tc(i) % 24) + 24) % 24, xP = ix / (NC - 1) * 100, flipC = ix > NC * 0.62;
-    const curva = ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-      ce('div', { style: { position: 'relative', height: 120 } },
-        ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][kk] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-nota)', color: t.muted } }, l)),
-        ce('div', { onMouseMove: mvC, onMouseLeave: () => set({ hov: null }), onClick: clkC, role: 'img', 'aria-label': 'Altezza di ' + nomeC + ' dalle ' + fh(T0c) + ' alle ' + fh(T0c + 14) + '. Clic per portare l\u0027ora lì.', style: { position: 'absolute', left: 32, right: 0, top: 0, bottom: 0, cursor: 'crosshair' } },
+    const curva = ce('div', { className: 'al-colonna al-spazio-2' },
+      ce('div', { className: 'al-c-planner-solare__curva' },
+        ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, className: 'al-meteo__asse-cielo', style: { '--asse-y': [5, 51.25, 97.5][kk] + '%' } }, l)),
+        ce('div', { onMouseMove: mvC, onMouseLeave: () => set({ hov: null }), onClick: clkC, role: 'img', 'aria-label': 'Altezza di ' + nomeC + ' dalle ' + fh(T0c) + ' alle ' + fh(T0c + 14) + '. Clic per portare l\u0027ora lì.', className: 'al-c-planner-solare__curva-area' },
           ALgrafico.svg(undefined, [
             ALgrafico.fondo((() => { const edges = [0], lvl = []; let s0 = 0; for (let i = 1; i <= NC - 1; i++) { const l0 = lvC(Tc(s0) + 0.125); if (i === NC - 1 || lvC(Tc(i) + 0.125) !== l0) { lvl.push(l0); edges.push(Xc(i)); s0 = i; } } return { edges, lvl }; })()),
             ce('path', { key: 'min', d: vals.map((v, i) => (i ? 'L' : 'M') + Xc(i).toFixed(1) + ' ' + yC(minAt(Tc(i))).toFixed(1)).join(' '), fill: 'none', stroke: t.text, strokeOpacity: 0.6, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' }),
@@ -400,17 +399,17 @@ class Component extends DCLogic {
             iNow != null ? ce('line', { x1: Xc(iNow), x2: Xc(iNow), y1: 0, y2: 200, stroke: t.text, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }) : null,
             iBest != null ? ce('line', { x1: Xc(iBest), x2: Xc(iBest), y1: 0, y2: 200, stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 2, strokeDasharray: '3 3', vectorEffect: 'non-scaling-stroke' }) : null]),
           gT.map(T => { const xc = (T - T0c) / 14 * 100, w = 100 / 60 / 14 * 100; return ce('a', { key: 'gr' + T.toFixed(2), href: '#', 'aria-label': 'Macchia Rossa al meridiano alle ' + fh(T) + ': porta l\u0027ora lì', onClick: ev => { ev.preventDefault(); ev.stopPropagation(); set({ dt: dt + (T - ora) / 24, hov: null, nome: null }); },
-            style: { position: 'absolute', top: 0, bottom: 0, left: xc + '%', width: 'max(44px, ' + w + '%)', transform: 'translateX(-50%)', background: AL.rgba(t.accent, 0.16), boxShadow: 'inset 0 0 0 1px ' + AL.rgba(t.accent, 0.5), borderRadius: 8, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 3, boxSizing: 'border-box', fontSize: 'var(--t-nota)', fontWeight: 700, color: t.text, zIndex: 1 } }, fh(T)); }),
+            className: 'al-c-planner-solare__macchia', style: { '--macchia-x': xc + '%', '--macchia-l': w + '%' } }, fh(T)); }),
           ALgrafico.cursore(xP),
           vals[ix] >= 0 ? ALgrafico.punto(xP, yC(vals[ix]) / 2, isSun ? AL.SOLE : t.accent, 0) : null,
-          ce('div', { className: 'al-riquadro al-riquadro--lista', role: 'tooltip', style: { position: 'absolute', top: 2, left: xP + '%', transform: flipC ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)', transition: 'left .16s ease-out', zIndex: 2 } },
-            ce('b', { style: { fontWeight: 600 } }, 'alle ' + (hov == null && iNow != null ? fh(ora) + ' · adesso' : fh(Tc(ix)))),
+          ce('div', { className: 'al-riquadro al-riquadro--lista al-nuvoletta-grafico', role: 'tooltip', 'data-lato': flipC ? 'sinistra' : 'destra', style: { '--nuvoletta-x': xP + '%' } },
+            ce('b', { className: 'al-nuvoletta-grafico-ora' }, 'alle ' + (hov == null && iNow != null ? fh(ora) + ' · adesso' : fh(Tc(ix)))),
             ce('span', null, b0[0] + ' ' + (vals[ix] < 0 ? 'sotto l\u0027orizzonte' : Math.round(vals[ix]) + '°')),
             ce('span', null, 'seeing ' + PT(seeAt(hcI(ix)), 1) + '″' + (okC(ix) ? '' : ' · non adatta')),
-            hov != null ? ce('span', { style: { opacity: 0.7 } }, 'clic: porta l\u0027ora lì') : null)),
-        iBest != null ? ce('span', { style: { position: 'absolute', left: 'calc(32px + (100% - 32px) * ' + (iBest / (NC - 1)).toFixed(4) + ')', bottom: -8, transform: 'translateX(-50%)', background: isSun ? AL.SOLE : t.accent, color: AL.CIELO_D.segno, borderRadius: 999, padding: '0 var(--s-3)', fontSize: 'var(--t-nota)', fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' } }, 'migliore ' + fh(cand[bi].T)) : null,
-        iNow != null ? ce('span', { style: { position: 'absolute', left: 'calc(32px + (100% - 32px) * ' + (iNow / (NC - 1)).toFixed(4) + ')', top: -8, transform: 'translateX(-50%)', background: t.text, color: t.card, borderRadius: 999, padding: '0 var(--s-3)', fontSize: 'var(--t-nota)', fontWeight: 600, pointerEvents: 'none' } }, 'adesso') : null),
-      ce('div', { style: { display: 'flex', justifyContent: 'space-between', paddingLeft: 32, fontSize: 'var(--t-nota)', color: t.muted } }, [0, 2, 4, 6, 8, 10, 12, 14].map(k => ce('span', { key: k }, String(((T0c + k) % 24 + 24) % 24).padStart(2, '0')))));
+            hov != null ? ce('span', { className: 'al-testo--tenue' }, 'clic: porta l\u0027ora lì') : null)),
+        iBest != null ? ce('span', { className: 'al-c-planner-solare__ora-segno', 'data-segno': isSun ? 'sole' : 'migliore', style: { '--curva-f': (iBest / (NC - 1)).toFixed(4) } }, 'migliore ' + fh(cand[bi].T)) : null,
+        iNow != null ? ce('span', { className: 'al-c-planner-solare__ora-segno', 'data-segno': 'adesso', style: { '--curva-f': (iNow / (NC - 1)).toFixed(4) } }, 'adesso') : null),
+      ce('div', { className: 'al-c-planner-solare__ore' }, [0, 2, 4, 6, 8, 10, 12, 14].map(k => ce('span', { key: k }, String(((T0c + k) % 24 + 24) % 24).padStart(2, '0')))));
     // «Salva come progetto» (v27): corpo, setup, mosaico, filtro; i progetti che ci sono gia' si aprono
     const SOLID = { luna: 'sol-luna', giove: 'sol-giove', saturno: 'sol-saturno', sole: g('sole') === 'ha' ? 'sol-sole-ha' : 'sol-sole-lb' }, nPanS = mos ? tessere.length : 0;
     const subS = [p.corSel && p.corSel.opz ? ((p.corSel.opz.find(z => z.v === p.corSel.v) || {}).l || '') : '', nPanS ? 'mosaico ' + nPanS + ' pannelli' : '', isSun ? (g('sole') === 'ha' ? 'Hα' : 'Luce bianca') : FI[1]].filter(Boolean).join(' · ');

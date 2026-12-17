@@ -7536,7 +7536,6 @@ tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexit
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Method 'pillEs' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	max-statements Method 'renderVals' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	colore 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 10
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Method 'forma' has a complexity of N
