@@ -389,7 +389,7 @@ class Component extends DCLogic {
     const hcI = i => ((Tc(i) % 24) + 24) % 24, xP = ix / (NC - 1) * 100, flipC = ix > NC * 0.62;
     const curva = ce('div', { className: 'al-colonna al-spazio-2' },
       ce('div', { className: 'al-c-planner-solare__curva' },
-        ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, className: 'al-meteo__asse-cielo', style: { '--asse-y': [5, 51.25, 97.5][kk] + '%' } }, l)),
+        ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, className: 'al-grafico-ore__asse', style: { '--asse-y': [5, 51.25, 97.5][kk] + '%' } }, l)),
         ce('div', { onMouseMove: mvC, onMouseLeave: () => set({ hov: null }), onClick: clkC, role: 'img', 'aria-label': 'Altezza di ' + nomeC + ' dalle ' + fh(T0c) + ' alle ' + fh(T0c + 14) + '. Clic per portare l\u0027ora lì.', className: 'al-c-planner-solare__curva-area' },
           ALgrafico.svg(undefined, [
             ALgrafico.fondo((() => { const edges = [0], lvl = []; let s0 = 0; for (let i = 1; i <= NC - 1; i++) { const l0 = lvC(Tc(s0) + 0.125); if (i === NC - 1 || lvC(Tc(i) + 0.125) !== l0) { lvl.push(l0); edges.push(Xc(i)); s0 = i; } } return { edges, lvl }; })()),
