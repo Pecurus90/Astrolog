@@ -26,7 +26,7 @@
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><a href="Impostazioni.dc.html?sezione=selezione" target="_top" class="al-bottone al-bottone--tenue al-bottone--icona" aria-label="Soglie in Impostazioni" title="Impostazioni · Selezione dei frame">↗</a></sc-if>
 </div>
 
-<dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="La scelta" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="La scelta" hint-size="100%,420px">
 <div class="al-sel__centro-1">
 <div class="al-colonna al-spazio-4 al-riducibile">
 <div class="al-colonna al-spazio-3">
@@ -66,7 +66,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ fmt }}" tono="protagonista" padding="var(--sel-esito-pad)" gap="12px 28px" griglia="var(--sel-esito-griglia)" modo="{{ modo }}" accento="{{ accento }}" etichetta="Da scartare" hint-size="100%,96px">
+<dc-import name="componenti/Carta" formato="{{ fmt }}" tono="protagonista" padding="var(--sel-esito-pad)" gap="s-4 s-7" griglia="var(--sel-esito-griglia)" modo="{{ modo }}" accento="{{ accento }}" etichetta="Da scartare" hint-size="100%,96px">
 <span class="al-sel__riga-5"><b class="al-testo al-testo--numero-enorme">{{ ES.n }}</b><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">da scartare</span><span class="al-comune__testo-30">{{ ES.det }}</span></span></span>
 <span class="al-colonna al-spazio-1 al-riducibile"><span class="al-comune__testo-30">restano per lo stacking</span><span class="al-testo al-testo--grande">{{ ES.resta }}</span></span>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-a-capo al-in-fondo al-spazio-3">
@@ -75,7 +75,7 @@
 </span></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="16" modo="{{ modo }}" accento="{{ accento }}" etichetta="Frame per frame" hint-size="100%,520px">
+<dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Frame per frame" hint-size="100%,520px">
 <div class="al-comune__riga-66">
 <h2 class="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">{{ h2 }}</h2>
 
@@ -193,7 +193,7 @@
 
 <sc-if value="{{ SPO }}" hint-placeholder-val="{{ false }}"><div class="al-sel__sposta" role="status" aria-live="polite"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--testo"><b>{{ SPO.t }}</b><span>{{ SPO.n }}</span></span><span class="al-sel__sposta-barra" role="progressbar" aria-valuemin="0" aria-valuemax="{{ SPO.tot }}" aria-valuenow="{{ SPO.fatti }}" aria-label="Frame spostati"><span class="al-sel__sposta-pieno al-sel__blocco-28" style="--sel-width:{{ SPO.w }}"></span></span><span class="al-testo al-testo--nota al-testo--tenue">{{ SPO.x }}</span></div></sc-if>
 
-<sc-if value="{{ SC.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="In scartate" hint-size="100%,240px">
+<sc-if value="{{ SC.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="In scartate" hint-size="100%,240px">
 <div class="al-comune__riga-66">
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><h2 class="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">In «scartate»</h2><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">{{ SC.sub }}</span></span>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><button type="button" onClick="{{ SC.tutti }}" class="al-bottone al-bottone--contorno">Riporta indietro tutti</button><button type="button" onClick="{{ SC.cancella }}" class="al-bottone al-bottone--pericolo">Elimina dal disco…</button></div></sc-if>

@@ -17,7 +17,7 @@
 
 <sc-if value="{{ S.ready }}" hint-placeholder-val="{{ true }}"><div class="al-comune__griglia-3">
 
-<dc-import name="componenti/Carta" formato="desktop" etichetta="Le notti" colonne="12" ritardo="0" padding="24px 28px 28px" gap="18" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" formato="desktop" etichetta="Le notti" colonne="12" ritardo="0" padding="s-6 s-7 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-riga--in-basso al-tra al-spazio-6">
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-testo al-testo--titolo-grande al-testo--forte">Le prossime notti</span><sc-if value="{{ head.arrivo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ head.arrivo }}</span></sc-if></div>
 <div class="al-riga al-spazio-3 al-fisso">
@@ -32,7 +32,7 @@
 
 <sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="desktop" segno="{{ av.sign }}" titolo="{{ av.title }}" testo="{{ av.text }}" azione="{{ av.act }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import></sc-if>
 
-<sc-if value="{{ S.night }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="60" padding="28px" gap="18" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.night }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="60" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <sc-if value="{{ S.obj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" fondo="protagonista" allinea="flex-start" opzioni="{{ objOpts }}" etichetta="Obiettivo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,40px"></dc-import></sc-if>
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-meteo__testo-3">{{ hv.top }}</span><span class="al-meteo__riga-3"><span class="al-testo al-testo--leggero al-testo--compatto" style="font-size:{{ hv.fs }}">{{ hvVal }}</span><sc-if value="{{ hv.pill }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ hv.es }}" testo="{{ hv.pw }}" classe="al-meteo__pillola-1 al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,28px"></dc-import></sc-if></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><span class="al-meteo__testo-5">{{ hv.sub }}</span></div>
 <sc-if value="{{ hv.chart }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3">
@@ -47,7 +47,7 @@
 </div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.right }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Come va" colonne="4" ritardo="120" padding="28px 24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.right }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Come va" colonne="4" ritardo="120" padding="s-7 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">{{ pesa.title }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ pesa.when }}</span></div>
 <div class="al-colonna"><span class="al-meteo__blocco-5 al-testo al-testo--nota al-testo--tenue">{{ pesa.lab }}</span>
 <sc-for list="{{ pesa.rows }}" as="r" hint-placeholder-count="2"><a class="al-meteo__colonna-7 al-separato al-separato--riga al-meteo__blocco-2" onClick="{{ r.on }}" title="{{ r.title }}" style="--meteo-cursor:{{ r.cur }}"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--forte">{{ r.n }}</b><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.pillT }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,22px"></dc-import></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.t }}</span></a></sc-for>
@@ -59,17 +59,17 @@
 <div class="al-meteo__griglia-3"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="2"><span class="al-meteo__colonna-10 al-interno"><span class="al-testo al-testo--nota al-testo--tenue">{{ f.k }}</span><b class="al-testo al-testo--grande al-testo--forte al-testo--di-fila">{{ f.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ f.s }}</span></span></sc-for></div>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.cards }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Le misure" colonne="12" ritardo="180" padding="24px 28px 28px" gap="18" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.cards }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Le misure" colonne="12" ritardo="180" padding="s-6 s-7 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-riga--base al-tra al-spazio-5"><span class="al-testo al-testo--titolo al-testo--forte">{{ cardsTitle }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cardsSub }}</span></div>
 <div class="al-meteo__griglia-4">
 <sc-for list="{{ cards }}" as="c" hint-placeholder-count="8"><dc-import name="componenti/CardMeteo" formato="desktop" stato="{{ c.stato }}" nome="{{ c.k }}" valore="{{ c.v }}" unita="{{ c.u }}" celle="{{ c.cells }}" nota="{{ c.note }}" collegamento="{{ c.linkT }}" indirizzo="{{ c.linkH }}" picco="{{ c.picco }}" esito="{{ c.es }}" giudizio="{{ c.pillT }}" anello="{{ c.ring }}" etichetta="{{ c.tag }}" aggiornamento="{{ c.st }}" fissa="{{ c.fissa }}" on-torna="{{ c.torna }}" on-tasto="{{ c.tasto }}" on-click="{{ c.on }}" on-leave="{{ c.leave }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,240px"></dc-import></sc-for>
 </div>
 </dc-import>
-<dc-import name="componenti/Carta" formato="desktop" etichetta="Altre misure" colonne="12" ritardo="240" padding="24px 28px" gap="12" griglia="220px repeat(3,minmax(0,1fr))" allinea="center" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" formato="desktop" etichetta="Altre misure" colonne="12" ritardo="240" padding="s-6 s-7" gap="s-4" griglia="var(--z-220) repeat(3,minmax(0,1fr))" allinea="center" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-meteo__colonna-11"><span class="al-testo al-testo--titolo al-testo--forte">Altre misure</span></span>
 <sc-for list="{{ extra }}" as="e" hint-placeholder-count="3"><span class="al-meteo__colonna-12 al-interno"><span class="al-testo al-testo--testo al-testo--tenue">{{ e.k }}</span><span class="al-riga al-riga--base al-spazio-2"><span class="al-testo al-testo--titolo-grande">{{ e.v }}</span><span class="al-testo al-testo--testo al-testo--tenue">{{ e.u }}</span></span><span class="al-testo al-testo--nota al-testo--tenue">{{ e.n }}</span></span></sc-for>
 </dc-import>
-<sc-if value="{{ camp }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Campionamento" colonne="12" ritardo="280" padding="24px 28px" gap="12" griglia="220px repeat(5,minmax(0,1fr))" allinea="center" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ camp }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Campionamento" colonne="12" ritardo="280" padding="s-6 s-7" gap="s-4" griglia="var(--z-220) repeat(5,minmax(0,1fr))" allinea="center" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-meteo__colonna-11"><span class="al-testo al-testo--titolo al-testo--forte">Campionamento</span><span class="al-testo al-testo--piccolo al-testo--tenue">dei setup, col seeing previsto di {{ camp.see }}″</span></span>
 <sc-for list="{{ camp.righe }}" as="c" hint-placeholder-count="5"><span class="al-meteo__colonna-13 al-interno"><span class="al-testo al-testo--testo al-testo--forte">{{ c.n }}</span><span class="al-testo al-testo--titolo al-testo--leggero al-testo--compatto">{{ c.sc }}</span><span class="al-riga al-spazio-3 al-meteo__fila--a-capo"><dc-import name="componenti/Pillola" esito="{{ c.es }}" testo="{{ c.l }}" fondo="carta" dimensione="piccola" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,22px"></dc-import><sc-if value="{{ c.see }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ c.see.es }}" testo="{{ c.see.l }}" fondo="carta" dimensione="piccola" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,22px"></dc-import></sc-if></span><span class="al-testo al-testo--nota al-testo--tenue">{{ c.nota }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ c.lim }}</span></span></sc-for>
 </dc-import></sc-if></sc-if>

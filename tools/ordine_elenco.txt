@@ -8673,7 +8673,6 @@ tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-style-tag <style
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
-tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"

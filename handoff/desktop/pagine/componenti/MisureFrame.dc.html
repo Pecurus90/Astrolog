@@ -10,7 +10,7 @@
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-misure-frame__colonna-1">
 
-<dc-import name="componenti/Carta" etichetta="Le misure dei frame" padding="{{ cPad }}" gap="16" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="Le misure dei frame" padding="{{ cPad }}" gap="s-5" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-c-misure-frame__riga-1 al-c-misure-frame__testa"><h2 class="al-testo al-testo--titolo al-testo--forte">Le misure dei frame</h2></div>
 <div class="al-c-misure-frame__riga-2">
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-scelta--sottili" scorre="{{ tel }}" opzioni="{{ filP }}" etichetta="Filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
@@ -24,7 +24,7 @@
 
 
 
-<dc-import name="componenti/Carta" etichetta="I grafici" padding="{{ cPad }}" gap="12" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="I grafici" padding="{{ cPad }}" gap="s-4" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-comune__riga-9"><h2 class="al-testo al-testo--titolo al-testo--forte">Frame per frame</h2><sc-if value="{{ sel }}" hint-placeholder-val="{{ false }}"><a href="{{ sel }}" target="_top" class="al-bottone al-bottone--tenue al-bottone--icona" aria-label="Apri Selezione dei frame" title="Selezione dei frame">↗</a></sc-if>
 <div role="group" aria-label="Vista dei grafici" class="al-riga al-a-capo al-spazio-3 al-a-destra"><div role="radiogroup" aria-label="Vista" class="al-scelta al-scelta--segmentato"><sc-for list="{{ VB.vis }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.on }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.scegli }}" class="al-scelta__voce"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ v.d }}"></use></sc-if></svg></button></sc-for></div><sc-for list="{{ VB.sels }}" as="g" hint-placeholder-count="1"><select key="{{ g.v }}" defaultValue="{{ g.v }}" onChange="{{ g.on }}" aria-label="{{ g.l }}" class="al-tendina al-tendina--tondo al-fisso"><sc-for list="{{ g.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-for><sc-if value="{{ LU }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ LU.sw }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,44px"></dc-import></sc-if></div></div>
 <div class="al-comune__riga-11"><span class="al-testo al-testo--piccolo al-testo--tenue">Un grafico per filtro</span><dc-import name="componenti/PillolaScelta" classe="al-scelta--sottili" scorre="{{ tel }}" opzioni="{{ C.gfP }}" etichetta="Grafici per filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
@@ -63,7 +63,7 @@
 
 
 
-<dc-import name="componenti/Carta" etichetta="Il frame" padding="{{ cPad }}" gap="12" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="Il frame" padding="{{ cPad }}" gap="s-4" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-c-misure-frame__riga-28">
 <div class="al-c-misure-frame__colonna-7"><h2 class="al-testo al-testo--titolo al-testo--forte">{{ FX.tit }}</h2><span class="al-testo al-testo--testo al-testo--tenue">{{ FX.sub }}</span></div>
 <div class="al-riga al-riga--estesa al-spazio-2"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" aria-label="Frame prima" onClick="{{ FX.prima }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-sinistra"></use></svg></button><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" aria-label="Frame dopo" onClick="{{ FX.dopo }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-destra"></use></svg></button></div>
@@ -74,7 +74,7 @@
 <sc-if value="{{ FX.tiles }}" hint-placeholder-val="{{ true }}"><div class="al-comune__centro-2 al-c-misure-frame__centro-1--frame"><sc-for list="{{ FX.tiles }}" as="x" hint-placeholder-count="8"><div class="al-tessera al-tessera--fissa"><span class="al-tessera__nome">{{ x.k }}</span><span class="{{ x.vcls }}">{{ x.v }}</span><sc-if value="{{ x.sub }}" hint-placeholder-val="{{ true }}"><span class="al-tessera__sotto">{{ x.sub }}</span></sc-if><sc-if value="{{ x.gz }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ x.gz.e }}" segno="{{ x.gz.s }}" testo="{{ x.gz.t }}" dimensione="micro" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="60px,20px"></dc-import></span></sc-if><sc-if value="{{ x.gz2 }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ x.gz2.e }}" segno="{{ x.gz2.s }}" testo="{{ x.gz2.t }}" dimensione="micro" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="60px,20px"></dc-import></span></sc-if><sc-if value="{{ x.link }}" hint-placeholder-val="{{ false }}"><a class="al-c-misure-frame__riga-33 al-testo al-testo--piccolo al-testo--forte" href="{{ x.link.href }}">{{ x.link.l }}</a></sc-if><sc-if value="{{ x.tag }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__etichetta">{{ x.tag }}</span></sc-if></div></sc-for></div></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" etichetta="A confronto" padding="{{ cPad }}" gap="12" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="A confronto" padding="{{ cPad }}" gap="s-4" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-comune__riga-9"><h2 class="al-testo al-testo--titolo al-testo--forte">{{ K.titolo }}</h2>
 <select key="{{ cmpT.v }}" defaultValue="{{ cmpT.v }}" onChange="{{ cmpT.on }}" aria-label="Misura" class="al-tendina al-tendina--tondo al-fisso"><sc-for list="{{ cmpT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></div>
 <div class="al-colonna al-spazio-2 al-riducibile"><sc-for list="{{ K.rows }}" as="r" hint-placeholder-count="3"><a class="al-tessera al-c-misure-frame__centro-2" href="#" onClick="{{ r.click }}" aria-pressed="{{ r.on }}">
@@ -85,7 +85,7 @@
 <span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--nota al-testo--tenue"><span>{{ K.lo }}</span><span>stessa scala per tutte le righe</span><span>{{ K.hi }}</span></span>
 </dc-import>
 
-<dc-import name="componenti/Carta" etichetta="Per filtro" padding="{{ cPad }}" gap="12" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="Per filtro" padding="{{ cPad }}" gap="s-4" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <h2 class="al-testo al-testo--titolo al-testo--forte">Per filtro</h2>
 <div class="al-c-misure-frame__blocco-9">
 <div class="al-c-misure-frame__centro-3 al-c-misure-frame__blocco-14" role="table" aria-label="Mediane per filtro" style="--misure-frame-grid-template-columns:{{ PF.cols }};--misure-frame-min-width:{{ PF.minW }}">
@@ -95,7 +95,7 @@
 
 </dc-import>
 
-<dc-import name="componenti/Carta" etichetta="Tilt e curvatura di campo" padding="{{ cPad }}" gap="12" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="Tilt e curvatura di campo" padding="{{ cPad }}" gap="s-4" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <h2 class="al-testo al-testo--titolo al-testo--forte">Tilt e curvatura di campo</h2>
 <div class="al-c-misure-frame__centro-4">
 <sc-if value="{{ SN }}" hint-placeholder-val="{{ true }}"><div class="al-tessera al-tessera--fissa al-c-misure-frame__colonna-16">
@@ -352,7 +352,7 @@ class Component extends DCLogic {
       if (stim) Object.assign(FX, { nota: 'Forma stimata: il fit non è riuscito.', notaS: '!', notaE: 'incerta' });
       else if (noScala) Object.assign(FX, { nota: 'Senza scala: FWHM e HFD in px.', notaS: '?', notaE: 'mancante' });
       else if (noSito) Object.assign(FX, { nota: 'Senza sito: niente FWHM allo zenit.', notaS: '?', notaE: 'mancante' }); }
-    return { AM, VB, cmpT, pronto: true, cPad: tel ? '' : '24px 28px', sel: p.selezione || '', t, fmt, tel, modo, accento, filP, su, attesa: stato === 'misura in corso', isola, tiles, PF, segs, C, K, SN, SM, FX, LU };
+    return { AM, VB, cmpT, pronto: true, cPad: tel ? '' : 's-6 s-7', sel: p.selezione || '', t, fmt, tel, modo, accento, filP, su, attesa: stato === 'misura in corso', isola, tiles, PF, segs, C, K, SN, SM, FX, LU };
   }
 }
 </script>

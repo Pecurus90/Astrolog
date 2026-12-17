@@ -25,7 +25,7 @@
 <dc-import name="componenti/Avviso" tipo="vuoto" titolo="Nessun oggetto di ricerca, ancora." testo="Compaiono quando il Piano della notte riprende una variabile, un transito, una cometa o una supernova." azione="Apri il Piano della notte" href="Piano della notte.dc.html" azione2="Chiavi dei servizi" href2="Impostazioni.dc.html?sezione=servizi" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,180px"></dc-import>
 </dc-import></sc-if>
 
-<sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" etichetta="Gli oggetti di ricerca" colonne="12" ritardo="0" padding="28px" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" etichetta="Gli oggetti di ricerca" colonne="12" ritardo="0" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-colonna al-spazio-5">
 <div class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
 <span class="al-riga al-riga--in-basso al-a-capo al-spazio-4"><span class="al-arch__testo-2 al-testo al-testo--numero-enorme">{{ H.n }}</span><span class="al-arch__colonna-4"><span class="al-testo al-testo--medio">{{ H.l }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ H.s }}</span></span></span>
@@ -51,7 +51,7 @@
 </a>
 </dc-import></sc-for></div></sc-if>
 
-<sc-if value="{{ V.elenco }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="Elenco" colonne="12" ritardo="60" padding="16px 16px 8px" gap="2" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<sc-if value="{{ V.elenco }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="Elenco" colonne="12" ritardo="60" padding="s-5 s-5 s-3" gap="s-1" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-ric__elenco-righe" aria-hidden="true"><span>oggetto</span><span>tipo</span><span>notti</span><span>servizio</span><span>stato</span><span></span></div>
 <sc-for list="{{ carte }}" as="o" hint-placeholder-count="6"><div class="al-arch__centro-3 al-separato al-separato--riga al-ric__elenco-righe al-arch__riga">
 <a class="al-arch__riga-apri" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b></a>

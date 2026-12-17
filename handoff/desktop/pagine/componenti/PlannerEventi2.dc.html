@@ -29,13 +29,13 @@
 <aside class="al-c-planner-eventi__strato-13" aria-label="L'evento">
 <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
 <div class="al-c-planner-eventi__colonna-12">
-<dc-import name="componenti/Carta" etichetta="Quando" padding="16px" gap="12" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,300px">
+<dc-import name="componenti/Carta" etichetta="Quando" padding="s-5" gap="s-4" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,300px">
 <span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">{{ d.prima }}</b></span>
 <span class="al-colonna al-spazio-1"><b class="al-testo al-testo--numero-enorme">{{ d.conto }}</b><span class="al-testo al-testo--testo">{{ d.titolo }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ d.data }} · {{ d.oraT }}</span></span>
 <sc-if value="{{ d.giud }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-riga--estesa"><dc-import name="componenti/Pillola" esito="{{ d.giud.es }}" segno="{{ d.giud.segno }}" testo="{{ d.giud.l }}" dimensione="piccola" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></span></sc-if>
 <div class="al-c-planner-eventi__colonna-14 al-separato"><sc-for list="{{ d.fatti }}" as="r" hint-placeholder-count="3"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"><span class="al-testo--tenue">{{ r.l }}</span><span>{{ r.v }}</span></span></sc-for><sc-if value="{{ d.met }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-tra al-spazio-4 al-testo al-testo--piccolo"><span class="al-testo--tenue">Meteo all'ora</span><dc-import name="componenti/Pillola" esito="{{ d.met.es }}" segno="{{ d.met.segno }}" testo="{{ d.met.l }}" dimensione="piccola" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></span></sc-if></div><sc-if value="{{ d.ics }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-c-planner-eventi__testo-37" href="{{ d.ics }}" download="evento.ics">Aggiungi al calendario</a></sc-if>
 </dc-import>
-<dc-import name="componenti/Carta" etichetta="Dettagli" padding="16px" gap="16" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,400px">
+<dc-import name="componenti/Carta" etichetta="Dettagli" padding="s-5" gap="s-5" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,400px">
 <b class="al-testo al-testo--testo al-testo--forte">Dettagli</b>
 <sc-if value="{{ d.dove }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-eventi__colonna-16">
 <span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">Dove metterti</b></span>

@@ -17,11 +17,11 @@
 <sc-if value="{{ S.ready }}" hint-placeholder-val="{{ true }}"><div class="al-comune__griglia-3">
 <sc-if value="{{ avT }}" hint-placeholder-val="{{ false }}"><div class="al-dash__blocco-14"><dc-import name="componenti/Avviso" tipo="pagina" formato="desktop" segno="!" titolo="{{ avT.t }}" testo="{{ avT.x }}" azione="{{ avT.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></div></sc-if>
 
-<sc-if value="{{ fine.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="20px 24px" gap="10" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,160px">
+<sc-if value="{{ fine.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-6" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,160px">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Prima scansione finita</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ fine.sub }}</span></div>
 <div class="al-dash__griglia-2 al-interno"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" segno="?" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">Quali progetti sono finiti?</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ fine.testo }}</span></span><span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><a class="al-bottone al-bottone--pieno" href="#" role="button" onClick="{{ fine.tutti }}">Tutti finiti</a><a class="al-bottone al-bottone--contorno" href="Da confermare.dc.html#finiti">Scelgo io ↗</a><a class="al-bottone al-bottone--contorno" href="#" role="button" onClick="{{ fine.dopo }}">Decido dopo</a></span></div>
 </dc-import></sc-if>
-<sc-if value="{{ S.riprendi }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="20px 24px" gap="10" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.riprendi }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-6" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Da riprendere</span><span class="al-testo al-testo--piccolo al-testo--tenue">risposte a metà: quei frame non entrano nelle notti</span></div>
 <sc-for list="{{ riprendi }}" as="r" hint-placeholder-count="3"><div class="al-dash__griglia-2 al-interno"><dc-import name="componenti/Pillola" forma="segno" esito="{{ r.es }}" segno="{{ r.segno }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">{{ r.titolo }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.testo }}</span></span><sc-if value="{{ r.fai }}" hint-placeholder-val="{{ true }}"><a class="al-bottone al-bottone--pieno" href="#">{{ r.azione }}</a></sc-if><sc-if value="{{ r.vai }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="{{ r.vai }}" aria-label="{{ r.azione }}" title="{{ r.azione }}">↗</a></sc-if></div></sc-for>
 </dc-import></sc-if>
@@ -72,7 +72,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" colonne="12" ritardo="120" padding="24px 28px 28px" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="120" padding="s-6 s-7 s-7" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-pannello__testa"><div class="al-riga al-riga--base al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Meteo della notte</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ meteoSub }}</span></div><span class="al-riga al-riga--estesa al-spazio-3"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Meteo.dc.html" aria-label="Apri Meteo" title="Meteo">↗</a></span></div>
 <sc-if value="{{ S.meteo }}" hint-placeholder-val="{{ true }}"><div class="al-dash__griglia-6">
 <sc-for list="{{ meteo }}" as="m" hint-placeholder-count="6"><dc-import name="componenti/CardMeteo" formato="desktop" nome="{{ m.k }}" valore="{{ m.v }}" unita="{{ m.u }}" celle="{{ m.cells }}" nota="{{ m.note }}" esito="{{ m.s }}" giudizio="{{ m.verdict }}" anello="{{ m.hlRing }}" link="Meteo.dc.html" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,220px"></dc-import></sc-for>
@@ -81,7 +81,7 @@
 <div class="al-dash__griglia-6"><sc-for list="{{ meteo }}" as="m" hint-placeholder-count="6"><dc-import name="componenti/CardMeteo" formato="desktop" stato="mancante" nome="{{ m.k }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,70px"></dc-import></sc-for></div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.proj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="180" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.proj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="180" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-dash__riga-18"><span class="al-testo al-testo--titolo al-testo--forte">Progetti in corso</span><span class="al-riga al-spazio-3"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" opzioni="{{ sortOpts }}" etichetta="Ordine dei progetti" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="240px,40px"></dc-import><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Progetti.dc.html" aria-label="Apri Progetti" title="Progetti">↗</a></span></div>
 <sc-for list="{{ proj }}" as="p" hint-placeholder-count="5">
 <dc-import name="componenti/RigaProgetto" nome="{{ p.n }}" tipo="{{ p.type }}" fatte="{{ p.done }}" obiettivo="{{ p.goal }}" percento="{{ p.pct }}" finestra="{{ p.window }}" filtri="{{ p.segs }}" extra="{{ p.extra }}" posa="{{ p.posa }}" ore-l="{{ p.uL }}" transito="{{ p.transit }}" luna="{{ p.moon }}" provvisorie="{{ p.prov }}" non-trovate="{{ p.nt }}" href="{{ p.href }}" flex="{{ p.flex }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,72px"></dc-import>
@@ -89,7 +89,7 @@
 <sc-if value="{{ pochi }}" hint-placeholder-val="{{ false }}"><div class="al-dash__pochi"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="{{ pochi.t }}" testo="{{ pochi.x }}" azione="Apri il Planner ↗" href="Planner.dc.html" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,140px"></dc-import></div></sc-if>
 </dc-import></sc-if>
 <sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13 al-dash__blocco-7" data-anim="1" style="--dash-grid-column:{{ S.pcSpan }}">
-<dc-import name="componenti/Carta" padding="24px 28px" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Per cominciare</span>
 <sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><div class="al-dash__griglia-8 al-dash__passo" data-primo="{{ ps.primo }}">
 <span class="al-dash__tondo-9 al-testo al-testo--medio al-testo--forte">{{ ps.n }}</span>
@@ -97,7 +97,7 @@
 <sc-if value="{{ ps.azione }}" hint-placeholder-val="{{ false }}"><a class="{{ ps.aCls }}" href="{{ ps.href }}">{{ ps.azione }}</a></sc-if>
 </div></sc-for>
 </dc-import>
-<dc-import name="componenti/Carta" padding="24px 28px" gap="14" flex="1" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" padding="s-6 s-7" gap="s-5" flex="1" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-comune__riga-27"><span class="al-testo al-testo--titolo al-testo--forte">Il 2026</span><span class="al-testo al-testo--piccolo al-testo--tenue">si riempie dopo la prima scansione</span></div>
 <div class="al-dash__griglia-9"><sc-for list="{{ monthsEmpty }}" as="m" hint-placeholder-count="12"><span class="al-dash__pillola-8"></span></sc-for></div>
 <div class="al-dash__griglia-10 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ monthsEmpty }}" as="m" hint-placeholder-count="12"><span><span class="al-dash__mese-lungo">{{ m.l }}</span><span class="al-dash__mese-corto" aria-hidden="true">{{ m.c }}</span></span></sc-for></div>
@@ -105,7 +105,7 @@
 </dc-import>
 </div></sc-if>
 
-<sc-if value="{{ S.sito }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="{{ S.nextCols }}" ritardo="300" padding="24px" gap="12" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ S.sito }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="{{ S.nextCols }}" ritardo="300" padding="s-6" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-pannello__testa"><span class="al-testo al-testo--titolo al-testo--forte">Le prossime 3 notti</span></div>
 <sc-for list="{{ next }}" as="n" hint-placeholder-count="3">
 <div class="al-dash__griglia-11 al-interno">
@@ -117,11 +117,11 @@
 </sc-for>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.archive }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ anno.errore }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="360" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px">
+<sc-if value="{{ S.archive }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ anno.errore }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" ritardo="360" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px">
 <span class="al-testo al-testo--titolo al-testo--forte">Il 2026, fino a oggi</span>
 <dc-import name="componenti/Avviso" tipo="riga" formato="desktop" segno="!" titolo="Il 2026 non si è caricato." azione="Riprova" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import>
 </dc-import></sc-if>
-<sc-if value="{{ anno.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="360" padding="24px 28px" griglia="260px minmax(0,1fr)" gap="32" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ anno.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="360" padding="s-6 s-7" griglia="var(--z-260) minmax(0,1fr)" gap="s-7" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-colonna al-spazio-4">
 <span class="al-testo al-testo--titolo al-testo--forte">Il 2026, fino a oggi</span>
 <span class="al-colonna"><span class="al-testo al-testo--numero-enorme">{{ anno.tot }}</span><span class="al-comune__testo-7">{{ anno.notti }}</span></span>
@@ -133,7 +133,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" colonne="4" ritardo="420" padding="24px" gap="16" giustifica="space-between" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<dc-import name="componenti/Carta" colonne="4" ritardo="420" padding="s-6" gap="s-5" giustifica="space-between" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Filtri del 2026</span>
 <sc-if value="{{ anno.pose }}" hint-placeholder-val="{{ true }}"><div class="al-dash__griglia-14">
 <dc-import name="componenti/Anello" segmenti="{{ anelloF }}" testo="{{ fTop.p }}" sotto="{{ fTop.l }}" aria="{{ fTop.p }} {{ fTop.l }}" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import>

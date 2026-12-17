@@ -26,12 +26,12 @@
 
 <sc-if value="{{ S.main }}" hint-placeholder-val="{{ true }}"><div class="al-notti__griglia-2">
 
-<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Le notti" colonne="12" ritardo="0" padding="22px 28px 24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px">
+<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Le notti" colonne="12" ritardo="0" padding="s-6 s-7 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px">
 <div class="al-riga al-riga--base al-tra al-spazio-5"><span class="al-testo al-testo--titolo al-testo--forte">Le notti</span></div>
 <dc-import name="componenti/Striscia" formato="desktop" notti="{{ strip }}" etichetta="Le notti" intestazione="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,140px"></dc-import>
 </dc-import></sc-if>
 
-<dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="0" padding="28px" gap="22" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px">
+<dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="0" padding="s-7" gap="s-6" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px">
 <div class="al-riga al-tra al-spazio-5">
 <span class="al-riga al-a-capo al-spazio-3 al-riducibile"><b class="al-testo al-testo--titolo al-testo--forte">{{ n.titolo }}</b><span class="al-notti__sito"><span class="al-notti__riga-5 al-testo al-testo--piccolo al-testo--forte" title="{{ n.sitoT }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-posizione"></use></svg><span class="al-notti__sito-nome">{{ n.sito }}</span></span><sc-if value="{{ n.sitoF }}" hint-placeholder-val="{{ true }}"><span class="al-notti__sito-fonte al-testo al-testo--nota al-testo--tenue">{{ n.sitoF }}</span></sc-if></span></span>
 <a class="al-notti__tondo-1 al-testo al-testo--grande" href="#" onClick="{{ apri }}" aria-haspopup="dialog" aria-label="Tutto della notte" title="Tutto della notte">↗</a>
@@ -56,18 +56,18 @@
 </dc-import>
 
 <sc-if value="{{ S.side }}" hint-placeholder-val="{{ true }}"><div class="al-notti__colonna-4">
-<dc-import name="componenti/Carta" formato="desktop" etichetta="Calendario delle notti" ritardo="60" padding="24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<dc-import name="componenti/Carta" formato="desktop" etichetta="Calendario delle notti" ritardo="60" padding="s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
 <dc-import name="componenti/CalendarioNotti" tipo="notti" anno="{{ cal.y }}" mese="{{ cal.m }}" giorni="{{ cal.giorni }}" sub="{{ cal.sub }}" numero="{{ cal.ore }}" numero-l="{{ cal.oreL }}" conta="{{ cal.conta }}" on-prima="{{ cal.prima }}" on-dopo="{{ cal.dopo }}" prima-no="{{ cal.primaNo }}" dopo-no="{{ cal.dopoNo }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import>
 </dc-import>
 
 </div></sc-if>
 
-<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Criteri delle notti" colonne="{{ fl.cols }}" ritardo="160" padding="22px 20px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
+<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Criteri delle notti" colonne="{{ fl.cols }}" ritardo="160" padding="s-6 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
 <div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-riga al-riga--base al-a-capo al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Criteri</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ fl.sintesi }}</span></span><span class="al-riga al-spazio-4"><dc-import name="componenti/Filtri" parte="togli" attivi="{{ fl.n }}" on-togli="{{ fl.togli }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,32px"></dc-import><a href="#" onClick="{{ fl.toggle }}" aria-expanded="{{ fl.ap }}" class="al-bottone al-bottone--tenue al-bottone--blocco al-bottone--a-sinistra">{{ fl.toggleL }}<span class="al-testo al-testo--nota" aria-hidden="true">{{ fl.chev }}</span></a></span></div>
 <sc-if value="{{ fl.aperto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Filtri" gruppi="{{ fl.gruppi }}" campo="per esempio M 31 o Velo" q="{{ fl.q }}" on-cerca="{{ fl.cerca }}" attivi="{{ fl.n }}" on-togli="{{ fl.togli }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,520px"></dc-import></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="A confronto" colonne="{{ fl.lcols }}" ritardo="180" padding="24px 20px 24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
+<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="A confronto" colonne="{{ fl.lcols }}" ritardo="180" padding="s-6 s-6 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
 <div class="al-notti__riga-15"><span class="al-testo al-testo--titolo al-testo--forte">A confronto</span><sc-if value="{{ lista.sub }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ lista.sub }}</span></sc-if></div>
 <div class="al-notti__griglia-5 al-testo al-testo--nota al-testo--tenue" aria-hidden="true"><span>giorno</span><span>sito e oggetti</span><span>integrazione</span><span>filtri</span><span>{{ lista.cieloH }}</span><span>Luna</span></div>
 <sc-for list="{{ gruppi }}" as="g" hint-placeholder-count="2"><div class="al-colonna al-spazio-1">
@@ -86,7 +86,7 @@
 <sc-if value="{{ altre.err }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo" role="alert"><dc-import name="componenti/Pillola" forma="segno" esito="non adatta" segno="!" fondo="carta2" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>Altre notti non arrivate. Riprova.</span></span></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Tutto l'archivio" colonne="12" ritardo="240" padding="22px 28px" gap="24" allinea="center" griglia="auto auto minmax(0,1fr)" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px">
+<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Tutto l'archivio" colonne="12" ritardo="240" padding="s-6 s-7" gap="s-6" allinea="center" griglia="auto auto minmax(0,1fr)" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px">
 <span class="al-colonna al-spazio-2"><span class="al-testo al-testo--piccolo al-testo--tenue">tutto l'archivio</span><span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero-enorme">212</span><span class="al-testo al-testo--medio">notti</span></span></span>
 <span class="al-notti__blocco-8 al-testo al-testo--testo">240 oggetti · 18 430 frame · 486 ore · 312 frame senza durata</span>
 

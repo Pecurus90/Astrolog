@@ -16,7 +16,7 @@
 
 <div class="al-stat__centro-1" data-formato="{{ F.f }}">
 
-<sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" colonne="12" etichetta="Statistiche" ritardo="0" padding="22px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,130px">
+<sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" colonne="12" etichetta="Statistiche" ritardo="0" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,130px">
 <div class="al-riga al-a-capo al-tra al-spazio-5">
 <span class="al-colonna al-spazio-1"><h1 class="al-titolo-pagina">Statistiche</h1><span class="al-testo al-testo--piccolo al-testo--tenue">{{ testa.sub }}</span></span>
 <sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" opzioni="{{ optAnni }}" etichetta="Anno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="420px,40px"></dc-import></sc-if>
@@ -28,7 +28,7 @@
 
 <sc-if value="{{ S.main }}" hint-placeholder-val="{{ true }}">
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" tono="protagonista" colonne="12" etichetta="L'anno in un colpo" ritardo="40" padding="{{ L.pad }}" gap="18" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" tono="protagonista" colonne="12" etichetta="L'anno in un colpo" ritardo="40" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
 <div class="al-stat__centro-2">
 <div class="al-colonna al-spazio-3 al-riducibile">
 <span class="al-comune__testo-47">{{ big.tit }}</span>
@@ -44,7 +44,7 @@
 <div class="al-stat__colonna-5 al-separato"><sc-for list="{{ note }}" as="n" hint-placeholder-count="2"><span class="al-comune__testo-14">{{ n }}</span></sc-for></div>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Calendario delle notti" ritardo="80" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Calendario delle notti" ritardo="80" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
 <div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Calendario delle notti</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cal.sub }}</span></span>
 <sc-if value="{{ calT }}" hint-placeholder-val="{{ false }}"><select key="{{ calT.v }}" defaultValue="{{ calT.v }}" onChange="{{ calT.on }}" aria-label="Anno del calendario" class="al-tendina al-tendina--tondo al-fisso"><sc-for list="{{ calT.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div>
 <div class="al-arch__foto-cella" data-tipbox="1"><div class="al-stat__blocco-6" ref="{{ rCal }}" onScroll="{{ calScroll }}">
@@ -62,7 +62,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Volumi nell'anno" ritardo="120" padding="{{ L.pad }}" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,300px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Volumi nell'anno" ritardo="120" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,300px">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">{{ vol.tit }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ vol.sub }}</span></span>
 <div class="al-stat__centro-7">
 <div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ vb.tit }}</span>
@@ -91,7 +91,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="8" etichetta="Capacità" ritardo="160" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="8" etichetta="Capacità" ritardo="160" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
 <div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Capacità</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cap.sub }}</span></span>
 </div>
 <sc-if value="{{ capT }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Cosa mostrare nella capacità" class="al-stat__comandi al-stat__comandi--a-capo"><sc-if value="{{ capT.mis }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.mis.v }}" defaultValue="{{ capT.mis.v }}" onChange="{{ capT.mis.on }}" aria-label="Misura" class="al-tendina al-tendina--tondo al-stat__tendina-larga"><sc-for list="{{ capT.mis.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if><sc-if value="{{ capT.cmp }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.cmp.v }}" defaultValue="{{ capT.cmp.v }}" onChange="{{ capT.cmp.on }}" aria-label="Confronta" class="al-tendina al-tendina--tondo al-fisso"><sc-for list="{{ capT.cmp.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div></sc-if>
@@ -113,7 +113,7 @@
 <sc-if value="{{ cap.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ F.f }}" segno="?" titolo="Le misure dei frame non ci sono ancora." testo="Le notti, le ore e i filtri ci sono già." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="4" etichetta="Cielo del sito" ritardo="200" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="4" etichetta="Cielo del sito" ritardo="200" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Cielo del sito</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cie.sub }}</span></span>
 <sc-if value="{{ cie.ok }}" hint-placeholder-val="{{ true }}">
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-testo al-testo--numero-enorme">{{ cie.big }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cie.bigL }}</span></span>
@@ -143,7 +143,7 @@
 <sc-if value="{{ cie.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ F.f }}" segno="?" titolo="Le misure dei frame non ci sono ancora." testo="Lo SQM si legge dai frame L, senza filtro o a colori." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Stagioni" ritardo="240" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Stagioni" ritardo="240" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
 <div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Stagioni</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ sta.sub }}</span></span>
 <div role="group" aria-label="Cosa mostrare nelle stagioni" class="al-stat__comandi">
 <select key="{{ sta.misTel.v }}" defaultValue="{{ sta.misTel.v }}" onChange="{{ sta.misTel.on }}" aria-label="Misura delle stagioni" class="al-tendina al-tendina--tondo al-stat__tendina-280"><sc-for list="{{ sta.misTel.gruppi }}" as="g" hint-placeholder-count="3"><optgroup label="{{ g.l }}"><sc-for list="{{ g.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></optgroup></sc-for></select>
@@ -180,7 +180,7 @@
 </div>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="{{ fil.col }}" etichetta="Per filtro" ritardo="280" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="{{ fil.col }}" etichetta="Per filtro" ritardo="280" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Per filtro</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ fil.sub }}</span></span>
 <div class="al-stat__centro-14">
 <div class="al-stat__colonna-13" data-tipbox="1" onMouseLeave="{{ tipVia }}">
@@ -195,7 +195,7 @@
 </div>
 </dc-import>
 
-<sc-if value="{{ set.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="5" etichetta="Per setup" ritardo="320" padding="{{ L.pad }}" gap="12" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<sc-if value="{{ set.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="5" etichetta="Per setup" ritardo="320" padding="{{ L.pad }}" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte {{ L.h2C }}">Per setup</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ set.sub }}</span></span>
 <div class="al-colonna"><sc-for list="{{ set.righe }}" as="r" hint-placeholder-count="3"><div class="al-stat__colonna-15 al-separato al-separato--riga">
 <span class="al-riga al-riga--base al-tra al-spazio-4"><b class="al-riducibile al-testo al-testo--testo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--titolo al-testo--di-fila">{{ r.h }}</span></span>

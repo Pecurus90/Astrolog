@@ -16,7 +16,7 @@
 
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-comune__riga-64"><span class="al-piano__testo-1 al-testo al-testo--titolo-grande al-testo--forte">Piano della notte</span><span class="al-testo al-testo--testo al-testo--tenue">{{ testaSub }}</span></div></sc-if>
 
-<sc-if value="{{ senzaSito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.padV }}" gap="14" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" etichetta="Serve un sito" hint-size="100%,220px">
+<sc-if value="{{ senzaSito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.padV }}" gap="s-5" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" etichetta="Serve un sito" hint-size="100%,220px">
 <span class="al-comune__tondo-12 al-testo al-testo--titolo al-testo--tenue" aria-hidden="true">◎</span>
 <span class="al-testo al-testo--titolo al-testo--forte">Serve un sito: il piano dipende da dove sei.</span>
 <a href="Impostazioni.dc.html" class="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra">Scegli il sito</a>
@@ -26,7 +26,7 @@
 <sc-if value="{{ errP }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="Il piano non si carica" testo="AstroLog non risponde. Il piano di stanotte resta salvato e il plugin legge l’ultimo che ha chiesto: riprova fra poco." azione="Riprova" onAzione="{{ riprovaP }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import></sc-if>
 <sc-if value="{{ conSito }}" hint-placeholder-val="{{ true }}"><div class="al-colonna {{ L.gapC }}">
 
-<div class="al-arch__foto-cella al-piano__blocco-1" style="--piano-z-index:{{ posMenu.z }}"><dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="La notte e la postazione" hint-size="100%,170px">
+<div class="al-arch__foto-cella al-piano__blocco-1" style="--piano-z-index:{{ posMenu.z }}"><dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="La notte e la postazione" hint-size="100%,170px">
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-4"><div role="tablist" aria-label="Notte" class="al-scelta al-scelta--sottili al-scelta--sottili al-scelta--scorre al-piano__testo-8"><sc-for list="{{ notti }}" as="n" hint-placeholder-count="7"><a href="#" role="tab" aria-selected="{{ n.sel }}" aria-label="{{ n.aria }}" onClick="{{ n.on }}" class="al-scelta__voce">{{ n.l }}</a></sc-for></div>
 <div class="al-piano__riga-7">
 <div class="al-piano__riga-8">
@@ -48,7 +48,7 @@
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-piano__griglia-2">
 
 <div class="al-colonna al-spazio-5 al-riducibile">
-<dc-import name="componenti/Carta" formato="desktop" ritardo="60" padding="20px 18px" gap="12" modo="{{ modo }}" accento="{{ accento }}" etichetta="Cosa si fa stanotte" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="desktop" ritardo="60" padding="s-6 s-5" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" etichetta="Cosa si fa stanotte" hint-size="100%,420px">
 <div class="al-comune__colonna-21"><span class="al-testo al-testo--grande al-testo--forte">{{ propT }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ propH }}</span></div>
 <sc-if value="{{ tabs }}" hint-placeholder-val="{{ true }}"><div role="tablist" aria-label="Categoria" class="al-scelta al-scelta--sottili al-scelta--sottili"><sc-for list="{{ tabs }}" as="g" hint-placeholder-count="2"><a href="#" role="tab" aria-selected="{{ g.sel }}" onClick="{{ g.on }}" class="al-scelta__voce"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ g.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ g.ic }}"></use></sc-if></svg>{{ g.l }}</a></sc-for></div></sc-if>
 <sc-if value="{{ crit }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-a-capo al-spazio-2" role="group" aria-label="Criteri"><span class="al-comune__blocco-6 al-testo al-testo--nota al-testo--tenue">Criteri</span><div class="al-scelta al-scelta--spunta"><sc-for list="{{ crit }}" as="c" hint-placeholder-count="3"><a class="al-scelta__voce" href="#" role="checkbox" aria-checked="{{ c.sel }}" onClick="{{ c.on }}">{{ c.s }}{{ c.l }}</a></sc-for></div></div></sc-if>
@@ -64,7 +64,7 @@
 <sc-if value="{{ propVuote.on }}" hint-placeholder-val="{{ false }}"><div class="al-piano__colonna-11"><span class="al-testo al-testo--medio al-testo--forte">{{ propVuote.t }}</span><sc-if value="{{ propVuote.planner }}" hint-placeholder-val="{{ false }}"><a href="Planner.dc.html" class="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra">Apri il Planner</a></sc-if></div></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="desktop" ritardo="120" padding="20px 18px" gap="10" modo="{{ modo }}" accento="{{ accento }}" etichetta="Eventi di stanotte" hint-size="100%,120px">
+<dc-import name="componenti/Carta" formato="desktop" ritardo="120" padding="s-6 s-5" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" etichetta="Eventi di stanotte" hint-size="100%,120px">
 <div class="al-comune__colonna-21"><span class="al-testo al-testo--grande al-testo--forte">Eventi di stanotte</span><span class="al-testo al-testo--nota al-testo--tenue">Dagli Eventi del Planner, solo per sapere: non entrano nel piano.</span></div>
 <sc-for list="{{ eventi }}" as="e" hint-placeholder-count="1"><div class="al-piano__riga-26 al-interno">
 <span class="al-piano__tondo-4" aria-hidden="true"><svg class="al-icona" aria-hidden="true"><use href="#ico-orologio"></use></svg></span>
@@ -75,7 +75,7 @@
 </div>
 
 <div class="al-colonna al-spazio-5 al-riducibile">
-<dc-import name="componenti/Carta" formato="desktop" ritardo="60" padding="22px 24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Linea del tempo" hint-size="100%,500px">
+<dc-import name="componenti/Carta" formato="desktop" ritardo="60" padding="s-6 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Linea del tempo" hint-size="100%,500px">
 <div class="al-colonna al-spazio-2">
 <div class="al-comune__riga-66"><span class="al-riga al-riga--base al-a-capo al-spazio-3 al-riducibile"><span class="al-testo al-testo--grande al-testo--forte">{{ notteTit }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ notteT }}</span></span>
 <span class="al-riga al-a-capo al-spazio-3"><sc-if value="{{ az.annulla }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ az.annulla }}" class="al-bottone al-bottone--testo al-bottone--blocco al-bottone--a-sinistra al-piano__blocco-13">↶ Annulla</a></sc-if><a href="#" onClick="{{ az.rifai }}" aria-disabled="{{ az.dis }}" class="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra">Rifai il piano</a><a class="al-piano__riga-30 al-testo al-testo--testo al-testo--forte al-piano__blocco-16" href="#" onClick="{{ az.completa }}" aria-disabled="{{ az.dis }}" style="--piano-background:{{ az.bg }};--piano-color:{{ az.fg }}">Completa il piano</a></span></div>
@@ -139,7 +139,7 @@
 </div></sc-if>
 </dc-import>
 
-<dc-import name="componenti/Carta" formato="desktop" ritardo="120" padding="22px 24px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Totali ed export" hint-size="100%,120px">
+<dc-import name="componenti/Carta" formato="desktop" ritardo="120" padding="s-6 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Totali ed export" hint-size="100%,120px">
 <div class="al-piano__riga-47">
 <span class="al-colonna al-spazio-2 al-riducibile"><span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero">{{ tot.big }}</span><span class="al-testo al-testo--testo al-testo--tenue">{{ tot.lab }}</span></span><span class="al-testo al-testo--testo">{{ tot.riga }}</span></span>
 <span class="al-piano__colonna-21">
@@ -669,8 +669,8 @@ class Component extends DCLogic {
       : { s: '?', t: 'senza previsione', bg: t.card2, fg: t.text, sub: H(buio) + ' di buio' };
     const sitoT = sito ? (buioNo ? 'Sito di prova a 51° N' : 'Cima Ekar') : '';
     const vistaT = 'elenco';   // v30.1 (Marco): il telefono e' l'elenco della v28.4, la linea verticale e' uscita
-    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: '28px 20px', bh: '44px', bh2: '44px', bh3: '44px', th: Math.round(S * 0.9) + 'px' }
-      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: '36px 32px', bh: '40px', bh2: '36px', bh3: '32px', th: '0px' };
+    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: 's-7 s-6', bh: '44px', bh2: '44px', bh3: '44px', th: Math.round(S * 0.9) + 'px' }
+      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: 's-7 s-7', bh: '40px', bh2: '36px', bh3: '32px', th: '0px' };
     const fo = this.state.foglio, foglio = { on: tel && (fo === 'proposte' || (fo === 'blocco' && !!ed)), prop: fo === 'proposte', blocco: fo === 'blocco' && !!ed, titolo: fo === 'proposte' ? 'Cosa si fa stanotte' : ed ? ed.n : '', chiudi: e => { prev(e); set({ foglio: null, sel: fo === 'blocco' ? null : sel }); } };
     const g = this.state.ghost;
     return { pronto: true, t, L, modo, accento: p.accento, setModo: m => set({ modo: m }), senzaSito: !sito && !['caricamento', 'errore'].includes(stato), conSito: sito && (!['caricamento', 'errore'].includes(stato) || !!this.state.riprovato), carica: stato === 'caricamento' && !this.state.riprovato, errP: stato === 'errore' && !this.state.riprovato, riprovaP: () => set({ riprovato: true }),

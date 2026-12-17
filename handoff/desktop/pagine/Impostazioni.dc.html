@@ -21,19 +21,19 @@
 
 <sc-if value="{{ tab.generale }}" hint-placeholder-val="{{ true }}"><div class="al-imp__griglia-2">
 <div class="al-imp__pila">
-<dc-import name="componenti/Carta" ritardo="0" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Nome utente" hint-size="100%,200px">
+<dc-import name="componenti/Carta" ritardo="0" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Nome utente" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Nome utente</span>
 <span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><input value="{{ nome.v }}" onChange="{{ nome.on }}" aria-label="Nome utente" placeholder="Il tuo nome" class="al-campo al-imp__blocco-4"><a class="al-bottone al-bottone--pieno" href="#" onClick="{{ nome.salva }}" aria-disabled="{{ nome.dis }}">Salva</a></span>
 <sc-if value="{{ nome.fatto }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--forte">✓ Salvato</span></sc-if>
 
 </dc-import>
-<dc-import name="componenti/Carta" ritardo="30" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Lingua" hint-size="100%,160px">
+<dc-import name="componenti/Carta" ritardo="30" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Lingua" hint-size="100%,160px">
 <span class="al-testo al-testo--titolo al-testo--forte">Lingua</span>
 <span role="radiogroup" aria-label="Lingua" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ lingua }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span>
 
 </dc-import>
 </div>
-<dc-import name="componenti/Carta" colonne="8" ritardo="60" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Tema" hint-size="100%,320px">
+<dc-import name="componenti/Carta" colonne="8" ritardo="60" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Tema" hint-size="100%,320px">
 <span class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Tema</span></span>
 <dc-import name="componenti/SceltaTema" modo="{{ modoSc }}" accento="{{ accento }}" sito="Cima Ekar" formato="desktop" on-modo="{{ setModoSc }}" on-accento="{{ setAccento }}" hint-size="100%,240px"></dc-import>
 </dc-import>
@@ -41,7 +41,7 @@
 
 <sc-if value="{{ tab.siti }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
 <sc-if value="{{ vSito.sito }}" hint-placeholder-val="{{ true }}">
-<dc-import name="componenti/Carta" formato="desktop" colonne="5" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Il sito" hint-size="100%,560px">
+<dc-import name="componenti/Carta" formato="desktop" colonne="5" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Il sito" hint-size="100%,560px">
 <sc-if value="{{ rin.off }}" hint-placeholder-val="{{ true }}"><div class="al-imp__sito-testa"><span class="al-testo al-testo--titolo al-testo--forte">{{ sitoN }}</span><a href="#" onClick="{{ rin.apri }}" class="al-bottone al-bottone--contorno">Rinomina</a></div></sc-if>
 <sc-if value="{{ rin.on }}" hint-placeholder-val="{{ false }}"><div class="al-imp__sito-rin"><span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><input value="{{ rin.v }}" onChange="{{ rin.onV }}" aria-label="Nome del sito" aria-invalid="{{ rin.dis }}" class="al-campo al-imp__blocco-4"><a href="#" onClick="{{ rin.salva }}" aria-disabled="{{ rin.dis }}" class="al-bottone al-bottone--pieno">Salva</a><a href="#" onClick="{{ rin.annulla }}" class="al-bottone al-bottone--testo">Annulla</a></span><sc-if value="{{ rin.err }}" hint-placeholder-val="{{ false }}"><span class="al-imp__testo-20" role="alert">✕ {{ rin.err }}</span></sc-if></div></sc-if>
 <sc-for list="{{ righe }}" as="r" hint-placeholder-count="5"><div class="al-imp__griglia-3 al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.l }}</span><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--forte">{{ r.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span></span></div></sc-for>
@@ -69,7 +69,7 @@
 <sc-if value="{{ del.conf }}" hint-placeholder-val="{{ false }}"><div class="al-imp__pannello al-interno al-testo al-testo--testo" role="alert"><span>{{ del.domanda }}</span><span class="al-riga al-a-capo al-spazio-3"><a href="#" onClick="{{ del.si }}" class="al-bottone al-bottone--pericolo">Elimina</a><a href="#" onClick="{{ del.annulla }}" class="al-bottone al-bottone--testo">Annulla</a></span></div></sc-if>
 </div>
 </dc-import>
-<dc-import name="componenti/Carta" formato="desktop" colonne="7" ritardo="60" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Il cielo del sito" hint-size="100%,560px">
+<dc-import name="componenti/Carta" formato="desktop" colonne="7" ritardo="60" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Il cielo del sito" hint-size="100%,560px">
 <div class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Il cielo del sito</span></div>
 <sc-if value="{{ cielo.prop }}" hint-placeholder-val="{{ false }}"><div class="al-imp__pannello al-interno al-testo al-testo--testo"><span class="al-imp__sel-come al-testo al-testo--testo"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" segno="?" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>{{ cielo.prop.t }}</span></span><span class="al-riga al-a-capo al-spazio-3"><sc-for list="{{ cielo.prop.gesti }}" as="g" hint-placeholder-count="2"><a href="#" onClick="{{ g.on }}" class="{{ g.cls }}">{{ g.l }}</a></sc-for></span></div></sc-if>
 <sc-if value="{{ cielo.esito }}" hint-placeholder-val="{{ false }}"><span class="al-imp__cielo-esito al-testo al-testo--piccolo al-testo--forte" role="status">✓ {{ cielo.esito }}</span></sc-if>
@@ -83,7 +83,7 @@
 </div>
 <div class="al-imp__cielo-riga al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">Le misure dei frame</span><span class="al-imp__mesi" role="img" aria-label="{{ cielo.mesiA }}"><sc-for list="{{ cielo.mesi }}" as="m" hint-placeholder-count="12"><span class="{{ m.cls }}" title="{{ m.al }}">{{ m.l }}</span></sc-for></span><span class="al-testo al-testo--testo">{{ cielo.mesiT }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ cielo.regola }}</span></div>
 </dc-import>
-<dc-import name="componenti/Carta" colonne="12" ritardo="120" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="L'orizzonte a 360°" hint-size="100%,560px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="120" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="L'orizzonte a 360°" hint-size="100%,560px">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">L'orizzonte a 360°</span><span class="al-testo al-testo--piccolo al-testo--tenue">visto dall'alto · N in alto, E a destra</span></div>
 <div class="al-imp__griglia-5">
 <div class="al-imp__blocco-5">{{ disegno }}</div>
@@ -97,7 +97,7 @@
 </div>
 </dc-import>
 </sc-if>
-<sc-if value="{{ vSito.nuovo }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="desktop" colonne="8" ritardo="0" padding="24px 28px" gap="12" modo="{{ modo }}" accento="{{ accento }}" etichetta="Nuovo sito" hint-size="100%,460px">
+<sc-if value="{{ vSito.nuovo }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="desktop" colonne="8" ritardo="0" padding="s-6 s-7" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" etichetta="Nuovo sito" hint-size="100%,460px">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Nuovo sito</span><span class="al-testo al-testo--piccolo al-testo--tenue">per nome o per coordinate</span></div>
 <span role="radiogroup" aria-label="Come trovare il sito" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ NV.per }}" as="d" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ d.sel }}" onClick="{{ d.on }}" class="al-scelta__voce">{{ d.l }}</a></sc-for></span>
 <sc-if value="{{ NV.perNome }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><input value="{{ NV.q }}" onChange="{{ NV.onQ }}" aria-label="Nome del luogo" placeholder="per esempio Monte Grappa" class="al-campo al-imp__blocco-9"><a href="#" onClick="{{ NV.cerca }}" class="al-bottone al-bottone--pieno">{{ NV.cercaL }}</a></span>
@@ -115,7 +115,7 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.cartelle }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="8" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Cartelle" hint-size="100%,420px">
+<dc-import name="componenti/Carta" colonne="8" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Cartelle" hint-size="100%,420px">
 <span class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Cartelle</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ car.conto }}</span></span>
 <sc-for list="{{ car.lista }}" as="c" hint-placeholder-count="3"><div class="al-riducibile"><div class="al-imp__riga-10 al-separato al-separato--riga"><span class="{{ c.tcls }}" aria-hidden="true">{{ c.s }}</span><span class="al-colonna al-spazio-1 al-flessibile al-riducibile"><b class="al-testo al-testo--forte">{{ c.p }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ c.n }}</span></span><span class="al-riga al-a-capo al-spazio-3"><a href="#" onClick="{{ c.sposta }}" class="al-bottone al-bottone--testo">Sposta</a><a href="#" onClick="{{ c.togli }}" class="al-bottone al-bottone--contorno al-imp__blocco-7">Togli</a></span></div>
 <sc-if value="{{ c.conf }}" hint-placeholder-val="{{ false }}"><div class="al-imp__pannello al-interno al-testo al-testo--testo al-imp__cart-pannello" role="alert"><span>{{ c.confT }}</span><span class="al-riga al-a-capo al-spazio-3"><a href="#" onClick="{{ c.si }}" class="al-bottone al-bottone--pericolo">Togli la cartella</a><a href="#" onClick="{{ c.no }}" class="al-bottone al-bottone--testo">Annulla</a></span></div></sc-if>
@@ -133,7 +133,7 @@
 </div></sc-if><sc-if value="{{ car.esito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="desktop" segno="{{ car.esito.s }}" titolo="{{ car.esito.t }}" testo="{{ car.esito.x }}" azione="{{ car.esito.a }}" on-azione="{{ car.esito.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
 </div>
 </dc-import>
-<dc-import name="componenti/Carta" colonne="4" ritardo="60" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Scansione" hint-size="100%,220px">
+<dc-import name="componenti/Carta" colonne="4" ritardo="60" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Scansione" hint-size="100%,220px">
 <span class="al-testo al-testo--titolo al-testo--forte">Scansione</span>
 <span class="al-colonna al-spazio-1"><b class="al-testo al-testo--forte">{{ scan.t }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ scan.s }}</span></span>
 <a href="#" onClick="{{ scan.on }}" class="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra al-imp__blocco-10">{{ scan.b }}</a>
@@ -142,7 +142,7 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.meteo }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="6" ritardo="0" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="Previsione" hint-size="100%,240px">
+<dc-import name="componenti/Carta" colonne="6" ritardo="0" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Previsione" hint-size="100%,240px">
 <span class="al-testo al-testo--titolo al-testo--forte">Previsione</span>
 <span class="al-colonna al-spazio-3"><span class="al-testo al-testo--testo al-testo--tenue">Meteo apre su</span><span role="radiogroup" aria-label="Meteo apre su" class="al-scelta al-scelta--sottili al-scelta--sottili"><sc-for list="{{ obiettivo }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" aria-disabled="{{ o.dis }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span><span class="al-testo al-testo--nota al-testo--tenue">Sole: non ancora attivo</span></span>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Open-Meteo · Meteoblue per il seeing</span>
@@ -151,7 +151,7 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.astap }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="24px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" etichetta="ASTAP" hint-size="100%,420px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="ASTAP" hint-size="100%,420px">
 <span class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">ASTAP</span><span class="al-testo al-testo--piccolo al-testo--tenue">plate solving</span></span>
 <div class="al-imp__griglia-6 al-separato"><span class="al-imp__blocco-12 al-testo al-testo--testo al-testo--tenue">Da dove viene</span><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--forte">{{ ast.canale }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ ast.canaleS }}</span></span></div>
 <div class="al-imp__griglia-6 al-separato"><span class="al-imp__blocco-12 al-testo al-testo--testo al-testo--tenue">Percorso del programma</span><span class="al-colonna al-spazio-3 al-riducibile"><span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><input value="{{ ast.v }}" onChange="{{ ast.on }}" aria-label="Percorso di ASTAP" placeholder="/opt/astap/astap_cli" class="al-campo al-imp__blocco-13"><a href="#" onClick="{{ ast.verifica }}" class="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra">{{ ast.vl }}</a><a href="#" onClick="{{ ast.cerca }}" class="al-bottone al-bottone--testo">{{ ast.cercaL }}</a></span><span class="al-testo al-testo--nota al-testo--tenue">Percorso fino ad astap_cli.</span><sc-if value="{{ ast.trovato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="desktop" segno="{{ ast.trovato.s }}" titolo="{{ ast.trovato.t }}" testo="{{ ast.trovato.x }}" azione="{{ ast.trovato.a }}" on-azione="{{ ast.trovato.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if><sc-if value="{{ ast.esito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="desktop" segno="{{ ast.esito.s }}" titolo="{{ ast.esito.t }}" testo="{{ ast.esito.x }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></sc-if></span></div>
@@ -162,7 +162,7 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.selezione }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" formato="desktop" colonne="8" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Selezione dei frame" hint-size="100%,760px">
+<dc-import name="componenti/Carta" formato="desktop" colonne="8" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Selezione dei frame" hint-size="100%,760px">
 <span class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Selezione dei frame</span><span class="al-testo al-testo--piccolo al-testo--tenue">per setup e filtro</span></span>
 <div class="al-imp__sel-testa"><select key="{{ SEL.sk }}" defaultValue="{{ SEL.sk }}" onChange="{{ SEL.skOn }}" aria-label="Setup" class="al-tendina al-tendina--tondo al-imp__sel-tendina"><sc-for list="{{ SEL.setup }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select><dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-scelta--sottili al-imp__sel-filtri" opzioni="{{ SEL.filtri }}" etichetta="Filtro" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,32px"></dc-import></div>
 <span class="al-imp__sel-sotto">{{ SEL.sub }}</span><sc-if value="{{ SEL.vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="?" titolo="Nessun setup coi frame" testo="Le partenze si scrivono per setup e filtro: compaiono qui dopo la prima scansione con un setup riconosciuto." formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
@@ -178,7 +178,7 @@
 </div>
 <span class="al-imp__riga-21 al-separato al-testo al-testo--testo"><sc-if value="{{ SEL.rimetti }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ SEL.rimetti }}" class="al-bottone al-bottone--contorno">Rimetti i valori di partenza</a></sc-if></span>
 </dc-import>
-<dc-import name="componenti/Carta" formato="desktop" colonne="4" ritardo="0" padding="24px 28px" gap="12" modo="{{ modo }}" accento="{{ accento }}" etichetta="Come funzionano" hint-size="100%,420px">
+<dc-import name="componenti/Carta" formato="desktop" colonne="4" ritardo="0" padding="s-6 s-7" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" etichetta="Come funzionano" hint-size="100%,420px">
 <span class="al-testo al-testo--titolo al-testo--forte">Come funzionano</span>
 <sc-for list="{{ SEL.come }}" as="c" hint-placeholder-count="8"><span class="al-imp__sel-come al-testo al-testo--testo"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" segno="{{ c.s }}" fondo="carta2" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>{{ c.t }}</span></span></sc-for>
 </dc-import>
@@ -186,7 +186,7 @@
 
 
 <sc-if value="{{ tab.luna }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Luna" hint-size="100%,260px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Luna" hint-size="100%,260px">
 <span class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Luna</span></span>
 <sc-for list="{{ lunaR }}" as="r" hint-placeholder-count="3"><div class="al-imp__griglia-8 al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.l }}</span><span class="al-colonna al-spazio-2 al-riducibile"><sc-if value="{{ r.num }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-spazio-3"><input type="text" inputmode="numeric" value="{{ r.v }}" onChange="{{ r.on }}" placeholder="{{ r.ph }}" aria-label="{{ r.aria }}" aria-invalid="{{ r.inv }}" class="al-campo al-campo--numero al-imp__blocco-19" aria-invalid="{{ r.inv }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.u }}</span></span></sc-if><sc-if value="{{ r.scelta }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><dc-import name="componenti/PillolaScelta" ruolo="radio" opzioni="{{ r.pills }}" etichetta="{{ r.l }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import></span></sc-if><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span class="al-imp__testo-20" role="alert">✕ {{ r.err }}</span></sc-if></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.s }}</span></div></sc-for>
 <span class="al-imp__riga-20 al-separato al-testo al-testo--testo"><span class="al-comune__testo-7">{{ lunaOra }}</span></span>
@@ -194,12 +194,12 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.planner }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Planner" hint-size="100%,460px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Planner" hint-size="100%,460px">
 <span class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Planner</span></span>
 <sc-for list="{{ sogR }}" as="r" hint-placeholder-count="9"><div class="al-imp__griglia-9 al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.l }}</span><span class="al-colonna al-spazio-2 al-riducibile"><span class="al-riga al-spazio-3"><input type="text" inputmode="{{ r.im }}" value="{{ r.v }}" onChange="{{ r.on }}" placeholder="{{ r.ph }}" aria-label="{{ r.aria }}" aria-invalid="{{ r.inv }}" class="al-campo al-campo--numero al-imp__testo-18 al-imp__blocco-1" aria-invalid="{{ r.inv }}" style="--imp-width:{{ r.wd }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.u }}</span><sc-if value="{{ r.cambiato }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--forte">· cambiato</span></sc-if></span><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span class="al-imp__testo-20" role="alert">✕ {{ r.err }}</span></sc-if></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.s }}</span></div></sc-for>
 <span class="al-imp__riga-21 al-separato al-testo al-testo--testo"><sc-if value="{{ sogRip }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ sogRip }}" class="al-bottone al-bottone--contorno">Rimetti i valori di partenza</a></sc-if></span>
 </dc-import>
-<sc-for list="{{ plCarte }}" as="k" hint-placeholder-count="3"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="{{ k.tit }}" hint-size="100%,280px">
+<sc-for list="{{ plCarte }}" as="k" hint-placeholder-count="3"><dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="{{ k.tit }}" hint-size="100%,280px">
 <span class="al-imp__riga-22"><span class="al-testo al-testo--titolo al-testo--forte">{{ k.tit }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ k.sub }}</span></span>
 <sc-for list="{{ k.righe }}" as="r" hint-placeholder-count="3"><div class="al-imp__riga-15 al-separato al-separato--riga"><span class="al-imp__blocco-16 al-testo al-testo--testo al-testo--tenue">{{ r.l }}</span><span class="al-imp__colonna-12"><sc-if value="{{ r.campi }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-62"><sc-for list="{{ r.campi }}" as="c" hint-placeholder-count="1"><span class="al-riga al-spazio-3"><sc-if value="{{ c.pre }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ c.pre }}</span></sc-if><input type="text" inputmode="{{ c.im }}" value="{{ c.v }}" onChange="{{ c.on }}" placeholder="{{ c.ph }}" aria-label="{{ c.aria }}" aria-invalid="{{ c.inv }}" class="al-campo al-imp__testo-18 al-imp__blocco-1" aria-invalid="{{ c.inv }}" style="--imp-width:{{ c.wd }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ c.u }}</span></span></sc-for></span></sc-if><sc-if value="{{ r.pills }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><dc-import name="componenti/PillolaScelta" ruolo="radio" opzioni="{{ r.pills }}" etichetta="{{ r.l }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import></span></sc-if><sc-if value="{{ r.fisso }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo">{{ r.fisso }}</span></sc-if><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span class="al-imp__testo-20" role="alert">✕ {{ r.err }}</span></sc-if><sc-if value="{{ r.warn }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--piccolo" role="status"><b class="al-imp__tondo-3" aria-hidden="true">!</b>{{ r.warn }}</span></sc-if></span><span class="al-imp__blocco-17 al-testo al-testo--piccolo al-testo--tenue">{{ r.s }}</span></div></sc-for>
 <sc-if value="{{ k.curva }}" hint-placeholder-val="{{ false }}"><div class="al-imp__riga-23 al-separato al-separato--riga"><svg class="al-imp__grafico-1" role="img" aria-label="{{ k.curva.aria }}" viewBox="0 0 300 100" preserveAspectRatio="none"><line class="al-comune__tratto-1" x1="0" y1="100" x2="300" y2="100" stroke-width="1" vector-effect="non-scaling-stroke"></line><sc-if value="{{ k.curva.l0.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ k.curva.l0.d }}" fill="none" stroke="{{ k.curva.l0.c }}" stroke-width="2" stroke-dasharray="{{ k.curva.l0.da }}" vector-effect="non-scaling-stroke"></path></sc-if><sc-if value="{{ k.curva.l1.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ k.curva.l1.d }}" fill="none" stroke="{{ k.curva.l1.c }}" stroke-width="2" stroke-dasharray="{{ k.curva.l1.da }}" vector-effect="non-scaling-stroke"></path></sc-if><sc-if value="{{ k.curva.l2.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ k.curva.l2.d }}" fill="none" stroke="{{ k.curva.l2.c }}" stroke-width="2" stroke-dasharray="{{ k.curva.l2.da }}" vector-effect="non-scaling-stroke"></path></sc-if><line class="al-comune__tratto-3" sc-camel-x1="{{ k.curva.x }}" y1="0" sc-camel-x2="{{ k.curva.x }}" y2="100" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line></svg><span class="al-imp__colonna-14 al-testo al-testo--piccolo"><b class="al-testo al-testo--testo al-testo--forte">{{ k.curva.testo }}</b><sc-for list="{{ k.curva.leg }}" as="g" hint-placeholder-count="3"><span class="al-imp__riga-24"><span class="al-imp__blocco-20 al-imp__blocco-22" aria-hidden="true" style="--imp-border-top:2px {{ g.st }} {{ g.c }}"></span>{{ g.n }}</span></sc-for><span class="al-comune__testo-7">{{ k.curva.asse }}</span></span></div></sc-if>
@@ -208,7 +208,7 @@
 </div></sc-if>
 
 <sc-if value="{{ tab.planner }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
-<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Tempi della notte" hint-size="100%,420px">
+<dc-import name="componenti/Carta" colonne="12" ritardo="0" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Tempi della notte" hint-size="100%,420px">
 <span class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Tempi della notte</span><span class="al-testo al-testo--piccolo al-testo--tenue">per setup · {{ tempiS.sub }}</span></span>
 <sc-if value="{{ tempiS.multi }}" hint-placeholder-val="{{ true }}"><span role="radiogroup" aria-label="Setup" class="al-scelta al-scelta--segmentato al-scelta--sottili al-imp__tempi-setup"><sc-for list="{{ tempiS.sel }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span></sc-if><sc-if value="{{ tempiS.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-imp__tempi-nota al-testo al-testo--piccolo al-testo--pieno" role="note">? {{ tempiS.vuoto }}</span></sc-if>
 <sc-for list="{{ tempiG }}" as="g" hint-placeholder-count="3"><span class="al-imp__riga-25 al-separato al-testo al-testo--medio al-testo--forte">{{ g.t }}<span class="al-testo al-testo--nota al-testo--tenue">{{ g.u }}</span></span><sc-for list="{{ g.righe }}" as="r" hint-placeholder-count="6"><div class="al-imp__griglia-9 al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.l }}</span><sc-if value="{{ r.campo }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-spazio-3"><input type="text" inputmode="numeric" value="{{ r.v }}" onChange="{{ r.on }}" placeholder="{{ r.ph }}" aria-label="{{ r.aria }}" aria-invalid="{{ r.inv }}" class="al-campo al-campo--numero al-imp__blocco-19" aria-invalid="{{ r.inv }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ r.u }}</span></span></sc-if><sc-if value="{{ r.pills }}" hint-placeholder-val="{{ false }}"><span role="radiogroup" aria-label="{{ r.l }}" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ r.pills }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span></sc-if><span class="al-colonna al-spazio-1 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.s }}</span></span></div></sc-for></sc-for>
