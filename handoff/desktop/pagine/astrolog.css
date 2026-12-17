@@ -2331,7 +2331,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · pill · uncertain: Archive Search, Planner */
 /* shared · provisional hours · default: Dashboard, Projects */
 .al-calendario [data-tinta="incerta"], .al-ore-provvisorie.al-ore-provvisorie--non-trovate, .al-tessera__valore[data-esito="inc"], .al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta { color: var(--incerto-testo); }
-.al-bottone--pieno, .al-pillola--scelta, .al-riga-elenco__numero, .al-tessera--scelta { background: var(--scelta); }
+.al-bottone--pieno, .al-pillola--scelta, .al-riga-elenco__numero, .al-tessera--scelta, .al-bottone--contorno[data-pieno="true"], .al-calendario [data-tinta="scelta"], .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"], .al-scelta--icone .al-scelta__voce[aria-checked="true"], .al-scelta--icone .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-current="page"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"] { background: var(--scelta); }
 .al-calendario [data-tinta="buona"], .al-pillola--buona, .al-segno--buona, .al-tessera--buona { background: var(--buono-fondo); }
 .al-calendario [data-tinta="incerta"], .al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta { background: var(--incerto-fondo); }
 .al-calendario [data-tinta="non-adatta"], .al-pillola--non-adatta, .al-segno--non-adatta, .al-tessera--non-adatta { background: var(--non-adatto-fondo); }
@@ -2340,7 +2340,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-segno--evento { background: var(--tipo-evento); }
 .al-anello__dentro, .al-eventi__segno, .al-interruttore__pomello, .al-pannello, .al-segno--carta-2, .al-segno--mancante, .al-segno--neutra { background: var(--carta); }
 .al-anello--carta-2 .al-anello__dentro, .al-bottone--riga[aria-pressed="true"], .al-eventi__riga[data-su="true"], .al-riga-elenco:hover, .al-riga-elenco[aria-current="true"], .al-riga-elenco[aria-selected="true"] { background: var(--carta-2); }
-.al-bottone--contorno[data-pieno="true"], .al-calendario [data-tinta="scelta"], .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"], .al-scelta--icone .al-scelta__voce[aria-checked="true"], .al-scelta--icone .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-current="page"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"] { background: var(--scelta); }
 .al-scelta--icone .al-scelta__voce, .al-scelta--segmentato .al-scelta__voce, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { background: transparent; }
 .al-bottone--tenue.al-bottone--rovescio, .al-pillola--su-carta.al-pillola--mancante, .al-pillola--su-carta.al-pillola--neutra, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { background: var(--carta); }
 /* shared · knob · checked: Pill choice component, Planner, Planner solar component, Projects,
