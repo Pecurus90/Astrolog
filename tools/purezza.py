@@ -45,6 +45,8 @@ CATEGORIES = {
     "classi": "Classi usate senza regola, regole senza chi le usa, classi composte a pezzi.",
     "stile-in-linea": "style= o script con proprieta' vere, <style> fuori dal foglio: classi.",
     "nudi": "Bottoni, link, tendine e campi senza la classe di un pezzo standard.",
+    "valori-dallo-script": "Colori e px scritti come testo nello script: token e classi.",
+    "pezzi-rifatti": "Classi di pagina sostituite da un pezzo del catalogo, ancora nelle tavole.",
     "copie": "Markup o codice copiato (jscpd, 30 token); nelle tavole, riga del markup o codice.",
     "testi": "Testi uguali o quasi uguali sotto chiavi diverse.",
     "knip": "File, esportazioni o dipendenze che nessuno usa.",
@@ -135,6 +137,21 @@ def delivery(root: Path) -> list[Entry]:
         Entry(e.tool, tuple(shown.get(f, f) for f in e.files), e.text)
         for e in purezza_tavole.classes(sheet, pool, sheet_file)
     ]
+    catalogue = root.parent / "catalogo" / "estratti.json"
+    if catalogue.exists():
+        changes = purezza_tavole.catalogue_changes(
+            json.loads(catalogue.read_text(encoding="utf-8"))
+        )
+        pieces = purezza_tavole.piece_items(sheet)
+        drawn = purezza_tavole.drawn_classes(sheet)
+        found += [
+            Entry(e.tool, tuple(shown.get(f, f) for f in e.files), e.text)
+            for e in purezza_tavole.replaced(changes, pieces, drawn, pool)
+        ]
+    else:
+        found.append(
+            Entry("pezzi-rifatti", (_shown(catalogue),), "catalogo mancante: nulla da confrontare")
+        )
     return found + _board_copies([b for b in pool if not STATE_BOARD.search(b.file)], shown)
 
 
@@ -168,6 +185,7 @@ def _named(where: str, names: dict[str, str]) -> str:
 
 def _board_checks(sheet: str, board: purezza_tavole.Board) -> list[Entry]:
     found = purezza_tavole.inline_styles([board]) + purezza_tavole.script_styles([board])
+    found += purezza_tavole.script_values([board])
     return found + purezza_tavole.bare_controls(sheet, [board])
 
 

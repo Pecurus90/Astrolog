@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from purezza_css import PHONE, defined_classes
+from purezza_css import PHONE, defined_classes, desktop
 from voce import Entry
 
 MARKUP = re.compile(r"<x-dc>(.*?)</x-dc>", re.S)
@@ -34,6 +34,14 @@ PIECES_LAYER = re.compile(r"^@layer pezzi \{\n(.*?)^\}$", re.M | re.S)
 OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
 STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
 STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
+# a colour or a length written as text: hex, rgb()/hsl(), pixels
+WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b\d+(?:\.\d+)?px\b")
+BECOMES = re.compile(r"(\bdiventano\b|\bdiventa\b|\u2192)")
+# an observer's margin takes pixels or percent only, never a token
+ROOT_MARGIN = re.compile(r"rootMargin\s*:\s*$")
+# a look of its own: what a piece draws, not where it stands
+VISUAL = ("background", "border", "box-shadow", "color", "outline", "opacity", "font")
+PAGE_CLASS = re.compile(r"\bal-[a-z0-9-]+__[a-z0-9-]+")
 
 
 @dataclass(frozen=True)
@@ -171,6 +179,61 @@ def script_styles(pool: list[Board]) -> list[Entry]:
             if any(not d.strip().startswith("--") for d in written.split(";") if d.strip()):
                 text = f"dallo script: style= nel markup scritto, {written}"
                 found.append(Entry("stile-in-linea", (board.file,), text))
+    return found
+
+
+def script_values(pool: list[Board]) -> list[Entry]:
+    """Colours and pixels the code writes as text: the sheet's tokens and classes say them."""
+    found = []
+    for board in pool:
+        for found_string in STRING.finditer(board.code):
+            quote, text = found_string.groups()
+            if not WRITTEN_VALUE.search(text) or text.startswith("#ico-"):
+                continue
+            if ROOT_MARGIN.search(board.code, 0, found_string.start()):
+                continue
+            literal = f"{quote}{text}{quote}"
+            found.append(Entry("valori-dallo-script", (board.file,), literal))
+    return found
+
+
+def catalogue_changes(rows: list[dict]) -> dict[str, str]:
+    """Page classes a catalogue piece replaces: named before "diventa" in each clause."""
+    replaced_by: dict[str, str] = {}
+    for row in rows:
+        for change in row.get("cambi") or []:
+            for clause in change.split(";"):
+                parts = BECOMES.split(clause, maxsplit=1)
+                if len(parts) < 3:
+                    continue
+                for name in PAGE_CLASS.findall(parts[0]):
+                    replaced_by.setdefault(name, row["title"])
+    return replaced_by
+
+
+def drawn_classes(sheet_text: str) -> set[str]:
+    """Page classes whose rules still draw a look: colour, border, shadow, type."""
+    drawn = set()
+    for rule in desktop("sheet", sheet_text):
+        if "@layer telefono" in rule.name:
+            continue  # the phone is redrawn later (Marco 14/12)
+        if any(d.split(":", 1)[0].startswith(VISUAL) for d in rule.declarations):
+            drawn |= set(PAGE_CLASS.findall(rule.name.split(" @")[0]))
+    return drawn
+
+
+def replaced(
+    changes: dict[str, str], pieces: set[str], drawn: set[str], pool: list[Board]
+) -> list[Entry]:
+    """Boards still using a page class the catalogue replaced, and that still draws its look."""
+    found = []
+    for board in pool:
+        used = set()
+        for written in CLASS_ATTR.findall(board.markup):
+            used |= set(TEMPLATE.sub(" ", written).split())
+        for name in sorted(used & changes.keys() & drawn - pieces):
+            text = f"{name}: la sostituisce {changes[name]}"
+            found.append(Entry("pezzi-rifatti", (board.file,), text))
     return found
 
 

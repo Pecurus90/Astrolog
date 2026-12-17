@@ -143,6 +143,46 @@ def test_only_custom_properties_fed_by_data_stay_inline():
     assert purezza_tavole.inline_styles([runtime]) == []
 
 
+def test_colours_and_pixels_written_in_the_script_are_found():
+    code = "const a = { bg: '#e9a23b', bd: '1.5px dashed ' + t.muted, c: AL.rgba(t.x, .4) };"
+    code += " const s = 'rgb(' + r + ')', h = '#ico-luna', w = 12, p = 'var(--s-3)';"
+    assert [e.text for e in purezza_tavole.script_values([_board(code=code)])] == [
+        "'#e9a23b'",
+        "'1.5px dashed '",
+        "'rgb('",
+    ]
+
+
+def test_classes_the_catalogue_replaces_are_found_on_the_boards():
+    changes = {"al-p__tondo-3": "Segno", "al-pezzo__voce": "Pezzo"}
+    board = _board(markup='<b class="al-p__tondo-3 al-testo"></b><i class="al-pezzo__voce"></i>')
+    drawn = {"al-p__tondo-3", "al-pezzo__voce"}
+    found = purezza_tavole.replaced(changes, {"al-pezzo__voce"}, drawn, [board])
+    assert [e.text for e in found] == ["al-p__tondo-3: la sostituisce Segno"]
+    # kept beside the piece only for layout: no look of its own, nothing to replace
+    assert purezza_tavole.replaced(changes, set(), set(), [board]) == []
+
+
+def test_the_catalogue_changes_name_only_the_classes_before_what_they_become():
+    change = "oggi: al-p__tondo-3 e al-q__x diventa al-segno al-s__y; al-r__z diventa Pillola"
+    rows = [{"title": "Segno", "cambi": [change]}]
+    assert purezza_tavole.catalogue_changes(rows) == {
+        "al-p__tondo-3": "Segno",
+        "al-q__x": "Segno",
+        "al-r__z": "Segno",
+    }
+
+
+def test_a_root_margin_is_no_written_style():
+    code = "new IntersectionObserver(f, { rootMargin: '300px' }); const b = '2px solid';"
+    assert [e.text for e in purezza_tavole.script_values([_board(code=code)])] == ["'2px solid'"]
+
+
+def test_page_classes_drawing_a_look_are_those_with_visual_declarations():
+    sheet = ".al-p__a { margin: 0 } .al-p__b, .x .al-p__c { background: red } .al-p__d { gap: 0 }"
+    assert purezza_tavole.drawn_classes(sheet) == {"al-p__b", "al-p__c"}
+
+
 def test_the_script_writes_only_custom_properties():
     code = (
         "h('b', { style: { width: w + 'px', '--x': v, background: f({ a: 1 }) } });"
