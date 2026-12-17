@@ -60,7 +60,7 @@
 <div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">2</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Telaio</span></div>
 
 <div class="al-sis__colonna-12">
-<span class="al-sis__blocco-8 al-testo al-testo--piccolo al-testo--pieno">Desktop, da 700 px in su (componenti/Telaio). Pagina con margine 40, telaio largo al massimo 1360 con angoli da 36 e margine interno 24; sotto la barra la griglia a 12 colonne con spazi da 16.</span>
+<span class="al-sis__blocco-8 al-testo al-testo--piccolo al-testo--pieno">Desktop, da 700 px in su (componenti/Telaio). Pagina con margine 40, telaio largo al massimo 1360 con angoli da 28 e margine interno 24; sotto la barra la griglia a 12 colonne con spazi da 16.</span>
 <div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10 al-sis__blocco-18" style="--sis-zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--nota al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
 </div>
 
@@ -75,22 +75,12 @@
 <div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">bloccata</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="bloccata" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,370px"></dc-import></div>
 <div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">ferma, ricevuta aperta</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="ferma, ricevuta aperta" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import></div>
 </div>
-<div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
-<div class="al-sis__colonna-18"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" menu="altro" altezza="700px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,700px"></dc-import></div>
-<div class="al-sis__colonna-19"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="bloccata" altezza="330px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,330px"></dc-import></div>
-</div>
 </div>
 <div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Da confermare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/DaConfermare</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">il numero pulsa finché restano frame; il pannello porta all'ultima notte</span></span>
 <dc-import name="componenti/DaConfermare" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,330px"></dc-import></div>
 </div>
 
 <div class="al-sis__griglia-9">
-<div class="al-sis__colonna-20">
-<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Telefono, sotto 700 px</b><span class="al-testo al-testo--piccolo al-testo--tenue">in alto segno, sito, Da confermare come icona, Cerca; in basso la barra fissa. Margini 12, spazi 12, bersagli da 44.</span></span>
-<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"><div class="al-sis__centro-2 al-testo al-testo--nota al-testo--tenue">carte in colonna · angoli 24 · margine interno 20</div></dc-import></div></div>
-<div class="al-sis__colonna-20">
-<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro, sul telefono</b><span class="al-testo al-testo--piccolo al-testo--tenue">sale sopra la barra; contiene anche il modo e Impostazioni. Voci da 48.</span></span>
-<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
 <div class="al-sis__colonna-22">
 <span class="al-testo al-testo--titolo al-testo--forte">Regole del telaio</span>
 <sc-for list="{{ frameRules }}" as="r" hint-placeholder-count="6"><span class="al-separato al-testo al-testo--testo">{{ r }}</span></sc-for>
