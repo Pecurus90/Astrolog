@@ -117,6 +117,28 @@ def test_only_custom_properties_fed_by_data_stay_inline():
     assert purezza_tavole.inline_styles([runtime]) == []
 
 
+def test_the_script_writes_only_custom_properties():
+    code = (
+        "h('b', { style: { width: w + 'px', '--x': v, background: f({ a: 1 }) } });"
+        "el.style.cursor = 'grab'; el.style.setProperty('--y', y);"
+        "el.style.setProperty('opacity', 1); el.style.cssText = 'top:0';"
+    )
+    assert [e.text for e in purezza_tavole.script_styles([_board(code=code)])] == [
+        "dallo script: style width",
+        "dallo script: style background",
+        "dallo script: .style.cursor",
+        "dallo script: .style.setProperty('opacity')",
+        "dallo script: .style.cssText",
+    ]
+    assert purezza_tavole.script_styles([_board(code="el.style.setProperty('--z', 1)")]) == []
+
+
+def test_a_minified_library_is_not_a_board(tmp_path):
+    (tmp_path / "componenti").mkdir()
+    (tmp_path / "componenti" / "lib.min.js").write_text("a.style.top=0", encoding="utf-8")
+    assert purezza_tavole.boards(tmp_path) == []
+
+
 def test_a_control_without_a_standard_piece_is_bare():
     markup = '<button class="al-bottone x"></button><a class="al-p__link"></a><input>'
     found = purezza_tavole.bare_controls(SHEET, [_board(markup)])

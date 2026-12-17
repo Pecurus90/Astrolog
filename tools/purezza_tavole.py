@@ -25,7 +25,11 @@ STRING = re.compile(r"""(['"`])((?:\\.|(?!\1)[^\\\n])*)\1""")
 CLASS_NAME = re.compile(r"^al-[a-z0-9_-]+$")
 # The runtime's own rule: imported components draw no box of their own (support.js, not ported).
 RUNTIME_STYLE = '[data-sc-name^="componenti/"]{display:contents}'
-LEFT_OUT = re.compile(r"NINA")
+# NINA waits for the plugin; a minified library and the generated runtime are not boards.
+LEFT_OUT = re.compile(r"NINA|\.min\.js$|componenti/support\.js$")
+STYLE_OBJECT = re.compile(r"\bstyle\s*:\s*\{")
+OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
+STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
 
 
 @dataclass(frozen=True)
@@ -120,6 +124,45 @@ def inline_styles(pool: list[Board]) -> list[Entry]:
                 found.append(
                     Entry("stile-in-linea", (board.file,), f"<style> fuori dal foglio: {rest}")
                 )
+    return found
+
+
+def _top_level(code: str, start: int) -> str:
+    """The text of the object opened at `start`, nested braces and parentheses blanked."""
+    depth, out = 0, []
+    for char in code[start:]:
+        if char in "{(":
+            depth += 1
+        elif char in "})":
+            depth -= 1
+            if depth == 0:
+                break
+        elif depth == 1:
+            out.append(char)
+            continue
+        out.append(" " if depth > 1 else "")
+    return "".join(out)
+
+
+def script_styles(pool: list[Board]) -> list[Entry]:
+    """Styles the code writes: only custom properties (`'--x': v`, setProperty('--x')) stay."""
+    found = []
+    for board in pool:
+        for opened in STYLE_OBJECT.finditer(board.code):
+            for _, quoted, bare in OBJECT_KEY.findall(_top_level(board.code, opened.end() - 1)):
+                key = quoted or bare
+                if not key.startswith("--"):
+                    found.append(
+                        Entry("stile-in-linea", (board.file,), f"dallo script: style {key}")
+                    )
+        for _, named, prop in STYLE_SET.findall(board.code):
+            if named and not named.startswith("--"):
+                text = f".style.setProperty('{named}')"
+            elif prop:
+                text = f".style.{prop}"
+            else:
+                continue
+            found.append(Entry("stile-in-linea", (board.file,), f"dallo script: {text}"))
     return found
 
 

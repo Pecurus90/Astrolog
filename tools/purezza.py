@@ -36,7 +36,7 @@ CATEGORIES = {
     "peso": "Foglio oltre il 90o percentile del web (Web Almanac 2021).",
     "stylelint": "Regole di stylelint: doppioni, !important, valori senza token, token ignoti.",
     "classi": "Classi usate senza regola, regole senza chi le usa, classi composte a pezzi.",
-    "stile-in-linea": "style= con proprieta' vere, <style> fuori dal foglio: tutto da classi.",
+    "stile-in-linea": "style= o script con proprieta' vere, <style> fuori dal foglio: classi.",
     "nudi": "Bottoni, link, tendine e campi senza la classe di un pezzo standard.",
     "copie": "Markup o codice copiato (jscpd, 30 token); nelle tavole, riga del markup o codice.",
     "testi": "Testi uguali o quasi uguali sotto chiavi diverse.",
@@ -149,7 +149,8 @@ def _named(where: str, names: dict[str, str]) -> str:
 
 
 def _board_checks(sheet: str, board: purezza_tavole.Board) -> list[Entry]:
-    return purezza_tavole.inline_styles([board]) + purezza_tavole.bare_controls(sheet, [board])
+    found = purezza_tavole.inline_styles([board]) + purezza_tavole.script_styles([board])
+    return found + purezza_tavole.bare_controls(sheet, [board])
 
 
 def report(found: list[Entry], target: str) -> str:
