@@ -194,6 +194,8 @@ def bare_controls(sheet_text: str, pool: list[Board]) -> list[Entry]:
             continue
         for tag, attributes in CONTROL.findall(board.markup):
             written = CLASS_ATTR.search(attributes)
+            if tag == "a" and not written:
+                continue  # a link in a sentence: the sheet's base `a` dresses it
             names = set(TEMPLATE.sub(" ", written.group(1)).split()) if written else set()
             if not names & bases:
                 said = written.group(1) if written else "senza classe"

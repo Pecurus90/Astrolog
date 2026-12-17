@@ -150,6 +150,12 @@ def test_a_control_without_a_standard_piece_is_bare():
     assert purezza_tavole.bare_controls(SHEET, [_board(markup, file="componenti/C.dc.html")]) == []
 
 
+def test_a_link_in_a_sentence_wears_the_sheet_base_link():
+    markup = '<span>Vedi <a href="Impostazioni.dc.html">Impostazioni</a>.</span><button></button>'
+    found = purezza_tavole.bare_controls(SHEET, [_board(markup)])
+    assert [e.text for e in found] == ["<button> senza classe"]
+
+
 def test_the_item_of_a_piece_is_a_standard_control_a_page_element_is_not():
     sheet = "@layer pezzi {\n.al-scelta { gap: 0; }\n.al-scelta__voce { gap: 0; }\n}\n"
     sheet += "@layer pagine {\n.al-crediti { gap: 0; }\n.al-crediti__voce { gap: 0; }\n}\n"
