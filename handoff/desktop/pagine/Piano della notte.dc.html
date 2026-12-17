@@ -213,7 +213,8 @@ class Component extends DCLogic {
     const SEE = [[M('18:00'), 1], [M('02:00'), 0], [M('03:30'), 1], [M('04:30'), 0], [M('06:00'), 1]], SEED = [[360, 1], [510, 0], [600, 1]];
     return this._d = { P, SOL, SOLE, RIC, POS, NOTTI, DAY, SENZA, EV, SEE, SEED }; }
   iniziali(stato) { const M = s => this.toM(s), Md = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; }, B = (pid, a, f, x) => ({ id: this.nid(), k: 'p', pid, a: M(a), f, ...(x || {}) }), E = eid => ({ id: this.nid(), k: 'e', eid }), S = (sid, a, day) => ({ id: this.nid(), k: 's', sid, a: day ? Md(a) : M(a) });
-    const notteSS = [S('saturno', '23:00'), S('luna', '03:00'), S('giove', '05:00')];
+    // Ids b1-b3 stay taken so later block ids keep their numbers.
+    [S('saturno', '23:00'), S('luna', '03:00'), S('giove', '05:00')];
     if (stato === 'Sistema solare · notte' || stato === 'Sistema solare · senza chiave Meteoblue') return { piani: {}, modi: { '0:a': 'ss' }, auto: { K: '0:a' } };
     if (stato === 'pausa prima del meridiano') return { piani: { '0:a': [B('ngc7000', '20:48', { ha: 60, oiii: 45 }), B('m31', '23:45', { ha: 150, l: 0, r: 0, g: 0, b: 0 })] } };
     if (['dopo Completa il piano', 'banda stretta col crepuscolo nautico'].includes(stato)) return { piani: {}, pos: 'a', auto: { K: '0:a' } };
@@ -610,7 +611,7 @@ class Component extends DCLogic {
     if (sb && sb.k === 'p') rows = sb.x.man.map(([k]) => { const v = sb.f[k] || 0, tn = AL.tinta(t, k); return { l: AL.FD[k][0], c: tn.bg, bd: tn.bd, v: v ? H(v) : '—', campo: 'f:' + k }; });
     else if (sb && sb.exo) rows = [{ l: 'Base prima', v: mn(sb.bA), campo: 'bA' }, { l: 'Base dopo', v: mn(sb.bD), campo: 'bD' }];
     else if (sb && !sb.lock && sb.k !== 'e' && sb.k !== 's') rows = [{ l: 'Durata', v: H(sb.d), campo: 'd' }];
-    const mosDi = x => { if (!x || !x.mos) return null; const c = x.mos.cols, rr = x.mos.n === 12 ? 4 : c, celle = []; let k = 0; const ord = [];
+    const mosDi = x => { if (!x || !x.mos) return null; const c = x.mos.cols, rr = x.mos.n === 12 ? 4 : c, celle = [];
       for (let r = 0; r < rr; r++) for (let q = 0; q < c; q++) { const ang = x.mos.n === 12 && (r === 0 || r === rr - 1) && (q === 0 || q === c - 1); celle.push({ r, q, vis: !ang }); }
       const vis = celle.filter(z => z.vis), seq = x.mos.ordine === 'dal terminatore' ? vis.slice().sort((p2, q2) => q2.q - p2.q || p2.r - q2.r) : vis; seq.forEach((z, i) => { z.n = String(i + 1); });
       return { cols: 'repeat(' + c + ',var(--z-26))', celle: celle.map(z => ({ n: z.vis ? z.n : '', vis: z.vis ? 'true' : 'false' })), info: 'Mosaico ' + x.mos.tipo.toLowerCase() + ' · ' + x.mos.n + ' pannelli · sovrapposizione ' + x.mos.sov + '% · ordine ' + x.mos.ordine + ' · ' + x.fil.map(filLab).join(' '), sole: !!x.sole }; };
@@ -632,7 +633,7 @@ class Component extends DCLogic {
     if (hasW) for (let m = W0; m < W1; m++) if (!items.some(b => m >= b.a && m < b.end) && !pz.some(z => m >= z.a && m < z.a + z.d)) lib++;
     const tot = { big: plan ? H(plan) : 'Nessun blocco', lab: plan ? 'pianificate' : '',
       riga: (giorno ? 'Sole sopra l\u0027orizzonte ' + H(W1 - W0) : dk ? 'Buio ' + H(buio) : 'Nessun buio') + ' · pianificato ' + (plan ? H(plan) : 'niente') + (pzT ? ' · avvio, cambi, chiusura' + (pz.some(z => z.fl) ? ' coi flat ' : ' ') + mn(pzT) : '') + (hasW ? ' · libero ' + (lib ? mn(lib) : 'nessun minuto') : '') };
-    const fatto = this.state.esp[K], vuotoP = !items.length;
+    const vuotoP = !items.length;
     // v93 (7/12): niente SharpCap; la linguetta del Sistema solare per ora non esporta
     // v100 (plugin ripartito): il plugin legge il piano col suo pulsante «Genera sequenza»; niente export, niente conferma dei conflitti.
     // Sotto: quando il plugin l'ha chiesto e, se il piano e' cambiato dopo, «Cambiato dopo la richiesta: rigenera la sequenza.»

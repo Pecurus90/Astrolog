@@ -24,7 +24,7 @@ class Component extends DCLogic {
   };
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const { p, t, tel } = ALbase(this);
+    const { p, tel } = ALbase(this);
     const prot = p.tono === 'protagonista';
     const num = v => typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v));
     // Spazi come passi della scala (s-6 s-7, 0); altro valore resta variabile del foglio

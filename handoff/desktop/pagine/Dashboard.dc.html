@@ -164,7 +164,7 @@ class Component extends DCLogic {
     ALsoglie.usaLuna(this.props.luna);
     const AMIN = +ALsoglie.imp.get('planner.alt');   // da Impostazioni › Planner
     const SO = ALsoglie;
-    const modo = this.state.modo || this.props.modo || 'scuro', dk = modo === 'scuro';
+    const modo = this.state.modo || this.props.modo || 'scuro';
     const stato = this.props.stato || 'normale', uid = (stato + '-' + modo).replace(/\s/g, '');
     const fmt = AL.formatoScelto(this.props.formato), tel = AL.telefono(fmt, this.state.w);
     const F = { tel, desk: !tel };
@@ -232,7 +232,6 @@ class Component extends DCLogic {
     const alt = (tr, dec) => Array.from({ length: N }, (_, i) => { let hh = 18 + i * 0.25 - tr; hh = ((hh + 36) % 24) - 12; const Hh = hh * 15.041 * R, d = dec * R; return Math.asin(Math.sin(lat) * Math.sin(d) + Math.cos(lat) * Math.cos(d) * Math.cos(Hh)) / R; });
     const fmtT = i => { const m = (18 * 60 + i * 15) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
     const moonAlt = alt(7.5, 24);
-    const cl = v => Math.max(0, Math.min(100, v));
     // Trasparenza ora per ora (ADR 0034): nell'app la calcola il motore; qui simulata (soglie.js).
     const defsC = [
       { k:'Nuvole', v:'96', u:'%', note:'coperto dalle 17 · mai sotto 85% nel buio', verdict:'non adatta', s:2, d:[60,75,85,92,96,98,98,97,95,94,90,85,80,75], q:SO.esito.nuvole },

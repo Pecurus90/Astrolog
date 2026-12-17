@@ -102,7 +102,7 @@ class Component extends DCLogic {
     im.onerror = () => this.setState(s => ({ img: { ...s.img, [w.k]: 'errore' } })); im.src = w.url; }
   // La forma nuova (v57): il cielo largo e la colonna di 424 px sul desktop; sul telefono il cielo a tutto schermo e il foglio a tre altezze
   forma(V, R) {
-    const p = this.props, s = this.state, { c, x, fw, fh2, fmtA, PT, prev, set, g, tel, t, corpo, B0, b0, aNow, ora, dt, pianeta, isMoon, isSun, mos, tessere, ov, rot, mosV, minA, meglio, subS, salvaP, nomeC } = V;
+    const p = this.props, s = this.state, { c, x, fw, fh2, fmtA, PT, prev, set, g, tel, corpo, B0, b0, aNow, ora, dt, isMoon, isSun, mos, tessere, ov, rot, mosV, minA, meglio, subS } = V;
     const D = 0.017453, LAT = 45.85 * D, pop = g('pop'), chiudi = () => set({ pop: null });
     const altK = k => { const b = B0[k], tr = b[1] + (k === 'luna' ? 0.84 : k === 'sole' ? 0 : -0.066) * dt; let h = ora - tr; h = ((h + 36) % 24) - 12; const H = h * 15.041 * D, de = b[2] * D; return Math.asin(Math.sin(LAT) * Math.sin(de) + Math.cos(LAT) * Math.cos(de) * Math.cos(H)) / D; };
     const ORD = ['luna', 'sole', 'mercurio', 'venere', 'marte', 'giove', 'saturno', 'urano', 'nettuno'];

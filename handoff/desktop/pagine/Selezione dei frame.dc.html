@@ -594,7 +594,7 @@ class Component extends DCLogic {
       ['Segni', [['+', '+ più'], ['−', '− meno'], ['×', '× per'], ['÷', '÷ diviso'], ['(', '( apri'], [')', ') chiudi'], ['<', '< minore'], ['>', '> maggiore'], ['≤', '≤ fino a'], ['≥', '≥ da'], ['e', 'e (tutte e due)'], ['o', 'o (una delle due)']]]].map(([g, o]) => ({ g, o: o.map(([l, n]) => ({ l, n })) }));
     const upd = (key, k, o) => { const cur = s.bz[key] || {}; set({ bz: { ...s.bz, [key]: { ...cur, [k]: { ...(cur[k] || {}), ...o } } } }); };
     const tabella = (sk, fk, fr, gEs) => { const key = gEs.k, R2 = RR(key, true), Ra = RR(key), mis2 = fr.filter(f => f.g === key && misurato(f));
-      const righe = SK.map(m => { const r = R2[m], tk = key + m, txt = s.sgT[tk], bad = txt != null && isNaN(parseFloat(String(txt).replace(',', '.'))), nC = mis2.filter(f => colpisce(r, m, f)).length, q = gEs ? gst(gEs.k, m) : null, th = gEs ? soglia(r, m, gEs.k) : null;
+      const righe = SK.map(m => { const r = R2[m], tk = key + m, txt = s.sgT[tk], nC = mis2.filter(f => colpisce(r, m, f)).length, q = gEs ? gst(gEs.k, m) : null, th = gEs ? soglia(r, m, gEs.k) : null;
         // v56.30: la soglia e' cambiata qui rispetto a Impostazioni › Soglie dei setup?
         const d0 = PART(sk, fk)[m], tace = r.on && r.tipo === 'rel' && q && (q.n < 10 || !q.qn), uguali = tace && q.n >= 10;
         const d0v = m === 'alt' && gEs ? { ...d0, v: altOgg(gEs.k) } : d0, qui = ['on', 'op', 'v', 'tipo'].some(z => d0v[z] !== undefined && String(d0v[z]) !== String(r[z]));

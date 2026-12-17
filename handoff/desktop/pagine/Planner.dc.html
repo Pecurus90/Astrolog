@@ -283,7 +283,7 @@ class Component extends DCLogic {
   basso() { const f = this.finestra(); return f ? (az => f.basso(az) + 2) : ALdati.orizzonte['Cima Ekar']; }
   alto() { const f = this.finestra(); return f && f.haAlto ? (az => { const v = f.alto(az); return v == null ? null : v - 2; }) : null; }
   dentro(alt, az) { const b = this.basso(), a = this.alto(), ha = a ? a(az) : null; return alt >= b(az) && (ha == null || alt <= ha); }
-  candUno(o) { const N = this.notte(), { SITO } = this.K, cs = ALcupola.cielo, prof = this.basso();
+  candUno(o) { const N = this.notte(), { SITO } = this.K, cs = ALcupola.cielo;
     if (!this._ts) { this._ts = []; for (let t = N.E.buioDa; t <= N.E.buioA; t += 15 * 60000) this._ts.push(t); const q = cs.luna(this._ts[Math.floor(this._ts.length / 2)]).eq; this._lv = cs.vec(q[0], q[1]); }
     const v = cs.vec(o.ra, o.dec), lv = this._lv, sep = Math.acos(Math.max(-1, Math.min(1, v[0] * lv[0] + v[1] * lv[1] + v[2] * lv[2]))) * 180 / Math.PI;
     return { o, sep, cp: this._ts.map(t => { const [alt, az] = cs.altaz(o.ra, o.dec, t, SITO.lat, SITO.lon); return [t, alt, az, this.dentro(alt, az)]; }) }; }
@@ -340,7 +340,7 @@ class Component extends DCLogic {
   scrRef = el => { this._scr = el; };
   sezRef = k => this._sr[k] || (this._sr[k] = el => { this._sec[k] = el; });
   // Periodo migliore: ore sopra l'altezza minima col buio astronomico, il 15 di ogni mese
-  anno(id) { const o = ALcupola.oggetto(id), cs = ALcupola.cielo, { SITO } = this.K, prof = this.basso(), AM = +ALsoglie.imp.get('planner.alt') || 30;
+  anno(id) { const o = ALcupola.oggetto(id), cs = ALcupola.cielo, { SITO } = this.K, AM = +ALsoglie.imp.get('planner.alt') || 30;
     return [...Array(12)].map((_, m) => { let n = 0; const t0 = Date.UTC(2026, m, 15, 15, 0); for (let i = 0; i < 64; i++) { const t = t0 + i * 15 * 60000, so = cs.sole(t).eq; if (cs.altaz(so[0], so[1], t, SITO.lat, SITO.lon)[0] > -18) continue; const [a, az] = cs.altaz(o.ra, o.dec, t, SITO.lat, SITO.lon); if (a >= AM && this.dentro(a, az)) n++; } return n * 0.25; }); }
   // Dall'indirizzo, per le tavole e le catture: ?vista=sfera&livello=riprese&sel=M%2031&ora=23:30&vola=1
   constructor(p) { super(p); if (typeof location === 'undefined') return; const q = new URLSearchParams(location.search), o = q.get('ora');
@@ -733,7 +733,7 @@ class Component extends DCLogic {
       const MG = (v => isNaN(v) ? 25 : v)(+ALsoglie.imp.get('planner.scarti')), mgF = 1 + MG / 100, stQ = this._stQ || this.props.stato;
       const fk0 = Object.keys(FF).filter(k => k in fmin), PV = stQ === 'ore provvisorie' || stQ === 'provvisorie non trovate' ? Object.fromEntries(fk0.slice(0, 2).map((k, i) => [k, i ? 20 : 60])) : {};
       const NT = stQ === 'provvisorie non trovate' && fk0.length ? { [fk0[0]]: 40 } : {}, pvTot = Object.values(PV).reduce((a, b) => a + b, 0), ntTot = Object.values(NT).reduce((a, b) => a + b, 0);
-      const agg = s.pAgg || {}, fattoTot = Object.keys(fmin).reduce((a, k) => a + (FF[k] || 0), 0), restoMin = Object.entries(fmin).reduce((a, [k, m]) => a + Math.max(0, m - (FF[k] || 0)), 0) * nPan;
+      const agg = s.pAgg || {}, fattoTot = Object.keys(fmin).reduce((a, k) => a + (FF[k] || 0), 0);
       // v97.1 (contratto, 12/12): da riprendere = (obiettivo − confermate) × (1 + margine) − provvisorie, mai sotto zero: il margine copre anche le provvisorie
       const ripMin = Object.entries(fmin).reduce((a, [k, m]) => a + Math.max(0, Math.max(0, m - (FF[k] || 0)) * mgF - (PV[k] || 0)), 0) * nPan;
       // Riga del filtro (44.3 b): obiettivo, ore fatte coi tuoi frame, «senza obiettivo», «aggiunto a mano»; i frame sono quelli che mancano
@@ -873,7 +873,7 @@ class Component extends DCLogic {
           st2 = { lungo: mai0 ? (amx[iM][0] < 0 ? 'Da ' + K.SITO.nome + ' non sale mai' : 'Da ' + K.SITO.nome + ' resta sotto i ' + AMIN + '°') : 'Nessun mese con ' + SG.MB + ' h', breve: 'Mai', pill: PL('al-pillola--non-adatta', '✕', 'non sale da qui'),
             sub: mai0 ? 'nessun mese col buio e l\u0027oggetto sopra ' + AMIN + '°' : 'al massimo ' + AL.ore(SG.best) + ' a ' + MNx[SG.bm] + ', meno delle ' + SG.MB + ' h di un mese buono', nota: '',
             righe: [{ l: 'Più alta da ' + K.SITO.nome, v: altaL }, mai0 ? { l: 'Sale sopra i ' + AMIN + '°', v: lat >= 0 ? 'sotto i ' + Math.round(lat) + '° di latitudine nord' : 'a sud dei ' + Math.round(-lat) + '° di latitudine sud' } : { l: 'Una notte di ' + MNx[SG.bm], v: AL.ore(SG.best) + ' visibili' }, { l: 'Un altro sito', v: 'aggiungilo in Impostazioni › Siti' }] }; }
-        else { const r0 = SG.prima, altri = SG.runs.filter(r => r !== r0), qui = SG.qui, dopo = SG.dopo;
+        else { const r0 = SG.prima, qui = SG.qui, dopo = SG.dopo;
           st2 = { lungo: lab(r0, MNx), breve: lab(r0, ML3), sub: 'ore sopra i ' + AMIN + '° col buio',
             pill: qui ? PL('al-pillola--buona', '✓', 'mese buono') : PL('al-pillola--incerta', '!', 'in attesa · da ' + MNx[dopo[0]]), nota: '',
             righe: [{ l: 'Più alta da ' + K.SITO.nome, v: altaL }, { l: 'Una notte di ' + MNx[SG.bm], v: AL.ore(SG.best) + ' visibili' }, { l: 'Senza Luna', v: this.senzaLuna(SG.ok) },
@@ -886,7 +886,6 @@ class Component extends DCLogic {
     // v93: tolto `basso` (vuoto, pieno, testo): nessun nodo lo mostrava
     const listaPop = !tel && !s.critOn && !s.listaChiusa, listaBar = !tel && !s.critOn && !!s.listaChiusa, listaApri = () => this.setState({ listaChiusa: false }), listaTel = tel && !!s.listaOn, listaChiudi = () => this.setState({ listaOn: false });
     lista.liste = null;
-    const pann = { lista: s.tab !== 'piano', piano: s.tab === 'piano', tab: [['lista', lista.titolo + ' · ' + tutte.length], ['piano', po && po.cls != null ? 'Piano · ' + pid : 'Piano']].map(([k, l]) => ({ l, sel: (s.tab === 'piano') === (k === 'piano'), on: e => { prev(e); this.setState({ tab: k }); } })) };
 
     const M0 = this.modiPlanner(F);
     if (this._pidK !== s.pId) { if (this._pidK !== undefined) setTimeout(() => this.setState({ pDx: 0, pDy: 0, aS: null, pPop: null, pFg: 'chiuso', pAdd: false })); this._pidK = s.pId; }

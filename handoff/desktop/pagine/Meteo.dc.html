@@ -112,7 +112,6 @@ class Component extends DCLogic {
     const HUM = t.umid;
     const ESC0 = [t.pills[0][1], t.pills[1][1], t.pills[2][1]]; // esiti: colori fissi, non l'accento
     const rgba = AL.rgba;
-    const hatch = AL.tratteggio;
 
     // Stati
     const is = s => stato === s;
@@ -381,7 +380,7 @@ class Component extends DCLogic {
       // Accanto al semaforo: solo cio' che e' incerto o non adatto, con la parola e le ore
       // Il racconto della notte: dal tramonto all'alba, un evento per riga (deciso da Marco, v13; il verdetto dalle nuvole)
       if (!SUN) {
-          const E = [], cap = s => s[0].toUpperCase() + s.slice(1), iH = h => h * 4;
+          const E = [], iH = h => h * 4;
           const add = (at, n, s, k, x) => E.push({ at: Math.max(0, Math.min(qN - 1, at)), n, s: s || '', k, ...(x || {}) });
           const [b0, b1] = N0.buio.split('\u2013');
           add(iDi('19:11'), 'Tramonto', '', 'sole', { t: '19:11', p: 0 }); add(iDi(b0), 'Inizia il buio', 'buio astronomico fino alle ' + b1, 'cielo', { t: b0, p: 0 });
@@ -410,7 +409,7 @@ class Component extends DCLogic {
           const PR = { sole: 0, cielo: 0, esito: 1 };
           // Dal tramonto all'alba, in ordine d'ora al minuto
           const mi = e => { const [h, m] = (e.t || fq(e.at)).split(':').map(Number); return ((h < 12 ? h + 24 : h) - 18) * 60 + m; }, m0 = mi({ t: '19:11' }), m1 = mi({ t: '07:25' });
-          pesa.ev = E.filter(e => mi(e) >= m0 && mi(e) <= m1).sort((a, b) => (mi(a) - mi(b)) || ((PR[a.k] ?? 2) - (PR[b.k] ?? 2))).map(e => { const vs = e.k === 'esito', ig = e.L === 'ignoto', ring = !vs && e.k !== 'sole' && e.k !== 'luna';
+          pesa.ev = E.filter(e => mi(e) >= m0 && mi(e) <= m1).sort((a, b) => (mi(a) - mi(b)) || ((PR[a.k] ?? 2) - (PR[b.k] ?? 2))).map(e => { const vs = e.k === 'esito', ig = e.L === 'ignoto';
             return { ora: e.t || fq(e.at), nome: e.n, sotto: e.s, tipo: vs ? 'esito' : e.k === 'sole' || e.k === 'luna' ? 'punto' : 'anello', esito: vs ? (ig ? 'ignoto' : ['ok', 'inc', 'no'][e.L]) : undefined,
               colore: e.k === 'sole' ? AL.SOLE : e.k === 'luna' ? AL.LUNA.line : undefined, forte: vs, su: hov === e.at, onPremi: () => set({ hover: e.at }), aria: (e.t || fq(e.at)) + ', ' + e.n + (e.s ? ', ' + e.s : '') }; });
           pesa.evLab = pesa.ev.length + ' eventi';

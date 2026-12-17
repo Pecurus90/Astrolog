@@ -234,7 +234,7 @@ class Component extends DCLogic {
     if (!ALpronto(this, ['dati-statistiche.js'])) return { pronto: false };
     const p = this.props, st = this.state, set = o => this.setState(o), SD = ALstat;
     const qs = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
-    const modo = st.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), dk = t.dk;
+    const modo = st.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const stato = qs.get('stato') || p.stato || 'pieno';
     const fmt = qs.get('formato') || p.formato || 'automatico', tel = AL.telefono(fmt, st.w);
     const F = { tel, desk: !tel, f: tel ? 'telefono' : 'desktop', lab: tel ? 'Statistiche · telefono' : 'Statistiche' };
@@ -480,7 +480,7 @@ class Component extends DCLogic {
     const OP = [0.12, 0.28, 0.46, 0.68, 0.9];
     const hx = v => AL.hexDi(v, modo, p.accento), mix = o => { const a = parseInt(hx(t.accent).slice(1), 16), b = parseInt(hx(t.card).slice(1), 16), ch = sh => Math.round(((a >> sh) & 255) * o + ((b >> sh) & 255) * (1 - o)); return [ch(16), ch(8), ch(0)]; };
     const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-    const SC = OP.map(o => { const c = mix(o), L0 = lum(c), alt = t.inchiostro, La = dk ? 0.004 : 1, Lt = lum([1, 3, 5].map(i => parseInt(hx(t.text).slice(i, i + 2), 16)));
+    const SC = OP.map(o => { const c = mix(o), L0 = lum(c), Lt = lum([1, 3, 5].map(i => parseInt(hx(t.text).slice(i, i + 2), 16)));
       const cr = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); const cand = [[t.text, Lt], [AL.NERO, 0], [AL.BIANCO, 1]].sort((x, y) => cr(L0, y[1]) - cr(L0, x[1])); return { bg: 'rgb(' + c.join(',') + ')', fg: cand[0][0] }; });
     const passo = v => { if (vHi - vLo < 1e-9) return 2; const f = (v - vLo) / (vHi - vLo); return Math.max(0, Math.min(4, Math.floor((inv ? 1 - f : f) * 4.999))); };
     const hovS = tip && tip.k === 'sta' ? tip.id : null;
@@ -516,7 +516,7 @@ class Component extends DCLogic {
       stl = { w: wS, h: HSt, gy: gridY(wS, s, tk, fT2), gx: M3.map((l, i) => gxL(X(i), HSt, tel ? l[0] : l)), fine,
         alt: grid.filter(r => r.y !== telY).map((r, i) => ({ d: path(r.c), dl: (0.1 + i * 0.05).toFixed(2) + 's' })), med: primo ? '' : path(medie), hl: path(hr.c),
         pt: hr.c.map((c, i) => c.v == null ? null : { x: fx(X(i)), y: fx(s.Y(c.v)), r: tip && tip.k === 'stl' && tip.id === i ? 5 : 3.5 }).filter(Boolean),
-        hit: M3.map((_, i) => { const c = hr.c[i], y = c.v != null ? s.Y(c.v) : s.Y((tk.lo + tk.hi) / 2);
+        hit: M3.map((_, i) => {
           return { x: fx(X(i) - cw2 / 2), y: PT, w: fx(cw2), h: HSt - PT - PB, on: () => { const z = this.state.tip; if (z && z.k === 'stl' && z.id === i) return; set({ tip: { k: 'stl', id: i, x: clampX(X(i), wS, 70), y: PT, tf: 'translate(-50%,0)', s: cap1(MESI[i]),
             rows: grid.slice().reverse().map(r => ({ l: String(r.y), v: r.c[i].v == null ? '–' : misS === 'notti' ? String(r.c[i].v) : r.c[i].s, fw: r.y === telY ? 600 : 400, o: r.y === telY ? 1 : 0.72 })).concat(primo ? [] : [{ l: 'media', v: medie[i].v == null ? '–' : misS === 'notti' ? AL.virg(medie[i].v, 1) : medie[i].s, fw: 400, o: 0.72 }]) } }); } }; }),
         cur: tip && tip.k === 'stl' ? { x: fx(X(tip.id)), y1: PT, y2: HSt - PB } : null,
@@ -543,7 +543,7 @@ class Component extends DCLogic {
     const mxF = Math.max(1, ...grF.map(g => g.t)), hovF = tip && tip.k === 'fil' ? tip.id : null;
     const fil = { col: usati.length > 1 && stato !== 'un setup solo' ? 7 : 12, sub: tutto ? 'anno per anno' : 'mese per mese',
       bar: grF.map((gr, bi) => ({ dl: (0.1 + bi * 0.04).toFixed(2) + 's', hv: hovF === gr.l ? t.card2 : 'transparent', on: gr.t ? tipE('fil', gr.l, cap1(gr.L), ordF.filter(f => gr.f[f]).map(f => RW(FD[f][0], fh(gr.f[f]))).concat(ordF.filter(f => gr.f[f]).length > 1 ? [RW('totale', fh(gr.t), 600)] : [])) : undefined, l: tel && !tutto ? gr.l[0] : gr.l, tot: gr.t ? (gr.t >= 10 || tel ? num(Math.round(gr.t)) : fh(gr.t).replace(' h ', ' h\u00a0')) : '',
-        seg: ordF.filter(f => gr.f[f]).map(f => { const ti = AL.tinta(t, f), id = gr.l + f, s = cap1(gr.L) + ' · ' + FD[f][0] + ' · ' + fh(gr.f[f]);
+        seg: ordF.filter(f => gr.f[f]).map(f => { const ti = AL.tinta(t, f);
           return { h: Math.max(2, Math.round(gr.f[f] / mxF * 150)), bg: ti.bg, bd: ti.bd }; }) })),
       righe: ordF.map(f => { const ti = AL.tinta(t, f); return { l: FD[f][0], bg: ti.bg, bd: ti.bd, h: fh(tot[f].h), p: num(tot[f].p), n: String(tot[f].n) }; }),
       

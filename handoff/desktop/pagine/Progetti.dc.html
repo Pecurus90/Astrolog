@@ -245,7 +245,7 @@ class Component extends DCLogic {
       const fil = x.fil.map(([k, a, b]) => ({ l: AL.FD[k][0], c: AL.tinta(t, k).bg, w: x.senzaOb ? '0%' : Math.min(100, a / b * 100) + '%', fatte: a ? H(a) : '0 h', ob: x.senzaOb ? '—' : H(b),
         fr: x.senzaOb ? nFr(k, a) + ' frame' : nFr(k, a) + ' di ' + nFr(k, b) + ' frame', imp: 'posa ' + (POSA[k] || 180) + ' s · gain ' + CAM[0] + ' · offset ' + CAM[1] }));
       // Le misure come nel riepilogo dell'Archivio: mediane del progetto, un giudizio dove c'e' una soglia pubblica (v77: niente per FWHM ed eccentricita') (dati simulati dalle tre mediane)
-      const mis = x.mis ? (() => { const [fw, ecc, sqm, n] = x.mis, nonG = MS.nonGiudicabile(F), gz = g => g ? { s: g.s, t: g.t, e: g.e } : null, k = (fw * 10) % 7;
+      const mis = x.mis ? (() => { const [fw, ecc, sqm] = x.mis, nonG = MS.nonGiudicabile(F), gz = g => g ? { s: g.s, t: g.t, e: g.e } : null;
         return [{ l: 'FWHM', v: fw.toFixed(1).replace('.', ',') + '″ · ' + (fw / scala).toFixed(1).replace('.', ',') + ' px', s: nonG ? 'non giudicabile su questo setup' : MS.camp(fw / scala), gz: null },
           { l: 'Eccentricità', v: ecc.toFixed(2).replace('.', ','), s: '', gz: null },
           { l: 'Luminosità del cielo', v: 'SQM ' + sqm.toFixed(1).replace('.', ','), s: 'Bortle ' + BORTLE[c[6]] + ' a ' + c[6], gz: gz(MS.cielo(sqm, BORTLE[c[6]])) }]; })() : [];
@@ -300,7 +300,7 @@ class Component extends DCLogic {
     const SV = ((typeof location !== 'undefined' && (location.search.match(/scheda=(colonna|affiancata|carosello)/) || [])[1]) || p.scheda || 'affiancata'), VA = tel && SV !== 'colonna', VB = tel && SV === 'carosello';
     const L = tel ? { f: 'telefono', miniC: VA ? '1 / -1' : 'auto', filC: VA ? 'auto' : '1 / -1', car: VB, carD: VB ? 'flex' : 'contents', duoD: VB ? 'contents' : 'grid', carF: VB ? '0 0 86%' : '0 1 auto', carW: VB ? '86%' : 'auto', tel: true, desk: false, etich: 'Progetti · telefono', gapC: 'al-spazio-4', h2C: 'al-testo--titolo-grande', cols: 'minmax(0,1fr)', lista: !s, testa: !s, padL: 's-5', pad: 'var(--s-6)', padV: 's-7 s-6', bh: 'var(--z-44)', bCols: VA ? 'var(--z-104) minmax(0,1fr)' : 'minmax(0,1fr)', duo: 'minmax(0,1fr)', misCols: VB ? 'repeat(2,minmax(0,1fr))' : VA ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)', solCols: 'minmax(0,1fr)', bh3: 'var(--z-44)' }
       : { f: 'desktop', miniC: 'auto', filC: '1 / -1', car: false, carD: 'contents', duoD: 'grid', carF: '0 1 auto', carW: 'auto', tel: false, desk: true, etich: 'Progetti', gapC: 'al-spazio-5', h2C: 'al-testo--numero', cols: 'minmax(0,5fr) minmax(0,7fr)', lista: true, testa: true, padL: 's-6 s-5', pad: 'var(--s-6) var(--s-7)', padV: 's-7 s-7', bh: 'var(--z-40)', bCols: 'minmax(0,1fr) var(--z-200)', duo: 'minmax(0,1fr)', misCols: 'repeat(3,minmax(0,1fr))', solCols: 'var(--z-180) minmax(0,1fr)', bh3: 'var(--z-34)' };
-    const nC = PR.filter(y => y.gr === 'corso').length, nS = PR.filter(y => y.gr === 'solare').length;
+    const nC = PR.filter(y => y.gr === 'corso').length;
     const fine = stato === 'prima scansione finita' && !this.state.fineR ? { testo: IMP.length + ' oggetti già ripresi.', tutti: e => { prev(e); set({ fineR: 'tutti' }); }, dopo: e => { prev(e); set({ fineR: 'dopo' }); } } : null;
     return { fine, pronto: true, t, L, modo, accento: p.accento, setModo: m => set({ modo: m }), vuoto: !PR.length, pieno: !!PR.length, gruppi, pillole, cerca, s,
       // v56.14: l'ordine in tendina, desktop e telefono (via «⋯» e il suo foglio)

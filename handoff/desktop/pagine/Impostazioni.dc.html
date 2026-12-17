@@ -368,7 +368,7 @@ class Component extends DCLogic {
     const vC = this.props.cartelle || 'tutte raggiungibili';
     if (this.state.vC !== vC) { const cs = CART0.map((c, i) => ({ ...c, irr: vC === 'una non raggiungibile' && i === 1 })), vp = { 'contiene una già in elenco': 'Dati/Astro', 'contiene cartelle già in elenco': 'Esterno/Archivio', 'già dentro una in elenco': 'Esterno/Archivio/Deep sky/M31' }[vC], vx = vp ? { verifica: 'trovati', vPath: vp, perc: vp } : { verifica: null };
       if (this.state.vC === undefined) Object.assign(this.state, { vC, cartelle: cs, ...vx }); else setTimeout(() => this.setState({ vC, cartelle: cs, carT: null, carS: null, ...vx })); }
-    const nas = this.state.dove === 'nas', ver = this.state.verifica, pend = ['trovati', 'parziale', 'registrata'].includes(ver);
+    const nas = this.state.dove === 'nas', ver = this.state.verifica;
     const aggiungiC = e => { prev(e); this.setState(st => ({ cartelle: st.cartelle.concat([{ p: st.vPath, n: st.verifica === 'parziale' ? 'oltre 5000 file FITS' : '1240 file FITS' }]), verifica: null, perc: '' })); };
     const EC = { trovati: { s: '✓', t: 'File trovati', x: '1240 file FITS · ' + this.state.vPath, a: 'Aggiungi cartella', on: aggiungiC },
       parziale: { s: '✓', t: 'Conteggio parziale', x: 'Interrotto a 5000 file.', a: 'Aggiungi cartella', on: aggiungiC },
@@ -462,7 +462,7 @@ class Component extends DCLogic {
       l0: { d: linea('larga'), c: LC[0][0], da: LC[0][1] }, l1: { d: linea('oiii'), c: LC[1][0], da: LC[1][1] }, l2: { d: linea('stretta'), c: LC[2][0], da: LC[2][1] },
       leg: [['banda larga', 0], ['OIII', 1], ['Hα, SII, dual band', 2]].map(([n, i]) => ({ n, c: LC[i][0], st: LC[i][1] ? 'dashed' : 'solid' })) };
     // La notte del piano (v30): crepuscolo, altezza massima, pausa prima del meridiano
-    const crep = this.state.crep || IMP.get('planner.crep'), aMx = pv('altMax', IMP.get('planner.altMax')), pz0 = pv('pausa', IMP.get('planner.pausa'));
+    const crep = this.state.crep || IMP.get('planner.crep'), aMx = pv('altMax', IMP.get('planner.altMax'));
     const opt = (k, key, x, lo, hi) => { if (String(x).trim() === '') { IMP.set(key, null); return; } const n = num(x); if (n != null && n >= lo && n <= hi) IMP.set(key, n); };
     const errO = (x, lo, hi) => String(x ?? '').trim() === '' ? '' : num(x) == null || num(x) < lo || num(x) > hi ? 'Un numero da ' + lo + ' a ' + hi + '.' : '';
     const notteR = [{ l: 'Crepuscolo ammesso, banda larga', fisso: 'buio astronomico', s: 'fisso' },
