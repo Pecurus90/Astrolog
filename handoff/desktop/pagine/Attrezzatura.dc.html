@@ -545,13 +545,13 @@ function treno(T, o) {
   const NOME = { su: 'al-treno__nome al-treno__nome--su', giu: 'al-treno__nome al-treno__nome--giu' };
   const pill = (l, su) => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
     return ce('a', { key: 'l' + n + l.q.tipo, href: '#', onClick: vai || (e => e.preventDefault()), onMouseEnter: () => o.set(n), onMouseLeave: () => o.set(null), onFocus: () => o.set(n), onBlur: () => o.set(null), 'aria-label': l.q.tipo + ': ' + n + ', apri',
-      className: NOME[su ? 'su' : 'giu'], 'data-acceso': String(on), 'data-numero': String(nu), style: { left: ((l.x - vx) / W * 100) + '%' } },
+      className: NOME[su ? 'su' : 'giu'], 'data-acceso': String(on), 'data-numero': String(nu), style: { '--treno-x': ((l.x - vx) / W * 100) + '%' } },
       nu ? String(l.k) : n); };
   const riga = (arr, su) => ce('div', { className: 'al-treno__nomi' }, arr.map(l => pill(l, su)));
   const leg = nu ? ce('ul', { 'aria-label': 'Pezzi del treno', className: o.tel ? 'al-treno__legenda al-treno__legenda--due' : 'al-treno__legenda' }, lab.slice().sort((a, b) => a.k - b.k).map(l => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
     return ce('li', { key: n + l.q.tipo, className: 'al-treno__voce' }, ce('a', { href: '#', onClick: vai || (e => e.preventDefault()), className: 'al-treno__voce-tasto', 'data-acceso': String(on) },
       ce('span', { className: 'al-treno__numero' }, String(l.k)), ce('span', { className: 'al-testo--una-riga' }, n))); })) : null;
-  return ce('div', null, ce('div', { ref: o.ref, className: 'al-treno__riquadro', style: { maxWidth: Math.round((o.tel ? 300 : 400) * W / H) } }, riga(su, true), svg, riga(giu, false)), leg);
+  return ce('div', null, ce('div', { ref: o.ref, className: 'al-treno__riquadro', style: { '--treno-larghezza': Math.round((o.tel ? 300 : 400) * W / H) + 'px' } }, riga(su, true), svg, riga(giu, false)), leg);
 
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);

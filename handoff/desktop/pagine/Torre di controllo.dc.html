@@ -150,7 +150,7 @@ class Component extends DCLogic {
       ce('text', { key: 'ya', x: 2, y: 9, fontSize: 'var(--t-nota)', fill: 'var(--tenue)' }, fmt(ymax)), ce('text', { key: 'yb', x: 2, y: Hh - 18, fontSize: 'var(--t-nota)', fill: 'var(--tenue)' }, fmt(ymin))];
     const Y = (v, a, b) => 4 + (1 - (v - a) / (b - a)) * (Hh - 22);
     const ora = (k) => ce('g', { key: 'ora' + k }, ce('line', { x1: X(ORA), x2: X(ORA), y1: 0, y2: Hh - 14, stroke: 'var(--accento)', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }), ce('text', { x: X(ORA) - 3, y: 9, fontSize: 'var(--t-nota)', fill: 'var(--accento)', textAnchor: 'end' }, 'adesso'));
-    const svg = (k, kids, al) => ce('svg', { key: k, viewBox: '0 0 ' + W + ' ' + Hh, width: '100%', role: 'img', 'aria-label': al, style: { display: 'block', overflow: 'visible' } }, kids);
+    const svg = (k, kids, al) => ce('svg', { key: k, viewBox: '0 0 ' + W + ' ' + Hh, width: '100%', role: 'img', 'aria-label': al, className: 'al-torre__grafico' }, kids);
     const grafico = (q, k, fermo) => { const sm = SIM[q.n]; if (!sm) return null; const fin = stato === 'notte finita' ? sm.fine : Math.min(sm.fine, fermo ? 23.55 : ORA), pts = [];
       if (k === 'alt') { for (let h = x0; h <= x1 + 1e-6; h += 0.1) pts.push([X(h), Y(Math.max(0, altDi(sm, h)), 0, 90)]); const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
         const fat = pts.filter(p => p[0] >= X(sm.ini) && p[0] <= X(fin)), dF = fat.length ? 'M' + fat.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') : '';

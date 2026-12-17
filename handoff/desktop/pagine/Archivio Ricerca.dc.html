@@ -138,7 +138,7 @@ class Component extends DCLogic {
       for (let i = 0; i < 60; i++) { const x = i / 59;
         const v = k === 'mag' ? (x > 0.25 && x < 0.55 ? 0.15 + 0.08 * Math.abs(x - 0.36) * 8 : 0.78) : k === 'flusso' ? (x > 0.3 && x < 0.7 ? 0.68 : 0.32) : k === 'minimo' ? 0.25 + 0.6 * Math.exp(-Math.pow((x - 0.5) / 0.12, 2)) : 0.15 + 0.5 * Math.pow(Math.abs(x - 0.3), 1.2);
         const n = ((i * 37) % 11 - 5) / 220; (i % 3 ? oth : mine).push([X(x), Y(v + n)]); mod += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(v).toFixed(1); }
-      const el = ce('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': o0.curva.t, style: { display: 'block' } },
+      const el = ce('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': o0.curva.t, className: 'al-ric__curva' },
         ce('line', { x1: 30, x2: W - 10, y1: H - 22, y2: H - 22, stroke: 'var(--linea)' }), ce('line', { x1: 30, x2: 30, y1: 8, y2: H - 22, stroke: 'var(--linea)' }),
         ce('path', { d: mod, fill: 'none', stroke: 'var(--tenue)', strokeWidth: 1.5, strokeDasharray: '4 3' }),
         ...oth.map(([x, y], i) => ce('circle', { key: 'o' + i, cx: x, cy: y, r: 2.5, fill: 'var(--tenue)', opacity: 0.7 })), ...mine.map(([x, y], i) => ce('circle', { key: 'm' + i, cx: x, cy: y, r: 3.5, fill: 'var(--accento)' })),
