@@ -24,7 +24,7 @@
 </section></sc-if>
 <sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-conf__colonna-3" aria-labelledby="dc-ind" aria-disabled="{{ fz.ad }}">
 <span class="al-conf__blocco-3 al-testo al-testo--piccolo al-testo--tenue" id="dc-ind">Sezioni</span>
-<ol class="al-comune__colonna-24"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><a class="al-conf__riga-3" href="{{ i.href }}" onClick="{{ i.on }}" aria-current="{{ i.cur }}"><span class="al-conf__colonna-5"><span class="al-testo al-testo--testo al-conf__testo-1" style="--conf-font-weight:{{ i.fw }}">{{ i.n }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ i.c }}</span></span><span class="al-conf__tondo-1 al-testo al-testo--nota al-testo--forte al-testo--pieno" aria-hidden="true" data-ok="{{ i.sg.ok }}">{{ i.sg.s }}</span></a></li></sc-for></ol>
+<ol class="al-comune__colonna-24"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><a class="al-riga-elenco" href="{{ i.href }}" onClick="{{ i.on }}" aria-current="{{ i.cur }}"><b class="al-riga-elenco__numero" aria-hidden="true">{{ i.sg.s }}</b><span class="al-riga-elenco__testi"><span class="al-riga-elenco__titoli"><b class="al-riga-elenco__titolo">{{ i.n }}</b></span><span class="al-riga-elenco__info">{{ i.c }}</span></span></a></li></sc-for></ol>
 </nav></sc-if>
 </div></sc-if>
 
@@ -291,7 +291,7 @@ class Component extends DCLogic {
         const vai = j => ({ dis: j < 0 || j >= z.qs.length ? 'true' : undefined, op: j < 0 || j >= z.qs.length ? 0.4 : 1, on: e => { e.preventDefault(); if (j >= 0 && j < z.qs.length) set({ aperta: z.qs[j].q.id }); } });
         caso = { quale: 'caso ' + (k + 1) + ' di ' + z.qs.length, indietro: e => { e.preventDefault(); set({ tel: 'tipi' }); }, prima: vai(k - 1), dopo: vai(k + 1) }; } }
     const indice = SZ.map(z => ({ n: z.n, href: '#sez-' + z.k, c: z.dare ? z.dare + ' senza risposta' : z.k === 'finiti' ? z.qs[0].breve : 'tutte con risposta', cur: z.cur ? 'true' : undefined,
-      sg: z.dare ? { s: String(z.dare), ok: 'false' } : { s: '✓', ok: 'true' }, on: e => { e.preventDefault(); this.vaiSez(z.k); } }));
+      sg: { s: z.dare ? String(z.dare) : '✓' }, on: e => { e.preventDefault(); this.vaiSez(z.k); } }));
     const busy = s.fase === 'in corso', noApp = !mods || busy;
     const uT = tel && unione && s.uAp;
     const piede = vuota || !SZ.length ? null : { n: mods, l: tel ? 'da applicare' : mods === 1 ? 'modifica da applicare' : 'modifiche da applicare', unione: tel ? null : unione,
