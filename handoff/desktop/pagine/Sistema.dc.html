@@ -292,7 +292,7 @@
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--titolo-grande">19</span><span class="al-testo al-testo--nota al-testo--tenue">sab</span></span>
 <span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">Cima Ekar</b><span class="al-testo al-testo--piccolo al-testo--tenue">M 33 · NGC 891</span></span>
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">3 h 06</span><span class="al-testo al-testo--nota al-testo--tenue">209 frame</span></span>
-<span class="al-colonna al-spazio-2 al-riducibile"><dc-import name="componenti/BarraFiltri" filtri="{{ filEs }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">L · R · G · B · Filtro non indicato</span></span>
+<span class="al-colonna al-spazio-2 al-riducibile"><dc-import name="componenti/BarraFiltri" filtri="{{ filEs }}" testo="{{ filT }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></span>
 <span class="al-colonna al-colonna--a-sinistra al-spazio-2"><dc-import name="componenti/Pillola" esito="buona" fondo="carta" dimensione="minima" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,20px"></dc-import><span class="al-testo al-testo--nota al-testo--tenue">7,6 di posa su 9 ore</span></span>
 <span class="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue"><dc-import name="componenti/Luna" percento="64" crescente="{{ true }}" misura="24" modo="{{ modo }}" accento="{{ accento }}" hint-size="24px,24px"></dc-import>64%</span>
 </div>
@@ -499,7 +499,7 @@ class Component extends DCLogic {
     const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: '1.5px solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
     return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
-      esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filGr, meteoEx, segs, months, missing, legend, bandKey };
+      esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filT: 'L · R · G · B · Filtro non indicato', filGr, meteoEx, segs, months, missing, legend, bandKey };
   }
 }
 </script>
