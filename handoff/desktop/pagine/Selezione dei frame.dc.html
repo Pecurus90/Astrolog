@@ -209,7 +209,7 @@
 
 <sc-if value="{{ SB.on }}" hint-placeholder-val="{{ false }}"><div class="al-sel__riga-34" role="toolbar" aria-label="Frame selezionati">
 <b class="al-sel__testo-37 al-testo al-testo--testo al-testo--forte">{{ SB.n }}</b>
-<sc-for list="{{ SB.az }}" as="a" hint-placeholder-count="3"><button type="button" onClick="{{ a.on }}" class="{{ a.cls }}">{{ a.l }}</button></sc-for>
+<sc-for list="{{ SB.az }}" as="a" hint-placeholder-count="3"><button type="button" onClick="{{ a.on }}" class="al-bottone {{ a.cls }}">{{ a.l }}</button></sc-for>
 <button type="button" onClick="{{ SB.via }}" aria-label="Togli la selezione" class="al-bottone al-bottone--icona">×</button>
 </div></sc-if>
 
@@ -248,7 +248,7 @@
 <p class="al-testo al-testo--medio al-testo--forte">{{ FC.testo }}</p>
 <div class="al-interno al-sel__colonna-21"><sc-for list="{{ FC.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-41"><span class="al-riducibile al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--piccolo al-testo--di-fila">{{ d.n }}</span></div></sc-for></div>
 <p class="al-testo al-testo--testo">Solo i frame in «scartate».</p>
-<div class="al-finestra__gesti"><button type="button" onClick="{{ chiudiFin }}" class="al-bottone al-bottone--contorno">Annulla</button><button type="button" onClick="{{ FC.ok }}" class="{{ FC.okCls }}">{{ FC.okL }}</button></div>
+<div class="al-finestra__gesti"><button type="button" onClick="{{ chiudiFin }}" class="al-bottone al-bottone--contorno">Annulla</button><button type="button" onClick="{{ FC.ok }}" class="al-bottone {{ FC.okCls }}">{{ FC.okL }}</button></div>
 </dc-import></sc-if>
 
 </sc-if>
@@ -646,7 +646,7 @@ class Component extends DCLogic {
     if (SPO) Object.assign(ES, { spostaL: 'Spostamento in corso…', spostaNo: 'true', sposta: e => no(e), annulla: null });
     // La barra della selezione
     const selIds = V.filter(f => s.sel[f.id]).map(f => f.id), selSc = selIds.filter(k => s.scart[k]), selAlt = selIds.filter(k => !s.scart[k]), selMan = selAlt.filter(k => s.man[k]);
-    const SBb = (l, on, pieno) => ({ l, cls: 'al-bottone al-sel__sb' + (pieno ? ' al-sel__sb--acceso' : ''), on: e => { no(e); on(); } });
+    const SBb = (l, on, pieno) => ({ l, cls: 'al-sel__sb' + (pieno ? ' al-sel__sb--acceso' : ''), on: e => { no(e); on(); } });
     const SB = { on: selIds.length > 0, n: selIds.length + (selIds.length === 1 ? ' selezionato' : ' selezionati'), via: e => { no(e); set({ sel: {} }); },
       az: (selAlt.length ? [SBb('Scarta', () => { scarta(selAlt); set({ sel: {} }); }, true), SBb('Tieni', () => { tieni(selAlt); set({ sel: {} }); })] : []).concat(selMan.length ? [SBb('Torna alle soglie', () => { allaRegola(selMan); set({ sel: {} }); })] : []).concat(selSc.length ? [SBb('Riporta indietro', () => esegui('riporta', selSc))] : []) };
     // In «scartate»
@@ -661,7 +661,7 @@ class Component extends DCLogic {
       FC = { tit: tutti ? 'Eliminare ' + scF.length + ' frame per sempre?' : 'Mettere ' + scF.length + ' frame nel cestino?', segno: tutti || nNo ? '!' : '', sub: scF.length + ' frame · ' + mbA + ' · da ' + dd.length + (dd.length === 1 ? ' cartella in «scartate»' : ' cartelle in «scartate»'),
         dir: dd.map((x, j) => ({ p: x.fr[0].radice + '/scartate/' + x.fr[0].rel, n: x.n + (senzaC(x.fr[0]) ? ' · senza cestino' : ' · nel cestino') })),
         testo: tutti ? 'Niente cestino: si cancellano per sempre.' : nNo ? 'I file vanno nel cestino del computer. ' + nNo + ' su un disco senza cestino: per sempre.' : 'Vanno nel cestino.',
-        okL: tutti ? 'Elimina per sempre' : nNo ? 'Elimina · ' + nNo + ' per sempre' : 'Metti nel cestino', okCls: tutti || nNo ? 'al-bottone al-bottone--pericolo' : 'al-bottone al-bottone--pieno', ok: e => { no(e); esegui('cancella', scF.map(f => f.id)); } }; }
+        okL: tutti ? 'Elimina per sempre' : nNo ? 'Elimina · ' + nNo + ' per sempre' : 'Metti nel cestino', okCls: tutti || nNo ? 'al-bottone--pericolo' : 'al-bottone--pieno', ok: e => { no(e); esegui('cancella', scF.map(f => f.id)); } }; }
     TB.corT = TB.setups ? tSel(TB.setups) : null;
     return { pronto: true, ordT: tSel(ordO), gvI, t, modo, accento, fmt, L, anteprima: qs.get('anteprima') !== 'no', setModo: m => set({ modo: m }), telPag: 'Selezione dei frame', etichetta: 'Selezione dei frame', V: { pagina: true }, misAltO, misAltV, misAltCambia, SPO,
       partiO, partiSub, DD, CAL, rvO, h2: tel ? 'Da rivedere' : 'Frame per frame', TS: TB.righe.filter(r => r.conta !== 'spenta').map(r => ({ l: r.nome + ' ' + r.opV + ' ' + r.v + ' ' + r.u, c: r.conta })), RS, PC, TB, cfO, misO, misBO, gvO, ordO, misBV: misB || '', misBCambia: e => set({ misB: e.target.value || null, hov: null }), G, PV, PVF: !!(PV && s.fs), ES, E, SB: tel ? { on: false } : SB, SC, CN, FS, FC, chiudiFin: () => set({ fin: null }),

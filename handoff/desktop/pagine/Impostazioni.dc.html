@@ -12,7 +12,7 @@
 </helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
-<input class="al-imp__blocco-2" type="file" accept=".hrz,.txt,text/plain" ref="{{ fileRef }}" onChange="{{ onFile }}" aria-hidden="true" tabindex="-1"><input class="al-imp__blocco-2" type="file" accept=".csv,.txt,text/plain" ref="{{ fileRefP }}" onChange="{{ onFileP }}" aria-hidden="true" tabindex="-1">
+<input class="al-solo-voce" type="file" accept=".hrz,.txt,text/plain" ref="{{ fileRef }}" onChange="{{ onFile }}" aria-hidden="true" tabindex="-1"><input class="al-solo-voce" type="file" accept=".csv,.txt,text/plain" ref="{{ fileRefP }}" onChange="{{ onFileP }}" aria-hidden="true" tabindex="-1">
 <sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="{{ appSt }}" formato="desktop" pagina="Impostazioni" etichetta="Impostazioni" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
 <div class="al-comune__griglia-3">
 <sc-if value="{{ salvaErr }}" hint-placeholder-val="{{ false }}"><div class="al-imp__tutta"><dc-import name="componenti/Avviso" tipo="riga" formato="desktop" segno="!" titolo="Impostazione non salvata: AstroLog non risponde, riprova." azione="Riprova" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></div></sc-if>
@@ -71,7 +71,7 @@
 </dc-import>
 <dc-import name="componenti/Carta" formato="desktop" colonne="7" ritardo="60" padding="s-6 s-7" gap="0" modo="{{ modo }}" accento="{{ accento }}" etichetta="Il cielo del sito" hint-size="100%,560px">
 <div class="al-imp__riga-9"><span class="al-testo al-testo--titolo al-testo--forte">Il cielo del sito</span></div>
-<sc-if value="{{ cielo.prop }}" hint-placeholder-val="{{ false }}"><div class="al-imp__pannello al-interno al-testo al-testo--testo"><span class="al-imp__sel-come al-testo al-testo--testo"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" segno="?" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>{{ cielo.prop.t }}</span></span><span class="al-riga al-a-capo al-spazio-3"><sc-for list="{{ cielo.prop.gesti }}" as="g" hint-placeholder-count="2"><a href="#" onClick="{{ g.on }}" class="{{ g.cls }}">{{ g.l }}</a></sc-for></span></div></sc-if>
+<sc-if value="{{ cielo.prop }}" hint-placeholder-val="{{ false }}"><div class="al-imp__pannello al-interno al-testo al-testo--testo"><span class="al-imp__sel-come al-testo al-testo--testo"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" segno="?" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>{{ cielo.prop.t }}</span></span><span class="al-riga al-a-capo al-spazio-3"><sc-for list="{{ cielo.prop.gesti }}" as="g" hint-placeholder-count="2"><a href="#" onClick="{{ g.on }}" class="al-bottone {{ g.cls }}">{{ g.l }}</a></sc-for></span></div></sc-if>
 <sc-if value="{{ cielo.esito }}" hint-placeholder-val="{{ false }}"><span class="al-imp__cielo-esito al-testo al-testo--piccolo al-testo--forte" role="status">✓ {{ cielo.esito }}</span></sc-if>
 <div class="al-imp__cielo-riga al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">Ora</span><span class="al-testo al-testo--grande al-testo--forte">{{ cielo.v }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ cielo.da }}</span></div>
 <div class="al-imp__cielo-riga al-separato al-separato--riga"><span class="al-testo al-testo--testo al-testo--tenue">Da dove viene</span>
@@ -326,9 +326,9 @@ class Component extends DCLogic {
       bortle: [bNome(sito.bortle), 'scritto a mano'], sqm: sqOk ? [bNome(bDi(sq)), 'SQM ' + AL.virg(sq, 2) + ' scritto a mano'] : ['nessuno', 'SQM da scrivere'],
       mappa: mapK ? [bNome(4), 'SQM 21,3 dalla mappa del servizio del cielo'] : ['nessuno', 'dalla mappa: manca la chiave'], vuoto: ['nessuno', 'lasciato vuoto'] }[via];
     const prop = misOk && via !== 'misura' && !sito.lasciato && curB !== mis.b ? { t: 'Le misure di ' + sito.nome + ' dicono ' + bNome(mis.b) + ' (SQM ' + mis.sqm + ', ' + mis.notti + ' notti in ' + nM + ' mesi). ' + (curB ? 'Nel sito c\u0027è Bortle ' + curB + '.' : 'Il sito non ha un cielo.'),
-      gesti: [{ l: 'Usa Bortle ' + mis.b, cls: 'al-bottone al-bottone--pieno', on: e => { prev(e); setSito({ via: 'misura', esito: 'Bortle ' + mis.b + ' nel sito, dalle misure.' }); } },
-        curB ? { l: 'Lascia Bortle ' + curB, cls: 'al-bottone al-bottone--contorno', on: e => { prev(e); setSito({ lasciato: true, esito: 'Resta Bortle ' + curB + '.' }); } }
-          : { l: 'Lascia vuoto', cls: 'al-bottone al-bottone--contorno', on: e => { prev(e); setSito({ lasciato: true, esito: 'Il sito resta senza cielo.' }); } }] } : null;
+      gesti: [{ l: 'Usa Bortle ' + mis.b, cls: 'al-bottone--pieno', on: e => { prev(e); setSito({ via: 'misura', esito: 'Bortle ' + mis.b + ' nel sito, dalle misure.' }); } },
+        curB ? { l: 'Lascia Bortle ' + curB, cls: 'al-bottone--contorno', on: e => { prev(e); setSito({ lasciato: true, esito: 'Resta Bortle ' + curB + '.' }); } }
+          : { l: 'Lascia vuoto', cls: 'al-bottone--contorno', on: e => { prev(e); setSito({ lasciato: true, esito: 'Il sito resta senza cielo.' }); } }] } : null;
     const cielo = { v: CV[0], da: CV[1], prop, esito: sito.esito || '',
       vie: [['misura', 'Dalle misure'], ['bortle', 'Bortle a mano'], ['sqm', 'SQM a mano'], ['mappa', 'Dalla mappa']].map(([k, l]) => pill(via === k, () => setSito({ via: k, esito: null, bortle: sito.bortle || 4 }), l)),
       vuota: via !== 'vuoto' ? e => { prev(e); setSito({ via: 'vuoto', esito: null }); } : null,

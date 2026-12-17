@@ -86,7 +86,7 @@
 </div>
 
 <div class="al-riga al-riga--estesa al-a-capo al-spazio-3">
-<sc-if value="{{ sch.pian }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--pieno" onClick="{{ sch.pian.on }}">{{ sch.pian.l }}</button></sc-if><sc-if value="{{ sch.soloVola }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ sch.volaCls }}" onClick="{{ sch.vola }}">{{ sch.volaL }}</button></sc-if>
+<sc-if value="{{ sch.pian }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--pieno" onClick="{{ sch.pian.on }}">{{ sch.pian.l }}</button></sc-if><sc-if value="{{ sch.soloVola }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone {{ sch.volaCls }}" onClick="{{ sch.vola }}">{{ sch.volaL }}</button></sc-if>
 <sc-for list="{{ sch.link }}" as="a" hint-placeholder-count="1"><a class="al-bottone al-bottone--tenue" href="{{ a.href }}">{{ a.l }} ↗</a></sc-for>
 </div>
 </aside></sc-if></sc-if>
@@ -596,7 +596,7 @@ class Component extends DCLogic {
         link: [arch ? { l: 'Archivio', href: 'Archivio.dc.html' } : null, null].filter(Boolean),
         volaL: 'Vola fin lì', vola: () => this.vai(s.sel, null, false), chiudi: () => this.setState({ sel: null }) };
       sch.pian = so.cls != null ? { l: 'Pianifica', on: () => this.pianifica(s.sel) } : null; sch.soloVola = !sch.pian;
-      sch.volaCls = 'al-bottone al-bottone--' + (sch.pian ? 'tenue' : 'pieno') + ''; sch.volaClsTel = 'al-bottone al-bottone--' + (sch.pian ? 'tenue' : 'pieno');
+      sch.volaCls = 'al-bottone--' + (sch.pian ? 'tenue' : 'pieno'); sch.volaClsTel = 'al-bottone al-bottone--' + (sch.pian ? 'tenue' : 'pieno');
     }
     const avviso = s.avviso ? { ...s.avviso, chiudi: () => this.setState({ avviso: null }),
       vaiOra: () => { const { id, t: x } = s.avviso; ferma(); this.setState({ t: x, avviso: null, gira: false }, () => { this.motore && this.motore.set({ t: x }); this.vai(id); }); },

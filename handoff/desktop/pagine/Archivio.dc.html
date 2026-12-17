@@ -54,7 +54,7 @@
 </span>
 </a>
 <sc-if value="{{ o.pj }}" hint-placeholder-val="{{ false }}"><a href="{{ o.pj.href }}" target="_top" aria-label="{{ o.pj.aria }}" class="al-bottone al-bottone--tenue {{ L.pjCl }} al-arch__progetto al-arch__progetto--foto al-testo al-testo--nota"><span aria-hidden="true">✓</span><span class="al-arch__progetto-nome">{{ o.pj.t }}</span><span class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{{ o.pj.s }}</span><span aria-hidden="true" class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">↗</span></a></sc-if>
-<div class="al-arch__foto-tasti al-arch__blocco-1" style="--arch-grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-cella"><label title="{{ q.tit }}" class="al-arch__foto-tasto"><input type="file" accept="image/*" onChange="{{ q.foto }}" aria-label="{{ q.aria }}" class="al-arch__foto-file"></input><svg class="al-icona" aria-hidden="true"><sc-if value="{{ q.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ q.ic }}"></use></sc-if></svg></label></span></sc-for></div>
+<div class="al-arch__foto-tasti al-arch__blocco-1" style="--arch-grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-cella"><label title="{{ q.tit }}" class="al-arch__foto-tasto"><input type="file" accept="image/*" onChange="{{ q.foto }}" aria-label="{{ q.aria }}" class="al-solo-voce"></input><svg class="al-icona" aria-hidden="true"><sc-if value="{{ q.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ q.ic }}"></use></sc-if></svg></label></span></sc-for></div>
 </div>
 </dc-import></sc-for></div></sc-if>
 
