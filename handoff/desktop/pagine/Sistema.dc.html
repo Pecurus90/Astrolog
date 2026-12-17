@@ -25,7 +25,7 @@
 <div class="al-sis__colonna-4">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-testo al-testo--piccolo al-testo--tenue">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
 <div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
-<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" data-scelto="{{ c.sc }}"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
+<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" data-scelto="{{ c.sc }}"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-testo al-testo--tenue">{{ c.a }}</span></span></sc-for>
 <sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-4" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
 </div></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
@@ -35,19 +35,19 @@
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
-<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-comune__testo-7">{{ i.h }}</span></span></sc-for></div></div></sc-for>
+<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
-<div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-sis__pillola-2">{{ cMinL }}</span></div>
+<div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-pillola al-pillola--buona al-pillola--piccola">{{ cMinL }}</span></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
-<div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-separato--riga al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-comune__testo-7">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
+<div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-separato--riga al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-testo al-testo--tenue">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
 </div>
 </div>
 
 <div class="al-sis__griglia-2">
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Testi · scala unica</span><span class="al-testo al-testo--nota al-testo--tenue">Ogni testo prende al-testo + una dimensione; peso --forte/--leggero/--normale, tono --tenue/--pieno, riga --compatto/--una-riga/--di-fila. Nessun font-size fuori da questa scala.</span>
-<sc-for list="{{ type }}" as="y" hint-placeholder-count="8"><div class="al-sis__griglia-4 al-separato"><span class="al-sis__blocco-6 {{ y.cls }}">{{ y.ex }}</span><span class="al-colonna al-testo al-testo--nota"><b class="al-testo al-testo--forte">{{ y.n }}</b><span class="al-comune__testo-7">{{ y.spec }}</span></span></div></sc-for>
+<sc-for list="{{ type }}" as="y" hint-placeholder-count="8"><div class="al-sis__griglia-4 al-separato"><span class="al-sis__blocco-6 {{ y.cls }}">{{ y.ex }}</span><span class="al-colonna al-testo al-testo--nota"><b class="al-testo al-testo--forte">{{ y.n }}</b><span class="al-testo al-testo--tenue">{{ y.spec }}</span></span></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Misure</span>
@@ -107,14 +107,14 @@
 <dc-import name="componenti/Carta" tono="protagonista" padding="s-6" gap="s-4" anello="linea" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-pannello__testa"><span class="al-testo al-testo--grande al-testo--forte">Titolo della carta</span><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Apri">↗</a></span>
 <span class="al-colonna"><span class="al-comune__testo-47">Ore di posa stanotte</span><span class="al-testo al-testo--numero-enorme">5,4 ore</span></span>
-<div class="al-sis__riga-10 al-interno al-testo al-testo--piccolo"><span>carta interna</span><span class="al-comune__testo-7">carta2 · angoli 16–22</span></div>
+<div class="al-sis__riga-10 al-interno al-testo al-testo--piccolo"><span>carta interna</span><span class="al-testo al-testo--tenue">carta2 · angoli 16–22</span></div>
 </dc-import>
 </div>
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Pillola di verdetto<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Pillola</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sempre segno + parola + colore. Il colore non dipende dall'accento. "?" quando il dato manca.</span></span>
 <div class="al-colonna al-spazio-3"><sc-for list="{{ pillRows }}" as="pr" hint-placeholder-count="4"><div class="al-riga al-a-capo al-spazio-3"><span class="al-sis__blocco-12 al-testo al-testo--nota al-testo--tenue">{{ pr.d }}</span><sc-for list="{{ pr.items }}" as="e" hint-placeholder-count="5"><dc-import name="componenti/Pillola" esito="{{ e.e }}" testo="{{ e.l }}" dimensione="{{ pr.d }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></sc-for></div></sc-for></div>
-<div class="al-riga al-a-capo al-spazio-3"><span class="al-sis__pillola-4">✓ notte buona</span><span class="al-testo al-testo--nota al-testo--tenue">accanto al numero protagonista prende l'accento</span></div>
+<div class="al-riga al-a-capo al-spazio-3"><span class="al-pillola al-pillola--buona">✓ notte buona</span><span class="al-testo al-testo--nota al-testo--tenue">accanto al numero protagonista prende l'accento</span></div>
 </div>
 
 <div class="al-sis__colonna-8">
@@ -226,7 +226,7 @@
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Legenda e grafici</b><span class="al-testo al-testo--piccolo al-testo--tenue">Legenda a pillole con punto, nome in neretto e nota. Linee: 1,75 la principale con alone e area sfumata, 1,25 le altre, tratteggio per la Luna. Marcatore: punto bianco con anello e alone.</span></span>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-sis__blocco-4" style="--sis-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-7">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-sis__blocco-4" style="--sis-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-testo al-testo--tenue">{{ l.note }}</span></span></sc-for></div>
 <div class="al-riga al-a-capo al-spazio-5 al-testo al-testo--nota al-testo--tenue">
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-14"></i>principale</span>
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-15"></i>altre</span>

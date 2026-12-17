@@ -37,7 +37,7 @@
 </div>
 <sc-if value="{{ DD.on }}" hint-placeholder-val="{{ true }}"><div class="al-sel__colonna-5">
 <span class="al-testo al-testo--piccolo al-testo--tenue">Progetto</span>
-<a href="#" onClick="{{ DD.apri }}" aria-haspopup="listbox" aria-expanded="{{ DD.esp }}" class="al-tendina al-sel__riga-2"><span class="al-sel__blocco-2">{{ DD.val }}</span><span class="al-comune__testo-7" aria-hidden="true">▾</span></a>
+<a href="#" onClick="{{ DD.apri }}" aria-haspopup="listbox" aria-expanded="{{ DD.esp }}" class="al-tendina al-sel__riga-2"><span class="al-sel__blocco-2">{{ DD.val }}</span><span class="al-testo al-testo--tenue" aria-hidden="true">▾</span></a>
 <sc-if value="{{ DD.aperto }}" hint-placeholder-val="{{ false }}"><div class="al-sel__strato-1" onClick="{{ DD.chiudi }}"></div>
 <div class="al-sel__strato-2">
 <input value="{{ DD.q }}" onInput="{{ DD.cerca }}" onKeyDown="{{ DD.tasti }}" role="combobox" aria-expanded="true" aria-controls="sel-lista" aria-autocomplete="list" aria-label="Cerca un progetto" placeholder="Cerca un progetto" class="al-campo al-campo--piena">

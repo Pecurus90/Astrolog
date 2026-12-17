@@ -38,6 +38,7 @@ STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
 WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?!0px)\d+(?:\.\d+)?px\b")
 # a colour function left open with no number written: data gives every channel
 BUILT_COLOUR = re.compile(r"\s*(?:rgba?|hsla?)\((?:[^()\d]|var\([^)\d]*\))*")
+DATA_CHANNEL = re.compile(r"var\(--[\w-]+, revert-layer\)")
 BECOMES = re.compile(r"(\bdiventano\b|\bdiventa\b|\u2192)")
 # an observer's margin takes pixels or percent only, never a token
 ROOT_MARGIN = re.compile(r"rootMargin\s*:\s*$")
@@ -217,13 +218,19 @@ def catalogue_changes(rows: list[dict]) -> dict[str, str]:
     return replaced_by
 
 
+def _draws(declaration: str) -> bool:
+    name, _, value = declaration.partition(":")
+    # a channel from the data (`var(--x, revert-layer)`) draws nothing of its own
+    return name.startswith(VISUAL) and not DATA_CHANNEL.fullmatch(value.strip())
+
+
 def drawn_classes(sheet_text: str) -> set[str]:
     """Page classes whose rules still draw a look: colour, border, shadow, type."""
     drawn = set()
     for rule in desktop("sheet", sheet_text):
         if "@layer telefono" in rule.name:
             continue  # the phone is redrawn later (Marco 14/12)
-        if any(d.split(":", 1)[0].startswith(VISUAL) for d in rule.declarations):
+        if any(_draws(d) for d in rule.declarations):
             drawn |= set(PAGE_CLASS.findall(rule.name.split(" @")[0]))
     return drawn
 

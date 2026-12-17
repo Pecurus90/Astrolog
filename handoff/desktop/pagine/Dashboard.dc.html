@@ -46,7 +46,7 @@
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">La Luna stanotte</span><span class="al-testo al-testo--titolo al-testo--forte">Gibbosa calante</span><span class="al-testo al-testo--testo al-testo--tenue">{{ lunaT }}</span></div>
 <div class="al-colonna al-colonna--a-destra al-spazio-3"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" onClick="{{ lunaDet.apri }}" aria-expanded="{{ lunaDet.on }}" aria-label="La Luna in dettaglio">↗</a><span class="al-testo al-testo--numero">62%</span></div>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ moonPills }}" as="mp" hint-placeholder-count="4"><span class="al-dash__pillola-3 al-testo al-testo--nota">{{ mp }}</span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ moonPills }}" as="mp" hint-placeholder-count="4"><span class="al-pillola al-pillola--neutra al-pillola--piccola">{{ mp }}</span></sc-for></div>
 <div class="al-dash__griglia-3"><sc-for list="{{ ripLati }}" as="r" hint-placeholder-count="2"><span class="al-dash__colonna-7 al-interno"><dc-import name="componenti/Ripresa" tipo="{{ r.tipo }}" testo="{{ r.n }}" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,16px"></dc-import><b class="al-testo al-testo--grande">{{ r.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span></span></sc-for></div>
 <sc-if value="{{ lunaDet.on }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-8 al-interno" role="region" aria-label="La Luna, in dettaglio"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">La Luna, in dettaglio</b><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" onClick="{{ lunaDet.chiudi }}" aria-label="Chiudi il dettaglio"><svg class="al-icona" aria-hidden="true"><use href="#ico-croce"></use></svg></a></span><div class="al-comune__griglia-4"><sc-for list="{{ lunaDet.v }}" as="v" hint-placeholder-count="3"><span class="al-colonna al-spazio-1 al-riducibile"><span class="al-testo al-testo--nota al-testo--tenue">{{ v.l }}</span><b class="al-testo al-testo--medio al-testo--forte">{{ v.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ v.s }}</span></span></sc-for></div><span class="al-testo al-testo--nota al-testo--tenue">{{ lunaDet.legenda }}</span></div></sc-if>
 <sc-if value="{{ calNav.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CalendarioNotti" tipo="luna" anno="2026" mese="{{ calNav.m }}" giorni="{{ calNav.giorni }}" buone="{{ calNav.buone }}" gradini="{{ calNav.gradini }}" nuova="{{ calNav.nuova }}" piena="{{ calNav.piena }}" on-prima="{{ calNav.prev }}" on-dopo="{{ calNav.next }}" prima-no="{{ calNav.primaNo }}" dopo-no="{{ calNav.dopoNo }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px"></dc-import></sc-if><sc-if value="{{ calNav.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="{{ fmtL }}" segno="?" titolo="Il calendario della Luna arriva dopo il primo avvio." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></sc-if>
@@ -58,11 +58,11 @@
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">Il Sole oggi</span><span class="al-testo al-testo--titolo al-testo--forte">Attività moderata</span><span class="al-testo al-testo--testo al-testo--tenue">tramonta 19:11 · sorge domani 07:26</span></div>
 <div class="al-colonna al-colonna--a-destra al-spazio-3"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Meteo.dc.html" aria-label="Il Sole nel Meteo" title="Meteo">↗</a><span class="al-riga al-riga--base al-spazio-2"><span class="al-testo al-testo--numero">112</span><span class="al-testo al-testo--nota al-testo--tenue">macchie</span></span></div>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ sunPills }}" as="sp" hint-placeholder-count="3"><span class="al-dash__pillola-3 al-testo al-testo--nota">{{ sp }}</span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ sunPills }}" as="sp" hint-placeholder-count="3"><span class="al-pillola al-pillola--neutra al-pillola--piccola">{{ sp }}</span></sc-for></div>
 <div class="al-dash__colonna-9 al-interno">
 <div class="al-pannello__testa"><b class="al-testo al-testo--testo al-testo--forte">Riprendere il Sole · domani</b><span class="al-dash__pillola-4">migliore 08:30–10:30</span></div>
 {{ sunChart }}
-<div class="al-colonna al-spazio-1 al-testo al-testo--nota"><sc-for list="{{ regions }}" as="rg" hint-placeholder-count="3"><span class="al-riga al-riga--estesa al-spazio-3"><b class="al-dash__blocco-6 al-testo al-testo--forte">{{ rg.n }}</b><span class="al-comune__testo-7">{{ rg.d }}</span></span></sc-for></div>
+<div class="al-colonna al-spazio-1 al-testo al-testo--nota"><sc-for list="{{ regions }}" as="rg" hint-placeholder-count="3"><span class="al-riga al-riga--estesa al-spazio-3"><b class="al-dash__blocco-6 al-testo al-testo--forte">{{ rg.n }}</b><span class="al-testo al-testo--tenue">{{ rg.d }}</span></span></sc-for></div>
 </div>
 <div class="al-dash__colonna-9 al-interno">
 <div class="al-pannello__testa"><b class="al-testo al-testo--testo al-testo--forte">Effetti sulla notte</b><dc-import name="componenti/Pillola" esito="buona" testo="Kp 3 · quieto" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,22px"></dc-import></div>
@@ -92,11 +92,11 @@
 <sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13 al-dash__blocco-7" style="--dash-grid-column:{{ S.pcSpan }}">
 <dc-import name="componenti/Carta" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Per cominciare</span>
-<sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><div class="al-dash__griglia-8 al-dash__passo" data-primo="{{ ps.primo }}">
-<span class="al-dash__tondo-9 al-testo al-testo--medio al-testo--forte">{{ ps.n }}</span>
+<ol class="al-passi"><sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><li class="al-passi__passo al-dash__griglia-8" aria-current="{{ ps.ora }}">
+<span class="{{ ps.segno }}" aria-hidden="true">{{ ps.n }}</span>
 <span class="al-colonna al-spazio-2 al-riducibile"><b class="al-testo al-testo--forte">{{ ps.titolo }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ps.testo }}</span><sc-if value="{{ ps.barra }}" hint-placeholder-val="{{ false }}"><span class="al-dash__colonna-14"><span class="al-comune__riga-44" role="progressbar" aria-label="Prima scansione" aria-valuenow="19" aria-valuemin="0" aria-valuemax="100"><span class="al-dash__pillola-5"></span></span><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ ps.righe }}" as="r" hint-placeholder-count="3"><span class="al-dash__pillola-6 al-testo al-testo--nota">{{ r }}</span></sc-for></span></span></sc-if></span>
 <sc-if value="{{ ps.azione }}" hint-placeholder-val="{{ false }}"><a class="al-bottone {{ ps.aCls }}" href="{{ ps.href }}">{{ ps.azione }}</a></sc-if>
-</div></sc-for>
+</li></sc-for></ol>
 </dc-import>
 <dc-import name="componenti/Carta" padding="s-6 s-7" gap="s-5" flex="1" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-comune__riga-27"><span class="al-testo al-testo--titolo al-testo--forte">Il 2026</span><span class="al-testo al-testo--piccolo al-testo--tenue">si riempie dopo la prima scansione</span></div>
@@ -125,7 +125,7 @@
 <sc-if value="{{ anno.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="360" padding="s-6 s-7" griglia="var(--z-260) minmax(0,1fr)" gap="s-7" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-colonna al-spazio-4">
 <span class="al-testo al-testo--titolo al-testo--forte">Il 2026, fino a oggi</span>
-<span class="al-colonna"><span class="al-testo al-testo--numero-enorme">{{ anno.tot }}</span><span class="al-comune__testo-7">{{ anno.notti }}</span></span>
+<span class="al-colonna"><span class="al-testo al-testo--numero-enorme">{{ anno.tot }}</span><span class="al-testo al-testo--tenue">{{ anno.notti }}</span></span>
 <div class="al-dash__griglia-12"><span class="al-dash__riquadro-1 al-interno"><b class="al-testo al-testo--grande al-testo--forte">{{ anno.media }}</b><br><span class="al-testo al-testo--nota al-testo--tenue">a notte, in media</span></span><span class="al-dash__riquadro-1 al-interno"><b class="al-testo al-testo--grande al-testo--forte">{{ anno.mese }}</b><br><span class="al-testo al-testo--nota al-testo--tenue">notti al mese</span></span></div>
 <a class="al-bottone al-bottone--tenue al-bottone--icona al-dash__blocco-11" href="Statistiche.dc.html" aria-label="Apri Statistiche" title="Statistiche">↗</a>
 </div>
@@ -141,7 +141,7 @@
 <div class="al-colonna al-spazio-3"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><span class="al-dash__griglia-15 al-testo al-testo--testo"><i class="al-dash__tondo-12 al-dash__blocco-12" style="--dash-background:{{ f.c }};--dash-border:{{ f.bd }}"></i><span><b class="al-testo al-testo--forte">{{ f.n }}</b> <span class="al-testo al-testo--nota al-testo--tenue">{{ f.h }}</span></span><b class="al-testo al-testo--forte">{{ f.p }}</b></span></sc-for></div>
 </div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ anno.nota }}</span></sc-if>
-<sc-if value="{{ anno.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-comune__testo-7">Nessuna posa nel 2026, per ora.</span></sc-if>
+<sc-if value="{{ anno.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--tenue">Nessuna posa nel 2026, per ora.</span></sc-if>
 </dc-import></sc-if></sc-if>
 
 </div></sc-if>
@@ -463,8 +463,8 @@ class Component extends DCLogic {
     const monthsEmpty = ML.map((l, i) => ({ l, c: MC[i] }));
     // Primi passi: senza sito, prima volta (sito gia' scelto), prima scansione al lavoro
     // v55.4: l'azione del passo e' il bottone comune: pieno il primo passo, a contorno il secondo
-    const P1 = { href: '#', aCls: 'al-bottone--pieno', primo: 'true' };
-    const P2 = { href: 'Planner.dc.html', aCls: 'al-bottone--contorno', primo: 'false' };
+    const P1 = { href: '#', aCls: 'al-bottone--pieno', ora: 'step', segno: 'al-segno al-segno--neutra al-segno--anello' };
+    const P2 = { href: 'Planner.dc.html', aCls: 'al-bottone--contorno', ora: 'false', segno: 'al-segno al-segno--neutra' };
     const passi = stato === 'senza sito' ? [
         { ...P1, n: '1', titolo: 'Scegli il sito', testo: 'Il sito di osservazione: buio, Luna, meteo e pianeti si calcolano da lì.', azione: 'Scegli il sito' },
         { ...P2, n: '2', titolo: 'Scegli la cartella delle riprese', testo: 'Notti, frame e filtri dai tuoi file.', azione: 'Scegli la cartella' } ]

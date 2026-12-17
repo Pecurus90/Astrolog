@@ -57,7 +57,7 @@
 <sc-if value="{{ Q.cielo }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ sch }}" hint-placeholder-val="{{ false }}"><aside class="al-pannello al-pannello--sopra al-plan__strato-7 al-plan__blocco-11" aria-label="{{ sch.aria }}" style="--plan-right:{{ disp.schR }}">
 <div class="al-riga al-riga--in-alto al-spazio-4">
 <div class="al-colonna al-spazio-2 al-flessibile al-riducibile">
-<span class="al-legenda__voce al-riga al-spazio-3 al-testo al-testo--nota al-testo--tenue"><i class="al-legenda__pallino al-plan__blocco-12" aria-hidden="true" style="--plan-background:{{ sch.colore }}"></i>{{ sch.tipo }}</span>
+<span class="al-legenda__voce al-riga al-spazio-3 al-testo al-testo--nota al-testo--tenue"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ sch.colore }}"></i>{{ sch.tipo }}</span>
 <b class="al-testo al-testo--titolo-grande al-testo--normale">{{ sch.titolo }}</b>
 <sc-if value="{{ sch.nome }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--testo">{{ sch.nome }}</span></sc-if>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ sch.dati }}</span>
@@ -83,7 +83,7 @@
 </svg>
 <div class="al-comune__blocco-12 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ sch.curva.ore }}" as="h" hint-placeholder-count="4"><span class="al-comune__strato-3 al-plan__blocco-6" style="--plan-left:{{ h.x }}">{{ h.l }}</span></sc-for></div>
 </div>
-<sc-for list="{{ sch.righe }}" as="r" hint-placeholder-count="2"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"><span class="al-comune__testo-7">{{ r.l }}</span><span class="al-comune__testo-34">{{ r.v }}</span></span></sc-for>
+<sc-for list="{{ sch.righe }}" as="r" hint-placeholder-count="2"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"><span class="al-testo al-testo--tenue">{{ r.l }}</span><span class="al-comune__testo-34">{{ r.v }}</span></span></sc-for>
 </div>
 
 <div class="al-riga al-riga--estesa al-a-capo al-spazio-3">
@@ -94,7 +94,7 @@
 
 
 <sc-if value="{{ Q.cielo }}" hint-placeholder-val="{{ true }}"><div class="al-plan__strato-10 al-plan__blocco-13" style="--plan-bottom:{{ disp.legB }};--plan-max-width:{{ disp.legW }}"><div class="al-plan__riga-20 al-testo al-testo--nota al-testo--pieno">
-<sc-if value="{{ leg.tipi }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ leg.tipi }}" as="k" hint-placeholder-count="6"><span class="al-legenda__voce"><i class="al-legenda__pallino al-plan__blocco-12" aria-hidden="true" style="--plan-background:{{ k.c }}"></i>{{ k.l }}</span></sc-for></sc-if>
+<sc-if value="{{ leg.tipi }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ leg.tipi }}" as="k" hint-placeholder-count="6"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ k.c }}"></i>{{ k.l }}</span></sc-for></sc-if>
 <sc-if value="{{ imgStato }}" hint-placeholder-val="{{ false }}"><span class="al-legenda__voce" role="status">{{ imgStato }}</span></sc-if>
 <sc-if value="{{ leg.calore }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3"><span>{{ leg.calore.min }}</span><i class="al-plan__tondo-6 al-plan__blocco-12" aria-hidden="true" style="--plan-background:{{ leg.calore.grad }}"></i><span>{{ leg.calore.max }}</span><span class="al-testo--su-cielo-tenue">ore di posa</span></span></sc-if>
 </div>

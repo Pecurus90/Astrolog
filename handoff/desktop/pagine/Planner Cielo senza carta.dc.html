@@ -31,7 +31,7 @@
 <section class="al-plan__colonna-75" aria-label="L'oggetto scelto">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--nota al-testo--tenue">Stanotte, da Cima Ekar</span><b class="al-testo al-testo--titolo al-testo--forte">{{ ogg.n }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ogg.sub }}</span></span>
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><b class="al-testo al-testo--numero">{{ ogg.alt }}</b><span class="al-testo al-testo--testo">{{ ogg.altL }}</span></span>
-<dl class="al-plan__griglia-22 al-testo al-testo--testo"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-comune__testo-7">{{ r.k }}</dt><dd class="al-plan__testo-147" data-incerto="{{ r.inc }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>
+<dl class="al-plan__griglia-22 al-testo al-testo--testo"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-testo al-testo--tenue">{{ r.k }}</dt><dd class="al-plan__testo-147" data-incerto="{{ r.inc }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>
 <a href="Planner.dc.html?stato=senza%20carta" class="al-bottone al-bottone--pieno al-plan__testo-149">Pianifica</a>
 <span class="al-testo al-testo--nota al-testo--tenue">Pianifica apre il piano con lo schema alla scala vera al posto dell’immagine, come nel Cielo profondo senza carta.</span>
 </section>

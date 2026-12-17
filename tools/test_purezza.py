@@ -181,6 +181,7 @@ def test_a_root_margin_is_no_written_style():
 
 def test_page_classes_drawing_a_look_are_those_with_visual_declarations():
     sheet = ".al-p__a { margin: 0 } .al-p__b, .x .al-p__c { background: red } .al-p__d { gap: 0 }"
+    sheet += " .al-p__e { background: var(--p-background, revert-layer); }"
     assert purezza_tavole.drawn_classes(sheet) == {"al-p__b", "al-p__c"}
 
 
