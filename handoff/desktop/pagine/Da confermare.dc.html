@@ -90,7 +90,7 @@
 
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ true }}"><div class="al-conf__riga-17" role="region" aria-label="Le modifiche da applicare" data-unione="{{ piede.uA }}">
 <p class="al-conf__riga-18" aria-live="polite"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--titolo-grande" data-an="piede">{{ piede.n }}</span><span class="al-testo al-testo--testo al-testo--di-fila">{{ piede.l }}</span></p>
-<sc-if value="{{ piede.uBtn }}" hint-placeholder-val="{{ false }}"><a class="al-conf__tondo-3" href="#" role="button" aria-expanded="{{ piede.uBtn.exp }}" aria-label="Include un'unione di strumenti: mostra l'avviso" onClick="{{ piede.uBtn.on }}"><span class="al-conf__tondo-4" aria-hidden="true">!</span></a></sc-if>
+<sc-if value="{{ piede.uBtn }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" role="button" aria-expanded="{{ piede.uBtn.exp }}" aria-label="Include un'unione di strumenti: mostra l'avviso" onClick="{{ piede.uBtn.on }}"><span class="al-segno al-segno--avviso" aria-hidden="true">!</span></a></sc-if>
 <sc-if value="{{ piede.unione }}" hint-placeholder-val="{{ false }}"><span class="al-conf__riga-19 al-testo al-testo--testo"><span class="al-conf__tondo-5" aria-hidden="true">!</span><span><b class="al-testo al-testo--forte">Include un'unione di strumenti:</b> non è reversibile.</span></span></sc-if>
 <span class="al-conf__blocco-17"></span>
 <a class="al-conf__riga-20" href="#" role="button" aria-disabled="{{ piede.b.dis }}" aria-busy="{{ piede.b.busy }}" onClick="{{ piede.b.on }}" data-vuoto="{{ piede.b.vuoto }}"><sc-if value="{{ piede.b.busy }}" hint-placeholder-val="{{ false }}"><span class="al-comune__tondo-5" aria-hidden="true"></span></sc-if>{{ piede.b.l }}</a>

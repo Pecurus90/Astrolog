@@ -21,9 +21,9 @@
 <div class="al-riga al-riga--in-basso al-tra al-spazio-6">
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-testo al-testo--titolo-grande al-testo--forte">Le prossime notti</span><sc-if value="{{ head.arrivo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ head.arrivo }}</span></sc-if></div>
 <div class="al-riga al-spazio-3 al-fisso">
-<span class="al-meteo__riga-18 al-riga al-spazio-3"><sc-if value="{{ head.model }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-34" data-menu="1"><a class="al-meteo__riga-20" onClick="{{ mmenuToggle }}" aria-haspopup="menu" aria-expanded="{{ mmenu }}" aria-label="Modello: {{ modelL }}"><span class="al-meteo__riga-21 al-testo al-testo--nota al-testo--forte">{{ modelL }}<span class="al-testo al-testo--nota" aria-hidden="true">▾</span></span></a>
-<sc-if value="{{ mmenu }}" hint-placeholder-val="{{ false }}"><div class="al-meteo__strato-3" role="menu"><sc-for list="{{ models }}" as="o" hint-placeholder-count="4"><a class="al-meteo__riga-22" role="menuitemradio" aria-checked="{{ o.sel }}" onClick="{{ o.onTel }}"><span class="al-colonna"><span class="al-testo al-testo--testo al-testo--forte">{{ o.l }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ o.d }}</span></span><span>{{ o.check }}</span></a></sc-for></div></sc-if></span></sc-if>
-<sc-if value="{{ head.agg }}" hint-placeholder-val="{{ true }}"><a class="al-meteo__centro-1" href="#" aria-label="Aggiorna la previsione" title="Aggiorna"><span class="al-meteo__tondo-2 al-testo al-testo--medio" aria-hidden="true">↻</span></a></sc-if></span>
+<span class="al-meteo__riga-18 al-riga al-spazio-3"><sc-if value="{{ head.model }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-34" data-menu="1"><a class="al-bottone al-bottone--tenue" href="#" onClick="{{ mmenuToggle }}" aria-expanded="{{ mmenu }}" aria-label="Modello: {{ modelL }}">{{ modelL }}<svg class="al-icona al-icona--piccola" aria-hidden="true"><use href="#ico-giu"></use></svg></a>
+<sc-if value="{{ mmenu }}" hint-placeholder-val="{{ false }}"><div class="al-meteo__strato-3"><dc-import name="componenti/PillolaScelta" forma="risposta" opzioni="{{ models }}" etichetta="Modello" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="214px,240px"></dc-import></div></sc-if></span></sc-if>
+<sc-if value="{{ head.agg }}" hint-placeholder-val="{{ true }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Aggiorna la previsione" title="Aggiorna"><svg class="al-icona" aria-hidden="true"><use href="#ico-rotatore"></use></svg></a></sc-if></span>
 </div>
 </div>
 <sc-if value="{{ status }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="desktop" segno="!" titolo="{{ status.t }}" azione="{{ status.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-if>
@@ -142,8 +142,8 @@ class Component extends DCLogic {
     const head = { title: site ? 'Meteo a ' + site : 'Meteo', arrivo, corto: arAp || !corti ? arrivo : corti, exp: arAp ? 'true' : 'false', tocca: e => { e.preventDefault(); this.setState({ arAp: !arAp }); }, model: !X.noSite, agg: !(X.noSite || X.noTz || X.stale || X.staleOk) };
     const status = X.staleOk ? { t: 'Aggiornamento delle 20:00 non riuscito. Previsione delle 08:05.', a: 'Aggiorna' } : X.invalid ? { t: 'Risposta non valida dal servizio alle 20:00. Previsione delle 18:05.', a: 'Aggiorna' } : X.modelFail ? { t: 'Cambio non riuscito. Resta Automatico.', a: 'Riprova' } : null;
     const MODS = [['Automatico', 'predefinito'], ['ECMWF', 'centro europeo'], ['ICON', 'servizio meteo tedesco'], ['GFS', 'servizio meteo americano']];
-    const models = MODS.map(([l, d]) => ({ l, d, sel: l === model, check: l === model ? '✓' : '',
-      on: () => set({ model: l }), onTel: () => set({ model: l, mmenu: false }) }));
+    const models = MODS.map(([l, d]) => ({ l, sub: d, sel: l === model,
+      on: e => { e && e.preventDefault(); set({ model: l, mmenu: false }); } }));
     const SK = { desk: [
       { col: 'span 12', h: '262px', blocchi: [{ riga: [{ h: '34px', w: '320px' }, 'Caricamento…'], tra: true }, { griglia: 'repeat(7,minmax(0,1fr))', gap: 'var(--s-3)', flex: '1', figli: [1, 2, 3, 4, 5, 6, 7].map(() => ({})) }] },
       { col: 'span 8', h: '640px', blocchi: [{ h: '16px', w: '240px' }, { h: '64px', w: '280px' }, { flex: '1' }, { h: '36px', w: '70%' }] },
@@ -571,7 +571,7 @@ class Component extends DCLogic {
 
     const noMouse = tel || (typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches);
     const chartHint = !interactive ? '' : noMouse ? '' : 'Passa sul grafico per vedere un\u0027ora · frecce per spostarti, Esc per tornare alla notte';
-    return { soleNo: SUN && !special && !X.loading && !av, pronto: true, chartHint, ripV: !SUN && !special && N0.rip ? N0.rip : null, SK,  modo, accento: this.props.accento, setModo: m => set({ modo: m }), site, protCols: X.soleSu ? 12 : 8, F, S, t, head, status, av, models, modelL: model, mmenu: this.state.mmenu, mmenuToggle: () => set({ mmenu: !this.state.mmenu }),
+    return { soleNo: SUN && !special && !X.loading && !av, pronto: true, chartHint, ripV: !SUN && !special && N0.rip ? N0.rip : null, SK,  modo, accento: this.props.accento, setModo: m => set({ modo: m }), site, protCols: X.soleSu ? 12 : 8, F, S, t, head, status, av, models, modelL: model, mmenu: this.state.mmenu, mmenuToggle: e => { e && e.preventDefault(); set({ mmenu: !this.state.mmenu }); },
       tiles, hv, chart, bandKey, legend, scaleOpts, scaleP, pesa, facts, cards, cardsSub, cardsSubTel, extra, camp, telItems, protSpan: X.soleSu ? 'span 12' : 'span 8',
       hvVal, tickHours, tickHoursTel, objOpts, cardsTitle, stripL, scaleCount };
   }
