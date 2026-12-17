@@ -7517,8 +7517,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Eventi.dc.html	complexity Arrow 
 tavole-codice	handoff/desktop/pagine/componenti/Filtri.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Finestra.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Luna.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Menu.dc.html	colore '0 -12px 40px rgba(0,0,0,.3)'
-tavole-codice	handoff/desktop/pagine/componenti/Menu.dc.html	colore '0 16px 40px rgba(0,0,0,.25)'
 tavole-codice	handoff/desktop/pagine/componenti/Menu.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Mesi.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/MisureFrame.dc.html	complexity Arrow function has a complexity of N
@@ -8676,7 +8674,6 @@ tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style st
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
-tavole-stili	handoff/desktop/pagine/componenti/Menu.dc.html	no-inline-style style="position:{{ pos }};top:{{ top }};left:{{ left }};right:{{ right }};bottom
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"

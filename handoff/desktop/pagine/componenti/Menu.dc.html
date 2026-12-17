@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
-<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-pannello al-c-menu__colonna-1" data-menu="1" role="menu" aria-label="{{ aria }}" style="position:{{ pos }};top:{{ top }};left:{{ left }};right:{{ right }};bottom:{{ bottom }};margin:{{ margin }};width:{{ w }};box-shadow:{{ ombra }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-pannello al-c-menu__colonna-1" data-menu="1" role="menu" aria-label="{{ aria }}" data-posto="{{ posto }}">
 <sc-if value="{{ sc.on }}" hint-placeholder-val="{{ false }}"><div class="al-tessera al-tessera--a-sinistra al-tessera--fissa al-c-menu__colonna-2" role="group" aria-label="Scansione"><span class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">{{ sc.titolo }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ sc.fase }}</span></span><ol class="al-elenco al-colonna al-spazio-2" aria-label="Fasi della scansione"><sc-for list="{{ sc.fasi }}" as="f" hint-placeholder-count="5"><li class="{{ f.cls }}" data-stato="{{ f.st }}"><span class="{{ f.seg }}" aria-hidden="true">{{ f.s }}</span><span class="al-flessibile al-riducibile">{{ f.l }}</span><span class="al-testo--tenue">{{ f.x }}</span></li></sc-for></ol><sc-if value="{{ sc.barra }}" hint-placeholder-val="{{ false }}"><span class="al-barra" role="progressbar" aria-valuenow="{{ sc.n }}" aria-valuemin="0" aria-valuemax="100"><span class="al-barra__pieno" style="--barra-parte:{{ sc.pct }}"></span></span></sc-if><span class="al-testo al-testo--nota al-testo--tenue">{{ sc.riga }}</span><span class="al-riga al-a-capo al-spazio-3"><a class="al-bottone al-bottone--tenue" href="#" role="menuitem" onClick="{{ sc.premi }}">{{ sc.bottone }}</a><sc-if value="{{ sc.dettagli }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--testo" href="{{ sc.dettagli }}" role="menuitem">Dettagli</a></sc-if></span></div></sc-if>
 <sc-if value="{{ ric }}" hint-placeholder-val="{{ false }}"><div class="al-tessera al-tessera--a-sinistra al-tessera--fissa" role="group" aria-label="Ultima scansione">
 <a class="al-bottone al-bottone--testo al-bottone--riga" href="#" role="button" aria-expanded="{{ ric.exp }}" onClick="{{ ric.apri }}"><span class="al-flessibile al-riducibile al-testo--una-riga">Ricevuta dell’ultima scansione</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ ric.quando }}</span><svg class="al-icona" aria-hidden="true"><use sc-camel-href="{{ ric.chev }}"></use></svg></a>
@@ -63,11 +63,8 @@ class Component extends DCLogic {
     // Le pagine che ci sono si aprono; le altre restano senza link
     const PAG = { Statistiche: 'Statistiche.dc.html', 'Piano della notte': 'Piano della notte.dc.html', Planner: 'Planner.dc.html', Attrezzatura: 'Attrezzatura.dc.html', 'Selezione dei frame': 'Selezione dei frame.dc.html', Progetti: 'Progetti.dc.html', 'Torre di controllo': 'Torre di controllo.dc.html', Crediti: 'Crediti.dc.html', Impostazioni: 'Impostazioni.dc.html', 'Tutte le impostazioni': 'Impostazioni.dc.html' };
     voci.forEach(v => { v.cur = v.l === p.pagina ? 'true' : 'false'; if (PAG[v.l]) { v.href = PAG[v.l]; v.on = undefined; } else { v.href = '#'; if (!v.on) v.on = no; } });
-    const P = st ? { pos: 'relative', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto', margin: '0', w: 'auto' }
-      : tel ? { pos: 'sticky', top: 'auto', left: 'auto', right: 'auto', bottom: '84px', margin: '0 12px -8px', w: 'auto' }
-      : tipo === 'impostazioni' ? { pos: 'absolute', top: 'calc(100% + 10px)', left: 'auto', right: '0', bottom: 'auto', margin: '0', w: '290px' }
-      : { pos: 'absolute', top: 'calc(100% + 12px)', left: '-8px', right: 'auto', bottom: 'auto', margin: '0', w: '260px' };
-    return { pronto: true, ric, t, sc, ...P, desk: !tel, tel, voci, aria: tipo === 'impostazioni' ? 'Impostazioni' : 'Altre pagine', ombra: tel ? '0 -12px 40px rgba(0,0,0,.3)' : '0 16px 40px rgba(0,0,0,.25)' };
+    const posto = st ? 'statico' : tel ? 'telefono' : tipo === 'impostazioni' ? 'impostazioni' : 'altro';
+    return { pronto: true, ric, t, sc, posto, desk: !tel, tel, voci, aria: tipo === 'impostazioni' ? 'Impostazioni' : 'Altre pagine' };
   }
 }
 </script>
