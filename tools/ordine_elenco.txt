@@ -8738,26 +8738,6 @@ tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style sty
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="width:8px;height:8px;border-radius:2px;background:{{ r.c }}"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="width:{{ W }};min-height:{{ altoMin }};box-sizing:border-box;background:v
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-style-tag <style
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="background:{{ c.bg }};box-shadow:{{ c.sh }};cursor:{{ c.cur }};animation-
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.big }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.bigS }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.bigS }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.cv }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="gap:{{ fil.gap }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="gap:{{ fil.gap }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="grid-template-columns:{{ L.grid }};gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-siz
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-siz
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-siz
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="margin-top:{{ r.mt }}"
-tavole-stili	handoff/desktop/pagine/Statistiche.dc.html	no-inline-style style="margin-top:{{ r.mt }};background:{{ c.bg }};color:{{ c.fg }};box-shadow:{
 tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="gap:{{ L.gap }}"
 tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}"
 tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"

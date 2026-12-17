@@ -3266,7 +3266,7 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 /* Statistics · dropdown · default */
 .al-c-telaio__riga-7, .al-tendina.al-stat__blocco-4 { max-width: var(--z-320); }
 .al-arch__progetto--elenco, .al-c-misure-frame__colonna-15, .al-c-riepilogo__periodo, .al-c-striscia__testo-4, .al-imp__sel-tendina, .al-notti__riga-5, .al-notti__sito, .al-piano__blocco-6, .al-piano__colonna-21, .al-prog__setup, .al-sel__riga-34, .al-sel__tendina, .al-sis__colonna-18, .al-sis__colonna-19, .al-stat__tendina-larga, .al-bottone.al-piano__blocco-7, .al-scelta.al-imp__tempi-setup, .al-tendina.al-stat__blocco-12 { max-width: 100%; }
-.al-stat__centro-2 { gap: var(--s-6) var(--s-7); }
+.al-stat__centro-2 { gap: var(--s-6) var(--s-7); grid-template-columns: minmax(0,0.9fr) minmax(0,1.3fr); }
 .al-stat__riga-6 { gap: var(--s-1) var(--s-2); }
 .al-stat__griglia-1 { grid-template-columns: var(--z-28) max-content; }
 .al-sis__griglia-1, .al-stat__griglia-1 { gap: var(--s-2) var(--s-2); }
@@ -3294,7 +3294,7 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 .al-stat__tratto-10, .al-stat__tratto-11 { animation: alWipe 1s cubic-bezier(.3,.7,.2,1) .2s both; }
 /* Statistics · stroke in "Luna sotto −5" · default */
 .al-stat__tratto-12 { animation: alWipe 1s cubic-bezier(.3,.7,.2,1) .4s both; }
-.al-stat__centro-8 { font-style: italic; font-family: Georgia,serif; }
+.al-stat__centro-8 { font-style: italic; font-family: Georgia,serif; width: calc(var(--s-6) + var(--s-1)); height: calc(var(--s-6) + var(--s-1)); }
 .al-stat__griglia-2 { grid-template-columns: var(--s-9) repeat(12,minmax(0,1fr)); }
 .al-stat__griglia-3 { grid-template-columns: minmax(0,1fr) var(--z-112); }
 /* Statistics · stroke in "Mesi per anno" · default */
@@ -4056,6 +4056,22 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 .al-c-nina-ricerca-linea__strato-13 { left: var(--nina-ricerca-linea-left); }
 .al-c-nina-ricerca-linea__tratto { top: var(--nina-ricerca-linea-top); height: var(--nina-ricerca-linea-height); left: var(--nina-ricerca-linea-left); width: var(--nina-ricerca-linea-width); background: var(--nina-ricerca-linea-background); opacity: var(--nina-ricerca-linea-opacity); }
 .al-c-nina-ricerca-linea__tratto[data-scelto="true"] { box-shadow: 0 0 0 var(--s-1) var(--accento); }
+.al-stat__centro-1 { grid-template-columns: repeat(12,minmax(0,1fr)); gap: var(--s-5); }
+.al-stat__celle, .al-stat__stagioni { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.al-stat__centro-7 { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+.al-stat__centro-14 { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
+.al-stat__blocco-6 { scrollbar-width: thin; }
+.al-stat__tendina-larga { flex: none; }
+.al-stat__riga-25, .al-stat__mesi-filtri { gap: calc(var(--s-1) + var(--s-2)); }
+.al-stat__anno[data-media="true"], .al-stat__centro-10[data-media="true"] { margin-top: calc(var(--s-1) + var(--s-2)); }
+.al-stat__blocco-8[data-tipo="uscita"] { background: var(--stat-background); }
+.al-stat__blocco-8[data-tipo="vuota"], .al-stat__blocco-8[data-tipo="persa"] { background: var(--carta-2); }
+.al-stat__blocco-8[data-tipo="futuro"] { box-shadow: inset 0 0 0 var(--z-1) var(--linea); }
+.al-stat__blocco-8[data-tipo="persa"] { box-shadow: inset 0 0 0 var(--s-1) var(--testo); }
+.al-stat__blocco-8[data-rov="1"] { cursor: pointer; }
+.al-stat__blocco-8[data-su="true"], .al-stat__centro-10[data-su="true"] { outline: var(--s-1) solid var(--testo); }
+.al-stat__centro-10 { background: var(--stat-background); color: var(--stat-color); }
+.al-stat__centro-10[data-vuoto="true"] { background: transparent; color: var(--tenue); box-shadow: inset 0 0 0 var(--z-1) var(--linea); }
 }
 @layer telefono {
 /* Frame measures · Bortle center · under 1099px wide */
@@ -4102,6 +4118,13 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 /* Wide window · full page on the phone */
 [data-formato="telefono"] .al-finestra--larga { padding: 0; }
 [data-formato="telefono"] .al-finestra__pannello--larga { max-width: none; min-height: 100%; border-radius: 0; box-shadow: none; }
+.al-stat__centro-1[data-formato="telefono"] { grid-template-columns: minmax(0,1fr); gap: var(--s-4); }
+[data-formato="telefono"] :is(.al-stat__centro-2, .al-stat__centro-7, .al-stat__centro-14) { grid-template-columns: minmax(0,1fr); }
+[data-formato="telefono"] :is(.al-stat__celle, .al-stat__stagioni) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+[data-formato="telefono"] .al-stat__blocco-6 { scrollbar-width: none; }
+[data-formato="telefono"] .al-stat__centro-8 { width: var(--z-44); height: var(--z-44); }
+[data-formato="telefono"] .al-stat__tendina-larga { flex: 1 1 auto; }
+[data-formato="telefono"] :is(.al-stat__riga-25, .al-stat__mesi-filtri) { gap: var(--s-1); }
 }
 @layer ritocchi {
 .al-ric__blocco-1 { background: var(--ric-background, revert-layer); }
@@ -4257,7 +4280,6 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 .al-sis__blocco-13 { background: var(--sis-background, revert-layer); border: var(--sis-border, revert-layer); }
 .al-sis__blocco-18 { zoom: var(--sis-zoom, revert-layer); }
 .al-stat__blocco-1 { grid-template-columns: var(--stat-grid-template-columns, revert-layer); }
-.al-stat__blocco-3 { scrollbar-width: var(--stat-scrollbar-width, revert-layer); }
 .al-stat__blocco-5 { grid-column: var(--stat-grid-column, revert-layer); }
 .al-stat__blocco-10 { grid-template-rows: var(--stat-grid-template-rows, revert-layer); }
 .al-stat__blocco-16 { grid-template-rows: var(--stat-grid-template-rows, revert-layer); grid-auto-columns: var(--stat-grid-auto-columns, revert-layer); }
@@ -4267,8 +4289,6 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 .al-stat__blocco-22 { background: var(--stat-background, revert-layer); }
 .al-stat__blocco-24 { animation-delay: var(--stat-animation-delay, revert-layer); }
 .al-stat__blocco-25 { left: var(--stat-left, revert-layer); top: var(--stat-top, revert-layer); transform: var(--stat-transform, revert-layer); color: var(--stat-color, revert-layer); }
-.al-stat__blocco-27 { flex: var(--stat-flex, revert-layer); }
-.al-stat__blocco-28 { width: var(--stat-width, revert-layer); height: var(--stat-height, revert-layer); }
 .al-stat__blocco-29 { background: var(--stat-background, revert-layer); color: var(--stat-color, revert-layer); }
 .al-stat__blocco-31 { height: var(--stat-height, revert-layer); background: var(--stat-background, revert-layer); border: var(--stat-border, revert-layer); }
 .al-stat__blocco-32 { background: var(--stat-background, revert-layer); border: var(--stat-border, revert-layer); }
