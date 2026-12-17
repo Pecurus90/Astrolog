@@ -24,7 +24,7 @@
 <div class="al-sis__colonna-4">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-testo al-testo--piccolo al-testo--tenue">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
 <div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
-<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
+<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" data-scelto="{{ c.sc }}"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
 <sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-4" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
 </div></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
@@ -50,7 +50,7 @@
 </div>
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Misure</span>
-<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="10"><div class="al-sis__griglia-5 al-separato"><span class="al-sis__blocco-7" style="border-radius:{{ s.r }}"></span><span class="al-colonna"><b class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ s.d }}</span></span><span class="al-sis__testo-17 al-testo al-testo--piccolo">{{ s.v }}</span></div></sc-for>
+<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="10"><div class="al-sis__griglia-5 al-separato"><span class="al-sis__blocco-7" data-r="{{ s.r }}"></span><span class="al-colonna"><b class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ s.d }}</span></span><span class="al-sis__testo-17 al-testo al-testo--piccolo">{{ s.v }}</span></div></sc-for>
 </div>
 </div>
 </section>
@@ -155,7 +155,7 @@
 </div>
 
 <div class="al-sis__colonna-8">
-<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Spazi, angoli, impaginazione</b><span class="al-testo al-testo--nota al-testo--tenue">Spazi --s-1…9: 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Angoli --r-1…7: 4 · 8 · 12 · 18 · 24 · 28 · 36 (pillola 999, tondo 50%). Impaginazione: al-riga (--in-alto, --base, --in-basso, --estesa), al-colonna (--a-sinistra, --al-centro, --a-destra), al-spazio-1…6, al-a-capo, al-tra, al-centra, al-in-fondo, al-flessibile, al-fisso, al-riducibile, al-a-destra.</span></span>
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Spazi, angoli, impaginazione</b><span class="al-testo al-testo--nota al-testo--tenue">Spazi --s-1…9: 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Angoli --r-1…5: 4 · 8 · 12 · 18 · 28 (pillola 999, tondo 50%). Impaginazione: al-riga (--in-alto, --base, --in-basso, --estesa), al-colonna (--a-sinistra, --al-centro, --a-destra), al-spazio-1…6, al-a-capo, al-tra, al-centra, al-in-fondo, al-flessibile, al-fisso, al-riducibile, al-a-destra.</span></span>
 <div class="al-riga al-a-capo al-spazio-3"><span class="al-interno al-sis__campione al-testo al-testo--nota">--r-4 · 18</span><span class="al-sis__campione al-sis__campione--r2 al-testo al-testo--nota">--r-2 · 8</span><span class="al-sis__campione al-sis__campione--pillola al-testo al-testo--nota">pillola</span></div>
 </div>
 
@@ -406,7 +406,7 @@ class Component extends DCLogic {
     const t = tema(modo, accento); t.pal1 = t.pal[1]; t.FC0 = t.FC[0]; t.FC2 = t.FC[2];
     const MODES = ['scuro', 'chiaro'], ACCS = AL.ACCENTI;
     const all = []; MODES.forEach(m => ACCS.forEach(a => all.push({ m, a, t: tema(m, a) })));
-    const combos = all.map(c => ({ m: c.m, a: c.a.split(' · ')[0], ow: c.m === modo && c.a === accento ? '1.5px' : '0' }));
+    const combos = all.map(c => ({ m: c.m, a: c.a.split(' · ')[0], sc: c.m === modo && c.a === accento ? 'si' : 'no' }));
     const TOK = [
       ['pagina', 'page', 'dietro il telaio'], ['telaio', 'frame', 'fondo dell\u0027app'], ['carta', 'card', 'fondo delle carte'], ['carta2', 'card2', 'carta interna, binari'],
       ['linea', 'line', 'separatori, contorni'], ['testo', 'text', 'testo principale'], ['tenue', 'muted', 'etichette, note'],
@@ -438,16 +438,17 @@ class Component extends DCLogic {
       ['grande', 'Valore nelle tessere · sottotitolo', '2,41″'], ['medio', 'Nome in evidenza', 'IC 1396'], ['testo', 'Testo', 'IC 1396 · banda stretta'], ['piccolo', 'Testo secondario', 'Previsione del 30 settembre, 18:05'], ['nota', 'Nota · riga sotto', 'di posa stanotte'], ['micro', 'Etichetta minima', 'transito']]
       .map(([k, n, ex]) => ({ n, ex, cls: 'al-testo al-testo--' + k, spec: 'al-testo--' + k + ' · ' + getComputedStyle(document.documentElement).getPropertyValue('--t-' + k).trim() }));
     const sizes = [
-      { n: 'Telaio', d: 'margine pagina 40 · interno 24', v: '36', r: '14px' },
-      { n: 'Carta', d: 'interno 28 (24 se stretta) · telefono 24 / 20', v: '28', r: '11px' },
-      { n: 'Carta interna, card meteo', d: 'interno 18', v: '22', r: '9px' },
-      { n: 'Riquadri piccoli', d: 'scheda notte, menu, riquadro valori', v: '16–18', r: '7px' },
-      { n: 'Giorno, voce di menu', d: 'calendario 12 · voce 14', v: '12–14', r: '5px' },
-      { n: 'Pillola, barre', d: 'sempre piena', v: '999', r: '15px' },
-      { n: 'Griglia desktop', d: '12 colonne', v: 'spazio 16', r: '0' },
-      { n: 'Dentro le carte', d: 'fra blocchi 18 · fra righe 12', v: '12–18', r: '0' },
-      { n: 'Telefono', d: 'margini e spazi', v: '12', r: '0' },
-      { n: 'Bersaglio sul telefono', d: 'minimo, anche le pillole', v: '44', r: '0' } ];
+      { n: 'Telaio', d: 'margine pagina 40 · interno 24', r: 'r-5' },
+      { n: 'Carta', d: 'interno 28 (24 se stretta) · telefono 24 / 20', r: 'r-5' },
+      { n: 'Carta interna, card meteo', d: 'interno 18', r: 'r-4' },
+      { n: 'Riquadri piccoli', d: 'scheda notte, riquadro valori', r: 'r-3' },
+      { n: 'Giorno, voce di menu', d: 'calendario, elenchi e voci di menu', r: 'r-3' },
+      { n: 'Pillola, barre', d: 'sempre piena', r: 'r-pillola' },
+      { n: 'Griglia desktop', d: '12 colonne', v: 'spazio 16', r: 'zero' },
+      { n: 'Dentro le carte', d: 'fra blocchi 18 · fra righe 12', v: '12–18', r: 'zero' },
+      { n: 'Telefono', d: 'margini e spazi', v: '12', r: 'zero' },
+      { n: 'Bersaglio sul telefono', d: 'minimo, anche le pillole', v: '44', r: 'zero' } ];
+    sizes.forEach(s => { s.v = s.v ?? String(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--' + s.r), 10)); });
     const IC = { dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', arch: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', met: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z', altro: 'M5 12h.01M12 12h.01M19 12h.01',
       plan: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', carta: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z', attr: 'M3 14l12-6 2 4-12 6zM15 8l3-1.5 2 4-3 1.5M9 16l-2 5M11 15l2 6', imp: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
       sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', proj: 'M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', stat: 'M5 20v-9M12 20V5M19 20v-7M3 20h18' };

@@ -7832,7 +7832,6 @@ tavole-copie	handoff/desktop/pagine/componenti/Finestra.dc.html | handoff/deskto
 tavole-copie	handoff/desktop/pagine/componenti/Menu.dc.html | handoff/desktop/pagine/componenti/SceltaTema.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html | handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
-tavole-stili	handoff/desktop/pagine/Archivio.dc.html	no-inline-style style="margin:{{ L.pjM }}"
 tavole-stili	handoff/desktop/pagine/Mappa del transito.html	no-style-tag <style
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="color:var(--testo);font-weight:600"
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap"
@@ -8243,8 +8242,6 @@ tavole-stili	handoff/desktop/pagine/Ricerca NINA riquadro.dc.html	no-inline-styl
 tavole-stili	handoff/desktop/pagine/Ricerca NINA riquadro.dc.html	no-inline-style style="width:10px;height:10px;border-radius:50%;background:{{ q.c }}"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA riquadro.dc.html	no-inline-style style="width:320px;box-sizing:border-box;background:#1b1b1f;border:1px solid var
 tavole-stili	handoff/desktop/pagine/Ricerca NINA riquadro.dc.html	no-style-tag <style
-tavole-stili	handoff/desktop/pagine/Sistema.dc.html	no-inline-style style="border-radius:{{ s.r }}"
-tavole-stili	handoff/desktop/pagine/Sistema.dc.html	no-inline-style style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA riquadro.dc.html	no-inline-style style="box-sizing:border-box;padding:32px 40px 48px;background:var(--telaio);col
 tavole-stili	handoff/desktop/pagine/Stanotte NINA riquadro.dc.html	no-inline-style style="color:var(--tenue)"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA riquadro.dc.html	no-inline-style style="color:var(--testo);font-weight:600"
