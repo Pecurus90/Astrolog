@@ -516,7 +516,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Projects · round mark in field code · default */
 /* shared · round mark in row · default: Dashboard, System */
 /* shared · legend dot · large: pages */
-.al-eventi__segno, .al-scelta__pallino, .al-scelta__tinta { width: var(--z-10); }
 /* Weather · block in row · default */
 /* Progress component · column "di" · default */
 /* Progress component · pill · default */
@@ -525,7 +524,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Night sky chart component · text in "orizzonte del sito" · default */
 /* Night sky chart component · text in "buio astronomico" · default */
 /* shared · months legend swatch · default: Mesi component */
-.al-eventi__segno, .al-mesi__campione, .al-scelta__pallino, .al-scelta__tinta { height: var(--z-10); }
 /* Frame measures component · line pill · default */
 /* Frame measures component · line pill · default */
 /* Frame measures component · Moon pill · default */
@@ -2228,6 +2226,9 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-eventi--senza-ora .al-eventi__riga { padding-top: var(--s-2); padding-bottom: var(--s-2); grid-template-columns: var(--z-18) minmax(0,1fr); }
 .al-barra, .al-bottone, .al-campo--tondo, .al-mesi__barra, .al-mesi__campione, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__numero, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, select.al-tendina { border-radius: var(--r-pillola); }
 .al-anello, .al-anello__dentro, .al-bottone--icona, .al-calendario__freccia, .al-eventi__segno, .al-grafico-notte__alone, .al-grafico-notte__centro, .al-imp__orizzonte, .al-in-corso, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto { border-radius: 50%; }
+.al-legenda__pallino { background: var(--legenda-colore, var(--tenue)); }
+.al-eventi__segno, .al-scelta__pallino, .al-scelta__tinta, .al-legenda--grande .al-legenda__pallino { width: var(--z-10); }
+.al-eventi__segno, .al-mesi__campione, .al-scelta__pallino, .al-scelta__tinta, .al-legenda--grande .al-legenda__pallino { height: var(--z-10); }
 /* Pill choice component · dot in accent on choice · default */
 .al-scelta--su-protagonista .al-scelta__pallino { box-shadow: inset 0 0 0 var(--z-1-5) var(--prot-tenue); }
 /* shared · item in check mark choice · checked: 10 pages and components */
@@ -2290,7 +2291,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-tessera--seconda { outline: var(--s-1) dashed var(--testo); }
 .al-tessera__valore, .al-testo--titolo, .al-titolo-pagina { letter-spacing: calc(-1 * var(--z-0-01em)); }
 .al-tessera--piccola .al-tessera__valore, .al-pannello__titolo { font-size: var(--t-medio); }
-.al-bottone.al-testo--forte, .al-eventi__nome[data-forte="true"], .al-riquadro--lista .al-riquadro__titolo, .al-tessera--piccola .al-tessera__valore { font-weight: 600; }
 .al-eventi__linea { top: calc(-1 * var(--z-6)); bottom: calc(-1 * var(--z-6)); }
 /* Quartiles component · band in small quartiles · default */
 /* Dashboard · round mark · default */
@@ -2433,8 +2433,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-in-corso { border: var(--s-1) solid currentColor; border-bottom-color: transparent; animation: alSpin 1s linear infinite; }
 .al-anello--piccolo { --anello-misura: var(--z-42); --anello-spessore: var(--z-5); }
 .al-anello--grande { --anello-misura: var(--z-150); --anello-spessore: var(--z-21); }
-.al-legenda__pallino { background: var(--legenda-colore, var(--tenue)); }
-.al-legenda--grande .al-legenda__pallino { width: var(--z-10); height: var(--z-10); }
 .al-luna__disco { fill: var(--luna-scura); stroke: var(--luna-linea); }
 .al-luna__disco, .al-ripresa__contorno { stroke-width: var(--z-1); }
 .al-curva, .al-luna__disco, .al-ripresa__contorno { vector-effect: non-scaling-stroke; }
@@ -2458,7 +2456,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* a thin or tabbed choice keeps the 44px item when small too, as on the boards */
 .al-scelta--linguette.al-scelta--piccola .al-scelta__voce, .al-scelta--sottili.al-scelta--piccola .al-scelta__voce { min-height: var(--z-44); }
 :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
-.al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-scelta--spunta .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] { color: var(--testo); font-weight: 600; }
+.al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-scelta--spunta .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] { color: var(--testo); }
+.al-bottone.al-testo--forte, .al-eventi__nome[data-forte="true"], .al-riquadro--lista .al-riquadro__titolo, .al-tessera--piccola .al-tessera__valore, .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-scelta--spunta .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] { font-weight: 600; }
 /* shared · item in accent on choice · default: 10 pages and components */
 .al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce, :where(.al-scelta).al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce { color: var(--prot-tenue, var(--tenue)); }
 /* shared · item in accent on choice · selected / checked: 10 pages and components */
