@@ -9,7 +9,7 @@ import re
 from collections import defaultdict
 from itertools import combinations
 
-from catalogo_css import Rule, identical, near, rules
+from catalogo_css import Rule, identical, near, rules, split
 from voce import Entry
 
 PHONE = re.compile(r'data-formato="?telefono|[\w-]-tel\b|--tel\b|@media \(max-width')
@@ -35,11 +35,57 @@ def desktop(file: str, text: str) -> list[Rule]:
 
 
 def same(pool: list[Rule]) -> list[Entry]:
-    """Rules with the same declarations: one rule under a selector list."""
+    """Rules with the same declarations that one place can hold: one rule under a selector list."""
+    at = {id(rule): index for index, rule in enumerate(pool)}
     return [
         Entry("identiche", (group[0].file,), " = ".join(r.name for r in group))
         for group in identical(pool)
+        if _one_place(pool, sorted(at[id(r)] for r in group))
     ]
+
+
+def selectors(rule: Rule) -> list[str]:
+    """The selectors of a rule, commas inside :is() or :where() kept."""
+    return [s.strip() for s in split(rule.name.split(" @")[0], ",")]
+
+
+def _key(selector: str) -> str:
+    """What stylelint no-descending-specificity compares: the last compound, pseudo-classes out."""
+    last = re.split(r"\s+|\s*[>+~]\s*", re.sub(r"\([^()]*\)", "()", selector).strip())[-1]
+    return re.sub(r"(?<!:):[\w-]+(\(\))?", "", last)
+
+
+def _weight(selector: str) -> tuple[int, int]:
+    types = re.findall(r"(?:^|[\s>+~(,])([a-z][\w-]*)", re.sub(r":where\([^)]*\)", "", selector))
+    return specificity(selector), len(types)
+
+
+def _fits(pool: list[Rule], moved: list[Rule], start: int, end: int, down: bool) -> bool:
+    """Moved selectors past the rules between: never a lighter one after a heavier on one key."""
+    for selector in (s for rule in moved for s in selectors(rule)):
+        key, mine = _key(selector), _weight(selector)
+        if not key:
+            continue  # stylelint skips a last compound of pseudo-classes only
+        for other in pool[start:end]:
+            for theirs in selectors(other):
+                if _key(theirs) != key:
+                    continue
+                if (down and _weight(theirs) > mine) or (not down and _weight(theirs) < mine):
+                    return False
+    return True
+
+
+def _one_place(pool: list[Rule], places: list[int]) -> bool:
+    """Some place of the group where every other member's selectors can move in order."""
+    for target in places:
+        moved_down = [pool[p] for p in places if p < target]
+        moved_up = [pool[p] for p in places if p > target]
+        first, last = places[0], places[-1]
+        if _fits(pool, moved_down, first + 1, target, down=True) and _fits(
+            pool, moved_up, target + 1, last, down=False
+        ):
+            return True
+    return False
 
 
 def _properties(declarations: frozenset[str]) -> set[str]:

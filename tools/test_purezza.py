@@ -35,6 +35,17 @@ def test_two_rules_with_the_same_declarations_are_one_rule():
     assert [e.text for e in found] == [".a = .b"]
 
 
+def test_rules_the_specificity_order_keeps_apart_are_not_one_rule():
+    # one place: .a after the heavier .v .a, or .u .w .a before the lighter .v .a
+    text = ".a { gap: 0 } .v .a { color: red } .u .w .a { gap: 0 }"
+    assert purezza_css.same(purezza_css.desktop("f.css", text)) == []
+    free = ".a { gap: 0 } .v .b { color: red } .u .w .a { gap: 0 }"
+    assert len(purezza_css.same(purezza_css.desktop("f.css", free))) == 1
+    # a pseudo-element stays in the compared compound, as in stylelint
+    before = ".a::before { gap: 0 } .v .a { color: red } .u .w .a::before { gap: 0 }"
+    assert len(purezza_css.same(purezza_css.desktop("f.css", before))) == 1
+
+
 def test_rules_three_quarters_alike_are_base_and_variant():
     text = ".a { a: 1; b: 2; c: 3; d: 4 } .b { a: 1; b: 2; c: 3; d: 4; e: 5 }"
     assert [e.text for e in purezza_css.alike(purezza_css.desktop("f.css", text))] == [
