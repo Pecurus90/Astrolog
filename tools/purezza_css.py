@@ -60,18 +60,33 @@ def _weight(selector: str) -> tuple[int, int]:
     return specificity(selector), len(types)
 
 
+def _blocks(selector: str) -> set[str]:
+    """BEM blocks of the last compound: variants of one block can sit on one element."""
+    return {c.split("__")[0].split("--")[0] for c in re.findall(r"\.([\w-]+)", _key(selector))}
+
+
+def _overturns(other: Rule, theirs: str, selector: str, moved: Rule) -> bool:
+    """Same weight, same block, same property: moving past it changes who wins."""
+    return (
+        _weight(theirs) == _weight(selector)
+        and bool(_blocks(theirs) & _blocks(selector))
+        and bool(_properties(other.declarations) & _properties(moved.declarations))
+    )
+
+
 def _fits(pool: list[Rule], moved: list[Rule], start: int, end: int, down: bool) -> bool:
-    """Moved selectors past the rules between: never a lighter one after a heavier on one key."""
-    for selector in (s for rule in moved for s in selectors(rule)):
-        key, mine = _key(selector), _weight(selector)
-        if not key:
-            continue  # stylelint skips a last compound of pseudo-classes only
-        for other in pool[start:end]:
-            for theirs in selectors(other):
-                if _key(theirs) != key:
-                    continue
-                if (down and _weight(theirs) > mine) or (not down and _weight(theirs) < mine):
-                    return False
+    """Moved selectors past the rules between: stylelint order kept, no winner overturned."""
+    for rule in moved:
+        for selector in selectors(rule):
+            key, mine = _key(selector), _weight(selector)
+            for other in pool[start:end]:
+                for theirs in selectors(other):
+                    if _overturns(other, theirs, selector, rule):
+                        return False
+                    if not key or _key(theirs) != key:
+                        continue  # stylelint skips a last compound of pseudo-classes only
+                    if (down and _weight(theirs) > mine) or (not down and _weight(theirs) < mine):
+                        return False
     return True
 
 
@@ -102,10 +117,16 @@ def one_off(pool: list[Rule]) -> list[tuple[Rule, Rule]]:
     for group in by_context.values():
         for first, second in combinations(group, 2):
             differ = first.declarations ^ second.declarations
+            shared = first.declarations & second.declarations
+            # one lone declaration plus extras is no base: a base is BASE_DECLARATIONS together
+            added = (
+                first.declarations < second.declarations or second.declarations < first.declarations
+            )
             if (
                 differ
-                and first.declarations & second.declarations
+                and shared
                 and len(_properties(differ)) == 1
+                and not (added and len(shared) < BASE_DECLARATIONS)
             ):
                 pairs.append((first, second))
     return pairs

@@ -46,6 +46,21 @@ def test_rules_the_specificity_order_keeps_apart_are_not_one_rule():
     assert len(purezza_css.same(purezza_css.desktop("f.css", before))) == 1
 
 
+def test_rules_a_same_block_rule_between_would_overturn_are_not_one_rule():
+    # .a--y between, same weight, block and property: either move changes who wins
+    down = ".a--x { gap: 0 } .a--y { gap: 1px } .a--z { gap: 0 }"
+    assert purezza_css.same(purezza_css.desktop("f.css", down)) == []
+    other_block = ".a--x { gap: 0 } .c--y { gap: 1px } .a--z { gap: 0 }"
+    assert len(purezza_css.same(purezza_css.desktop("f.css", other_block))) == 1
+    other_property = ".a--x { gap: 0 } .a--y { color: red } .a--z { gap: 0 }"
+    assert len(purezza_css.same(purezza_css.desktop("f.css", other_property))) == 1
+
+
+def test_a_rule_adding_to_one_lone_declaration_is_no_base_and_variant():
+    text = ".a { color: inherit } .b .c { color: inherit; opacity: .72 }"
+    assert purezza_css.alike(purezza_css.desktop("f.css", text)) == []
+
+
 def test_rules_three_quarters_alike_are_base_and_variant():
     text = ".a { a: 1; b: 2; c: 3; d: 4 } .b { a: 1; b: 2; c: 3; d: 4; e: 5 }"
     assert [e.text for e in purezza_css.alike(purezza_css.desktop("f.css", text))] == [
