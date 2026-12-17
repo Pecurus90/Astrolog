@@ -203,6 +203,22 @@ def test_a_page_class_sits_above_the_pieces_and_drops_their_classes(tmp_path):
     assert ".b--m.al-plan__c-1 { min-width: 4px; }" in out
 
 
+def test_a_sheet_with_its_own_layers_keeps_them_and_what_stands_outside(tmp_path):
+    # revert-layer reads the layer below: a rule moved to another layer changes its value
+    sheet = "/* fuori */\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }\n"
+    sheet += "@layer tavola, pezzi, pagine, ritocchi;\n@layer tavola { a { color: inherit; } }\n"
+    sheet += "@layer pagine { .al-plan__c-1 { min-height: 4px; } .x { gap: 0; } }\n"
+    sheet += "@layer ritocchi { .al-plan__c-1 { min-height: var(--h, revert-layer); } }\n"
+    out = _factored(tmp_path, sheet)
+    assert out.startswith(
+        "/* fuori */\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }"
+    )
+    assert "@layer tavola, pezzi, pagine, ritocchi;" in out
+    assert _layer_of(out, "color: inherit") == "tavola"
+    assert _layer_of(out, "min-height: var(--h, revert-layer)") == "ritocchi"
+    assert _layer_of(out, "min-height: 4px") == "pagine"
+
+
 def test_a_piece_that_beat_a_page_climbs_to_its_layer(tmp_path):
     # .t comes later at equal weight: it wins in the source and must still win
     sheet = ".al-plan__c-1 { white-space: nowrap; }\n.t { text-wrap: pretty; color: red; }\n"

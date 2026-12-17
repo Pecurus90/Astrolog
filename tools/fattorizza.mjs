@@ -315,10 +315,23 @@ function read(path) {
   const root = postcss.parse(readFileSync(path, "utf8"));
   const items = [];
   const fixed = [];
+  const unlayered = [];
+  const statement = root.nodes.find(
+    (n) => n.type === "atrule" && n.name === "layer" && !n.nodes,
+  );
+  SOURCE_LAYERED = Boolean(statement);
+  if (statement) LAYERS = statement.params.split(",").map((s) => s.trim());
   let comments = [];
   const visit = (node) => {
     if (node.type === "comment") {
       comments.push(node.text);
+      return;
+    }
+    // outside every layer it beats them all (Cascade 5, 6.4): kept whole, where it was
+    const outside = node.type === "rule" || GROUPING.has(node.name);
+    if (SOURCE_LAYERED && node.parent === root && outside && node.name !== "layer") {
+      unlayered.push(...comments.map((text) => postcss.comment({ text })), node);
+      comments = [];
       return;
     }
     if (node.type === "atrule") {
@@ -337,8 +350,12 @@ function read(path) {
       TOKEN_HOME.test(node.selector.trim()) ||
       PHONE.test(head) ||
       decls.length === 0;
+    let srcLayer = null;
+    for (let at = node.parent; at && at.type !== "root"; at = at.parent)
+      if (at.type === "atrule" && at.name === "layer") srcLayer = at.params.trim();
     items.push({
       node,
+      srcLayer,
       context: context.join(" "),
       contextChain: context,
       selectors: node.selectors.map((s) => s.trim()),
@@ -354,7 +371,7 @@ function read(path) {
     comments = [];
   };
   root.each(visit);
-  return { root, items, fixed, trailing: comments };
+  return { root, items, fixed, unlayered, trailing: comments };
 }
 
 function selectorsCommand(sheet, out) {
@@ -400,7 +417,7 @@ function atomsOf(items) {
 }
 
 const atomSlot = (items, a) =>
-  `${items[a.item].context}\u0000${a.origin}\u0000${a.prop}\u0000${a.important}`;
+  `${items[a.item].srcLayer}\u0000${items[a.item].context}\u0000${a.origin}\u0000${a.prop}\u0000${a.important}`;
 
 function groupsOf(items, atoms) {
   const owners = new Map();
@@ -453,7 +470,9 @@ function meetingsOf(path, list) {
 
 // cascade layers (CSS Cascade 5, 6.4): the boards' own <style>, the standard pieces, the
 // pages and composites; a later layer wins whatever the specificity
-const LAYERS = ["tavola", "pezzi", "pagine", "telefono"];
+let LAYERS = ["tavola", "pezzi", "pagine", "telefono"];
+// a sheet that already names its layers keeps them, and its rules outside every layer
+let SOURCE_LAYERED = false;
 // FATTORIZZA_FORZA: merge and lighten even when a winner changes (piano 44.3.2.8)
 const FORCE = Boolean(process.env.FATTORIZZA_FORZA);
 const IGNORED = new Set();
@@ -488,6 +507,7 @@ const PAGE_BLOCKS = new Set(
 );
 // the phone overrides the desktop: a layer of its own, on top
 const startLayer = (items, a) =>
+  items[a.item].srcLayer ? LAYERS.indexOf(items[a.item].srcLayer) :
   PHONE.test(`${items[a.item].context} ${a.origin}`) ? 3 : nameLayer(a.origin);
 // a page's class: a numbered element of the export, a composite (al-c-), a page block
 function nameLayer(selector) {
@@ -531,6 +551,8 @@ function layersOf(items, atoms, described, meet) {
     const k = layerKey(items, a);
     layer.set(k, Math.max(layer.get(k) ?? 0, startLayer(items, a)));
   }
+  // a sheet with its own layers already has each winner in place
+  if (SOURCE_LAYERED) return layer;
   const wins = [];
   for (const [a, b] of pairsOf(atoms, described, () => true)) {
     if (!fight(a, b, described, meet)) continue;
@@ -873,7 +895,7 @@ function writeCommand(
 }
 
 function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
-  const { root, items, fixed, trailing } = read(sheet);
+  const { root, items, fixed, unlayered, trailing } = read(sheet);
   const list = JSON.parse(readFileSync(selectorsPath, "utf8"));
   const worn = wornPath ? JSON.parse(readFileSync(wornPath, "utf8")) : {};
   const described = new Map();
@@ -930,7 +952,7 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
     archi_cascata: cascadeCount,
     archi_specificita: edges.length - cascadeCount,
   };
-  emit(root, items, fixed, trailing, groups, sorted, inside, out);
+  emit(root, items, fixed, unlayered, trailing, groups, sorted, inside, out);
   process.stdout.write(JSON.stringify(report, null, 1) + "\n");
   if (process.env.FATTORIZZA_PERCHE)
     process.stdout.write(
@@ -1141,7 +1163,7 @@ function mergeBack(groups, edges) {
   return merged;
 }
 
-function emit(root, items, fixed, trailing, groups, sorted, inside, out) {
+function emit(root, items, fixed, unlayered, trailing, groups, sorted, inside, out) {
   const outRoot = postcss.root();
   for (const node of root.nodes)
     if (node.type === "atrule" && ["charset", "import"].includes(node.name))
@@ -1153,7 +1175,8 @@ function emit(root, items, fixed, trailing, groups, sorted, inside, out) {
   const blocks = LAYERS.map((name) =>
     postcss.atRule({ name: "layer", params: name, nodes: [] }),
   );
-  for (const block of blocks.slice(1)) outRoot.append(block);
+  for (const node of unlayered) outRoot.insertBefore(outRoot.last, node.clone());
+  for (const block of blocks.slice(SOURCE_LAYERED ? 0 : 1)) outRoot.append(block);
   const told = new Set();
   for (const id of sorted.done) {
     const g = groups[id];
@@ -1178,6 +1201,7 @@ function emit(root, items, fixed, trailing, groups, sorted, inside, out) {
     }
     into.append(holder);
   }
+  for (const block of blocks) if (SOURCE_LAYERED && !block.nodes.length) block.remove();
   for (const text of trailing) outRoot.append(postcss.comment({ text }));
   outRoot.walk((n) => {
     n.raws.before =
