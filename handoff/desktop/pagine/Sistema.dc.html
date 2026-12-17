@@ -467,7 +467,7 @@ class Component extends DCLogic {
       campo: 'al-campo al-campo--piena', tendina: 'al-tendina al-tendina--freccia al-campo--piena',
       tipo: { l: 'ottica', ic: '#ico-ottica', cambia: e => e.preventDefault() },
       blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { col: '1 / -1' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
-        { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5' } })] }],
+        { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5', cls: 'al-testo--medio' } })] }],
       righe: [], errore: '', perche: '', hit: 'var(--z-40)',
       salva: { l: 'Salva', op: 1, cur: 'pointer', on: e => e.preventDefault() }, annulla: e => e.preventDefault() };
     const skEs = [{ h: 'var(--z-180)', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: [{ riga: [{ h: 'var(--s-6)', w: '45%' }, 'Caricamento…'], tra: true }, { h: 'var(--s-8)', w: '35%' }, { flex: '1' }] }];

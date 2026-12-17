@@ -262,7 +262,7 @@ class Component extends DCLogic {
           TECF.forEach(k => tec.push(PLF[k] ? PL(k, PLF[k], { lab: FLD[k], largo: k === 'Misura' }) : TX(k, { lab: FLD[k] })));
           tecR = scritti(bandeV(v).length + TECF.filter(k => (v[k] || '').trim()).length, nb + TECF.length); }
         else { const K = TEC[tipo].filter(k => k !== 'Raffr' || v.Raffreddata === 'sì'); tec = [];
-          const CALC = (id, lab, val, miss) => F(id, { lab, orig: 'calcolato', x: { calc: val ? { v: val, manca: 'false' } : { v: miss, manca: 'true' } } });
+          const CALC = (id, lab, val, miss) => F(id, { lab, orig: 'calcolato', x: { calc: val ? { v: val, cls: 'al-testo--medio' } : { v: miss, cls: 'al-testo--testo al-testo--tenue' } } });
           K.forEach(k => { const lab = LABT(tipo, k);
             // v90 (33 D): il bias e' uno per offset dei file. Un offset: «Bias (ADU)»; nessuno scritto: «Bias (ADU), senza offset»
             if (k === 'Bias') { const of = comp && comp.s && comp.s.offsets; if (of && of.length > 1) of.forEach(o => tec.push(TX('BiasO' + o, { lab: 'Bias (ADU), offset ' + o }))); else tec.push(TX(of && of.length ? 'BiasO' + of[0] : 'Bias', { lab: comp && !(of && of.length) ? 'Bias (ADU), senza offset' : 'Bias (ADU)' })); return; }
@@ -297,7 +297,7 @@ class Component extends DCLogic {
       const dis = !ok || s.busy; this._dis = dis;
       return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, sub, ctx: ctx === 'top' ? 'pagina' : 'dentro',
         hcls: ctx === 'top' ? (tel ? 'al-testo al-testo--titolo al-testo--forte' : 'al-testo al-testo--titolo-grande al-testo--forte') : 'al-testo al-testo--grande al-testo--forte',
-        campo: ctx === 'top' ? 'al-campo al-campo--piena' : 'al-campo al-campo--vuoto al-campo--piena', tendina: ctx === 'top' ? 'al-tendina al-tendina--freccia al-campo--piena' : 'al-tendina al-tendina--vuoto al-tendina--freccia al-campo--piena',
+        campo: 'al-campo al-campo--piena', tendina: 'al-tendina al-tendina--freccia al-campo--piena',
         hit: L.hit,
         salva: soloAnnulla ? null : { l: s.busy ? 'Salvataggio…' : 'Salva', busy: s.busy ? 'true' : undefined, dis: dis ? 'true' : undefined, op: dis && !s.busy ? 0.45 : 1, cur: s.busy ? 'progress' : dis ? 'not-allowed' : 'pointer', on: salva },
         annulla: e => { e.preventDefault(); chiudi(); },

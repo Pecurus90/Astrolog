@@ -109,9 +109,8 @@
 <dc-import name="componenti/VistaFrame" vista="{{ PV }}" hint-size="100%,100%"></dc-import>
 </div></sc-if>
 <div class="al-riga al-centra al-spazio-4">
-<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-sel__tondo-5 al-testo al-testo--titolo al-testo--forte al-sel__tondo-5--pericolo" onClick="{{ PV.ko.on }}" aria-pressed="{{ PV.ko.p }}" aria-label="{{ PV.ko.al }}" title="{{ PV.ko.al }} (S)">✕</button></sc-if>
+<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-scelta al-scelta--segmentato" role="radiogroup" aria-label="Esito del frame"><button type="button" role="radio" class="al-scelta__voce" onClick="{{ PV.ko.on }}" aria-checked="{{ PV.ko.p }}" aria-label="{{ PV.ko.al }}" title="{{ PV.ko.al }} (S)"><svg class="al-icona" aria-hidden="true"><use href="#ico-croce"></use></svg></button><button type="button" role="radio" class="al-scelta__voce" onClick="{{ PV.ok.on }}" aria-checked="{{ PV.ok.p }}" aria-label="{{ PV.ok.al }}" title="{{ PV.ok.al }} (T)"><svg class="al-icona" aria-hidden="true"><use href="#ico-spunta"></use></svg></button></span></sc-if>
 <button type="button" class="al-bottone al-sel__tondo-6 al-testo al-testo--medio al-testo--pieno" onClick="{{ PV.play }}" aria-pressed="{{ PV.playA }}" aria-label="{{ PV.playL }}" title="{{ PV.playL }}">{{ PV.playS }}</button><a href="#" onClick="{{ PV.velGira }}" aria-label="{{ PV.velA }}" title="{{ PV.velA }}" class="al-tendina al-sel2__riga-1">{{ PV.velL }}<span class="al-testo al-testo--nota al-testo--tenue" aria-hidden="true">↻</span></a>
-<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-sel__tondo-5 al-testo al-testo--titolo al-testo--forte al-sel__tondo-5--tieni" onClick="{{ PV.ok.on }}" aria-pressed="{{ PV.ok.p }}" aria-label="{{ PV.ok.al }}" title="{{ PV.ok.al }} (T)">✓</button></sc-if>
 </div>
 <sc-if value="{{ PV.extraD }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ PV.extra.on }}" class="al-bottone al-bottone--testo al-sel__blocco-10">{{ PV.extra.l }}</button></sc-if>
 <sc-if value="{{ PV.img }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" classe="al-scelta--sottili" forma="segmentato" ruolo="radio" misura="piccola" allinea="flex-start" opzioni="{{ PV.strO }}" etichetta="Stretch" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,30px"></dc-import>
@@ -225,9 +224,8 @@
 </div>
 <div class="al-riga al-centra al-spazio-4">
 <button type="button" class="al-bottone al-sel__tondo-8" onClick="{{ PV.prima }}" aria-label="Frame prima">‹</button>
-<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-sel__tondo-5 al-testo al-testo--titolo al-testo--forte al-sel__tondo-5--pericolo al-sel__tondo-5--su-immagine" onClick="{{ PV.ko.on }}" aria-pressed="{{ PV.ko.p }}" aria-label="{{ PV.ko.al }}">✕</button></sc-if>
+<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-scelta al-scelta--segmentato" role="radiogroup" aria-label="Esito del frame"><button type="button" role="radio" class="al-scelta__voce" onClick="{{ PV.ko.on }}" aria-checked="{{ PV.ko.p }}" aria-label="{{ PV.ko.al }}" title="{{ PV.ko.al }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-croce"></use></svg></button><button type="button" role="radio" class="al-scelta__voce" onClick="{{ PV.ok.on }}" aria-checked="{{ PV.ok.p }}" aria-label="{{ PV.ok.al }}" title="{{ PV.ok.al }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-spunta"></use></svg></button></span></sc-if>
 <span class="al-sel__blocco-24 al-testo al-testo--piccolo">{{ PV.pos }}</span>
-<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-sel__tondo-5 al-testo al-testo--titolo al-testo--forte al-sel__tondo-5--tieni al-sel__tondo-5--su-immagine" onClick="{{ PV.ok.on }}" aria-pressed="{{ PV.ok.p }}" aria-label="{{ PV.ok.al }}">✓</button></sc-if>
 <button type="button" class="al-bottone al-sel__tondo-8" onClick="{{ PV.dopo }}" aria-label="Frame dopo">›</button>
 </div>
 </dc-import></sc-if>

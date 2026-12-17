@@ -221,6 +221,10 @@ def catalogue_changes(rows: list[dict]) -> dict[str, str]:
 def _draws(declaration: str) -> bool:
     name, _, value = declaration.partition(":")
     # a channel from the data (`var(--x, revert-layer)`) draws nothing of its own
+    name = name.strip()
+    # color-scheme picks the theme of native controls: no look of its own
+    if name == "color-scheme":
+        return False
     return name.startswith(VISUAL) and not DATA_CHANNEL.fullmatch(value.strip())
 
 
