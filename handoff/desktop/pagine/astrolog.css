@@ -4100,7 +4100,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-mappa__freccia { text-shadow: 0 0 var(--z-3) var(--bianco), 0 0 var(--z-3) var(--bianco); transform: rotate(var(--fr-angolo)); }
 }
 @layer telefono {
-[data-formato="telefono"] .al-bottone--icona.al-bottone { min-height: var(--z-44); min-width: var(--z-44); }
+[data-formato^="telefono"] .al-bottone--icona.al-bottone { min-height: var(--z-44); min-width: var(--z-44); }
+[data-formato^="telefono"] .al-bottone:not(.al-bottone--riga, .al-bottone--tessera), [data-formato^="telefono"] .al-campo, [data-formato^="telefono"] .al-tendina { min-height: var(--z-44); }
 /* Frame measures · Bortle center · under 1099px wide */
 @media (max-width: 1099px) { .al-misure__centro-2--bortle { grid-template-columns: minmax(0,1fr); } }
 /* v122 · Progetti sul design system */
