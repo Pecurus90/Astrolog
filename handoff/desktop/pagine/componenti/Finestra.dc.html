@@ -32,7 +32,7 @@ class Component extends DCLogic {
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
+    const { p, t, tel } = ALbase(this);
     const lg = p.larghezza || 'media';
     return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', rif: this.rif, tasti: this.tasti, chiudi: this.chiudi,
       titolo: p.titolo || 'Finestra', segno: p.segno || '', sottotitolo: p.sottotitolo || '', contenuto: p.children ?? null,

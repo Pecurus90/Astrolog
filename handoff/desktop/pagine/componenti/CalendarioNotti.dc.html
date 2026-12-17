@@ -27,7 +27,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', luna = p.tipo === 'luna';
+    const { p, t, tel } = ALbase(this), luna = p.tipo === 'luna';
     const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
     const O = ALdati.oggi, y = +(p.anno ?? O.y), m = +(p.mese ?? O.m - 1), corrente = y === O.y && m === O.m - 1;
     const ev = f => e => { e && e.preventDefault && e.preventDefault(); f && f(e); };

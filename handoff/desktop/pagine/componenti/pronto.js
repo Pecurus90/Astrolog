@@ -6,6 +6,32 @@ window.ALlarghezza = (board) => {
   board.componentWillUnmount = () => { window.removeEventListener('resize', rs); if (own) own.call(board); };
 };
 
+// A component's props, theme and phone flag, read the same way everywhere.
+window.ALbase = (board) => {
+  const p = board.props;
+  return { p, t: AL.tema(p.modo, p.accento), tel: p.formato === 'telefono' };
+};
+
+// Pills built from the theme's colours (P = t.pills) get the outcome Pillola reads, in place.
+window.ALesiti = (() => {
+  const ESITI = ['buona', 'incerta', 'non adatta'];
+  const pillola = (o) => o.bg && o.segno !== undefined && o.l !== undefined && !o.es;
+  const dentro = (v) => v && typeof v === 'object' && !(typeof Element !== 'undefined' && v instanceof Element);
+  const esiti = (o, P, d = 0) => {
+    if (!dentro(o) || d > 7) return;
+    if (pillola(o)) o.es = ESITI[P.findIndex((p) => p[0] === o.bg)] || 'neutra';
+    Object.values(o).forEach((v) => esiti(v, P, d + 1));
+  };
+  return esiti;
+})();
+
+// A page's state: ?stato= in the address wins over the prop.
+window.ALstato = (board) => new URLSearchParams(location.search).get('stato') || board.props.stato || '';
+// The frame's state for a page state; `carica`: the frame shows the loading too.
+window.ALapp = (st, carica) => (st === "errore dell'app" ? 'errore' : carica && st === 'caricamento' ? 'caricamento' : 'normale');
+// A page's values (its renderVals0) with the frame's state as appSt.
+window.ALtelaio = (board, carica) => ({ ...board.renderVals0(), appSt: ALapp(ALstato(board), carica) });
+
 // Shared scripts of the boards, loaded once; a board waits for them, then redraws.
 // ALpronto(board, more, then): base scripts plus `more`; `then` runs once ready, default a redraw.
 window.ALpronto = (() => {

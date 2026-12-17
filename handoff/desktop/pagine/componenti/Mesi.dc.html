@@ -17,7 +17,7 @@ class Component extends DCLogic {
     if (!ALpronto(this)) return { pronto: false };
     // v110 · Grafico dei mesi del design system (Dashboard, Statistiche): una barra per mese, il mese corrente acceso, i mesi futuri tratteggiati, l'anno prima come contorno tratteggiato.
     // mesi: { l, c (iniziale), ore (null = nessuna posa), prima (ore dell'anno prima), futuro, corrente, tag (cartellino sopra la barra) }. Altezza: 14% + ore/max × 72%, come la Dashboard.
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', max = +p.max || 20;
+    const { p, t, tel } = ALbase(this), max = +p.max || 20;
     const L = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
     const es = [3, 6, 9.5, 12, 8, 5, 7, 11, 14.7, null, null, null], pr = [2, 5, 8, 9, 7, 6, 6, 9, 12, 10, 6, 3];
     const src = p.mesi || L.map((l, i) => ({ l, ore: es[i], prima: pr[i], futuro: i > 8, corrente: i === 8, tag: i === 8 ? '14 h 40' : '' }));

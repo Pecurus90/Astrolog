@@ -23,7 +23,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', tipo = p.tipo || 'blocco';
+    const { p, t, tel } = ALbase(this), tipo = p.tipo || 'blocco';
     // "!" qualcosa non è riuscito; "?" un dato manca; "✓" riuscito (esiti del primo avvio)
     const q = p.segno === '?';
     const ok = p.segno === '✓';

@@ -21,7 +21,7 @@ class Component extends DCLogic {
   // Due blocchi fratelli (l'involucro non fa scatola): la pagina li mette nella sua griglia. L'anello e' l'Anello grande, la barra la Barra spessa del foglio.
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), pc = Math.max(0, Math.min(100, +(p.percento ?? 62)));
+    const { p, t } = ALbase(this), pc = Math.max(0, Math.min(100, +(p.percento ?? 62)));
     const riga = p.forma === 'riga';
     return { pronto: true, t, fmt: p.formato === 'telefono' ? 'telefono' : 'desktop', clsF: 'al-colonna al-spazio-3 al-c-avanzamento__filtri' + (riga ? ' al-c-avanzamento--riga' : ''),
       pc, colore: p.colore || '',

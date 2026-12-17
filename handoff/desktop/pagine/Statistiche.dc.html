@@ -227,8 +227,7 @@ class Component extends DCLogic {
       if (k === 'cal' && !this._calFine) { this._calFine = 1; requestAnimationFrame(() => { el.scrollLeft = el.scrollWidth; }); } f(); if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(f); o.observe(el); this._ro[k] = o; } };
     return this._rw[k]; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
-    return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
+  renderVals() { return ALtelaio(this, true); }
   renderVals0() {
     const telSel = (opts) => { opts = opts || []; const c = opts.find(o => o.sel === true || o.sel === 'true') || opts[0] || {}; return { v: c.l, o: opts.map(o => ({ v: o.l, l: o.l })), on: e => { const o = opts.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; };
 

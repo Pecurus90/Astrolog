@@ -7496,14 +7496,12 @@ tavole-codice	handoff/desktop/pagine/componenti/PillolaScelta.dc.html	complexity
 tavole-codice	handoff/desktop/pagine/componenti/PillolaScelta.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Method 'misura' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Method 'pillEs' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Method 'forma' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Method 'misura' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Method 'pillEs' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	max-depth Blocks are nested too deeply (N)
 tavole-codice	handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	max-statements Method 'renderVals' has too many statements (N)
@@ -7702,7 +7700,6 @@ tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too 
 tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
 tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
 tavole-codice	handoff/desktop/pagine/support.js	max-statements Arrow function has too many statements (N)
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Dashboard.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Da confermare stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Impostazioni stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Notti stati.dc.html	markup
@@ -7718,7 +7715,6 @@ tavole-copie	handoff/desktop/pagine/Piano della notte.dc.html | handoff/desktop/
 tavole-copie	handoff/desktop/pagine/Riepilogo stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Selezione dei frame.dc.html | handoff/desktop/pagine/Selezione dei frame.dc.html	markup
 tavole-copie	handoff/desktop/pagine/astrolog.css | handoff/desktop/pagine/astrolog.css	css
-tavole-copie	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html | handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
 testi	frontend/src/MisureDati.ts	"PSF Residual Sigma"

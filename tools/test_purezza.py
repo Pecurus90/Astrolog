@@ -259,6 +259,24 @@ def test_jscpd_finds_a_block_copied_twice(tmp_path):
     assert [e.tool for e in found] == ["copie"]
 
 
+def test_the_runtime_helmet_of_two_boards_is_never_a_copy():
+    helmet = "<html><body>\n<helmet>\n" + "".join(
+        f'<link href="f{n}.css" rel="stylesheet">\n' for n in range(9)
+    )
+    pool = [
+        purezza_tavole.Board(name, f"{helmet}</helmet>\n<p>{name}</p>", "") for name in ("a", "b")
+    ]
+    assert purezza._board_copies(pool, {"a": "a", "b": "b"}) == []
+
+
+def test_closing_tags_and_the_runtime_prologue_are_never_a_copy():
+    closing = "</p></div></span>\n  </b></i></a></sc-if>\n" * 8
+    prologue = "class Component extends DCLogic {\n  renderVals() {\n"
+    prologue += "    if (!ALpronto(this, ['g.js'])) return { pronto: false };\n"
+    pool = [purezza_tavole.Board(n, f"<x{n}>{closing}", prologue * 4 + n) for n in ("a", "b")]
+    assert purezza._board_copies(pool, {"a": "a", "b": "b"}) == []
+
+
 def test_a_broken_tool_is_an_error_not_a_clean_result(tmp_path, monkeypatch):
     monkeypatch.setattr(purezza, "STYLELINT_CONFIG", tmp_path / "manca.json")
     sheet = tmp_path / "s.css"

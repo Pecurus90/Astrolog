@@ -15,7 +15,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', forma = p.forma || 'pillole', lin = forma === 'linguette', int = forma === 'interruttore', radio = p.ruolo === 'radio', seg = forma === 'segmentato' || lin, spu = forma === 'spunta', ris = forma === 'risposta', con = forma === 'contatore', prot = p.fondo === 'protagonista';
+    const { p, t, tel } = ALbase(this), forma = p.forma || 'pillole', lin = forma === 'linguette', int = forma === 'interruttore', radio = p.ruolo === 'radio', seg = forma === 'segmentato' || lin, spu = forma === 'spunta', ris = forma === 'risposta', con = forma === 'contatore', prot = p.fondo === 'protagonista';
     // v112: icone (segmentato con ruolo radio): opzione icona = tracciato svg 24×24; con icone=true la parola si vede solo sulla scelta
     // forma: pillole · segmentato · linguette · spunta · risposta (anche la scelta in elenco: righe intere con testo sotto) · interruttore · contatore (v110: una opzione { l: valore, meno, piu, menoNo, piuNo, menoL, piuL }). opzione pallino (v110): colore libero del pallino, pallinoBordo per il pallino vuoto; v115: niente variante di vetro sul cielo, le pillole sono le stesse ovunque (una opzione per interruttore: l il nome, titolo l'aria-label). ruolo="radio": radiogroup e aria-checked (segmentato e pillole). classe: classe di posto in piu'.
     // opzioni: { l, sel, on, href (linguette che portano a un'altra pagina), c (conto), no (spenta), tinta (filtro: pallino), linea (colore della curva), colore (spunta: colore della misura), sub (risposta: riga sotto), titolo }

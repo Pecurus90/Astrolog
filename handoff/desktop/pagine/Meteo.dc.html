@@ -94,11 +94,11 @@ class Component extends DCLogic {
   componentWillUnmount() { document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
+  renderVals() { const r = this.renderVals0(), st = ALstato(this);
     // Sole (Marco, 6/11): il meteo del Sole arriva col Sistema solare (brief 6.6). Fino ad allora «Sole non disponibile», senza voto e senza pesi.
     const sole = r.soleNo ? { S: { ...r.S, strip: false, right: false, cards: false, scale: false }, camp: null, chartHint: '', status: null, ripV: null,
       hv: { ...r.hv, name: 'Il Sole', value: 'Non disponibile', label: '', pill: '? Sole non disponibile', es: 'mancante', pw: 'Sole non disponibile', sub: 'Arriva col Sistema solare.', chart: false } } : {};
-    return { ...r, ...sole, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
+    return { ...r, ...sole, appSt: ALapp(st) }; }
   renderVals0() {
     const ce = React.createElement, set = o => this.setState(o);
     if (!ALpronto(this, ['grafico.js'])) return { pronto: false };

@@ -15,7 +15,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), s = +(p.misura ?? 32), pct = +(p.percento ?? 62), cresce = p.lato ? p.lato === 'destra' : !!p.crescente; // v65: l'app manda il lato illuminato (vale anche a sud); crescente resta per le tavole
+    const { p, t } = ALbase(this), s = +(p.misura ?? 32), pct = +(p.percento ?? 62), cresce = p.lato ? p.lato === 'destra' : !!p.crescente; // v65: l'app manda il lato illuminato (vale anche a sud); crescente resta per le tavole
     // Disco e luce: pezzo al-luna del foglio (bordo 1 px). piena: il disco riempie il riquadro (Dashboard)
     const m = p.piena ? 10.2 : 12;
     const titolo = p.titolo || '', testo = p.testo || '';

@@ -17,7 +17,7 @@ class Component extends DCLogic {
     if (!ALpronto(this)) return { pronto: false };
     // v110 · Anello del design system: avanzamento (valore 0-100) o segmenti ({ v: percento, c: colore }, in ordine).
     // misura: piccolo 42 (riga del progetto) o grande 150, varianti del pezzo; colori e formula nel foglio, qui solo la parte fatta o gli spicchi.
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
+    const { p, t, tel } = ALbase(this);
     let sfondo = 'initial', parte = 'initial';
     if (Array.isArray(p.segmenti) && p.segmenti.length) { let a = 0; const pz = p.segmenti.map(s => { const da = a; a += +s.v || 0; return s.c + ' ' + da + '% ' + a + '%'; }); sfondo = 'conic-gradient(' + pz.join(', ') + (a < 100 ? ', var(--traccia) ' + a + '% 100%' : '') + ')'; }
     else parte = Math.max(0, Math.min(100, +(p.valore ?? 62)));

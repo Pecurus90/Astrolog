@@ -190,7 +190,7 @@ class Component extends DCLogic {
   verifica(path) { this.setState({ verifica: 'in corso', vPath: path });
     this.dopo(900, () => { const q = path.trim(); this.setState({ verifica: /^f:|riprese/i.test(q) ? 'irraggiungibile' : /archivio/i.test(q) ? 'parziale' : 'trovati' }); }); }
   // Lettura delle impostazioni (v60): caricamento ed errore
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '', car = st === 'lettura delle impostazioni', err = st === 'errore dell\u0027app';
+  renderVals() { const r = this.renderVals0(), st = ALstato(this), car = st === 'lettura delle impostazioni', err = st === 'errore dell\u0027app';
     return { ...r, appCar: car, appErr: err, appN: car || err ? 'true' : 'false', appSk: [{ h: '120px', blocchi: [{ h: '32px', w: '50%' }, 'Leggo le impostazioni…'] }, { h: '280px', blocchi: [{ h: '24px', w: '40%' }, { flex: '1' }] }] }; }
   renderVals0() {
     if (!ALpronto(this)) return { pronto: false };

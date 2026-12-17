@@ -240,8 +240,8 @@ class Component extends DCLogic {
   fileRef = el => { this._file = el; };
   fileRefP = el => { this._fileP = el; };
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
-    return { ...r, salvaErr: st === 'errore di salvataggio', appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
+  renderVals() { const r = this.renderVals0(), st = ALstato(this);
+    return { ...r, salvaErr: st === 'errore di salvataggio', appSt: ALapp(st, true) }; }
   renderVals0() {
     if (!ALpronto(this)) return { pronto: false };
     const ce = React.createElement, R = Math.PI / 180;

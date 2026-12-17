@@ -91,8 +91,7 @@ class Component extends DCLogic {
   componentDidMount() { ALlarghezza(this); }
   componentDidUpdate(pp, ps, snap) { this.moto(snap); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio || pp.vista !== this.props.vista) this.setState({ det: null, f: {}, q: '', vista: null }); }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
-    return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
+  renderVals() { return ALtelaio(this); }
   renderVals0() {
 
     if (!ALpronto(this)) return { pronto: false };

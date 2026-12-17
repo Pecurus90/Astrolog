@@ -15,7 +15,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento);
+    const { p, t } = ALbase(this);
     // esito: 0 / 1 / 2 o le parole; "mancante" = dato che manca (?), "neutra" = informazione senza giudizio
     // terza passata: scelta (fondo della scelta, es. da applicare), contorno (da fare), contorno accento (cambiata)
     // seconda passata: avviso (al limite, fondo dell'avviso) e spenta (senza fondo, tenue) hanno solo il testo che arriva; forma="segno" e' il tondo da solo (al-segno)

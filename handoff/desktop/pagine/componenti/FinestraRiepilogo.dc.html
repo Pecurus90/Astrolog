@@ -26,7 +26,7 @@ class Component extends DCLogic {
   chiudi = () => { const M = window.ALmoto, f = () => this.props.onChiudi && this.props.onChiudi(); if (M && this._r) M.chiudi(this._r, this.props.formato === 'telefono', f); else f(); };
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
+    const { p, t, tel } = ALbase(this);
     // Finestra larga del catalogo; dentro = velo assoluto nella tavola
     const D = { pos: p.posizione === 'dentro' ? 'dentro' : 'fissa' };
     return { pronto: true, t, D, vcls: 'al-finestra al-finestra--larga' + (D.pos === 'dentro' ? ' al-finestra--dentro' : ''), rif: this.rif, tipo: p.tipo || 'oggetto', stato: p.stato || 'normale', notte: p.notte, oggetto: p.oggetto, fmt: tel ? 'telefono' : 'desktop', modo: p.modo, accento: p.accento,

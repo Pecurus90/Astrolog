@@ -16,7 +16,7 @@ from pathlib import Path
 
 import purezza_css
 import purezza_tavole
-from ordine import FRONTEND, node, run
+from ordine import FRONTEND, HELMET, node, run
 from voce import ROOT, Entry
 
 DELIVERY = ROOT / "handoff" / "design" / "pagine"
@@ -26,6 +26,13 @@ STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 COPY_TOKENS = "30"
 # A state board copies its page by purpose: it shows the states, it is never ported as code.
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
+CLOSING_ONLY = re.compile(r"^[ \t]*(?:</[\w-]+>[ \t]*)+$", re.M)
+# the dc runtime's frame of every board's code: the same by design, never a copy
+PROLOGUE = re.compile(
+    r"^[ \t]*(?:class Component extends DCLogic \{|renderVals\(\) \{"
+    r"|if \(!ALpronto\(this[^)]*\)\) return \{ pronto: false \};)[ \t]*$",
+    re.M,
+)
 CUSTOM_SET = re.compile(r"(?<![\w-])(--[a-zA-Z][\w-]*)\s*:")
 CATEGORIES = {
     "identiche": "Regole con le stesse dichiarazioni: una regola sola, coi selettori in elenco.",
@@ -132,17 +139,26 @@ def delivery(root: Path) -> list[Entry]:
 
 
 def _board_copies(pool: list[purezza_tavole.Board], shown: dict[str, str]) -> list[Entry]:
-    """Copies in the boards' markup and code, the runtime's page shell left out."""
+    """Copies in the boards' markup and code, the runtime's page shell and helmet left out."""
     with tempfile.TemporaryDirectory() as out:
         names: dict[str, str] = {}
         for at, board in enumerate(pool):
-            for suffix, text in ((".html", board.markup), (".js", board.code)):
+            for suffix, text in (
+                (".html", _shell_blanked(board.markup)),
+                (".js", PROLOGUE.sub("", board.code)),
+            ):
                 if text.strip():
                     path = Path(out) / f"{at}{suffix}"
                     path.write_text(text, encoding="utf-8")
                     names[path.resolve().as_posix()] = shown[board.file]
         found = copies(sorted(Path(out).iterdir()), Path(out))
     return [Entry(e.tool, tuple(_named(f, names) for f in e.files), e.text) for e in found]
+
+
+def _shell_blanked(markup: str) -> str:
+    """Page tags, helmet and lines that only close tags as blank lines: no content to copy."""
+    markup = HELMET.sub(lambda m: "\n" * m[0].count("\n"), purezza_tavole.PAGE_TAGS.sub("", markup))
+    return CLOSING_ONLY.sub("", markup)
 
 
 def _named(where: str, names: dict[str, str]) -> str:

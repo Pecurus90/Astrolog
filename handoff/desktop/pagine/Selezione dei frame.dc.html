@@ -338,11 +338,10 @@ class Component extends DCLogic {
     const pAnd = logic(pCmp, 'e'); pOr = logic(pAnd, 'o');
     try { const r = pOr(); if (p < tk.length) fail('Verso la fine c\u0027è qualcosa di troppo.'); if (r.k !== 'b') fail('Manca il confronto: aggiungi per esempio > 0,012.'); return { fn: r.fn, usa: [...usa] }; } catch (e) { return { err: e.message }; } }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
-  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
-    return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
+  renderVals() { return ALtelaio(this, true); }
   renderVals0() {
     if (!ALpronto(this)) return { pronto: false };
-    if (!this._ini) { const st0 = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || 'esempio';
+    if (!this._ini) { const st0 = ALstato(this) || 'esempio';
       Object.assign(this.state, this.inizio(st0), { sg: {}, sgT: {}, bz: st0 === 'formula con errore' ? { fra: { fx: { on: true, testo: 'FWHM / > 0,012' } } } : st0 === 'modifiche da applicare' ? { 'fra|l': { fw: { tipo: 'abs', v: 2.9 }, snr: { v: 2 } } } : {} },
         st0 === 'notte da misurare' ? { parti: 'notte', nn: ['n18'] } : st0 === 'nessun progetto in corso' ? { parti: 'progetto' } : st0 === 'gruppo sotto 10 frame' ? { parti: 'notte', nn: ['n12'], cf: 'ha|600|100|50|1' } : st0 === 'due guadagni' ? { parti: 'notte', nn: ['n12'], cf: 'l|300|0|50|1' } : st0 === 'offset e binning' ? { parti: 'notte', nn: ['n05'], cf: 'l|300|100|30|1' } : st0 === 'spostamento in corso' ? { parti: 'notte', nn: ['n12'] } : {}); this._ini = true; }
     const p = this.props, s = this.state, set = o => this.setState(o), no = e => { if (e && e.preventDefault) e.preventDefault(); };

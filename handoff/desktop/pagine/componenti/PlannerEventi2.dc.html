@@ -72,10 +72,6 @@ class Component extends DCLogic {
   // La riga dei comandi va a capo nei riquadri stretti: la rosa N/E si mette sotto il suo fondo vero
   rigaRef = el => { if (el && el !== this._riga) { this._riga = el; this._roR && this._roR.disconnect(); if (typeof ResizeObserver !== 'undefined') { this._roR = new ResizeObserver(() => this.misura()); this._roR.observe(el); } } };
   misura() { let el = this._el; if (!el || !el.isConnected) { el = document.querySelector('[data-palco="eventi"]'); if (el) this.stRef(el); } if (!el) return; const w = el.clientWidth, h = el.clientHeight, rg = this._riga, rb = rg && rg.isConnected ? Math.round(rg.offsetTop + rg.offsetHeight) : 0; if (rb && rb !== this.state.rb) this.setState({ rb }); if (w && (Math.abs(w - this.state.sw) > 2 || Math.abs(h - this.state.sh) > 2)) this.setState({ sw: w, sh: h }); }
-  // v121: le pillole costruite coi colori del tema (t.pills) passano al componente Pillola: si aggiunge l'esito
-  pillEs(o, P, d = 0) { if (!o || typeof o !== 'object' || d > 7) return; if (Array.isArray(o)) { o.forEach(x => this.pillEs(x, P, d + 1)); return; }
-    if (o.bg && o.segno !== undefined && o.l !== undefined && !o.es) { const k = P.findIndex(p => p[0] === o.bg); o.es = k === 0 ? 'buona' : k === 1 ? 'incerta' : k === 2 ? 'non adatta' : 'neutra'; }
-    for (const v of Object.values(o)) if (v && typeof v === 'object' && !(typeof Element !== 'undefined' && v instanceof Element)) this.pillEs(v, P, d + 1); }
   renderVals() {
     const ce = React.createElement, p = this.props;
     if (!window.AL) return { pronto: false };
@@ -220,7 +216,7 @@ class Component extends DCLogic {
       pop: pop ? 'true' : undefined, chiudi: ev => { prev(ev); chiudi(); }, popLista: pop === 'lista' ? 'true' : undefined, popSetup: pop === 'setup' ? 'true' : undefined,
       tasto: ev => { if (ev.key === 'Escape') chiudi(); } };
     base.modoP = this.props.modo; base.accP = this.props.accento;
-    this.pillEs(base, t.pills);
+    ALesiti(base, t.pills);
     if (!tel) return base;
     const FG = g('fg') || 'chiuso', nav = !!g('nav'), tocca = !!s.tocca, sez = g('sez') || 'evento';
     const NI = { dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', plan: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', arch: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', met: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z', altro: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' };

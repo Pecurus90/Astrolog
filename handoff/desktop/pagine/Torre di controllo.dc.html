@@ -66,7 +66,7 @@ class Component extends DCLogic {
   state = { w: window.innerWidth, modo: null, dF: 'tutte', gr: {}, mini: null };
   componentDidUpdate() { if (this.state.mini && !this._esc) { this._esc = e => { if (e.key === 'Escape') this.setState({ mini: null }); }; window.addEventListener('keydown', this._esc); } if (!this.state.mini && this._esc) { window.removeEventListener('keydown', this._esc); this._esc = null; } }
   componentDidMount() { ALlarghezza(this); }
-  renderVals() { const st = this.props.stato || 'tre postazioni', r = this.renderVals0(st); return { ...r, appSt: st === "errore dell'app" ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
+  renderVals() { const st = this.props.stato || 'tre postazioni', r = this.renderVals0(st); return { ...r, appSt: ALapp(st, true) }; }
   renderVals0(stato) {
     if (!ALpronto(this, ['grafico.js'])) return { pronto: false };
     const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), set = o => this.setState(o), no = e => e && e.preventDefault && e.preventDefault();

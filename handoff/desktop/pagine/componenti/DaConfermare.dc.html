@@ -18,7 +18,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), st = !!p.statico;
+    const { p, t } = ALbase(this), st = !!p.statico;
     // Le sezioni con domande senza risposta (simulate, come la pagina Da confermare). Rispondi apre la pagina su quella sezione.
     const base = /\/componenti\//.test(location.pathname) ? '../' : '';
     const S = p.sezioni || [['filtri', 'Filtri', 1], ['attrezzatura', 'Attrezzatura da completare', 1], ['oggetti', 'Oggetti', 1], ['tipo', 'Frame senza tipo', 1]];

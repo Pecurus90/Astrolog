@@ -161,10 +161,6 @@ class Component extends DCLogic {
         giu: e => { if (e.target.closest && e.target.closest('button,a,select,[role=slider],[role=dialog],[role=listbox]')) return; clearTimeout(this._tT); if (!this.state.tocca) this.setState({ tocca: true }); if (FG !== 'chiuso') set({ fg: 'chiuso' }); },
         su: () => { clearTimeout(this._tT); this._tT = setTimeout(() => this.setState({ tocca: false }), 1200); } } };
   }
-  // v121: le pillole costruite coi colori del tema (t.pills) passano al componente Pillola: si aggiunge l'esito
-  pillEs(o, P, d = 0) { if (!o || typeof o !== 'object' || d > 7) return; if (Array.isArray(o)) { o.forEach(x => this.pillEs(x, P, d + 1)); return; }
-    if (o.bg && o.segno !== undefined && o.l !== undefined && !o.es) { const k = P.findIndex(p => p[0] === o.bg); o.es = k === 0 ? 'buona' : k === 1 ? 'incerta' : k === 2 ? 'non adatta' : 'neutra'; }
-    for (const v of Object.values(o)) if (v && typeof v === 'object' && !(typeof Element !== 'undefined' && v instanceof Element)) this.pillEs(v, P, d + 1); }
   renderVals() {
     const ce = React.createElement, p = this.props;
     if (!window.AL || !window.ALgrafico) return { pronto: false };
@@ -437,7 +433,7 @@ class Component extends DCLogic {
     const filO = FILT.map(z => ({ v: z[0], l: z[1] + ' · ' + z[2] + ' nm', sel: z[0] === filK }));
     const fo = this.forma({ c, x, f, fw, fh2, fmtA, PT, prev, set, g, tel, t, corpo, B0, b0, aNow, ora, dt, pianeta, isMoon, isSun, mos, tessere, ov, rot, mosV, minA, meglio, subS, salvaP, nomeC },
       { pronto: true, seq, finestra, notti, ripCalc, L, t, modo: p.modo, accento: p.accento, curva, passi, quando, B: { n: b0[0], sub }, avvSole: isSun ? 'true' : undefined, stRef: this.stRef, rigaRef: this.rigaRef, st, scena, nome: nomeV, msg, righe, sempre, prova, numeri, evento, meglio, salvaP,
-        fil: { v: filK, opz: filO, on: e => set({ fil: e.target.value }) } }); this.pillEs(fo, t.pills); return fo;
+        fil: { v: filK, opz: filO, on: e => set({ fil: e.target.value }) } }); ALesiti(fo, t.pills); return fo;
   }
 }
 

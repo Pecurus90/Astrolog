@@ -23,7 +23,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', parte = p.parte || 'corpo';
+    const { p, t, tel } = ALbase(this), parte = p.parte || 'corpo';
     const ev = f => e => { e && e.preventDefault && e.preventDefault(); f && f(e); };
     // Gruppi: { l, opz: [{ l, c, sel, no, tinta, on }] } (vedi PillolaScelta). v115: anche forma (segmentato, spunta, contatore, interruttore), ruolo, misura, nota (riga sotto),
     // campi [{ l, v, ph, on }] (numeri da scrivere) e tendina { l, v, on, opz: [{ v, l }] }: tutti i criteri del Planner. piede: conto, mostra, «Togli i criteri», anche sul desktop se chiesto. Nello stesso gruppo basta una scelta, fra gruppi valgono tutte.

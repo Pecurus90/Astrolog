@@ -16,7 +16,7 @@
 class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, t = AL.tema(p.modo, p.accento);
+    const { p, t } = ALbase(this);
     // filtri: [filtro, frame, ore]; i pezzi sono larghi quanto le ore (o i frame, senza durata)
     const fil = p.filtri || [['ha', 70, 2.3], ['oiii', 56, 1.9], ['sii', 30, 1.0]];
     // la barra e' la Barra spessa a pezzi del foglio, le righe la Legenda; senza filtro o filtro ignoto: colore tenue
