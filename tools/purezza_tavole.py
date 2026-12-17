@@ -15,6 +15,7 @@ MARKUP = re.compile(r"<x-dc>(.*?)</x-dc>", re.S)
 # the board page's own tags: a frame class sits there, out of the runtime's markup
 PAGE_TAGS = re.compile(r"<(?:html|body)\b[^>]*>")
 SCRIPT = re.compile(r"<script[^>]*data-dc-script[^>]*>(.*?)</script>", re.S)
+PLAIN_SCRIPT = re.compile(r"<script([^>]*)>(.*?)</script>", re.S)
 STYLE_BLOCK = re.compile(r"<style>(.*?)</style>", re.S)
 STYLE_ATTR = re.compile(r'\bstyle="([^"]*)"')
 CLASS_ATTR = re.compile(r'\bclass(?:e)?="([^"]*)"')
@@ -62,13 +63,13 @@ def boards(root: Path, *, nina: bool = False) -> list[Board]:
         code = SCRIPT.search(text)
         inside = markup.group(1) if markup else text
         page = "".join(PAGE_TAGS.findall(text[: markup.start()])) if markup else ""
-        found.append(
-            Board(
-                file,
-                page + re.sub(r"<!--.*?-->", "", inside, flags=re.S),
-                _without_comments(code.group(1)) if code else "",
-            )
-        )
+        written = _without_comments(code.group(1)) if code else ""
+        if not markup and not code:
+            # plain page: its inline scripts are code, the rest is markup
+            inline = [s for attrs, s in PLAIN_SCRIPT.findall(inside) if "src=" not in attrs]
+            written = "\n".join(_without_comments(s) for s in inline)
+            inside = PLAIN_SCRIPT.sub("", inside)
+        found.append(Board(file, page + re.sub(r"<!--.*?-->", "", inside, flags=re.S), written))
     return found
 
 

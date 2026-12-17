@@ -181,6 +181,18 @@ def test_classes_in_markup_the_script_builds_are_used():
     assert purezza_tavole.used_classes(board) == ({"al-c", "al-d"}, {"al-e--"})
 
 
+def test_a_plain_page_script_is_code_not_markup(tmp_path):
+    page = (
+        '<html><body class="al-p"><div id="m"></div>'
+        '<script src="lib.js"></script>'
+        "<script>d.style.setProperty('--fr-angolo', a + 'deg');</script></body></html>"
+    )
+    (tmp_path / "Mappa.html").write_text(page, encoding="utf-8")
+    board = purezza_tavole.boards(tmp_path)[0]
+    assert "setProperty" in board.code and "setProperty" not in board.markup
+    assert "--fr-angolo: 0;" in purezza._custom_properties_set([board])
+
+
 def test_texts_equal_or_near_under_two_keys_are_said():
     found = purezza_frontend.texts(
         [
