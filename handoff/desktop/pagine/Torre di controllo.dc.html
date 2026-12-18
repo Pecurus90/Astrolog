@@ -24,7 +24,7 @@
 <sc-if value="{{ vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="Nessuna postazione collegata" testo="Serve una chiave per postazione, da Impostazioni › N.I.N.A." azione="Aggiungi una postazione" href="Impostazioni.dc.html?sezione=nina" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import></sc-if>
 
 <sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><div class="al-torre__griglia-1">
-<sc-for list="{{ post }}" as="p" hint-placeholder-count="3"><section class="al-torre__colonna-3" id="{{ p.id }}" aria-label="Postazione {{ p.n }}" data-esito="{{ p.st.e }}">
+<sc-for list="{{ post }}" as="p" hint-placeholder-count="3"><dc-import name="componenti/Carta" padding="{{ L.pad }}" anello="{{ p.anello }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px"><section class="al-torre__colonna-3" id="{{ p.id }}" aria-label="Postazione {{ p.n }}">
 <header class="al-testata"><span class="al-testata__testi"><h2 class="al-testo al-testo--titolo al-testo--forte">{{ p.n }}</h2><span class="al-testo al-testo--piccolo al-testo--tenue">{{ p.dove }}</span></span>
 <span class="al-testata__fine"><span role="status"><dc-import name="componenti/Pillola" esito="{{ p.st.e }}" segno="{{ p.st.s }}" testo="{{ p.st.l }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,26px"></dc-import></span><span class="al-testo al-testo--nota al-testo--tenue">{{ p.agg }}</span></span></header>
 
@@ -44,14 +44,14 @@
 
 <dc-import name="componenti/Eventi" titolo="Ultimo errore e avviso" righe="{{ p.ultimi }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import><dc-import name="componenti/Eventi" titolo="Attrezzatura" righe="{{ p.statoE }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import>
 </div>
-</section></sc-for>
+</section></dc-import></sc-for>
 </div></sc-if>
 
-<sc-if value="{{ diario }}" hint-placeholder-val="{{ true }}"><section class="al-torre__colonna-7" aria-label="Diario della notte">
+<sc-if value="{{ diario }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" etichetta="Diario della notte" padding="{{ L.pad }}" gap="s-4" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-torre__riga-22"><h2 class="al-testo al-testo--grande al-testo--forte">Diario della notte</h2><span class="al-testo al-testo--piccolo al-testo--tenue">dagli eventi delle postazioni</span></div>
 <dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" opzioni="{{ diario.filtri }}" etichetta="Postazione" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import>
 <dc-import name="componenti/Eventi" righe="{{ diario.righe }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,320px"></dc-import>
-</section></sc-if>
+</dc-import></sc-if>
 
 </div>
 </dc-import></sc-if>
@@ -71,8 +71,8 @@ class Component extends DCLogic {
     if (!ALpronto(this, ['grafico.js'])) return { pronto: false };
     const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), set = o => this.setState(o), no = e => e && e.preventDefault && e.preventDefault();
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
-    const L = tel ? { f: 'telefono', tel: true, desk: false, gapC: 'al-spazio-4' }
-      : { f: 'desktop', tel: false, desk: true, gapC: 'al-spazio-5' };
+    const L = tel ? { f: 'telefono', tel: true, desk: false, gapC: 'al-spazio-4', pad: 's-5' }
+      : { f: 'desktop', tel: false, desk: true, gapC: 'al-spazio-5', pad: 's-6' };
     const V = { ok: 'ok', inc: 'inc', no: 'no', ten: 'ten' };
     // Ogni stato ha la sua parola e il suo segno (v92.3): in corso ● che pulsa, in pausa ‖ col motivo, fuori linea ○ (un guasto: dall'ultimo arrivo piu' di tre volte interval_s), N.I.N.A. chiuso ■ (evento shutdown: voluto, non un guasto)
     
@@ -201,7 +201,7 @@ class Component extends DCLogic {
     const GK = { Altezza: 'alt', Guida: 'gui', HFR: 'hfr', Stelle: 'st', Fuoco: 'af', Fondo: 'ist' };
     post = post.map(q => { const ap = (this.state.gr || {})[q.id], fermo = q.st && q.st.l && q.st.l.indexOf('fuori') === 0;
       const pi = piano(q), [eh, et] = oraDi(q.errore), [ah, at] = oraDi(q.avviso);
-      return { ...q, piano: pi, senzaPiano: !pi, dopoE: (q.dopo || []).map(d => ({ ora: d.h, nome: d.t, tipo: 'anello' })),
+      return { ...q, anello: q.st && q.st.e === 'contorno' ? 'linea' : '', piano: pi, senzaPiano: !pi, dopoE: (q.dopo || []).map(d => ({ ora: d.h, nome: d.t, tipo: 'anello' })),
         ultimi: [{ ora: eh, nome: q.errore ? et : 'nessun errore', tipo: 'esito', esito: q.errore ? 'no' : 'ten', segno: '✕' }, { ora: ah, nome: q.avviso ? at : 'nessun avviso', sotto: q.avviso ? 'la notte va avanti' : '', tipo: 'esito', esito: q.avviso ? 'inc' : 'ten', segno: '!' }],
         statoE: (q.stato || []).map(z => ({ nome: z.l, tipo: 'punto', esito: z.c })), mini: { ...q.mini, apri: () => set({ mini: { n: q.n, l: q.mini.l, bg: q.mini.bg, stelle: q.mini.stelle } }), tasto: e => { if (e.key === 'Enter' || e.key === ' ') { no(e); set({ mini: { n: q.n, l: q.mini.l, bg: q.mini.bg, stelle: q.mini.stelle } }); } } },
         num: q.num.map(x => { const k = GK[x.k], si = k && SIM[q.n], on = si && ap === k; return { ...x, graf: !!si, ap: !!on, apri: si ? () => set({ gr: { ...this.state.gr, [q.id]: on ? null : k } }) : null }; }),

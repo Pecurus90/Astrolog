@@ -35,7 +35,7 @@ class Component extends DCLogic {
       entrata: entra ? 'si' : undefined, ritardo: entra ? rit + 'ms' : undefined,
       col, tono: prot ? 'protagonista' : 'carta', fmt: tel ? 'telefono' : 'desktop',
       pad, padVar, gap, gapVar, disp: p.griglia ? 'grid' : 'flex', griglia: p.griglia,
-      allinea: p.allinea, giustifica: p.giustifica, flex: p.flex, anello: p.anello ? 'linea' : undefined };
+      allinea: p.allinea, giustifica: p.giustifica, flex: p.flex, anello: p.anello === 'accento' ? 'accento' : p.anello ? 'linea' : undefined };
   }
 }
 </script>
