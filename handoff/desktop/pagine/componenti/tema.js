@@ -56,7 +56,9 @@
     // Il cielo disegnato (Planner, PlannerSolare, PlannerEventi): fissi, sul fondo --cielo
     CIELO_D: { testo: 'var(--cielo-testo)', accento: 'var(--cielo-accento)', stella: 'var(--cielo-stella)', orizzonte: 'var(--cielo-orizzonte)', traccia: 'var(--cielo-traccia)', segno: 'var(--cielo-segno)', disco: 'var(--cielo-disco)', lunaEclisse: 'var(--cielo-luna-eclisse)', lunaBordo: 'var(--cielo-luna-bordo)', eclisse: 'var(--cielo-eclisse)', penombra: 'var(--cielo-penombra)', anelli: 'var(--cielo-anelli)', anelliChiari: 'var(--cielo-anelli-chiari)', macchia: 'var(--cielo-macchia)' },
     CORPI: { mercurio: 'var(--corpo-mercurio)', venere: 'var(--corpo-venere)', marte: 'var(--corpo-marte)', giove: 'var(--corpo-giove)', saturno: 'var(--corpo-saturno)', urano: 'var(--corpo-urano)', nettuno: 'var(--corpo-nettuno)' },
-    SEGNI: ['✓', '!', '✕'], PAROLE: ['buona', 'incerta', 'non adatta'] };
+    SEGNI: ['✓', '!', '✕'], PAROLE: ['buona', 'incerta', 'non adatta'],
+    // alignment prop of the pieces: the boards pass flex words, the sheet reads these states
+    ALLINEA: { 'flex-start': 'inizio', center: 'centro', 'flex-end': 'fine' } };
 })();
 // Il foglio unico (astrolog.css, accanto alla cartella componenti): lo carica chi carica i token.
 (() => { if (typeof document === 'undefined' || document.querySelector('link[data-al="astrolog.css"]')) return;
