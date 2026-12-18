@@ -87,7 +87,7 @@
 </sc-for>
 </div>
 
-<sc-if value="{{ caso }}" hint-placeholder-val="{{ false }}"><div class="al-comune__griglia-1"><a href="#" role="button" aria-disabled="{{ caso.prima.dis }}" onClick="{{ caso.prima.on }}" class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-conf__blocco-5" style="--conf-opacity:{{ caso.prima.op }}">Caso prima</a><a href="#" role="button" aria-disabled="{{ caso.dopo.dis }}" onClick="{{ caso.dopo.on }}" class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-conf__blocco-5" style="--conf-opacity:{{ caso.dopo.op }}">Caso dopo</a></div></sc-if>
+<sc-if value="{{ caso }}" hint-placeholder-val="{{ false }}"><div class="al-comune__griglia-1"><a href="#" role="button" aria-disabled="{{ caso.prima.dis }}" onClick="{{ caso.prima.on }}" class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-opacita" style="--opacita:{{ caso.prima.op }}">Caso prima</a><a href="#" role="button" aria-disabled="{{ caso.dopo.dis }}" onClick="{{ caso.dopo.on }}" class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-opacita" style="--opacita:{{ caso.dopo.op }}">Caso dopo</a></div></sc-if>
 
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ true }}"><div class="al-conf__riga-17" role="region" aria-label="Le modifiche da applicare" data-unione="{{ piede.uA }}">
 <p class="al-conf__riga-18" aria-live="polite"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--titolo-grande" data-an="piede">{{ piede.n }}</span><span class="al-testo al-testo--testo al-testo--di-fila">{{ piede.l }}</span></p>

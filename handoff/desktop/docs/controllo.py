@@ -142,10 +142,12 @@ for f in pagine:
     altre = set().union(*[u for x, u in uso.items() if x != R + f])
     proprie[f] = sorted(c for c in uso[R + f] - altre if c in definite)
 # Solo le classi di aspetto contano per il RIUSO: una classe che mette soltanto posizione e misure
-# (proprieta' sotto) e' impaginazione della pagina e puo' restare. Le --variabili non contano.
+# (proprieta' sotto, col comportamento: cursore, tocco, trasformazioni) e' impaginazione e puo' restare. Le --variabili non contano.
 POSIZIONE = re.compile(r'^(display|position|inset|top|right|bottom|left|z-index|(min-|max-)?(width|height)|aspect-ratio'
                        r'|margin(-\w+)*|padding(-\w+)*|(row-|column-)?gap|flex(-\w+)*|grid(-\w+)*|order'
-                       r'|(align|justify|place)-\w+|overflow(-\w+)?|box-sizing)$')
+                       r'|(align|justify|place)-\w+|overflow(-\w+)?|box-sizing'
+                       r'|cursor|pointer-events|touch-action|(-webkit-)?user-select|list-style(-\w+)?|isolation'
+                       r'|transform(-\w+)?|white-space|scroll(bar)?(-\w+)*)$')
 props_di = {}
 for sel, corpo in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*[\s\S]*?\*/', '', css)):
     props = {d.split(':', 1)[0].strip() for d in corpo.split(';') if ':' in d}

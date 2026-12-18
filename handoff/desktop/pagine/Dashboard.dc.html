@@ -32,7 +32,7 @@
 <div class="al-colonna al-spazio-3">
 {{ chart }}
 <div class="al-dash__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
-<div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-dash__blocco-1" style="--dash-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
+<div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-sfondo" style="--sfondo:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
 <div class="al-legenda"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 </dc-import>

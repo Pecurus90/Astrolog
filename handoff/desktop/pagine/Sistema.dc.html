@@ -26,7 +26,7 @@
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-testo al-testo--piccolo al-testo--tenue">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
 <div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
 <span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" data-scelto="{{ c.sc }}"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-testo al-testo--tenue">{{ c.a }}</span></span></sc-for>
-<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-4" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
+<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sfondo" style="--sfondo:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
 </div></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
 </div>
@@ -35,7 +35,7 @@
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
-<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }}" data-vuoto="{{ i.vuoto }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
+<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13 al-sfondo" style="--sfondo:{{ i.c }}" data-vuoto="{{ i.vuoto }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><dc-import name="componenti/Pillola" esito="buona" segno="" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" testo="{{ cMinL }}"></dc-import></div>
@@ -223,7 +223,7 @@
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-16"></i>Luna</span>
 <span class="al-riga al-spazio-3"><span class="al-sis__centro-3"><span class="al-sis__strato-2"></span><span class="al-sis__tondo-13"></span></span>marcatore</span>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="5"><span class="al-riga al-spazio-2"><i class="al-sis__blocco-17 al-sis__blocco-4" style="--sis-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="5"><span class="al-riga al-spazio-2"><i class="al-sis__blocco-17 al-sfondo" style="--sfondo:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
 
 <div class="al-sis__colonna-8">
@@ -231,7 +231,7 @@
 <div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
 <div class="al-sis__colonna-25">
 <b class="al-testo al-testo--piccolo al-testo--forte">alle 23:00</b>
-<sc-for list="{{ tipRows }}" as="r" hint-placeholder-count="2"><span class="al-riga al-spazio-3"><i class="al-comune__tondo-10 al-sis__blocco-4" style="--sis-background:{{ r.c }}"></i><span class="al-flessibile">{{ r.n }}</span><b class="al-sis__testo-31 al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
+<sc-for list="{{ tipRows }}" as="r" hint-placeholder-count="2"><span class="al-riga al-spazio-3"><i class="al-comune__tondo-10 al-sfondo" style="--sfondo:{{ r.c }}"></i><span class="al-flessibile">{{ r.n }}</span><b class="al-sis__testo-31 al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
 </div>
 <span class="al-sis__blocco-19 al-testo al-testo--nota al-testo--tenue">angoli 16 · ora in neretto · una riga per serie, col punto del suo colore · fondo "riquadro"</span>
 </div>
