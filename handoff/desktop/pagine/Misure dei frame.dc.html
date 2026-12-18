@@ -51,7 +51,7 @@
 <span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ q.vuoto }}" style="--legenda-colore:{{ q.dot }}"></span>{{ q.f }}</span>
 <sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--grande">{{ q.v }}</span></sc-if>
 <sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
-<sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1 al-testo al-testo--nota al-testo--forte">{{ q.tag }}</span></sc-if>
+<sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-pillola al-pillola--contorno al-misure__pillola-1">{{ q.tag }}</span></sc-if>
 <sc-if value="{{ q.n }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ q.n }}</span></sc-if>
 <sc-if value="{{ q.link }}" hint-placeholder-val="{{ false }}"><a class="al-comune__riga-57 al-testo al-testo--testo al-testo--forte" href="{{ q.link.href }}">{{ q.link.l }}</a></sc-if>
 </div></sc-for></div>
