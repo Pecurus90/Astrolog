@@ -32,7 +32,7 @@ CONSEGNA = "consegna/astrolog.css"
 VECCHIO = "vecchio/consegna.css"  # piano 44.3.2.5: goes with the last page moved
 IMPRONTE = {
     FOGLIO: "bb013a10c969aabb410bee7114543e0a7b1fc9257eefc4c378e6353bdcb7e089",
-    CONSEGNA: "76a1d401f9a0bc69d1e1e631a9301fa9112ce8c90dfcf647367d860febc543cd",
+    CONSEGNA: "1f332e6d674a26e512255ff3f8461cc712ab948da792485299b410686f1af95f",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 

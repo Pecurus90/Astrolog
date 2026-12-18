@@ -33,6 +33,8 @@ Dockerfile  text eol=lf
 # non tornerebbe piu' e la prova sarebbe rossa li' e verde su Linux.
 frontend/src/stili/*.css  text eol=lf
 frontend/src/stili/consegna/*.css  text eol=lf
+# the delivery they are copied from: tools/purezza.py compares the two byte for byte
+handoff/desktop/pagine/*.css  text eol=lf
 *.woff2     binary
 
 # The Workflow tool rejects a script with CRLF (a control character): without this line a
