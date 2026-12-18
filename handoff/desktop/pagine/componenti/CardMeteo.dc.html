@@ -19,8 +19,7 @@
 <span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></span>
 <span class="al-barrette al-barrette--piena al-c-card-meteo__barrette" data-scegli="{{ scegli }}" onMouseLeave="{{ onLeave }}" tabIndex="{{ tabI }}" onKeyDown="{{ onTasto }}" aria-label="{{ celleL }}"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-c-card-meteo__ora" onMouseEnter="{{ x.on }}" onClick="{{ x.click }}" title="{{ x.title }}"><span class="{{ x.cls }}" style="--ora-altezza:{{ x.h }};--ora-trasparenza:{{ x.op }}"></span></span></sc-for></span>
 <sc-if value="{{ aggiornamento }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-separato al-testo al-testo--nota"><span class="al-segno al-segno--avviso" aria-hidden="true">!</span><span class="al-flessibile">{{ aggiornamento }}</span><a href="#" class="al-bottone al-bottone--testo">Aggiorna</a></span></sc-if></sc-if>
-<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--in-alto al-spazio-3"><span class="{{ av.cls }}" aria-hidden="true">{{ av.segno }}</span><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--testo al-testo--forte al-testo--pieno">{{ av.titolo }}</b><sc-if value="{{ av.testo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ av.testo }}</span></sc-if></span></span>
-<sc-if value="{{ av.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-bottone--a-sinistra">{{ av.azione }}</a></sc-if></sc-if>
+<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" dentro="{{ true }}" formato="telefono" segno="{{ av.segno }}" titolo="{{ av.titolo }}" testo="{{ av.testo }}" azione="{{ av.azione }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></sc-if>
 </div></sc-if>
 <sc-if value="{{ v.compatta }}" hint-placeholder-val="{{ false }}"><a class="{{ clsTel }}" href="#" onClick="{{ onTel }}" aria-expanded="{{ aperto }}">
 <span class="al-tessera__nome al-c-card-meteo__testa"><span class="al-flessibile">{{ nome }}</span><span aria-hidden="true">{{ chev }}</span></span>
@@ -49,7 +48,7 @@ class Component extends DCLogic {
       'non disponibile': ['?', 'Non disponibile', 'Non tutti i modelli danno la visibilità.', '', 'non disponibile'],
       'in arrivo': ['?', 'Seeing in arrivo da Meteoblue.', 'La chiave è salvata: il seeing arriva al prossimo giro.', '', 'in arrivo'] };
     const s = ST[stato], ok = stato === 'normale', manc = stato === 'mancante';
-    const av = s ? { segno: s[0], cls: 'al-segno ' + (s[0] === '!' ? 'al-segno--avviso' : 'al-segno--neutra'), titolo: s[1], testo: s[2], azione: s[3] } : null;
+    const av = s ? { segno: s[0], titolo: s[1], testo: s[2], azione: s[3] } : null;
     let es = p.esito ?? 0; if (es === 'ignoto') es = 'mancante';
     const pill = s ? { esito: s[0] === '!' ? 2 : 'mancante', testo: s[4] } : { esito: es, testo: p.giudizio ?? 'buona' };
     if (s) celle = Array.from({ length: 14 }, () => ({ h: '100%', k: 'mancante' }));
