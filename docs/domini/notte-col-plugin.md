@@ -25,6 +25,7 @@ Scheduler 5.x · [Ded] deduzione. **Chi**: AL = AstroLog · PL = plugin · NI = 
 | Dispositivi, temperatura e minuti della camera, centratura, flip, flat: dal profilo di N.I.N.A. | ADR-001 | NI |
 | L'app non comanda l'hardware | ADR 0013 | NI |
 | Target Scheduler escluso: resta il metro di paragone | [M 9/12] | -- |
+| **Impostazioni in due case**: Impostazioni › N.I.N.A. tiene solo cio' che esiste col plugin (chiave, rete e Tailscale, dithering, notifiche della notte); tempi della notte, temperatura, flat all'alba, crepuscoli e zona del flip stanno nelle Impostazioni del setup, perche' servono anche a chi usa ASIAIR o non ha il plugin | [M 18/12] | AL |
 
 ## 2. Progetti e ore (solo Deep sky)
 
