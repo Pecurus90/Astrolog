@@ -86,7 +86,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame measures component · row "misura in corso" · default */
 /* Frame measures component · row "solo ×" · default */
 /* Frame measures component · row in "mediane" · default */
-/* Frame measures component · row in "mediane" · default */
 /* Frame measures component · row in "Frame per frame" · default */
 /* Frame measures component · row in legend · default */
 /* Frame measures component · row in "Frame prima" · default */
@@ -99,7 +98,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Equipment · row in "Parti" · default */
 /* Equipment · row in "Seleziona" · default */
 /* Equipment · row "Seleziona" · default */
-/* Equipment · row "calcolato)" · default */
 /* Equipment · row "calcolato)" · default */
 /* To confirm · arrow · default */
 /* To confirm · row in "Chiudi" · default */
@@ -127,7 +125,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner solar component · row in "Ripresa" · default */
 /* Planner events component · row "dati simulati" · default */
 /* Planner events component · row in "dati simulati" · default */
-/* Planner events component · row in "dati simulati" · default */
 .al-bottone, .al-contatore, .al-foglio__freccia, .al-ore-provvisorie { display: inline-flex; }
 /* shared · item in fill choice · default: 10 pages and components */
 /* Finestra (componente Finestra, v32): velo, pannello con titolo e ×, corpo, gesti in fondo. Sul telefono un foglio dal basso con la maniglia.
@@ -150,7 +147,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Equipment · round mark in "Filtri" · default */
 /* Settings · row in "Aggiungi una cartella" · default */
 /* Night plan · column "Luna" · default */
-/* Night plan · column "Luna" · default */
 /* Night plan · layer "Previsione non disponibile" · default */
 /* Night plan · layer in "adesso" · default */
 /* Night plan · layer in "Luna" · default */
@@ -161,12 +157,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · tile button · default: Planner, Planner solar component */
 /* App frame component · row in "AstroLog" · default */
 /* Planner · tile button · default */
-/* Planner · tile button · default */
 /* Planner · touch · default */
 /* Planner · layer "Pagine dell'app" · default */
 /* Planner · column in "Pagine dell'app" · default */
 /* shared · ring hole · default: Anello component */
-/* Planner solar component · tile button · default */
 /* Planner solar component · tile button · default */
 /* Planner solar component · touch · default */
 /* Planner solar component · layer "Pagine dell'app" · default */
@@ -200,11 +194,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
    Planner solar component */
 /* shared · pill · default: Pill component, Planner, Planner sky without map, Planner solar component */
 /* Filter bar component · block in row · default */
-/* Filter bar component · block in row · default */
 /* Weather card component · column in row · default */
 /* Card component · block · default */
 /* Search component · column in row · default */
-/* Search component · row "Invio" · default */
 /* Search component · row "Invio" · default */
 /* To confirm component · column "da confermare" · default */
 /* Summary dialog component · block · default */
@@ -223,7 +215,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Theme picker component · round mark in "Avanti" · default */
 /* Skeleton component · column · default */
 /* Skeleton component · block in row · default */
-/* Strip component · column in "ora per ora" · default */
 /* Strip component · column in "ora per ora" · default */
 /* App frame component · block "AstroLog" · default */
 /* App frame component · round mark "AstroLog" · default */
@@ -258,19 +249,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* First run · column "Primo avvio" · default */
 /* First run · center · default */
 /* First run · round mark in "I passi del primo avvio" · default */
-/* First run · round mark in "I passi del primo avvio" · default */
 /* First run · column in "Primo avvio" · default */
 /* shared · round mark in "Chiudi" · default: First run, Form component, To confirm */
 /* First run · round mark in "Cartelle aggiunte" · default */
 /* First run · round mark · default */
 /* Night plan · round mark in "da riprendere" · default */
 /* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
 /* Night plan · column in "adesso" · default */
-/* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
 /* Night plan · layer in "Luna" · default */
 /* Night plan · layer · default */
 /* Night plan · layer in "Luna" · default */
@@ -279,11 +264,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* System · block "AstroLog · linguaggio bento" · default */
 /* System · column "AstroLog · linguaggio bento" · default */
 /* System · row in "Colori con un significato" · default */
-/* System · row in "Colori con un significato" · default */
 /* System · round mark in "Colori con un significato" · default */
 /* Frame selection · row in "Parti da" · default */
 /* Frame selection · round mark · default */
-/* Frame selection · dropdown · default */
 /* Frame selection · dropdown · default */
 /* shared · round mark "La Luna in dettaglio", round mark in "La Luna, in dettaglio",
    round mark in head and 11 more · default: Dashboard, Weather, To confirm, Frame selection, Nights and 3 more */
@@ -302,9 +285,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · round mark in "15 min prima" · default: Night plan, Planner */
 /* shared · row "Lista sulla carta" · default: Night plan, Planner, Settings */
 /* Planner · layer in "Cosa pianifichi" · default */
-/* Planner · layer in "Cosa pianifichi" · default */
 /* Planner · round mark in "Ruota il campo: trascina in tondo" · default */
-/* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · row in "Cielo" · default */
 /* Planner · row "Setup" · default */
@@ -330,7 +311,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · row "Schema" · default */
 /* Planner · layer "Rotazione" · default */
 /* Planner · layer "Apri il piano: tocca o tira su" · default */
-/* Planner · layer "Setup virtuale" · default */
 /* Planner · layer "Setup virtuale" · default */
 /* Planner · layer "Mosaico" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
@@ -360,7 +340,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner events component · row in "dati simulati" · default */
 /* Planner events component · layer "I momenti dell'evento" · default */
 /* Planner events component · layer · default */
-/* Planner events component · layer · default */
 /* Planner events component · layer "Tipo di evento" · default */
 /* Planner events component · layer "Setup per il campo" · default */
 /* Planner · zoom buttons in the top bar · default */
@@ -378,12 +357,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Filter bar component · text in row · default */
 /* Search component · block in "Invio" · default */
 /* Frame measures component · layer in "mediane" · default */
-/* Frame measures component · layer in "mediane" · default */
 /* Frame measures component · layer · default */
 /* Summary component · block in "Le notti" · default */
-/* Summary component · block in "Le notti" · default */
 /* Strip component · row in "ora per ora" · default */
-/* Strip component · text in "ora per ora" · default */
 /* Strip component · text in "ora per ora" · default */
 /* App frame component · row in anchor night · default */
 /* App frame component · row "Da confermare" · default */
@@ -393,7 +369,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Dashboard · column "La Luna stanotte" · default */
 /* Dashboard · column "La Luna in dettaglio" · default */
 /* Dashboard · row in "La Luna stanotte" · default */
-/* Dashboard · pill · default */
 /* Dashboard · pill · default */
 /* Weather · pill · default */
 /* Weather · row "Sul grafico" · default */
@@ -420,7 +395,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner solar component · text in "Setup" · default */
 /* Planner solar component · text in "Pagine dell'app" · default */
 /* Planner events component · text in "Setup" · default */
-/* Planner events component · text in "Setup" · default */
 /* Planner events component · text in "I momenti dell'evento" · default */
 /* Planner events component · text in "Pagine dell'app" · default */
 /* Frame · riga-14 · default */
@@ -436,9 +410,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .al-bottone, .al-campo, .al-tendina { font-family: inherit; }
 /* shared · button · keyboard focus: 35 pages and components */
 /* Menu component · row in "Fasi della scansione" · default */
-/* Menu component · row in "Fasi della scansione" · default */
 /* App frame component · row "Altro" · default */
-/* App frame component · round mark in "dati simulati" · default */
 /* App frame component · round mark in "dati simulati" · default */
 /* Frame selection · block "Usa" · default */
 /* Planner solar component · layer in "Setup" · default */
@@ -520,11 +492,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Progress component · column "di" · default */
 /* Progress component · pill · default */
 /* Night plan · block in "Annulla" · default */
-/* Night plan · block in "Annulla" · default */
 /* Night sky chart component · text in "orizzonte del sito" · default */
 /* Night sky chart component · text in "buio astronomico" · default */
 /* shared · months legend swatch · default: Mesi component */
-/* Frame measures component · line pill · default */
 /* Frame measures component · line pill · default */
 /* Frame measures component · Moon pill · default */
 /* Planner · layer "Ruota il campo: trascina in tondo" · default */
@@ -568,16 +538,12 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · fill choice · default: Archive, Archive Search, Night plan, Settings */
 /* Dialog component · mark · default */
 /* Alert component · round mark in row · default */
-/* Alert component · round mark in row · default */
 /* Alert component · row in row · default */
-/* Alert component · round mark in row · default */
-/* Alert component · round mark in row · default */
 /* Alert component · round mark in row · default */
 /* Filter bar component · center · default */
 /* Nights calendar component · round mark "Mese prima" · default */
 /* Nights calendar component · column in "Mese prima" · default */
 /* Nights calendar component · grid in "Mese prima" · default */
-/* Weather card component · round mark in row · default */
 /* Weather card component · round mark in row · default */
 /* Weather card component · round mark in "Aggiorna" · default */
 /* Search component · round mark in "Si cercano" · default */
@@ -602,7 +568,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Services section component · row settings · default */
 /* Dashboard · grid "Quali progetti sono finiti" · default */
 /* Dashboard · center · default */
-/* Dashboard · grid in "La Luna stanotte" · default */
 /* Dashboard · grid in "La Luna stanotte" · default */
 /* Dashboard · grid "Prima scansione" · default */
 /* Dashboard · round mark in "Prima scansione" · default */
@@ -630,8 +595,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame measures · round mark · default */
 /* Archive · text in "Cerca un oggetto" · default */
 /* Archive · center · default */
-/* Archive · center · default */
-/* Archive · center · default */
 /* Equipment · round mark in end · default */
 /* Equipment · round mark in "conteggio in corso" · default */
 /* Equipment · round mark in "Filtri" · default */
@@ -657,7 +620,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Projects · center · default */
 /* Projects · layer in exposure bar · default */
 /* Projects · center · default */
-/* Projects · center · default */
 /* Projects · grid "Apri in Notti" · default */
 /* shared · grid "Cambia" · default: Frame measures component, Night plan, To confirm */
 /* Night plan · grid "Categoria" · default */
@@ -671,15 +633,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · row in head card · default: Frame measures component, Night plan */
 /* Night plan · grid "Luna" · default */
 /* Night plan · grid in "Luna" · default */
-/* Night plan · grid in "Luna" · default */
-/* Night plan · grid in "Luna" · default */
-/* Statistics · center · default */
 /* Statistics · center · default */
 /* shared · center · default: First run, Form component, Projects, Statistics */
 /* Statistics · grid in cell photo · default */
-/* Statistics · center · default */
-/* Statistics · center · default */
-/* Statistics · center · default */
 /* Statistics · center · default */
 /* Statistics · grid "Mesi per anno" · default */
 /* Statistics · grid in data new · default */
@@ -701,7 +657,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* System · row in "Pillole di scelta" · default */
 /* System · row "Primario" · default */
 /* System · grid in "Card meteo" · default */
-/* System · grid in "Card meteo" · default */
 /* shared · grid in "Card meteo" · default: Dashboard, Nights, System, Weather */
 /* System · grid in "Avviso e passi" · default */
 /* System · round mark in "Avviso e passi" · default */
@@ -715,9 +670,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · grid "Domenica 27 settembre · 4 h 12" · default: Dashboard, System */
 /* System · grid in "Riga della notte" · default */
 /* Frame selection · center · default */
-/* Frame selection · center · default */
 /* Frame selection · grid in "Parti da" · default */
-/* Frame selection · center · default */
 /* Frame selection · center · default */
 /* Frame selection · row "Ingrandimento" · default */
 /* Frame selection · round mark in "Ingrandimento" · default */
@@ -725,7 +678,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame selection · row "Frame prima" · default */
 /* Frame selection · round mark in end · default */
 /* Frame selection · grid in end · default */
-/* Frame selection · center · default */
 /* Frame selection · center · default */
 /* Settings · row frame selection · default */
 /* Settings · source frame selection · default */
@@ -744,7 +696,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · touch · default */
 /* Planner · round mark in "Ruota il campo: trascina in tondo" · default */
 /* Planner · grid "Focale, mm" · default */
-/* Planner · grid in "Mesi buoni" · default */
 /* Planner · grid in "Mesi buoni" · default */
 /* Planner · grid in create · default */
 /* Planner · text in "Nome del progetto" · default */
@@ -782,7 +733,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · column "Chiudi" · default: Archive, Moon component, Planner, Services section component,
    Skeleton component, Strip component, To confirm, Weather */
 /* Services section component · row N.I.N.A. · default */
-/* Services section component · row N.I.N.A. · default */
 /* shared · page · default: Archive, Archive Search, Planner, Projects, System */
 /* Archive Search · head object · default */
 /* shared · head card · default: 17 pages and components */
@@ -813,11 +763,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · layer in "Cosa pianifichi" · default */
 /* Planner · layer "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer in framing background · default */
-/* Planner · layer in framing background · default */
 /* Planner solar component · layer in "Setup" · default */
 /* Planner solar component · layer in "Cosa pianifichi" · default */
-/* Planner events component · layer · default */
-/* Planner events component · layer · default */
 /* Planner events component · layer · default */
 .al-finestra { position: fixed; z-index: 30; background: var(--nero-50); padding: var(--s-8); }
 .al-esteso::after, .al-finestra, .al-grafico-notte { inset: 0; }
@@ -865,7 +812,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame measures · column in end, column "17 · più chiaro", column "Impostazioni · il sito" · default */
 /* Frame measures · column · default */
 /* Search · box · default */
-/* Search · box · default */
 /* v138 · Carta: fondo, testo e angoli dal foglio (prima nel codice) */
 /* Summary dialog component · block · default */
 /* Settings · operation frame selection, type frame selection · default */
@@ -877,7 +823,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · block "Cosa pianifichi" · default */
 /* Planner sky without map · block "Planner" · default */
 /* Archive Search · background · default */
-/* Planner events component · block · default */
 /* Planner events component · block · default */
 /* v132 · Torre di controllo: stili fissi spostati nel foglio */
 .al-finestra__pannello { max-width: var(--z-780); font-family: var(--carattere); overflow-y: auto; }
@@ -959,7 +904,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner events component · layer "Setup" · default */
 /* Equipment · layer "Luna piena, per misura" · default */
 /* Frame selection · layer in "Usa" · default */
-/* Frame selection · layer in "Usa" · default */
 /* shared · layer in "Luna" · default: Night plan, Night sky chart component */
 .al-tendina__freccia { right: var(--s-5); top: 50%; transform: translateY(-50%); }
 /* Frame measures component · layer in "Tratto dei frame in vista" · default */
@@ -970,8 +914,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame selection · layer in "Usa" · default */
 /* Archive · file photo · default */
 /* Planner · round mark in "Ora della notte" · default */
-/* Planner · layer in "Ora della notte" · default */
-/* Planner · layer in "Ora della notte" · default */
 /* Planner · layer in "Ora della notte" · default */
 /* shared · previous year outline · default: Mesi component */
 /* Planner solar component · layer in "Setup" · default */
@@ -1039,13 +981,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Nights calendar component · row in "Mese prima" · default */
 /* Weather card component · row in row · default */
 /* Weather card component · row in "Aggiorna" · default */
-/* Weather card component · row in "Aggiorna" · default */
 /* Weather card component · column in "Aggiorna" · default */
 /* Weather card component · row "Aggiorna" · default */
 /* Weather card component · row in row · default */
 /* Weather card component · column · default */
-/* Weather card component · row in row · default */
-/* Weather card component · row in row · default */
 /* Weather card component · row in row · default */
 /* Search component · row in row · default */
 /* Search component · row "Annulla" · default */
@@ -1060,7 +999,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Filters component · row "Togli i criteri" · default */
 /* Menu component · column "Fasi della scansione" · default */
 /* Menu component · row in "Fasi della scansione" · default */
-/* Menu component · row in "Fasi della scansione" · default */
 /* Frame measures component · row "Le misure dei frame" · default */
 /* Frame measures component · row "Altre misure" · default */
 /* Frame measures component · row in "Altre misure" · default */
@@ -1068,13 +1006,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame measures component · row "troppo poche stelle" · default */
 /* Form component · row "Tipo" · default */
 /* Form component · row in exposure bar · default */
-/* Form component · row in exposure bar · default */
 /* Form component · row "Annulla" · default */
 /* Form component · delete button · default */
 /* Form component · note delete button · default */
 /* Form component · text confirm · default */
-/* Summary component · row · default */
-/* Summary component · row · default */
 /* Summary component · row · default */
 /* Summary component · row in sites · default */
 /* Summary component · column in code · default */
@@ -1094,7 +1029,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Services section component · bar settings · default */
 /* Services section component · gestures settings · default */
 /* Dashboard · row in "La Luna stanotte" · default */
-/* Dashboard · row in "La Luna stanotte" · default */
 /* Dashboard · column "La Luna stanotte" · default */
 /* Dashboard · column "La Luna, in dettaglio" · default */
 /* Dashboard · row in "Il Sole nel Meteo" · default */
@@ -1111,7 +1045,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Weather · row in "Sul grafico" · default */
 /* shared · row in "Sul grafico" · default: Dashboard, Weather */
 /* Weather · column "Sul grafico" · default */
-/* Weather · column in data new · default */
 /* Weather · column in data new · default */
 /* Weather · column "Altre misure" · default */
 /* Weather · column "Le prossime notti" · default */
@@ -1161,8 +1094,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Equipment · row "Chiudi" · default */
 /* Equipment · row "Setup" · default */
 /* Equipment · row in end · default */
-/* Equipment · row in end · default */
-/* Equipment · row in end · default */
 /* Equipment · row "campo non ancora disponibile" · default */
 /* Equipment · column "Dati del setup" · default */
 /* Equipment · column in "Filtri" · default */
@@ -1178,8 +1109,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* To confirm · row in end · default */
 /* To confirm · column "Nome dell'oggetto" · default */
 /* To confirm · row in "Nome dell'oggetto" · default */
-/* To confirm · row in "Nome dell'oggetto" · default */
-/* To confirm · row in "Chiudi" · default */
 /* To confirm · row in "Chiudi" · default */
 /* To confirm · row "non è reversibile." · default */
 /* First run · column "Primo avvio" · default */
@@ -1205,7 +1134,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* First run · column "Senza ASTAP" · default */
 /* First run · column in "Primo avvio" · default */
 /* First run · row "Salta" · default */
-/* First run · row "Salta" · default */
 /* Settings · row "Impostazioni" · default */
 /* Settings · row in end · default */
 /* Settings · column in "segnato il" · default */
@@ -1217,7 +1145,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Settings · column in "Planner" · default */
 /* Settings · row in "Luna" · default */
 /* Settings · row in "Selezione dei frame" · default */
-/* Settings · row in "Planner" · default */
 /* Settings · row in "Planner" · default */
 /* Settings · column in "Planner" · default */
 /* Settings · row in "Planner" · default */
@@ -1262,7 +1189,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Night plan · row in "Setup" · default */
 /* Night plan · column "Cambia" · default */
 /* Night plan · row "Chiudi" · default */
-/* Night plan · row "Chiudi" · default */
 /* Night plan · row in "Setup" · default */
 /* Night plan · row "Apri Meteo" · default */
 /* Night plan · row in "Apri Meteo" · default */
@@ -1284,7 +1210,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Night plan · row "Eventi" · default */
 /* Night plan · column "adesso" · default */
 /* Night plan · row in "adesso" · default */
-/* Night plan · row in "adesso" · default */
 /* Night plan · layer in "adesso" · default */
 /* Night plan · row in "Annulla" · default */
 /* Night plan · column in "Annulla" · default */
@@ -1300,17 +1225,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Night plan · column in "Esporta" · default */
 /* Night plan · row in "Esporta" · default */
 /* Night plan · row in head card · default */
-/* Night plan · row in head card · default */
 /* Night plan · column in "Luna" · default */
 /* Night plan · layer in "Luna" · default */
 /* Night plan · column in "Luna" · default */
-/* Night plan · column in "Luna" · default */
 /* Night plan · row in "Luna" · default */
-/* Night plan · row "Completa il piano" · default */
 /* Night plan · row "Completa il piano" · default */
 /* Night plan · row "Rifai" · default */
 /* Night plan · row "Annulla" · default */
-/* Night plan · row in "Luna" · default */
 /* Night plan · row in "Luna" · default */
 /* Night plan · row "Impostazioni" · default */
 /* Night plan · column "Esporta" · default */
@@ -1323,8 +1244,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Statistics · row in "Meteo storico in arrivo" · default */
 /* Statistics · column in "Meteo storico in arrivo" · default */
 /* Statistics · row "meno orepiù ore" · default */
-/* Statistics · row "meno orepiù ore" · default */
-/* Statistics · row in "Meteo storico in arrivo" · default */
 /* Statistics · row in "Meteo storico in arrivo" · default */
 /* Statistics · column in "Meteo storico in arrivo" · default */
 /* Statistics · row "Luna sotto −5" · default */
@@ -1336,9 +1255,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Statistics · column in "filtro" · default */
 /* Statistics · row in "filtro" · default */
 /* Statistics · column in "filtro" · default */
-/* Statistics · row in "filtro" · default */
-/* Statistics · row in "filtro" · default */
-/* Statistics · row in "filtro" · default */
 /* Statistics · row in "filtro" · default */
 /* Statistics · column "FWHM" · default */
 /* shared · row "Mosaico" · default: Projects, Statistics, Summary component */
@@ -1359,7 +1275,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* System · column "Scansione" · default */
 /* shared · column "Meteo storico in arrivo" · default: Frame measures, Settings, Statistics, System */
 /* System · row in "Scansione" · default */
-/* System · column in "Scansione" · default */
 /* System · column in "Scansione" · default */
 /* System · column "Regole del telaio" · default */
 /* shared · head · default: Dashboard, Night plan, System, Weather */
@@ -1391,7 +1306,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame selection · column "Le soglie applicate" · default */
 /* Frame selection · row in "Le soglie applicate" · default */
 /* Frame selection · row in "Usa" · default */
-/* Frame selection · row in "Usa" · default */
 /* shared · row in "da riprendere" · default: Frame selection, Night plan */
 /* Frame selection · column "Scarta i frame con" · default */
 /* Frame selection · row "Scarta i frame con" · default */
@@ -1405,7 +1319,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Statistics · row in "Meteo storico in arrivo" · default */
 /* Frame selection · column in "Selezione dei frame" · default */
 /* Frame selection · row in "Selezione dei frame" · default */
-/* Nights · row in "Calendario del mese" · default */
 /* Nights · row in "Calendario del mese" · default */
 /* Statistics · row in "Statistiche" · default */
 /* Settings · head frame selection · default */
@@ -1462,7 +1375,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · column "15 min prima" · default: Dashboard, Night plan, Planner, Settings, Weather */
 /* Planner · layer "Cosa colora il cielo" · default */
 /* Planner · layer "Trova un oggetto" · default */
-/* Planner · layer "Trova un oggetto" · default */
 /* shared · row in "Trova un oggetto" · default: Alert component, Planner, Weather */
 /* Planner · layer "Adesso" · default */
 /* Planner · layer "Torna al cielo" · default */
@@ -1470,7 +1382,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · layer "Rotazione della camera" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer "Sezioni del piano" · default */
-/* Planner · row in "Sezioni del piano" · default */
 /* Planner · row in "Sezioni del piano" · default */
 /* Planner · column "Nome del progetto" · default */
 /* Planner · column "Stanotte" · default */
@@ -1510,9 +1421,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · block in "adesso" · default: Frame measures, Night plan */
 /* Night plan · block "Previsione non disponibile" · default */
 /* Night plan · block in "adesso" · default */
-/* Night plan · block in "adesso" · default */
 /* Night plan · block "Luna" · default */
-/* Night plan · block in "Luna" · default */
 /* Night plan · block in "Luna" · default */
 /* shared · block in "Meteo storico in arrivo" · default: Form component, Statistics */
 /* Frame selection · block "frame simulato" · default */
@@ -1547,37 +1456,20 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Weather card component · round mark in row after mark · default */
 /* Weather · layer in "decide il verdetto" · default */
 /* Weather · layer · default */
-/* Weather · layer · default */
-/* Weather · layer · default */
-/* Weather · layer · default */
-/* Weather · layer · default */
 /* Frame measures · layer in "17 · più chiaro" · default */
 /* Archive · layer in body card · default */
 /* Projects · layer in exposure bar · default */
 /* Progress component · layer in "di" · default */
 /* Night plan · layer "adesso" · default */
 /* Night plan · layer in "Previsione non disponibile" · default */
-/* Night plan · layer in "Previsione non disponibile" · default */
-/* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
-/* Night plan · layer in "adesso" · default */
 /* Night plan · layer in "adesso" · default */
 /* Night plan · layer "Luna" · default */
 /* Night plan · layer "Meteo" · default */
 /* Night plan · layer "Piano" · default */
 /* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
 /* Night plan · chart · default */
 /* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
 /* Night plan · layer · default */
-/* Night plan · layer · default */
-/* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
-/* Night plan · layer in "Luna" · default */
 /* Night plan · layer in "Luna" · default */
 /* Frame selection · layer in "Usa" · default */
 /* Frame selection · layer in "Tratto dei frame in vista" · default */
@@ -1588,9 +1480,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Summary dialog component · block · posizione=dentro */
 /* Planner · layer in "Ora della notte" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
-/* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · round mark in "Ruota il campo: trascina in tondo" · default */
-/* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer in "Rotazione: trascina il righello" · default */
 /* Planner · chart · default */
@@ -1601,7 +1491,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner · framing background · default */
 /* shared · month tag · default: Mesi component */
 /* Planner solar component · layer "Setup" · default */
-/* Planner solar component · layer in "Rotazione: trascina il righello" · default */
 /* Planner solar component · layer in "Rotazione: trascina il righello" · default */
 /* Planner solar component · layer "Sezioni del piano" · default */
 /* Planner solar component · layer "Altre pagine" · default */
@@ -1626,7 +1515,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Equipment · box · default */
 /* Settings · block in "segnato il" · default */
 /* Night plan · block in "Luna" · default */
-/* Night plan · block in "Luna" · default */
 /* Night plan · column in "Luna" · default */
 /* Night plan · row in "Luna" · default */
 /* Night plan · block in "Luna" · default */
@@ -1641,7 +1529,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .al-interruttore__pomello, .al-quartili__mediana { top: var(--z-3); }
 .al-barrette, .al-grafico-notte__alone, .al-icona--grande, .al-interruttore__binario, .al-quartili__mediana, .al-riga-elenco__numero, .al-segno { height: var(--s-6); }
 /* Frame measures component · block in "mediane" · default */
-/* Frame measures component · bar pill · default */
 /* Frame measures component · bar pill · default */
 .al-calendario__segno, .al-grafico-misura__gruppi, .al-icona, .al-interruttore__pomello, .al-scelta__tondo { height: var(--s-5); }
 .al-quartili__mediana { width: var(--z-3); margin-left: calc(-1 * var(--s-1)); }
@@ -1666,9 +1553,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · column in "ora fissa" · default: Night plan, Settings, To confirm */
 /* Night plan · block in "ora fissa" · default */
 /* Night plan · block in "adesso" · default */
-/* Night plan · block in "adesso" · default */
 /* Night plan · row in titles · default */
-/* Night plan · block in titles · default */
 /* Night plan · block in titles · default */
 /* System · block in "Caratteri" · default */
 /* System · block in page · default */
@@ -1687,9 +1572,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · project row head · default: RigaProgetto component */
 /* Planner solar component · text in "Setup" · default */
 /* Planner solar component · text in "Cosa pianifichi" · default */
-/* Planner solar component · text in "Cosa pianifichi" · default */
 /* Planner events component · text in "Setup" · default */
-/* Planner events component · text · default */
 /* Planner events component · text · default */
 /* Archive · project link name · default */
 /* Frame · testo-1 · default */
@@ -1792,7 +1675,6 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* Settings · button · default */
 /* Settings · block in "ASTAP" · default */
 /* Projects · button · default */
-/* Projects · button · default */
 /* Frame selection · column in "Parti da" · default */
 /* Frame selection · button · default */
 /* Summary component · tools · default */
@@ -1831,7 +1713,6 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 .al-barra__pieno, .al-finestra__pannello--schermo, .al-grafico-notte, .al-grafico-notte__cursore, .al-mesi__colonna { height: 100%; }
 .al-barra--a-pezzi .al-barra__pieno, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili, .al-finestra__pannello--schermo, .al-quartili__traccia { border-radius: 0; }
 /* Weather · block in "decide il verdetto" · default */
-/* Weather · block in "decide il verdetto" · default */
 /* Settings · block "Da dove viene" · default */
 /* Statistics · block in "Per setup" · default */
 /* System · block in "Regole del telaio" · default */
@@ -1856,7 +1737,6 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
    al-spazio-1…6: distanza fra i figli (2 4 8 12 16 24). al-a-capo: vanno a capo. al-tra: spazio fra il primo e l'ultimo. al-centra, al-in-fondo.
    Per il figlio: al-flessibile (prende lo spazio), al-fisso (non si stringe), al-riducibile (si può stringere sotto il suo contenuto), al-a-destra (spinto a destra). */
 /* Services section component · text N.I.N.A. · default */
-/* Services section component · row N.I.N.A. · default */
 /* Services section component · row N.I.N.A. · default */
 /* shared · legend · default: RigaProgetto component, Mesi component, pages */
 /* shared · legend item · default: RigaProgetto component, Mesi component, pages */
@@ -1960,12 +1840,10 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · choice · default: 10 pages and components */
 /* Pill choice component · texts · default */
 /* Weather card component · column in row · default */
-/* Weather card component · column in row · default */
 /* Weather card component · column "Non disponibile" · default */
 /* Search component · column in "Invio" · default */
 /* To confirm component · column in "Rispondi" · default */
 /* Filters component · field · default */
-/* Frame measures component · column "Le misure dei frame" · default */
 /* Frame measures component · column "Le misure dei frame" · default */
 /* Frame measures component · row "misura in corso" · default */
 /* Frame measures component · column "Frame per frame" · default */
@@ -1974,10 +1852,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame measures component · block in "mediane" · default */
 /* Frame measures component · row "Frame prima" · default */
 /* Frame measures component · column in "Frame prima" · default */
-/* Frame measures component · column in "Frame prima" · default */
 /* Frame measures component · column "Misura" · default */
 /* Frame measures component · center · default */
-/* Frame measures component · column in exposure bar · default */
 /* Frame measures component · column in exposure bar · default */
 /* Frame measures component · row in "Misura" · default */
 /* Frame measures component · block "Mediane per filtro" · default */
@@ -1998,7 +1874,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Summary component · column "Progetti" · default */
 /* Summary component · block · default */
 /* Summary component · column "Le notti" · default */
-/* Capture component · row · default */
 /* Capture component · row · default */
 /* Capture component · block · default */
 /* Theme picker component · column "Modo" · default */
@@ -2045,14 +1920,12 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Equipment · column "campo" · default */
 /* Equipment · column "Dati del setup" · default */
 /* Equipment · column in "Dati del setup" · default */
-/* Equipment · column in "Dati del setup" · default */
 /* Equipment · row in "Dati del setup" · default */
 /* Equipment · column "Filtri" · default */
 /* Equipment · grid "Filtri" · default */
 /* Equipment · column "Modifica" · default */
 /* Equipment · column "conteggio in corso" · default */
 /* To confirm · center · default */
-/* To confirm · column "da confermare" · default */
 /* To confirm · column "da confermare" · default */
 /* To confirm · column in "Sezioni" · default */
 /* To confirm · column in "Chiudi" · default */
@@ -2066,12 +1939,10 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* To confirm · column in "Cerca online" · default */
 /* To confirm · center · default */
 /* Settings · block in "Planner" · default */
-/* Settings · block in "Planner" · default */
 /* Settings · field · default */
 /* Projects · field · default */
 /* shared · row "Calendario del mese" · default: Dashboard, Night plan, Nights, Projects */
 /* Night plan · choice · default */
-/* Night plan · field · default */
 /* Night plan · field · default */
 /* shared · head settings · default: Services section component, Statistics */
 /* Statistics · dropdown · default */
@@ -2469,7 +2340,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-calendario [data-tinta="scelto-luna"], .al-segno--evento { color: var(--carta); }
 .al-calendario [data-tinta="limite"] { background: repeating-linear-gradient(135deg, var(--giorno-su) 0 var(--z-3), transparent var(--z-3) var(--s-3)); }
 /* App frame component · round mark in "AstroLog" · default */
-/* App frame component · round mark in "AstroLog" · default */
 /* Frame measures · text round mark · default */
 .al-calendario [data-tinta="scelto-luna"], .al-eventi__segno[data-tipo="punto"], .al-quartili__mediana { background: var(--testo); }
 /* Quartiles component · median in small quartiles · default */
@@ -2580,7 +2450,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · item in check mark choice · default: 10 pages and components */
 /* shared · item in answer choice · default: 10 pages and components */
 /* Frame measures component · round mark "Frame prima" · default */
-/* Frame measures component · round mark "Frame prima" · default */
 /* Frame measures component · others · default */
 /* Frame measures · row in "17 · più chiaro" · default */
 /* Frame measures · pill · default */
@@ -2627,7 +2496,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone[aria-disabled="true"].al-imp__elimina, .al-bottone[aria-disabled="true"].al-imp__salva, .al-imp__sito-rin .al-bottone[aria-disabled="true"], .al-grafico-ore__area, .al-piano__strato-1, .al-stat__centro-10, .al-treno__pezzo, .al-piano__strato-13[data-presa="fermo"] { cursor: default; }
 /* shared · dropdown · default: 16 pages and components */
 /* Dashboard · round mark in "Apri la notte in Notti" · default */
-/* Weather · row in "Aggiorna la previsione" · default */
 /* Weather · row in "Aggiorna la previsione" · default */
 /* Weather · grid in "decide il verdetto" · default */
 /* Weather · round mark in head · default */
@@ -2889,7 +2757,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame measures component · center · default */
 .al-c-misure-frame__centro-4 { grid-template-columns: minmax(0,5fr) minmax(0,7fr); }
 /* Frame selection · row in "Selezione dei frame" · default */
-/* Frame selection · row in "Selezione dei frame" · default */
 /* Frame selection · round mark in "Selezione dei frame" · default */
 /* Frame selection · round mark "Frame prima" · default */
 .al-sel__tondo-7, .al-sel__tondo-8 { font-weight: inherit; }
@@ -2995,7 +2862,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Weather · row "Le prossime notti" · default */
 /* Weather · row "Aggiorna la previsione" · default */
 /* Weather · text in "Sul grafico" · default */
-/* Weather · text in "Sul grafico" · default */
 /* shared · text in "Sul grafico" · default: Dashboard, Weather */
 /* Statistics · text in "Meteo storico in arrivo" · default */
 /* shared · text in "Meteo storico in arrivo" · default: Dashboard, Statistics, Weather */
@@ -3032,7 +2898,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-comune__chiudi { grid-row: span 2; }
 .al-attr__setup { min-height: var(--z-200); }
 /* Dashboard · row in "Le prossime 3 notti" · default */
-/* Dashboard · block in "Le prossime 3 notti" · default */
 /* Dashboard · block in "Le prossime 3 notti" · default */
 .al-dash__blocco-10, .al-dash__blocco-8, .al-dash__blocco-9, .al-sis__azione, .al-sis__colonna-27 { grid-column: span 2; }
 .al-pillola.al-sel__pillola-1, .al-pillola.al-sel__pillola-2, .al-sis__azione { justify-self: start; }
@@ -3075,7 +2940,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-attr__tondo-5, .al-comune__tondo-12, .al-plan__grafico-1, .al-plan__grafico-2, .al-sis__centro-1 { height: var(--z-56); }
 .al-attr__strato-4, .al-c-planner-eventi__strato-8, .al-c-planner-solare__macchia, .al-c-planner-solare__ora-segno, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-26, .al-comune__strato-3, .al-dash__kp-segno, .al-dash__scala-voce, .al-grafico-ore__luce, .al-misure__strato-2, .al-plan__strato-17, .al-plan__strato-30, .al-plan__strato-31, .al-plan__strato-36, .al-plan__strato-45, .al-plan__strato-6, .al-treno__nome { transform: translateX(-50%); }
 /* Services section component · header N.I.N.A. · default */
-/* Planner events component · column in "Dettagli" · default */
 /* Planner events component · column in "Dettagli" · default */
 /* Planner events component · grid in "Dettagli" · default */
 .al-c-carta__blocco-1[data-pad="s-3 0"], .al-c-planner-eventi__griglia-7, .al-imp__griglia-9, .al-plan__colonna-31, .al-plan__riga-51, .al-sel__griglia-1, .al-sis__griglia-3 { padding: var(--s-3) 0; }
@@ -3197,10 +3061,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Settings · field · default */
 .al-campo.al-imp__blocco-4 { min-width: var(--z-128); }
 /* Settings · field · focus */
-/* Settings · field · focus */
-/* Settings · field · focus */
-/* Settings · field · focus */
-/* Settings · field · focus */
 /* Projects · field · focus */
 /* Night plan · field · focus */
 .al-avvio__riga-8[data-scelto="true"], .al-piano__strato-13[aria-pressed="true"], .al-stat__blocco-8[data-tipo="persa"], .al-stat__riquadro-1 { box-shadow: inset 0 0 0 var(--s-1) var(--testo); }
@@ -3284,7 +3144,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-stat__riga-26, .al-stat__tratto-3 { transform-origin: 50% 100%; animation: alGrow .6s cubic-bezier(.2,.7,.2,1) both; }
 /* Statistics · row in "Meteo storico in arrivo" · default */
 /* Statistics · stroke in "Meteo storico in arrivo" · default */
-/* Statistics · stroke in "Meteo storico in arrivo" · default */
 .al-stat__tratto-4, .al-stat__tratto-5 { animation: alWipe 1.2s cubic-bezier(.3,.7,.2,1) .2s both; }
 /* shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Statistics */
 /* Frame selection · to discard point · default */
@@ -3293,7 +3152,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-comune__tratto-4 { fill: var(--punto-chiaro); }
 /* Statistics · stroke in "Meteo storico in arrivo" · default */
 .al-stat__tratto-9 { animation: alWipe 1.2s cubic-bezier(.3,.7,.2,1) .3s both; }
-/* Statistics · stroke in "Luna sotto −5" · default */
 /* Statistics · stroke in "Luna sotto −5" · default */
 .al-stat__tratto-10, .al-stat__tratto-11 { animation: alWipe 1s cubic-bezier(.3,.7,.2,1) .2s both; }
 /* Statistics · stroke in "Luna sotto −5" · default */
@@ -3377,7 +3235,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-sel__punto, .al-sel__segnetto--tenuto { fill: var(--testo); }
 /* Frame selection · to discard tick · default */
 /* Frame selection · to discard bar · default */
-/* Frame selection · to discard legend · default */
 /* Frame selection · to discard legend · default */
 .al-sel__barra--scartare, .al-sel__legenda--scartare, .al-sel__punto--scartare { stroke: var(--male); }
 .al-sel__punto { stroke: none; }
@@ -3830,7 +3687,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* App frame component · row "Da confermare" · focus */
 /* App frame component · row "Cerca" · focus */
 /* App frame component · round mark in "dati simulati" · focus */
-/* App frame component · round mark in "dati simulati" · focus */
 .al-bottone:focus-visible, .al-bottone:has(> .al-solo-voce:focus-visible) { box-shadow: 0 0 0 var(--s-1) currentColor; }
 /* Frame measures component · center · pressed */
 /* Frame measures · column · on */
@@ -3928,7 +3784,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Dialog component · close button in card panel · default */
 /* Pill component · card mark · default */
 /* Menu component · row in "Fasi della scansione" · hover */
-/* Menu component · row in "Fasi della scansione" · focus */
 /* Menu component · row in "Fasi della scansione" · focus */
 /* Equipment · row in "Dati del setup" · default */
 /* Equipment · round mark in "Dati del setup" · default */

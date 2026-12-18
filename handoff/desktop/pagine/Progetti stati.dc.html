@@ -17,26 +17,13 @@
 <div class="al-tavola__colonna-2">
 <span class="al-tavola__testo-1">Desktop · 1440 px</span>
 <div class="al-tavola__riga-3">
-<sc-for list="{{ desk }}" as="it" hint-placeholder-count="5"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" class="al-tavola__colonna-12"><div class="al-tavola__riga-2"><span class="al-tavola__testo-2">{{ it.titolo }}</span><span class="al-tavola__testo-3">{{ it.nota }}</span></div><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Progetti" stato="{{ it.st }}" progetto="{{ it.p }}" modifica="{{ it.mod }}" calendario="{{ it.cal }}" formato="desktop" hint-size="1440px,1600px"></dc-import></sc-if></div></sc-for>
+<sc-for list="{{ desk }}" as="it" hint-placeholder-count="5"><dc-import name="componenti/Schermo" dc-props="{{ it }}" misura="1600"><dc-import name="Progetti" stato="{{ it.st }}" progetto="{{ it.p }}" modifica="{{ it.mod }}" calendario="{{ it.cal }}" formato="desktop" hint-size="1440px,1600px"></dc-import></dc-import></sc-for>
 </div>
 </div>
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
-  state = { on: {} };
-  refs = {}; els = {};
-  componentDidMount() {
-    this._io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
-      const add = {}; es.forEach(e => { if (e.isIntersecting) add[e.target.dataset.k] = true; });
-      if (Object.keys(add).length) this.setState(s => ({ on: { ...s.on, ...add } }));
-    }, { rootMargin: '300px' }) : null;
-    Object.values(this.els).forEach(el => this.osserva(el));
-    if (!this._io) this.setState({ on: new Proxy({}, { get: () => true }) });
-  }
-  componentWillUnmount() { this._io && this._io.disconnect(); }
-  osserva(el) { if (el instanceof Element && this._io && !el._oss) { el._oss = 1; this._io.observe(el); } }
-  rif(k) { if (!this.refs[k]) this.refs[k] = el => { if (!el) return; el.dataset.k = k; this.els[k] = el; this.osserva(el); }; return this.refs[k]; }
+class Component extends ALstati(DCLogic) {
   renderVals() {
     const T = [
       ['Sistema solare', 'Luna a mosaico: segno del corpo nell\u0027anello, durata nel piano, niente barra né calendario', 'normale', 'sol-luna'],
@@ -57,9 +44,9 @@ class Component extends DCLogic {
       ['Elimina non riuscito', 'NGC 6992: la conferma resta con l\u0027errore; Riprova', 'elimina non riuscito', 'ngc6992']];
     const on = this.state.on;
     const mk = (f) => T.map(([titolo, nota, st, p, mod, cal], i) => { const k = f + i, nn = String(i + 1).padStart(2, '0');
-      return { titolo: nn + ' · ' + titolo, nota, st, p, mod: !!mod, cal: cal || 'ultimo mese', label: (f === 't' ? 'Telefono' : 'Desktop') + ' · ' + nn + ' · ' + titolo, ref: this.rif(k), on: !!on[k] }; });
+      return { titolo: nn + ' · ' + titolo, nota, st, p, mod: !!mod, cal: cal || 'ultimo mese', etichetta: (f === 't' ? 'Telefono' : 'Desktop') + ' · ' + nn + ' · ' + titolo, rif: this.rif(k), acceso: !!on[k] }; });
     const VV = [['colonna', 'Com\u0027era: tutto in colonna, anello grande sotto la miniatura.'], ['affiancata', 'A · Miniatura in alto, anello e barre per filtro nella stessa riga, tre misure in una riga.'], ['carosello', 'B · Come A; sotto, Mosaico, Le notti e Le misure in carte che scorrono di lato.']];
-    const variants = VV.map(([v, nota], i) => { const k = 'v' + i; return { v, nota, titolo: ['Com\u0027era', 'A · Affiancata', 'B · Carosello'][i], label: 'Scheda · ' + v, ref: this.rif(k), on: !!on[k] }; });
+    const variants = VV.map(([v, nota], i) => { const k = 'v' + i; return { v, nota, titolo: ['Com\u0027era', 'A · Affiancata', 'B · Carosello'][i], etichetta: 'Scheda · ' + v, rif: this.rif(k), acceso: !!on[k] }; });
     return { var: variants, tel: mk('t'), desk: mk('d') };
   }
 }

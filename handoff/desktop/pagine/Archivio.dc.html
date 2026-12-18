@@ -76,18 +76,17 @@
 
 </dc-import>
 
-<sc-if value="{{ D }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="oggetto" oggetto="{{ D.ogg }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ D }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" dc-props="{{ D }}" hint-size="100%,100vh"></dc-import></sc-if>
 </div></sc-if></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;archivio vuoto&quot;,&quot;nessun risultato&quot;,&quot;nessun oggetto identificato&quot;,&quot;ASTAP assente&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;carte&quot;,&quot;elenco&quot;],&quot;default&quot;:&quot;carte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;dettaglio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;chiuso&quot;,&quot;aperto&quot;,&quot;aperto · progetto finito&quot;,&quot;aperto · senza progetto&quot;],&quot;default&quot;:&quot;chiuso&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
-class Component extends DCLogic {
-  state = { w: window.innerWidth, modo: null, vista: null, ord: 'nome', f: {}, q: '', filAp: false, det: null };
+class Component extends ALpagina(DCLogic) {
+  state = { ...this.state, vista: null, ord: 'nome', f: {}, q: '', filAp: false, det: null };
   rifR = el => { this._root = el; };
   chiudiDet = () => this.setState({ det: false });
   getSnapshotBeforeUpdate(pp, ps) { const M = window.ALmoto; return M && (ps.f !== this.state.f || ps.q !== this.state.q || ps.ord !== this.state.ord) ? M.rect(this._root) : null; }
   moto(snap) { const M = window.ALmoto, r = this._root; if (!M || !r) return; if (snap) M.flip(snap, r);
     if (this._cnt !== this._pC) { if (this._pC != null && this._attivi) M.conta(r.querySelector('[data-an=conta]'), this._pC, this._cnt); this._pC = this._cnt; } }
-  componentDidMount() { ALlarghezza(this); }
   componentDidUpdate(pp, ps, snap) { this.moto(snap); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio || pp.vista !== this.props.vista) this.setState({ det: null, f: {}, q: '', vista: null }); }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { return ALtelaio(this); }
@@ -95,7 +94,7 @@ class Component extends DCLogic {
 
     if (!ALpronto(this)) return { pronto: false };
     const p = this.props, set = o => this.setState(o), CAT = window.ALcat;
-    const modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
+    const { modo, t } = this.tema();
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, this.state.w), F = { tel, desk: !tel };
     const stato = p.stato || 'normale';
     const num = AL.num, fh = AL.ore;
@@ -171,8 +170,8 @@ class Component extends DCLogic {
     let D = null;
     if (aperto && S.main && tutti0.some(x => x.n === aperto)) { const ia = visti.findIndex(i => tutti[i].n === aperto), o = tutti0.find(x => x.n === aperto);
       const vai = d => () => { const i2 = visti[ia + d]; if (i2 != null) set({ det: tutti[i2].n }); };
-      D = { aria: 'Riepilogo: ' + aperto, pos: p.dettaglio ? 'dentro' : 'fissa',
-        ogg: { n: o.n, ore: o.ore, fr: o.fr, fil: o.fil, prod: o.prod, produzioni: PRODI(o), pannelli: ALdati.pannelli(o), sito: PROG[o.n] && PROG[o.n].sito, prog: PROG[o.n] ? PROG[o.n].p : Array.from({ length: Math.max(1, o.prod || 1) }, () => null) }, chiudi: this.chiudiDet, prima: vai(-1), dopo: vai(1), primaNo: ia <= 0, dopoNo: ia < 0 || ia >= visti.length - 1 }; }
+      D = { tipo: 'oggetto', aria: 'Riepilogo: ' + aperto, posizione: p.dettaglio ? 'dentro' : 'fissa', formato: tel ? 'telefono' : 'desktop', modo, accento: p.accento,
+        oggetto: { n: o.n, ore: o.ore, fr: o.fr, fil: o.fil, prod: o.prod, produzioni: PRODI(o), pannelli: ALdati.pannelli(o), sito: PROG[o.n] && PROG[o.n].sito, prog: PROG[o.n] ? PROG[o.n].p : Array.from({ length: Math.max(1, o.prod || 1) }, () => null) }, onChiudi: this.chiudiDet, onPrima: vai(-1), onDopo: vai(1), primaNo: ia <= 0, dopoNo: ia < 0 || ia >= visti.length - 1 }; }
     this._cnt = visti.length; this._attivi = attivi; this._tel = tel;
     return { pronto: true, vOrd: F.desk, H, rifR: this.rifR, modo, accento: p.accento, setModo: m => set({ modo: m }), t, F, S, SK, L, V, av, fl, viste, ordini, carte,
       // v56.11: ordine in tendina e vista a due icone, desktop e telefono (via il «⋯» del telefono)

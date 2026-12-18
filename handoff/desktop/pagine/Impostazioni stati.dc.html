@@ -17,26 +17,13 @@
 <div class="al-tavola__colonna-2">
 <span class="al-tavola__testo-1">Desktop · 1440 px</span>
 <div class="al-tavola__riga-4">
-<sc-for list="{{ desk }}" as="it" hint-placeholder-count="6"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" class="al-tavola__colonna-3"><div class="al-tavola__riga-2"><span class="al-tavola__testo-2">{{ it.titolo }}</span><span class="al-tavola__testo-3">{{ it.nota }}</span></div><div class="al-tavola__colonna-7"><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Impostazioni" sezione="{{ it.sez }}" sito="{{ it.sito }}" stato="{{ it.stato }}" astap="{{ it.astap }}" cartelle="{{ it.cart }}" modo="{{ it.modo }}" accento="{{ it.acc }}" formato="desktop" hint-size="1440px,900px"></dc-import></sc-if></div></div></sc-for>
+<sc-for list="{{ desk }}" as="it" hint-placeholder-count="6"><dc-import name="componenti/Schermo" dc-props="{{ it }}" misura="900" cornice="piena"><dc-import name="Impostazioni" sezione="{{ it.sez }}" sito="{{ it.sito }}" stato="{{ it.stato }}" astap="{{ it.astap }}" cartelle="{{ it.cart }}" modo="{{ it.modo }}" accento="{{ it.acc }}" formato="desktop" hint-size="1440px,900px"></dc-import></dc-import></sc-for>
 </div>
 </div>
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
-  state = { on: {} };
-  refs = {}; els = {};
-  componentDidMount() {
-    this._io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
-      const add = {}; es.forEach(e => { if (e.isIntersecting) add[e.target.dataset.k] = true; });
-      if (Object.keys(add).length) this.setState(s => ({ on: { ...s.on, ...add } }));
-    }, { rootMargin: '300px' }) : null;
-    Object.values(this.els).forEach(el => this.osserva(el));
-    if (!this._io) this.setState({ on: new Proxy({}, { get: () => true }) });
-  }
-  componentWillUnmount() { this._io && this._io.disconnect(); }
-  osserva(el) { if (el instanceof Element && this._io && !el._oss) { el._oss = 1; this._io.observe(el); } }
-  rif(k) { if (!this.refs[k]) this.refs[k] = el => { if (!el) return; el.dataset.k = k; this.els[k] = el; this.osserva(el); }; return this.refs[k]; }
+class Component extends ALstati(DCLogic) {
   renderVals() {
     // [titolo, nota, sezione, sito, stato, astap, cartelle, modo, accento]
     const R = [
@@ -49,7 +36,7 @@ class Component extends DCLogic {
       ['Servizi e Backup', [['Servizi', 'con il servizio del cielo', 'Servizi'], ['Servizi, chiave rifiutata', '', 'Servizi', '', 'rifiutata'], ['Orbite, mai scaricate', 'acceso: Scarica ora', 'Servizi', '', 'orbite mai scaricate'], ['Orbite scaricate', 'comete e asteroidi, prossimo', 'Servizi', '', 'orbite scaricate'], ['Orbite, non riuscito', 'prossimo tentativo', 'Servizi', '', 'orbite, scaricamento fallito'], ['Orbite in scaricamento', '38 di 95 MB', 'Servizi', '', 'orbite in scaricamento'], ['Backup', 'risposte e impostazioni', 'Backup'], ['File illeggibile', '', 'Backup', '', 'file illeggibile'], ['Ripristino non riuscito', '', 'Backup', '', 'ripristino non riuscito'], ['Modo chiaro', 'corallo · terracotta', 'Siti', '', '', '', '', 'chiaro', 'corallo · terracotta']]]];
     const on = this.state.on; let n = 0;
     const voce = (pre, [titolo, nota, sez, sito, stato, astap, cart, modo, acc]) => { const k = pre + (n++);
-      return { titolo, nota: nota || '', sez, sito: sito || 'Cima Ekar', stato: stato || 'normale', astap: astap || 'installato', cart: cart || 'tutte raggiungibili', modo: modo || 'scuro', acc: acc || 'ambra · blu notte', label: (pre === 't' ? 'Telefono · ' : 'Desktop · ') + titolo, ref: this.rif(k), on: !!on[k] }; };
+      return { titolo, nota: nota || '', sez, sito: sito || 'Cima Ekar', stato: stato || 'normale', astap: astap || 'installato', cart: cart || 'tutte raggiungibili', modo: modo || 'scuro', acc: acc || 'ambra · blu notte', etichetta: (pre === 't' ? 'Telefono · ' : 'Desktop · ') + titolo, rif: this.rif(k), acceso: !!on[k] }; };
     const righeTel = R.map(([titolo, v]) => ({ titolo, voci: v.map(x => voce('t', x)) }));
     const D = [['Siti', 'proposta del Bortle', 'Siti'], ['Sito senza cielo', '', 'Siti', 'Passo Coe · senza cielo'], ['Nuovo sito', 'per nome', 'Siti', 'Aggiungi · per nome'], ['Cartelle', 'una non raggiungibile', 'Cartelle e scansione', '', '', '', 'una non raggiungibile'], ['ASTAP', 'più cataloghi', 'ASTAP', '', '', 'più cataloghi'], ['Generale', 'con la Lingua', 'Generale'],
       ['N.I.N.A.', 'nessuna camera in Attrezzatura', 'N.I.N.A.', '', 'nina: nessuna camera'], ['Servizi', '', 'Servizi'], ['Backup', 'file illeggibile', 'Backup', '', 'file illeggibile'], ['Modo chiaro', 'ghiaccio · indaco', 'Siti', '', '', '', '', 'chiaro', 'ghiaccio · indaco']];

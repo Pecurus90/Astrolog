@@ -17,37 +17,23 @@
 <div class="al-tavola__colonna-2">
 <span class="al-tavola__testo-1">Desktop · 1440 px</span>
 <div class="al-tavola__riga-3">
-<sc-for list="{{ desk }}" as="it" hint-placeholder-count="4"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" class="al-tavola__colonna-13"><div class="al-tavola__riga-2"><span class="al-tavola__testo-2">{{ it.titolo }}</span><span class="al-tavola__testo-3">{{ it.nota }}</span></div><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Riepilogo" contenitore="pagina" tipo="{{ it.tipo }}" stato="{{ it.st }}" modo="{{ it.modo }}" formato="desktop" hint-size="1440px,2000px"></dc-import></sc-if></div></sc-for>
+<sc-for list="{{ desk }}" as="it" hint-placeholder-count="4"><dc-import name="componenti/Schermo" dc-props="{{ it }}" misura="2000"><dc-import name="componenti/Riepilogo" contenitore="pagina" tipo="{{ it.tipo }}" stato="{{ it.st }}" modo="{{ it.modo }}" formato="desktop" hint-size="1440px,2000px"></dc-import></dc-import></sc-for>
 </div>
 </div>
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
-  state = { on: {} };
-  refs = {};
-  componentDidMount() {
-    this._io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
-      const add = {}; es.forEach(e => { if (e.isIntersecting) add[e.target.dataset.k] = true; });
-      if (Object.keys(add).length) this.setState(s => ({ on: { ...s.on, ...add } }));
-    }, { rootMargin: '300px' }) : null;
-    Object.values(this.els).forEach(el => this.osserva(el));
-    if (!this._io) this.setState({ on: new Proxy({}, { get: () => true }) });
-  }
-  componentWillUnmount() { this._io && this._io.disconnect(); }
-  els = {};
-  osserva(el) { if (el instanceof Element && this._io && !el._oss) { el._oss = 1; this._io.observe(el); } }
-  rif(k) { if (!this.refs[k]) this.refs[k] = el => { if (!el) return; el.dataset.k = k; this.els[k] = el; this.osserva(el); }; return this.refs[k]; }
+class Component extends ALstati(DCLogic) {
   renderVals() {
     const T = [['oggetto', 'normale', 'IC 1396 finito: tre notti, due setup'], ['oggetto', 'caricamento', 'lo scheletro ha le misure delle carte vere'], ['oggetto', 'errore dell\u0027app', '«AstroLog non risponde, riprova»'], ['notte', 'non trovato', 'la notte non c\u0027è più'], ['oggetto', 'non trovato', 'l\u0027oggetto non c\u0027è più'], ['oggetto', 'misure in calcolo', 'le medie cambiano fino alla fine'], ['oggetto', 'senza durata', 'i file non hanno l\u0027ora: solo dal migliore al peggiore'],
       ['notte', 'normale', '24 settembre: tre oggetti, la fascia sopra il grafico'], ['notte', 'misure in calcolo', 'le misure arrivano'], ['oggetto', 'normale', 'modo chiaro', 'chiaro'], ['notte', 'normale', 'modo chiaro', 'chiaro']];
     const on = this.state.on;
     const tel = T.map(([tipo, st, nota, modo], i) => { const k = 't' + i, nn = String(i + 1).padStart(2, '0');
-      return { tipo, st, nota, modo, titolo: nn + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), label: 'Telefono · ' + nn + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), ref: this.rif(k), on: !!on[k] }; });
+      return { tipo, st, nota, modo, titolo: nn + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), etichetta: 'Telefono · ' + nn + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), rif: this.rif(k), acceso: !!on[k] }; });
     const D = [['oggetto', 'normale', 'oggetto'], ['notte', 'normale', 'la notte del 24 settembre'], ['oggetto', 'misure in calcolo', 'misure a metà'], ['notte', 'normale', 'modo chiaro', 'chiaro']];
-    const desk = D.map(([tipo, st, nota, modo], i) => { const k = 'd' + i; return { tipo, st, nota, modo, titolo: tipo + ' · ' + st + (modo ? ' · ' + modo : ''), label: 'Desktop · ' + String(i + 1).padStart(2, '0') + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), ref: this.rif(k), on: !!on[k] }; });
+    const desk = D.map(([tipo, st, nota, modo], i) => { const k = 'd' + i; return { tipo, st, nota, modo, titolo: tipo + ' · ' + st + (modo ? ' · ' + modo : ''), etichetta: 'Desktop · ' + String(i + 1).padStart(2, '0') + ' · ' + tipo + ' · ' + st + (modo ? ' · ' + modo : ''), rif: this.rif(k), acceso: !!on[k] }; });
     const FN = [['oggetto', 'normale', '‹ spenta: è il primo oggetto della pagina'], ['oggetto', 'caricamento', 'la × resta'], ['oggetto', 'errore dell\u0027app', 'la × resta'], ['oggetto', 'non trovato', 'la × resta']];
-    const fin = FN.map(([tipo, st, nota], i) => { const k = 'f' + i, nn = String(i + 1).padStart(2, '0'); return { tipo, st, nota, titolo: nn + ' · finestra · ' + st, label: 'Finestra · ' + nn + ' · ' + st, ref: this.rif(k), on: !!on[k] }; });
+    const fin = FN.map(([tipo, st, nota], i) => { const k = 'f' + i, nn = String(i + 1).padStart(2, '0'); return { tipo, st, nota, titolo: nn + ' · finestra · ' + st, etichetta: 'Finestra · ' + nn + ' · ' + st, rif: this.rif(k), acceso: !!on[k] }; });
     return { righeTel: [tel], desk, fin };
   }
 }

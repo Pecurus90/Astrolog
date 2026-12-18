@@ -9,7 +9,8 @@ const COLOUR = "/#[0-9a-fA-F]{3,8}\\b|\\b(rgba?|hsla?)\\(\\s*[\\d.]/"
 export default [
   {
     files: ["handoff/desktop/pagine/**/*.html", "handoff/desktop/pagine/**/*.js"],
-    ignores: ["handoff/desktop/pagine/**/*.min.js"],
+    // the generated runtime (support.js) and a minified library are not boards
+    ignores: ["handoff/desktop/pagine/**/*.min.js", "handoff/desktop/pagine/**/support.js"],
     plugins: { html },
     settings: { "html/javascript-mime-types": "/^text\\/(x-dc|javascript)$/" },
     languageOptions: { ecmaVersion: "latest", sourceType: "script" },

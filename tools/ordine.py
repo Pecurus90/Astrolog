@@ -309,6 +309,18 @@ def stylelint() -> list[Entry]:
 BOARDS = "handoff/desktop/pagine"
 BOARD_SHEET = f"{BOARDS}/astrolog.css"
 HELMET = re.compile(r"<helmet>.*?</helmet>", re.S)
+# a line that only closes tags has no content to copy
+CLOSING_ONLY = re.compile(r"^[ \t]*(?:</[\w-]+>[ \t]*)+$", re.M)
+# the dc runtime's frame of every board's code: the same by design, never a copy
+PROLOGUE = re.compile(
+    r"^[ \t]*(?:class Component extends DCLogic \{|renderVals\(\) \{"
+    r"|if \(!ALpronto\(this[^)]*\)\) return \{ pronto: false \};)[ \t]*$",
+    re.M,
+)
+# a board's tail, `</x-dc>` to the runtime's class line: shell, as its head
+TAIL = re.compile(
+    r"</x-dc>\n<script[^>\n]*data-dc-script[^>\n]*>\nclass Component extends [^\n]*\n"
+)
 
 
 def strict_sheets(target: str, tool: str, config: str = "stylelint.severo.json") -> list[Entry]:
@@ -388,13 +400,22 @@ def board_code() -> list[Entry]:
 
 def shell_blanked(text: str) -> str:
     """A board with the runtime's page shell (up to `<x-dc>`, and its `<helmet>` head) as
-    blank lines: never a copy; a `<style>` there is tavole-stili's."""
+    blank lines, and its tail from `</x-dc>` to the runtime's `class Component` line: never a
+    copy; a `<style>` there is tavole-stili's."""
     at = text.find("<x-dc>")
     if at < 0:
         return text
     cut = at + len("<x-dc>\n")
     text = "\n" * text[:cut].count("\n") + text[cut:]
-    return HELMET.sub(lambda m: "\n" * m[0].count("\n"), text)
+    text = HELMET.sub(lambda m: "\n" * m[0].count("\n"), text)
+    text = TAIL.sub(lambda m: "\n" * m[0].count("\n"), text)
+    return PROLOGUE.sub("", CLOSING_ONLY.sub("", text))
+
+
+def board_file(path: Path) -> bool:
+    """A board's own file: not the generated runtime (support.js) nor a minified library."""
+    generated = path.name == "support.js" or path.name.endswith(".min.js")
+    return path.suffix in {".html", ".js", ".css"} and not generated
 
 
 def board_copies() -> list[Entry]:
@@ -402,14 +423,14 @@ def board_copies() -> list[Entry]:
     with tempfile.TemporaryDirectory() as out:
         copy = Path(out) / "tavole"
         for path in (ROOT / BOARDS).rglob("*"):
-            if path.is_file() and path.suffix in {".html", ".js", ".css"}:
+            if path.is_file() and board_file(path):
                 target = copy / path.relative_to(ROOT)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 text = path.read_text(encoding="utf-8", errors="replace")
                 target.write_text(shell_blanked(text), encoding="utf-8")
         command = node("jscpd/run-jscpd.js", "--min-tokens", "60", "--absolute", "--silent")
         command += ["--reporters", "json", "--output", out, "--format", "markup,javascript,css"]
-        command += ["--ignore", "**/*.min.js", str(copy / BOARDS)]
+        command += [str(copy / BOARDS)]
         run(command, ok_codes=(0,))
         report = json.loads((Path(out) / "jscpd-report.json").read_text(encoding="utf-8"))
         back_to_boards(report, copy)

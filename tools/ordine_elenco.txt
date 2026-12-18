@@ -7318,7 +7318,6 @@ tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	complexity Method 'ren
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	max-params Arrow function has too many parameters (N)
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	max-statements Arrow function has too many statements (N)
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	max-statements Function 'treno' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Cerca.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Da confermare.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Da confermare.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Da confermare.dc.html	complexity Arrow function has a complexity of N
@@ -7379,7 +7378,6 @@ tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	complexity Method
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-params Arrow function has too many parameters (N)
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-statements Method 'renderVals' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
@@ -7504,68 +7502,7 @@ tavole-codice	handoff/desktop/pagine/componenti/cupola.js	max-statements Functio
 tavole-codice	handoff/desktop/pagine/componenti/dati-statistiche.js	complexity Function 'genera' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/dati-statistiche.js	max-statements Function 'genera' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/soglie.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	colore "#2e2c26"
-tavole-codice	handoff/desktop/pagine/componenti/support.js	colore "#f0eee6"
-tavole-codice	handoff/desktop/pagine/componenti/support.js	colore ` .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparen
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'collectProps' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'findTopLevelEquality' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'importantify' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'parseDataProps' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'resolve' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'resolveGlobal' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'resolveN' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'resolvePath' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'scanUnquotedUrl' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'stripComments' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'walkDeckChildren' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Function 'walkXImport' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	complexity Method 'render' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/componenti/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/componenti/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/componenti/support.js	max-statements Arrow function has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/transiti.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	colore "#2e2c26"
-tavole-codice	handoff/desktop/pagine/support.js	colore "#f0eee6"
-tavole-codice	handoff/desktop/pagine/support.js	colore ` .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparen
-tavole-codice	handoff/desktop/pagine/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'collectProps' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'findTopLevelEquality' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'importantify' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'parseDataProps' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'resolve' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'resolveGlobal' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'resolveN' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'resolvePath' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'scanUnquotedUrl' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'stripComments' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'walkDeckChildren' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Function 'walkXImport' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	complexity Method 'render' has a complexity of N
-tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
-tavole-codice	handoff/desktop/pagine/support.js	max-statements Arrow function has too many statements (N)
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Da confermare stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Impostazioni stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Notti stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Primo avvio stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Progetti stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Piano della notte.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Cerca.dc.html | handoff/desktop/pagine/Crediti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Progetti stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Riepilogo stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Piano della notte.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Riepilogo stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/astrolog.css | handoff/desktop/pagine/astrolog.css	css
-tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
 testi	frontend/src/MisureDati.ts	"PSF Residual Sigma"
 testi	frontend/src/MisureDati.ts	"PSF Signal Weight"

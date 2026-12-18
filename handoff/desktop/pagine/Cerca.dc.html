@@ -20,13 +20,9 @@
 </dc-import></sc-if></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;ricerca&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;m31&quot;,&quot;ngc 7 (molti)&quot;,&quot;velo (mosaico)&quot;,&quot;zwo (attrezzatura)&quot;,&quot;ca (siti e pagine)&quot;,&quot;5/6 (data)&quot;,&quot;m 1033 (niente)&quot;,&quot;campo vuoto&quot;],&quot;default&quot;:&quot;m31&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Cerca&quot;},&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;scansione in corso&quot;,&quot;archivio vuoto&quot;,&quot;cerco&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Cerca&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Cerca&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
-class Component extends DCLogic {
-  state = { w: window.innerWidth, modo: null };
-  componentDidMount() { ALlarghezza(this); }
-  renderVals() {
-    if (!ALpronto(this)) return { pronto: false };
-    const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
-    const fP = p.formato || 'automatico', tel = AL.telefono(fP, this.state.w);
+class Component extends ALpagina(DCLogic) {
+  valori() {
+    const { p, modo, t, tel } = this.tema();
     const T = { 'm31': 'm31', 'ngc 7 (molti)': 'ngc 7', 'velo (mosaico)': 'velo', 'zwo (attrezzatura)': 'zwo', 'ca (siti e pagine)': 'ca', '5/6 (data)': '5/6', 'm 1033 (niente)': 'm 1033', 'campo vuoto': '' };
     return { pronto: true, fmt: tel ? 'telefono' : 'desktop', testo: T[p.ricerca || 'm31'] ?? 'm31', stato: p.stato || 'normale', modo, accento: p.accento, setModo: m => this.setState({ modo: m }), t,
       cols: tel ? 'minmax(0,1fr)' : 'repeat(3,minmax(0,1fr))', finte: tel ? [1, 2] : [1, 2, 3, 4, 5, 6] };

@@ -10,6 +10,39 @@ window.ALlarghezza = (board) => {
   board.componentWillUnmount = () => { window.removeEventListener('resize', rs); if (own) own.call(board); };
 };
 
+// A page board that follows the window and lets the board pick its mode (class Component extends
+// ALpagina(DCLogic)): valori() draws once the shared scripts are ready; tema() reads props, mode, theme.
+window.ALpagina = (Base) => class extends Base {
+  state = { w: window.innerWidth, modo: null };
+  componentDidMount() { ALlarghezza(this); }
+  renderVals() { return ALpronto(this) ? this.valori() : { pronto: false }; }
+  tema() {
+    const p = this.props, modo = this.state.modo || p.modo || 'scuro';
+    return { p, modo, t: AL.tema(modo, p.accento), tel: AL.telefono(AL.formatoScelto(p.formato), this.state.w) };
+  }
+};
+
+// A states board (class Component extends ALstati(DCLogic)) draws a screen only near the view:
+// rif(k) is screen k's ref, state.on[k] says it is drawn.
+window.ALstati = (Base) => class extends Base {
+  state = { on: {} };
+  refs = {}; els = {};
+  componentDidMount() {
+    this._io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => {
+      const add = {}; es.forEach((e) => { if (e.isIntersecting) add[e.target.dataset.k] = true; });
+      if (Object.keys(add).length) this.setState((s) => ({ on: { ...s.on, ...add } }));
+    }, { rootMargin: '300px' }) : null;
+    Object.values(this.els).forEach((el) => this.osserva(el));
+    if (!this._io) this.setState({ on: new Proxy({}, { get: () => true }) });
+  }
+  componentWillUnmount() { if (this._io) this._io.disconnect(); }
+  osserva(el) { if (el instanceof Element && this._io && !el._oss) { el._oss = 1; this._io.observe(el); } }
+  rif(k) {
+    if (!this.refs[k]) this.refs[k] = (el) => { if (!el) return; el.dataset.k = k; this.els[k] = el; this.osserva(el); };
+    return this.refs[k];
+  }
+};
+
 // A component's props, theme and phone flag, read the same way everywhere.
 window.ALbase = (board) => {
   const p = board.props;

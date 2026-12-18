@@ -17,35 +17,21 @@
 <div class="al-tavola__colonna-2">
 <span class="al-tavola__testo-1">Desktop · 1440 px</span>
 <div class="al-tavola__riga-3">
-<sc-for list="{{ desk }}" as="it" hint-placeholder-count="4"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" class="al-tavola__colonna-9"><div class="al-tavola__riga-2"><span class="al-tavola__testo-2">{{ it.titolo }}</span><span class="al-tavola__testo-3">{{ it.nota }}</span></div><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Notti" stato="{{ it.st }}" modo="{{ it.modo }}" dettaglio="{{ it.det }}" formato="desktop" hint-size="1440px,1700px"></dc-import></sc-if></div></sc-for>
+<sc-for list="{{ desk }}" as="it" hint-placeholder-count="4"><dc-import name="componenti/Schermo" dc-props="{{ it }}" misura="1700"><dc-import name="Notti" stato="{{ it.st }}" modo="{{ it.modo }}" dettaglio="{{ it.det }}" formato="desktop" hint-size="1440px,1700px"></dc-import></dc-import></sc-for>
 </div>
 </div>
 </section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
-  state = { on: {} };
-  refs = {};
-  componentDidMount() {
-    this._io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
-      const add = {}; es.forEach(e => { if (e.isIntersecting) add[e.target.dataset.k] = true; });
-      if (Object.keys(add).length) this.setState(s => ({ on: { ...s.on, ...add } }));
-    }, { rootMargin: '300px' }) : null;
-    Object.values(this.els).forEach(el => this.osserva(el));
-    if (!this._io) this.setState({ on: new Proxy({}, { get: () => true }) });
-  }
-  componentWillUnmount() { this._io && this._io.disconnect(); }
-  els = {};
-  osserva(el) { if (el instanceof Element && this._io && !el._oss) { el._oss = 1; this._io.observe(el); } }
-  rif(k) { if (!this.refs[k]) this.refs[k] = el => { if (!el) return; el.dataset.k = k; this.els[k] = el; this.osserva(el); }; return this.refs[k]; }
+class Component extends ALstati(DCLogic) {
   renderVals() {
     const T = [['normale', 'la striscia delle notti; il calendario si apre'], ['caricamento', 'lo scheletro ha le misure delle carte vere'], ['errore', 'le notti non arrivano: una frase, un\u0027azione'], ['nessuna cartella', 'nessuna cartella scelta: il primo dei quattro modi di non avere notti'], ['nessun frame', 'le cartelle non hanno frame'], ['senza sito', 'la notte è una data più un sito'], ['prima lettura', 'la prima lettura è al lavoro: nessuna azione'], ['frame fermi su una risposta', 'tutti i frame aspettano Da confermare'], ['tutte le righe di stato', 'una riga per motivo, in fondo sotto i totali'],
       ['una notte sola', 'dall\u0027indirizzo, come la apre Cerca'], ['notte che non c\u0027è più', 'i frame sono stati rimossi o spostati'], ['sito senza fuso', 'la Luna tace, il meteo non si può sapere'], ['meteo che non arriva', 'il servizio non ha risposto: niente data'], ['senza durata', 'nel file non c\u0027è la durata'], ['due siti lo stesso giorno', '19 settembre: due notti, due segni nel giorno, due caselle'], ['senza buio', 'Lofoten a giugno: ore di posa col Sole sotto l\u0027orizzonte'], ['normale', 'modo chiaro, accento blu notte', 'chiaro'], ['due siti lo stesso giorno', 'il riepilogo della notte a pagina intera', '', 'A', 'aperto']];
     const on = this.state.on;
     const tel = T.map(([st, nota, modo, variante, det], i) => { const k = 't' + i, nn = String(i + 1).padStart(2, '0');
-      return { st, nota, modo, variante: variante || 'A', det: det || 'chiuso', titolo: nn + ' · ' + st + (modo ? ' · ' + modo : ''), label: 'Telefono · ' + nn + ' · ' + st, ref: this.rif(k), on: !!on[k] }; });
+      return { st, nota, modo, variante: variante || 'A', det: det || 'chiuso', titolo: nn + ' · ' + st + (modo ? ' · ' + modo : ''), etichetta: 'Telefono · ' + nn + ' · ' + st, rif: this.rif(k), acceso: !!on[k] }; });
     const D = [['normale', 'modo chiaro', 'chiaro'], ['due siti lo stesso giorno', 'il riepilogo della notte in finestra', '', 'aperto'], ['tutte le righe di stato', 'quattro motivi in testa'], ['una notte sola', 'niente calendario, niente elenco']];
-    const desk = D.map(([st, nota, modo, det], i) => { const k = 'd' + i; return { st, nota, modo, det: det || 'chiuso', titolo: st + (modo ? ' · ' + modo : ''), label: 'Desktop · ' + st, ref: this.rif(k), on: !!on[k] }; });
+    const desk = D.map(([st, nota, modo, det], i) => { const k = 'd' + i; return { st, nota, modo, det: det || 'chiuso', titolo: st + (modo ? ' · ' + modo : ''), etichetta: 'Desktop · ' + st, rif: this.rif(k), acceso: !!on[k] }; });
     return { righeTel: [tel.slice(0, 9), tel.slice(9)], desk };
   }
 }

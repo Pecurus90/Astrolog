@@ -16,7 +16,7 @@ from pathlib import Path
 
 import purezza_css
 import purezza_tavole
-from ordine import FRONTEND, HELMET, node, run
+from ordine import CLOSING_ONLY, FRONTEND, HELMET, PROLOGUE, node, run
 from voce import ROOT, Entry
 
 DELIVERY = ROOT / "handoff" / "design" / "pagine"
@@ -26,13 +26,6 @@ STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 COPY_TOKENS = "30"
 # A state board copies its page by purpose: it shows the states, it is never ported as code.
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
-CLOSING_ONLY = re.compile(r"^[ \t]*(?:</[\w-]+>[ \t]*)+$", re.M)
-# the dc runtime's frame of every board's code: the same by design, never a copy
-PROLOGUE = re.compile(
-    r"^[ \t]*(?:class Component extends DCLogic \{|renderVals\(\) \{"
-    r"|if \(!ALpronto\(this[^)]*\)\) return \{ pronto: false \};)[ \t]*$",
-    re.M,
-)
 CUSTOM_SET = re.compile(r"(?<![\w-])(--[a-zA-Z][\w-]*)\s*:")
 CATEGORIES = {
     "identiche": "Regole con le stesse dichiarazioni: una regola sola, coi selettori in elenco.",

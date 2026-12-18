@@ -382,7 +382,31 @@ def test_rewrite_drops_gone_lines_and_never_adds(tmp_path):
 
 def test_a_board_page_shell_is_blank_lines_its_markup_and_code_stay():
     page = "<!DOCTYPE html>\n<html>\n<body>\n<x-dc>\n<b>x</b>\n</x-dc>\n<script>s</script>"
-    assert ordine.shell_blanked(page) == "\n\n\n\n<b>x</b>\n</x-dc>\n<script>s</script>"
+    assert ordine.shell_blanked(page) == "\n\n\n\n<b>x</b>\n\n<script>s</script>"
     assert ordine.shell_blanked("a {}") == "a {}"
     head = "<x-dc>\n<helmet>\n<link href='a.css'>\n</helmet>\n<b>x</b>"
     assert ordine.shell_blanked(head) == "\n\n\n\n<b>x</b>"
+
+
+def test_a_board_s_tail_up_to_the_runtime_s_class_line_is_shell_too():
+    page = '<x-dc>\n<b>x</b>\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props="{}">\n'
+    page += "class Component extends ALstati(DCLogic) {\n  renderVals() {}\n}\n</script>"
+    blank = "\n<b>x</b>\n\n\n\n  renderVals() {}\n}\n"
+    assert ordine.shell_blanked(page) == blank
+
+
+def test_a_board_s_closing_lines_and_runtime_prologue_are_no_copy_as_in_purezza():
+    page = "<x-dc>\n<b>x</b>\n</div></sc-if>\n  </dc-import>\n</x-dc>\n<script>\n  renderVals() {\n"
+    page += "    if (!ALpronto(this)) return { pronto: false };\n    const a = 1;\n</script>"
+    blank = "\n<b>x</b>\n\n\n\n<script>\n\n\n    const a = 1;\n"
+    assert ordine.shell_blanked(page) == blank
+
+
+def test_the_generated_runtime_and_a_minified_library_are_not_boards():
+    assert ordine.board_file(Path("pagine/A.dc.html"))
+    assert ordine.board_file(Path("pagine/componenti/tema.js"))
+    assert ordine.board_file(Path("pagine/astrolog.css"))
+    assert not ordine.board_file(Path("pagine/support.js"))
+    assert not ordine.board_file(Path("pagine/componenti/support.js"))
+    assert not ordine.board_file(Path("pagine/leaflet.min.js"))
+    assert not ordine.board_file(Path("pagine/caratteri.woff2"))

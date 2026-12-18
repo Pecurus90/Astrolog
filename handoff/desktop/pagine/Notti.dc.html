@@ -97,16 +97,15 @@
 </div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio"><div class="al-notti__foglio-dentro"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
-<sc-if value="{{ Ddesk }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio"><div class="al-notti__foglio-dentro"><dc-import name="componenti/FinestraRiepilogo" dc-props="{{ D }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
+<sc-if value="{{ Ddesk }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" dc-props="{{ D }}" hint-size="100%,100vh"></dc-import></sc-if>
 </div>
 </sc-if></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;errore&quot;,&quot;nessuna cartella&quot;,&quot;nessun frame&quot;,&quot;senza sito&quot;,&quot;prima lettura&quot;,&quot;frame fermi su una risposta&quot;,&quot;tutte le righe di stato&quot;,&quot;una notte sola&quot;,&quot;notte che non c\u0027è più&quot;,&quot;sito senza fuso&quot;,&quot;meteo che non arriva&quot;,&quot;senza durata&quot;,&quot;due siti lo stesso giorno&quot;,&quot;senza buio&quot;,&quot;carica altre in corso&quot;,&quot;carica altre non riuscito&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;dettaglio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;chiuso&quot;,&quot;aperto&quot;],&quot;default&quot;:&quot;chiuso&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
-class Component extends DCLogic {
-  state = { w: window.innerWidth, modo: null, sel: null, mese: null };
-  componentDidMount() { ALlarghezza(this);
-    this.moto(); }
+class Component extends ALpagina(DCLogic) {
+  state = { ...this.state, sel: null, mese: null };
+  componentDidMount() { super.componentDidMount(); this.moto(); }
   componentDidUpdate(pp) { this.moto(); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio) this.setState({ sel: null, mese: null, det: null, calAperto: false }); }
   rifNotte = el => { this._notte = el; };
   rifR = el => { this._root = el; };
@@ -118,7 +117,7 @@ class Component extends DCLogic {
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
     const p = this.props, set = o => this.setState(o), SO = ALsoglie;
-    const modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
+    const { modo, t } = this.tema();
     const stato = p.stato || 'normale';
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
     const F = { tel, desk: !tel };
@@ -254,9 +253,9 @@ class Component extends DCLogic {
       mostra: visti.length ? 'Mostra ' + visti.length + (visti.length === 1 ? ' notte' : ' notti') : 'Nessuna notte', vuota: !visti.length });
     // Tutto della notte: il Riepilogo in finestra (desktop) o a pagina intera (telefono)
     const aperto = this.state.det ?? (p.dettaglio === 'aperto'); this._aperto = aperto;
-    const D = aperto && S.main ? { aria: 'Riepilogo della notte: ' + titolo(N), pos: p.dettaglio ? 'dentro' : 'fissa', fmt: F.desk ? 'desktop' : 'telefono',
+    const D = aperto && S.main ? { tipo: 'notte', aria: 'Riepilogo della notte: ' + titolo(N), posizione: p.dettaglio ? 'dentro' : 'fissa', formato: F.desk ? 'desktop' : 'telefono', modo, accento: p.accento,
       notte: { id: N.id, titolo: titolo(N), sito: sitoV(N.sito), ore: N.ore, fr: N.fr, ogg: N.ogg, altri: N.altri, fil: N.fil, luna: N.luna, es: c0.e, esT: c0.pillT },
-      chiudi: this.chiudiDet, prima: () => vai(si + 1)(), dopo: () => vai(si - 1)(), primaNo: si >= notti.length - 1, dopoNo: si <= 0 } : null;
+      onChiudi: this.chiudiDet, onPrima: () => vai(si + 1)(), onDopo: () => vai(si - 1)(), primaNo: si >= notti.length - 1, dopoNo: si <= 0 } : null;
     this._nId = N.id; this._lista = visti.join(','); this._tel = tel;
 
     // v56.1: sul telefono la finestra sta dentro il telefono (prima usciva a tutta finestra e sembrava il desktop)
