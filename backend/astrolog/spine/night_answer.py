@@ -11,7 +11,7 @@ from . import night_block
 from .night_frame import Edge
 from .night_plan import Night, Saved
 from .night_sky import Line
-from .night_view import Planned, at, block_view, planned, proposals
+from .night_view import Planned, at, block_view, planned, proposals, weather
 
 
 def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
@@ -69,6 +69,7 @@ def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
         "dark_returns": f.dark_returns,
         "blocks": [block_view(n, p, blocks, has_wheel) for p in blocks],
         "proposals": proposals(n, blocks),
+        **weather(n),
         "totals": asdict(tot),
         "missing_times": list(n.timing.missing),
         "dropped": len(dropped),

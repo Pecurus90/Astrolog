@@ -64,7 +64,7 @@ Regole del piano automatico, conflitti e Luna in [`piano-della-notte.md`](piano-
 | Piano **statico a blocchi**, la fine del blocco e' un limite rigido | [M 19/10]; hard stop di [TS] | AL, PL |
 | **Stelle**: blocchi `tipo: stelle` nel crepuscolo per i progetti con «stelle si'», con righe proprie (frame brevi R, G, B), fuori da `min_block_s`. Il plugin oggi li **ignora con un avviso** finche' non li esegue (fase futura nel suo PIANO.md) | [M 9/12, D4; 12/12] | AL |
 | Flat: nessun blocco; nel piano solo «flat si'/no», li fa il plugin a fine notte col numero del profilo | ADR-001 | AL, PL |
-| Le ore «non adatte» del meteo si evitano nella composizione finche' c'e' altro posto, non sono un conflitto; dopo la generazione il meteo non tocca il piano | [M 19/10, 12/12] | AL |
+| Le ore «non adatte» del meteo si evitano nella composizione finche' c'e' altro posto, non sono un conflitto; dopo la generazione il meteo non tocca il piano; regola in [`piano-della-notte.md`](piano-della-notte.md) regola 6; il piano del plugin non porta il meteo | [M 19/10, 12/12] | AL |
 | Nessun oggetto fuori in tutta la notte: niente piano, «Nessun progetto alto piu' di {n} gradi stanotte.» e da che notte il primo torna su | [M 9/12] | AL |
 | Notte senza buio (evento mancante): nessun piano | [Ded] | AL |
 

@@ -211,6 +211,12 @@ def _agreement(said: Sequence[verdict.Verdict | None], total: int) -> dict[str, 
     return {**counts, "total": total}
 
 
+def _light(h: verdict.Hour) -> dict:
+    """The hour's Transparency in tenths and its word, judged on the number written."""
+    t = _tenths(score.transparency(h))
+    return {"transparency": t, "verdict": score.verdict_of(t)}
+
+
 def _hours_json(hours: Sequence[verdict.Hour], summary: verdict.Summary, rule: MoonRule) -> str:
     """Each hour with its words, whether the page draws it and whether it is one of the clear hours
     of the night, the same the usable hours count."""
@@ -227,7 +233,7 @@ def _hours_json(hours: Sequence[verdict.Hour], summary: verdict.Summary, rule: M
                     judge.spread(h), h.values.get("dew_threshold_c")
                 ),
                 "levels": judge.hour_levels(h, rule),
-                "transparency": _tenths(score.transparency(h)),
+                **_light(h),
                 "exposure_s": exposure.get(h.at),
                 "shown": h.at in shown,
                 "judged": h.at in judged,

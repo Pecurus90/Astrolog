@@ -109,25 +109,37 @@ def need_min(c: Candidate, rules: Rules) -> float:
     return total_s / 60
 
 
-def usable_s(c: Candidate, sky: NightSky) -> int:
-    """Seconds inside the night when at least one row can shoot: the proposal's "ore di posa"
-    without a forecast (ADR 0034 weighs them by the forecast's transparency where there is one)."""
+def weighed_s(ok: np.ndarray, sky: NightSky) -> tuple[int, bool]:
+    """Seconds of the night's cells in `ok`, each by its forecast light (ADR 0034, Ore di posa),
+    an unknown light by 1; and whether every light was known (False without a forecast)."""
     f = sky.frame
     if f.start is None or f.end is None:
-        return 0
+        return 0, sky.weather is not None
     lo, hi = sky.index(f.start.at), sky.index(f.end.at)
-    return int(c.allowed[lo:hi].any(axis=1).sum()) * STEP_MIN * 60
+    cells = ok[lo:hi]
+    if sky.weather is None:
+        return int(cells.sum()) * STEP_MIN * 60, False
+    light = sky.weather.light[lo:hi][cells]
+    known = not np.isnan(light).any()
+    return round(float(np.nan_to_num(light, nan=1.0).sum()) * STEP_MIN * 60), known
+
+
+def exposure_s(c: Candidate, sky: NightSky) -> int | None:
+    """The proposal's "ore di posa": its usable seconds by the forecast's light; None where a
+    usable second has no light, or without a forecast."""
+    s, known = weighed_s(c.allowed.any(axis=1), sky)
+    return s if known else None
 
 
 def ordered(cands: Sequence[Candidate], sky: NightSky) -> list[Candidate]:
-    """The proposals' order (par. 3; Target Scheduler): closes tonight, hours of exposure, fewest
-    hours left; a mosaic's panels together, the one furthest behind first."""
+    """Proposals' order (par. 3; Target Scheduler): closes tonight, Ore di posa (unknown light
+    weighs 1), fewest hours left; a mosaic's panels together, the furthest behind first."""
     by_project: dict[int, list[Candidate]] = {}
     for c in cands:
         by_project.setdefault(c.project_id, []).append(c)
 
     def rank(group: list[Candidate]) -> tuple:
-        exposure = max(usable_s(c, sky) for c in group)
+        exposure = max(weighed_s(c.allowed.any(axis=1), sky)[0] for c in group)
         return (
             not group[0].closes,
             -exposure,
@@ -162,9 +174,10 @@ class _Run:
             return False
         return all(e + self.gap <= a or s >= b + self.gap for a, b in self.taken)
 
-    def leaves(self, c: Candidate, t: int) -> int:
-        """The first slot from `t` on where the candidate can no longer shoot."""
-        u = self.usable[c.project_id, c.panel]
+    def leaves(self, c: Candidate, t: int, *, sky: bool = False) -> int:
+        """The first slot from `t` on where the candidate can no longer shoot; with `sky`, on
+        its real sky, poor hours ignored (who sets first, rule 2)."""
+        u = c.allowed.any(axis=1) if sky else self.usable[c.project_id, c.panel]
         m = t
         while m + 1 < len(u) and u[m + 1]:
             m += 1
@@ -195,8 +208,8 @@ START_SLOTS = 3  # [D tavola v97 368: a block may start where 15 free, usable mi
 def fill(
     sky: NightSky, cands: Sequence[Candidate], kept: Sequence[Block], rules: Rules
 ) -> list[Block]:
-    """'Completa il piano' with the blocks in `kept`, "Rifai" with none: the rest of the night
-    filled. Candidates come in the proposals' order, the tie-break."""
+    """'Completa' around `kept`, 'Rifai' from none, candidates in the proposals' order. Rule 6:
+    first outside the poor hours, then who has no block takes them where room is left."""
     edges = bounds(sky, rules.timing)
     if edges is None:
         return list(kept)
@@ -208,14 +221,29 @@ def fill(
     rest = [c for c in cands if (c.project_id, c.panel) not in inside]
     for c in rest:
         run.need[c.project_id, c.panel] = _slots(need_min(c, rules))
-        run.usable[c.project_id, c.panel] = c.allowed.any(axis=1)
-    tick = run.t0
-    while tick + START_SLOTS <= run.t1 and rest:
-        tick = _place(run, rest, tick)
-    placed = [_toward_transit(run, b, cands) for b in run.placed]
+    poor = sky.weather.poor if sky.weather is not None and sky.weather.poor.any() else None
+    placed: list[Block] = []
+    for avoid in (poor, None) if poor is not None else (None,):
+        rest = [c for c in rest if (c.project_id, c.panel) not in {b.key for b in placed}]
+        placed += _pass(run, rest, cands, avoid)
     objects = [*kept, *placed]
     stars = _stars(run, cands, objects, rules.setup)
     return sorted([*objects, *stars], key=lambda b: b.start)
+
+
+def _pass(
+    run: _Run, rest: list[Candidate], cands: Sequence[Candidate], avoid: np.ndarray | None
+) -> list[Block]:
+    """One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks
+    moved toward the transit inside that same sky."""
+    for c in rest:
+        u = c.allowed.any(axis=1)
+        run.usable[c.project_id, c.panel] = u if avoid is None else u & ~avoid
+    first = len(run.placed)
+    tick = run.t0
+    while tick + START_SLOTS <= run.t1 and rest:
+        tick = _place(run, rest, tick)
+    return [_toward_transit(run, b, cands) for b in run.placed[first:]]
 
 
 def stars_min(lines: Sequence[Line], ns: NightSetup) -> float:
@@ -266,7 +294,7 @@ def _place(run: _Run, rest: list[Candidate], t: int) -> int:
     gap_end = t + START_SLOTS
     while gap_end + 1 <= run.t1 and run.free(t, gap_end + 1):
         gap_end += 1
-    for c in sorted(up_now, key=lambda c: (run.leaves(c, t), rest.index(c))):
+    for c in sorted(up_now, key=lambda c: (run.leaves(c, t, sky=True), rest.index(c))):
         key = (c.project_id, c.panel)
         leaves = run.leaves(c, t)
         end = min(t + run.need[key], leaves, gap_end)

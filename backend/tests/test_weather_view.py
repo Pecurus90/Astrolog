@@ -211,6 +211,22 @@ def test_every_hour_carries_its_transparency(db):  # noqa: F811
     assert {o["transparency"] for o in ore if o["shown"]} == {70.0}
 
 
+def test_every_hour_carries_the_word_of_its_transparency(db):  # noqa: F811
+    """La riga Meteo del Piano della notte, ora per ora, con le soglie della notte (ADR 0034):
+    70 e' buona, 60 incerta, 30 non adatta; senza nuvole nessuna parola."""
+    for nuvole, parola in ((30.0, "go"), (40.0, "marginal"), (70.0, "nogo"), (None, None)):
+        scritta(db, Finto(risposta(cloud_total_pct=nuvole)))
+        ore = json.loads(notte_di(db, "2026-09-25")["hours_json"])
+        assert {o["verdict"] for o in ore if o["shown"]} == {parola}
+
+
+def test_the_word_of_an_hour_follows_its_written_transparency(db):  # noqa: F811
+    """Al bordo: 69,96 si scrive 70,0, e 70,0 e' buona; numero e parola non si contraddicono."""
+    scritta(db, Finto(risposta(cloud_total_pct=30.04)))
+    ore = [o for o in json.loads(notte_di(db, "2026-09-25")["hours_json"]) if o["shown"]]
+    assert {(o["transparency"], o["verdict"]) for o in ore} == {(70.0, "go")}
+
+
 def test_every_hour_writes_its_values_as_the_night_does_on_the_side_of_their_word(db):  # noqa: F811
     """Un'ora si scrive con le cifre della sua misura, come la notte; il numero resta dal lato
     della soglia dove sta il valore vero, e la parola dell'ora viene dal valore vero."""

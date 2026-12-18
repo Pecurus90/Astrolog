@@ -3554,3 +3554,83 @@ frontend/src/PlannerInquadraStanotte.tsx PlannerInquadraStanotte -> frontend/src
 frontend/src/PlannerInquadraStanotte.tsx PlannerInquadraStanotte -> frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte: diversa perche' quella scrive le righe che questa mostra
 frontend/src/PlannerInquadraStanotte.tsx PlannerInquadraStanotte -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' quella e' la scheda dell'oggetto
 frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte: diversa perche' quella e' la sezione Stanotte del telefono
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' Proposal la contiene, una per banda della Luna
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/api/models_night_plan.py Band: diversa perche' Band e' una fascia di un blocco con le righe, non le ore di posa di una banda
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' quella e' una fascia del Sole di Stanotte, non una banda della Luna di un progetto
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' e' la somma delle righe del candidato, la proposta ne porta il risultato per filtro
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' Proposal la contiene, una per filtro
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/api/models_tonight.py DarkStretchOut: diversa perche' quello e' un tratto di buio di Stanotte, senza parola del meteo
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/api/models_weather.py WeatherSpanOut: diversa perche' quella e' una corsa di una parola cattiva di una misura nella finestra, con le ore contate e senza ore ignote; qui ogni ora da mezzogiorno a mezzogiorno con unknown
+backend/astrolog/api/models_night_plan.py WeatherStretch -> frontend/src/Stanotte.tsx Tratto: diversa perche' quello e' un tratto disegnato di Stanotte nel frontend
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/spine/night_light.py _spans: diversa perche' _spans li costruisce come tuple, il modello li dichiara per l'API
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/weather/events.py _verdicts: diversa perche' quella fa eventi della storia della notte col minimo, non tratti della riga
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/api/models_night_plan.py Band: diversa perche' Band e' una fascia di filtri di un blocco
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' PluginBand e' la fascia di filtri del piano del plugin
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight e' la notte del piano del plugin, inizio e fine
+backend/astrolog/api/models_night_plan.py WeatherStretch -> backend/astrolog/spine/night_block.py Band: diversa perche' quella e' la fascia di filtri calcolata di un blocco
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' TonightOut e' la Luna e il cielo di Stanotte, non il piano
+backend/astrolog/api/models_weather.py WeatherHourOut -> frontend/src/MeteoDati.ts Campo: diversa perche' quello formatta un campo dell'ora nel frontend
+backend/astrolog/api/models_weather.py WeatherHourOut -> backend/astrolog/weather/judge.py Measure: diversa perche' Measure e' la scala di una misura, non un'ora
+backend/astrolog/api/models_weather.py WeatherHourOut -> backend/astrolog/weather/view.py _dew_top: diversa perche' calcola il tetto della scala della condensa
+backend/astrolog/api/models_weather.py WeatherHourOut -> backend/astrolog/weather/dew.py threshold_c: diversa perche' calcola la soglia della rugiada, l'ora la porta gia' fatta
+backend/astrolog/api/models_weather.py WeatherHourOut -> backend/astrolog/pipeline/card.py Conditions: diversa perche' sono le condizioni scritte nei frame, non la previsione
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' for_plugin compone e salva il piano al primo ask, page legge il salvato per la pagina
+backend/astrolog/spine/night_compose.py weighed_s -> backend/astrolog/spine/night_compose.py exposure_s: diversa perche' exposure_s la chiama e dice None dove una luce manca
+backend/astrolog/spine/night_compose.py weighed_s -> backend/astrolog/spine/night_light.py NightWeather: diversa perche' NightWeather porta la luce, weighed_s la somma sulle celle
+backend/astrolog/spine/night_compose.py weighed_s -> backend/astrolog/spine/project_tonight.py exposure_s: diversa perche' quella pesa tratti visibili contro le ore della previsione, questa le celle a 5 minuti della griglia del piano gia' con la luce
+backend/astrolog/spine/night_compose.py weighed_s -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' legge il pattern Bayer
+backend/astrolog/spine/night_compose.py weighed_s -> backend/astrolog/weather/score.py _seconds: diversa perche' conta i secondi di buio di un'ora del Meteo; e la spina non conosce weather
+backend/astrolog/spine/night_compose.py exposure_s -> backend/astrolog/spine/night_compose.py weighed_s: diversa perche' la chiama e dice None dove una luce manca
+backend/astrolog/spine/night_compose.py exposure_s -> backend/astrolog/spine/project_tonight.py State: diversa perche' State e' lo stato della riga del progetto, non le ore di posa
+backend/astrolog/spine/night_compose.py exposure_s -> backend/astrolog/spine/project_tonight.py exposure_s: diversa perche' quella pesa tratti visibili contro le ore della previsione, questa le celle a 5 minuti della griglia del piano
+backend/astrolog/spine/night_compose.py exposure_s -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' formatta le ore nel frontend
+backend/astrolog/spine/night_compose.py exposure_s -> backend/astrolog/weather/score.py _seconds: diversa perche' conta i secondi di buio di un'ora del Meteo
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _pass: diversa perche' fill la chiama una volta per passata della regola 6
+backend/astrolog/spine/night_compose.py _pass -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' _pass la chiama sui blocchi della sua passata
+backend/astrolog/spine/night_compose.py _pass -> backend/astrolog/spine/night_compose.py _place: diversa perche' _pass la chiama a ogni passo della passata
+backend/astrolog/spine/night_compose.py _pass -> backend/astrolog/spine/night_compose.py fill: diversa perche' fill la chiama una volta per passata
+backend/astrolog/spine/night_compose.py _pass -> backend/astrolog/api/scan.py _forget_start: diversa perche' riguarda la scansione dell'archivio
+backend/astrolog/spine/night_compose.py _pass -> backend/astrolog/api/scan.py _discard_never_begun: diversa perche' riguarda la scansione dell'archivio
+backend/astrolog/spine/night_light.py NightWeather -> backend/astrolog/spine/night_compose.py weighed_s: diversa perche' weighed_s la legge e somma la luce
+backend/astrolog/spine/night_light.py NightWeather -> backend/astrolog/spine/night_view.py weather: diversa perche' weather la mette nella risposta della pagina
+backend/astrolog/spine/night_light.py NightWeather -> backend/astrolog/spine/night_light.py of: diversa perche' of la costruisce
+backend/astrolog/spine/night_light.py NightWeather -> frontend/src/DashboardDati.ts NotteMeteo: diversa perche' e' il tipo del frontend della notte del Meteo in Dashboard
+backend/astrolog/spine/night_light.py NightWeather -> backend/astrolog/spine/night_compose.py exposure_s: diversa perche' exposure_s ne legge la luce per un candidato
+backend/astrolog/spine/night_light.py of -> backend/astrolog/weather/view.py _hours_json: diversa perche' quella scrive le ore del Meteo, of le legge sulla griglia del piano
+backend/astrolog/spine/night_light.py of -> backend/astrolog/weather/verdict.py shown: diversa perche' sceglie le ore disegnate dal Meteo
+backend/astrolog/spine/night_light.py of -> backend/astrolog/weather/events.py _next: diversa perche' cerca il prossimo evento della storia della notte
+backend/astrolog/spine/night_light.py of -> backend/astrolog/spine/night_light.py NightWeather: diversa perche' of la costruisce
+backend/astrolog/spine/night_light.py of -> backend/astrolog/weather/judge.py MeasureNight: diversa perche' e' una misura sulla notte del Meteo
+backend/astrolog/spine/night_light.py _spans -> backend/astrolog/weather/events.py _stretches: diversa perche' raggruppa le Hour del Meteo e la spina non conosce weather (contratto degli strati); qui righe gia' scritte in weather_view
+backend/astrolog/spine/night_light.py _spans -> backend/astrolog/api/models_night_plan.py WeatherStretch: diversa perche' WeatherStretch e' il modello API dei tratti che _spans fa
+backend/astrolog/spine/night_light.py _spans -> backend/astrolog/weather/judge.py _spans: diversa perche' quella fa solo le corse delle parole cattive di una misura, con le ore contate
+backend/astrolog/spine/night_light.py _spans -> backend/astrolog/weather/judge.py hour_levels: diversa perche' giudica le misure di un'ora
+backend/astrolog/spine/night_light.py _spans -> backend/astrolog/weather/events.py _verdicts: diversa perche' fa eventi della storia col minimo della trasparenza, e la spina non conosce weather
+backend/astrolog/spine/night_light.py read -> backend/astrolog/spine/project_tonight.py forecast_hours: diversa perche' read la chiama e mette le ore sulla griglia
+backend/astrolog/spine/night_light.py read -> backend/astrolog/spine/night_plan.py night: diversa perche' night la chiama per il cielo della notte
+backend/astrolog/spine/night_light.py read -> backend/astrolog/api/models_nights.py DayNight: diversa perche' e' una notte del calendario con il suo verdetto
+backend/astrolog/spine/night_light.py read -> backend/astrolog/weather/view.py rebuild: diversa perche' rebuild scrive weather_view, read la legge
+backend/astrolog/spine/night_light.py read -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' raggruppa le notti dei frame per sito
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/api/tonight.py tonight: diversa perche' tonight risponde la Luna di Stanotte gia' scritta
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_light.py read: diversa perche' night la chiama per il meteo della notte
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' ToShoot e' il modello di una riga che proposals riempie
+backend/astrolog/spine/night_view.py _most -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' pesa i pannelli di un mosaico per le ore
+backend/astrolog/spine/night_view.py _most -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' legge le righe degli obiettivi
+backend/astrolog/spine/night_view.py _most -> backend/astrolog/spine/project_frames.py _panel: diversa perche' trova il pannello di un frame
+backend/astrolog/spine/night_view.py _most -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' calcola i centri dei pannelli
+backend/astrolog/spine/night_view.py _most -> backend/astrolog/spine/mosaic.py place: diversa perche' mette i frame nei pannelli
+backend/astrolog/spine/night_view.py weather -> frontend/src/DashboardDati.ts NotteMeteo: diversa perche' e' il tipo del frontend della notte del Meteo in Dashboard
+backend/astrolog/spine/night_view.py weather -> backend/astrolog/spine/project_tonight.py State: diversa perche' ne usa i valori known e no_forecast, un vocabolario solo
+backend/astrolog/spine/night_view.py weather -> frontend/src/MeteoDati.ts Notte: diversa perche' e' il tipo del frontend della notte del Meteo
+backend/astrolog/spine/night_view.py weather -> backend/astrolog/spine/night_light.py NightWeather: diversa perche' la legge e la mette nella risposta
+backend/astrolog/spine/night_view.py weather -> frontend/src/api/tipi.ts WeatherOut: diversa perche' e' la risposta della pagina Meteo
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/weather/verdict.py Summary: diversa perche' Summary e' il riassunto della notte, _hours_json scrive le ore
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_compose.py fill: diversa perche' fill compone la notte, leaves trova dove un candidato smette
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_compose.py ordered: diversa perche' ordered mette in fila le proposte, leaves guarda un candidato da un istante
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' fill la usa attraverso _place
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _pass: diversa perche' _pass la chiama a ogni passo della passata
+backend/astrolog/weather/view.py _light -> backend/astrolog/weather/events.py _verdicts: diversa perche' quella fa gli eventi della storia della notte, _light scrive numero e parola di un'ora
+backend/astrolog/weather/view.py _light -> backend/astrolog/weather/score.py verdict_of: diversa perche' _light la chiama sul numero gia' arrotondato
+backend/astrolog/weather/view.py _light -> backend/astrolog/weather/judge.py hour_levels: diversa perche' giudica le altre misure dell'ora, non la trasparenza
+backend/astrolog/weather/view.py _light -> backend/astrolog/api/models_weather.py WeatherLevelsOut: diversa perche' e' il modello delle parole delle misure
+backend/astrolog/weather/view.py _light -> backend/astrolog/spine/night_light.py of: diversa perche' of legge cio' che _light scrive, sulla griglia del piano

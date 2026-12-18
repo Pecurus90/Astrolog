@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 177, tipi 399, regole 5501).
+Voci: 12307 (funzioni 3022, componenti 404, costanti 2027, classi 777, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -291,6 +291,7 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 - `Times` classe: A count's part: how many and each one's seconds.
 - `ToShoot` classe: A filter's seconds still to shoot, margin included.
 - `Totals` classe: Seconds of the night by part.
+- `WeatherStretch` classe: One stretch of the timeline's Meteo row: unbroken hours with one word.
 - `Why` classe: A reason of the block's hour; the page words it.
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
 - `_TIME` costante: Minutes and seconds are never negative; a written 0 says "this setup has no such step".
@@ -4268,21 +4269,23 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 - `_DURING` costante: Costs inside a block, counted with its frames.
 - `_Run` classe: The composition's state: the grid bounds, the taken spans (indices), the change gap, and per candidate its usable sky and the slots it still needs.
 - `_Run.free` metodo: [s, e) inside the night and clear of every taken span by the change gap.
-- `_Run.leaves` metodo: The first slot from `t` on where the candidate can no longer shoot.
+- `_Run.leaves` metodo: The first slot from `t` on where the candidate can no longer shoot; with `sky`, on its real sky, poor hours ignored (who sets first, rule 2).
 - `_START` costante: before the first block
 - `_ok` funzione: Usable for `span` slots from `t`.
+- `_pass` funzione: One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks moved toward the transit inside that same sky.
 - `_place` funzione: One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves first goes first; the block ends when its hours are shot, it leaves, or the next.
 - `_slots` funzione: Minutes as grid slots, rounded up: a block never ends before its frames.
 - `_stars` funzione: A "stelle" block for each planned project that asks for stars, in the evening twilight where it is up, else the morning's (D4); outside the minimum time. No room: no block.
 - `_toward_transit` funzione: The block as near its transit as the free room and its usable sky allow (rule 3).
 - `bounds` funzione: First and past-last slot a block may use: after the start's steps and a change, until the end minus the last frame's save. None: the night has no start or end.
-- `fill` funzione: 'Completa il piano' with the blocks in `kept`, "Rifai" with none: the rest of the night filled. Candidates come in the proposals' order, the tie-break.
+- `exposure_s` funzione: The proposal's "ore di posa": its usable seconds by the forecast's light; None where a usable second has no light, or without a forecast.
+- `fill` funzione: 'Completa' around `kept`, 'Rifai' from none, candidates in the proposals' order. Rule 6: first outside the poor hours, then who has no block takes them where room is left.
 - `need_min` funzione: Minutes to shoot what is left, with the round's own overheads: frames, download, dither every N, filter changes with a wheel, an autofocus every N hours.
-- `ordered` funzione: The proposals' order (par. 3; Target Scheduler): closes tonight, hours of exposure, fewest hours left; a mosaic's panels together, the one furthest behind first.
+- `ordered` funzione: Proposals' order (par. 3; Target Scheduler): closes tonight, Ore di posa (unknown light weighs 1), fewest hours left; a mosaic's panels together, the furthest behind first.
 - `per_round` funzione: Frames per round (D11): frames still to shoot as smallest whole numbers, at least one; nothing left anywhere, the goals' ratio. A row with nothing to shoot sits out.
 - `stars_min` funzione: A star block's minutes (D4): each row's frames with their download.
 - `timing` funzione: Sums of the written times; what is missing is said, never guessed.
-- `usable_s` funzione: Seconds inside the night when at least one row can shoot: the proposal's "ore di posa" without a forecast (ADR 0034 weighs them by the forecast's transparency where there is one).
+- `weighed_s` funzione: Seconds of the night's cells in `ok`, each by its forecast light (ADR 0034, Ore di posa), an unknown light by 1; and whether every light was known (False without a forecast).
 
 ## backend/astrolog/spine/night_criteria.py
 
@@ -4329,6 +4332,14 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 - `_edge` funzione: The asked event or the next lighter one that exists; none (polar night): the window's edge, never a night without an end.
 - `frame` funzione: The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup.
 - `night_of` funzione: The night in progress, or the next one once its end has passed.
+
+## backend/astrolog/spine/night_light.py
+
+- `NightWeather` classe: The night's forecast per grid cell: light 0-1 (nan unknown), whether the hour is "non adatta" (no-go; unknown never is), and the Meteo row.
+- `UNKNOWN` costante: The word of a Meteo stretch whose hour has no transparency.
+- `_spans` funzione: Consecutive hours with one word, joined.
+- `of` funzione: The hours laid on the grid, each over [at - 30 min, at + 30 min); None without hours.
+- `read` funzione: The site's forecast of that night, from the model the Impostazioni chose; None without.
 
 ## backend/astrolog/spine/night_measures_read.py
 
@@ -4395,7 +4406,7 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
 - `live` funzione: The saved blocks whose project still shoots, and those dropped: a project deleted, finished or with nothing left (the page and the plugin say so).
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
-- `night` funzione: The night's sky and the setup's candidates in the proposals' order.
+- `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order.
 
 ## backend/astrolog/spine/night_rig.py
 
@@ -4457,19 +4468,21 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 ## backend/astrolog/spine/night_view.py
 
 - `Planned` classe: One block with what it holds, computed once for the page and the plugin.
-- `_band_spans` funzione: Per Moon band of its rows: seconds it may shoot tonight, first and last instant.
+- `_band_spans` funzione: Per Moon band of its rows: Ore di posa tonight (None without a forecast for them, as `night_compose.exposure_s`), first and last instant it may shoot.
 - `_band_view` funzione: A band with its rows.
 - `_bands` funzione: An object's bands; a star block is one band, every star row at its frames (D4).
 - `_count_view` funzione: 'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05': numbers; a part without a written time is null.
 - `_empty_proposal` funzione: A project's proposal before its panels add up.
 - `_fields` funzione: A reason's or a conflict's fields as they are.
 - `_flip` funzione: The flip zone when the block crosses the meridian (PN, "Meridian flip"): from the pause before the transit to the latest flip after it.
+- `_most` funzione: The panels' largest Ore di posa; unknown if one panel's is (first panel: `a` is 0).
 - `_proposal` funzione: A proposal's lists out of their dicts.
 - `_row` funzione: One row of a band.
 - `at` funzione: An instant in the site's zone, ISO with its offset.
 - `block_view` funzione: A block for the page: times, bands, the count, the why, conflicts, the flip zone.
 - `planned` funzione: The live blocks with their bands, and the dropped ones.
 - `proposals` funzione: 'Cosa si fa stanotte' in the proposals' order: closes, hours of exposure, hours to shoot per filter, the Moon per band, in the plan, panels planned of all.
+- `weather` funzione: The Meteo row of the timeline: whether the night has a forecast, and its stretches.
 
 ## backend/astrolog/spine/nights.py
 
@@ -5884,6 +5897,7 @@ Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 17
 - `_agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
 - `_dew_top` funzione: The night window's highest dew threshold, written on the side of its hour's spread.
 - `_hours_json` funzione: Each hour with its words, whether the page draws it and whether it is one of the clear hours of the night, the same the usable hours count.
+- `_light` funzione: The hour's Transparency in tenths and its word, judged on the number written.
 - `_lit` funzione: The night's lit percent at its midnight; None where the ephemeris has none.
 - `_moon_by_hour` funzione: The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`: one per night, at its midnight, as Tonight and effemeridi.md (#141); altitude by the hour.
 - `_moon_night` funzione: The Moon over the drawn hours, every quarter hour, and its first crossing: up at the start it sets or stays (`up`), down it rises or stays (`down`).

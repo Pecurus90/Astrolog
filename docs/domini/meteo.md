@@ -102,7 +102,8 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   esce dal conto e la pagina dice quale. Condensa e vento incerto sono avvisi accanto. Costruiti
   (`weather/score.py`, 7/11/2026): Trasparenza, verdetto, Ore di posa in tutto, "senza aerosol";
   ogni ora pesa per la sua parte di buio, letta ogni 5 minuti attorno all'ora. Costruite col
-  porting della Dashboard (11/11/2026): la Trasparenza di ogni ora (`transparency` dell'ora) e la
+  porting della Dashboard (11/11/2026): la Trasparenza di ogni ora (`transparency` dell'ora, con
+  la sua parola `verdict` sulle soglie 70/40 della notte, letta dal Piano della notte: 44.4.3) e la
   divisione per banda della Luna (`broadband_exposure_s`, `narrowband_exposure_s`: un'ora
   con la Luna dal 65%, la scala della Luna qui sotto, e' consigliata banda stretta; le due fanno il
   totale). Il Sole sotto -12° (ADR 0035, 19/11/2026): ogni ora pesa i suoi minuti col Sole sotto

@@ -20,6 +20,7 @@ from ..units import angular_separations_deg
 from ..vocab.filters import DISPLAY_ORDER, MoonBand, Passband, moon_band
 from . import project_read, project_seasons
 from .night_frame import NightFrame
+from .night_light import NightWeather
 from .planner_create import start_exposure
 from .planner_setups import NoFieldError, rig_setup
 from .project_panels import Framing, panel_centers
@@ -86,6 +87,7 @@ class NightSky:
     moon_ra: np.ndarray
     moon_dec: np.ndarray
     moon_age: float
+    weather: NightWeather | None = None  # the forecast on the grid; None without one
 
     def at(self, i: int) -> dt.datetime:
         """The instant of grid index `i`."""

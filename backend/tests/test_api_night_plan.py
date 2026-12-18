@@ -3,10 +3,12 @@ che legge il plugin con 1, 2 e 3 oggetti, i 422, il piano salvato e i timbri, le
 pagina."""
 
 import datetime as dt
+import json
 from types import SimpleNamespace
 
 import pytest
 
+from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.spine import night_plan, night_setup
 from astrolog.spine.night_compose import Block
@@ -194,6 +196,55 @@ def test_the_first_ask_saves_the_plan_and_the_page_sees_the_stamp(app):
     assert pagina["requested_at"] == ADESSO
     assert not pagina["changed_after_request"]
     assert len(pagina["proposals"]) == 2
+
+
+def _previsione(conn, luce, parola):
+    """La previsione della notte del 12 per il sito di casa, dal modello delle Impostazioni."""
+    (sito,) = conn.execute("SELECT id FROM sites").fetchone()
+    mezzogiorno = dt.datetime(2026, 12, 12, 12, tzinfo=dt.timezone(dt.timedelta(hours=1)))
+    ore = [
+        {
+            "at": (mezzogiorno + dt.timedelta(hours=k)).isoformat(),
+            "transparency": luce,
+            "verdict": parola,
+        }
+        for k in range(25)
+    ]
+    conn.execute(
+        "INSERT INTO weather_view(site_id, night_date, model, fetched_at, hours_json, summary_json)"
+        " VALUES (?, '2026-12-12', ?, ?, ?, '{}')",
+        (sito, config.read(conn).weather_model, ADESSO, json.dumps(ore)),
+    )
+
+
+def test_without_a_forecast_the_page_says_so_and_has_no_hours_of_exposure(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 2)
+    pagina = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert pagina["forecast"] == "no_forecast"
+    assert pagina["weather"] == []
+    assert {p["exposure_s"] for p in pagina["proposals"]} == {None}
+    assert {b["exposure_s"] for p in pagina["proposals"] for b in p["moon_bands"]} == {None}
+
+
+def test_with_a_forecast_hours_of_exposure_are_weighed_and_the_meteo_row_is_drawn(app):
+    """Ore di posa pesate dalla trasparenza (ADR 0034); la riga Meteo, parola per tratto; il
+    plugin non riceve il meteo (il meteo non cambia il suo piano)."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    chiaro = client.post(PAGINA, json={"setup_id": rig, "action": "redo"}).json()
+    _previsione(conn, 50.0, "marginal")
+    meta = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert meta["forecast"] == "known"
+    (tratto,) = meta["weather"]
+    assert tratto["verdict"] == "marginal"
+    assert _istante(tratto["start"]) == dt.datetime(2026, 12, 12, 10, 30, tzinfo=dt.UTC)
+    (p,) = meta["proposals"]
+    assert p["exposure_s"] > 0
+    assert {b["exposure_s"] for b in p["moon_bands"]} != {None}
+    assert meta["blocks"] == chiaro["blocks"]
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    assert "weather" not in piano and "forecast" not in piano
 
 
 def test_an_empty_first_ask_is_not_frozen_the_next_ask_composes(app):

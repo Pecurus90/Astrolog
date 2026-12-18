@@ -9,7 +9,8 @@ from ..vocab.filters import MoonBand
 from . import night_block, night_compose
 from .night_compose import Block
 from .night_plan import Night, Saved, live
-from .night_sky import STEP_MIN, Candidate, Line
+from .night_sky import Candidate, Line
+from .project_tonight import State
 
 
 def at(n: Night, t: dt.datetime | None) -> str | None:
@@ -143,13 +144,27 @@ def proposals(n: Night, blocks: Sequence[Planned]) -> list[dict]:
             if p.block.project_id == c.project_id and p.block.kind == "oggetto"
         }
         d = out.setdefault(c.project_id, _empty_proposal(c, mine))
-        d["exposure_s"] = max(d["exposure_s"], night_compose.usable_s(c, n.sky))
+        d["exposure_s"] = _most(d["exposure_s"], night_compose.exposure_s(c, n.sky))
         for ln in c.lines:
             prev = d["to_shoot"].get(ln.filter_key, (ln.filter_name, 0.0))[1]
             d["to_shoot"][ln.filter_key] = (ln.filter_name, prev + ln.to_shoot_s)
         for band, span in _band_spans(n, c).items():
             d["moon_bands"].setdefault(band, span)
     return [_proposal(d) for d in out.values()]
+
+
+def _most(a: int | None, b: int | None) -> int | None:
+    """The panels' largest Ore di posa; unknown if one panel's is (first panel: `a` is 0)."""
+    return None if a is None or b is None else max(a, b)
+
+
+def weather(n: Night) -> dict:
+    """The Meteo row of the timeline: whether the night has a forecast, and its stretches."""
+    w = n.sky.weather
+    if w is None:
+        return {"forecast": State.NO_FORECAST.value, "weather": []}
+    spans = [{"start": at(n, a), "end": at(n, b), "verdict": v} for a, b, v in w.spans]
+    return {"forecast": State.KNOWN.value, "weather": spans}
 
 
 def _empty_proposal(c: Candidate, panels_planned: set[int]) -> dict:
@@ -179,7 +194,8 @@ def _proposal(d: dict) -> dict:
 
 
 def _band_spans(n: Night, c: Candidate) -> dict[str, dict]:
-    """Per Moon band of its rows: seconds it may shoot tonight, first and last instant."""
+    """Per Moon band of its rows: Ore di posa tonight (None without a forecast for them, as
+    `night_compose.exposure_s`), first and last instant it may shoot."""
     f = n.sky.frame
     if f.start is None or f.end is None:
         return {}
@@ -189,9 +205,11 @@ def _band_spans(n: Night, c: Candidate) -> dict[str, dict]:
         cols = [j for j, ln in enumerate(c.lines) if ln.band == band]
         if not cols:
             continue
-        ok = [i for i in range(lo, hi) if c.allowed[i, cols].any()]
+        mask = c.allowed[:, cols].any(axis=1)
+        ok = [i for i in range(lo, hi) if mask[i]]
+        s, known = night_compose.weighed_s(mask, n.sky)
         out[band.value] = {
-            "exposure_s": len(ok) * STEP_MIN * 60,
+            "exposure_s": s if known else None,
             "start": at(n, n.sky.at(ok[0])) if ok else None,
             "end": at(n, n.sky.at(ok[-1] + 1)) if ok else None,
         }

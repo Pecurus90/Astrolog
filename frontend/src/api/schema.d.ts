@@ -5781,8 +5781,11 @@ export interface components {
         MoonBandSpan: {
             /** Band */
             band: string;
-            /** Exposure S */
-            exposure_s: number;
+            /**
+             * Exposure S
+             * @description Ore di posa of the band's rows (ADR 0034); `null` without a forecast for every second they may shoot: `PagePlan.forecast` says whether the night has one.
+             */
+            exposure_s: number | null;
             /** Start */
             start: string | null;
             /** End */
@@ -7395,6 +7398,17 @@ export interface components {
             blocks: components["schemas"]["Block"][];
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
+            /**
+             * Forecast
+             * @description Whether the site has a forecast for the night: without, the Meteo row says 'Previsione non disponibile' and no proposal has Ore di posa.
+             * @enum {string}
+             */
+            forecast: "known" | "no_forecast";
+            /**
+             * Weather
+             * @description The Meteo row, noon to noon; the page draws the part on its timeline. Never a conflict, and never in the plugin's plan.
+             */
+            weather: components["schemas"]["WeatherStretch"][];
             totals: components["schemas"]["Totals"];
             /**
              * Missing Times
@@ -8584,8 +8598,11 @@ export interface components {
             name: string;
             /** Closes */
             closes: boolean;
-            /** Exposure S */
-            exposure_s: number;
+            /**
+             * Exposure S
+             * @description Ore di posa: the seconds it may shoot, each by the forecast's transparency (ADR 0034); `null` where a second has no forecast ('ore di posa senza previsione').
+             */
+            exposure_s: number | null;
             /** To Shoot */
             to_shoot: components["schemas"]["ToShoot"][];
             /** Moon Bands */
@@ -11261,6 +11278,8 @@ export interface components {
              * @description 0-100, tenths: the light the hour lets through (score v4, ADR 0034); zero when a rule blocks it, `None` without its clouds.
              */
             transparency?: number | null;
+            /** @description The word of `transparency` on the night's thresholds (ADR 0034): the Meteo row of the night plan; `None` without its clouds. */
+            verdict?: components["schemas"]["Verdict"] | null;
             /**
              * Exposure S
              * @description The hour's Ore di posa in seconds, weighed by its share of the window as the night's are: summed they make `exposure_s` of the night. `None` outside the window or without clouds.
@@ -11678,6 +11697,22 @@ export interface components {
             bound: number;
             /** Strict */
             strict: boolean;
+        };
+        /**
+         * WeatherStretch
+         * @description One stretch of the timeline's Meteo row: unbroken hours with one word.
+         */
+        WeatherStretch: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Verdict
+             * @description The hours' word on the night's thresholds (ADR 0034); `unknown` without their clouds.
+             * @enum {string}
+             */
+            verdict: "go" | "marginal" | "nogo" | "unknown";
         };
         /**
          * Why

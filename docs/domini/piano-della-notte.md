@@ -72,7 +72,11 @@ posa -> ore mancanti** (`ereditato.md` F; Percent Complete di Target Scheduler).
 - Deep sky: i progetti alti stanotte. Ogni proposta: nome («oggetto · ottica · camera»), **«4 h di
   posa»** e basta (Marco, 24/10/2026: niente ore visibili accanto; ore di posa di ADR 0034, per
   banda della Luna), il giudizio della Luna per banda, ore mancanti per filtro («Hα 1 h 50 · OIII
-  4 h»). «Si chiude» = ultime settimane nei mesi buoni.
+  4 h»). «Si chiude» = ultime settimane nei mesi buoni. Ore di posa = i minuti in cui l'oggetto
+  puo' riprendere (su, cielo e Luna per le sue righe), ognuno per la trasparenza della sua ora
+  (`night_compose.exposure_s`, come le Ore di posa dei progetti in Dashboard); un minuto senza
+  previsione le rende ignote: «ore di posa senza previsione». Per l'ordine un minuto ignoto pesa 1
+  (44.4.3).
 - Sistema solare: i progetti salvati alti stanotte (Luna, pianeti), il Sole di giorno.
 - Ricerca: transiti visibili coi margini, minimi delle variabili, NEO osservabili, campagne AAVSO,
   supernove sopra la soglia.
@@ -98,6 +102,12 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
 6. Le ore «non adatte» del meteo si evitano finche' c'e' altro posto: non sono un conflitto
    (scelta nostra: Target Scheduler reagisce solo durante la notte). Dopo la generazione il meteo
    non tocca il piano: col tetto decide il sensore (Marco 12/12, supera la «pausa meteo» del 9/12).
+   Non adatta = la parola dell'ora del Meteo, trasparenza sotto 40 (ADR 0034, scritta in
+   `weather_view`); incerta non si evita, un'ora senza previsione nemmeno. Due passate: prima tutti
+   fuori dalle ore non adatte (anche lo spostamento verso il transito; «chi scende prima» si legge
+   sul cielo vero, non sulle ore buone: chi resta su non ruba la finestra a chi tramonta); poi chi e' rimasto senza
+   blocco, nel posto libero, anche nelle ore non adatte. Chi ha gia' un blocco non ne prende un
+   secondo nelle ore non adatte (44.4.3).
 7. Due eventi di ricerca sovrapposti: entra quello che ci sta tutto coi margini, a pari merito il
    piu' alto; l'altro resta fra le proposte con «Si sovrappone a {oggetto}: escluso.».
 
@@ -125,7 +135,9 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
 
 - **Fasce del cielo** come Meteo; **Luna**: curva sottile, fase in testa, tratteggiata dove conta
   (sopra l'orizzonte, ADR 0034); **Meteo**: striscia sottile del verdetto ora per ora, senza
-  previsione «Previsione non disponibile»; nessun buio: «Nessun buio stanotte.».
+  previsione «Previsione non disponibile»; nessun buio: «Nessun buio stanotte.». Nell'API:
+  `forecast` (`known` · `no_forecast`) e `weather`, tratti di ore con la stessa parola (`go` ·
+  `marginal` · `nogo` · `unknown`), da mezzogiorno a mezzogiorno; mai nel piano del plugin.
 - **Blocchi**, uno per oggetto: nome, filtri coi tempi («Hα 2 h · OIII 1 h»), curva d'altezza,
   «transita 01:15». Aperto, il **conto**: «Hα 12 × 300 s = 1 h · dither 4 × 34 s · filtro 8 s ·
   autofocus 1 × 3 min → 1 h 05».

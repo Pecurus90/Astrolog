@@ -3,6 +3,7 @@ v97 `riempi`): chi scende prima fra chi e' su, mai sotto il tempo minimo, poi ve
 pose per giro dalle ore da riprendere (D11)."""
 
 import datetime as dt
+from dataclasses import replace
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import Site
-from astrolog.spine import night_compose, night_frame, night_sky
+from astrolog.spine import night_compose, night_frame, night_light, night_sky
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_setup import NightSetup
 from astrolog.spine.night_sky import Line
@@ -263,3 +264,126 @@ def test_a_night_without_start_has_no_blocks(db):
     riga(db, p, "l", 40)
     _, piano = _piano(db, key, sito=tromso, giorno="2026-06-21")
     assert piano == []
+
+
+def _meteo(sky, parola=lambda ora: "go", luce=lambda ora: 100.0):
+    """La previsione della notte: ogni ora con la sua luce e la sua parola, per ora locale."""
+    ore = []
+    for k in range(25):
+        at = sky.frame.window_start + dt.timedelta(hours=k)
+        ora = at.astimezone(ROMA).hour
+        ore.append({"at": at.isoformat(), "transparency": luce(ora), "verdict": parola(ora)})
+    return replace(sky, weather=night_light.of(ore, sky.instants))
+
+
+def _fill(db, key, sky):
+    cands = night_sky.candidates(db, sky, CASA, key)
+    rules = night_compose.Rules.of(TEMPI, config.read(db))
+    return night_compose.fill(sky, cands, [], rules)
+
+
+def _cielo():
+    return night_sky.night_sky(CASA, night_frame.frame(CASA, "2026-12-12", TEMPI))
+
+
+def _cattive(sky, b):
+    return sky.weather.poor[sky.index(b.start) : sky.index(b.end)].any()
+
+
+def test_hours_of_exposure_weigh_each_cell_by_its_light(db):
+    """Ore di posa (ADR 0034): i secondi usabili per la trasparenza; senza previsione nessuna."""
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 10)
+    sky = _cielo()
+    (c,) = night_sky.candidates(db, sky, CASA, key)
+    assert night_compose.exposure_s(c, sky) is None
+    pieno = night_compose.exposure_s(c, _meteo(sky))
+    assert pieno and pieno > 3600
+    assert night_compose.exposure_s(c, _meteo(sky, luce=lambda ora: 50.0)) == pieno / 2
+
+
+def test_an_unknown_hour_where_it_shoots_makes_its_exposure_unknown(db):
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 10)
+    sky = _meteo(_cielo(), luce=lambda ora: None if ora == 1 else 80.0)
+    (c,) = night_sky.candidates(db, sky, CASA, key)
+    assert night_compose.exposure_s(c, sky) is None
+
+
+def test_proposals_order_by_the_weighed_hours(db):
+    """Chi ha le ore serene passa davanti a chi e' su piu' a lungo ma sotto le nubi."""
+    _, key = setup(db)
+    lungo = progetto(db, key, M31, slug="m-31")
+    corto = progetto(db, key, M42, slug="m-42")
+    for p in (lungo, corto):
+        riga(db, p, "l", 20)
+    sky = _cielo()
+    cands = night_sky.candidates(db, sky, CASA, key)
+    assert [c.project_id for c in night_compose.ordered(cands, sky)] == [lungo, corto]
+    sera = _meteo(sky, luce=lambda ora: 0.0 if 17 <= ora <= 23 else 100.0)
+    cands = night_sky.candidates(db, sera, CASA, key)
+    assert [c.project_id for c in night_compose.ordered(cands, sera)] == [corto, lungo]
+
+
+def test_poor_hours_are_avoided_while_there_is_room_elsewhere(db):
+    """Regola 6: le ore non adatte si evitano finche' c'e' altro posto, non sono un conflitto."""
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 1)
+    sky = _meteo(_cielo(), parola=lambda ora: "nogo" if ora in (0, 1) else "go")
+    (b,) = _fill(db, key, sky)
+    assert not _cattive(sky, b)
+    (prima,) = _fill(db, key, _cielo())
+    assert _cattive(sky, prima)  # senza la regola sarebbe caduto nelle ore non adatte
+
+
+def test_a_poor_hour_at_the_transit_does_not_pull_the_block_into_it(db):
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 1)
+    sky = _meteo(_cielo(), parola=lambda ora: "nogo" if ora == 1 else "go")
+    (b,) = _fill(db, key, sky)
+    assert not _cattive(sky, b)
+
+
+def test_who_leaves_first_is_read_on_the_real_sky_not_on_the_poor_hours(db):
+    """Chi resta su oltre le ore non adatte non 'scende' quando cominciano: chi tramonta davvero
+    prende la sua sola finestra buona."""
+    _, key = setup(db)
+    ngc = progetto(db, key, NGC7000, slug="ngc-7000")
+    m31 = progetto(db, key, M31)
+    for p in (ngc, m31):
+        riga(db, p, "l", 40)
+    sky = _meteo(_cielo(), parola=lambda ora: "nogo" if ora in (20, 21, 22) else "go")
+    # M31 (su fino all'01:15) davanti nelle proposte; NGC 7000 tramonta alle 21:45
+    cands = sorted(night_sky.candidates(db, sky, CASA, key), key=lambda c: c.project_id != m31)
+    piano = night_compose.fill(sky, cands, [], night_compose.Rules.of(TEMPI, config.read(db)))
+    assert ngc in [b.project_id for b in piano]
+    assert not any(_cattive(sky, b) for b in piano)
+
+
+def test_without_other_room_the_poor_hours_are_used(db):
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 1)
+    assert len(_fill(db, key, _meteo(_cielo(), parola=lambda ora: "nogo"))) == 1
+
+
+def test_an_object_shot_in_good_hours_gets_no_second_block_in_poor_ones(db):
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 40)
+    sky = _meteo(_cielo(), parola=lambda ora: "nogo" if ora in (2, 3, 4, 5, 6) else "go")
+    (b,) = _fill(db, key, sky)
+    assert not _cattive(sky, b)
+
+
+def test_an_unknown_hour_is_not_avoided(db):
+    _, key = setup(db)
+    p = progetto(db, key, M42, slug="m-42")
+    riga(db, p, "l", 40)
+    senza = _fill(db, key, _cielo())
+    ignote = _meteo(_cielo(), parola=lambda ora: None, luce=lambda ora: None)
+    assert _fill(db, key, ignote) == senza

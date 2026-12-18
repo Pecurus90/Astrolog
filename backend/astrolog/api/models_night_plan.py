@@ -285,7 +285,10 @@ class MoonBandSpan(BaseModel):
     """A Moon band's seconds it may shoot tonight, from and to."""
 
     band: str
-    exposure_s: int
+    exposure_s: int | None = Field(
+        description="Ore di posa of the band's rows (ADR 0034); `null` without a forecast for "
+        "every second they may shoot: `PagePlan.forecast` says whether the night has one."
+    )
     start: str | None
     end: str | None
 
@@ -296,12 +299,26 @@ class Proposal(BaseModel):
     project_id: int
     name: str
     closes: bool
-    exposure_s: int
+    exposure_s: int | None = Field(
+        description="Ore di posa: the seconds it may shoot, each by the forecast's transparency "
+        "(ADR 0034); `null` where a second has no forecast ('ore di posa senza previsione')."
+    )
     to_shoot: list[ToShoot]
     moon_bands: list[MoonBandSpan]
     planned: bool
     panels: int
     panels_planned: int
+
+
+class WeatherStretch(BaseModel):
+    """One stretch of the timeline's Meteo row: unbroken hours with one word."""
+
+    start: str
+    end: str
+    verdict: Literal["go", "marginal", "nogo", "unknown"] = Field(
+        description="The hours' word on the night's thresholds (ADR 0034); `unknown` without "
+        "their clouds."
+    )
 
 
 class Totals(BaseModel):
@@ -334,6 +351,14 @@ class PagePlan(BaseModel):
     dark_returns: str | None
     blocks: list[Block]
     proposals: list[Proposal]
+    forecast: Literal["known", "no_forecast"] = Field(
+        description="Whether the site has a forecast for the night: without, the Meteo row says "
+        "'Previsione non disponibile' and no proposal has Ore di posa."
+    )
+    weather: list[WeatherStretch] = Field(
+        description="The Meteo row, noon to noon; the page draws the part on its timeline. "
+        "Never a conflict, and never in the plugin's plan."
+    )
     totals: Totals
     missing_times: list[str] = Field(description="Setup fields not written: 'Scrivi i tempi'.")
     dropped: int = Field(description="Saved blocks of projects finished or done.")

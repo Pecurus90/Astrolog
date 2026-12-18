@@ -97,6 +97,11 @@ class WeatherHourOut(BaseModel):
         description="0-100, tenths: the light the hour lets through (score v4, ADR 0034); zero "
         "when a rule blocks it, `None` without its clouds.",
     )
+    verdict: Verdict | None = Field(
+        default=None,
+        description="The word of `transparency` on the night's thresholds (ADR 0034): the "
+        "Meteo row of the night plan; `None` without its clouds.",
+    )
     exposure_s: int | None = Field(
         default=None,
         description="The hour's Ore di posa in seconds, weighed by its share of the window as "
