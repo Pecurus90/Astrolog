@@ -100,9 +100,9 @@
 <div class="al-sel__centro-3">
 <sc-if value="{{ PV }}" hint-placeholder-val="{{ true }}"><div class="al-conf__fin" role="region" aria-label="Il frame">
 <div class="al-riga al-tra al-spazio-3">
-<button type="button" onClick="{{ PV.prima }}" aria-label="Frame prima" class="al-bottone al-bottone--tenue al-bottone--icona al-sel__blocco-8">‹</button>
+<button type="button" onClick="{{ PV.prima }}" aria-label="Frame prima" class="al-bottone al-bottone--tenue al-bottone--icona">‹</button>
 <span class="al-testo al-testo--piccolo al-testo--tenue">{{ PV.pos }}</span>
-<button type="button" onClick="{{ PV.dopo }}" aria-label="Frame dopo" class="al-bottone al-bottone--tenue al-bottone--icona al-sel__blocco-8">›</button>
+<button type="button" onClick="{{ PV.dopo }}" aria-label="Frame dopo" class="al-bottone al-bottone--tenue al-bottone--icona">›</button>
 </div>
 <sc-if value="{{ PV.noImg }}" hint-placeholder-val="{{ false }}"><div class="al-sel__provvisorio al-interno al-testo al-testo--testo" role="note"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" fondo="carta2" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>Anteprima non ancora disponibile.</span></div></sc-if>
 <sc-if value="{{ PV.img }}" hint-placeholder-val="{{ true }}"><div class="al-sel__blocco-9 al-sel__blocco-7" onTouchStart="{{ PV.ts }}" onTouchEnd="{{ PV.te }}" style="--sel-background:{{ PV.fondo }}">
