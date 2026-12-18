@@ -516,7 +516,7 @@ function treno(T, o) {
   const vista = q => { const n = q.n, on = o.hov === n, vai = o.vai(n);
     return ce('g', { key: 'g' + n + q.tipo, role: vai ? 'button' : undefined, tabIndex: vai ? 0 : undefined, 'aria-label': q.tipo + ': ' + n, onClick: vai || undefined, onKeyDown: vai ? e => { if (e.key === 'Enter' || e.key === ' ') vai(e); } : undefined,
       onMouseEnter: () => o.set(n), onMouseLeave: () => o.set(null), onFocus: () => o.set(n), onBlur: () => o.set(null),
-      className: "al-treno__pezzo", "data-stato": on ? "acceso" : "", strokeWidth: on ? 2 : 1.1, opacity: o.hov && !on ? 0.3 : 1 }, q.els); };
+      className: "al-treno__pezzo al-dissolvenza", "data-stato": on ? "acceso" : "", strokeWidth: on ? 2 : 1.1, opacity: o.hov && !on ? 0.3 : 1 }, q.els); };
   const ord = G.slice().sort((a, b) => a.d - b.d);
   // etichette: sopra i pezzi che stanno in alto, gli altri alternati sotto e sopra; spinte di lato perche' non si tocchino
   const ALTO = ['focheggiatore', 'ottica di guida', 'camera di guida'], lab = G.map((q, k) => ({ q, cx: (q.b[0] + q.b[2]) / 2 })).sort((a, b) => a.cx - b.cx);

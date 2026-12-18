@@ -23,7 +23,7 @@
 <sc-if value="{{ tacche }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa al-a-capo al-spazio-1" role="img" aria-label="{{ taccheAl }}"><sc-for list="{{ tacche }}" as="g" hint-placeholder-count="10"><span class="al-conf__blocco-2" data-st="{{ g.k }}"></span></sc-for></span></sc-if>
 <sc-if value="{{ V.regola }}" hint-placeholder-val="{{ true }}"></sc-if>
 </section></sc-if>
-<sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-conf__colonna-3 al-fondo--carta" aria-labelledby="dc-ind" aria-disabled="{{ fz.ad }}">
+<sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-conf__colonna-3 al-dissolvenza al-fondo--carta" aria-labelledby="dc-ind" aria-disabled="{{ fz.ad }}">
 <span class="al-conf__blocco-3 al-testo al-testo--piccolo al-testo--tenue" id="dc-ind">Sezioni</span>
 <ol class="al-passi"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><dc-import name="componenti/RigaElenco" href="{{ i.href }}" attiva="{{ i.cur }}" numero="{{ i.sg.s }}" titolo="{{ i.n }}" info="{{ i.c }}" on-scegli="{{ i.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,56px"></dc-import></li></sc-for></ol>
 </nav></sc-if>
@@ -41,7 +41,7 @@
 
 <sc-if value="{{ caso }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-tra al-spazio-3"><a href="#" role="button" onClick="{{ caso.indietro }}" class="al-bottone al-bottone--testo al-bottone--a-filo">← Tutti i tipi</a><span class="al-conf__blocco-6 al-testo al-testo--piccolo al-testo--tenue">{{ caso.quale }}</span></div></sc-if>
 
-<div class="al-conf__colonna-11" aria-disabled="{{ fz.ad }}">
+<div class="al-conf__colonna-11 al-dissolvenza" aria-disabled="{{ fz.ad }}">
 <sc-for list="{{ sezioni }}" as="s" hint-placeholder-count="5">
 <sc-if value="{{ s.chiusa }}" hint-placeholder-val="{{ false }}"><div class="al-conf__riga-9 al-fondo--carta" id="{{ s.id }}"><h2 class="al-conf__blocco-7 al-testo al-testo--grande al-testo--forte">{{ s.n }}</h2><dc-import name="componenti/Pillola" esito="{{ s.sum.e }}" segno="{{ s.sum.s }}" testo="{{ s.sum.l }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,26px"></dc-import><a class="al-bottone al-bottone--contorno al-conf__riga-10" href="#" role="button" onClick="{{ s.riapri.on }}">Riapri</a></div></sc-if>
 <sc-if value="{{ s.aperta }}" hint-placeholder-val="{{ true }}"><section class="al-conf__colonna-12 al-fondo--carta" id="{{ s.id }}" aria-labelledby="{{ s.hid }}">

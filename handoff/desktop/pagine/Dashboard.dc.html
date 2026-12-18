@@ -308,7 +308,7 @@ class Component extends DCLogic {
     const pid = 'vl-' + view + '-' + uid, prim = cv.series[0];
     const edges = [0, 84.5, 120.2, 160.7, 200, 842.9, 882.1, 922.6, 958.3, 1000], lvl = [0, 1, 2, 3, 4, 3, 2, 1, 0];
     const TWv = tel ? TW.filter((b, k) => [0, 3, 4, 7].includes(k)) : TW;
-    const twLabels = ce('div', { className: 'al-grafico-ore__luci al-grafico-ore__luci--pieno' + (tel ? ' al-grafico-ore__luci--tel' : '') }, TWv.map((b, k) => ce('span', { key: k, className: 'al-grafico-ore__luce', 'data-riga': k % 2 ? 'due' : 'una', 'data-forte': b.strong ? 'si' : 'no', style: { '--ora-x': b.x / 10 + '%' } }, b.l)));
+    const twLabels = ce('div', { className: 'al-grafico-ore__luci al-grafico-ore__luci--pieno' + (tel ? ' al-grafico-ore__luci--tel' : '') }, TWv.map((b, k) => ce('span', { key: k, className: 'al-grafico-ore__luce al-testo--normale', 'data-riga': k % 2 ? 'due' : 'una', 'data-forte': b.strong ? 'si' : 'no', style: { '--ora-x': b.x / 10 + '%' } }, b.l)));
     const G = ALgrafico;
     const svg = G.svg(view + '-' + uid, [G.fondo({ edges, lvl, TW }),
       S.meteo ? G.area({ id: pid, d: areaOf(prim.vals, cv.vmax), c: prim.c }) : null,
