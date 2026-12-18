@@ -110,6 +110,27 @@ def test_an_end_already_before_the_flats_is_not_moved():
     assert f.flats.start > f.end.at
 
 
+def test_an_end_at_the_flats_own_altitude_is_not_cut():
+    """Fine all'alba nautica e flat a -12: stesso istante, la fine non si sposta."""
+    ns = NightSetup(end_event=EndEvent.NAUTICAL, end_offset_min=0)
+    f = night_frame.frame(CASA, "2026-12-12", ns, -12.0)
+    assert f.flats.start == f.end.at
+    assert not f.end.flat_cut
+
+
+def test_a_night_starting_after_the_dawn_has_no_flats():
+    f = night_frame.frame(CASA, "2026-12-12", NightSetup(start_offset_min=900), -10.0)
+    assert f.flats.miss == FlatMiss.BEFORE_START
+
+
+def test_without_a_sunrise_the_flats_run_to_the_window_s_end():
+    """Tromso a dicembre: il Sole sale a -5 ma non sorge, i flat durano fino a mezzogiorno."""
+    f = night_frame.frame(TROMSO, "2026-12-21", NightSetup(), -5.0)
+    assert f.flats.miss is None
+    assert f.flats.end == f.window_start + dt.timedelta(hours=f.hours)
+    assert f.flats.start < f.flats.end
+
+
 def test_oslo_in_june_never_reaches_minus_ten_and_tromso_in_december_never_rises_to_minus_two():
     f = night_frame.frame(OSLO, "2026-06-21", NightSetup(), -10.0)
     assert f.flats.miss == FlatMiss.NEVER_BELOW
