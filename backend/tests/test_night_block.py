@@ -4,6 +4,7 @@ totali. Numeri e istanti: le parole le scrive la pagina."""
 
 import datetime as dt
 from dataclasses import replace
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -153,6 +154,34 @@ def test_the_full_moon_near_m42_is_a_broadband_conflict(db):
     conflitti = night_block.conflicts(b, c, [], sky, Rules.of(NightSetup(), config.read(db)))
     (luna,) = [x for x in conflitti if x.kind == "moon"]
     assert luna.moon_deg < luna.need_deg
+
+
+def test_totals_count_only_the_dark_and_never_go_below_zero():
+    """Conti esatti su una notte finta: il buio e' solo la fascia scura, il libero non e'
+    negativo, flat senza minuti scritti non costano, una notte senza buio e' tutta zero."""
+    lo = dt.datetime(2026, 12, 12, 17, 0, tzinfo=dt.UTC)
+    ora = dt.timedelta(hours=1)
+    bande = (
+        SimpleNamespace(starts_at=lo, ends_at=lo + ora, kind=SimpleNamespace(value="nautical")),
+        SimpleNamespace(
+            starts_at=lo + ora, ends_at=lo + 3 * ora, kind=SimpleNamespace(value="dark")
+        ),
+    )
+    frame = SimpleNamespace(
+        start=SimpleNamespace(at=lo), end=SimpleNamespace(at=lo + 3 * ora), bands=bande, flats=None
+    )
+    t = SimpleNamespace(start_min=0, change_min=0, close_min=0)
+    ns = SimpleNamespace(flat_on=True, flat_min=None)
+    tot = night_block.totals([], SimpleNamespace(frame=frame), t, ns, 3)
+    assert tot == night_block.Totals(7200, 0, 0, 10800, True)
+    pieno = SimpleNamespace(start_min=300, change_min=0, close_min=0)
+    assert night_block.totals([], SimpleNamespace(frame=frame), pieno, ns, 3).free_s == 0
+    for buio in (
+        SimpleNamespace(start=None, end=None),
+        SimpleNamespace(start=frame.start, end=None),
+    ):
+        vuoto = night_block.totals([], SimpleNamespace(frame=buio), t, ns, 3)
+        assert vuoto == night_block.Totals(0, 0, 0, 0, True)
 
 
 def test_totals_split_the_night(db):

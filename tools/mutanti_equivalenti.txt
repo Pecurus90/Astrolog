@@ -13,3 +13,7 @@ astrolog.spine.night_light.x_of__mutmut_3 9c88aca42c aware datetimes hash and co
 astrolog.spine.night_light.x_of__mutmut_23 9c88aca42c grid instants start at noon to the second and step by 5 min: seconds are already 0
 astrolog.spine.night_light.x_of__mutmut_24 9c88aca42c aware datetimes hash and compare by instant: the lookup matches in any zone
 astrolog.spine.night_answer.x__season_temp__mutmut_8 fba7c07022 month - 6 and month + 6 differ by 12: // 3 by 4, and % 4 makes them the same season
+astrolog.spine.night_answer.x__flat_sky__mutmut_2 169f02e41f night_flats.sky_flats sets start and end None together (a miss) or both as instants: or and and agree
+astrolog.spine.night_answer.x__flat_sky__mutmut_31 169f02e41f the window and the minutes are positive: int() of a / b truncates to the same as a // b
+astrolog.spine.night_flats.x_rise__mutmut_4 8270f84956 with max(alts) == deg no sample is above deg, so no crossing is found and the miss is NEVER_ABOVE either way
+astrolog.spine.night_flats.x_sky_flats__mutmut_34 425be39552 sun_az - 180 and sun_az + 180 differ by 360: % 360 makes them the same azimuth

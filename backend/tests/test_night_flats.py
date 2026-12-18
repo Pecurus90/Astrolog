@@ -49,6 +49,35 @@ def test_a_rise_before_the_night_s_start_is_no_flats():
     alts = (-15.0, -5.0)
     avvio = T0 + dt.timedelta(hours=1)
     assert night_flats.rise(_ogni_ora(*alts), alts, -10.0, avvio) == FlatMiss.BEFORE_START
+    a_mezz_ora = T0 + dt.timedelta(minutes=30)  # the rise at the start itself: no night before it
+    assert night_flats.rise(_ogni_ora(*alts), alts, -10.0, a_mezz_ora) == FlatMiss.BEFORE_START
+    prima = T0 + dt.timedelta(minutes=29)
+    assert night_flats.rise(_ogni_ora(*alts), alts, -10.0, prima) == a_mezz_ora
+
+
+def test_a_sun_touching_the_altitude_from_above_never_goes_below_it():
+    alts = (5.0, -10.0, 5.0)
+    assert night_flats.rise(_ogni_ora(*alts), alts, -10.0, None) == FlatMiss.NEVER_BELOW
+
+
+def test_the_window_points_opposite_the_sun_to_a_tenth_of_a_degree():
+    alts = (-15.0, -5.0)
+    istanti = _ogni_ora(*alts)
+    f = night_flats.sky_flats(
+        istanti, alts, -10.0, None, T0 + 2 * dt.timedelta(hours=1), (45.5, 11.5)
+    )
+    (sole,) = night_flats.bodies.body_azimuths("sun", [f.start], 45.5, 11.5)
+    assert f.azimuth_deg == round((sole + 180) % 360, 1)
+    assert f.azimuth_deg != round(f.azimuth_deg)  # a tenth kept, not a whole degree
+    assert (f.start, f.end, f.miss) == (
+        T0 + dt.timedelta(minutes=30),
+        istanti[0] + 2 * dt.timedelta(hours=1),
+        None,
+    )
+    avvio = T0 + dt.timedelta(hours=1)
+    assert night_flats.sky_flats(
+        istanti, alts, -10.0, avvio, T0, (45.5, 11.5)
+    ) == night_flats.SkyFlats(-10.0, None, None, 0.0, FlatMiss.BEFORE_START)
 
 
 # --- la notte vera ------------------------------------------------------------------------------

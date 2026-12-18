@@ -55,6 +55,14 @@ def test_the_plugin_edge_is_utc_with_the_event_used_and_a_slid_start_wins():
     assert night_answer._plugin_edge(None, SERA) is None
 
 
+def test_a_page_edge_says_the_event_used_or_none_at_the_window_s_edge():
+    n = SimpleNamespace(sky=SimpleNamespace(frame=SimpleNamespace(window_start=SERA)))
+    usato = Edge(EndEvent.ASTRONOMICAL, EndEvent.NAUTICAL, ALBA, ALBA, 0)
+    bordo = Edge(EndEvent.ASTRONOMICAL, None, ALBA, ALBA, 0)
+    assert night_answer._edge(n, usato, None)["event"] == "nautical"
+    assert night_answer._edge(n, bordo, None)["event"] is None
+
+
 def test_a_plugin_row_names_its_filter_only_with_a_wheel():
     assert night_answer._plugin_row(L, 4, True) == {
         "posa_s": 300.0,
