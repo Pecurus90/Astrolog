@@ -18,7 +18,7 @@
 <div class="al-comune__griglia-3">
 <sc-if value="{{ salvaErr }}" hint-placeholder-val="{{ false }}"><div class="al-imp__tutta"><dc-import name="componenti/Avviso" tipo="riga" formato="desktop" segno="!" titolo="Impostazione non salvata: AstroLog non risponde, riprova." azione="Riprova" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></div></sc-if>
 <div class="al-imp__riga-1"><span class="al-riga al-riga--base al-spazio-4"><span class="al-testo al-testo--titolo-grande al-testo--forte al-solo-voce">Impostazioni</span><span class="al-testo al-testo--testo al-testo--tenue">{{ tabSub }}</span></span><sc-if value="{{ tab.siti }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-a-capo al-spazio-2"><dc-import name="componenti/PillolaScelta" ruolo="radio" opzioni="{{ siti }}" etichetta="Sito" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import><a href="#" onClick="{{ aggiungi.on }}" aria-pressed="{{ aggiungi.sel }}" class="al-bottone al-bottone--contorno">+ Aggiungi sito</a></span></sc-if></div>
-<div role="tablist" aria-label="Sezioni" class="al-scelta al-scelta--sottili al-scelta--sottili al-imp__blocco-3"><sc-for list="{{ tabs }}" as="g" hint-placeholder-count="8"><a href="#" role="tab" aria-selected="{{ g.sel }}" onClick="{{ g.on }}" class="al-scelta__voce">{{ g.l }}</a></sc-for></div>
+<div role="tablist" aria-label="Sezioni" class="al-scelta al-scelta--sottili al-imp__blocco-3"><sc-for list="{{ tabs }}" as="g" hint-placeholder-count="8"><a href="#" role="tab" aria-selected="{{ g.sel }}" onClick="{{ g.on }}" class="al-scelta__voce">{{ g.l }}</a></sc-for></div>
 
 <sc-if value="{{ tab.generale }}" hint-placeholder-val="{{ true }}"><div class="al-imp__griglia-2">
 <div class="al-imp__pila">
@@ -145,7 +145,7 @@
 <sc-if value="{{ tab.meteo }}" hint-placeholder-val="{{ false }}"><div class="al-imp__griglia-2">
 <dc-import name="componenti/Carta" colonne="6" ritardo="0" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Previsione" hint-size="100%,240px">
 <span class="al-testo al-testo--titolo al-testo--forte">Previsione</span>
-<span class="al-colonna al-spazio-3"><span class="al-testo al-testo--testo al-testo--tenue">Meteo apre su</span><span role="radiogroup" aria-label="Meteo apre su" class="al-scelta al-scelta--sottili al-scelta--sottili"><sc-for list="{{ obiettivo }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" aria-disabled="{{ o.dis }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span><span class="al-testo al-testo--nota al-testo--tenue">Sole: non ancora attivo</span></span>
+<span class="al-colonna al-spazio-3"><span class="al-testo al-testo--testo al-testo--tenue">Meteo apre su</span><span role="radiogroup" aria-label="Meteo apre su" class="al-scelta al-scelta--sottili"><sc-for list="{{ obiettivo }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" aria-disabled="{{ o.dis }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span><span class="al-testo al-testo--nota al-testo--tenue">Sole: non ancora attivo</span></span>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Open-Meteo · Meteoblue per il seeing</span>
 <span class="al-riga al-riga--estesa al-a-capo al-spazio-3 al-imp__allinea al-separato"><a href="#" onClick="{{ vaiServizi }}" class="al-bottone al-bottone--contorno">Apri Servizi</a></span>
 </dc-import>
