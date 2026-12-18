@@ -11,7 +11,7 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 </helmet>
-<div class="al-sel__testo-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<div class="al-carattere al-tinta--testo" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
 <dc-import name="componenti/Telaio" app="{{ appSt }}" formato="{{ fmt }}" pagina="{{ telPag }}" etichetta="{{ etichetta }}" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" anteprima="{{ anteprima }}" hint-size="100%,100vh">
 
@@ -37,9 +37,9 @@
 </div>
 <sc-if value="{{ DD.on }}" hint-placeholder-val="{{ true }}"><div class="al-sel__colonna-5">
 <span class="al-testo al-testo--piccolo al-testo--tenue">Progetto</span>
-<a href="#" onClick="{{ DD.apri }}" aria-haspopup="listbox" aria-expanded="{{ DD.esp }}" class="al-tendina al-sel__riga-2"><span class="al-sel__blocco-2">{{ DD.val }}</span><span class="al-testo al-testo--tenue" aria-hidden="true">▾</span></a>
+<a href="#" onClick="{{ DD.apri }}" aria-haspopup="listbox" aria-expanded="{{ DD.esp }}" class="al-tendina al-sel__riga-2"><span class="al-sel__blocco-2 al-puntini">{{ DD.val }}</span><span class="al-testo al-testo--tenue" aria-hidden="true">▾</span></a>
 <sc-if value="{{ DD.aperto }}" hint-placeholder-val="{{ false }}"><div class="al-sel__strato-1" onClick="{{ DD.chiudi }}"></div>
-<div class="al-sel__strato-2 al-angolo-4">
+<div class="al-sel__strato-2 al-fondo--carta al-angolo-4">
 <input value="{{ DD.q }}" onInput="{{ DD.cerca }}" onKeyDown="{{ DD.tasti }}" role="combobox" aria-expanded="true" aria-controls="sel-lista" aria-autocomplete="list" aria-label="Cerca un progetto" placeholder="Cerca un progetto" class="al-campo al-campo--piena">
 <span class="al-sel__blocco-3 al-testo al-testo--nota al-testo--forte al-testo--tenue">Progetti in corso</span>
 <div class="al-sel__colonna-6" id="sel-lista" role="listbox" aria-label="Progetti in corso">
@@ -139,11 +139,11 @@
 </svg>
 <sc-for list="{{ G.yl }}" as="l" hint-placeholder-count="3"><span class="al-grafico-misura__etichetta al-testo al-testo--nota al-testo--tenue" aria-hidden="true" style="--etichetta-y:{{ l.y }}">{{ l.l }}</span></sc-for>
 <sc-for list="{{ G.yr }}" as="l" hint-placeholder-count="0"><span class="al-sel__strato-6 al-testo al-testo--nota al-testo--tenue al-sel__blocco-15" aria-hidden="true" style="--sel-top:{{ l.y }}">{{ l.l }}</span></sc-for>
-<sc-for list="{{ G.ql }}" as="l" hint-placeholder-count="1"><span class="al-sel__strato-7 al-angolo-1 al-testo al-testo--nota al-testo--forte al-sel__blocco-18" aria-hidden="true" style="--sel-right:{{ G.mr }};--sel-top:{{ l.y }}">{{ l.l }}</span></sc-for>
+<sc-for list="{{ G.ql }}" as="l" hint-placeholder-count="1"><span class="al-sel__strato-7 al-fondo--carta al-angolo-1 al-testo al-testo--nota al-testo--forte al-sel__blocco-18" aria-hidden="true" style="--sel-right:{{ G.mr }};--sel-top:{{ l.y }}">{{ l.l }}</span></sc-for>
 <sc-if value="{{ G.tip }}" hint-placeholder-val="{{ false }}"><div role="tooltip" class="al-riquadro al-grafico-misura__suggerimento" style="--suggerimento-x:{{ G.tip.l }};--suggerimento-tr:{{ G.tip.tx }}"><b class="al-riquadro__titolo">{{ G.tip.t }}</b><span class="al-riquadro__sotto">{{ G.tip.s }}</span><span>{{ G.tip.n }}</span><b class="al-riquadro__valore">{{ G.tip.v }}</b><sc-if value="{{ G.tip.z }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ G.tip.z.es }}" segno="{{ G.tip.z.zs }}" testo="{{ G.tip.z.zt }}" classe="al-sel__pillola-2" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,20px"></dc-import></sc-if></div></sc-if>
 </div>
 <div class="al-grafico-misura__gruppi al-grafico-misura__sotto"><sc-for list="{{ G.gl }}" as="g" hint-placeholder-count="3"><span class="al-grafico-misura__gruppo al-testo al-testo--nota al-testo--tenue" style="--gruppo-x:calc({{ g.x }} - {{ G.ml }})">{{ g.l }}</span></sc-for></div>
-<sc-if value="{{ G.win }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-spazio-3 al-grafico-misura__sotto"><button type="button" onClick="{{ G.win.prima }}" aria-label="Frame prima" class="al-bottone al-bottone--tenue al-bottone--icona">‹</button><div class="al-sel__riquadro-1 al-angolo-2" onClick="{{ G.win.vai }}" role="slider" aria-label="Tratto dei frame in vista" aria-valuetext="{{ G.win.txt }}"><span class="al-sel__strato-9 al-angolo-2 al-sel__blocco-27" style="--sel-left:{{ G.win.l }};--sel-width:{{ G.win.w }}"></span></div><button type="button" onClick="{{ G.win.dopo }}" aria-label="Frame dopo" class="al-bottone al-bottone--tenue al-bottone--icona">›</button><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ G.win.txt }}</span></div></sc-if>
+<sc-if value="{{ G.win }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-spazio-3 al-grafico-misura__sotto"><button type="button" onClick="{{ G.win.prima }}" aria-label="Frame prima" class="al-bottone al-bottone--tenue al-bottone--icona">‹</button><div class="al-sel__riquadro-1 al-fondo--carta-2 al-angolo-2" onClick="{{ G.win.vai }}" role="slider" aria-label="Tratto dei frame in vista" aria-valuetext="{{ G.win.txt }}"><span class="al-sel__strato-9 al-fondo--accento al-angolo-2 al-sel__blocco-27" style="--sel-left:{{ G.win.l }};--sel-width:{{ G.win.w }}"></span></div><button type="button" onClick="{{ G.win.dopo }}" aria-label="Frame dopo" class="al-bottone al-bottone--tenue al-bottone--icona">›</button><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ G.win.txt }}</span></div></sc-if>
 <sc-if value="{{ G.xlab }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa al-tra al-testo al-testo--nota al-testo--tenue al-grafico-misura__sotto"><span>{{ G.xlab.a }}</span><span>{{ G.xlab.b }}</span></span></sc-if>
 <div class="al-sel__riga-20 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ G.leg }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-65"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path class="{{ l.cls }}" sc-camel-d="{{ l.d }}" stroke-linecap="round"></path></svg>{{ l.l }}</span></sc-for></div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ G.aiuto }}</span>
@@ -159,7 +159,7 @@
 <input type="text" inputmode="decimal" value="{{ r.v }}" onChange="{{ r.onV }}" aria-label="{{ r.vA }}" aria-invalid="{{ r.inv }}" class="al-campo al-campo--numero al-sel__blocco-17">
 <span class="al-testo al-testo--piccolo al-testo--di-fila">{{ r.u }}</span>
 <sc-if value="{{ r.qui }}" hint-placeholder-val="{{ false }}"><span class="al-sel__cambiata al-testo al-testo--nota al-testo--tenue"><span aria-hidden="true">✎</span>cambiata qui<button type="button" class="al-bottone al-bottone--testo" onClick="{{ r.ripristina }}" aria-label="{{ r.ripA }}">Ripristina</button></span></sc-if>
-<sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span class="al-sel__testo-31" role="alert">✕ {{ r.err }}</span></sc-if><sc-if value="{{ r.tace }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">? {{ r.tace }}</span></sc-if>
+<sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span class="al-sel__testo-31 al-tinta--male" role="alert">✕ {{ r.err }}</span></sc-if><sc-if value="{{ r.tace }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">? {{ r.tace }}</span></sc-if>
 </span>
 <b class="al-sel__testo-32 al-testo al-testo--testo al-testo--forte">{{ r.conta }}</b>
 </div></sc-for>
@@ -187,7 +187,7 @@
 
 <sc-if value="{{ E }}" hint-placeholder-val="{{ false }}"><div role="status"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ fmt }}" segno="{{ E.s }}" titolo="{{ E.t }}" testo="{{ E.x }}" azione="{{ E.a }}" on-azione="{{ E.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></div></sc-if>
 
-<sc-if value="{{ SPO }}" hint-placeholder-val="{{ false }}"><div class="al-sel__sposta al-angolo-5" role="status" aria-live="polite"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--testo"><b>{{ SPO.t }}</b><span>{{ SPO.n }}</span></span><span class="al-sel__sposta-barra al-angolo-pillola" role="progressbar" aria-valuemin="0" aria-valuemax="{{ SPO.tot }}" aria-valuenow="{{ SPO.fatti }}" aria-label="Frame spostati"><span class="al-sel__sposta-pieno al-angolo-pillola al-sel__blocco-28" style="--sel-width:{{ SPO.w }}"></span></span><span class="al-testo al-testo--nota al-testo--tenue">{{ SPO.x }}</span></div></sc-if>
+<sc-if value="{{ SPO }}" hint-placeholder-val="{{ false }}"><div class="al-sel__sposta al-fondo--carta al-angolo-5" role="status" aria-live="polite"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--testo"><b>{{ SPO.t }}</b><span>{{ SPO.n }}</span></span><span class="al-sel__sposta-barra al-fondo--carta-2 al-angolo-pillola" role="progressbar" aria-valuemin="0" aria-valuemax="{{ SPO.tot }}" aria-valuenow="{{ SPO.fatti }}" aria-label="Frame spostati"><span class="al-sel__sposta-pieno al-fondo--accento al-angolo-pillola al-sel__blocco-28" style="--sel-width:{{ SPO.w }}"></span></span><span class="al-testo al-testo--nota al-testo--tenue">{{ SPO.x }}</span></div></sc-if>
 
 <sc-if value="{{ SC.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ fmt }}" padding="var(--sel-carta-pad)" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="In scartate" hint-size="100%,240px">
 <div class="al-comune__riga-66">
@@ -203,7 +203,7 @@
 
 <sc-if value="{{ CN }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ CN }}</span></sc-if>
 
-<sc-if value="{{ SB.on }}" hint-placeholder-val="{{ false }}"><div class="al-sel__riga-34 al-angolo-5" role="toolbar" aria-label="Frame selezionati">
+<sc-if value="{{ SB.on }}" hint-placeholder-val="{{ false }}"><div class="al-sel__riga-34 al-ombra-2 al-angolo-5" role="toolbar" aria-label="Frame selezionati">
 <b class="al-sel__testo-37 al-testo al-testo--testo al-testo--forte">{{ SB.n }}</b>
 <sc-for list="{{ SB.az }}" as="a" hint-placeholder-count="3"><button type="button" onClick="{{ a.on }}" class="al-bottone {{ a.cls }}">{{ a.l }}</button></sc-for>
 <button type="button" onClick="{{ SB.via }}" aria-label="Togli la selezione" class="al-bottone al-bottone--icona">×</button>
@@ -519,7 +519,7 @@ class Component extends DCLogic {
       al: M[mis].l + (misB ? ' e ' + M[misB].l : '') + ' di ' + n + ' frame ' + (fk ? FDn(fk) : '') + '.',
       grid: [.1, .5, .9].map(q => ({ y: (bot - q * (bot - top)).toFixed(1) })), yl: [.1, .5, .9].map(q => ({ y: pc(bot - q * (bot - top), Hc), l: fmtS(mis, lo + q * (hi - lo)) })),
       yr: misB && RB ? [.1, .5, .9].map(q => ({ y: pc(bot - q * (bot - top), Hc), l: fmtS(misB, loB + q * (hiB - loB)) })) : [],
-      sep, gl, bars, ticks, marks, dots, hx, linee: [].concat(lin && dA ? [{ d: dA, cls: 'al-sel__tratto-5 al-sel__linea al-tratto--testo' }] : []).concat(lin && dB ? [{ d: dB, cls: 'al-sel__tratto-5 al-sel__linea al-tratto--testo al-sel__linea--seconda' }] : []),
+      sep, gl, bars, ticks, marks, dots, hx, linee: [].concat(lin && dA ? [{ d: dA, cls: 'al-riempi--nessuno al-sel__linea al-tratto--testo' }] : []).concat(lin && dB ? [{ d: dB, cls: 'al-riempi--nessuno al-sel__linea al-tratto--testo al-sel__linea--seconda' }] : []),
       cx: cI >= 0 ? { x: (x0 + slot * cI).toFixed(1), w: slot.toFixed(1), h: (bot - top).toFixed(1) } : null,
       soglie: ths.map(x => ({ y: Y(x.v).toFixed(1) })), ql: ths.map(x => ({ y: pc(Y(x.v), Hc), l: 'soglia ' + fmtS(mis, x.v) })),
       br: s.br ? { x: (x0 + slot * s.br.a).toFixed(1), w: (slot * (s.br.b - s.br.a + 1)).toFixed(1), h: (bot - top).toFixed(1) } : null,
@@ -615,7 +615,7 @@ class Component extends DCLogic {
         onAdd: e => { const tok = e.target.value; e.target.value = ''; if (!tok) return; const v = fx.testo.replace(/\s+$/, ''); setFx({ testo: tok[0] === '_' ? v + tok : (v ? v + ' ' : '') + tok }); },
         conta: !fx.on ? 'spenta' : c.err ? '—' : 'scarta ' + nF,
         es: c.err ? c.err : fxCamb ? 'Si legge bene. Premi Applica per usarla sui frame.' : fx.on ? 'In uso: scarta i frame per cui è vera.' : 'Pronta: accendila e premi Applica.', esS: c.err ? '✕' : fxCamb ? '!' : '✓',
-        esCls: 'al-sel__riga-30' + (c.err ? ' al-sel__riga-30--errore' : ''), esSCls: 'al-segno al-sel__blocco-21 ' + (c.err ? 'al-segno--non-adatta' : fxCamb ? 'al-segno--avviso' : 'al-segno--buona'),
+        esCls: 'al-sel__riga-30 al-tinta--testo' + (c.err ? ' al-tinta--male' : ''), esSCls: 'al-segno al-sel__blocco-21 ' + (c.err ? 'al-segno--non-adatta' : fxCamb ? 'al-segno--avviso' : 'al-segno--buona'),
         chips: FXCH } }; };
     const corrV = [...new Set(V.map(f => f.s))], skP = corrV.includes(s.sk) ? s.sk : G1 && corrV.includes(G1.s) ? G1.s : corrV[0] || 'fra';
     const gP = G1 && G1.s === skP ? G1 : A.GR.find(g => g.s === skP && V.some(f => f.g === g.k && CK(f) === cfK)) || A.GR.find(g => g.s === skP && g.f === fk && g.posa === pk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk) || A.GR.find(g => g.s === skP);

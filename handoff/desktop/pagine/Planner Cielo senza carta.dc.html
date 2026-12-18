@@ -12,23 +12,23 @@
 <link href="caratteri.css" rel="stylesheet">
 <link href="astrolog.css" rel="stylesheet">
 </helmet>
-<div class="al-plan__blocco-44" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ L.f }}">
+<div class="al-carattere al-tinta--testo" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ L.f }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="normale" formato="{{ L.f }}" pagina="Planner" etichetta="Planner" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh">
 <div class="al-colonna {{ L.gapC }}">
 <div class="al-plan__riga-88 al-testata-pagina"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Planner</h1></sc-if><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" opzioni="{{ modi }}" etichetta="Modo del Planner" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import></div>
 
-<section class="al-plan__riga-91" role="status" aria-label="Senza la carta del cielo"><svg class="al-icona al-icona--grande al-plan__grafico-7" aria-hidden="true"><use href="#ico-senza-carta"></use></svg><span class="al-colonna al-spazio-2 al-flessibile al-riducibile"><b class="al-testo al-testo--medio al-testo--forte">La carta del cielo non si apre qui</b><span class="al-testo al-testo--testo al-testo--tenue">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-fisso">Riprova</a></section>
+<section class="al-plan__riga-91 al-fondo--carta al-tinta--testo" role="status" aria-label="Senza la carta del cielo"><svg class="al-icona al-icona--grande al-plan__grafico-7 al-tinta--tenue" aria-hidden="true"><use href="#ico-senza-carta"></use></svg><span class="al-colonna al-spazio-2 al-flessibile al-riducibile"><b class="al-testo al-testo--medio al-testo--forte">La carta del cielo non si apre qui</b><span class="al-testo al-testo--testo al-testo--tenue">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-fisso">Riprova</a></section>
 
 <div class="al-comune__centro-4 al-plan__senza-griglia {{ L.gapC }}">
-<section class="al-plan__colonna-75" aria-label="Lista">
+<section class="al-plan__colonna-75 al-fondo--carta al-tinta--testo" aria-label="Lista">
 <label class="al-plan__riga-92"><svg class="al-icona al-testo--tenue" aria-hidden="true"><use href="#ico-lente"></use></svg><input class="al-campo al-campo--tondo al-flessibile" value="{{ cerca.v }}" placeholder="Cerca: M 31, NGC 7000, Velo…" aria-label="Cerca un oggetto"></label>
 <sc-if value="{{ cerca.msg }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-93 al-interno al-testo al-testo--piccolo" role="status"><b class="al-comune__grafico-1" aria-hidden="true">{{ cerca.segno }}</b><span class="al-flessibile">{{ cerca.msg }}</span><sc-if value="{{ cerca.az }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-fisso">{{ cerca.az }}</a></sc-if></span></sc-if>
-<sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-94" role="status"><b aria-hidden="true">!</b><span class="al-comune__testo-74">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno">Ricalcola</a></span></sc-if>
+<sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-94 al-tinta--incerto-testo al-fondo--incerto-fondo" role="status"><b aria-hidden="true">!</b><span class="al-comune__testo-74">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno">Ricalcola</a></span></sc-if>
 <sc-if value="{{ prep }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3" role="status" aria-label="Lista in preparazione"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue"><span class="al-in-corso" aria-hidden="true"></span>{{ prep }}</span><sc-for list="{{ sk }}" as="k" hint-placeholder-count="6"><span class="al-plan__testo-140 al-interno" aria-hidden="true"></span></sc-for></div></sc-if>
 <sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CieloLista" lista="{{ lista }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,640px"></dc-import></sc-if>
 </section>
 
-<section class="al-plan__colonna-75" aria-label="L'oggetto scelto">
+<section class="al-plan__colonna-75 al-fondo--carta al-tinta--testo" aria-label="L'oggetto scelto">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--nota al-testo--tenue">Stanotte, da Cima Ekar</span><b class="al-testo al-testo--titolo al-testo--forte">{{ ogg.n }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ogg.sub }}</span></span>
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><b class="al-testo al-testo--numero">{{ ogg.alt }}</b><span class="al-testo al-testo--testo">{{ ogg.altL }}</span></span>
 <dl class="al-plan__griglia-22 al-testo al-testo--testo"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-testo al-testo--tenue">{{ r.k }}</dt><dd class="al-plan__testo-147" data-incerto="{{ r.inc }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>

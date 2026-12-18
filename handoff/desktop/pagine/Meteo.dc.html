@@ -23,7 +23,7 @@
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-testo al-testo--titolo-grande al-testo--forte">Le prossime notti</span><sc-if value="{{ head.arrivo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ head.arrivo }}</span></sc-if></div>
 <div class="al-riga al-spazio-3 al-fisso">
 <span class="al-meteo__riga-18 al-riga al-spazio-3"><sc-if value="{{ head.model }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-34" data-menu="1"><a class="al-bottone al-bottone--tenue" href="#" onClick="{{ mmenuToggle }}" aria-expanded="{{ mmenu }}" aria-label="Modello: {{ modelL }}">{{ modelL }}<svg class="al-icona al-icona--piccola" aria-hidden="true"><use href="#ico-giu"></use></svg></a>
-<sc-if value="{{ mmenu }}" hint-placeholder-val="{{ false }}"><div class="al-meteo__strato-3"><dc-import name="componenti/PillolaScelta" forma="risposta" opzioni="{{ models }}" etichetta="Modello" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="214px,240px"></dc-import></div></sc-if></span></sc-if>
+<sc-if value="{{ mmenu }}" hint-placeholder-val="{{ false }}"><div class="al-meteo__strato-3 al-ombra-2 al-fondo--carta"><dc-import name="componenti/PillolaScelta" forma="risposta" opzioni="{{ models }}" etichetta="Modello" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="214px,240px"></dc-import></div></sc-if></span></sc-if>
 <sc-if value="{{ head.agg }}" hint-placeholder-val="{{ true }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Aggiorna la previsione" title="Aggiorna"><svg class="al-icona" aria-hidden="true"><use href="#ico-rotatore"></use></svg></a></sc-if></span>
 </div>
 </div>
@@ -35,16 +35,16 @@
 
 <sc-if value="{{ S.night }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="60" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <sc-if value="{{ S.obj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" fondo="protagonista" allinea="flex-start" opzioni="{{ objOpts }}" etichetta="Obiettivo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,40px"></dc-import></sc-if>
-<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-meteo__testo-3">{{ hv.top }}</span><span class="al-meteo__riga-3"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--numero-enorme">{{ hvVal }}</span><sc-if value="{{ hv.pill }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ hv.es }}" testo="{{ hv.pw }}" classe="al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,28px"></dc-import></sc-if></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><span class="al-meteo__testo-5">{{ hv.sub }}</span></div>
+<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-meteo__testo-3 al-tinta--prot-tenue">{{ hv.top }}</span><span class="al-meteo__riga-3"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--numero-enorme">{{ hvVal }}</span><sc-if value="{{ hv.pill }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ hv.es }}" testo="{{ hv.pw }}" classe="al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,28px"></dc-import></sc-if></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><span class="al-meteo__testo-5 al-tinta--prot-tenue">{{ hv.sub }}</span></div>
 <sc-if value="{{ hv.chart }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3">
-<sc-if value="{{ chartHint }}" hint-placeholder-val="{{ false }}"><span class="al-meteo__testo-6">{{ chartHint }}</span></sc-if>
+<sc-if value="{{ chartHint }}" hint-placeholder-val="{{ false }}"><span class="al-meteo__testo-6 al-tinta--prot-tenue">{{ chartHint }}</span></sc-if>
 {{ chart }}
-<div class="al-meteo__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
+<div class="al-meteo__riga-5 al-tinta--prot-tenue"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-sfondo" style="--sfondo:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div></sc-if>
 <sc-if value="{{ S.scale }}" hint-placeholder-val="{{ true }}"><div class="al-meteo__colonna-4">
 <div class="al-legenda"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span class="al-legenda__voce"><i class="al-meteo__blocco-3" data-segno="{{ l.s }}" style="--legenda-colore:{{ l.k }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
-<div class="al-riga al-a-capo al-spazio-4"><span class="al-meteo__testo-9" id="scala-l">Sul grafico <span class="al-testo al-testo--nota">{{ scaleCount }}</span></span><dc-import name="componenti/PillolaScelta" forma="spunta" fondo="protagonista" opzioni="{{ scaleP }}" etichetta="Sul grafico" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
+<div class="al-riga al-a-capo al-spazio-4"><span class="al-meteo__testo-9 al-tinta--prot-tenue" id="scala-l">Sul grafico <span class="al-testo al-testo--nota">{{ scaleCount }}</span></span><dc-import name="componenti/PillolaScelta" forma="spunta" fondo="protagonista" opzioni="{{ scaleP }}" etichetta="Sul grafico" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
 </div></sc-if>
 </dc-import></sc-if>
 
@@ -496,7 +496,7 @@ class Component extends DCLogic {
         ce('path', { d: pathQ(LQ[c.k], yP), fill: 'none', stroke: t.hFg, strokeOpacity: c.so, strokeWidth: c.k === 'b' ? 1.75 : 1.25, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' }))));
       const i0 = LQ.b.findIndex(v => v == null);
       if (i0 >= 0) { els.push(ce('rect', { key: 'miss', x: Xx(i0), y: 0, width: 1000 - Xx(i0), height: 195, fill: 'url(#hz-' + modo + ')', ...FADE(.5) }));
-        over.push(ce('span', { key: 'missl', className: 'al-meteo__mancanti', style: { '--mancanti-x': (i0 / (N - 1) * 100 + 1) + '%' } }, 'nuvole mancanti dalle ' + hh(LAY.b.findIndex(v => v == null)))); }
+        over.push(ce('span', { key: 'missl', className: 'al-meteo__mancanti al-fondo--carta al-tinta--testo', style: { '--mancanti-x': (i0 / (N - 1) * 100 + 1) + '%' } }, 'nuvole mancanti dalle ' + hh(LAY.b.findIndex(v => v == null)))); }
     }
     if (QUAL) { const qv = QUAL.map(q => q ? q.v : null), gid = 'qg-' + key.replace(/[^a-z0-9-]/gi, '');
       els.push(ce('g', { key: 'q' + key }, G.linea({ key: gid, d: pathQ(qv, yP), c: t.hBar, alone: true, ritardo: 0.1 }))); }
@@ -510,12 +510,12 @@ class Component extends DCLogic {
       segs.forEach((sg, L) => { if (!sg.length) return; gs.push(ce('path', { key: 'sl' + sr.id + L, d: sg.join(''), fill: 'none', stroke: col(L), strokeWidth: sr.pct ? 1.75 : 2.5, ...DRAW(0), vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' })); });
       if (!sr.pct) { let prev = null; for (let h = WA; h <= WB; h++) { const x = sr.raw[h]; if (x == null) { prev = null; continue; } const L = sr.lv(x); if (L !== prev) {
           over.push(ce('span', { key: 'w' + sk + h, className: 'al-pillola al-pillola--micro al-meteo__parola ' + (L === 'neutra' ? 'al-pillola--neutra' : ['al-pillola--buona', 'al-pillola--incerta', 'al-pillola--non-adatta'][L]), style: { '--parola-x': (h * 4 / (N - 1) * 100) + '%', '--parola-y': (yf(x) / 2) + '%', '--grafico-ritardo': (0.15 + h / 14 * 0.8).toFixed(2) + 's' } }, signOf(L) + ' ' + wordOf(sr.id, L))); } prev = L; }
-        [[sr.mx, 12.5], [sr.mn, 92.5]].forEach(([v, top]) => over.push(ce('span', { key: 'ax' + sk + top, className: 'al-meteo__asse-misura', style: { '--asse-y': top + '%' } }, withU(sr.id, v)))); }
+        [[sr.mx, 12.5], [sr.mn, 92.5]].forEach(([v, top]) => over.push(ce('span', { key: 'ax' + sk + top, className: 'al-meteo__asse-misura al-tinta--tenue', style: { '--asse-y': top + '%' } }, withU(sr.id, v)))); }
       els.push(wipe(sk, 0, gs)); });
     if (SOGL) { const yf = ySer(SOGL.sr); let dd = ''; for (let i = 0; i < N - 1; i++) { const a = SOGL.vals[i], b = SOGL.vals[i + 1]; if (a == null || b == null) continue; dd += 'M' + Xx(i).toFixed(1) + ' ' + yf(a).toFixed(1) + ' L' + Xx(i + 1).toFixed(1) + ' ' + yf(b).toFixed(1) + ' '; }
       els.push(ce('path', { key: 'sogl-' + key, d: dd, fill: 'none', stroke: t.hFg, strokeOpacity: 0.85, strokeWidth: 1.5, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' })); }
     if (N0.tend) { els.push(wipe('tl-' + key, 0.1, ce('line', { x1: SUN ? 102 : 200, x2: SUN ? 942 : 843, y1: yP(N0.cloud), y2: yP(N0.cloud), stroke: t.hFg, strokeWidth: 1.75, strokeDasharray: '6 5', vectorEffect: 'non-scaling-stroke' })));
-      over.push(ce('span', { key: 'tlab' + key, className: 'al-meteo__tendenza-nota', style: { '--tendenza-x': SUN ? '12%' : '21%', '--tendenza-y': (yP(N0.cloud) / 2) + '%' } }, SO.cieloT(N0.cloud) + ' ' + (SUN ? 'col Sole alto' : 'nel buio') + ' · senza dettaglio orario')); }
+      over.push(ce('span', { key: 'tlab' + key, className: 'al-meteo__tendenza-nota al-tinta--testo', style: { '--tendenza-x': SUN ? '12%' : '21%', '--tendenza-y': (yP(N0.cloud) / 2) + '%' } }, SO.cieloT(N0.cloud) + ' ' + (SUN ? 'col Sole alto' : 'nel buio') + ' · senza dettaglio orario')); }
     const svg = G.svg(key, [ce('defs', { key: 'hz' }, ce('pattern', { id: 'hz-' + modo, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: t.hMu, strokeOpacity: 0.5, strokeWidth: 1.5 }))), els]);
     const interactive = !!LQ && !N0.tend;
     const left = idx / (N - 1) * 100, flip = idx > N * 0.6;

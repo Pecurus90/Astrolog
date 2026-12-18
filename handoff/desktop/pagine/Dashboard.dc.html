@@ -28,10 +28,10 @@
 </dc-import></sc-if>
 <sc-if value="{{ S.sito }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" tono="protagonista" colonne="7" ritardo="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-tra al-spazio-5"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" fondo="protagonista" opzioni="{{ views }}" etichetta="Vista del grafico" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="300px,40px"></dc-import></div>
-<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-dash__testo-5">{{ hv.label }}</span><span class="al-dash__riga-3"><span class="al-testo al-testo--numero-enorme al-testo--di-fila">{{ hvVal }}</span><dc-import name="componenti/Pillola" esito="{{ hvEs }}" segno="" testo="{{ hv.pill }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,28px"></dc-import></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><sc-if value="{{ hvSub }}" hint-placeholder-val="{{ false }}"><span class="al-dash__blocco-2">{{ hvSub }}</span></sc-if></div>
+<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-dash__testo-5 al-tinta--prot-tenue">{{ hv.label }}</span><span class="al-dash__riga-3"><span class="al-testo al-testo--numero-enorme al-testo--di-fila">{{ hvVal }}</span><dc-import name="componenti/Pillola" esito="{{ hvEs }}" segno="" testo="{{ hv.pill }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,28px"></dc-import></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><sc-if value="{{ hvSub }}" hint-placeholder-val="{{ false }}"><span class="al-dash__blocco-2 al-puntini al-tinta--prot-tenue">{{ hvSub }}</span></sc-if></div>
 <div class="al-colonna al-spazio-3">
 {{ chart }}
-<div class="al-dash__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
+<div class="al-dash__riga-5 al-tinta--prot-tenue"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-sfondo" style="--sfondo:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
 <div class="al-legenda"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
@@ -330,10 +330,10 @@ class Component extends DCLogic {
       cv.ylab.map((l, k) => ce('span', { key: l, className: 'al-grafico-ore__asse', style: { '--asse-y': [5, 51.25, 97.5][k] + '%' } }, l)),
       ce('div', { onMouseMove: onMove, onTouchStart: onMove, onTouchMove: onMove, onKeyDown: onKey, onFocus: () => set({ hover: this.state.hover ?? cv.def }), tabIndex: 0, role: 'slider', 'aria-label': chartDesc, 'aria-valuemin': 0, 'aria-valuemax': N - 1, 'aria-valuenow': idx, 'aria-valuetext': valText, className: 'al-grafico-ore__area al-grafico-ore__area--pieno' + (tel ? ' al-grafico-ore__area--tel' : ''), 'data-attivo': 'si' }, svg,
         G.cursore(left), dots,
-        !tel && view === 'progetti' && S.meteo && !S.coperta ? ce('span', { className: 'al-dash__soglia-nota', style: { '--soglia-y': yOf(AMIN, 90) / 2 + '%' } }, 'sopra ' + AMIN + '° · tratto spesso = ore visibili') : null, tel && this.state.hover == null ? null : tip)),
+        !tel && view === 'progetti' && S.meteo && !S.coperta ? ce('span', { className: 'al-dash__soglia-nota al-tinta--testo', style: { '--soglia-y': yOf(AMIN, 90) / 2 + '%' } }, 'sopra ' + AMIN + '° · tratto spesso = ore visibili') : null, tel && this.state.hover == null ? null : tip)),
       // Fascia della ripresa sotto l'asse: piena = banda larga, tratteggiata = solo banda stretta
       view === 'notte' ? ce('div', { 'aria-hidden': true, className: 'al-dash__ripresa' + (tel ? ' al-dash__ripresa--tel' : '') }, trR.map((s, k) => { const x0 = s.a / (N - 1) * 100, x1 = s.b / (N - 1) * 100, lg = s.tipo === 'larga';
-        return ce('span', { key: k, className: 'al-dash__ripresa-tratto', 'data-tipo': lg ? 'larga' : 'stretta', 'data-moto': 'appare', style: { '--tratto-x': x0 + '%', '--tratto-l': x1 - x0 + '%', '--tratto-stacco': k ? 'var(--s-1)' : '0px', '--grafico-ritardo': '.5s' } },
+        return ce('span', { key: k, className: 'al-dash__ripresa-tratto al-peso-600 al-tinta--testo', 'data-tipo': lg ? 'larga' : 'stretta', 'data-moto': 'appare', style: { '--tratto-x': x0 + '%', '--tratto-l': x1 - x0 + '%', '--tratto-stacco': k ? 'var(--s-1)' : '0px', '--grafico-ritardo': '.5s' } },
           ce('span', { className: 'al-dash__ripresa-nome' }, (x1 - x0) > (tel ? 26 : 14) ? SO.nomiRipresa[s.tipo] : lg ? 'larga' : 'stretta')); })) : null);
     const bandKey = ['giorno · tramonto 19:11', 'crepuscolo civile', 'nautico', 'astronomico', 'buio 20:48–05:48'].map((n, k) => ({ n, bg: rgba(t.band.c, t.band.o[k]) })).concat([{ n: 'alba 07:25', bg: rgba(t.band.c, t.band.o[0]) }]);
 
@@ -388,11 +388,11 @@ class Component extends DCLogic {
         G.linea({ key: 'q', d: q.map((v, i) => (i ? 'L' : 'M') + (i / (N - 1) * 1000).toFixed(1) + ' ' + yq(v).toFixed(1)).join(' '), c: t.spark })], { h: 48 });
       const lab = (l, p, al) => ce('span', { key: l, className: 'al-dash__scala-voce', 'data-al': al, style: { '--scala-x': p + '%' } }, l);
       const curve = ce('div', { className: 'al-colonna al-spazio-2' },
-        ce('div', { className: 'al-dash__mini-testa' },
-          ce('span', null, 'trasparenza media nel buio ', ce('b', { className: 'al-dash__mini-valore' }, avg + '/100')),
+        ce('div', { className: 'al-dash__mini-testa al-tinta--tenue' },
+          ce('span', null, 'trasparenza media nel buio ', ce('b', { className: 'al-peso-600 al-tinta--testo' }, avg + '/100')),
           ce('span', { className: 'al-dash__mini-voce' }, ce('i', { className: 'al-legenda__linea', 'data-tratto': 'dashed', style: { '--legenda-colore': MOON.line } }), 'Luna ' + rise)),
         ce('div', { className: 'al-dash__mini-disegno' }, s2),
-        ce('div', { className: 'al-dash__scala' }, lab('18', 0, 'l'), lab('20:48', 20, 'c'), lab('00', 42.86, 'c'), lab('05:48', 84.29, 'c'), lab('08', 100, 'r')));
+        ce('div', { className: 'al-dash__scala al-tinta--tenue' }, lab('18', 0, 'l'), lab('20:48', 20, 'c'), lab('00', 42.86, 'c'), lab('05:48', 84.29, 'c'), lab('08', 100, 'r')));
       if (S.noMeteo) return { ...n, rip: rN, hours: '9 ore di buio', sky: 'Nuvole non disponibili: serve la previsione', sign: '?', es: 'mancante', verdict: 'senza meteo', pBg: t.card, pFg: t.text, curve: null };
       return { ...n, rip: rN, es: n.s, sign: signs[n.s], pBg: t.pills[n.s][0], pFg: t.pills[n.s][1], curve };
     });
@@ -446,14 +446,14 @@ class Component extends DCLogic {
         ALgrafico.area({ id: 'sq-' + uid, d: 'M0 66 L' + lineD(sunAltD, 50).slice(1) + ' L1000 66 Z', c: sunC }),
         ALgrafico.linea({ key: 'sole', d: lineD(sunAltD, 50), c: sunC }),
         ALgrafico.linea({ key: 'seeing', d: lineD(seeD, 100), c: t.spark, principale: false, tratteggio: true })], { h: 70 })),
-      ce('div', { className: 'al-dash__scala' }, slab('07', 0), slab('10', 24), slab('13', 48), slab('16', 72), slab('19:30', 100)),
-      ce('div', { className: 'al-dash__mini-legenda' },
+      ce('div', { className: 'al-dash__scala al-tinta--tenue' }, slab('07', 0), slab('10', 24), slab('13', 48), slab('16', 72), slab('19:30', 100)),
+      ce('div', { className: 'al-dash__mini-legenda al-tinta--tenue' },
         ce('span', { className: 'al-dash__mini-voce' }, ce('i', { className: 'al-legenda__linea', style: { '--legenda-colore': sunC } }), 'altezza del Sole, massimo 41° alle 13:18'),
         ce('span', { className: 'al-dash__mini-voce' }, ce('i', { className: 'al-legenda__linea', 'data-tratto': 'dashed', style: { '--legenda-colore': t.spark } }), 'seeing di giorno')));
     const KP = [2,2,3,3,2,2,3,3, 3,4,4,3,2,2,3,3, 2,2,2,3,3,2,2,2];
     const kpEl = ce('div', { className: 'al-colonna al-spazio-2' },
-      ce('div', { className: 'al-dash__kp' }, KP.map((v, i) => { const night = (i % 8) >= 6 || (i % 8) <= 1, sg = v >= 5 ? '✕' : v >= 4 ? '!' : ''; return ce('span', { key: i, title: 'Kp ' + v + (sg ? (v >= 5 ? ' · tempesta geomagnetica' : ' · attivo') : ''), className: 'al-dash__kp-ora', 'data-notte': night ? 'si' : 'no', 'data-livello': v >= 5 ? 'tempesta' : v >= 4 ? 'attivo' : 'calmo', style: { '--kp-h': (v / 9 * 100 + 8) + '%' } }, sg ? ce('b', { 'aria-hidden': true, className: 'al-dash__kp-segno' }, sg) : null); })),
-      ce('div', { className: 'al-dash__kp-giorni' }, ce('span', null, 'mer 30'), ce('span', null, 'gio 1'), ce('span', null, 'ven 2 · pieno = notte')), ce('span', { className: 'al-testo al-testo--nota al-testo--tenue' }, '! Kp da 4, attivo · ✕ da 5, tempesta geomagnetica · scala NOAA SWPC'));
+      ce('div', { className: 'al-dash__kp' }, KP.map((v, i) => { const night = (i % 8) >= 6 || (i % 8) <= 1, sg = v >= 5 ? '✕' : v >= 4 ? '!' : ''; return ce('span', { key: i, title: 'Kp ' + v + (sg ? (v >= 5 ? ' · tempesta geomagnetica' : ' · attivo') : ''), className: 'al-dash__kp-ora', 'data-notte': night ? 'si' : 'no', 'data-livello': v >= 5 ? 'tempesta' : v >= 4 ? 'attivo' : 'calmo', style: { '--kp-h': (v / 9 * 100 + 8) + '%' } }, sg ? ce('b', { 'aria-hidden': true, className: 'al-dash__kp-segno al-tinta--testo' }, sg) : null); })),
+      ce('div', { className: 'al-dash__kp-giorni al-tinta--tenue' }, ce('span', null, 'mer 30'), ce('span', null, 'gio 1'), ce('span', null, 'ven 2 · pieno = notte')), ce('span', { className: 'al-testo al-testo--nota al-testo--tenue' }, '! Kp da 4, attivo · ✕ da 5, tempesta geomagnetica · scala NOAA SWPC'));
     // Sole (brief 6/11, 6.6): la carta Sole arriva col Sistema solare; fino ad allora «Sole non disponibile» e la scelta ha la sola Luna
     const soleOk = (this.props.sole || 'non disponibile') === 'disponibile', lsK = soleOk ? this.state.ls : 'luna';
     const lsOpts = (soleOk ? [['luna', 'Luna'], ['sole', 'Sole']] : [['luna', 'Luna']]).map(([kk, l]) => ({ l, sel: kk === lsK, on: () => set({ ls: kk }) }));

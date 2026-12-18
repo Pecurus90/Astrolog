@@ -12,7 +12,7 @@
 <link href="caratteri.css" rel="stylesheet">
 <link href="astrolog.css" rel="stylesheet">
 </helmet>
-<div class="al-ric__fondo" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="desktop">
+<div class="al-ric__fondo al-carattere al-tinta--testo" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="desktop">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="normale" formato="desktop" pagina="Archivio" etichetta="Archivio" sito="Cima Ekar" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh">
 <div class="al-colonna al-arch__pagina">
 <h1 class="al-solo-voce">Archivio · Ricerca</h1>
@@ -60,7 +60,7 @@
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.notti }}</span>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.serv }}</span>
 <dc-import name="componenti/Pillola" esito="{{ o.es }}" segno="" testo="{{ o.stato }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,24px"></dc-import>
-<span class="al-ric__freccia" aria-hidden="true">↗</span>
+<span class="al-ric__freccia al-tinta--tenue" aria-hidden="true">↗</span>
 </div></sc-for>
 </dc-import></sc-if>
 

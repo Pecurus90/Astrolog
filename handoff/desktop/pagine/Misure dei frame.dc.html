@@ -12,7 +12,7 @@
 <link href="caratteri.css" rel="stylesheet">
 </helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
-<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Misure dei frame" etichetta="Misure dei frame" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh"><div class="al-misure__blocco-2">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Misure dei frame" etichetta="Misure dei frame" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh"><div class="al-misure__blocco-2 al-carattere al-tinta--testo">
 <div class="al-misure__colonna-1">
 
 <header class="al-misure__colonna-2">
@@ -57,7 +57,7 @@
 </div></sc-for></div>
 <div class="al-colonna al-spazio-3 al-riducibile">
 <div class="al-comune__blocco-13" aria-hidden="true">
-<div class="al-misure__strato-1"></div>
+<div class="al-misure__strato-1 al-fondo--traccia"></div>
 <sc-for list="{{ QS.marks }}" as="m" hint-placeholder-count="2"><div class="al-misure__strato-2 al-misure__blocco-6" style="--misure-left:{{ m.x }}"><span class="al-testo al-testo--nota al-testo--forte al-testo--di-fila">{{ m.l }}</span><span class="{{ m.cls }}"></span></div></sc-for>
 </div>
 <div class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo al-testo--tenue"><span>17 · più chiaro</span><span>più alto il numero, più buio il cielo</span><span>22 · più buio</span></div>
@@ -159,7 +159,7 @@ class Component extends DCLogic {
       mk('Frame non confrontabili', 'frame non confrontabili', '', 'camera, guadagno o tempo di posa diversi: fondo e rumore non si confrontano; la ragione accanto', '!'),
       mk('Mediane', 'normale', 'FWHM 4,1″ · 2,1 px', 'su 112 di 120 frame', '')];
     const bs = s.bortle, BT = { n: bs === 'usa' ? '5' : '4', da: bs === 'usa' ? 'misurato su 34 notti' : 'scritto a mano', sqm: bs === 'usa', esito: bs === 'usa' ? 'Bortle 5 nel sito.' : bs === 'lascia' ? 'Resta Bortle 4; si propone di nuovo solo se la classe misurata cambia.' : '',
-      usa: e => { e.preventDefault(); set({ bortle: 'usa' }); }, lascia: e => { e.preventDefault(); set({ bortle: 'lascia' }); }, mesi: Array.from({ length: 12 }, (_, i) => ({ cls: 'al-misure__pillola-2' + (i === 8 || i === 11 ? ' al-misure__pillola-2--fatto' : '') })) };
+      usa: e => { e.preventDefault(); set({ bortle: 'usa' }); }, lascia: e => { e.preventDefault(); set({ bortle: 'lascia' }); }, mesi: Array.from({ length: 12 }, (_, i) => ({ cls: 'al-misure__pillola-2 al-bordo--tenue' + (i === 8 || i === 11 ? ' al-senza-bordo al-fondo--accento' : '') })) };
     return { pronto: true, BT, statoMF: ['misura in corso', 'senza scala del cielo', 'senza sito', 'senza bias', 'serie troppo corta', 'frame non confrontabili'].includes(stato) ? stato : 'normale', cor: (this.props.setup || '').indexOf('Askar 103') === 0 ? { sc: 1.385, ap: 103 } : { sc: 1.94, ap: 72 }, formato: fmtP, fmt, t, modo, accento, A, prodP, Q, QS, ST };
   }
 }

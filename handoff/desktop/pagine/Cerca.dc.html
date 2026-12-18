@@ -14,8 +14,8 @@
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Archivio" etichetta="Cerca" altezza="100vh" menu="cerca" cerca="{{ testo }}" cerca-stato="{{ stato }}" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
 <div class="al-cerca__centro-1 al-cerca__blocco-1" aria-hidden="true" style="--cerca-grid-template-columns:{{ cols }}">
-<div class="al-cerca__riquadro-1"></div>
-<sc-for list="{{ finte }}" as="f" hint-placeholder-count="6"><div class="al-cerca__riquadro-2"></div></sc-for>
+<div class="al-cerca__riquadro-1 al-fondo--carta"></div>
+<sc-for list="{{ finte }}" as="f" hint-placeholder-count="6"><div class="al-cerca__riquadro-2 al-fondo--carta"></div></sc-for>
 </div>
 </dc-import></sc-if></div>
 </x-dc>
