@@ -38,7 +38,7 @@ class Component extends DCLogic {
     const griglia = g => { const s = String(g || '').replace(/\s+/g, ''), r = s.match(/^repeat\((\d+),minmax\(0,1fr\)\)$/);
       return r ? 'colonne-' + r[1] : GR[s] || (/^(\d+px|var\(--z-\d+\))minmax\(0,1fr\)$/.test(s) ? 'lato' : undefined); };
     // Un blocco: { h, w, r, flex } · { testo } · { riga | colonna | griglia: [figli], gap, ... }; con r e' tondo (cerchio o pillola)
-    const blocco = x => ({ blocco: true, h: passo(x.h), w: passo(x.w), flex: flessa(x.flex), cls: x.r ? 'al-c-scheletro__blocco-3 al-c-scheletro__tondo' : 'al-c-scheletro__blocco-3' });
+    const blocco = x => ({ blocco: true, h: passo(x.h), w: passo(x.w), flex: flessa(x.flex), cls: x.r ? 'al-c-scheletro__blocco-3 al-fondo--carta-2 al-c-scheletro__tondo' : 'al-c-scheletro__blocco-3 al-fondo--carta-2' });
     const gruppo = x => ({ gruppo: true, forma: x.colonna ? 'colonna' : 'riga', griglia: griglia(x.griglia), tra: x.tra ? 'tra' : x.attorno ? 'attorno' : undefined, gap: passo(x.gap), flex: flessa(x.flex), h: passo(x.h), figli: (x.riga || x.colonna || x.figli || []).map(uno) });
     const uno = x => (typeof x === 'string' ? { testo: x } : x.riga || x.colonna || x.figli ? gruppo(x) : blocco(x));
     const sotto = x => (x.figli ? { gruppo: true, gap: passo(x.gap), flex: flessa(x.flex), figli: x.figli.map(blocco) } : uno(x));

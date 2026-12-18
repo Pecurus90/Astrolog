@@ -9,7 +9,7 @@
 <body>
 <x-dc>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
-<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-scelta-tema__colonna-1" role="group" aria-label="Tema">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-scelta-tema__colonna-1 al-carattere al-tinta--testo" role="group" aria-label="Tema">
 <div class="al-comune__colonna-10">
 <span class="al-testo al-testo--testo al-testo--forte" id="st-modo">Modo</span>
 <span class="al-scelta al-scelta--segmentato al-scelta--sottili al-c-scelta-tema__modi" role="radiogroup" aria-labelledby="st-modo"><sc-for list="{{ modi }}" as="o" hint-placeholder-count="3"><a class="al-scelta__voce" href="#" role="radio" aria-checked="{{ o.sel }}" aria-disabled="{{ o.no }}" onClick="{{ o.on }}">{{ o.l }}</a></sc-for></span>
@@ -18,8 +18,8 @@
 <div class="al-comune__colonna-10">
 <span class="al-testo al-testo--testo al-testo--forte" id="st-acc">Accento</span>
 <span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" data-formato="{{ fmt }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="{{ a.cls }}" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}">
-<span class="al-c-scelta-tema__riga-4" aria-hidden="true" data-modo="{{ a.modo }}" data-accento="{{ a.acc }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-2"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3"></span><dc-import name="componenti/Pillola" esito="scelta" dimensione="piccola" modo="{{ a.modo }}" accento="{{ a.acc }}" testo="Avanti"></dc-import></span></span>
-<span class="al-riga al-spazio-3 al-riducibile"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo">{{ a.l }}</span></span>
+<span class="al-c-scelta-tema__riga-4 al-filo al-fondo--telaio" aria-hidden="true" data-modo="{{ a.modo }}" data-accento="{{ a.acc }}"><span class="al-c-scelta-tema__riga-5 al-fondo--carta"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3"></span><dc-import name="componenti/Pillola" esito="scelta" dimensione="piccola" modo="{{ a.modo }}" accento="{{ a.acc }}" testo="Avanti"></dc-import></span></span>
+<span class="al-riga al-spazio-3 al-riducibile"><span class="al-c-scelta-tema__tondo-2 al-bordo--tenue al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo">{{ a.l }}</span></span>
 </a></sc-for></span>
 </div>
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ piede }}</span></sc-if>
