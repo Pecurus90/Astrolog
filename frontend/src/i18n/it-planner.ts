@@ -1,6 +1,6 @@
 /**
  * I testi della pagina **Planner**, Cielo profondo, dalla tavola v84
- * (`handoff/design/pagine/Planner.dc.html`, CieloCriteri, CieloLista, CieloNotte).
+ * (`handoff/design/pagine/Planner.dc.html`, CieloCriteri, CieloLista).
  */
 export const itPlanner = {
   "planner.failed.why": "Nessun dato \u00e8 cambiato. Se non torna, riavvia AstroLog.",
@@ -143,38 +143,16 @@ export const itPlanner = {
   "planner.card.plan": "Pianifica",
   "planner.card.archive": "Archivio \u2197",
 
-  "planner.night.title": "Stanotte \u00b7 {id}",
-  "planner.night.sub": "altezza da {sito} dalle {da} alle {a}",
-  "planner.night.weather": "Meteo di stanotte \u2197",
-  "planner.night.hours": "visibili sopra i {alt} col buio",
-  "planner.night.aria": "Altezza di {id} lungo la notte",
-  "planner.night.legend.useful": "sopra i {alt} col buio, con l'orizzonte di {sito}",
-  "planner.night.legend.useful.noHorizon": "sopra i {alt} col buio",
-  "planner.night.legend.rest": "il resto della notte",
-  "planner.night.legend.horizon": "orizzonte del sito",
-  "planner.night.legend.meridian": "meridiano, {ora}: la montatura gira",
-  "planner.night.legend.dark": "buio astronomico",
   "planner.night.window": "Finestra utile",
   "planner.night.window.none": "nessuna stanotte",
-  "planner.night.highest": "Pi\u00f9 alto col buio",
-  "planner.night.highest.v": "{alt} alle {ora}, verso {dir}",
   "planner.night.moon.v": "{pct} \u00b7 a {luna}",
   "planner.night.moon.broad": "larga",
   "planner.night.moon.oiii": "OIII",
   "planner.night.moon.narrow": "stretta",
-  "planner.night.dark": "Buio astronomico",
   "planner.night.meridian": "Passa al meridiano",
   "planner.night.meridian.v": "{ora} \u00b7 {alt} verso {dir}",
   "planner.night.meridian.none": "non stanotte",
-  "planner.year.title": "Periodo migliore",
-  "planner.year.sub":
-    "ore sopra i {alt} col buio, il 15 di ogni mese \u00b7 \u2713 mese buono: almeno {ore} h e il {pct}% del mese migliore (Impostazioni \u203a Planner)",
   "planner.year.all": "Tutto l'anno",
-  "planner.year.none": "Nessun mese con {ore} ore",
-  "planner.year.one": "A {mese}",
-  "planner.year.span": "Da {da} a {a}",
-  "planner.year.now": "Il mese contornato \u00e8 {mese}, quello di stanotte.",
-  "planner.year.aria": "Ore per mese: {mesi}",
 
   // Il modo Inquadratura (tavola v84 143-249), senza la carta del cielo
   "planner.frame.aria": "Inquadratura di {id}",

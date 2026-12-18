@@ -3,10 +3,60 @@ import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
 import type { TonightOut as Notte } from "./api/tipi"
-import { buioSulGrafico, H, lunaPerFiltro, meridianoDi, OreSottoLaCurva, W } from "./CieloNotte"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
-import { giornoEMese, gradi, oraDelSito, t } from "./i18n"
-import { asseDellaNotte, percorso, verso } from "./PlannerDati"
+import { giornoEMese, gradi, numero, oraDelSito, t } from "./i18n"
+import { asseDellaNotte, buioSulGrafico, oreDellAsse, percorso, verso } from "./PlannerDati"
+
+// [T] Planner v84 1038: the night curve's box, 600 x 200
+const W = 600
+// Height of the night altitude chart, in its own units.
+const H = 200
+// Filter bands judged against the Moon: broadband, OIII, narrowband.
+const BANDE = ["broad", "oiii", "narrow"] as const
+
+/** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */
+function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string {
+  const luna = notte?.moon
+  const d = oggetto.row.moon_deg
+  if (!luna || d === null) return "\u2014"
+  return [
+    t("planner.night.moon.v", { pct: `${numero(luna.illumination_pct)}%`, luna: gradi(d) }),
+    ...BANDE.map(
+      (b) =>
+        `${oggetto.moon_near.includes(b) ? "\u2715" : "\u2713"} ${t(`planner.night.moon.${b}`)}`,
+    ),
+  ].join(" \u00b7 ")
+}
+
+/** "Passa al meridiano": hour, altitude and direction, or not tonight. */
+function meridianoDi(oggetto: PlannerObject): string {
+  const m = oggetto.transit
+  if (oggetto.state !== "ready") return "\u2014"
+  return m
+    ? t("planner.night.meridian.v", {
+        ora: oraDelSito(m.at),
+        alt: gradi(m.altitude_deg),
+        dir: verso(m.toward),
+      })
+    : t("planner.night.meridian.none")
+}
+
+/** The hours under a night curve; on the sky's glass smaller and in its faint colour. */
+function OreSottoLaCurva({ traccia, vetro }: { traccia: PlannerObject["track"]; vetro: boolean }) {
+  return (
+    <div className={vetro ? "al-plan__blocco-14" : "al-plan__blocco-7"}>
+      {oreDellAsse(traccia, 2).map((o) => (
+        <span
+          key={o.x}
+          className="al-plan__strato-80 app-ora-x"
+          style={{ "--ora-x": o.x } as CSSProperties}
+        >
+          {o.l}
+        </span>
+      ))}
+    </div>
+  )
+}
 
 // y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
@@ -50,14 +100,12 @@ function Curva({
   adesso,
   altezza,
   colori,
-  ore,
 }: {
   oggetto: PlannerObject
   notte: Notte | undefined
   adesso: string | null
   altezza: number
   colori: Colori
-  ore?: CSSProperties
 }) {
   const { bx, bw, xOra, d } = curvaDi(oggetto, notte, adesso)
   const yMin = Y(oggetto.altitude_deg ?? 0)
@@ -103,7 +151,7 @@ function Curva({
           />
         )}
       </svg>
-      <OreSottoLaCurva traccia={oggetto.track} stile={ore} />
+      <OreSottoLaCurva traccia={oggetto.track} vetro={colori === SUL_VETRO} />
     </div>
   )
 }
@@ -248,14 +296,7 @@ export function PlannerInquadraStanotte({
         </span>
       </span>
       {!senzaSito && traccia.length > 1 && (
-        <Curva
-          oggetto={oggetto}
-          notte={notte}
-          adesso={adesso}
-          altezza={52}
-          colori={SUL_VETRO}
-          ore={{ height: 13, fontSize: 10, color: "var(--cielo-tenue)" }}
-        />
+        <Curva oggetto={oggetto} notte={notte} adesso={adesso} altezza={52} colori={SUL_VETRO} />
       )}
       <Righe righe={righe} fontSize={13} etichetta={{ color: "var(--cielo-tenue)" }} />
       {senzaSito && (

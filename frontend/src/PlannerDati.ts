@@ -1,8 +1,9 @@
 import type { ListQuery, NameRow, PlannerObject } from "./api/planner"
 import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import { puntoDellaLinea } from "./componenti/disegno"
 import { costellazione } from "./costellazioni"
-import { type Chiave, alPiu, gradi, nomeDelMese, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, alPiu, gradi, oraDelSito, t } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
 
 // A 45-degree sector of the sky from north, as the Criteri's direction filter sends it.
@@ -65,7 +66,7 @@ export function puntoDiAdesso(track: readonly Punto[], adesso = Date.now()): Pun
   return vicino
 }
 
-// [T] CieloNotte v84 1037: a month's bar at 12 h fills 80%
+// [T] v84 1037 (the year card, gone in v93): a month's bar at 12 h fills 80%
 const ORE_PIENE_S = 12 * 3600
 
 /** A month's bar height, its visible hours on a 12 h scale, never under `minimo` percent. */
@@ -80,6 +81,17 @@ export function asseDellaNotte(track: readonly Punto[], larghezza: number) {
   const x = (istante: string) =>
     t1 > t0 ? ((Date.parse(istante) - t0) / (t1 - t0)) * larghezza : 0
   return { x, t0, t1 }
+}
+
+/** The dark band on a night curve's box: where it starts and how wide, 0 without a dark. */
+export function buioSulGrafico(
+  notte: Notte | undefined,
+  x: (iso: string) => number,
+): { bx: number; bw: number } {
+  const buio = notte?.chart
+  const bx = buio?.dark_from ? x(buio.dark_from) : 0
+  const bw = buio?.dark_from && buio.dark_until ? x(buio.dark_until) - bx : 0
+  return { bx, bw }
 }
 
 /** Every `ogni`-th whole hour of the track, as a label at its share of the width. */
@@ -104,16 +116,6 @@ export function percorso(
     .filter((p) => Date.parse(p.at) >= a && Date.parse(p.at) <= b)
     .map((p, i) => puntoDellaLinea(i > 0, x(p.at), y(p.altitude_deg)))
     .join("")
-}
-
-/** The best period as the tavola names it (CieloNotte 1033-1035), from the backend's run. */
-export function periodo(o: PlannerObject, oreMese: number): string {
-  if (o.best_from === null || o.best_to === null)
-    return o.months.some((m) => m.good)
-      ? t("planner.year.all")
-      : t("planner.year.none", { ore: numero(oreMese) })
-  if (o.best_from === o.best_to) return t("planner.year.one", { mese: nomeDelMese(o.best_from) })
-  return t("planner.year.span", { da: nomeDelMese(o.best_from), a: nomeDelMese(o.best_to) })
 }
 
 /** The Criteri the user chose; null fields are the Impostazioni's (planner.md, "Trova"). */

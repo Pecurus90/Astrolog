@@ -1125,7 +1125,7 @@ Tavola `Impostazioni.dc.html` (riga di *Il sito* 51-58 e 254-261, carta 79-90 e 
 ## Planner -- Cielo profondo, il modo Cielo senza carta (passo 44.3 C6b, tavola v84, 7/12)
 
 Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCriteri`,
-`CieloLista`, `CieloNotte`. Brief a Design: `per-design.md`, «Planner › Cielo profondo senza carta».
+`CieloLista` (`CieloNotte` tolto il 18/12, passo 44.3.2.8.2). Brief a Design: `per-design.md`, «Planner › Cielo profondo senza carta».
 - **La carta del cielo.** Tavola: cupola, sfera e dentro, barra dell'ora, legenda, zoom, «Cosa
   mostrare», crediti, striscia dei numeri, avviso «sotto l'orizzonte» con «Cercalo sulla sfera».
   App: il fondo del cielo vuoto con sopra ricerca, Criteri, lista e scheda. Perche': la carta e'
@@ -1146,9 +1146,6 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
   la barra dei filtri. App: niente pallino (l'API non dice il gruppo del tipo); le ore e i frame
   senza la barra (la lista non da' le ore per filtro). «Archivio ↗» apre l'Archivio cercando il
   nome. «Pianifica» apre il piano (C6c).
-- **Stanotte (CieloNotte).** Tavola: la curva della Luna e la riga dell'ora della barra. App:
-  niente (la curva della Luna non e' nella risposta di `/tonight`); il sottotitolo dice gli estremi
-  della curva; la voce «orizzonte del sito» solo quando il sito ha un orizzonte.
 - **Testi nuovi** (la tavola non li ha): «Caricamento…»; «Il cielo di
   stanotte è in preparazione: le ore arrivano fra poco.» e «Soglie cambiate: le ore si stanno
   riscrivendo.» (lista in preparazione o vecchia); Sesame che non risponde; «AstroLog non risponde,

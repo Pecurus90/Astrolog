@@ -5,7 +5,6 @@ import { useListaPlanner, useOggettoPlanner } from "./api/planner"
 import { useProgetti } from "./api/progetti"
 import { CieloCriteri } from "./CieloCriteri"
 import { CieloLista, type QualeLista, RIGHE_DELLA_LISTA } from "./CieloLista"
-import { CieloNotte } from "./CieloNotte"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
@@ -84,7 +83,6 @@ export function Planner() {
   const altezzaImp = impostazione(preferenze, "planner_alt_deg")
   const durataImp = impostazione(preferenze, "planner_min_min")
   const oreMese = impostazione(preferenze, "planner_month_min") / 60
-  const pctStagione = impostazione(preferenze, "planner_season_pct")
 
   const migliori = useListaPlanner(
     domanda(criteri, "best", quale === "best" && tutti ? TUTTE : RIGHE_DELLA_LISTA),
@@ -472,23 +470,6 @@ export function Planner() {
     </div>
   )
 
-  const sottoIlCielo = (
-    <>
-      {avvisi}
-      {oggetto.data && scelto && (
-        <CieloNotte
-          oggetto={oggetto.data}
-          notte={stanotte}
-          sito={sito}
-          oreMese={oreMese}
-          pctStagione={pctStagione}
-          formato={formato}
-          intero={inquadra}
-        />
-      )}
-    </>
-  )
-
   return (
     <Pagina formato={formato}>
       <div data-pagina="planner" className="al-plan__colonna-22" style={{ gap: tel ? 12 : 16 }}>
@@ -512,7 +493,7 @@ export function Planner() {
           </Carta>
         )}
         {/* [T] v84 `M.sotto = M.cielo && !qOn`: under the phone's Inquadratura nothing */}
-        {tel ? !inquadra && sottoIlCielo : <div className="al-plan__griglia-9">{sottoIlCielo}</div>}
+        {tel ? !inquadra && avvisi : <div className="al-plan__griglia-9">{avvisi}</div>}
       </div>
     </Pagina>
   )

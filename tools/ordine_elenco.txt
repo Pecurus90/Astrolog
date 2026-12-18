@@ -16,9 +16,6 @@ conti	frontend/src/ArchivioRighe.tsx	Math.max(1, m.anteprime.length)
 conti	frontend/src/ArchivioRighe.tsx	Math.min(8, j)
 conti	frontend/src/Backup.tsx	Math.max(1, Math.round(byte / 1024))
 conti	frontend/src/CieloFasce.tsx	Math.max(0, x(b.ends_at) - x(b.starts_at))
-conti	frontend/src/CieloNotte.tsx	Math.max(-5, Math.min(90, a))
-conti	frontend/src/CieloNotte.tsx	Math.max(0, bw)
-conti	frontend/src/CieloNotte.tsx	Math.min(90, a)
 conti	frontend/src/Confermare.tsx	(dati.sections ?? []) .filter((x) => domande[x.key].length === 0) .reduce((a, x)
 conti	frontend/src/Confermare.tsx	Math.max(0, casi.length - 1)
 conti	frontend/src/Confermare.tsx	Math.min(caso, Math.max(0, casi.length - 1))
@@ -304,7 +301,6 @@ fogli	frontend/src/main.tsx	import ./stili/astrolog.css
 fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "190px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2.2em" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "25px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -6509,7 +6505,6 @@ limiti	frontend/src/CartaPrimaLettura.tsx	complexity Function 'CartaPrimaLettura
 limiti	frontend/src/CieloCriteri.tsx	complexity Function 'CieloCriteri' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'CieloLista' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'riga' has a complexity of N
-limiti	frontend/src/CieloNotte.tsx	complexity Function 'CieloNotte' has a complexity of N
 limiti	frontend/src/Confermare.tsx	complexity Function 'LaPagina' has a complexity of N
 limiti	frontend/src/Confermare.tsx	max-statements Function 'LaPagina' has too many statements (N)
 limiti	frontend/src/ConfermareGuscio.tsx	complexity Function 'Piede' has a complexity of N
@@ -6758,13 +6753,6 @@ stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: `${b.x / 10}%`, 
 stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: sinistra, right: destra, top: 0, height: 34, pointerEvents: "none", }
 stile	frontend/src/CieloLista.tsx	{ background: corrente ? "var(--carta-2)" : "transparent" }
 stile	frontend/src/CieloLista.tsx	{ width: `min(100%, ${p.done_pct ?? 0}%)` }
-stile	frontend/src/CieloNotte.tsx	stile
-stile	frontend/src/CieloNotte.tsx	{ color: meseDiStanotte === i + 1 ? "var(--testo)" : "var(--tenue)", fontWeight: meseDiStanotte === i + 1 ? 600 : 400, }
-stile	frontend/src/CieloNotte.tsx	{ height: altezzaDelMese(m.visible_s, 3), background: m.good ? "var(--accento)" : "var(--traccia)", boxShadow: meseDiStanotte === i + 1 ? "0 0 0 2px var(--testo)" : "none", }
-stile	frontend/src/CieloNotte.tsx	{ height: h }
-stile	frontend/src/CieloNotte.tsx	{ height: h }
-stile	frontend/src/CieloNotte.tsx	{ left: o.x }
-stile	frontend/src/CieloNotte.tsx	{ top: `${((Y(a) / H) * 100).toFixed(1)}%` }
 stile	frontend/src/Confermare.tsx	{ gap: m.stacco, ...spenta(ferma) }
 stile	frontend/src/Confermare.tsx	{ gap: m.stacco, ...spenta(ferma) }
 stile	frontend/src/ConfermareGuscio.tsx	FRECCIA
@@ -7601,7 +7589,6 @@ testi	frontend/src/i18n/it-impostazioni.ts | frontend/src/i18n/it.ts	'identifica
 testi	frontend/src/i18n/it-meteo.ts | frontend/src/i18n/it-telaio.ts	'tutta la notte': frame.moon.all = frame.tonight.stretch.all = meteo.when.all
 testi	frontend/src/i18n/it-misure.ts | frontend/src/i18n/it.ts	'{a} e {b}': measures.differs.and = unit.pair
 testi	frontend/src/i18n/it-planner.ts	'Non sale da {sito}': planner.crea.total.notRising = planner.save.state.never = planner.sheet.access.never
-testi	frontend/src/i18n/it-planner.ts	'Sopra i {alt} col buio': planner.card.above = planner.night.legend.useful.noHorizon
 testi	frontend/src/i18n/it-planner.ts	'Una notte di {mese}': planner.crea.total.night = planner.season.night
 testi	frontend/src/i18n/it-planner.ts	'non si salva': planner.save.cannot = planner.trial.sub
 testi	frontend/src/i18n/it-planner.ts	'{setup} \\u{00b7} {campo}': planner.frame.label = planner.frame.schema.field

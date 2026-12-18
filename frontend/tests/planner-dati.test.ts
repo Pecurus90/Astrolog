@@ -22,7 +22,6 @@ import {
   nomeDelCatalogo,
   oreDellAsse,
   percorso,
-  periodo,
   puntoDiAdesso,
   riassunto,
   tipoECostellazione,
@@ -46,9 +45,6 @@ const TRACCIA = [
   punto("2026-12-08T21:00:00Z", 40),
   punto("2026-12-08T22:00:00Z", 35),
 ]
-
-const oggetto = (campi: Partial<PlannerObject>) =>
-  ({ best_from: null, best_to: null, months: [], ...campi }) as unknown as PlannerObject
 
 const setup = (campi: Record<string, unknown> = {}, sampling: Record<string, unknown> = {}) =>
   ({
@@ -120,14 +116,6 @@ describe("Planner, la notte dell'oggetto", () => {
 
   it("la barra del mese, mai sotto il minimo", () => {
     expect(altezzaDelMese(6 * 3600, 4)).toBe("max(4%, min(100%, 40%))")
-  })
-
-  it("il periodo migliore: un mese, un tratto, tutto l'anno o nessuno", () => {
-    expect(periodo(oggetto({ best_from: 3, best_to: 3 }), 3)).toBe("A marzo")
-    expect(periodo(oggetto({ best_from: 3, best_to: 5 }), 3)).toBe("Da marzo a maggio")
-    const buono = [{ good: true }] as unknown as PlannerObject["months"]
-    expect(periodo(oggetto({ months: buono }), 3)).toBe("Tutto l'anno")
-    expect(periodo(oggetto({}), 3)).toBe("Nessun mese con 3 ore")
   })
 })
 

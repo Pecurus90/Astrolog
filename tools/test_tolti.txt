@@ -1121,3 +1121,10 @@ test_a_broken_style_run_is_not_a_finding - 44.3.2.2.1: un giro ESLint per stile,
 test_board_style_leaves_only_the_runtime_rule_and_a_framed_board_takes_its_class - 44.3.2.8.1: la regola del runtime va nel foglio; rinominato test_board_style_leaves_whole_and_a_framed_board_takes_its_class, prova il nuovo comportamento
 test_a_board_reads_markup_and_code_apart_nina_left_out - renamed to ..._nina_counted: NINA boards are counted now (piano 44.3.2.8.1)
 test_nina_boards_are_left_as_they_are - 44.3.2.8.1: Marco 17/12 elimina le tavole N.I.N.A., non c'e' piu' nulla da lasciare fuori
+la notte: ore, curva con orizzonte, finestra e meridiano, legenda, righe - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), Luna per filtro e meridiano restano nella sezione Stanotte del telefono, provate in planner-stanotte-sezione.test.tsx
+senza orizzonte, finestra, meridiano e Luna: le righe lo dicono - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), Luna senza distanza e meridiano assente provati in planner-stanotte-sezione.test.tsx
+l'anno: il periodo, le ore sopra ogni mese, il mese di stanotte contornato - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), le ore per mese stanno nel pannello del Piano
+il periodo: da un mese a un altro, tutto l'anno, nessun mese; un mese senza ore - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), il periodo migliore lo dice il pannello del Piano
+con l'oggetto in Inquadratura le due carte prendono la riga intera - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), non ci sono piu' carte sotto l'Inquadratura
+il periodo migliore: un mese, un tratto, tutto l'anno o nessuno - 44.3.2.8.2: periodo() di PlannerDati serviva solo a CieloNotte
+anche in testa alla frase; da e di restano come sono - 44.3.2.8.2: planner.year.one, l'unica chiave con «A {mese}» in testa, tolta con CieloNotte; rinominato "da e di restano come sono"

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 177, tipi 399, regole 5501).
+Voci: 12296 (funzioni 3014, componenti 404, costanti 2026, classi 775, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -4914,7 +4914,7 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 - `_since` funzione: A project's last counted night, or its creation night if later.
 - `_upsert` funzione: Insert or replace these rows of `project_ahead`.
 - `back_month` funzione: Out of season: the first month of the next good run, "in attesa, da". In season or never good: None.
-- `best_run` funzione: 'Periodo migliore' (tavola CieloNotte 1033-1035): first and last month of the longest run, the earlier on a tie. Every month or none: None, the words say it.
+- `best_run` funzione: Best period (the Piano panel's good months, Planner v139): first and last month of the longest run, the earlier on a tie. Every month or none: None, the words say it.
 - `follow` funzione: The good months first, then the rows whose inputs moved, then tonight; how many were written.
 - `group_of` funzione: `since`: the last counted night, or the creation. Without months (no home site) only running or finished (planner.md, "Nessun sito").
 - `refresh` funzione: Rewrite group, next night, shooting and window of projects whose inputs moved; how many.
@@ -6098,20 +6098,6 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 - `produzioni` funzione: "1 production" or "N productions", in the user's language.
 - `riga` funzione: What a row says on its right and under its name, by list (tavola v84 Planner 863-868).
 
-## frontend/src/CieloNotte.tsx
-
-- `BANDE` costante: Filter bands judged against the Moon: broadband, OIII, narrowband.
-- `CieloNotte` componente: **CieloNotte** (tavola v84): the chosen object's night with the site's horizon and its year, month by month on the 15th. Curve, window, highest and meridian come from the backend.
-- `H` costante: Height of the night altitude chart, in its own units.
-- `OreSottoLaCurva` componente: The hours under a night curve; the sky's glass passes its smaller type and colour.
-- `TACCHE` costante: CieloNotte v84 1025: the altitude scale's marks
-- `W` costante: CieloNotte v84 1016 and Planner v84 1038: the night curve's box, 600 x 200
-- `Y` funzione: Vertical position on the night chart of an altitude in degrees, clamped to -5..90.
-- `buioSulGrafico` funzione: The dark band on the night curve's box: where it starts and how wide, 0 without a dark.
-- `dueRighe` funzione: A month's label in two lines, its last word below: "2 h" over "45", "19" over "min".
-- `lunaPerFiltro` funzione: "Luna, per il filtro": lit part and distance, then each band with or without the Moon.
-- `meridianoDi` funzione: "Passa al meridiano": hour, altitude and direction, or not tonight.
-
 ## frontend/src/ComingSoon.tsx
 
 - `ComingSoon` componente: La pagina di una voce che c'e' nel telaio e non ancora nell'app (Marco, 7/10/2026): la voce resta al suo posto, e chi la apre legge che la pagina arriva, invece di un vuoto muto.
@@ -6970,11 +6956,12 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 - `Criteri` tipo: The Criteri the user chose; null fields are the Impostazioni's (planner.md, "Trova").
 - `DIREZIONI` costante: Planner v84 734: the Criteri's eight sectors, in catalog_sky's order
 - `Direction` tipo: A 45-degree sector of the sky from north, as the Criteri's direction filter sends it.
-- `ORE_PIENE_S` costante: CieloNotte v84 1037: a month's bar at 12 h fills 80%
+- `ORE_PIENE_S` costante: v84 1037 (the year card, gone in v93): a month's bar at 12 h fills 80%
 - `Punto` tipo: One point of the object's track tonight, every 15 minutes while the Sun is down.
 - `altezzaDelMese` funzione: A month's bar height, its visible hours on a 12 h scale, never under `minimo` percent.
 - `altriScritti` funzione: How many "Altri criteri" are written (CieloCriteri "Altri criteri , n").
 - `asseDellaNotte` funzione: The night's frame of a curve: x of an instant over the track's span, 0..larghezza.
+- `buioSulGrafico` funzione: The dark band on a night curve's box: where it starts and how wide, 0 without a dark.
 - `campoScritto` funzione: A field as the tavola writes it (947): "1,2\u00b0 \u00d7 0,8\u00b0", from the backend's degrees.
 - `datiDelCatalogo` funzione: "magnitudine 3,4 , grande 3,2 deg": what the catalogue says, as the tavola writes it (789).
 - `decimale` funzione: a number with at most one decimal
@@ -6984,7 +6971,6 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 - `nomeDelCatalogo` funzione: a catalogue's own name (Messier, NGC, IC, Sh2), or "other"
 - `oreDellAsse` funzione: Every `ogni`-th whole hour of the track, as a label at its share of the width.
 - `percorso` funzione: An SVG path through the points; `dentro` keeps only the stretch the backend called useful.
-- `periodo` funzione: The best period as the tavola names it (CieloNotte 1033-1035), from the backend's run.
 - `puntoDiAdesso` funzione: The track's point nearest the computer's clock, or null outside the night it covers.
 - `riassunto` funzione: The Criteri's one line under the list (Planner v84 874), without the Moon's degrees.
 - `tipoECostellazione` funzione: "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name.
@@ -7102,16 +7088,22 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 
 ## frontend/src/PlannerInquadraStanotte.tsx
 
+- `BANDE` costante: Filter bands judged against the Moon: broadband, OIII, narrowband.
 - `Colori` tipo: The altitude chart's colours: dark band, faint lines, area, curve, now; paper or sky glass.
 - `Curva` componente: The curve with the dark, the minimum altitude and now, then its hours.
+- `H` costante: Height of the night altitude chart, in its own units.
+- `OreSottoLaCurva` componente: The hours under a night curve; on the sky's glass smaller and in its faint colour.
 - `PlannerInquadraStanotte` componente: **Stanotte** over the Inquadratura (tavola v84 166-177): the object's curve with the dark, the minimum altitude and now, the useful window and the highest. All from the object's card.
 - `Riga` tipo: A label and value row under the curve: tonight's window, the highest point.
 - `Righe` componente: Label on the left, value on the right, one line each.
 - `SUL_VETRO` costante: altitude chart colours over the sky's dark glass
 - `SU_CARTA` costante: Planner v84 1043 on paper, 166-177 on the sky's glass
 - `SezioneStanotte` componente: **Stanotte** in the phone's sheet (tavola v84 399-410, 1043-1044): the curve on paper, window and highest, then the Moon per filter and the meridian.
+- `W` costante: Planner v84 1038: the night curve's box, 600 x 200
 - `Y` funzione: y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 - `curvaDi` funzione: The curve's pieces on the 600 x 200 box: dark band, line of now, path.
+- `lunaPerFiltro` funzione: "Luna, per il filtro": lit part and distance, then each band with or without the Moon.
+- `meridianoDi` funzione: "Passa al meridiano": hour, altitude and direction, or not tonight.
 - `righeDiStanotte` funzione: Window and highest (tavola v84 1043 `R2`); no site or never up: one row that says so.
 
 ## frontend/src/PlannerInquadraStato.ts
@@ -8379,7 +8371,7 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 
 ## frontend/src/i18n/it-planner.ts
 
-- `itPlanner` costante: I testi della pagina **Planner**, Cielo profondo, dalla tavola v84 (`handoff/design/pagine/Planner.dc.html`, CieloCriteri, CieloLista, CieloNotte).
+- `itPlanner` costante: I testi della pagina **Planner**, Cielo profondo, dalla tavola v84 (`handoff/design/pagine/Planner.dc.html`, CieloCriteri, CieloLista).
 
 ## frontend/src/i18n/it-progetti.ts
 
@@ -8538,10 +8530,10 @@ Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 17
 - `.al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2` regola: Settings skeleton (#141): its wrapper is display contents, so in the 12-column grid it sat in one 95 px cell; the whole row, as on Meteo.
 - `.al-plan__crea` regola: The Crea card keeps the board's 190 px height.
 - `.al-plan__crea > *` regola: Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900.
-- `.app-anno-ore` regola: Planner year bars (#141): hours and minutes in two lines in every column, each line narrower than the 24 px column at 390; one line, «19 min» was 27 px and touched «2 h 45».
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
 - `.app-corpo` regola: v76 frame body: the old sheet's `telaio` container, so its pages still narrow on a phone; on the desktop it lays the page in the column's gap, as the board does.
 - `.app-luna-ore` regola: Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38» not; one line everywhere, 9 px with no tracking is 37 px at most.
+- `.app-ora-x` regola: An hour under the Planner's night curve sits at its share of the width, given as --ora-x (the v139 sheet does it with --plan-left, not yet delivered here).
 - `.app-orizzonte` regola: The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles.
 - `.app-orizzonte__sagoma` regola: The horizon's shape over the sky, dark mode.
 - `.app-orizzonte__segno-minimo` regola: Legend swatch of the minimum altitude: a dashed line.

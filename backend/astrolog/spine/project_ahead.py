@@ -123,8 +123,8 @@ def shooting_of(bands: frozenset[MoonBand] | None) -> Shooting | None:
 
 
 def best_run(good: Sequence[bool]) -> tuple[int, int] | None:
-    """'Periodo migliore' (tavola CieloNotte 1033-1035): first and last month of the longest
-    run, the earlier on a tie. Every month or none: None, the words say it."""
+    """Best period (the Piano panel's good months, Planner v139): first and last month of the
+    longest run, the earlier on a tie. Every month or none: None, the words say it."""
     runs = _runs(good)
     if not runs:
         return None

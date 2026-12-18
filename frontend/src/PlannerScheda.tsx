@@ -5,6 +5,7 @@ import type { TonightOut as Notte } from "./api/tipi"
 import { gradi, numero, oraDelSito, oreOSenzaDurata, t } from "./i18n"
 import {
   asseDellaNotte,
+  buioSulGrafico,
   datiDelCatalogo,
   oreDellAsse,
   percorso,
@@ -43,9 +44,7 @@ export function PlannerScheda({
   // Not ready: the hours are being written, a missing highest is not "below the horizon"
   const sotto = oggetto.state === "ready" ? t("planner.card.below") : "\u2014"
   const { x } = asseDellaNotte(oggetto.track, W)
-  const buio = notte?.chart
-  const bx = buio?.dark_from ? x(buio.dark_from) : 0
-  const bw = buio?.dark_from && buio.dark_until ? x(buio.dark_until) - bx : 0
+  const { bx, bw } = buioSulGrafico(notte, x)
   const s = r.shot
   const finestra = oggetto.window
   return (

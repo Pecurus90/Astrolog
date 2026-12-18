@@ -120,15 +120,10 @@ body {
   justify-content: center;
 }
 
-/* Planner year bars (#141): hours and minutes in two lines in every column, each line narrower
-   than the 24 px column at 390; one line, «19 min» was 27 px and touched «2 h 45». */
-.app-anno-ore {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
-  min-height: 2.2em;
-  justify-content: flex-end;
+/* An hour under the Planner's night curve sits at its share of the width, given as --ora-x
+   (the v139 sheet does it with --plan-left, not yet delivered here). */
+.app-ora-x {
+  left: var(--ora-x);
 }
 
 /* Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38»
