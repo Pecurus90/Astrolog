@@ -12,6 +12,7 @@ from astrolog.db.connect import connect
 from astrolog.site_of import Site
 from astrolog.spine import night_frame, night_sky
 from astrolog.spine.night_setup import NightSetup
+from astrolog.vocab.filters import MoonBand
 from night_bench import M31, M42, fatte, progetto, riga, setup
 
 CASA = Site(1, "Casa", 45.5455, 11.5354, "Europe/Rome", None)
@@ -168,3 +169,70 @@ def test_the_transit_is_on_the_night(db):
     assert c.transit is not None
     assert c.transit.astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M") < "01:30"
     assert c.transit.astimezone(ZoneInfo("Europe/Rome")).hour in (0, 1)
+
+
+def _slot(panel, key, goal_s=None, done_s=0.0, *, passband="L", exposure_s=None, binning=None):
+    return {
+        "panel": panel,
+        "filter_key": key,
+        "filter_name": key.upper(),
+        "passband": passband,
+        "goal_s": goal_s,
+        "done_s": done_s,
+        "exposure_s": exposure_s,
+        "binning": binning,
+    }
+
+
+def test_a_row_carries_every_field_its_order_and_the_band_s_start_exposure(db):
+    prefs = config.read(db)
+    righe = night_sky._lines(
+        [
+            _slot(0, "ha", 3600.0, 600.0, passband="HA", exposure_s=300.0, binning=2),
+            _slot(0, "l", 7200.0, passband="L"),
+        ],
+        0,
+        1,
+        prefs,
+    )
+    margine = 1 + prefs.planner_margin_pct / 100
+    assert righe == (
+        night_sky.Line(
+            "l", "L", MoonBand.BROAD, float(prefs.planner_broad_s), 1, 7200.0, 0.0,
+            7200.0 * margine, 0,
+        ),
+        night_sky.Line(
+            "ha", "HA", MoonBand.NARROW, 300.0, 2, 3600.0, 600.0, 3000.0 * margine, 4,
+        ),
+    )  # fmt: skip
+
+
+def test_a_single_field_counts_frames_read_on_any_panel(db):
+    """Campo unico: le ore fatte di un filtro contano su ogni pannello dove sono state lette."""
+    slots = [_slot(0, "l", 7200.0, 600.0), _slot(1, "l", None, 300.0)]
+    (riga_l,) = night_sky._lines(slots, 0, 1, config.read(db))
+    assert riga_l.done_s == 900.0
+
+
+def test_a_mosaic_sharing_the_field_splits_its_goal_and_counts_each_panel_alone(db):
+    prefs = config.read(db)
+    slots = [_slot(0, "l", 7200.0), _slot(1, "l", None, 300.0), _slot(2, "l", None, 0.0)]
+    (riga_l,) = night_sky._lines(slots, 1, 2, prefs)
+    assert (riga_l.goal_s, riga_l.done_s) == (3600.0, 300.0)
+
+
+def test_star_rows_carry_name_band_exposure_binning_and_frames(db):
+    prefs = config.read(db)
+    _, key = setup(db)
+    p = progetto(db, key, M31)
+    riga(db, p, "ha", None, 20.0, ruolo="stars", binning=2)  # no goal: the frames of Impostazioni
+    riga(db, p, "l", 0.5, None, ruolo="stars")  # no exposure: the one of Impostazioni
+    riga(db, p, "z", 0.5, 10.0, ruolo="stars")  # a key Gear does not know: no name, broadband
+    stelle = night_sky._stars(db, prefs)[p]
+    tutte = prefs.planner_stars_frames * 20.0
+    ogni = float(prefs.planner_stars_s)
+    assert sorted(stelle, key=lambda x: x.filter_key) == [
+        night_sky.Line("ha", "Ha", MoonBand.NARROW, 20.0, 2, tutte, 0.0, tutte, 4),
+        night_sky.Line("l", "L", MoonBand.BROAD, ogni, 1, 1800.0, 0.0, 1800.0, 0),
+        night_sky.Line("z", None, MoonBand.BROAD, 10.0, 1, 1800.0, 0.0, 1800.0, 16),
+    ]
