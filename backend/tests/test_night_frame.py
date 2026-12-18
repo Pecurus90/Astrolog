@@ -74,6 +74,22 @@ def test_midnight_sun_has_no_night_and_says_when_dark_returns():
     assert f.dark_returns > "2026-06-21"
 
 
+def test_without_any_event_the_night_runs_edge_to_edge_of_its_window_in_the_site_s_zone():
+    """Tromso a fine dicembre: il Sole non sorge, niente tramonto ne' levata; fuso del sito."""
+    ns = NightSetup(
+        start_event=StartEvent.SUNSET,
+        start_offset_min=0,
+        end_event=EndEvent.SUNRISE,
+        end_offset_min=0,
+    )
+    f = night_frame.frame(TROMSO, "2026-12-21", ns)
+    assert (f.start.event, f.end.event) == (None, None)
+    assert f.start.at == f.window_start
+    assert f.end.at == f.window_start + dt.timedelta(hours=f.hours)
+    assert len(f.bands) > 2
+    assert f.bands[0].starts_at.utcoffset() == dt.timedelta(hours=1)  # Europe/Oslo, inverno
+
+
 def test_tonight_is_the_night_of_now_until_its_end():
     sera = dt.datetime(2026, 12, 12, 21, 0, tzinfo=ROMA)
     assert night_frame.night_of(CASA, sera, NightSetup()) == "2026-12-12"
