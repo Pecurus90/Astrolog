@@ -25,9 +25,16 @@ COLORE = re.compile(r'^(background|background-color|color|border(-left|-right|-t
 # Classi tenute anche se non usate (modificatori del design system pronti).
 TENUTE = {'al-pannello--in-basso', 'al-barra--spessa', 'al-tendina--rovescio', 'al-riquadro--etichetta'}
 
-R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.') + '/'
+# Le pagine sono in UTF-8 anche dove il sistema legge in un'altra codifica (Windows).
+def leggi(p):
+    with open(p, encoding='utf-8') as h: return h.read()
+
+# Valori che la tavola riceve da un aiuto comune di componenti/pronto.js, non dal suo codice.
+DAI_COMUNI = {'ALtelaio(': {'appSt'}}
+
+R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.').replace(os.sep, '/') + '/'
 pagine = [x for x in sys.argv[2:] if not x.startswith('--')] or PORTATE
-css = open(R + 'astrolog.css').read()
+css = leggi(R + 'astrolog.css')
 definite = set(re.findall(r'\.(al-[a-z0-9_-]+)', re.sub(r'/\*[\s\S]*?\*/', '', css)))
 err, vedi = [], []
 
@@ -40,7 +47,7 @@ def stringhe(js):
 
 for f in pagine:
     if not os.path.exists(R + f): err.append((f, 'pagina non trovata')); continue
-    t = open(R + f).read()
+    t = leggi(R + f)
     mk = (re.search(r'<x-dc>([\s\S]*?)</x-dc>', t) or re.search(r'()$', t)).group(1)
     js = (re.search(r'data-dc-script[^>]*>([\s\S]*?)</script>', t) or re.search(r'()$', t)).group(1)
     jsc = senza_commenti(js)
@@ -50,7 +57,7 @@ for f in pagine:
             if re.search(r"'\d+(?:\.\d+)?px'", m.group(0)): err.append((f, 'testo fuori scala nel codice: ' + m.group(0)[:60]))
     # 1 sintassi
     if js.strip():
-        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as q: q.write(js)
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as q: q.write(js)
         r = subprocess.run(['node', '--check', q.name], capture_output=True, text=True); os.unlink(q.name)
         if r.returncode: err.append((f, 'sintassi: ' + r.stderr.strip().splitlines()[-1][:120]))
     # 2 classi senza regola
@@ -87,12 +94,13 @@ for f in pagine:
     # 7 radici della tavola senza origine nel codice
     if js.strip():
         anelli = set(re.findall(r'<sc-for[^>]*\bas="([\w$]+)"', mk))
+        anelli |= set().union(*[v for k, v in DAI_COMUNI.items() if k in jsc])
         for r0 in sorted(set(re.findall(r'\{\{\s*([A-Za-z_$][\w$]*)', mk)) - anelli):
             if r0 in ('true', 'false', 'null'): continue
             if not re.search(r'(?<![\w.$])' + r0 + r'(?![\w$])', jsc): err.append((f, 'nella tavola ma non nel codice: ' + r0))
 
 # 8 classi morte nel foglio (su tutte le pagine e i js)
-tutto = ''.join(open(x).read() for x in glob.glob(R + '**/*.html', recursive=True) + glob.glob(R + 'componenti/*.js'))
+tutto = ''.join(leggi(x) for x in glob.glob(R + '**/*.html', recursive=True) + glob.glob(R + 'componenti/*.js'))
 prefissi = set(re.findall(r"(al-[a-z0-9_-]*?[-_])['\"`]\s*\+", tutto)) | set(re.findall(r"(al-[a-z0-9_-]*?[-_])(?:\$\{|\{\{)", tutto))
 prefissi = {p for p in prefissi if p.count('-') >= 2 or '__' in p}
 for c in sorted(definite - TENUTE):
@@ -121,7 +129,7 @@ if css.count('{') != css.count('}'): err.append(('astrolog.css', 'graffe non par
 SOGLIA_PROPRIE = 45
 VETRINA = {'Sistema.dc.html'}  # la vetrina del design system: le sue classi mostrano i pezzi
 riuso = []
-file_tutti = {x: open(x).read() for x in glob.glob(R + '**/*.dc.html', recursive=True)}
+file_tutti = {x.replace(os.sep, '/'): leggi(x) for x in glob.glob(R + '**/*.dc.html', recursive=True)}
 def usate_in(testo):
     s = set()
     for v in re.findall(r'class="([^"]*)"', testo) + re.findall(r'classe="([^"{]*)"', testo):
@@ -133,6 +141,19 @@ for f in pagine:
     if f.startswith('componenti/') or R + f not in uso: continue
     altre = set().union(*[u for x, u in uso.items() if x != R + f])
     proprie[f] = sorted(c for c in uso[R + f] - altre if c in definite)
+# Solo le classi di aspetto contano per il RIUSO: una classe che mette soltanto posizione e misure
+# (proprieta' sotto) e' impaginazione della pagina e puo' restare. Le --variabili non contano.
+POSIZIONE = re.compile(r'^(display|position|inset|top|right|bottom|left|z-index|(min-|max-)?(width|height)|aspect-ratio'
+                       r'|margin(-\w+)*|padding(-\w+)*|(row-|column-)?gap|flex(-\w+)*|grid(-\w+)*|order'
+                       r'|(align|justify|place)-\w+|overflow(-\w+)?|box-sizing)$')
+props_di = {}
+for sel, corpo in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*[\s\S]*?\*/', '', css)):
+    props = {d.split(':', 1)[0].strip() for d in corpo.split(';') if ':' in d}
+    for c in set(re.findall(r'\.(al-[a-z0-9_-]+)', sel)):
+        props_di.setdefault(c, set()).update(p for p in props if not p.startswith('--'))
+def di_aspetto(c):
+    return any(not POSIZIONE.match(p) for p in props_di.get(c, ()))
+proprie = {f: [c for c in cl if di_aspetto(c)] for f, cl in proprie.items()}
 for f, cl in sorted(proprie.items(), key=lambda x: -len(x[1])):
     if f in VETRINA: continue
     if len(cl) > SOGLIA_PROPRIE: riuso.append((f, '%d classi solo sue (soglia %d): cerca i componenti da riusare' % (len(cl), SOGLIA_PROPRIE)))
