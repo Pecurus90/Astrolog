@@ -274,6 +274,15 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 - **Flat**: nel piano solo si'/no, **per setup**, «Flat a fine notte: Si' / No» nella stessa carta
   (Marco 12/12); con Si' la chiusura conta «Flat per filtro» per ogni filtro della notte. Numero e
   modo dal profilo di N.I.N.A. (ADR-001 del plugin).
+- **Flat al cielo all'alba** (passo 44.4.5, Marco 18/12): con Flat si' e senza pannello nel profilo
+  di N.I.N.A. (lo dice il plugin in `nina.pannello`, AstroLog tiene l'ultimo per setup; mai detto:
+  senza pannello). Un campo nella sezione «Piano della notte» del setup, «Sole per i flat al cielo»
+  (gradi, da -20 a meno di 0; vuoto: -10, i flat del mattino di GOTO, arXiv 2003.06317 par. 4.3.4).
+  La notte finisce non oltre il Sole a quell'altezza («Fine anticipata»); i flat vanno da li' alla
+  levata, puntati a 80° opposti al Sole (pyobs, arXiv 2203.12642 par. 5.3.2, da Chromey e
+  Hasselbacher 1996), filtri della notte larghi prima e stretti dopo, quanti ne stanno a «Flat per
+  filtro» minuti l'uno (almeno uno); con i flat al cielo la chiusura non li conta. Suggerimento
+  all'utente per «Flat per filtro»: numero x (posa + 3 s) + fino a un minuto di ricerca.
 - **Temperatura della camera, per stagione** (Marco 18/12, passo 44.4.4: «a me della temperatura
   esterna non frega niente»): quattro campi °C nella sezione «Piano della notte» del setup,
   «Inverno» · «Primavera» · «Estate» · «Autunno», vuoti di partenza (vuoto: quella del profilo di

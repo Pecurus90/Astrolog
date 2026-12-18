@@ -10,7 +10,7 @@ from enum import StrEnum
 from ..clock import iso_z, now_iso, parse_iso
 from ..db import config
 from ..site_of import Site
-from . import night_compose, night_frame, night_light, night_setup, night_sky
+from . import night_compose, night_flats, night_frame, night_light, night_setup, night_sky
 from .night_compose import Block
 from .night_sky import STEP_MIN, Candidate, NightSky
 
@@ -107,7 +107,9 @@ class Night:
 def night(conn: sqlite3.Connection, rig_key: str, site: Site, day: str) -> Night:
     """The night's sky with its forecast, and the setup's candidates in the proposals' order."""
     ns = night_setup.read(conn, rig_key)
-    sky = night_sky.night_sky(site, night_frame.frame(site, day, ns))
+    panel = night_setup.read_panel(conn, rig_key)
+    flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg)
+    sky = night_sky.night_sky(site, night_frame.frame(site, day, ns, flats_deg))
     sky = replace(sky, weather=night_light.read(conn, site, day, sky.instants))
     cands = night_compose.ordered(night_sky.candidates(conn, sky, site, rig_key), sky)
     rules = night_compose.Rules.of(ns, config.read(conn))

@@ -3646,3 +3646,92 @@ backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_p
 backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Card: diversa perche' vicina solo nelle parole: Card e' la scheda di un frame, nessun campo in comune
 backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Conditions: diversa perche' vicina solo nelle parole: Conditions e' il meteo all'acquisizione, nessun campo in comune
 backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' vicina solo nelle parole: InstrumentCard e' la scheda di un pezzo, nessun campo in comune
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' NinaProfile e' cio' che il plugin chiede, PluginCamera il raffreddamento che il piano risponde
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' NinaProfile porta il pannello sul filo, write_panel lo scrive nel database
+backend/astrolog/api/models_night_plan.py PluginFlatRow -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una serie di flat non ha posa ne' pose per giro: le da' il profilo di N.I.N.A.
+backend/astrolog/api/models_night_plan.py PluginFlatRow -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan e' il piano intero, PluginFlatRow una voce della sua serie di flat
+backend/astrolog/api/models_night_plan.py PluginFlatRow -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' _plugin_row compone una riga di fascia con posa e pose, PluginFlatRow e' la forma di una voce di flat
+backend/astrolog/api/models_night_plan.py PluginFlatRow -> backend/astrolog/spine/night_answer.py _flat_sky: diversa perche' _flat_sky compone il campo, PluginFlatRow e' la forma di una sua voce
+backend/astrolog/api/models_night_plan.py PluginFlatRow -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' PluginFlatSky e' il campo intero, PluginFlatRow una voce della sua serie
+backend/astrolog/api/models_night_plan.py PluginFlatSky -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan e' il piano intero che contiene PluginFlatSky
+backend/astrolog/api/models_night_plan.py PluginFlatSky -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' PluginRow e' una riga di fascia, nessun campo in comune
+backend/astrolog/api/models_night_plan.py PluginFlatSky -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' PluginBlock e' un oggetto della notte, nessun campo in comune
+backend/astrolog/api/models_night_plan.py PluginFlatSky -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' SkyFlats e' il calcolo della notte con istanti e motivo, PluginFlatSky la forma sul filo con altezza e serie
+backend/astrolog/api/models_night_plan.py PluginFlatSky -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' PluginFlatRow e' una voce della serie di PluginFlatSky
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' PluginFlatSky e' un campo di PluginPlan
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' PluginRow e' una riga di fascia dentro PluginPlan
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' PluginFlatRow e' una voce di flat dentro PluginPlan
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' la rotta chiama write_panel col pannello della richiesta
+backend/astrolog/ephemeris/sun.py night_bands -> backend/astrolog/ephemeris/sun.py bands_of: diversa perche' night_bands campiona il Sole e chiama bands_of, che parte da campioni gia' presi
+backend/astrolog/ephemeris/sun.py night_bands -> backend/astrolog/ephemeris/sun.py sky_bands: diversa perche' sky_bands legge le fasce in UTC, night_bands campiona e le riporta nel fuso
+backend/astrolog/ephemeris/sun.py night_bands -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' _night calcola oggetti, Sole e Luna di un catalogo, non le fasce del Sole
+backend/astrolog/ephemeris/sun.py night_bands -> backend/astrolog/spine/project_sky.py Nights.of: diversa perche' Nights.of mette in cache finestra, fasce e Luna di un progetto chiamando night_bands
+backend/astrolog/ephemeris/sun.py night_bands -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame tiene i campioni per i flat e chiama bands_of, non night_bands
+backend/astrolog/ephemeris/sun.py bands_of -> backend/astrolog/ephemeris/sun.py night_bands: diversa perche' night_bands campiona e chiama bands_of
+backend/astrolog/ephemeris/sun.py bands_of -> backend/astrolog/weather/events.py _span: diversa perche' _span prende tramonto e levata dalle fasce gia' fatte
+backend/astrolog/ephemeris/sun.py bands_of -> backend/astrolog/spine/night_sky.py _band_at: diversa perche' _band_at cerca la fascia di un istante fra quelle gia' fatte
+backend/astrolog/ephemeris/sun.py bands_of -> backend/astrolog/ephemeris/sun.py sky_bands: diversa perche' bands_of chiama sky_bands e riporta le fasce nel fuso chiesto
+backend/astrolog/ephemeris/sun.py bands_of -> backend/astrolog/ephemeris/sun.py sun_events: diversa perche' sun_events legge gli eventi dai bordi delle fasce che bands_of da'
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' PluginFlatRow e' la forma di una voce, _flat_sky la compone
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' PluginFlatSky e' la forma del campo, _flat_sky lo compone
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' _plugin_row fa una riga di fascia con posa e pose, _flat_sky la serie dei flat senza
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings scrive gli avvisi, _flat_sky il campo
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_view.py _row: diversa perche' _row e' una riga di fascia per la pagina
+backend/astrolog/spine/night_answer.py _degrees -> backend/astrolog/db/config.py _fraction: diversa perche' _fraction scrive una frazione di Luna per ING, _degrees gradi in un avviso
+backend/astrolog/spine/night_answer.py _degrees -> frontend/src/FramePerFrameDati.ts n1: diversa perche' n1 formatta numeri a schermo nel frontend; gli avvisi del plugin sono frasi pronte del backend
+backend/astrolog/spine/night_answer.py _degrees -> backend/astrolog/spine/objects.py together: diversa perche' together unisce nomi di oggetti, nessun numero
+backend/astrolog/spine/night_answer.py _degrees -> frontend/src/PlannerDati.ts letto: diversa perche' letto legge un numero scritto dall'utente, _degrees lo scrive
+backend/astrolog/spine/night_answer.py _degrees -> frontend/src/PlannerDati.ts decimale: diversa perche' decimale formatta a schermo nel frontend; gli avvisi del plugin sono frasi pronte del backend
+backend/astrolog/spine/night_answer.py _flat_warnings -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' SkyFlats e' il dato, _flat_warnings le frasi
+backend/astrolog/spine/night_answer.py _flat_warnings -> backend/astrolog/spine/night_block.py totals: diversa perche' totals conta i secondi della notte, nessun avviso
+backend/astrolog/spine/night_answer.py _flat_warnings -> backend/astrolog/spine/night_flats.py FlatMiss: diversa perche' FlatMiss e' il motivo, _flat_warnings la frase che lo dice
+backend/astrolog/spine/night_answer.py _flat_warnings -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame calcola il taglio, _flat_warnings lo dice
+backend/astrolog/spine/night_answer.py _flat_warnings -> backend/astrolog/spine/night_flats.py rise: diversa perche' rise trova l'istante o il motivo, _flat_warnings scrive la frase
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame fa la notte, totals ne conta le parti
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings scrive avvisi, totals conta secondi
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' sky_flats trova la finestra dei flat, totals legge solo se c'e'
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' SkyFlats e' un campo di NightFrame
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' frame chiama sky_flats e taglia la fine con il suo inizio
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' SkyFlats e' cio' che frame tiene della finestra dei flat
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_block.py totals: diversa perche' totals conta le parti della notte che frame fa
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg sceglie l'altezza dal setup, frame la riceve gia' scelta
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' una legge e l'altra scrive la stessa riga
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/spine/project_frames.py _panel: diversa perche' _panel e' il pannello di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg usa il pannello letto da read_panel
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' goal_rows e' dei pannelli di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/spine/mosaic.py _alive: diversa perche' _alive e' dei pannelli di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/spine/night_setup.py read_panel: diversa perche' una scrive e l'altra legge la stessa riga
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/spine/project_frames.py _panel: diversa perche' _panel e' il pannello di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' of_panels pesa i pannelli di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' goal_rows e' dei pannelli di un mosaico, non il pannello flat
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg legge il pannello, write_panel lo scrive
+backend/astrolog/spine/night_flats.py FlatMiss -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' FlatMiss e' il motivo, _flat_warnings la frase che lo dice
+backend/astrolog/spine/night_flats.py FlatMiss -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' FlatMiss e' un campo di SkyFlats
+backend/astrolog/spine/night_flats.py FlatMiss -> backend/astrolog/spine/night_flats.py rise: diversa perche' rise restituisce un FlatMiss quando non c'e' l'istante
+backend/astrolog/spine/night_flats.py FlatMiss -> frontend/src/Bottone.tsx Portato: diversa perche' vicina solo nelle parole: Portato e' un componente del frontend
+backend/astrolog/spine/night_flats.py FlatMiss -> backend/astrolog/weather/verdict.py window: diversa perche' window e' la finestra del meteo, nessun motivo dei flat
+backend/astrolog/spine/night_flats.py SkyFlats -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' sky_flats calcola, SkyFlats e' il risultato
+backend/astrolog/spine/night_flats.py SkyFlats -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg sceglie l'altezza, SkyFlats tiene la finestra
+backend/astrolog/spine/night_flats.py SkyFlats -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings scrive le frasi da SkyFlats
+backend/astrolog/spine/night_flats.py SkyFlats -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame mette SkyFlats nella notte
+backend/astrolog/spine/night_flats.py SkyFlats -> backend/astrolog/spine/night_frame.py NightFrame: diversa perche' SkyFlats e' un campo di NightFrame
+backend/astrolog/spine/night_flats.py sun_deg -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' sun_deg sceglie l'altezza, SkyFlats tiene la finestra
+backend/astrolog/spine/night_flats.py sun_deg -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' sky_flats riceve l'altezza che sun_deg sceglie
+backend/astrolog/spine/night_flats.py sun_deg -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame riceve l'altezza che sun_deg sceglie
+backend/astrolog/spine/night_flats.py sun_deg -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' write_panel scrive il pannello che sun_deg legge
+backend/astrolog/spine/night_flats.py sun_deg -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings scrive le frasi, sun_deg sceglie l'altezza
+backend/astrolog/spine/night_flats.py rise -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings dice il motivo che rise trova
+backend/astrolog/spine/night_flats.py rise -> backend/astrolog/spine/night_flats.py FlatMiss: diversa perche' FlatMiss e' il motivo che rise restituisce
+backend/astrolog/spine/night_flats.py rise -> backend/astrolog/ephemeris/moon.py _track: diversa perche' _track cerca sorgere e tramonto della Luna, rise l'ultima salita del Sole a un'altezza data
+backend/astrolog/spine/night_flats.py rise -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' SkyFlats tiene cio' che rise trova
+backend/astrolog/spine/night_flats.py rise -> backend/astrolog/ephemeris/planets.py within: diversa perche' within e' la visibilita' di un pianeta, rise l'ultima salita del Sole
+backend/astrolog/spine/night_flats.py sky_flats -> backend/astrolog/spine/night_flats.py SkyFlats: diversa perche' sky_flats calcola, SkyFlats e' il risultato
+backend/astrolog/spine/night_flats.py sky_flats -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame chiama sky_flats
+backend/astrolog/spine/night_flats.py sky_flats -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sky_flats riceve l'altezza che sun_deg sceglie
+backend/astrolog/spine/night_flats.py sky_flats -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' _flat_warnings scrive le frasi dal risultato di sky_flats
+backend/astrolog/spine/night_flats.py sky_flats -> backend/astrolog/spine/night_block.py totals: diversa perche' totals legge solo se la finestra c'e'
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/spine/night_setup.py read_panel: diversa perche' read_panel legge dal database il pannello che NinaProfile porta sul filo
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg decide i flat al cielo dal pannello, NinaProfile e' la forma della richiesta
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_plan.py live: diversa perche' live sceglie i blocchi salvati che restano, plugin compone il piano
+backend/astrolog/spine/night_setup.py read_panel -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' read_panel legge dal database il pannello che NinaProfile porta sul filo
+backend/astrolog/spine/night_setup.py write_panel -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' write_panel scrive nel database il pannello che NinaProfile porta sul filo

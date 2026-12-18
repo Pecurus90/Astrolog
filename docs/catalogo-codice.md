@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 177, tipi 399, regole 5501).
+Voci: 12329 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -273,7 +273,7 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `MoonBandSpan` classe: A Moon band's seconds it may shoot tonight, from and to.
 - `NightSetupIn` classe: A setup's night, written whole: a field not sent is cleared. Null: not written.
 - `NightSetupOut` classe: The setup's night as written.
-- `NinaProfile` classe: What N.I.N.A.'s profile says: where it is and which filters the wheel holds.
+- `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
 - `PageAsk` classe: The page's ask: which plan, which action, and what the action needs.
 - `PagePlan` classe: The whole plan for the page.
 - `PlannableSetup` classe: One setup of the dropdown: id to send back as `setup_id`, name, the line under it.
@@ -283,6 +283,8 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `PluginBlock` classe: A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order.
 - `PluginCamera` classe: The night's cooling; a null field is the N.I.N.A. profile's.
 - `PluginEdge` classe: One end of the night: UTC instant, event used (null: the window's edge), offset.
+- `PluginFlatRow` classe: One sky flat series: `filtro` absent on a setup without a wheel.
+- `PluginFlatSky` classe: Dawn sky flats (par. 6): the Sun altitude they start at, where to point, broad first.
 - `PluginNight` classe: Start and end, null for a night without dark; camera always sent, null: it does not cool.
 - `PluginPlan` classe: The plan the plugin reads (par. 6): instants with their offset, ready Italian warnings.
 - `PluginRow` classe: A row of a band: `filtro` absent on a setup without a wheel.
@@ -295,6 +297,7 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `Why` classe: A reason of the block's hour; the page words it.
 - `_COLDEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
+- `_SUN_LOWEST_DEG` costante: Lowest Sun for dawn sky flats: the plugin's range (its SkyFlatsReader.cs).
 - `_TIME` costante: Minutes and seconds are never negative; a written 0 says "this setup has no such step".
 - `_WARMEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_WIRE` costante: The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
@@ -1474,6 +1477,7 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `_crossings` funzione: Every threshold crossed between two samples, in crossing order: a coarse step can jump a whole band, and a rule that holds only on a fine grid is not a rule.
 - `altitudes` funzione: The Sun's altitude from the site at each instant, degrees.
 - `at_least` funzione: A sky at least as dark as `darkest_from`: the same test `sky_spans` cuts with.
+- `bands_of` funzione: The bands of a sampled Sun, in `zone`: who keeps the samples pays the Sun once.
 - `chart_window` funzione: From half before the sunset's hour to half after the sunrise's nearest hour: whole hours sit mid-column (board v37), so both stay inside. Without a sunset or a sunrise, the whole window.
 - `dark_returns` funzione: The first night from `night` on with astronomical dark: the Sun's lowest point is near solar midnight, sampled around it. None if it never comes within a year.
 - `night_bands` funzione: The bands of a whole night, back in the zone they were asked in.
@@ -4213,9 +4217,12 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
+- `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
+- `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
+- `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
@@ -4325,6 +4332,16 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `distance` funzione: Light years whole, or millions with a decimal up to ten million.
 - `rigs_with` funzione: The rig as the Gear page reads it, with what it took: rows of `rig_id`, `counts.AGGREGATE` and `counts.UNTIMED`, in the order to show.
 
+## backend/astrolog/spine/night_flats.py
+
+- `ALTITUDE_DEG` costante: Pointing altitude, opposite the Sun: the flattest twilight sky.
+- `FlatMiss` classe: Why tonight has no sky flats: the Sun never goes below the altitude, never rises above it, or reaches it before the night starts.
+- `SUN_DEG` costante: Sun altitude the dawn flats start at, when the setup writes none.
+- `SkyFlats` classe: Tonight's sky flats: the setup's Sun altitude, from when to when, where; or why none.
+- `rise` funzione: The LAST rise through `deg` (dawn: a dark split far from solar noon rises twice), or why there is none.
+- `sky_flats` funzione: Tonight's sky flats at `where` (lat, lon): pointed opposite the Sun as they start.
+- `sun_deg` funzione: The Sun altitude of tonight's sky flats; None: no sky flats (flats off, or the profile has a panel). An unknown panel is none: the plugin decides from its profile anyway.
+
 ## backend/astrolog/spine/night_frame.py
 
 - `DEFAULT_END` costante: morning twin of `DEFAULT_START`
@@ -4334,7 +4351,7 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `_EVENING` costante: Each event's `sun.SunEvents` field, darkest first: the order the descent goes in.
 - `_MORNING` costante: Each morning event's `sun.SunEvents` field, darkest first.
 - `_edge` funzione: The asked event or the next lighter one that exists; none (polar night): the window's edge, never a night without an end.
-- `frame` funzione: The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup.
+- `frame` funzione: The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup; with `flats_deg` the end comes no later than the Sun there (sky flats, `night_flats`).
 - `night_of` funzione: The night in progress, or the next one once its end has passed.
 
 ## backend/astrolog/spine/night_light.py
@@ -4436,14 +4453,18 @@ Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 17
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
+- `_READ_PANEL` costante: The profile's last word on a flat panel (par. 5: AstroLog keeps the profile's values per setup).
 - `_RIG_CAMERA` costante: A setup's camera.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
+- `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it.
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
+- `read_panel` funzione: Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet.
 - `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota": the plugin shows it.
 - `write` funzione: Whole: a field not sent is cleared. ValueError for an event without its offset.
+- `write_panel` funzione: What the plugin's ask says of the profile's flat panel, kept for the asks that do not.
 
 ## backend/astrolog/spine/night_sky.py
 

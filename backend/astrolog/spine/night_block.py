@@ -267,7 +267,8 @@ def totals(
         overlap_s((x.starts_at, x.ends_at), lo, hi) for x in f.bands if x.kind.value == "dark"
     )
     planned = sum((b.end - b.start).total_seconds() for b in blocks)
-    flats = (ns.flat_min or 0.0) * filters_used if flat else 0.0
+    sky_flats = f.flats is not None and f.flats.start is not None  # after the end, not inside
+    flats = (ns.flat_min or 0.0) * filters_used if flat and not sky_flats else 0.0
     over = (t.start_min + t.change_min * len(blocks) + t.close_min + flats) * 60
     free = (hi - lo).total_seconds() - planned - over
     return Totals(round(dark), round(planned), round(over), max(0, round(free)), flat)

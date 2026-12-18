@@ -46,6 +46,7 @@ class Line:
     goal_s: float
     done_s: float
     to_shoot_s: float  # (goal - done) x (1 + margin) - provisional, never below zero
+    shown: int = 0  # place in every list of filters (`DISPLAY_ORDER`)
 
 
 @dataclass(frozen=True)
@@ -220,10 +221,10 @@ def _lines(
                 s["goal_s"],
                 made,
                 max(0.0, (s["goal_s"] - made) * margin),
+                _shown(s["passband"]),
             )
         )
-    order = {s["filter_key"]: _shown(s["passband"]) for s in own}
-    return tuple(sorted(out, key=lambda ln: (order[ln.filter_key], ln.filter_key)))
+    return tuple(sorted(out, key=lambda ln: (ln.shown, ln.filter_key)))
 
 
 def _shown(passband: str | None) -> int:
@@ -249,7 +250,7 @@ def _stars(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, tup
         each_s = exposure or prefs.planner_stars_s
         total = goal or prefs.planner_stars_frames * each_s
         out.setdefault(pid, []).append(
-            Line(key, name, band, each_s, binning or 1, total, 0.0, total)
+            Line(key, name, band, each_s, binning or 1, total, 0.0, total, _shown(passband))
         )
     return {p: tuple(v) for p, v in out.items()}
 

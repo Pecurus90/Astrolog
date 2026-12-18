@@ -1819,8 +1819,17 @@ CREATE TABLE rig_night (
   spring_temp_c    REAL CHECK (spring_temp_c BETWEEN -50 AND 30),
   summer_temp_c    REAL CHECK (summer_temp_c BETWEEN -50 AND 30),
   autumn_temp_c    REAL CHECK (autumn_temp_c BETWEEN -50 AND 30),
+  -- Sole dei flat al cielo all'alba (notte-col-plugin.md par. 6); NULL: -10 (`night_flats`)
+  sky_flat_sun_deg REAL CHECK (sky_flat_sun_deg >= -20 AND sky_flat_sun_deg < 0),
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
+) STRICT;
+
+-- DICHIARATO. Dal plugin: gli ultimi valori del profilo di N.I.N.A. per setup (notte-col-plugin.md
+-- par. 5), mandati in `nina` a ogni richiesta. NULL: nessuna richiesta lo ha detto.
+CREATE TABLE rig_profile (
+  rig_key    TEXT PRIMARY KEY CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  flat_panel INTEGER CHECK (flat_panel IN (0, 1))     -- pannello flat nel profilo
 ) STRICT;
 
 -- DICHIARATO. Il piano di una notte per setup e sito (notte-col-plugin.md par. 1, 5): i blocchi

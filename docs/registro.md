@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 519; senza fonte: 0.
-Fonti: C norma: 236; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 524; senza fonte: 0.
+Fonti: C norma: 238; U usanza: 11; D metodo: 54; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -57,6 +57,9 @@ Fonti: C norma: 236; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; 
 |---|---|---|
 | _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
 | (_COLDEST_C, _WARMEST_C) | `-50, 30` | C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient |
+| _SUN_LOWEST_DEG | `-20` | D notte-col-plugin.md par. 6: -20 <= sole_deg < 0 |
+| PluginFlatSky.altitude_deg | `Field(gt=0, le=90, alias="altezza_deg")` | D notte-col-plugin.md par. 6 |
+| PluginFlatSky.azimuth_deg | `Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")` | D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360 |
 
 ### api/models_planner.py
 
@@ -1051,6 +1054,13 @@ Fonti: C norma: 236; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; 
 |---|---|---|
 | MILLION | `1_000_000` | D tavola v76, Riepilogo:130 |
 | WHOLE_MILLIONS | `10_000_000` | D tavola v76, Riepilogo:130 |
+
+### spine/night_flats.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SUN_DEG | `-10.0` | C GOTO, Dyer et al. 2020, arXiv 2003.06317 par. 4.3.4: morning flats once the Sun reaches -10 |
+| ALTITUDE_DEG | `80.0` | C pyobs, Husser et al. 2022, arXiv 2203.12642 par. 5.3.2, after Chromey & Hasselbacher 1996 |
 
 ### spine/night_moons.py
 

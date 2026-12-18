@@ -2,11 +2,12 @@
 descending to a lighter event when the night lacks it; no dark, no plan."""
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..clock import night_date, night_window
-from ..ephemeris import sun
+from ..ephemeris import bodies, sun
 from ..site_of import Site
+from .night_flats import SkyFlats, sky_flats
 from .night_setup import EndEvent, NightSetup, StartEvent
 
 # Unwritten: the end of civil twilight to its start in the morning. Nautical is the lightest sky
@@ -38,6 +39,7 @@ class Edge:
     event_at: dt.datetime
     at: dt.datetime
     offset_min: int
+    flat_cut: bool = False  # the end moved up to the sky flats' start
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,12 +54,16 @@ class NightFrame:
     start: Edge | None
     end: Edge | None
     dark_returns: str | None
+    flats: SkyFlats | None = None  # None: the setup takes no sky flats
 
 
-def frame(site: Site, day: str, ns: NightSetup) -> NightFrame:
-    """The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup."""
+def frame(site: Site, day: str, ns: NightSetup, flats_deg: float | None = None) -> NightFrame:
+    """The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup; with
+    `flats_deg` the end comes no later than the Sun there (sky flats, `night_flats`)."""
     window_start, hours = night_window(day, site.timezone)
-    bands = tuple(sun.night_bands(window_start, site.latitude, site.longitude, hours=hours))
+    where = (site.latitude, site.longitude)
+    instants, alts = bodies.sampled_night("sun", window_start, *where, hours)
+    bands = tuple(sun.bands_of(instants, alts, window_start.tzinfo))
     if all(b.kind == sun.Sky.DAY for b in bands):
         returns = sun.dark_returns(day, site.latitude, site.longitude)
         return NightFrame(day, window_start, hours, bands, None, None, returns)
@@ -66,7 +72,13 @@ def frame(site: Site, day: str, ns: NightSetup) -> NightFrame:
         events, _EVENING, ns.start_event or DEFAULT_START, ns.start_offset_min, bands[0].starts_at
     )
     end = _edge(events, _MORNING, ns.end_event or DEFAULT_END, ns.end_offset_min, bands[-1].ends_at)
-    return NightFrame(day, window_start, hours, bands, start, end, None)
+    if flats_deg is None:
+        return NightFrame(day, window_start, hours, bands, start, end, None)
+    sunrise = events.sunrise or bands[-1].ends_at
+    flats = sky_flats(instants, alts, flats_deg, start.at, sunrise, where)
+    if flats.start is not None and flats.start < end.at:
+        end = replace(end, at=flats.start, flat_cut=True)
+    return NightFrame(day, window_start, hours, bands, start, end, None, flats)
 
 
 def _edge(

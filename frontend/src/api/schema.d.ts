@@ -3821,6 +3821,11 @@ export interface components {
             offset_min: number;
             /** At */
             at: string;
+            /**
+             * Flat Cut
+             * @description The end moved up to the dawn sky flats.
+             */
+            flat_cut: boolean;
         };
         /**
          * ExpressionCheckOut
@@ -6596,6 +6601,11 @@ export interface components {
              * @description Temperatura della camera, settembre-novembre (sud: marzo-maggio).
              */
             autumn_temp_c?: number | null;
+            /**
+             * Sky Flat Sun Deg
+             * @description Sole dei flat al cielo all'alba, gradi; null: -10.
+             */
+            sky_flat_sun_deg?: number | null;
         };
         /**
          * NightSetupOut
@@ -6689,6 +6699,11 @@ export interface components {
              * @description Temperatura della camera, settembre-novembre (sud: marzo-maggio).
              */
             autumn_temp_c?: number | null;
+            /**
+             * Sky Flat Sun Deg
+             * @description Sole dei flat al cielo all'alba, gradi; null: -10.
+             */
+            sky_flat_sun_deg?: number | null;
             /** Rig Id */
             rig_id: number;
         };
@@ -6781,7 +6796,7 @@ export interface components {
         };
         /**
          * NinaProfile
-         * @description What N.I.N.A.'s profile says: where it is and which filters the wheel holds.
+         * @description What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
          */
         NinaProfile: {
             /** Lat */
@@ -6790,6 +6805,11 @@ export interface components {
             lon?: number | null;
             /** Filtri */
             filtri?: string[] | null;
+            /**
+             * Pannello
+             * @description Flat panel in the profile; null: the last one.
+             */
+            pannello?: boolean | null;
         };
         /**
          * NoFilter
@@ -8029,6 +8049,33 @@ export interface components {
             scarto_min: number;
         };
         /**
+         * PluginFlatRow
+         * @description One sky flat series: `filtro` absent on a setup without a wheel.
+         */
+        PluginFlatRow: {
+            /** Filtro */
+            filtro?: string | null;
+            /** Binning */
+            binning: number;
+        };
+        /**
+         * PluginFlatSky
+         * @description Dawn sky flats (par. 6): the Sun altitude they start at, where to point, broad first.
+         */
+        PluginFlatSky: {
+            /** Sole Deg */
+            sole_deg: number;
+            /** Altezza Deg */
+            altezza_deg: number;
+            /**
+             * Azimut Deg
+             * @description East of north.
+             */
+            azimut_deg: number;
+            /** Serie */
+            serie: components["schemas"]["PluginFlatRow"][];
+        };
+        /**
          * PluginNight
          * @description Start and end, null for a night without dark; camera always sent, null: it does not cool.
          */
@@ -8050,6 +8097,8 @@ export interface components {
              * @description 'Flat a fine notte' of the setup.
              */
             flat: boolean;
+            /** @description Null: no sky flats. */
+            flat_cielo: components["schemas"]["PluginFlatSky"] | null;
             /** Avvisi */
             avvisi: string[];
         };

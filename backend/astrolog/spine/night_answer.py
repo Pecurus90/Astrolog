@@ -7,7 +7,8 @@ from collections.abc import Sequence
 from dataclasses import asdict
 
 from ..clock import iso_z
-from . import night_block
+from ..vocab.filters import MoonBand
+from . import night_block, night_flats
 from .night_frame import Edge
 from .night_plan import Night, Saved
 from .night_sky import Line
@@ -35,6 +36,7 @@ def _edge(n: Night, edge: Edge | None, slid: dt.datetime | None) -> dict | None:
         "event": None if edge.event is None else edge.event.value,
         "offset_min": edge.offset_min,
         "at": at(n, slid or edge.at),
+        "flat_cut": edge.flat_cut,
     }
 
 
@@ -121,7 +123,12 @@ def plugin(  # noqa: PLR0913
     change = dt.timedelta(minutes=n.timing.change_min)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
     filters = profile_filters if has_wheel else None
-    warnings = [*notes, *_warnings(n, blocks, dropped, filters), *_star_warnings(n, blocks)]
+    warnings = [
+        *notes,
+        *_warnings(n, blocks, dropped, filters),
+        *_star_warnings(n, blocks),
+        *(_flat_warnings(n) if blocks else []),  # nothing shot: no flats to speak of
+    ]
     start = _first_shot(n, blocks)
     return {
         "notte": {
@@ -131,8 +138,61 @@ def plugin(  # noqa: PLR0913
         },
         "blocchi": out_blocks,
         "flat": bool(n.setup.flat_on),
+        "flat_cielo": _flat_sky(n, blocks, has_wheel),
         "avvisi": warnings,
     }
+
+
+def _flat_sky(n: Night, blocks: Sequence[Planned], has_wheel: bool) -> dict | None:
+    """Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many
+    as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning."""
+    f = n.sky.frame.flats
+    if f is None or f.miss is not None or f.start is None or f.end is None:
+        return None
+    lines = sorted(
+        {ln for p in blocks for x in p.bands for ln, _ in x.rows},
+        key=lambda ln: (ln.band != MoonBand.BROAD, ln.shown, ln.binning, ln.filter_key),
+    )
+    series: list[dict] = []
+    for ln in lines:
+        entry = {"binning": ln.binning}
+        if has_wheel and ln.filter_key:
+            entry = {"filtro": ln.filter_name or ln.filter_key, **entry}
+        if entry not in series:
+            series.append(entry)
+    if not series:
+        return None
+    each = n.setup.flat_min
+    if each:
+        fit = int((f.end - f.start).total_seconds() // (each * 60))
+        series = series[: max(1, fit)]
+    return {
+        "sole_deg": f.sun_deg,
+        "altezza_deg": night_flats.ALTITUDE_DEG,
+        "azimut_deg": f.azimuth_deg,
+        "serie": series,
+    }
+
+
+def _degrees(x: float) -> str:
+    """-10, -7,5: the Italian decimal comma."""
+    return f"{x:g}°".replace(".", ",")  # glifo-ok: degree sign
+
+
+def _flat_warnings(n: Night) -> list[str]:
+    """The end moved up for the sky flats, or why there are none tonight."""
+    f, end = n.sky.frame.flats, n.sky.frame.end
+    if f is None or end is None:
+        return []
+    deg = _degrees(f.sun_deg)
+    if f.miss is None:
+        return [f"Fine anticipata: flat al cielo, Sole a {deg}."] if end.flat_cut else []
+    why = {
+        night_flats.FlatMiss.NEVER_BELOW: f"Sole mai sotto {deg}",
+        night_flats.FlatMiss.NEVER_ABOVE: f"Sole mai sopra {deg}",
+        night_flats.FlatMiss.BEFORE_START: f"Sole a {deg} prima dell'avvio",
+    }[f.miss]
+    return [f"Niente flat al cielo: {why}."]
 
 
 def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -> dict:

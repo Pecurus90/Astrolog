@@ -48,8 +48,15 @@ def night_bands(
 ) -> list[SkyBand]:
     """The bands of a whole night, back in the zone they were asked in."""
     instants, alts = bodies.sampled_night("sun", start, latitude, longitude, hours)
+    return bands_of(instants, alts, start.tzinfo)
+
+
+def bands_of(
+    instants: Sequence[dt.datetime], alts: Sequence[float], zone: dt.tzinfo | None
+) -> list[SkyBand]:
+    """The bands of a sampled Sun, in `zone`: who keeps the samples pays the Sun once."""
     return [
-        SkyBand(b.starts_at.astimezone(start.tzinfo), b.ends_at.astimezone(start.tzinfo), b.kind)
+        SkyBand(b.starts_at.astimezone(zone), b.ends_at.astimezone(zone), b.kind)
         for b in sky_bands(instants, alts)
     ]
 

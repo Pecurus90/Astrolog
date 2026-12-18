@@ -16,6 +16,8 @@ _OFFSET = Field(default=None, ge=-180, le=180)  # [D notte-col-plugin.md par. 5:
 # Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a
 # -5 frost; above +30 nothing cools. [C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient]
 _COLDEST_C, _WARMEST_C = -50, 30
+# Lowest Sun for dawn sky flats: the plugin's range (its SkyFlatsReader.cs).
+_SUN_LOWEST_DEG = -20  # [D notte-col-plugin.md par. 6: -20 <= sole_deg < 0]
 
 
 class NightSetupIn(BaseModel):
@@ -72,6 +74,12 @@ class NightSetupIn(BaseModel):
         le=_WARMEST_C,
         description="Temperatura della camera, settembre-novembre (sud: marzo-maggio).",
     )
+    sky_flat_sun_deg: float | None = Field(
+        default=None,
+        ge=_SUN_LOWEST_DEG,
+        lt=0,
+        description="Sole dei flat al cielo all'alba, gradi; null: -10.",
+    )
 
 
 class NightSetupOut(NightSetupIn):
@@ -98,12 +106,15 @@ class PlannableSetups(BaseModel):
 
 
 class NinaProfile(BaseModel):
-    """What N.I.N.A.'s profile says: where it is and which filters the wheel holds."""
+    """What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel."""
 
     model_config = _WIRE
     lat: float | None = None
     lon: float | None = None
     filters: list[str] | None = Field(default=None, alias="filtri")
+    panel: bool | None = Field(
+        default=None, alias="pannello", description="Flat panel in the profile; null: the last one."
+    )
 
 
 class PluginAsk(BaseModel):
@@ -168,6 +179,25 @@ class PluginCamera(BaseModel):
     warm_min: int | None = Field(ge=0, alias="riscaldamento_min")
 
 
+class PluginFlatRow(BaseModel):
+    """One sky flat series: `filtro` absent on a setup without a wheel."""
+
+    model_config = _WIRE
+    filter: str | None = Field(default=None, alias="filtro")
+    binning: int = Field(ge=1)
+
+
+class PluginFlatSky(BaseModel):
+    """Dawn sky flats (par. 6): the Sun altitude they start at, where to point, broad first."""
+
+    model_config = _WIRE
+    sun_deg: float = Field(ge=_SUN_LOWEST_DEG, lt=0, alias="sole_deg")
+    altitude_deg: float = Field(gt=0, le=90, alias="altezza_deg")  # [D notte-col-plugin.md par. 6]
+    # [D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360]
+    azimuth_deg: float = Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")
+    series: list[PluginFlatRow] = Field(min_length=1, alias="serie")
+
+
 class PluginNight(BaseModel):
     """Start and end, null for a night without dark; camera always sent, null: it does not cool."""
 
@@ -184,6 +214,7 @@ class PluginPlan(BaseModel):
     night: PluginNight = Field(alias="notte")
     blocks: list[PluginBlock] = Field(alias="blocchi")
     flat: bool = Field(description="'Flat a fine notte' of the setup.")
+    flat_sky: PluginFlatSky | None = Field(alias="flat_cielo", description="Null: no sky flats.")
     warnings: list[str] = Field(alias="avvisi")
 
 
@@ -365,6 +396,7 @@ class Edge(BaseModel):
     event: str | None
     offset_min: int
     at: str
+    flat_cut: bool = Field(description="The end moved up to the dawn sky flats.")
 
 
 class PagePlan(BaseModel):

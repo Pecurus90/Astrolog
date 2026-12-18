@@ -58,6 +58,7 @@ class NightSetup:
     spring_temp_c: float | None = None
     summer_temp_c: float | None = None
     autumn_temp_c: float | None = None
+    sky_flat_sun_deg: float | None = None  # None: `night_flats.SUN_DEG`
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
@@ -93,6 +94,26 @@ def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> Non
     row = [values.get(f) for f in FIELDS]
     row[FIELDS.index("flat_on")] = None if values.get("flat_on") is None else int(values["flat_on"])
     conn.execute(_WRITE, (rig_key, *row))
+
+
+# The profile's last word on a flat panel (par. 5: AstroLog keeps the profile's values per setup).
+_READ_PANEL = "SELECT flat_panel FROM rig_profile WHERE rig_key = ?"
+# The panel the plugin's ask said, over the last one.
+_WRITE_PANEL = (
+    "INSERT INTO rig_profile (rig_key, flat_panel) VALUES (?, ?)"
+    " ON CONFLICT (rig_key) DO UPDATE SET flat_panel = excluded.flat_panel"
+)
+
+
+def read_panel(conn: sqlite3.Connection, rig_key: str) -> bool | None:
+    """Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet."""
+    row = conn.execute(_READ_PANEL, (rig_key,)).fetchone()
+    return None if row is None or row[0] is None else bool(row[0])
+
+
+def write_panel(conn: sqlite3.Connection, rig_key: str, panel: bool) -> None:
+    """What the plugin's ask says of the profile's flat panel, kept for the asks that do not."""
+    conn.execute(_WRITE_PANEL, (rig_key, int(panel)))
 
 
 @dataclass(frozen=True, slots=True)

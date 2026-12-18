@@ -125,6 +125,43 @@ def test_the_plan_always_says_the_camera_cooling(app):
     assert client.post(PIANO, json={"setup_id": rig}).json()["notte"]["camera"] is None
 
 
+def test_sky_flats_follow_the_flat_choice_and_the_profile_s_panel(app, monkeypatch):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    assert client.post(PIANO, json={"setup_id": rig}).json()["flat_cielo"] is None  # flat: no
+    notte = f"/api/v1/settings/setup/{rig}/night"
+    assert client.put(notte, json={**TEMPI, "flat_on": True}).status_code == 200
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    cielo = piano["flat_cielo"]
+    assert cielo["sole_deg"] == -10.0  # not written: the default
+    assert cielo["altezza_deg"] == 80.0
+    assert [s["filtro"] for s in cielo["serie"]] == ["L", "Ha"]
+    assert piano["notte"]["fine"]["evento"] == "civil"
+    assert "Fine anticipata: flat al cielo, Sole a -10°." in piano["avvisi"]
+    scritto = client.put(notte, json={**TEMPI, "flat_on": True, "sky_flat_sun_deg": -7})
+    assert scritto.json()["sky_flat_sun_deg"] == -7
+    for fuori in (-21, 0):  # the plugin's range: -20 <= x < 0
+        sbagliato = {**TEMPI, "flat_on": True, "sky_flat_sun_deg": fuori}
+        assert client.put(notte, json=sbagliato).status_code == 422
+    assert client.post(PIANO, json={"setup_id": rig}).json()["flat_cielo"]["sole_deg"] == -7
+    pannello = client.post(PIANO, json={"setup_id": rig, "nina": {"pannello": True}}).json()
+    assert pannello["flat_cielo"] is None
+    assert not any("flat al cielo" in a for a in pannello["avvisi"])
+    # the panel is the profile's last word for the setup, also when the ask does not carry it
+    assert client.post(PIANO, json={"setup_id": rig}).json()["flat_cielo"] is None
+    senza = client.post(PIANO, json={"setup_id": rig, "nina": {"pannello": False}}).json()
+    assert senza["flat_cielo"] is not None
+    dopo = "2026-12-12T15:05:00.000Z"  # a change after the ask: the emptied plan stays empty
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: dopo)
+    pagina = client.post(PAGINA, json={"setup_id": rig, "action": "open"}).json()
+    for blocco in pagina["blocks"]:  # emptied by hand: no flats, and no word of them
+        client.post(PAGINA, json={"setup_id": rig, "action": "remove", "block_id": blocco["id"]})
+    vuoto = client.post(PIANO, json={"setup_id": rig}).json()
+    assert vuoto["blocchi"] == [], (pagina["blocks"], vuoto["blocchi"])
+    assert vuoto["flat_cielo"] is None
+    assert not any("flat al cielo" in a for a in vuoto["avvisi"])
+
+
 def test_without_setup_id_the_only_setup_or_a_422_with_the_list(app):
     client, conn = app
     rig, _ = _oggetti(conn, 1)

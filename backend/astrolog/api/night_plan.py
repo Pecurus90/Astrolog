@@ -93,6 +93,9 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     notes: list[str] = []
     p = _setup(conn, ask.setup_id)
     site = _site(conn, ask.site_id, ask.profile, notes)
+    if ask.profile is not None and ask.profile.panel is not None:
+        with transaction(conn):
+            night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
     n = _night(conn, p, site, ask.night_id)
     with transaction(conn):
         saved = night_plan.for_plugin(conn, n)
