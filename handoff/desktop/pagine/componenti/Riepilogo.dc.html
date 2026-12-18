@@ -146,7 +146,7 @@ class Component extends DCLogic {
     const fin = p.contenitore === 'finestra'; S.testa = fin && !S.ready; // v77 (15): in finestra anche caricamento, errore e non trovato hanno la ×
     Object.assign(H, { pNo: !H.pS, fin, pag: !fin, chiudi: e => { e.preventDefault(); p.onChiudi && p.onChiudi(); }, prima: e => { e.preventDefault(); if (!p.primaNo && p.onPrima) p.onPrima(); }, dopo: e => { e.preventDefault(); if (!p.dopoNo && p.onDopo) p.onDopo(); },
       primaNo: p.primaNo ? 'true' : undefined, dopoNo: p.dopoNo ? 'true' : undefined, primaL: T.notte ? 'La notte prima' : 'L\u0027oggetto prima', dopoL: T.notte ? 'La notte dopo' : 'L\u0027oggetto dopo', });
-    H.filtri = presenti.map(k => { const tn = AL.tinta(t, k); return { n: FD[k][0], ...tn, vuoto: String(!!tn.bd && tn.bd !== '0'), fr: String(contaF[k]) }; });
+    H.filtri = presenti.map(k => { const tn = AL.tinta(t, k); return { n: FD[k][0], ...tn, fr: String(contaF[k]) }; });
 
     // In cielo
     // ↗ Progetti solo se l'oggetto ha un progetto (brief 4.2); quali, lo dice l'app. Simulato.

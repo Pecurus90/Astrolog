@@ -35,7 +35,7 @@
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
-<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
+<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }}" data-vuoto="{{ i.vuoto }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-pillola al-pillola--buona al-pillola--piccola">{{ cMinL }}</span></div>
@@ -400,7 +400,7 @@ class Component extends DCLogic {
     const cMinL = (gmin >= 4.5 ? '✓ ' : '✕ ') + 'minimo ' + nf(gmin);
     const fixed = [
       { n: 'Filtri', items: ['l', 'r', 'g', 'b', 'ha', 'hb', 'oiii', 'sii', 'colori-lp', 'colori-uvir'].map(k => { const x = AL.tinta(t, k); return { l: AL.FD[k][0], c: x.bg, h: x.bg }; }) },
-      { n: 'Filtri a più bande: strisce oblique da 3 px delle loro tinte', items: ['colori', 'ha-oiii', 'sii-oiii', 'tri', 'quad'].map(k => ({ l: AL.FD[k][0], h: '', c: AL.tinta(t, k).bg })).concat([{ l: 'filtro sconosciuto', h: 'vuoto, tratteggiato', c: 'transparent', b: AL.tinta(t, 'ignoto').bd }, { l: 'nessun filtro', h: 'tenue', c: AL.tinta(t, 'senza').bg }]) },
+      { n: 'Filtri a più bande: strisce oblique da 3 px delle loro tinte', items: ['colori', 'ha-oiii', 'sii-oiii', 'tri', 'quad'].map(k => ({ l: AL.FD[k][0], h: '', c: AL.tinta(t, k).bg })).concat([{ l: 'filtro sconosciuto', h: 'vuoto, tratteggiato', c: 'transparent', vuoto: AL.tinta(t, 'ignoto').vuoto }, { l: 'nessun filtro', h: 'tenue', c: AL.tinta(t, 'senza').bg }]) },
       { n: 'Pianeti', items: [['Mercurio', t.pl[4]], ['Venere', t.pl[3]], ['Marte', t.pl[2]], ['Giove', t.pl[1]], ['Saturno', t.pl[0]], ['Urano', t.pl[5]], ['Nettuno', t.pl[6]]].map(([l, c]) => ({ l, c, h: c })) },
       { n: 'Tipi della Ricerca e degli eventi (barretta dei blocchi nel Piano della notte)', items: [['Esopianeta', t.tipi.exo], ['Binaria a eclisse', t.tipi.ecl], ['Variabile · AAVSO', t.tipi.var], ['NEO', t.tipi.neo], ['Supernova', t.tipi.sn], ['Cometa', t.tipi.cometa], ['Evento a ora fissa', t.tipi.evento]].map(([l, c]) => ({ l, c, h: c })) },
       { n: 'Curve dei progetti (dopo l\u0027accento)', items: t.pal.slice(1).map((c, i) => ({ l: String(i + 2), c, h: c })) },
@@ -487,7 +487,7 @@ class Component extends DCLogic {
     const ap = Object.fromEntries(['fi', 'ce', 'ri', 'fr', 'ss', 'ps', 'pe'].map(k => { const on = !!(this.state.ap || {})[k]; this._ap = this._ap || {}; this._ap[k] = this._ap[k] || this.apri(k); return [k, { on, exp: on ? 'true' : 'false', l: on ? 'Chiudi il componente vero' : 'Apri il componente vero', toggle: this._ap[k] }]; }));
     const contEs = [{ l: '12', menoL: 'Un frame in meno', piuL: 'Un frame in più' }], contEs2 = [{ l: '1', menoNo: true, menoL: 'Un frame in meno', piuL: 'Un frame in più' }];
     const elencoEs = [{ l: 'RedCat 51 · ASI 2600MM', sub: 'mono · ruota 7 filtri', sel: true }, { l: 'Esprit 100 · ASI 533MC', sub: 'a colori · senza ruota' }];
-    const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: 'var(--z-1-5) solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
+    const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoVuoto: true }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
     // sample colour of the Legenda: the accent
     const colAcc = 'var(--accento)';

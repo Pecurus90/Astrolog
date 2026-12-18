@@ -110,7 +110,7 @@
 <span class="al-piano__riga-36"><svg class="al-icona al-icona--piccola" aria-hidden="true" style="--icona-colore:{{ b.col }}"><sc-if value="{{ b.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ b.ic }}"></use></sc-if></svg><b class="al-piano__blocco-19 al-testo al-testo--testo al-testo--forte">{{ b.n }}</b><sc-if value="{{ b.largo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ b.durS }}</span></sc-if><sc-if value="{{ b.lock }}" hint-placeholder-val="{{ false }}"><svg class="al-icona al-icona--piccola" aria-hidden="true"><use href="#ico-lucchetto"></use></svg></sc-if></span>
 <sc-if value="{{ b.largo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--una-riga">{{ b.filS }}</span></sc-if><sc-if value="{{ b.why }}" hint-placeholder-val="{{ false }}"><span class="al-piano__blocco-21 al-testo al-testo--nota al-testo--tenue" title="{{ b.whyT }}">{{ b.why }}</span></sc-if>
 <sc-if value="{{ b.conf }}" hint-placeholder-val="{{ false }}"><span class="al-piano__riga-37"><span aria-hidden="true">✕</span><span>{{ b.conf }}</span></span></sc-if>
-<sc-if value="{{ b.segs }}" hint-placeholder-val="{{ true }}"><span class="al-piano__riga-38"><sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="2"><span class="al-comune__blocco-7 al-piano__blocco-46" style="--piano-width:{{ g.w }};--piano-background:{{ g.bg }};--piano-border:{{ g.bd }}"></span></sc-for></span></sc-if>
+<sc-if value="{{ b.segs }}" hint-placeholder-val="{{ true }}"><span class="al-piano__riga-38"><sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="2"><span class="al-comune__blocco-7 al-piano__blocco-46" style="--piano-width:{{ g.w }};--piano-background:{{ g.bg }}" data-vuoto="{{ g.vuoto }}"></span></sc-for></span></sc-if>
 </div>
 <sc-if value="{{ b.rz }}" hint-placeholder-val="{{ true }}"><span class="al-piano__strato-17" aria-hidden="true" onPointerDown="{{ b.downL }}"></span><span class="al-piano__strato-18" aria-hidden="true" onPointerDown="{{ b.downR }}"></span></sc-if>
 </div></sc-for>
@@ -425,10 +425,10 @@ class Component extends DCLogic {
     const blocchi = nonE.map(b => { const cf = conf[b.id] || [], on = sel === b.id, x = b.x, col = colDi(x);
       let filS = '', segs = null, parts = null, mk = null;
       if (b.k === 'p') { const fil = ordDi(b).map(k => [k]).filter(([k]) => (b.f[k] || 0) > 0); filS = fil.map(([k]) => AL.FD[k][0] + ' ' + H(b.f[k])).join(' · ') + (x.mos ? ' · pannelli ' + x.mos.ord.join(' · ') : '');
-        segs = fil.map(([k]) => { const tn = AL.tinta(t, k); return { w: (b.f[k] / b.d * 100).toFixed(2) + '%', bg: tn.bg, bd: tn.bd }; }); }
+        segs = fil.map(([k]) => { const tn = AL.tinta(t, k); return { w: (b.f[k] / b.d * 100).toFixed(2) + '%', bg: tn.bg, vuoto: tn.vuoto }; }); }
       else if (b.k === 's') { let adc = false; for (let m = b.a; m < b.end; m += 1) if (altO(x, m) < ADC) adc = true;
         filS = (x.mos ? 'mosaico ' + x.mos.n + ' pannelli' : x.fil.map(filLab).join(' ') + ' · ' + x.fil.length + ' × ' + mn(ripSec(x) / 60)) + (adc && !x.sole ? ' · ADC' : '');
-        segs = x.mos ? Array.from({ length: x.mos.n }, () => ({ w: (100 / x.mos.n).toFixed(2) + '%', bg: AL.rgba(t.text, 0.55), bd: '0' })) : x.fil.map(k => { const tn = AL.tinta(t, k); return { w: (100 / x.fil.length).toFixed(2) + '%', bg: tn.bg, bd: tn.bd }; }); }
+        segs = x.mos ? Array.from({ length: x.mos.n }, () => ({ w: (100 / x.mos.n).toFixed(2) + '%', bg: AL.rgba(t.text, 0.55) })) : x.fil.map(k => { const tn = AL.tinta(t, k); return { w: (100 / x.fil.length).toFixed(2) + '%', bg: tn.bg, vuoto: tn.vuoto }; }); }
       else if (b.k === 'c') filS = 'cometa · posizione ricalcolata per ogni blocco';
       else if (b.exo) { filS = 'base ' + mn(b.bA) + ' · transito ' + F(x.t1) + '–' + F(x.t2) + ' · base ' + mn(b.bD); parts = [{ a: x.t1, b: x.t2 }]; }
       else if (x.ecl) { filS = 'binaria a eclisse'; mk = { at: x.min, s: 'minimo ' + F(x.min) }; }

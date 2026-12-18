@@ -970,7 +970,7 @@ class Component extends DCLogic {
     // v114: le scelte del Planner passano da PillolaScelta (sel, on; icona per le viste; pallino per «Cosa mostrare»)
     const sS = a => (a || []).map(x => ({ l: x.l, sel: x.on === 'true' || x.on === true, on: x.scegli || x.cambia, icona: x.d, titolo: x.titolo ? x.l + ' · ' + x.titolo : undefined }));
     const mostraN = mostra.filter(x => x.on === 'true').length;
-    const mostraS = mostra.map(x => { const on = x.on === 'true'; return { l: x.l, sel: on, on: x.cambia, pallino: on ? 'var(--accento)' : 'transparent', pallinoBordo: on ? 'none' : 'var(--z-1-5) solid var(--tenue)' }; });
+    const mostraS = mostra.map(x => { const on = x.on === 'true'; return { l: x.l, sel: on, on: x.cambia, pallino: on ? 'var(--accento)' : 'transparent', pallinoVuoto: !on }; });
     if (P) { if (P.passoM) { P.contCol = [{ l: String(P.cols), meno: P.passoM.colMeno, piu: P.passoM.colPiu, menoNo: P.cols <= 1, piuNo: P.cols >= 6, menoL: 'Una colonna in meno', piuL: 'Una colonna in più' }]; P.contRig = [{ l: String(P.rows), meno: P.passoM.rigMeno, piu: P.passoM.rigPiu, menoNo: P.rows <= 1, piuNo: P.rows >= 6, menoL: 'Una riga in meno', piuL: 'Una riga in più' }]; }
       if (P.aggiungi && P.aggiungi.lista) P.aggiungiS = P.aggiungi.lista.map(x => ({ l: x.l, on: x.on, pallino: x.c }));
       if (P.stelle && P.stelle.riga) { const r = P.stelle.riga; P.contStelle = [{ l: String(r.v), meno: r.meno, piu: r.piu, menoL: 'Cinque frame in meno', piuL: 'Cinque frame in più' }]; } }

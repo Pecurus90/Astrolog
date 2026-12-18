@@ -4211,7 +4211,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-tavola__colonna-4, .al-tavola__colonna-7 { border-radius: var(--r-4); overflow: hidden; }
 .al-attr__blocco-1, .al-attr__blocco-12, .al-attr__blocco-14 { width: var(--attr-width, revert-layer); }
 .al-attr__blocco-14, .al-attr__blocco-2 { background: var(--attr-background, revert-layer); }
-.al-attr__blocco-2 { border: var(--attr-border, revert-layer); }
+.al-attr__blocco-7 { background: var(--accento); }
+.al-attr__blocco-7[data-vuoto="true"] { background: transparent; border: var(--z-1-5) solid var(--tenue); }
 .al-attr__blocco-13 { top: var(--attr-top, revert-layer); bottom: var(--attr-bottom, revert-layer); }
 .al-attr__blocco-11, .al-attr__blocco-15 { grid-column: var(--attr-grid-column, revert-layer); }
 .al-attr__blocco-11 { min-height: var(--attr-min-height, revert-layer); }
@@ -4223,7 +4224,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-plan__blocco-16, .al-plan__blocco-18, .al-plan__blocco-19, .al-plan__blocco-20, .al-plan__blocco-25, .al-plan__blocco-26, .al-plan__blocco-27, .al-plan__blocco-3 { top: var(--plan-top, revert-layer); }
 .al-plan__blocco-16, .al-plan__blocco-17, .al-plan__blocco-18, .al-plan__blocco-19, .al-plan__blocco-20, .al-plan__blocco-25, .al-plan__blocco-26, .al-plan__blocco-6 { left: var(--plan-left, revert-layer); }
 .al-eventi__blocco-1 { background: var(--eventi-background, revert-layer); }
-.al-c-misure-frame__blocco-1 { background: var(--misure-frame-background, revert-layer); border: var(--misure-frame-border, revert-layer); }
+.al-c-misure-frame__blocco-1 { background: var(--misure-frame-background, revert-layer); }
 .al-c-misure-frame__blocco-13, .al-c-misure-frame__blocco-17 { left: var(--misure-frame-left, revert-layer); }
 .al-c-misure-frame__blocco-13 { width: var(--misure-frame-width, revert-layer); }
 .al-c-misure-frame__blocco-14 { grid-template-columns: var(--misure-frame-grid-template-columns, revert-layer); min-width: var(--misure-frame-min-width, revert-layer); }
@@ -4242,7 +4243,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 :is(.al-riquadro__blocco-1, .al-scelta__blocco-1)[data-allinea="centro"] { align-self: center; }
 :is(.al-riquadro__blocco-1, .al-scelta__blocco-1)[data-allinea="fine"] { align-self: flex-end; }
 .al-riquadro__blocco-1[data-solo="true"] { font-family: var(--carattere); }
-.al-scelta__blocco-2 { background: var(--scelta-background, revert-layer); border: var(--scelta-border, revert-layer); }
+.al-scelta__blocco-2 { background: var(--scelta-background, revert-layer); border: none; }
+.al-scelta__blocco-2[data-anello="true"] { border: var(--z-1-5) solid var(--tenue); }
 .al-scelta__blocco-3 { border-top-color: var(--scelta-border-top-color, revert-layer); }
 .al-c-planner-eventi__blocco-1 { opacity: var(--planner-eventi-opacity, revert-layer); }
 .al-c-planner-solare__blocco-1 { height: var(--planner-solare-height, revert-layer); }
@@ -4278,7 +4280,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-piano__blocco-22, .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-43, .al-piano__blocco-46, .al-piano__blocco-47, .al-piano__blocco-5 { background: var(--piano-background, revert-layer); }
 .al-piano__testo-2, .al-piano__testo-3 { color: var(--piano-color, revert-layer); }
 .al-piano__blocco-20 { border-radius: 50%; width: var(--z-44); }
-.al-piano__blocco-22, .al-piano__blocco-46 { border: var(--piano-border, revert-layer); }
+:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32)[data-vuoto="false"] { border: 0; }
+:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32, .al-scelta__blocco-2)[data-vuoto="true"] { border: var(--z-1-5) dashed var(--tenue); }
 .al-piano__blocco-22 { opacity: var(--piano-opacity, revert-layer); }
 .al-piano__blocco-28, .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-44, .al-piano__blocco-45 { left: var(--piano-left, revert-layer); }
 .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-46 { width: var(--piano-width, revert-layer); }
@@ -4320,7 +4323,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-sel__blocco-18 { right: var(--sel-right, revert-layer); }
 .al-sel__blocco-27, .al-sel__blocco-28 { width: var(--sel-width, revert-layer); }
 .al-sis__blocco-13, .al-sis__blocco-4 { background: var(--sis-background, revert-layer); }
-.al-sis__blocco-13 { border: var(--sis-border, revert-layer); }
 .al-sis__blocco-18 { zoom: var(--sis-zoom, revert-layer); }
 .al-stat__blocco-1 { grid-template-columns: var(--stat-grid-template-columns, revert-layer); }
 .al-stat__blocco-5 { grid-column: var(--stat-grid-column, revert-layer); }
@@ -4332,7 +4334,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-stat__blocco-24 { animation-delay: var(--stat-animation-delay, revert-layer); }
 .al-stat__blocco-25, .al-stat__blocco-29 { color: var(--stat-color, revert-layer); }
 .al-stat__blocco-31 { height: var(--stat-height, revert-layer); }
-.al-stat__blocco-31, .al-stat__blocco-32 { border: var(--stat-border, revert-layer); }
 .al-torre__blocco-1 { opacity: var(--torre-opacity, revert-layer); }
 .al-torre__blocco-5, .al-torre__blocco-6 { background: var(--torre-background, revert-layer); }
 .al-torre__blocco-6 { background-size: var(--torre-background-size, revert-layer); }
