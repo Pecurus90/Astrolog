@@ -172,7 +172,8 @@ export async function apriPlanner(
 }
 
 // jsdom loads no sheet: names and roles read `display`, which v94 moved into al-plan__ classes
-const FOGLIO = readFileSync(resolve(process.cwd(), "src/stili/consegna/astrolog.css"), "utf-8")
+// the v58 copy until the Planner moves to the delivery (piano 44.3.2.5)
+const FOGLIO = readFileSync(resolve(process.cwd(), "src/stili/vecchio/consegna.css"), "utf-8")
 const PLANNER_V94 = FOGLIO.slice(FOGLIO.indexOf("/* v94 (coda 9/12)"))
 
 /** The sheet's v94 Planner block in the document, once, as the browser has it. */
