@@ -1757,8 +1757,8 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* System · pill · default */
 /* shared · item in thin choice · default: 10 pages and components */
 /* App frame component · b in v night · default */
-.al-bottone, .al-calendario__giorno, .al-contatore__valore, .al-eventi__nome, .al-pannello__titolo, .al-riga-elenco__valore, .al-scelta__voce, .al-tendina { font-weight: 500; }
-.al-calendario__giorno--spento, .al-scelta__riga, .al-tessera__valore, .al-testo--normale { font-weight: 400; }
+[data-peso="medio"], .al-bottone, .al-calendario__giorno, .al-contatore__valore, .al-eventi__nome, .al-pannello__titolo, .al-riga-elenco__valore, .al-scelta__voce, .al-tendina { font-weight: 500; }
+[data-peso="normale"], .al-calendario__giorno--spento, .al-scelta__riga, .al-tessera__valore, .al-testo--normale { font-weight: 400; }
 .al-interruttore, button.al-bottone { line-height: inherit; }
 .al-interruttore { text-align: inherit; min-height: var(--z-44); }
 .al-calendario__freccia, .al-interruttore__binario { width: var(--z-36); }
@@ -2213,7 +2213,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame measures · block "Archivio · le misure della produzione" · default */
 /* Settings · block "L'orizzonte a 360" · default */
 .al-anello__dentro, .al-barra--a-pezzi, .al-barrette, .al-eventi__testi, .al-imp-file, .al-riga-elenco__testi, .al-riga-elenco__valori, .al-scelta--segmentato, .al-scelta__testi, .al-spazio-1, .al-tessera, .al-tessera--piccola, .al-testata__testi { gap: var(--s-1); }
-.al-bottone--copia, .al-bottone--pieno, .al-calendario__giorno--esito, .al-calendario__giorno--oggi, .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-pillola, .al-riga-elenco__titolo, .al-riquadro__titolo, .al-titolo-pagina, .al-riquadro--lista > b:first-child { font-weight: 600; }
+[data-peso="forte"], .al-bottone--copia, .al-bottone--pieno, .al-calendario__giorno--esito, .al-calendario__giorno--oggi, .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-pillola, .al-riga-elenco__titolo, .al-riquadro__titolo, .al-titolo-pagina, .al-riquadro--lista > b:first-child { font-weight: 600; }
 .al-bottone--contorno, .al-campo, .al-segno--neutra, .al-segno--spenta, .al-tendina, .al-tessera__etichetta { box-shadow: inset 0 0 0 var(--z-1-5) var(--linea); }
 .al-riga-elenco[aria-current="true"], .al-tessera[aria-current="true"], .al-tessera[aria-expanded="true"], .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-scelta--spunta .al-scelta__voce[aria-checked="true"], .al-tessera--prima { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
 .al-bottone--contorno[data-pieno="true"], .al-eventi__segno[data-tipo="punto"], .al-finestra__pannello--schermo, .al-pannello--in-colonna { box-shadow: none; }
@@ -4212,7 +4212,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-attr__blocco-1, .al-attr__blocco-12, .al-attr__blocco-14 { width: var(--attr-width, revert-layer); }
 .al-attr__blocco-14, .al-attr__blocco-2 { background: var(--attr-background, revert-layer); }
 .al-attr__blocco-2 { border: var(--attr-border, revert-layer); }
-.al-attr__blocco-13 { font-weight: var(--attr-font-weight, revert-layer); top: var(--attr-top, revert-layer); bottom: var(--attr-bottom, revert-layer); color: var(--attr-color, revert-layer); }
+.al-attr__blocco-13 { top: var(--attr-top, revert-layer); bottom: var(--attr-bottom, revert-layer); }
 .al-attr__blocco-11, .al-attr__blocco-15 { grid-column: var(--attr-grid-column, revert-layer); }
 .al-attr__blocco-11 { min-height: var(--attr-min-height, revert-layer); }
 .al-attr__blocco-12, .al-attr__blocco-14 { height: var(--attr-height, revert-layer); }
@@ -4229,7 +4229,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-misure-frame__blocco-14 { grid-template-columns: var(--misure-frame-grid-template-columns, revert-layer); min-width: var(--misure-frame-min-width, revert-layer); }
 .al-c-misure-frame__blocco-16, .al-c-misure-frame__testo-1 { text-align: var(--misure-frame-text-align, revert-layer); }
 .al-c-misure-frame__blocco-15, .al-c-misure-frame__blocco-16 { align-items: var(--misure-frame-align-items, revert-layer); }
-.al-c-misure-frame__testo-2 { font-weight: var(--misure-frame-font-weight, revert-layer); }
 .al-c-misure-frame__blocco-17 { top: var(--misure-frame-top, revert-layer); }
 .al-c-modulo__blocco-1, .al-c-modulo__blocco-10, .al-c-modulo__blocco-3 { background: var(--modulo-background, revert-layer); }
 .al-c-modulo__blocco-10, .al-c-modulo__blocco-3 { border: var(--modulo-border, revert-layer); }
@@ -4275,7 +4274,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-piano__blocco-20 { border-radius: 50%; width: var(--z-44); }
 .al-piano__blocco-22, .al-piano__blocco-46 { border: var(--piano-border, revert-layer); }
 .al-piano__blocco-22 { opacity: var(--piano-opacity, revert-layer); }
-.al-piano__testo-3 { font-weight: var(--piano-font-weight, revert-layer); }
 .al-piano__blocco-28, .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-44, .al-piano__blocco-45 { left: var(--piano-left, revert-layer); }
 .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-46 { width: var(--piano-width, revert-layer); }
 .al-piano__blocco-32 { top: var(--piano-top, revert-layer); bottom: var(--piano-bottom, revert-layer); }
@@ -4325,7 +4323,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-stat__blocco-16 { grid-auto-columns: var(--stat-grid-auto-columns, revert-layer); }
 .al-stat__blocco-18, .al-stat__blocco-25 { left: var(--stat-left, revert-layer); top: var(--stat-top, revert-layer); transform: var(--stat-transform, revert-layer); }
 .al-stat__blocco-21 { opacity: var(--stat-opacity, revert-layer); }
-.al-stat__blocco-21, .al-stat__testo-1 { font-weight: var(--stat-font-weight, revert-layer); }
 .al-stat__blocco-22, .al-stat__blocco-29, .al-stat__blocco-31, .al-stat__blocco-32 { background: var(--stat-background, revert-layer); }
 .al-stat__blocco-24 { animation-delay: var(--stat-animation-delay, revert-layer); }
 .al-stat__blocco-25, .al-stat__blocco-29 { color: var(--stat-color, revert-layer); }
