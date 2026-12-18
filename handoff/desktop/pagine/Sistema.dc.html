@@ -451,11 +451,11 @@ class Component extends DCLogic {
     const pilL = [{ l: 'Hα + OIII', linea: AL.linea(t, 'ha-oiii'), c: '58', sel: true }, { l: 'quad band', linea: AL.linea(t, 'quad'), c: '71', sel: true }];
 
     // Esempio del Modulo: un'ottica nuova, coi due blocchi e il rapporto focale calcolato
-    const fx = (k, lab, v, o) => ({ id: 'si-' + k, lid: 'sil-' + k, lab, col: 'auto', orig: '', testo: false, tendina: false, pillole: null, calc: null, azione: null, v: '', ...o, ...(v != null ? { testo: true, v, on: () => {} } : {}) });
+    const fx = (k, lab, v, o) => ({ id: 'si-' + k, lid: 'sil-' + k, lab, orig: '', testo: false, tendina: false, pillole: null, calc: null, azione: null, v: '', ...o, ...(v != null ? { testo: true, v, on: () => {} } : {}) });
     const modEs = { al: 'Nuovo strumento', titolo: 'Nuovo strumento', disco: null, tipi: null, modo, accento, formato: 'desktop', sub: t.card2, ctx: 'pagina', hcls: 'al-testo al-testo--grande al-testo--forte',
       campo: 'al-campo al-campo--piena', tendina: 'al-tendina al-tendina--freccia al-campo--piena',
       tipo: { l: 'ottica', ic: '#ico-ottica', cambia: e => e.preventDefault() },
-      blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { col: '1 / -1' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
+      blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { largo: 'intera' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
         { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5', cls: 'al-testo--medio' } })] }],
       righe: [], errore: '', perche: '',
       salva: { l: 'Salva', op: 1, cur: 'pointer', on: e => e.preventDefault() }, annulla: e => e.preventDefault() };

@@ -89,7 +89,7 @@
 </sc-for>
 <sc-if value="{{ pochi }}" hint-placeholder-val="{{ false }}"><div class="al-dash__pochi"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="{{ pochi.t }}" testo="{{ pochi.x }}" azione="Apri il Planner ↗" href="Planner.dc.html" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,140px"></dc-import></div></sc-if>
 </dc-import></sc-if>
-<sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13 al-dash__blocco-7" style="--dash-grid-column:{{ S.pcSpan }}">
+<sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13" data-piena="{{ S.pcPiena }}">
 <dc-import name="componenti/Carta" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Per cominciare</span>
 <ol class="al-passi"><sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><li class="al-passi__passo al-dash__griglia-8" aria-current="{{ ps.ora }}">
@@ -169,7 +169,7 @@ class Component extends DCLogic {
     const fmt = AL.formatoScelto(this.props.formato), tel = AL.telefono(fmt, this.state.w);
     const F = { tel, desk: !tel };
     const S = { loading: stato === 'caricamento', ready: stato !== 'caricamento', meteo: stato !== 'senza previsione', noMeteo: stato === 'senza previsione', archive: !['prima volta', 'senza sito', 'prima scansione'].includes(stato), noArchive: ['prima volta', 'senza sito', 'prima scansione'].includes(stato), coperta: stato === 'notte coperta', noSee: stato === 'seeing senza chiave',
-      sito: stato !== 'senza sito', pcSpan: stato === 'senza sito' ? 'span 12' : 'span 8', riprendi: stato === 'da riprendere' };
+      sito: stato !== 'senza sito', pcPiena: String(stato === 'senza sito'), riprendi: stato === 'da riprendere' };
     // Progetti (brief 6/11, 6.7): carta e vista solo con dei progetti in corso
     S.proj = S.archive && stato !== 'senza progetti'; S.nextCols = S.archive && !S.proj ? '12' : '4';
     // Stati del brief 6/11 (6.8). Prima previsione non arrivata: non e' «non raggiungibile».
