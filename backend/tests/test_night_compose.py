@@ -410,9 +410,16 @@ def _giro(cielo, c, need, *, taken=(), gap=0, t0=100, t1=200, minimum=4):
 def test_a_busy_start_moves_on_by_one_slot():
     cielo = _cielo()
     c = _finto(cielo, 0, 300)
-    run = _giro(cielo, c, 20, taken=[(101, 110)])
+    run = _giro(cielo, c, 20, taken=[(101, 110)], minimum=1)  # one slot would fit at 100
     assert night_compose._place(run, [c], 100) == 101
     assert run.placed == []
+
+
+def test_one_usable_to_the_last_cell_leaves_past_the_grid():
+    cielo = _cielo()
+    fine = len(cielo.instants)
+    c = _finto(cielo, fine - 5, fine)
+    assert _giro(cielo, c, 5).leaves(c, fine - 5) == fine
 
 
 def test_a_block_ends_a_change_before_the_next_and_the_next_tick_follows_it():
