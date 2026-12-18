@@ -25,7 +25,7 @@
 </section></sc-if>
 <sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-conf__colonna-3" aria-labelledby="dc-ind" aria-disabled="{{ fz.ad }}">
 <span class="al-conf__blocco-3 al-testo al-testo--piccolo al-testo--tenue" id="dc-ind">Sezioni</span>
-<ol class="al-passi"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><a class="al-riga-elenco" href="{{ i.href }}" onClick="{{ i.on }}" aria-current="{{ i.cur }}"><b class="al-riga-elenco__numero" aria-hidden="true">{{ i.sg.s }}</b><span class="al-riga-elenco__testi"><span class="al-riga-elenco__titoli"><b class="al-riga-elenco__titolo">{{ i.n }}</b></span><span class="al-riga-elenco__info">{{ i.c }}</span></span></a></li></sc-for></ol>
+<ol class="al-passi"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><dc-import name="componenti/RigaElenco" href="{{ i.href }}" attiva="{{ i.cur }}" numero="{{ i.sg.s }}" titolo="{{ i.n }}" info="{{ i.c }}" on-scegli="{{ i.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,56px"></dc-import></li></sc-for></ol>
 </nav></sc-if>
 </div></sc-if>
 

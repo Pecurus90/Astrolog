@@ -16,7 +16,7 @@
 
 <header class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
 <div class="al-colonna al-spazio-2"><span class="al-testo al-testo--testo al-testo--tenue">AstroLog · linguaggio bento</span><span class="al-testo al-testo--numero-enorme">Token, telaio e mattoni</span><span class="al-sis__blocco-2">Ricavati da pagine/Dashboard.dc.html il 17 ottobre 2026. Ogni pagina nuova si costruisce con questi pezzi; se ne serve uno che qui non c'è, si aggiunge qui prima. I pezzi segnati con un nome sono i componenti veri di pagine/componenti/, gli stessi di Dashboard e Meteo; token e soglie stanno in componenti/tema.js e componenti/soglie.js.</span></div>
-<span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><span class="al-pillola al-pillola--neutra">modo {{ modoL }}</span><span class="al-pillola al-pillola--neutra">accento {{ accL }}</span></span>
+<span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><dc-import name="componenti/Pillola" esito="neutra" modo="{{ modo }}" accento="{{ accento }}" testo="modo {{ modoL }}"></dc-import><dc-import name="componenti/Pillola" esito="neutra" modo="{{ modo }}" accento="{{ accento }}" testo="accento {{ accL }}"></dc-import></span>
 </header>
 
 <section class="al-colonna al-spazio-5" aria-label="Token">
@@ -38,7 +38,7 @@
 <sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }}" data-vuoto="{{ i.vuoto }}"></i>{{ i.l }} <span class="al-testo al-testo--tenue">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
-<div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-pillola al-pillola--buona al-pillola--piccola">{{ cMinL }}</span></div>
+<div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><dc-import name="componenti/Pillola" esito="buona" segno="" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" testo="{{ cMinL }}"></dc-import></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
 <div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-separato--riga al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-testo al-testo--tenue">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
 </div>
@@ -104,7 +104,7 @@
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Pillola di verdetto<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Pillola</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sempre segno + parola + colore. Il colore non dipende dall'accento. "?" quando il dato manca.</span></span>
 <div class="al-colonna al-spazio-3"><sc-for list="{{ pillRows }}" as="pr" hint-placeholder-count="4"><div class="al-riga al-a-capo al-spazio-3"><span class="al-sis__blocco-12 al-testo al-testo--nota al-testo--tenue">{{ pr.d }}</span><sc-for list="{{ pr.items }}" as="e" hint-placeholder-count="5"><dc-import name="componenti/Pillola" esito="{{ e.e }}" testo="{{ e.l }}" dimensione="{{ pr.d }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></sc-for></div></sc-for></div>
-<div class="al-riga al-a-capo al-spazio-3"><span class="al-pillola al-pillola--buona">✓ notte buona</span><span class="al-testo al-testo--nota al-testo--tenue">accanto al numero protagonista prende l'accento</span></div>
+<div class="al-riga al-a-capo al-spazio-3"><dc-import name="componenti/Pillola" esito="buona" segno="" modo="{{ modo }}" accento="{{ accento }}" testo="✓ notte buona"></dc-import><span class="al-testo al-testo--nota al-testo--tenue">accanto al numero protagonista prende l'accento</span></div>
 </div>
 
 <div class="al-sis__colonna-8">

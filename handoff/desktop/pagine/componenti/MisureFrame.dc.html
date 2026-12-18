@@ -31,7 +31,7 @@
 <div class="al-comune__riga-11"><span class="al-testo al-testo--piccolo al-testo--tenue">Un grafico per filtro</span><dc-import name="componenti/PillolaScelta" classe="al-scelta--sottili" scorre="{{ tel }}" opzioni="{{ C.gfP }}" etichetta="Grafici per filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
 <sc-for list="{{ C.charts }}" as="c" hint-placeholder-count="1"><div class="al-c-misure-frame__colonna-6 al-separato">
 <div class="al-c-misure-frame__riga-20">
-<span class="al-pillola al-pillola--neutra"><span class="al-legenda__voce al-testo--forte"><i class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ c.vuoto }}" style="--legenda-colore:{{ c.dot }}"></i>{{ c.n }}</span></span>
+<dc-import name="componenti/Pillola" esito="neutra" modo="{{ modo }}" accento="{{ accento }}"><span class="al-legenda__voce al-testo--forte"><i class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ c.vuoto }}" style="--legenda-colore:{{ c.dot }}"></i>{{ c.n }}</span></dc-import>
 <sc-if value="{{ c.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ c.nota }}</span></sc-if>
 <sc-for list="{{ C.sw }}" as="w" hint-placeholder-count="2"><span class="al-legenda__voce al-testo al-testo--piccolo"><i class="{{ w.cls }}" aria-hidden="true"></i>{{ w.n }}</span></sc-for>
 <span class="al-flessibile"></span><span class="al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ c.md }}" as="m" hint-placeholder-count="2"><span class="al-c-misure-frame__testo-11">{{ m.n }} {{ m.v }}</span></sc-for> · mediane</span>
