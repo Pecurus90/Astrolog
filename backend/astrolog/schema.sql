@@ -1814,6 +1814,11 @@ CREATE TABLE rig_night (
   flip_pause_min   REAL CHECK (flip_pause_min >= 0),
   flip_after_min   REAL CHECK (flip_after_min >= 0),
   flip_max_min     REAL CHECK (flip_max_min >= 0),
+  -- temperatura della camera per stagione meteorologica (NOAA); NULL: quella del profilo
+  winter_temp_c    REAL CHECK (winter_temp_c BETWEEN -50 AND 30),  -- come `NightSetupIn`
+  spring_temp_c    REAL CHECK (spring_temp_c BETWEEN -50 AND 30),
+  summer_temp_c    REAL CHECK (summer_temp_c BETWEEN -50 AND 30),
+  autumn_temp_c    REAL CHECK (autumn_temp_c BETWEEN -50 AND 30),
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
 ) STRICT;

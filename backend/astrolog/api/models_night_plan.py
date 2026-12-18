@@ -13,6 +13,9 @@ _WIRE = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 _TIME = Field(default=None, ge=0)
 # An offset past three hours would move the night to another event: the event is the choice.
 _OFFSET = Field(default=None, ge=-180, le=180)  # [D notte-col-plugin.md par. 5: within 3 h]
+# Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a
+# -5 frost; above +30 nothing cools. [C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient]
+_COLDEST_C, _WARMEST_C = -50, 30
 
 
 class NightSetupIn(BaseModel):
@@ -45,6 +48,30 @@ class NightSetupIn(BaseModel):
     flip_pause_min: float | None = _TIME
     flip_after_min: float | None = _TIME
     flip_max_min: float | None = _TIME
+    winter_temp_c: float | None = Field(
+        default=None,
+        ge=_COLDEST_C,
+        le=_WARMEST_C,
+        description="Temperatura della camera, dicembre-febbraio (sud: giugno-agosto).",
+    )
+    spring_temp_c: float | None = Field(
+        default=None,
+        ge=_COLDEST_C,
+        le=_WARMEST_C,
+        description="Temperatura della camera, marzo-maggio (sud: settembre-novembre).",
+    )
+    summer_temp_c: float | None = Field(
+        default=None,
+        ge=_COLDEST_C,
+        le=_WARMEST_C,
+        description="Temperatura della camera, giugno-agosto (sud: dicembre-febbraio).",
+    )
+    autumn_temp_c: float | None = Field(
+        default=None,
+        ge=_COLDEST_C,
+        le=_WARMEST_C,
+        description="Temperatura della camera, settembre-novembre (sud: marzo-maggio).",
+    )
 
 
 class NightSetupOut(NightSetupIn):

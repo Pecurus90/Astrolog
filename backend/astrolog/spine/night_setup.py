@@ -54,6 +54,10 @@ class NightSetup:
     flip_pause_min: float | None = None
     flip_after_min: float | None = None
     flip_max_min: float | None = None
+    winter_temp_c: float | None = None
+    spring_temp_c: float | None = None
+    summer_temp_c: float | None = None
+    autumn_temp_c: float | None = None
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`

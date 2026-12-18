@@ -104,10 +104,21 @@ def test_the_plan_always_says_the_camera_cooling(app):
     rig, _ = _oggetti(conn, 1)
     piano = client.post(PIANO, json={"setup_id": rig}).json()
     assert piano["notte"]["camera"] == {
-        "temperatura_c": None,  # chosen by step 44.4.4
+        "temperatura_c": None,  # no season written: the profile's
         "raffreddamento_min": 10,
         "riscaldamento_min": 5,
     }
+    scritto = client.put(
+        f"/api/v1/settings/setup/{rig}/night",
+        json={**TEMPI, "winter_temp_c": -10, "summer_temp_c": -5},
+    )
+    assert scritto.status_code == 200
+    assert scritto.json()["winter_temp_c"] == -10
+    for fuori in (-51, 31):  # a typo, not a camera's temperature
+        sbagliato = {**TEMPI, "winter_temp_c": fuori}
+        assert client.put(f"/api/v1/settings/setup/{rig}/night", json=sbagliato).status_code == 422
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    assert piano["notte"]["camera"]["temperatura_c"] == -10  # 12 December in Rome
     conn.execute(
         "UPDATE instruments SET cooled = 0 WHERE name = 'ASI2600MM'"  # as the card writes it
     )

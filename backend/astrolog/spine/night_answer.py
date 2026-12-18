@@ -80,14 +80,27 @@ def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
     }
 
 
+# Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
+_SEASON_TEMPS = ("winter_temp_c", "spring_temp_c", "summer_temp_c", "autumn_temp_c")
+
+
+def _season_temp(n: Night) -> float | None:
+    """The setup's camera temperature for the season of the evening's date; south of the
+    equator the seasons swap. None: not written, the profile's."""
+    month = int(n.sky.frame.day[5:7])
+    if n.site.latitude < 0:
+        month += 6
+    return getattr(n.setup, _SEASON_TEMPS[month // 3 % 4])
+
+
 def _camera(n: Night, cooled: bool | None) -> dict | None:
     """Cooling for the night: null for a camera that does not cool; a null field is the
-    profile's. The temperature waits for step 44.4.4."""
+    profile's. The temperature is the setup's for the night's season (44.4.4)."""
     if cooled is False:
         return None
     s = n.setup
     return {
-        "temperatura_c": None,
+        "temperatura_c": _season_temp(n),
         "raffreddamento_min": None if s.cool_min is None else math.ceil(s.cool_min),
         "riscaldamento_min": None if s.warm_min is None else math.ceil(s.warm_min),
     }

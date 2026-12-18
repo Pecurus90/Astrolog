@@ -91,14 +91,44 @@ def test_the_dropdown_lists_setups_with_open_projects_and_their_sub_line(db_path
     conn.close()
 
 
+def _stagioni(giorno: str, lat: float = 41.9, **tempi) -> SimpleNamespace:
+    stagioni = dict.fromkeys(("winter", "spring", "summer", "autumn"), None)
+    setup = SimpleNamespace(
+        cool_min=None, warm_min=None, **{f"{k}_temp_c": v for k, v in stagioni.items()} | tempi
+    )
+    frame = SimpleNamespace(day=giorno)
+    return SimpleNamespace(
+        setup=setup, site=SimpleNamespace(latitude=lat), sky=SimpleNamespace(frame=frame)
+    )
+
+
+STAGIONI = {"winter_temp_c": -10.0, "spring_temp_c": -7.5, "summer_temp_c": -5.0}
+
+
+def test_the_camera_temperature_is_the_setup_s_for_the_meteorological_season():
+    def temperatura(giorno, lat=41.9):
+        return night_answer._camera(_stagioni(giorno, lat, **STAGIONI), True)["temperatura_c"]
+
+    # NOAA: winter December to February, the evening's date decides
+    assert temperatura("2026-12-12") == -10.0
+    assert temperatura("2027-02-28") == -10.0
+    assert temperatura("2027-03-01") == -7.5
+    assert temperatura("2027-08-31") == -5.0
+    assert temperatura("2027-09-01") is None  # autumn not written: the profile's
+    # south of the equator the seasons swap: July is winter
+    assert temperatura("2027-07-10", lat=-33.9) == -10.0
+    assert temperatura("2027-01-10", lat=-33.9) == -5.0
+
+
 def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
-    scritti = SimpleNamespace(setup=SimpleNamespace(cool_min=9.5, warm_min=5.0))
+    scritti = _stagioni("2026-12-12")
+    scritti.setup.cool_min, scritti.setup.warm_min = 9.5, 5.0
     assert night_answer._camera(scritti, True) == {
         "temperatura_c": None,
         "raffreddamento_min": 10,  # whole minutes, rounded up
         "riscaldamento_min": 5,
     }
-    vuoti = SimpleNamespace(setup=SimpleNamespace(cool_min=None, warm_min=None))
+    vuoti = _stagioni("2026-12-12")
     assert night_answer._camera(vuoti, None) == {
         "temperatura_c": None,
         "raffreddamento_min": None,

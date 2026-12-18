@@ -3634,3 +3634,15 @@ backend/astrolog/weather/view.py _light -> backend/astrolog/weather/score.py ver
 backend/astrolog/weather/view.py _light -> backend/astrolog/weather/judge.py hour_levels: diversa perche' giudica le altre misure dell'ora, non la trasparenza
 backend/astrolog/weather/view.py _light -> backend/astrolog/api/models_weather.py WeatherLevelsOut: diversa perche' e' il modello delle parole delle misure
 backend/astrolog/weather/view.py _light -> backend/astrolog/spine/night_light.py of: diversa perche' of legge cio' che _light scrive, sulla griglia del piano
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' vicina solo nelle parole: e' il corpo della sezione notte del setup, l'altra la scheda di un oggetto
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/planner_object.py season_of: diversa perche' season_of e' lo stato di visibilita' di un oggetto nell'anno, non la stagione meteorologica di una data
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera la chiama per la temperatura del piano
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' cerca il mese in cui un oggetto torna buono, non la stagione di una data
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/planner_object.py _months: diversa perche' conta la visibilita' mese per mese di un oggetto, nessuna stagione meteorologica
+backend/astrolog/spine/night_answer.py _season_temp -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' formatta la pillola della stagione di visibilita' gia' calcolata dal backend
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_answer.py _season_temp: diversa perche' compone il raffreddamento e chiama _season_temp per la sola temperatura
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la risposta delle Impostazioni, _camera il blocco camera del piano del plugin
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup porge il NightSetup, _camera ne legge i campi
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Card: diversa perche' vicina solo nelle parole: Card e' la scheda di un frame, nessun campo in comune
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Conditions: diversa perche' vicina solo nelle parole: Conditions e' il meteo all'acquisizione, nessun campo in comune
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' vicina solo nelle parole: InstrumentCard e' la scheda di un pezzo, nessun campo in comune

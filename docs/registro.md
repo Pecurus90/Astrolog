@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 518; senza fonte: 0.
-Fonti: C norma: 235; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 519; senza fonte: 0.
+Fonti: C norma: 236; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -56,6 +56,7 @@ Fonti: C norma: 235; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
+| (_COLDEST_C, _WARMEST_C) | `-50, 30` | C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient |
 
 ### api/models_planner.py
 

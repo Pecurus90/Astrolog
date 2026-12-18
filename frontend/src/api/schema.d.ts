@@ -6576,6 +6576,26 @@ export interface components {
             flip_after_min?: number | null;
             /** Flip Max Min */
             flip_max_min?: number | null;
+            /**
+             * Winter Temp C
+             * @description Temperatura della camera, dicembre-febbraio (sud: giugno-agosto).
+             */
+            winter_temp_c?: number | null;
+            /**
+             * Spring Temp C
+             * @description Temperatura della camera, marzo-maggio (sud: settembre-novembre).
+             */
+            spring_temp_c?: number | null;
+            /**
+             * Summer Temp C
+             * @description Temperatura della camera, giugno-agosto (sud: dicembre-febbraio).
+             */
+            summer_temp_c?: number | null;
+            /**
+             * Autumn Temp C
+             * @description Temperatura della camera, settembre-novembre (sud: marzo-maggio).
+             */
+            autumn_temp_c?: number | null;
         };
         /**
          * NightSetupOut
@@ -6649,6 +6669,26 @@ export interface components {
             flip_after_min?: number | null;
             /** Flip Max Min */
             flip_max_min?: number | null;
+            /**
+             * Winter Temp C
+             * @description Temperatura della camera, dicembre-febbraio (sud: giugno-agosto).
+             */
+            winter_temp_c?: number | null;
+            /**
+             * Spring Temp C
+             * @description Temperatura della camera, marzo-maggio (sud: settembre-novembre).
+             */
+            spring_temp_c?: number | null;
+            /**
+             * Summer Temp C
+             * @description Temperatura della camera, giugno-agosto (sud: dicembre-febbraio).
+             */
+            summer_temp_c?: number | null;
+            /**
+             * Autumn Temp C
+             * @description Temperatura della camera, settembre-novembre (sud: marzo-maggio).
+             */
+            autumn_temp_c?: number | null;
             /** Rig Id */
             rig_id: number;
         };

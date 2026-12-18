@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12307 (funzioni 3022, componenti 404, costanti 2027, classi 777, metodi 177, tipi 399, regole 5501).
+Voci: 12311 (funzioni 3023, componenti 404, costanti 2030, classi 777, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -293,8 +293,10 @@ Voci: 12307 (funzioni 3022, componenti 404, costanti 2027, classi 777, metodi 17
 - `Totals` classe: Seconds of the night by part.
 - `WeatherStretch` classe: One stretch of the timeline's Meteo row: unbroken hours with one word.
 - `Why` classe: A reason of the block's hour; the page words it.
+- `_COLDEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
 - `_TIME` costante: Minutes and seconds are never negative; a written 0 says "this setup has no such step".
+- `_WARMEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_WIRE` costante: The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
 
 ## backend/astrolog/api/models_nights.py
@@ -4209,13 +4211,15 @@ Voci: 12307 (funzioni 3022, componenti 404, costanti 2027, classi 777, metodi 17
 
 ## backend/astrolog/spine/night_answer.py
 
-- `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature waits for step 44.4.4.
+- `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
+- `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
+- `_season_temp` funzione: The setup's camera temperature for the season of the evening's date; south of the equator the seasons swap. None: not written, the profile's.
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
 - `page` funzione: Everything the page shows; the page writes the words.

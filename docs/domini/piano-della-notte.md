@@ -274,6 +274,14 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 - **Flat**: nel piano solo si'/no, **per setup**, «Flat a fine notte: Si' / No» nella stessa carta
   (Marco 12/12); con Si' la chiusura conta «Flat per filtro» per ogni filtro della notte. Numero e
   modo dal profilo di N.I.N.A. (ADR-001 del plugin).
+- **Temperatura della camera, per stagione** (Marco 18/12, passo 44.4.4: «a me della temperatura
+  esterna non frega niente»): quattro campi °C nella sezione «Piano della notte» del setup,
+  «Inverno» · «Primavera» · «Estate» · «Autunno», vuoti di partenza (vuoto: quella del profilo di
+  N.I.N.A.), da -50 a +30 °C contro i refusi (il plugin non controlla il valore; una camera TEC
+  scende al massimo di circa 45 °C sotto l'aria, manuale ZWO ASI183 v1.4). Stagioni meteorologiche, mesi interi (NOAA, come ADR 0024): inverno dicembre-febbraio
+  e cosi' via, decide la data della sera; a sud dell'equatore si rovesciano. Niente previsione e
+  niente controllo del raffreddamento in Attrezzatura: se la camera non ci arriva, N.I.N.A.
+  raffredda al massimo. Va nel piano del plugin come `notte.camera.temperatura_c`.
 - **Margine per gli scarti**: uno per l'app, chiave `planner_margin_pct`, 25 % come l'Exposure
   Throttle di Target Scheduler (125 %).
   Dark dalla libreria dell'utente; l'app non gestisce i file di calibrazione.
