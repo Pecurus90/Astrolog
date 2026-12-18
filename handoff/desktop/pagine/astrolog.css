@@ -3241,7 +3241,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · bar · on: Frame measures component, Frame selection */
 /* shared · first sparkline · default: Frame measures component, Frame selection */
 /* Frame selection · bar · on */
-.al-c-misure-frame__barra--accesa, .al-comune__tratto-4, .al-treno__filo.al-treno__filo--acceso, .al-treno__pezzo.al-treno__pezzo--acceso, .al-tratto--accento { stroke: var(--accento); }
+.al-c-misure-frame__barra--accesa, .al-comune__tratto-4, .al-treno__filo[data-stato~="acceso"], .al-treno__pezzo[data-stato~="acceso"], .al-tratto--accento { stroke: var(--accento); }
 .al-c-misure-frame__spark, .al-comune__tratto-5, .al-treno__filo, .al-tratto--tenue { stroke: var(--tenue); }
 [data-serie="barra"], [data-serie="punto"], :is([data-serie="segno"], [data-serie="legenda"]) { stroke-width: 0; }
 :where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scartata"], :where([data-serie="punto"])[data-stato~="da-scartare"] { stroke-width: 1.6; }
@@ -3489,7 +3489,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner sky without map · text in "Stanotte, da Cima Ekar" · default */
 /* Menu · riga-9 · default */
 /* Planner · binning source · changed */
-.al-plan__da--cambiato, .al-treno__filo.al-treno__filo--acceso { color: var(--accento); }
+.al-plan__da--cambiato, .al-treno__filo[data-stato~="acceso"] { color: var(--accento); }
 .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-plan__fondo-inquadratura { right: var(--z-400); }
 /* Planner · list bar when the list is reduced · sits on the right, not full width */
 .al-plan__strato-5 > [data-sc-name="componenti/Filtri"] > .al-riquadro__riga, .al-prog__colonna-5 .al-ore-provvisorie { align-self: flex-end; }
@@ -3624,7 +3624,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Plan month now */
 /* Planner · month bar · this month */
 .al-plan__testo-56.al-plan__mese--ora { box-shadow: 0 0 0 var(--s-1) var(--testo); }
-.al-attr__strato-1, .al-attr__tondo-18, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before, .al-bordo--tenue { border: var(--z-1-5) solid var(--tenue); }
+.al-attr__strato-1, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before, .al-bordo--tenue { border: var(--z-1-5) solid var(--tenue); }
 .al-sel__tondo-7, .al-sel__tondo-8, .al-imp__mese--fatto::before, .al-senza-bordo { border: 0; }
 .al-sis__blocco-14, .al-stat__blocco-13 { border-top: var(--s-1) solid var(--accento); }
 .al-c-misure-frame__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-7, .al-imp__oz-voce, .al-stat__riga-25, .al-ric__tabella td, .al-ric__tabella th { border-bottom: var(--z-1) solid var(--linea); }
@@ -3653,7 +3653,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Form component · text in "Tipo" · default */
 /* Frame selection · text · default */
 /* Projects · provisional · default */
-.al-attr__legenda-dim, .al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-comune__testo-72, .al-sel__griglia-1, .al-sis__testo-11, .al-stat__centro-10, .al-campo.al-c-planner-solare__blocco-27 { font-variant-numeric: tabular-nums; }
+.al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-comune__testo-72, .al-sel__griglia-1, .al-sis__testo-11, .al-stat__centro-10, .al-campo.al-c-planner-solare__blocco-27 { font-variant-numeric: tabular-nums; }
 .al-mappa__freccia, .al-sel__tondo-7, .al-sel__tondo-8 { font-size: var(--t-grande); }
 .al-cupola__cardinale[data-grande="si"], .al-mappa__posto[data-scelto="si"], .al-testo--medio { font-size: var(--t-medio); }
 /* Planner · object card altitude · small (archive object) */
@@ -3756,7 +3756,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-c-modulo__colonna-4.al-separato { grid-column: auto; }
 .al-pannello.al-finestra__pannello { animation: al-finestra-entra .22s var(--curva-entrata) both; }
 @media (prefers-reduced-motion: reduce) { .al-pannello.al-finestra__pannello { animation: none; } }
-.al-treno__tratto--pieno { fill: var(--carta-2); }
+:where(.al-treno__tratto)[data-stato~="pieno"] { fill: var(--carta-2); }
 .al-treno__pezzo { transition: opacity .15s; }
 .al-treno__nome[data-numero="true"] { min-width: var(--z-28); }
 .al-treno__legenda { margin: var(--s-4) 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
