@@ -28,7 +28,7 @@
   // Colore della curva di un filtro (una linea ha un colore solo): la prima banda, quad band in Hβ per distinguerla da Hα
   const FL = { colori: 5, 'ha-oiii': 0, 'sii-oiii': 2, tri: 0, quad: 7 };
   const strisce = (t, k) => 'repeating-linear-gradient(135deg,' + k.map((j, i) => t.FC[j] + ' calc(' + i + ' * var(--z-3)) calc(' + (i + 1) + ' * var(--z-3))').join(',') + ')';
-  const tinta = (t, k) => { const c = (FD[k] || FD.ignoto)[1]; return { bg: c == null ? 'transparent' : c === 'tenue' ? t.muted : Array.isArray(c) ? strisce(t, c) : t.FC[c], bd: c == null ? 'var(--z-1-5) dashed ' + t.muted : '0' }; };
+  const tinta = (t, k) => { const c = (FD[k] || FD.ignoto)[1]; return { bg: c == null ? 'transparent' : c === 'tenue' ? t.muted : Array.isArray(c) ? strisce(t, c) : t.FC[c], bd: c == null ? 'var(--z-1-5) dashed ' + t.muted : '0', vuoto: String(c == null) }; };
   const linea = (t, k) => { const c = k in FL ? FL[k] : (FD[k] || FD.ignoto)[1]; return typeof c === 'number' ? t.FC[c] : t.muted; };
   // Tratteggio dei vuoti e delle tendenze
   const tratteggio = c => 'repeating-linear-gradient(135deg, ' + c + ' 0 var(--z-3), transparent var(--z-3) var(--s-3))';

@@ -34,7 +34,7 @@
 <div class="al-dash__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-dash__blocco-1" style="--dash-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-dash__blocco-1" style="--dash-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 </dc-import>
 
 <dc-import name="componenti/Carta" colonne="5" ritardo="60" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
@@ -60,7 +60,7 @@
 </div>
 <div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ sunPills }}" as="sp" hint-placeholder-count="3"><span class="al-pillola al-pillola--neutra al-pillola--piccola">{{ sp }}</span></sc-for></div>
 <div class="al-dash__colonna-9 al-interno">
-<div class="al-pannello__testa"><b class="al-testo al-testo--testo al-testo--forte">Riprendere il Sole · domani</b><span class="al-dash__pillola-4">migliore 08:30–10:30</span></div>
+<div class="al-pannello__testa"><b class="al-testo al-testo--testo al-testo--forte">Riprendere il Sole · domani</b><span class="al-pillola al-pillola--neutra al-pillola--piccola">migliore 08:30–10:30</span></div>
 {{ sunChart }}
 <div class="al-colonna al-spazio-1 al-testo al-testo--nota"><sc-for list="{{ regions }}" as="rg" hint-placeholder-count="3"><span class="al-riga al-riga--estesa al-spazio-3"><b class="al-dash__blocco-6 al-testo al-testo--forte">{{ rg.n }}</b><span class="al-testo al-testo--tenue">{{ rg.d }}</span></span></sc-for></div>
 </div>

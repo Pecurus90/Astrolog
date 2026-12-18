@@ -48,7 +48,7 @@
 <p class="al-misure__blocco-5 al-testo al-testo--testo al-testo--tenue">Come ASTAP. Solo con L, nessun filtro e con le camere a colori; con R, G, B e i filtri a banda stretta non c'è, né la riga. Nelle Notti la curva della notte, frame per frame, con la Luna.</p>
 <article class="al-misure__colonna-7">
 <div class="al-tessere"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
-<span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3 al-misure__blocco-1" aria-hidden="true" style="--misure-background:{{ q.dot }};--misure-border:{{ q.bd }}"></span>{{ q.f }}</span>
+<span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ q.vuoto }}" style="--legenda-colore:{{ q.dot }}"></span>{{ q.f }}</span>
 <sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--grande">{{ q.v }}</span></sc-if>
 <sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
 <sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1 al-testo al-testo--nota al-testo--forte">{{ q.tag }}</span></sc-if>
@@ -140,7 +140,7 @@ class Component extends DCLogic {
       box('SNR', pr.sn, 0, 600, v => AL.num(Math.round(v)), { nota: 'PSF SNR: si confronta solo dentro la stessa notte e lo stesso oggetto, mai fra camere.' })] };
     const prodP = PR.map((x, j) => ({ l: x.n, sel: j === s.prod, on: () => set({ prod: j }) }));
     // Luminosita' del cielo
-    const tq = k => { const x = AL.tinta(t, k); return { dot: x.bg, bd: x.bd || '0' }; };
+    const tq = k => { const x = AL.tinta(t, k); return { dot: x.bg, vuoto: x.vuoto }; };
     const Q = [
       { f: 'L', ...tq('l'), v: 'SQM 19,2' }, { f: 'nessun filtro', ...tq('senza'), v: 'SQM 19,3' }, { f: 'a colori', ...tq('colori'), v: 'SQM 18,9' },
       { f: 'L, camera senza bias', ...tq('l'), v: 'SQM 19,2', tag: 'senza bias' },

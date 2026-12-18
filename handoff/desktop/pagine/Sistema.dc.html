@@ -216,7 +216,7 @@
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Legenda e grafici</b><span class="al-testo al-testo--piccolo al-testo--tenue">Legenda a pillole con punto, nome in neretto e nota. Linee: 1,75 la principale con alone e area sfumata, 1,25 le altre, tratteggio per la Luna. Marcatore: punto bianco con anello e alone.</span></span>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-sis__blocco-4" style="--sis-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-testo al-testo--tenue">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-testo al-testo--tenue">{{ l.note }}</span></span></sc-for></div>
 <div class="al-riga al-a-capo al-spazio-5 al-testo al-testo--nota al-testo--tenue">
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-14"></i>principale</span>
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-15"></i>altre</span>

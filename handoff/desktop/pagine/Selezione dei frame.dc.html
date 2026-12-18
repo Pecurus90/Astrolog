@@ -57,7 +57,7 @@
 <sc-for list="{{ RS.blocchi }}" as="b" hint-placeholder-count="1"><div class="al-sel__colonna-10 al-separato">
 <span class="al-sel__blocco-6 al-testo al-testo--testo al-testo--forte">{{ b.n }}</span>
 <sc-for list="{{ b.righe }}" as="r" hint-placeholder-count="2"><div class="al-sel__griglia-1">
-<span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><span class="al-sel__tondo-1 al-sel__blocco-1" aria-hidden="true" style="--sel-background:{{ r.dot }};--sel-border:{{ r.bd }}"></span>{{ r.f }}</span>
+<span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><span class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ r.vuoto }}" style="--legenda-colore:{{ r.dot }}"></span>{{ r.f }}</span>
 <span class="al-testo al-testo--testo">{{ r.fr }}</span>
 <span class="al-sel__riga-4"><b class="al-testo al-testo--grande">{{ r.ore }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.di }}</span></span>
 </div></sc-for>
@@ -452,7 +452,7 @@ class Component extends DCLogic {
     const E = s.esito ? { ...s.esito, on: () => { const x = s.esito; if (x.az === 'annullaSposta') esegui('riporta', x.ids); else if (x.ids.length) { this.state.riprova = true; esegui(x.az, x.ids); } } } : null;
     if (E && E.az === 'annullaSposta' && !E.a) E.a = '';
     // Il resoconto a destra della scelta
-    const rigaF = fr => { const k = fr[0].f, tn = AL.tinta(t, k), te = fr.filter(tenuto); return { f: FDn(k), dot: tn.bg, bd: tn.bd || '0', fr: AL.num(te.length) + ' di ' + AL.num(fr.length) + ' frame tenuti', ore: AL.ore(H(te)), di: te.length < fr.length ? 'di ' + AL.ore(H(fr)) : 'di integrazione' }; };
+    const rigaF = fr => { const k = fr[0].f, tn = AL.tinta(t, k), te = fr.filter(tenuto); return { f: FDn(k), dot: tn.bg, vuoto: tn.vuoto, fr: AL.num(te.length) + ' di ' + AL.num(fr.length) + ' frame tenuti', ore: AL.ore(H(te)), di: te.length < fr.length ? 'di ' + AL.ore(H(fr)) : 'di integrazione' }; };
     const CK = f => f.f + '|' + f.posa + '|' + f.gain + '|' + f.off + '|' + f.bin;
     const perFiltro = fr => [...new Set(fr.map(CK))].map(c => { const [k, ps, gu, of, bi] = c.split('|'), sub = fr.filter(f => CK(f) === c), r = rigaF(sub), del = fr.filter(f => f.f === k); if (new Set(del.map(f => f.posa)).size > 1) r.f += ' · ' + ps + ' s'; if (new Set(del.map(f => f.gain)).size > 1) r.f += ' · guadagno ' + gu; if (new Set(del.map(f => f.off)).size > 1) r.f += ' · offset ' + of; if (new Set(del.map(f => f.bin)).size > 1 && +bi > 1) r.f += ' · bin ' + bi; return r; });
     const blocchi = parti === 'notte' || true ? A.GR.filter(g => V.some(f => f.g === g.k)).reduce((acc, g) => { const key = g.o + '|' + g.s; let b = acc.find(x => x.key === key); if (!b) { b = { key, n: g.o + ' · ' + A.SET[g.s].n, fr: [] }; acc.push(b); } b.fr = b.fr.concat(V.filter(f => f.g === g.k)); return acc; }, [])
