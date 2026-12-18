@@ -216,7 +216,12 @@ def test_a_single_field_counts_frames_read_on_any_panel(db):
 
 def test_a_mosaic_sharing_the_field_splits_its_goal_and_counts_each_panel_alone(db):
     prefs = config.read(db)
-    slots = [_slot(0, "l", 7200.0), _slot(1, "l", None, 300.0), _slot(2, "l", None, 0.0)]
+    slots = [
+        _slot(0, "l", 7200.0),
+        _slot(0, "r", None, 100.0),  # frames without a goal: no row
+        _slot(1, "l", None, 300.0),
+        _slot(2, "l", None, 0.0),
+    ]
     (riga_l,) = night_sky._lines(slots, 1, 2, prefs)
     assert (riga_l.goal_s, riga_l.done_s) == (3600.0, 300.0)
 
