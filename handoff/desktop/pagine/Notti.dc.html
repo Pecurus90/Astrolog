@@ -47,7 +47,7 @@
 </div>
 <div class="al-notti__griglia-3 al-separato">
 <div class="al-conf__fin"><span class="al-testo al-testo--piccolo al-testo--tenue">oggetti</span>
-<sc-for list="{{ n.ogg }}" as="o" hint-placeholder-count="3"><span class="al-notti__griglia-4"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b><span class="al-notti__riga-11"><span class="al-notti__pillola-2 al-notti__blocco-2" data-an="barra" style="--notti-width:{{ o.w }}"></span></span><span class="al-notti__testo-7 al-testo al-testo--testo">{{ o.h }}</span></span></sc-for>
+<sc-for list="{{ n.ogg }}" as="o" hint-placeholder-count="3"><span class="al-notti__griglia-4"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b><span class="al-barra al-barra--spessa"><span class="al-barra__pieno" data-an="barra" style="--barra-parte:{{ o.w }}"></span></span><span class="al-notti__testo-7 al-testo al-testo--testo">{{ o.h }}</span></span></sc-for>
 <sc-if value="{{ n.altri }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ n.altri }}</span></sc-if>
 </div>
 <div class="al-conf__fin"><span class="al-testo al-testo--piccolo al-testo--tenue">filtri</span>

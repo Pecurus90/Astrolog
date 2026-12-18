@@ -34,7 +34,7 @@
 <div class="al-dash__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-dash__blocco-1" style="--dash-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
+<div class="al-legenda"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 </dc-import>
 
 <dc-import name="componenti/Carta" colonne="5" ritardo="60" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
@@ -94,7 +94,7 @@
 <span class="al-testo al-testo--titolo al-testo--forte">Per cominciare</span>
 <ol class="al-passi"><sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><li class="al-passi__passo al-dash__griglia-8" aria-current="{{ ps.ora }}">
 <span class="{{ ps.segno }}" aria-hidden="true">{{ ps.n }}</span>
-<span class="al-colonna al-spazio-2 al-riducibile"><b class="al-testo al-testo--forte">{{ ps.titolo }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ps.testo }}</span><sc-if value="{{ ps.barra }}" hint-placeholder-val="{{ false }}"><span class="al-dash__colonna-14"><span class="al-comune__riga-44" role="progressbar" aria-label="Prima scansione" aria-valuenow="19" aria-valuemin="0" aria-valuemax="100"><span class="al-dash__pillola-5"></span></span><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ ps.righe }}" as="r" hint-placeholder-count="3"><span class="al-pillola al-pillola--neutra">{{ r }}</span></sc-for></span></span></sc-if></span>
+<span class="al-colonna al-spazio-2 al-riducibile"><b class="al-testo al-testo--forte">{{ ps.titolo }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ps.testo }}</span><sc-if value="{{ ps.barra }}" hint-placeholder-val="{{ false }}"><span class="al-dash__colonna-14"><span class="al-barra al-barra--spessa" role="progressbar" aria-label="Prima scansione" aria-valuenow="{{ ps.pct }}" aria-valuemin="0" aria-valuemax="100"><span class="al-barra__pieno" style="--barra-parte:calc({{ ps.pct }} * 1%)"></span></span><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ ps.righe }}" as="r" hint-placeholder-count="3"><span class="al-pillola al-pillola--neutra">{{ r }}</span></sc-for></span></span></sc-if></span>
 <sc-if value="{{ ps.azione }}" hint-placeholder-val="{{ false }}"><a class="al-bottone {{ ps.aCls }}" href="{{ ps.href }}">{{ ps.azione }}</a></sc-if>
 </li></sc-for></ol>
 </dc-import>
@@ -138,7 +138,7 @@
 <span class="al-testo al-testo--titolo al-testo--forte">Filtri del 2026</span>
 <sc-if value="{{ anno.pose }}" hint-placeholder-val="{{ true }}"><div class="al-dash__griglia-14">
 <dc-import name="componenti/Anello" segmenti="{{ anelloF }}" testo="{{ fTop.p }}" sotto="{{ fTop.l }}" aria="{{ fTop.p }} {{ fTop.l }}" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import>
-<div class="al-colonna al-spazio-3"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><span class="al-dash__griglia-15 al-testo al-testo--testo"><i class="al-dash__tondo-12 al-dash__blocco-12" style="--dash-background:{{ f.c }};--dash-border:{{ f.bd }}"></i><span><b class="al-testo al-testo--forte">{{ f.n }}</b> <span class="al-testo al-testo--nota al-testo--tenue">{{ f.h }}</span></span><b class="al-testo al-testo--forte">{{ f.p }}</b></span></sc-for></div>
+<div class="al-colonna al-spazio-3"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><span class="al-dash__griglia-15 al-testo al-testo--testo"><i class="al-legenda__pallino" aria-hidden="true" data-vuoto="{{ f.vuoto }}" style="--legenda-colore:{{ f.c }}"></i><span><b class="al-testo al-testo--forte">{{ f.n }}</b> <span class="al-testo al-testo--nota al-testo--tenue">{{ f.h }}</span></span><b class="al-testo al-testo--forte">{{ f.p }}</b></span></sc-for></div>
 </div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ anno.nota }}</span></sc-if>
 <sc-if value="{{ anno.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--tenue">Nessuna posa nel 2026, per ora.</span></sc-if>
@@ -418,10 +418,10 @@ class Component extends DCLogic {
     // v111 · i segmenti dell'Anello dei filtri (R, G, B per i filtri a colori, un taglio sottile fra le parti)
     const anelloF = []; conN.concat(ign).forEach(f => { const cs = fette(f.k), w = (f.p - 0.6) / cs.length; cs.forEach(c => anelloF.push({ v: w, c })); anelloF.push({ v: 0.6, c: 'var(--carta)' }); });
     // fino a sei righe: oltre cinque filtri con nome, i primi quattro e «altri N filtri»
-    const riga = f => { const ti = AL.tinta(t, f.k); return { n: AL.FD[f.k][0], h: AL.ore(f.m / 60), p: f.p + '%', c: ti.bg, bd: ti.bd }; };
+    const riga = f => { const ti = AL.tinta(t, f.k); return { n: AL.FD[f.k][0], h: AL.ore(f.m / 60), p: f.p + '%', c: ti.bg, vuoto: ti.vuoto }; };
     const altri = conN.length > 5 ? conN.slice(4) : [];
     const filters = (altri.length ? conN.slice(0, 4).map(riga).concat([{ n: 'altri ' + altri.length + ' filtri', h: AL.ore(altri.reduce((a, f) => a + f.m, 0) / 60), p: altri.reduce((a, f) => a + f.p, 0) + '%',
-      c: 'conic-gradient(' + altri.map((f, j) => fette(f.k)[0] + ' ' + (j / altri.length * 100) + '% ' + ((j + 1) / altri.length * 100) + '%').join(', ') + ')', bd: '0' }]) : conN.map(riga)).concat(ign.map(riga));
+      c: 'conic-gradient(' + altri.map((f, j) => fette(f.k)[0] + ' ' + (j / altri.length * 100) + '% ' + ((j + 1) / altri.length * 100) + '%').join(', ') + ')' }]) : conN.map(riga)).concat(ign.map(riga));
     const fTop = { p: conN[0].p + '%', l: 'in ' + AL.FD[conN[0].k][0] };
 
     // Sole
@@ -468,7 +468,7 @@ class Component extends DCLogic {
         { ...P1, n: '1', titolo: 'Scegli il sito', testo: 'Il sito di osservazione: buio, Luna, meteo e pianeti si calcolano da lì.', azione: 'Scegli il sito' },
         { ...P2, n: '2', titolo: 'Scegli la cartella delle riprese', testo: 'Notti, frame e filtri dai tuoi file.', azione: 'Scegli la cartella' } ]
       : stato === 'prima scansione' ? [
-        { ...P1, n: '1', titolo: 'Prima scansione in corso', testo: 'Cartella Dati/Astro. Si può usare AstroLog intanto; si ferma dall\u0027ingranaggio.', barra: true, righe: ['file letti 3412 su 18 430 · ancora circa 1 h 20', 'in lettura: il 2024', 'casi da confermare: a scansione finita'] },
+        { ...P1, n: '1', titolo: 'Prima scansione in corso', testo: 'Cartella Dati/Astro. Si può usare AstroLog intanto; si ferma dall\u0027ingranaggio.', barra: true, pct: 19, righe: ['file letti 3412 su 18 430 · ancora circa 1 h 20', 'in lettura: il 2024', 'casi da confermare: a scansione finita'] },
         { ...P2, n: '2', titolo: 'Crea un progetto', testo: 'Finora la scansione ha trovato 23 oggetti.', azione: 'Crea un progetto' } ]
       : [ { ...P1, n: '1', titolo: 'Scegli la cartella delle riprese', testo: 'Notti, frame e filtri dai tuoi file.', azione: 'Scegli la cartella' },
         { ...P2, n: '2', titolo: 'Crea un progetto', testo: 'Un oggetto, i filtri, le ore da raggiungere.' } ];

@@ -121,7 +121,7 @@
 <div class="al-riga al-a-capo al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="contatore" opzioni="{{ contEs }}" etichetta="Frame di L" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,36px"></dc-import><dc-import name="componenti/PillolaScelta" forma="contatore" misura="grande" opzioni="{{ contEs2 }}" etichetta="Frame per giro" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,40px"></dc-import></div>
 <dc-import name="componenti/PillolaScelta" forma="risposta" opzioni="{{ elencoEs }}" etichetta="Setup" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import>
 <div><dc-import name="componenti/PillolaScelta" opzioni="{{ cieloEs }}" etichetta="Cosa mostrare" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,40px"></dc-import></div>
-<span class="al-legenda al-legenda--grande"><span class="al-legenda__voce"><i class="al-legenda__pallino al-sis__pallino-accento"></i>legenda</span><span class="al-legenda__voce"><i class="al-legenda__pallino al-sis__pallino-tenue"></i>voce <b class="al-legenda__valore">12</b></span></span>
+<span class="al-legenda al-legenda--grande"><span class="al-legenda__voce"><i class="al-legenda__pallino" style="--legenda-colore:{{ colAcc }}"></i>legenda</span><span class="al-legenda__voce"><i class="al-legenda__pallino"></i>voce <b class="al-legenda__valore">12</b></span></span>
 <span class="al-barra"><span class="al-barra__pieno al-sis__barra-esempio"></span></span>
 <span class="al-testo al-testo--nota al-testo--tenue">contatore normale e grande · elenco · pillole con pallino · legenda (al-legenda) · barra (al-barra)</span>
 </div>
@@ -489,7 +489,9 @@ class Component extends DCLogic {
     const elencoEs = [{ l: 'RedCat 51 · ASI 2600MM', sub: 'mono · ruota 7 filtri', sel: true }, { l: 'Esprit 100 · ASI 533MC', sub: 'a colori · senza ruota' }];
     const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: 'var(--z-1-5) solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
-    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, telAltro, frameRules,
+    // sample colour of the Legenda: the accent
+    const colAcc = 'var(--accento)';
+    return { colAcc, contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, telAltro, frameRules,
       esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filT: 'L · R · G · B · Filtro non indicato', filGr, meteoEx, segs, months, missing, legend, bandKey };
   }
 }

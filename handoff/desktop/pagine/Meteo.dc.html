@@ -43,7 +43,7 @@
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-meteo__blocco-1" style="--meteo-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div></sc-if>
 <sc-if value="{{ S.scale }}" hint-placeholder-val="{{ true }}"><div class="al-meteo__colonna-4">
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-meteo__blocco-3" data-segno="{{ l.s }}" style="--legenda-colore:{{ l.k }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
+<div class="al-legenda"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span class="al-legenda__voce"><i class="al-meteo__blocco-3" data-segno="{{ l.s }}" style="--legenda-colore:{{ l.k }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 <div class="al-riga al-a-capo al-spazio-4"><span class="al-meteo__testo-9" id="scala-l">Sul grafico <span class="al-testo al-testo--nota">{{ scaleCount }}</span></span><dc-import name="componenti/PillolaScelta" forma="spunta" fondo="protagonista" opzioni="{{ scaleP }}" etichetta="Sul grafico" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
 </div></sc-if>
 </dc-import></sc-if>
