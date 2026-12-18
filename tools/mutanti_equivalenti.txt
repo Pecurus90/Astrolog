@@ -2,3 +2,11 @@
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
 astrolog.spine.night_setup.x__plannable__mutmut_25 f8961e0e95 a setup without camera queries id NULL, which finds no row: cam is None either way
+astrolog.spine.night_answer.x_page__mutmut_24 2b5f8c44c5 the `or ""` is reached only when requested_at is falsy, and then the `and` is already False
+astrolog.spine.night_compose.x_weighed_s__mutmut_2 b07e59d859 night_frame.frame sets start and end None together (no dark) or both as Edge (_edge never returns None): or and and agree
+astrolog.spine.night_view.x__band_spans__mutmut_2 17c40a3ce0 night_frame.frame sets start and end None together or both as Edge: or and and agree
+astrolog.spine.night_compose.x__place__mutmut_19 6e91d6b404 the loop also needs free(t, gap_end + 1), false past t1: gap_end stops at t1 either way
+astrolog.spine.night_compose.x__place__mutmut_69 6e91d6b404 end = min(t + need, leaves, gap_end) is above t (need >= 1, usable at t, gap_end >= t + 3): end == t never happens
+astrolog.spine.night_compose.x__pass__mutmut_13 cc8d947866 ticks past t1 - START_SLOTS find free() false and only move on by one: no block, same planastrolog.spine.night_light.x_of__mutmut_3 9c88aca42c aware datetimes hash and compare by instant: the keys match in any zone
+astrolog.spine.night_light.x_of__mutmut_23 9c88aca42c grid instants start at noon to the second and step by 5 min: seconds are already 0
+astrolog.spine.night_light.x_of__mutmut_24 9c88aca42c aware datetimes hash and compare by instant: the lookup matches in any zone

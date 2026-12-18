@@ -6,6 +6,7 @@ import datetime as dt
 from dataclasses import replace
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pytest
 
 from astrolog.db import config
@@ -387,3 +388,108 @@ def test_an_unknown_hour_is_not_avoided(db):
     senza = _fill(db, key, _cielo())
     ignote = _meteo(_cielo(), parola=lambda ora: None, luce=lambda ora: None)
     assert _fill(db, key, ignote) == senza
+
+
+def _finto(cielo, da, a, pid=7):
+    """Un candidato che puo' riprendere solo nelle celle [da, a), senza transito."""
+    usabile = np.zeros(len(cielo.instants), dtype=bool)
+    usabile[da:a] = True
+    riga_l = _linea("l", 1)
+    return night_sky.Candidate(
+        pid, 0, 1, "finto", 0.0, 0.0, (riga_l,), (), usabile, usabile, usabile[:, None], None, False
+    )
+
+
+def _giro(cielo, c, need, *, taken=(), gap=0, t0=100, t1=200, minimum=4):
+    run = night_compose._Run(cielo, t0, t1, gap, list(taken), minimum)
+    run.usable[c.project_id, c.panel] = c.allowed.any(axis=1)
+    run.need[c.project_id, c.panel] = need
+    return run
+
+
+def test_a_busy_start_moves_on_by_one_slot():
+    cielo = _cielo()
+    c = _finto(cielo, 0, 300)
+    run = _giro(cielo, c, 20, taken=[(101, 110)])
+    assert night_compose._place(run, [c], 100) == 101
+    assert run.placed == []
+
+
+def test_a_block_ends_a_change_before_the_next_and_the_next_tick_follows_it():
+    cielo = _cielo()
+    c = _finto(cielo, 0, 300)
+    run = _giro(cielo, c, 50, taken=[(120, 130)], gap=2)
+    resto = [c]
+    assert night_compose._place(run, resto, 100) == 120
+    (b,) = run.placed
+    assert (cielo.index(b.start), cielo.index(b.end), b.id) == (100, 118, "7.0.0")
+    assert run.need[7, 0] == 32
+    assert resto == []  # cut by the next block: no second block of its own
+
+
+def test_a_block_ends_at_the_night_s_last_slot():
+    cielo = _cielo()
+    c = _finto(cielo, 0, 300)
+    run = _giro(cielo, c, 50, t1=112)
+    night_compose._place(run, [c], 100)
+    assert cielo.index(run.placed[0].end) == 112
+
+
+@pytest.mark.parametrize(
+    ("bisogno", "resta", "dentro"), [(15, 5, True), (11, 1, True), (10, 0, False)]
+)
+def test_a_candidate_that_leaves_keeps_what_it_still_needs(bisogno, resta, dentro):
+    cielo = _cielo()
+    c = _finto(cielo, 102, 112)
+    run = _giro(cielo, c, bisogno)
+    resto = [c]
+    night_compose._place(run, resto, 102)
+    (b,) = run.placed
+    assert (cielo.index(b.start), cielo.index(b.end)) == (102, 112)
+    assert run.need[7, 0] == resta
+    assert (c in resto) is dentro
+
+
+def test_nobody_up_moves_on_by_one_slot():
+    cielo = _cielo()
+    c = _finto(cielo, 150, 160)
+    assert night_compose._place(_giro(cielo, c, 5), [c], 100) == 101
+
+
+def test_a_pass_reaches_a_block_that_fits_the_last_slots_exactly():
+    cielo = _cielo()
+    c = _finto(cielo, 109, 112)
+    run = _giro(cielo, c, 3, t1=112, minimum=3)
+    (b,) = night_compose._pass(run, [c], [c], None)
+    assert (cielo.index(b.start), cielo.index(b.end)) == (109, 112)
+
+
+def test_without_poor_hours_one_pass_as_the_board_room_freed_by_the_transit_stays_free(db):
+    """La tavola riempie in un giro solo: il posto lasciato da un blocco spostato verso il
+    transito non si riempie di nuovo senza ore non adatte (la seconda passata e' della regola 6)."""
+    cielo = _cielo()
+    t0, _ = night_compose.bounds(cielo, night_compose.timing(TEMPI)) or (0, 0)
+    a = replace(_finto(cielo, t0, t0 + 100, pid=1), transit=cielo.at(t0 + 85))
+    a = replace(a, lines=(_linea("l", 1.5),))
+    b = replace(_finto(cielo, t0 + 5, t0 + 22, pid=2), lines=(_linea("l", 0.75),))
+    piano = night_compose.fill(cielo, [a, b], [], night_compose.Rules.of(TEMPI, config.read(db)))
+    assert [x.project_id for x in piano] == [1]
+    assert cielo.index(piano[0].start) > t0 + 22
+
+
+def test_weighed_seconds_without_a_forecast_are_the_cells_inside_the_night():
+    cielo = _cielo()
+    f = cielo.frame
+    lo, hi = cielo.index(f.start.at), cielo.index(f.end.at)
+    tutte = np.ones(len(cielo.instants), dtype=bool)
+    assert night_compose.weighed_s(tutte, cielo) == ((hi - lo) * 300, False)
+    ignote = _meteo(cielo, luce=lambda ora: None)
+    assert night_compose.weighed_s(tutte, ignote) == ((hi - lo) * 300, False)
+
+
+def test_a_night_without_dark_weighs_nothing_and_says_whether_it_had_a_forecast():
+    tromso = Site(4, "Tromso", 69.65, 18.96, "Europe/Oslo", None)
+    cielo = night_sky.night_sky(tromso, night_frame.frame(tromso, "2026-06-21", TEMPI))
+    tutte = np.ones(len(cielo.instants), dtype=bool)
+    assert night_compose.weighed_s(tutte, cielo) == (0, False)
+    assert night_compose.weighed_s(tutte, _meteo(cielo)) == (0, True)

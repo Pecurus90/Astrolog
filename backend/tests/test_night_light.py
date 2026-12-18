@@ -44,6 +44,15 @@ def test_each_cell_takes_the_hour_around_it():
     assert meteo.light[_cella(cielo, 22, 30)] == 0.11  # dalle 22:30 vale l'ora delle 23
 
 
+def test_cells_before_the_first_hour_stay_unknown_and_the_later_ones_still_fill():
+    cielo = _cielo()
+    ore = _ore(luce=lambda k: 60.0)[6:]  # the forecast starts at 18:00
+    meteo = night_light.of(ore, cielo)
+    assert meteo is not None
+    assert math.isnan(meteo.light[_cella(cielo, 13)])
+    assert meteo.light[_cella(cielo, 22)] == 0.6
+
+
 def test_no_hours_no_forecast():
     assert night_light.of([], _cielo()) is None
 
