@@ -534,7 +534,7 @@ La striscia delle notti (scorre di lato, una accesa).
 |---|---|---|---|
 | formato | string | desktop, telefono | "desktop" |
 | etichetta | string |  | "le sette notti" |
-| notti | {day,tag,tagS,tend,sel,esito,pillT,rip?:{tipo,testo},hours,range,cells,on}[] |  |  |
+| notti | {day,tag,tend,sel,esito,pillT,rip?:{tipo,testo},hours,range,cells,on}[] |  |  |
 | rientro | number |  |  |
 
 Classi: `al-c-striscia__…` (sez. 2 di astrolog.css; inline restano solo i valori dai dati).

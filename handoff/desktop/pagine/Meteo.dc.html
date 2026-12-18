@@ -150,7 +150,7 @@ class Component extends DCLogic {
     // Obiettivo: deep sky (la notte, 18–08) o Sole (il giorno, 06–20)
     const objK = special ? 'deep' : (this.state.obj || ((this.props.obiettivo || ALsoglie.imp.get('meteo.obiettivo')) === 'Sole' ? 'sole' : 'deep')), SUN = objK === 'sole';
     S.obj = S.night && !special;
-    const objOpts = [['deep', 'Deep sky'], ['sole', 'Sole']].map(([k, l]) => ({ l, sel: k === objK, bg: k === objK ? t.hPill : 'transparent', fg: k === objK ? t.hPillFg : t.hFg, on: () => set({ obj: k, night: 0, hover: null, open: null }) }));
+    const objOpts = [['deep', 'Deep sky'], ['sole', 'Sole']].map(([k, l]) => ({ l, sel: k === objK, on: () => set({ obj: k, night: 0, hover: null, open: null }) }));
 
     // Misure: giudizio ora per ora con le soglie dell'app (soglie.js)
     const H = SUN ? ['06','07','08','09','10','11','12','13','14','15','16','17','18','19'] : ['18','19','20','21','22','23','00','01','02','03','04','05','06','07'];
@@ -272,7 +272,6 @@ class Component extends DCLogic {
       n.sub = (SUN ? (cnt ? SO.intervallo(runs, hOra) : 'nessuna ora buona col Sole alto') : SO.posaBande(posa) || (posa.tot >= 0.05 ? 'tutte in banda larga' : 'nessuna ora di posa nel buio')) + (n.best ? ' · seeing migliore ' + n.best : '') + (tail ? ' · ' + tail : ''); });
     const ni = special ? 0 : Math.min(this.state.night, LIST.length - 1), N0 = LIST[ni];
     const signs = ['✓', '!', '✕'], words = ['buona', 'incerta', 'non adatta'], wordsM = words;  // al femminile come il glossario (brief 6/11, 6.9)
-    const pillOf = s => s === 'ignoto' ? [t.card2, t.text] : t.pills[s];
 
     // La parola della notte e' quella dell'ora peggiore, con l'intervallo e il conto delle ore che la portano (judge.py)
     const RK = L => L === 'neutra' ? 0.5 : L;
@@ -441,11 +440,9 @@ class Component extends DCLogic {
     hv.top = hv.label ? hv.label.charAt(0).toUpperCase() + hv.label.slice(1) + ' · ' + hv.name.charAt(0).toLowerCase() + hv.name.slice(1) : hv.name;
 
     // Striscia
-    const tiles = special ? [] : LIST.map((n, i) => { const on = i === ni, pb = pillOf(n.s);
+    const tiles = special ? [] : LIST.map((n, i) => { const on = i === ni;
       const nd = n.m ? n.m.nuvole.d : null;
-      return { day: n.day, tend: !!n.tend, esito: n.s, pillT: n.s === 'ignoto' ? 'non disponibile' : words[n.s], rip: n.rip ? { tipo: n.rip.tipo, testo: n.rip.breve } : null, tag: n.tag || '', tagS: n.tend ? 'tendenza' : (n.tag || ''), sel: on, on: () => set({ night: i, hover: null, open: null, cardH: null, altri: false }),
-        bg: on ? t.text : n.tend ? 'transparent' : t.card2, fg: on ? t.card : t.text, mu: on ? rgba(t.inchiostro, 0.72) : t.muted, ring: 'transparent', dash: n.tend && !on ? t.line : 'transparent',
-        pill: n.s === 'ignoto' ? '? non disponibile' : signs[n.s] + ' ' + words[n.s], pBg: pb[0], pFg: pb[1],
+      return { day: n.day, tend: !!n.tend, esito: n.s, pillT: n.s === 'ignoto' ? 'non disponibile' : words[n.s], rip: n.rip ? { tipo: n.rip.tipo, testo: n.rip.breve } : null, tag: n.tag || '', sel: on, on: () => set({ night: i, hover: null, open: null, cardH: null, altri: false }),
         hours: n.tend ? (SUN ? '11 ore di Sole' : '9 ore di buio') : n.value === 'Nessuna ora' ? 'nessuna ora' : n.s === 'ignoto' ? '?' : n.value, range: n.range,
         cells: nd ? nd.map((x, h) => ({ h: x == null ? '100%' : (20 + x * 0.8) + '%', k: x == null ? 'mancante' : !inW(h) ? '' : ['buona', 'incerta', 'non-adatta'][MS.nuvole.q(x)] })) : [] }; });
     const stripL = SUN ? 'i sette giorni' : 'le sette notti';
@@ -558,7 +555,7 @@ class Component extends DCLogic {
       .filter(([id]) => !X.na(id) && !(SUN && id === 'condensa'));
     const scaleOpts = SC.map(([id, l]) => { const sel = metrics.includes(id), dis = !!disabled(id);
       return { l, sel, dis, title: disabled(id) ? (id === 'seeing' && (X.seeKey || X.seeBad || X.seeNew) ? (X.seeNew ? 'Il seeing arriva da Meteoblue al prossimo giro.' : 'Il seeing richiede una chiave Meteoblue.') : 'Sotto le nuvole non si misura') : (id === 'umidita' ? 'in %, sulla scala di sinistra' : 'una alla volta, sulla scala di destra'),
-        op: dis ? 0.45 : 1, bg: sel ? t.hTrack : 'transparent', ring: sel ? colOf[id] : t.line, dot: sel ? colOf[id] : 'transparent', dotRing: sel ? colOf[id] : t.hMu, on: dis ? null : () => toggleM(id) }; });
+        ring: sel ? colOf[id] : t.line, on: dis ? null : () => toggleM(id) }; });
     const scaleP = scaleOpts.map(o => ({ l: o.l, sel: o.sel, no: o.dis, titolo: o.title || undefined, colore: o.sel ? o.ring : null, on: o.on }));
     const scaleCount = metrics.length ? '· ' + metrics.length + (metrics.length === 1 ? ' accesa' : ' accese') : '';
     const tickHours = SUN ? ['06','08','10','12','14','16','18','20'] : ['18','20','22','00','02','04','06','08'];
