@@ -115,9 +115,15 @@ def test_the_camera_temperature_is_the_setup_s_for_the_meteorological_season():
     assert temperatura("2027-03-01") == -7.5
     assert temperatura("2027-08-31") == -5.0
     assert temperatura("2027-09-01") is None  # autumn not written: the profile's
+    assert temperatura("2027-11-30") is None  # both digits of the month
     # south of the equator the seasons swap: July is winter
     assert temperatura("2027-07-10", lat=-33.9) == -10.0
+    assert temperatura("2027-08-31", lat=-33.9) == -10.0
+    assert temperatura("2027-09-01", lat=-33.9) == -7.5
     assert temperatura("2027-01-10", lat=-33.9) == -5.0
+    # the equator, and just north of it, keep the north's seasons
+    assert temperatura("2027-01-10", lat=0.0) == -10.0
+    assert temperatura("2027-01-10", lat=0.5) == -10.0
 
 
 def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():

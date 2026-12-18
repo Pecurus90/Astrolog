@@ -12,3 +12,4 @@ astrolog.spine.night_compose.x__place__mutmut_17 6e91d6b404 free(t, e) is monoto
 astrolog.spine.night_light.x_of__mutmut_3 9c88aca42c aware datetimes hash and compare by instant: the keys match in any zone
 astrolog.spine.night_light.x_of__mutmut_23 9c88aca42c grid instants start at noon to the second and step by 5 min: seconds are already 0
 astrolog.spine.night_light.x_of__mutmut_24 9c88aca42c aware datetimes hash and compare by instant: the lookup matches in any zone
+astrolog.spine.night_answer.x__season_temp__mutmut_8 fba7c07022 month - 6 and month + 6 differ by 12: // 3 by 4, and % 4 makes them the same season
