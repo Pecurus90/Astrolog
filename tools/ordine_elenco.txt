@@ -7409,7 +7409,6 @@ tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Method 'renderVa
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Method 'stagioneDi' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Method 'vai' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	max-statements Method 'renderVals' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Primo avvio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Primo avvio.dc.html	complexity Function 'coord' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Primo avvio.dc.html	complexity Method 'preset' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Primo avvio.dc.html	complexity Method 'renderValsN' has a complexity of N
