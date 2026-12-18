@@ -431,7 +431,7 @@ class Component extends DCLogic {
       ce('circle', { cx: 50, cy: 50, r: 41, fill: 'var(--sole-medio)' }),
       ce('circle', { cx: 47, cy: 46, r: 30, fill: 'var(--sole-interno)' }),
       ce('path', { d: 'M95 38 q9 6 1 16', fill: 'none', stroke: 'var(--sole-raggio)', strokeWidth: 3, strokeLinecap: 'round' }),
-      [[56, 44, 4.5, '1'], [26, 40, 3.2, '2'], [62, 70, 2.4, '3']].map(([cx, cy, rr, n]) => ce('g', { key: n }, ce('circle', { cx, cy, r: rr, fill: 'var(--sole-macchia)' }), ce('circle', { cx: cx + rr + 2.2, cy: cy - 1, r: 1.4, fill: 'var(--sole-macchia)' }), ce('text', { x: cx, y: cy - rr - 3, fontSize: 'var(--t-nota)', fontWeight: 700, textAnchor: 'middle', fill: 'var(--sole-numero)' }, n))));
+      [[56, 44, 4.5, '1'], [26, 40, 3.2, '2'], [62, 70, 2.4, '3']].map(([cx, cy, rr, n]) => ce('g', { key: n }, ce('circle', { cx, cy, r: rr, fill: 'var(--sole-macchia)' }), ce('circle', { cx: cx + rr + 2.2, cy: cy - 1, r: 1.4, fill: 'var(--sole-macchia)' }), ce('text', { x: cx, y: cy - rr - 3, fontSize: 'var(--t-nota)', 'data-peso': 'pieno', textAnchor: 'middle', fill: 'var(--sole-numero)' }, n))));
     const SN = 51, sx = i => i / (SN - 1) * 1000, st = i => 7 + i * 0.25;
     const sDec = -3.3 * R, sunAltD = Array.from({ length: SN }, (_, i) => { const Hh = (st(i) - 13.3) * 15 * R; return Math.asin(Math.sin(lat) * Math.sin(sDec) + Math.cos(lat) * Math.cos(sDec) * Math.cos(Hh)) / R; });
     const seeD = Array.from({ length: SN }, (_, i) => { const tt = st(i); return tt < 8 ? 70 : tt < 11 ? 88 - (tt - 8) * 4 : tt < 15 ? 76 - (tt - 11) * 9 : 40 + (tt - 15) * 4; });

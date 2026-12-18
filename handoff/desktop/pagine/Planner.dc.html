@@ -401,10 +401,11 @@ class Component extends DCLogic {
     if (this._n) return this._n; const { T0, T1, SITO } = this.K, C = ALcupola.cielo, st = [];
     for (let t = T0; t <= T1; t += 5 * 60000) { const s = C.sole(t).eq, l = C.luna(t).eq; st.push({ t, sa: C.altaz(s[0], s[1], t, SITO.lat, SITO.lon)[0], la: C.altaz(l[0], l[1], t, SITO.lat, SITO.lon)[0] }); }
     const ev = (k, q, giu) => { for (let i = 1; i < st.length; i++) { const a = st[i - 1][k], b = st[i][k]; if (giu ? (a >= q && b < q) : (a < q && b >= q)) return st[i - 1].t + (st[i].t - st[i - 1].t) * (a - q) / (a - b); } return null; };
-    const VOLTA = [[8, [127, 168, 214]], [2, [217, 178, 122]], [-1, [224, 122, 74]], [-4, [168, 73, 109]], [-8, [59, 58, 122]], [-12, [28, 32, 80]], [-15.5, [13, 16, 46]], [-18.5, [6, 7, 13]]];
-    const col = a => { if (a >= VOLTA[0][0]) return VOLTA[0][1]; for (let i = 1; i < VOLTA.length; i++) if (a >= VOLTA[i][0]) { const [h0, c0] = VOLTA[i - 1], [h1, c1] = VOLTA[i], k = (a - h1) / (h0 - h1); return c1.map((v, j) => Math.round(v + (c0[j] - v) * k)); } return VOLTA[VOLTA.length - 1][1]; };
+    // sky colour by Sun altitude: steps in degrees, tones --volta-1..8 in the sheet
+    const VOLTA = [8, 2, -1, -4, -8, -12, -15.5, -18.5], tono = i => 'var(--volta-' + (i + 1) + ')';
+    const col = a => { if (a >= VOLTA[0]) return tono(0); for (let i = 1; i < VOLTA.length; i++) if (a >= VOLTA[i]) { const k = (a - VOLTA[i]) / (VOLTA[i - 1] - VOLTA[i]); return 'color-mix(in srgb, ' + tono(i - 1) + ' ' + (k * 100).toFixed(1) + '%, ' + tono(i) + ')'; } return tono(VOLTA.length - 1); };
     const pc = t => ((t - T0) / (T1 - T0) * 100);
-    const stops = st.filter((x, i) => i % 3 === 0 || i === st.length - 1).map(x => 'rgb(' + col(x.sa).join(',') + ') ' + pc(x.t).toFixed(1) + '%');
+    const stops = st.filter((x, i) => i % 3 === 0 || i === st.length - 1).map(x => col(x.sa) + ' ' + pc(x.t).toFixed(1) + '%');
     let seme = 7; const rnd = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
     const saDi = x => { const i = Math.round(x / 100 * (st.length - 1)); return st[Math.max(0, Math.min(st.length - 1, i))].sa; };
     const stelle = []; for (let i = 0; i < 70; i++) { const x = rnd() * 100, y = 8 + rnd() * 64, sa = saDi(x), o = Math.max(0, Math.min(1, (-sa - 11) / 6)) * (0.35 + rnd() * 0.65); if (o > 0.05) stelle.push({ x: x.toFixed(2) + '%', y: y.toFixed(1) + '%', r: rnd() > 0.85 ? 'var(--s-1)' : 'var(--z-1-5)', o: o.toFixed(2) }); }

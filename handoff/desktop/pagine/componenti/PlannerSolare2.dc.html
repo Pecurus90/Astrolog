@@ -245,7 +245,7 @@ class Component extends DCLogic {
     // Lune di Giove: distanza in raggi di Giove e periodo in giorni (NASA); fase di partenza simulata
     const luneEl = corpo === 'giove' ? [['Io', 5.9, 1.769, 0.3], ['Europa', 9.4, 3.551, 2.1], ['Ganimede', 15.0, 7.155, 4.0], ['Callisto', 26.4, 16.69, 5.2]].map(([n2, a2, P2, f2], i) => { const ph = f2 + 2 * Math.PI * dt / P2, xx = Math.sin(ph) * a2;
       if (Math.abs(xx) < 1 && Math.cos(ph) < 0) return null; const lx = cx + xx * Rpx, ly = cy + (i % 2 ? 1 : -1) * 0.04 * Rpx;
-      return ce('g', { key: 'lj' + i }, ce('circle', { cx: lx, cy: ly, r: Math.max(1.8, Rpx * 0.04), fill: AL.CIELO_D.stella }), ce('text', { x: lx, y: ly + (i % 2 ? 18 : -10), fill: AL.CIELO_D.testo, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, n2)); }) : null;
+      return ce('g', { key: 'lj' + i }, ce('circle', { cx: lx, cy: ly, r: Math.max(1.8, Rpx * 0.04), fill: AL.CIELO_D.stella }), ce('text', { x: lx, y: ly + (i % 2 ? 18 : -10), fill: AL.CIELO_D.testo, fontSize: 'var(--t-nota)', 'data-peso': 'forte', textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, n2)); }) : null;
     const fasEl = (isMoon || interno) && illum < 0.995 ? ce('g', { transform: ruota }, ce('path', { d: ombra(Rpx), fill: AL.NERO, fillOpacity: isMoon ? 0.72 : 0.85 }), ce('path', { d: termin(Rpx), fill: 'none', stroke: AL.CIELO_D.accento, strokeWidth: 1.25, strokeOpacity: 0.9 })) : null;
     // Mosaico (Luna e Sole): tessere sugli assi della camera
     // Sovrapposizione vuota: 20%, nel mosaico e nella stima
@@ -270,12 +270,12 @@ class Component extends DCLogic {
         tessere.grid = [nc, nr]; } }
     if (isMoon && !zonaM) tessere.sort((p1, p2) => p1.dT - p2.dT); else tessere.sort((p1, p2) => p1.r - p2.r || p1.q - p2.q);
     const tessEl = tessere.map((ts, i) => ce('g', { key: 'ts' + i, 'data-moto': 'compare', style: { '--grafico-ritardo': (i * 40) + 'ms' } }, ce('rect', { x: ts.u, y: ts.v, width: tW, height: tH, fill: AL.CIELO_D.accento, fillOpacity: i === 0 && isMoon ? 0.14 : 0.04, stroke: AL.CIELO_D.accento, strokeWidth: 1.25 }),
-      ce('text', { x: ts.u + tW / 2, y: ts.v + tH / 2 + 5, fill: AL.BIANCO, fontSize: Math.max(11, Math.min(18, tH / 5)), fontWeight: 700, textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, String(i + 1))));
+      ce('text', { x: ts.u + tW / 2, y: ts.v + tH / 2 + 5, fill: AL.BIANCO, fontSize: Math.max(11, Math.min(18, tH / 5)), 'data-peso': 'pieno', textAnchor: 'middle', className: 'al-c-planner-eventi__etichetta' }, String(i + 1))));
     const zonaEl = zonaM && zona ? (() => { const z = zona.map(v => v * k); return ce('rect', { x: cx + Math.min(z[0], z[2]), y: cy + Math.min(z[1], z[3]), width: Math.abs(z[2] - z[0]), height: Math.abs(z[3] - z[1]), fill: 'none', stroke: AL.BIANCO, strokeWidth: 1.25, strokeDasharray: '5 4' }); })() : null;
     const sensEl = !mos ? ce('g', { transform: AL_MX(SW / 2, CYs, (-rot)) }, ce('rect', { x: -tW / 2, y: -tH / 2, width: tW, height: tH, fill: 'none', stroke: AL.CIELO_D.accento, strokeWidth: 2 }),
-      ce('text', { x: -tW / 2, y: -tH / 2 - 8, fill: AL.CIELO_D.accento, fontSize: 10.5, fontWeight: 600, className: 'al-c-planner-eventi__etichetta' }, c.n)) : null;
+      ce('text', { x: -tW / 2, y: -tH / 2 - 8, fill: AL.CIELO_D.accento, fontSize: 10.5, 'data-peso': 'forte', className: 'al-c-planner-eventi__etichetta' }, c.n)) : null;
     const rosa = ce('g', { transform: 'translate(' + (SW - 28) + ' ' + (tel ? 176 : Math.max(168, (this.state.rb || 0) + 52)) + ')' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: -26, stroke: AL.BIANCO, strokeWidth: 1.5 }), ce('line', { x1: 0, y1: 0, x2: -26, y2: 0, stroke: AL.BIANCO, strokeWidth: 1.5 }),
-      ce('text', { x: 0, y: -31, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'N'), ce('text', { x: -33, y: 4, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'E'));
+      ce('text', { x: 0, y: -31, fill: AL.BIANCO, fontSize: 'var(--t-nota)', 'data-peso': 'forte', textAnchor: 'middle' }, 'N'), ce('text', { x: -33, y: 4, fill: AL.BIANCO, fontSize: 'var(--t-nota)', 'data-peso': 'forte', textAnchor: 'middle' }, 'E'));
     const scena = ce('div', { className: 'al-c-planner-solare__scena' }, disco,
       ce('svg', { width: SW, height: SH, className: 'al-c-planner-solare__scena al-c-planner-solare__scena--disegno' }, pianetaEl, luneEl, fasEl, mos ? ce('g', { transform: AL_MX(cx, cy, (-rot)) }, tessEl) : null, zonaEl, sensEl, rosa));
     // Nomi ufficiali dei crateri e dei mari (lat, lon)

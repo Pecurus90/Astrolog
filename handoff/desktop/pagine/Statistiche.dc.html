@@ -481,7 +481,7 @@ class Component extends DCLogic {
     const hx = v => AL.hexDi(v, modo, p.accento), mix = o => { const a = parseInt(hx(t.accent).slice(1), 16), b = parseInt(hx(t.card).slice(1), 16), ch = sh => Math.round(((a >> sh) & 255) * o + ((b >> sh) & 255) * (1 - o)); return [ch(16), ch(8), ch(0)]; };
     const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
     const SC = OP.map(o => { const c = mix(o), L0 = lum(c), Lt = lum([1, 3, 5].map(i => parseInt(hx(t.text).slice(i, i + 2), 16)));
-      const cr = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); const cand = [[t.text, Lt], [AL.NERO, 0], [AL.BIANCO, 1]].sort((x, y) => cr(L0, y[1]) - cr(L0, x[1])); return { bg: 'rgb(' + c.join(',') + ')', fg: cand[0][0] }; });
+      const cr = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); const cand = [[t.text, Lt], [AL.NERO, 0], [AL.BIANCO, 1]].sort((x, y) => cr(L0, y[1]) - cr(L0, x[1])); return { bg: 'color-mix(in srgb, ' + t.accent + ' ' + Math.round(o * 100) + '%, ' + t.card + ')', fg: cand[0][0] }; });
     const passo = v => { if (vHi - vLo < 1e-9) return 2; const f = (v - vLo) / (vHi - vLo); return Math.max(0, Math.min(4, Math.floor((inv ? 1 - f : f) * 4.999))); };
     const hovS = tip && tip.k === 'sta' ? tip.id : null;
     const vista = (c, id) => { if (c.v == null) { const p = c.why.indexOf(': '); return { s: '–', vuoto: 'true', su: hovS === id ? 'true' : undefined, a: c.why, on: tipE('sta', id, cap1(c.why.slice(0, p)), [RW(c.why.slice(p + 2))]) }; }
