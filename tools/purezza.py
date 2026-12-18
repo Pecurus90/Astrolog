@@ -1,11 +1,11 @@
 """Purity of the design, zero tolerance (piano 44.3.2.7): Design's delivery and the frontend.
 
 Uso: python tools/purezza.py consegna [CARTELLA] [--rapporto FILE.md]
-     python tools/purezza.py frontend [--rapporto FILE.md]
+     python tools/purezza.py frontend [--rifatti] [--rapporto FILE.md]
 
 Every finding is red: no list of exceptions, no ceiling that only shrinks. Desktop only, the
 phone is redrawn from scratch later (Marco 13/12). CARTELLA is a delivery's `pagine/`, by
-default the one in handoff/design; give another to check a delivery before copying it.
+default the one in handoff/desktop; give another to check a delivery before copying it.
 """
 
 import json
@@ -19,7 +19,7 @@ import purezza_tavole
 from ordine import CLOSING_ONLY, FRONTEND, HELMET, PROLOGUE, node, run
 from voce import ROOT, Entry
 
-DELIVERY = ROOT / "handoff" / "design" / "pagine"
+DELIVERY = ROOT / "handoff" / "desktop" / "pagine"
 COPY = ROOT / "frontend" / "src" / "stili" / "consegna"
 STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 # Low on purpose: jscpd's default is 50 tokens, a repeated control is shorter.
@@ -218,6 +218,9 @@ def main(argv: list[str]) -> int:
         at = args.index("--rapporto")
         written = Path(args[at + 1])
         del args[at : at + 2]
+    only_moved = "--rifatti" in args
+    if only_moved:
+        args.remove("--rifatti")
     if not args or args[0] not in {"consegna", "frontend"} or len(args) > 2:
         print(__doc__)
         return 2
@@ -228,6 +231,8 @@ def main(argv: list[str]) -> int:
         import purezza_frontend
 
         found = purezza_frontend.frontend()
+        if only_moved:
+            found = purezza_frontend.on_moved(found, purezza_frontend.moved())
     if written:
         written.write_text(report(found, args[0]), encoding="utf-8")
     for category in CATEGORIES:

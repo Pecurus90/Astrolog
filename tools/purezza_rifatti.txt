@@ -1,0 +1,3 @@
+# Files moved to the delivery's sheet (piano 44.3.2.5): `purezza.py frontend --rifatti` holds
+# them at zero. A page's files join the list in the commit that moves the page. The sheet's
+# copy is not here: `purezza.py consegna` holds it equal to the pure delivery.

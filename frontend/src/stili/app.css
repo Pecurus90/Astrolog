@@ -17,6 +17,8 @@ body {
   height: 100%;
 }
 
+/* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
+@scope (.foglio-vecchio) {
 /* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
 .app-sprite {
   position: absolute;
@@ -225,4 +227,5 @@ body {
 /* The first run's steps still on the old sheet (until commit C) sit boxed inside the card. */
 .al-avvio__colonna-8 > .app-vecchio {
   padding: 20px;
+}
 }

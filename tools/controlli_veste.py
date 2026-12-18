@@ -29,9 +29,10 @@ from controlli_foglio import pavimenti_del_cielo
 # 33, Marco's exception to ADR 0012); Bortle comment on ASTAP's floors (Issue #28, Marco 14/11:
 # Design no longer has this sheet). New sheet (al-, v94) in `consegna/`, byte for byte.
 CONSEGNA = "consegna/astrolog.css"
+VECCHIO = "vecchio/consegna.css"  # piano 44.3.2.5: goes with the last page moved
 IMPRONTE = {
     FOGLIO: "bb013a10c969aabb410bee7114543e0a7b1fc9257eefc4c378e6353bdcb7e089",
-    CONSEGNA: "8c67e3644a62e37492f7a43d5e3d429a7f9763fab05c1ea2c9a10d0c8b1f139a",
+    CONSEGNA: "76a1d401f9a0bc69d1e1e631a9301fa9112ce8c90dfcf647367d860febc543cd",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 
@@ -252,29 +253,38 @@ def classi_usate(root: str, prefisso: str = "as-") -> tuple[set[str], list[str]]
     arriva e' peggio di una che non c'e', perche' sembra che abbia guardato."""
     usate: set[str] = set()
     illeggibili: list[str] = []
-    nelle_stringhe = re.compile(rf"""["']([^"'\n]*\b{prefisso}[a-z0-9_-]+[^"'\n]*)["']""")
     for percorso in _sorgenti(root):
         if not os.path.isfile(percorso):
             continue
         with open(percorso, encoding="utf-8") as h:
             testo = h.read()
         detto = os.path.relpath(percorso, root).replace("\\", "/")
-        # ogni stringa del file che contiene una classe: un mattone le tiene in una mappa, non
-        # dentro l'attributo, e guardare solo `className` lascerebbe fuori proprio i mattoni.
-        # Apici soltanto, mai i backtick: in una docstring `as-campo*` e' prosa, non una classe.
-        for stringa in nelle_stringhe.findall(testo):
-            usate |= {c for c in stringa.split() if c.startswith(prefisso)}
-        for scritto in re.findall(r'class(?:Name)?="([^"]*)"', testo):
-            usate |= {c for c in scritto.split() if c.startswith(prefisso)}
-        for dentro_graffe in _fra_graffe(testo):
-            parole = []
-            for stringa in re.findall(r'["\'`]([^"\'`]*)["\'`]', dentro_graffe):
-                parole += stringa.split()
-            if not parole:
-                illeggibili.append(
-                    f"{detto}: una classe che non so leggere ({dentro_graffe.strip()[:40]})"
-                )
-            usate |= {c for c in parole if c.startswith(prefisso)}
+        del_file, non_lette = classi_del_file(testo, detto, prefisso)
+        usate |= del_file
+        illeggibili += non_lette
+    return usate, illeggibili
+
+
+def classi_del_file(testo: str, detto: str, prefisso: str) -> tuple[set[str], list[str]]:
+    """The classes one source file writes, and where it writes one that cannot be read."""
+    usate: set[str] = set()
+    illeggibili: list[str] = []
+    nelle_stringhe = re.compile(rf"""["']([^"'\n]*\b{prefisso}[a-z0-9_-]+[^"'\n]*)["']""")
+    # ogni stringa con una classe: un mattone le tiene in una mappa, non nell'attributo.
+    # Apici soltanto, mai i backtick: in una docstring `as-campo*` e' prosa, non una classe.
+    for stringa in nelle_stringhe.findall(testo):
+        usate |= {c for c in stringa.split() if c.startswith(prefisso)}
+    for scritto in re.findall(r'class(?:Name)?="([^"]*)"', testo):
+        usate |= {c for c in scritto.split() if c.startswith(prefisso)}
+    for dentro_graffe in _fra_graffe(testo):
+        parole = []
+        for stringa in re.findall(r'["\'`]([^"\'`]*)["\'`]', dentro_graffe):
+            parole += stringa.split()
+        if not parole:
+            illeggibili.append(
+                f"{detto}: una classe che non so leggere ({dentro_graffe.strip()[:40]})"
+            )
+        usate |= {c for c in parole if c.startswith(prefisso)}
     return usate, illeggibili
 
 
@@ -291,12 +301,16 @@ def classi_al_inventate(root: str) -> list[str]:
 
     `classi_inventate` on the v58 sheet: both sheets live together through step 33, and a typo
     leaves a new class bare like an old one. Unreadable classes are said by the as- guard, which
-    reads the same files."""
-    percorso = os.path.join(root, *STILI, *CONSEGNA.split("/"))
-    if not os.path.isfile(percorso):
-        return [f"{'/'.join((*STILI, CONSEGNA))}: non c'e', e allora non si e' guardato niente"]
-    with open(percorso, encoding="utf-8") as h:
-        nel_foglio = _classi_del_foglio(h.read(), "al-")
+    reads the same files. Piano 44.3.2.5: the scoped v58 copy dresses pages not yet moved."""
+    nel_foglio: set[str] = set()
+    for foglio in (CONSEGNA, VECCHIO):
+        percorso = os.path.join(root, *STILI, *foglio.split("/"))
+        if foglio == VECCHIO and not os.path.isfile(percorso):
+            continue
+        if not os.path.isfile(percorso):
+            return [f"{'/'.join((*STILI, foglio))}: non c'e', e allora non si e' guardato niente"]
+        with open(percorso, encoding="utf-8") as h:
+            nel_foglio |= _classi_del_foglio(h.read(), "al-")
     usate, _ = classi_usate(root, "al-")
     return sorted(usate - nel_foglio)
 

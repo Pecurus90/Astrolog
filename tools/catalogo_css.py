@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHEETS = ROOT / "frontend" / "src"
-DESIGN_SHEET = re.compile(r"^frontend/src/stili/(astrolog\.css|consegna/)")
-CONTEXTS = ("@media", "@container", "@supports", "@starting-style", "@layer")
+DESIGN_SHEET = re.compile(r"^frontend/src/stili/(astrolog\.css|consegna/|vecchio/)")
+CONTEXTS = ("@media", "@container", "@supports", "@starting-style", "@layer", "@scope")
 # Near pair: at least three declarations and three quarters of them shared (Jaccard).
 NEAR_MIN = 3
 NEAR_SHARED = 0.75
@@ -135,7 +135,8 @@ def _one(file: str, text: str, found: tuple[str, int, int, str], comment: str) -
     """The rule a prelude opens, or the rules inside an at-rule that holds selectors."""
     prelude, opened, closed, context = found
     if prelude.startswith(CONTEXTS):
-        inner = f"{context} {prelude}".strip()
+        # @scope wraps old sheets while pages move (piano 44.3.2.5): same rule, same name
+        inner = context if prelude.startswith("@scope") else f"{context} {prelude}".strip()
         yield from _rules(file, text, opened + 1, closed - 1, inner)
         return
     if prelude.startswith("@"):

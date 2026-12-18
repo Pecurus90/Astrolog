@@ -14,6 +14,7 @@ import purezza
 import purezza_css
 import purezza_frontend
 import purezza_tavole
+from voce import Entry
 
 SHEET = """:root { --s: 4px; --c: #fff; }
 [data-modo="scuro"][data-accento="ambra"] { --c: #000; }
@@ -394,6 +395,32 @@ def test_a_frontend_sheet_not_byte_for_byte_the_delivery_is_said(tmp_path):
     assert purezza.copied(delivered, copy) == []
     (copy / "astrolog.css").write_text(".b{}", encoding="utf-8")
     assert [e.tool for e in purezza.copied(delivered, copy)] == ["copia"]
+
+
+def test_the_moved_list_skips_comments_and_blank_lines(tmp_path):
+    listed = tmp_path / "rifatti.txt"
+    listed.write_text("# why\n\nfrontend/src/A.tsx\n  frontend/src/B.tsx  \n", encoding="utf-8")
+    assert purezza_frontend.moved(listed) == {"frontend/src/A.tsx", "frontend/src/B.tsx"}
+
+
+def test_only_findings_on_moved_files_count_and_a_class_outside_the_delivery_is_said(tmp_path):
+    sheet = tmp_path / "astrolog.css"
+    sheet.write_text(".al-carta { gap: 0 }\n", encoding="utf-8")
+    page = tmp_path / "frontend" / "src" / "A.tsx"
+    page.parent.mkdir(parents=True)
+    page.write_text('export const A = () => <div className="al-carta al-vecchia" />\n', "utf-8")
+    found = [
+        Entry("stile-in-linea", ("frontend/src/A.tsx",), "riga 1"),
+        Entry("stile-in-linea", ("frontend/src/B.tsx",), "riga 1"),
+        Entry("copie", ("frontend/src/B.tsx", "frontend/src/A.tsx"), "righe 1-9"),
+    ]
+    kept = purezza_frontend.on_moved(found, {"frontend/src/A.tsx"}, tmp_path, sheet)
+    assert [(e.tool, e.files[0]) for e in kept] == [
+        ("stile-in-linea", "frontend/src/A.tsx"),
+        ("copie", "frontend/src/B.tsx"),
+        ("classi", "frontend/src/A.tsx"),
+    ]
+    assert kept[-1].text.startswith("al-vecchia:")
 
 
 def test_the_report_says_each_rule_once_then_its_findings():

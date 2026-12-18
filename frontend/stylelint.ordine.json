@@ -1,5 +1,5 @@
 {
-  "ignoreFiles": ["src/stili/astrolog.css", "src/stili/consegna/**"],
+  "ignoreFiles": ["src/stili/astrolog.css", "src/stili/consegna/**", "src/stili/vecchio/**"],
   "rules": {
     "no-duplicate-selectors": true,
     "declaration-block-no-duplicate-properties": true,

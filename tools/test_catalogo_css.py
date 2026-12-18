@@ -49,6 +49,13 @@ def test_every_rule_with_its_context_and_no_keyframes():
     ]
 
 
+def test_a_rule_inside_a_scope_keeps_its_name_and_the_contexts_within():
+    text = "@scope (.v) {\n  /* Card. */\n  .a { gap: 0 }\n  @media (x) { .b { gap: 0 } }\n}\n"
+    rules = {r.name: r for r in css.rules("frontend/src/stili/app.css", text)}
+    assert list(rules) == [".a", ".b @media (x)"]
+    assert rules[".a"].comment == "Card."
+
+
 def test_the_comment_right_above_describes_the_rule_and_only_the_first():
     rules = _by_name()
     assert rules[".carta"].comment == "The page card."

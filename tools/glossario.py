@@ -56,8 +56,10 @@ OUT_OF_SCOPE = (
     "docs/domini/glossario.md",
     "docs/registro.md",
     "frontend/src/i18n/en.ts",
-    # Design's v58 sheet, copied byte for byte like handoff/design
+    # Design's sheet, copied byte for byte from handoff/desktop
     "frontend/src/stili/consegna/astrolog.css",
+    # Design's v58 sheet, kept for the pages not yet moved (piano 44.3.2.5)
+    "frontend/src/stili/vecchio/consegna.css",
     # generated from the code's comments, checked at their source, and from Design's sheet
     "docs/catalogo-codice.md",
 )

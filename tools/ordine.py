@@ -70,7 +70,7 @@ WHOLE_RUN = re.compile(
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
 # backend/tests: only test_pipeline_*.py (jscpd takes no glob as a path)
 JSCPD_IGNORE = (
-    "**/schema.d.ts,**/__pycache__/**,**/stili/astrolog.css,**/stili/consegna/**,**/tools/*.txt,"
+    "**/schema.d.ts,**/__pycache__/**,**/stili/astrolog.css,**/stili/consegna/**,**/stili/vecchio/**,**/tools/*.txt,"
     "**/backend/tests/[!t]*,**/backend/tests/*/**,**/backend/tests/test_[!p]*,"
     "**/backend/tests/test_p[!i]*"
 )
@@ -78,12 +78,15 @@ VULTURE_DECORATORS = "@router.*,@app.*,@*_validator,@*validator,@*serializer,@*.
 # Variables and attributes are model fields and library setters: noise, not dead code.
 VULTURE_KINDS = ("function", "class", "method", "property", "import")
 VULTURE_LINE = re.compile(r"^(.+?):\d+: unused (\w+) '([^']+)'")
-STYLELINT_LINE_REF = re.compile(r",? first used at line \d+")
+STYLELINT_LINE_REF = re.compile(r",? (first used )?at line \d+")
+# a selector inside @scope comes with its resolved form: the same finding (piano 44.3.2.5)
+STYLELINT_SCOPED = re.compile(r' \(":where\(:scope\) .*?"\)')
 SRC = FRONTEND / "src"
 LIMIT_RULES = frozenset({"complexity", "max-params", "max-statements", "max-depth"})
 # A call's head: `rows.reduce((sum, r) =>` names it, its callback is not the entry
 CALL_TEXT = 80
-CONSEGNA = re.compile(r"^frontend/src/stili/consegna/")
+# vecchio: the v58 delivery kept for pages not yet moved (piano 44.3.2.5)
+CONSEGNA = re.compile(r"^frontend/src/stili/(consegna|vecchio)/")
 CSS_IMPORT = re.compile(r"""^import\s+["']([^"']+\.css)["']""", re.MULTILINE)
 CSS_CLASS = re.compile(r"\.(-?[A-Za-z_][\w-]*)")
 
@@ -291,7 +294,8 @@ def parse_stylelint(report: list[dict]) -> list[Entry]:
     for result in report:
         file = relative(result["source"])
         for warning in result["warnings"]:
-            text = f"{warning['rule']} {STYLELINT_LINE_REF.sub('', warning['text'])}"
+            plain = STYLELINT_SCOPED.sub("", STYLELINT_LINE_REF.sub("", warning["text"]))
+            text = f"{warning['rule']} {plain}"
             entries.append(Entry("stylelint", (file,), text))
     return entries
 

@@ -212,15 +212,22 @@ repos:
         language: system
         files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_(pipeline_.*|models_match_dataclasses)\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint(\.ordine)?\.config\.js|stylelint\.(ordine|severo|tavole)\.json|htmlvalidate\.tavole\.json|eslint\.tavole\.config\.js)|handoff/desktop/pagine/.*\.(css|html|js)|docs/domini/.*\.md|backend/pyproject\.toml|\.pre-commit-config\.yaml|CLAUDE\.md|ruff\.toml|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py))$
         stages: [pre-commit]
-      # A delivery enters the frontend only clean (piano 44.3.2.7). Commit only: today's copy and
-      # frontend would turn every CI red; the frontend and CI hooks come with 44.3.2.5.
+      # A delivery enters the frontend only clean (piano 44.3.2.7), and the copy is the delivery.
       - id: purity-delivery
-        name: Design's delivery is pure (zero tolerance, desktop)
+        name: Design's delivery is pure and copied as is (zero tolerance, desktop)
         entry: python tools/purezza.py consegna
         language: system
         pass_filenames: false
-        files: ^frontend/src/stili/consegna/
-        stages: [pre-commit]
+        files: ^(frontend/src/stili/consegna/|handoff/desktop/pagine/|tools/purezza)
+        stages: [pre-commit, manual]
+      # Pages move one by one (piano 44.3.2.5): the moved files at zero from the first commit.
+      - id: purity-frontend-moved
+        name: frontend files moved to the delivery's sheet are pure (zero tolerance)
+        entry: python tools/purezza.py frontend --rifatti
+        language: system
+        pass_filenames: false
+        files: ^(frontend/src/|frontend/index\.html|tools/purezza|tools/controlli_veste\.py)
+        stages: [pre-commit, manual]
       - id: order-whole
         name: order list only shrinks (whole tree)
         entry: python tools/ordine.py

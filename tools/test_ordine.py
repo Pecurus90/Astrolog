@@ -222,6 +222,22 @@ def test_stylelint_drops_the_line_reference():
     assert entry.text == 'no-duplicate-selectors Unexpected duplicate selector ".a"'
 
 
+def test_a_stylelint_finding_has_no_line_and_no_scoped_form():
+    text = (
+        'Expected selector ".a" (":where(:scope) .a") to come before selector'
+        ' "[data-x="y"] .a" (":where(:scope) [data-x="y"] .a"), at line 443'
+        " (no-descending-specificity)"
+    )
+    warning = {"rule": "no-descending-specificity", "text": text}
+    [entry] = ordine.parse_stylelint(
+        [{"source": ROOT + "/frontend/src/stili/app.css", "warnings": [warning]}]
+    )
+    assert entry.text == (
+        'no-descending-specificity Expected selector ".a" to come before selector'
+        ' "[data-x="y"] .a" (no-descending-specificity)'
+    )
+
+
 def test_a_style_on_a_board_names_its_text_without_the_line():
     board = "handoff/desktop/pagine/Crediti.dc.html"
     line = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()[0]

@@ -12,6 +12,8 @@ import cattura
 ROOT = Path(__file__).resolve().parent.parent
 STILI = ROOT / "frontend" / "src" / "stili"
 NUOVO, VECCHIO, APP = STILI / "consegna" / "astrolog.css", STILI / "astrolog.css", STILI / "app.css"
+V58 = STILI / "vecchio" / "consegna.css"  # the board sheet of these rows, scoped (44.3.2.5)
+CARATTERI = STILI / "consegna" / "caratteri.css"  # imported by the delivery, no more by V58
 
 # La riga dell'elenco dell'Archivio (min-height 56, padding 10 12), un testo da 12 px e il bottone
 # della vista (44 px, border-box del browser come ogni button), sotto il
@@ -74,6 +76,9 @@ TELEFONO_MISURA = (
 
 def _pagina(tmp_path: Path, nome: str, fogli: list[Path], testa: str, corpo: str) -> str:
     link = "".join(f'<link rel="stylesheet" href="{f.as_uri()}">' for f in fogli)
+    # piano 44.3.2.5: the v58 copy dresses only inside its scope, as #root in index.html
+    apre = corpo.index(">") + 1
+    corpo = f'{corpo[:apre]}<div class="foglio-vecchio">{corpo[apre:-7]}</div></body>'
     html = f"<!doctype html><html><head>{link}{testa}</head>{corpo}</html>"
     pagina = tmp_path / f"{nome}.html"
     pagina.write_text(html, encoding="utf-8")
@@ -88,7 +93,7 @@ def _misura(url: str, js: str = MISURA) -> list[float]:
 @needs_chrome
 def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_path):
     corpo = f'<body class="as-app">{POSE}</body>'
-    pagina = _pagina(tmp_path, "pose", [NUOVO, VECCHIO, APP], "", corpo)
+    pagina = _pagina(tmp_path, "pose", [NUOVO, V58, VECCHIO, APP], "", corpo)
     riga, contenuto, crea = _misura(pagina, POSE_MISURA)
 
     assert riga >= contenuto, (riga, contenuto)  # il gain di una riga non copre la successiva
@@ -98,7 +103,7 @@ def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_pat
 @needs_chrome
 def test_planner_phone_moon_choice_fits_and_thin_tabs_keep_44(tmp_path):
     corpo = f'<body class="as-app">{TELEFONO}</body>'
-    pagina = _pagina(tmp_path, "telefono", [NUOVO, VECCHIO, APP], "", corpo)
+    pagina = _pagina(tmp_path, "telefono", [NUOVO, V58, VECCHIO, APP], "", corpo)
     luna, contenuto, voce = _misura(pagina, TELEFONO_MISURA)
 
     assert contenuto <= luna, (luna, contenuto)  # «Non conta» intera, niente scorrere di lato
@@ -107,8 +112,8 @@ def test_planner_phone_moon_choice_fits_and_thin_tabs_keep_44(tmp_path):
 
 @needs_chrome
 def test_a_ported_row_measures_as_on_its_board(tmp_path):
-    tavola = _misura(_pagina(tmp_path, "tavola", [NUOVO], TAVOLA, f"<body>{CORPO}</body>"))
-    app = _misura(_pagina(tmp_path, "app", [NUOVO, VECCHIO, APP], "", APP_CORPO))
+    tavola = _misura(_pagina(tmp_path, "tavola", [CARATTERI, V58], TAVOLA, f"<body>{CORPO}</body>"))
+    app = _misura(_pagina(tmp_path, "app", [NUOVO, V58, VECCHIO, APP], "", APP_CORPO))
 
     assert tavola[0] == 77, tavola  # content-box: 56 di altezza minima, 20 di padding, 1 di bordo
     assert app == tavola, (app, tavola)

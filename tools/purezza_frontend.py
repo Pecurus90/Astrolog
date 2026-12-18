@@ -19,6 +19,7 @@ from voce import ROOT, Entry
 
 SRC = ROOT / "frontend" / "src"
 DELIVERY_SHEET = SRC / "stili" / "consegna" / "astrolog.css"
+MOVED = ROOT / "tools" / "purezza_rifatti.txt"
 # Near texts: character trigrams, nine in ten shared, on texts long enough to have them.
 NEAR_TEXT = 0.9
 NEAR_TEXT_CHARACTERS = 12
@@ -104,6 +105,34 @@ def texts(entries: list[tuple[str, str, str]]) -> list[Entry]:
             said = f"{key_a} ~ {key_b}: {text_a!r} ~ {text_b!r}"
             found.append(Entry("testi", (file_a, file_b), said))
     return found
+
+
+def moved(listed: Path = MOVED) -> set[str]:
+    """Files already moved to the delivery's sheet (piano 44.3.2.5), `#` lines left out."""
+    lines = listed.read_text(encoding="utf-8").splitlines()
+    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+
+
+def moved_classes(files: set[str], root: Path = ROOT, sheet: Path = DELIVERY_SHEET) -> list[Entry]:
+    """`al-*` classes a moved file writes that the delivery's sheet does not dress."""
+    defined = purezza_css.defined_classes(sheet.read_text(encoding="utf-8"))
+    found = []
+    for rel in sorted(f for f in files if f.endswith((".ts", ".tsx"))):
+        text = (root / rel).read_text(encoding="utf-8")
+        used, unreadable = controlli_veste.classi_del_file(text, rel, "al-")
+        found += [
+            Entry("classi", (rel,), f"{c}: usata, il foglio della consegna non la veste")
+            for c in sorted(used - defined)
+        ]
+        found += [Entry("classi", (rel,), line) for line in unreadable]
+    return found
+
+
+def on_moved(
+    found: list[Entry], files: set[str], root: Path = ROOT, sheet: Path = DELIVERY_SHEET
+) -> list[Entry]:
+    """Zero tolerance while pages move: every finding that touches a moved file."""
+    return [e for e in found if set(e.files) & files] + moved_classes(files, root, sheet)
 
 
 def frontend() -> list[Entry]:
