@@ -38,9 +38,8 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
 - **Ogni modifica al codice passa da una ricetta** invocata col suo nome: `/costruisci`,
   `/ripara`, `/rifattorizza`, `/riordina`, `/rivedi`, `/porta-tavola`. Un giro di revisione,
   al massimo una verifica; blocca solo un rilievo con prova; cio' che resta aperto ferma il lavoro.
-- **Uno scrive, gli altri leggono**: in parallelo solo `esploratore` (ricognizione) e `revisore`.
-  Due agenti non scrivono mai insieme sugli stessi file, e nessuno lancia pre-commit mentre un
-  altro scrive (mette da parte le modifiche non salvate).
+- **Uno scrive, gli altri leggono**: in parallelo solo `esploratore` e `revisore`; mai due agenti
+  sugli stessi file, mai pre-commit mentre un altro scrive (mette da parte le modifiche).
 - **Un lavoro alla volta**; `/clear` fra un passo e l'altro.
 
 | Ruolo | Chi |
@@ -48,6 +47,7 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
 | Prodotto, risposte, sguardo finale a schermo | Marco |
 | Tavole e componenti (dal foglio v139 in `handoff/desktop/`, telefono compreso) | sessione principale |
 | Piano, logica di dominio, backend, coordinamento | sessione principale |
+| Accordi col plugin, quando servono, senza passare da Marco (lui 18/12); l'accordo va nel contratto | sessione `Astrolog Nina plugin`, con `ListAgents` e `SendMessage` |
 | Ricognizione in sola lettura | `esploratore` |
 | Lavoro meccanico gia' deciso | `sviluppatore` |
 | Revisione del diff | `revisore` |
