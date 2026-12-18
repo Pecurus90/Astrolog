@@ -125,8 +125,8 @@ for c in COSTRUITE:
 if css.count('{') != css.count('}'): err.append(('astrolog.css', 'graffe non pari: %d / %d' % (css.count('{'), css.count('}'))))
 
 # 10 pezzi rifatti a mano: classi usate da una pagina sola. Molte = la pagina si rifà dei pezzi invece di usare i componenti.
-# Sopra SOGLIA_PROPRIE la pagina va in RIUSO (elenco delle pagine da ripassare, non blocca finche' non e' ripassata): prima di aggiungere classi a una pagina si cerca il componente che c'e' gia' (o lo si crea nel design system).
-SOGLIA_PROPRIE = 45
+# Sopra SOGLIA_PROPRIE la pagina e' un errore (piano 44.3.2.10): prima di aggiungere classi a una pagina si cerca il componente che c'e' gia' (o lo si crea nel design system).
+SOGLIA_PROPRIE = 25
 VETRINA = {'Sistema.dc.html'}  # la vetrina del design system: le sue classi mostrano i pezzi
 riuso = []
 file_tutti = {x.replace(os.sep, '/'): leggi(x) for x in glob.glob(R + '**/*.dc.html', recursive=True)}
@@ -158,7 +158,7 @@ def di_aspetto(c):
 proprie = {f: [c for c in cl if di_aspetto(c)] for f, cl in proprie.items()}
 for f, cl in sorted(proprie.items(), key=lambda x: -len(x[1])):
     if f in VETRINA: continue
-    if len(cl) > SOGLIA_PROPRIE: riuso.append((f, '%d classi solo sue (soglia %d): cerca i componenti da riusare' % (len(cl), SOGLIA_PROPRIE)))
+    if len(cl) > SOGLIA_PROPRIE: err.append((f, '%d classi solo sue (soglia %d): cerca i componenti da riusare' % (len(cl), SOGLIA_PROPRIE)))
     elif len(cl) > 15: vedi.append((f, '%d classi solo sue' % len(cl)))
 if '--proprie' in sys.argv:
     for f, cl in sorted(proprie.items(), key=lambda x: -len(x[1])): print('%4d  %s' % (len(cl), f))
