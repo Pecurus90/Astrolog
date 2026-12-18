@@ -3004,7 +3004,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-attr__griglia-2 { gap: var(--s-5) var(--s-5); }
 .al-attr__tondo-12 { width: 70%; height: 70%; }
 /* Equipment · setup mark · not stated in files */
-.al-attr__tondo-18--non-indicato { border: var(--s-1) dotted var(--tenue); }
 .al-c-planner-eventi__strato-7, .al-c-planner-solare__strato-17, .al-conf__colonna-1, .al-plan__strato-33 { top: var(--s-5); }
 .al-conf__blocco-2 { min-width: var(--s-3); max-width: var(--z-28); }
 .al-avvio__colonna-8, .al-conf__blocco-2 { transition: background .3s; }
@@ -3625,6 +3624,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner · month bar · this month */
 .al-plan__testo-56.al-plan__mese--ora { box-shadow: 0 0 0 var(--s-1) var(--testo); }
 .al-attr__strato-1, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before, .al-bordo--tenue { border: var(--z-1-5) solid var(--tenue); }
+.al-attr__tondo-18--non-indicato { border: var(--s-1) dotted var(--tenue); }
 .al-sel__tondo-7, .al-sel__tondo-8, .al-imp__mese--fatto::before, .al-senza-bordo { border: 0; }
 .al-sis__blocco-14, .al-stat__blocco-13 { border-top: var(--s-1) solid var(--accento); }
 .al-c-misure-frame__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-7, .al-imp__oz-voce, .al-stat__riga-25, .al-ric__tabella td, .al-ric__tabella th { border-bottom: var(--z-1) solid var(--linea); }
