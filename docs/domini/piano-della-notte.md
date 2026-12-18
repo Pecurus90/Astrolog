@@ -267,7 +267,7 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
     «Chiusura» · «Riscaldamento della camera» (tetto o coperchio: 0 se non c'e');
   - Per oggetto (min): «Puntamento e centratura» · «Autofocus»;
   - Durante i frame: «Cambio filtro» (s) · «Dither col settle» (s) («Dithering ogni» N frame
-    resta in Impostazioni › N.I.N.A. e serve solo al conto: il dither lo fa il plugin con la sua
+    sta nella sezione «Piano della notte» del setup, M 18/12, e serve solo al conto: il dither lo fa il plugin con la sua
     opzione, che l'utente tiene uguale; passo 44.5) · «Scaricamento del frame» (s) ·
     «Un autofocus ogni» (ore, stima) · «Meridian flip» (min) · «Spostamento fra pannelli» (s) ·
     «Flat e dark-flat per filtro» (min). Ricerca: `prep_s` e `seq_s` col passo 44.6.
