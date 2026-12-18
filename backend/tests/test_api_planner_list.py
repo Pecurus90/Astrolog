@@ -15,6 +15,8 @@ from astrolog.spine import catalog_sky
 from test_planner_list import VOCI
 
 LIST = "/api/v1/planner/list"
+# A fixed new-Moon night: on the real clock the Moon rule drops M42 on some nights.
+ADESSO = "2026-12-09T15:00:00.000Z"
 
 
 def _prepara(db_path, tmp_path, *, sito=True):
@@ -46,7 +48,8 @@ def _prepara(db_path, tmp_path, *, sito=True):
 
 
 @pytest.fixture
-def client(db_path, tmp_path):
+def client(db_path, tmp_path, monkeypatch):
+    monkeypatch.setattr("astrolog.site_of.now_iso", lambda: ADESSO)
     _prepara(db_path, tmp_path)
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         yield c
