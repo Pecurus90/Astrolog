@@ -12,7 +12,7 @@
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-planner-solare__blocco-17 al-c-planner-solare__blocco-1" style="--planner-solare-height:{{ F.altD }}">
 <section class="al-c-planner-solare__strato-13" aria-label="{{ B.n }} nel campo del setup">
-<div class="al-c-planner-solare__strato-14 al-c-planner-solare__blocco-2" ref="{{ stRef }}" data-palco="solare" tabindex="0" onKeyDown="{{ tasto }}" onPointerDown="{{ st.down }}" onPointerMove="{{ st.move }}" onPointerUp="{{ st.up }}" onPointerCancel="{{ st.up }}" role="application" aria-label="{{ st.aria }}" style="--planner-solare-cursor:{{ st.cur }}">
+<div class="al-c-planner-solare__strato-14 al-c-planner-solare__blocco-2" ref="{{ stRef }}" data-palco="solare" tabindex="0" onKeyDown="{{ tasto }}" onPointerDown="{{ st.down }}" onPointerMove="{{ st.move }}" onPointerUp="{{ st.up }}" onPointerCancel="{{ st.up }}" role="application" aria-label="{{ st.aria }}" data-gesto="{{ st.gesto }}">
 {{ scena }}
 <sc-if value="{{ nome }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-15 al-c-planner-solare__blocco-3" style="--planner-solare-left:{{ nome.x }};--planner-solare-top:{{ nome.y }}">{{ nome.n }}</span></sc-if>
 <sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-16 al-testo al-testo--piccolo al-testo--pieno al-c-planner-solare__blocco-4" role="status" style="--planner-solare-top:{{ msgTop }}">{{ msg }}</span></sc-if>
@@ -285,7 +285,7 @@ class Component extends DCLogic {
       const cc = Math.asin(rho), l0 = lib[1] * R, la = Math.asin(Math.cos(cc) * Math.sin(l0) + (rho ? uy * Math.sin(cc) * Math.cos(l0) / rho : 0)) / R, lo = lib[0] + Math.atan2(ux * Math.sin(cc), rho * Math.cos(cc) * Math.cos(l0) - uy * Math.sin(cc) * Math.sin(l0)) / R;
       let best = null, bd = 99; NOMI.forEach(([n, a2, b2]) => { const d = Math.acos(Math.min(1, Math.sin(la * R) * Math.sin(a2 * R) + Math.cos(la * R) * Math.cos(a2 * R) * Math.cos((lo - b2) * R))) / R, lim = n.startsWith('Ma') || n.startsWith('Oc') ? 14 : 5; if (d < lim && d < bd) { bd = d; best = n; } }); return best; };
     const nome = g('nome');
-    const st = { cur: this._dg ? 'grabbing' : zonaM ? 'crosshair' : 'grab', aria: b0[0] + ' col rettangolo del sensore. Trascina per spostare' + (zonaM ? '; trascina per disegnare la zona del mosaico' : '') + (isMoon ? '; tocca per il nome di un cratere.' : '.'),
+    const st = { gesto: this._dg ? 'trascina' : zonaM ? 'mira' : 'presa', aria: b0[0] + ' col rettangolo del sensore. Trascina per spostare' + (zonaM ? '; trascina per disegnare la zona del mosaico' : '') + (isMoon ? '; tocca per il nome di un cratere.' : '.'),
       down: e => { if (e.target.closest && e.target.closest('[data-ctl]')) return; const r = e.currentTarget.getBoundingClientRect(); this._dg = { x: e.clientX, y: e.clientY, px: e.clientX - r.left, py: e.clientY - r.top, pan: g('pan'), mv: false, r }; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); },
       move: e => { const d = this._dg; if (!d) return; const mx = e.clientX - d.x, my = e.clientY - d.y; if (Math.hypot(mx, my) > 4) d.mv = true; if (!d.mv) return;
         if (zonaM) { const x0 = (d.px - cx) / k, y0 = (d.py - cy) / k; set({ zona: [x0, y0, x0 + mx / k, y0 + my / k] }); } else set({ pan: [d.pan[0] + mx, d.pan[1] + my], nome: null }); },

@@ -40,7 +40,7 @@
 <dc-import name="componenti/Carta" colonne="5" ritardo="60" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-dash__riga-10"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" misura="piccola" opzioni="{{ lsOpts }}" etichetta="Luna o Sole" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,30px"></dc-import></div>
 <div class="al-dash__centro-1">
-<div class="al-dash__colonna-4 al-dash__blocco-3" style="--dash-visibility:{{ lunaVis }}">
+<div class="al-dash__colonna-4" data-mostra="{{ lunaVis }}">
 <div class="al-riga al-spazio-5">
 <span class="al-dash__blocco-4"><dc-import name="componenti/Luna" percento="62" misura="64" piena="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="64px,64px"></dc-import></span>
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">La Luna stanotte</span><span class="al-testo al-testo--titolo al-testo--forte">Gibbosa calante</span><span class="al-testo al-testo--testo al-testo--tenue">{{ lunaT }}</span></div>
@@ -52,7 +52,7 @@
 <sc-if value="{{ calNav.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CalendarioNotti" tipo="luna" anno="2026" mese="{{ calNav.m }}" giorni="{{ calNav.giorni }}" buone="{{ calNav.buone }}" gradini="{{ calNav.gradini }}" nuova="{{ calNav.nuova }}" piena="{{ calNav.piena }}" on-prima="{{ calNav.prev }}" on-dopo="{{ calNav.next }}" prima-no="{{ calNav.primaNo }}" dopo-no="{{ calNav.dopoNo }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px"></dc-import></sc-if><sc-if value="{{ calNav.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="{{ fmtL }}" segno="?" titolo="Il calendario della Luna arriva dopo il primo avvio." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></sc-if>
 <sc-if value="{{ selNight }}" hint-placeholder-val="{{ false }}"><div class="al-comune__griglia-5 al-interno al-dash__blocco-15"><b class="al-testo al-testo--forte">★ {{ selNight.title }} · {{ selNight.ore }}</b><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Notti.dc.html" aria-label="Apri la notte in Notti" title="Notti">↗</a><a class="al-bottone al-bottone--tenue al-bottone--icona al-comune__chiudi" href="#" onClick="{{ selNight.close }}" aria-label="Chiudi"><svg class="al-icona" aria-hidden="true"><use href="#ico-croce"></use></svg></a><span class="al-testo al-testo--piccolo al-testo--tenue al-dash__blocco-14">{{ selNight.what }}</span></div></sc-if>
 </div>
-<div class="al-dash__colonna-4 al-dash__blocco-3" style="--dash-visibility:{{ soleVis }}">
+<div class="al-dash__colonna-4" data-mostra="{{ soleVis }}">
 <div class="al-riga al-spazio-5">
 <span class="al-dash__blocco-4">{{ sunEl }}</span>
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">Il Sole oggi</span><span class="al-testo al-testo--titolo al-testo--forte">Attività moderata</span><span class="al-testo al-testo--testo al-testo--tenue">tramonta 19:11 · sorge domani 07:26</span></div>
@@ -486,7 +486,7 @@ class Component extends DCLogic {
     const nAp = !!this.state.nextAp, nextAll = typeof next !== 'undefined' ? next : [];
     const nextT = { voci: nAp ? nextAll : nextAll.slice(0, 1), altre: nextAll.length > 1, exp: nAp ? 'true' : 'false', l: nAp ? 'Mostra meno' : 'Le altre ' + (nextAll.length - 1) + ' notti', chev: nAp ? '▴' : '▾', on: e => { e.preventDefault(); set({ nextAp: !nAp }); } };
     return { mt, avT, lunaT, fmtL: F.tel ? 'telefono' : 'desktop', pronto: true, passi, riprendi, fine, nextT, lunaDet, ripV: view === 'notte' ? rip : null, ripLati, sitoT: S.sito ? 'Cima Ekar' : '', scanT: stato === 'prima scansione' ? 'in corso' : 'ferma', SK, modo, accento: this.props.accento, setModo: m => set({ modo: m }), hvVal, F, S, meteoSub, monthsEmpty, t, views, hv: cv.hv, hvSub: cv.hv && !cv.hv.normale ? cv.hv.sub : '', hvEs: cv.hv && cv.hv.pBg === t.pills[0][0] ? 0 : cv.hv && cv.hv.pBg === t.pills[1][0] ? 1 : cv.hv && cv.hv.pBg === t.pills[2][0] ? 2 : 'neutra', anelloF, mesiDS, chart, legend: cv.legend, bandKey, meteo, calNav, selNight, sunEl, sunChart, kpEl, lsOpts,
-      lunaVis: lsK === 'luna' ? 'visible' : 'hidden', soleVis: lsK === 'sole' ? 'visible' : 'hidden', sortOpts, proj, pochi, next, filters, anno, fTop,
+      lunaVis: String(lsK === 'luna'), soleVis: String(lsK === 'sole'), sortOpts, proj, pochi, next, filters, anno, fTop,
       tickHours: ['18','20','22','00','02','04','06','08'],
       moonPills: [((i, m) => { for (let j = 1; j < N; j++) if (moonAlt[j] > m) { m = moonAlt[j]; i = j; } const h = (18 + i * 0.25) % 24; return 'sale fino a ' + Math.round(m) + '° alle ' + String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0'); })(0, moonAlt[0]) /* dalla curva della carta */, 'distanza 371 240 km', 'età 21 giorni', 'sorge a est-nord-est'],
       sunPills: ['flusso solare 168', 'brillamento M1.2 alle 14:05', 'protuberanza al bordo ovest'],

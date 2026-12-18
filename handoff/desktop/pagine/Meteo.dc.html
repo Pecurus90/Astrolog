@@ -51,7 +51,7 @@
 <sc-if value="{{ S.right }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="Come va" colonne="4" ritardo="120" padding="s-7 s-6" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">{{ pesa.title }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ pesa.when }}</span></div>
 <div class="al-colonna"><span class="al-meteo__blocco-5 al-testo al-testo--nota al-testo--tenue">{{ pesa.lab }}</span>
-<sc-for list="{{ pesa.rows }}" as="r" hint-placeholder-count="2"><a class="al-meteo__colonna-7 al-separato al-separato--riga al-meteo__blocco-2" onClick="{{ r.on }}" title="{{ r.title }}" style="--meteo-cursor:{{ r.cur }}"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--forte">{{ r.n }}</b><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.pillT }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,22px"></dc-import></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.t }}</span></a></sc-for>
+<sc-for list="{{ pesa.rows }}" as="r" hint-placeholder-count="2"><a class="al-meteo__colonna-7 al-separato al-separato--riga al-meteo__blocco-2" onClick="{{ r.on }}" data-grafico="{{ r.grafico }}" title="{{ r.title }}"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--forte">{{ r.n }}</b><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.pillT }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,22px"></dc-import></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.t }}</span></a></sc-for>
 <sc-if value="{{ pesa.empty }}" hint-placeholder-val="{{ false }}"><span class="al-meteo__blocco-6 al-separato al-separato--riga al-testo al-testo--piccolo al-testo--tenue">{{ pesa.empty }}</span></sc-if>
 </div>
 <sc-if value="{{ pesa.more }}" hint-placeholder-val="{{ false }}"><div class="al-colonna"><sc-for list="{{ pesa.more }}" as="r" hint-placeholder-count="1"><span class="al-meteo__colonna-8 al-separato al-separato--riga"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--forte">{{ r.n }}</b><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.pillT }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,22px"></dc-import></span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.t }}</span></span></sc-for></div></sc-if>
@@ -338,7 +338,7 @@ class Component extends DCLogic {
           v: atH ? fv(id, d[hC]) : V.v, u: m.u, note: atH ? 'alle ' + hh(hC) + (id === 'condensa' && SOGc && SOGc[hC] != null ? ' · soglia ' + AL.virg(SOGc[hC], 1) + ' °C' : '') + (pin != null ? ' · solo questa carta' : '') : V.sotto + (id === 'condensa' && X.noQuota ? ' · quota non nota: soglia al livello del mare' : ''),
           linkT: id === 'condensa' && X.noQuota ? 'Scrivi la quota del sito' : '', linkH: id === 'condensa' && X.noQuota ? 'Impostazioni.dc.html?sezione=siti' : '', picco: atH ? '' : V.picco, pill, cells,
           tag: id === 'nuvole' || id === 'basse' ? 'sul grafico, in %' : sel ? 'sul grafico' : '', ring: sel ? colOf[id] : 'transparent', ringTel: sel ? colOf[id] : 'transparent',
-          cur: canPlot ? 'pointer' : 'default', on: canPlot ? () => toggleM(id) : null, canPlot, plotL: sel ? 'Togli dal grafico' : 'Metti sul grafico', onPlot: () => toggleM(id),
+          on: canPlot ? () => toggleM(id) : null, canPlot, plotL: sel ? 'Togli dal grafico' : 'Metti sul grafico', onPlot: () => toggleM(id),
           fissa: pin != null, torna: pin != null ? e => { e && e.preventDefault && e.preventDefault(); e && e.stopPropagation && e.stopPropagation(); unpin(id); } : null,
           tasto: ev => { let h = cardH[id] ?? hH ?? WA; if (ev.key === 'ArrowRight') h++; else if (ev.key === 'ArrowLeft') h--; else if (ev.key === 'Escape') { unpin(id); return; } else return; ev.preventDefault(); pinC(id, Math.max(0, Math.min(13, h))); },
           es: avc ? (avc.sign === '!' ? 2 : 'mancante') : (atH ? Lh : A.s), pillT: pill.slice(2), stato: avc ? avc.stato : 'normale',
@@ -373,7 +373,7 @@ class Component extends DCLogic {
       if (N0.m.raffiche) { const A = anal('raffiche', N0.m.raffiche.d); FX.push({ k: 'Raffiche', id: null, rank: A.rank, first: A.first, es: A.s, pillT: A.word, when: A.when, t: A.when, plot: false }); }
       if (!SUN && N0.rip) FX.push({ k: 'Luna', id: null, rank: N0.rip.L, first: N0.rip.su[0], es: Math.min(1, N0.rip.L), pillT: N0.rip.pill, when: '', t: N0.rip.testo, luna: true, plot: false });
       FX.sort((a, b) => (b.rank - a.rank) || (a.first - b.first));
-      const rows = FX.map(f => ({ n: f.k, es: f.es, pillT: f.pillT, t: f.t, on: f.plot ? () => addM(f.id) : null, cur: f.plot ? 'pointer' : 'default', title: f.plot ? 'Metti sul grafico' : '' }));
+      const rows = FX.map(f => ({ n: f.k, es: f.es, pillT: f.pillT, t: f.t, on: f.plot ? () => addM(f.id) : null, grafico: String(!!f.plot), title: f.plot ? 'Metti sul grafico' : '' }));
       const altri = !!this.state.altri; pesa.rows = rows.slice(0, 2); pesa.more = altri ? rows.slice(2) : null;
       pesa.altri = rows.length > 2 ? { l: 'Altri ' + (rows.length - 2) + ' fattori', exp: altri ? 'true' : 'false', chev: altri ? '▴' : '▾', on: e => { e.preventDefault(); set({ altri: !altri }); } } : null;
       pesa.lab = '' + rows.length + ' fattori, i più gravi prima';
@@ -418,8 +418,8 @@ class Component extends DCLogic {
           pesa.evX = { exp: evAp ? 'true' : 'false', l: evAp ? 'Solo i momenti che contano' : 'Tutta la notte, ora per ora · ' + pesa.ev.length, chev: evAp ? '▴' : '▾', on: e => { e.preventDefault(); set({ evAp: !evAp }); } };
         }
     } else if (N0.tend) {
-      pesa.rows = SUN ? [{ n: 'Sole', pill: N0.sun[2], es: 'neutra', pillT: N0.sun[2], t: 'sorge alle ' + N0.sun[0] + ' · tramonta alle ' + N0.sun[1], on: null, cur: 'default', title: '' }]
-        : N0.rip ? [{ n: 'Luna', es: Math.min(1, N0.rip.L), pillT: N0.rip.pill, t: N0.rip.testo, on: null, cur: 'default', title: '' }] : [];
+      pesa.rows = SUN ? [{ n: 'Sole', pill: N0.sun[2], es: 'neutra', pillT: N0.sun[2], t: 'sorge alle ' + N0.sun[0] + ' · tramonta alle ' + N0.sun[1], on: null, title: '' }]
+        : N0.rip ? [{ n: 'Luna', es: Math.min(1, N0.rip.L), pillT: N0.rip.pill, t: N0.rip.testo, on: null, title: '' }] : [];
       pesa.empty = SUN ? 'Tendenza: senza dettaglio orario.' : 'Tendenza: senza dettaglio orario.';
     }
     if (pesa.labT == null) pesa.labT = pesa.lab;
@@ -558,7 +558,7 @@ class Component extends DCLogic {
       .filter(([id]) => !X.na(id) && !(SUN && id === 'condensa'));
     const scaleOpts = SC.map(([id, l]) => { const sel = metrics.includes(id), dis = !!disabled(id);
       return { l, sel, dis, title: disabled(id) ? (id === 'seeing' && (X.seeKey || X.seeBad || X.seeNew) ? (X.seeNew ? 'Il seeing arriva da Meteoblue al prossimo giro.' : 'Il seeing richiede una chiave Meteoblue.') : 'Sotto le nuvole non si misura') : (id === 'umidita' ? 'in %, sulla scala di sinistra' : 'una alla volta, sulla scala di destra'),
-        op: dis ? 0.45 : 1, cur: dis ? 'not-allowed' : 'pointer', bg: sel ? t.hTrack : 'transparent', ring: sel ? colOf[id] : t.line, dot: sel ? colOf[id] : 'transparent', dotRing: sel ? colOf[id] : t.hMu, on: dis ? null : () => toggleM(id) }; });
+        op: dis ? 0.45 : 1, bg: sel ? t.hTrack : 'transparent', ring: sel ? colOf[id] : t.line, dot: sel ? colOf[id] : 'transparent', dotRing: sel ? colOf[id] : t.hMu, on: dis ? null : () => toggleM(id) }; });
     const scaleP = scaleOpts.map(o => ({ l: o.l, sel: o.sel, no: o.dis, titolo: o.title || undefined, colore: o.sel ? o.ring : null, on: o.on }));
     const scaleCount = metrics.length ? '· ' + metrics.length + (metrics.length === 1 ? ' accesa' : ' accese') : '';
     const tickHours = SUN ? ['06','08','10','12','14','16','18','20'] : ['18','20','22','00','02','04','06','08'];
