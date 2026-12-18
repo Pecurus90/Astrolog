@@ -1,3 +1,7 @@
+// A component opened alone sits in componenti/: its nested "componenti/X" import means the sibling X.
+// Set after the runtime boot, so boot still re-reads its own template.
+if (/\/componenti\/[^/]*$/.test(location.pathname)) document.addEventListener('DOMContentLoaded', () => { window.__resources = new Proxy(window.__resources || {}, { get: (o, k) => o[k] ?? (typeof k === 'string' && k.startsWith('./componenti%2F') ? './' + k.slice(15) : undefined) }); });
+
 // A board that follows the window width keeps it in state.w (board._rs reads it again), until it unmounts.
 window.ALlarghezza = (board) => {
   const rs = board._rs = () => board.setState({ w: window.innerWidth });

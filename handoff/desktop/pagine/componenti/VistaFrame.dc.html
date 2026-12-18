@@ -18,7 +18,11 @@
 class Component extends DCLogic {
   // L'immagine del frame con le stelle, la scia e l'ingrandimento: nella pagina e a schermo intero (vista = PV di Selezione).
   renderVals() {
-    return { v: this.props.vista };
+    // Da solo, senza vista: un frame di prova con 30 stelle
+    const prova = { vcls: 'al-sel__centro-4', al: 'Frame di prova', fondo: 'var(--frame-fondo)', viste: [{ vb: '0 0 300 200' }], scia: false,
+      stelle: Array.from({ length: 30 }, (_, i) => ({ x: (i * 97 % 284 + 8).toFixed(1), y: (i * 53 % 184 + 8).toFixed(1), rx: (1 + i % 3).toFixed(2), ry: (1 + i % 3).toFixed(2), o: (0.4 + i % 5 * 0.12).toFixed(2) })),
+      zmO: [['intero', 'Intero'], ['centro', 'Centro ingrandito'], ['angoli', 'Angoli e bordi, 3 × 3']].map(([k, l], i) => ({ l, ico: '#ico-vista-' + k, sel: i ? 'false' : 'true' })) };
+    return { v: this.props.vista === undefined ? prova : this.props.vista };
   }
 }
 </script>
