@@ -2746,7 +2746,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame measures component · estimated bar · default */
 /* Frame selection · stroke · default */
 /* Frame selection · tick · default */
-.al-sel__segnetto, .al-treno__tratto, .al-riempi--nessuno { fill: none; }
+:is([data-serie="segno"], [data-serie="legenda"]), .al-treno__tratto, .al-riempi--nessuno { fill: none; }
 .al-attr__legenda-n, .al-c-scelta-tema__tondo-2, .al-imp__blocco-20, .al-misure__pillola-2, .al-piano__pillola-1, .al-plan__tondo-12, .al-segno.al-sel__blocco-21 { width: var(--z-18); }
 /* Frame measures component · circle · default */
 .al-c-misure-frame__cerchio { stroke-width: 1.3; }
@@ -3145,7 +3145,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Statistics · stroke in "Meteo storico in arrivo" · default */
 /* shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Statistics */
 /* Frame selection · to discard point · default */
-.al-comune__tratto-5, .al-sel__punto--scartare { fill: var(--carta); }
+.al-comune__tratto-5, :where([data-serie="punto"])[data-stato~="da-scartare"] { fill: var(--carta); }
 /* shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Statistics */
 .al-comune__tratto-4 { fill: var(--punto-chiaro); }
 /* Statistics · stroke in "Meteo storico in arrivo" · default */
@@ -3219,17 +3219,17 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-comune__tratto-1 { stroke: var(--linea); }
 /* Frame selection · bar · selected */
 /* Frame selection · legend · selected */
-.al-sel__barra--selezionata, .al-sel__legenda--selezionata { fill: var(--accento-50); }
+:where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scelta"] { fill: var(--accento-50); }
 /* Frame selection · bar · discarded */
-.al-sel__barra--scartata { opacity: .3; }
+:where([data-serie="barra"])[data-stato~="scartata"] { opacity: .3; }
 /* Frame selection · point · default */
 /* Frame selection · tick · kept */
-.al-sel__punto, .al-sel__segnetto--tenuto { fill: var(--testo); }
+[data-serie="punto"], :where([data-serie="segno"])[data-stato~="tenuto"] { fill: var(--testo); }
 /* Frame selection · to discard tick · default */
 /* Frame selection · to discard bar · default */
 /* Frame selection · to discard legend · default */
-.al-sel__barra--scartare, .al-sel__legenda--scartare, .al-sel__punto--scartare { stroke: var(--male); }
-.al-sel__punto { stroke: none; }
+:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], :where([data-serie="punto"])[data-stato~="da-scartare"] { stroke: var(--male); }
+[data-serie="punto"] { stroke: none; }
 /* shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Frame selection,
    Settings, Statistics */
 /* shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Frame selection,
@@ -3243,27 +3243,27 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame selection · bar · on */
 .al-c-misure-frame__barra--accesa, .al-comune__tratto-4, .al-treno__filo.al-treno__filo--acceso, .al-treno__pezzo.al-treno__pezzo--acceso, .al-tratto--accento { stroke: var(--accento); }
 .al-c-misure-frame__spark, .al-comune__tratto-5, .al-treno__filo, .al-tratto--tenue { stroke: var(--tenue); }
-.al-sel__barra, .al-sel__punto, .al-sel__segnetto { stroke-width: 0; }
-.al-sel__barra--accesa, .al-sel__barra--selezionata, .al-sel__legenda--scartata, .al-sel__punto--scartare { stroke-width: 1.6; }
+[data-serie="barra"], [data-serie="punto"], :is([data-serie="segno"], [data-serie="legenda"]) { stroke-width: 0; }
+:where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scartata"], :where([data-serie="punto"])[data-stato~="da-scartare"] { stroke-width: 1.6; }
 /* Frame selection · point · discarded */
-.al-sel__punto--scartata { fill: var(--tenue); }
-.al-sel__barra--scartare, .al-sel__legenda--selezionata, .al-sel__legenda--soglia, .al-sel__segnetto--scartata { stroke-width: 1.4; }
-.al-sel__linea { stroke-width: 1.75; }
+:where([data-serie="punto"])[data-stato~="scartata"] { fill: var(--tenue); }
+:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="soglia"], :where([data-serie="segno"])[data-stato~="scartata"] { stroke-width: 1.4; }
+[data-serie="linea"] { stroke-width: 1.75; }
 /* Frame selection · second line · default */
-.al-sel__linea--seconda { stroke-width: 1.25; stroke-dasharray: 3 5; }
-.al-sel__legenda--scartare { stroke-width: 1.8; }
-.al-sel__legenda--seconda { stroke-width: 1.5; }
+:where([data-serie="linea"])[data-stato~="seconda"] { stroke-width: 1.25; stroke-dasharray: 3 5; }
+:where([data-serie="legenda"])[data-stato~="da-scartare"] { stroke-width: 1.8; }
+:where([data-serie="legenda"])[data-stato~="seconda"] { stroke-width: 1.5; }
 /* Frame selection · lines second legend · default */
-.al-sel__legenda--seconda-linee { stroke-dasharray: 3 4; }
-.al-sel__legenda--soglia { stroke-dasharray: 4 3; }
-.al-sel__segnetto--non-misurato { stroke-width: 1.2; }
+:where([data-serie="legenda"])[data-stato~="seconda-linee"] { stroke-dasharray: 3 4; }
+:where([data-serie="legenda"])[data-stato~="soglia"] { stroke-dasharray: 4 3; }
+:where([data-serie="segno"])[data-stato~="non-misurato"] { stroke-width: 1.2; }
 /* Frame selection · star · default */
 .al-imp__orizzonte-mira, .al-c-vista-frame__stella { fill: var(--su-immagine); }
 /* Frame selection · trail · default */
 .al-c-vista-frame__scia { stroke: var(--su-immagine); }
 .al-sel__strato-7 { transform: translateY(-120%); }
 /* Frame selection · pill · default */
-.al-sel__barra--scartare, .al-sel__legenda--scartare, .al-sel__strato-9 { opacity: .55; }
+:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], .al-sel__strato-9 { opacity: .55; }
 .al-sel__centro-5, .al-sel__centro-6 { grid-template-columns: var(--z-160) minmax(0,1fr) var(--z-80); }
 /* Frame selection · row · off */
 .al-sel__riga-26--spenta { opacity: .5; }
@@ -3345,12 +3345,12 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-avvio__colonna-20, .al-c-cerca__lista, .al-c-menu__colonna-1, .al-c-planner-eventi__strato-12, .al-c-planner-solare__colonna-31, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-meteo__strato-3, .al-piano__strato-2, .al-plan__colonna-2, .al-plan__strato-43, .al-prog__menu, .al-ric__tabella td { padding: var(--s-3); }
 /* Frame selection · bar · default */
 /* Frame selection · legend · kept */
-.al-sel__barra, .al-sel__legenda--tenuto { fill: color-mix(in srgb, var(--testo) 58%, transparent); }
+[data-serie="barra"], :where([data-serie="legenda"])[data-stato~="tenuto"] { fill: color-mix(in srgb, var(--testo) 58%, transparent); }
 /* shared · point · on: Frame selection, Statistics */
 /* Frame selection · bar · on */
-.al-c-misure-frame__barra--accesa, .al-sel__barra--accesa, .al-sel__punto--acceso, .al-sel__barra--accesa.al-sel__barra, .al-riempi--accento { fill: var(--accento); }
-.al-sel__barra--scartare, .al-sel__legenda--scartare { fill: color-mix(in srgb, var(--male) 10%, transparent); stroke-dasharray: 3 2; }
-.al-sel__barra--accesa, .al-sel__barra--accesa.al-sel__barra { opacity: 1; }
+.al-c-misure-frame__barra--accesa, :where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="punto"])[data-stato~="accesa"], [data-serie="barra"][data-stato~="accesa"], .al-riempi--accento { fill: var(--accento); }
+:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"] { fill: color-mix(in srgb, var(--male) 10%, transparent); stroke-dasharray: 3 2; }
+:where([data-serie="barra"])[data-stato~="accesa"], [data-serie="barra"][data-stato~="accesa"] { opacity: 1; }
 .al-imp__sel-testa { margin-top: var(--s-5); }
 /* Settings · setup times · default */
 .al-imp__sel-sotto, .al-scelta.al-imp__tempi-setup { margin: var(--s-3) 0 var(--s-2); }

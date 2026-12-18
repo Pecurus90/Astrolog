@@ -129,12 +129,12 @@
 <line class="al-grafico-misura__griglia" sc-camel-x1="{{ G.x0 }}" sc-camel-x2="{{ G.x1 }}" sc-camel-y1="{{ G.bot }}" sc-camel-y2="{{ G.bot }}" stroke-width="1"></line>
 <sc-for list="{{ G.sep }}" as="x" hint-placeholder-count="2"><line class="al-grafico-misura__separa" sc-camel-x1="{{ x.x }}" sc-camel-x2="{{ x.x }}" sc-camel-y1="{{ G.top }}" sc-camel-y2="{{ G.bot }}" stroke-width="1" stroke-dasharray="3 4"></line></sc-for>
 <sc-if value="{{ G.br }}" hint-placeholder-val="{{ false }}"><rect class="al-c-misure-frame__barra--accesa" sc-camel-x="{{ G.br.x }}" sc-camel-y="{{ G.top }}" sc-camel-width="{{ G.br.w }}" sc-camel-height="{{ G.br.h }}" rx="6" fill-opacity=".12" stroke-width="1" stroke-dasharray="4 3"></rect></sc-if>
-<sc-for list="{{ G.bars }}" as="b" hint-placeholder-count="40"><rect class="{{ b.cls }}" sc-camel-x="{{ b.x }}" sc-camel-y="{{ b.y }}" sc-camel-width="{{ b.w }}" sc-camel-height="{{ b.h }}" sc-camel-rx="{{ b.r }}"></rect></sc-for>
+<sc-for list="{{ G.bars }}" as="b" hint-placeholder-count="40"><rect class="{{ b.cls }}" data-serie="{{ b.ser }}" data-stato="{{ b.st }}" sc-camel-x="{{ b.x }}" sc-camel-y="{{ b.y }}" sc-camel-width="{{ b.w }}" sc-camel-height="{{ b.h }}" sc-camel-rx="{{ b.r }}"></rect></sc-for>
 <sc-for list="{{ G.ticks }}" as="q" hint-placeholder-count="0"><path class="al-grafico-misura__segno-alone" sc-camel-d="{{ q.d }}" stroke-width="3.5" stroke-linecap="round"></path><path class="al-grafico-misura__segno" sc-camel-d="{{ q.d }}" stroke-width="1.5" stroke-linecap="round"></path></sc-for>
-<sc-for list="{{ G.linee }}" as="l" hint-placeholder-count="0"><path class="{{ l.cls }}" sc-camel-d="{{ l.d }}" stroke-linejoin="round" stroke-linecap="round"></path></sc-for>
-<sc-for list="{{ G.dots }}" as="p" hint-placeholder-count="0"><path class="{{ p.cls }}" sc-camel-d="{{ p.d }}"></path></sc-for>
+<sc-for list="{{ G.linee }}" as="l" hint-placeholder-count="0"><path class="{{ l.cls }}" data-serie="{{ l.ser }}" data-stato="{{ l.st }}" sc-camel-d="{{ l.d }}" stroke-linejoin="round" stroke-linecap="round"></path></sc-for>
+<sc-for list="{{ G.dots }}" as="p" hint-placeholder-count="0"><path class="{{ p.cls }}" data-serie="{{ p.ser }}" data-stato="{{ p.st }}" sc-camel-d="{{ p.d }}"></path></sc-for>
 <sc-for list="{{ G.soglie }}" as="q" hint-placeholder-count="1"><line class="al-grafico-misura__soglia" sc-camel-x1="{{ G.x0 }}" sc-camel-x2="{{ G.x1 }}" sc-camel-y1="{{ q.y }}" sc-camel-y2="{{ q.y }}" stroke-width="1.25" stroke-dasharray="6 5"></line></sc-for>
-<sc-for list="{{ G.marks }}" as="p" hint-placeholder-count="0"><path class="{{ p.cls }}" sc-camel-d="{{ p.d }}" stroke-linecap="round"></path></sc-for>
+<sc-for list="{{ G.marks }}" as="p" hint-placeholder-count="0"><path class="{{ p.cls }}" data-serie="{{ p.ser }}" data-stato="{{ p.st }}" sc-camel-d="{{ p.d }}" stroke-linecap="round"></path></sc-for>
 <sc-if value="{{ G.hx }}" hint-placeholder-val="{{ false }}"><line class="al-grafico-misura__cursore" sc-camel-x1="{{ G.hx }}" sc-camel-x2="{{ G.hx }}" sc-camel-y1="{{ G.top }}" sc-camel-y2="{{ G.bot }}" stroke-width="1"></line></sc-if>
 </svg>
 <sc-for list="{{ G.yl }}" as="l" hint-placeholder-count="3"><span class="al-grafico-misura__etichetta al-testo al-testo--nota al-testo--tenue" aria-hidden="true" style="--etichetta-y:{{ l.y }}">{{ l.l }}</span></sc-for>
@@ -145,7 +145,7 @@
 <div class="al-grafico-misura__gruppi al-grafico-misura__sotto"><sc-for list="{{ G.gl }}" as="g" hint-placeholder-count="3"><span class="al-grafico-misura__gruppo al-testo al-testo--nota al-testo--tenue" style="--gruppo-x:calc({{ g.x }} - {{ G.ml }})">{{ g.l }}</span></sc-for></div>
 <sc-if value="{{ G.win }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-spazio-3 al-grafico-misura__sotto"><button type="button" onClick="{{ G.win.prima }}" aria-label="Frame prima" class="al-bottone al-bottone--tenue al-bottone--icona">‹</button><div class="al-sel__riquadro-1 al-fondo--carta-2 al-angolo-2" onClick="{{ G.win.vai }}" role="slider" aria-label="Tratto dei frame in vista" aria-valuetext="{{ G.win.txt }}"><span class="al-sel__strato-9 al-fondo--accento al-angolo-2 al-sel__blocco-27" style="--sel-left:{{ G.win.l }};--sel-width:{{ G.win.w }}"></span></div><button type="button" onClick="{{ G.win.dopo }}" aria-label="Frame dopo" class="al-bottone al-bottone--tenue al-bottone--icona">›</button><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ G.win.txt }}</span></div></sc-if>
 <sc-if value="{{ G.xlab }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa al-tra al-testo al-testo--nota al-testo--tenue al-grafico-misura__sotto"><span>{{ G.xlab.a }}</span><span>{{ G.xlab.b }}</span></span></sc-if>
-<div class="al-sel__riga-20 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ G.leg }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-65"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path class="{{ l.cls }}" sc-camel-d="{{ l.d }}" stroke-linecap="round"></path></svg>{{ l.l }}</span></sc-for></div>
+<div class="al-sel__riga-20 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ G.leg }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-65"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path class="{{ l.cls }}" data-serie="{{ l.ser }}" data-stato="{{ l.st }}" sc-camel-d="{{ l.d }}" stroke-linecap="round"></path></svg>{{ l.l }}</span></sc-for></div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ G.aiuto }}</span>
 <div class="al-sel__colonna-16" role="group" aria-label="Le soglie">
 <div class="al-sel__riga-22">
@@ -501,13 +501,13 @@ class Component extends DCLogic {
     VF.forEach((f, i) => { const x = cx(i), k = ST[f.id].k, va = getM(mis, f), on = f.id === s.hov, cu = curF && f.id === curF.id, sl = !!s.sel[f.id], esc = k === 'escm' || k === 'escr', nuova = !ordV && (i === 0 || VF[i - 1].n !== f.n);
       if (nuova) { if (i) sep.push({ x: (x0 + slot * i).toFixed(1) }); const xg = x0 + slot * i, lab = A.NOTTI[f.ni].n, pr = gl[gl.length - 1]; if (!pr || xg - pr.xv > pr.l.length * 6.4 + 10) gl.push({ x: pc(xg, W), xv: xg, l: lab }); }
       if (on) hx = x.toFixed(1);
-      const mk = k === 'tenm' ? { d: circ(x, bot + 7, 2.2), cls: 'al-sel__segnetto al-sel__segnetto--tenuto' } : esc ? { d: 'M' + (x - 2.6).toFixed(1) + ' ' + (bot + 4.4) + 'l5.2 5.2m0 -5.2l-5.2 5.2', cls: 'al-sel__segnetto' } : k === 'scart' ? { d: 'M' + (x - 3).toFixed(1) + ' ' + (bot + 7) + 'h6', cls: 'al-sel__segnetto al-sel__segnetto--scartata al-tratto--tenue' } : null;
+      const mk = k === 'tenm' ? { d: circ(x, bot + 7, 2.2), ser: 'segno', st: 'tenuto', cls: '' } : esc ? { d: 'M' + (x - 2.6).toFixed(1) + ' ' + (bot + 4.4) + 'l5.2 5.2m0 -5.2l-5.2 5.2', ser: 'segno', st: '', cls: '' } : k === 'scart' ? { d: 'M' + (x - 3).toFixed(1) + ' ' + (bot + 7) + 'h6', ser: 'segno', st: 'scartata', cls: 'al-tratto--tenue' } : null;
       if (mk) marks.push(mk);
-      if (va == null) { marks.push({ d: 'M' + (x - 2.5).toFixed(1) + ' ' + (bot - 6) + 'h5v5h-5z', cls: 'al-sel__segnetto al-sel__segnetto--non-misurato al-tratto--tenue' }); return; }
+      if (va == null) { marks.push({ d: 'M' + (x - 2.5).toFixed(1) + ' ' + (bot - 6) + 'h5v5h-5z', ser: 'segno', st: 'non-misurato', cls: 'al-tratto--tenue' }); return; }
       const y = Y(va), h = Math.max(bw, bot - y), acc = on || cu;
       if (!lin) bars.push({ x: (x - bw / 2).toFixed(1), y: (bot - h).toFixed(1), w: bw.toFixed(1), h: h.toFixed(1), r: Math.min(bw / 2, 4).toFixed(1),
-        cls: 'al-sel__barra' + (acc ? ' al-sel__barra--accesa al-tratto--accento' : sl ? ' al-sel__barra--selezionata al-tratto--accento' : esc ? ' al-sel__barra--scartare' : '') + (k === 'scart' && !acc ? ' al-sel__barra--scartata' : '') });
-      else { dA += (dA && !nuova ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); dots.push({ d: circ(x, y, acc ? 5 : sl ? 4 : 2.6), cls: 'al-sel__punto' + (acc || sl ? ' al-sel__punto--acceso' : esc ? ' al-sel__punto--scartare' : k === 'scart' ? ' al-sel__punto--scartata' : '') }); }
+        ser: 'barra', st: (acc ? 'accesa' : sl ? 'scelta' : esc ? 'da-scartare' : '') + (k === 'scart' && !acc ? ' scartata' : ''), cls: acc || sl ? 'al-tratto--accento' : '' });
+      else { dA += (dA && !nuova ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); dots.push({ d: circ(x, y, acc ? 5 : sl ? 4 : 2.6), ser: 'punto', st: acc || sl ? 'accesa' : esc ? 'da-scartare' : k === 'scart' ? 'scartata' : '', cls: '' }); }
       if (misB) { const vb = getM(misB, f); if (vb != null) { const yb = YB(vb); if (!lin) ticks.push({ d: 'M' + (x - bw / 2 - 1.5).toFixed(1) + ' ' + yb.toFixed(1) + 'H' + (x + bw / 2 + 1.5).toFixed(1) }); else dB += (dB && !nuova ? 'L' : 'M') + x.toFixed(1) + ' ' + yb.toFixed(1); } } });
     const idxAt = e => { const r = e.currentTarget.getBoundingClientRect(), xv = (e.clientX - r.left) / r.width * W; return Math.max(0, Math.min(n - 1, Math.floor((xv - x0) / slot))); };
     const vai = d => { const N = VFa.length, i = VFa.findIndex(f => curF && f.id === curF.id), j = Math.max(0, Math.min(N - 1, (i < 0 ? 0 : i) + d)); if (VFa[j]) set({ cur: VFa[j].id, hov: null, win: null }); return j; };
@@ -519,7 +519,7 @@ class Component extends DCLogic {
       al: M[mis].l + (misB ? ' e ' + M[misB].l : '') + ' di ' + n + ' frame ' + (fk ? FDn(fk) : '') + '.',
       grid: [.1, .5, .9].map(q => ({ y: (bot - q * (bot - top)).toFixed(1) })), yl: [.1, .5, .9].map(q => ({ y: pc(bot - q * (bot - top), Hc), l: fmtS(mis, lo + q * (hi - lo)) })),
       yr: misB && RB ? [.1, .5, .9].map(q => ({ y: pc(bot - q * (bot - top), Hc), l: fmtS(misB, loB + q * (hiB - loB)) })) : [],
-      sep, gl, bars, ticks, marks, dots, hx, linee: [].concat(lin && dA ? [{ d: dA, cls: 'al-riempi--nessuno al-sel__linea al-tratto--testo' }] : []).concat(lin && dB ? [{ d: dB, cls: 'al-riempi--nessuno al-sel__linea al-tratto--testo al-sel__linea--seconda' }] : []),
+      sep, gl, bars, ticks, marks, dots, hx, linee: [].concat(lin && dA ? [{ d: dA, ser: 'linea', st: '', cls: 'al-riempi--nessuno al-tratto--testo' }] : []).concat(lin && dB ? [{ d: dB, ser: 'linea', st: 'seconda', cls: 'al-riempi--nessuno al-tratto--testo' }] : []),
       cx: cI >= 0 ? { x: (x0 + slot * cI).toFixed(1), w: slot.toFixed(1), h: (bot - top).toFixed(1) } : null,
       soglie: ths.map(x => ({ y: Y(x.v).toFixed(1) })), ql: ths.map(x => ({ y: pc(Y(x.v), Hc), l: 'soglia ' + fmtS(mis, x.v) })),
       br: s.br ? { x: (x0 + slot * s.br.a).toFixed(1), w: (slot * (s.br.b - s.br.a + 1)).toFixed(1), h: (bot - top).toFixed(1) } : null,
@@ -538,10 +538,10 @@ class Component extends DCLogic {
       key: e => { const k = e.key.toLowerCase(); if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); vai(k === 'arrowright' ? 1 : -1); }
         else if (k === 's' && curF) { e.preventDefault(); scarta([curF.id]); } else if (k === 't' && curF) { e.preventDefault(); tieni([curF.id]); } else if (k === 'escape') set({ sel: {}, hov: null, br: null }); },
       tip: null,
-      leg: [{ l: 'tenuto', d: 'M4 3h6v10h-6z', c: 'al-sel__legenda--tenuto' }, { l: 'tenuto a mano', d: circ(7, 7, 2.6), c: '' },
-        { l: 'da scartare', d: 'M3.5 3.5l7 7m0 -7l-7 7', c: 'al-sel__legenda--scartare' }, { l: 'in «scartate»', d: 'M3 7h8', c: 'al-sel__legenda--scartata al-tratto--tenue' }, { l: 'quello nel riquadro', d: 'M4 3h6v10h-6z', c: '' }, { l: 'selezionato', d: 'M4 3h6v10h-6z', c: 'al-sel__legenda--selezionata al-tratto--accento' }]
-        .concat(misB ? [{ l: M[misB].l + ' · scala a destra', d: lin ? 'M0 7h14' : 'M2 7h10', c: lin ? 'al-sel__legenda--seconda al-tratto--testo al-sel__legenda--seconda-linee' : 'al-sel__legenda--seconda al-tratto--testo' }] : [])
-        .concat(ths.length ? [{ l: 'soglia', d: 'M0 7h14', c: 'al-sel__legenda--soglia al-tratto--testo' }] : []).concat(VF.some(f => ST[f.id].k === 'nm') ? [{ l: 'non misurato', d: 'M4.5 4.5h5v5h-5z', c: '' }] : []).map(x => ({ l: x.l, d: x.d, cls: 'al-sel__segnetto ' + x.c })),
+      leg: [{ l: 'tenuto', d: 'M4 3h6v10h-6z', st: 'tenuto', c: '' }, { l: 'tenuto a mano', d: circ(7, 7, 2.6), c: '' },
+        { l: 'da scartare', d: 'M3.5 3.5l7 7m0 -7l-7 7', st: 'da-scartare', c: '' }, { l: 'in «scartate»', d: 'M3 7h8', st: 'scartata', c: 'al-tratto--tenue' }, { l: 'quello nel riquadro', d: 'M4 3h6v10h-6z', c: '' }, { l: 'selezionato', d: 'M4 3h6v10h-6z', st: 'scelta', c: 'al-tratto--accento' }]
+        .concat(misB ? [{ l: M[misB].l + ' · scala a destra', d: lin ? 'M0 7h14' : 'M2 7h10', st: lin ? 'seconda seconda-linee' : 'seconda', c: 'al-tratto--testo' }] : [])
+        .concat(ths.length ? [{ l: 'soglia', d: 'M0 7h14', st: 'soglia', c: 'al-tratto--testo' }] : []).concat(VF.some(f => ST[f.id].k === 'nm') ? [{ l: 'non misurato', d: 'M4.5 4.5h5v5h-5z', c: '' }] : []).map(x => ({ l: x.l, d: x.d, ser: 'legenda', st: x.st || '', cls: x.c })),
       aiuto: (tel ? 'Tocca una barra: il frame va nel riquadro. ' : '') + (ths.length || !SK.includes(mis) ? '' : G1 ? 'Nessuna soglia accesa su questa misura.' : 'Più oggetti: soglia per oggetto.') };
     if (G1 && SK.includes(mis) && R1[mis].on && R1[mis].tipo === 'rel' && gst(G1.k, mis).n < 10) G.aiuto += ' La soglia rispetto al gruppo tace: il gruppo ha ' + gst(G1.k, mis).n + ' frame misurati, ne servono 10.';
     else if (G1 && SK.includes(mis) && R1[mis].on && R1[mis].tipo === 'rel' && !gst(G1.k, mis).qn) G.aiuto += ' Valori tutti uguali.';
