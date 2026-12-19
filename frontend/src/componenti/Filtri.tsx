@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react"
+
 import { numero, t } from "../i18n"
 import { gesto } from "./gesto"
 import { type OpzioneScelta, PillolaScelta } from "./PillolaScelta"
-import { type Formato, useTema } from "./Tema"
+import { type Formato, Tema } from "./Tema"
 
 /** A group of criteria: its name and its options, as PillolaScelta takes them. */
 export interface GruppoFiltri {
@@ -10,8 +12,9 @@ export interface GruppoFiltri {
 }
 
 /**
- * The criteria (v76 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo`
- * holds search field and groups. Which options combine is the page's, not this.
+ * The criteria (board v139 `Filtri`) in three parts: `bottone` opens them, `togli` clears them,
+ * `corpo` holds search field, groups and, on the phone, the foot that shows the result. Which
+ * options combine is the page's, not this.
  */
 export function Filtri({
   parte = "corpo",
@@ -27,8 +30,6 @@ export function Filtri({
   onTogli,
   mostra,
   onMostra,
-  altezza,
-  rientro = "0",
   formato = "desktop",
 }: {
   parte?: "corpo" | "bottone" | "togli"
@@ -48,104 +49,77 @@ export function Filtri({
   /** Phone only: the words of the button that closes and shows the result. */
   mostra?: string
   onMostra?: () => void
-  /** Desktop height of the button, a CSS length; 40px without it. */
-  altezza?: string
-  /** Padding of the body, a CSS value. */
-  rientro?: string
   formato?: Formato
 }) {
-  const { modo, accento } = useTema()
   const telefono = formato === "telefono"
-  const alto = telefono ? "44px" : altezza || "40px"
-  const spazio = telefono ? "12px" : "14px"
-  const etichetta = telefono ? "12px" : "13px"
   const acceso = attivi > 0
 
-  let corpo = null
-  if (parte === "bottone") {
-    corpo = (
-      <a
-        className="al-c-filtri__riga-1"
-        href="#"
-        onClick={gesto(onApri)}
-        aria-expanded={aperto ? "true" : "false"}
-        style={{
-          minHeight: alto,
-          background: acceso ? "var(--scelta)" : "var(--carta-2)",
-          color: acceso ? "var(--scelta-testo)" : "var(--testo)",
-        }}
-      >
-        {t("ui.filters.criteria")}
-        {acceso && (
-          <span
-            className="al-c-filtri__pillola-1"
-            style={{ background: "var(--scelta-testo)", color: "var(--scelta)" }}
-          >
-            {numero(attivi)}
-          </span>
-        )}
-        {freccia && (
-          <span className="al-c-filtri__testo-1" aria-hidden="true">
-            {aperto ? "\u25B4" : "\u25BE"}
-          </span>
-        )}
-      </a>
+  if (parte === "bottone")
+    return (
+      <Tema foglio="nuovo">
+        <a
+          className="al-bottone al-bottone--tenue"
+          href="#"
+          onClick={gesto(onApri)}
+          aria-expanded={aperto ? "true" : "false"}
+          data-acceso={acceso ? "true" : "false"}
+        >
+          {t("ui.filters.criteria")}
+          {acceso && <span className="al-scelta__conto">{numero(attivi)}</span>}
+          {freccia && (
+            <span className="al-testo al-testo--nota" aria-hidden="true">
+              {aperto ? "\u25B4" : "\u25BE"}
+            </span>
+          )}
+        </a>
+      </Tema>
     )
-  } else if (parte === "togli") {
-    corpo = acceso ? (
-      <a
-        className="al-c-filtri__riga-3"
-        href="#"
-        onClick={gesto(onTogli)}
-        style={{ minHeight: alto }}
-      >
-        {t("ui.filters.clear")}
-      </a>
+  if (parte === "togli")
+    return acceso ? (
+      <Tema foglio="nuovo">
+        <a className="al-bottone al-bottone--testo" href="#" onClick={gesto(onTogli)}>
+          {t("ui.filters.clear")}
+        </a>
+      </Tema>
     ) : null
-  } else {
-    corpo = (
-      <div className="al-c-filtri__colonna-1" style={{ gap: spazio, padding: rientro }}>
+  return (
+    <Tema foglio="nuovo">
+      <div className="al-colonna al-spazio-4">
         {campo && (
-          <label className="al-c-filtri__colonna-2">
-            <span className="al-c-filtri__testo-2" style={{ fontSize: etichetta }}>
+          <label className="al-colonna al-spazio-2">
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
               {t("ui.filters.object")}
             </span>
             <input
               value={q}
               onChange={(e) => onCerca?.(e.target.value)}
               placeholder={campo}
-              className="al-campo al-campo--tondo al-campo--piccolo al-c-filtri__blocco-2"
+              className="al-campo"
             />
           </label>
         )}
         <div
-          className="al-c-filtri__centro-1"
-          style={{
-            gridTemplateColumns: telefono ? "minmax(0,1fr)" : `repeat(${colonne},minmax(0,1fr))`,
-            gap: `${spazio} 24px`,
-          }}
+          className="al-c-filtri__gruppi"
+          style={{ "--filtri-colonne": telefono ? 1 : colonne } as CSSProperties}
         >
           {gruppi.map((g) => (
             <div
               key={g.l}
-              className="al-c-filtri__colonna-3"
+              className="al-colonna al-spazio-3 al-riducibile al-separato"
               role="group"
               aria-label={g.l}
-              style={{ paddingTop: telefono ? "10px" : "12px" }}
             >
-              <span className="al-c-filtri__testo-2" style={{ fontSize: etichetta }}>
-                {g.l}
-              </span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">{g.l}</span>
               <PillolaScelta opzioni={g.opz} etichetta={g.l} formato={formato} />
             </div>
           ))}
         </div>
         {telefono && mostra && (
-          <div className="al-c-filtri__riga-2">
+          <div className="al-colonna al-spazio-3 al-separato">
             <a
               href="#"
               onClick={gesto(onMostra)}
-              className="al-bottone al-bottone--pieno al-bottone--blocco al-c-filtri__blocco-3"
+              className="al-bottone al-bottone--pieno al-bottone--blocco"
             >
               {mostra}
             </a>
@@ -161,18 +135,6 @@ export function Filtri({
           </div>
         )}
       </div>
-    )
-  }
-
-  return (
-    // data-formato: the sheet's phone rules hang from it
-    <div
-      className="al-c-filtri__blocco-1"
-      data-modo={modo}
-      data-accento={accento}
-      data-formato={formato}
-    >
-      {corpo}
-    </div>
+    </Tema>
   )
 }

@@ -288,7 +288,7 @@ export function DashboardLuna({
     <div className={tel ? "al-dash__griglia-17" : "al-dash__griglia-3"}>
       {lati.map((r) => (
         <span key={r.tipo} className={tel ? "al-dash__colonna-21" : "al-dash__colonna-7"}>
-          <Ripresa tipo={r.tipo} testo={r.nome} formato={formato} />
+          <Ripresa tipo={r.tipo} testo={r.nome} />
           <b className={tel ? "al-dash__testo-34" : "al-dash__testo-12"}>{r.v}</b>
           <span className={tel ? "al-dash__testo-17" : "al-dash__testo-13"}>{r.sotto}</span>
         </span>

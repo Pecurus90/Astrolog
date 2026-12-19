@@ -1,5 +1,5 @@
 import { t } from "../i18n"
-import type { Formato } from "./Tema"
+import { Tema } from "./Tema"
 
 /** What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband. */
 export type TipoRipresa = "larga" | "stretta" | "mista"
@@ -11,81 +11,65 @@ export const TIPO_RIPRESA: Record<"broadband" | "narrowband" | "mixed", TipoRipr
   mixed: "mista",
 }
 
+/** The sign's two drawings, as the board's `Ripresa.dc.html` draws them. */
+function Segni({ tipo, w, h }: { tipo: TipoRipresa; w: number; h: number }) {
+  const misura = { width: w, height: h }
+  return (
+    <>
+      {tipo !== "stretta" && (
+        <svg className="al-ripresa" viewBox="0 0 20 10" {...misura}>
+          <rect className="al-ripresa__pieno" x="1" y="1" width="18" height="8" rx="4" />
+        </svg>
+      )}
+      {tipo !== "larga" && (
+        <svg className="al-ripresa" viewBox="0 0 20 10" {...misura}>
+          <rect
+            className="al-ripresa__contorno"
+            x="1.6"
+            y="1.6"
+            width="16.8"
+            height="6.8"
+            rx="3.4"
+          />
+          <rect className="al-ripresa__pieno" x="7.5" y="1" width="5" height="8" rx="2.5" />
+        </svg>
+      )}
+    </>
+  )
+}
+
 /**
- * The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form
- * beside a pill; `riga` the line under a big number. The sign takes the text colour, never the
- * accent: shape and word say the kind.
+ * The night's shooting with the Moon (board v139 `Ripresa`): sign and words. `segno` is the small
+ * form beside a pill; `riga` the line under a big number.
+ * Sign and words take the colour of their place: shape and word say the kind.
  */
 export function Ripresa({
   tipo = "mista",
   testo,
   forma = "segno",
-  fondo = "carta",
-  formato = "desktop",
-  colore,
-  tenue,
 }: {
   tipo?: TipoRipresa
   /** The words, written by the app (hours of broadband, then narrowband). */
   testo: string
   forma?: "segno" | "riga"
-  fondo?: "carta" | "protagonista"
-  formato?: Formato
-  /** Colour of the sign; without it, the text colour of the ground. */
-  colore?: string
-  /** Colour of the words; without it, the muted colour of the ground. */
-  tenue?: string
 }) {
-  const protagonista = fondo === "protagonista"
   const riga = forma === "riga"
-  const segno = colore || (protagonista ? "var(--prot-testo)" : "var(--testo)")
-  const parole = riga ? segno : tenue || (protagonista ? "var(--prot-tenue)" : "var(--tenue)")
-  const w = riga ? 20 : 16
-  const h = riga ? 10 : 8
   return (
-    <span
-      className="al-c-ripresa__riga-1"
-      role="img"
-      aria-label={t("ui.shooting.label", { testo })}
-      style={{ gap: riga ? "10px" : "6px", color: segno }}
-    >
+    <Tema foglio="nuovo">
       <span
-        className="al-c-ripresa__riga-2"
-        aria-hidden="true"
-        style={{ marginTop: riga ? "4px" : "3px" }}
+        className="al-riga al-spazio-3 al-riducibile"
+        role="img"
+        aria-label={t("ui.shooting.label", { testo })}
       >
-        {tipo !== "stretta" && (
-          <svg className="al-c-ripresa__grafico-1" width={w} height={h} viewBox="0 0 20 10">
-            <rect x="1" y="1" width="18" height="8" rx="4" fill="currentColor" />
-          </svg>
-        )}
-        {tipo !== "larga" && (
-          <svg className="al-c-ripresa__grafico-1" width={w} height={h} viewBox="0 0 20 10">
-            <rect
-              x="1.6"
-              y="1.6"
-              width="16.8"
-              height="6.8"
-              rx="3.4"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity=".6"
-              strokeWidth="1.2"
-            />
-            <rect x="7.5" y="1" width="5" height="8" rx="2.5" fill="currentColor" />
-          </svg>
-        )}
+        <span className="al-riga al-riga--estesa al-spazio-2 al-fisso" aria-hidden="true">
+          <Segni tipo={tipo} w={riga ? 20 : 16} h={riga ? 10 : 8} />
+        </span>
+        <span
+          className={`${riga ? "al-testo al-testo--testo al-testo--forte" : "al-testo al-testo--nota al-testo--tenue"} al-c-ripresa__blocco-1`}
+        >
+          {testo}
+        </span>
       </span>
-      <span
-        className="al-c-ripresa__blocco-1"
-        style={{
-          fontSize: riga ? (formato === "telefono" ? "14px" : "15px") : "12px",
-          fontWeight: riga ? 500 : 400,
-          color: parole,
-        }}
-      >
-        {testo}
-      </span>
-    </span>
+    </Tema>
   )
 }

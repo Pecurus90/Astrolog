@@ -239,8 +239,8 @@ export function Archivio() {
           ) : (
             <div className="al-arch__riga-6">
               <input value={scrive} onChange={(e) => setScrive(e.target.value)} aria-label={t("archive.search")} placeholder={t("archive.search.placeholder")} className="al-campo al-campo--tondo al-campo--piccolo al-arch__blocco-5" aria-busy={elenco.isPlaceholderData ? "true" : "false"} />
-              <Filtri parte="bottone" attivi={attivi} aperto={criteriAperti} onApri={() => setCriteriAperti(!criteriAperti)} altezza={tel ? "44px" : "40px"} formato={formato} />
-              {!tel && <Filtri parte="togli" attivi={attivi} onTogli={togli} altezza="40px" formato="desktop" />}
+              <Filtri parte="bottone" attivi={attivi} aperto={criteriAperti} onApri={() => setCriteriAperti(!criteriAperti)} formato={formato} />
+              {!tel && <Filtri parte="togli" attivi={attivi} onTogli={togli} formato="desktop" />}
               <span className="al-arch__testo-5" aria-live="polite">{sintesi(prima, righe.length, attivi, ordine)}</span>
             </div>
           )}

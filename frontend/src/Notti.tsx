@@ -12,15 +12,16 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { type CartaScheletro, type PilaScheletro, Scheletro } from "./componenti/Scheletro"
 import { Striscia, type NotteStriscia } from "./componenti/Striscia"
-import { Pagina } from "./componenti/Pagina"
-import type { Formato } from "./componenti/Tema"
+import { Pagina as Cornice } from "./componenti/Pagina"
+import { type Formato, Tema } from "./componenti/Tema"
 import { paginaDopo } from "./Elenco"
 import { SENZA_FILTRO, nomeDelFiltro } from "./FiltriUsati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import { costellazione } from "./costellazioni"
-import { type Chiave, maiuscola, meseEAnno, numero, oreOSenzaDurata, t, meseIso, numeroDelGiorno } from "./i18n"
+import { type Chiave, meseEAnno, numero, oreOSenzaDurata, t, meseIso, numeroDelGiorno } from "./i18n"
 import { AConfronto, Protagonista, TuttoLArchivio, type VoceFuori } from "./NottiCarte"
+import { ProtagonistaTelefono, TestaTelefono, TuttoLArchivioTelefono } from "./NottiTelefono"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
 import { TuttoDellaNotte } from "./TuttoDellaNotte"
 import {
@@ -33,51 +34,48 @@ import {
   parolaDi,
   ripresa,
   sommaDelMese,
-  titoloDi,
 } from "./NottiDati"
 
-// la striscia porta le ultime 7 notti (tavola v76)
 // how many recent nights the strip shows
 const IN_STRISCIA = 7
 
-// Le carte dello scheletro con le misure di quelle vere (tavola v76, `SK`, 288-291).
+// The skeleton's cards with the real ones' sizes (board v139 `SK`).
 const SCHELETRO_DESK: (CartaScheletro | PilaScheletro)[] = [
   {
     col: "span 8",
-    h: "560px",
+    h: "var(--z-560)",
     blocchi: [
-      { riga: [{ h: "28px", w: "300px" }, t("state.loading")], tra: true },
-      { h: "64px", w: "240px" },
-      { griglia: "1.4fr 1fr", gap: "12px", h: "150px", figli: [{ r: "22px" }, { r: "22px" }] },
+      { riga: [{ h: "var(--s-6)", w: "var(--z-300)" }, t("state.loading")], tra: true },
+      { h: "var(--s-9)", w: "var(--z-240)" },
+      { griglia: "1.4fr 1fr", gap: "var(--s-4)", h: "var(--z-150)", figli: [{}, {}] },
       { flex: "1" },
     ],
   },
   {
     col: "span 4",
     pila: [
-      { h: "380px", pad: "24px", blocchi: [{ h: "100%" }] },
-      { flex: "1", pad: "24px", blocchi: [{ h: "100%" }] },
+      { h: "var(--z-380)", pad: "var(--s-6)", blocchi: [{ h: "100%" }] },
+      { flex: "1", pad: "var(--s-6)", blocchi: [{ h: "100%" }] },
     ],
   },
   {
     col: "span 12",
-    h: "520px",
-    gap: "10px",
+    h: "var(--z-520)",
+    gap: "var(--s-3)",
     blocchi: [
-      { h: "24px", w: "160px", r: "12px" },
-      { flex: "1", r: "18px" },
-      { flex: "1", r: "18px" },
-      { flex: "1", r: "18px" },
-      { flex: "1", r: "18px" },
+      { h: "var(--s-6)", w: "var(--z-160)" },
+      { flex: "1" },
+      { flex: "1" },
+      { flex: "1" },
+      { flex: "1" },
     ],
   },
 ]
 // loading skeleton cards of the Nights page on phone
 const SCHELETRO_TEL: CartaScheletro[] = [
-  { h: "390px", gap: "12px", blocchi: [t("state.loading"), { flex: "1" }] },
-  { h: "420px", blocchi: [{ h: "100%" }] },
+  { h: "var(--z-390)", gap: "var(--s-4)", blocchi: [t("state.loading"), { flex: "1" }] },
+  { h: "var(--z-420)", blocchi: [{ h: "100%" }] },
 ]
-
 
 // A criterion the Nights bar narrows by, with its counted options.
 type Criterio = Elenco["criteria"][number]
@@ -109,9 +107,10 @@ async function chiedi(query: Record<string, unknown>): Promise<Elenco> {
 }
 
 /**
- * Le **Notti** (tavola v76, `docs/domini/notti.md`): la notte protagonista, le ultime sette, il
- * calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola:
- * esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
+ * Le **Notti** (tavola v139 sul desktop, v76 sul telefono; `docs/domini/notti.md`): la notte
+ * protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto
+ * l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi
+ * arrivano dal backend.
  */
 export function Notti() {
   const formato = useFormato()
@@ -190,14 +189,11 @@ export function Notti() {
 
   let corpo
   let finestra: ReactNode = null
+  // the way back to every night: a single night, or one that is gone
+  const indietro = una !== null || storta
   if (storta || (una !== null && prima && righe.length === 0)) {
     corpo = (
-      <>
-        <div className="al-notti__riga-1">
-          <TutteLeNotti />
-        </div>
-        <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("window.gone")} testo={t("nights.gone.why")} azione={t("nights.gone.how")} onAzione={() => void vai("/notti")} />
-      </>
+      <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("window.gone")} testo={t("nights.gone.why")} azione={t("nights.gone.how")} onAzione={() => void vai("/notti")} />
     )
   } else if (lista.isPending) {
     corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} testo={t("state.loading")} />
@@ -212,7 +208,6 @@ export function Notti() {
     // \u2039 \u203A nell'ordine dell'elenco; una notte fuori dalle righe caricate non ha vicine note
     const indice = righe.findIndex((n) => n.id === scelto)
     const solaNotte = una !== null
-    const pista = righe
     const prev = indice >= 0 ? righe[indice + 1] : undefined
     const next = indice > 0 ? righe[indice - 1] : undefined
     const attivi = (q.trim() ? 1 : 0) + Object.values(scelte).reduce((a, v) => a + (v?.length ?? 0), 0)
@@ -239,28 +234,15 @@ export function Notti() {
     }))
     const stato = righeDiStato(prima)
     const fuori = vociFuori(prima)
-    const notteProt = solaPersa ? (
+    const vicine = {
+      onPrima: prev ? () => scegli(prev.id) : undefined,
+      onDopo: next ? () => scegli(next.id) : undefined,
+    }
+    const persa = (
       <Avviso tipo="pagina" formato={formato} segno="?" colonne={8} titolo={t("window.gone")} testo={t("nights.gone.why")} />
-    ) : (
-      protagonista && (
-      <Protagonista
-        notte={protagonista}
-        formato={formato}
-        sola={solaNotte}
-        onPrima={prev ? () => scegli(prev.id) : undefined}
-        onDopo={next ? () => scegli(next.id) : undefined}
-        onApri={() => setAperta(true)}
-      />
-      )
     )
     finestra = aperta && protagonista && (
-      <TuttoDellaNotte
-        id={protagonista.id}
-        formato={formato}
-        onChiudi={() => setAperta(false)}
-        onPrima={prev ? () => scegli(prev.id) : undefined}
-        onDopo={next ? () => scegli(next.id) : undefined}
-      />
+      <TuttoDellaNotte id={protagonista.id} formato={formato} onChiudi={() => setAperta(false)} {...vicine} />
     )
     const cal = calendario.data && (
       <CalendarioDelMese
@@ -286,106 +268,75 @@ export function Notti() {
                 ? t("nights.criteria.show", { n: numero(prima.total) })
                 : t("nights.criteria.show.none"),
               onMostra: () => setCriteriAperti(false),
-              rientro: "0 16px",
             }
           : {})}
       />
     )
+    const sintesi = attivi
+      ? `${t("nights.criteria.on", { n: attivi })} \u00B7 ${t("unit.nights", { n: numero(prima.total) })}`
+      : t("nights.criteria.none")
 
     corpo = tel ? (
       <>
-        {solaNotte && <TutteLeNotti />}
         {!solaNotte && (
-          <div className="al-notti__colonna-12">
-            <div className="al-notti__riga-22">
-              <a className="al-notti__riga-23" href="#" onClick={gesto(() => { setCalAperto(!calAperto); setCriteriAperti(false); setMese(null) })} aria-expanded={calAperto ? "true" : "false"} aria-label={t("nights.month.phone.label")} style={{ background: calAperto ? "var(--accento)" : "var(--carta-2)", color: calAperto ? "var(--scelta-testo)" : "var(--testo)" }}>
-                <span className="al-notti__blocco-10">{meseVisto === undefined ? t("nights.month.phone.label") : calAperto ? maiuscola(meseEAnno(meseVisto)) : t("nights.month.phone", { mese: maiuscola(meseEAnno(meseVisto)) })}</span>
-                <span className="al-notti__testo-20" aria-hidden="true">{calAperto ? "\u25B4" : "\u25BE"}</span>
-              </a>
-              <Filtri parte="bottone" attivi={attivi} aperto={criteriAperti} onApri={() => { setCriteriAperti(!criteriAperti); setCalAperto(false) }} formato="telefono" />
-            </div>
-            <div role="tablist" aria-label={t("nights.strip")} className="al-scelta al-scelta--segmentato al-scelta--sottili">
-              {pista.map((n) => (
-                <a key={n.id} href="#" role="tab" aria-selected={n.id === scelto ? "true" : "false"} aria-label={`${titoloDi(n)}, ${oreOSenzaDurata(n.integration_s, n.untimed)}, ${n.site}`} onClick={gesto(() => scegli(n.id))} className="al-scelta__voce">
-                  {giornoBreve(n)}
-                  <span className="al-notti__testo-21">{oreOSenzaDurata(n.integration_s, n.untimed)}</span>
-                </a>
-              ))}
-            </div>
-            <span className="al-notti__riga-24">
-              <span>{attivi ? t("nights.list.chosen", { n: numero(prima.total) }) : t("nights.list.recent")}</span>
-              {stato.length > 0 && (
-                <a className="al-notti__riga-25" href="#" role="button" aria-expanded={righeAperte ? "true" : "false"} onClick={gesto(() => setRigheAperte(!righeAperte))}>
-                  <b className="al-notti__testo-22" aria-hidden="true" style={{ color: stato.some((r) => r.s === "!") ? "var(--avviso)" : "var(--testo)" }}>{stato.some((r) => r.s === "!") ? "!" : "?"}</b>
-                  {stato.length === 1 ? stato[0]?.t : t("nights.status.many", { n: stato.length })}
-                  <span className="al-notti__testo-8" aria-hidden="true">{righeAperte ? "\u25B4" : "\u25BE"}</span>
-                </a>
-              )}
-            </span>
-            {righeAperte && <Righe righe={stato} formato="telefono" vai={(a) => void vai(a)} />}
-            {(calAperto || criteriAperti || prima.total === 0) && (
-              <Carta formato="telefono" etichetta={t("nights.month.criteria")} ritardo={0} padding="16px 0 18px" gap={12}>
-                {criteriAperti && corpoFiltri}
-                {prima.total === 0 && (
-                  <span className="al-notti__colonna-13">
-                    <b className="al-notti__testo-23">{t("nights.list.empty")}</b>
-                    <span className="al-notti__testo-2">{t("nights.list.empty.phone")}</span>
-                  </span>
-                )}
-                {calAperto && <div className="al-notti__colonna-14">{cal}</div>}
-              </Carta>
-            )}
-          </div>
+          <TestaTelefono
+            meseVisto={meseVisto}
+            calAperto={calAperto}
+            onCalendario={() => { setCalAperto(!calAperto); setCriteriAperti(false); setMese(null) }}
+            criteriAperti={criteriAperti}
+            bottoneCriteri={<Filtri parte="bottone" attivi={attivi} aperto={criteriAperti} onApri={() => { setCriteriAperti(!criteriAperti); setCalAperto(false) }} formato="telefono" />}
+            pista={righe}
+            scelto={scelto}
+            onScegli={(id) => scegli(id)}
+            totale={prima.total}
+            attivi={attivi}
+            stato={stato}
+            righeAperte={righeAperte}
+            onRighe={() => setRigheAperte(!righeAperte)}
+            righe={<Righe righe={stato} formato="telefono" vai={(a) => void vai(a)} />}
+            corpoFiltri={corpoFiltri}
+            cal={cal}
+          />
         )}
-        {notteProt}
-        {!solaNotte && prima.totals && <TuttoLArchivio tot={prima.totals} fuori={fuori} formato="telefono" />}
+        {solaPersa ? persa : protagonista && <ProtagonistaTelefono notte={protagonista} sola={solaNotte} {...vicine} onApri={() => setAperta(true)} />}
+        {!solaNotte && prima.totals && <TuttoLArchivioTelefono tot={prima.totals} fuori={fuori} />}
       </>
     ) : (
       <>
-        {solaNotte && (
-          <div className="al-notti__riga-1">
-            <TutteLeNotti />
-          </div>
-        )}
         {!solaNotte && stato.length > 0 && (
-          <div className="al-notti__griglia-1">
+          <div className="al-comune__griglia-6">
             <Righe righe={stato} formato="desktop" vai={(a) => void vai(a)} />
           </div>
         )}
         <div className="al-notti__griglia-2">
           {!solaNotte && (
-            <Carta formato="desktop" etichetta={t("nights.strip")} colonne={12} ritardo={0} padding="22px 28px 24px" gap={14}>
-              <div className="al-notti__riga-2">
-                <span className="al-notti__testo-1">{t("nights.strip")}</span>
-                <span className="al-notti__testo-2">{t((prima.totals?.nights ?? 0) > IN_STRISCIA ? "nights.strip.latest" : "nights.strip.recent")}</span>
+            <Carta formato="desktop" etichetta={t("nights.strip")} colonne={12} ritardo={0} padding="var(--s-6) var(--s-7) var(--s-6)" gap="var(--s-5)">
+              <div className="al-riga al-riga--base al-tra al-spazio-5">
+                <span className="al-testo al-testo--titolo al-testo--forte">{t("nights.strip")}</span>
               </div>
               <Striscia notti={ultime.map((n, i) => inStriscia(n, ultime[i - 1], n.id === scelto, () => scegli(n.id)))} etichetta={t("nights.strip")} formato="desktop" />
             </Carta>
           )}
-          {notteProt}
+          {solaPersa ? persa : protagonista && <Protagonista notte={protagonista} sola={solaNotte} onApri={() => setAperta(true)} />}
           {!solaNotte && (
             <div className="al-notti__colonna-4">
-              <Carta formato="desktop" etichetta={t("nights.calendar")} ritardo={60} padding="24px" gap={14}>
+              <Carta formato="desktop" etichetta={t("nights.calendar")} ritardo={60} padding="var(--s-6)" gap="var(--s-5)">
                 {cal}
               </Carta>
             </div>
           )}
           {!solaNotte && (
-            <Carta formato="desktop" etichetta={t("nights.criteria.label")} colonne={criteriAperti ? 3 : 12} ritardo={160} padding="22px 20px" gap={14}>
-              <div className="al-notti__riga-12">
-                <span className="al-notti__riga-13">
-                  <span className="al-notti__testo-1">{t("nights.criteria")}</span>
-                  <span className="al-notti__testo-2">
-                    {attivi
-                      ? `${t("nights.criteria.on", { n: attivi })} \u00B7 ${t("unit.nights", { n: numero(prima.total) })}`
-                      : t("nights.criteria.none")}
-                  </span>
+            <Carta formato="desktop" etichetta={t("nights.criteria.label")} colonne={criteriAperti ? 3 : 12} ritardo={160} padding="var(--s-6) var(--s-6)" gap="var(--s-5)">
+              <div className="al-riga al-a-capo al-tra al-spazio-4">
+                <span className="al-riga al-riga--base al-a-capo al-spazio-4">
+                  <span className="al-testo al-testo--titolo al-testo--forte">{t("nights.criteria")}</span>
+                  <span className="al-testo al-testo--piccolo al-testo--tenue">{sintesi}</span>
                 </span>
-                <span className="al-notti__riga-14">
+                <span className="al-riga al-spazio-4">
                   <Filtri parte="togli" attivi={attivi} onTogli={togli} formato="desktop" />
-                  <a href="#" onClick={gesto(() => setCriteriAperti(!criteriAperti))} aria-expanded={criteriAperti ? "true" : "false"} className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra">
+                  <a href="#" onClick={gesto(() => setCriteriAperti(!criteriAperti))} aria-expanded={criteriAperti ? "true" : "false"} className="al-bottone al-bottone--tenue al-bottone--blocco al-bottone--a-sinistra">
                     {t(criteriAperti ? "action.close" : "nights.criteria.open")}
-                    <span className="al-notti__testo-8" aria-hidden="true">{criteriAperti ? "\u25B4" : "\u25BE"}</span>
+                    <span className="al-testo al-testo--nota" aria-hidden="true">{criteriAperti ? "\u25B4" : "\u25BE"}</span>
                   </a>
                 </span>
               </div>
@@ -397,7 +348,7 @@ export function Notti() {
               notti={righe}
               mesi={prima.months}
               colonne={criteriAperti ? 9 : 12}
-              sotto={attivi ? t("nights.list.chosen", { n: numero(prima.total) }) : t("nights.list.sub")}
+              sotto={attivi ? t("nights.list.chosen", { n: numero(prima.total) }) : null}
               conta={t("nights.shown", { n: numero(righe.length), di: numero(prima.total) })}
               scelta={scelto}
               onScegli={scegli}
@@ -414,17 +365,31 @@ export function Notti() {
               }
             />
           )}
-          {!solaNotte && prima.totals && <TuttoLArchivio tot={prima.totals} fuori={fuori} formato="desktop" />}
+          {!solaNotte && prima.totals && <TuttoLArchivio tot={prima.totals} fuori={fuori} />}
         </div>
       </>
     )
   }
 
   return (
-    <>
-      <Pagina formato={formato}>{corpo}</Pagina>
+    <Cornice formato={formato}>
+      {tel ? (
+        <>
+          {indietro && <TutteLeNotti />}
+          {corpo}
+        </>
+      ) : (
+        <Tema foglio="nuovo">
+          {indietro && (
+            <div className="al-riga al-riga--estesa">
+              <TutteLeNotti />
+            </div>
+          )}
+          {corpo}
+        </Tema>
+      )}
       {finestra}
-    </>
+    </Cornice>
   )
 }
 

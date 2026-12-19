@@ -246,12 +246,12 @@ export const cartaDelMese = () => screen.findByRole("region", { name: "Calendari
 export const calendario = () =>
   waitFor(() => {
     const carta = screen.getByRole("region", { name: "Calendario delle notti" })
-    if (!carta.querySelector(".al-c-calendario-notti__testo-1"))
+    if (!carta.querySelector(".al-calendario b.al-testo--grande"))
       throw new Error("il mese non e' arrivato")
     return carta
   })
 export const titoloMese = async () =>
-  (await calendario()).querySelector(".al-c-calendario-notti__testo-1")?.textContent
+  (await calendario()).querySelector(".al-calendario b.al-testo--grande")?.textContent
 export const giorno = (n: RegExp) => screen.findByRole("button", { name: n })
 export const statoTel = () =>
   waitFor(() => {

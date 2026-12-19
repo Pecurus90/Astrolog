@@ -5051,3 +5051,139 @@ frontend/src/MisureDati.ts vuotoDi -> frontend/src/Vuoto.tsx AzioniDelVuoto: div
 frontend/src/MisureDati.ts vuotoDi -> frontend/src/Vuoto.tsx NotaDelVuoto: diversa perche' dice se il pallino di un filtro e' tratteggiato; l'altra voce e' il tipo della tinta o un componente di pagina
 frontend/src/MisureDati.ts vuotoDi -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' dice se il pallino di un filtro e' tratteggiato; l'altra voce e' il tipo della tinta o un componente di pagina
 frontend/src/MisureDati.ts vuotoDi -> frontend/src/PaginaCheNonCe.tsx PaginaCheNonCe: diversa perche' dice se il pallino di un filtro e' tratteggiato; l'altra voce e' il tipo della tinta o un componente di pagina
+frontend/src/ArchivioRighe.tsx CarteArchivio -> frontend/src/ArchivioRighe.tsx ElencoArchivio: diversa perche' e' la vista a carte dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx CarteArchivio -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' e' la vista a carte dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx CarteArchivio -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la vista a carte dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx CarteArchivio -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' la vista a carte dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx CarteArchivio -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' e' la vista a carte dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx ElencoArchivio -> frontend/src/ArchivioRighe.tsx CarteArchivio: diversa perche' e' la vista a elenco dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx ElencoArchivio -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' la vista a elenco dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx ElencoArchivio -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la vista a elenco dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx ElencoArchivio -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' e' la vista a elenco dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/ArchivioRighe.tsx ElencoArchivio -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' e' la vista a elenco dell'Archivio; l'altra voce disegna un'altra pagina o un'altra parte
+frontend/src/componenti/BarraFiltri.tsx colore -> frontend/src/MisureDati.ts vuotoDi: diversa perche' da' il colore di un pezzo della barra dalla tinta del filtro; l'altra voce dice il tratteggio, disegna un pallino o una pagina
+frontend/src/componenti/BarraFiltri.tsx colore -> frontend/src/componenti/PillolaScelta.tsx TintaDelFiltro: diversa perche' da' il colore di un pezzo della barra dalla tinta del filtro; l'altra voce dice il tratteggio, disegna un pallino o una pagina
+frontend/src/componenti/BarraFiltri.tsx colore -> frontend/src/componenti/PillolaScelta.tsx Tinta: diversa perche' da' il colore di un pezzo della barra dalla tinta del filtro; l'altra voce dice il tratteggio, disegna un pallino o una pagina
+frontend/src/componenti/BarraFiltri.tsx colore -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' da' il colore di un pezzo della barra dalla tinta del filtro; l'altra voce dice il tratteggio, disegna un pallino o una pagina
+frontend/src/componenti/BarraFiltri.tsx colore -> frontend/src/Vuoto.tsx AzioniDelVuoto: diversa perche' da' il colore di un pezzo della barra dalla tinta del filtro; l'altra voce dice il tratteggio, disegna un pallino o una pagina
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' disegna la barra dei filtri a pezzi con la legenda; l'altra voce e' un'altra barra o un'altra parte
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' disegna la barra dei filtri a pezzi con la legenda; l'altra voce e' un'altra barra o un'altra parte
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/PlannerInquadraStanotte.tsx Righe: diversa perche' disegna la barra dei filtri a pezzi con la legenda; l'altra voce e' un'altra barra o un'altra parte
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' il calendario delle notti sul foglio nuovo; l'altra voce e' la cornice dei calendari non ancora portati
+frontend/src/componenti/Filtri.tsx Filtri -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' e' il pezzo dei criteri (bottone, togli, corpo); l'altra voce e' una pagina che lo usa o un altro pezzo
+frontend/src/componenti/Filtri.tsx Filtri -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' e' il pezzo dei criteri (bottone, togli, corpo); l'altra voce e' una pagina che lo usa o un altro pezzo
+frontend/src/componenti/Filtri.tsx Filtri -> frontend/src/SelezioneFile.tsx BarraSelezione: diversa perche' e' il pezzo dei criteri (bottone, togli, corpo); l'altra voce e' una pagina che lo usa o un altro pezzo
+frontend/src/componenti/Filtri.tsx Filtri -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' e' il pezzo dei criteri (bottone, togli, corpo); l'altra voce e' una pagina che lo usa o un altro pezzo
+frontend/src/componenti/Filtri.tsx Filtri -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' il pezzo dei criteri (bottone, togli, corpo); l'altra voce e' una pagina che lo usa o un altro pezzo
+frontend/src/componenti/formato.ts quote -> frontend/src/FinestraDellOggetto.tsx TuttoDellOggetto: diversa perche' porta pesi a quote di larghezza per una barra a pezzi; l'altra voce conta o scrive altro
+frontend/src/componenti/formato.ts quote -> frontend/src/componenti/BarraFiltri.tsx BarraFiltri: diversa perche' porta pesi a quote di larghezza per una barra a pezzi; l'altra voce conta o scrive altro
+frontend/src/componenti/formato.ts quote -> backend/astrolog/pipeline/scanner.py _string: diversa perche' porta pesi a quote di larghezza per una barra a pezzi; l'altra voce conta o scrive altro
+frontend/src/componenti/formato.ts quote -> frontend/src/componenti/Avanzamento.tsx BarraAvanzamento: diversa perche' porta pesi a quote di larghezza per una barra a pezzi; l'altra voce conta o scrive altro
+frontend/src/componenti/formato.ts quote -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' porta pesi a quote di larghezza per una barra a pezzi; l'altra voce conta o scrive altro
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/PillolaScelta.tsx PillolaScelta: diversa perche' fa gli attributi della riga di elenco; l'altra voce e' un'altra riga
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' e' la riga di elenco comune; l'altra voce e' una riga di pagina
+frontend/src/componenti/Ripresa.tsx Segni -> frontend/src/componenti/Ripresa.tsx Ripresa: diversa perche' disegna i due segni della ripresa; l'altra voce e' la ripresa intera o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Segni -> frontend/src/DashboardDati.ts ripresaDiStanotte: diversa perche' disegna i due segni della ripresa; l'altra voce e' la ripresa intera o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Segni -> frontend/src/NottiDati.ts ripresa: diversa perche' disegna i due segni della ripresa; l'altra voce e' la ripresa intera o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Segni -> frontend/src/MeteoDati.ts ripresaLuna: diversa perche' disegna i due segni della ripresa; l'altra voce e' la ripresa intera o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Segni -> frontend/src/componenti/Ripresa.tsx TipoRipresa: diversa perche' disegna i due segni della ripresa; l'altra voce e' la ripresa intera o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/componenti/Ripresa.tsx Segni: diversa perche' disegna la ripresa con segno e parole; l'altra voce scrive il dato della ripresa o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/DashboardDati.ts ripresaDiStanotte: diversa perche' disegna la ripresa con segno e parole; l'altra voce scrive il dato della ripresa o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/NottiDati.ts ripresa: diversa perche' disegna la ripresa con segno e parole; l'altra voce scrive il dato della ripresa o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/componenti/Ripresa.tsx TipoRipresa: diversa perche' disegna la ripresa con segno e parole; l'altra voce scrive il dato della ripresa o un altro pezzo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' disegna la ripresa con segno e parole; l'altra voce scrive il dato della ripresa o un altro pezzo
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la striscia delle notti; l'altra voce e' una pagina che la usa o un'altra fila
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' la striscia delle notti; l'altra voce e' una pagina che la usa o un'altra fila
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' e' la striscia delle notti; l'altra voce e' una pagina che la usa o un'altra fila
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' e' la carta della Luna della Dashboard; l'altra voce e' un'altra carta
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' sono le prossime notti della Dashboard; l'altra voce e' un'altra carta o la striscia
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' sono le prossime notti della Dashboard; l'altra voce e' un'altra carta o la striscia
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardMeteo.tsx Curva: diversa perche' e' la carta di stanotte della Dashboard; l'altra voce e' un'altra carta
+frontend/src/Notti.tsx Notti -> frontend/src/NottiTelefono.tsx TestaTelefono: diversa perche' e' la pagina delle Notti; l'altra voce e' un'altra pagina o una sua carta
+frontend/src/Notti.tsx Notti -> frontend/src/Planner.tsx Planner: diversa perche' e' la pagina delle Notti; l'altra voce e' un'altra pagina o una sua carta
+frontend/src/Notti.tsx Notti -> frontend/src/Progetti.tsx Progetti: diversa perche' e' la pagina delle Notti; l'altra voce e' un'altra pagina o una sua carta
+frontend/src/Notti.tsx Notti -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' e' la pagina delle Notti; l'altra voce e' un'altra pagina o una sua carta
+frontend/src/NottiCarte.tsx Protagonista -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' e' la notte protagonista sul desktop; l'altra voce e' quella del telefono, sul foglio vecchio fino al passo 48
+frontend/src/NottiCarte.tsx Riga -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una riga di A confronto; l'altra voce e' una riga o una carta di un'altra pagina
+frontend/src/NottiCarte.tsx Riga -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' una riga di A confronto; l'altra voce e' una riga o una carta di un'altra pagina
+frontend/src/NottiCarte.tsx Riga -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' e' una riga di A confronto; l'altra voce e' una riga o una carta di un'altra pagina
+frontend/src/NottiCarte.tsx Riga -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' e' una riga di A confronto; l'altra voce e' una riga o una carta di un'altra pagina
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' e' la carta A confronto delle Notti; l'altra voce e' un'altra carta o un elenco di un'altra pagina
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti: diversa perche' e' la carta A confronto delle Notti; l'altra voce e' un'altra carta o un elenco di un'altra pagina
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' e' la carta A confronto delle Notti; l'altra voce e' un'altra carta o un elenco di un'altra pagina
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' e' la carta A confronto delle Notti; l'altra voce e' un'altra carta o un elenco di un'altra pagina
+frontend/src/NottiCarte.tsx Altre -> frontend/src/NottiCarte.tsx Piede: diversa perche' e' il tipo di Carica altre delle Notti; l'altra voce e' un altro tipo o un componente
+frontend/src/NottiCarte.tsx Altre -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' e' il tipo di Carica altre delle Notti; l'altra voce e' un altro tipo o un componente
+frontend/src/NottiCarte.tsx Altre -> frontend/src/PrimoAvvioCornice.tsx Comando: diversa perche' e' il tipo di Carica altre delle Notti; l'altra voce e' un altro tipo o un componente
+frontend/src/NottiCarte.tsx Altre -> backend/astrolog/pipeline/scan_history.py one: diversa perche' e' il tipo di Carica altre delle Notti; l'altra voce e' un altro tipo o un componente
+frontend/src/NottiCarte.tsx Altre -> backend/astrolog/pipeline/changes.py open_receipt: diversa perche' e' il tipo di Carica altre delle Notti; l'altra voce e' un altro tipo o un componente
+frontend/src/NottiCarte.tsx Piede -> frontend/src/NottiCarte.tsx Altre: diversa perche' e' il piede di A confronto con Carica altre; l'altra voce e' un'altra parte
+frontend/src/NottiCarte.tsx Piede -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' e' il piede di A confronto con Carica altre; l'altra voce e' un'altra parte
+frontend/src/NottiCarte.tsx Piede -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' e' il piede di A confronto con Carica altre; l'altra voce e' un'altra parte
+frontend/src/NottiCarte.tsx Piede -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' il piede di A confronto con Carica altre; l'altra voce e' un'altra parte
+frontend/src/NottiCarte.tsx Piede -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' e' il piede di A confronto con Carica altre; l'altra voce e' un'altra parte
+frontend/src/NottiCarte.tsx VoceFuori -> frontend/src/Notti.tsx vociFuori: diversa perche' e' il tipo di una voce fuori da ogni notte; l'altra voce la scrive, la disegna o e' il dato del backend
+frontend/src/NottiCarte.tsx VoceFuori -> backend/astrolog/spine/nights.py AnswerAt: diversa perche' e' il tipo di una voce fuori da ogni notte; l'altra voce la scrive, la disegna o e' il dato del backend
+frontend/src/NottiCarte.tsx VoceFuori -> backend/astrolog/api/models_nights.py WaitingPoses: diversa perche' e' il tipo di una voce fuori da ogni notte; l'altra voce la scrive, la disegna o e' il dato del backend
+frontend/src/NottiCarte.tsx VoceFuori -> frontend/src/NottiCarte.tsx voceDetta: diversa perche' e' il tipo di una voce fuori da ogni notte; l'altra voce la scrive, la disegna o e' il dato del backend
+frontend/src/NottiCarte.tsx VoceFuori -> backend/astrolog/spine/group.py _with_timezone: diversa perche' e' il tipo di una voce fuori da ogni notte; l'altra voce la scrive, la disegna o e' il dato del backend
+frontend/src/NottiCarte.tsx partiDellArchivio -> frontend/src/NottiDati.ts numeri: diversa perche' scrive i totali di tutto l'archivio in una riga; l'altra voce scrive i numeri di una notte, di un oggetto o di una ricerca
+frontend/src/NottiCarte.tsx partiDellArchivio -> frontend/src/ricercaVoci.ts quanto: diversa perche' scrive i totali di tutto l'archivio in una riga; l'altra voce scrive i numeri di una notte, di un oggetto o di una ricerca
+frontend/src/NottiCarte.tsx partiDellArchivio -> backend/astrolog/spine/object_detail.py _counted: diversa perche' scrive i totali di tutto l'archivio in una riga; l'altra voce scrive i numeri di una notte, di un oggetto o di una ricerca
+frontend/src/NottiCarte.tsx partiDellArchivio -> frontend/src/ArchivioDati.ts pezzi: diversa perche' scrive i totali di tutto l'archivio in una riga; l'altra voce scrive i numeri di una notte, di un oggetto o di una ricerca
+frontend/src/NottiCarte.tsx partiDellArchivio -> frontend/src/ArchivioDati.ts testa: diversa perche' scrive i totali di tutto l'archivio in una riga; l'altra voce scrive i numeri di una notte, di un oggetto o di una ricerca
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiCarte.tsx VoceFuori: diversa perche' dice a chi ascolta una voce fuori da ogni notte; l'altra voce e' il tipo, una carta o un'altra riga
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' dice a chi ascolta una voce fuori da ogni notte; l'altra voce e' il tipo, una carta o un'altra riga
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/ProgettiNotti.tsx Voce: diversa perche' dice a chi ascolta una voce fuori da ogni notte; l'altra voce e' il tipo, una carta o un'altra riga
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' dice a chi ascolta una voce fuori da ogni notte; l'altra voce e' il tipo, una carta o un'altra riga
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/ArchivioRighe.tsx mostrate: diversa perche' dice a chi ascolta una voce fuori da ogni notte; l'altra voce e' il tipo, una carta o un'altra riga
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' e' Tutto l'archivio sul desktop; l'altra voce e' quella del telefono o la testa di un'altra pagina
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' Tutto l'archivio sul desktop; l'altra voce e' quella del telefono o la testa di un'altra pagina
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' Tutto l'archivio sul desktop; l'altra voce e' quella del telefono o la testa di un'altra pagina
+frontend/src/NottiDati.ts cielo -> frontend/src/NottiDati.ts Cielo: diversa perche' quella e' il tipo che questa restituisce
+frontend/src/NottiDati.ts cielo -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' quella misura la fascia del buio sul grafico, non il verdetto di una notte passata
+frontend/src/NottiDati.ts cielo -> frontend/src/MeteoDati.ts protagonista: diversa perche' quella e' il numero grande di una notte prevista del Meteo, non lo storico
+frontend/src/NottiDati.ts cielo -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' la tessera di una notte prevista nella striscia del Meteo
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/NottiCarte.tsx Riga: diversa perche' Ripresa e' il segno della ripresa con la Luna; Riga e' una riga di A confronto delle Notti
+frontend/src/componenti/Ripresa.tsx Ripresa -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' Avviso dice un esito con azione; Ripresa disegna banda larga o stretta di una notte
+frontend/src/NottiTelefono.tsx Sito -> frontend/src/NottiDati.ts fonteDelSito: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx Sito -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx Sito -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx Sito -> frontend/src/NottiCarte.tsx Riga: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx Sito -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx Tacche -> frontend/src/NottiDati.ts Cielo: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx Tacche -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx Tacche -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx Tacche -> frontend/src/ConfermareGuscio.tsx CartaDelConto: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx Tacche -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/NottiCarte.tsx Riga: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono -> frontend/src/NottiTelefono.tsx NessunaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx TestaTelefono -> frontend/src/Notti.tsx Notti: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx TestaTelefono -> frontend/src/NottiTelefono.tsx BottoneDelMese: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx TestaTelefono -> frontend/src/NottiTelefono.tsx StatoTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx TestaTelefono -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx TestaTelefono -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx StatoTelefono -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx StatoTelefono -> frontend/src/ConfermareGuscio.tsx PillolaDelloStato: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx StatoTelefono -> frontend/src/MeteoMisure.tsx Dettaglio: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx StatoTelefono -> frontend/src/NottiTelefono.tsx TestaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx StatoTelefono -> frontend/src/MeteoMisure.tsx Stato: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx NessunaTelefono -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx NessunaTelefono -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' due pezzi diversi del telefono v76 delle Notti, ognuno con la sua parte
+frontend/src/NottiTelefono.tsx NessunaTelefono -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx NessunaTelefono -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx NessunaTelefono -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx BottoneDelMese -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' coppia desktop/telefono: il desktop segue la tavola v139, il telefono resta il v76 fino al passo 48, quando le coppie si riuniscono
+frontend/src/NottiTelefono.tsx BottoneDelMese -> frontend/src/SelezioneScelta.tsx Mese: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx BottoneDelMese -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+frontend/src/NottiTelefono.tsx BottoneDelMese -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' altra pagina o altro dato: qui il telefono v76 delle Notti spostato com'era
+
+frontend/src/NottiTelefono.tsx BottoneDelMese -> frontend/src/SelezioneScelta.tsx chiaveMese: diversa perche' chiaveMese fa di un mese un numero per confrontarli; BottoneDelMese e' il bottone del mese sul telefono delle Notti

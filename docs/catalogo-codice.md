@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 178, tipi 410, regole 7098).
+Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 178, tipi 411, regole 7098).
 
 ## backend/astrolog/__main__.py
 
@@ -6865,11 +6865,11 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 - `CalendarioDelMese` componente: month calendar of the Nights page: each day's night with its outcome, month to month
 - `Criterio` tipo: A criterion the Nights bar narrows by, with its counted options.
 - `DOVE` costante: Where each wait is answered: Da confermare, its section without a date (`?sezione=`), Settings
-- `IN_STRISCIA` costante: la striscia porta le ultime 7 notti (tavola v76) how many recent nights the strip shows
-- `Notti` componente: Le **Notti** (tavola v76, `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
+- `IN_STRISCIA` costante: how many recent nights the strip shows
+- `Notti` componente: Le **Notti** (tavola v139 sul desktop, v76 sul telefono; `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
 - `RigaDiStato` tipo: A status row atop the Nights: a sign, the sentence, and where to answer it.
 - `Righe` componente: status rows of the Nights page, each with its action link
-- `SCHELETRO_DESK` costante: Le carte dello scheletro con le misure di quelle vere (tavola v76, `SK`, 288-291).
+- `SCHELETRO_DESK` costante: The skeleton's cards with the real ones' sizes (board v139 `SK`).
 - `SCHELETRO_TEL` costante: loading skeleton cards of the Nights page on phone
 - `Scelte` tipo: The values chosen per Nights criterion, read from the address; a missing key is no choice.
 - `TutteLeNotti` componente: "All nights" button back to the full Nights page
@@ -6884,16 +6884,16 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 ## frontend/src/NottiCarte.tsx
 
 - `AConfronto` componente: *A confronto*: le notti per mese, 20 alla volta.
+- `Altre` tipo: What *A confronto* asks to load more: words, state and the gesture.
 - `COLONNE` costante: column headers of the nights comparison list
-- `FUORI` costante: label and explanation of each kind of frames outside any night
-- `PIN` costante: SVG path of the map pin beside the site name
+- `FUORI` costante: Label and explanation of each kind of frames outside any night.
+- `Piede` componente: the foot of the comparison: load more, how many shown, and a load that failed
 - `Protagonista` componente: La notte protagonista: titolo, sito, ore, cielo, Luna, oggetti e filtri.
 - `Riga` componente: Una riga di *A confronto*.
-- `Sito` componente: a night's site with a pin and how it was known: from frames, home site or an answer
-- `Tacche` componente: one tick per dark hour, filled ones for exposure hours, in the outcome's ink (tavola: `t.pills[e][1]`); a night with no weather has none
 - `TuttoLArchivio` componente: *Tutto l'archivio*: i totali e le voci fuori da ogni notte.
 - `VoceFuori` tipo: Frames outside every night for one reason (to review, no site, no date): count and link.
-- `meseMaiuscolo` funzione: "Month year" capitalised, from a YYYY-MM month
+- `partiDellArchivio` funzione: The archive's totals in a line: objects, frames, hours and frames without time.
+- `voceDetta` funzione: What a voice outside every night says to who listens: count, what and why.
 
 ## frontend/src/NottiDati.ts
 
@@ -6923,6 +6923,18 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 - `sommaDelMese` funzione: \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB; senza ore se nessun frame le dice.
 - `testaDelCielo` funzione: Sky column head: says no-aerosol when a listed night has none.
 - `titoloDi` funzione: a night's title: its date written in full
+
+## frontend/src/NottiTelefono.tsx
+
+- `BottoneDelMese` componente: the phone's month button: the month seen, open or closed
+- `NessunaTelefono` componente: the phone's line when the criteria leave no night
+- `PIN` costante: SVG path of the map pin beside the site name
+- `ProtagonistaTelefono` componente: La notte protagonista sul telefono: titolo, sito, frecce, ore, cielo, Luna, oggetti e filtri.
+- `Sito` componente: a night's site with a pin and how it was known: from frames, home site or an answer
+- `StatoTelefono` componente: the phone's status button: the one row, or how many, with the worst sign
+- `Tacche` componente: one tick per dark hour, filled ones for exposure hours, in the outcome's ink
+- `TestaTelefono` componente: La testa delle Notti sul telefono: mese e criteri che si aprono, la pista delle notti, lo stato.
+- `TuttoLArchivioTelefono` componente: *Tutto l'archivio* sul telefono: i totali e le voci fuori da ogni notte.
 
 ## frontend/src/NuovoSetup.tsx
 
@@ -7973,8 +7985,9 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 
 ## frontend/src/componenti/BarraFiltri.tsx
 
-- `BarraFiltri` componente: Hours per filter (v76 `BarraFiltri`): coloured pieces, an unknown filter dashed, and with `righe` a line per filter with name, frames and hours.
+- `BarraFiltri` componente: Hours per filter (board v139 `BarraFiltri`): the sheet's thick bar in pieces, an unknown filter dashed, and with `righe` the legend, a line per filter with name, frames and hours.
 - `PezzoFiltro` tipo: One filter of the night, as the app sends it.
+- `colore` funzione: A piece's colour on the sheet: an unknown filter is empty and dashed, no filter is muted.
 
 ## frontend/src/componenti/CalendarioDelProgetto.tsx
 
@@ -7994,14 +8007,15 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 
 ## frontend/src/componenti/CalendarioNotti.tsx
 
-- `CalendarioNotti` componente: The month's nights (v76 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs, coloured by the outcome the app chose. In the current month the grid stops at today's week.
-- `CorniceCalendario` componente: The month frame both calendars share (v79 `CalendarioNotti`): arrows and title, what goes above the grid, the weekdays with the blanks before day one, the day cells, the legend.
+- `CalendarioNotti` componente: The month's nights (board v139 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs, tinted by the outcome the app chose. In the current month the grid stops at today's week.
+- `CorniceCalendario` componente: The month frame of the calendars not yet on the new sheet (v79 `CalendarioNotti`): Moon, project and frame selection, until their pages are ported: arrows and title, what goes above the grid, the weekdays with the blanks before day one, the day cells, the legend.
+- `GIORNO` costante: the sheet's day cell, the base of every day's classes
 - `GiornoNotti` tipo: A day with nights, as the app sends it.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
 - `MISURE` costante: Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
 - `NavigaMese` tipo: The month arrows and the form, the same for both calendars.
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
-- `TINTE` costante: Day colours of the nights calendar by outcome; no weather is the plain paper.
+- `TINTA_GIORNO` costante: An outcome's tint on the sheet's calendar; no weather is the plain paper.
 - `VoceLegenda` tipo: A legend entry: sign on its ground, then the words.
 - `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
@@ -8033,7 +8047,7 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 
 ## frontend/src/componenti/Filtri.tsx
 
-- `Filtri` componente: The criteria (v76 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo` holds search field and groups. Which options combine is the page's, not this.
+- `Filtri` componente: The criteria (board v139 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo` holds search field, groups and, on the phone, the foot that shows the result. Which options combine is the page's, not this.
 - `GruppoFiltri` tipo: A group of criteria: its name and its options, as PillolaScelta takes them.
 
 ## frontend/src/componenti/Finestra.tsx
@@ -8120,7 +8134,8 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 
 ## frontend/src/componenti/Ripresa.tsx
 
-- `Ripresa` componente: The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. The sign takes the text colour, never the accent: shape and word say the kind.
+- `Ripresa` componente: The night's shooting with the Moon (board v139 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. Sign and words take the colour of their place: shape and word say the kind.
+- `Segni` componente: The sign's two drawings, as the board's `Ripresa.dc.html` draws them.
 - `TIPO_RIPRESA` costante: The kind the backend writes (`vocab.filters.shooting`) as the sign's type.
 - `TipoRipresa` tipo: What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband.
 
@@ -8151,7 +8166,8 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 
 - `CellaStriscia` tipo: One hour of the night's spark line: height in %, and the outcome; null outside the dark.
 - `NotteStriscia` tipo: A night of the strip, written by the app; the keys are the delivery's.
-- `Striscia` componente: The strip of nights (v76 `Striscia`, without the header): one tab per night, the chosen one ringed and brought into view when it changes.
+- `ORA` costante: An hour's outcome as the sheet names its bar (board v139 `Striscia` `ORA`), classes whole.
+- `Striscia` componente: The strip of nights (board v139 `Striscia`): one tab per night, the chosen one ringed and brought into view when it changes. The phone keeps its v76 tiles on the old sheet (step 48).
 
 ## frontend/src/componenti/Tema.tsx
 
@@ -8201,6 +8217,7 @@ Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 17
 - `griglia` funzione: A grid template as the sheet names it: N equal columns, a named one, or a side column.
 - `misura` funzione: A CSS length or nothing: a bare number, decimals too, becomes pixels; empty or missing gives undefined.
 - `passo` funzione: A measure as the sheet reads it: a scale step kept, pixels and percents to the nearest step (Scheletro v139).
+- `quote` funzione: Each weight's share of the whole, as the width a bar of pieces takes (`--barra-parte`).
 - `useFormato` funzione: Desktop or phone, as the delivery picks it: `?formato=` first, else the window's width.
 - `vicino` funzione: The nearest of a list to a number, the first one on a tie (the board's `vicino`).
 

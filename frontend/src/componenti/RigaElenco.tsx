@@ -12,12 +12,12 @@ function attributi(
   ruolo: Ruolo,
   conIcona: boolean,
   attiva: boolean,
-  { occupata, spenta }: { occupata: boolean; spenta: boolean },
+  { occupata, spenta, classe }: { occupata: boolean; spenta: boolean; classe?: string | undefined },
 ) {
   const senza = conIcona ? "" : " al-riga-elenco--senza-numero"
   const opzione = ruolo === "option"
   return {
-    className: `al-riga-elenco${senza}${spenta ? " al-riga-elenco--spenta" : ""}`,
+    className: `al-riga-elenco${senza}${spenta ? " al-riga-elenco--spenta" : ""}${classe ? ` ${classe}` : ""}`,
     role: ruolo,
     "aria-current": !opzione && attiva ? ("true" as const) : undefined,
     "aria-selected": opzione ? attiva : undefined,
@@ -98,6 +98,10 @@ export function RigaElenco({
   pillola,
   onScegli,
   onPassa,
+  classe,
+  etichetta,
+  an,
+  children,
 }: {
   /** The page the row opens. */
   a?: string
@@ -121,8 +125,15 @@ export function RigaElenco({
   pillola?: ReactNode
   onScegli?: (e: MouseEvent) => void
   onPassa?: () => void
+  /** The page's columns for a row of its own (v139 `classe`), with `children` in place of the texts. */
+  classe?: string
+  /** The row's name for who listens, when its columns do not say it in order. */
+  etichetta?: string
+  /** The sheet's entrance (`data-an`). */
+  an?: string
+  children?: ReactNode
 }) {
-  const dentro = (
+  const dentro = children ?? (
     <Dentro
       numero={numero}
       icona={icona}
@@ -134,8 +145,10 @@ export function RigaElenco({
     />
   )
   const comune = {
-    ...attributi(ruolo, !!icona || !!numero, attiva, { occupata, spenta }),
+    ...attributi(ruolo, !!icona || !!numero || !!children, attiva, { occupata, spenta, classe }),
     id,
+    "aria-label": etichetta,
+    "data-an": an,
     onMouseMove: onPassa,
   }
   const scegli = spenta ? undefined : onScegli

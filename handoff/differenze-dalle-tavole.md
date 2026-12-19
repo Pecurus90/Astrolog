@@ -1624,6 +1624,45 @@ Restano diversi:
 - **Il modulo lo usa solo l'Attrezzatura**: nessuna pagina vecchia passa classi del foglio
   vecchio al Modulo.
 
+## Notti -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 19/12)
+
+Desktop dalla tavola `Notti.dc.html`: il ritorno «← Tutte le notti», le righe di stato, la
+striscia, la protagonista, il calendario, i criteri, *A confronto* e *Tutto l'archivio*, coi
+componenti comuni Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia, Pillola, RigaElenco e
+Luna; niente misure in linea, solo le `--props` della tavola. Restano diversi:
+- **Il telefono resta quello della v76.** La tavola v139 sul telefono mostra solo la finestra del
+  Riepilogo, non la pagina. Perche': senza tavola il telefono resta com'era (`NottiTelefono.tsx`,
+  sotto il foglio vecchio) finche' non si porta il telefono (passo 48).
+- **«Carica altre» solo se ce ne sono.** Tavola: il bottone c'e' sempre. App: c'e' solo se il
+  backend dice che ci sono altre notti; prima e dopo uguale.
+- **«Caricamento…»** sul bottone mentre arrivano le altre notti: il vocabolario del #141 (11/12)
+  e' piu' recente della tavola.
+- **Testi tolti come nella tavola**: il sottotitolo della striscia («le ultime 7 · le altre dal
+  calendario e sotto»), quello di *A confronto* senza criteri, «Le copie calibrate non sono
+  contate.», l'elenco dei criteri accanto a «nessuno attivo». Tolti anche dalle traduzioni.
+- **«Altre notti non arrivate. Riprova.»** come la tavola (prima «Altre notti non disponibili:
+  AstroLog non risponde, riprova.»).
+- **Le righe di *A confronto* sono link con `aria-current`.** Tavola: `<a>` con lo sfondo della
+  scelta. App: la riga comune RigaElenco, e la scelta la dice `aria-current` a chi non vede.
+- **Il ↗ della protagonista e ogni voce di *Tutto l'archivio* portano dove dice la tavola**: la
+  finestra di *Tutto della notte* e la pagina della voce (Da confermare, Impostazioni).
+- **Ore e minuti**, «12 h 40», come prima (#141).
+
+## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
+
+Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)
+col modo e l'accento del `Tema` piu' vicino. Restano diversi:
+- **Le pagine non ancora portate perdono le loro misure.** Archivio: la BarraFiltri alta 8 e
+  l'altezza di Filtri; Dashboard e Meteo: la Ripresa sul fondo della protagonista
+  (`fondo="protagonista"`) e la misura del telefono. Ora disegna il foglio nuovo, uguale ovunque;
+  la pagina si allinea quando si porta.
+- **Il telefono della Striscia** resta quello della v76, come il telefono delle Notti.
+- **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per Luna, Progetti e Selezione:
+  si porta con quelle pagine.
+- **Pillola `base`** (la pillola senza esito della tavola) e **le colonne libere di RigaElenco**
+  (la riga a sei colonne di *A confronto*) sono nuove; le altre pagine non le usano.
+- **Un filtro sconosciuto nella barra** e' un pezzo vuoto e tratteggiato; «senza filtro» e' tenue.
+
 ## Tutte le pagine -- Il foglio desktop rifatto sui pezzi (passo 44.3.2.8.1, 18/12)
 
 Le tavole di `handoff/desktop/pagine/` (foglio v139) disegnano ogni cosa ripetuta con un pezzo

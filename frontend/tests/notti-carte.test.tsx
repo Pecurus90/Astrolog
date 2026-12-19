@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Le carte delle Notti (`src/NottiCarte.tsx`), disegnate da sole: la protagonista sul desktop e
- * sul telefono, le righe di *A confronto*, *Tutto l'archivio*. Classi della consegna, testi da
- * t(), ruoli e aria; il colore no, jsdom non ha la cascata.
+ * Le carte delle Notti (`src/NottiCarte.tsx`, il telefono in `src/NottiTelefono.tsx`), disegnate
+ * da sole: la protagonista sul desktop e sul telefono, le righe di *A confronto*, *Tutto
+ * l'archivio*. Classi della consegna, testi da t(), ruoli e aria; il colore no, jsdom non ha la
+ * cascata.
  */
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { ReactElement } from "react"
@@ -12,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { Formato } from "../src/componenti/Tema"
 import { t } from "../src/i18n"
 import { AConfronto, Protagonista, TuttoLArchivio, type VoceFuori } from "../src/NottiCarte"
+import { ProtagonistaTelefono, TuttoLArchivioTelefono } from "../src/NottiTelefono"
 import type { Elenco, Notte } from "../src/NottiDati"
 import { pulisci, una } from "./banco"
 
@@ -94,21 +96,29 @@ function protagonista(
     onApri: () => void
   }> = {},
 ) {
+  const sola = extra.sola ?? false
+  const onApri = extra.onApri ?? (() => {})
   conRouter(
-    <Protagonista
-      notte={notte}
-      formato={formato}
-      sola={extra.sola ?? false}
-      onPrima={extra.onPrima}
-      onDopo={extra.onDopo}
-      onApri={extra.onApri ?? (() => {})}
-    />,
+    formato === "desktop" ? (
+      <Protagonista notte={notte} sola={sola} onApri={onApri} />
+    ) : (
+      <ProtagonistaTelefono
+        notte={notte}
+        sola={sola}
+        onPrima={extra.onPrima}
+        onDopo={extra.onDopo}
+        onApri={onApri}
+      />
+    ),
   )
   return screen.getByRole("region", { name: "La notte" })
 }
 
 const testi = (dentro: Element, selettore: string): string[] =>
   [...dentro.querySelectorAll(selettore)].map((e) => e.textContent ?? "")
+
+const tacche = (carta: HTMLElement): string[] =>
+  [...una(carta, ".al-notti__barrette").children].map((s) => s.className)
 
 describe("la protagonista sul desktop", () => {
   it("occupa otto colonne accanto alla striscia, dodici da sola", () => {
@@ -120,65 +130,66 @@ describe("la protagonista sul desktop", () => {
   it("il sito porta il segno della misura del desktop e dice da dove viene", () => {
     const carta = protagonista(PIENA, "desktop")
     const sito = una(carta, ".al-notti__riga-5")
-    expect(carta.querySelector(".al-notti__riga-27")).toBeNull()
-    expect(sito.querySelector("svg")?.getAttribute("width")).toBe("14")
-    expect(sito.querySelector("path")?.getAttribute("d")).toMatch(/^M12 21s7-6\.3 7-11\.5/)
+    expect(sito.classList).toContain("al-pillola")
+    expect(sito.querySelector("use")?.getAttribute("href")).toBe("#ico-posizione")
     // v79: the pill holds only the name; the source sits beside it, outside the pill
     expect(sito.textContent).toBe("Cima Ekar")
     expect(sito.querySelector(".al-notti__sito-fonte")).toBeNull()
     const insieme = una(carta, ".al-notti__sito")
-    expect(una(insieme, ".al-notti__sito-fonte").textContent).toBe("dalle coordinate nei frame")
+    expect(una(insieme, ".al-notti__sito-fonte").textContent).toBe("dai frame")
     expect(una(sito, ".al-notti__sito-nome").textContent).toBe("Cima Ekar")
-    expect(sito.getAttribute("title")).toBe("Cima Ekar · dalle coordinate nei frame")
+    expect(sito.getAttribute("title")).toBe("Cima Ekar · dai frame")
   })
 
   it("titolo, ore grandi, parola e frame nei loro posti", () => {
     const carta = protagonista(PIENA, "desktop")
-    expect(una(carta, ".al-notti__testo-3").textContent).toBe("Mercoledì 30 settembre 2026")
-    expect(una(carta, '.al-notti__testo-4[data-an="big"]').textContent).toBe("3 h")
-    expect(una(carta, ".al-notti__testo-5").textContent).toBe("Integrazione")
-    expect(una(carta, ".al-notti__colonna-1 .al-notti__testo-2").textContent).toBe("3 frame")
+    expect(una(carta, "b.al-testo--titolo").textContent).toBe("Mercoledì 30 settembre 2026")
+    expect(una(carta, '.al-testo--numero-enorme[data-an="big"]').textContent).toBe("3 h")
+    expect(una(carta, ".al-comune__colonna-15 .al-testo--medio").textContent).toBe("Integrazione")
+    expect(una(carta, ".al-comune__colonna-15 .al-testo--piccolo").textContent).toBe("3 frame")
+  })
+
+  it("la freccia apre Tutto della notte", () => {
+    const apri = vi.fn()
+    const carta = protagonista(PIENA, "desktop", { onApri: apri })
+    const freccia = within(carta).getByRole("link", { name: "Tutto della notte" })
+    expect(freccia.getAttribute("aria-haspopup")).toBe("dialog")
+    expect(freccia.querySelector("use")?.getAttribute("href")).toBe("#ico-su-destra")
+    fireEvent.click(freccia)
+    expect(apri).toHaveBeenCalledOnce()
   })
 
   it("una notte buona porta la pillola buona, con le nuvole e la posa accanto", () => {
     const carta = protagonista(PIENA, "desktop")
-    const pillola = una(carta, ".al-pillola")
+    const pillola = una(carta, ".al-notti__riga-7 .al-pillola")
     expect(pillola.className).toContain("al-pillola--buona")
     expect(pillola.className).toContain("al-pillola--piccola")
     expect(pillola.textContent).toContain("buona")
-    expect(una(carta, ".al-notti__testo-6").textContent).toBe("Nuvole sparse, in media 8%")
-    expect(una(carta, ".al-notti__colonna-2 .al-notti__testo-2").textContent).toBe(
+    expect(una(carta, ".al-notti__colonna-2 > b").textContent).toBe("Nuvole sparse, in media 8%")
+    expect(una(carta, ".al-notti__colonna-2 > .al-testo--piccolo").textContent).toBe(
       "2 h 12 di posa su 4 h di buio",
     )
   })
 
   it("le tacche, nella loro barra: una per ora di buio, piene quante le ore di posa, nel colore dell'esito", () => {
     const carta = protagonista(PIENA, "desktop")
-    const barra = una(carta, ".al-notti__barra-posa")
-    const tacche = una(barra, ".al-notti__riga-9")
-    expect(tacche.getAttribute("aria-hidden")).toBe("true")
-    const sfondi = [...tacche.querySelectorAll<HTMLElement>(".al-notti__pillola-1")].map(
-      (s) => s.style.background,
-    )
-    expect(sfondi).toEqual([
-      "var(--buono-testo)",
-      "var(--buono-testo)",
-      "var(--barretta-spenta)",
-      "var(--barretta-spenta)",
+    expect(una(carta, ".al-notti__barrette").getAttribute("aria-hidden")).toBe("true")
+    expect(tacche(carta)).toEqual([
+      "al-barrette__ora al-barrette__ora--buona",
+      "al-barrette__ora al-barrette__ora--buona",
+      "al-barrette__ora al-barrette__ora--vuota",
+      "al-barrette__ora al-barrette__ora--vuota",
     ])
-    expect(una(barra, ".al-notti__testo-2").textContent).toBe(t("nights.ticks"))
   })
 
   it("le tacche piene di una notte incerta prendono il colore dell'incerta", () => {
     const incerta = { ...PIENA, weather: { ...METEO, verdict: "marginal" as const } }
-    const carta = protagonista(incerta, "desktop")
-    expect(una(carta, ".al-notti__pillola-1").style.background).toBe("var(--incerto-testo)")
+    expect(tacche(protagonista(incerta, "desktop"))[0]).toContain("al-barrette__ora--incerta")
   })
 
   it("le tacche piene di una notte non adatta prendono il colore della non adatta", () => {
     const no = { ...PIENA, weather: { ...METEO, verdict: "nogo" as const } }
-    const carta = protagonista(no, "desktop")
-    expect(una(carta, ".al-notti__pillola-1").style.background).toBe("var(--non-adatto-testo)")
+    expect(tacche(protagonista(no, "desktop"))[0]).toContain("al-barrette__ora--non-adatta")
   })
 
   it("la ripresa sta nella sua riga, la Luna nella sua", () => {
@@ -193,48 +204,46 @@ describe("la protagonista sul desktop", () => {
 
   it("gli oggetti: etichetta, nome, barra e ore, poi quanti altri", () => {
     const carta = protagonista(PIENA, "desktop")
-    const colonne = carta.querySelectorAll(".al-notti__griglia-3 > .al-notti__colonna-3")
+    const colonne = carta.querySelectorAll(".al-notti__griglia-3 > .al-conf__fin")
     expect(colonne).toHaveLength(2)
     const og = colonne[0] as HTMLElement
-    expect(testi(og, ":scope > .al-notti__testo-2")).toEqual(["oggetti", "e 1 altro"])
-    const righe = og.querySelectorAll(".al-notti__griglia-4")
-    expect(righe).toHaveLength(3)
-    expect(testi(og, ".al-notti__blocco-3")).toEqual(["M-51", "M-101", "M-13"])
+    expect(testi(og, ":scope > .al-testo--piccolo")).toEqual(["oggetti", "e 1 altro"])
+    expect(og.querySelectorAll(".al-notti__griglia-4")).toHaveLength(3)
+    expect(testi(og, ".al-notti__griglia-4 > b")).toEqual(["M-51", "M-101", "M-13"])
     expect(testi(og, ".al-notti__testo-7")).toEqual(["2 h", "1 h", "30 min"])
-    expect(
-      og.querySelector(".al-notti__riga-11 .al-notti__pillola-2")?.getAttribute("data-an"),
-    ).toBe("barra")
+    const barra = una(og, ".al-barra--spessa > .al-barra__pieno")
+    expect(barra.dataset["an"]).toBe("barra")
+    expect(barra.style.getPropertyValue("--barra-parte")).toBe("100%")
   })
 
   it("i filtri: etichetta e barra con una riga per filtro", () => {
     const carta = protagonista(PIENA, "desktop")
-    const fi = carta.querySelectorAll(
-      ".al-notti__griglia-3 > .al-notti__colonna-3",
-    )[1] as HTMLElement
-    expect(una(fi, ":scope > .al-notti__testo-2").textContent).toBe("filtri")
+    const fi = carta.querySelectorAll(".al-notti__griglia-3 > .al-conf__fin")[1] as HTMLElement
+    expect(una(fi, ":scope > .al-testo--piccolo").textContent).toBe("filtri")
     expect(within(fi).getByRole("img").getAttribute("aria-label")).toBe("Filtri: Ha 2 h, OIII 1 h")
+    expect(fi.querySelectorAll(".al-legenda__voce")).toHaveLength(2)
   })
 
   it("un sito senza fuso: pillola mancante, il bottone piccolo verso il sito, niente tacche, ripresa, Luna", () => {
     const carta = protagonista(SENZA_FUSO, "desktop")
-    expect(una(carta, ".al-pillola").className).toContain("al-pillola--mancante")
+    expect(una(carta, ".al-notti__riga-7 .al-pillola").className).toContain("al-pillola--mancante")
     const link = within(carta).getByRole("link", { name: "Modifica sito" })
     expect(link.getAttribute("href")).toBe("/impostazioni/siti")
-    expect(link.className).toBe("al-bottone al-bottone--pieno al-bottone--piccolo")
-    expect(carta.querySelector(".al-notti__barra-posa")).toBeNull()
+    expect(link.className).toBe("al-bottone al-bottone--pieno")
+    expect(carta.querySelector(".al-notti__barrette")).toBeNull()
     expect(carta.querySelector(".al-notti__riga-8")).toBeNull()
     expect(carta.querySelector(".al-notti__riga-10")).toBeNull()
   })
 
   it("tre oggetti o meno non scrivono altri", () => {
     const carta = protagonista({ ...PIENA, objects: PIENA.objects.slice(0, 2) }, "desktop")
-    const og = una(carta, ".al-notti__colonna-3")
-    expect(testi(og, ":scope > .al-notti__testo-2")).toEqual(["oggetti"])
+    const og = una(carta, ".al-conf__fin")
+    expect(testi(og, ":scope > .al-testo--piccolo")).toEqual(["oggetti"])
   })
 
   it("una notte senza meteo ha la pillola mancante e niente link al sito", () => {
     const carta = protagonista({ ...PIENA, weather: { ...METEO, verdict: null } }, "desktop")
-    expect(una(carta, ".al-pillola").className).toContain("al-pillola--mancante")
+    expect(una(carta, ".al-notti__riga-7 .al-pillola").className).toContain("al-pillola--mancante")
     expect(carta.querySelector('a[href="/impostazioni/siti"]')).toBeNull()
   })
 })
@@ -297,10 +306,9 @@ describe("la protagonista sul telefono", () => {
         .getAllByRole("img")[0]
         ?.getAttribute("aria-label"),
     ).toBe("Ripresa: 3 h 30 di banda larga")
-    const tacche = una(carta, ".al-notti__riga-31")
-    expect(tacche.querySelectorAll(".al-notti__pillola-1")).toHaveLength(4)
-    expect(carta.querySelector(".al-notti__riga-9")).toBeNull()
-    expect(carta.querySelector(".al-notti__barra-posa")).toBeNull()
+    const segni = una(carta, ".al-notti__riga-31")
+    expect(segni.querySelectorAll(".al-notti__pillola-1")).toHaveLength(4)
+    expect(carta.querySelector(".al-notti__barrette")).toBeNull()
     expect(una(carta, ".al-notti__colonna-16 > .al-notti__testo-11").textContent).toBe(
       t("nights.ticks"),
     )
@@ -340,14 +348,19 @@ type Altre = Parameters<typeof AConfronto>[0]["altre"]
 
 function confronto(
   notti: Notte[],
-  extra: { scelta?: number; onScegli?: (id: number) => void; altre?: Altre } = {},
+  extra: {
+    scelta?: number
+    onScegli?: (id: number) => void
+    altre?: Altre
+    sotto?: string | null
+  } = {},
 ) {
   conRouter(
     <AConfronto
       notti={notti}
       mesi={MESI}
       colonne={8}
-      sotto="dalla piu' recente"
+      sotto={extra.sotto === undefined ? "2 notti con questi criteri" : extra.sotto}
       conta="2 di 30"
       scelta={extra.scelta}
       onScegli={extra.onScegli ?? (() => undefined)}
@@ -360,12 +373,15 @@ function confronto(
 const riga = (carta: HTMLElement, i: number): HTMLElement =>
   carta.querySelectorAll<HTMLElement>('[data-an="riga"]')[i] as HTMLElement
 
+// the row's six columns, in the order of the heads
+const colonna = (r: HTMLElement, i: number): HTMLElement => r.children[i] as HTMLElement
+
 describe("A confronto", () => {
   it("il titolo, la riga sotto, le colonne e il conto", () => {
     const carta = confronto([PIENA])
-    expect(una(carta, ".al-notti__riga-15 .al-notti__testo-1").textContent).toBe("A confronto")
-    expect(una(carta, ".al-notti__riga-15 .al-notti__testo-2").textContent).toBe(
-      "dalla piu' recente",
+    expect(una(carta, ".al-notti__riga-15 .al-testo--titolo").textContent).toBe("A confronto")
+    expect(una(carta, ".al-notti__riga-15 .al-testo--piccolo").textContent).toBe(
+      "2 notti con questi criteri",
     )
     const teste = una(carta, ".al-notti__griglia-5")
     expect(teste.getAttribute("aria-hidden")).toBe("true")
@@ -379,6 +395,11 @@ describe("A confronto", () => {
     ])
     expect(una(carta, ".al-notti__testo-16").textContent).toBe("2 di 30")
     expect(carta.style.gridColumn).toBe("span 8")
+  })
+
+  it("senza criteri il titolo sta da solo", () => {
+    const carta = confronto([PIENA], { sotto: null })
+    expect(carta.querySelector(".al-notti__riga-15 .al-testo--piccolo")).toBeNull()
   })
 
   it("senza aerosol nello storico: lo dice la testa del cielo e chi legge la riga (v77)", () => {
@@ -407,47 +428,62 @@ describe("A confronto", () => {
 
   it("ogni riga dice giorno, sito, oggetti, ore, frame, filtri, cielo e Luna", () => {
     const r = riga(confronto([PIENA]), 0)
-    expect(r.getAttribute("role")).toBe("button")
+    expect(r.className).toBe("al-riga-elenco al-notti__griglia-6")
     expect(r.getAttribute("aria-label")).toBe(
       "Mercoledì 30 settembre 2026, Cima Ekar, 3 h, cielo: buona",
     )
-    expect(una(r, ".al-notti__testo-10").textContent).toBe("30")
-    expect(una(r, ".al-notti__testo-11").textContent).toBe("mer")
-    expect(una(r, ".al-notti__blocco-5").textContent).toBe("Cima Ekar")
-    expect(una(r, ".al-notti__blocco-6").textContent).toBe("M-51 · M-101 · M-13 e 1 altro")
-    expect(una(r, ".al-notti__testo-12").textContent).toBe("3 h")
-    expect(testi(r, ".al-notti__testo-13")).toEqual(["3 frame", "2 h 12 di posa su 4 h"])
-    expect(una(r, ".al-notti__blocco-7").textContent).toBe("Ha · OIII")
-    expect(una(r, ".al-pillola").className).toContain("al-pillola--buona")
-    expect(una(r, ".al-pillola").className).toContain("al-pillola--minima")
-    expect(within(una(r, ".al-notti__colonna-8")).getByRole("img").getAttribute("aria-label")).toBe(
+    expect(testi(colonna(r, 0), "span")).toEqual(["30", "mer"])
+    expect(testi(colonna(r, 1), ":scope > *")).toEqual([
+      "Cima Ekar",
+      "M-51 · M-101 · M-13 e 1 altro",
+    ])
+    expect(testi(colonna(r, 2), "span")).toEqual(["3 h", "3 frame"])
+    expect(una(colonna(r, 3), ".al-comune__blocco-3").textContent).toBe("Ha · OIII")
+    const pillola = una(colonna(r, 4), ".al-pillola")
+    expect(pillola.className).toContain("al-pillola--buona")
+    expect(pillola.className).toContain("al-pillola--minima")
+    expect(una(colonna(r, 4), ".al-testo--di-fila").textContent).toBe("2 h 12 di posa su 4 h")
+    expect(within(colonna(r, 4)).getByRole("img").getAttribute("aria-label")).toBe(
       "Ripresa: 3 h 30 di banda larga",
     )
-    const luna = una(r, ".al-notti__riga-17")
-    expect(luna.textContent).toBe("69%")
-    expect(luna.querySelector("svg")).not.toBeNull()
+    expect(colonna(r, 5).textContent).toBe("69%")
+    expect(colonna(r, 5).querySelector("svg")).not.toBeNull()
   })
 
   it("una riga senza tempo, meteo, ripresa e Luna lo dice senza buchi", () => {
     const r = riga(confronto([SENZA_FUSO]), 0)
-    expect(una(r, ".al-notti__testo-12").textContent).toBe("senza durata")
+    expect(una(colonna(r, 2), ".al-testo--medio").textContent).toBe("senza durata")
     expect(r.getAttribute("aria-label")).toContain(", senza durata, cielo: non disponibile")
     expect(una(r, ".al-pillola").className).toContain("al-pillola--mancante")
-    expect(within(una(r, ".al-notti__colonna-8")).queryByRole("img")).toBeNull()
-    const luna = una(r, ".al-notti__riga-17")
-    expect(luna.textContent).toBe("")
-    expect(luna.querySelector("svg")).toBeNull()
+    expect(within(colonna(r, 4)).queryByRole("img")).toBeNull()
+    expect(colonna(r, 5).textContent).toBe("")
+    expect(colonna(r, 5).querySelector("svg")).toBeNull()
   })
 
-  it("la riga scelta e' premuta e accesa, le altre no", () => {
+  it("i frame che non dicono il filtro hanno il loro nome sotto la barra", () => {
+    const sola = riga(confronto([SENZA_FUSO]), 0)
+    expect(una(colonna(sola, 3), ".al-comune__blocco-3").textContent).toBe("Filtro non indicato")
+  })
+
+  it("i frame senza filtro accanto agli altri si dicono per ultimi", () => {
+    const misti: Notte = {
+      ...PIENA,
+      filters: [
+        ...PIENA.filters,
+        { name: "__no_filter__", passband: "UNKNOWN", frames: 1, integration_s: 60, untimed: 0 },
+      ],
+    }
+    const r = riga(confronto([misti]), 0)
+    expect(una(colonna(r, 3), ".al-comune__blocco-3").textContent).toBe(
+      "Ha · OIII · Filtro non indicato",
+    )
+  })
+
+  it("la riga scelta e' quella corrente, sulla carta; le altre no", () => {
     const carta = confronto([PIENA, SENZA_FUSO], { scelta: 6 })
     const [a, b] = [riga(carta, 0), riga(carta, 1)]
-    expect(a.getAttribute("aria-pressed")).toBe("false")
-    expect(b.getAttribute("aria-pressed")).toBe("true")
-    expect(a.style.backgroundColor).toBe("transparent")
-    expect(b.style.background).toBe("var(--carta-2)")
-    expect(a.style.boxShadow).toBe("transparent 0px 0px 0px 2px inset")
-    expect(b.style.boxShadow).toBe("inset 0 0 0 2px var(--accento)")
+    expect(a.getAttribute("aria-current")).toBeNull()
+    expect(b.getAttribute("aria-current")).toBe("true")
     expect(una(b, ".al-pillola").className).toContain("al-pillola--su-carta")
     expect(una(a, ".al-pillola").className).not.toContain("al-pillola--su-carta")
   })
@@ -459,13 +495,10 @@ describe("A confronto", () => {
     expect(scegli).toHaveBeenCalledWith(6)
   })
 
-  it("senza notti dice di togliere un criterio", () => {
+  it("senza notti lo dice", () => {
     const carta = confronto([])
-    expect(una(carta, ".al-notti__colonna-9 .al-notti__testo-14").textContent).toBe(
+    expect(una(carta, ".al-notti__colonna-9 .al-pannello__titolo").textContent).toBe(
       "Nessuna notte con questi criteri",
-    )
-    expect(una(carta, ".al-notti__colonna-9 .al-notti__testo-2").textContent).toBe(
-      t("archive.nothing.why"),
     )
     pulisci()
     expect(confronto([PIENA]).querySelector(".al-notti__colonna-9")).toBeNull()
@@ -500,7 +533,9 @@ describe("A confronto", () => {
     expect(bottone.getAttribute("aria-busy")).toBe("true")
     fireEvent.click(bottone)
     expect(altre).not.toHaveBeenCalled()
-    expect(within(carta).getByText(t("nights.more.failed"))).toBeTruthy()
+    const errore = within(carta).getByRole("alert")
+    expect(errore.textContent).toContain(t("nights.more.failed"))
+    expect(errore.querySelector(".al-segno--non-adatta")?.textContent).toBe("!")
   })
 })
 
@@ -515,72 +550,57 @@ const TOTALI: NonNullable<Elenco["totals"]> = {
 const FUORI: VoceFuori[] = [
   { chiave: "review", n: 37, a: "/da-confermare" },
   { chiave: "site", n: 112, a: "/impostazioni/siti" },
-  { chiave: "date", n: 9, a: null },
+  { chiave: "date", n: 9, a: "/da-confermare?sezione=senza-data" },
 ]
 
 function archivio(formato: Formato, tot = TOTALI, fuori = FUORI) {
-  conRouter(<TuttoLArchivio tot={tot} fuori={fuori} formato={formato} />)
+  conRouter(
+    formato === "desktop" ? (
+      <TuttoLArchivio tot={tot} fuori={fuori} />
+    ) : (
+      <TuttoLArchivioTelefono tot={tot} fuori={fuori} />
+    ),
+  )
   return screen.getByRole("region", { name: "Tutto l’archivio" })
 }
 
 describe("Tutto l'archivio", () => {
-  it("sul desktop: le notti, i totali, le copie e le voci fuori", () => {
+  it("sul desktop: le notti, i totali e le voci fuori", () => {
     const carta = archivio("desktop")
     expect(carta.style.gridColumn).toBe("span 12")
-    expect(una(carta, ".al-notti__colonna-10 > .al-notti__testo-2").textContent).toBe(
-      "tutto l’archivio",
-    )
-    expect(una(carta, ".al-notti__riga-19 .al-notti__testo-17").textContent).toBe("12")
-    expect(una(carta, ".al-notti__riga-19 .al-notti__testo-5").textContent).toBe("notti")
+    expect(una(carta, ".al-colonna > .al-testo--piccolo").textContent).toBe("tutto l’archivio")
+    expect(una(carta, ".al-testo--numero-enorme").textContent).toBe("12")
+    expect(una(carta, ".al-riga--base > .al-testo--medio").textContent).toBe("notti")
     expect(una(carta, ".al-notti__blocco-8").textContent).toBe("5 oggetti · 400 frame · 10 h")
-    expect(una(carta, ".al-notti__blocco-9").textContent).toBe(
-      "Le copie calibrate non sono contate.",
-    )
-    expect(una(carta, ".al-notti__colonna-11 > .al-notti__testo-2").textContent).toBe(
+    expect(within(carta).queryByText("Le copie calibrate non sono contate.")).toBeNull()
+    expect(una(carta, ".al-notti__colonna-11 > .al-testo--piccolo").textContent).toBe(
       "fuori da ogni notte",
     )
-    expect(una(carta, ".al-notti__griglia-7").children).toHaveLength(3)
+    expect(una(carta, ".al-comune__griglia-4").children).toHaveLength(3)
   })
 
-  it("ogni voce dice cosa e perche', e una con indirizzo e' un link con la freccia", () => {
+  it("ogni voce dice cosa e perche', ed e' un link con la freccia", () => {
     const carta = archivio("desktop")
-    const voci = [...una(carta, ".al-notti__griglia-7").children] as HTMLElement[]
-    expect(voci.map((v) => v.querySelector(".al-notti__testo-18")?.textContent)).toEqual([
-      "da confermare",
-      "senza sito",
-      "senza data",
-    ])
+    const voci = [...una(carta, ".al-comune__griglia-4").children] as HTMLElement[]
     expect(
-      voci.map((v) => v.querySelector(".al-notti__fuori-voce .al-notti__testo-2")?.textContent),
+      voci.map((v) => v.querySelector(".al-flessibile > .al-testo--testo")?.textContent),
+    ).toEqual(["da confermare", "senza sito", "senza data"])
+    expect(
+      voci.map((v) => v.querySelector(".al-flessibile > .al-testo--piccolo")?.textContent),
     ).toEqual([
       "aspettano una risposta",
       "seleziona il sito: entrano nelle notti",
       "scrivi la data o la notte della cartella",
     ])
-    expect(voci.map((v) => v.querySelector(".al-notti__testo-19")?.textContent)).toEqual([
-      "37",
-      "112",
-      "9",
-    ])
-    expect(voci.map((v) => v.tagName)).toEqual(["A", "A", "SPAN"])
-    expect(voci.map((v) => v.className)).toEqual([
-      "al-notti__riga-20",
-      "al-notti__riga-20",
-      "al-notti__riga-20",
-    ])
+    expect(voci.map((v) => v.querySelector("b")?.textContent)).toEqual(["37", "112", "9"])
+    expect(voci.map((v) => v.tagName)).toEqual(["A", "A", "A"])
+    expect(voci[0]?.className).toBe("al-notti__riga-20 al-interno al-riga al-spazio-3")
     expect(voci[0]?.getAttribute("aria-label")).toBe(
       "Apri Da confermare: 37 da confermare, aspettano una risposta",
     )
     expect(voci[1]?.getAttribute("href")).toBe("/impostazioni/siti")
-    const freccia = una(voci[0] as HTMLElement, ".al-notti__tondo-1")
-    expect(freccia.textContent).toBe("↗")
-    expect(freccia.getAttribute("aria-hidden")).toBe("true")
-    expect(voci[2]?.querySelector(".al-notti__tondo-1")).toBeNull()
-    for (const v of voci) {
-      expect(v.style.display).toBe("flex")
-      expect(v.style.alignItems).toBe("center")
-      expect(v.style.gap).toBe("10px")
-    }
+    expect(voci[2]?.getAttribute("href")).toBe("/da-confermare?sezione=senza-data")
+    expect(voci[0]?.querySelector("use")?.getAttribute("href")).toBe("#ico-su-destra")
   })
 
   it("senza ore non scrive zero ore; i frame senza durata si contano", () => {
@@ -600,8 +620,7 @@ describe("Tutto l'archivio", () => {
     const carta = archivio("telefono")
     expect(carta.style.gridColumn).toBe("")
     expect(carta.querySelector(".al-notti__blocco-8")).toBeNull()
-    const piccoli = testi(carta, ":scope > .al-notti__testo-11")
-    expect(piccoli).toEqual(["tutto l’archivio", "Le copie calibrate non sono contate."])
+    expect(testi(carta, ":scope > .al-notti__testo-11")).toEqual(["tutto l’archivio"])
     expect(una(carta, ".al-notti__riga-33 .al-notti__testo-30").textContent).toBe("12")
     expect(una(carta, ".al-notti__riga-33 .al-notti__testo-26").textContent).toBe("notti")
     expect(una(carta, ":scope > .al-notti__testo-18").textContent).toBe(
@@ -609,10 +628,7 @@ describe("Tutto l'archivio", () => {
     )
     expect(una(carta, ".al-notti__testo-31").textContent).toBe("fuori da ogni notte")
     const voci = [...carta.querySelectorAll<HTMLElement>(".al-notti__riga-34")]
-    expect(voci.map((v) => v.tagName)).toEqual(["A", "A", "SPAN"])
-    expect(voci[2]?.style.display).toBe("flex")
-    expect(voci[2]?.style.alignItems).toBe("center")
-    expect(voci[2]?.style.gap).toBe("10px")
+    expect(voci.map((v) => v.tagName)).toEqual(["A", "A", "A"])
   })
 
   it("sul telefono, senza voci fuori, niente titolo delle voci", () => {
@@ -621,7 +637,7 @@ describe("Tutto l'archivio", () => {
   })
 
   it("una voce sola fuori basta per la sezione", () => {
-    const carta = archivio("telefono", TOTALI, [{ chiave: "date", n: 1, a: null }])
+    const carta = archivio("telefono", TOTALI, [{ chiave: "date", n: 1, a: "/da-confermare" }])
     expect(una(carta, ".al-notti__testo-31").textContent).toBe("fuori da ogni notte")
   })
 })

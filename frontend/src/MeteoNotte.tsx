@@ -154,13 +154,7 @@ export function LaNotte({
       </span>
       {p.ripresa && !sole && (
         <span className={tel ? "al-meteo__riga-25" : "al-meteo__riga-4"}>
-          <Ripresa
-            tipo={p.ripresa.tipo}
-            testo={p.ripresa.testo}
-            forma="riga"
-            fondo="protagonista"
-            formato={formato}
-          />
+          <Ripresa tipo={p.ripresa.tipo} testo={p.ripresa.testo} forma="riga" />
         </span>
       )}
       <span className={tel ? "al-meteo__testo-26" : "al-meteo__testo-5"}>{p.sotto}</span>

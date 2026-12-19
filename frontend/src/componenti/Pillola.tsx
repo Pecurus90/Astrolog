@@ -22,6 +22,7 @@ export type Esito =
   | "contorno"
   | "contorno accento"
   | "scelta"
+  | "base"
 
 /** The pill's look, one per outcome family: the many spellings of Esito fold into these. */
 type Tono =
@@ -35,6 +36,7 @@ type Tono =
   | "contorno"
   | "contorno-accento"
   | "scelta"
+  | "base"
 
 // Tone of a pill for each way an outcome is written: index, Italian word, or state.
 const TONI: Record<Esito, Tono> = {
@@ -54,6 +56,7 @@ const TONI: Record<Esito, Tono> = {
   contorno: "contorno",
   "contorno accento": "contorno-accento",
   scelta: "scelta",
+  base: "base",
 }
 
 // Signs from the delivery's tema.js (SEGNI); neutral, warning and off carry only the given text.
@@ -84,6 +87,8 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
     tondo: "al-segno al-segno--mancante",
   },
   neutra: { segno: "", pillola: "al-pillola al-pillola--neutra", tondo: "al-segno" },
+  // v139 `base`: the sheet's bare pill, its look left to the place's class
+  base: { segno: "", pillola: "al-pillola", tondo: "al-segno" },
   avviso: {
     segno: "",
     pillola: "al-pillola al-pillola--avviso",

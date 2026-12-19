@@ -1145,3 +1145,8 @@ scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche';
 dentro una carta, con l'anello nell'accento - 44.3.2.5 Attrezzatura: renamed "dentro una carta": the v139 Modulo has no ring of its own, the sheet draws it by `data-ctx`
 e' segnata solo la scelta, con l anello; sul telefono niente - 44.3.2.5 Attrezzatura: renamed "e' segnata solo la scelta; sul telefono niente": the ring is the sheet's, the group pill says it with aria-pressed
 le misure della carta vengono dalla tavola, diverse sul telefono - 44.3.2.5 Attrezzatura: no measures in line left, the sheet draws them by format
+la riga scelta e' premuta e accesa, le altre no - 44.3.2.5 Notti on board v139: the row is the common RigaElenco, aria-current; renamed la riga scelta e' quella corrente, sulla carta; le altre no
+senza notti dice di togliere un criterio - 44.3.2.5 Notti on board v139: the board says only Nessuna notte con questi criteri; renamed senza notti lo dice
+sul desktop: le notti, i totali, le copie e le voci fuori - 44.3.2.5 Notti on board v139: the calibrated copies line is not on the board; renamed sul desktop: le notti, i totali e le voci fuori
+ogni voce dice cosa e perche', e una con indirizzo e' un link con la freccia - 44.3.2.5 Notti: every voice outside the nights has its address (vociFuori); renamed ogni voce dice cosa e perche', ed e' un link con la freccia
+con piu' di sette notti in archivio dice che sono le ultime sette - 44.3.2.5 Notti on board v139: the strip card has its title only; replaced by il titolo sta da solo; senza totali non c'e' Tutto l'archivio

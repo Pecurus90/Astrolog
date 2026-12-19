@@ -525,7 +525,7 @@ export function ProssimeNotti({
           </span>
           {rip && (
             <span className="al-dash__riga-43">
-              <Ripresa tipo={rip.tipo} testo={rip.testo} formato="telefono" />
+              <Ripresa tipo={rip.tipo} testo={rip.testo} />
             </span>
           )}
           <span className="al-dash__testo-41">{oreDellaNotte(n)}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
 
+import { pc } from "./disegno"
 import type { Formato } from "./Tema"
 
 /** A CSS length or nothing: a bare number, decimals too, becomes pixels; empty or missing
@@ -99,4 +100,10 @@ export function griglia(g?: string): string | undefined {
   if (uguali) return `colonne-${uguali[1]}`
   if (GRIGLIE[s]) return GRIGLIE[s]
   return /^(\d+px|var\(--z-\d+\))minmax\(0,1fr\)$/.test(s) ? "lato" : undefined
+}
+
+/** Each weight's share of the whole, as the width a bar of pieces takes (`--barra-parte`). */
+export function quote(pesi: number[]): string[] {
+  const tutto = pesi.reduce((s, p) => s + p, 0) || 1
+  return pesi.map((p) => pc(p, tutto))
 }

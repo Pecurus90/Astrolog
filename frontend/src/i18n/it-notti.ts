@@ -28,13 +28,11 @@ export const itNotti = {
   "nights.status.many": "{n} cose da vedere",
   // Le notti in alto.
   "nights.strip": "Le notti",
-  "nights.strip.latest": "le ultime 7 \u00B7 le altre dal calendario e sotto",
-  "nights.strip.recent": "dalla pi\u00F9 recente \u00B7 le altre dal calendario e sotto",
   // La notte protagonista.
   "nights.night": "La notte",
-  "nights.site.frames": "dalle coordinate nei frame",
-  "nights.site.home": "il sito predefinito, dalle Impostazioni",
-  "nights.site.answer": "dalla tua risposta in Da confermare",
+  "nights.site.frames": "dai frame",
+  "nights.site.home": "dalle Impostazioni",
+  "nights.site.answer": "da Da confermare",
   "nights.prev": "La notte prima",
   "nights.next": "La notte dopo",
   "nights.integration": "Integrazione",
@@ -56,11 +54,9 @@ export const itNotti = {
   "nights.sky.nautical.short": "{n} visibili, Sole sotto \u221212\u00b0",
   "nights.sky.arriving": "meteo in arrivo",
   "nights.sky.arriving.title": "Il meteo arriva il {data}",
-  "nights.sky.arriving.why": "L\u2019archivio del meteo \u00E8 definitivo dopo 5 giorni.",
   "nights.sky.arriving.short": "arriva il {data}",
   "nights.sky.arriving.strip": "in arrivo",
   "nights.sky.silent.title": "Il meteo non \u00E8 ancora arrivato",
-  "nights.sky.silent.why": "Il servizio del meteo non ha ancora risposto per questa notte.",
   "nights.sky.silent.short": "non ancora arrivato",
   "nights.sky.unavailable": "meteo non disponibile",
   "nights.sky.unavailable.title": "Il servizio del meteo non ha questa notte",
@@ -85,7 +81,7 @@ export const itNotti = {
   // I criteri.
   "nights.criteria": "Criteri",
   "nights.criteria.label": "Criteri delle notti",
-  "nights.criteria.none": "nessuno attivo \u00B7 oggetto, anno, sito, setup, filtri, costellazione, cielo",
+  "nights.criteria.none": "nessuno attivo",
   "nights.criteria.on": "{n} attivi",
   "nights.criteria.on.one": "1 attivo",
   "nights.criteria.open": "Apri",
@@ -101,7 +97,6 @@ export const itNotti = {
   "nights.criteria.show.none": "Nessuna notte",
   // L'elenco a confronto.
   "nights.list": "A confronto",
-  "nights.list.sub": "oggetti, filtri e cielo, notte per notte",
   "nights.list.chosen": "{n} notti con questi criteri",
   "nights.list.chosen.one": "1 notte con questi criteri",
   "nights.list.day": "giorno",
@@ -114,14 +109,13 @@ export const itNotti = {
   "nights.list.empty.phone": "Togline uno, o tutti.",
   "nights.list.recent": "dalla pi\u00F9 recente",
   "nights.more": "Carica altre",
-  "nights.more.failed": "Altre notti non disponibili: AstroLog non risponde, riprova.",
+  "nights.more.failed": "Altre notti non arrivate. Riprova.",
   "nights.shown": "{n} di {di}",
   "nights.row": "{giorno}, {sito}, {ore}, cielo: {cielo}",
   // Tutto l'archivio, in fondo.
   "nights.archive": "Tutto l\u2019archivio",
   "nights.archive.small": "tutto l\u2019archivio",
   "nights.archive.nights": "notti",
-  "nights.archive.copies": "Le copie calibrate non sono contate.",
   "nights.out": "fuori da ogni notte",
   "nights.out.review": "da confermare",
   "nights.out.review.why": "aspettano una risposta",
@@ -132,5 +126,5 @@ export const itNotti = {
   "nights.out.label": "Apri Da confermare: {n} {voce}, {perche}",
   // La barra dei filtri vecchia (FiltriUsati), ancora di altre pagine.
   "filters.legend.timed": "{n} \u00B7 {h}",
-  "filters.none": "Filtro non disponibile",
+  "filters.none": "Filtro non indicato",
 }

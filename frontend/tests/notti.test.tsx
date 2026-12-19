@@ -151,9 +151,9 @@ describe("le Notti", () => {
   it("il sito dice da dove viene", async () => {
     notti(pagina([DICIOTTO, DICIASSETTE, APRILE]))
     await apriNotti()
-    expect(within(await protagonista()).getByText(/dalle coordinate nei frame/)).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: /2 aprile 2024/i }))
-    expect(await within(await protagonista()).findByText(/dalla tua risposta in Da confermare/)).toBeTruthy()
+    expect(within(await protagonista()).getByText(/dai frame/)).toBeTruthy()
+    fireEvent.click(screen.getByRole("link", { name: /2 aprile 2024/i }))
+    expect(await within(await protagonista()).findByText(/da Da confermare/)).toBeTruthy()
   })
 
   it("la striscia porta le ultime sette notti, e una toccata diventa la protagonista", async () => {
@@ -172,7 +172,7 @@ describe("le Notti", () => {
     const carta = await protagonista()
     expect(within(carta).getByText("Nuvole sparse, in media 8%")).toBeTruthy()
     expect(within(carta).getByText("7 h 54 di posa su 9 h di buio \u00B7 senza aerosol")).toBeTruthy()
-    expect(within(carta).getByText(/una tacca per ora di buio/)).toBeTruthy()
+    expect(carta.querySelectorAll(".al-notti__barrette > .al-barrette__ora").length).toBeGreaterThan(0)
   })
 
   it("una notte di un sito senza fuso dice che il meteo non si puo' sapere, e porta al sito", async () => {
@@ -212,8 +212,8 @@ describe("le Notti", () => {
     const carta = await protagonista()
     expect(within(carta).getByText("M 51")).toBeTruthy()
     expect(within(carta).getAllByText("2 h").length).toBeGreaterThan(0)
-    const barre = carta.querySelectorAll<HTMLElement>(".al-notti__pillola-2")
-    expect([...barre].map((b) => b.style.width)).toEqual(["100%", "50%"])
+    const barre = carta.querySelectorAll<HTMLElement>('.al-barra__pieno[data-an="barra"]')
+    expect([...barre].map((b) => b.style.getPropertyValue("--barra-parte"))).toEqual(["100%", "50%"])
   })
 
   it("una notte dice i filtri, nell'ordine dei filtri", async () => {
@@ -271,7 +271,7 @@ describe("le Notti", () => {
     await apriNotti()
     const carta = await screen.findByRole("region", { name: "Tutto l\u2019archivio" })
     expect(within(carta).getByText("3 oggetti \u00B7 4 frame \u00B7 3 h 10")).toBeTruthy()
-    expect(within(carta).getByText("Le copie calibrate non sono contate.")).toBeTruthy()
+    expect(within(carta).queryByText("Le copie calibrate non sono contate.")).toBeNull()
   })
 
   it("ogni voce fuori da ogni notte porta dove si risponde", async () => {
@@ -304,7 +304,7 @@ describe("le Notti", () => {
     })
     await apriNotti()
     fireEvent.click(await screen.findByText("Carica altre"))
-    expect(await screen.findByText(/Altre notti non disponibili/)).toBeTruthy()
+    expect(await screen.findByText(/Altre notti non arrivate/)).toBeTruthy()
     expect(screen.getByRole("region", { name: "La notte" })).toBeTruthy()
   })
 

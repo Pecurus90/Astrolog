@@ -6567,7 +6567,6 @@ limiti	frontend/src/ModuloDellaRiga.tsx	complexity Function 'ModuloDellaRiga' ha
 limiti	frontend/src/Notti.tsx	complexity Function 'Notti' has a complexity of N
 limiti	frontend/src/Notti.tsx	max-statements Function 'Notti' has too many statements (N)
 limiti	frontend/src/NottiCarte.tsx	complexity Function 'Protagonista' has a complexity of N
-limiti	frontend/src/NottiCarte.tsx	complexity Function 'Riga' has a complexity of N
 limiti	frontend/src/NottiDati.ts	complexity Function 'cielo' has a complexity of N
 limiti	frontend/src/PartiDelSetup.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/Planner.tsx	complexity Function 'Planner' has a complexity of N
@@ -6648,7 +6647,6 @@ limiti	frontend/src/componenti/Filtri.tsx	complexity Function 'Filtri' has a com
 limiti	frontend/src/componenti/Finestra.tsx	complexity Function 'Finestra' has a complexity of N
 limiti	frontend/src/componenti/Pillola.tsx	complexity Function 'Pillola' has a complexity of N
 limiti	frontend/src/componenti/PillolaScelta.tsx	complexity Function 'PillolaScelta' has a complexity of N
-limiti	frontend/src/componenti/Ripresa.tsx	complexity Function 'Ripresa' has a complexity of N
 limiti	frontend/src/componenti/Striscia.tsx	complexity Function 'Striscia' has a complexity of N
 limiti	frontend/src/disegnoDelTreno.ts	complexity Function 'esploso' has a complexity of N
 limiti	frontend/src/disegnoDelTreno.ts	complexity Function 'ottica' has a complexity of N
@@ -6821,15 +6819,12 @@ stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 600 }
 stile	frontend/src/MisureSezioni.tsx	{ gridTemplateColumns: griglia, minWidth: `${100 + colonne.length * 72}px` }
 stile	frontend/src/MisureSezioni.tsx	{ textAlign: "left" }
 stile	frontend/src/MisureSezioni.tsx	{ textAlign: "right" }
-stile	frontend/src/Notti.tsx	{ background: calAperto ? "var(--accento)" : "var(--carta-2)", color: calAperto ? "var(--scelta-testo)" : "var(--testo)" }
-stile	frontend/src/Notti.tsx	{ color: stato.some((r) => r.s === "!") ? "var(--avviso)" : "var(--testo)" }
-stile	frontend/src/NottiCarte.tsx	{ background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)", }
-stile	frontend/src/NottiCarte.tsx	{ background: scelta ? "var(--carta-2)" : "transparent", boxShadow: `inset 0 0 0 2px ${scelta ? "var(--accento)" : "transparent"}`, }
-stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 10 }
-stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 10 }
-stile	frontend/src/NottiCarte.tsx	{ opacity: onDopo ? 1 : 0.35 }
-stile	frontend/src/NottiCarte.tsx	{ opacity: onPrima ? 1 : 0.35 }
-stile	frontend/src/NottiCarte.tsx	{ width: x.larghezza }
+stile	frontend/src/NottiTelefono.tsx	{ background: aperto ? "var(--accento)" : "var(--carta-2)", color: aperto ? "var(--scelta-testo)" : "var(--testo)", }
+stile	frontend/src/NottiTelefono.tsx	{ background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)", }
+stile	frontend/src/NottiTelefono.tsx	{ color: brutto ? "var(--avviso)" : "var(--testo)" }
+stile	frontend/src/NottiTelefono.tsx	{ display: "flex", alignItems: "center", gap: 10 }
+stile	frontend/src/NottiTelefono.tsx	{ opacity: f ? 1 : 0.35 }
+stile	frontend/src/NottiTelefono.tsx	{ width: x.larghezza }
 stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
 stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
 stile	frontend/src/Planner.tsx	{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }
@@ -6983,17 +6978,10 @@ stile	frontend/src/TiltCurvatura.tsx	{ left: c.lx, top: c.ly }
 stile	frontend/src/componenti/Avanzamento.tsx	colonna ? { gridColumn: colonna } : undefined
 stile	frontend/src/componenti/Avanzamento.tsx	{ background: anello }
 stile	frontend/src/componenti/Avanzamento.tsx	{ width: f.w, background: f.c }
-stile	frontend/src/componenti/BarraFiltri.tsx	{ flex: f.peso }
-stile	frontend/src/componenti/BarraFiltri.tsx	{ fontSize: telefono ? "12px" : "13px" }
-stile	frontend/src/componenti/BarraFiltri.tsx	{ gridTemplateColumns: `12px minmax(0,1fr) auto ${telefono ? "66px" : "76px"}`, gap: telefono ? "8px" : "10px", fontSize: telefono ? "13px" : "14px", }
-stile	frontend/src/componenti/BarraFiltri.tsx	{ height: `${altezza}px` }
-stile	frontend/src/componenti/BarraFiltri.tsx	{ height: `${altezza}px` }
 stile	frontend/src/componenti/CalendarioDelProgetto.tsx	{ ...cella, background: "var(--carta-2)", color: "var(--testo)", fontWeight: 500 }
 stile	frontend/src/componenti/CalendarioDelProgetto.tsx	{ ...cella, background: g.sel ? "var(--testo)" : "var(--giorno-su)", color: g.sel ? "var(--carta)" : "var(--giorno-su-testo)", fontWeight: 500, cursor: "pointer", }
 stile	frontend/src/componenti/CalendarioLuna.tsx	stile
 stile	frontend/src/componenti/CalendarioLuna.tsx	stile
-stile	frontend/src/componenti/CalendarioNotti.tsx	{ ...cella, background: "transparent", color: "var(--tenue)", boxShadow: anello, fontWeight: adesso ? 600 : 400, visibility: dopo ? "hidden" : "inherit", }
-stile	frontend/src/componenti/CalendarioNotti.tsx	{ ...cella, background: g.sel ? "var(--scelta)" : tinta.fondo, color: g.sel ? "var(--scelta-testo)" : tinta.testo, boxShadow: anello, fontWeight: 600, cursor: "pointer", }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ ...cellaDi(formato), visibility: "hidden" }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ background: v.bg, color: v.fg }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ fontSize: L.tfs }
@@ -7015,29 +7003,11 @@ stile	frontend/src/componenti/CardMeteo.tsx	{ height: b.height, background: b.ba
 stile	frontend/src/componenti/CardMeteo.tsx	{ height: b.height, background: b.background, opacity: b.op }
 stile	frontend/src/componenti/CardMeteo.tsx	{ minHeight: picco !== undefined ? "34px" : "32px" }
 stile	frontend/src/componenti/Carta.tsx	{ animation: entra ? `alIn var(--durata-entrata) var(--curva-entrata) ${ritardo}ms both paused` : undefined, gridColumn: colonna, background: protagonista ? "var(--prot-fondo)" : "var(--carta)", color: protagonista ? "var(--prot-testo)" : "var(--testo)", borderRadius: telefono ? "24px" : "28px", padding: misura(padding) ?? (telefono ? "20px" : "28px"), display: griglia ? "grid" : "flex", gridTemplateColumns: griglia, gap: misura(gap) ?? (telefono ? "14px" : "18px"), alignItems: allinea, justifyContent: giustifica, flex, boxShadow: `inset 0 0 0 2px ${anello || "transparent"}`, }
-stile	frontend/src/componenti/Filtri.tsx	{ background: "var(--scelta-testo)", color: "var(--scelta)" }
-stile	frontend/src/componenti/Filtri.tsx	{ fontSize: etichetta }
-stile	frontend/src/componenti/Filtri.tsx	{ fontSize: etichetta }
-stile	frontend/src/componenti/Filtri.tsx	{ gap: spazio, padding: rientro }
-stile	frontend/src/componenti/Filtri.tsx	{ gridTemplateColumns: telefono ? "minmax(0,1fr)" : `repeat(${colonne},minmax(0,1fr))`, gap: `${spazio} 24px`, }
-stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto }
-stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto, background: acceso ? "var(--scelta)" : "var(--carta-2)", color: acceso ? "var(--scelta-testo)" : "var(--testo)", }
-stile	frontend/src/componenti/Filtri.tsx	{ paddingTop: telefono ? "10px" : "12px" }
 stile	frontend/src/componenti/Quartili.tsx	{ left: m }
 stile	frontend/src/componenti/Quartili.tsx	{ left: q1, width: qw }
-stile	frontend/src/componenti/Ripresa.tsx	{ fontSize: riga ? (formato === "telefono" ? "14px" : "15px") : "12px", fontWeight: riga ? 500 : 400, color: parole, }
-stile	frontend/src/componenti/Ripresa.tsx	{ gap: riga ? "10px" : "6px", color: segno }
-stile	frontend/src/componenti/Ripresa.tsx	{ marginTop: riga ? "4px" : "3px" }
 stile	frontend/src/componenti/Striscia.tsx	stile
-stile	frontend/src/componenti/Striscia.tsx	{ ...stile, width: scorre ? "164px" : "auto", flex: scorre ? "none" : "0 1 auto" }
-stile	frontend/src/componenti/Striscia.tsx	{ ["--n" as string]: notti.length, display: scorre ? "flex" : "grid", gridTemplateColumns: `repeat(${notti.length},minmax(0,1fr))`, overflowX: scorre ? "auto" : "visible", paddingBottom: scorre ? "4px" : "0", }
 stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
 stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/componenti/Striscia.tsx	{ gridColumn: `span ${notti.length - piene}` }
-stile	frontend/src/componenti/Striscia.tsx	{ gridColumn: `span ${piene}` }
-stile	frontend/src/componenti/Striscia.tsx	{ height: `${c.h}%`, background: c.esito === null ? "var(--barretta-spenta)" : TINTA[c.esito].testo, }
 stile	frontend/src/componenti/Striscia.tsx	{ padding: `0 ${rientro}px 2px`, scrollPadding: `0 ${rientro}px` }
 tavole-codice	handoff/desktop/pagine/Archivio Ricerca.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Archivio Ricerca.dc.html	complexity Method 'renderVals' has a complexity of N

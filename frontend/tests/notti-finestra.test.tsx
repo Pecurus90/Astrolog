@@ -397,13 +397,13 @@ describe("frame per frame e tilt e curvatura", () => {
       series: MISURE.series.map((f) => ({ ...f, filter: "__no_filter__" })),
     }
     const d = await finestra({ ...FINESTRA, "/api/v1/nights/7/measures": { stato: 200, corpo } })
-    expect(await within(d).findByRole("radio", { name: /Filtro non disponibile/ })).toBeTruthy()
+    expect(await within(d).findByRole("radio", { name: /Filtro non indicato/ })).toBeTruthy()
     const tabella = within(d).getByRole("table", { name: "Mediane per filtro" })
-    expect(within(tabella).getByText("Filtro non disponibile")).toBeTruthy()
+    expect(within(tabella).getByText("Filtro non indicato")).toBeTruthy()
     const grafici = within(d).getByRole("region", { name: "I grafici" })
     expect(
       within(grafici).getByRole("img", {
-        name: "Filtro non disponibile: FWHM e Eccentricity di 2 frame",
+        name: "Filtro non indicato: FWHM e Eccentricity di 2 frame",
       }),
     ).toBeTruthy()
     expect(within(d).queryByText("__no_filter__")).toBeNull()
@@ -446,7 +446,7 @@ describe("frame per frame e tilt e curvatura", () => {
     expect(
       within(grafici).getByRole("button", { name: "Nessun oggetto identificato" }),
     ).toBeTruthy()
-    expect(within(grafici).queryByRole("button", { name: "Filtro non disponibile" })).toBeNull()
+    expect(within(grafici).queryByRole("button", { name: "Filtro non indicato" })).toBeNull()
   })
 
   it("il sensore dalle mediane degli angoli e del centro, col giudizio del tilt", async () => {

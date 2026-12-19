@@ -84,7 +84,7 @@ export function CarteArchivio({
                 <span className="al-arch__testo-6">{m.p.ore}</span>
                 <span className="al-arch__testo-7">{m.p.fr}</span>
               </span>
-              {m.barra.length > 0 && <BarraFiltri filtri={m.barra} altezza={8} formato={formato} />}
+              {m.barra.length > 0 && <BarraFiltri filtri={m.barra} />}
               <span className="al-arch__blocco-9">{m.p.filT}</span>
             </span>
           </>
@@ -189,7 +189,7 @@ export function ElencoArchivio({
             <span className="al-arch__testo-7">{m.p.fr}</span>
           </span>
           <span className="al-arch__blocco-12 al-arch__solo-desk">
-            {m.barra.length > 0 && <BarraFiltri filtri={m.barra} altezza={8} formato={formato} />}
+            {m.barra.length > 0 && <BarraFiltri filtri={m.barra} />}
             <span className="al-arch__blocco-9">{m.p.filT}</span>
           </span>
           <span className="al-arch__testo-9 al-arch__solo-desk">{m.p.prod}</span>

@@ -176,6 +176,8 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/WizardFolders.tsx",
     # frames to rework: board v139 (Attrezzatura) draws al-attr__riga-3 status with its rework round
     "frontend/src/Attrezzatura.tsx",
+    # load more failed: board v139 (Notti) draws its own alert row with the "!" Pillola
+    "frontend/src/NottiCarte.tsx",
 }
 
 

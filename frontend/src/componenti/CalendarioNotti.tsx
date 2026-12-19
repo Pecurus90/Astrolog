@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 
 import { type Chiave, dueCifre, giornoDelMese, meseEAnno, t } from "../i18n"
-import { type EsitoNotte, PAROLA, SEGNO, TINTA } from "./esito"
+import { type EsitoNotte, PAROLA, SEGNO } from "./esito"
 import { gesto } from "./gesto"
-import { type Formato, useTema } from "./Tema"
+import { type Formato, Tema, useTema } from "./Tema"
 
 /** A day with nights, as the app sends it. */
 export interface GiornoNotti {
@@ -18,11 +18,6 @@ export interface GiornoNotti {
   aria?: string
 }
 
-// Day colours of the nights calendar by outcome; no weather is the plain paper.
-const TINTE: Record<EsitoNotte, { fondo: string; testo: string }> = {
-  ...TINTA,
-  [-1]: { fondo: "var(--carta-2)", testo: "var(--testo)" },
-}
 // Legend of the nights calendar: each outcome with its words.
 const LEGENDA: [EsitoNotte, Chiave][] = [
   [0, PAROLA[0]],
@@ -85,9 +80,20 @@ export function cellaDi(formato: Formato): { height: string; gap: string; fontSi
   return { height: L.ch, gap: L.cg, fontSize: L.cfs }
 }
 
+// An outcome's tint on the sheet's calendar; no weather is the plain paper.
+const TINTA_GIORNO: Record<EsitoNotte, string> = {
+  0: "buona",
+  1: "incerta",
+  2: "non-adatta",
+  [-1]: "",
+}
+// the sheet's day cell, the base of every day's classes
+const GIORNO = "al-calendario__giorno"
+
 /**
- * The month's nights (v76 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs,
- * coloured by the outcome the app chose. In the current month the grid stops at today's week.
+ * The month's nights (board v139 `CalendarioNotti`, `tipo="notti"`): a day per cell, its
+ * nights' signs, tinted by the outcome the app chose. In the current month the grid stops at
+ * today's week.
  */
 export function CalendarioNotti({
   anno,
@@ -124,31 +130,24 @@ export function CalendarioNotti({
   const chiusa = oggi === undefined ? nelMese : oggi + 6 - colonna(anno, mese, oggi)
   const fine = chiusa < nelMese ? chiusa : nelMese
   const mese2 = `${anno}-${dueCifre(mese + 1)}`
-  const cella = cellaDi(formato)
-  const celle: ReactNode[] = []
+  const scritto = meseEAnno(mese2)
+  const celle: ReactNode[] = Array.from({ length: colonna(anno, mese, 1) }, (_, i) => (
+    <span key={`v${i}`} className={`${GIORNO} al-calendario__giorno--vuoto`} aria-hidden="true" />
+  ))
 
   for (let d = 1; d <= fine; d++) {
     const g = perGiorno.get(d)
-    const adesso = d === oggi
-    const anello = `inset 0 0 0 ${adesso ? "1.5px" : "0"} var(--testo)`
+    const adesso = d === oggi ? " al-calendario__giorno--oggi" : ""
     if (!g) {
       const dopo = oggi !== undefined && d > oggi
       celle.push(
         <span
           key={d}
-          className="al-c-calendario-notti__colonna-4"
+          className={`${GIORNO} ${dopo ? "al-calendario__giorno--vuoto" : "al-calendario__giorno--spento"}${adesso}`}
           aria-hidden={dopo ? "true" : undefined}
-          style={{
-            ...cella,
-            background: "transparent",
-            color: "var(--tenue)",
-            boxShadow: anello,
-            fontWeight: adesso ? 600 : 400,
-            visibility: dopo ? "hidden" : "inherit",
-          }}
         >
           <span aria-hidden={adesso ? "true" : undefined}>{dopo ? "" : d}</span>
-          <span className="al-c-calendario-notti__blocco-2" />
+          <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto" />
           {adesso && (
             <span className="al-solo-voce">
               {t("ui.calendar.today", { giorno: giornoDelMese(`${mese2}-${dueCifre(d)}`) })}
@@ -158,63 +157,86 @@ export function CalendarioNotti({
       )
       continue
     }
-    const tinta = TINTE[g.esito]
     celle.push(
       <a
         key={d}
-        className="al-c-calendario-notti__colonna-4"
+        className={`${GIORNO}${adesso} al-calendario__giorno--esito`}
+        data-tinta={g.sel ? "scelta" : TINTA_GIORNO[g.esito]}
         href="#"
         onClick={gesto(g.on)}
         role="button"
         aria-pressed={g.sel ? "true" : "false"}
         aria-label={g.aria}
-        style={{
-          ...cella,
-          background: g.sel ? "var(--scelta)" : tinta.fondo,
-          color: g.sel ? "var(--scelta-testo)" : tinta.testo,
-          boxShadow: anello,
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
       >
         <span>{d}</span>
-        <span className="al-c-calendario-notti__blocco-2">
+        <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
           {g.esiti.map((e) => SEGNO[e]).join("")}
         </span>
       </a>,
     )
   }
 
+  const freccia = (no: boolean, f: (() => void) | undefined, chiave: Chiave, segno: string) => (
+    <a
+      className="al-calendario__freccia al-testo al-testo--grande"
+      href="#"
+      onClick={gesto(no ? undefined : f)}
+      aria-label={t(chiave)}
+      aria-disabled={no ? "true" : undefined}
+    >
+      {segno}
+    </a>
+  )
   return (
-    <CorniceCalendario
-      anno={anno}
-      mese={mese}
-      titolo={titolo}
-      sub={sub}
-      celle={celle}
-      legenda={LEGENDA.map(([e, k]) => ({
-        s: SEGNO[e],
-        l: t(k),
-        bg: TINTE[e].fondo,
-        fg: TINTE[e].testo,
-      }))}
-      onPrima={onPrima}
-      onDopo={onDopo}
-      primaNo={primaNo}
-      dopoNo={dopoNo}
-      formato={formato}
-      sopra={
-        numero && (
-          <span className="al-c-calendario-notti__colonna-3">
-            <span className="al-c-calendario-notti__riga-2">
-              <span className="al-c-calendario-notti__testo-3">{numero}</span>
-              <span className="al-c-calendario-notti__testo-4">{numeroL}</span>
-            </span>
-            <span className="al-c-calendario-notti__testo-5">{conta}</span>
+    <Tema foglio="nuovo">
+      <div
+        className={`${formato === "telefono" ? "al-calendario al-calendario--telefono" : "al-calendario"} al-colonna al-flessibile al-riducibile al-spazio-4`}
+      >
+        <div className="al-riga al-tra al-spazio-3">
+          {freccia(primaNo, onPrima, "ui.calendar.prev", "\u2039")}
+          <span className="al-colonna al-colonna--al-centro al-spazio-1 al-riducibile">
+            <b className="al-testo al-testo--grande al-testo--forte">
+              {titolo || scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+            </b>
+            {sub && <span className="al-testo al-testo--nota al-testo--tenue">{sub}</span>}
           </span>
-        )
-      }
-    />
+          {freccia(dopoNo, onDopo, "ui.calendar.next", "\u203a")}
+        </div>
+        {numero && (
+          <span className="al-colonna al-spazio-1">
+            <span className="al-riga al-riga--base al-a-capo al-spazio-3">
+              <span className="al-testo al-testo--numero">{numero}</span>
+              <span className="al-testo al-testo--testo">{numeroL}</span>
+            </span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{conta}</span>
+          </span>
+        )}
+        <div className="al-calendario__griglia">
+          {SETTIMANA.map((k) => (
+            <span
+              key={k}
+              className="al-calendario__settimana al-testo al-testo--nota al-testo--tenue"
+            >
+              {t(k)}
+            </span>
+          ))}
+          {celle}
+        </div>
+        <div className="al-calendario__legenda al-testo al-testo--nota al-testo--tenue">
+          {LEGENDA.map(([e, k]) => (
+            <span key={e} className="al-riga al-spazio-2">
+              <i
+                className="al-calendario__segno al-testo al-testo--nota al-testo--forte"
+                data-tinta={TINTA_GIORNO[e]}
+              >
+                {SEGNO[e]}
+              </i>
+              {t(k)}
+            </span>
+          ))}
+        </div>
+      </div>
+    </Tema>
   )
 }
 
@@ -236,7 +258,8 @@ export interface VoceLegenda {
 }
 
 /**
- * The month frame both calendars share (v79 `CalendarioNotti`): arrows and title, what goes above
+ * The month frame of the calendars not yet on the new sheet (v79 `CalendarioNotti`): Moon,
+ * project and frame selection, until their pages are ported: arrows and title, what goes above
  * the grid, the weekdays with the blanks before day one, the day cells, the legend.
  */
 export function CorniceCalendario({

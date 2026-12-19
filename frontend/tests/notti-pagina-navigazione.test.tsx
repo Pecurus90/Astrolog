@@ -61,20 +61,18 @@ describe("la striscia sul desktop", () => {
   it("si chiama Le notti, e ogni notte dice giorno, mese al cambio, esito, ripresa e ore", async () => {
     await apri(rotte(TRE))
     const carta = await screen.findByRole("region", { name: "Le notti" })
-    expect(carta.querySelector(".al-notti__testo-1")?.textContent).toBe("Le notti")
+    expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("Le notti")
     const lista = within(carta).getByRole("tablist", { name: "Le notti" })
     const tab = within(lista).getAllByRole("tab")
-    expect(tab.map((x) => x.querySelector(".al-c-striscia__testo-1")?.textContent)).toEqual([
+    expect(tab.map((x) => x.querySelector(".al-testo--medio")?.textContent)).toEqual([
       "sab 18",
       "ven 17",
       "mar 2",
     ])
-    expect(tab.map((x) => x.querySelector(".al-c-striscia__testo-2")?.textContent)).toEqual([
-      "maggio",
-      "",
-      "aprile",
-    ])
-    expect(tab.map((x) => x.querySelector(".al-c-striscia__testo-3")?.textContent)).toEqual([
+    expect(
+      tab.map((x) => x.querySelector(".al-riga--base > .al-testo--nota")?.textContent),
+    ).toEqual(["maggio", "", "aprile"])
+    expect(tab.map((x) => x.querySelector(".al-testo--titolo")?.textContent)).toEqual([
       "3 h",
       "senza durata",
       "10 min",
@@ -106,24 +104,10 @@ describe("la striscia sul desktop", () => {
     ])
   })
 
-  it("con piu' di sette notti in archivio dice che sono le ultime sette", async () => {
-    const quante = (n: number) =>
-      pagina([DICIOTTO], {
-        totals: { nights: n, frames: 1, integration_s: 3600, untimed: 0, objects: 1 },
-      })
-    const sotto = async () =>
-      (await screen.findByRole("region", { name: "Le notti" })).querySelector(".al-notti__testo-2")
-        ?.textContent
-    let reso = await apri(rotte(quante(8)))
-    expect(await sotto()).toBe("le ultime 7 · le altre dal calendario e sotto")
-    reso.unmount()
-    pulisci()
-    reso = await apri(rotte(quante(7)))
-    expect(await sotto()).toBe("dalla più recente · le altre dal calendario e sotto")
-    reso.unmount()
-    pulisci()
+  it("il titolo sta da solo; senza totali non c'e' Tutto l'archivio", async () => {
     await apri(rotte(pagina([DICIOTTO], { totals: null })))
-    expect(await sotto()).toBe("dalla più recente · le altre dal calendario e sotto")
+    const carta = await screen.findByRole("region", { name: "Le notti" })
+    expect(carta.querySelector(".al-testo--piccolo")).toBeNull()
     expect(screen.queryByRole("region", { name: "Tutto l’archivio" })).toBeNull()
   })
 })
@@ -133,14 +117,14 @@ describe("il calendario del mese", () => {
     await apri(rotte(TRE))
     const cal = await calendario()
     expect(await titoloMese()).toBe("Maggio 2024")
-    expect(cal.querySelector(".al-c-calendario-notti__testo-2")?.textContent).toBe(
+    expect(cal.querySelector(".al-colonna--al-centro .al-testo--nota")?.textContent).toBe(
       "2 notti · 3 h 10",
     )
-    expect(cal.querySelector(".al-c-calendario-notti__testo-3")?.textContent).toBe("3 h 10")
-    expect(cal.querySelector(".al-c-calendario-notti__testo-4")?.textContent).toBe("a maggio")
-    expect(cal.querySelector(".al-c-calendario-notti__testo-5")?.textContent).toBe(
-      "2 notti · 1 buona",
-    )
+    expect(cal.querySelector(".al-testo--numero")?.textContent).toBe("3 h 10")
+    expect(cal.querySelector(".al-riga--base .al-testo--testo")?.textContent).toBe("a maggio")
+    expect(
+      cal.querySelector(".al-calendario > .al-colonna > .al-testo--piccolo")?.textContent,
+    ).toBe("2 notti · 1 buona")
     expect(
       within(cal).getByRole("link", { name: "Mese prima" }).getAttribute("aria-disabled"),
     ).toBeNull()
@@ -155,7 +139,7 @@ describe("il calendario del mese", () => {
     expect(diciotto.getAttribute("aria-label")).toBe(
       "18 maggio, 2 notti: Cima Ekar buona, Rifugio senza meteo",
     )
-    expect(diciotto.querySelector(".al-c-calendario-notti__blocco-2")?.textContent).toBe("✓?")
+    expect(diciotto.querySelector(".al-calendario__segni")?.textContent).toBe("✓?")
     expect(diciotto.getAttribute("aria-pressed")).toBe("true")
     const diciassette = await giorno(/^17 maggio/)
     expect(diciassette.getAttribute("aria-label")).toBe("17 maggio, una notte: Casa senza meteo")
@@ -168,8 +152,10 @@ describe("il calendario del mese", () => {
     await waitFor(async () => expect(await titoloMese()).toBe("Giugno 2024"))
     expect(chiamate().some((u) => u.endsWith("calendar?month=2024-06"))).toBe(true)
     const cal = await calendario()
-    expect(cal.querySelector(".al-c-calendario-notti__testo-3")?.textContent).toBe("0 h")
-    expect(cal.querySelector(".al-c-calendario-notti__testo-5")?.textContent).toBe("nessuna notte")
+    expect(cal.querySelector(".al-testo--numero")?.textContent).toBe("0 h")
+    expect(
+      cal.querySelector(".al-calendario > .al-colonna > .al-testo--piccolo")?.textContent,
+    ).toBe("nessuna notte")
     fireEvent.click(within(cal).getByRole("link", { name: "Mese prima" }))
     fireEvent.click(await screen.findByRole("link", { name: "Mese prima" }))
     await waitFor(async () => expect(await titoloMese()).toBe("Aprile 2024"))
@@ -217,7 +203,7 @@ describe("il calendario del mese", () => {
     })
     const carta = await cartaDelMese()
     await waitFor(() => expect(chieste("calendar").length).toBeGreaterThan(0))
-    expect(carta.querySelector(".al-c-calendario-notti__testo-1")).toBeNull()
+    expect(carta.querySelector(".al-calendario")).toBeNull()
   })
 })
 
@@ -226,13 +212,13 @@ describe("i criteri sul desktop", () => {
     await apri(rotte(TRE))
     const carta = await screen.findByRole("region", { name: "Criteri delle notti" })
     expect(carta.style.gridColumn).toBe("span 12")
-    expect(carta.querySelector(".al-notti__testo-1")?.textContent).toBe("Criteri")
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toBe(
-      "nessuno attivo · oggetto, anno, sito, setup, filtri, costellazione, cielo",
+    expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("Criteri")
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
+      "nessuno attivo",
     )
     const apriTasto = within(carta).getByRole("link", { name: "Apri" })
     expect(apriTasto.getAttribute("aria-expanded")).toBe("false")
-    expect(apriTasto.querySelector(".al-notti__testo-8")?.textContent).toBe("▾")
+    expect(apriTasto.querySelector(".al-testo--nota")?.textContent).toBe("▾")
     expect(screen.queryByPlaceholderText("per esempio M 31 o Velo")).toBeNull()
     expect(screen.getByRole("region", { name: "A confronto" }).style.gridColumn).toBe("span 12")
   })
@@ -243,7 +229,7 @@ describe("i criteri sul desktop", () => {
     expect(carta.style.gridColumn).toBe("span 3")
     const chiudi = within(carta).getByRole("link", { name: "Chiudi" })
     expect(chiudi.getAttribute("aria-expanded")).toBe("true")
-    expect(chiudi.querySelector(".al-notti__testo-8")?.textContent).toBe("▴")
+    expect(chiudi.querySelector(".al-testo--nota")?.textContent).toBe("▴")
     expect(screen.getByPlaceholderText("per esempio M 31 o Velo")).toBeTruthy()
     expect(screen.getByRole("region", { name: "A confronto" }).style.gridColumn).toBe("span 9")
     expect(
@@ -261,7 +247,7 @@ describe("i criteri sul desktop", () => {
     expect(voci("Anno")).toEqual(["20243"])
     expect(voci("Sito")).toEqual(["Casa2", "Cima Ekar1"])
     expect(voci("Setup")).toEqual(["Il piccolo1", "RedCat 51 + ASI 26001", "ASI 5331", "s41"])
-    expect(voci("Filtri")).toEqual(["Ha1", "OIII0", "Strano1", "Filtro non disponibile2"])
+    expect(voci("Filtri")).toEqual(["Ha1", "OIII0", "Strano1", "Filtro non indicato2"])
     expect(voci("Costellazione")).toEqual(["Canes Venatici1"])
     expect(voci("Cielo")).toEqual(["buona1", "incerta1", "non adatta1", "senza meteo2", "nuovo0"])
   })
@@ -280,7 +266,7 @@ describe("i criteri sul desktop", () => {
         ?.style.getPropertyValue("--scelta-background"),
     ).toBe("var(--filtro-oiii)")
     // la tavola da' un pallino a ogni filtro: l'ignoto e' vuoto, tratteggiato dal foglio (v139 `sw`)
-    for (const nome of ["Strano", "Filtro non disponibile"]) {
+    for (const nome of ["Strano", "Filtro non indicato"]) {
       const tinta = opzione("Filtri", nome).querySelector<HTMLElement>(".al-scelta__tinta")
       expect(tinta?.dataset.vuoto, nome).toBe("true")
     }
@@ -302,7 +288,7 @@ describe("i criteri sul desktop", () => {
     await waitFor(() =>
       expect(chiamate().some((u) => u.endsWith("nights?limit=20&offset=0&site=1"))).toBe(true),
     )
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toBe(
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
       "1 attivo · 3 notti",
     )
     fireEvent.click(opzione("Sito", "Cima Ekar"))
@@ -311,14 +297,14 @@ describe("i criteri sul desktop", () => {
         true,
       ),
     )
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toBe(
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
       "2 attivi · 3 notti",
     )
     fireEvent.click(opzione("Anno", "2024"))
     await waitFor(() =>
       expect(chiamate().some((u) => u.endsWith("site=1&site=2&year=2024"))).toBe(true),
     )
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toBe(
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
       "3 attivi · 3 notti",
     )
     fireEvent.click(opzione("Sito", "Casa"))
@@ -333,13 +319,11 @@ describe("i criteri sul desktop", () => {
   it("coi criteri l'elenco dice quante notti restano", async () => {
     await apri(rotte(TRE))
     const confronto = await screen.findByRole("region", { name: "A confronto" })
-    expect(confronto.querySelector(".al-notti__riga-15 .al-notti__testo-2")?.textContent).toBe(
-      "oggetti, filtri e cielo, notte per notte",
-    )
+    expect(confronto.querySelector(".al-notti__riga-15 .al-testo--piccolo")).toBeNull()
     await apriCriteri()
     fireEvent.click(opzione("Sito", "Casa"))
     await waitFor(() =>
-      expect(confronto.querySelector(".al-notti__riga-15 .al-notti__testo-2")?.textContent).toBe(
+      expect(confronto.querySelector(".al-notti__riga-15 .al-testo--piccolo")?.textContent).toBe(
         "3 notti con questi criteri",
       ),
     )
@@ -351,13 +335,13 @@ describe("i criteri sul desktop", () => {
     const carta = await apriCriteri()
     const campo = screen.getByPlaceholderText("per esempio M 31 o Velo")
     fireEvent.change(campo, { target: { value: "   " } })
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toMatch(
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toMatch(
       /^nessuno attivo/,
     )
     expect(chiamate().some((u) => u.includes("q="))).toBe(false)
     fireEvent.change(campo, { target: { value: " M 31 " } })
     await waitFor(() => expect(chiamate().some((u) => u.endsWith("offset=0&q=M%2031"))).toBe(true))
-    expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toBe(
+    expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
       "1 attivo · 3 notti",
     )
   })
@@ -370,13 +354,13 @@ describe("i criteri sul desktop", () => {
     })
     fireEvent.click(opzione("Sito", "Casa"))
     await waitFor(() =>
-      expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toMatch(
+      expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toMatch(
         /^2 attivi/,
       ),
     )
     fireEvent.click(within(carta).getAllByText("Togli i criteri")[0] as HTMLElement)
     await waitFor(() =>
-      expect(carta.querySelector(".al-notti__riga-13 .al-notti__testo-2")?.textContent).toMatch(
+      expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toMatch(
         /^nessuno attivo/,
       ),
     )
@@ -415,7 +399,7 @@ describe("le altre notti dell'elenco", () => {
     fireEvent.click(await screen.findByText("Carica altre"))
     const riprova = await screen.findByText("Riprova")
     expect(riprova.getAttribute("aria-busy")).toBe("false")
-    expect(screen.getByText(/Altre notti non disponibili/)).toBeTruthy()
+    expect(screen.getByText(/Altre notti non arrivate/)).toBeTruthy()
   })
 })
 
@@ -434,7 +418,7 @@ describe("le righe di stato", () => {
     await apri(rotte(pagina([DICIOTTO], ATTESE)))
     await notte()
     const righe = [
-      ...document.querySelectorAll(".al-notti__griglia-1 [role=status].al-tessera--riga"),
+      ...document.querySelectorAll(".al-comune__griglia-6 [role=status].al-tessera--riga"),
     ]
     expect(righe.map((r) => r.querySelector(".al-flessibile")?.textContent)).toEqual([
       "112 frame senza sito",
@@ -479,7 +463,7 @@ describe("le righe di stato", () => {
   it("senza niente in attesa non ci sono righe", async () => {
     await apri(rotte(pagina([DICIOTTO])))
     await notte()
-    expect(document.querySelector(".al-notti__griglia-1")).toBeNull()
+    expect(document.querySelector(".al-comune__griglia-6")).toBeNull()
   })
 
   it("le voci fuori da ogni notte contano solo i loro frame", async () => {
@@ -556,9 +540,9 @@ describe("sul telefono", () => {
     expect(mese.querySelector(".al-notti__testo-20")?.textContent).toBe("▴")
     const carta = screen.getByRole("region", { name: "Mese e criteri" })
     expect(
-      carta.querySelector(".al-notti__colonna-14 .al-c-calendario-notti__testo-1")?.textContent,
+      carta.querySelector(".al-notti__colonna-14 .al-calendario b.al-testo--grande")?.textContent,
     ).toBe("Maggio 2024")
-    expect(carta.querySelector(".al-c-calendario-notti__testo-3")).toBeNull()
+    expect(carta.querySelector(".al-testo--numero")).toBeNull()
     expect(mese.querySelector(".al-notti__blocco-10")?.textContent).toBe("Maggio 2024")
     fireEvent.click(within(carta).getByRole("link", { name: "Mese prima" }))
     await waitFor(() =>
@@ -579,11 +563,9 @@ describe("sul telefono", () => {
     expect(criteri.getAttribute("aria-expanded")).toBe("true")
     expect(mese.getAttribute("aria-expanded")).toBe("false")
     const carta = screen.getByRole("region", { name: "Mese e criteri" })
-    expect(carta.querySelector(".al-notti__colonna-14")).toBeNull()
+    expect(carta.querySelector(".al-calendario")).toBeNull()
     expect(carta.querySelector(".al-notti__colonna-13")).toBeNull()
-    expect(carta.querySelector<HTMLElement>(".al-c-filtri__colonna-1")?.style.padding).toBe(
-      "0px 16px",
-    )
+    expect(carta.querySelector(".al-notti__colonna-14 .al-c-filtri__gruppi")).not.toBeNull()
     fireEvent.click(within(carta).getByText("Mostra 3 notti"))
     expect(screen.queryByRole("region", { name: "Mese e criteri" })).toBeNull()
     expect(criteri.getAttribute("aria-expanded")).toBe("false")

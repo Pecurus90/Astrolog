@@ -1,6 +1,9 @@
-import { VARIANTE } from "../FiltriUsati"
+import type { CSSProperties } from "react"
+
+import { tintaDi } from "../MisureDati"
 import { numero, oreEMinuti, t } from "../i18n"
-import { type Formato, useTema } from "./Tema"
+import { quote } from "./formato"
+import { Tema } from "./Tema"
 
 /** One filter of the night, as the app sends it. */
 export interface PezzoFiltro {
@@ -15,87 +18,79 @@ export interface PezzoFiltro {
   peso: number
 }
 
+/** A piece's colour on the sheet: an unknown filter is empty and dashed, no filter is muted. */
+function colore(banda: string): { c: string; vuoto: boolean } {
+  const tinta = tintaDi(banda)
+  if (tinta.vuoto) return { c: "transparent", vuoto: true }
+  return { c: tinta.anello ? "var(--tenue)" : tinta.fondo, vuoto: false }
+}
+
 /**
- * Hours per filter (v76 `BarraFiltri`): coloured pieces, an unknown filter dashed, and with
- * `righe` a line per filter with name, frames and hours.
+ * Hours per filter (board v139 `BarraFiltri`): the sheet's thick bar in pieces, an unknown filter
+ * dashed, and with `righe` the legend, a line per filter with name, frames and hours.
  */
 export function BarraFiltri({
   filtri,
-  altezza = 12,
   righe = false,
   anima = false,
-  formato = "desktop",
+  testo,
 }: {
   filtri: PezzoFiltro[]
-  /** Bar height in px: 12, or 8 in a list row. */
-  altezza?: number
   righe?: boolean
   /** The bar grows in from the left (`data-an="barra"`). */
   anima?: boolean
-  formato?: Formato
+  /** A line under the bar. */
+  testo?: string
 }) {
-  const { modo, accento } = useTema()
-  const telefono = formato === "telefono"
-  const pezzi = filtri.map((f) => ({
+  const parti = quote(filtri.map((f) => f.peso))
+  const pezzi = filtri.map((f, i) => ({
     ...f,
-    variante: VARIANTE[f.banda] ?? VARIANTE["UNKNOWN"],
+    ...colore(f.banda),
+    w: parti[i] ?? "0%",
     fr: t("unit.frames", { n: numero(f.frame) }),
     h: f.secondi === null ? t("state.untimed") : oreEMinuti(f.secondi),
   }))
   const detto = t("ui.filterBar.label", {
     filtri: pezzi.map((f) => `${f.nome} ${f.h}`).join(", "),
   })
-  const barra = pezzi.map((f, i) => (
-    <span
-      key={i}
-      className={`al-c-barra-filtri__blocco-2 ${f.variante}`}
-      style={{ flex: f.peso }}
-    />
-  ))
   return (
-    <div className="al-c-barra-filtri__blocco-1" data-modo={modo} data-accento={accento}>
-      {anima ? (
+    <Tema foglio="nuovo">
+      <div className="al-colonna al-spazio-4">
         <span
-          className="al-c-barra-filtri__riga-1"
-          data-an="barra"
+          className="al-barra al-barra--spessa al-barra--a-pezzi"
+          data-an={anima ? "barra" : undefined}
           role="img"
           aria-label={detto}
-          style={{ height: `${altezza}px` }}
         >
-          {barra}
-        </span>
-      ) : (
-        <span
-          className="al-c-barra-filtri__riga-2"
-          role="img"
-          aria-label={detto}
-          style={{ height: `${altezza}px` }}
-        >
-          {barra}
-        </span>
-      )}
-      {righe &&
-        pezzi.map((f, i) => (
-          <span
-            key={i}
-            className="al-c-barra-filtri__centro-1"
-            style={{
-              gridTemplateColumns: `12px minmax(0,1fr) auto ${telefono ? "66px" : "76px"}`,
-              gap: telefono ? "8px" : "10px",
-              fontSize: telefono ? "13px" : "14px",
-            }}
-          >
-            <i className={`al-c-barra-filtri__blocco-3 ${f.variante}`} />
-            <b className="al-c-barra-filtri__blocco-4">{f.nome}</b>
+          {pezzi.map((f, i) => (
             <span
-              className="al-c-barra-filtri__testo-1"
-              style={{ fontSize: telefono ? "12px" : "13px" }}
-            >
-              {f.fr}
-            </span>
-            <span className="al-c-barra-filtri__testo-2">{f.h}</span>
+              key={i}
+              className="al-barra__pieno"
+              data-vuoto={f.vuoto}
+              style={{ "--barra-parte": f.w, "--barra-colore": f.c } as CSSProperties}
+            />
+          ))}
+        </span>
+        {righe && (
+          <span className="al-legenda al-c-barra-filtri__righe">
+            {pezzi.map((f, i) => (
+              <span key={i} className="al-legenda__voce al-c-barra-filtri__riga">
+                <i
+                  className="al-legenda__pallino"
+                  data-vuoto={f.vuoto}
+                  style={{ "--legenda-colore": f.c } as CSSProperties}
+                />
+                <b className="al-testo al-testo--forte al-testo--pieno">{f.nome}</b>
+                <span className="al-testo al-testo--tenue">{f.fr}</span>
+                <b className="al-legenda__valore">{f.h}</b>
+              </span>
+            ))}
           </span>
-        ))}
-    </div>
+        )}
+      </div>
+      {testo && (
+        <span className="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{testo}</span>
+      )}
+    </Tema>
   )
 }

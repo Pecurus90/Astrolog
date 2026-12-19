@@ -56,12 +56,12 @@ Le prove del backend stanno in `backend/tests/test_api_nights.py` e nei file acc
 
 ## La pagina
 
-**Desktop, in ordine** (tavola, 18-98): le righe di stato; *Le notti*, la striscia delle ultime
+**Desktop, in ordine** (tavola v139, 18-98): le righe di stato; *Le notti*, la striscia delle ultime
 7; *La notte*, la protagonista (8 colonne, 12 quando e' la sola); a destra il *Calendario delle
 notti*; *Criteri*, chiusi in una riga che dice quanti sono attivi, aperti a sinistra
 dell'elenco; *A confronto*, l'elenco per mese; in fondo *Tutto l'archivio*.
 
-**Telefono** (100-156): il mese e i criteri sono due bottoni in alto che aprono la stessa carta;
+**Telefono** (tavola v76: la v139 non ha il telefono delle Notti): il mese e i criteri sono due bottoni in alto che aprono la stessa carta;
 le notti in linguette sottili (le ultime 7, o quelle dei criteri); le righe di stato chiuse in
 una ("2 cose da vedere"); la protagonista con ‹ › per la notte prima e dopo; *Tutto l'archivio*.
 L'elenco *A confronto* e "Carica altre" il telefono non li ha. L'API da' gli stessi dati ai due
@@ -74,15 +74,15 @@ riga porta il sito: accorparle vorrebbe dire sommare le ore di due cieli diversi
 chiave con cui la notte nasce (`sites` + `night_date` in `backend/astrolog/schema.sql`). Nel
 calendario un giorno con due notti ha due segni.
 
-**Il sito dice da dove viene** (DECISIONI v65, 5.4; Marco, 7/11/2026): «dalle coordinate nei
-frame» se almeno un frame le porta, «il sito predefinito, dalle Impostazioni» se nessuno le porta,
-«dalla tua risposta in Da confermare» se il sito l'hai scelto tu. Lo manda l'API.
+**Il sito dice da dove viene** (DECISIONI v65, 5.4; Marco, 7/11/2026): «dai frame»
+se almeno un frame le porta, «dalle Impostazioni» (il sito predefinito) se nessuno le porta,
+«da Da confermare» se il sito l'hai scelto tu (parole corte della tavola v124). Lo manda l'API.
 
 **Un frame senza coordinate prende il sito della sua notte** (ADR 0026, passo 41.2;
 `spine/group.py:_lent`): se i frame con coordinate di quella notte dicono **un sito solo**, va li';
 se ne dicono due, o nessuno, va alla casa come prima, e senza casa aspetta. Ogni notte si prova nel
 fuso del suo sito. Un frame con coordinate arrivato dopo sposta i senza della sua notte nello stesso
-giro, e un secondo sito li rimanda a casa. La provenienza resta «dalle coordinate nei frame»: la
+giro, e un secondo sito li rimanda a casa. La provenienza resta «dai frame»: la
 notte ne ha almeno uno (Marco, 2/12/2026, nessun testo nuovo). Il nome della notte nella scansione
 (`local_night`, gruppi senza nome) resta nel fuso di casa (`domini/spina-scan.md`).
 
@@ -98,7 +98,7 @@ l'indirizzo la pagina mostra quella sola, a 12 colonne, con «← Tutte le notti
 punteggio v4): la **Trasparenza** di ogni ora di buio, la media pesata sui minuti di buio, il
 verdetto **buona da 70, incerta da 40**, non adatta sotto. Le **ore di posa** sono la somma di
 Trasparenza / 100 per le ore di buio: «4,0 ore di posa su 9 di buio». Sotto, una tacca per ora di
-buio, piene quante le ore di posa: una proporzione, non un orario, e la riga lo dice. Le nuvole si
+buio, piene quante le ore di posa: una proporzione, non un orario (sul telefono la riga lo dice). Le nuvole si
 dicono nelle quattro classi okta con la media accanto: «Nuvole sparse, in media 8%» (WMO 2700,
 come il Meteo). Lo storico **non ha l'aerosol** (Open-Meteo archive): la Trasparenza resta quella
 delle nuvole e delle ore che bloccano, e accanto alle ore di posa c'e' «senza aerosol». Una notte
@@ -109,7 +109,8 @@ l'orizzonte» (ADR 0035; Marco, 19/11/2026).
 **Quando il cielo non si sa, si dice perche'.** *Meteo in arrivo*: una notte giovane dice il
 giorno in cui il meteo arriva (l'archivio e' definitivo dopo 5 giorni). *Senza meteo*: e' ora,
 ma il servizio non ha ancora risposto. *Non disponibile*: il sito non ha un fuso riconosciuto, e
-la carta porta a «Modifica sito». Nei criteri, *senza meteo* raccoglie le tre.
+la carta porta a «Modifica sito». In arrivo e senza meteo il titolo basta, nessuna riga sotto
+(tavola v124). Nei criteri, *senza meteo* raccoglie le tre.
 
 **La Luna di una notte passata la scrive chi scrive** (ADR 0047, che supera l'eccezione del
 23/9/2026): `night_moons`, una riga per notte con la versione della formula, scritta a fine
@@ -150,7 +151,7 @@ nome, "senza filtro" ultimo (`vocab/filters.DISPLAY_ORDER`). **Un colore per ban
 8/10/2026), sempre col nome accanto.
 
 **In fondo, cosa c'e' in tutto** (DECISIONI v65, 5.4): notti, oggetti, frame, ore e frame senza
-durata dell'archivio intero, e «Le copie calibrate non sono contate.»
+durata dell'archivio intero (le copie calibrate non si contano, la tavola v139 non lo scrive piu').
 
 **Fuori da ogni notte, tre voci con la loro risposta** (DECISIONI v65, 5.2; Marco, 6/11/2026):
 *da confermare* («aspettano una risposta») porta a Da confermare; *senza sito* («seleziona il sito:
@@ -182,7 +183,7 @@ nel fuso del sito, esiti, conteggi dei criteri -- e il layout non porta logica.
   ADR 0045 e 0049, [`misure.md`](misure.md)); a schermo con la finestra "Tutto della notte" (passo 33;
   stati e testi in `misure.md`, *I testi a schermo*).
 - **"Tutto della notte"** (↗, il Riepilogo in finestra): col modale, lo stesso per notte,
-  oggetto e libreria (passo 33). Fino ad allora il ↗ non c'e'.
+  oggetto e libreria (passo 33).
 - Restano fuori per scelta: **anteprime**, **note scritte a mano** e il **voto** della notte --
   una notte si giudica dalle sue ore, dal suo cielo e dalle sue misure, non da una stella su
   cinque.

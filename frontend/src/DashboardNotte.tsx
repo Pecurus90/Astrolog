@@ -700,13 +700,7 @@ export function DashboardNotte({
           </span>
           {rip && (
             <span className="al-dash__riga-31">
-              <Ripresa
-                tipo={rip.tipo}
-                testo={rip.testo}
-                forma="riga"
-                fondo="protagonista"
-                formato="telefono"
-              />
+              <Ripresa tipo={rip.tipo} testo={rip.testo} forma="riga" />
             </span>
           )}
           <span className="al-dash__testo-32">{testa.sub.split(" \u00b7 ")[0]}</span>
@@ -736,7 +730,7 @@ export function DashboardNotte({
         </span>
         {rip && (
           <span className="al-dash__riga-4">
-            <Ripresa tipo={rip.tipo} testo={rip.testo} forma="riga" fondo="protagonista" />
+            <Ripresa tipo={rip.tipo} testo={rip.testo} forma="riga" />
           </span>
         )}
         <span className="al-dash__blocco-2" title={testa.sub}>

@@ -61,3 +61,10 @@ frontend/src/GestiDelPezzo.tsx
 frontend/src/NuovoSetup.tsx
 frontend/src/SchedaDelPezzo.tsx
 frontend/src/componenti/Modulo.tsx
+# Notti, desktop: the phone (NottiTelefono) waits for step 48, like Striscia's phone and the
+# calendars' frame (CorniceCalendario) for the Moon, Progetti and Selezione pages.
+frontend/src/Notti.tsx
+frontend/src/NottiCarte.tsx
+frontend/src/componenti/BarraFiltri.tsx
+frontend/src/componenti/Filtri.tsx
+frontend/src/componenti/Ripresa.tsx

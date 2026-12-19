@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The six v76 bricks of the Nights page (Striscia, CalendarioNotti, Filtri, BarraFiltri, Ripresa,
+ * The six bricks of the Nights page (Striscia, CalendarioNotti, Filtri, BarraFiltri, Ripresa,
  * Luna): delivery classes, words from t(), roles and aria. Colour is not tested: jsdom has no cascade.
  */
 import { fireEvent, render, screen } from "@testing-library/react"
@@ -21,7 +21,7 @@ describe("Ripresa", () => {
   it("says the shooting in words, the sign hidden", () => {
     render(<Ripresa tipo="larga" testo="Tutta la notte banda larga" />)
     const ripresa = screen.getByRole("img")
-    expect(ripresa.className).toBe("al-c-ripresa__riga-1")
+    expect(ripresa.className).toBe("al-riga al-spazio-3 al-riducibile")
     expect(ripresa.getAttribute("aria-label")).toBe("Ripresa: Tutta la notte banda larga")
     expect(ripresa.querySelector('[aria-hidden="true"]')?.querySelectorAll("svg")).toHaveLength(1)
     expect(ripresa.querySelector(".al-c-ripresa__blocco-1")?.textContent).toBe(
@@ -31,9 +31,10 @@ describe("Ripresa", () => {
 
   it("mixed draws both signs, narrow only the narrow one", () => {
     const { container, rerender } = render(<Ripresa tipo="mista" testo="x" />)
-    expect(container.querySelectorAll("svg")).toHaveLength(2)
+    expect(container.querySelectorAll("svg.al-ripresa")).toHaveLength(2)
     rerender(<Ripresa tipo="stretta" testo="x" />)
     expect(container.querySelectorAll("svg rect")).toHaveLength(2)
+    expect(container.querySelector(".al-ripresa__contorno")).not.toBeNull()
   })
 })
 
@@ -76,26 +77,26 @@ describe("BarraFiltri", () => {
   it("colours by passband, an unknown one dashed, and says it all to who listens", () => {
     render(<BarraFiltri filtri={filtri} />)
     const barra = screen.getByRole("img")
-    expect(barra.className).toBe("al-c-barra-filtri__riga-2")
-    expect(barra.style.height).toBe("12px")
+    expect(barra.className).toBe("al-barra al-barra--spessa al-barra--a-pezzi")
+    expect(barra.closest(".foglio-nuovo")).not.toBeNull()
     expect(barra.getAttribute("aria-label")).toBe("Filtri: Ha 3nm 2 h 18, Boh senza durata")
-    const pezzi = barra.querySelectorAll(".al-c-barra-filtri__blocco-2")
-    expect(pezzi[0]?.classList.contains("as-filtro--ha")).toBe(true)
-    expect(pezzi[1]?.classList.contains("as-filtro--ignoto")).toBe(true)
-    expect((pezzi[0] as HTMLElement).style.flexGrow).toBe("8280")
-    expect(document.querySelector(".al-c-barra-filtri__centro-1")).toBeNull()
+    const pezzi = barra.querySelectorAll<HTMLElement>(".al-barra__pieno")
+    expect(pezzi[0]?.style.getPropertyValue("--barra-colore")).toBe("var(--filtro-ha)")
+    expect(pezzi[0]?.dataset["vuoto"]).toBe("false")
+    expect(pezzi[1]?.dataset["vuoto"]).toBe("true")
+    expect(pezzi[0]?.style.getPropertyValue("--barra-parte")).toBe("99.99%")
+    expect(document.querySelector(".al-legenda")).toBeNull()
   })
 
   it("with rows, a line per filter; animated, the growing bar", () => {
-    render(<BarraFiltri filtri={filtri} righe anima altezza={8} />)
+    render(<BarraFiltri filtri={filtri} righe anima testo="sotto" />)
     const barra = screen.getByRole("img")
-    expect(barra.className).toBe("al-c-barra-filtri__riga-1")
     expect(barra.dataset["an"]).toBe("barra")
-    expect(barra.style.height).toBe("8px")
-    const righe = document.querySelectorAll(".al-c-barra-filtri__centro-1")
+    const righe = document.querySelectorAll(".al-legenda__voce")
     expect(righe).toHaveLength(2)
     expect(righe[0]?.textContent).toBe("Ha 3nm70 frame2 h 18")
     expect(righe[1]?.textContent).toBe("Boh1 framesenza durata")
+    expect(screen.getByText("sotto")).toBeTruthy()
   })
 })
 
@@ -104,10 +105,11 @@ describe("Filtri", () => {
     const apri = vi.fn()
     render(<Filtri parte="bottone" attivi={2} aperto onApri={apri} formato="telefono" />)
     const bottone = screen.getByText(t("ui.filters.criteria")).closest("a") as HTMLElement
-    expect(bottone.className).toBe("al-c-filtri__riga-1")
+    expect(bottone.className).toBe("al-bottone al-bottone--tenue")
+    expect(bottone.closest(".foglio-nuovo")).not.toBeNull()
     expect(bottone.getAttribute("aria-expanded")).toBe("true")
-    expect(bottone.style.minHeight).toBe("44px")
-    expect(bottone.querySelector(".al-c-filtri__pillola-1")?.textContent).toBe("2")
+    expect(bottone.dataset["acceso"]).toBe("true")
+    expect(bottone.querySelector(".al-scelta__conto")?.textContent).toBe("2")
     expect(bottone.querySelector('[aria-hidden="true"]')?.textContent).toBe("\u25B4")
     fireEvent.click(bottone)
     expect(apri).toHaveBeenCalledOnce()
@@ -119,7 +121,7 @@ describe("Filtri", () => {
     expect(screen.queryByText("Togli i criteri")).toBeNull()
     rerender(<Filtri parte="togli" attivi={1} onTogli={togli} />)
     const link = screen.getByText("Togli i criteri")
-    expect(link.className).toBe("al-c-filtri__riga-3")
+    expect(link.className).toBe("al-bottone al-bottone--testo")
     fireEvent.click(link)
     expect(togli).toHaveBeenCalledOnce()
   })
@@ -144,30 +146,29 @@ describe("Filtri", () => {
     fireEvent.change(campo, { target: { value: "M 31" } })
     expect(cerca).toHaveBeenCalledWith("M 31")
     const gruppo = screen.getAllByRole("group", { name: "Anno" })[0] as HTMLElement
-    expect(gruppo.className).toBe("al-c-filtri__colonna-3")
+    expect(gruppo.className).toBe("al-colonna al-spazio-3 al-riducibile al-separato")
     expect(screen.getByText("2026").getAttribute("aria-pressed")).toBe("true")
     fireEvent.click(screen.getByText("Mostra 6 notti"))
     expect(mostra).toHaveBeenCalledOnce()
     expect(screen.getByText("Togli i criteri").className).toContain("al-bottone--testo")
-    expect(document.querySelector(".al-c-filtri__blocco-1")?.getAttribute("data-formato")).toBe(
-      "telefono",
-    )
+    const griglia = document.querySelector(".al-c-filtri__gruppi") as HTMLElement
+    expect(griglia.style.getPropertyValue("--filtri-colonne")).toBe("1")
   })
 
   it("on desktop there is no show button, and no field without a placeholder", () => {
     render(<Filtri gruppi={[]} mostra="Mostra 6 notti" colonne={3} />)
     expect(screen.queryByText("Mostra 6 notti")).toBeNull()
     expect(screen.queryByRole("textbox")).toBeNull()
-    const griglia = document.querySelector(".al-c-filtri__centro-1") as HTMLElement
-    expect(griglia.style.gridTemplateColumns).toBe("repeat(3, minmax(0px, 1fr))")
+    const griglia = document.querySelector(".al-c-filtri__gruppi") as HTMLElement
+    expect(griglia.style.getPropertyValue("--filtri-colonne")).toBe("3")
   })
 })
 
 describe("CalendarioNotti", () => {
   it("lays September 2026 from Tuesday, with the month as title and weekdays from t()", () => {
     render(<CalendarioNotti anno={2026} mese={8} />)
-    expect(screen.getByText("Settembre 2026").className).toBe("al-c-calendario-notti__testo-1")
-    const intestazioni = document.querySelectorAll(".al-c-calendario-notti__testo-6")
+    expect(screen.getByText("Settembre 2026").closest(".foglio-nuovo")).not.toBeNull()
+    const intestazioni = document.querySelectorAll(".al-calendario__settimana")
     expect([...intestazioni].map((d) => d.textContent)).toEqual([
       "lu",
       "ma",
@@ -177,10 +178,11 @@ describe("CalendarioNotti", () => {
       "sa",
       "do",
     ])
-    const celle = document.querySelectorAll(".al-c-calendario-notti__colonna-4")
+    const celle = document.querySelectorAll(".al-calendario__giorno")
     // 1 September 2026 is a Tuesday: one blank, then 30 days
     expect(celle).toHaveLength(31)
-    expect((celle[0] as HTMLElement).style.visibility).toBe("hidden")
+    expect(celle[0]?.classList).toContain("al-calendario__giorno--vuoto")
+    expect(celle[1]?.classList).toContain("al-calendario__giorno--spento")
     expect(celle[1]?.textContent).toBe("1")
   })
 
@@ -198,10 +200,10 @@ describe("CalendarioNotti", () => {
     )
     const sedici = screen.getByRole("button", { name: "16 settembre: non adatta" })
     expect(sedici.getAttribute("aria-pressed")).toBe("false")
-    expect(sedici.querySelector(".al-c-calendario-notti__blocco-2")?.textContent).toBe("\u2715?")
-    expect(sedici.style.background).toBe("var(--non-adatto-fondo)")
+    expect(sedici.querySelector(".al-calendario__segni")?.textContent).toBe("\u2715?")
+    expect(sedici.dataset["tinta"]).toBe("non-adatta")
     const ventiquattro = screen.getByRole("button", { pressed: true })
-    expect(ventiquattro.style.background).toBe("var(--scelta)")
+    expect(ventiquattro.dataset["tinta"]).toBe("scelta")
     fireEvent.click(ventiquattro)
     expect(scegli).toHaveBeenCalledOnce()
   })
@@ -209,9 +211,10 @@ describe("CalendarioNotti", () => {
   it("in the current month the grid stops at today's week, and today is said", () => {
     // 16 September 2026 is a Wednesday: the week ends on Sunday 20
     render(<CalendarioNotti anno={2026} mese={8} oggi={16} />)
-    const celle = document.querySelectorAll(".al-c-calendario-notti__colonna-4")
+    const celle = document.querySelectorAll(".al-calendario__giorno")
     expect(celle).toHaveLength(1 + 20)
-    expect((celle[17] as HTMLElement).style.visibility).toBe("hidden")
+    expect(celle[17]?.classList).toContain("al-calendario__giorno--vuoto")
+    expect(celle[16]?.classList).toContain("al-calendario__giorno--oggi")
     expect(screen.getByText("16 settembre, oggi").className).toBe("al-solo-voce")
   })
 
@@ -229,7 +232,7 @@ describe("CalendarioNotti", () => {
       />,
     )
     const indietro = screen.getByLabelText("Mese prima")
-    expect(indietro.style.width).toBe("44px")
+    expect(indietro.closest(".al-calendario--telefono")).not.toBeNull()
     fireEvent.click(indietro)
     expect(prima).toHaveBeenCalledOnce()
     const avanti = screen.getByLabelText("Mese dopo")
@@ -240,15 +243,15 @@ describe("CalendarioNotti", () => {
 
   it("the legend gives the four outcomes, and the big number when sent", () => {
     render(<CalendarioNotti anno={2026} mese={8} numero="31" numeroL="ore" conta="6 notti" />)
-    const legenda = document.querySelector(".al-c-calendario-notti__riga-3") as HTMLElement
+    const legenda = document.querySelector(".al-calendario__legenda") as HTMLElement
     expect([...legenda.children].map((v) => v.textContent)).toEqual([
       "\u2713buona",
       "!incerta",
       "\u2715non adatta",
       "?senza meteo",
     ])
-    expect(screen.getByText("31").className).toBe("al-c-calendario-notti__testo-3")
-    expect(screen.getByText("6 notti").className).toBe("al-c-calendario-notti__testo-5")
+    expect(screen.getByText("31").className).toBe("al-testo al-testo--numero")
+    expect(screen.getByText("6 notti").className).toBe("al-testo al-testo--piccolo al-testo--tenue")
   })
 })
 
@@ -281,33 +284,33 @@ describe("Striscia", () => {
     const scegli = vi.fn()
     render(<Striscia notti={notti.map((n) => ({ ...n, on: scegli }))} etichetta="Le notti" />)
     const lista = screen.getByRole("tablist", { name: "Le notti" })
-    expect(lista.className).toBe("al-c-striscia__blocco-2")
-    expect(lista.style.gridTemplateColumns).toBe("repeat(2, minmax(0px, 1fr))")
-    // v78: under 1000 px the sheet keeps 150 px tiles from --n and scrolls inside the card
+    expect(lista.classList).toContain("al-c-striscia__blocco-2")
+    expect(lista.closest(".foglio-nuovo")).not.toBeNull()
+    // v79: --n lets the sheet keep 176 px tiles, scrolling inside the card
     expect(lista.style.getPropertyValue("--n")).toBe("2")
+    expect(lista.dataset["scorre"]).toBe("false")
     expect(lista.querySelector(".al-c-striscia__testo-4")?.getAttribute("title")).toBe("Cima Ekar")
     const schede = screen.getAllByRole("tab")
-    expect(schede[0]?.className).toBe("al-c-striscia__colonna-1")
+    expect(schede[0]?.className).toBe("al-tessera al-c-striscia__casella")
     expect(schede[0]?.getAttribute("aria-selected")).toBe("false")
     expect(schede[1]?.getAttribute("aria-selected")).toBe("true")
-    expect(schede[1]?.style.boxShadow).toBe("inset 0 0 0 2px var(--accento)")
-    expect(schede[0]?.querySelector(".al-c-striscia__testo-1")?.textContent).toBe("mer 30")
-    expect(schede[0]?.querySelector(".al-c-striscia__testo-2")?.textContent).toBe("settembre")
+    expect(schede[1]?.classList).toContain("al-tessera--scelta")
+    expect(schede[0]?.querySelector(".al-testo--medio")?.textContent).toBe("mer 30")
+    expect(schede[0]?.querySelector(".al-testo--nota")?.textContent).toBe("settembre")
     expect(schede[0]?.querySelector(".al-pillola--piccola")?.textContent).toBe("\u2713 buona")
     expect(schede[1]?.querySelector(".al-pillola--mancante")?.textContent).toBe("? in arrivo")
     expect(screen.getByRole("img", { name: "Ripresa: Tutta la notte banda larga" })).toBeTruthy()
-    const celle = schede[0]?.querySelectorAll(".al-c-striscia__pillola-1") ?? []
-    expect((celle[0] as HTMLElement).style.background).toBe("var(--barretta-spenta)")
-    expect((celle[1] as HTMLElement).style.height).toBe("60%")
+    const celle = schede[0]?.querySelectorAll<HTMLElement>(".al-barrette__ora") ?? []
+    expect(celle[0]?.className).toBe("al-barrette__ora")
+    expect(celle[1]?.className).toBe("al-barrette__ora al-barrette__ora--buona")
+    expect(celle[1]?.style.getPropertyValue("--ora-altezza")).toBe("60%")
     fireEvent.click(schede[0] as HTMLElement)
     expect(scegli).toHaveBeenCalledOnce()
   })
 
   it("a trend night not chosen is dashed and bare", () => {
     render(<Striscia notti={[{ ...notti[0]!, tend: true }]} />)
-    const scheda = screen.getByRole("tab")
-    expect(scheda.style.backgroundColor).toBe("transparent")
-    expect(scheda.style.border).toBe("1.5px dashed var(--linea)")
+    expect(screen.getByRole("tab").classList).toContain("al-tessera--seconda")
     expect(screen.getByRole("tablist").getAttribute("aria-label")).toBe("le sette notti")
   })
 
@@ -320,7 +323,7 @@ describe("Striscia", () => {
     expect(scheda.className).toBe("al-c-striscia__colonna-3")
     expect(scheda.querySelector(".al-c-striscia__testo-6")?.textContent).toBe("set")
     expect(scheda.querySelector(".al-pillola--micro")).not.toBeNull()
-    expect(scheda.querySelector(".al-c-striscia__blocco-4 .al-c-ripresa__riga-1")).not.toBeNull()
+    expect(scheda.querySelector(".al-c-striscia__blocco-4 [role=img]")).not.toBeNull()
     expect(scheda.querySelector(".al-c-striscia__testo-7")?.textContent).toBe("9 h")
   })
 
@@ -328,8 +331,7 @@ describe("Striscia", () => {
     const molte = Array.from({ length: 9 }, (_, i) => ({ ...notti[0]!, day: `g ${i}` }))
     render(<Striscia notti={molte} />)
     const lista = screen.getByRole("tablist")
-    expect(lista.style.display).toBe("flex")
-    expect(lista.style.overflowX).toBe("auto")
-    expect((screen.getAllByRole("tab")[0] as HTMLElement).style.width).toBe("164px")
+    expect(lista.dataset["scorre"]).toBe("true")
+    expect(lista.style.getPropertyValue("--striscia-sotto")).toBe("var(--s-2)")
   })
 })

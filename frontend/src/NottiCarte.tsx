@@ -1,18 +1,19 @@
 /**
- * Le carte delle Notti (tavola v76, `Notti.dc.html` 35-57, 71-95, 122-154): la notte
- * protagonista, l'elenco a confronto, tutto l'archivio. Formattano e basta.
+ * Le carte delle Notti sul desktop (tavola v139, `Notti.dc.html` 35-95): la notte protagonista,
+ * l'elenco a confronto, tutto l'archivio. Formattano e basta.
  */
+import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
+import { nomeDelFiltro } from "./FiltriUsati"
 import { BarraFiltri } from "./componenti/BarraFiltri"
 import { Carta } from "./componenti/Carta"
-import { TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { Luna } from "./componenti/Luna"
 import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
-import type { Formato } from "./componenti/Tema"
+import { RigaElenco } from "./componenti/RigaElenco"
 import {
   type Chiave,
   maiuscola,
@@ -42,232 +43,24 @@ import {
   titoloDi,
 } from "./NottiDati"
 
-// SVG path of the map pin beside the site name
-const PIN =
-  "M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
-
-// a night's site with a pin and how it was known: from frames, home site or an answer
-function Sito({ notte, telefono }: { notte: Notte; telefono: boolean }) {
-  const misura = telefono ? 13 : 14
-  const fonte = fonteDelSito(notte)
-  return (
-    // v79: source out of the pill, beside it or below, wraps instead of cutting
-    <span className="al-notti__sito">
-      <span
-        className={telefono ? "al-notti__riga-27" : "al-notti__riga-5"}
-        title={`${notte.site} \u00B7 ${fonte}`}
-      >
-        <svg
-          width={misura}
-          height={misura}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d={PIN} />
-        </svg>
-        <span className="al-notti__sito-nome">{notte.site}</span>
-      </span>
-      <span className="al-notti__sito-fonte">{fonte}</span>
-    </span>
-  )
-}
-
-// one tick per dark hour, filled ones for exposure hours, in the outcome's ink (tavola:
-// `t.pills[e][1]`); a night with no weather has none
-function Tacche({
-  tutte,
-  piene,
-  esito,
-  telefono,
-}: {
-  tutte: number
-  piene: number
-  esito: number
-  telefono: boolean
-}) {
-  return (
-    <span className={telefono ? "al-notti__riga-31" : "al-notti__riga-9"} aria-hidden="true">
-      {Array.from({ length: tutte }, (_, i) => (
-        <span
-          key={i}
-          className="al-notti__pillola-1"
-          style={{
-            background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)",
-          }}
-        />
-      ))}
-    </span>
-  )
-}
-
 /** La notte protagonista: titolo, sito, ore, cielo, Luna, oggetti e filtri. */
 export function Protagonista({
   notte,
-  formato,
   sola,
-  onPrima,
-  onDopo,
   onApri,
 }: {
   notte: Notte
-  formato: Formato
   sola: boolean
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
   /** La freccia di Tutto della notte: la finestra col riepilogo. */
   onApri: () => void
 }) {
-  const tel = formato === "telefono"
-  const apri = (
-    <a
-      className="al-notti__tondo-1"
-      href="#"
-      onClick={gesto(onApri)}
-      aria-haspopup="dialog"
-      aria-label={t("window.night")}
-      title={t("window.night")}
-    >
-      {"\u2197"}
-    </a>
-  )
   const c = cielo(notte)
   const r = ripresa(notte)
   const l = luna(notte)
   const o = oggetti(notte)
   const num = numeri(notte)
-  const segno = segnoDi(c.esito)
-  const pillola = (
-    <Pillola
-      esito={c.esito === -1 ? "mancante" : c.esito}
-      testo={c.pillola}
-      segno={segno}
-      fondo="carta"
-      dimensione="piccola"
-    />
-  )
-  const modifica = c.modificaSito && (
-    <Link
-      to="/impostazioni/siti"
-      className={
-        tel
-          ? "al-bottone al-bottone--pieno al-bottone--blocco al-notti__testo-28"
-          : "al-bottone al-bottone--pieno al-bottone--piccolo"
-      }
-    >
-      {t("action.editSite")}
-    </Link>
-  )
-  const tacche = c.tacche && (
-    <>
-      <Tacche tutte={c.tacche.tutte} piene={c.tacche.piene} esito={c.esito} telefono={tel} />
-      <span className={tel ? "al-notti__testo-11" : "al-notti__testo-2"}>{t("nights.ticks")}</span>
-    </>
-  )
-  const elencoOggetti = (
-    <div className={tel ? "al-notti__colonna-17" : "al-notti__colonna-3"}>
-      <span className={tel ? "al-notti__testo-11" : "al-notti__testo-2"}>
-        {t("nights.objects")}
-      </span>
-      {o.primi.map((x) => (
-        <span key={x.nome} className={tel ? "al-notti__griglia-8" : "al-notti__griglia-4"}>
-          <b className={tel ? "al-notti__blocco-11" : "al-notti__blocco-3"}>{x.nome}</b>
-          <span className="al-notti__riga-11">
-            <span className="al-notti__pillola-2" data-an="barra" style={{ width: x.larghezza }} />
-          </span>
-          <span className={tel ? "al-notti__testo-29" : "al-notti__testo-7"}>{x.ore}</span>
-        </span>
-      ))}
-      {o.altri && (
-        <span className={tel ? "al-notti__testo-11" : "al-notti__testo-2"}>{o.altri}</span>
-      )}
-    </div>
-  )
-  const elencoFiltri = (
-    <div className={tel ? "al-notti__colonna-18" : "al-notti__colonna-3"}>
-      <span className={tel ? "al-notti__testo-11" : "al-notti__testo-2"}>
-        {t("nights.filters")}
-      </span>
-      <BarraFiltri filtri={filtri(notte)} anima righe formato={formato} />
-    </div>
-  )
-
-  if (tel) {
-    return (
-      <Carta
-        formato="telefono"
-        etichetta={t("nights.night")}
-        tono="protagonista"
-        ritardo={60}
-        padding="20px 16px"
-        gap={16}
-      >
-        <div className="al-notti__riga-26">
-          <span className="al-notti__colonna-7">
-            <b className="al-notti__testo-24">{titoloDi(notte)}</b>
-            <Sito notte={notte} telefono />
-          </span>
-          {!sola && (
-            <span className="al-notti__riga-28">
-              <a
-                className="al-notti__tondo-1"
-                href="#"
-                onClick={gesto(onPrima)}
-                aria-label={t("nights.prev")}
-                aria-disabled={onPrima ? undefined : "true"}
-                style={{ opacity: onPrima ? 1 : 0.35 }}
-              >
-                {"\u2039"}
-              </a>
-              <a
-                className="al-notti__tondo-1"
-                href="#"
-                onClick={gesto(onDopo)}
-                aria-label={t("nights.next")}
-                aria-disabled={onDopo ? undefined : "true"}
-                style={{ opacity: onDopo ? 1 : 0.35 }}
-              >
-                {"\u203A"}
-              </a>
-            </span>
-          )}
-          {apri}
-        </div>
-        <div className="al-notti__riga-29">
-          <span className="al-notti__testo-25" data-an="big">
-            {num.grande}
-          </span>
-          <span className="al-notti__colonna-15">
-            <span className="al-notti__testo-26">{num.parola}</span>
-            <span className="al-notti__testo-11">{num.sotto}</span>
-          </span>
-        </div>
-        <div className="al-notti__colonna-16">
-          <span className="al-notti__riga-30">
-            <span className="al-notti__testo-11">{t("nights.sky")}</span>
-            {pillola}
-          </span>
-          <b className="al-notti__testo-23">{c.titolo}</b>
-          <span className="al-notti__testo-27">{c.sotto}</span>
-          {r && <Ripresa tipo={r.tipo} testo={r.testo} />}
-          {tacche}
-          {modifica}
-          {l && (
-            <span className="al-notti__riga-32">
-              <Luna percento={l.pct} lato={l.lato} misura={34} titolo={l.titolo} testo={l.testo} />
-            </span>
-          )}
-        </div>
-        {elencoOggetti}
-        {elencoFiltri}
-      </Carta>
-    )
-  }
-
+  const fonte = fonteDelSito(notte)
+  const piene = c.tacche?.piene ?? 0
   return (
     <Carta
       formato="desktop"
@@ -275,47 +68,119 @@ export function Protagonista({
       tono="protagonista"
       colonne={sola ? 12 : 8}
       ritardo={0}
-      padding="28px"
-      gap={22}
+      padding="var(--s-7)"
+      gap="var(--s-6)"
     >
-      <div className="al-notti__riga-3">
-        <span className="al-notti__riga-4">
-          <b className="al-notti__testo-3">{titoloDi(notte)}</b>
-          <Sito notte={notte} telefono={false} />
+      <div className="al-riga al-tra al-spazio-5">
+        <span className="al-riga al-a-capo al-spazio-3 al-riducibile">
+          <b className="al-testo al-testo--titolo al-testo--forte">{titoloDi(notte)}</b>
+          {/* v79: the source out of the pill, beside it, wraps instead of cutting */}
+          <span className="al-notti__sito">
+            <Pillola
+              esito="base"
+              classe="al-notti__riga-5"
+              titolo={`${notte.site} \u00B7 ${fonte}`}
+            >
+              <Icona nome="posizione" />
+              <span className="al-notti__sito-nome al-puntini">{notte.site}</span>
+            </Pillola>
+            <span className="al-notti__sito-fonte al-testo al-testo--nota al-testo--tenue">
+              {fonte}
+            </span>
+          </span>
         </span>
-        {apri}
+        <a
+          className="al-bottone al-bottone--tenue al-bottone--icona"
+          href="#"
+          onClick={gesto(onApri)}
+          aria-haspopup="dialog"
+          aria-label={t("window.night")}
+          title={t("window.night")}
+        >
+          <Icona nome="su-destra" />
+        </a>
       </div>
-      <div className="al-notti__riga-6">
-        <span className="al-notti__testo-4" data-an="big">
+      <div className="al-riga al-riga--in-basso al-a-capo al-spazio-5">
+        <span className="al-testo al-testo--numero-enorme al-testo--di-fila" data-an="big">
           {num.grande}
         </span>
-        <span className="al-notti__colonna-1">
-          <span className="al-notti__testo-5">{num.parola}</span>
-          <span className="al-notti__testo-2">{num.sotto}</span>
+        <span className="al-comune__colonna-15">
+          <span className="al-testo al-testo--medio">{num.parola}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{num.sotto}</span>
         </span>
       </div>
-      <div className="al-notti__riga-7">
-        {pillola}
+      <div className="al-notti__riga-7 al-interno">
+        <Pillola
+          esito={c.esito === -1 ? "mancante" : c.esito}
+          testo={c.pillola}
+          segno={segnoDi(c.esito)}
+          fondo="carta"
+          dimensione="piccola"
+        />
         <span className="al-notti__colonna-2">
-          <b className="al-notti__testo-6">{c.titolo}</b>
-          <span className="al-notti__testo-2">{c.sotto}</span>
+          <b className="al-testo al-testo--testo al-testo--forte">{c.titolo}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{c.sotto}</span>
           {r && (
             <span className="al-notti__riga-8">
               <Ripresa tipo={r.tipo} testo={r.testo} />
             </span>
           )}
         </span>
-        {tacche && <span className="al-notti__barra-posa">{tacche}</span>}
-        {modifica}
+        {c.tacche && c.esito !== -1 && (
+          <span className="al-colonna al-spazio-2 al-riducibile">
+            <span className="al-barrette al-barrette--piena al-notti__barrette" aria-hidden="true">
+              {Array.from({ length: c.tacche.tutte }, (_, i) => (
+                <span
+                  key={i}
+                  className={
+                    i >= piene
+                      ? "al-barrette__ora al-barrette__ora--vuota"
+                      : c.esito === 0
+                        ? "al-barrette__ora al-barrette__ora--buona"
+                        : c.esito === 1
+                          ? "al-barrette__ora al-barrette__ora--incerta"
+                          : "al-barrette__ora al-barrette__ora--non-adatta"
+                  }
+                />
+              ))}
+            </span>
+          </span>
+        )}
+        {c.modificaSito && (
+          <Link to="/impostazioni/siti" className="al-bottone al-bottone--pieno">
+            {t("action.editSite")}
+          </Link>
+        )}
         {l && (
           <span className="al-notti__riga-10">
-            <Luna percento={l.pct} lato={l.lato} misura={30} titolo={l.titolo} testo={l.testo} />
+            <Luna percento={l.pct} lato={l.lato} misura={32} titolo={l.titolo} testo={l.testo} />
           </span>
         )}
       </div>
-      <div className="al-notti__griglia-3">
-        {elencoOggetti}
-        {elencoFiltri}
+      <div className="al-notti__griglia-3 al-separato">
+        <div className="al-conf__fin">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("nights.objects")}</span>
+          {o.primi.map((x) => (
+            <span key={x.nome} className="al-notti__griglia-4">
+              <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">
+                {x.nome}
+              </b>
+              <span className="al-barra al-barra--spessa">
+                <span
+                  className="al-barra__pieno"
+                  data-an="barra"
+                  style={{ "--barra-parte": x.larghezza } as CSSProperties}
+                />
+              </span>
+              <span className="al-notti__testo-7 al-testo al-testo--testo">{x.ore}</span>
+            </span>
+          ))}
+          {o.altri && <span className="al-testo al-testo--piccolo al-testo--tenue">{o.altri}</span>}
+        </div>
+        <div className="al-conf__fin">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("nights.filters")}</span>
+          <BarraFiltri filtri={filtri(notte)} anima righe />
+        </div>
       </div>
     </Carta>
   )
@@ -337,43 +202,44 @@ function Riga({
   const tempo = oreOSenzaDurata(notte.integration_s, notte.untimed)
   const [dow = "", giorno = ""] = giornoBreve(notte).split(" ")
   return (
-    <a
-      className="al-notti__griglia-6"
-      data-an="riga"
-      role="button"
-      href="#"
-      onClick={gesto(onScegli)}
-      aria-pressed={scelta ? "true" : "false"}
-      aria-label={t("nights.row", {
+    <RigaElenco
+      titolo={titoloDi(notte)}
+      classe="al-notti__griglia-6"
+      an="riga"
+      attiva={scelta}
+      etichetta={t("nights.row", {
         giorno: titoloDi(notte),
         sito: notte.site,
         ore: tempo,
         cielo: c.letto ? `${c.pillola}, ${c.letto}` : c.pillola,
       })}
-      style={{
-        background: scelta ? "var(--carta-2)" : "transparent",
-        boxShadow: `inset 0 0 0 2px ${scelta ? "var(--accento)" : "transparent"}`,
-      }}
+      onScegli={onScegli}
     >
-      <span className="al-notti__colonna-5">
-        <span className="al-notti__testo-10">{giorno}</span>
-        <span className="al-notti__testo-11">{dow}</span>
+      <span className="al-colonna al-spazio-1">
+        <span className="al-testo al-testo--titolo-grande">{giorno}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">{dow}</span>
       </span>
-      <span className="al-notti__colonna-6">
-        <b className="al-notti__blocco-5">{notte.site}</b>
-        <span className="al-notti__blocco-6">{oggettiInFila(notte)}</span>
-      </span>
-      <span className="al-notti__colonna-5">
-        <span className="al-notti__testo-12">{tempo}</span>
-        <span className="al-notti__testo-13">{t("unit.frames", { n: numero(notte.frames) })}</span>
-      </span>
-      <span className="al-notti__colonna-7">
-        <BarraFiltri filtri={filtri(notte)} altezza={8} />
-        <span className="al-notti__blocco-7">
-          {notte.filters.map((f) => f.name).join(" \u00B7 ")}
+      <span className="al-colonna al-spazio-1 al-riducibile">
+        <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{notte.site}</b>
+        <span className="al-testo al-testo--piccolo al-testo--tenue al-testo--una-riga">
+          {oggettiInFila(notte)}
         </span>
       </span>
-      <span className="al-notti__colonna-8">
+      <span className="al-colonna al-spazio-1">
+        <span className="al-testo al-testo--medio al-testo--di-fila">{tempo}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
+          {t("unit.frames", { n: numero(notte.frames) })}
+        </span>
+      </span>
+      <span className="al-notti__colonna-7">
+        <BarraFiltri
+          filtri={filtri(notte)}
+          testo={filtri(notte)
+            .map((f) => nomeDelFiltro(f.nome))
+            .join(" \u00B7 ")}
+        />
+      </span>
+      <span className="al-colonna al-colonna--a-sinistra al-spazio-2 al-riducibile">
         <Pillola
           esito={c.esito === -1 ? "mancante" : c.esito}
           testo={c.pillola}
@@ -381,14 +247,14 @@ function Riga({
           fondo={scelta ? "carta" : "carta2"}
           dimensione="minima"
         />
-        <span className="al-notti__testo-13">{c.corto}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{c.corto}</span>
         {r && <Ripresa tipo={r.tipo} testo={r.testo} />}
       </span>
-      <span className="al-notti__riga-17">
-        {l && <Luna percento={l.pct} lato={l.lato} misura={22} />}
+      <span className="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue">
+        {l && <Luna percento={l.pct} lato={l.lato} misura={24} />}
         {l ? `${numero(l.pct)}%` : ""}
       </span>
-    </a>
+    </RigaElenco>
   )
 }
 
@@ -416,17 +282,12 @@ export function AConfronto({
   notti: Notte[]
   mesi: Elenco["months"]
   colonne: number
-  sotto: string
+  /** The line beside the title: only with criteria on. */
+  sotto: string | null
   conta: string
   scelta: number | undefined
   onScegli: (id: number) => void
-  altre: {
-    testo: string
-    spento: boolean
-    occupato: boolean
-    errore: boolean
-    onAltre: () => void
-  } | null
+  altre: Altre
 }) {
   const perMese = new Map<string, Notte[]>()
   for (const n of notti) {
@@ -439,14 +300,17 @@ export function AConfronto({
       etichetta={t("nights.list")}
       colonne={colonne}
       ritardo={180}
-      padding="24px 20px 24px"
-      gap={14}
+      padding="var(--s-6) var(--s-6) var(--s-6)"
+      gap="var(--s-5)"
     >
       <div className="al-notti__riga-15">
-        <span className="al-notti__testo-1">{t("nights.list")}</span>
-        <span className="al-notti__testo-2">{sotto}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("nights.list")}</span>
+        {sotto && <span className="al-testo al-testo--piccolo al-testo--tenue">{sotto}</span>}
       </div>
-      <div className="al-notti__griglia-5" aria-hidden="true">
+      <div
+        className="al-notti__griglia-5 al-testo al-testo--nota al-testo--tenue"
+        aria-hidden="true"
+      >
         {COLONNE.map((k) => (
           <span key={k}>{k === "nights.list.sky" ? testaDelCielo(notti) : t(k)}</span>
         ))}
@@ -454,9 +318,11 @@ export function AConfronto({
       {[...perMese].map(([mese, righe]) => {
         const somma = mesi.find((m) => m.month === mese)
         return (
-          <div key={mese} className="al-notti__colonna-5">
-            <span className="al-notti__riga-16">
-              <b className="al-notti__testo-9">{meseMaiuscolo(mese)}</b>
+          <div key={mese} className="al-colonna al-spazio-1">
+            <span className="al-notti__riga-16 al-separato al-testo al-testo--piccolo al-testo--tenue">
+              <b className="al-testo al-testo--forte al-testo--pieno">
+                {maiuscola(meseEAnno(mese))}
+              </b>
               <span>
                 {somma ? sommaDelMese(somma.nights, somma.integration_s, somma.untimed) : ""}
               </span>
@@ -468,12 +334,29 @@ export function AConfronto({
         )
       })}
       {notti.length === 0 && (
-        <span className="al-notti__colonna-9">
-          <b className="al-notti__testo-14">{t("nights.list.empty")}</b>
-          <span className="al-notti__testo-2">{t("archive.nothing.why")}</span>
+        <span className="al-notti__colonna-9 al-separato al-separato--riga">
+          <b className="al-pannello__titolo">{t("nights.list.empty")}</b>
         </span>
       )}
-      <div className="al-notti__riga-18">
+      <Piede conta={conta} altre={altre} />
+    </Carta>
+  )
+}
+
+/** What *A confronto* asks to load more: words, state and the gesture. */
+type Altre = {
+  testo: string
+  spento: boolean
+  occupato: boolean
+  errore: boolean
+  onAltre: () => void
+} | null
+
+// the foot of the comparison: load more, how many shown, and a load that failed
+function Piede({ conta, altre }: { conta: string; altre: Altre }) {
+  return (
+    <>
+      <div className="al-notti__riga-18 al-separato">
         {altre && (
           <a
             href="#"
@@ -485,44 +368,37 @@ export function AConfronto({
             {altre.testo}
           </a>
         )}
-        <span className="al-notti__testo-16">{conta}</span>
+        <span className="al-notti__testo-16 al-testo al-testo--piccolo al-testo--tenue">
+          {conta}
+        </span>
       </div>
-      {altre?.errore && <Avviso tipo="riga" segno="!" titolo={t("nights.more.failed")} />}
-    </Carta>
+      {altre?.errore && (
+        <span className="al-riga al-spazio-3 al-testo al-testo--testo" role="alert">
+          <Pillola forma="segno" esito={2} segno="!" fondo="carta2" />
+          <span>{t("nights.more.failed")}</span>
+        </span>
+      )}
+    </>
   )
-}
-
-// "Month year" capitalised, from a YYYY-MM month
-function meseMaiuscolo(mese: string): string {
-  return maiuscola(meseEAnno(mese))
 }
 
 /** Frames outside every night for one reason (to review, no site, no date): count and link. */
 export interface VoceFuori {
   chiave: "review" | "site" | "date"
   n: number
-  a: string | null
+  a: string
 }
 
-// label and explanation of each kind of frames outside any night
-const FUORI: Record<VoceFuori["chiave"], { l: Chiave; sub: Chiave }> = {
+/** Label and explanation of each kind of frames outside any night. */
+export const FUORI: Record<VoceFuori["chiave"], { l: Chiave; sub: Chiave }> = {
   review: { l: "nights.out.review", sub: "nights.out.review.why" },
   site: { l: "nights.out.site", sub: "nights.out.site.why" },
   date: { l: "nights.out.date", sub: "nights.out.date.why" },
 }
 
-/** *Tutto l'archivio*: i totali e le voci fuori da ogni notte. */
-export function TuttoLArchivio({
-  tot,
-  fuori,
-  formato,
-}: {
-  tot: NonNullable<Elenco["totals"]>
-  fuori: VoceFuori[]
-  formato: Formato
-}) {
-  const tel = formato === "telefono"
-  const parti = [
+/** The archive's totals in a line: objects, frames, hours and frames without time. */
+export function partiDellArchivio(tot: NonNullable<Elenco["totals"]>): string {
+  return [
     t("unit.objects", { n: numero(tot.objects) }),
     t("unit.frames", { n: numero(tot.frames) }),
     // ore e minuti come ovunque, non le ore tonde della tavola (Marco, #141)
@@ -531,95 +407,69 @@ export function TuttoLArchivio({
       ? [t("unit.untimed.frames", { frame: t("unit.frames", { n: numero(tot.untimed) }) })]
       : []),
   ].join(" \u00B7 ")
-  const voci = fuori.map((f) => {
-    const testi = FUORI[f.chiave]
-    const dentro = (
-      <>
-        <span className="al-notti__fuori-voce">
-          <span className="al-notti__testo-18">{t(testi.l)}</span>
-          <span className="al-notti__testo-2">{t(testi.sub)}</span>
-        </span>
-        <b className="al-notti__testo-19">{numero(f.n)}</b>
-        {f.a && (
-          <span className="al-notti__tondo-1" aria-hidden="true">
-            {"\u2197"}
-          </span>
-        )}
-      </>
-    )
-    return f.a ? (
-      <Link
-        key={f.chiave}
-        className={tel ? "al-notti__riga-34" : "al-notti__riga-20"}
-        to={f.a}
-        aria-label={t("nights.out.label", {
-          n: numero(f.n),
-          voce: t(testi.l),
-          perche: t(testi.sub),
-        })}
-        style={{ display: "flex", alignItems: "center", gap: 10 }}
-      >
-        {dentro}
-      </Link>
-    ) : (
-      <span
-        key={f.chiave}
-        className={tel ? "al-notti__riga-34" : "al-notti__riga-20"}
-        style={{ display: "flex", alignItems: "center", gap: 10 }}
-      >
-        {dentro}
-      </span>
-    )
-  })
-  if (tel) {
-    return (
-      <Carta
-        formato="telefono"
-        etichetta={t("nights.archive")}
-        ritardo={180}
-        padding="20px"
-        gap={10}
-      >
-        <span className="al-notti__testo-11">{t("nights.archive.small")}</span>
-        <span className="al-notti__riga-33">
-          <span className="al-notti__testo-30">{numero(tot.nights)}</span>
-          <span className="al-notti__testo-26">{t("nights.archive.nights")}</span>
-        </span>
-        <span className="al-notti__testo-18">{parti}</span>
-        <span className="al-notti__testo-11">{t("nights.archive.copies")}</span>
-        {voci.length > 0 && (
-          <>
-            <span className="al-notti__testo-31">{t("nights.out")}</span>
-            {voci}
-          </>
-        )}
-      </Carta>
-    )
-  }
+}
+
+/** What a voice outside every night says to who listens: count, what and why. */
+export function voceDetta(f: VoceFuori): string {
+  const testi = FUORI[f.chiave]
+  return t("nights.out.label", { n: numero(f.n), voce: t(testi.l), perche: t(testi.sub) })
+}
+
+/** *Tutto l'archivio*: i totali e le voci fuori da ogni notte. */
+export function TuttoLArchivio({
+  tot,
+  fuori,
+}: {
+  tot: NonNullable<Elenco["totals"]>
+  fuori: VoceFuori[]
+}) {
+  const parti = partiDellArchivio(tot)
   return (
     <Carta
       formato="desktop"
       etichetta={t("nights.archive")}
       colonne={12}
       ritardo={240}
-      padding="22px 28px"
-      gap={24}
+      padding="var(--s-6) var(--s-7)"
+      gap="var(--s-6)"
       allinea="center"
       griglia="auto auto minmax(0,1fr)"
     >
-      <span className="al-notti__colonna-10">
-        <span className="al-notti__testo-2">{t("nights.archive.small")}</span>
-        <span className="al-notti__riga-19">
-          <span className="al-notti__testo-17">{numero(tot.nights)}</span>
-          <span className="al-notti__testo-5">{t("nights.archive.nights")}</span>
+      <span className="al-colonna al-spazio-2">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("nights.archive.small")}
+        </span>
+        <span className="al-riga al-riga--base al-spazio-3">
+          <span className="al-testo al-testo--numero-enorme">{numero(tot.nights)}</span>
+          <span className="al-testo al-testo--medio">{t("nights.archive.nights")}</span>
         </span>
       </span>
-      <span className="al-notti__blocco-8">{parti}</span>
-      <span className="al-notti__blocco-9">{t("nights.archive.copies")}</span>
-      {voci.length > 0 && (
-        <div className="al-notti__colonna-11">
-          <span className="al-notti__testo-2">{t("nights.out")}</span>
-          <div className="al-notti__griglia-7">{voci}</div>
+      <span className="al-notti__blocco-8 al-testo al-testo--testo">{parti}</span>
+      {fuori.length > 0 && (
+        <div className="al-notti__colonna-11 al-separato">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("nights.out")}</span>
+          <div className="al-comune__griglia-4">
+            {fuori.map((f) => {
+              const testi = FUORI[f.chiave]
+              return (
+                <Link
+                  key={f.chiave}
+                  className="al-notti__riga-20 al-interno al-riga al-spazio-3"
+                  to={f.a}
+                  aria-label={voceDetta(f)}
+                >
+                  <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
+                    <span className="al-testo al-testo--testo">{t(testi.l)}</span>
+                    <span className="al-testo al-testo--piccolo al-testo--tenue">
+                      {t(testi.sub)}
+                    </span>
+                  </span>
+                  <b className="al-testo al-testo--medio al-testo--forte">{numero(f.n)}</b>
+                  <Icona nome="su-destra" classe="al-fisso" />
+                </Link>
+              )
+            })}
+          </div>
         </div>
       )}
     </Carta>

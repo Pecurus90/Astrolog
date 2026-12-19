@@ -72,7 +72,7 @@ const SILENZIO = {
   esito: -1,
   pillola: "senza meteo",
   titolo: "Il meteo non è ancora arrivato",
-  sotto: "Il servizio del meteo non ha ancora risposto per questa notte.",
+  sotto: "",
   corto: "non ancora arrivato",
   striscia: "senza meteo",
   tacche: null,
@@ -108,13 +108,9 @@ describe("data e sito", () => {
   })
 
   it("il sito dice da dove viene", () => {
-    expect(fonteDelSito(NOTTE)).toBe("dalle coordinate nei frame")
-    expect(fonteDelSito({ ...NOTTE, site_from: "home" })).toBe(
-      "il sito predefinito, dalle Impostazioni",
-    )
-    expect(fonteDelSito({ ...NOTTE, site_from: "answer" })).toBe(
-      "dalla tua risposta in Da confermare",
-    )
+    expect(fonteDelSito(NOTTE)).toBe("dai frame")
+    expect(fonteDelSito({ ...NOTTE, site_from: "home" })).toBe("dalle Impostazioni")
+    expect(fonteDelSito({ ...NOTTE, site_from: "answer" })).toBe("da Da confermare")
   })
 })
 
@@ -137,7 +133,7 @@ describe("il cielo di una notte", () => {
       esito: -1,
       pillola: "meteo in arrivo",
       titolo: "Il meteo arriva il 5 ott 2026",
-      sotto: "L’archivio del meteo è definitivo dopo 5 giorni.",
+      sotto: "",
       corto: "arriva il 5 ott 2026",
       striscia: "in arrivo",
       tacche: null,
@@ -307,7 +303,7 @@ describe("gli oggetti", () => {
 describe("i filtri", () => {
   it("frame senza filtro diventano un pezzo solo, ignoto, col tempo della notte", () => {
     expect(filtri(NOTTE)).toEqual([
-      { banda: "UNKNOWN", nome: "Filtro non disponibile", frame: 3, secondi: 10800, peso: 1 },
+      { banda: "UNKNOWN", nome: "Filtro non indicato", frame: 3, secondi: 10800, peso: 1 },
     ])
     expect(filtri({ ...NOTTE, integration_s: 0, untimed: 3 })[0]?.secondi).toBeNull()
     expect(filtri({ ...NOTTE, integration_s: 0 })[0]?.secondi).toBe(0)
