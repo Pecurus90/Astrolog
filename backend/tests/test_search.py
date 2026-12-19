@@ -347,6 +347,9 @@ def test_a_project_is_found_by_its_name_or_its_object_with_its_hours(banco):
     assert per_oggetto["items"] == per_nome["items"]
     assert search.find(banco, "xyz", limit=5)["projects"] == {"items": [], "total": 0}
     assert search.find(banco, "", limit=5)["examples"]["project"] == "Andromeda profonda"
+    # without a given name the project is called by its object
+    banco.execute("UPDATE projects SET name = NULL")
+    assert search.find(banco, "m31", limit=5)["projects"]["items"][0]["title"] == "M 31"
 
 
 def test_an_object_says_its_catalog_slug_for_the_planner(banco):
