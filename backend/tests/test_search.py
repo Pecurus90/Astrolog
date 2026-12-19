@@ -332,12 +332,18 @@ def test_a_project_is_found_by_its_name_or_its_object_with_its_hours(banco):
 
     assert per_nome["total"] == 1
     trovato = per_nome["items"][0]
-    assert (trovato["title"], trovato["object_name"], trovato["group"]) == (
-        "Andromeda profonda",
-        "M 31",
-        "running",
-    )
-    assert trovato["goal_s"] is None and trovato["done_s"] >= 0
+    pid = banco.execute("SELECT id FROM projects").fetchone()[0]
+    # every field the row carries, as Progetti reads it: no goal, no frames yet
+    assert trovato == {
+        "title": "Andromeda profonda",
+        "id": pid,
+        "object_name": "M 31",
+        "common_name": "Andromeda Galaxy",
+        "group": "running",
+        "done_s": 0.0,
+        "goal_s": None,
+        "untimed": 0,
+    }
     assert per_oggetto["items"] == per_nome["items"]
     assert search.find(banco, "xyz", limit=5)["projects"] == {"items": [], "total": 0}
     assert search.find(banco, "", limit=5)["examples"]["project"] == "Andromeda profonda"
