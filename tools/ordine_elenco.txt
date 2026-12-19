@@ -7073,15 +7073,6 @@ stile	frontend/src/ProgettiScheda.tsx	{ minHeight: m.bh }
 stile	frontend/src/ProgettiScheda.tsx	{ position: "absolute", right: 0, top: tel ? "auto" : "calc(100% + 6px)", bottom: tel ? "calc(100% + 6px)" : "auto", zIndex: 6, minWidth: "220px", display: "flex", flexDirection: "column", padding: "6px", borderRadius: "20px", background: "var(--carta)", boxShadow: "0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--linea)", }
 stile	frontend/src/ProgettiScheda.tsx	{ position: "relative", display: "flex", gap: "8px", alignItems: "center", flexWrap: tel ? undefined : "wrap", }
 stile	frontend/src/ProgettiScheda.tsx	{ width: `${pct}%` }
-stile	frontend/src/Ricerca.tsx	L.pannello
-stile	frontend/src/Ricerca.tsx	fondo
-stile	frontend/src/Ricerca.tsx	nota.avviso ? { background: "var(--avviso)", color: "var(--avviso-testo)" } : { background: "var(--carta)", color: "var(--testo)" }
-stile	frontend/src/Ricerca.tsx	su ? { background: "var(--nav-su)", color: "var(--nav-su-testo)" } : { background: "var(--carta-2)", color: "var(--tenue)" }
-stile	frontend/src/Ricerca.tsx	{ color: "inherit", textDecoration: "none" }
-stile	frontend/src/Ricerca.tsx	{ fontSize: L.testo }
-stile	frontend/src/Ricerca.tsx	{ minHeight: L.riga, background: su ? "var(--carta-2)" : "transparent", cursor: "pointer" }
-stile	frontend/src/Ricerca.tsx	{ padding: L.campo }
-stile	frontend/src/Ricerca.tsx	{ padding: L.lista }
 stile	frontend/src/RiepilogoComune.tsx	{ alignItems: "center" }
 stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }
 stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", gap: 10, alignItems: "flex-start", minWidth: 0 }

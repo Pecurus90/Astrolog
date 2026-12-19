@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .models_counts import Counted
+from .models_projects import Group
 from .models_review import InstrumentKind
 
 
@@ -18,6 +19,23 @@ class FoundObject(Counted):
         description="The catalog's common name, when it is not already the name."
     )
     panels: int | None = Field(description="A mosaic's panels; null for an object.")
+    slug: str | None = Field(
+        description="The catalog slug, of the object or of the mosaic's target: the Planner opens"
+        " on it; null outside the catalog."
+    )
+
+
+class FoundProject(BaseModel):
+    """A project, found by its given name, its object's name or common name (Cerca v139)."""
+
+    id: int
+    title: str = Field(description="The name given in Modifica, else the object's name.")
+    object_name: str
+    common_name: str | None
+    group: Group
+    done_s: float = Field(description="Hours of frames that count, as Progetti shows them.")
+    goal_s: float | None = Field(description="The goal; null without one.")
+    untimed: int = Field(description="Frames that count without an exposure time.")
 
 
 class FoundNight(Counted):
@@ -87,16 +105,19 @@ class SearchExamples(BaseModel):
         description="The piece or filter with the most time; none counted yet, the first by name."
     )
     site: str | None = Field(description="The default site.")
+    project: str | None = Field(description="The first project of the Progetti page, its title.")
 
 
 class SearchResult(BaseModel):
-    """Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints."""
+    """Answer of `GET /search`: objects, nights, gear, sites and projects matching the text, and
+    hints."""
 
     objects: Found[FoundObject]
     nights: FoundNights
     gear: Found[FoundPiece]
     sites: Found[FoundSite]
+    projects: Found[FoundProject]
     archive_empty: bool = Field(
-        description="No frame read yet: the four groups stay empty until the first scan."
+        description="No frame read yet: the archive groups stay empty until the first scan."
     )
     examples: SearchExamples

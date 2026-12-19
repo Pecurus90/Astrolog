@@ -280,8 +280,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
             <span className="al-c-telaio__cerca-t">{t("search.open")}</span>
           </a>
           {aperto === "cerca" && (
-            // Cerca wears the old sheet until it moves, the next page (piano 44.3.2.5)
-            <Tema foglio="vecchio">
+            <Tema foglio="nuovo">
               <Ricerca onChiudi={comandi.chiudiCerca} />
             </Tema>
           )}

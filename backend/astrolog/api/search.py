@@ -17,8 +17,8 @@ def search_archive(
     limit: int = Query(5, ge=1, le=20),  # [T]
     conn: sqlite3.Connection = Depends(get_db),
 ) -> SearchResult:
-    """Objects, nights, gear and sites of the archive matching `q`, at most `limit` per kind, each
-    kind with its `total`.
+    """Objects, nights, gear, sites and projects of the archive matching `q`, at most `limit` per
+    kind, each kind with its `total`.
 
     - **Objects** by any name: their own, the catalog's designations, the common name; ordered as
       the Archive by hours.
@@ -26,6 +26,8 @@ def search_archive(
       both ways when both fit; day and month name; month name and year; Italian or English
       months) or by an object shot in them; newest first.
     - **Gear** and **sites** by name.
+    - **Projects** by their given name, their object's name or common name, in the order of
+      Progetti, with group and hours.
 
     A blank `q` finds nothing, not everything. Not paged: it is a menu of a few per kind, and
     `total` says how many more the page that shows them holds.

@@ -11,3 +11,4 @@ frontend/src/componenti/Icona.tsx
 frontend/src/componenti/RigaElenco.tsx
 frontend/src/componenti/Tema.tsx
 frontend/src/RicevutaScansione.tsx
+frontend/src/Ricerca.tsx

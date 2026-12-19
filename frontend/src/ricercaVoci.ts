@@ -1,5 +1,14 @@
 import type { components } from "./api/schema"
-import { type Chiave, dateLette, nessunaDurata, notte, numero, oreEMinuti, t } from "./i18n"
+import {
+  type Chiave,
+  dateLette,
+  nessunaDurata,
+  notte,
+  numero,
+  oreEMinuti,
+  oreOSenzaDurata,
+  t,
+} from "./i18n"
 import { SEZIONI } from "./Impostazioni"
 import { PAGINE } from "./pagine"
 
@@ -10,26 +19,31 @@ type Pezzo = components["schemas"]["FoundPiece"]
 // Why these nights matched: the dates read, the one object shot, or several objects.
 type Perche = components["schemas"]["NightsWhy"]
 
-/** Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra. */
+// A project the search found, with its group and hours as Progetti shows them.
+type Progetto = components["schemas"]["FoundProject"]
+
+/** Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra e porta
+ *  anche al Planner. */
 export type Voce = {
   a: string
   nome: string
   accanto: string | null
   dice: string
   oggetto?: { chiave: string; nome: string }
+  planner?: string
 }
 /** A group of results (objects, nights, gear, ...): title, icon, why, its first entries, total. */
 export type Gruppo = { titolo: Chiave; segno: string; perche: string; voci: Voce[]; totale: number }
 
-// [T] Cerca.dc.html:75 the group signs
+// [T] Cerca.dc.html:62 the group icons, names in the delivery's sprite
 export const SEGNI = {
-  oggetti: "M12 3l2.2 5.4 5.8.5-4.4 3.8 1.4 5.7L12 15.4l-5 3 1.4-5.7L4 8.9l5.8-.5z",
-  notti: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
-  attrezzatura: "M4 15l11-6.5 2.5 4.2-11 6.5zM10 16.5L8 21M11 16l3 5",
-  siti: "M12 21s6-5.6 6-10.2a6 6 0 0 0-12 0C6 15.4 12 21 12 21zM12 8.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z",
-  pagine: "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
-  impostazioni:
-    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1",
+  oggetti: "oggetto",
+  notti: "notte",
+  attrezzatura: "attrezzatura",
+  progetti: "progetti",
+  siti: "posizione",
+  pagine: "pagine",
+  impostazioni: "impostazioni",
 } as const
 
 // [T] Cerca.dc.html:121 five per group, then "5 di N"
@@ -37,11 +51,15 @@ const PER_GRUPPO = 5
 
 /** Le voci delle Impostazioni che si cercano (tavola, `IMPV`), solo dove l'app ha la sezione. */
 const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[] = [
+  { nome: "settings.general.name", sezione: "/impostazioni/generale" },
+  { nome: "theme.label", parole: "search.set.theme.w", sezione: "/impostazioni/generale" },
   { nome: "search.set.coords", sezione: "/impostazioni/siti" },
   { nome: "sky.label", parole: "search.set.bortle.w", sezione: "/impostazioni/siti" },
   { nome: "search.set.default", sezione: "/impostazioni/siti" },
+  { nome: "sites.horizon", sezione: "/impostazioni/siti" },
   { nome: "search.set.folders", parole: "search.set.folders.w", sezione: "/impostazioni/cartelle" },
   { nome: "frame.scan.group", sezione: "/impostazioni/scansioni" },
+  { nome: "settings.weather.opens", sezione: "/impostazioni/meteo" },
   {
     nome: "meteoblue.label",
     parole: "search.set.meteoblue.w",
@@ -100,7 +118,7 @@ function gruppo(
   return { titolo, segno, perche, voci: tutte.slice(0, PER_GRUPPO), totale }
 }
 
-/** I gruppi con voci, nell'ordine della tavola; Progetti arriva con la sua pagina. */
+/** I gruppi con voci, nell'ordine della tavola. */
 export function gruppiDi(trovati: Trovati | undefined, scritto: string): Gruppo[] {
   const pagine = PAGINE.filter((p) => prende(scritto, [t(p.chiave)])).map((p) => ({
     a: p.a,
@@ -124,9 +142,9 @@ export function gruppiDi(trovati: Trovati | undefined, scritto: string): Gruppo[
   return gruppi.filter((g) => g.voci.length > 0)
 }
 
-// search groups from the archive's answer: objects, nights, gear, sites
+// search groups from the archive's answer: objects, nights, gear, projects, sites
 function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
-  const { objects, nights, gear, sites } = trovati
+  const { objects, nights, gear, sites, projects } = trovati
   return [
     gruppo(
       "search.group.objects",
@@ -137,6 +155,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
         oggetto: { chiave: o.key, nome: o.name ?? o.key },
         nome: o.name ?? o.key,
         accanto: o.common_name,
+        ...(o.slug === null ? {} : { planner: `/planner?sel=${encodeURIComponent(o.slug)}` }),
         dice:
           o.panels === null
             ? quanto(o.frames, o.integration_s, o.untimed)
@@ -166,6 +185,17 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
         ...usoDi(p),
       })),
       gear.total,
+    ),
+    gruppo(
+      "search.group.projects",
+      SEGNI.progetti,
+      projects.items.map((p) => ({
+        a: `/progetti?p=${p.id}`,
+        nome: p.title,
+        accanto: p.title === p.object_name ? p.common_name : p.object_name,
+        dice: statoDelProgetto(p),
+      })),
+      projects.total,
     ),
     gruppo(
       "search.group.sites",
@@ -204,6 +234,15 @@ function quanto(frame: number, secondi: number, senza: number | null): string {
   if (nessunaDurata(secondi, senza ?? 0)) return t("unit.untimed.frames", { frame: n })
   const ore = t("search.timed", { frame: n, ore: oreEMinuti(secondi) })
   return senza ? t("unit.untimed.after", { testo: ore, n: numero(senza) }) : ore
+}
+
+/** Il gruppo del progetto, poi le ore fatte (come Progetti) su quelle dell'obiettivo
+ *  ("in corso - 14 h 20 di 20 h"); senza obiettivo, il gruppo solo. */
+function statoDelProgetto(p: Progetto): string {
+  const gruppo = t(`search.project.${p.group}`)
+  if (p.goal_s === null) return gruppo
+  const fatte = oreOSenzaDurata(p.done_s, p.untimed)
+  return t("search.project.goal", { gruppo, fatte, di: oreEMinuti(p.goal_s) })
 }
 
 /** Le ore di uno strumento, o perche' non ci sono: il perche' lo decide il backend. */

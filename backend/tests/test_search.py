@@ -11,6 +11,7 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.spine import archive, objects, search
 from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
+from night_bench import progetto
 
 
 def nomina(conn, object_id, *nomi):
@@ -309,14 +310,45 @@ def test_the_examples_come_from_your_own_archive(banco):
     trovato = search.find(banco, "", limit=5)
 
     assert trovato["archive_empty"] is False
-    assert trovato["examples"] == {"gear": "Ha 3nm", "site": "Casa"}
+    assert trovato["examples"] == {"gear": "Ha 3nm", "site": "Casa", "project": None}
 
 
 def test_without_gear_or_site_there_is_no_example(archivio):
-    assert search.find(archivio, "", limit=5)["examples"] == {"gear": None, "site": None}
+    assert search.find(archivio, "", limit=5)["examples"] == {
+        "gear": None,
+        "site": None,
+        "project": None,
+    }
 
 
-def test_the_route_answers_the_four_groups(db_path_col_catalogo):
+def test_a_project_is_found_by_its_name_or_its_object_with_its_hours(banco):
+    """Cerca v139, gruppo Progetti: un progetto si trova col nome dato in Modifica o con quello
+    del suo oggetto, e porta gruppo e ore come la pagina Progetti; il primo e' l'esempio."""
+    progetto(banco, "ottica|camera|400", (10.68, 41.27))
+    banco.execute("UPDATE projects SET name = 'Andromeda profonda'")
+
+    per_nome = search.find(banco, "profonda", limit=5)["projects"]
+    per_oggetto = search.find(banco, "m31", limit=5)["projects"]
+
+    assert per_nome["total"] == 1
+    trovato = per_nome["items"][0]
+    assert (trovato["title"], trovato["object_name"], trovato["group"]) == (
+        "Andromeda profonda",
+        "M 31",
+        "running",
+    )
+    assert trovato["goal_s"] is None and trovato["done_s"] >= 0
+    assert per_oggetto["items"] == per_nome["items"]
+    assert search.find(banco, "xyz", limit=5)["projects"] == {"items": [], "total": 0}
+    assert search.find(banco, "", limit=5)["examples"]["project"] == "Andromeda profonda"
+
+
+def test_an_object_says_its_catalog_slug_for_the_planner(banco):
+    """«Planner ↗» accanto all'oggetto (Cerca v139): il Planner si apre sulla sigla del catalogo."""
+    assert search.find(banco, "m31", limit=5)["objects"]["items"][0]["slug"] == "m-31"
+
+
+def test_the_route_answers_the_five_groups(db_path_col_catalogo):
     with TestClient(create_app(db_path_col_catalogo), base_url="http://localhost") as client:
         risposta = client.get("/api/v1/search", params={"q": "m31"})
         troppo = client.get("/api/v1/search", params={"q": "x" * 201})
@@ -328,6 +360,7 @@ def test_the_route_answers_the_four_groups(db_path_col_catalogo):
         "nights",
         "gear",
         "sites",
+        "projects",
         "archive_empty",
         "examples",
     }

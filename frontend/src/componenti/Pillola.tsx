@@ -17,9 +17,11 @@ export type Esito =
   | "neutra"
   | "avviso"
   | "spenta"
+  | "contorno"
 
 /** The pill's look, one per outcome family: the many spellings of Esito fold into these. */
-type Tono = "buona" | "incerta" | "non-adatta" | "mancante" | "neutra" | "avviso" | "spenta"
+type Tono =
+  "buona" | "incerta" | "non-adatta" | "mancante" | "neutra" | "avviso" | "spenta" | "contorno"
 
 // Tone of a pill for each way an outcome is written: index, Italian word, or state.
 const TONI: Record<Esito, Tono> = {
@@ -36,6 +38,7 @@ const TONI: Record<Esito, Tono> = {
   neutra: "neutra",
   avviso: "avviso",
   spenta: "spenta",
+  contorno: "contorno",
 }
 
 // Signs from the delivery's tema.js (SEGNI); neutral, warning and off carry only the given text.
@@ -72,6 +75,8 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
     tondo: "al-segno al-segno--avviso",
   },
   spenta: { segno: "", pillola: "al-pillola al-pillola--spenta", tondo: "al-segno" },
+  // [T] Pillola v139: a key to press, "Esc" or "Invio", drawn only by its outline
+  contorno: { segno: "", pillola: "al-pillola al-pillola--contorno", tondo: "al-segno" },
 }
 
 /** A pill's size, from medium down to the micro one inside dense rows. */

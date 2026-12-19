@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 178, tipi 402, regole 7097).
+Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 178, tipi 404, regole 7097).
 
 ## backend/astrolog/__main__.py
 
@@ -461,10 +461,11 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 - `FoundNights` classe: The nights the search found, with why: the dates read or the objects shot in them.
 - `FoundObject` classe: An Archive row: an object, or a confirmed mosaic (`panels`).
 - `FoundPiece` classe: A piece or a filter you own. Hours not counted yet (`counted` false) or that the files do not tell (`no_hours`) arrive null, never zero.
+- `FoundProject` classe: A project, found by its given name, its object's name or common name (Cerca v139).
 - `FoundSite` classe: A site the search found by name, with how many nights it has.
 - `NightsWhy` classe: Why these nights (Cerca v77): the dates read (`5/6` both ways), the one object shot (`object`, its Archive name), or several objects.
 - `SearchExamples` classe: The empty field's hints, from your own archive; null when there is none to show.
-- `SearchResult` classe: Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
+- `SearchResult` classe: Answer of `GET /search`: objects, nights, gear, sites and projects matching the text, and hints.
 
 ## backend/astrolog/api/models_selection.py
 
@@ -859,7 +860,7 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 
 ## backend/astrolog/api/search.py
 
-- `search_archive` funzione: Objects, nights, gear and sites of the archive matching `q`, at most `limit` per kind, each kind with its `total`.
+- `search_archive` funzione: Objects, nights, gear, sites and projects of the archive matching `q`, at most `limit` per kind, each kind with its `total`.
 
 ## backend/astrolog/api/selection.py
 
@@ -5263,19 +5264,21 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 - `_WHOLE_ARGS` costante: the `?` in `_WHOLE`
 - `_WRITTEN_BY_NAME` costante: The same nights, as `archive_rows.write` left them (ADR 0048).
 - `_day` funzione: `LIKE` pattern on `nights.night_date`, `_` where not written; `None` if no such day.
-- `_examples` funzione: The empty field's hints from your own archive: the most used piece, the default site.
+- `_examples` funzione: The empty field's hints from your own archive: the most used piece, the default site, the first of the Progetti rows.
 - `_gear` funzione: Most time first, then by name; a piece not yet counted goes last.
 - `_named` funzione: Objects and mosaics a name finds, one rule for both groups: a name whole, or the Planner's recogniser; its designation starts aside, as "M 3" is not M 31.
 - `_nights` funzione: By date when `q` reads as one, else by the objects shot; `why` says which (Cerca v77).
-- `_none` funzione: The empty answer: no objects, gear, sites or nights.
+- `_none` funzione: The empty answer: no objects, gear, sites, projects or nights.
 - `_objects` funzione: The Archive's rows of the named objects and mosaics, most time first; the catalog's common name beside the name.
+- `_project_item` funzione: A Progetti row as the search shows it: its title, object, group and hours.
+- `_projects` funzione: Of the Progetti rows, those whose given name, object or common name holds the text, folded as `FOLDED`, in the order of the Progetti page.
 - `_readings` funzione: (year, month, day) the text can mean. `5/6` means both, day/month and month/day: the search does not know where the user learned to write dates.
 - `_sites` funzione: Sites whose name matches, default first, with their nights; the first `limit` and total.
 - `_whole` funzione: `_WHOLE` on a column lowered and without spaces.
 - `_why` funzione: Why nights were found: by the dates read, by the one object found, or by objects.
 - `_year` funzione: A typed year as a number, two digits read as 20xx; None if not typed.
 - `date_readings` funzione: (year, month, day) of the real dates `q` writes, in the common forms; none if not a date.
-- `find` funzione: `{kind: {items, total}}`, at most `limit` per kind, plus `archive_empty` and `examples`. Blank `q`, or no frames, finds nothing of the archive (Cerca v77).
+- `find` funzione: `{kind: {items, total}}`, at most `limit` per kind, plus `archive_empty` and `examples`. Blank `q`, or no frames, finds nothing of the archive; Progetti rows read once (Cerca v139).
 - `night_dates` funzione: `LIKE` patterns of the dates `q` writes; none if it is not a date.
 
 ## backend/astrolog/spine/signature.py
@@ -7282,11 +7285,12 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 
 ## frontend/src/Ricerca.tsx
 
-- `AIUTO` costante: L'aiuto del campo vuoto: cosa si cerca, con un esempio; attrezzatura e sito dal tuo archivio.
-- `DESKTOP` costante: Cerca.dc.html:72-73 the two layouts, desktop window and phone page
+- `AIUTO` costante: L'aiuto del campo vuoto: cosa si cerca, con un esempio; attrezzatura, sito e progetto dal tuo archivio.
+- `ENTRA_DESK` costante: desktop window coming in
+- `ENTRA_TEL` costante: Cerca.dc.html:43-46 how the window comes in and goes out, phone page or desktop window
+- `ESCE_DESK` costante: desktop window going out
 - `MENU` costante: DOM id of the search results list, prefix of each result's id
-- `Ricerca` componente: Cerca (tavola `componenti/Cerca` v77; contratto in `docs/domini/navigazione.md`): sul desktop una finestra al centro sopra un velo, sul telefono una pagina intera con Annulla. - **L'indirizzo di una voce nasce qui**: la rotta dice chi e', le pagine stanno nel frontend. - **Il fuoco resta nel campo**: le frecce spostano `aria-activedescendant`. - **Chi chiude con Esc, Annulla o il velo ritrova il fuoco sul bottone; chi apre una voce no**.
-- `TELEFONO` costante: search panel layout on the phone: full page, sizes of field, list and rows
+- `Ricerca` componente: Cerca (tavola `componenti/Cerca` v139; contratto in `docs/domini/navigazione.md`): sul desktop una finestra al centro sopra un velo, sul telefono una pagina intera con Annulla. - **L'indirizzo di una voce nasce qui**: la rotta dice chi e', le pagine stanno nel frontend. - **Il fuoco resta nel campo**: le frecce spostano `aria-activedescendant`. - **Chi chiude con Esc, Annulla o il velo ritrova il fuoco sul bottone; chi apre una voce no**.
 - `muovi` funzione: Muove un elemento come la tavola (`an`): niente col movimento ridotto o senza `animate`.
 - `notaDi` funzione: La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente.
 
@@ -8081,8 +8085,10 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 
 ## frontend/src/componenti/RigaElenco.tsx
 
-- `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title and its info line. `a` leads to a page; without it the row is a gesture.
-- `attributi` funzione: The row's classes and state attributes, shared by the link and the gesture.
+- `Dentro` componente: What the row says: icon, title with its name, info line, the pill at the end.
+- `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title with the name beside it, its info line, a pill at the end. `a` leads to a page; without it the row is a gesture.
+- `Ruolo` tipo: The row's role: a menu entry, an option of a listbox (Cerca), or a plain link.
+- `attributi` funzione: The row's classes and state attributes, shared by the link and the gesture. An option says it is chosen with `aria-selected`, every other row with `aria-current` (board v119).
 
 ## frontend/src/componenti/Ripresa.tsx
 
@@ -8554,17 +8560,19 @@ Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 17
 - `PER_GRUPPO` costante: Cerca.dc.html:121 five per group, then "5 di N"
 - `Perche` tipo: Why these nights matched: the dates read, the one object shot, or several objects.
 - `Pezzo` tipo: A piece or filter you own found by the search; unknown hours arrive null, never zero.
-- `SEGNI` costante: Cerca.dc.html:75 the group signs
+- `Progetto` tipo: A project the search found, with its group and hours as Progetti shows them.
+- `SEGNI` costante: Cerca.dc.html:62 the group icons, names in the delivery's sprite
 - `Trovati` tipo: Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
-- `Voce` tipo: Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra.
+- `Voce` tipo: Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra e porta anche al Planner.
 - `contoDi` funzione: Quante voci il gruppo mostra su quante ne ha: "2 di 7", o il numero solo se le mostra tutte.
-- `gruppiDellArchivio` funzione: search groups from the archive's answer: objects, nights, gear, sites
-- `gruppiDi` funzione: I gruppi con voci, nell'ordine della tavola; Progetti arriva con la sua pagina.
+- `gruppiDellArchivio` funzione: search groups from the archive's answer: objects, nights, gear, projects, sites
+- `gruppiDi` funzione: I gruppi con voci, nell'ordine della tavola.
 - `gruppo` funzione: a search results group: title, icon, first rows up to the cap, and the total found
 - `percheDi` funzione: Perche' quelle notti: le date lette, l'oggetto ripreso, o piu' oggetti. Lo decide il backend.
 - `piega` funzione: Senza accenti, minuscolo, solo lettere, cifre e `/`: "NGC 7000" e "ngc7000" si equivalgono.
 - `prende` funzione: Come nella tavola (`prende`): il nome intero o una sua parola comincia col testo scritto. Pagine e voci delle Impostazioni si cercano qui perche' i loro nomi stanno solo nei testi.
 - `quanto` funzione: Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); "senza durata" se nessuno la dice. Con frame in parte senza durata, dopo le ore anche quanti.
+- `statoDelProgetto` funzione: Il gruppo del progetto, poi le ore fatte (come Progetti) su quelle dell'obiettivo ("in corso - 14 h 20 di 20 h"); senza obiettivo, il gruppo solo.
 - `usoDi` funzione: Le ore di uno strumento, o perche' non ci sono: il perche' lo decide il backend.
 
 ## frontend/src/riconoscitore.tsx

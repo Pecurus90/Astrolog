@@ -3909,6 +3909,7 @@ frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Layout.tsx TestaDe
 frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Layout.tsx Pastiglia: diversa perche' Pastiglia e' la pastiglia v139 del desktop, TestaTelefono scrive la sua v76 dentro la testa; i dati vengono a entrambe da usePastiglia
 frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Ricerca.tsx Ricerca: diversa perche' Ricerca e' Cerca, che TestaTelefono apre
 frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' PannelloStanotte e' il pannello che TestaTelefono apre sotto la testa
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' MenuDelModello e' la tendina del modello nel Meteo; TestaTelefono e' la testa del telefono coi comandi del telaio
 frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' PannelloDaConfermare e' il pannello del desktop; il telefono porta a Da confermare con un link
 frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/Layout.tsx Layout: diversa perche' Layout e' il telaio che monta CodaTelefono
 frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/TelaioTelefono.tsx Bolla: diversa perche' Bolla e' un pezzo di CodaTelefono
@@ -4023,3 +4024,97 @@ frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx RiquadroDellaScan
 frontend/src/Scansiona.tsx detto -> backend/astrolog/api/scan_history.py scan_unread: diversa perche' scan_unread elenca i file non letti, nessun testo del riquadro
 frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx statoDi: diversa perche' statoDi sceglie lo stato, detto scrive le parole di quello stato
 frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx letti: diversa perche' letti da' i due numeri, detto li mette nella riga
+backend/astrolog/api/models_search.py FoundObject -> backend/astrolog/api/models_archive.py ArchiveObject: diversa perche' riga di Cerca, pochi campi gia' pronti per la voce; l'altro e' la riga di un'altra pagina o rotta
+backend/astrolog/api/models_search.py FoundObject -> backend/astrolog/api/models_object_detail.py ObjectDetail: diversa perche' riga di Cerca, pochi campi gia' pronti per la voce; l'altro e' la riga di un'altra pagina o rotta
+backend/astrolog/api/models_search.py FoundObject -> frontend/src/ArchivioDati.ts Riga: diversa perche' riga di Cerca, pochi campi gia' pronti per la voce; l'altro e' la riga di un'altra pagina o rotta
+backend/astrolog/api/models_search.py FoundObject -> backend/astrolog/api/models_night_detail.py ObjectFacts: diversa perche' riga di Cerca, pochi campi gia' pronti per la voce; l'altro e' la riga di un'altra pagina o rotta
+backend/astrolog/api/models_search.py FoundObject -> backend/astrolog/api/models_archive.py ArchiveList: diversa perche' riga di Cerca, pochi campi gia' pronti per la voce; l'altro e' la riga di un'altra pagina o rotta
+backend/astrolog/api/models_search.py FoundProject -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' il progetto come lo mostra Cerca, cinque campi tolti dalla riga di Progetti; l'altro serve un'altra pagina
+backend/astrolog/api/models_search.py FoundProject -> backend/astrolog/api/models_planner.py NameRow: diversa perche' il progetto come lo mostra Cerca, cinque campi tolti dalla riga di Progetti; l'altro serve un'altra pagina
+backend/astrolog/api/models_search.py FoundProject -> backend/astrolog/api/models_planner.py FoundSetup: diversa perche' il progetto come lo mostra Cerca, cinque campi tolti dalla riga di Progetti; l'altro serve un'altra pagina
+backend/astrolog/api/models_search.py FoundProject -> backend/astrolog/spine/search.py _project_item: diversa perche' il progetto come lo mostra Cerca, cinque campi tolti dalla riga di Progetti; l'altro serve un'altra pagina
+backend/astrolog/api/models_search.py FoundProject -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' il progetto come lo mostra Cerca, cinque campi tolti dalla riga di Progetti; l'altro serve un'altra pagina
+backend/astrolog/api/models_search.py SearchExamples -> backend/astrolog/spine/search.py _examples: diversa perche' gli esempi dell'aiuto del campo vuoto; l'altro e' un'altra risposta o la funzione che la riempie
+backend/astrolog/api/models_search.py SearchExamples -> backend/astrolog/api/models_search.py SearchResult: diversa perche' gli esempi dell'aiuto del campo vuoto; l'altro e' un'altra risposta o la funzione che la riempie
+backend/astrolog/api/models_search.py SearchExamples -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' gli esempi dell'aiuto del campo vuoto; l'altro e' un'altra risposta o la funzione che la riempie
+backend/astrolog/api/models_search.py SearchExamples -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' gli esempi dell'aiuto del campo vuoto; l'altro e' un'altra risposta o la funzione che la riempie
+backend/astrolog/api/models_search.py SearchExamples -> backend/astrolog/api/models_archive.py ArchiveObject: diversa perche' gli esempi dell'aiuto del campo vuoto; l'altro e' un'altra risposta o la funzione che la riempie
+backend/astrolog/api/models_search.py SearchResult -> backend/astrolog/api/models_search.py FoundNights: diversa perche' la forma della risposta di /search; l'altro e' un suo gruppo o chi la scrive
+backend/astrolog/api/models_search.py SearchResult -> frontend/src/ricercaVoci.ts Trovati: diversa perche' la forma della risposta di /search; l'altro e' un suo gruppo o chi la scrive
+backend/astrolog/api/models_search.py SearchResult -> backend/astrolog/spine/search.py _none: diversa perche' la forma della risposta di /search; l'altro e' un suo gruppo o chi la scrive
+backend/astrolog/api/models_search.py SearchResult -> backend/astrolog/api/models_search.py FoundSite: diversa perche' la forma della risposta di /search; l'altro e' un suo gruppo o chi la scrive
+backend/astrolog/api/models_search.py SearchResult -> backend/astrolog/api/search.py search_archive: diversa perche' la forma della risposta di /search; l'altro e' un suo gruppo o chi la scrive
+backend/astrolog/spine/search.py _objects -> backend/astrolog/spine/identify_store.py object_by_slug: diversa perche' le righe dell'Archivio trovate per nome; l'altro cerca un oggetto solo per chiave o sigla
+backend/astrolog/spine/search.py _objects -> backend/astrolog/spine/objects.py by_key: diversa perche' le righe dell'Archivio trovate per nome; l'altro cerca un oggetto solo per chiave o sigla
+backend/astrolog/spine/search.py _project_item -> backend/astrolog/selection/read.py GroupRow: diversa perche' toglie dalla riga di Progetti i campi che Cerca mostra; l'altro e' un'altra riga o un titolo
+backend/astrolog/spine/search.py _project_item -> backend/astrolog/api/models_search.py FoundProject: diversa perche' toglie dalla riga di Progetti i campi che Cerca mostra; l'altro e' un'altra riga o un titolo
+backend/astrolog/spine/search.py _project_item -> backend/astrolog/spine/rig_card.py title_of: diversa perche' toglie dalla riga di Progetti i campi che Cerca mostra; l'altro e' un'altra riga o un titolo
+backend/astrolog/spine/search.py _project_item -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' toglie dalla riga di Progetti i campi che Cerca mostra; l'altro e' un'altra riga o un titolo
+backend/astrolog/spine/search.py _project_item -> frontend/src/api/planner.ts NameRow: diversa perche' toglie dalla riga di Progetti i campi che Cerca mostra; l'altro e' un'altra riga o un titolo
+backend/astrolog/spine/search.py _projects -> backend/astrolog/api/models_search.py FoundProject: diversa perche' filtra i progetti col testo piegato come FOLDED; l'altro piega il testo o cerca altre cose
+backend/astrolog/spine/search.py _projects -> backend/astrolog/spine/planner_search.py _texts: diversa perche' filtra i progetti col testo piegato come FOLDED; l'altro piega il testo o cerca altre cose
+backend/astrolog/spine/search.py _projects -> backend/astrolog/spine/search.py _objects: diversa perche' filtra i progetti col testo piegato come FOLDED; l'altro piega il testo o cerca altre cose
+backend/astrolog/spine/search.py _projects -> backend/astrolog/spine/archive.py plain: diversa perche' filtra i progetti col testo piegato come FOLDED; l'altro piega il testo o cerca altre cose
+backend/astrolog/spine/search.py _projects -> backend/astrolog/api/planner.py planner_search_name: diversa perche' filtra i progetti col testo piegato come FOLDED; l'altro piega il testo o cerca altre cose
+backend/astrolog/spine/search.py _examples -> backend/astrolog/api/models_search.py SearchExamples: diversa perche' sceglie gli esempi dell'aiuto dal tuo archivio; l'altro e' il modello o chi lo chiama
+backend/astrolog/spine/search.py _examples -> backend/astrolog/api/search.py search_archive: diversa perche' sceglie gli esempi dell'aiuto dal tuo archivio; l'altro e' il modello o chi lo chiama
+backend/astrolog/spine/search.py _examples -> backend/astrolog/api/models_search.py SearchResult: diversa perche' sceglie gli esempi dell'aiuto dal tuo archivio; l'altro e' il modello o chi lo chiama
+backend/astrolog/spine/search.py _examples -> backend/astrolog/spine/search.py find: diversa perche' sceglie gli esempi dell'aiuto dal tuo archivio; l'altro e' il modello o chi lo chiama
+backend/astrolog/spine/search.py _examples -> backend/astrolog/site_of.py sites: diversa perche' sceglie gli esempi dell'aiuto dal tuo archivio; l'altro e' il modello o chi lo chiama
+backend/astrolog/spine/search.py _none -> backend/astrolog/api/models_search.py SearchResult: diversa perche' la risposta vuota del campo vuoto; l'altro e' il modello o chi la usa
+backend/astrolog/spine/search.py _none -> frontend/src/ricercaVoci.ts gruppiDellArchivio: diversa perche' la risposta vuota del campo vuoto; l'altro e' il modello o chi la usa
+backend/astrolog/spine/search.py _none -> backend/astrolog/spine/search.py find: diversa perche' la risposta vuota del campo vuoto; l'altro e' il modello o chi la usa
+backend/astrolog/spine/search.py _none -> backend/astrolog/api/models_search.py FoundNights: diversa perche' la risposta vuota del campo vuoto; l'altro e' il modello o chi la usa
+backend/astrolog/spine/search.py _none -> backend/astrolog/api/search.py search_archive: diversa perche' la risposta vuota del campo vuoto; l'altro e' il modello o chi la usa
+backend/astrolog/spine/search.py find -> backend/astrolog/api/models_search.py SearchResult: diversa perche' mette insieme i gruppi di /search; l'altro e' il modello della risposta
+frontend/src/componenti/Pillola.tsx Esito -> frontend/src/componenti/esito.ts EsitoNotte: diversa perche' le grafie dell'esito che la Pillola accetta; l'altro e' un esito di dominio o chi lo calcola
+frontend/src/componenti/Pillola.tsx Esito -> frontend/src/componenti/Pillola.tsx Tono: diversa perche' le grafie dell'esito che la Pillola accetta; l'altro e' un esito di dominio o chi lo calcola
+frontend/src/componenti/Pillola.tsx Esito -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' le grafie dell'esito che la Pillola accetta; l'altro e' un esito di dominio o chi lo calcola
+frontend/src/componenti/Pillola.tsx Esito -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' le grafie dell'esito che la Pillola accetta; l'altro e' un esito di dominio o chi lo calcola
+frontend/src/componenti/Pillola.tsx Esito -> frontend/src/componenti/esito.ts Livello: diversa perche' le grafie dell'esito che la Pillola accetta; l'altro e' un esito di dominio o chi lo calcola
+frontend/src/componenti/Pillola.tsx Tono -> frontend/src/componenti/Pillola.tsx Esito: diversa perche' le vesti della Pillola, una per famiglia; l'altro e' un esito o una riga di un'altra pagina
+frontend/src/componenti/Pillola.tsx Tono -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' le vesti della Pillola, una per famiglia; l'altro e' un esito o una riga di un'altra pagina
+frontend/src/componenti/Pillola.tsx Tono -> frontend/src/SelezioneRiquadro.tsx Riga: diversa perche' le vesti della Pillola, una per famiglia; l'altro e' un esito o una riga di un'altra pagina
+frontend/src/componenti/Pillola.tsx Tono -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' le vesti della Pillola, una per famiglia; l'altro e' un esito o una riga di un'altra pagina
+frontend/src/componenti/Pillola.tsx Tono -> frontend/src/MisureSezioni.tsx nota: diversa perche' le vesti della Pillola, una per famiglia; l'altro e' un esito o una riga di un'altra pagina
+frontend/src/componenti/RigaElenco.tsx Ruolo -> frontend/src/componenti/RigaElenco.tsx attributi: diversa perche' il ruolo ARIA della riga d'elenco; l'altro e' un'altra forma o un altro componente
+frontend/src/componenti/RigaElenco.tsx Ruolo -> frontend/src/PlannerInquadraSetup.tsx Riquadro: diversa perche' il ruolo ARIA della riga d'elenco; l'altro e' un'altra forma o un altro componente
+frontend/src/componenti/RigaElenco.tsx Ruolo -> backend/astrolog/api/models_archive.py ArchiveOption: diversa perche' il ruolo ARIA della riga d'elenco; l'altro e' un'altra forma o un altro componente
+frontend/src/componenti/RigaElenco.tsx Ruolo -> frontend/src/TrenoOttico.tsx trenoDelSetup: diversa perche' il ruolo ARIA della riga d'elenco; l'altro e' un'altra forma o un altro componente
+frontend/src/componenti/RigaElenco.tsx Ruolo -> frontend/src/Menu.tsx Menu: diversa perche' il ruolo ARIA della riga d'elenco; l'altro e' un'altra forma o un altro componente
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/RigaElenco.tsx Ruolo: diversa perche' classi e stati ARIA della riga d'elenco; l'altro e' un'altra scelta o un altro riquadro
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/PillolaScelta.tsx Voce: diversa perche' classi e stati ARIA della riga d'elenco; l'altro e' un'altra scelta o un altro riquadro
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/PillolaScelta.tsx voce: diversa perche' classi e stati ARIA della riga d'elenco; l'altro e' un'altra scelta o un altro riquadro
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/PlannerInquadraSetup.tsx Riquadro: diversa perche' classi e stati ARIA della riga d'elenco; l'altro e' un'altra scelta o un altro riquadro
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/SelezioneRiquadro.tsx Riga: diversa perche' la riga d'elenco standard della consegna; l'altro e' una riga a colonne di Selezione
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/PlannerInquadraPagine.tsx AltroSulCielo: diversa perche' la finestra di Cerca; l'altro e' un riquadro del Planner
+frontend/src/Ricerca.tsx notaDi -> frontend/src/sito.tsx useCercaPosto: diversa perche' sceglie la riga in testa ai trovati; l'altro cerca un posto o disegna le fasi
+frontend/src/Ricerca.tsx notaDi -> frontend/src/Scansiona.tsx CatenaDelleFasi: diversa perche' sceglie la riga in testa ai trovati; l'altro cerca un posto o disegna le fasi
+frontend/src/ricercaVoci.ts Progetto -> frontend/src/ArchivioProgetto.tsx progetto: diversa perche' il tipo generato del progetto trovato; l'altro e' un progetto di un'altra pagina o rotta
+frontend/src/ricercaVoci.ts Progetto -> frontend/src/ProgettiDati.ts Riga: diversa perche' il tipo generato del progetto trovato; l'altro e' un progetto di un'altra pagina o rotta
+frontend/src/ricercaVoci.ts Progetto -> backend/astrolog/api/projects.py _detail: diversa perche' il tipo generato del progetto trovato; l'altro e' un progetto di un'altra pagina o rotta
+frontend/src/ricercaVoci.ts Progetto -> frontend/src/api/salvataggio.ts ProgettoNuovo: diversa perche' il tipo generato del progetto trovato; l'altro e' un progetto di un'altra pagina o rotta
+frontend/src/ricercaVoci.ts Progetto -> backend/astrolog/spine/search.py _project_item: diversa perche' il tipo generato del progetto trovato; l'altro e' un progetto di un'altra pagina o rotta
+frontend/src/ricercaVoci.ts Voce -> frontend/src/TuttoDellOggetto.tsx nomeDelPannello: diversa perche' la voce di Cerca gia' pronta, con l'indirizzo; l'altro e' una voce di un'altra pagina
+frontend/src/ricercaVoci.ts Voce -> frontend/src/ArchivioDati.ts nomeVoce: diversa perche' la voce di Cerca gia' pronta, con l'indirizzo; l'altro e' una voce di un'altra pagina
+frontend/src/ricercaVoci.ts Voce -> frontend/src/ProgettiNotti.tsx Voce: diversa perche' la voce di Cerca gia' pronta, con l'indirizzo; l'altro e' una voce di un'altra pagina
+frontend/src/ricercaVoci.ts Voce -> frontend/src/pagine.tsx precaricaPagina: diversa perche' la voce di Cerca gia' pronta, con l'indirizzo; l'altro e' una voce di un'altra pagina
+frontend/src/ricercaVoci.ts Voce -> frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte: diversa perche' la voce di Cerca gia' pronta, con l'indirizzo; l'altro e' una voce di un'altra pagina
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> frontend/src/ricercaVoci.ts Trovati: diversa perche' compone i gruppi di Cerca dalla risposta; l'altro e' la forma della risposta
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> backend/astrolog/api/models_search.py SearchResult: diversa perche' compone i gruppi di Cerca dalla risposta; l'altro e' la forma della risposta
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/ProgettiScheda.tsx AvanzamentoDi: diversa perche' la riga info del progetto in Cerca, gruppo e ore sull'obiettivo; l'altro e' l'anello o il dato di Progetti
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' la riga info del progetto in Cerca, gruppo e ore sull'obiettivo; l'altro e' l'anello o il dato di Progetti
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/ricercaVoci.ts Progetto: diversa perche' la riga info del progetto in Cerca, gruppo e ore sull'obiettivo; l'altro e' l'anello o il dato di Progetti
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/ProgettiDati.ts Gruppo: diversa perche' la riga info del progetto in Cerca, gruppo e ore sull'obiettivo; l'altro e' l'anello o il dato di Progetti
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/PlannerInquadraSetup.tsx frameDelSetup: diversa perche' la riga info del progetto in Cerca, gruppo e ore sull'obiettivo; l'altro e' l'anello o il dato di Progetti
+backend/astrolog/spine/search.py _projects -> backend/astrolog/spine/search.py _project_item: diversa perche' _projects sceglie i progetti che rispondono al testo, _project_item scrive la riga di uno
+frontend/src/componenti/RigaElenco.tsx Ruolo -> frontend/src/componenti/RigaElenco.tsx RigaElenco: diversa perche' Ruolo e' il tipo del ruolo della riga, RigaElenco la riga
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/componenti/RigaElenco.tsx Ruolo: diversa perche' Ruolo e' il tipo del ruolo della riga, RigaElenco la riga
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/RigaElenco.tsx Dentro: diversa perche' attributi da' classi e stato della riga, Dentro cio' che la riga scrive
+frontend/src/componenti/RigaElenco.tsx Dentro -> frontend/src/componenti/RigaElenco.tsx RigaElenco: diversa perche' Dentro e' il contenuto che RigaElenco mette nel link o nel gesto
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/componenti/RigaElenco.tsx Dentro: diversa perche' Dentro e' il contenuto che RigaElenco mette nel link o nel gesto
+frontend/src/componenti/RigaElenco.tsx Dentro -> frontend/src/ArchivioRighe.tsx ElencoArchivio: diversa perche' ElencoArchivio e' l'elenco dell'Archivio; Dentro il contenuto di una riga standard
+frontend/src/componenti/RigaElenco.tsx Dentro -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' RigaDesktop e' la riga di un progetto in Dashboard; Dentro il contenuto della riga standard
+frontend/src/componenti/RigaElenco.tsx Dentro -> frontend/src/ArchivioProgetto.tsx PillolaFinito: diversa perche' PillolaFinito e' una pillola dell'Archivio; Dentro il contenuto della riga standard
+frontend/src/componenti/RigaElenco.tsx Dentro -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' CartaSetup e' la carta di un setup; Dentro il contenuto della riga standard
+backend/astrolog/spine/search.py _projects -> frontend/src/pagine.tsx Progetti: diversa perche' filtra i progetti col testo di Cerca; l'altro e' la pagina Progetti montata nel router

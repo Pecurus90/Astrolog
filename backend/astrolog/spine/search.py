@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from ..db import derived_fresh
-from . import archive, counts, inventory, objects, planner_search
+from . import archive, counts, inventory, objects, planner_search, project_read
 from .declarations import MOSAIC_FIELD, EntityType
 
 # One group of the answer: `items`, `total`, and for the nights `why`.
@@ -118,6 +118,7 @@ def _objects(
                 "integration_s": r["integration_s"],
                 "untimed": r["untimed"],
                 "panels": r["panels"],
+                "slug": r["catalog_slug"],
             }
         )
     return items, total
@@ -284,24 +285,50 @@ def _sites(conn: sqlite3.Connection, pattern: str, limit: int) -> tuple[list[dic
     return rows[:limit], len(rows)
 
 
-def _examples(conn: sqlite3.Connection) -> dict[str, str | None]:
-    """The empty field's hints from your own archive: the most used piece, the default site."""
+def _project_item(row: dict[str, Any]) -> dict[str, Any]:
+    """A Progetti row as the search shows it: its title, object, group and hours."""
+    keep = ("id", "object_name", "common_name", "group", "done_s", "goal_s", "untimed")
+    return {"title": row["name"] or row["object_name"], **{k: row[k] for k in keep}}
+
+
+def _projects(rows: list[dict], q: str, limit: int) -> tuple[list[dict[str, Any]], int]:
+    """Of the Progetti rows, those whose given name, object or common name holds the text, folded
+    as `FOLDED`, in the order of the Progetti page."""
+    typed = archive.plain(q)
+    found = [
+        _project_item(r)
+        for r in rows
+        if any(typed in archive.plain(r[k]) for k in ("name", "object_name", "common_name"))
+    ]
+    return found[:limit], len(found)
+
+
+def _examples(conn: sqlite3.Connection, projects: list[dict]) -> dict[str, str | None]:
+    """The empty field's hints from your own archive: the most used piece, the default site,
+    the first of the Progetti rows."""
     gear, _ = _gear(conn, "%", 1)
     site = conn.execute("SELECT name FROM sites ORDER BY is_default DESC, id LIMIT 1").fetchone()
-    return {"gear": gear[0]["name"] if gear else None, "site": site[0] if site else None}
+    first = projects[:1]
+    return {
+        "gear": gear[0]["name"] if gear else None,
+        "site": site[0] if site else None,
+        "project": _project_item(first[0])["title"] if first else None,
+    }
 
 
 def _none() -> dict[str, Found]:
-    """The empty answer: no objects, gear, sites or nights."""
-    nothing: dict[str, Found] = {k: {"items": [], "total": 0} for k in ("objects", "gear", "sites")}
+    """The empty answer: no objects, gear, sites, projects or nights."""
+    kinds = ("objects", "gear", "sites", "projects")
+    nothing: dict[str, Found] = {k: {"items": [], "total": 0} for k in kinds}
     return {**nothing, "nights": {"items": [], "total": 0, "why": None}}
 
 
 def find(conn: sqlite3.Connection, q: str, limit: int) -> dict[str, Any]:
     """`{kind: {items, total}}`, at most `limit` per kind, plus `archive_empty` and `examples`.
-    Blank `q`, or no frames, finds nothing of the archive (Cerca v77)."""
+    Blank `q`, or no frames, finds nothing of the archive; Progetti rows read once (Cerca v139)."""
     empty = conn.execute("SELECT NOT EXISTS (SELECT 1 FROM frames)").fetchone()[0] == 1
-    head = {"archive_empty": empty, "examples": _examples(conn)}
+    projects = project_read.rows(conn)
+    head = {"archive_empty": empty, "examples": _examples(conn, projects)}
     pattern = archive.folded(q)
     if pattern is None or empty:
         return {**_none(), **head}
@@ -312,6 +339,7 @@ def find(conn: sqlite3.Connection, q: str, limit: int) -> dict[str, Any]:
             ("objects", _objects(conn, named, limit)),
             ("gear", _gear(conn, pattern, limit)),
             ("sites", _sites(conn, pattern, limit)),
+            ("projects", _projects(projects, q, limit)),
         )
     }
     found["nights"] = _nights(conn, q, limit, found["objects"], named)

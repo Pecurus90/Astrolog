@@ -18,15 +18,16 @@ const NIENTE = {
   nights: { items: [], total: 0, why: null },
   gear: { items: [], total: 0 },
   sites: { items: [], total: 0 },
+  projects: { items: [], total: 0 },
   archive_empty: false,
-  examples: { gear: "Askar 107PHQ", site: "Monte Lema" },
+  examples: { gear: "Askar 107PHQ", site: "Monte Lema", project: "Andromeda profonda" },
 }
 
 const TROVATI = {
   objects: {
     items: [
-      { key: "m-31", name: "M 31", common_name: "Andromeda Galaxy", frames: 10200, integration_s: 61200, untimed: 0, panels: null },
-      { key: "mosaic-7", name: "Velo intero", common_name: null, frames: 864, integration_s: 103680, untimed: 0, panels: 4 },
+      { key: "m-31", name: "M 31", common_name: "Andromeda Galaxy", frames: 10200, integration_s: 61200, untimed: 0, panels: null, slug: "m-31" },
+      { key: "mosaic-7", name: "Velo intero", common_name: null, frames: 864, integration_s: 103680, untimed: 0, panels: 4, slug: null },
     ],
     total: 2,
   },
@@ -47,8 +48,15 @@ const TROVATI = {
     total: 3,
   },
   sites: { items: [{ id: 2, name: "Casa", nights: 64 }], total: 1 },
+  projects: {
+    items: [
+      { id: 6, title: "IC 1396", object_name: "IC 1396", common_name: "Elephant's Trunk Nebula", group: "running", done_s: 51600, goal_s: 72000, untimed: 0 },
+      { id: 8, title: "Andromeda profonda", object_name: "M 31", common_name: null, group: "waiting", done_s: 0, goal_s: null, untimed: 0 },
+    ],
+    total: 2,
+  },
   archive_empty: false,
-  examples: { gear: "ZWO ASI2600MM Pro", site: "Casa" },
+  examples: { gear: "ZWO ASI2600MM Pro", site: "Casa", project: "IC 1396" },
 }
 
 function conRicerca(corpo: unknown, lavoro: unknown = FERMO) {
@@ -99,12 +107,77 @@ describe("Cerca, la finestra", () => {
     const aiuto = (await screen.findByText("Si cercano")).parentElement as HTMLElement
     await waitFor(() => expect(aiuto.textContent).toContain("Attrezzatura · Askar 107PHQ"))
     expect(aiuto.textContent).toContain("Siti · Monte Lema")
-    expect(aiuto.textContent).toContain("Oggetti · m31, NGC 224, Velo")
+    expect(aiuto.textContent).toContain("Oggetti · m31, NGC 224, Veil")
     // v79: each line on one line with the dots, all of it in the title
-    const righe = [...aiuto.querySelectorAll(".al-c-cerca__aiuto-t")].map((r) => r.getAttribute("title"))
+    const righe = [...aiuto.querySelectorAll("[title]")].map((r) => r.getAttribute("title"))
     expect(righe).toContain("Siti · Monte Lema")
-    // Progetti arriva con la sua pagina
-    expect(aiuto.textContent).not.toContain("Progetti")
+    // v139: Progetti col primo progetto della pagina Progetti, nell'ordine della tavola
+    expect(righe).toContain("Progetti · Andromeda profonda")
+    expect(righe.map((r) => r?.split(" · ")[0])).toEqual([
+      "Oggetti",
+      "Notti",
+      "Progetti",
+      "Attrezzatura",
+      "Siti",
+      "Impostazioni",
+      "Pagine",
+    ])
+  })
+
+  it("trova i progetti col loro gruppo e le ore sull'obiettivo, e li apre in Progetti", async () => {
+    conRicerca(TROVATI)
+    await cerca("m31")
+    const progetti = await screen.findByRole("group", { name: /^progetti, 2$/i })
+    // il nome dato in Modifica, accanto l'oggetto; senza obiettivo solo il gruppo
+    expect(within(progetti).getByRole("option", { name: /IC 1396.*Elephant's Trunk Nebula.*in corso · 14 h 20 di 20 h/ })).toBeTruthy()
+    const andromeda = within(progetti).getByRole("option", { name: /Andromeda profonda.*M 31/ })
+    expect(andromeda.querySelector(".al-riga-elenco__info")?.textContent).toBe("in attesa")
+    // l'ordine dei gruppi della tavola: attrezzatura, progetti, siti
+    const titoli = within(trovati()).getAllByRole("group").map((g) => g.getAttribute("aria-label")?.split(",")[0])
+    expect(titoli).toEqual(["oggetti", "notti", "attrezzatura", "progetti", "siti"])
+    fireEvent.click(andromeda)
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe("/progetti?p=8"))
+  })
+
+  it("accanto a un oggetto del catalogo «Planner ↗» apre il Planner su quell'oggetto", async () => {
+    conRicerca(TROVATI)
+    await cerca("m31")
+    // a listbox holds no links: hidden from the reader, out of the Tab, the name in the title
+    const planner = await screen.findByTitle("Apri M 31 nel Planner")
+    expect([planner.getAttribute("aria-hidden"), planner.getAttribute("tabindex")]).toEqual(["true", "-1"])
+    expect(planner.textContent).toBe("Planner ↗") // glifo-ok: freccia della tavola
+    // un mosaico fuori catalogo non ha la sigla su cui aprire il Planner
+    expect(screen.queryByTitle("Apri Velo intero nel Planner")).toBeNull()
+    // il giro del Tab non lo prende: sul desktop il fuoco resta sul campo
+    const campo = screen.getByRole("combobox", { name: CERCA })
+    campo.focus()
+    fireEvent.keyDown(campo, { key: "Tab" })
+    expect(document.activeElement).toBe(campo)
+    fireEvent.click(planner)
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe("/planner?sel=m-31"))
+    expect(screen.queryByRole("dialog", { name: "Cerca" })).toBeNull()
+  })
+
+  it("trova le voci di Generale, l'orizzonte e Meteo apre su, e le voci non sono fermate del Tab", async () => {
+    conRicerca(NIENTE)
+    await cerca("tema")
+    const imp = await screen.findByRole("group", { name: /impostazioni/i })
+    expect(within(imp).getByRole("option", { name: /^Tema.*Generale/ }).getAttribute("tabindex")).toBe("-1")
+    for (const [scritto, voce] of [["accento", /^Tema/], ["nome utente", /^Nome utente/], ["orizz", /^Orizzonte.*Siti/], ["meteo apre", /^Meteo apre su.*Meteo/]] as const) {
+      fireEvent.change(screen.getByRole("combobox", { name: CERCA }), { target: { value: scritto } })
+      expect(await screen.findByRole("option", { name: voce })).toBeTruthy()
+    }
+  })
+
+  it("sul desktop la testa dice Esc e la voce scelta Invio, come pillole a contorno", async () => {
+    conRicerca(TROVATI)
+    await cerca("m31")
+    const finestra = await screen.findByRole("dialog", { name: "Cerca" })
+    await within(finestra).findByRole("group", { name: /oggetti/i })
+    const pillole = [...finestra.querySelectorAll(".al-pillola--contorno")].map((p) => p.textContent)
+    expect(pillole).toEqual(["Esc", "Invio"])
+    const scelta = within(finestra).getByRole("option", { selected: true })
+    expect(scelta.querySelector(".al-riga-elenco__fine")?.getAttribute("aria-hidden")).toBe("true")
   })
 
   it("mostra i gruppi, ognuno con quante voci ha in tutto, e le notti dicono perche'", async () => {
@@ -170,9 +243,10 @@ describe("Cerca, la finestra", () => {
     await cerca("sito")
     const imp = await screen.findByRole("group", { name: /impostazioni/i })
     // the chosen row also carries the "Invio" badge
-    expect(within(imp).getAllByRole("option").map((o) => o.textContent?.replace("Invio", ""))).toEqual([
-      "Coordinate del sito · Siti",
-      "Sito predefinito · Siti",
+    const parti = (o: HTMLElement) => [...o.querySelectorAll(".al-riga-elenco__titoli > *")].map((s) => s.textContent).join("|")
+    expect(within(imp).getAllByRole("option").map(parti)).toEqual([
+      "Coordinate del sito|Siti",
+      "Sito predefinito|Siti",
     ])
   })
 
@@ -186,7 +260,7 @@ describe("Cerca, la finestra", () => {
   it("niente trovato lo dice, e dice cosa si cerca qui", async () => {
     conRicerca(NIENTE)
     await cerca("m 1033")
-    expect(await screen.findByText("Nessun risultato per \u00abm 1033\u00bb.")).toBeTruthy()
+    expect(await screen.findByText("Niente per \u00abm 1033\u00bb.")).toBeTruthy()
     expect(screen.getByText("Qui si cercano oggetti, notti, attrezzatura, siti e pagine.")).toBeTruthy()
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
   })
@@ -214,7 +288,7 @@ describe("Cerca, la finestra", () => {
     conRicerca(TROVATI, lavoro)
     await cerca("m31")
     expect(await screen.findByText("Scansione in corso, 19%: quello che non \u00e8 ancora stato letto non si trova.")).toBeTruthy()
-    expect(await screen.findByRole("option", { name: /M 31/ })).toBeTruthy()
+    expect(await screen.findByRole("option", { name: /^M 31/ })).toBeTruthy()
   })
 
   it("le frecce scelgono e Invio apre: un oggetto apre la sua finestra sulla pagina dove sei", async () => {
@@ -271,35 +345,35 @@ describe("Cerca, la finestra", () => {
   it("cambiato il testo, le voci di prima spariscono: Invio subito non apre la ricerca vecchia", async () => {
     conRicerca(TROVATI)
     const campo = await cerca("m31")
-    await screen.findByRole("option", { name: /M 31/ })
+    await screen.findByRole("option", { name: /^M 31/ })
     fireEvent.change(campo, { target: { value: "andromeda" } })
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
     expect(campo.getAttribute("aria-expanded")).toBe("false")
     fireEvent.keyDown(campo, { key: "Enter" })
     expect(window.location.pathname + window.location.search).not.toContain("key=m-31")
     // la ricerca resta aperta e lo dice: sta cercando il testo nuovo
-    expect(screen.getByText("Ricerca\u2026")).toBeTruthy()
-    expect(await screen.findByRole("option", { name: /M 31/ })).toBeTruthy()
+    expect(screen.getByText("Cerco\u2026")).toBeTruthy()
+    expect(await screen.findByRole("option", { name: /^M 31/ })).toBeTruthy()
   })
 
   it("riaperta dopo una chiusura non ripropone le voci della ricerca di prima", async () => {
     conRicerca(TROVATI)
     const campo = await cerca("m31")
-    await screen.findByRole("option", { name: /M 31/ })
+    await screen.findByRole("option", { name: /^M 31/ })
     fireEvent.keyDown(campo, { key: "Escape" })
     cambia({ ...conArchivio(voceArchivio([M31])), "/api/v1/search": { stato: 200, corpo: NIENTE } })
     fireEvent.click(await screen.findByRole("link", { name: CERCA }))
     const riaperto = await screen.findByRole("combobox", { name: CERCA })
     fireEvent.change(riaperto, { target: { value: "zzzqq" } })
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
-    expect(await screen.findByText("Nessun risultato per \u00abzzzqq\u00bb.")).toBeTruthy()
+    expect(await screen.findByText("Niente per \u00abzzzqq\u00bb.")).toBeTruthy()
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
   })
 
   it("Esc chiude e riporta il fuoco al bottone", async () => {
     conRicerca(TROVATI)
     const campo = await cerca("m31")
-    await screen.findByRole("option", { name: /M 31/ })
+    await screen.findByRole("option", { name: /^M 31/ })
     fireEvent.keyDown(campo, { key: "Escape" })
     const bottone = await screen.findByRole("link", { name: CERCA })
     await waitFor(() => expect(document.activeElement).toBe(bottone))
@@ -331,7 +405,7 @@ describe("Cerca, la finestra", () => {
   it("un tocco dentro la finestra non la chiude", async () => {
     conRicerca(NIENTE)
     await cerca("zzz")
-    fireEvent.mouseDown((await screen.findByText("Nessun risultato per \u00abzzz\u00bb.")).parentElement as HTMLElement)
+    fireEvent.mouseDown((await screen.findByText("Niente per \u00abzzz\u00bb.")).parentElement as HTMLElement)
     expect(screen.getByRole("dialog", { name: "Cerca" })).toBeTruthy()
   })
 
@@ -351,7 +425,7 @@ describe("Cerca, la finestra", () => {
   it("la finestra aperta non ha difetti di accessibilita'", async () => {
     conRicerca(TROVATI)
     await cerca("m31")
-    await screen.findByRole("option", { name: /M 31/ })
+    await screen.findByRole("option", { name: /^M 31/ })
     expect(await violazioni(screen.getByRole("dialog", { name: "Cerca" }))).toEqual([])
   })
 })

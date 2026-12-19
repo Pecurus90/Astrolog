@@ -1128,3 +1128,4 @@ il periodo: da un mese a un altro, tutto l'anno, nessun mese; un mese senza ore 
 con l'oggetto in Inquadratura le due carte prendono la riga intera - 44.3.2.8.2: CieloNotte tolto (Marco 15/12), non ci sono piu' carte sotto l'Inquadratura
 il periodo migliore: un mese, un tratto, tutto l'anno o nessuno - 44.3.2.8.2: periodo() di PlannerDati serviva solo a CieloNotte
 anche in testa alla frase; da e di restano come sono - 44.3.2.8.2: planner.year.one, l'unica chiave con «A {mese}» in testa, tolta con CieloNotte; rinominato "da e di restano come sono"
+test_the_route_answers_the_four_groups - 44.3.2.5 Cerca: rinominato test_the_route_answers_the_five_groups, coi progetti

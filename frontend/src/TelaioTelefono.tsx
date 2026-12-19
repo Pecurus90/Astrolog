@@ -321,7 +321,7 @@ export function TestaTelefono({ comandi }: { comandi: Comandi }) {
         </header>
       </Tema>
       {aperto === "cerca" && (
-        <Tema>
+        <Tema foglio="nuovo">
           <Ricerca onChiudi={comandi.chiudiCerca} />
         </Tema>
       )}

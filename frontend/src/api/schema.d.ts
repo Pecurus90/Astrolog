@@ -1630,8 +1630,8 @@ export interface paths {
         };
         /**
          * Search Archive
-         * @description Objects, nights, gear and sites of the archive matching `q`, at most `limit` per kind, each
-         *     kind with its `total`.
+         * @description Objects, nights, gear, sites and projects of the archive matching `q`, at most `limit` per
+         *     kind, each kind with its `total`.
          *
          *     - **Objects** by any name: their own, the catalog's designations, the common name; ordered as
          *       the Archive by hours.
@@ -1639,6 +1639,8 @@ export interface paths {
          *       both ways when both fit; day and month name; month name and year; Italian or English
          *       months) or by an object shot in them; newest first.
          *     - **Gear** and **sites** by name.
+         *     - **Projects** by their given name, their object's name or common name, in the order of
+         *       Progetti, with group and hours.
          *
          *     A blank `q` finds nothing, not everything. Not paged: it is a menu of a few per kind, and
          *     `total` says how many more the page that shows them holds.
@@ -4507,6 +4509,11 @@ export interface components {
              * @description A mosaic's panels; null for an object.
              */
             panels: number | null;
+            /**
+             * Slug
+             * @description The catalog slug, of the object or of the mosaic's target: the Planner opens on it; null outside the catalog.
+             */
+            slug: string | null;
         };
         /**
          * FoundPiece
@@ -4530,6 +4537,43 @@ export interface components {
             untimed: number | null;
             /** No Hours */
             no_hours: ("files_silent" | "no_rig") | null;
+        };
+        /**
+         * FoundProject
+         * @description A project, found by its given name, its object's name or common name (Cerca v139).
+         */
+        FoundProject: {
+            /** Id */
+            id: number;
+            /**
+             * Title
+             * @description The name given in Modifica, else the object's name.
+             */
+            title: string;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "running" | "waiting" | "stalled" | "finished";
+            /**
+             * Done S
+             * @description Hours of frames that count, as Progetti shows them.
+             */
+            done_s: number;
+            /**
+             * Goal S
+             * @description The goal; null without one.
+             */
+            goal_s: number | null;
+            /**
+             * Untimed
+             * @description Frames that count without an exposure time.
+             */
+            untimed: number;
         };
         /**
          * FoundSetup
@@ -4594,6 +4638,16 @@ export interface components {
         Found_FoundPiece_: {
             /** Items */
             items: components["schemas"]["FoundPiece"][];
+            /**
+             * Total
+             * @description How many in all: `items` are the first few.
+             */
+            total: number;
+        };
+        /** Found[FoundProject] */
+        Found_FoundProject_: {
+            /** Items */
+            items: components["schemas"]["FoundProject"][];
             /**
              * Total
              * @description How many in all: `items` are the first few.
@@ -9608,19 +9662,26 @@ export interface components {
              * @description The default site.
              */
             site: string | null;
+            /**
+             * Project
+             * @description The first project of the Progetti page, its title.
+             */
+            project: string | null;
         };
         /**
          * SearchResult
-         * @description Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
+         * @description Answer of `GET /search`: objects, nights, gear, sites and projects matching the text, and
+         *     hints.
          */
         SearchResult: {
             objects: components["schemas"]["Found_FoundObject_"];
             nights: components["schemas"]["FoundNights"];
             gear: components["schemas"]["Found_FoundPiece_"];
             sites: components["schemas"]["Found_FoundSite_"];
+            projects: components["schemas"]["Found_FoundProject_"];
             /**
              * Archive Empty
-             * @description No frame read yet: the four groups stay empty until the first scan.
+             * @description No frame read yet: the archive groups stay empty until the first scan.
              */
             archive_empty: boolean;
             examples: components["schemas"]["SearchExamples"];

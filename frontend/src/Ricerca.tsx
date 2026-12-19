@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
 import {
-  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   useEffect,
@@ -8,44 +7,34 @@ import {
   useRef,
   useState,
 } from "react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 
 import { useApriOggetto } from "./apriOggetto"
 import { api } from "./api/client"
 import { ATTESA_DELLA_PAROLA_MS } from "./api/rilettura"
 import { useFormato } from "./componenti/formato"
-import { IconaATratto } from "./componenti/IconaATratto"
+import { Icona } from "./componenti/Icona"
 import type { RigaDelModulo } from "./componenti/Modulo"
-import { useTema } from "./componenti/Tema"
+import { Pillola } from "./componenti/Pillola"
+import { RigaElenco } from "./componenti/RigaElenco"
 import { type Chiave, numero, t } from "./i18n"
 import { type Voce, SEGNI, contoDi, gruppiDi } from "./ricercaVoci"
 import { percentualeDi, statoDi, useStato } from "./Scansiona"
-import { LENTE } from "./TelaioComune"
 
 // DOM id of the search results list, prefix of each result's id
 const MENU = "cerca-lista"
 
-// [T] Cerca.dc.html:72-73 the two layouts, desktop window and phone page
-const DESKTOP = {
-  pannello: { maxWidth: 640, maxHeight: "72vh", background: "var(--carta)", borderRadius: 28, boxShadow: "0 24px 64px rgba(0,0,0,.35)" },
-  campo: "12px 20px",
-  lista: "14px 8px 10px",
-  testo: 18,
-  riga: 52,
-}
-// search panel layout on the phone: full page, sizes of field, list and rows
-const TELEFONO = {
-  pannello: { maxWidth: "none", minHeight: "100%", background: "var(--telaio)", borderRadius: 0 },
-  campo: "10px 16px",
-  lista: "12px 8px",
-  testo: 17,
-  riga: 56,
-}
-
-/** L'aiuto del campo vuoto: cosa si cerca, con un esempio; attrezzatura e sito dal tuo archivio. */
-const AIUTO: readonly { nome: Chiave; esempio?: Chiave; segno: string; dato?: "gear" | "site" }[] = [
+/** L'aiuto del campo vuoto: cosa si cerca, con un esempio; attrezzatura, sito e progetto dal tuo
+ *  archivio. */
+const AIUTO: readonly {
+  nome: Chiave
+  esempio?: Chiave
+  segno: string
+  dato?: "gear" | "site" | "project"
+}[] = [
   { nome: "search.help.objects", esempio: "search.help.objects.e", segno: SEGNI.oggetti },
   { nome: "search.help.nights", esempio: "search.help.nights.e", segno: SEGNI.notti },
+  { nome: "search.help.projects", segno: SEGNI.progetti, dato: "project" },
   { nome: "search.help.gear", segno: SEGNI.attrezzatura, dato: "gear" },
   { nome: "search.help.sites", segno: SEGNI.siti, dato: "site" },
   { nome: "search.help.settings", esempio: "search.help.settings.e", segno: SEGNI.impostazioni },
@@ -58,8 +47,15 @@ function muovi(el: Element | null | undefined, kf: Keyframe[], o: KeyframeAnimat
   return el.animate(kf, { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards", ...o })
 }
 
+// [T] Cerca.dc.html:43-46 how the window comes in and goes out, phone page or desktop window
+const ENTRA_TEL = "translateY(var(--s-6))"
+// desktop window coming in
+const ENTRA_DESK = "translateY(calc(-1 * var(--s-3))) scale(.98)"
+// desktop window going out
+const ESCE_DESK = "translateY(calc(-1 * var(--z-6))) scale(.98)"
+
 /**
- * Cerca (tavola `componenti/Cerca` v77; contratto in `docs/domini/navigazione.md`): sul desktop
+ * Cerca (tavola `componenti/Cerca` v139; contratto in `docs/domini/navigazione.md`): sul desktop
  * una finestra al centro sopra un velo, sul telefono una pagina intera con Annulla.
  *
  * - **L'indirizzo di una voce nasce qui**: la rotta dice chi e', le pagine stanno nel frontend.
@@ -70,8 +66,6 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   const vai = useNavigate()
   const apriOggetto = useApriOggetto()
   const tel = useFormato() === "telefono"
-  const scuro = useTema().modo === "scuro"
-  const L = tel ? TELEFONO : DESKTOP
   const [testo, setTesto] = useState("")
   const [chiesto, setChiesto] = useState("")
   const [scelta, setScelta] = useState(0)
@@ -99,17 +93,17 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
 
   useLayoutEffect(() => {
     campo.current?.focus({ preventScroll: true })
-    if (tel) muovi(pannello.current, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 280 })
+    if (tel) muovi(pannello.current, [{ opacity: 0, transform: ENTRA_TEL }, { opacity: 1, transform: "none" }], { duration: 280 })
     else {
       muovi(velo.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 })
-      muovi(pannello.current, [{ opacity: 0, transform: "translateY(-8px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 240 })
+      muovi(pannello.current, [{ opacity: 0, transform: ENTRA_DESK }, { opacity: 1, transform: "none" }], { duration: 240 })
     }
   }, [tel])
 
   function chiudi(riportaIlFuoco: boolean) {
     if (esce.current) return
     esce.current = true
-    const via = tel ? "translateY(24px)" : "translateY(-6px) scale(.98)"
+    const via = tel ? ENTRA_TEL : ESCE_DESK
     const a = muovi(pannello.current, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: via }], { duration: 160, easing: "ease-in", fill: "forwards" })
     if (!a) return onChiudi(riportaIlFuoco)
     if (!tel) muovi(velo.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" })
@@ -135,7 +129,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
 
   useEffect(() => {
     pannello.current?.querySelectorAll("[data-an=riga]").forEach((e, i) => {
-      muovi(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, delay: Math.min(i, 10) * 25 })
+      muovi(e, [{ opacity: 0, transform: "translateY(var(--z-6))" }, { opacity: 1, transform: "none" }], { duration: 220, delay: Math.min(i, 10) * 25 })
     })
   }, [chiesto, ferma])
 
@@ -158,10 +152,10 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
       if (voce) apri(voce)
     }
   }
-  // finestra modale: Tab gira fra cio' che sta dentro
+  // finestra modale: Tab gira fra cio' che sta dentro; voci e Planner no (tabindex -1)
   function giro(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key !== "Tab") return
-    const dentro = [...e.currentTarget.querySelectorAll<HTMLElement>("input, a[href], button")]
+    const dentro = [...e.currentTarget.querySelectorAll<HTMLElement>("input, a[href]:not([tabindex='-1']), button")]
     const qui = dentro.indexOf(document.activeElement as HTMLElement)
     e.preventDefault()
     dentro[(qui + (e.shiftKey ? -1 : 1) + dentro.length) % dentro.length]?.focus()
@@ -170,31 +164,27 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
     if (e.target === e.currentTarget) chiudi(true)
   }
 
-  const fondo: CSSProperties = tel
-    ? { position: "fixed", padding: 0, background: "var(--telaio)", overflowY: "auto" }
-    : {
-        position: "fixed",
-        padding: "11vh 24px 24px",
-        background: `color-mix(in srgb, var(--nero) ${scuro ? 60 : 35}%, transparent)`,
-      }
   let posto = 0
   return (
-    <div className="al-c-cerca__riga-1" ref={velo} data-menu="1" onMouseDown={fuori} style={fondo}>
+    <div
+      className="al-c-cerca al-carattere al-tinta--testo"
+      ref={velo}
+      data-menu="1"
+      data-formato={tel ? "telefono" : "desktop"}
+      onMouseDown={fuori}
+    >
       <div
-        className="al-c-cerca__colonna-1"
+        className="al-pannello al-c-cerca__pannello"
         ref={pannello}
         role="dialog"
         aria-modal="true"
         aria-label={t("search.dialog")}
         onKeyDown={giro}
-        style={L.pannello}
       >
-        <div className="al-c-cerca__riga-2" style={{ padding: L.campo }}>
-          <svg className="al-c-cerca__grafico-1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={LENTE} />
-          </svg>
+        <div className="al-pannello__testa al-c-cerca__testa">
+          <Icona nome="lente" classe="al-testo--tenue" />
           <input
-            className="al-c-cerca__blocco-2"
+            className="al-campo al-flessibile"
             ref={campo}
             value={testo}
             onChange={(e) => setTesto(e.target.value)}
@@ -206,14 +196,11 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
             aria-autocomplete="list"
             aria-label={t("search.label")}
             placeholder={t(tel ? "search.placeholder.phone" : "search.placeholder")}
-            style={{ fontSize: L.testo }}
           />
           {tel ? (
             <a
-              className="al-c-cerca__riga-3"
+              className="al-bottone al-bottone--testo"
               href="#"
-              // the board resets links in its helmet (Cerca.dc.html:12): not a browser link
-              style={{ color: "inherit", textDecoration: "none" }}
               onClick={(e) => {
                 e.preventDefault()
                 chiudi(true)
@@ -222,105 +209,87 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
               {t("action.cancel")}
             </a>
           ) : (
-            <span className="al-c-cerca__blocco-3" aria-hidden="true">
-              {t("search.key.esc")}
-            </span>
+            <Pillola esito="contorno" testo={t("search.key.esc")} dimensione="piccola" />
           )}
         </div>
-        <div className="al-c-cerca__colonna-2" id={MENU} role="listbox" aria-label={t("search.found")} aria-busy={cerco} style={{ padding: L.lista }}>
+        <div className="al-colonna al-c-cerca__lista" id={MENU} role="listbox" aria-label={t("search.found")} aria-busy={cerco}>
           {nota && (
-            <p className="al-c-cerca__riga-4" aria-live="polite">
-              <span
-                className="al-c-cerca__tondo-1"
-                aria-hidden="true"
-                style={nota.avviso ? { background: "var(--avviso)", color: "var(--avviso-testo)" } : { background: "var(--carta)", color: "var(--testo)" }}
-              >
+            <p className="al-riga al-spazio-3 al-c-cerca__voce al-testo al-testo--piccolo" aria-live="polite">
+              <span className={nota.avviso ? "al-segno al-segno--avviso" : "al-segno al-segno--neutra"} aria-hidden="true">
                 {nota.segno}
               </span>
-              <span className="al-c-cerca__testo-1">{nota.testo}</span>
+              <span>{nota.testo}</span>
             </p>
           )}
           {!scritto && (
-            <div className="al-c-cerca__colonna-3">
-              <span className="al-c-cerca__testo-2">{t("search.help")}</span>
-              <div className="al-c-cerca__colonna-4">
-                {AIUTO.map((a) => {
-                  const esempio = a.dato ? risposta.data?.examples[a.dato] : a.esempio && t(a.esempio)
-                  return (
-                    <span className="al-c-cerca__riga-5" key={a.nome}>
-                      <span className="al-c-cerca__tondo-2" aria-hidden="true">
-                        <IconaATratto d={a.segno} lato={18} />
-                      </span>
-                      {/* v79: one line with the dots, all of it in the title */}
-                      <span
-                        className="al-c-cerca__aiuto-t"
-                        title={esempio ? `${t(a.nome)} \u00b7 ${esempio}` : t(a.nome)}
-                      >
-                        <b className="al-c-cerca__testo-3">{t(a.nome)}</b>
-                        {esempio && <span className="al-c-cerca__testo-4">{` \u00b7 ${esempio}`}</span>}
-                      </span>
+            <div className="al-colonna al-spazio-3 al-c-cerca__voce">
+              <span className="al-testo al-testo--piccolo al-testo--tenue">{t("search.help")}</span>
+              {AIUTO.map((a) => {
+                const esempio = a.dato ? risposta.data?.examples[a.dato] : a.esempio && t(a.esempio)
+                return (
+                  <span
+                    className="al-riga al-spazio-3 al-testo al-testo--testo"
+                    key={a.nome}
+                    title={esempio ? `${t(a.nome)} \u00b7 ${esempio}` : t(a.nome)}
+                  >
+                    <span className="al-segno al-segno--neutra" aria-hidden="true">
+                      <Icona nome={a.segno} />
                     </span>
-                  )
-                })}
-              </div>
+                    {/* v79: one line with the dots, all of it in the title */}
+                    <span className="al-testo--una-riga">
+                      <b className="al-testo al-testo--forte">{t(a.nome)}</b>
+                      {esempio && <span className="al-testo--tenue">{` \u00b7 ${esempio}`}</span>}
+                    </span>
+                  </span>
+                )
+              })}
             </div>
           )}
           {niente && (
-            <div className="al-c-cerca__colonna-5" aria-live="polite">
-              <span className="al-c-cerca__testo-5">{t("search.nothing", { q: chiesto })}</span>
-              <span className="al-c-cerca__testo-6">{t("search.nothing.why")}</span>
+            <div className="al-colonna al-spazio-2 al-c-cerca__voce" aria-live="polite">
+              <span className="al-pannello__titolo">{t("search.none", { q: chiesto })}</span>
+              <span className="al-testo al-testo--testo al-testo--tenue">{t("search.nothing.why")}</span>
             </div>
           )}
           {gruppi.map((g) => (
-            <div
-              className="al-c-cerca__colonna-6"
-              role="group"
-              aria-label={`${t(g.titolo)}, ${contoDi(g)}`}
-              key={g.titolo}
-            >
-              <div className="al-c-cerca__riga-6" aria-hidden="true">
-                <span className="al-c-cerca__testo-7">{t(g.titolo)}</span>
-                <span>{g.perche}</span>
-                <span className="al-c-cerca__testo-8">{contoDi(g)}</span>
+            <div className="al-colonna" role="group" aria-label={`${t(g.titolo)}, ${contoDi(g)}`} key={g.titolo}>
+              <div className="al-testo al-testo--nota al-testo--tenue al-c-cerca__gruppo" aria-hidden="true">
+                {[t(g.titolo), g.perche].filter(Boolean).join(" ")} {`\u00b7 ${contoDi(g)}`}
               </div>
               {g.voci.map((v) => {
                 const qui = posto++
                 const su = !tel && qui === sel
                 return (
-                  <div className="al-c-cerca__riga-7" key={`${v.a} ${v.nome}`}>
-                    <div
-                      className="al-c-cerca__riga-8"
-                      data-an="riga"
-                      id={`${MENU}-${qui}`}
-                      role="option"
-                      aria-selected={su}
-                      // il fuoco resta nel campo: senza, il clic lo sposterebbe
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => apri(v)}
-                      onMouseMove={() => !tel && qui !== sel && setScelta(qui)}
-                      style={{ minHeight: L.riga, background: su ? "var(--carta-2)" : "transparent", cursor: "pointer" }}
-                    >
-                      <span
-                        className="al-c-cerca__tondo-3"
+                  // role=none: in a listbox the group holds options, not layout boxes (axe)
+                  <div className="al-riga al-spazio-1" role="none" data-an="riga" key={`${v.a} ${v.nome}`}>
+                    <span className="al-flessibile al-c-cerca__riga" role="none">
+                      <RigaElenco
+                        id={`${MENU}-${qui}`}
+                        ruolo="option"
+                        attiva={su}
+                        icona={g.segno}
+                        titolo={v.nome}
+                        nome={v.accanto}
+                        info={v.dice || undefined}
+                        pillola={su && <Pillola esito="contorno" testo={t("search.key.enter")} dimensione="piccola" />}
+                        onScegli={() => apri(v)}
+                        onPassa={() => !tel && qui !== sel && setScelta(qui)}
+                      />
+                    </span>
+                    {v.planner && (
+                      <Link
+                        className="al-bottone al-bottone--testo al-bottone--blocco al-bottone--a-sinistra"
+                        to={v.planner}
+                        // a listbox holds no links (axe): a shortcut for the mouse, the keyboard
+                        // reaches the Planner from the object window
                         aria-hidden="true"
-                        style={su ? { background: "var(--nav-su)", color: "var(--nav-su-testo)" } : { background: "var(--carta-2)", color: "var(--tenue)" }}
+                        tabIndex={-1}
+                        title={t("search.planner.aria", { nome: v.nome })}
+                        onClick={() => onChiudi(false)}
                       >
-                        <IconaATratto d={g.segno} lato={18} />
-                      </span>
-                      <span className="al-c-cerca__colonna-7">
-                        <span className="al-c-cerca__blocco-4">
-                          {v.nome}
-                          {v.accanto && <span className="al-c-cerca__testo-9">{` \u00b7 ${v.accanto}`}</span>}
-                        </span>
-                        {tel && v.dice && <span className="al-c-cerca__blocco-5">{v.dice}</span>}
-                      </span>
-                      {!tel && v.dice && <span className="al-c-cerca__blocco-6">{v.dice}</span>}
-                      {su && (
-                        <span className="al-c-cerca__blocco-3" aria-hidden="true">
-                          {t("search.key.enter")}
-                        </span>
-                      )}
-                    </div>
+                        {t("search.planner")}
+                      </Link>
+                    )}
                   </div>
                 )
               })}
@@ -328,7 +297,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
           ))}
         </div>
         {!tel && (
-          <div className="al-c-cerca__riga-9" aria-hidden="true">
+          <div className="al-riga al-spazio-5 al-separato al-separato--riga al-testo al-testo--nota al-testo--tenue al-c-cerca__piede" aria-hidden="true">
             <span>{t("search.keys.choose")}</span>
             <span>{t("search.keys.open")}</span>
             <span>{t("search.keys.close")}</span>
@@ -339,12 +308,10 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   )
 }
 
-
-
 /** La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente. */
 function notaDi(fallita: boolean, cerco: boolean, vuoto: boolean, lavoro: Parameters<typeof statoDi>[0]): RigaDelModulo | null {
   if (fallita) return { segno: "!", testo: t("state.unreachable"), avviso: true }
-  if (cerco) return { segno: "\u2026", testo: t("state.searching") }
+  if (cerco) return { segno: "\u2026", testo: t("search.searching") }
   if (vuoto) return { segno: "?", testo: t("search.note.empty") }
   if (statoDi(lavoro) !== "in corso") return null
   const pct = percentualeDi(lavoro)
