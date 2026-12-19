@@ -13,8 +13,13 @@ Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nel
 
 Tavola: `handoff/desktop/pagine/componenti/telaio.js`, `menu.js`, `da-confermare.js`. Il telefono
 resta v76 col foglio vecchio fino al passo 48 (solo cio' che si rompe).
-- **Il tondo chiaro/scuro e "Modo automatico".** Tavola: tondo nella testa, voce nell'ingranaggio.
-  App: niente ancora. Perche': passo dopo (C2.2), scrive l'impostazione e ne gestisce l'errore.
+- **"Modo automatico" senza sito.** Tavola: la voce sempre accesa, il clic non fa niente. App:
+  senza sito predefinito la riga e' spenta (`al-riga-elenco--spenta`) e dice "Automatico ha
+  bisogno di un sito di osservazione: tramonto e alba si calcolano da lì.", tagliata coi puntini
+  dal foglio e intera nel title. Perche': stessa regola di `SceltaTema` (DECISIONI v82).
+- **Il tondo del modo, salvataggio fallito.** Tavola: niente. App: il nome del tondo diventa
+  "Passa al modo chiaro · Non salvato: AstroLog non risponde, riprova." e il modo resta. Perche':
+  il modo si salva nelle impostazioni, e la testa non ha un avviso suo.
 - **La ricevuta dell'ultima scansione e la catena delle fasi.** Tavola: in cima all'ingranaggio.
   App: niente ancora. Perche': passo dopo (C2.3), servono campi nuovi dal backend.
 - **Torre di controllo e Crediti in Altro.** Tavola: due voci in piu'. App: fuori. Perche':

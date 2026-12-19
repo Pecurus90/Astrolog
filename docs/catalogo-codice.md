@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 177, tipi 399, regole 7097).
+Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 177, tipi 399, regole 7097).
 
 ## backend/astrolog/__main__.py
 
@@ -6424,9 +6424,11 @@ Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 17
 - `Generale` componente: **Generale** (tavola Impostazioni v82): the user's name, the language, the theme. The name lives here too, because the first start does not reopen (Marco 21/10/2026, Issue #19).
 - `Lingua` componente: Card of the app language in General settings, a choice saved at once.
 - `Nome` componente: Card of the user's name in General settings, saved when changed and not empty.
+- `SCRITTURA` costante: Key of every settings write, so a gesture can see one already in flight
 - `SalvataggioFallito` funzione: "Impostazione non salvata": a failed write hands its retry to the page's notice (tavola `salvaErr`).
 - `Tema` componente: Card of the theme in General settings: mode and accent colour, saved at once.
 - `useScriviImpostazioni` funzione: One write of the settings, shared by every card of Generale: the answer replaces the cache, a failure goes to the page's notice with its retry.
+- `useScriviModo` funzione: The frame's mode gestures (tondo, Modo automatico): one write at a time; a failure stays until the saved mode changes, from here or from anywhere else.
 
 ## frontend/src/ImpostazioniLuna.tsx
 
@@ -6600,6 +6602,7 @@ Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 17
 - `Pastiglia` componente: La pastiglia di Stanotte (Telaio v139 25): il sito, che apre il pannello; senza sito porta ad aggiungerlo.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
+- `TondoDelModo` componente: Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo.
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
 
 ## frontend/src/Menu.tsx
@@ -6607,6 +6610,7 @@ Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 17
 - `ICONE` costante: Menu.dc.html `IC`: each page's sprite icon, by address
 - `Menu` componente: Un menu del telaio, col suo posto e le sue voci.
 - `TipoMenu` tipo: I due menu del desktop (`tipo` della tavola).
+- `VoceModoAutomatico` componente: *Modo automatico* (tavola `Menu` 53): salva il modo che segue tramonto e alba del sito predefinito. Senza sito e' spenta e dice perche', come in `SceltaTema` (DECISIONI v82).
 
 ## frontend/src/Meteo.tsx
 
@@ -8059,6 +8063,7 @@ Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 17
 ## frontend/src/componenti/RigaElenco.tsx
 
 - `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title and its info line. `a` leads to a page; without it the row is a gesture.
+- `attributi` funzione: The row's classes and state attributes, shared by the link and the gesture.
 
 ## frontend/src/componenti/Ripresa.tsx
 

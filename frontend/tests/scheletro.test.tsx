@@ -11,7 +11,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { FERMO, SALUTE, STANOTTE, cambia, chiamate, disegna, impostazioni, pulisci, rispondi, scritture, vai } from "./banco"
+import { FERMO, SALUTE, STANOTTE, adesso, cambia, chiamate, disegna, impostazioni, pulisci, rispondi, scritture, vai } from "./banco"
 import { ALTRO_TELEFONO, PAGINE } from "../src/pagine"
 import { t } from "../src/i18n"
 
@@ -239,11 +239,12 @@ describe("l'ingranaggio e la scansione", () => {
     expect((await ingranaggio()).getAttribute("aria-label")).toBe("Impostazioni")
     const menu = await apriIngranaggio()
     expect(within(menu).queryByRole("group", { name: "Scansione" })).toBeNull()
-    const [scansiona, tutte] = within(menu).getAllByRole("menuitem")
+    const [scansiona, automatico, tutte] = within(menu).getAllByRole("menuitem")
+    // [T] Menu.dc.html 53: Modo automatico between Scansiona and Tutte le impostazioni
+    expect(automatico?.textContent).toBe("Modo automaticoscuro dal tramonto all'alba")
     expect(scansiona?.textContent).toMatch(/^Scansionaultima scansione .+, .+ · 214 file nuovi, nessun problema$/)
     expect(tutte?.textContent).toBe("Tutte le impostazionisiti, tema, cartelle, servizi")
     expect(tutte?.getAttribute("href")).toBe("/impostazioni")
-    expect(within(menu).queryByText(/modo automatico/i)).toBeNull()
   })
 
   it("l'ultima scansione di oggi dice «oggi» (tavola Menu 36-41)", async () => {
@@ -387,6 +388,114 @@ describe("l'ingranaggio e la scansione", () => {
     const senza = (await within(await screen.findByRole("main")).findByText(/Nessuna cartella da leggere/)).closest('[role="status"]') as HTMLElement
     fireEvent.click(within(senza).getByRole("button", { name: "Dettagli" }))
     expect(window.location.pathname).toBe("/impostazioni/cartelle")
+  })
+})
+
+describe("il modo: il tondo nella testa e Modo automatico (Telaio 33, Menu 53)", () => {
+  // the PATCH answers with the settings as written, so the frame wears the new mode
+  function conModo(modo: string, sito = true, esito = 200) {
+    const prima = impostazioni(true, sito ? [] : ["no_active_site"])
+    const dopo = { ...prima, values: { ...prima.values, theme_mode: modo } }
+    rispondi({
+      ...mappa(),
+      "/api/v1/settings": { stato: 200, corpo: prima },
+      "PATCH /api/v1/settings": { stato: esito, corpo: esito === 200 ? dopo : { detail: "no" } },
+    })
+  }
+  const modoDelTelaio = () => document.querySelector("header")?.closest("[data-modo]")?.getAttribute("data-modo")
+
+  it("in scuro il tondo passa al chiaro, salva il modo e veste la testa", async () => {
+    conModo("chiaro")
+    await disegna()
+    const tondo = await screen.findByRole("link", { name: "Passa al modo chiaro" })
+    expect(tondo.getAttribute("title")).toBe("Passa al modo chiaro")
+    expect(tondo.querySelector("use")?.getAttribute("href")).toBe("#ico-sole")
+    fireEvent.click(tondo)
+    await waitFor(() => expect(scritture().map((s) => s.corpo)).toEqual([{ values: { theme_mode: "chiaro" } }]))
+    const scuro = await screen.findByRole("link", { name: "Passa al modo scuro" })
+    expect(scuro.querySelector("use")?.getAttribute("href")).toBe("#ico-notte")
+    expect(modoDelTelaio()).toBe("chiaro")
+  })
+
+  it("il tondo sta fra Cerca e l'ingranaggio", async () => {
+    conModo("chiaro")
+    await disegna()
+    const tondo = await screen.findByRole("link", { name: "Passa al modo chiaro" })
+    expect(tondo.previousElementSibling?.getAttribute("aria-label")).toMatch(/^Cerca/)
+    expect(tondo.nextElementSibling?.querySelector("[aria-haspopup=menu]")?.getAttribute("aria-label")).toBe("Impostazioni")
+  })
+
+  it("Modo automatico salva automatico", async () => {
+    conModo("automatico")
+    await disegna()
+    const voce = within(await apriIngranaggio()).getByRole("menuitem", { name: /^modo automatico/i })
+    expect(voce.getAttribute("aria-disabled")).toBeNull()
+    fireEvent.click(voce)
+    await waitFor(() => expect(scritture().map((s) => s.corpo)).toEqual([{ values: { theme_mode: "automatico" } }]))
+  })
+
+  it("senza sito Modo automatico e' spento e dice perche', e non scrive", async () => {
+    conModo("automatico", false)
+    await disegna()
+    const voce = within(await apriIngranaggio()).getByRole("menuitem", { name: /^modo automatico/i })
+    expect(voce.getAttribute("aria-disabled")).toBe("true")
+    expect(voce.textContent).toBe(
+      "Modo automaticoAutomatico ha bisogno di un sito di osservazione: tramonto e alba si calcolano da lì.",
+    )
+    fireEvent.click(voce)
+    expect(scritture()).toEqual([])
+  })
+
+  it("se il salvataggio non riesce il modo resta e il tondo lo dice", async () => {
+    conModo("chiaro", true, 500)
+    await disegna()
+    fireEvent.click(await screen.findByRole("link", { name: "Passa al modo chiaro" }))
+    // the frame has no notice of its own: the round's name says it, with the app's words
+    const tondo = await screen.findByRole("link", {
+      name: "Passa al modo chiaro · Non salvato: AstroLog non risponde, riprova.",
+    })
+    expect(tondo.getAttribute("title")).toBe(tondo.getAttribute("aria-label"))
+    expect(modoDelTelaio()).toBe("scuro")
+  })
+
+  it("se Modo automatico non si salva la voce lo dice", async () => {
+    conModo("automatico", true, 500)
+    await disegna()
+    const menu = await apriIngranaggio()
+    fireEvent.click(within(menu).getByRole("menuitem", { name: /^modo automatico/i }))
+    await waitFor(() =>
+      expect(within(menu).getByRole("menuitem", { name: /^modo automatico/i }).textContent).toBe(
+        "Modo automaticoNon salvato: AstroLog non risponde, riprova.",
+      ),
+    )
+  })
+
+  it("con una scrittura in volo dal tondo, Modo automatico non ne manda una seconda", async () => {
+    conModo("chiaro")
+    // the tondo's write stays in flight: two answers could land in the wrong order
+    const prima = impostazioni(true, [])
+    const ferma = new Promise(() => {})
+    cambia({ ...adesso(), "PATCH /api/v1/settings": { stato: 200, corpo: prima, attesa: ferma } })
+    await disegna()
+    fireEvent.click(await screen.findByRole("link", { name: "Passa al modo chiaro" }))
+    await waitFor(() => expect(scritture()).toHaveLength(1))
+    expect(screen.getByRole("link", { name: "Passa al modo chiaro" }).getAttribute("aria-disabled")).toBe("true")
+    const voce = within(await apriIngranaggio()).getByRole("menuitem", { name: /^modo automatico/i })
+    expect(voce.getAttribute("aria-disabled")).toBe("true")
+    fireEvent.click(voce)
+    expect(scritture()).toHaveLength(1)
+  })
+
+  it("un salvataggio riuscito altrove toglie l'errore dal tondo", async () => {
+    conModo("chiaro", true, 500)
+    await disegna()
+    fireEvent.click(await screen.findByRole("link", { name: "Passa al modo chiaro" }))
+    await screen.findByRole("link", { name: /^Passa al modo chiaro · Non salvato/ })
+    // the gear's Modo automatico saves, and the settings now say automatico
+    const prima = impostazioni(true, [])
+    cambia({ ...adesso(), "PATCH /api/v1/settings": { stato: 200, corpo: { ...prima, values: { ...prima.values, theme_mode: "automatico" } } } })
+    fireEvent.click(within(await apriIngranaggio()).getByRole("menuitem", { name: /^modo automatico/i }))
+    await screen.findByRole("link", { name: "Passa al modo chiaro" })
   })
 })
 

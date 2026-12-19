@@ -3915,3 +3915,33 @@ frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/TelaioTelefono.tsx 
 frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/TelaioComune.tsx MenuTelefono: diversa perche' MenuTelefono e' il menu che CodaTelefono apre
 frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/TelaioTelefono.tsx TestaTelefono: diversa perche' TestaTelefono sta sopra il corpo, CodaTelefono sotto
 frontend/src/TelaioTelefono.tsx CodaTelefono -> frontend/src/TelaioComune.tsx Comandi: diversa perche' Comandi e' il tipo dei comandi che CodaTelefono riceve
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/componenti/RigaElenco.tsx RigaElenco: diversa perche' attributi e' il pezzo di RigaElenco che fa classi e stato, condiviso fra link e gesto
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/Menu.tsx Menu: diversa perche' Menu mette le righe, attributi veste una riga
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/Menu.tsx VoceModoAutomatico: diversa perche' VoceModoAutomatico e' una riga col suo gesto, attributi solo classi e aria
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/ConfermareGuscio.tsx spenta: diversa perche' spenta di ConfermareGuscio dice cosa non si tocca mentre Applica lavora, non veste una riga
+frontend/src/componenti/RigaElenco.tsx attributi -> frontend/src/CieloCriteri.tsx scambia: diversa perche' scambia toglie o aggiunge un valore a una lista, nessuna classe
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/componenti/RigaElenco.tsx attributi: diversa perche' attributi e' il pezzo di RigaElenco che fa classi e stato
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/Menu.tsx VoceModoAutomatico: diversa perche' VoceModoAutomatico usa RigaElenco
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' CartaSetup e' una carta del setup, non una riga d'elenco
+frontend/src/ImpostazioniGenerale.tsx useScriviModo -> frontend/src/Menu.tsx VoceModoAutomatico: diversa perche' VoceModoAutomatico usa useScriviModo
+frontend/src/ImpostazioniGenerale.tsx useScriviModo -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' useScriviModo usa useScriviImpostazioni e aggiunge l'errore che resta fino al modo salvato dopo
+frontend/src/ImpostazioniGenerale.tsx useScriviModo -> frontend/src/Layout.tsx TondoDelModo: diversa perche' TondoDelModo usa useScriviModo
+frontend/src/ImpostazioniGenerale.tsx useScriviModo -> frontend/src/ImpostazioniGenerale.tsx Tema: diversa perche' Tema e' la carta delle Impostazioni con l'errore nell'avviso della pagina; il telaio non ha avviso
+frontend/src/ImpostazioniGenerale.tsx useScriviModo -> frontend/src/componenti/Tema.tsx ModoScelto: diversa perche' ModoScelto e' il tipo del valore che useScriviModo salva
+frontend/src/Layout.tsx TondoDelModo -> frontend/src/componenti/Tema.tsx Modo: diversa perche' Modo e' il tipo del modo indossato che il tondo legge
+frontend/src/Layout.tsx TondoDelModo -> frontend/src/Menu.tsx VoceModoAutomatico: diversa perche' il tondo passa al modo opposto nella testa, la voce salva Automatico nell'ingranaggio; la scrittura e' gia' una, useScriviModo
+frontend/src/Layout.tsx TondoDelModo -> frontend/src/componenti/Tema.tsx vesteDa: diversa perche' vesteDa ricava il modo indossato dai valori salvati, il tondo lo cambia
+frontend/src/Layout.tsx TondoDelModo -> frontend/src/ImpostazioniGenerale.tsx useScriviModo: diversa perche' TondoDelModo usa useScriviModo
+frontend/src/Layout.tsx TondoDelModo -> frontend/src/componenti/Tema.tsx ModoScelto: diversa perche' ModoScelto e' il tipo del valore salvato
+frontend/src/Menu.tsx VoceModoAutomatico -> frontend/src/Layout.tsx TondoDelModo: diversa perche' la voce salva Automatico nell'ingranaggio, il tondo il modo opposto nella testa; la scrittura e' gia' una, useScriviModo
+frontend/src/Menu.tsx VoceModoAutomatico -> frontend/src/componenti/Tema.tsx ModoScelto: diversa perche' ModoScelto e' il tipo del valore salvato
+frontend/src/Menu.tsx VoceModoAutomatico -> frontend/src/componenti/Tema.tsx vesteDa: diversa perche' vesteDa ricava il modo indossato, la voce lo salva
+frontend/src/Menu.tsx VoceModoAutomatico -> frontend/src/componenti/SceltaTema.tsx SceltaTema: diversa perche' SceltaTema e' il segmentato completo con gli accenti; la voce e' una riga di menu, stessa regola senza sito
+frontend/src/Menu.tsx VoceModoAutomatico -> frontend/src/ImpostazioniGenerale.tsx useScriviModo: diversa perche' VoceModoAutomatico usa useScriviModo
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/CieloLista.tsx riga: diversa perche' riga di CieloLista dice cosa sta a destra e sotto il nome per lista, non disegna una riga di menu
+frontend/src/componenti/RigaElenco.tsx RigaElenco -> frontend/src/Menu.tsx Menu: diversa perche' Menu mette le RigaElenco
+frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/ImpostazioniGenerale.tsx useScriviModo: diversa perche' useScriviModo usa useScriviImpostazioni
+frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/api/planner.ts useAggiungi: diversa perche' useAggiungi aggiunge un oggetto al Planner, un'altra rotta
+frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/ImpostazioniSiti.tsx useScriviSito: diversa perche' useScriviSito scrive un sito, un'altra rotta
+frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/ImpostazioniPlanner.tsx Scrivi: diversa perche' Scrivi e' solo il tipo della funzione che la carta del Planner passa, non una scrittura
+frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/api/progetti.ts useDomandaDeiFiniti: diversa perche' useDomandaDeiFiniti risponde alla domanda dei progetti finiti, un'altra rotta

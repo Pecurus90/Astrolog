@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router"
 
 import { FinestraDellOggetto } from "./FinestraDellOggetto"
 import { IconSprite } from "./Icons"
+import { useScriviModo } from "./ImpostazioniGenerale"
 import { Menu } from "./Menu"
 import { PannelloDaConfermare } from "./PannelloDaConfermare"
 import { Ricerca } from "./Ricerca"
@@ -22,7 +23,7 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
-import { Tema } from "./componenti/Tema"
+import { Tema, useTema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
@@ -284,6 +285,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
               <Ricerca onChiudi={comandi.chiudiCerca} />
             </Tema>
           )}
+          <TondoDelModo />
           <span className="al-c-telaio__riga-10" data-menu="1">
             <a
               className="al-bottone al-bottone--tenue al-bottone--icona al-c-telaio__tondo-4"
@@ -303,6 +305,29 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
         </div>
       </div>
     </header>
+  )
+}
+
+/** Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con
+ *  Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo. */
+function TondoDelModo() {
+  const scuro = useTema().modo === "scuro"
+  const modo = useScriviModo()
+  const verso = t(scuro ? "frame.mode.toLight" : "frame.mode.toDark")
+  const nome = modo.fallito
+    ? t("frame.mode.failed", { modo: verso, errore: t("state.notSaved") })
+    : verso
+  return (
+    <a
+      className="al-bottone al-bottone--tenue al-bottone--icona"
+      href="#"
+      onClick={gesto(() => modo.salva(scuro ? "chiaro" : "scuro"))}
+      title={nome}
+      aria-label={nome}
+      aria-disabled={modo.occupato || undefined}
+    >
+      <Icona nome={scuro ? "sole" : "notte"} />
+    </a>
   )
 }
 

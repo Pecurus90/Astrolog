@@ -1,11 +1,11 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { createContext, useContext, useState } from "react"
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query"
+import { createContext, useContext, useEffect, useState } from "react"
 
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { SceltaTema } from "./componenti/SceltaTema"
-import { type Formato, sceltaDa } from "./componenti/Tema"
+import { type Formato, type ModoScelto, sceltaDa } from "./componenti/Tema"
 import { api } from "./api/client"
 import { t } from "./i18n"
 import { LINGUE, NOMI_LINGUE } from "./i18n/lingue"
@@ -15,12 +15,16 @@ import { usePreferenze } from "./preferenze"
  *  `salvaErr`). */
 export const SalvataggioFallito = createContext<(riprova: (() => void) | null) => void>(() => {})
 
+// Key of every settings write, so a gesture can see one already in flight
+const SCRITTURA = ["settings", "write"]
+
 /** One write of the settings, shared by every card of Generale: the answer replaces the cache, a
  *  failure goes to the page's notice with its retry. */
 export function useScriviImpostazioni(dopo?: () => void) {
   const dati = useQueryClient()
   const fallito = useContext(SalvataggioFallito)
   const scrivi = useMutation({
+    mutationKey: SCRITTURA,
     mutationFn: async (values: Record<string, string | number | null>) => {
       const { data, error } = await api.PATCH("/api/v1/settings", { body: { values } })
       if (error) throw new Error(t("settings.saveFailed"))
@@ -34,6 +38,22 @@ export function useScriviImpostazioni(dopo?: () => void) {
     onError: (_e, values) => fallito(() => scrivi.mutate(values)),
   })
   return scrivi
+}
+
+/** The frame's mode gestures (tondo, Modo automatico): one write at a time; a failure stays
+ *  until the saved mode changes, from here or from anywhere else. */
+export function useScriviModo() {
+  const scrivi = useScriviImpostazioni()
+  const salvato = usePreferenze().data?.values.theme_mode
+  const { reset } = scrivi
+  useEffect(() => reset(), [salvato, reset])
+  // one write of the settings in flight anywhere: two answers cannot land out of order
+  const occupato = useIsMutating({ mutationKey: SCRITTURA }) > 0
+  return {
+    salva: (modo: ModoScelto) => !occupato && scrivi.mutate({ theme_mode: modo }),
+    occupato,
+    fallito: scrivi.isError,
+  }
 }
 
 /**

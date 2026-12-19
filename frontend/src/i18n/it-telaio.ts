@@ -54,6 +54,12 @@ export const itTelaio = {
   "frame.search.title": "{cerca} \u{00b7} {tasto}",
   "frame.settings.all": "Tutte le impostazioni",
   "frame.settings.all.sub": "siti, tema, cartelle, servizi",
+  // Il modo: tondo nella testa (Telaio 33) e voce dell'ingranaggio (Menu 53)
+  "frame.mode.toLight": "Passa al modo chiaro",
+  "frame.mode.toDark": "Passa al modo scuro",
+  "frame.mode.failed": "{modo} \u{00b7} {errore}",
+  "frame.mode.auto": "Modo automatico",
+  "frame.mode.auto.sub": "scuro dal tramonto all'alba",
   // La scansione nel menu dell'ingranaggio e nel menu Altro del telefono
   "frame.scan.group": "Scansione",
   "frame.scan.running": "Scansione in corso",

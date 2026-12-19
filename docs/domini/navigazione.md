@@ -136,8 +136,10 @@ fuoco a chi l'aveva aperto, toccare fuori chiude, le frecce girano fra le voci d
 menu appena aperto porta il fuoco alla sua prima voce. Cambiare pagina chiude tutto.
 
 **Il tema** (Marco, 17/10/2026): modo Chiaro, Scuro, Automatico e cinque accenti, nel primo avvio
-e in Impostazioni. Il tondo del modo nella testa e "Modo automatico" nell'ingranaggio arrivano
-quando tutte le pagine sono nel foglio nuovo (Marco, 10/11/2026). Chiaro, Scuro, Automatico e
+e in Impostazioni. Sul desktop il tondo del modo nella testa passa al modo opposto a quello
+indossato (con Automatico, smette di seguire il sito) e "Modo automatico" nell'ingranaggio lo
+rimette, spento senza sito con la stessa nota (Marco, 19/12/2026: subito, non a pagine finite);
+un salvataggio fallito lo dice il nome del tondo. Il telefono li avra' al passo 48. Chiaro, Scuro, Automatico e
 gli accenti si salvano da Impostazioni, Generale, e vestono subito tutto il telaio; le pagine
 ancora col foglio vecchio stanno in un riquadro scuro. La lingua scelta li' cambia le parole subito.
 **Automatico** (passo 33.5, tavola v82): scuro dal tramonto all'alba del sito predefinito, chiaro di
@@ -156,4 +158,4 @@ vuol dire che il gesto legge almeno una cartella mai letta fino in fondo.
 Non decide come le pagine sono fatte dentro: ogni pagina ha il suo contratto. Non calcola niente:
 cio' che il telaio mostra -- il conto e le sezioni da confermare, la fase e la percentuale del
 lavoro, l'ultima scansione, il sito, la Luna e il suo gradino, il buio -- arriva pronto dall'API.
-Non ha ancora il tondo del modo ne' il tuo nome.
+Non ha ancora il tuo nome, ne' sul telefono il tondo del modo.

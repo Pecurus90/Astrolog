@@ -1,13 +1,15 @@
 import { useLocation } from "react-router"
 
+import { useScriviModo } from "./ImpostazioniGenerale"
 import { RiquadroDellaScansione, VoceScansiona, statoDi, useStato } from "./Scansiona"
+import { usePreferenze } from "./preferenze"
 import { RigaElenco } from "./componenti/RigaElenco"
 import { t } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
 /**
  * I menu del telaio sul desktop (tavola `Menu` v139): *Altro* (le pagine meno usate, coi
- * sottotitoli) e l'ingranaggio (la scansione e *Tutte le impostazioni*). Quello del telefono sta
+ * sottotitoli) e l'ingranaggio (la scansione, *Modo automatico* e *Tutte le impostazioni*). Quello del telefono sta
  * in `TelaioComune`, col foglio vecchio, finche' il telefono non si rifa'.
  *
  * Il fuoco, le frecce, Esc e il clic fuori li tiene il telaio: qui solo cio' che si vede.
@@ -22,6 +24,31 @@ const ICONE: Record<string, string> = {
   "/planner": "oggetto",
   "/selezione-dei-frame": "selezione",
   "/attrezzatura": "attrezzatura",
+}
+
+/**
+ * *Modo automatico* (tavola `Menu` 53): salva il modo che segue tramonto e alba del sito
+ * predefinito. Senza sito e' spenta e dice perche', come in `SceltaTema` (DECISIONI v82).
+ */
+function VoceModoAutomatico() {
+  const senzaSito = usePreferenze().data?.theme_site == null
+  const modo = useScriviModo()
+  const info = senzaSito
+    ? "theme.auto.noSite"
+    : modo.fallito
+      ? "state.notSaved"
+      : "frame.mode.auto.sub"
+  return (
+    <RigaElenco
+      ruolo="menuitem"
+      icona="tema"
+      titolo={t("frame.mode.auto")}
+      info={t(info)}
+      spenta={senzaSito}
+      occupata={modo.occupato}
+      onScegli={() => modo.salva("automatico")}
+    />
+  )
 }
 
 /** Un menu del telaio, col suo posto e le sue voci. */
@@ -41,6 +68,7 @@ export function Menu({ tipo }: { tipo: TipoMenu }) {
         <>
           <RiquadroDellaScansione />
           {ferma && <VoceScansiona />}
+          <VoceModoAutomatico />
           <RigaElenco
             a="/impostazioni"
             ruolo="menuitem"

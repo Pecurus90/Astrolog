@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 import { fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Avviso } from "../src/componenti/Avviso"
@@ -17,6 +18,7 @@ import { Carta } from "../src/componenti/Carta"
 import { Finestra } from "../src/componenti/Finestra"
 import { Pillola } from "../src/componenti/Pillola"
 import { PillolaScelta } from "../src/componenti/PillolaScelta"
+import { RigaElenco } from "../src/componenti/RigaElenco"
 import { Scheletro } from "../src/componenti/Scheletro"
 import { Tema } from "../src/componenti/Tema"
 import { t } from "../src/i18n"
@@ -424,5 +426,31 @@ describe("the two sheets", () => {
     const main = readFileSync(resolve(radice, "src", "main.tsx"), "utf-8")
     const fogli = [...main.matchAll(/import "(\.\/stili\/[^"]+)"/g)].map((m) => m[1])
     expect(fogli.at(-1)).toBe("./stili/app.css")
+  })
+})
+
+describe("RigaElenco spenta", () => {
+  it("non porta alla sua pagina e non sceglie, e la riga lunga resta intera nel title", () => {
+    const scelta = vi.fn()
+    render(
+      <MemoryRouter>
+        <RigaElenco
+          a="/meteo"
+          spenta
+          titolo="Meteo"
+          info="una riga lunga che il foglio taglia"
+          onScegli={scelta}
+        />
+      </MemoryRouter>,
+    )
+    const riga = screen.getByText("Meteo").closest("a")
+    expect(riga?.getAttribute("href")).toBe("#")
+    expect(riga?.getAttribute("aria-disabled")).toBe("true")
+    expect(riga?.className).toContain("al-riga-elenco--spenta")
+    fireEvent.click(riga as HTMLElement)
+    expect(scelta).not.toHaveBeenCalled()
+    expect(screen.getByText("una riga lunga che il foglio taglia").getAttribute("title")).toBe(
+      "una riga lunga che il foglio taglia",
+    )
   })
 })
