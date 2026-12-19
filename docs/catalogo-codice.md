@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 177, tipi 399, regole 7097).
+Voci: 13949 (funzioni 3036, componenti 412, costanti 2040, classi 784, metodi 178, tipi 402, regole 7097).
 
 ## backend/astrolog/__main__.py
 
@@ -160,7 +160,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `FolderOut` classe: A registered folder: root, name, whether it answers now, frames present, if it came back.
 - `FolderSkipped` classe: A folder the toolbar action did not read, with its reason: `root_unreachable` (the detached disk, the NAS switched off) or `scan_running` (another run is already reading it).
 - `Health` classe: Answer of `GET /api/health`: the service is up, with API version, table count and catalog.
-- `LastScanOut` classe: The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line (Telaio v76).
+- `LastScanOut` classe: The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line and its receipt (Menu v139).
 - `LeftOutCount` classe: How many files found by a scan stayed out for one reason (unchanged, duplicate, ...).
 - `MoveCheck` classe: Whether the probed place is a registered folder moved there.
 - `MoveChecked` classe: Answer of a move check that passed: the path the move would write, nothing written yet.
@@ -179,6 +179,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `ScanProgress` classe: The scan of the current run: what the page shows while it runs and when it ends.
 - `ScanProgressOut` classe: Progress of a running scan: files read of the folder's total, and the percent.
 - `ScanStarted` classe: The receipt of one folder's reading started by a scan: run id and folder id.
+- `ScanTallyOut` classe: One folder's line of the last scan's receipt (Menu v139): its counts, and whether it is retired now, its frames kept in the archive.
 - `StageRecord` classe: One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped.
 - `WorkerOut` classe: Answer of stopping or running the pipeline: the worker after it, folders not read.
 - `WorkerSnapshot` classe: The background worker now: state, stage running, when it ran, every stage's record.
@@ -683,7 +684,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `_STATE_OF` costante: a scan receipt's status as the worker state shown
 - `_STATUS` costante: Receipt row key of its outcome (`status`): ok, stopped, aborted or error; NULL while open.
 - `_folder_path` funzione: A folder's root path by id; None when no such folder is registered.
-- `_last_scan` funzione: The last closed scan gesture: when it ended (and which day), frames new, files not read.
+- `_last_scan` funzione: The last closed scan gesture: when it ended (and which day), its counts in all and folder by folder.
 - `_pct` funzione: Progress as a whole percent of the total; None when either is unknown or the total is 0.
 - `_reading_cut_short` funzione: True when, with the worker stopped, the last read did not end (a receipt `stopped` or open, or none). Asked of the receipts: after another stopped job the worker no longer knows.
 - `_remaining` funzione: The estimate of the folder being read, from when its reading began: the receipts of a gesture all open together, so theirs would count the folders read before.
@@ -2340,7 +2341,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `finish_run` funzione: `run_id`: the folder's placeholder, gone once its scan began (`gesture` read before). Returns the row closed (None: already closed). Status, reason and file reasons are closed codes.
 - `folder_root` funzione: A scanned folder's path and retirement time (None: in use); FolderNotFoundError if none.
 - `gesture_of` funzione: The gesture of a receipt: of the placeholder before its scan, which replaces it, then of the scan's row.
-- `last_gesture` funzione: The newest fully closed scan gesture: when it ended, frames new, files not read.
+- `last_gesture` funzione: The newest fully closed scan gesture: its id and when it ended.
 - `run_outcomes` funzione: Without the unread-file list, which can hold thousands per receipt: it is asked at every status poll. Placeholders discarded do not come back.
 - `shown` funzione: Python carries a non-UTF-8 name as surrogates, which sqlite3 and JSON refuse: `?`.
 
@@ -2445,10 +2446,13 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 ## backend/astrolog/pipeline/scan_history.py
 
 - `DirLeftOut` classe: Folders the page names; links are not among them, the walk follows them.
+- `FolderTally` classe: One folder of a scan's receipt: its path, whether it is retired now, its counts.
 - `Gesture` classe: One scan gesture of the history: times, outcome, reason, folders, new frames, files left out.
 - `LEFT_OPEN` costante: The reason a gesture closed without a receipt saying why: the process died while it read.
 - `LeftOut` classe: Why files found did not become frames, in the order the page lists them.
 - `Outcome` classe: How a scan gesture ended: completed, stopped by the user, blocked, or still running.
+- `Tally` classe: A scan's counts as the receipt says them: files found, frames new, files already in the archive, duplicates, gone from the disk, skipped for a reason, not read.
+- `Tally.add` metodo: Adds one receipt; what stayed out comes from `_left_out`, as Impostazioni > Scansioni says it: skipped is every reason but unchanged and duplicates.
 - `UNREAD_SHOWN` costante: Files unread shown with the scan; the rest on request, they can be thousands.
 - `_BROKEN` costante: receipt statuses that block a gesture
 - `_COUNT` costante: how many scan gestures exist
@@ -2461,6 +2465,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `_Receipt.of` metodo: Reads one scan receipt row into a receipt, field by field.
 - `_Receipt.unread` metodo: The files the scan could not read, from the receipt's JSON detail.
 - `_Receipt.unread_lost` metodo: Files unread whose list only the folder's last scan keeps.
+- `_TALLIED` costante: a gesture's receipts without the unread-file list: the status asks it at every beat
 - `_dirs` funzione: The first paths of each list (ADR 0038); a name that is not UTF-8 shown with `?`.
 - `_gesture` funzione: A gesture summed over its receipts: times, outcome and cause, folders, counts, unread.
 - `_left_out` funzione: Files found that became no frame, summed per reason over the receipts; zeros dropped.
@@ -2468,6 +2473,7 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `count` funzione: How many scan gestures the history holds.
 - `one` funzione: One scan gesture from its receipts; None when it has none.
 - `page` funzione: Newest first. `live`: the gesture the worker is still reading, so an open receipt of it is running and any other open one was left by a process that died.
+- `receipt` funzione: A gesture's counts in all and folder by folder, in the order it read them; a folder read twice in it (Stop, then Resume) is one line.
 - `unread_files` funzione: Every unread file of the gesture, folder by folder; None when a receipt with unread files no longer keeps their list (only the last scan of each folder does).
 
 ## backend/astrolog/pipeline/scanner.py
@@ -7284,6 +7290,15 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 - `muovi` funzione: Muove un elemento come la tavola (`an`): niente col movimento ridotto o senza `animate`.
 - `notaDi` funzione: La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente.
 
+## frontend/src/RicevutaScansione.tsx
+
+- `CONTI` costante: Menu.dc.html `cart`: a folder's counts in the board's order, the zeros left out
+- `Cartella` tipo: One folder's line of the receipt.
+- `RicevutaDellaScansione` componente: La ricevuta, chiusa finche' non la si apre; niente prima della prima scansione finita.
+- `TOTALI` costante: Menu.dc.html `tot`: the receipt's rows in order; the strong ones are the board's
+- `Ultima` tipo: The last closed scan gesture, summed and folder by folder (`GET /pipeline/status`).
+- `rigaDi` funzione: Cio' che una cartella ha dato: i nuovi (o nessuno), poi solo i conti che non sono zero.
+
 ## frontend/src/RiepilogoComune.tsx
 
 - `CORTE` costante: Chiusa, la carta mostra solo questi (tavola v56.5, `CORTE`).
@@ -7321,16 +7336,20 @@ Voci: 13933 (funzioni 3034, componenti 410, costanti 2035, classi 781, metodi 17
 
 - `AvvisiDellaScansione` componente: Cio' che la scansione non ha potuto fare, come riga di stato in testa alla pagina: un rifiuto, una cartella caduta mentre la si leggeva, le cartelle saltate. Ognuno porta dove si ripara.
 - `Azione` tipo: The scan button's verb as the API decides it: start, stop or resume.
+- `CatenaDelleFasi` componente: La catena delle fasi della corsa (Menu v139, Issue #20): ogni fase del lavoro, in ordine, col suo segno e la sua parola; la fase dove si e' fermata lo dice.
 - `DI_CARTELLE` costante: I rifiuti che si riparano nelle Cartelle: solo questi portano li' con *Dettagli*.
 - `FASI` costante: Le fasi nelle parole di chi guarda. Aperta: una fase nuova si scrive com'e', un degrado onesto.
 - `GESTO` costante: mutation key of the scan start, stop and resume commands
 - `PAROLE_ARIA` costante: Come si dice lo stato accanto a un nome ("Impostazioni, scansione in corso"); a riposo niente.
+- `POSTI` costante: A stage record's state as its place in the chain.
+- `Posto` tipo: A stage's place in the run as the board draws it: done, running, stopped here, to come.
 - `RIFIUTI` costante: I rifiuti che il backend puo' mandare a questo gesto, con la loro frase.
 - `Relativo` tipo: A scan's end day said in words by the site's clock: today, yesterday, or null for the date.
 - `Rifiuto` classe: Un rifiuto del gesto, con la chiave della sua frase: serve a sapere dove porta *Dettagli*.
 - `Rifiuto.constructor` metodo: keeps the phrase's key beside its translated message
-- `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono): titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
+- `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono): titolo, fase, catena delle fasi, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
 - `SALTI` costante: Perche' una cartella e' stata saltata. Chiusa: un motivo nuovo qui non compilerebbe.
+- `SEGNI` costante: Menu.dc.html `fasi`: the sign and the word of each place in the chain
 - `STATO` costante: the App asks it beside the settings, before the shell mounts
 - `SegnoDellaScansione` componente: Il segno della scansione sull'ingranaggio (Telaio v139 `segno`): l'anello che gira mentre lavora, "!" ambra interrotta o bloccata.
 - `Stato` tipo: Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.

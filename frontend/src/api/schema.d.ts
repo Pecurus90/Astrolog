@@ -5326,7 +5326,7 @@ export interface components {
         /**
          * LastScanOut
          * @description The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line
-         *     (Telaio v76).
+         *     and its receipt (Menu v139).
          */
         LastScanOut: {
             /** Ended At */
@@ -5343,6 +5343,36 @@ export interface components {
              * @description Files the readings could not read (`errors`).
              */
             not_read: number;
+            /**
+             * Found
+             * @description FITS files seen, online-only ones included.
+             */
+            found: number;
+            /**
+             * Unchanged
+             * @description Files already in the archive, read again or not.
+             */
+            unchanged: number;
+            /**
+             * Duplicates
+             * @description Files of a frame already here.
+             */
+            duplicates: number;
+            /**
+             * Missing
+             * @description Files gone from the disk since the reading before.
+             */
+            missing: number;
+            /**
+             * Skipped
+             * @description Files left out for a reason, online-only ones included.
+             */
+            skipped: number;
+            /**
+             * Folders
+             * @description Folder by folder, in the order read.
+             */
+            folders: components["schemas"]["ScanTallyOut"][];
         };
         /**
          * LeftOutCount
@@ -9514,6 +9544,36 @@ export interface components {
             run_id: number;
             /** Folder Id */
             folder_id: number;
+        };
+        /**
+         * ScanTallyOut
+         * @description One folder's line of the last scan's receipt (Menu v139): its counts, and whether it is
+         *     retired now, its frames kept in the archive.
+         */
+        ScanTallyOut: {
+            /** Path */
+            path: string;
+            /** Retired */
+            retired: boolean;
+            /**
+             * New
+             * @description Frames that entered.
+             */
+            new: number;
+            /** Duplicates */
+            duplicates: number;
+            /**
+             * Missing
+             * @description Files gone from the disk since the reading before.
+             */
+            missing: number;
+            /**
+             * Skipped
+             * @description Files left out for a reason, online-only ones included.
+             */
+            skipped: number;
+            /** Not Read */
+            not_read: number;
         };
         /**
          * Scheme

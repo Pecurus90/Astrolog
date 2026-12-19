@@ -79,8 +79,11 @@ class _Receipt:
     status: str
     reason: str | None
     folder_path: str
+    folder_retired: int
     scanned_at: str
     ended_at: str | None
+    found: int
+    gone: int
     born: int
     unchanged: int
     same: int
@@ -116,6 +119,15 @@ LIMIT ? OFFSET ?
 """
 _COUNT = "SELECT COUNT(DISTINCT gesture) FROM pipeline_scans"  # how many scan gestures exist
 _OF_GESTURE = SELECT_RUN + " WHERE r.gesture = ? ORDER BY r.id"  # a gesture's receipts, by id
+# a gesture's receipts without the unread-file list: the status asks it at every beat
+_TALLIED = (
+    "SELECT r.id, r.gesture, r.status, r.reason, f.path AS folder_path,"
+    " f.retired_at IS NOT NULL AS folder_retired, r.scanned_at, r.ended_at, r.found, r.gone,"
+    " r.born, r.unchanged, r.same, r.duplicates, r.online_only, r.errors,"
+    " NULL AS errors_detail, r.skipped_by_reason, r.left_out"
+    " FROM pipeline_scans r JOIN pipeline_roots f ON f.id = r.root_id"
+    " WHERE r.gesture = ? ORDER BY r.id"
+)
 _NO_FILE = "[]"  # empty unread-file list, as JSON
 _NO_DIR = "{}"  # empty left-out folder lists, as JSON
 _BROKEN = (ScanStatus.ABORTED, ScanStatus.ERROR)  # receipt statuses that block a gesture
@@ -161,6 +173,55 @@ def _outcome(rows: Sequence[_Receipt], live: int | None) -> tuple[Outcome, _Rece
     if any(r.status == ScanStatus.STOPPED for r in rows):
         return Outcome.STOPPED, None
     return Outcome.COMPLETED, None
+
+
+@dataclass
+class Tally:
+    """A scan's counts as the receipt says them: files found, frames new, files already in the
+    archive, duplicates, gone from the disk, skipped for a reason, not read."""
+
+    found: int = 0
+    new: int = 0
+    unchanged: int = 0
+    duplicates: int = 0
+    missing: int = 0
+    skipped: int = 0
+    not_read: int = 0
+
+    def add(self, r: _Receipt) -> None:
+        """Adds one receipt; what stayed out comes from `_left_out`, as Impostazioni > Scansioni
+        says it: skipped is every reason but unchanged and duplicates."""
+        out = dict(_left_out([r]))
+        self.found += r.found
+        self.new += r.born
+        self.unchanged += out.pop(LeftOut.UNCHANGED, 0)
+        self.duplicates += out.pop(LeftOut.DUPLICATES, 0)
+        self.missing += r.gone
+        self.skipped += sum(out.values())
+        self.not_read += r.errors
+
+
+@dataclass
+class FolderTally:
+    """One folder of a scan's receipt: its path, whether it is retired now, its counts."""
+
+    path: str
+    retired: bool
+    tally: Tally
+
+
+def receipt(conn: sqlite3.Connection, gesture_id: int) -> tuple[Tally, list[FolderTally]]:
+    """A gesture's counts in all and folder by folder, in the order it read them; a folder read
+    twice in it (Stop, then Resume) is one line."""
+    total = Tally()
+    folders: dict[str, FolderTally] = {}
+    for r in (_Receipt.of(row) for row in conn.execute(_TALLIED, (gesture_id,))):
+        total.add(r)
+        line = folders.setdefault(
+            r.folder_path, FolderTally(r.folder_path, bool(r.folder_retired), Tally())
+        )
+        line.tally.add(r)
+    return total, list(folders.values())
 
 
 def _left_out(rows: Sequence[_Receipt]) -> list[tuple[LeftOut, int]]:

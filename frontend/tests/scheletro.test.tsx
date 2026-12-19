@@ -81,6 +81,27 @@ const BLOCCATA = {
   scan: { ...AL_LAVORO.scan, state: "completed", remaining_s: null },
 }
 
+// the last closed scan as `/pipeline/status` says it, two folders, the second retired since
+function ultima(sopra: Record<string, unknown> = {}) {
+  return {
+    ended_at: "2026-09-30T05:12:00Z",
+    ended_day: null,
+    found: 18642,
+    new: 214,
+    unchanged: 18402,
+    duplicates: 4,
+    missing: 12,
+    skipped: 8,
+    not_read: 2,
+    folders: [
+      { path: "Dati/Astro/2026", retired: false, new: 214, duplicates: 4, missing: 0, skipped: 8, not_read: 2 },
+      { path: "Esterno/Archivio/Deep sky", retired: false, new: 0, duplicates: 0, missing: 12, skipped: 0, not_read: 0 },
+      { path: "Esterno/Riprese/Sole", retired: true, new: 0, duplicates: 0, missing: 0, skipped: 0, not_read: 0 },
+    ],
+    ...sopra,
+  }
+}
+
 const pillole = () => screen.findByRole("navigation", { name: "Navigazione principale" })
 const ingranaggio = () => screen.findByRole("link", { name: /^impostazioni( · .*)?$/i })
 
@@ -234,12 +255,14 @@ describe("Da confermare", () => {
 
 describe("l'ingranaggio e la scansione", () => {
   it("a riposo apre Scansiona con l'ultima scansione, e Tutte le impostazioni", async () => {
-    app({ ...FERMO, last_scan: { ended_at: "2026-09-30T05:12:00Z", new: 214, not_read: 0 } })
+    app({ ...FERMO, last_scan: ultima({ not_read: 0 }) })
     await disegna()
     expect((await ingranaggio()).getAttribute("aria-label")).toBe("Impostazioni")
     const menu = await apriIngranaggio()
     expect(within(menu).queryByRole("group", { name: "Scansione" })).toBeNull()
-    const [scansiona, automatico, tutte] = within(menu).getAllByRole("menuitem")
+    const [ricevuta, scansiona, automatico, tutte] = within(menu).getAllByRole("menuitem")
+    // [T] Menu.dc.html 14-15: the receipt first, closed
+    expect(ricevuta?.getAttribute("aria-expanded")).toBe("false")
     // [T] Menu.dc.html 53: Modo automatico between Scansiona and Tutte le impostazioni
     expect(automatico?.textContent).toBe("Modo automaticoscuro dal tramonto all'alba")
     expect(scansiona?.textContent).toMatch(/^Scansionaultima scansione .+, .+ · 214 file nuovi, nessun problema$/)
@@ -248,10 +271,10 @@ describe("l'ingranaggio e la scansione", () => {
   })
 
   it("l'ultima scansione di oggi dice «oggi» (tavola Menu 36-41)", async () => {
-    app({ ...FERMO, last_scan: { ended_at: "2026-09-30T05:12:00Z", ended_day: "today", new: 214, not_read: 0 } })
+    app({ ...FERMO, last_scan: ultima({ ended_day: "today", not_read: 0 }) })
     await disegna()
     const menu = await apriIngranaggio()
-    expect(within(menu).getAllByRole("menuitem")[0]?.textContent).toMatch(/^Scansionaultima scansione oggi, \d\d:\d\d · /)
+    expect(within(menu).getAllByRole("menuitem")[1]?.textContent).toMatch(/^Scansionaultima scansione oggi, \d\d:\d\d · /)
   })
 
   it("interrotta ieri: la fase dove si e' fermata, poi «ieri» con l'ora", async () => {
@@ -265,10 +288,81 @@ describe("l'ingranaggio e la scansione", () => {
   })
 
   it("l'ultima scansione senza file nuovi e con file non letti lo dice", async () => {
-    app({ ...FERMO, last_scan: { ended_at: "2026-09-30T05:12:00Z", new: 0, not_read: 1 } })
+    app({ ...FERMO, last_scan: ultima({ new: 0, not_read: 1 }) })
     await disegna()
     const menu = await apriIngranaggio()
-    expect(within(menu).getAllByRole("menuitem")[0]?.textContent).toMatch(/ · nessun file nuovo · 1 file non letto$/)
+    expect(within(menu).getAllByRole("menuitem")[1]?.textContent).toMatch(/ · nessun file nuovo · 1 file non letto$/)
+  })
+
+  it("la ricevuta dell'ultima scansione si apre: i totali, le cartelle una per una, la ritirata", async () => {
+    // Issue #20 (b): i conti arrivano fatti da last_scan; il menu li scrive e basta
+    app({ ...FERMO, last_scan: ultima({ ended_day: "today" }) })
+    await disegna()
+    const menu = await apriIngranaggio()
+    const ricevuta = within(menu).getByRole("group", { name: "Ultima scansione" })
+    const apri = within(ricevuta).getByRole("menuitem", { name: /^Ricevuta dell’ultima scansione/ })
+    expect(apri.textContent).toMatch(/^Ricevuta dell’ultima scansioneoggi, \d\d:\d\d$/)
+    expect(ricevuta.querySelector("dl")).toBeNull()
+
+    fireEvent.click(apri)
+    expect(apri.getAttribute("aria-expanded")).toBe("true")
+    // ARIA wants no list in a menu (axe aria-required-children): the dl reads as text
+    expect(ricevuta.querySelector("dl")?.getAttribute("role")).toBe("none")
+    // a long path is cut on one line, whole in the title, never out of the panel
+    const percorso = ricevuta.querySelector(".al-separato b") as HTMLElement
+    expect(percorso.classList.contains("al-testo--una-riga")).toBe(true)
+    expect(percorso.title).toBe("Dati/Astro/2026")
+    const righe = [...ricevuta.querySelectorAll("dt")].map((dt) => `${dt.textContent} ${dt.nextElementSibling?.textContent}`)
+    expect(righe).toEqual([
+      "File trovati 18\u202f642",
+      "Nuovi 214",
+      "Invariati 18\u202f402",
+      "Duplicati 4",
+      "Mancanti 12",
+      "Saltati 8",
+      "Errori 2",
+    ])
+    const cartelle = [...ricevuta.querySelectorAll(".al-separato")].map((c) => c.textContent)
+    expect(cartelle).toEqual([
+      "Dati/Astro/2026214 nuovi · 4 duplicati · 2 errori · 8 saltati",
+      "Esterno/Archivio/Deep skynessun file nuovo · 12 mancanti: spostati o cancellati dal disco",
+      "Esterno/Riprese/Soleritirata: non si segue più · i suoi frame restano in archivio",
+    ])
+    expect(within(ricevuta).getByRole("menuitem", { name: /^Tutte le scansioni/ }).getAttribute("href")).toBe("/impostazioni/scansioni")
+    // il menu resta aperto: la ricevuta si legge li'
+    expect(screen.getByRole("menu", { name: "Impostazioni" })).toBeDefined()
+  })
+
+  it("prima della prima scansione finita non c'e' ricevuta", async () => {
+    app()
+    await disegna()
+    expect(within(await apriIngranaggio()).queryByRole("group", { name: "Ultima scansione" })).toBeNull()
+  })
+
+  it("la catena delle fasi: fatto, in corso con la percentuale, da fare (Issue #20)", async () => {
+    const fase = (name: string, state: string, pct: number | null = null) => ({ name, state, current: null, total: null, tally: {}, reason: null, pct })
+    app({
+      ...AL_LAVORO,
+      worker: { ...AL_LAVORO.worker, stage: "normalize", stages: [fase("scan", "completed"), fase("normalize", "running", 42), fase("identify", "not_run"), fase("group", "not_run")] },
+    })
+    await disegna()
+    const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
+    const fasi = riquadro.querySelector("ol") as HTMLElement
+    expect([...fasi.querySelectorAll("li")].map((li) => [li.getAttribute("data-stato"), li.textContent])).toEqual([
+      ["fatto", "✓Lettura dei filefatto"],
+      ["ora", "Normalizzazione dei nomiin corso · 42%"],
+      ["dopo", "Identificazione degli oggettida fare"],
+      ["dopo", "Raggruppamento in nottida fare"],
+    ])
+  })
+
+  it("interrotta: la catena dice «ferma qui» col segno «!» dove si e' fermata", async () => {
+    app({ ...INTERROTTA, worker: { ...INTERROTTA.worker, stages: [{ ...INTERROTTA.worker.stages[0], state: "stopped" }] } })
+    await disegna()
+    const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
+    const fase = riquadro.querySelector("ol > li") as HTMLElement
+    expect(fase.textContent).toBe("!Lettura dei fileferma qui")
+    expect(fase.querySelector(".al-segno--avviso")).not.toBeNull()
   })
 
   it("premere Scansiona chiede di leggere TUTTE le cartelle", async () => {
@@ -290,7 +384,7 @@ describe("l'ingranaggio e la scansione", () => {
     const menu = await apriIngranaggio()
     const riquadro = within(menu).getByRole("group", { name: "Scansione" })
     expect(within(riquadro).getByText("Scansione in corso")).toBeDefined()
-    expect(within(riquadro).getByText("Lettura dei file")).toBeDefined()
+    expect(riquadro.querySelector(".al-riga--base .al-testo--nota")?.textContent).toBe("Lettura dei file")
     // la barra e' un disegno (ARIA non ammette un progressbar in un menu): i numeri li dice la riga
     expect((riquadro.querySelector(".al-barra__pieno") as HTMLElement).style.getPropertyValue("--barra-parte")).toBe("19%")
     expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe("file letti 3412 su 18 430 · ancora circa 1 h 20")
@@ -326,6 +420,8 @@ describe("l'ingranaggio e la scansione", () => {
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
     expect(within(riquadro).getByText("! Scansione bloccata")).toBeDefined()
     expect(riquadro.querySelector(".al-barra")).toBeNull()
+    // Menu v139 `SC.bloccata.fase`: where it stopped, then when
+    expect(riquadro.querySelector(".al-riga--base .al-testo--nota")?.textContent).toMatch(/^Lettura dei file · /)
     expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe(
       "Scansione interrotta da un errore. 3412 file letti su 18 430.",
     )

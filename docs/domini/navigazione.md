@@ -20,7 +20,8 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 | Una voce senza pagina mi dice che arriva, invece di sparire | *una voce senza pagina apre la pagina che dice che sta arrivando* |
 | Un indirizzo che non esiste me lo dice e mi riporta alla Dashboard | *lo dice, e porta alla Dashboard* (`navigazione.test.tsx`), *la Carta del cielo non e' piu' una pagina: vive nel Planner* |
 | Vedo quante domande aspettano e arrivo alla sezione giusta | *la pillola dice quante domande aspettano e apre le sezioni con Rispondi*, *dalla barra si arriva a Da confermare, e l indirizzo cambia*, *quando il lavoro finisce, il conto si rilegge* |
-| Scansiono dall'ingranaggio, e vedo quando e come e' andata l'ultima | *a riposo apre Scansiona con l'ultima scansione, e Tutte le impostazioni*, *l'ultima scansione senza file nuovi e con file non letti lo dice*, *premere Scansiona chiede di leggere TUTTE le cartelle* |
+| Scansiono dall'ingranaggio, e vedo quando e come e' andata l'ultima | *a riposo apre Scansiona con l'ultima scansione, e Tutte le impostazioni*, *l'ultima scansione senza file nuovi e con file non letti lo dice*, *premere Scansiona chiede di leggere TUTTE le cartelle*, *la ricevuta dell'ultima scansione si apre: i totali, le cartelle una per una, la ritirata*, *prima della prima scansione finita non c'e' ricevuta*, `test_the_last_scan_receipt_sums_the_gesture_and_says_each_folder` |
+| Mentre lavora vedo a che fase e' arrivata, e dove si e' fermata | *la catena delle fasi: fatto, in corso con la percentuale, da fare (Issue #20)*, *interrotta: la catena dice «ferma qui» col segno «!» dove si e' fermata* |
 | Mentre lavora la vedo e la fermo da ogni pagina; interrotta la riprendo, bloccata so perche' | *in corso l'ingranaggio lo dice, e il menu porta fase, barra, file letti e Interrompi anche da un'altra pagina*, *la percentuale della barra e' quella del backend, non un conto suo*, *interrotta: il segno, l'ora, quanto ha letto e Riprendi*, *bloccata: dice perche', porta ai Dettagli e si fa ripartire*, *bloccata da una cartella persa: la colpa va alla cartella solo se la lettura e' caduta* |
 | Cio' che non si e' potuto leggere me lo dice in testa alla pagina, e *Dettagli* porta dove si ripara | *le cartelle saltate si dicono, non si buttano*, *una cartella persa mentre la leggeva si dice in testa al corpo*, *Dettagli porta alle Cartelle solo quando il rifiuto e' delle cartelle* |
 | La pastiglia mi dice da dove osservo e apre Stanotte; senza sito mi porta ad aggiungerlo | *dice Stanotte e il sito, e apre il pannello*, *senza sito porta ad aggiungerlo* (`stanotte.test.tsx`) |
@@ -81,8 +82,12 @@ chi usa un lettore di schermo il corpo porta un titolo nascosto.
   un segno: l'anello che gira mentre lavora, "!" ambra interrotta o bloccata, e il nome lo dice
   ("Impostazioni · scansione in corso"). A riposo il menu ha *Scansiona* con l'ultima scansione
   ("ultima scansione {giorno}, {ora} · 214 file nuovi, nessun problema"; con file non letti
-  "· 3 file non letti"; "nessun file nuovo"; Marco, 10/11/2026) e *Tutte le impostazioni*. Accesa,
-  al posto di Scansiona c'e' il riquadro: titolo, fase, barra (la percentuale `pct` del backend),
+  "· 3 file non letti"; "nessun file nuovo"; Marco, 10/11/2026) e *Tutte le impostazioni*; sopra,
+  chiusa, la *Ricevuta dell'ultima scansione* (Menu v139, Issue #20): aperta dice i totali del
+  gesto (trovati, nuovi, invariati, duplicati, mancanti, saltati, errori) e ogni cartella con
+  i suoi conti diversi da zero, la ritirata detta come tale; i conti arrivano da `last_scan`.
+  Accesa, al posto di Scansiona c'e' il riquadro: titolo, fase, la catena delle fasi della corsa
+  (le fasi del worker in ordine: fatto, in corso con `pct`, ferma qui, da fare), barra (`pct`),
   "file letti X su Y · ancora circa 1 h 20", e il gesto (*Interrompi*, *Riprendi*, *Riprova*);
   bloccata, anche *Dettagli* verso le letture, e il perche': la cartella solo se la lettura e'
   caduta, altrimenti "interrotta da un errore". Il verbo che si manda lo decide il backend

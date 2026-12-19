@@ -1,6 +1,7 @@
 import { useLocation } from "react-router"
 
 import { useScriviModo } from "./ImpostazioniGenerale"
+import { RicevutaDellaScansione } from "./RicevutaScansione"
 import { RiquadroDellaScansione, VoceScansiona, statoDi, useStato } from "./Scansiona"
 import { usePreferenze } from "./preferenze"
 import { RigaElenco } from "./componenti/RigaElenco"
@@ -9,7 +10,7 @@ import { PAGINE, paginaDi } from "./pagine"
 
 /**
  * I menu del telaio sul desktop (tavola `Menu` v139): *Altro* (le pagine meno usate, coi
- * sottotitoli) e l'ingranaggio (la scansione, *Modo automatico* e *Tutte le impostazioni*). Quello del telefono sta
+ * sottotitoli) e l'ingranaggio (la scansione e la sua ricevuta, *Modo automatico* e *Tutte le impostazioni*). Quello del telefono sta
  * in `TelaioComune`, col foglio vecchio, finche' il telefono non si rifa'.
  *
  * Il fuoco, le frecce, Esc e il clic fuori li tiene il telaio: qui solo cio' che si vede.
@@ -67,6 +68,7 @@ export function Menu({ tipo }: { tipo: TipoMenu }) {
       {impostazioni ? (
         <>
           <RiquadroDellaScansione />
+          {ferma && <RicevutaDellaScansione />}
           {ferma && <VoceScansiona />}
           <VoceModoAutomatico />
           <RigaElenco

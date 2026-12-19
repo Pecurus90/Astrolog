@@ -12,6 +12,7 @@ from starlette.datastructures import State
 
 from ..clock import parse_iso, relative_day
 from ..db.row import Row
+from ..pipeline import scan_history
 from ..pipeline.board import TERMINAL_STATES, Snapshot, WorkerBusyError
 from ..pipeline.board import State as WorkerState
 from ..pipeline.receipts import last_gesture, run_outcomes
@@ -26,6 +27,7 @@ from .models import (
     PipelineStatus,
     ScanEvent,
     ScanProgress,
+    ScanTallyOut,
     StageRecord,
     StageState,
     WorkerOut,
@@ -50,17 +52,28 @@ def _shown(snapshot: Snapshot) -> WorkerSnapshot:
 
 
 def _last_scan(conn: sqlite3.Connection, zone: str | None) -> LastScanOut | None:
-    """The last closed scan gesture: when it ended (and which day), frames new, files not read."""
+    """The last closed scan gesture: when it ended (and which day), its counts in all and folder
+    by folder."""
     row = last_gesture(conn)
-    return (
-        LastScanOut(
-            ended_at=row["ended_at"],
-            ended_day=relative_day(row["ended_at"], zone),
-            new=row["new"],
-            not_read=row["not_read"],
-        )
-        if row
-        else None
+    if row is None:
+        return None
+    total, folders = scan_history.receipt(conn, row["g"])
+    return LastScanOut(
+        ended_at=row["ended_at"],
+        ended_day=relative_day(row["ended_at"], zone),
+        **asdict(total),
+        folders=[
+            ScanTallyOut(
+                path=f.path,
+                retired=f.retired,
+                new=f.tally.new,
+                duplicates=f.tally.duplicates,
+                missing=f.tally.missing,
+                skipped=f.tally.skipped,
+                not_read=f.tally.not_read,
+            )
+            for f in folders
+        ],
     )
 
 

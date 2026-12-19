@@ -28,14 +28,14 @@ def folder_root(conn: sqlite3.Connection, folder_id: int) -> tuple[str, str | No
 # The newest gesture whose receipts have all closed: one still reading, or left open by a dead
 # process, does not hide the one before.
 _LAST_GESTURE = """
-SELECT MAX(ended_at) AS ended_at, SUM(born) AS new, SUM(errors) AS not_read
+SELECT gesture AS g, MAX(ended_at) AS ended_at
 FROM pipeline_scans WHERE gesture IS NOT NULL GROUP BY gesture
 HAVING COUNT(*) = COUNT(ended_at) ORDER BY MAX(id) DESC LIMIT 1
 """
 
 
 def last_gesture(conn: sqlite3.Connection) -> sqlite3.Row | None:
-    """The newest fully closed scan gesture: when it ended, frames new, files not read."""
+    """The newest fully closed scan gesture: its id and when it ended."""
     return conn.execute(_LAST_GESTURE).fetchone()
 
 

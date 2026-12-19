@@ -160,6 +160,29 @@ def test_the_last_scan_says_when_how_many_new_and_how_many_not_read(app, db_path
         assert status(dopo)["last_scan"]["new"] == 0
 
 
+def test_the_last_scan_receipt_sums_the_gesture_and_says_each_folder(app, tmp_path):
+    """La ricevuta dell'ultima scansione (Menu v139): i totali del gesto e una riga per cartella,
+    nell'ordine in cui il gesto le ha lette; una cartella ritirata dopo lo dice. Un file uguale a
+    uno gia' letto e' un duplicato, non un frame nuovo."""
+    client, uno, due = app
+    shutil.copy2(tmp_path / "prima" / "a0.fits", tmp_path / "seconda" / "copia.fits")
+    scan_all(client)
+    client.app.state.board.join(30.0)
+    assert wait_until(lambda: status(client)["last_scan"] is not None)
+
+    ultima = status(client)["last_scan"]
+    conti = ("found", "new", "unchanged", "duplicates", "missing", "skipped", "not_read")
+    assert {k: ultima[k] for k in conti} == dict(zip(conti, (6, 5, 0, 1, 0, 0, 0), strict=True))
+    cartelle = [(c["path"], c["new"], c["duplicates"], c["retired"]) for c in ultima["folders"]]
+    assert cartelle == [
+        (str(tmp_path / "prima"), 3, 0, False),
+        (str(tmp_path / "seconda"), 2, 1, False),
+    ]
+
+    client.delete(f"/api/v1/folders/{due}")
+    assert [c["retired"] for c in status(client)["last_scan"]["folders"]] == [False, True]
+
+
 def test_a_gesture_still_open_leaves_the_last_closed_one_said(app, db_path):
     """Mentre un gesto legge, o se il processo e' morto a meta', il menu dice ancora l'ultimo
     gesto finito invece di tacere."""

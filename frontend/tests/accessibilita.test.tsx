@@ -193,6 +193,35 @@ describe("l accessibilita della prima pagina", () => {
     expect(await violazioni(telefono.container)).toEqual([])
   })
 
+  it("e nemmeno l'ingranaggio a riposo con la ricevuta dell'ultima scansione aperta", async () => {
+    // la ricevuta sta in un menu: dl, cartelle e bottone devono restare ammessi li' dentro
+    const ultima = {
+      ended_at: "2026-09-30T05:12:00Z",
+      ended_day: "today",
+      found: 6,
+      new: 5,
+      unchanged: 0,
+      duplicates: 1,
+      missing: 0,
+      skipped: 0,
+      not_read: 0,
+      folders: [{ path: "D:/Astro", retired: false, new: 5, duplicates: 1, missing: 0, skipped: 0, not_read: 0 }],
+    }
+    rispondi({
+      ...STANOTTE,
+      "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
+      "/api/v1/review": { stato: 200, corpo: { to_confirm: 0, sections: [] } },
+      "/api/health": { stato: 200, corpo: SALUTE },
+      "/api/v1/pipeline/status": { stato: 200, corpo: { ...SPINA["/api/v1/pipeline/status"].corpo, last_scan: ultima } },
+    })
+    const desktop = await disegna()
+    fireEvent.click(await screen.findByRole("link", { name: "Impostazioni" }))
+    const ricevuta = await screen.findByRole("group", { name: "Ultima scansione" })
+    fireEvent.click(within(ricevuta).getByRole("menuitem", { name: /^Ricevuta/ }))
+    expect(ricevuta.querySelector("dl")).not.toBeNull()
+    expect(await violazioni(desktop.container)).toEqual([])
+  })
+
   it("e nemmeno Da confermare, che e la pagina dove si lavora", async () => {
     // La superficie piu' fitta dell'app: gruppi di scelte, campi.
     // E' dove un'etichetta orfana o un bottone senza nome fa piu' danno, perche' qui non si

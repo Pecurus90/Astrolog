@@ -363,7 +363,7 @@ forbidden_modules = ["astrolog.pipeline"]
 # Ottava: tolta con l'oggetto basso (Issue #141). Nona: i giudizi di gruppo si riscrivono quando group cambia la notte di un frame
 # (pipeline/frame_judgments.py, passo 40.9).
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
-# le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
+# le leggono, anche la ricevuta dell'ultima scansione nel menu (44.3.2.5). Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
 # (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.
 # Dodicesima: le misure delle notti le riscrive la pipeline (pipeline/night_measures.py, passo
 # 40.11); la spina le legge, group e la risposta "calibrazione" (#114) le fanno riscrivere,
@@ -385,6 +385,7 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.api.scan -> astrolog.pipeline.receipts",
                   "astrolog.api.pipeline -> astrolog.pipeline.receipts",
                   "astrolog.api.scan_history -> astrolog.pipeline.scan_history",
+                  "astrolog.api.pipeline -> astrolog.pipeline.scan_history",
                   "astrolog.spine.chain -> astrolog.pipeline.receipts",
                   "astrolog.api.camera_bias -> astrolog.pipeline.sqm_measure",
                   "astrolog.api.folders -> astrolog.pipeline.roots",

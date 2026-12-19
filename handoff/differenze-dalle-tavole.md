@@ -20,9 +20,26 @@ resta v76 col foglio vecchio fino al passo 48 (solo cio' che si rompe).
 - **Il tondo del modo, salvataggio fallito.** Tavola: niente. App: il nome del tondo diventa
   "Passa al modo chiaro · Non salvato: AstroLog non risponde, riprova." e il modo resta. Perche':
   il modo si salva nelle impostazioni, e la testa non ha un avviso suo.
-- **La ricevuta dell'ultima scansione e la catena delle fasi.** Tavola: in cima all'ingranaggio.
-  App: niente ancora. Perche': passo dopo (C2.3), servono campi nuovi dal backend.
-- **Torre di controllo e Crediti in Altro.** Tavola: due voci in piu'. App: fuori. Perche':
+- **Le fasi della catena.** Tavola: cinque fasi, «Lettura dei file, Impronta, Cielo (plate
+  solving), Oggetti, Notti» (Menu 37). App: le fasi che il lavoro fa davvero, coi loro nomi
+  («Lettura dei file, Normalizzazione dei nomi, Identificazione degli oggetti, Raggruppamento in
+  notti»). Perche': l'impronta non e' una fase dell'app, e il plate solving gira dietro, fuori
+  dalla corsa (ADR 0030): una fase che non c'e' resterebbe «da fare» per sempre.
+- **La catena delle fasi non e' un elenco per i lettori di schermo.** Tavola: `ol` con
+  `aria-label`. App: `role="none"`, le parole si leggono come testo del riquadro. Perche': ARIA
+  non ammette un elenco dentro un menu (axe, `aria-required-children`), come la barra.
+- **I totali della ricevuta non sono un elenco per i lettori di schermo.** Tavola: `dl` coi suoi
+  `dt` e `dd` (Menu 16). App: lo stesso `dl` con `role="none"`, letto come testo. Perche':
+  stessa regola della catena (axe, `aria-required-children` sul menu).
+- **Il percorso lungo di una cartella nella ricevuta.** Tavola: percorsi brevi, mai tagliati.
+  App: una riga sola, tagliata coi puntini, intera nel title. Perche': un percorso senza spazi
+  usciva dal pannello del menu e faceva scorrere la pagina di lato.
+- **Il bottone che apre la ricevuta.** Tavola: `role="button"` con `aria-expanded` (Menu 15).
+  App: `role="menuitem"` con `aria-expanded`. Perche': dentro un menu le frecce girano solo fra
+  le voci del menu, e un bottone resterebbe fuori dal giro.
+- **I saltati di una cartella.** Tavola: «8 saltati senza data» (Menu 50). App: «8 saltati».
+  Perche': il motivo e' uno per file (calibrazione, gia' elaborato, programma non letto, ancora
+  in scrittura, solo in rete); i motivi uno per uno li dice Impostazioni › Scansioni.- **Torre di controllo e Crediti in Altro.** Tavola: due voci in piu'. App: fuori. Perche':
   nessuna delle due pagine c'e' nell'app.
 - **La barra della scansione non e' un `progressbar`.** Come la voce del passo 33 qui sotto.
 - **Il nome del sito in Stanotte.** Tavola: in testa al pannello, a destra. App: come la tavola

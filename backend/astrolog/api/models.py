@@ -286,9 +286,22 @@ class ScanProgress(BaseModel):
 PipelineAction = Literal["start", "stop", "resume"]
 
 
+class ScanTallyOut(BaseModel):
+    """One folder's line of the last scan's receipt (Menu v139): its counts, and whether it is
+    retired now, its frames kept in the archive."""
+
+    path: str
+    retired: bool
+    new: int = Field(description="Frames that entered.")
+    duplicates: int
+    missing: int = Field(description="Files gone from the disk since the reading before.")
+    skipped: int = Field(description="Files left out for a reason, online-only ones included.")
+    not_read: int
+
+
 class LastScanOut(BaseModel):
     """The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line
-    (Telaio v76)."""
+    and its receipt (Menu v139)."""
 
     ended_at: str
     ended_day: RelativeDay | None = Field(
@@ -298,6 +311,12 @@ class LastScanOut(BaseModel):
     )
     new: int
     not_read: int = Field(description="Files the readings could not read (`errors`).")
+    found: int = Field(description="FITS files seen, online-only ones included.")
+    unchanged: int = Field(description="Files already in the archive, read again or not.")
+    duplicates: int = Field(description="Files of a frame already here.")
+    missing: int = Field(description="Files gone from the disk since the reading before.")
+    skipped: int = Field(description="Files left out for a reason, online-only ones included.")
+    folders: list[ScanTallyOut] = Field(description="Folder by folder, in the order read.")
 
 
 class PipelineStatus(BaseModel):

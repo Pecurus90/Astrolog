@@ -242,13 +242,17 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
       ? t(FASI[corrente.name] as Chiave)
       : corrente.name
     : t("scan.working")
+  // where it stopped, then when: Menu v139 `SC.*.fase`
+  const dove = [corrente ? fase : null, quando]
+    .filter(Boolean)
+    .join(` ${String.fromCharCode(0xb7)} `)
   if (stato === "bloccata") {
     // Il worker va in errore anche per solve/identify/db: la cartella si incolpa solo se la lettura e' caduta.
     const perche = dati.scan?.state === "error" ? t("scan.lostFolder") : t("scan.blocked.why")
     const riga = [perche, conti ? t("frame.scan.blocked.read", conti) : null]
     return {
       titolo: t("frame.scan.blocked"),
-      fase: quando,
+      fase: dove,
       riga: riga.filter(Boolean).join(" "),
       bottone: t("action.retry"),
       pct: null,
@@ -261,8 +265,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
     ]
     return {
       titolo: t("frame.scan.stopped"),
-      // where it stopped, then when: the time alone did not say which phase to resume
-      fase: [corrente ? fase : null, quando].filter(Boolean).join(` ${String.fromCharCode(0xb7)} `),
+      fase: dove,
       riga: riga.filter(Boolean).join(" "),
       bottone: t("scan.resume"),
       pct: corrente?.pct ?? null,
@@ -285,8 +288,78 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
   }
 }
 
+// A stage's place in the run as the board draws it: done, running, stopped here, to come.
+type Posto = "fatto" | "ora" | "ferma" | "dopo"
+
+// [T] Menu.dc.html `fasi`: the sign and the word of each place in the chain
+const SEGNI: Record<Posto, { segno: string; parola: Chiave }> = {
+  fatto: { segno: "✓", parola: "frame.scan.stage.done" }, // glifo-ok: segno della tavola
+  ora: { segno: "", parola: "frame.scan.stage.now" },
+  ferma: { segno: "!", parola: "frame.scan.stage.stopped" },
+  dopo: { segno: "", parola: "frame.scan.stage.next" },
+}
+
+// A stage record's state as its place in the chain.
+const POSTI: Record<Stato["worker"]["stages"][number]["state"], Posto> = {
+  completed: "fatto",
+  completed_with_errors: "fatto",
+  running: "ora",
+  stopped: "ferma",
+  error: "ferma",
+  not_run: "dopo",
+}
+
+/** La catena delle fasi della corsa (Menu v139, Issue #20): ogni fase del lavoro, in ordine,
+ *  col suo segno e la sua parola; la fase dove si e' fermata lo dice. */
+function CatenaDelleFasi({ fasi }: { fasi: Stato["worker"]["stages"] }) {
+  if (!fasi.length) return null
+  return (
+    // role none: ARIA allows no list inside a menu (axe aria-required-children); the words stay read
+    <ol className="al-elenco al-colonna al-spazio-2" role="none">
+      {fasi.map((f) => {
+        const posto = POSTI[f.state]
+        const parola =
+          posto === "ora" && f.pct != null
+            ? t("frame.scan.stage.nowPct", { pct: f.pct })
+            : t(SEGNI[posto].parola)
+        return (
+          <li
+            role="none"
+            key={f.name}
+            className={
+              posto === "dopo"
+                ? "al-riga al-spazio-3 al-testo al-testo--nota al-testo--tenue"
+                : "al-riga al-spazio-3 al-testo al-testo--nota"
+            }
+            data-stato={posto}
+          >
+            <span
+              className={
+                posto === "fatto"
+                  ? "al-segno al-segno--buona"
+                  : posto === "ferma"
+                    ? "al-segno al-segno--avviso"
+                    : posto === "ora"
+                      ? "al-segno al-segno--neutra al-segno--anello"
+                      : "al-segno al-segno--neutra"
+              }
+              aria-hidden="true"
+            >
+              {SEGNI[posto].segno}
+            </span>
+            <span className="al-flessibile al-riducibile">
+              {FASI[f.name] ? t(FASI[f.name] as Chiave) : f.name}
+            </span>
+            <span className="al-testo--tenue">{parola}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 /** Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono):
- *  titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*. */
+ *  titolo, fase, catena delle fasi, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*. */
 export function RiquadroDellaScansione() {
   const dati = useStato().data
   const azione = useGesto()
@@ -303,6 +376,7 @@ export function RiquadroDellaScansione() {
         <b className="al-testo al-testo--testo al-testo--forte">{d.titolo}</b>
         <span className="al-testo al-testo--nota al-testo--tenue">{d.fase}</span>
       </span>
+      <CatenaDelleFasi fasi={dati.worker.stages} />
       {/* not a progressbar: ARIA allows none inside a menu; the line below says the numbers */}
       {d.pct !== null && (
         <span className="al-barra" aria-hidden="true">

@@ -3945,3 +3945,81 @@ frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/api/
 frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/ImpostazioniSiti.tsx useScriviSito: diversa perche' useScriviSito scrive un sito, un'altra rotta
 frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/ImpostazioniPlanner.tsx Scrivi: diversa perche' Scrivi e' solo il tipo della funzione che la carta del Planner passa, non una scrittura
 frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni -> frontend/src/api/progetti.ts useDomandaDeiFiniti: diversa perche' useDomandaDeiFiniti risponde alla domanda dei progetti finiti, un'altra rotta
+backend/astrolog/api/models.py ScanTallyOut -> backend/astrolog/api/models.py LastScanOut: diversa perche' ScanTallyOut e' una cartella della ricevuta, LastScanOut il gesto intero che la contiene
+backend/astrolog/api/models.py ScanTallyOut -> backend/astrolog/pipeline/scan_history.py FolderTally: diversa perche' FolderTally e' la riga del dominio, ScanTallyOut la sua forma nell'API
+backend/astrolog/api/models.py ScanTallyOut -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' Tally sono i conti del dominio, ScanTallyOut la riga di cartella nell'API col percorso e la ritirata
+backend/astrolog/api/models.py ScanTallyOut -> backend/astrolog/api/pipeline.py _last_scan: diversa perche' _last_scan costruisce ScanTallyOut
+backend/astrolog/api/models.py ScanTallyOut -> backend/astrolog/api/models.py ScanOut: diversa perche' ScanOut e' un gesto della storia in Impostazioni, ScanTallyOut una cartella della ricevuta del menu
+backend/astrolog/api/models.py LastScanOut -> backend/astrolog/api/models.py ScanTallyOut: diversa perche' LastScanOut contiene le ScanTallyOut
+backend/astrolog/api/models.py LastScanOut -> backend/astrolog/api/models.py ScanOut: diversa perche' ScanOut e' un gesto della storia con esito, motivo e file non letti; LastScanOut la riga e la ricevuta del menu
+backend/astrolog/api/models.py LastScanOut -> backend/astrolog/api/pipeline.py _last_scan: diversa perche' _last_scan costruisce LastScanOut
+backend/astrolog/api/models.py LastScanOut -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' Tally e' il dominio, LastScanOut la risposta dell'API con quando e le cartelle
+backend/astrolog/api/models.py LastScanOut -> backend/astrolog/api/models_selection.py FilesOutcomeOut: diversa perche' FilesOutcomeOut e' l'esito di spostare file della Selezione
+backend/astrolog/api/pipeline.py _last_scan -> backend/astrolog/pipeline/scan_history.py FolderTally: diversa perche' _last_scan usa FolderTally
+backend/astrolog/api/pipeline.py _last_scan -> backend/astrolog/pipeline/scan_history.py receipt: diversa perche' _last_scan usa receipt
+backend/astrolog/api/pipeline.py _last_scan -> backend/astrolog/pipeline/receipts.py last_gesture: diversa perche' _last_scan usa last_gesture
+backend/astrolog/api/pipeline.py _last_scan -> backend/astrolog/api/models.py ScanTallyOut: diversa perche' _last_scan costruisce ScanTallyOut
+backend/astrolog/api/pipeline.py _last_scan -> backend/astrolog/api/models.py LastScanOut: diversa perche' _last_scan costruisce LastScanOut
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/frame_suggestions.py _Shot: diversa perche' _Shot e' una riga di frame, _Receipt una ricevuta di scansione; stesso schema contro mutmut
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/frame_judgments.py _Shot: diversa perche' _Shot e' una riga di frame, _Receipt una ricevuta di scansione
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/api/models.py ScanEvent: diversa perche' ScanEvent e' un evento mentre legge, _Receipt la riga scritta a fine lettura
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' Tally somma le _Receipt
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/db/config.py Preferences: diversa perche' Preferences sono le impostazioni
+backend/astrolog/pipeline/scan_history.py Tally -> backend/astrolog/api/models.py ScanTallyOut: diversa perche' ScanTallyOut e' la forma nell'API
+backend/astrolog/pipeline/scan_history.py Tally -> backend/astrolog/pipeline/scan_history.py Tally.add: diversa perche' Tally.add e' il metodo di Tally
+backend/astrolog/pipeline/scan_history.py Tally -> backend/astrolog/api/models.py LastScanOut: diversa perche' LastScanOut e' la forma nell'API, con quando e le cartelle
+backend/astrolog/pipeline/scan_history.py Tally -> backend/astrolog/api/models.py ScanEvent: diversa perche' ScanEvent conta mentre legge una cartella, Tally somma le ricevute chiuse con la regola di _left_out
+backend/astrolog/pipeline/scan_history.py Tally -> backend/astrolog/pipeline/scan.py ScanResult: diversa perche' ScanResult e' cio' che una lettura trova, Tally i conti delle ricevute scritte
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py _left_out: diversa perche' Tally.add usa _left_out
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/api/models.py LeftOutCount: diversa perche' LeftOutCount e' un motivo di Impostazioni nell'API
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' Tally.add e' il metodo di Tally
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py LeftOut: diversa perche' Tally.add usa LeftOut
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/spine/object_answer.py out_of_archive: diversa perche' out_of_archive toglie frame dall'archivio
+backend/astrolog/pipeline/scan_history.py FolderTally -> backend/astrolog/pipeline/scan_history.py receipt: diversa perche' receipt costruisce le FolderTally
+backend/astrolog/pipeline/scan_history.py FolderTally -> backend/astrolog/api/models.py ScanTallyOut: diversa perche' ScanTallyOut e' la forma nell'API
+backend/astrolog/pipeline/scan_history.py FolderTally -> backend/astrolog/api/pipeline.py _last_scan: diversa perche' _last_scan usa FolderTally
+backend/astrolog/pipeline/scan_history.py FolderTally -> backend/astrolog/spine/project_offers.py new_tally: diversa perche' new_tally conta frame e secondi di un filtro nei progetti
+backend/astrolog/pipeline/scan_history.py FolderTally -> backend/astrolog/api/folders.py move_folder: diversa perche' move_folder sposta una cartella
+backend/astrolog/pipeline/scan_history.py receipt -> backend/astrolog/pipeline/scan_history.py FolderTally: diversa perche' receipt costruisce le FolderTally
+backend/astrolog/pipeline/scan_history.py receipt -> backend/astrolog/api/pipeline.py _last_scan: diversa perche' _last_scan usa receipt
+backend/astrolog/pipeline/scan_history.py receipt -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' _folder_path legge il percorso di una cartella
+backend/astrolog/pipeline/scan_history.py receipt -> backend/astrolog/pipeline/receipts.py folder_root: diversa perche' folder_root legge percorso e ritiro di una cartella
+backend/astrolog/pipeline/scan_history.py receipt -> backend/astrolog/api/folders.py create_folder: diversa perche' create_folder registra una cartella
+frontend/src/RicevutaScansione.tsx Ultima -> frontend/src/Scansiona.tsx rigaUltima: diversa perche' Ultima e' il tipo, rigaUltima la riga sotto Scansiona
+frontend/src/RicevutaScansione.tsx Ultima -> backend/astrolog/api/pipeline.py _last_scan: diversa perche' Ultima e' il tipo generato di cio' che _last_scan scrive
+frontend/src/RicevutaScansione.tsx Ultima -> frontend/src/Scansiona.tsx VoceScansiona: diversa perche' VoceScansiona e' la voce del menu
+frontend/src/RicevutaScansione.tsx Ultima -> backend/astrolog/pipeline/receipts.py last_gesture: diversa perche' Ultima e' il tipo generato della risposta
+frontend/src/RicevutaScansione.tsx Ultima -> backend/astrolog/spine/chain.py _scan_one: diversa perche' _scan_one legge una cartella
+frontend/src/RicevutaScansione.tsx Cartella -> frontend/src/ImpostazioniCartelle.tsx Cartella: diversa perche' quella e' una cartella registrata, questa una riga della ricevuta
+frontend/src/RicevutaScansione.tsx Cartella -> frontend/src/SezioneSenzaData.tsx Cartella: diversa perche' quella e' una cartella di frame senza data in Da confermare
+frontend/src/RicevutaScansione.tsx Cartella -> backend/astrolog/pipeline/scan_history.py FolderTally: diversa perche' Cartella e' il tipo generato di ScanTallyOut
+frontend/src/RicevutaScansione.tsx Cartella -> frontend/src/SezioneSenzaData.tsx RigaSenzaData: diversa perche' RigaSenzaData e' una domanda di Da confermare
+frontend/src/RicevutaScansione.tsx Cartella -> backend/astrolog/pipeline/scan_history.py receipt: diversa perche' Cartella e' il tipo generato della riga
+frontend/src/RicevutaScansione.tsx rigaDi -> frontend/src/Scansiona.tsx rigaUltima: diversa perche' rigaUltima dice il gesto sotto Scansiona, rigaDi i conti di una cartella
+frontend/src/RicevutaScansione.tsx rigaDi -> frontend/src/RicevutaScansione.tsx Cartella: diversa perche' rigaDi scrive una Cartella
+frontend/src/RicevutaScansione.tsx rigaDi -> frontend/src/ImpostazioniScansione.tsx CartaScansione: diversa perche' CartaScansione e' la carta di Impostazioni
+frontend/src/RicevutaScansione.tsx rigaDi -> frontend/src/Scansiona.tsx detto: diversa perche' detto scrive il riquadro della scansione accesa
+frontend/src/RicevutaScansione.tsx rigaDi -> backend/astrolog/pipeline/scan_history.py FolderTally: diversa perche' rigaDi scrive i conti che FolderTally fa
+frontend/src/RicevutaScansione.tsx RicevutaDellaScansione -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' il riquadro e' la scansione accesa, la ricevuta l'ultima finita a riposo
+frontend/src/RicevutaScansione.tsx RicevutaDellaScansione -> frontend/src/Scansiona.tsx rigaUltima: diversa perche' rigaUltima e' la riga sotto Scansiona
+frontend/src/RicevutaScansione.tsx RicevutaDellaScansione -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' PannelloStanotte e' il pannello della notte
+frontend/src/RicevutaScansione.tsx RicevutaDellaScansione -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' PannelloDaConfermare dice le domande
+frontend/src/RicevutaScansione.tsx RicevutaDellaScansione -> frontend/src/MeteoMisure.tsx Dettaglio: diversa perche' Dettaglio e' la carta aperta del meteo sul telefono
+frontend/src/Scansiona.tsx Posto -> backend/astrolog/pipeline/board.py Board._run_stage: diversa perche' _run_stage fa girare una fase
+frontend/src/Scansiona.tsx Posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' RigaLuoghi e' una domanda di Da confermare
+frontend/src/Scansiona.tsx Posto -> frontend/src/SezioneLuoghi.tsx Posto: diversa perche' quel Posto sono coordinate di frame
+frontend/src/Scansiona.tsx Posto -> frontend/src/Scansiona.tsx CatenaDelleFasi: diversa perche' CatenaDelleFasi usa Posto
+frontend/src/Scansiona.tsx Posto -> frontend/src/pagine.tsx Posto: diversa perche' quel Posto dice dove sta una voce nella testa
+frontend/src/Scansiona.tsx Posto -> frontend/src/PrimoAvvioCornice.tsx Tappa: diversa perche' Tappa ha "saltata" e nessuna "ferma"; sono i passi del primo avvio, non le fasi del lavoro
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' RiquadroDellaScansione mette la catena
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' RigaLuoghi e' una domanda di Da confermare
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/Scansiona.tsx SegnoDellaScansione: diversa perche' SegnoDellaScansione e' il segno sull'ingranaggio
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/ConfermareGuscio.tsx Esito: diversa perche' Esito dice l'Applica di Da confermare
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/TelaioComune.tsx MenuTelefono: diversa perche' MenuTelefono e' il menu del telefono, che mette il riquadro
+frontend/src/Scansiona.tsx RiquadroDellaScansione -> frontend/src/RicevutaScansione.tsx RicevutaDellaScansione: diversa perche' la ricevuta e' l'ultima finita a riposo, il riquadro la scansione accesa
+frontend/src/Scansiona.tsx RiquadroDellaScansione -> frontend/src/Scansiona.tsx CatenaDelleFasi: diversa perche' il riquadro mette la catena
+frontend/src/Scansiona.tsx detto -> frontend/src/ImpostazioniScansione.tsx CartaScansione: diversa perche' CartaScansione e' la carta di Impostazioni, detto le parole del riquadro del menu
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' il riquadro disegna cio' che detto gli dice
+frontend/src/Scansiona.tsx detto -> backend/astrolog/api/scan_history.py scan_unread: diversa perche' scan_unread elenca i file non letti, nessun testo del riquadro
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx statoDi: diversa perche' statoDi sceglie lo stato, detto scrive le parole di quello stato
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx letti: diversa perche' letti da' i due numeri, detto li mette nella riga
