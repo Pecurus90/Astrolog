@@ -18,3 +18,4 @@ astrolog.spine.night_answer.x__flat_sky__mutmut_31 169f02e41f the window and the
 astrolog.spine.night_flats.x_rise__mutmut_4 8270f84956 with max(alts) == deg no sample is above deg, so no crossing is found and the miss is NEVER_ABOVE either way
 astrolog.spine.night_sky.x__lines__mutmut_15 fae4ab75a0 with count == 1 the shared goal is divided by 1 and taken from panel 0, the field's own rows: the same rows
 astrolog.spine.night_flats.x_sky_flats__mutmut_34 425be39552 sun_az - 180 and sun_az + 180 differ by 360: % 360 makes them the same azimuth
+astrolog.api.review_page.x_filter_choices__mutmut_11 2304976c62 SQLite table aliases ignore case: "X" names the same alias "x" as the FROM clause
