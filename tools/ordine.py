@@ -315,10 +315,12 @@ BOARD_SHEET = f"{BOARDS}/astrolog.css"
 HELMET = re.compile(r"<helmet>.*?</helmet>", re.S)
 # a line that only closes tags has no content to copy
 CLOSING_ONLY = re.compile(r"^[ \t]*(?:</[\w-]+>[ \t]*)+$", re.M)
-# the dc runtime's frame of every board's code: the same by design, never a copy
+# the dc runtime's frame of every board's code, props, state and theme read: never a copy
 PROLOGUE = re.compile(
     r"^[ \t]*(?:class Component extends DCLogic \{|renderVals\(\) \{"
-    r"|if \(!ALpronto\(this[^)]*\)\) return \{ pronto: false \};)[ \t]*$",
+    r"|if \(!ALpronto\(this[^)]*\)\) return \{ pronto: false \};"
+    r"|const p = this\.props, s = this\.state, set = o => this\.setState\(o\), "
+    r"modo = p\.modo \|\| 'scuro', accento = p\.accento, t = AL\.tema\(modo, accento\);)[ \t]*$",
     re.M,
 )
 # a board's tail, `</x-dc>` to the runtime's class line: shell, as its head

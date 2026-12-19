@@ -26,6 +26,8 @@ STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 COPY_TOKENS = "30"
 # Findings printed by a run: enough to start fixing, few enough for a CI log.
 SHOWN = 40
+# The closings that end a line: nesting, they join one block's end to the next one's start.
+CLOSING_END = re.compile(r"(?:</[\w-]+>[ \t]*)+$", re.M)
 # A state board copies its page by purpose: it shows the states, it is never ported as code.
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
 CUSTOM_SET = re.compile(r"(?<![\w-])(--[a-zA-Z][\w-]*)\s*:")
@@ -168,9 +170,9 @@ def _board_copies(pool: list[purezza_tavole.Board], shown: dict[str, str]) -> li
 
 
 def _shell_blanked(markup: str) -> str:
-    """Page tags, helmet and lines that only close tags as blank lines: no content to copy."""
+    """Page tags, helmet and the closings that end a line blanked: no content to copy."""
     markup = HELMET.sub(lambda m: "\n" * m[0].count("\n"), purezza_tavole.PAGE_TAGS.sub("", markup))
-    return CLOSING_ONLY.sub("", markup)
+    return CLOSING_END.sub("", CLOSING_ONLY.sub("", markup))
 
 
 def _named(where: str, names: dict[str, str]) -> str:

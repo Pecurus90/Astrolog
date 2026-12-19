@@ -234,6 +234,48 @@ def test_a_minified_library_is_not_a_board(tmp_path):
     assert purezza_tavole.boards(tmp_path) == []
 
 
+def test_a_copy_across_lines_that_only_close_tags_is_still_a_copy():
+    block = "".join(
+        f'<div class="al-riga al-spazio-{n}"><span class="al-testo al-testo--{w}">{w} {n}</span>\n'
+        "</div>\n"
+        for n, w in ((2, "piccolo"), (3, "medio"), (4, "forte"), (5, "enorme"))
+    )
+    pool = [purezza_tavole.Board(n, f"<p>{n}</p>\n{block}", "") for n in ("a", "b")]
+    found = purezza._board_copies(pool, {"a": "a", "b": "b"})
+    assert [e.text for e in found] == ["markup, 7 righe"]
+
+
+def test_a_block_s_end_and_the_next_one_s_start_are_no_copy():
+    # the same wrapper closed, then the same card opened: nesting, not content (Notti, v139)
+    end = 'modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,{}px"></dc-import>\n'
+    opener = (
+        '<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}">'
+        '<dc-import name="componenti/Carta" formato="desktop" etichetta="{}">\n'
+    )
+    page = (
+        f'<b>uno</b><dc-import name="a" {end.format(420)}{"</div>\n" * 4}{opener.format("A")}'
+        f'<i>due</i><dc-import name="b" {end.format(520)}{"</div>\n" * 2}{opener.format("B")}'
+    )
+    pool = [purezza_tavole.Board("a.dc.html", page, "")]
+    assert purezza._board_copies(pool, {"a.dc.html": "a.dc.html"}) == []
+
+
+def test_the_render_head_reading_props_state_and_theme_is_the_runtime_frame():
+    head = "    const p = this.props, s = this.state, set = o => this.setState(o), "
+    theme = "modo = p.modo || 'scuro', accento = p.accento, t = AL.tema(modo, accento);"
+    own = head + "fP = AL.formatoScelto(p.formato);"
+    code = f"{head}{theme}\n{own}\n"
+    # only the common line goes: a line with the board's own logic after the head stays
+    assert purezza.PROLOGUE.sub("", code) == f"\n{own}\n"
+
+
+def test_boards_come_in_the_same_order_on_every_system(tmp_path):
+    # jscpd reports by the order it reads: Windows paths sort case-blind, the CI's do not
+    for name in ("a.dc.html", "B.dc.html"):
+        (tmp_path / name).write_text("<x-dc><p>x</p></x-dc>", encoding="utf-8")
+    assert [b.file for b in purezza_tavole.boards(tmp_path)] == ["B.dc.html", "a.dc.html"]
+
+
 def test_a_control_without_a_standard_piece_is_bare():
     markup = '<button class="al-bottone x"></button><a class="al-p__link"></a><input>'
     found = purezza_tavole.bare_controls(SHEET, [_board(markup)])

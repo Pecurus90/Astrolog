@@ -66,7 +66,10 @@ def _without_comments(code: str) -> str:
 def boards(root: Path) -> list[Board]:
     """Every board and data file of a delivery, NINA boards too (piano 44.3.2.8.1)."""
     found = []
-    for path in sorted(root.rglob("*.html")) + sorted(root.rglob("componenti/*.js")):
+    # sorted as text: Windows paths sort case-blind, and jscpd reports by the order it reads
+    for path in sorted(root.rglob("*.html"), key=Path.as_posix) + sorted(
+        root.rglob("componenti/*.js"), key=Path.as_posix
+    ):
         file = path.relative_to(root).as_posix()
         if LEFT_OUT.search(file):
             continue
