@@ -6,9 +6,10 @@ import { Indice, type Scelta, esiste, primaScelta } from "./AttrezzaturaIndice"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { Pagina as Cornice } from "./componenti/Pagina"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
-import type { Formato } from "./componenti/Tema"
+import { type Formato, Tema } from "./componenti/Tema"
 import { DettaglioSetup } from "./DettaglioSetup"
 import { AggiungiUnPezzo } from "./GestiDelPezzo"
 import { GruppoDellAttrezzatura } from "./GruppoDellAttrezzatura"
@@ -21,24 +22,23 @@ import { numero, t } from "./i18n"
 /** "Seleziona montatura": the rig to open, and the mount its part starts on. */
 type Proposta = { setup: number; pezzo: number }
 
-// [T] Attrezzatura.dc.html `L` (210-213): the page measures per format
-const MISURE: Record<Formato, { stacco: string; angolo: string; barra: string; titolo: string }> = {
-  desktop: { stacco: "16px", angolo: "28px", barra: "4px 8px 0", titolo: "34px" },
-  telefono: { stacco: "12px", angolo: "24px", barra: "4px 4px 0", titolo: "26px" },
-}
-
-// [T] Attrezzatura.dc.html `SK` (404-405): the loading skeleton
+// [T] Attrezzatura.dc.html `SK` (412-413): the loading skeleton, and `L.cols` its grid
 const SCHELETRO: Record<Formato, CartaScheletro[]> = {
   desktop: [
-    { col: "1", h: "420px", blocchi: [{ h: "14px", w: "80px" }, { h: "56px", r: "18px" }, { h: "56px", r: "18px" }, { h: "56px", r: "18px" }, { flex: "1" }] },
-    { col: "2", h: "420px", blocchi: [{ riga: [{ h: "30px", w: "320px" }, t("state.loading")], tra: true }, { h: "64px", w: "200px" }, { riga: [{ h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "160px", r: "999px" }], gap: "8px" }] },
-    { col: "1", h: "440px", blocchi: [{ h: "14px", w: "100px" }, { flex: "1" }] },
-    { col: "2", h: "440px", blocchi: [{ h: "24px", w: "120px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }] },
+    { col: "1", h: "var(--z-420)", blocchi: [{ h: "var(--z-14)", w: "var(--z-80)" }, { h: "var(--z-56)" }, { h: "var(--z-56)" }, { h: "var(--z-56)" }, { flex: "1" }] },
+    { col: "2", h: "var(--z-420)", blocchi: [{ riga: [{ h: "var(--z-30)", w: "var(--z-320)" }, t("state.loading")], tra: true }, { h: "var(--s-9)", w: "var(--z-200)" }, { riga: [{ h: "var(--z-36)", w: "var(--z-90)" }, { h: "var(--z-36)", w: "var(--z-90)" }, { h: "var(--z-36)", w: "var(--z-160)" }], gap: "var(--s-3)" }] },
+    { col: "1", h: "var(--z-440)", blocchi: [{ h: "var(--z-14)", w: "var(--z-100)" }, { flex: "1" }] },
+    { col: "2", h: "var(--z-440)", blocchi: [{ h: "var(--s-6)", w: "var(--z-120)" }, { h: "var(--z-52)" }, { h: "var(--z-52)" }, { h: "var(--z-52)" }, { h: "var(--z-52)" }] },
   ],
   telefono: [
-    { h: "360px", blocchi: [{ riga: [{ h: "14px", w: "80px" }, t("state.loading")], tra: true }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { flex: "1" }] },
-    { h: "420px", blocchi: [{ h: "14px", w: "100px" }, { flex: "1" }] },
+    { h: "var(--z-360)", blocchi: [{ riga: [{ h: "var(--z-14)", w: "var(--z-80)" }, t("state.loading")], tra: true }, { h: "var(--s-9)" }, { h: "var(--s-9)" }, { h: "var(--s-9)" }, { flex: "1" }] },
+    { h: "var(--z-420)", blocchi: [{ h: "var(--z-14)", w: "var(--z-100)" }, { flex: "1" }] },
   ],
+}
+// The skeleton grid per format: the index column beside the detail on the desktop.
+const GRIGLIA: Record<Formato, string> = {
+  desktop: "var(--z-320) minmax(0,1fr)",
+  telefono: "minmax(0,1fr)",
 }
 
 // `?pezzo=strumento-12` / `?pezzo=filtro-3` (search): the group that holds it
@@ -61,7 +61,6 @@ function sceltaDa(pagina: Pagina, cercato: string | null): Scelta | null {
 export function Attrezzatura() {
   const formato = useFormato()
   const tel = formato === "telefono"
-  const m = MISURE[formato]
   const vai = useNavigate()
   const [indirizzo, setIndirizzo] = useSearchParams()
   const cercato = indirizzo.get("pezzo")
@@ -124,7 +123,7 @@ export function Attrezzatura() {
 
   let corpo: ReactNode = null
   if (elenco.isPending) {
-    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("state.loading")} griglia={tel ? "minmax(0,1fr)" : "320px minmax(0,1fr)"} gap={m.stacco} />
+    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("state.loading")} griglia={GRIGLIA[formato]} />
   } else if (!pagina) {
     corpo = <NonDisponibile formato={formato} titolo={t("gear.failed")} riprova={() => void elenco.refetch()} />
   } else if (vuota && !aggiungo) {
@@ -134,42 +133,42 @@ export function Attrezzatura() {
 
   return (
     <Cornice formato={formato}>
+      <Tema foglio="nuovo">
       <Rielaborati.Provider value={setRielab}>
-        <div className="al-attr__colonna-1" style={{ gap: m.stacco }}>
-          <div className="al-attr__riga-1" style={{ padding: m.barra }}>
+        <div className="al-attr__colonna-1" data-formato={formato}>
+          <div className="al-comune__riga-9 al-attr__barra">
             {tel && aperto && pieno && (
               <a href="#" role="button" onClick={gesto(() => { setDettaglio(false); setAggiungo(false) })} className="al-bottone al-bottone--testo al-bottone--a-filo">
                 <span aria-hidden="true">←</span> {t("gear.title")}{/* glifo-ok: freccia della tavola */}
               </a>
             )}
-            {/* the board's h1 is hidden by the sheet: the frame's h1 (Layout) already says it */}
-            <span className="al-attr__blocco-2" />
+            {/* the frame's h1 already names the page for who listens: this one is only seen */}
+            {!tel && (
+              <span className="al-titolo-pagina" aria-hidden="true">
+                {t("gear.title")}
+              </span>
+            )}
+            <span className="al-flessibile" />
             <a
-              className="al-attr__riga-2"
+              className="al-bottone al-bottone--contorno"
               href="#"
               role="button"
               aria-expanded={aggiungo ? "true" : "false"}
+              data-pieno={aggiungo ? "true" : "false"}
               onClick={gesto(() => {
                 setAggiungo(!aggiungo)
                 if (!aggiungo) sopra()
               })}
-              style={{
-                background: aggiungo ? "var(--scelta)" : "var(--carta)",
-                color: aggiungo ? "var(--scelta-testo)" : "var(--testo)",
-                boxShadow: `inset 0 0 0 1.5px ${aggiungo ? "transparent" : "var(--linea)"}`,
-              }}
             >
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M12 6v12M6 12h12" />
-              </svg>
+              <Icona nome="piu" />
               {t("gear.write.add")}
             </a>
           </div>
 
           {rielab !== null && (
-            <div className="al-attr__riga-3" aria-live="polite" style={{ borderRadius: m.angolo }}>
-              <span className="al-attr__tondo-1" aria-hidden="true">↻</span>{/* glifo-ok: segno della tavola */}
-              <span className="al-attr__blocco-3">{t("gear.rework", { n: numero(rielab) })}</span>
+            <div className="al-attr__riga-3 al-fondo--carta al-angolo-5" role="status">
+              <span className="al-attr__tondo-1 al-tondo al-testo al-testo--testo al-testo--forte" aria-hidden="true">↻</span>{/* glifo-ok: segno della tavola */}
+              <span className="al-attr__blocco-3 al-testo al-testo--testo al-testo--forte">{t("gear.rework", { n: numero(rielab) })}</span>
               <a href="#" role="button" onClick={gesto(() => setRielab(null))} className="al-bottone al-bottone--contorno">
                 {t("action.close")}
               </a>
@@ -179,7 +178,7 @@ export function Attrezzatura() {
           {corpo}
 
           {pieno && (
-            <div className="al-attr__colonna-1" style={{ gap: m.stacco }}>
+            <div className="al-attr__colonna-1">
               {aggiungo && (tel ? aperto : true) && (
                 <AggiungiUnPezzo
                   key={aggiungo.genere ?? ""}
@@ -189,14 +188,17 @@ export function Attrezzatura() {
                   {...(aggiungo.genere ? { primo: aggiungo.genere } : {})}
                 />
               )}
-              {!vuota && (!tel || !aperto) && <Indice pagina={pagina} scelta={aggiungo ? null : qui} formato={formato} onScegli={scegli} />}
+              {!vuota && (!tel || !aperto) && <Indice pagina={pagina} scelta={aggiungo ? null : qui} telefono={tel} onScegli={scegli} />}
               {aperto && !aggiungo && qui !== null && (
-                <Dettaglio pagina={pagina} scelta={qui} cercato={cercato} formato={formato} onVai={vaiAlPezzo} onAggiungi={aggiungiDi} onMontatura={montatura} proposta={proposta} />
+                <div className="al-attr__colonna-1">
+                  <Dettaglio pagina={pagina} scelta={qui} cercato={cercato} formato={formato} onVai={vaiAlPezzo} onAggiungi={aggiungiDi} onMontatura={montatura} proposta={proposta} />
+                </div>
               )}
             </div>
           )}
         </div>
       </Rielaborati.Provider>
+      </Tema>
     </Cornice>
   )
 }

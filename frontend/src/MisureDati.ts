@@ -299,6 +299,9 @@ export function filtriDi(m: Misure, gruppo: string | null): Misure["filters"] {
   return m.filters.filter((f) => insieme(m, gruppo, f.name))
 }
 
+/** A filter's dot is dashed for unknown and none (board `blocco-2`, `data-vuoto`). */
+export const vuotoDi = (x: TintaDelFiltro) => (x.vuoto || x.anello ? "true" : "false")
+
 /** Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo. */
 export function tintaDi(passband: string | undefined): TintaDelFiltro {
   const variante = varianteDi(passband).split("--")[1] ?? "ignoto"

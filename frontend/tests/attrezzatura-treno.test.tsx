@@ -42,9 +42,7 @@ describe("il treno ottico", () => {
     conTreno()
     await apriAttrezzatura()
     const sezione = await treno()
-    expect(
-      within(sezione).getByText("Schema non in scala. Seleziona uno strumento per aprirlo."),
-    ).toBeTruthy()
+    expect(within(sezione).getByText("non in scala")).toBeTruthy()
     const disegno = within(sezione).getByRole("group", {
       name: "Treno ottico di Il grande, schema non in scala",
     })
@@ -66,9 +64,9 @@ describe("il treno ottico", () => {
     fireEvent.mouseEnter(pillola)
     const pezzo = within(sezione).getByRole("button", { name: "distanziale: D10" })
     const ottica = within(sezione).getByRole("button", { name: "ottica: TS 130 APO" })
-    expect(pezzo.getAttribute("stroke")).toBe("var(--accento)")
+    expect(pezzo.getAttribute("data-stato")).toBe("acceso")
     expect(ottica.getAttribute("opacity")).toBe("0.3")
-    expect(pillola.style.background).toBe("var(--scelta)")
+    expect(pillola.dataset.acceso).toBe("true")
     fireEvent.mouseLeave(pillola)
     expect(ottica.getAttribute("opacity")).toBe("1")
   })
@@ -103,7 +101,8 @@ describe("il treno ottico", () => {
     const sezione = screen.getByRole("region", { name: /^treno ottico$/i })
     const voci = within(within(sezione).getByRole("list")).getAllByRole("link")
     expect(voci.map((a) => a.textContent)).toEqual(["1TS 130 APO", "2D10", "3ASI2600MM"])
-    expect(voci.every((a) => a.style.minHeight === "44px")).toBe(true)
+    // 44 px of the sheet (`.al-treno__voce-tasto`)
+    expect(voci.every((a) => a.classList.contains("al-treno__voce-tasto"))).toBe(true)
     const pillole = within(sezione)
       .getAllByRole("link", { name: /, apri$/ })
       .map((a) => a.textContent)
@@ -177,7 +176,7 @@ describe("il treno ottico", () => {
       unmount()
     }
     expect(vai).toEqual([5, 5, 5, 5])
-    expect(visti).toEqual(["31fad9b6", "9044e6c1", "de5c82ae", "956efc45"])
+    expect(visti).toEqual(["977a10fa", "ac180428", "24720e88", "ed8cd05"])
   })
 
   it("sul desktop i nomi che non entrano passano al numero, e la legenda li dice interi", () => {

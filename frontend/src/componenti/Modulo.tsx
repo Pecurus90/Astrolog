@@ -1,8 +1,10 @@
 import { type CSSProperties, type ReactNode, useId } from "react"
 
 import { gesto } from "./gesto"
-import { IconaATratto } from "./IconaATratto"
-import { type Formato, useTema } from "./Tema"
+import { Icona } from "./Icona"
+import { Pillola } from "./Pillola"
+import type { TintaDelFiltro } from "./PillolaScelta"
+import { type Formato, Tema, useTema } from "./Tema"
 import { t } from "../i18n"
 
 /** A warning line under the blocks (`m.righe`), also the line atop the search results. */
@@ -12,43 +14,36 @@ export interface RigaDelModulo {
   avviso?: boolean
 }
 
-/** A kind of a new form: its word and its icon's path (`m.tipi`, `m.tipo`). */
+/** A kind of a new form: its word and its sprite icon's name (`m.tipi`, `m.tipo`). */
 export interface TipoDelModulo {
   l: string
   icona: string
 }
 
 /**
- * Il **Modulo** della consegna (v82 `componenti/Modulo`): titolo, i campi, l'errore, Salva e
- * Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta, con
- * l'anello nell'accento; senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta
- * attaccata al fondo mentre si scorre.
+ * Il **Modulo** della consegna (v139 `componenti/Modulo`): titolo, i campi, l'errore, Salva e
+ * Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta;
+ * senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta attaccata al fondo.
  *
- * `blocchi`: i figli sono gia' `BloccoDelModulo` (nome e modello, dati tecnici); senza, un blocco
- * solo senza titolo. `elimina` sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo
- * a tasselli (`tipi`), poi lo dice con "Cambia" (`tipo`).
+ * `blocchi`: i figli sono gia' `BloccoDelModulo`; senza, un blocco solo senza titolo. `elimina`
+ * sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo a tasselli (`tipi`), poi lo
+ * dice con "Cambia" (`tipo`).
  */
-export function Modulo({
-  titolo,
-  formato,
-  dentro = false,
-  disco,
-  tipi,
-  tipo,
-  blocchi = false,
-  righe = [],
-  errore,
-  salva,
-  onAnnulla,
-  perche,
-  elimina,
-  children,
-}: {
+export function Modulo(props: PropsDelModulo) {
+  return (
+    // used by pages still on the old sheet too: its own ground is the new one
+    <Tema foglio="nuovo">
+      <Corpo {...props} />
+    </Tema>
+  )
+}
+
+/** What the Modulo takes: title, format, its blocks and rows, Salva, Annulla, Elimina. */
+export interface PropsDelModulo {
   titolo: string
   formato: Formato
   dentro?: boolean
-  /** A filter's colour beside the title. */
-  disco?: CSSProperties
+  disco?: TintaDelFiltro
   /** A new form with no kind yet: the tiles to choose it. */
   tipi?: (TipoDelModulo & { on: () => void })[]
   /** The kind chosen, said with "Cambia". */
@@ -65,184 +60,263 @@ export function Modulo({
   elimina?: ReactNode
   /** None while the kind is still to choose. */
   children?: ReactNode
-}) {
+}
+
+// The board's title size: the page's top on desktop, the top on the phone, or inside a card.
+const TITOLO = {
+  pagina: "al-testo al-testo--titolo-grande al-testo--forte",
+  telefono: "al-testo al-testo--titolo al-testo--forte",
+  dentro: "al-testo al-testo--grande al-testo--forte",
+} as const
+
+// [T] Modulo.dc.html: the form itself, inside the nearest theme.
+function Corpo({
+  titolo,
+  formato,
+  dentro = false,
+  disco,
+  tipi,
+  tipo,
+  blocchi = false,
+  righe = [],
+  errore,
+  salva,
+  onAnnulla,
+  perche,
+  elimina,
+  children,
+}: PropsDelModulo) {
   const { modo, accento } = useTema()
-  const tel = formato === "telefono"
-  // [T] Attrezzatura.dc.html `modulo` return (295-300): the two contexts and the phone's footer
-  const fondo = dentro ? "var(--carta-2)" : "var(--carta)"
-  const spento = salva !== null && (salva.spento || salva.occupato)
+  // [T] Attrezzatura.dc.html `modulo` (222): the tiles' ground, card 2 on top, card inside
   const sotto = dentro ? "var(--carta)" : "var(--carta-2)"
-  const idTipo = useId()
-  const pieno = children !== null && children !== undefined && children !== false
   return (
-    <div className="al-c-modulo__blocco-1" data-modo={modo} data-accento={accento}>
+    <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
       <section
-        className="al-c-modulo__colonna-1"
+        className="al-c-carta__blocco-1 al-c-modulo__colonna-1"
         role="group"
         aria-label={titolo}
-        style={{
-          background: fondo,
-          borderRadius: dentro ? "20px" : tel ? "24px" : "28px",
-          padding: dentro ? (tel ? "16px" : "22px") : tel ? "20px" : "28px",
-          boxShadow: dentro ? "inset 0 0 0 2px var(--accento)" : "none",
-          colorScheme: modo === "scuro" ? "dark" : "light",
-        }}
+        data-ctx={dentro ? "dentro" : "pagina"}
+        data-formato={formato}
+        data-schema={modo}
       >
-        <div className="al-c-modulo__riga-1">
-          {disco && (
-            <span
-              className="al-c-modulo__centro-1"
-              aria-hidden="true"
-              style={{ background: sotto }}
-            >
-              <span className="al-c-modulo__tondo-1" style={disco} />
-            </span>
-          )}
-          <h2
-            className="al-c-modulo__blocco-2"
-            style={{ fontSize: dentro ? "17px" : tel ? "24px" : "30px" }}
-          >
-            {titolo}
-          </h2>
-        </div>
-        {tipi && (
-          <div className="al-c-modulo__colonna-2">
-            <span className="al-c-modulo__testo-1" id={idTipo}>
-              {t("ui.form.kind")}
-            </span>
-            <div
-              className="al-c-modulo__centro-2"
-              role="radiogroup"
-              aria-labelledby={idTipo}
-              style={{
-                gridTemplateColumns: tel ? "repeat(2,minmax(0,1fr))" : "repeat(6,minmax(0,1fr))",
-              }}
-            >
-              {tipi.map((x) => (
-                <a
-                  key={x.l}
-                  className="al-c-modulo__colonna-3"
-                  href="#"
-                  role="radio"
-                  aria-checked="false"
-                  onClick={gesto(x.on)}
-                  style={{ background: sotto }}
-                >
-                  <IconaATratto d={x.icona} lato={24} spessore={1.5} />
-                  <span className="al-c-modulo__testo-2">{x.l}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-        {tipo && (
-          <div className="al-c-modulo__riga-2" style={{ background: sotto }}>
-            <IconaATratto d={tipo.icona} lato={20} spessore={1.5} />
-            <span className="al-c-modulo__blocco-3">
-              {t("ui.form.kind")}: <b className="al-c-modulo__testo-3">{tipo.l}</b>
-            </span>
-            <a
-              href="#"
-              role="button"
-              onClick={gesto(tipo.onCambia)}
-              className="al-bottone al-bottone--contorno"
-              style={{ minHeight: tel ? "44px" : "40px" }}
-            >
-              {t("action.change")}
-            </a>
-          </div>
-        )}
-        {pieno && (
-          <div
-            className="al-c-modulo__centro-3"
-            style={{ gridTemplateColumns: tel ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))" }}
-          >
-            {blocchi ? (
-              children
-            ) : (
-              <section
-                className="al-c-modulo__colonna-4"
-                style={{ gridColumn: "1 / -1", background: "transparent", padding: 0 }}
-              >
-                <div className="al-c-modulo__griglia-1">{children}</div>
-              </section>
-            )}
-          </div>
-        )}
-        {righe.map((r) => (
-          <div key={r.testo} className="al-c-modulo__riga-7">
-            <span
-              className="al-c-modulo__tondo-2"
-              aria-hidden="true"
-              style={
-                r.avviso
-                  ? { background: "var(--avviso)", color: "var(--avviso-testo)", border: "0" }
-                  : {
-                      background: "transparent",
-                      color: "var(--testo)",
-                      border: "1.5px solid var(--accento)",
-                    }
-              }
-            >
-              {r.segno}
-            </span>
-            <span className="al-c-modulo__blocco-6">{r.testo}</span>
-          </div>
-        ))}
-        {errore && (
-          <div className="al-c-modulo__riga-8" role="alert">
-            <span className="al-c-modulo__tondo-3" aria-hidden="true">
-              !
-            </span>
-            <span className="al-c-modulo__blocco-6">{errore}</span>
-          </div>
-        )}
-        <div
-          className="al-c-modulo__riga-9"
-          style={{
-            position: tel ? "sticky" : "static",
-            background: tel ? `color-mix(in srgb, ${fondo} 92%, transparent)` : "transparent",
-            padding: tel ? "10px" : "0",
-            margin: tel ? "0 -6px" : "0",
-            boxShadow: tel ? "0 8px 24px rgba(0,0,0,.18)" : "none",
-          }}
-        >
-          {salva && (
-            <a
-              href="#"
-              role="button"
-              aria-disabled={spento ? "true" : undefined}
-              aria-busy={salva.occupato ? "true" : undefined}
-              onClick={gesto(() => {
-                if (!spento) salva.onSalva()
-              })}
-              className="al-bottone al-bottone--pieno"
-              style={{
-                opacity: spento && !salva.occupato ? 0.45 : 1,
-                cursor: salva.occupato ? "progress" : spento ? "not-allowed" : "pointer",
-              }}
-            >
-              {salva.occupato && <span className="al-c-modulo__tondo-4" aria-hidden="true" />}
-              {t(salva.occupato ? "state.saving" : "action.save")}
-            </a>
-          )}
-          <a
-            href="#"
-            role="button"
-            onClick={gesto(onAnnulla)}
-            className="al-bottone al-bottone--contorno"
-          >
-            {t("action.cancel")}
-          </a>
-          {perche && (
-            <span className="al-c-modulo__blocco-7" aria-live="polite">
-              {perche}
-            </span>
-          )}
-        </div>
+        <Testa titolo={titolo} disco={disco} sotto={sotto} dentro={dentro} formato={formato} />
+        {tipi && <Tipi tipi={tipi} sotto={sotto} />}
+        {tipo && <TipoScelto tipo={tipo} />}
+        <Blocchi blocchi={blocchi}>{children}</Blocchi>
+        <Righe righe={righe} errore={errore} />
+        <Piede salva={salva} onAnnulla={onAnnulla} perche={perche} />
         {elimina}
       </section>
     </div>
+  )
+}
+
+// The title, with a filter's colour beside it; its size by place and format.
+function Testa({
+  titolo,
+  disco,
+  sotto,
+  dentro,
+  formato,
+}: {
+  titolo: string
+  disco: TintaDelFiltro | undefined
+  sotto: string
+  dentro: boolean
+  formato: Formato
+}) {
+  const testa = dentro ? TITOLO.dentro : formato === "telefono" ? TITOLO.telefono : TITOLO.pagina
+  return (
+    <div className="al-riga al-spazio-4 al-riducibile">
+      {disco && <Disco disco={disco} sotto={sotto} />}
+      <h2 className={`al-c-modulo__blocco-2 ${testa}`}>{titolo}</h2>
+    </div>
+  )
+}
+
+// The tiles to choose a new form's kind (`m.tipi`).
+function Tipi({ tipi, sotto }: { tipi: NonNullable<PropsDelModulo["tipi"]>; sotto: string }) {
+  const idTipo = useId()
+  return (
+    <div className="al-comune__colonna-10">
+      <span className="al-testo al-testo--testo al-testo--forte" id={idTipo}>
+        {t("ui.form.kind")}
+      </span>
+      <div
+        className="al-comune__centro-3 al-c-modulo__tipi"
+        role="radiogroup"
+        aria-labelledby={idTipo}
+      >
+        {tipi.map((x) => (
+          <a
+            key={x.l}
+            className="al-c-modulo__colonna-3 al-sfondo"
+            href="#"
+            role="radio"
+            aria-checked="false"
+            onClick={gesto(x.on)}
+            style={{ "--sfondo": sotto } as CSSProperties}
+          >
+            <Icona nome={x.icona} classe="al-icona--grande" />
+            <span className="al-testo al-testo--piccolo al-testo--forte">{x.l}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Salva with its spinner, Annulla, and why Salva is off (`riga-9`).
+function Piede({
+  salva,
+  onAnnulla,
+  perche,
+}: {
+  salva: PropsDelModulo["salva"]
+  onAnnulla: () => void
+  perche: string | undefined
+}) {
+  return (
+    <div className="al-c-modulo__riga-9">
+      {salva && <Salva salva={salva} />}
+      <a
+        href="#"
+        role="button"
+        onClick={gesto(onAnnulla)}
+        className="al-bottone al-bottone--contorno"
+      >
+        {t("action.cancel")}
+      </a>
+      {perche && (
+        <span
+          className="al-c-modulo__blocco-7 al-testo al-testo--testo al-testo--tenue"
+          aria-live="polite"
+        >
+          {perche}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// A filter's colour beside the title, on the tiles' ground.
+function Disco({ disco, sotto }: { disco: TintaDelFiltro; sotto: string }) {
+  return (
+    <span
+      className="al-c-modulo__centro-1 al-sfondo"
+      aria-hidden="true"
+      style={{ "--sfondo": sotto } as CSSProperties}
+    >
+      <span
+        className="al-c-modulo__tondo-1 al-c-modulo__blocco-3 al-sfondo"
+        style={
+          {
+            "--sfondo": disco.fondo,
+            "--modulo-border": disco.bordo ?? "0",
+          } as CSSProperties
+        }
+      />
+    </span>
+  )
+}
+
+// The warning lines under the blocks, then the refusal with its "!".
+function Righe({ righe, errore }: { righe: RigaDelModulo[]; errore: string | null | undefined }) {
+  return (
+    <>
+      {righe.map((r) => (
+        <div
+          key={r.testo}
+          className="al-riga al-riga--in-alto al-spazio-3 al-testo al-testo--testo"
+        >
+          <span
+            className="al-c-modulo__tondo-2 al-testo al-testo--nota al-testo--forte al-c-modulo__blocco-10 al-sfondo al-colore"
+            aria-hidden="true"
+            style={
+              {
+                "--sfondo": r.avviso ? "var(--avviso)" : "transparent",
+                "--colore": r.avviso ? "var(--avviso-testo)" : "var(--testo)",
+                "--modulo-border": r.avviso ? "0" : "var(--z-1-5) solid var(--accento)",
+              } as CSSProperties
+            }
+          >
+            {r.segno}
+          </span>
+          <span className="al-comune__blocco-5">{r.testo}</span>
+        </div>
+      ))}
+      {errore && (
+        <div
+          className="al-riga al-riga--in-alto al-spazio-3 al-testo al-testo--testo al-testo--forte"
+          role="alert"
+        >
+          <span className="al-segno al-segno--avviso" aria-hidden="true">
+            !
+          </span>
+          <span className="al-comune__blocco-5">{errore}</span>
+        </div>
+      )}
+    </>
+  )
+}
+
+// Salva: off says why beside it, busy turns and does not fade.
+function Salva({ salva }: { salva: NonNullable<PropsDelModulo["salva"]> }) {
+  const spento = salva.spento || salva.occupato
+  return (
+    <a
+      href="#"
+      role="button"
+      aria-disabled={spento ? "true" : undefined}
+      aria-busy={salva.occupato ? "true" : undefined}
+      onClick={gesto(() => {
+        if (!spento) salva.onSalva()
+      })}
+      className="al-bottone al-bottone--pieno al-opacita"
+      style={{ "--opacita": spento && !salva.occupato ? 0.45 : 1 } as CSSProperties}
+    >
+      {salva.occupato && <span className="al-in-corso" aria-hidden="true" />}
+      {t(salva.occupato ? "state.saving" : "action.save")}
+    </a>
+  )
+}
+
+// The kind chosen, said with "Cambia" (`m.tipo`).
+function TipoScelto({ tipo }: { tipo: NonNullable<PropsDelModulo["tipo"]> }) {
+  return (
+    <div className="al-tessera al-tessera--riga">
+      <Icona nome={tipo.icona} classe="al-icona--grande" />
+      <span className="al-flessibile al-riducibile al-testo al-testo--testo">
+        {t("ui.form.kind")}: <b className="al-testo al-testo--forte">{tipo.l}</b>
+      </span>
+      <a
+        href="#"
+        role="button"
+        onClick={gesto(tipo.onCambia)}
+        className="al-bottone al-bottone--contorno"
+      >
+        {t("action.change")}
+      </a>
+    </div>
+  )
+}
+
+// The form's blocks; without titles, one block that is always open. None while the kind is open.
+function Blocchi({ blocchi, children }: { blocchi: boolean; children: ReactNode }) {
+  if (children === null || children === undefined || children === false) return null
+  return (
+    <div className="al-c-modulo__centro-3 al-c-modulo__blocchi">
+      {blocchi ? children : <BloccoSenzaTitolo>{children}</BloccoSenzaTitolo>}
+    </div>
+  )
+}
+
+/** A block without a title, always open: the board's `blocco` with no `titolo`. */
+export function BloccoSenzaTitolo({ children }: { children: ReactNode }) {
+  return (
+    <section className="al-c-modulo__colonna-4">
+      <div className="al-c-modulo__griglia-1">{children}</div>
+    </section>
   )
 }
 
@@ -256,7 +330,6 @@ export function BloccoDelModulo({
   formato,
   aperto,
   onApri,
-  inTesta = false,
   children,
 }: {
   titolo: string
@@ -265,50 +338,25 @@ export function BloccoDelModulo({
   /** On the phone one block at a time (board `passo`): the form says which. */
   aperto: boolean
   onApri: (si: boolean) => void
-  /** In a form at the page's top (board ctx `top`), not one opened in a card. */
-  inTesta?: boolean
   children: ReactNode
 }) {
   const fisso = formato !== "telefono"
   const visto = fisso || aperto
-  const sotto = inTesta ? "var(--carta-2)" : "var(--carta)"
   return (
-    <section
-      className="al-c-modulo__colonna-4"
-      style={{
-        gridColumn: "auto",
-        background: sotto,
-        padding: fisso ? "16px 20px 20px" : "4px 16px 16px",
-      }}
-    >
+    <section className="al-c-modulo__colonna-4 al-separato">
       <h3 className="al-c-modulo__testo-4">
         <button
-          className="al-c-modulo__riga-3"
+          className="al-c-modulo__riga-3 al-senza-bordo al-c-modulo__blocco-8"
           type="button"
           aria-expanded={visto ? "true" : "false"}
           onClick={() => onApri(!aperto)}
           disabled={fisso}
-          style={{ minHeight: fisso ? "40px" : "44px", cursor: fisso ? "default" : "pointer" }}
         >
           <span className="al-c-modulo__riga-4">
-            <span className="al-c-modulo__testo-5">{titolo}</span>
-            <span className="al-c-modulo__testo-6">{riassunto}</span>
+            <span className="al-testo al-testo--testo al-testo--forte">{titolo}</span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{riassunto}</span>
           </span>
-          {!fisso && (
-            <svg
-              aria-hidden="true"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d={visto ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
-            </svg>
-          )}
+          {!fisso && <Icona nome={visto ? "su" : "giu"} />}
         </button>
       </h3>
       {visto && <div className="al-c-modulo__griglia-1">{children}</div>}
@@ -332,13 +380,16 @@ export function CampoDelModulo({
   children: ReactNode
 }) {
   return (
-    <div className="al-c-modulo__colonna-5" style={{ gridColumn: largo ? "1 / -1" : "auto" }}>
+    <div
+      className="al-colonna al-spazio-2 al-riducibile al-c-modulo__blocco-9"
+      data-largo={largo ? "intera" : undefined}
+    >
       {etichetta && (
         <span className="al-c-modulo__riga-5">
-          <label className="al-c-modulo__testo-1" htmlFor={id} id={`${id}-l`}>
+          <label className="al-testo al-testo--testo al-testo--forte" htmlFor={id} id={`${id}-l`}>
             {etichetta}
           </label>
-          {origine && <span className="al-c-modulo__pillola-1">{origine}</span>}
+          {origine && <Pillola esito="contorno" dimensione="piccola" testo={origine} />}
         </span>
       )}
       {children}
@@ -361,13 +412,12 @@ export function CalcolatoDelModulo({
   return (
     <CampoDelModulo id={id} etichetta={etichetta} origine={t("gear.form.computed")}>
       <output
-        className="al-c-modulo__riga-6"
-        id={id}
-        style={
+        className={
           valore
-            ? { fontSize: "16px", color: "var(--testo)", textDecoration: "underline dotted" }
-            : { fontSize: "14px", color: "var(--tenue)", textDecoration: "none" }
+            ? "al-testo al-testo--medio al-c-modulo__riga-6"
+            : "al-testo al-testo--testo al-testo--tenue al-c-modulo__riga-6"
         }
+        id={id}
       >
         {valore ?? manca}
       </output>
@@ -392,7 +442,7 @@ export function TestoDelModulo({
       onChange={(e) => onValore(e.target.value)}
       autoComplete="off"
       spellCheck={false}
-      className="al-campo al-campo--vuoto al-campo--piena"
+      className="al-campo al-campo--piena"
     />
   )
 }
@@ -410,12 +460,12 @@ export function TendinaDelModulo({
   onValore: (v: string) => void
 }) {
   return (
-    <div className="al-c-modulo__blocco-4">
+    <div className="al-comune__blocco-4">
       <select
         id={id}
         value={valore}
         onChange={(e) => onValore(e.target.value)}
-        className="al-tendina al-tendina--vuoto al-tendina--freccia al-campo--piena"
+        className="al-tendina al-tendina--freccia al-campo--piena"
       >
         {voci.map((v) => (
           <option key={v.valore} value={v.valore}>
@@ -423,20 +473,7 @@ export function TendinaDelModulo({
           </option>
         ))}
       </select>
-      <svg
-        aria-hidden="true"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="al-tendina__freccia"
-      >
-        <path d="M6 9l6 6 6-6" />
-      </svg>
+      <Icona nome="giu" classe="al-tendina__freccia" />
     </div>
   )
 }

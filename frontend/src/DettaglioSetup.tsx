@@ -2,25 +2,26 @@ import { useState } from "react"
 
 import { CampoDelSetup } from "./CampoDelSetup"
 import { gesto } from "./componenti/gesto"
-import { CampoDelModulo, Modulo } from "./componenti/Modulo"
+import { Icona } from "./componenti/Icona"
+import { CampoDelModulo, Modulo, TestoDelModulo } from "./componenti/Modulo"
 import type { Formato } from "./componenti/Tema"
 import { PartiDelSetup, type Parte } from "./PartiDelSetup"
 import { TrenoOttico, trenoDelSetup } from "./TrenoOttico"
 import { api } from "./api/client"
 import type { GearList as Pagina, InstrumentKind as Genere, RigOnPage as Setup } from "./api/tipi"
 import { alPiu, numero, oreEMinuti, t } from "./i18n"
-import { ICONE } from "./iconeDeiPezzi"
+import { SPRITE } from "./iconeDeiPezzi"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
-import { MISURE_DETTAGLIO, coppiaDelSetup } from "./misureDelSetup"
+import { coppiaDelSetup } from "./misureDelSetup"
 import { inBreve } from "./vociDellaScheda"
 
 /** What is open in the rig's detail: its name, or one of its parts. */
 type Aperto = "nome" | Parte | null
 
 /**
- * Il **dettaglio di un setup** (tavola v82, 51-100): a sinistra la carta col nome, le ore e i due
- * strumenti, poi le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono
- * una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
+ * Il **dettaglio di un setup** (tavola v139, 51-100): a sinistra la carta col nome, le ore e i due
+ * strumenti, poi il Treno ottico e le Parti; a destra il Campo col confronto, i Dati del setup e i
+ * Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
  */
 export function DettaglioSetup({
   pagina,
@@ -40,7 +41,6 @@ export function DettaglioSetup({
   /** "Seleziona montatura" from the group: the part opens with that piece already chosen. */
   proposta?: { parte: Parte; pezzo: number }
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   const [aperto, setAperto] = useState<Aperto>(proposta?.parte ?? null)
   // the proposal holds for its first opening only: closed, the part reads the rig again
   const [proposto, setProposto] = useState(proposta?.pezzo)
@@ -50,8 +50,8 @@ export function DettaglioSetup({
   }
   const treno = trenoDelSetup(pagina, setup)
   return (
-    <div className="al-attr__centro-2" style={{ gridTemplateColumns: m.griglia, gap: m.stacco }}>
-      <div className="al-attr__colonna-1" style={{ gridColumn: m.otto, gap: m.stacco }}>
+    <div className="al-attr__centro-2">
+      <div className="al-attr__colonna-1 al-attr__largo">
         <Carta
           pagina={pagina}
           setup={setup}
@@ -71,8 +71,8 @@ export function DettaglioSetup({
           {...(proposto !== undefined && aperto === proposta?.parte ? { proposto } : {})}
         />
       </div>
-      <div className="al-attr__colonna-1" style={{ gridColumn: m.quattro, gap: m.stacco }}>
-        <CampoDelSetup pagina={pagina} setup={setup} formato={formato} />
+      <div className="al-attr__colonna-1 al-attr__stretto">
+        <CampoDelSetup pagina={pagina} setup={setup} />
       </div>
     </div>
   )
@@ -92,7 +92,6 @@ function Carta({
   aperto: boolean
   onApri: (si: boolean) => void
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   const nome = r.title
   const contato = r.counted && r.integration_s !== null
   const rapporto = r.numbers?.focal_ratio.value ?? null
@@ -109,71 +108,68 @@ function Carta({
     {
       tipo: t("kind.optics"),
       n: r.optics ?? t("gear.rig.noOptics"),
-      icona: ICONE.ottica,
+      icona: SPRITE.ottica,
       p: pezzo(r.optics_id),
     },
     {
       tipo: t("kind.camera"),
       n: r.camera ?? t("gear.rig.noCamera"),
-      icona: ICONE.camera,
+      icona: SPRITE.camera,
       p: pezzo(r.camera_id),
     },
   ]
   return (
-    <section
-      className="al-attr__colonna-6"
-      aria-label={nome}
-      style={{
-        background: "var(--carta)",
-        color: "var(--testo)",
-        borderRadius: m.angolo,
-        padding: m.dentro,
-      }}
-    >
+    <section className="al-attr__colonna-6 al-fondo--carta al-tinta--testo" aria-label={nome}>
       <div className="al-attr__riga-14">
         <div className="al-attr__colonna-7">
-          <h2 className="al-attr__testo-8" style={{ fontSize: m.titolo }}>
+          <h2
+            className={
+              formato === "telefono"
+                ? "al-testo al-testo--forte al-testo--compatto al-testo--titolo"
+                : "al-testo al-testo--forte al-testo--compatto al-testo--titolo-grande"
+            }
+          >
             {nome}
           </h2>
           {r.name && (
-            <span className="al-attr__testo-9" style={{ color: "var(--tenue)" }}>
-              {coppiaDelSetup(r)}
-            </span>
+            <span className="al-testo al-testo--testo al-testo--tenue">{coppiaDelSetup(r)}</span>
           )}
         </div>
         <a
-          className="al-attr__riga-15"
+          className="al-bottone al-bottone--contorno"
           href="#"
           role="button"
           aria-expanded={aperto ? "true" : "false"}
           aria-label={t("gear.write.rig.label", { nome })}
           onClick={gesto(() => onApri(!aperto))}
-          style={{ minHeight: m.bottone, boxShadow: "inset 0 0 0 1.5px var(--linea)" }}
         >
           {t("action.rename")}
         </a>
       </div>
-      <div className="al-attr__centro-3" style={{ gridTemplateColumns: m.testa }}>
-        <div className="al-attr__colonna-6">
+      <div className="al-attr__centro-3">
+        <div className="al-attr__colonna-6 al-fondo--carta al-tinta--testo">
           {contato ? (
-            <span className="al-attr__testo-10" data-an="big" style={{ fontSize: m.grande }}>
+            <span
+              className="al-testo al-testo--leggero al-testo--compatto al-testo--numero-enorme"
+              data-an="big"
+            >
               {oreEMinuti(r.integration_s ?? 0)}
             </span>
           ) : (
-            <span
-              className="al-attr__riga-16"
-              style={{ color: "var(--tenue)", minHeight: m.grande }}
-            >
-              <span className="al-attr__tondo-4" aria-hidden="true" />
+            <span className="al-riga al-spazio-3 al-testo al-testo--grande al-testo--tenue al-attr__accanto">
+              <span className="al-in-corso--punto" aria-hidden="true" />
               {t("gear.counting")}
             </span>
           )}
-          <div className="al-attr__riga-17">
+          <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
             {misure.map((x) => (
-              <span key={x.v} className="al-attr__riga-18" style={{ background: "var(--carta-2)" }}>
+              <span
+                key={x.v}
+                className="al-attr__riga-18 al-fondo--carta-2 al-angolo-pillola al-testo al-testo--testo al-testo--forte"
+              >
                 {x.v}
                 {x.calc && (
-                  <span className="al-attr__testo-11" style={{ color: "var(--tenue)" }}>
+                  <span className="al-testo al-testo--piccolo al-testo--tenue">
                     {t("gear.rig.computed")}
                   </span>
                 )}
@@ -183,27 +179,16 @@ function Carta({
         </div>
         <ul className="al-attr__colonna-8">
           {chi.map((c) => (
-            <li key={c.tipo} className="al-attr__griglia-1">
-              <span className="al-attr__tondo-5" aria-hidden="true">
-                <svg
-                  className="al-attr__grafico-1"
-                  aria-hidden="true"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={c.icona} />
-                </svg>
+            <li key={c.tipo} className="al-attr__griglia-1 al-tinta--testo al-interno">
+              <span className="al-attr__tondo-5 al-fondo--carta al-tondo" aria-hidden="true">
+                <Icona nome={c.icona} classe="al-icona--grande" />
               </span>
-              <span className="al-attr__colonna-9">
-                <span className="al-attr__testo-12">{c.tipo}</span>
-                <span className="al-attr__testo-13">{c.n}</span>
-                {c.p && inBreve(c.p) && <span className="al-attr__testo-14">{inBreve(c.p)}</span>}
+              <span className="al-colonna al-spazio-1 al-riducibile">
+                <span className="al-testo al-testo--piccolo al-testo--tenue">{c.tipo}</span>
+                <span className="al-testo al-testo--grande al-testo--forte">{c.n}</span>
+                {c.p && inBreve(c.p) && (
+                  <span className="al-testo al-testo--piccolo al-testo--tenue">{inBreve(c.p)}</span>
+                )}
               </span>
             </li>
           ))}
@@ -250,14 +235,7 @@ function Rinomina({
       {...(pulito === "" ? { perche: t("gear.write.needName") } : {})}
     >
       <CampoDelModulo id={id} etichetta={t("gear.write.name")} largo>
-        <input
-          id={id}
-          value={scritto}
-          onChange={(e) => setScritto(e.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          className="al-campo al-campo--vuoto al-campo--piena"
-        />
+        <TestoDelModulo id={id} valore={scritto} onValore={setScritto} />
       </CampoDelModulo>
     </Modulo>
   )

@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react"
 
 import { gesto } from "./componenti/gesto"
-import type { Formato } from "./componenti/Tema"
+import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { components } from "./api/schema"
 import { type Chiave, numero, oreEMinuti, t } from "./i18n"
-import { ICONE, type Icona } from "./iconeDeiPezzi"
+import { type Icona, SPRITE } from "./iconeDeiPezzi"
 
 // Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
 type Schema = components["schemas"]
@@ -60,75 +61,47 @@ export function esiste(pagina: Pagina, scelta: Scelta): boolean {
   return gruppiDi(pagina).some((g) => g.kind === scelta.gruppo)
 }
 
-// [T] Attrezzatura.dc.html `L` (210-213): the index measures per format
-const MISURE: Record<
-  Formato,
-  { stacco: string; angolo: string; colonne: string; alta: string; dentro: string }
-> = {
-  desktop: {
-    stacco: "16px",
-    angolo: "28px",
-    colonne: "repeat(auto-fill,minmax(210px,1fr))",
-    alta: "220px",
-    dentro: "22px",
-  },
-  telefono: {
-    stacco: "12px",
-    angolo: "24px",
-    colonne: "repeat(2,minmax(0,1fr))",
-    alta: "200px",
-    dentro: "16px",
-  },
-}
-
 const DA_INDICARE = "○" // glifo-ok: the board's "to say" sign (riga-11)
 
-// [T] `indC.sh` (388): the chosen card has the accent ring, not a full background (v54)
-const anello = (su: boolean) => (su ? "inset 0 0 0 2px var(--accento)" : "none")
-
 /**
- * The index of the Gear page (board v82): *Setup* as cards, with hours, focal, bar and the ten
+ * The index of the Gear page (board v139): *Setup* as cards, with hours, focal, bar and the ten
  * parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen:
  * the detail opens full page.
  */
 export function Indice({
   pagina,
   scelta,
-  formato,
+  telefono,
   onScegli,
 }: {
   pagina: Pagina
   scelta: Scelta | null
-  formato: Formato
+  telefono: boolean
   onScegli: (s: Scelta) => void
 }) {
-  const tel = formato === "telefono"
-  const m = MISURE[formato]
   const gruppi = gruppiDi(pagina)
   const suSetup = (id: number) =>
-    !tel && scelta !== null && "setup" in scelta && scelta.setup === id
+    !telefono && scelta !== null && "setup" in scelta && scelta.setup === id
   const suGruppo = (k: Gruppo) =>
-    !tel && scelta !== null && "gruppo" in scelta && scelta.gruppo === k
+    !telefono && scelta !== null && "gruppo" in scelta && scelta.gruppo === k
   return (
-    <nav className="al-attr__colonna-1" aria-label={t("gear.index")} style={{ gap: m.stacco }}>
+    <nav className="al-attr__colonna-1" aria-label={t("gear.index")}>
       {pagina.rigs.length > 0 && (
-        <section className="al-attr__colonna-2" aria-labelledby="ix-cor">
+        <section className="al-conf__fin" aria-labelledby="ix-cor">
           <header className="al-attr__riga-4">
-            <h2 className="al-attr__testo-2" id="ix-cor">
+            <h2 className="al-testo al-testo--grande al-testo--forte" id="ix-cor">
               {t("gear.rigs")}
             </h2>
-            <span className="al-attr__testo-3">{numero(pagina.rigs.length)}</span>
+            <span className="al-testo al-testo--testo al-testo--tenue">
+              {numero(pagina.rigs.length)}
+            </span>
           </header>
-          <ul
-            className="al-attr__centro-1"
-            style={{ gridTemplateColumns: m.colonne, gap: m.stacco }}
-          >
+          <ul className="al-attr__centro-1">
             {pagina.rigs.map((r) => (
-              <li key={r.id} className="al-attr__riga-5">
+              <li key={r.id} className="al-riga al-riga--estesa al-riducibile">
                 <CartaSetup
                   setup={r}
                   su={suSetup(r.id)}
-                  stile={{ minHeight: m.alta, padding: m.dentro, borderRadius: m.angolo }}
                   onScegli={() => onScegli({ setup: r.id })}
                 />
               </li>
@@ -137,62 +110,27 @@ export function Indice({
         </section>
       )}
       {gruppi.length > 0 && (
-        <section className="al-attr__colonna-2" aria-labelledby="ix-comp">
+        <section className="al-conf__fin" aria-labelledby="ix-comp">
           <header className="al-attr__riga-4">
-            <h2 className="al-attr__testo-2" id="ix-comp">
+            <h2 className="al-testo al-testo--grande al-testo--forte" id="ix-comp">
               {t("gear.components")}
             </h2>
-            <span className="al-attr__testo-3">
+            <span className="al-testo al-testo--testo al-testo--tenue">
               {numero(pagina.instruments.length + pagina.filters.length)}
             </span>
           </header>
-          <ul className="al-attr__riga-12">
-            {gruppi.map((g) => {
-              const su = suGruppo(g.kind)
-              return (
-                <li key={g.kind} className="al-attr__riga-5">
-                  <a
-                    className="al-attr__riga-13"
-                    href="#"
-                    onClick={gesto(() => onScegli({ gruppo: g.kind }))}
-                    aria-current={su ? "true" : undefined}
-                    style={{
-                      background: "var(--carta)",
-                      color: "var(--testo)",
-                      boxShadow: anello(su),
-                    }}
-                  >
-                    <span
-                      className="al-attr__tondo-3"
-                      aria-hidden="true"
-                      style={{ background: "var(--carta-2)" }}
-                    >
-                      <svg
-                        className="al-attr__grafico-1"
-                        aria-hidden="true"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d={ICONE[g.icona]} />
-                      </svg>
-                    </span>
-                    <span className="al-attr__testo-6" style={{ fontWeight: su ? 600 : 500 }}>
-                      {t(g.titolo)}
-                    </span>
-                    <span className="al-attr__testo-7" style={{ color: "var(--tenue)" }}>
-                      {numero(g.quanti)}
-                    </span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
+          <PillolaScelta
+            forma="pillole"
+            classe="al-a-capo"
+            etichetta={t("gear.components")}
+            opzioni={gruppi.map((g) => ({
+              l: t(g.titolo),
+              icona: SPRITE[g.icona],
+              c: numero(g.quanti),
+              sel: suGruppo(g.kind),
+              on: () => onScegli({ gruppo: g.kind }),
+            }))}
+          />
         </section>
       )}
     </nav>
@@ -203,84 +141,79 @@ export function Indice({
 function CartaSetup({
   setup: r,
   su,
-  stile,
   onScegli,
 }: {
   setup: Schema["RigOnPage"]
   su: boolean
-  stile: CSSProperties
   onScegli: () => void
 }) {
   const contato = r.counted && r.integration_s !== null
   const titolo = r.title
   return (
     <a
-      className="al-attr__colonna-3"
+      className="al-tessera al-attr__setup"
       href="#"
       onClick={gesto(onScegli)}
       aria-current={su ? "true" : undefined}
-      style={{ ...stile, background: "var(--carta)", color: "var(--testo)", boxShadow: anello(su) }}
     >
-      <span className="al-attr__colonna-4">
-        <span className="al-attr__blocco-4" title={titolo}>
+      <span className="al-colonna al-spazio-2 al-riducibile">
+        <span className="al-attr__blocco-4 al-testo al-testo--medio al-testo--forte" title={titolo}>
           {titolo}
         </span>
         <ul className="al-attr__colonna-5">
           {[r.optics ?? t("gear.rig.noOptics"), r.camera ?? t("gear.rig.noCamera")].map((x, i) => (
-            <li key={i} className="al-attr__riga-6" title={x} style={{ color: "var(--tenue)" }}>
-              <span className="al-attr__tondo-2" aria-hidden="true" />
-              <span className="al-attr__blocco-5">{x}</span>
+            <li
+              key={i}
+              className="al-attr__riga-6 al-testo--tenue al-testo al-testo--piccolo"
+              title={x}
+            >
+              <span className="al-attr__tondo-2 al-tondo" aria-hidden="true" />
+              <span className="al-attr__blocco-5 al-puntini">{x}</span>
             </li>
           ))}
         </ul>
       </span>
-      <span className="al-attr__blocco-2" />
+      <span className="al-flessibile" />
       <span className="al-attr__riga-7">
-        <span className="al-attr__testo-4" style={{ fontSize: contato ? "34px" : "14px" }}>
+        <span
+          className={
+            contato
+              ? "al-testo al-testo--leggero al-testo--compatto al-testo--di-fila al-testo--numero"
+              : "al-testo al-testo--leggero al-testo--compatto al-testo--di-fila al-testo--testo"
+          }
+        >
           {contato ? oreEMinuti(r.integration_s ?? 0) : t("gear.counting")}
         </span>
         {r.focal_mm !== null && (
-          <span className="al-attr__testo-5" style={{ color: "var(--tenue)" }}>
+          <span className="al-testo al-testo--piccolo al-testo--di-fila al-testo--tenue">
             {t("gear.focal", { mm: numero(r.focal_mm) })}
           </span>
         )}
       </span>
       {contato && r.bar_pct !== null && (
-        <span
-          className="al-attr__riga-8"
-          aria-hidden="true"
-          style={{ background: "var(--traccia)" }}
-        >
+        <span className="al-attr__riga-8 al-fondo--traccia al-angolo-1" aria-hidden="true">
           <span
-            className="al-attr__blocco-6"
+            className="al-attr__blocco-6 al-fondo--accento al-angolo-1 al-attr__blocco-1"
             data-an="barra"
-            style={{ width: `${r.bar_pct}%`, background: "var(--accento)" }}
+            style={{ "--attr-width": `${r.bar_pct}%` } as CSSProperties}
           />
         </span>
       )}
       <span className="al-attr__riga-9">
-        <span className="al-attr__riga-10" aria-hidden="true">
+        <span className="al-riga al-riga--estesa al-spazio-1" aria-hidden="true">
           {r.slots.map((s) => (
             <span
               key={s.kind}
-              className="al-attr__blocco-7"
-              data-pieno={s.filled ? "true" : "false"}
-              style={
-                s.filled
-                  ? { background: "var(--accento)", border: "0" }
-                  : { background: "transparent", border: "1.5px solid var(--tenue)" }
-              }
+              className="al-attr__blocco-7 al-angolo-1"
+              data-vuoto={s.filled ? "false" : "true"}
             />
           ))}
         </span>
         {r.slots_missing > 0 && (
-          <span
-            className="al-attr__riga-11"
-            style={{ boxShadow: "inset 0 0 0 1.5px var(--tenue)" }}
-          >
+          <Pillola esito="contorno" dimensione="micro" classe="al-attr__riga-11">
             <span aria-hidden="true">{DA_INDICARE}</span>
             {t("gear.slotsMissing", { n: numero(r.slots_missing) })}
-          </span>
+          </Pillola>
         )}
       </span>
     </a>

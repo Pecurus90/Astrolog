@@ -19,7 +19,7 @@ e stanno in `frontend/tests/attrezzatura.test.tsx` e, per il gesto *Aggiungi str
 |---|---|
 | Apro Attrezzatura e vedo i pezzi che possiedo, raccolti per genere | `test_the_page_lists_the_gear_you_own`; *elenca gli strumenti che possiedi, raccolti per genere* |
 | In testa l'indice: i setup a carte con ore, focale, barra e le 10 parti a tacche ("{n} da indicare"), i componenti un gruppo per genere; sul telefono l'indice e' la prima schermata e il dettaglio si apre a pagina intera (tavola v82) | `test_a_rig_without_a_name_is_titled_by_its_pieces_without_the_brand`, `test_a_named_rig_is_titled_by_its_name`, `test_the_ten_slots_come_in_the_card_order_and_say_what_is_missing`, `test_a_chosen_part_fills_its_slot`; *l indice mostra i setup a carte, con ore, focale e le parti da indicare*, *prima l indice, poi il dettaglio a pagina intera e la via per tornare* |
-| Scelgo un setup e vedo com'e' fatto: le parti coi loro pezzi e «Seleziona», il campo a confronto con gli altri setup e la Luna, i nove conti o cio' che manca, l'anello dei filtri, il treno ottico che apre i suoi pezzi (tavola v82) | `test_the_train_draws_the_pieces_the_numbers_read`, `test_the_fields_come_widest_first_on_the_same_frame_with_the_moon`, `test_the_filter_ring_is_in_proportion_to_the_frames`, `test_the_backfocus_says_the_train_and_who_requires_it`, `test_the_load_says_the_weight_and_the_payload_it_divides`, `test_the_guide_scale_says_which_guide_it_used`; *il campo si confronta con gli altri setup e con la Luna, in percento dall'API*, *i dati del setup dicono ogni conto, o cosa gli manca*, *l anello dei filtri e' in proporzione ai frame, coi nomi accanto*, *i distanziali si scelgono insieme, e partono tutti*, *toccare uno strumento lo apre fra i componenti* |
+| Scelgo un setup e vedo com'e' fatto: le parti coi loro pezzi e «Seleziona», il campo a confronto con gli altri setup e la Luna, i nove conti o cio' che manca, l'anello dei filtri, il treno ottico che apre i suoi pezzi (tavola v82) | `test_the_train_draws_the_pieces_the_numbers_read`, `test_the_fields_come_widest_first_on_the_same_frame_with_the_moon`, `test_the_filter_ring_is_in_proportion_to_the_frames`, `test_the_backfocus_says_the_train_and_who_requires_it`, `test_the_load_says_the_weight_and_the_payload_it_divides`, `test_the_guide_scale_says_which_guide_it_used`; *il campo si confronta con gli altri setup e con la Luna, in percento dall'API*, *i dati del setup dicono ogni conto, o cosa gli manca*, *l anello dei filtri e' in proporzione ai frame, coi nomi accanto*, *i distanziali si scelgono insieme, e partono tutti*, *toccare uno strumento lo apre fra gli strumenti* |
 | Dopo un salvataggio che rimette dei frame in coda la pagina me lo dice ("{n} frame da rielaborare", Chiudi) | *dopo un salvataggio che rimette dei frame in coda, la pagina lo dice e si chiude* |
 | Di ogni setup, parte e filtro vedo **solo le ore** (Marco, 11/10 e 24/10/2026): l'API non manda notti ne' oggetti, e del setup nemmeno i frame; quelli di pezzi e filtri servono solo ai gesti Unisci ed Elimina, i frame accanto alle parti del setup restano (tavola v82) | `test_a_rig_a_piece_and_a_filter_say_only_their_hours`, `test_a_piece_says_how_much_you_shot_with_it`, `test_the_hours_of_a_piece_come_from_its_rigs` |
 | Uno stesso pezzo montato su due setup non mi raddoppia le ore | `test_a_piece_on_two_rigs_does_not_count_its_hours_twice` |
@@ -291,10 +291,11 @@ e' una parte del setup coi suoi frame, senza ore e senza modulo. Le marche sono 
   indicare" se i file tacciono, "{n} da indicare", "Parti", "Seleziona" su ogni parte; il gesto
   di scelta vale per tutte le parti; "aggiungine uno" apre *Aggiungi strumento* col tipo gia'
   scelto; rapporto focale "(calcolato)";
-- dettaglio del setup: "Dati del setup", "Dalle schede tecniche degli strumenti.", "Treno
-  ottico", "Schema non in scala. Seleziona uno strumento per aprirlo.", "Campionamento", "Schema
-  ottico", "Guide fuori asse", "Distanziali", "Apri {nome} fra i componenti"; sotto la Luna del
-  campo disegnato "Luna piena, per misura";
+- dettaglio del setup: "Dati del setup", "Treno ottico", "non in scala", "Campionamento",
+  "Schema ottico", "Guide fuori asse", "Distanziali", "{tipo}: {nome}, apri" su ogni pezzo
+  del treno; sotto la Luna del
+  campo disegnato "Luna piena, per misura"; se un nome non entra nel suo riquadro, i riquadri
+  col numero e la legenda "Setup a confronto" coi lati di ogni campo;
 - backfocus con la tolleranza: "esatto", "+0.5 mm, in tolleranza", "corto di …", "lungo di …";
   senza tolleranza solo la differenza ("+0.5 mm"), senza pillola;
 - modulo: "Tipo: … Cambia", i blocchi "nome e modello" e "dati tecnici" (tavola v82) con "{n} di {m} scritti",
@@ -344,7 +345,7 @@ senza frame, che e' fatto di loro; 409 `worker_busy`; 404. Con lui vanno la sua 
 scelte nei setup: rinato col nome, riparte vuoto. Prima del gesto la pagina legge da ogni pezzo e
 filtro `in_rigs` (setup, frame, scelto), per "Esce anche da {setup}.", e `delete_refused`, lo
 stesso rifiuto del DELETE dai frame contati: Elimina spento con "Lo usano {n} frame di {setup}:
-nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso." (`in_use`) o "Fa parte di
+nessuna ora si perde." (`in_use`, tavola v127 13/12) o "Fa parte di
 {setup}: un setup è fatto della sua ottica e della sua camera." (`in_rig`, Marco 14/11/2026; la
 tavola non ha il caso). Un pezzo non ancora contato lo rifiuta il DELETE, con le stesse parole.
 

@@ -9,7 +9,7 @@ import {
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { ALTRA, ModuloDellaRiga } from "./ModuloDellaRiga"
-import { pallinoDi } from "./MisureDati"
+import { tintaDi } from "./MisureDati"
 import { BANDE, MISURE_DEL_FILTRO } from "./bande"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api } from "./api/client"
@@ -290,7 +290,7 @@ export function ModuloDelFiltro({
     <ModuloDellaRiga
       {...gusciDelFiltro(base, b, metti, formato)}
       titolo={f.name}
-      disco={pallinoDi(f.passband ?? undefined)}
+      disco={tintaDi(f.passband ?? undefined)}
       pagina={pagina}
       scansione={scansione}
       unibili={unibili}
@@ -348,7 +348,7 @@ export function NuovoFiltro({
     <ModuloDellaRiga
       {...gusciDelFiltro("aggiungi", b, metti, formato)}
       titolo={t("gear.write.add.title")}
-      disco={pallinoDi(pagina.band_passbands[chiave])}
+      disco={tintaDi(pagina.band_passbands[chiave])}
       pagina={pagina}
       scansione={scansione}
       tipo={tipo}

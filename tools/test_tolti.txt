@@ -1142,3 +1142,6 @@ a sinistra il conto e l'indice, a destra le sezioni e il piede, con le misure de
 prima i tipi: ognuno dice quante risposte ha, e in che stato; sopra il conto con la regola - 44.3.2.5 Da confermare: renamed "... sopra il conto": the v139 board took the rule away
 il piede e' una bolla di 64 px staccata a sinistra, e dice solo da applicare - 44.3.2.5 Da confermare: renamed "il piede sul telefono dice solo da applicare": the bubble's size is the sheet's, no style in line
 scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche'; il conto resta, senza la regola - 44.3.2.5 Da confermare: renamed "... il conto resta": the v139 board has no rule to hide
+dentro una carta, con l'anello nell'accento - 44.3.2.5 Attrezzatura: renamed "dentro una carta": the v139 Modulo has no ring of its own, the sheet draws it by `data-ctx`
+e' segnata solo la scelta, con l anello; sul telefono niente - 44.3.2.5 Attrezzatura: renamed "e' segnata solo la scelta; sul telefono niente": the ring is the sheet's, the group pill says it with aria-pressed
+le misure della carta vengono dalla tavola, diverse sul telefono - 44.3.2.5 Attrezzatura: no measures in line left, the sheet draws them by format

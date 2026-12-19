@@ -6432,8 +6432,6 @@ jscpd	tools/test_guard.py | tools/test_guard.py	python
 knip	frontend/package.json	devDependencies stylelint-config-standard
 knip	frontend/src/CampoDiRicerca.tsx	files src/CampoDiRicerca.tsx
 knip	frontend/src/Elenco.tsx	exports Altre
-knip	frontend/src/EliminaDelModulo.tsx	exports inFila
-knip	frontend/src/EliminaDelModulo.tsx	exports percheNo
 knip	frontend/src/FiltriUsati.tsx	exports BarraDeiFiltri
 knip	frontend/src/FramePerFrameDati.ts	types Rettangolo
 knip	frontend/src/Icons.tsx	exports Icon
@@ -6441,7 +6439,6 @@ knip	frontend/src/Icons.tsx	types IconName
 knip	frontend/src/Icons.tsx	types SegnoDellaMisura
 knip	frontend/src/ImpostazioniSitiSito.tsx	exports scarto
 knip	frontend/src/MeteoDati.ts	types Campo
-knip	frontend/src/ModuloDelPezzo.tsx	exports tecniciDi
 knip	frontend/src/PlannerInquadraComandi.tsx	exports SOPRA_ACCESSO
 knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
 knip	frontend/src/PlannerInquadraSetup.tsx	exports FATTORI
@@ -6649,8 +6646,6 @@ limiti	frontend/src/componenti/CardMeteo.tsx	complexity Function 'CardMeteo' has
 limiti	frontend/src/componenti/Carta.tsx	complexity Function 'Carta' has a complexity of N
 limiti	frontend/src/componenti/Filtri.tsx	complexity Function 'Filtri' has a complexity of N
 limiti	frontend/src/componenti/Finestra.tsx	complexity Function 'Finestra' has a complexity of N
-limiti	frontend/src/componenti/Modulo.tsx	complexity Function 'BloccoDelModulo' has a complexity of N
-limiti	frontend/src/componenti/Modulo.tsx	complexity Function 'Modulo' has a complexity of N
 limiti	frontend/src/componenti/Pillola.tsx	complexity Function 'Pillola' has a complexity of N
 limiti	frontend/src/componenti/PillolaScelta.tsx	complexity Function 'PillolaScelta' has a complexity of N
 limiti	frontend/src/componenti/Ripresa.tsx	complexity Function 'Ripresa' has a complexity of N
@@ -6684,35 +6679,6 @@ stile	frontend/src/ArchivioProgetto.tsx	stile
 stile	frontend/src/ArchivioProgetto.tsx	{ ...TAGLIO, fontWeight: 500, color: "var(--tenue)" }
 stile	frontend/src/ArchivioProgetto.tsx	{ color: "var(--tenue)" }
 stile	frontend/src/ArchivioRighe.tsx	{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }
-stile	frontend/src/Attrezzatura.tsx	{ background: aggiungo ? "var(--scelta)" : "var(--carta)", color: aggiungo ? "var(--scelta-testo)" : "var(--testo)", boxShadow: `inset 0 0 0 1.5px ${aggiungo ? "transparent" : "var(--linea)"}`, }
-stile	frontend/src/Attrezzatura.tsx	{ borderRadius: m.angolo }
-stile	frontend/src/Attrezzatura.tsx	{ gap: m.stacco }
-stile	frontend/src/Attrezzatura.tsx	{ gap: m.stacco }
-stile	frontend/src/Attrezzatura.tsx	{ padding: m.barra }
-stile	frontend/src/AttrezzaturaIndice.tsx	s.filled ? { background: "var(--accento)", border: "0" } : { background: "transparent", border: "1.5px solid var(--tenue)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ ...stile, background: "var(--carta)", color: "var(--testo)", boxShadow: anello(su) }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ background: "var(--carta)", color: "var(--testo)", boxShadow: anello(su), }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ background: "var(--carta-2)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ background: "var(--traccia)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ boxShadow: "inset 0 0 0 1.5px var(--tenue)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ fontSize: contato ? "34px" : "14px" }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ fontWeight: su ? 600 : 500 }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ gap: m.stacco }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ gridTemplateColumns: m.colonne, gap: m.stacco }
-stile	frontend/src/AttrezzaturaIndice.tsx	{ width: `${r.bar_pct}%`, background: "var(--accento)" }
-stile	frontend/src/CampoDelSetup.tsx	pallinoDi(f.passband)
-stile	frontend/src/CampoDelSetup.tsx	{ background: LUNA[modo] }
-stile	frontend/src/CampoDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/CampoDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/CampoDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/CampoDelSetup.tsx	{ fontSize: m.medio }
-stile	frontend/src/CampoDelSetup.tsx	{ top: k % 2 ? "auto" : "4px", bottom: k % 2 ? "4px" : "auto", fontWeight: su ? 600 : 500, color: su ? "var(--testo)" : "var(--tenue)", }
-stile	frontend/src/CampoDelSetup.tsx	{ width: `${b.width_pct}%`, height: `${b.height_pct}%`, border: su ? "2px solid var(--accento)" : "1.5px solid var(--tenue)", background: su ? "color-mix(in srgb, var(--accento) 16%, transparent)" : "transparent", zIndex: su ? 2 : 1, }
-stile	frontend/src/CampoDelSetup.tsx	{ width: `${pagina.moon_width_pct}%` }
-stile	frontend/src/CampoDelSetup.tsx	{ width: m.anello, height: m.anello, background: anello(fette, FILO) }
 stile	frontend/src/CartaPrimaLettura.tsx	TONDO
 stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px 16px", borderRadius: "20px", background: "var(--carta-2)", }
 stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }
@@ -6782,18 +6748,6 @@ stile	frontend/src/DashboardProgetti.tsx	{ ...VIA, background: riempimento(p) }
 stile	frontend/src/DashboardProgetti.tsx	{ background: tintaDi(b.passband ?? undefined).fondo }
 stile	frontend/src/DashboardProgetti.tsx	{ flex: b.done_s, background: tintaDi(b.passband ?? undefined).fondo }
 stile	frontend/src/DashboardProgetti.tsx	{ flex: p.missing_s ?? 0, background: "transparent" }
-stile	frontend/src/DettaglioSetup.tsx	{ background: "var(--carta)", color: "var(--testo)", borderRadius: m.angolo, padding: m.dentro, }
-stile	frontend/src/DettaglioSetup.tsx	{ background: "var(--carta-2)" }
-stile	frontend/src/DettaglioSetup.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/DettaglioSetup.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/DettaglioSetup.tsx	{ color: "var(--tenue)", minHeight: m.grande }
-stile	frontend/src/DettaglioSetup.tsx	{ fontSize: m.grande }
-stile	frontend/src/DettaglioSetup.tsx	{ fontSize: m.titolo }
-stile	frontend/src/DettaglioSetup.tsx	{ gridColumn: m.otto, gap: m.stacco }
-stile	frontend/src/DettaglioSetup.tsx	{ gridColumn: m.quattro, gap: m.stacco }
-stile	frontend/src/DettaglioSetup.tsx	{ gridTemplateColumns: m.griglia, gap: m.stacco }
-stile	frontend/src/DettaglioSetup.tsx	{ gridTemplateColumns: m.testa }
-stile	frontend/src/DettaglioSetup.tsx	{ minHeight: m.bottone, boxShadow: "inset 0 0 0 1.5px var(--linea)" }
 stile	frontend/src/FramePerFrame.tsx	margini
 stile	frontend/src/FramePerFrame.tsx	pallinoDi(passband)
 stile	frontend/src/FramePerFrame.tsx	tendina
@@ -6809,15 +6763,6 @@ stile	frontend/src/FramePerFrame.tsx	{ left: pc(x, g.W), transform: i > d.vis.le
 stile	frontend/src/FramePerFrame.tsx	{ marginLeft: margini.marginLeft }
 stile	frontend/src/FramePerFrame.tsx	{ marginLeft: ml, marginRight: pc(g.W - g.x1, g.W) }
 stile	frontend/src/FramePerFrame.tsx	{ width: 44, height: 44, padding: 0, border: 0, borderRadius: "50%", cursor: "pointer", display: "grid", placeItems: "center", background: "transparent", color: on ? "var(--testo)" : "var(--tenue)", boxShadow: on ? "inset 0 0 0 2px var(--accento)" : "none", }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	pallinoDi(f.passband ?? undefined)
-stile	frontend/src/GruppoDellAttrezzatura.tsx	x.pallino
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ fontSize: m.titolo }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ gridColumn: aperto ? "1 / -1" : "auto", boxShadow: aperto ? "inset 0 0 0 2px var(--accento)" : "none", }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ gridTemplateColumns: m.voci }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ minHeight: m.bottone, background: aperto ? "var(--scelta)" : "var(--carta)", color: aperto ? "var(--scelta-testo)" : "var(--testo)", boxShadow: `inset 0 0 0 1.5px ${aperto ? "transparent" : "var(--linea)"}`, }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ textDecoration: x.calc ? "underline dotted" : "none" }
-stile	frontend/src/GruppoDellAttrezzatura.tsx	{ width: `${cosa.bar_pct}%` }
 stile	frontend/src/Impostazioni.tsx	{ borderTop: i ? "1px solid var(--linea)" : "0" }
 stile	frontend/src/Impostazioni.tsx	{ gridColumn: "1 / -1" }
 stile	frontend/src/ImpostazioniCartelle.tsx	{ background: pc && !esito ? "var(--scelta)" : "var(--carta-2)", color: pc && !esito ? "var(--scelta-testo)" : "var(--tenue)", }
@@ -6876,7 +6821,6 @@ stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 600 }
 stile	frontend/src/MisureSezioni.tsx	{ gridTemplateColumns: griglia, minWidth: `${100 + colonne.length * 72}px` }
 stile	frontend/src/MisureSezioni.tsx	{ textAlign: "left" }
 stile	frontend/src/MisureSezioni.tsx	{ textAlign: "right" }
-stile	frontend/src/ModuloDellaRiga.tsx	{ gridColumn: "1 / -1", background: "transparent", padding: 0 }
 stile	frontend/src/Notti.tsx	{ background: calAperto ? "var(--accento)" : "var(--carta-2)", color: calAperto ? "var(--scelta-testo)" : "var(--testo)" }
 stile	frontend/src/Notti.tsx	{ color: stato.some((r) => r.s === "!") ? "var(--avviso)" : "var(--testo)" }
 stile	frontend/src/NottiCarte.tsx	{ background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)", }
@@ -6886,14 +6830,6 @@ stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 
 stile	frontend/src/NottiCarte.tsx	{ opacity: onDopo ? 1 : 0.35 }
 stile	frontend/src/NottiCarte.tsx	{ opacity: onPrima ? 1 : 0.35 }
 stile	frontend/src/NottiCarte.tsx	{ width: x.larghezza }
-stile	frontend/src/PartiDelSetup.tsx	{ background: vuoto ? "transparent" : "var(--carta)", border: vuoto ? "1.5px dashed var(--tenue)" : "0", }
-stile	frontend/src/PartiDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/PartiDelSetup.tsx	{ fontSize: fisso ? "19px" : "15px" }
-stile	frontend/src/PartiDelSetup.tsx	{ fontSize: fisso ? "19px" : "15px" }
-stile	frontend/src/PartiDelSetup.tsx	{ gridColumn: su || (tel && fisso) ? "1 / -1" : fisso ? "span 2" : "auto", minHeight: m.alta, background: vuoto ? "transparent" : "var(--carta-2)", boxShadow: su ? "inset 0 0 0 2px var(--accento)" : vuoto ? "inset 0 0 0 1.5px var(--linea)" : "none", }
-stile	frontend/src/PartiDelSetup.tsx	{ gridTemplateColumns: m.parti }
-stile	frontend/src/PartiDelSetup.tsx	{ minHeight: MISURE_DETTAGLIO[formato].bottone }
-stile	frontend/src/PartiDelSetup.tsx	{ minHeight: m.bottone, background: su || vuoto ? "var(--scelta)" : "var(--carta)", color: su || vuoto ? "var(--scelta-testo)" : "var(--testo)", boxShadow: `inset 0 0 0 1.5px ${su || vuoto ? "transparent" : "var(--linea)"}`, }
 stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
 stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
 stile	frontend/src/Planner.tsx	{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }
@@ -7044,19 +6980,6 @@ stile	frontend/src/TelaioTelefono.tsx	{ minWidth: 0, overflow: "hidden", textOve
 stile	frontend/src/TelaioTelefono.tsx	{ position: "absolute", left: "12px", bottom: "28px", height: "64px", width: aperta ? "calc(100% - 24px)" : "64px", boxSizing: "border-box", padding: "5px", borderRadius: "32px", display: "flex", justifyContent: "center", overflow: "hidden", pointerEvents: "auto", background: "color-mix(in srgb, var(--carta) 90%, transparent)", backdropFilter: VETRO, WebkitBackdropFilter: VETRO, boxShadow: "inset 0 0 0 1px var(--linea), 0 12px 30px rgba(0,0,0,.28)", transition: "width .5s var(--curva-entrata)", }
 stile	frontend/src/TiltCurvatura.tsx	pallinoDi(f.passband)
 stile	frontend/src/TiltCurvatura.tsx	{ left: c.lx, top: c.ly }
-stile	frontend/src/TrenoOttico.tsx	stile
-stile	frontend/src/TrenoOttico.tsx	{ animation: "alDraw .9s cubic-bezier(.3,.6,.2,1) both" }
-stile	frontend/src/TrenoOttico.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/TrenoOttico.tsx	{ cursor: "pointer", transition: "opacity .15s", outline: "none" }
-stile	frontend/src/TrenoOttico.tsx	{ display: "block" }
-stile	frontend/src/TrenoOttico.tsx	{ display: "flex", minWidth: 0 }
-stile	frontend/src/TrenoOttico.tsx	{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, minHeight: 44, boxSizing: "border-box", padding: "0 12px 0 8px", borderRadius: 16, background: on ? "var(--scelta)" : "var(--carta)", color: on ? "var(--scelta-testo)" : "var(--testo)", fontSize: 13, }
-stile	frontend/src/TrenoOttico.tsx	{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 6, }
-stile	frontend/src/TrenoOttico.tsx	{ maxWidth: d.larghezzaMassima, margin: "0 auto" }
-stile	frontend/src/TrenoOttico.tsx	{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", }
-stile	frontend/src/TrenoOttico.tsx	{ padding: telefono ? "10px 6px" : "18px 16px" }
-stile	frontend/src/TrenoOttico.tsx	{ position: "relative", height: 30 }
-stile	frontend/src/TrenoOttico.tsx	{ width: 22, height: 22, flex: "none", borderRadius: "50%", boxShadow: "inset 0 0 0 1.5px currentColor", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700, }
 stile	frontend/src/componenti/Avanzamento.tsx	colonna ? { gridColumn: colonna } : undefined
 stile	frontend/src/componenti/Avanzamento.tsx	{ background: anello }
 stile	frontend/src/componenti/Avanzamento.tsx	{ width: f.w, background: f.c }
@@ -7100,23 +7023,6 @@ stile	frontend/src/componenti/Filtri.tsx	{ gridTemplateColumns: telefono ? "minm
 stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto }
 stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto, background: acceso ? "var(--scelta)" : "var(--carta-2)", color: acceso ? "var(--scelta-testo)" : "var(--testo)", }
 stile	frontend/src/componenti/Filtri.tsx	{ paddingTop: telefono ? "10px" : "12px" }
-stile	frontend/src/componenti/Modulo.tsx	disco
-stile	frontend/src/componenti/Modulo.tsx	r.avviso ? { background: "var(--avviso)", color: "var(--avviso-testo)", border: "0" } : { background: "transparent", color: "var(--testo)", border: "1.5px solid var(--accento)", }
-stile	frontend/src/componenti/Modulo.tsx	valore ? { fontSize: "16px", color: "var(--testo)", textDecoration: "underline dotted" } : { fontSize: "14px", color: "var(--tenue)", textDecoration: "none" }
-stile	frontend/src/componenti/Modulo.tsx	{ background: fondo, borderRadius: dentro ? "20px" : tel ? "24px" : "28px", padding: dentro ? (tel ? "16px" : "22px") : tel ? "20px" : "28px", boxShadow: dentro ? "inset 0 0 0 2px var(--accento)" : "none", colorScheme: modo === "scuro" ? "dark" : "light", }
-stile	frontend/src/componenti/Modulo.tsx	{ background: sotto }
-stile	frontend/src/componenti/Modulo.tsx	{ background: sotto }
-stile	frontend/src/componenti/Modulo.tsx	{ background: sotto }
-stile	frontend/src/componenti/Modulo.tsx	{ fontSize: dentro ? "17px" : tel ? "24px" : "30px" }
-stile	frontend/src/componenti/Modulo.tsx	{ gridColumn: "1 / -1", background: "transparent", padding: 0 }
-stile	frontend/src/componenti/Modulo.tsx	{ gridColumn: "auto", background: sotto, padding: fisso ? "16px 20px 20px" : "4px 16px 16px", }
-stile	frontend/src/componenti/Modulo.tsx	{ gridColumn: largo ? "1 / -1" : "auto" }
-stile	frontend/src/componenti/Modulo.tsx	{ gridTemplateColumns: tel ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))" }
-stile	frontend/src/componenti/Modulo.tsx	{ gridTemplateColumns: tel ? "repeat(2,minmax(0,1fr))" : "repeat(6,minmax(0,1fr))", }
-stile	frontend/src/componenti/Modulo.tsx	{ minHeight: fisso ? "40px" : "44px", cursor: fisso ? "default" : "pointer" }
-stile	frontend/src/componenti/Modulo.tsx	{ minHeight: tel ? "44px" : "40px" }
-stile	frontend/src/componenti/Modulo.tsx	{ opacity: spento && !salva.occupato ? 0.45 : 1, cursor: salva.occupato ? "progress" : spento ? "not-allowed" : "pointer", }
-stile	frontend/src/componenti/Modulo.tsx	{ position: tel ? "sticky" : "static", background: tel ? `color-mix(in srgb, ${fondo} 92%, transparent)` : "transparent", padding: tel ? "10px" : "0", margin: tel ? "0 -6px" : "0", boxShadow: tel ? "0 8px 24px rgba(0,0,0,.18)" : "none", }
 stile	frontend/src/componenti/Quartili.tsx	{ left: m }
 stile	frontend/src/componenti/Quartili.tsx	{ left: q1, width: qw }
 stile	frontend/src/componenti/Ripresa.tsx	{ fontSize: riga ? (formato === "telefono" ? "14px" : "15px") : "12px", fontWeight: riga ? 500 : 400, color: parole, }

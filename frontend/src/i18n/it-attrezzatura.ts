@@ -60,8 +60,7 @@ export const itAttrezzatura = {
   "gear.declared": "inserito manualmente",
   // Lo stato vuoto: non e' un guasto, e' chi ha appena installato l'app.
   "gear.empty": "Nessuna attrezzatura",
-  "gear.empty.why":
-    "L'attrezzatura viene rilevata dagli header dei file FITS dopo la scansione.",
+  "gear.empty.why": "Arriva dai file dopo la scansione.",
   // I gesti: scrivere un pezzo che i file non nominano, e correggere la scheda di uno che c'e'.
   "gear.write.add": "Aggiungi strumento",
   "gear.write.add.title": "Nuovo strumento",
@@ -91,6 +90,7 @@ export const itAttrezzatura = {
   "gear.rig.computed": "(calcolato)",
   "gear.parts": "Parti",
   "gear.part.toSay": "da indicare",
+  "gear.part.onlyFiles": "non scritto nei file: lo dicono solo i file",
   "gear.part.byHand": "(scelta a mano)",
   "gear.part.select.label": "Seleziona {parte}",
   "gear.part.open": "Apri {nome} fra gli strumenti",
@@ -99,7 +99,8 @@ export const itAttrezzatura = {
   "gear.part.addOne": "aggiungine uno",
   // Il treno ottico (tavola v82, 63-66 e `treno` 447).
   "gear.train": "Treno ottico",
-  "gear.train.note": "Schema non in scala. Seleziona uno strumento per aprirlo.",
+  "gear.train.pieces": "Pezzi del treno",
+  "gear.train.note": "non in scala",
   "gear.train.label": "Treno ottico di {nome}, schema non in scala",
   "gear.train.piece": "{tipo}: {nome}",
   "gear.train.open": "{tipo}: {nome}, apri",
@@ -114,8 +115,8 @@ export const itAttrezzatura = {
   "gear.field.moon": "Luna piena, per misura",
   "gear.field.compare": "Il campo di {nome} a confronto con gli altri setup e la Luna piena",
   "gear.field.compare.alone": "Il campo di {nome} a confronto con la Luna piena",
+  "gear.field.legend": "Setup a confronto",
   "gear.numbers": "Dati del setup",
-  "gear.numbers.from": "Dalle schede tecniche degli strumenti.",
   "gear.n.focal_ratio": "Rapporto focale",
   "gear.n.focal_ratio.sub": "focale effettiva {mm} mm",
   "gear.n.sampling": "Campionamento",
@@ -296,10 +297,8 @@ export const itAttrezzatura = {
   "gear.delete.busy": "Eliminazione…", // glifo-ok: board ellipsis
   "gear.delete.ask": "Eliminare {nome}? Non tiene frame.",
   "gear.delete.leaves": "Esce anche da {setup}.",
-  "gear.delete.inUse":
-    "Lo usano {n} frame di {setup}: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.", // glifo-ok: board text
-  "gear.delete.inUse.noRig":
-    "Lo usano {n} frame: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.", // glifo-ok: board text
+  "gear.delete.inUse": "Lo usano {n} frame di {setup}: nessuna ora si perde.",
+  "gear.delete.inUse.noRig": "Lo usano {n} frame: nessuna ora si perde.",
   "gear.delete.inRig": "Fa parte di {setup}: un setup è fatto della sua ottica e della sua camera.", // glifo-ok: board text
   "gear.delete.scanning": "Scansione in corso: si elimina al termine.",
 }

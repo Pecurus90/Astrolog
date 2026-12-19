@@ -82,7 +82,7 @@ function valore(campo: CampoScheda, s: string): unknown {
 }
 
 /** The fields of a kind's card that go in "dati tecnici", cooling only for a cooled camera. */
-export function tecniciDi(campi: CampoScheda[], b: Bozza): CampoScheda[] {
+function tecniciDi(campi: CampoScheda[], b: Bozza): CampoScheda[] {
   return campi.filter(
     (c) => !CHI.includes(c) && c !== "height_px" && (c !== "cooling_c" || b.cooled === "si"),
   )

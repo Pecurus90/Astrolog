@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 178, tipi 408, regole 7098).
+Voci: 13995 (funzioni 3050, componenti 430, costanti 2043, classi 786, metodi 178, tipi 410, regole 7098).
 
 ## backend/astrolog/__main__.py
 
@@ -6049,9 +6049,9 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 - `Attrezzatura` componente: **Attrezzatura** (board v82): what you shot with, and how much. The index on top (*Setup* as cards, *Componenti* as pills), the detail of what you choose below; on the phone the index is the first screen and the detail opens full page, with the way back to it. - **No pagination**: anyone's gear fits in one screen. - **"Aggiungi strumento" stays on top** even with nothing: empty-handed is when it serves most. - **A piece opens from the address** (`?pezzo=`, used by search): its group, its row marked.
 - `Dettaglio` componente: The detail of what is chosen: a rig, or a group with its rows and the one form open.
-- `MISURE` costante: Attrezzatura.dc.html `L` (210-213): the page measures per format
+- `GRIGLIA` costante: The skeleton grid per format: the index column beside the detail on the desktop.
 - `Proposta` tipo: "Seleziona montatura": the rig to open, and the mount its part starts on.
-- `SCHELETRO` costante: Attrezzatura.dc.html `SK` (404-405): the loading skeleton
+- `SCHELETRO` costante: Attrezzatura.dc.html `SK` (412-413): the loading skeleton, and `L.cols` its grid
 - `sceltaDa` funzione: `?pezzo=strumento-12` / `?pezzo=filtro-3` (search): the group that holds it
 
 ## frontend/src/AttrezzaturaIndice.tsx
@@ -6060,13 +6060,11 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 - `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-11)
 - `GRUPPI` costante: Attrezzatura.dc.html `GRUPPI` (426) and `ICT` (423): order, title and icon of each group
 - `Gruppo` tipo: A group of the gear index: one per piece kind, plus the filters.
-- `Indice` componente: The index of the Gear page (board v82): *Setup* as cards, with hours, focal, bar and the ten parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen: the detail opens full page.
-- `MISURE` costante: Attrezzatura.dc.html `L` (210-213): the index measures per format
+- `Indice` componente: The index of the Gear page (board v139): *Setup* as cards, with hours, focal, bar and the ten parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen: the detail opens full page.
 - `Pagina` tipo: Answer of `GET /gear` that the index counts its groups and rigs from.
 - `Pezzo` tipo: A piece of gear, counted into its kind's group in the index.
 - `Scelta` tipo: What the detail shows: a rig by id, or a group by kind (`filter` for the filters).
 - `Schema` tipo: Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
-- `anello` funzione: `indC.sh` (388): the chosen card has the accent ring, not a full background (v54)
 - `esiste` funzione: Is `scelta` still on the page (a rig merged away, a group emptied)?
 - `gruppiDi` funzione: The groups that have something, in board order; an empty group is not drawn.
 - `primaScelta` funzione: The first thing the detail shows: the most used rig, else the first group (board `preset`).
@@ -6096,12 +6094,19 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/CampoDelSetup.tsx
 
+- `ALTO_PX` costante: the frame's height: the sheet's `al-attr__riquadro-2` is 3/2
 - `Campo` componente: Field of view of a setup: sides and sky-measured scale, its frame beside the others and the Moon.
-- `CampoDelSetup` componente: La colonna destra del dettaglio di un setup (tavola v82, 77-97): il **Campo** misurato sul cielo col confronto fra i setup e la Luna, i **Dati del setup** dalle schede, l'anello dei **Filtri**. Riquadri, Luna e fette arrivano in percento dall'API: qui si disegnano.
+- `CampoDelSetup` componente: La colonna destra del dettaglio di un setup (tavola v139, 77-97): il **Campo** misurato sul cielo col confronto fra i setup e la Luna, i **Dati del setup** dalle schede, l'anello dei **Filtri**. Riquadri, Luna e fette arrivano in percento dall'API: qui si disegnano.
+- `Confronto` componente: The rigs' frames one over the other and the Moon; names too long for a frame go to a legend.
 - `Dati` componente: Numbers card of a setup: each measured value with its verdict pill, note or what is missing.
 - `FILO` costante: Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
 - `Filtri` componente: Filters card of a setup: the filters with their band colour and a ring of their share.
-- `LUNA` costante: `lunaBg` (328): the full Moon on the comparison, per mode
+- `LETTERA_PX` costante: Attrezzatura.dc.html `stretto` (330): one letter of a name, about, in px
+- `LINEA_PX` costante: one line of a name in the frame (`al-testo--nota`), about, in px: closer names overlap
+- `MARGINE_PX` costante: Attrezzatura.dc.html `stretto` (330): the box's margin around its name, in px
+- `RIQUADRO_PX` costante: Attrezzatura.dc.html `stretto` (330): the comparison frame's width, about, in px
+- `Riquadro` tipo: One rig's box in the comparison, in percent of the frame, from the API.
+- `accavallate` funzione: Two names on the same side (the board alternates top and bottom) that fall on each other.
 
 ## frontend/src/CampoDiRicerca.tsx
 
@@ -6276,7 +6281,7 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 - `Aperto` tipo: What is open in the rig's detail: its name, or one of its parts.
 - `Carta` componente: Head card of a setup's detail: name, rename, integration, focal length, ratio, mount, its pieces.
-- `DettaglioSetup` componente: Il **dettaglio di un setup** (tavola v82, 51-100): a sinistra la carta col nome, le ore e i due strumenti, poi le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
+- `DettaglioSetup` componente: Il **dettaglio di un setup** (tavola v139, 51-100): a sinistra la carta col nome, le ore e i due strumenti, poi il Treno ottico e le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
 - `Rinomina` componente: Form that renames a setup; an empty name is refused.
 
 ## frontend/src/Domanda.tsx
@@ -6379,10 +6384,10 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 ## frontend/src/GruppoDellAttrezzatura.tsx
 
 - `BANDE_VERE` costante: only a real band is shown as one: UNKNOWN, OSC, DUO_HAOIII are codes, not words
-- `GruppoDellAttrezzatura` componente: Il **gruppo di un tipo** nell'Attrezzatura (tavola v82 `grp`): ogni strumento con la scheda intera, le ore con la barra o perche' mancano, "inserito manualmente", e il suo modulo che si apre nella riga; un modulo aperto alla volta.
+- `GruppoDellAttrezzatura` componente: Il **gruppo di un tipo** nell'Attrezzatura (tavola v139 `grp`): ogni strumento con la scheda intera, le ore con la barra o perche' mancano, "inserito manualmente", e il suo modulo che si apre nella riga; un modulo aperto alla volta.
 - `Riga` componente: One row of the group (board `grp.voci`): the sign, Modifica, name, card, use, and its form.
 - `SENZA_SETUP` costante: "Nessun setup lo porta", per genere: l'aggettivo segue lo strumento.
-- `Segno` componente: A status round followed by its words, as in a gear row's use ("counting", "no hours").
+- `Segno` componente: A status round followed by its words: no rig carries it, or not named in the files.
 - `Uso` componente: How much it served (board `usoT`): hours with the bar, or why there are none.
 - `VoceConPallino` tipo: A filter card entry, with the band's colour dot when the entry is a band.
 - `sottotitolo` funzione: Brand and model under a piece's name, the model left out when it is the name itself.
@@ -6776,6 +6781,7 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 - `scritto` funzione: Il valore di una misura per lo schermo, o la lineetta.
 - `statistica` funzione: the statistics (median, quartiles, trend, verdict) of one measure in a frame set
 - `tintaDi` funzione: Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo.
+- `vuotoDi` funzione: A filter's dot is dashed for unknown and none (board `blocco-2`, `data-vuoto`).
 
 ## frontend/src/MisureDeiFrame.tsx
 
@@ -7708,8 +7714,7 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/TrenoOttico.tsx
 
-- `Legenda` componente: numbered legend of the optical train's pieces, two columns, each going to its piece
-- `TrenoOttico` componente: Il **treno ottico** del setup (tavola v82, 63-66): l'esploso a linee, le pillole coi nomi sopra e sotto legate allo strumento da un filo; strumento e pillola si accendono insieme e il tocco apre lo strumento fra i componenti. Sul telefono, o quando i nomi di una riga non entrano, le pillole portano il numero e sotto c'e' la legenda.
+- `TrenoOttico` componente: Il **treno ottico** del setup (tavola v139, 63-66 e `treno` 440): l'esploso a linee, le pillole coi nomi sopra e sotto legate allo strumento da un filo; strumento e pillola si accendono insieme e il tocco apre lo strumento fra i componenti. Sul telefono, o quando i nomi di una riga non entrano, le pillole portano il numero e sotto c'e' la legenda.
 - `VE` costante: SVG vector effect keeping strokes the same width at any drawing scale
 - `trenoDelSetup` funzione: Gli strumenti che i conti leggono (`pieces`), con le voci della scheda che il disegno usa. Senza ottica non c'e' treno (tavola `trenoDi`, 333).
 
@@ -8054,14 +8059,26 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/componenti/Modulo.tsx
 
+- `Blocchi` componente: The form's blocks; without titles, one block that is always open. None while the kind is open.
 - `BloccoDelModulo` componente: Un blocco del Modulo col titolo e il riassunto ("3 di 4 scritti"). Sul telefono si piega: aperto il primo, gli altri si aprono toccando il titolo; sul desktop restano aperti (tavola `blocco`).
+- `BloccoSenzaTitolo` componente: A block without a title, always open: the board's `blocco` with no `titolo`.
 - `CalcolatoDelModulo` componente: Un valore che il Modulo non chiede: lo calcola il backend; senza i dati, cosa manca.
 - `CampoDelModulo` componente: Un campo del Modulo: l'etichetta col suo controllo; `largo` prende la riga intera. `origine`: "dai file", "inserito" o "calcolato" accanto all'etichetta.
-- `Modulo` componente: Il **Modulo** della consegna (v82 `componenti/Modulo`): titolo, i campi, l'errore, Salva e Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta, con l'anello nell'accento; senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta attaccata al fondo mentre si scorre. `blocchi`: i figli sono gia' `BloccoDelModulo` (nome e modello, dati tecnici); senza, un blocco solo senza titolo. `elimina` sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo a tasselli (`tipi`), poi lo dice con "Cambia" (`tipo`).
+- `Corpo` componente: Modulo.dc.html: the form itself, inside the nearest theme.
+- `Disco` componente: A filter's colour beside the title, on the tiles' ground.
+- `Modulo` componente: Il **Modulo** della consegna (v139 `componenti/Modulo`): titolo, i campi, l'errore, Salva e Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta; senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta attaccata al fondo. `blocchi`: i figli sono gia' `BloccoDelModulo`; senza, un blocco solo senza titolo. `elimina` sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo a tasselli (`tipi`), poi lo dice con "Cambia" (`tipo`).
+- `Piede` componente: Salva with its spinner, Annulla, and why Salva is off (`riga-9`).
+- `PropsDelModulo` tipo: What the Modulo takes: title, format, its blocks and rows, Salva, Annulla, Elimina.
 - `RigaDelModulo` tipo: A warning line under the blocks (`m.righe`), also the line atop the search results.
+- `Righe` componente: The warning lines under the blocks, then the refusal with its "!".
+- `Salva` componente: Salva: off says why beside it, busy turns and does not fade.
+- `TITOLO` costante: The board's title size: the page's top on desktop, the top on the phone, or inside a card.
 - `TendinaDelModulo` componente: La tendina del Modulo, con la freccia della consegna.
+- `Testa` componente: The title, with a filter's colour beside it; its size by place and format.
 - `TestoDelModulo` componente: Il campo di testo del Modulo.
-- `TipoDelModulo` tipo: A kind of a new form: its word and its icon's path (`m.tipi`, `m.tipo`).
+- `Tipi` componente: The tiles to choose a new form's kind (`m.tipi`).
+- `TipoDelModulo` tipo: A kind of a new form: its word and its sprite icon's name (`m.tipi`, `m.tipo`).
+- `TipoScelto` componente: The kind chosen, said with "Cambia" (`m.tipo`).
 
 ## frontend/src/componenti/Pagina.tsx
 
@@ -8514,6 +8531,7 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 - `ICONE` costante: The piece icons of the Gear board v82 (`IC`), circles and boxes already expanded; stroke 1.5.
 - `Icona` tipo: The name of a gear piece icon (optics, reducer, wheel, camera, mount, ...).
+- `SPRITE` costante: Attrezzatura.dc.html `IC`: each piece icon's symbol in the delivery's sprite (`icone.js`).
 
 ## frontend/src/main.tsx
 
@@ -8527,7 +8545,6 @@ Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/misureDelSetup.ts
 
-- `MISURE_DETTAGLIO` costante: Attrezzatura.dc.html `L` (210-213): the rig detail's measures per format
 - `coppiaDelSetup` funzione: Optics and camera in full, "ottica non indicata" for the missing one (board `defC`).
 
 ## frontend/src/pagine.tsx

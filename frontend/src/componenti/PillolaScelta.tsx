@@ -1,6 +1,7 @@
-import type { CSSProperties, MouseEvent, ReactNode } from "react"
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react"
 
 import { t } from "../i18n"
+import { Icona } from "./Icona"
 import { type Formato, Tema, useTema } from "./Tema"
 
 /** A filter's colour: its ground, the thread of unknown and no filter, and which thread it is
@@ -34,6 +35,8 @@ export interface OpzioneScelta {
   titolo?: string
   /** Tabs that lead to another page. */
   href?: string
+  /** Pills only: a sprite icon before the word (its name, without `ico-`). */
+  icona?: string
 }
 
 /** How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch. */
@@ -63,6 +66,8 @@ interface Voce {
   sel: "true" | "false"
   no: "true" | undefined
   clic: (e: MouseEvent) => void
+  /** Space on a link said as a button, checkbox or radio: it acts as Enter, it does not scroll. */
+  tasto: (e: KeyboardEvent) => void
 }
 
 // An option ready to draw: chosen and disabled as ARIA strings, and its click (none if disabled).
@@ -75,6 +80,11 @@ const voce = (o: OpzioneScelta): Voce => {
     no: no ? "true" : undefined,
     clic: (e) => {
       if (!o.href) e.preventDefault()
+      if (!no) o.on?.()
+    },
+    tasto: (e) => {
+      if (e.key !== " ") return
+      e.preventDefault()
       if (!no) o.on?.()
     },
   }
@@ -167,7 +177,7 @@ export function PillolaScelta({
   } else if (forma === "spunta") {
     corpo = (
       <span role="group" aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic }, i) => (
+        {voci.map(({ o, sel, no, clic, tasto }, i) => (
           <a
             key={i}
             href="#"
@@ -176,6 +186,7 @@ export function PillolaScelta({
             aria-disabled={no}
             title={o.titolo}
             onClick={clic}
+            onKeyDown={tasto}
             className="al-scelta__voce"
             style={{ "--voce-colore": o.colore } as CSSProperties}
           >
@@ -188,7 +199,7 @@ export function PillolaScelta({
   } else if (forma === "risposta") {
     corpo = (
       <div role={multipla ? "group" : "radiogroup"} aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic }, i) => (
+        {voci.map(({ o, sel, no, clic, tasto }, i) => (
           <a
             key={i}
             href="#"
@@ -196,6 +207,7 @@ export function PillolaScelta({
             aria-checked={sel}
             aria-disabled={no}
             onClick={clic}
+            onKeyDown={tasto}
             className="al-scelta__voce"
           >
             <span aria-hidden="true" className="al-scelta__tondo" />
@@ -216,7 +228,7 @@ export function PillolaScelta({
         className={`${gruppo} al-scelta__blocco-1`}
         data-allinea={allinea}
       >
-        {voci.map(({ o, sel, no, clic }, i) => (
+        {voci.map(({ o, sel, no, clic, tasto }, i) => (
           <a
             key={i}
             href="#"
@@ -225,6 +237,7 @@ export function PillolaScelta({
             aria-disabled={no}
             title={o.titolo}
             onClick={clic}
+            onKeyDown={tasto}
             className="al-scelta__voce"
           >
             {forma === "pillole" && <Tinta o={o} linea={false} />}
@@ -260,16 +273,20 @@ export function PillolaScelta({
   } else {
     corpo = (
       <span role="group" aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic }, i) => (
+        {voci.map(({ o, sel, no, clic, tasto }, i) => (
+          // a toggle, not a way out: aria-pressed belongs to a button (axe `aria-allowed-attr`)
           <a
             key={i}
             href="#"
+            role="button"
             onClick={clic}
+            onKeyDown={tasto}
             aria-pressed={sel}
             aria-disabled={no}
             className="al-scelta__voce"
           >
             <Tinta o={o} />
+            {o.icona && <Icona nome={o.icona} classe="al-scelta__icona" />}
             {o.l}
             {o.c && <span className="al-scelta__conto">{o.c}</span>}
           </a>

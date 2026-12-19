@@ -13,13 +13,13 @@ type Rifiuto = components["schemas"]["DeleteRefused"]
 type NelSetup = components["schemas"]["PieceInRig"]
 
 /** "a, b e c" (tavola `nomi`). */
-export function inFila(nomi: string[]): string {
+function inFila(nomi: string[]): string {
   if (nomi.length < 2) return nomi.join("")
   return t("unit.pair", { a: nomi.slice(0, -1).join(", "), b: nomi.at(-1) ?? "" })
 }
 
 /** Il perche' di Elimina spento, dal rifiuto che l'API ha gia' letto (`delete_refused`). */
-export function percheNo(rifiuto: Rifiuto, pagina: Pagina): string {
+function percheNo(rifiuto: Rifiuto, pagina: Pagina): string {
   const setup = inFila(
     rifiuto.rigs.flatMap((id) => {
       const r = pagina.rigs.find((x) => x.id === id)
@@ -97,7 +97,7 @@ export function EliminaDelModulo({
       }),
   )
   return (
-    <div className="al-c-modulo__elimina">
+    <div className="al-c-modulo__elimina al-separato">
       {!chiede && (
         <>
           <a
@@ -111,21 +111,23 @@ export function EliminaDelModulo({
             })}
             className={
               spento
-                ? "al-c-modulo__elimina-l al-c-modulo__elimina-l--spento"
-                : "al-c-modulo__elimina-l"
+                ? "al-c-modulo__elimina-l al-peso-600 al-c-modulo__elimina-l--spento"
+                : "al-c-modulo__elimina-l al-peso-600"
             }
           >
             {t("action.delete")}
           </a>
           {perche && (
             <div className="al-c-modulo__elimina-nota">
-              <span className="al-c-modulo__blocco-7">{perche}</span>
+              <span className="al-c-modulo__blocco-7 al-testo al-testo--testo al-testo--tenue">
+                {perche}
+              </span>
               {rifiuto?.code === "in_use" && unisci && (
                 <a
                   href={`#${unisci}`}
                   role="button"
                   onClick={gesto(() => document.getElementById(unisci)?.focus())}
-                  className="al-bottone al-bottone--contorno"
+                  className="al-bottone al-bottone--contorno al-c-modulo__blocco-6"
                 >
                   {t("gear.write.sameAs")}
                 </a>
@@ -136,22 +138,22 @@ export function EliminaDelModulo({
       )}
       {chiede && (
         <div
-          className="al-c-modulo__conferma"
+          className="al-c-modulo__conferma al-interno"
           role="alertdialog"
           aria-label={t("gear.delete.ask", { nome })}
         >
-          <span className="al-c-modulo__conferma-segno" aria-hidden="true">
+          <span className="al-segno al-segno--non-adatta" aria-hidden="true">
             ✕{/* glifo-ok: segno della tavola */}
           </span>
-          <span className="al-c-modulo__conferma-testo">
+          <span className="al-c-modulo__conferma-testo al-testo al-testo--forte">
             <b>{t("gear.delete.ask", { nome })}</b>
             {esce && (
-              <span className="al-c-modulo__conferma-sub">
+              <span className="al-testo al-testo--testo al-testo--tenue">
                 {t("gear.delete.leaves", { setup: esce })}
               </span>
             )}
           </span>
-          <span className="al-c-modulo__conferma-azioni">
+          <span className="al-riga al-riga--estesa al-spazio-3">
             <a
               href="#"
               role="button"
@@ -159,7 +161,7 @@ export function EliminaDelModulo({
               onClick={gesto(() => {
                 if (!via.isPending) via.mutate()
               })}
-              className="al-c-modulo__conferma-si"
+              className="al-bottone al-bottone--pericolo al-c-modulo__conferma-si al-c-modulo__blocco-6"
             >
               {t(via.isPending ? "gear.delete.busy" : "action.delete")}
             </a>
@@ -169,7 +171,7 @@ export function EliminaDelModulo({
               onClick={gesto(() => {
                 if (!via.isPending) setChiede(false)
               })}
-              className="al-bottone al-bottone--contorno"
+              className="al-bottone al-bottone--contorno al-c-modulo__blocco-6"
             >
               {t("action.cancel")}
             </a>

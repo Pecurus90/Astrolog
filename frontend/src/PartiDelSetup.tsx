@@ -1,14 +1,15 @@
 import { useState } from "react"
 
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { CampoDelModulo, Modulo, TendinaDelModulo } from "./componenti/Modulo"
+import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { MISURE_DETTAGLIO } from "./misureDelSetup"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { type Chiave, maiuscola, numero, t } from "./i18n"
-import { ICONE } from "./iconeDeiPezzi"
+import { type Icona as NomeIcona, SPRITE } from "./iconeDeiPezzi"
 import { type Scritto, rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 
 // The API shapes a rig's Parti read: gear page, rig, piece, the rig's named parts.
@@ -35,17 +36,17 @@ const APRI = "↗" // glifo-ok: the board's arrow to a detail
 
 // [T] Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws
 // a part named as its kind reads the kind's word; guide, spacers and software have their own
-const PARTI: Record<Parte, { icona: string; generi: Scelta[]; nome: Chiave }> = {
-  optics: { icona: ICONE.ottica, generi: [], nome: "kind.optics" },
-  camera: { icona: ICONE.camera, generi: [], nome: "kind.camera" },
-  reducer: { icona: ICONE.riduttore, generi: ["reducer"], nome: "kind.reducer" },
-  filter_wheel: { icona: ICONE.ruota, generi: ["filter_wheel"], nome: "kind.filter_wheel" },
-  spacer: { icona: ICONE.dist, generi: ["spacer"], nome: "gear.slot.spacer" },
-  mount: { icona: ICONE.montatura, generi: ["mount"], nome: "kind.mount" },
-  focuser: { icona: ICONE.focheggiatore, generi: ["focuser"], nome: "kind.focuser" },
-  guide: { icona: ICONE.guida, generi: ["guide_scope", "oag"], nome: "gear.slot.guide" },
-  guide_camera: { icona: ICONE.camguida, generi: ["guide_camera"], nome: "kind.guide_camera" },
-  software: { icona: ICONE.programma, generi: ["software"], nome: "gear.slot.software" },
+const PARTI: Record<Parte, { icona: NomeIcona; generi: Scelta[]; nome: Chiave }> = {
+  optics: { icona: "ottica", generi: [], nome: "kind.optics" },
+  camera: { icona: "camera", generi: [], nome: "kind.camera" },
+  reducer: { icona: "riduttore", generi: ["reducer"], nome: "kind.reducer" },
+  filter_wheel: { icona: "ruota", generi: ["filter_wheel"], nome: "kind.filter_wheel" },
+  spacer: { icona: "dist", generi: ["spacer"], nome: "gear.slot.spacer" },
+  mount: { icona: "montatura", generi: ["mount"], nome: "kind.mount" },
+  focuser: { icona: "focheggiatore", generi: ["focuser"], nome: "kind.focuser" },
+  guide: { icona: "guida", generi: ["guide_scope", "oag"], nome: "gear.slot.guide" },
+  guide_camera: { icona: "camguida", generi: ["guide_camera"], nome: "kind.guide_camera" },
+  software: { icona: "programma", generi: ["software"], nome: "gear.slot.software" },
 }
 
 // the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
@@ -100,26 +101,21 @@ export function PartiDelSetup({
   /** The piece the open part starts on ("Seleziona montatura"). */
   proposto?: number
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   const tel = formato === "telefono"
   return (
-    <section
-      className="al-attr__colonna-11"
-      aria-labelledby="dt-parti"
-      style={{ borderRadius: m.angolo, padding: m.dentro }}
-    >
-      <header className="al-attr__riga-20">
-        <h3 className="al-attr__testo-2" id="dt-parti">
+    <section className="al-attr__colonna-11 al-fondo--carta al-angolo-5" aria-labelledby="dt-parti">
+      <header className="al-comune__riga-62">
+        <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-parti">
           {t("gear.parts")}
         </h3>
         {r.slots_missing > 0 && (
-          <span className="al-attr__riga-21">
+          <Pillola esito="contorno" classe="al-attr__riga-21">
             <span aria-hidden="true">{DA_INDICARE}</span>
             {t("gear.slotsMissing", { n: numero(r.slots_missing) })}
-          </span>
+          </Pillola>
         )}
       </header>
-      <ul className="al-attr__centro-4" style={{ gridTemplateColumns: m.parti }}>
+      <ul className="al-attr__centro-4 al-attr__parti">
         {r.slots.map(({ kind: parte, filled }) => {
           const fisso = parte === "optics" || parte === "camera"
           const su = aperto === parte
@@ -129,94 +125,70 @@ export function PartiDelSetup({
           return (
             <li
               key={parte}
-              className="al-attr__colonna-12"
+              className="al-attr__colonna-12 al-angolo-4 al-attr__blocco-11"
               data-parte={parte}
               data-an="riga"
-              style={{
-                gridColumn: su || (tel && fisso) ? "1 / -1" : fisso ? "span 2" : "auto",
-                minHeight: m.alta,
-                background: vuoto ? "transparent" : "var(--carta-2)",
-                boxShadow: su
-                  ? "inset 0 0 0 2px var(--accento)"
-                  : vuoto
-                    ? "inset 0 0 0 1.5px var(--linea)"
-                    : "none",
-              }}
+              data-vuoto={vuoto ? "true" : "false"}
+              data-aperto={su ? "true" : "false"}
+              data-largo={su || (tel && fisso) ? "intera" : fisso ? "doppia" : undefined}
             >
-              <span className="al-attr__riga-22">
-                <span
-                  className="al-attr__tondo-6"
-                  aria-hidden="true"
-                  style={{
-                    background: vuoto ? "transparent" : "var(--carta)",
-                    border: vuoto ? "1.5px dashed var(--tenue)" : "0",
-                  }}
-                >
-                  <svg
-                    className="al-attr__grafico-1"
-                    aria-hidden="true"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d={PARTI[parte].icona} />
-                  </svg>
+              <span className="al-riga al-spazio-3 al-riducibile">
+                <span className="al-attr__tondo-6 al-tondo" aria-hidden="true">
+                  <Icona nome={SPRITE[PARTI[parte].icona]} classe="al-icona--grande" />
                 </span>
-                <span className="al-attr__testo-14">{etichetta}</span>
+                <span className="al-testo al-testo--piccolo al-testo--tenue">{etichetta}</span>
               </span>
-              <span className="al-attr__colonna-9">
+              <span className="al-colonna al-spazio-1 al-riducibile">
                 {nomiDi(r, parte).map((x) => (
-                  <span key={`${x.n}-${x.f}`} className="al-attr__colonna-13">
+                  <span key={`${x.n}-${x.f}`} className="al-colonna al-spazio-1 al-riducibile">
                     {x.vai !== null ? (
                       <a
-                        className="al-attr__testo-15"
+                        className={
+                          fisso
+                            ? "al-testo al-testo--forte al-testo--grande"
+                            : "al-testo al-testo--forte al-testo--testo"
+                        }
                         href="#"
                         onClick={gesto(() => onVai(x.vai ?? 0))}
                         aria-label={t("gear.part.open", { nome: x.n })}
-                        style={{ fontSize: fisso ? "19px" : "15px" }}
                       >
                         {x.n}{" "}
-                        <span className="al-attr__testo-16" aria-hidden="true">
+                        <span className="al-testo al-testo--tenue" aria-hidden="true">
                           {APRI}
                         </span>
                       </a>
                     ) : (
                       <span
-                        className="al-attr__testo-15"
-                        style={{ fontSize: fisso ? "19px" : "15px" }}
+                        className={
+                          fisso
+                            ? "al-testo al-testo--forte al-testo--grande"
+                            : "al-testo al-testo--forte al-testo--testo"
+                        }
                       >
                         {x.n}
                       </span>
                     )}
-                    {x.f && <span className="al-attr__testo-12">{x.f}</span>}
+                    {x.f && (
+                      <span className="al-testo al-testo--piccolo al-testo--tenue">{x.f}</span>
+                    )}
                   </span>
                 ))}
                 {vuoto && (
-                  <span className="al-attr__riga-23">
+                  <Pillola esito="contorno" classe="al-attr__riga-23">
                     <span aria-hidden="true">{DA_INDICARE}</span>
-                    {t("gear.part.toSay")}
-                  </span>
+                    {t(parte === "software" ? "gear.part.onlyFiles" : "gear.part.toSay")}
+                  </Pillola>
                 )}
               </span>
               {sceglibile && (
                 <a
-                  className="al-attr__riga-24"
+                  className="al-bottone al-bottone--contorno al-attr__riga-24"
                   href="#"
                   role="button"
                   aria-expanded={su ? "true" : "false"}
                   aria-label={t("gear.part.select.label", { parte: etichetta })}
                   onClick={gesto(() => onApri(su ? null : parte))}
-                  style={{
-                    minHeight: m.bottone,
-                    background: su || vuoto ? "var(--scelta)" : "var(--carta)",
-                    color: su || vuoto ? "var(--scelta-testo)" : "var(--testo)",
-                    boxShadow: `inset 0 0 0 1.5px ${su || vuoto ? "transparent" : "var(--linea)"}`,
-                  }}
+                  data-pieno={su || vuoto ? "true" : "false"}
                 >
                   {t("action.select")}
                 </a>
@@ -289,21 +261,9 @@ function Seleziona({
             href="#"
             role="button"
             onClick={gesto(() => onAggiungi(genere))}
-            className="al-bottone al-bottone--contorno al-c-modulo__blocco-5"
-            style={{ minHeight: MISURE_DETTAGLIO[formato].bottone }}
+            className="al-bottone al-bottone--contorno al-c-modulo__blocco-5 al-c-modulo__blocco-6"
           >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M12 6v12M6 12h12" />
-            </svg>
+            <Icona nome="piu" />
             {t("gear.part.addOne")}
           </a>
         </CampoDelModulo>

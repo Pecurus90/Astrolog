@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { GRUPPI } from "./AttrezzaturaIndice"
 import type { Formato } from "./componenti/Tema"
-import { ICONE } from "./iconeDeiPezzi"
+import { SPRITE } from "./iconeDeiPezzi"
 import { Modulo } from "./componenti/Modulo"
 import { NuovoFiltro } from "./ModuloDelFiltro"
 import { type Bozza, NuovoPezzo } from "./ModuloDelPezzo"
@@ -25,7 +25,7 @@ const TIPI: { kind: DaScrivere; l: Chiave }[] = [
 ]
 // Icon of a kind of gear to add: its group's icon, the setup icon for a setup.
 const icona = (kind: DaScrivere) =>
-  ICONE[kind === "rig" ? "setup" : (GRUPPI.find((g) => g.kind === kind)?.icona ?? "setup")]
+  SPRITE[kind === "rig" ? "setup" : (GRUPPI.find((g) => g.kind === kind)?.icona ?? "setup")]
 
 /**
  * Il gesto *Aggiungi strumento* (tavola v82 `modulo`, k `nuovo`): prima il tipo a tasselli, poi

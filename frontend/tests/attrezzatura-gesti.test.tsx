@@ -26,7 +26,11 @@ describe("i gesti sull attrezzatura", () => {
     const elenco = await vedi(genere)
     const riga = within(elenco)
       .getAllByRole("listitem")
-      .find((l) => nomeDelPezzo.test(l.querySelector(".al-attr__testo-26")?.textContent ?? ""))
+      .find((l) =>
+        nomeDelPezzo.test(
+          l.querySelector(".al-colonna--a-sinistra > .al-testo--medio")?.textContent ?? "",
+        ),
+      )
     fireEvent.click(within(riga as HTMLElement).getByRole("button", { name: /^modifica/i }))
   }
 
@@ -407,11 +411,7 @@ describe("i gesti sull attrezzatura", () => {
 
     const elimina = screen.getByRole("button", { name: /^elimina$/i })
     expect(elimina.getAttribute("aria-disabled")).toBe("true")
-    expect(
-      screen.getByText(
-        "Lo usano 120 frame di Il grande: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.",
-      ),
-    ).toBeDefined()
+    expect(screen.getByText("Lo usano 120 frame di Il grande: nessuna ora si perde.")).toBeDefined()
     fireEvent.click(elimina)
     expect(screen.queryByRole("alertdialog")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: /^unisci a$/i }))

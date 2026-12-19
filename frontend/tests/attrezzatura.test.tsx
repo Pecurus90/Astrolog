@@ -61,8 +61,8 @@ describe("l Attrezzatura", () => {
     expect(carta.textContent).toContain("910 mm")
     expect(carta.textContent).toContain("8 da indicare")
     // dieci tacche, due piene: ottica e camera
-    expect(carta.querySelectorAll("[data-pieno]")).toHaveLength(10)
-    expect(carta.querySelectorAll('[data-pieno="true"]')).toHaveLength(2)
+    expect(carta.querySelectorAll(".al-attr__blocco-7")).toHaveLength(10)
+    expect(carta.querySelectorAll('[data-vuoto="false"]')).toHaveLength(2)
     // il setup aperto e' segnato nell'indice, non a colori soltanto
     expect(carta.getAttribute("aria-current")).toBe("true")
   })
@@ -87,8 +87,8 @@ describe("l Attrezzatura", () => {
     fireEvent.click(screen.getByRole("button", { name: /salva/i }))
 
     const detto = await screen.findByText("120 frame da rielaborare")
-    const riga = detto.closest("[aria-live]") as HTMLElement
-    expect(riga.getAttribute("aria-live")).toBe("polite")
+    const riga = detto.closest('[role="status"]') as HTMLElement
+    expect(riga).not.toBeNull()
     fireEvent.click(within(riga).getByRole("button", { name: /^chiudi$/i }))
     expect(screen.queryByText(/frame da rielaborare/)).toBeNull()
   })
@@ -100,9 +100,9 @@ describe("l Attrezzatura", () => {
     await apriAttrezzatura()
 
     const indice = await screen.findByRole("navigation", { name: /indice dell'attrezzatura/i })
-    expect(within(indice).getByRole("link", { name: /telescopi/i })).toBeDefined()
-    expect(within(indice).queryByRole("link", { name: /montature/i })).toBeNull()
-    expect(within(indice).queryByRole("link", { name: /focheggiatori/i })).toBeNull()
+    expect(within(indice).getByRole("button", { name: /telescopi/i })).toBeDefined()
+    expect(within(indice).queryByRole("button", { name: /montature/i })).toBeNull()
+    expect(within(indice).queryByRole("button", { name: /focheggiatori/i })).toBeNull()
   })
 
   it("uno strumento e un filtro dicono le loro ore, con la barra", async () => {
@@ -115,7 +115,7 @@ describe("l Attrezzatura", () => {
     expect(telescopi.textContent).toContain("10 h")
     expect(telescopi.textContent).not.toContain("M 31")
     const barra = telescopi.querySelector<HTMLElement>('[data-an="barra"]')
-    expect(barra?.style.width).toBe("100%")
+    expect(barra?.style.getPropertyValue("--attr-width")).toBe("100%")
     expect((await vedi(/filtri/i)).textContent).toContain("5 h")
   })
 
@@ -231,11 +231,11 @@ describe("l Attrezzatura", () => {
       name: "Il campo di Il grande a confronto con gli altri setup e la Luna piena",
     })
     const riquadri = [...confronto.querySelectorAll<HTMLElement>(".al-attr__strato-1")]
-    expect(riquadri.map((r) => [r.textContent, r.style.width])).toEqual([
+    expect(riquadri.map((r) => [r.textContent, r.style.getPropertyValue("--attr-width")])).toEqual([
       ["RedCat · ASI2600MM", "87%"],
       ["Il grande", "38.8%"],
     ])
-    expect(confronto.querySelector<HTMLElement>(".al-attr__strato-3")?.style.width).toBe("13.6%")
+    expect(confronto.querySelector<HTMLElement>(".al-attr__strato-3")?.style.getPropertyValue("--attr-width")).toBe("13.6%")
     expect(confronto.textContent).toContain("Luna piena, per misura")
   })
 
@@ -272,7 +272,7 @@ describe("l Attrezzatura", () => {
     const anello = within(sezione).getByRole("img", {
       name: "Filtri, in proporzione ai frame: Ha, OIII",
     })
-    expect(anello.style.background).toContain("conic-gradient")
+    expect(anello.style.getPropertyValue("--sfondo")).toContain("conic-gradient")
     expect(anello.textContent).toBe("2filtri")
   })
 
@@ -683,7 +683,7 @@ describe("l Attrezzatura, uno strumento dall'indirizzo", () => {
     expect(telescopi.querySelectorAll('[aria-current="true"]')).toHaveLength(1)
     // nell'indice e' segnato il suo gruppo, e nient'altro
     const indice = screen.getByRole("navigation", { name: /indice dell'attrezzatura/i })
-    const segnati = [...indice.querySelectorAll('[aria-current="true"]')].map((x) => x.textContent)
+    const segnati = [...indice.querySelectorAll('[aria-current="true"], [aria-pressed="true"]')].map((x) => x.textContent)
     expect(segnati).toEqual([expect.stringMatching(/^Telescopi/)])
   })
 

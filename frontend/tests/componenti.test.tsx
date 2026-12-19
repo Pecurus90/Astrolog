@@ -279,6 +279,25 @@ describe("PillolaScelta", () => {
     expect(scelta).toHaveBeenCalledOnce()
   })
 
+  it("a pill said as a button answers Space as Enter, and Space does not scroll the page", () => {
+    const scelta = vi.fn()
+    render(
+      <PillolaScelta
+        opzioni={[
+          { l: "Notti", sel: true },
+          { l: "Archivio", on: scelta },
+          { l: "Meteo", no: true, on: scelta },
+        ]}
+      />,
+    )
+    const pillola = screen.getByRole("button", { name: "Archivio" })
+    const lasciato = fireEvent.keyDown(pillola, { key: " " })
+    expect(scelta).toHaveBeenCalledOnce()
+    expect(lasciato).toBe(false)
+    fireEvent.keyDown(screen.getByRole("button", { name: "Meteo" }), { key: " " })
+    expect(scelta).toHaveBeenCalledOnce()
+  })
+
   it("a switched-off option does not answer", () => {
     const scelta = vi.fn()
     render(

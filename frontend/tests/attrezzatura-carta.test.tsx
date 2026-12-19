@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * La **carta del setup** in testa al dettaglio (`src/DettaglioSetup.tsx`, tavola v82): nome e
+ * La **carta del setup** in testa al dettaglio (`src/DettaglioSetup.tsx`, tavola v139): nome e
  * coppia, ore o conteggio, le pastiglie di focale rapporto e montatura, ottica e camera con le
  * prime voci della loro scheda, e Rinomina.
  */
@@ -30,7 +30,7 @@ const montatura = (id: number, name: string, chosen: boolean) => ({
 const pastiglie = (c: HTMLElement) =>
   [...c.querySelectorAll(".al-attr__riga-18")].map((x) => x.textContent)
 const chi = (c: HTMLElement) =>
-  [...c.querySelectorAll(".al-attr__colonna-9")].map((x) => x.textContent)
+  [...c.querySelectorAll(".al-attr__griglia-1 > .al-colonna")].map((x) => x.textContent)
 
 describe("la carta del setup", () => {
   it("un nome tuo con la coppia sotto, le ore, focale rapporto e montatura", async () => {
@@ -47,8 +47,10 @@ describe("la carta del setup", () => {
 
     const c = await carta()
     expect(within(c).getByRole("heading", { level: 2 }).textContent).toBe("Il grande")
-    expect(c.querySelector(".al-attr__testo-9")?.textContent).toBe("TS 130 APO · ASI2600MM")
-    expect(c.querySelector(".al-attr__testo-10")?.textContent).toBe("10 h")
+    expect(c.querySelector(".al-attr__colonna-7 > span")?.textContent).toBe(
+      "TS 130 APO · ASI2600MM",
+    )
+    expect(c.querySelector("[data-an=big]")?.textContent).toBe("10 h")
     // la montatura che hai scelto, non quella con piu' frame
     expect(pastiglie(c)).toEqual(["910 mm", "f/7(calcolato)", "su EQ6-R"])
   })
@@ -78,13 +80,13 @@ describe("la carta del setup", () => {
     attrezzatura({ rigs: [{ ...SETUP, name: null, title: "TS 130 APO · ASI2600MM" }] })
     await apriAttrezzatura()
     const c = await carta(/TS 130 APO · ASI2600MM/)
-    expect(c.querySelector(".al-attr__testo-9")).toBeNull()
+    expect(c.querySelector(".al-attr__colonna-7 > span")).toBeNull()
   })
 
   it("non ancora contato, o senza ore, dice che conta", async () => {
     attrezzatura({ rigs: [{ ...SETUP, counted: false }] })
     await apriAttrezzatura()
-    expect((await carta()).querySelector(".al-attr__riga-16")?.textContent).toBe(
+    expect((await carta()).querySelector(".al-attr__accanto")?.textContent).toBe(
       "conteggio in corso",
     )
     pulisci()
@@ -92,7 +94,7 @@ describe("la carta del setup", () => {
     attrezzatura({ rigs: [{ ...SETUP, integration_s: null }] })
     await apriAttrezzatura()
     const c = await carta()
-    expect(c.querySelector(".al-attr__testo-10")).toBeNull()
+    expect(c.querySelector("[data-an=big]")).toBeNull()
     expect(c.textContent).toContain("conteggio in corso")
   })
 
@@ -130,7 +132,9 @@ describe("la carta del setup", () => {
     await apriAttrezzatura()
     const c = await carta()
     expect(chi(c)).toEqual(["otticaTS 130 APO", "cameraASI2600MMpixel 3,76 µm"])
-    expect(c.querySelectorAll(".al-attr__testo-14")).toHaveLength(1)
+    expect(
+      c.querySelectorAll(".al-attr__griglia-1 .al-colonna > .al-testo--piccolo:nth-child(3)"),
+    ).toHaveLength(1)
   })
 
   it("ottica e camera non indicate", async () => {

@@ -113,13 +113,13 @@ describe("aggiungo alla mia attrezzatura", () => {
     await apri()
     tipo(/^filtro$/i)
     const disco = () => modulo().querySelector(".al-c-modulo__tondo-1") as HTMLElement
-    expect(disco().style.border).toContain("dashed")
+    expect(disco().style.getPropertyValue("--modulo-border")).toContain("dashed")
 
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Quante bande" })).getByRole("radio", { name: "2" }))
     scrivi(/^banda 1/i, "OIII")
     scrivi(/^banda 2/i, "HA")
 
-    expect(disco().style.background).toBe("var(--filtro-ha-oiii)")
+    expect(disco().style.getPropertyValue("--sfondo")).toBe("var(--filtro-ha-oiii)")
   })
 
   it("il nome scritto per uno strumento non parte dopo un giro su filtro o setup", async () => {

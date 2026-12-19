@@ -2,10 +2,12 @@ import type { CSSProperties, ReactNode } from "react"
 
 import { GRUPPI, type Gruppo } from "./AttrezzaturaIndice"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
+import { Pillola } from "./componenti/Pillola"
+import type { TintaDelFiltro } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { ICONE } from "./iconeDeiPezzi"
-import { MISURE_DETTAGLIO } from "./misureDelSetup"
-import { pallinoDi } from "./MisureDati"
+import { SPRITE } from "./iconeDeiPezzi"
+import { tintaDi, vuotoDi } from "./MisureDati"
 import { ModuloDelFiltro } from "./ModuloDelFiltro"
 import { ModuloDelPezzo } from "./ModuloDelPezzo"
 import { type Voce, vociDellaScheda } from "./vociDellaScheda"
@@ -30,7 +32,7 @@ const BANDE_VERE = ["L", "R", "G", "B", "HA", "HB", "OIII", "SII"]
 
 // A filter card entry, with the band's colour dot when the entry is a band.
 interface VoceConPallino extends Voce {
-  pallino?: CSSProperties
+  pallino?: TintaDelFiltro
 }
 
 /** The filter's card in one row: the bands with their colour, then its sheet (board `voce`). */
@@ -44,7 +46,7 @@ function vociDelFiltro(f: Filtro): VoceConPallino[] {
         ? t("gear.band.noWidth", { banda: b.band })
         : t("gear.band", { banda: b.band, nm: alPiu(b.width_nm, 2) }),
     calc: false,
-    pallino: pallinoDi(b.band),
+    pallino: tintaDi(b.band),
   }))
   const sp = (v: string) => voci.push({ v, calc: false })
   if (f.filter_size) sp(t(`gear.size.${f.filter_size}`))
@@ -58,25 +60,22 @@ function vociDelFiltro(f: Filtro): VoceConPallino[] {
 function Uso({ cosa, onMontatura }: { cosa: Pezzo | Filtro; onMontatura?: () => void }) {
   if (!cosa.counted)
     return (
-      <Segno
-        tondo={<span className="al-attr__tondo-16" aria-hidden="true" />}
-        testo={t("gear.counting")}
-      />
+      <span className="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue">
+        <span className="al-in-corso--punto" aria-hidden="true" />
+        {t("gear.counting")}
+      </span>
     )
   const perche = "no_hours" in cosa ? cosa.no_hours : null
   if (perche === "no_rig" && "kind" in cosa) {
     return (
       <>
-        <Segno
-          tondo={<span className="al-attr__tondo-18" aria-hidden="true" />}
-          testo={t(SENZA_SETUP[cosa.kind] ?? "gear.noHours")}
-        />
+        <Segno testo={t(SENZA_SETUP[cosa.kind] ?? "gear.noHours")} />
         {onMontatura && (
           <a
             href="#"
             role="button"
             onClick={gesto(onMontatura)}
-            className="al-bottone al-bottone--testo al-bottone--a-filo al-bottone--sottolineato al-attr__blocco-9"
+            className="al-bottone al-bottone--testo al-bottone--a-filo al-attr__blocco-9"
           >
             {t("gear.mount.select")}
           </a>
@@ -86,22 +85,19 @@ function Uso({ cosa, onMontatura }: { cosa: Pezzo | Filtro; onMontatura?: () => 
   }
   // no frame yet is not an hour (board `ore: 'file'` for a piece written by hand)
   if (perche !== null || cosa.integration_s === null || cosa.frames === 0) {
-    return (
-      <Segno
-        tondo={<span className="al-attr__tondo-17" aria-hidden="true" />}
-        testo={t("gear.noHours")}
-      />
-    )
+    return <Segno testo={t("gear.noHours")} nonIndicato />
   }
   return (
     <>
-      <span className="al-attr__testo-28">{oreEMinuti(cosa.integration_s)}</span>
+      <span className="al-testo al-testo--titolo-grande al-testo--di-fila">
+        {oreEMinuti(cosa.integration_s)}
+      </span>
       {cosa.bar_pct !== null && (
-        <span className="al-attr__riga-33" aria-hidden="true">
+        <span className="al-attr__riga-33 al-fondo--traccia al-angolo-1" aria-hidden="true">
           <span
-            className="al-attr__riquadro-3"
+            className="al-attr__riquadro-3 al-fondo--accento al-angolo-1 al-attr__blocco-1"
             data-an="barra"
-            style={{ width: `${cosa.bar_pct}%` }}
+            style={{ "--attr-width": `${cosa.bar_pct}%` } as CSSProperties}
           />
         </span>
       )}
@@ -109,11 +105,18 @@ function Uso({ cosa, onMontatura }: { cosa: Pezzo | Filtro; onMontatura?: () => 
   )
 }
 
-// A status round followed by its words, as in a gear row's use ("counting", "no hours").
-function Segno({ tondo, testo }: { tondo: ReactNode; testo: string }) {
+// A status round followed by its words: no rig carries it, or not named in the files.
+function Segno({ testo, nonIndicato = false }: { testo: string; nonIndicato?: boolean }) {
   return (
-    <span className="al-attr__riga-34">
-      {tondo}
+    <span className="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue">
+      <span
+        className={
+          nonIndicato
+            ? "al-attr__tondo-18 al-bordo--tenue al-tondo al-attr__tondo-18--non-indicato"
+            : "al-attr__tondo-18 al-bordo--tenue al-tondo"
+        }
+        aria-hidden="true"
+      />
       {testo}
     </span>
   )
@@ -130,7 +133,6 @@ function Riga({
   uso,
   aperto,
   cercato,
-  formato,
   onApri,
   modulo,
 }: {
@@ -143,60 +145,60 @@ function Riga({
   uso: ReactNode
   aperto: boolean
   cercato: string | null
-  formato: Formato
   onApri: () => void
   modulo: ReactNode
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   return (
     <li
-      className="al-attr__colonna-24"
+      className="al-attr__colonna-24 al-interno al-attr__blocco-15"
       data-an="riga"
+      data-aperto={aperto ? "true" : "false"}
       id={`pezzo-${chiave}`}
       aria-current={chiave === cercato ? "true" : undefined}
-      style={{
-        gridColumn: aperto ? "1 / -1" : "auto",
-        boxShadow: aperto ? "inset 0 0 0 2px var(--accento)" : "none",
-      }}
     >
-      <span className="al-attr__riga-30">
+      <span className="al-riga al-spazio-4 al-riducibile">
         {segno}
-        <span className="al-attr__blocco-2" />
+        <span className="al-flessibile" />
         <a
-          className="al-attr__riga-15"
+          className="al-bottone al-bottone--contorno"
           href="#"
           role="button"
           aria-expanded={aperto ? "true" : "false"}
           aria-label={t("gear.edit.label", { nome })}
           onClick={gesto(onApri)}
-          style={{
-            minHeight: m.bottone,
-            background: aperto ? "var(--scelta)" : "var(--carta)",
-            color: aperto ? "var(--scelta-testo)" : "var(--testo)",
-            boxShadow: `inset 0 0 0 1.5px ${aperto ? "transparent" : "var(--linea)"}`,
-          }}
+          data-pieno={aperto ? "true" : "false"}
         >
           {t("action.edit")}
         </a>
       </span>
-      <span className="al-attr__colonna-25">
-        <span className="al-attr__testo-26">{nome}</span>
-        {sub && <span className="al-attr__testo-14">{sub}</span>}
-        {aMano && <span className="al-attr__pillola-1">{t("gear.declared")}</span>}
+      <span className="al-colonna al-colonna--a-sinistra al-spazio-2 al-riducibile">
+        <span className="al-testo al-testo--medio al-testo--forte">{nome}</span>
+        {sub && <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>}
+        {aMano && (
+          <Pillola esito="contorno" classe="al-attr__pillola-1" testo={t("gear.declared")} />
+        )}
       </span>
-      <span className="al-attr__riga-31">
+      <span className="al-riga al-riga--estesa al-a-capo al-spazio-2 al-riducibile">
         {voci.map((x) => (
-          <span key={x.v} className="al-attr__riga-32">
+          <span
+            key={x.v}
+            className="al-attr__riga-32 al-fondo--carta al-angolo-pillola al-testo al-testo--piccolo"
+          >
             {x.pallino && (
-              <span className="al-attr__tondo-15" aria-hidden="true" style={x.pallino} />
+              <span
+                className="al-legenda__pallino"
+                aria-hidden="true"
+                data-vuoto={vuotoDi(x.pallino)}
+                style={{ "--legenda-colore": x.pallino.fondo } as CSSProperties}
+              />
             )}
             <span
-              className="al-attr__testo-27"
-              style={{ textDecoration: x.calc ? "underline dotted" : "none" }}
+              className="al-sottolinea al-attr__testo-2"
+              data-calcolato={x.calc ? "true" : "false"}
             >
               {x.v}
             </span>
-            {x.calc && <span className="al-attr__testo-16">{t("gear.rig.computed")}</span>}
+            {x.calc && <span className="al-testo al-testo--tenue">{t("gear.rig.computed")}</span>}
           </span>
         ))}
       </span>
@@ -211,9 +213,9 @@ const sottotitolo = (brand: string | null, model: string | null, nome: string) =
   [brand, model && model !== nome ? model : null].filter(Boolean).join(" · ") // glifo-ok: board separator
 
 /**
- * Il **gruppo di un tipo** nell'Attrezzatura (tavola v82 `grp`): ogni strumento con la scheda intera,
- * le ore con la barra o perche' mancano, "inserito manualmente", e il suo modulo che si apre nella
- * riga; un modulo aperto alla volta.
+ * Il **gruppo di un tipo** nell'Attrezzatura (tavola v139 `grp`): ogni strumento con la scheda
+ * intera, le ore con la barra o perche' mancano, "inserito manualmente", e il suo modulo che si
+ * apre nella riga; un modulo aperto alla volta.
  */
 export function GruppoDellAttrezzatura({
   pagina,
@@ -236,34 +238,32 @@ export function GruppoDellAttrezzatura({
   /** "Seleziona montatura": the rig to choose it on, and the mount. */
   onMontatura: (setup: number, montatura: number) => void
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   const g = GRUPPI.find((x) => x.kind === gruppo)
   const chiudi = () => onApri(null)
   const apri = (k: string) => () => onApri(aperto === k ? null : k)
+  const comune = (k: string) => ({ chiave: k, aperto: aperto === k, cercato, onApri: apri(k) })
   const righe =
     gruppo === "filter"
       ? pagina.filters.map((f) => {
           const k = `filtro-${f.id}`
+          const tinta = tintaDi(f.passband ?? undefined)
           return (
             <Riga
               key={k}
-              chiave={k}
+              {...comune(k)}
               nome={f.name}
               sub={sottotitolo(f.brand, f.model, f.name)}
               aMano={false}
               segno={
                 <span
-                  className="al-attr__tondo-13"
+                  className="al-attr__tondo-13 al-tondo al-attr__blocco-2 al-sfondo"
                   aria-hidden="true"
-                  style={pallinoDi(f.passband ?? undefined)}
+                  data-vuoto={vuotoDi(tinta)}
+                  style={{ "--sfondo": tinta.fondo } as CSSProperties}
                 />
               }
               voci={vociDelFiltro(f)}
               uso={<Uso cosa={f} />}
-              aperto={aperto === k}
-              cercato={cercato}
-              formato={formato}
-              onApri={apri(k)}
               modulo={
                 aperto === k && (
                   <ModuloDelFiltro
@@ -286,26 +286,13 @@ export function GruppoDellAttrezzatura({
             return (
               <Riga
                 key={k}
-                chiave={k}
+                {...comune(k)}
                 nome={p.name}
                 sub={sottotitolo(p.brand, p.model, p.name)}
                 aMano={!p.detected}
                 segno={
-                  <span className="al-attr__tondo-14" aria-hidden="true">
-                    <svg
-                      className="al-attr__grafico-1"
-                      aria-hidden="true"
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      {g && <path d={ICONE[g.icona]} />}
-                    </svg>
+                  <span className="al-attr__tondo-14 al-fondo--carta al-tondo" aria-hidden="true">
+                    {g && <Icona nome={SPRITE[g.icona]} classe="al-icona--grande" />}
                   </span>
                 }
                 voci={vociDellaScheda(p)}
@@ -315,10 +302,6 @@ export function GruppoDellAttrezzatura({
                     {...(setup !== null ? { onMontatura: () => onMontatura(setup, p.id) } : {})}
                   />
                 }
-                aperto={aperto === k}
-                cercato={cercato}
-                formato={formato}
-                onApri={apri(k)}
                 modulo={
                   aperto === k && (
                     <ModuloDelPezzo
@@ -334,21 +317,23 @@ export function GruppoDellAttrezzatura({
             )
           })
   return (
-    <section
-      className="al-attr__colonna-23"
-      aria-labelledby="dt-grp"
-      style={{ borderRadius: m.angolo, padding: m.dentro }}
-    >
-      <header className="al-attr__riga-29">
-        <h2 className="al-attr__testo-24" id="dt-grp" style={{ fontSize: m.titolo }}>
+    <section className="al-attr__colonna-23 al-fondo--carta al-angolo-5" aria-labelledby="dt-grp">
+      <header className="al-riga al-riga--base al-spazio-4">
+        <h2
+          className={
+            formato === "telefono"
+              ? "al-testo al-testo--forte al-testo--titolo"
+              : "al-testo al-testo--forte al-testo--titolo-grande"
+          }
+          id="dt-grp"
+        >
           {t(g?.titolo ?? "gear.components")}
         </h2>
-        <span className="al-attr__testo-25">{numero(righe.length)}</span>
+        <span className="al-testo al-testo--medio al-testo--tenue">{numero(righe.length)}</span>
       </header>
       <ul
-        className="al-attr__centro-4"
+        className="al-attr__centro-4 al-attr__voci"
         aria-label={t(g?.titolo ?? "gear.components")}
-        style={{ gridTemplateColumns: m.voci }}
       >
         {righe}
       </ul>

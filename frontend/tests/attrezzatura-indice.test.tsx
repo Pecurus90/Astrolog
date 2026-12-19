@@ -34,7 +34,9 @@ function indice(
   formato: "desktop" | "telefono" = "desktop",
 ) {
   const onScegli = vi.fn()
-  render(<Indice pagina={p} scelta={scelta} formato={formato} onScegli={onScegli} />)
+  render(
+    <Indice pagina={p} scelta={scelta} telefono={formato === "telefono"} onScegli={onScegli} />,
+  )
   return { nav: screen.getByRole("navigation", { name: /indice dell'attrezzatura/i }), onScegli }
 }
 
@@ -89,43 +91,24 @@ describe("l indice dell Attrezzatura", () => {
     const { nav, onScegli } = indice(pagina({ rigs: [ALTRO, SETUP] }))
     fireEvent.click(cartaDi(nav, /il grande/i))
     expect(onScegli).toHaveBeenLastCalledWith({ setup: SETUP.id })
-    fireEvent.click(within(nav).getByRole("link", { name: /montature/i }))
+    fireEvent.click(within(nav).getByRole("button", { name: /montature/i }))
     expect(onScegli).toHaveBeenLastCalledWith({ gruppo: "mount" })
   })
 
-  it("e' segnata solo la scelta, con l anello; sul telefono niente", () => {
+  it("e' segnata solo la scelta; sul telefono niente", () => {
     const { nav } = indice(pagina({ rigs: [ALTRO, SETUP] }), { setup: SETUP.id })
-    const scelta = cartaDi(nav, /il grande/i)
-    expect(scelta.getAttribute("aria-current")).toBe("true")
-    expect(scelta.style.boxShadow).toBe("inset 0 0 0 2px var(--accento)")
+    expect(cartaDi(nav, /il grande/i).getAttribute("aria-current")).toBe("true")
     expect(cartaDi(nav, /il piccolo/i).getAttribute("aria-current")).toBeNull()
-    expect(cartaDi(nav, /il piccolo/i).style.boxShadow).toBe("none")
     pulisci()
 
     const { nav: gruppo } = indice(pagina(), { gruppo: "mount" })
-    const pillola = within(gruppo).getByRole("link", { name: /montature/i })
-    expect(pillola.getAttribute("aria-current")).toBe("true")
-    expect(pillola.style.boxShadow).toBe("inset 0 0 0 2px var(--accento)")
+    const pillola = within(gruppo).getByRole("button", { name: /montature/i })
+    expect(pillola.getAttribute("aria-pressed")).toBe("true")
     expect(cartaDi(gruppo, /il grande/i).getAttribute("aria-current")).toBeNull()
     pulisci()
 
     const { nav: tel } = indice(pagina(), { setup: SETUP.id }, "telefono")
-    expect(tel.querySelectorAll('[aria-current="true"]')).toHaveLength(0)
-  })
-
-  it("le misure della carta vengono dalla tavola, diverse sul telefono", () => {
-    const { nav } = indice(pagina())
-    expect(cartaDi(nav, /il grande/i).style.minHeight).toBe("220px")
-    expect(nav.style.gap).toBe("16px")
-    pulisci()
-    const { nav: tel } = indice(pagina(), null, "telefono")
-    const carta = cartaDi(tel, /il grande/i)
-    expect([carta.style.minHeight, carta.style.padding, carta.style.borderRadius]).toEqual([
-      "200px",
-      "16px",
-      "24px",
-    ])
-    expect(tel.style.gap).toBe("12px")
+    expect(tel.querySelectorAll('[aria-current="true"], [aria-pressed="true"]')).toHaveLength(0)
   })
 })
 
@@ -141,7 +124,11 @@ describe("la carta di un setup", () => {
     )
     const contato = cartaDi(nav, /il grande/i)
     expect(contato.textContent).toContain("10 h")
-    expect((contato.querySelector('[data-an="barra"]') as HTMLElement).style.width).toBe("40%")
+    expect(
+      (contato.querySelector('[data-an="barra"]') as HTMLElement).style.getPropertyValue(
+        "--attr-width",
+      ),
+    ).toBe("40%")
     const daContare = cartaDi(nav, /il piccolo/i)
     expect(daContare.textContent).toContain("conteggio in corso")
     expect(daContare.textContent).not.toContain("10 h")
@@ -186,7 +173,7 @@ describe("la carta di un setup", () => {
     const piccolo = cartaDi(nav, /il piccolo/i)
     expect(piccolo.textContent).not.toContain("mm")
     expect(piccolo.textContent).not.toContain("da indicare")
-    expect(piccolo.querySelectorAll('[data-pieno="false"]')).toHaveLength(0)
-    expect(grande.querySelectorAll('[data-pieno="false"]')).toHaveLength(8)
+    expect(piccolo.querySelectorAll('[data-vuoto="true"]')).toHaveLength(0)
+    expect(grande.querySelectorAll('[data-vuoto="true"]')).toHaveLength(8)
   })
 })

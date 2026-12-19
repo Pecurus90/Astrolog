@@ -174,6 +174,8 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/ImpostazioniSitiOrizzonte.tsx",
     # folder over listed ones: board v139 (Primo avvio) draws al-avvio__sovra with its "!" Pillola
     "frontend/src/WizardFolders.tsx",
+    # frames to rework: board v139 (Attrezzatura) draws al-attr__riga-3 status with its rework round
+    "frontend/src/Attrezzatura.tsx",
 }
 
 

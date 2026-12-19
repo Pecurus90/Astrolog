@@ -757,11 +757,9 @@ classi `al-attr__` (`Attrezzatura.dc.html` 19-49). Restano diverse dalla tavola:
   `UnPezzo`, `UnFiltro`) del setup o del gruppo scelto. Perche': arrivano coi commit C e D.
 - **Il modulo di «Aggiungi strumento».** Tavola: il Modulo in testa con i tipi a icone (32). App:
   il modulo di prima. Perche': arriva col commit D. Fatto al passo 33, Sistema A (17/11): sotto.
-- **Il titolo grande «Attrezzatura».** Tavola: un h1 che il foglio nasconde (`al-attr__testo-1`).
-  App: nessun h1 nella pagina. Perche': lo porta gia' il telaio per chi legge con la voce; a
-  schermo non cambia niente.
-- **Riga dei frame da rielaborare.** Tavola: `role="status"` (26). App: `aria-live="polite"`, si
-  annuncia uguale. Perche': `status` a mano e' solo dell'`Avviso` comune, che non ha il segno ↻.
+- **Il titolo grande «Attrezzatura».** Tavola v139: un h1 visibile sul desktop
+  (`al-titolo-pagina`). App: lo stesso titolo a schermo, nascosto a chi ascolta. Perche': l'h1
+  lo porta gia' il telaio per chi legge con la voce, e due h1 per pagina confondono.
 
 ## Attrezzatura -- Il dettaglio del setup (passo 33, commit C1, 13/11)
 
@@ -786,9 +784,8 @@ Restano diverse dalla tavola:
 - **Etichette del confronto dei campi.** Tavola: `corto` (444), il nome o le due parole senza una
   marca di una lista fissa (ZWO, Askar...), solo la prima parola («103APO · ASI2600MM»). App: il
   `title` dell'API, il nome o il modello del pezzo, altrimenti il nome senza la marca scritta sul
-  pezzo, intero. Perche': niente lista di marche (principio 1). Un pezzo senza marca ne' modello
-  porta il nome intero («Askar 103Apo · ATR2600M»), che col foglio (`strato-2`, nowrap) esce da un
-  riquadro piccolo e copre la Luna: come stare in un riquadro stretto e' chiesto a Design.
+  pezzo, intero. Perche': niente lista di marche (principio 1). Un nome che non entra nel suo
+  riquadro passa ai numeri con la legenda, come la tavola (`stretto`).
 - **Numeri delle schede col punto.** Tavola: «pixel 3.76 µm», «backfocus 55 mm ± 1» (`vir`, 550).
   App: la virgola, «pixel 3,76 µm». Errore della tavola (virgola decimale, Marco 6/11): a Design.
 - **Intervallo della scala di guida.** Tavola: «consigliata fra 0,5 e 4″/px» scritto nel testo
@@ -808,8 +805,6 @@ tavola, provata alla cifra su un rifrattore, un Newton e uno Schmidt-Cassegrain
   non sono scritti (`pieces` nullo, fine del giro), come i Dati del setup.
 - **Schema ottico non disegnato.** Tavola: cinque schemi, quello non scritto e' rifrattore. App:
   uguale; anche un obiettivo fotografico e «altro» si disegnano rifrattore. A Design.
-- **Il treno che si disegna.** Tavola: `alDraw` in 0,9 s (helmet della pagina). App: l'animazione
-  c'e' ma il foglio non ha `@keyframes alDraw`: il treno compare intero. A Design.
 - **Una pillola senza pezzo.** Tavola: `vaiComp` torna nullo se il nome non e' fra i componenti e
   la pillola non apre niente. App: ogni pezzo del treno e' fra gli strumenti (lo dice l'API per
   id), la pillola apre sempre.
@@ -1577,8 +1572,9 @@ pagine non ancora portate, col modo e l'accento del `Tema` piu' vicino.
 - **PillolaScelta.** Come la tavola: il pallino del filtro e' `--scelta-background` con
   `data-vuoto` (ignoto, tratteggio) e `data-anello` (senza filtro), la linea `--scelta-border-top-color`,
   l'allineamento `data-allinea` con le parole della tavola (inizio, centro, fine). Diverso: niente
-  forma `contatore` e niente icone nelle voci, che nessuna pagina chiede; la voce a risposta con la
-  riga sotto non ha piu' la classe in piu' del foglio vecchio.
+  forma `contatore`, che nessuna pagina chiede; la voce a risposta con la riga sotto non ha piu' la
+  classe in piu' del foglio vecchio. L'icona nelle pillole (`al-scelta__icona`) arriva con
+  l'Attrezzatura, che la chiede (voce sotto).
 - **Classi del foglio vecchio passate dalle pagine non portate.** Il componente apre un buco del
   foglio nuovo, dove le classi della copia vecchia non valgono: le pillole del Planner Inquadra
   (fattore, mono e colore: `al-scelta--riempie`) non riempiono piu' la riga, e cosi' le pillole
@@ -1587,6 +1583,46 @@ pagine non ancora portate, col modo e l'accento del `Tema` piu' vicino.
   chiude col porting di Planner, Selezione dei frame e Misure dei frame in questo passo.
 - **RigaElenco.** Prende il `numero` della tavola (il tondo col conto o la spunta). Diverso: il
   link e' del router, quindi l'`href` dell'indice e' `/da-confermare#sezione` invece di `#sezione`.
+
+## Attrezzatura -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 19/12)
+
+Markup e classi della tavola v139 (`Attrezzatura.dc.html`): barra, indice a carte e pillole,
+dettaglio del setup (carta, treno, Parti, Campo, Dati del setup, Filtri), gruppo a righe, coi
+componenti comuni Modulo, Pillola, PillolaScelta, Avviso e Scheletro; niente misure in linea, solo
+le `--props` che la tavola mette (`--attr-width`, `--sfondo`, `--treno-x`). Restano diversi:
+- **I gruppi dell'indice sono bottoni.** Tavola: pillole `<a aria-pressed>`. App: le stesse con
+  `role="button"`. Perche': `aria-pressed` vale solo su un bottone (axe `aria-allowed-attr`);
+  a schermo non cambia niente. Vale per ogni PillolaScelta a pillole, in tutte le pagine; come un
+  bottone, la pillola risponde a Spazio oltre che a Invio.
+- **Nomi del confronto che cadrebbero uno sull'altro.** Tavola: `stretto` (330) passa ai numeri
+  solo se un nome non entra nel suo riquadro; le etichette si alternano in alto e in basso
+  (`k % 2`), cosi' due setup di campo quasi uguale sullo stesso lato scrivono un nome sopra
+  l'altro. App: passa ai numeri con la legenda anche quando due nomi dello stesso lato cadrebbero
+  a meno di una riga l'uno dall'altro. Perche': difetto della tavola, corretto (il caso
+  `stretto` e' gia' la sua risposta). «Luna piena, per misura» sta su una riga
+  (`al-testo--di-fila`): nella tavola va a capo nella larghezza del disco ed esce dal riquadro.
+- **Testi del #141.** Tavola: «Componenti», «ottica non indicata», «fra i componenti». App:
+  «Strumenti», «ottica non disponibile», «fra gli strumenti». Perche': il vocabolario unico di
+  Marco (#141, 11/12) e' piu' recente della tavola su queste parole.
+- **«Dalle schede tecniche degli strumenti.»** sotto «Dati del setup» esce: la tavola v139 non
+  l'ha. Testo tolto anche dalle traduzioni.
+- **Programma di ripresa vuoto.** Tavola e app ora uguali: «○ non scritto nei file: lo dicono
+  solo i file» (prima «da indicare»).
+
+## Componenti comuni -- Modulo sul foglio nuovo (44.3.2.5 Attrezzatura, 19/12)
+
+Portato con l'Attrezzatura, che lo mostra (`componenti/Modulo.dc.html`): carta, `data-ctx`
+pagina o dentro, `data-formato`, `data-schema`; tasselli dei tipi e tipo scelto, blocchi con
+titolo e riassunto, campi con l'origine in una Pillola, tendina con la freccia del foglio, righe
+d'avviso, rifiuto col Segno, Salva con `--opacita` e la ruota `al-in-corso`, Elimina con la
+conferma. Come Pillola apre un buco del foglio nuovo col modo e l'accento del `Tema` piu' vicino.
+Restano diversi:
+- **Niente anello intorno al modulo aperto in una carta.** Prima: l'anello nell'accento. Ora come
+  la tavola: il contesto lo dice `data-ctx`, il foglio disegna il resto.
+- **Le icone dei tipi** sono i simboli dello sprite della consegna (`#ico-ottica`...), come la
+  tavola; prima erano tracciati copiati nel codice.
+- **Il modulo lo usa solo l'Attrezzatura**: nessuna pagina vecchia passa classi del foglio
+  vecchio al Modulo.
 
 ## Tutte le pagine -- Il foglio desktop rifatto sui pezzi (passo 44.3.2.8.1, 18/12)
 

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { type CSSProperties, useState } from "react"
 
 import { useLarghezza } from "./colonna"
 import { gesto } from "./componenti/gesto"
@@ -16,7 +16,6 @@ import {
   type Treno,
 } from "./disegnoDelTreno"
 import { t } from "./i18n"
-import { MISURE_DETTAGLIO } from "./misureDelSetup"
 
 // SVG vector effect keeping strokes the same width at any drawing scale
 const VE = "non-scaling-stroke"
@@ -58,10 +57,10 @@ export function trenoDelSetup(pagina: Pagina, setup: Setup): Treno | null {
 }
 
 /**
- * Il **treno ottico** del setup (tavola v82, 63-66): l'esploso a linee, le pillole coi nomi sopra
- * e sotto legate allo strumento da un filo; strumento e pillola si accendono insieme e il tocco apre lo strumento
- * fra i componenti. Sul telefono, o quando i nomi di una riga non entrano, le pillole portano il
- * numero e sotto c'e' la legenda.
+ * Il **treno ottico** del setup (tavola v139, 63-66 e `treno` 440): l'esploso a linee, le pillole
+ * coi nomi sopra e sotto legate allo strumento da un filo; strumento e pillola si accendono insieme
+ * e il tocco apre lo strumento fra i componenti. Sul telefono, o quando i nomi di una riga non
+ * entrano, le pillole portano il numero e sotto c'e' la legenda.
  */
 export function TrenoOttico({
   treno,
@@ -74,7 +73,6 @@ export function TrenoOttico({
   formato: Formato
   onVai: (pezzo: number) => void
 }) {
-  const m = MISURE_DETTAGLIO[formato]
   const telefono = formato === "telefono"
   const [acceso, setAcceso] = useState<number | null>(null)
   // the labels are pushed apart in real pixels
@@ -89,90 +87,71 @@ export function TrenoOttico({
     onBlur: () => setAcceso(null),
   })
   const spento = (id: number) => acceso !== null && acceso !== id
-  const pillola = (l: Etichetta, su: boolean) => {
-    const on = acceso === l.pezzo.id
-    const stile: CSSProperties = {
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      boxSizing: "border-box",
-      whiteSpace: "nowrap",
-      width: "max-content",
-      borderRadius: 999,
-      background: on ? "var(--scelta)" : "var(--carta)",
-      color: on ? "var(--scelta-testo)" : "var(--testo)",
-      fontSize: 12,
-      fontWeight: 600,
-      transition: "background .15s",
-      position: "absolute",
-      left: `${((l.x - v.x) / v.w) * 100}%`,
-      [su ? "bottom" : "top"]: 0,
-      transform: "translateX(-50%)",
-      height: 28,
-      minWidth: d.coiNumeri ? 28 : 0,
-      padding: d.coiNumeri ? 0 : "0 11px",
-    }
-    return (
-      <a
-        key={`l${l.pezzo.id}`}
-        href="#"
-        onClick={gesto(() => onVai(l.pezzo.id))}
-        {...luce(l.pezzo.id)}
-        aria-label={t("gear.train.open", { tipo: tipo(l.pezzo), nome: l.pezzo.nome })}
-        style={stile}
-      >
-        {d.coiNumeri ? String(l.numero) : l.pezzo.nome}
-      </a>
-    )
-  }
+  const pillola = (l: Etichetta, su: boolean) => (
+    <a
+      key={`l${l.pezzo.id}`}
+      href="#"
+      onClick={gesto(() => onVai(l.pezzo.id))}
+      {...luce(l.pezzo.id)}
+      aria-label={t("gear.train.open", { tipo: tipo(l.pezzo), nome: l.pezzo.nome })}
+      // [T] Attrezzatura.dc.html `treno` NOME (540): the name pill above or below the drawing
+      className={
+        su
+          ? "al-treno__nome al-peso-600 al-angolo-pillola al-treno__nome--su"
+          : "al-treno__nome al-peso-600 al-angolo-pillola al-treno__nome--giu"
+      }
+      data-acceso={String(acceso === l.pezzo.id)}
+      data-numero={String(d.coiNumeri)}
+      style={{ "--treno-x": `${((l.x - v.x) / v.w) * 100}%` } as CSSProperties}
+    >
+      {d.coiNumeri ? String(l.numero) : l.pezzo.nome}
+    </a>
+  )
   const riga = (arr: Etichetta[], su: boolean) => (
-    <div style={{ position: "relative", height: 30 }}>{arr.map((l) => pillola(l, su))}</div>
+    <div className="al-treno__nomi">{arr.map((l) => pillola(l, su))}</div>
   )
   return (
-    <section
-      className="al-attr__colonna-10"
-      aria-labelledby="dt-treno"
-      style={{ borderRadius: m.angolo, padding: m.dentro }}
-    >
-      <div className="al-attr__riga-19">
-        <h3 className="al-attr__testo-2" id="dt-treno">
+    <section className="al-attr__colonna-10 al-fondo--carta al-angolo-5" aria-labelledby="dt-treno">
+      <div className="al-comune__riga-61">
+        <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-treno">
           {t("gear.train")}
         </h3>
-        <span className="al-attr__testo-12">{t("gear.train.note")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("gear.train.note")}</span>
       </div>
-      <div className="al-attr__riquadro-1" style={{ padding: telefono ? "10px 6px" : "18px 16px" }}>
-        <div ref={misura} style={{ maxWidth: d.larghezzaMassima, margin: "0 auto" }}>
+      <div className="al-riducibile al-interno al-attr__treno">
+        <div
+          ref={misura}
+          className="al-treno__riquadro"
+          style={{ "--treno-larghezza": `${d.larghezzaMassima}px` } as CSSProperties}
+        >
           {riga(d.su, true)}
           <svg
             viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`}
             width="100%"
             role="group"
             aria-label={t("gear.train.label", { nome })}
-            style={{ display: "block" }}
+            className="al-treno__disegno"
           >
             <path
               d={d.asse}
-              fill="none"
-              stroke="var(--tenue)"
+              className="al-treno__asse al-riempi--nessuno al-tratto--tenue"
               strokeOpacity={0.6}
               strokeDasharray="10 4 2 4"
               vectorEffect={VE}
-              pointerEvents="none"
             />
             {[...d.su, ...d.giu].map((l) => {
               const on = acceso === l.pezzo.id
               return (
                 <g
                   key={`f${l.pezzo.id}`}
-                  pointerEvents="none"
-                  stroke={on ? "var(--accento)" : "var(--tenue)"}
+                  className="al-treno__filo"
+                  data-stato={on ? "acceso" : ""}
                   strokeOpacity={spento(l.pezzo.id) ? 0.3 : 0.8}
                 >
                   <path d={l.filo} fill="none" vectorEffect={VE} strokeWidth={on ? 1.6 : 1} />
                   <path
                     d={`M${l.punto[0] - 3} ${l.punto[1]}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0`}
-                    fill={on ? "var(--accento)" : "var(--tenue)"}
+                    fill="currentcolor"
                     stroke="none"
                   />
                 </g>
@@ -195,23 +174,22 @@ export function TrenoOttico({
                     }
                   }}
                   {...luce(id)}
-                  stroke={on ? "var(--accento)" : "var(--testo)"}
+                  className="al-treno__pezzo al-dissolvenza"
+                  data-stato={on ? "acceso" : ""}
                   strokeWidth={on ? 2 : 1.1}
                   opacity={spento(id) ? 0.3 : 1}
-                  style={{ cursor: "pointer", transition: "opacity .15s", outline: "none" }}
                 >
                   {g.tratti.map((x, k) => (
                     <path
                       key={k}
                       d={x.d}
-                      fill={x.pieno ? "var(--carta-2)" : "none"}
                       strokeOpacity={x.opacita}
                       vectorEffect={VE}
                       strokeLinejoin="round"
                       strokeLinecap="round"
                       pathLength={1}
-                      strokeDasharray={1}
-                      style={{ animation: "alDraw .9s cubic-bezier(.3,.6,.2,1) both" }}
+                      className="al-treno__tratto"
+                      data-stato={x.pieno ? "pieno" : ""}
                     />
                   ))}
                 </g>
@@ -220,84 +198,27 @@ export function TrenoOttico({
           </svg>
           {riga(d.giu, false)}
         </div>
-        {d.coiNumeri && <Legenda voci={d.legenda} acceso={acceso} onVai={onVai} />}
+        {d.coiNumeri && (
+          <ul
+            aria-label={t("gear.train.pieces")}
+            className={telefono ? "al-treno__legenda al-treno__legenda--due" : "al-treno__legenda"}
+          >
+            {d.legenda.map((l) => (
+              <li key={l.pezzo.id} className="al-treno__voce">
+                <a
+                  href="#"
+                  onClick={gesto(() => onVai(l.pezzo.id))}
+                  className="al-treno__voce-tasto al-angolo-4"
+                  data-acceso={String(acceso === l.pezzo.id)}
+                >
+                  <span className="al-treno__numero al-peso-700 al-tondo">{String(l.numero)}</span>
+                  <span className="al-testo--una-riga">{l.pezzo.nome}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
-  )
-}
-
-// numbered legend of the optical train's pieces, two columns, each going to its piece
-function Legenda({
-  voci,
-  acceso,
-  onVai,
-}: {
-  voci: Etichetta[]
-  acceso: number | null
-  onVai: (pezzo: number) => void
-}) {
-  return (
-    <ul
-      style={{
-        listStyle: "none",
-        margin: "12px 0 0",
-        padding: 0,
-        display: "grid",
-        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-        gap: 6,
-      }}
-    >
-      {voci.map((l) => {
-        const on = acceso === l.pezzo.id
-        return (
-          <li key={l.pezzo.id} style={{ display: "flex", minWidth: 0 }}>
-            <a
-              href="#"
-              onClick={gesto(() => onVai(l.pezzo.id))}
-              style={{
-                flex: 1,
-                minWidth: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                minHeight: 44,
-                boxSizing: "border-box",
-                padding: "0 12px 0 8px",
-                borderRadius: 16,
-                background: on ? "var(--scelta)" : "var(--carta)",
-                color: on ? "var(--scelta-testo)" : "var(--testo)",
-                fontSize: 13,
-              }}
-            >
-              <span
-                style={{
-                  width: 22,
-                  height: 22,
-                  flex: "none",
-                  borderRadius: "50%",
-                  boxShadow: "inset 0 0 0 1.5px currentColor",
-                  display: "grid",
-                  placeItems: "center",
-                  fontSize: 11,
-                  fontWeight: 700,
-                }}
-              >
-                {String(l.numero)}
-              </span>
-              <span
-                style={{
-                  minWidth: 0,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {l.pezzo.nome}
-              </span>
-            </a>
-          </li>
-        )
-      })}
-    </ul>
   )
 }

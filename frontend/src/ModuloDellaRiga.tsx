@@ -1,7 +1,8 @@
-import { type CSSProperties, type ReactNode, useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import {
   BloccoDelModulo,
+  BloccoSenzaTitolo,
   CampoDelModulo,
   Modulo,
   type RigaDelModulo,
@@ -9,6 +10,7 @@ import {
   type TipoDelModulo,
   TestoDelModulo,
 } from "./componenti/Modulo"
+import type { TintaDelFiltro } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { EliminaDelModulo } from "./EliminaDelModulo"
 import type { components } from "./api/schema"
@@ -63,7 +65,7 @@ export function ModuloDellaRiga({
 }: {
   base: string
   titolo: string
-  disco?: CSSProperties
+  disco?: TintaDelFiltro
   formato: Formato
   pagina: Pagina
   scansione: boolean
@@ -121,7 +123,6 @@ export function ModuloDellaRiga({
     formato,
     aperto: passo === quale,
     onApri: (si: boolean) => setPasso(si ? quale : null),
-    inTesta: tipo !== undefined,
   })
   return (
     <Modulo
@@ -184,24 +185,19 @@ export function ModuloDellaRiga({
         </BloccoDelModulo>
       )}
       {unisciId && (
-        <section
-          className="al-c-modulo__colonna-4"
-          style={{ gridColumn: "1 / -1", background: "transparent", padding: 0 }}
-        >
-          <div className="al-c-modulo__griglia-1">
-            <CampoDelModulo id={unisciId} etichetta={etichettaUnione}>
-              <TendinaDelModulo
-                id={unisciId}
-                valore={unione}
-                voci={[
-                  { valore: "", l: "--" },
-                  ...unibili.map((o) => ({ valore: String(o.id), l: o.name })),
-                ]}
-                onValore={onUnione}
-              />
-            </CampoDelModulo>
-          </div>
-        </section>
+        <BloccoSenzaTitolo>
+          <CampoDelModulo id={unisciId} etichetta={etichettaUnione}>
+            <TendinaDelModulo
+              id={unisciId}
+              valore={unione}
+              voci={[
+                { valore: "", l: "--" },
+                ...unibili.map((o) => ({ valore: String(o.id), l: o.name })),
+              ]}
+              onValore={onUnione}
+            />
+          </CampoDelModulo>
+        </BloccoSenzaTitolo>
       )}
     </Modulo>
   )

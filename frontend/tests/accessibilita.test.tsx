@@ -701,7 +701,7 @@ describe("l accessibilita della prima pagina", () => {
     expect(await violazioni(container)).toEqual([])
     fireEvent.click(screen.getByRole("button", { name: /^seleziona montatura$/i }))
     expect(await violazioni(container)).toEqual([])
-    fireEvent.click(screen.getByRole("link", { name: /telescopi/i }))
+    fireEvent.click(screen.getByRole("button", { name: /telescopi/i }))
     // Anche **i due gesti aperti**: una scheda che si corregge e una che nasce sono campi con le
     // loro etichette, ed e' li' che un modulo senza nomi farebbe danno a chi ascolta. Uno alla
     // volta: aprire *Aggiungi strumento* chiude il dettaglio (tavola v82).

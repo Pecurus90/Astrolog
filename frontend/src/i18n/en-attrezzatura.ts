@@ -52,8 +52,7 @@ export const enAttrezzatura = {
   "gear.band.noWidth": "{banda}",
   "gear.declared": "entered manually",
   "gear.empty": "No equipment",
-  "gear.empty.why":
-    "Equipment is detected from the headers of the FITS files after the scan.",
+  "gear.empty.why": "It comes from the files after the scan.",
   "gear.write.add": "Add instrument",
   "gear.write.add.title": "New instrument",
   "gear.write.edit.title": "{nome}",
@@ -79,6 +78,7 @@ export const enAttrezzatura = {
   "gear.rig.computed": "(computed)",
   "gear.parts": "Parts",
   "gear.part.toSay": "to specify",
+  "gear.part.onlyFiles": "not written in the files: only the files say it",
   "gear.part.byHand": "(chosen by hand)",
   "gear.part.select.label": "Select {parte}",
   "gear.part.open": "Open {nome} in instruments",
@@ -86,7 +86,8 @@ export const enAttrezzatura = {
   "gear.part.field.files": "{parte} (empty: from the files)",
   "gear.part.addOne": "add one",
   "gear.train": "Optical train",
-  "gear.train.note": "Not to scale. Select an instrument to open it.",
+  "gear.train.pieces": "Pieces of the train",
+  "gear.train.note": "not to scale",
   "gear.train.label": "Optical train of {nome}, not to scale",
   "gear.train.piece": "{tipo}: {nome}",
   "gear.train.open": "{tipo}: {nome}, open",
@@ -101,8 +102,8 @@ export const enAttrezzatura = {
   "gear.field.moon": "Full Moon, for scale",
   "gear.field.compare": "The field of {nome} compared with the other rigs and the Full Moon",
   "gear.field.compare.alone": "The field of {nome} compared with the Full Moon",
+  "gear.field.legend": "Rigs compared",
   "gear.numbers": "Rig data",
-  "gear.numbers.from": "From the instruments' spec sheets.",
   "gear.n.focal_ratio": "Focal ratio",
   "gear.n.focal_ratio.sub": "effective focal length {mm} mm",
   "gear.n.sampling": "Sampling",
@@ -280,10 +281,8 @@ export const enAttrezzatura = {
   "gear.delete.busy": "Deleting…", // glifo-ok: board ellipsis
   "gear.delete.ask": "Delete {nome}? It holds no frames.",
   "gear.delete.leaves": "It also leaves {setup}.",
-  "gear.delete.inUse":
-    "{n} frames of {setup} use it: no hours are lost. Merge it with another instrument if it is the same one.",
-  "gear.delete.inUse.noRig":
-    "{n} frames use it: no hours are lost. Merge it with another instrument if it is the same one.",
+  "gear.delete.inUse": "{n} frames of {setup} use it: no hours are lost.",
+  "gear.delete.inUse.noRig": "{n} frames use it: no hours are lost.",
   "gear.delete.inRig": "It is part of {setup}: a rig is made of its optics and its camera.",
   "gear.delete.scanning": "Scan in progress: it deletes when it ends.",
 }

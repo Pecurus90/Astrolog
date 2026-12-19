@@ -170,7 +170,7 @@ export function attrezzatura(corpo: Record<string, unknown> = {}, porte: Record<
  *  suo elenco. `lista` serve dove il nome del gruppo e' contenuto in quello della pillola. */
 export async function vedi(gruppo: RegExp, lista: RegExp = gruppo) {
   const indice = await screen.findByRole("navigation", { name: /indice dell'attrezzatura/i })
-  fireEvent.click(within(indice).getByRole("link", { name: gruppo }))
+  fireEvent.click(within(indice).getByRole("button", { name: gruppo }))
   return screen.findByRole("list", { name: lista })
 }
 

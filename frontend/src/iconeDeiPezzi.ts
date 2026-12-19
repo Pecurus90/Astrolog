@@ -29,3 +29,21 @@ export const ICONE = {
 
 // The name of a gear piece icon (optics, reducer, wheel, camera, mount, ...).
 export type Icona = keyof typeof ICONE
+
+// [T] Attrezzatura.dc.html `IC`: each piece icon's symbol in the delivery's sprite (`icone.js`).
+export const SPRITE: Record<Icona, string> = {
+  ottica: "ottica",
+  riduttore: "riduttore",
+  ruota: "ruota",
+  camera: "camera",
+  montatura: "montatura",
+  focheggiatore: "focheggiatore",
+  guida: "guida",
+  camguida: "camera-guida",
+  oag: "fuori-asse",
+  dist: "distanziale",
+  filtro: "filtro",
+  programma: "programma",
+  setup: "setup",
+  campo: "vista-intero",
+}
