@@ -429,14 +429,16 @@ describe("le righe di stato", () => {
   it("sul desktop una riga per motivo: sito, risposte, data, scansione, coi loro segni", async () => {
     await apri(rotte(pagina([DICIOTTO], ATTESE)))
     await notte()
-    const righe = [...document.querySelectorAll(".al-notti__griglia-1 .al-c-avviso__riga-3")]
-    expect(righe.map((r) => r.querySelector(".al-c-avviso__blocco-2")?.textContent)).toEqual([
+    const righe = [
+      ...document.querySelectorAll(".al-notti__griglia-1 [role=status].al-tessera--riga"),
+    ]
+    expect(righe.map((r) => r.querySelector(".al-flessibile")?.textContent)).toEqual([
       "112 frame senza sito",
       "37 frame da confermare",
       "9 frame senza data, fuori da ogni notte: la data la scrivi tu",
       "Scansione in corso, 0%: le notti si aggiungono da sole",
     ])
-    expect(righe.map((r) => r.querySelector(".al-c-avviso__tondo-5")?.textContent)).toEqual([
+    expect(righe.map((r) => r.querySelector(".al-segno")?.textContent)).toEqual([
       "!",
       "!",
       "?",

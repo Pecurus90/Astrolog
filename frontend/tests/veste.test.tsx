@@ -216,9 +216,11 @@ describe("la veste", () => {
     expect(trovata).toBeDefined()
     // solo le pagine la cui tavola la porta: Archivio e Cerca tengono il grigio del browser
     const portata = trovata?.[1] ?? ""
-    for (const pagina of ["al-avvio__", "al-conf__", "al-imp__"]) expect(portata).toContain(pagina)
+    for (const pagina of ["al-conf__", "al-imp__"]) expect(portata).toContain(pagina)
     for (const altra of ["al-arch__", "al-c-cerca"]) expect(portata).not.toContain(altra)
     expect(portata.trim()).not.toBe("")
+    // the first run is on the delivery's sheet (44.3.2.5): its head greys every example text
+    expect(fogli[1]).toContain("input::placeholder { opacity: .5; }")
   })
 
   it("il corpo e' il contenitore che le pagine col foglio vecchio misurano", async () => {

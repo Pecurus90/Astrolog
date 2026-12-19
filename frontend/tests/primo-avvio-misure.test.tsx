@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * Il primo avvio porta le misure della tavola v82 (`Primo avvio.dc.html`, `L` e `sg`) col suo
- * `style=`: la cornice, i segni delle tappe, la pastiglia di ASTAP, l'attesa. Le classi e i testi
- * stanno in `wizard.test.tsx`; qui cio' che il foglio non porta e il componente si'.
+ * Il primo avvio sul foglio della tavola v139 (`Primo avvio.dc.html`): la cornice porta le classi
+ * del foglio e il formato in `data-formato`, le misure le da' il foglio; i segni delle tappe sono
+ * i pezzi Segno (`SEG`), la pastiglia di ASTAP e' la Pillola. Le parole stanno in `wizard.test.tsx`.
  */
 import { fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
@@ -37,64 +37,40 @@ function primoAvvio(manca: string[] = [], extra: Record<string, Voce> = {}) {
   })
 }
 
-const stile = (selettore: string) => document.querySelector<HTMLElement>(selettore)!.style
 const avanti = () => fireEvent.click(screen.getByRole("button", { name: /avanti/i }))
+// no measure is written in line: the sheet gives them all
+const senzaStile = () => [...document.querySelectorAll("[style]")].map((e) => e.className)
 
-describe("la cornice del primo avvio con le misure della tavola", () => {
+describe("la cornice del primo avvio sul foglio della tavola", () => {
   it.each([
-    [
-      "desktop",
-      "/",
-      {
-        largo: "1160px",
-        dentro: "64px 40px 80px",
-        colonne: "300px minmax(0px, 1fr)",
-        stacco: "56px",
-        posizione: "sticky",
-        staccoLato: "28px",
-        titolo: "34px",
-        angolo: "28px",
-        dentroCarta: "32px",
-        titoloPasso: "28px",
-      },
-    ],
+    ["desktop", "/", "al-testo--titolo-grande", "al-avvio__riga-16 al-separato"],
     [
       "telefono",
       "/?formato=telefono",
-      {
-        largo: "none",
-        dentro: "20px 16px 28px",
-        colonne: "minmax(0px, 1fr)",
-        stacco: "18px",
-        posizione: "static",
-        staccoLato: "16px",
-        titolo: "24px",
-        angolo: "24px",
-        dentroCarta: "20px",
-        titoloPasso: "24px",
-      },
+      "al-testo--titolo",
+      "al-avvio__riga-18 al-fondo--carta al-separato al-separato--riga",
     ],
-  ])("%s", async (_, indirizzo, m) => {
+  ])("%s", async (formato, indirizzo, titolo, gesti) => {
     window.history.pushState({}, "", indirizzo)
     primoAvvio()
     await disegna()
     await screen.findAllByRole("button", { name: /salta/i })
-    const pagina = stile("main.al-avvio__centro-1")
-    expect([pagina.maxWidth, pagina.padding, pagina.gridTemplateColumns, pagina.gap]).toEqual([
-      m.largo,
-      m.dentro,
-      m.colonne,
-      m.stacco,
-    ])
-    const lato = stile(".al-avvio__colonna-2")
-    expect([lato.position, lato.gap]).toEqual([m.posizione, m.staccoLato])
-    expect(stile("h1.al-avvio__testo-1").fontSize).toBe(m.titolo)
-    const carta = stile("section.al-avvio__colonna-8")
-    expect([carta.borderRadius, carta.padding]).toEqual([m.angolo, m.dentroCarta])
-    expect(stile("h2.al-avvio__riga-4").fontSize).toBe(m.titoloPasso)
-    expect(document.querySelector(".al-avvio__colonna-1")?.getAttribute("data-screen-label")).toBe(
-      "Primo avvio",
+    const radice = document.querySelector(".al-avvio__colonna-1")!
+    expect(radice.className).toBe(
+      "al-avvio__colonna-1 al-carattere al-tinta--testo al-fondo--telaio",
     )
+    expect(radice.getAttribute("data-formato")).toBe(formato)
+    expect(radice.getAttribute("data-screen-label")).toBe("Primo avvio")
+    expect(radice.closest(".foglio-nuovo")).not.toBeNull()
+    expect(document.querySelector("h1")?.className).toBe("al-titolo-pagina")
+    expect(document.querySelector("section")?.className).toBe("al-avvio__colonna-8 al-fondo--carta")
+    expect(document.querySelector("h2")?.className).toBe(
+      `al-avvio__riga-4 al-testo al-testo--forte ${titolo}`,
+    )
+    expect(screen.getAllByRole("button", { name: /salta/i })[0]!.parentElement?.className).toBe(
+      gesti,
+    )
+    expect(senzaStile()).toEqual([])
   })
 
   it("mentre legge le impostazioni l'attesa ha la forma della tavola (`appSk`)", async () => {
@@ -102,20 +78,16 @@ describe("la cornice del primo avvio con le misure della tavola", () => {
       "/api/v1/settings": { stato: 200, corpo: impostazioni(false), attesa: new Promise(() => {}) },
     })
     await disegna()
-    const cornice = document.querySelector<HTMLElement>(".al-avvio__colonna-1 > div")!.style
-    expect([
-      cornice.maxWidth,
-      cornice.width,
-      cornice.margin,
-      cornice.padding,
-      cornice.boxSizing,
-    ]).toEqual(["1160px", "100%", "0px auto", "64px 40px 80px", "border-box"])
-    const carte = [...document.querySelectorAll<HTMLElement>(".al-c-scheletro__blocco-4")]
-    expect(carte.map((c) => c.style.height)).toEqual(["120px", "280px"])
-    const primi = carte.map((c) => c.querySelector<HTMLElement>(".al-c-scheletro__blocco-3")!.style)
-    expect(primi.map((s) => [s.height, s.width])).toEqual([
-      ["32px", "50%"],
-      ["28px", "40%"],
+    expect(document.querySelector(".al-avvio__colonna-1 > .al-avvio__contenitore")).not.toBeNull()
+    // each measure at the nearest step of the sheet scale (Scheletro v139)
+    const carte = [...document.querySelectorAll<HTMLElement>(".al-c-scheletro__carta")]
+    expect(carte.map((c) => c.dataset.h)).toEqual(["z-128", "z-280"])
+    const primi = carte.map(
+      (c) => c.querySelector<HTMLElement>(".al-c-scheletro__blocco-3")!.dataset,
+    )
+    expect(primi.map((s) => [s.h, s.w])).toEqual([
+      ["s-7", "p50"],
+      ["s-6", "p40"],
     ])
     expect(carte[0]?.textContent).toBe("Caricamento…")
     expect(carte[1]?.querySelectorAll(".al-c-scheletro__blocco-3")).toHaveLength(2)
@@ -124,88 +96,77 @@ describe("la cornice del primo avvio con le misure della tavola", () => {
   it("se le impostazioni non rispondono l'avviso sta nella stessa cornice", async () => {
     primoAvvio([], { "/api/v1/settings": { stato: 500, corpo: {} } })
     await disegna()
-    await screen.findByText("AstroLog non risponde, riprova.")
-    const cornice = document.querySelector<HTMLElement>(".al-avvio__colonna-1 > div")!.style
-    expect([cornice.maxWidth, cornice.width, cornice.margin, cornice.boxSizing]).toEqual([
-      "1160px",
-      "100%",
-      "0px auto",
-      "border-box",
-    ])
+    const avviso = await screen.findByText("AstroLog non risponde, riprova.")
+    expect(avviso.closest(".al-avvio__colonna-1 > .al-avvio__contenitore")).not.toBeNull()
   })
 })
 
 describe("i segni delle tappe (`sg`)", () => {
-  const tondi = () =>
-    [...document.querySelectorAll<HTMLElement>(".al-avvio__riga-1 .al-avvio__tondo-1")].map((s) => [
+  const segni = () =>
+    [...document.querySelectorAll(".al-avvio__riga-1 .al-segno")].map((s) => [
       s.textContent,
-      s.style.background,
-      s.style.color,
-      s.style.border,
+      s.className,
     ])
 
-  it("ora, dopo, fatto e saltato hanno fondo, colore e bordo loro", async () => {
+  it("ora, dopo, fatto e saltato sono i Segni della tavola, col numero o col segno", async () => {
     primoAvvio([], { "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(false) } })
     await disegna()
     await screen.findByRole("button", { name: /salta/i })
-    expect(tondi().slice(0, 2)).toEqual([
-      ["1", "var(--accento)", "var(--scelta-testo)", "1.5px solid transparent"],
-      ["2", "none", "var(--tenue)", "1.5px solid var(--linea)"],
+    expect(segni().slice(0, 2)).toEqual([
+      ["1", "al-segno al-segno--neutra al-segno--anello"],
+      ["2", "al-segno al-segno--neutra"],
     ])
     fireEvent.change(screen.getByLabelText(/^nome$/i), { target: { value: "Ada" } })
     avanti()
     await screen.findByRole("region", { name: "Sito di osservazione" })
     avanti()
     await screen.findByRole("region", { name: "Tema" })
-    expect(tondi().slice(0, 3)).toEqual([
-      ["\u2713", "var(--buono-fondo)", "var(--buono-testo)", "1.5px solid transparent"],
-      ["\u2013", "none", "var(--tenue)", "1.5px dashed var(--tenue)"],
-      ["3", "var(--accento)", "var(--scelta-testo)", "1.5px solid transparent"],
+    expect(segni().slice(0, 3)).toEqual([
+      ["\u2713", "al-segno al-segno--buona"],
+      ["\u2013", "al-segno al-segno--neutra"],
+      ["3", "al-segno al-segno--neutra al-segno--anello"],
     ])
   })
 
-  it("il passo di adesso ha il fondo della carta e il nome in grassetto; quelli dopo sono tenui", async () => {
+  it("il nome di ogni passo porta il suo stato: il foglio fa forte quello di adesso, tenui i dopo", async () => {
     primoAvvio()
     await disegna()
     await screen.findByRole("button", { name: /salta/i })
-    const voci = [...document.querySelectorAll<HTMLElement>(".al-avvio__riga-1")]
-    expect(voci.map((v) => v.style.background)).toEqual(["var(--carta)", ...Array(4).fill("none")])
-    const nomi = voci.map((v) => v.querySelector<HTMLElement>(".al-avvio__testo-3")!.style)
-    expect(nomi.map((s) => [s.fontWeight, s.color])).toEqual([
-      ["600", "var(--testo)"],
-      ...Array(4).fill(["400", "var(--tenue)"]),
-    ])
+    const nomi = () =>
+      [...document.querySelectorAll(".al-passi__passo .al-avvio__nome")].map((n) =>
+        n.getAttribute("data-stato"),
+      )
+    expect(nomi()).toEqual(["ora", "dopo", "dopo", "dopo", "dopo"])
     avanti()
-    const nome = document.querySelector<HTMLElement>(".al-avvio__riga-1 .al-avvio__testo-3")!.style
-    expect([nome.fontWeight, nome.color]).toEqual(["400", "var(--testo)"])
-    expect(document.querySelector("ol.al-avvio__colonna-5")?.getAttribute("aria-label")).toBe(
+    expect(nomi().slice(0, 2)).toEqual(["saltato", "ora"])
+    expect(document.querySelector("ol.al-passi")?.getAttribute("aria-label")).toBe(
       "I passi del primo avvio",
     )
   })
 
-  it("sul telefono i cerchi dicono il passo di adesso, e solo il primo non allunga il filo", async () => {
+  it("sul telefono i segni dicono il passo di adesso, e solo il primo non allunga il filo", async () => {
     window.history.pushState({}, "", "/?formato=telefono")
     primoAvvio()
     await disegna()
     await screen.findAllByRole("button", { name: /salta/i })
     const lista = document.querySelector("ol.al-avvio__riga-2")!
     expect(lista.getAttribute("aria-label")).toBe("I passi del primo avvio")
-    const cerchi = [...lista.querySelectorAll<HTMLElement>(":scope > li")]
-    expect(cerchi.map((c) => c.getAttribute("aria-current"))).toEqual([
+    const passi = [...lista.querySelectorAll<HTMLElement>(":scope > li")]
+    expect(passi.map((c) => c.getAttribute("aria-current"))).toEqual([
       "step",
       null,
       null,
       null,
       null,
     ])
-    expect(cerchi.map((c) => c.style.flex)).toEqual([
-      "0 0 auto",
-      "1 1 0%",
-      "1 1 0%",
-      "1 1 0%",
-      "1 1 0%",
+    expect(passi.map((c) => c.getAttribute("data-linea"))).toEqual([
+      "false",
+      "true",
+      "true",
+      "true",
+      "true",
     ])
-    expect(cerchi.map((c) => c.querySelector(".al-avvio__tondo-2")?.textContent)).toEqual([
+    expect(passi.map((c) => c.querySelector(".al-segno")?.textContent)).toEqual([
       "1",
       "2",
       "3",
@@ -222,14 +183,15 @@ describe("la pastiglia di ASTAP e i comandi", () => {
     await screen.findByRole("button", { name: /salta/i })
     for (let i = 0; i < 5; i++) avanti()
   }
+  const pastiglia = () => document.querySelector("h2.al-avvio__riga-4 .al-pillola")
 
-  it("non trovato: la pastiglia ha i colori dell'incerto", async () => {
+  it("non trovato: la pastiglia e' la Pillola incerta, col suo segno", async () => {
     await alSolver()
-    const p = stile("h2.al-avvio__riga-4 > .al-avvio__pillola-1")
-    expect([p.background, p.color]).toEqual(["var(--incerto-fondo)", "var(--incerto-testo)"])
+    expect(pastiglia()?.className).toContain("al-pillola--incerta")
+    expect(pastiglia()?.textContent).toBe("! Non trovato")
   })
 
-  it("trovato: la pastiglia ha i colori del buono, e mentre verifica il comando gira e non riparte", async () => {
+  it("trovato: la pastiglia e' la Pillola buona, e mentre verifica il comando gira e non riparte", async () => {
     let lascia: (v?: unknown) => void = () => {}
     await alSolver({
       "PATCH /api/v1/settings": {
@@ -244,11 +206,10 @@ describe("la pastiglia di ASTAP e i comandi", () => {
     fireEvent.click(screen.getByRole("button", { name: /^verifica percorso$/i }))
     const occupato = await screen.findByRole("button", { name: "Verifica\u2026" })
     expect(occupato.getAttribute("aria-busy")).toBe("true")
-    expect(occupato.querySelector(".al-avvio__tondo-3[aria-hidden=true]")).not.toBeNull()
+    expect(occupato.querySelector(".al-in-corso[aria-hidden=true]")).not.toBeNull()
     lascia()
     await screen.findByText("ASTAP trovato")
-    const p = stile("h2.al-avvio__riga-4 > .al-avvio__pillola-1")
-    expect([p.background, p.color]).toEqual(["var(--buono-fondo)", "var(--buono-testo)"])
+    expect(pastiglia()?.className).toContain("al-pillola--buona")
     expect(
       screen.getByRole("button", { name: /^verifica percorso$/i }).getAttribute("aria-busy"),
     ).toBeNull()
@@ -261,6 +222,8 @@ describe("la pastiglia di ASTAP e i comandi", () => {
     for (let i = 0; i < 4; i++) avanti()
     const salva = screen.getByRole("button", { name: /^verifica e salva$/i })
     expect(salva.getAttribute("aria-busy")).toBeNull()
-    expect(salva.querySelector(".al-avvio__tondo-3")).toBeNull()
+    expect(salva.getAttribute("aria-disabled")).toBe("true")
+    expect(salva.className).toBe("al-bottone al-bottone--pieno al-fisso")
+    expect(salva.querySelector(".al-in-corso")).toBeNull()
   })
 })

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
 
 import { t } from "../i18n"
-import { type Formato, useTema } from "./Tema"
+import { colonna, flessa, griglia, passo } from "./formato"
+import { type Formato, Tema } from "./Tema"
 
 /** A grey block; a circle is `{ h, w, r: "50%", flex: "none" }`. */
-export interface BloccoScheletro {
+interface BloccoScheletro {
   h?: string
   w?: string
   r?: string
@@ -12,7 +13,7 @@ export interface BloccoScheletro {
 }
 
 /** Blocks side by side (`riga`), stacked (`colonna`) or on a grid (`griglia` with `figli`). */
-export interface GruppoScheletro {
+interface GruppoScheletro {
   riga?: PezzoScheletro[]
   colonna?: PezzoScheletro[]
   figli?: PezzoScheletro[]
@@ -26,7 +27,7 @@ export interface GruppoScheletro {
 }
 
 /** A string is a real word shown while loading (a section title). */
-export type PezzoScheletro = string | BloccoScheletro | GruppoScheletro
+type PezzoScheletro = string | BloccoScheletro | GruppoScheletro
 
 /** One loading card: its grid column, height, padding and the blocks inside it. */
 export interface CartaScheletro {
@@ -45,7 +46,9 @@ export interface PilaScheletro {
 }
 
 // Default skeleton when the page passes none: one card with a title bar and a body.
-const PRIMA: CartaScheletro[] = [{ h: "300px", blocchi: [{ h: "36px", w: "60%" }, { flex: "1" }] }]
+const PRIMA: CartaScheletro[] = [
+  { h: "var(--z-300)", blocchi: [{ h: "var(--z-36)", w: "60%" }, { flex: "1" }] },
+]
 
 // The pieces inside a skeleton group, whether laid as a row, a column or plain children.
 const figliDi = (g: GruppoScheletro): PezzoScheletro[] => g.riga ?? g.colonna ?? g.figli ?? []
@@ -53,32 +56,39 @@ const figliDi = (g: GruppoScheletro): PezzoScheletro[] => g.riga ?? g.colonna ??
 const gruppo = (p: PezzoScheletro): p is GruppoScheletro =>
   typeof p !== "string" && ("riga" in p || "colonna" in p || "figli" in p)
 
-// One grey skeleton block with its height, width, flex and corner radius.
+// [T] Scheletro v139 gives a radius only to circles ("50%"); the pages not yet moved pass the
+// corners of their cards too, which keep the sheet's corner.
+const tondo = (r?: string): boolean => r === "50%" || r === "999px"
+
+// One grey skeleton block; a full radius makes it round.
 function Blocco({ b }: { b: BloccoScheletro }) {
   return (
     <span
-      className="al-c-scheletro__blocco-3"
-      style={{
-        height: b.h ?? "auto",
-        width: b.w ?? "auto",
-        flex: b.flex ?? "0 1 auto",
-        borderRadius: b.r ?? "14px",
-      }}
+      className={
+        tondo(b.r)
+          ? "al-c-scheletro__blocco-3 al-fondo--carta-2 al-c-scheletro__tondo"
+          : "al-c-scheletro__blocco-3 al-fondo--carta-2"
+      }
+      data-h={passo(b.h)}
+      data-w={passo(b.w)}
+      data-flex={flessa(b.flex)}
     />
   )
 }
 
+// A word shown while loading.
+const Parola = ({ p }: { p: string }) => (
+  <span className="al-testo al-testo--piccolo al-testo--tenue">{p}</span>
+)
+
 /** Inside a group: a word, a block, or a stack of blocks (the delivery goes no deeper). */
 function Figlio({ f }: { f: PezzoScheletro }) {
-  if (typeof f === "string") return <span className="al-c-scheletro__testo-1">{f}</span>
+  if (typeof f === "string") return <Parola p={f} />
   if (!gruppo(f)) return <Blocco b={f} />
   return (
-    <div
-      className="al-c-scheletro__colonna-1"
-      style={{ gap: f.gap ?? "0", flex: f.flex ?? "0 1 auto" }}
-    >
+    <div className="al-colonna al-riducibile" data-gap={passo(f.gap)} data-flex={flessa(f.flex)}>
       {figliDi(f).map((g, i) => (
-        <Blocco key={i} b={typeof g === "string" ? {} : (g as BloccoScheletro)} />
+        <Blocco key={i} b={typeof g === "string" || gruppo(g) ? {} : g} />
       ))}
     </div>
   )
@@ -86,21 +96,17 @@ function Figlio({ f }: { f: PezzoScheletro }) {
 
 // A piece of a skeleton card: a word, a block, or a row, column or grid of pieces.
 function Pezzo({ x }: { x: PezzoScheletro }) {
-  if (typeof x === "string") return <span className="al-c-scheletro__testo-1">{x}</span>
+  if (typeof x === "string") return <Parola p={x} />
   if (!gruppo(x)) return <Blocco b={x} />
   return (
     <div
-      className="al-c-scheletro__blocco-5"
-      style={{
-        display: x.griglia ? "grid" : "flex",
-        gridTemplateColumns: x.griglia ?? "none",
-        flexDirection: x.colonna ? "column" : "row",
-        justifyContent: x.tra ? "space-between" : x.attorno ? "space-around" : "flex-start",
-        alignItems: x.al ?? (x.griglia || x.colonna ? "stretch" : "center"),
-        gap: x.gap ?? "0",
-        flex: x.flex ?? "0 1 auto",
-        height: x.h ?? "auto",
-      }}
+      className="al-riducibile al-c-scheletro__gruppo"
+      data-forma={x.colonna ? "colonna" : "riga"}
+      data-griglia={griglia(x.griglia)}
+      data-tra={x.tra ? "tra" : x.attorno ? "attorno" : undefined}
+      data-gap={passo(x.gap)}
+      data-flex={flessa(x.flex)}
+      data-h={passo(x.h)}
     >
       {figliDi(x).map((f, i) => (
         <Figlio key={i} f={f} />
@@ -110,12 +116,13 @@ function Pezzo({ x }: { x: PezzoScheletro }) {
 }
 
 /**
- * The loading skeleton, card by card (v58 `Scheletro`): the page passes the shape of what is
- * coming. It says "Caricamento" to who listens; the blocks are only seen.
+ * The loading skeleton, card by card (v139 `Scheletro`): the page passes the shape of what is
+ * coming, each measure going to the nearest step of the sheet's scale. It says "Caricamento" to
+ * who listens; the blocks are only seen.
  */
 export function Scheletro({
   carte = PRIMA,
-  griglia,
+  griglia: grigliaData,
   gap,
   testo,
   formato = "desktop",
@@ -127,29 +134,20 @@ export function Scheletro({
   testo?: string
   formato?: Formato
 }) {
-  const { modo, accento } = useTema()
   const telefono = formato === "telefono"
-  const angolo = telefono ? "24px" : "28px"
-  const dentro = telefono ? "20px" : "28px"
-  const stacco = gap ?? (telefono ? "12px" : "16px")
+  const dentro = telefono ? "s-5" : "s-6"
+  const stacco = passo(gap) ?? (telefono ? "s-4" : "s-5")
   const carta = (c: CartaScheletro | PilaScheletro, i: number): ReactNode =>
     "pila" in c ? (
-      <div
-        key={i}
-        className="al-c-scheletro__colonna-1"
-        style={{ gridColumn: c.col ?? "auto", gap: stacco }}
-      >
+      <div key={i} className="al-colonna al-riducibile" data-col={colonna(c.col)} data-gap={stacco}>
         {c.pila.map((q, j) => (
           <div
             key={j}
-            className="al-c-scheletro__colonna-2"
-            style={{
-              height: q.h ?? "auto",
-              flex: q.flex ?? "0 1 auto",
-              borderRadius: angolo,
-              padding: q.pad ?? dentro,
-              gap: q.gap ?? "0",
-            }}
+            className="al-c-carta__blocco-1 al-c-scheletro__colonna-2"
+            data-h={passo(q.h)}
+            data-flex={flessa(q.flex)}
+            data-pad={passo(q.pad) ?? dentro}
+            data-gap={passo(q.gap)}
           >
             {(q.blocchi ?? []).map((b, k) => (
               <Blocco key={k} b={b} />
@@ -160,16 +158,12 @@ export function Scheletro({
     ) : (
       <div
         key={i}
-        className="al-c-scheletro__blocco-4"
-        style={{
-          gridColumn: c.col ?? "auto",
-          height: c.h ?? "auto",
-          borderRadius: angolo,
-          padding: c.pad ?? dentro,
-          display: c.griglia ? "grid" : "flex",
-          gridTemplateColumns: c.griglia ?? "none",
-          gap: c.gap ?? (telefono ? "14px" : "18px"),
-        }}
+        className="al-c-carta__blocco-1 al-c-scheletro__carta"
+        data-col={colonna(c.col)}
+        data-h={passo(c.h)}
+        data-pad={passo(c.pad) ?? dentro}
+        data-griglia={griglia(c.griglia)}
+        data-gap={passo(c.gap) ?? "s-5"}
       >
         {(c.blocchi ?? []).map((x, k) => (
           <Pezzo key={k} x={x} />
@@ -177,20 +171,19 @@ export function Scheletro({
       </div>
     )
   return (
-    <div className="al-c-scheletro__blocco-1" data-modo={modo} data-accento={accento}>
+    // the delivery's sheet even inside a page not yet moved (piano 44.3.2.5)
+    <Tema foglio="nuovo">
       <div
         className="al-c-scheletro__blocco-2"
         role="status"
         aria-live="polite"
         aria-label={testo || t("state.loading")}
-        style={{
-          display: telefono && !griglia ? "flex" : "grid",
-          gridTemplateColumns: griglia ?? (telefono ? "none" : "repeat(12,minmax(0,1fr))"),
-          gap: stacco,
-        }}
+        data-formato={telefono ? "telefono" : "desktop"}
+        data-griglia={griglia(grigliaData) ?? (telefono ? undefined : "colonne-12")}
+        data-gap={stacco}
       >
         {carte.map(carta)}
       </div>
-    </div>
+    </Tema>
   )
 }

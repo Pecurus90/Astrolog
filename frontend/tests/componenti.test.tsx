@@ -48,29 +48,31 @@ describe("Tema", () => {
 })
 
 describe("Avviso", () => {
+  // [T] Avviso v139: the page notice is a Carta, the block a tile, the row a tile in a row
   const forme = [
-    ["pagina", "desktop", "al-c-avviso__griglia-1", "al-c-avviso__tondo-1"],
-    ["pagina", "telefono", "al-c-avviso__colonna-2", "al-c-avviso__tondo-2"],
-    ["blocco", "desktop", "al-c-avviso__griglia-2", "al-c-avviso__tondo-3"],
-    ["blocco", "telefono", "al-c-avviso__colonna-3", "al-c-avviso__tondo-4"],
-    ["riga", "desktop", "al-c-avviso__riga-3", "al-c-avviso__tondo-5"],
-    ["riga", "telefono", "al-c-avviso__colonna-4", "al-c-avviso__tondo-6"],
+    ["pagina", "desktop", "al-riga al-spazio-4"],
+    ["pagina", "telefono", "al-colonna al-spazio-4"],
+    ["blocco", "desktop", "al-tessera al-tessera--non-adatta al-tessera--riga al-tessera--fissa"],
+    ["blocco", "telefono", "al-tessera al-tessera--non-adatta al-tessera--fissa al-spazio-3"],
+    ["riga", "desktop", "al-tessera al-tessera--riga al-tessera--fissa"],
+    ["riga", "telefono", "al-tessera al-tessera--fissa al-spazio-3"],
   ] as const
 
   it.each(forme)(
-    "%s on %s wears its own classes and says status",
-    (tipo, formato, involucro, tondo) => {
+    "%s on %s wears the board's pieces and says status",
+    (tipo, formato, involucro) => {
       render(<Avviso tipo={tipo} formato={formato} titolo="Meteo non risponde" />)
       const avviso = screen.getByRole("status")
       expect(avviso.className).toBe(involucro)
-      expect(avviso.querySelector(`.${tondo}`)?.textContent).toBe("!")
+      expect(avviso.querySelector(".al-segno--avviso")?.textContent).toBe("!")
       expect(avviso.textContent).toContain("Meteo non risponde")
     },
   )
 
-  it("a bare number with decimals is pixels, as in Carta (#141)", () => {
-    render(<Avviso tipo="riga" formato="telefono" rientro="12.5" titolo="x" />)
-    expect(screen.getByRole("status").style.margin).toBe("0px 12.5px")
+  it("the page notice is a card of the page grid, named by its title", () => {
+    render(<Avviso tipo="pagina" colonne={8} titolo="Notte sparita" />)
+    const carta = screen.getByRole("region", { name: "Notte sparita" })
+    expect(carta.style.gridColumn).toBe("span 8")
   })
 
   it("the sign is hidden from who listens, and never comes alone", () => {
@@ -80,16 +82,17 @@ describe("Avviso", () => {
     expect(screen.getByRole("status").textContent).toContain("Fatto")
   })
 
-  it("each sign takes its colours from the sheet's tokens", () => {
+  it("each sign is a Segno of the sheet; only a failure reddens the tile", () => {
     const segni = [
-      ["!", "var(--avviso)"],
-      ["?", "var(--carta)"],
-      ["✓", "var(--buono-fondo)"],
+      ["!", "al-segno al-segno--avviso", true],
+      ["?", "al-segno al-segno--neutra", false],
+      ["✓", "al-segno al-segno--buona", false],
     ] as const
-    for (const [segno, fondo] of segni) {
+    for (const [segno, classe, rossa] of segni) {
       const { unmount } = render(<Avviso segno={segno} titolo="x" />)
-      const tondo = screen.getByRole("status").querySelector<HTMLElement>('[aria-hidden="true"]')
-      expect(tondo?.style.background, segno).toBe(fondo)
+      const avviso = screen.getByRole("status")
+      expect(avviso.querySelector('[aria-hidden="true"]')?.className, segno).toBe(classe)
+      expect(avviso.classList.contains("al-tessera--non-adatta"), segno).toBe(rossa)
       unmount()
     }
   })
@@ -101,7 +104,7 @@ describe("Avviso", () => {
     expect(bottone.className).toBe("al-bottone al-bottone--contorno")
     fireEvent.click(bottone)
     expect(azione).toHaveBeenCalledOnce()
-    expect(screen.getByText("dettaglio").className).toBe("al-c-avviso__testo-2")
+    expect(screen.getByText("dettaglio").className).toBe("al-testo al-testo--testo al-testo--tenue")
   })
 })
 
@@ -178,9 +181,28 @@ describe("Scheletro", () => {
     render(<Scheletro carte={[{ col: "span 6", blocchi: [{ h: "36px", w: "60%" }, "Notti"] }]} />)
     const scheletro = screen.getByRole("status", { name: t("state.loading") })
     expect(scheletro.className).toBe("al-c-scheletro__blocco-2")
-    expect(scheletro.querySelectorAll(".al-c-scheletro__blocco-4")).toHaveLength(1)
+    expect(scheletro.dataset.griglia).toBe("colonne-12")
+    const carte = scheletro.querySelectorAll<HTMLElement>(".al-c-scheletro__carta")
+    expect(carte).toHaveLength(1)
+    expect(carte[0]?.dataset.col).toBe("span6")
     expect(scheletro.querySelector(".al-c-scheletro__blocco-3")).not.toBeNull()
-    expect(scheletro.querySelector(".al-c-scheletro__testo-1")?.textContent).toBe("Notti")
+    expect(scheletro.querySelector(".al-testo--tenue")?.textContent).toBe("Notti")
+  })
+
+  it("every measure goes to the nearest step of the sheet's scale (Scheletro v139)", () => {
+    render(
+      <Scheletro
+        gap="10px"
+        carte={[{ h: "var(--z-220)", pad: "20px", blocchi: [{ h: "36px", w: "60%", r: "50%" }] }]}
+      />,
+    )
+    const scheletro = screen.getByRole("status")
+    expect(scheletro.dataset.gap).toBe("s-3")
+    const carta = scheletro.querySelector<HTMLElement>(".al-c-scheletro__carta")!
+    expect([carta.dataset.h, carta.dataset.pad]).toEqual(["z-200", "s-5"])
+    const blocco = scheletro.querySelector<HTMLElement>(".al-c-scheletro__blocco-3")!
+    expect([blocco.dataset.h, blocco.dataset.w]).toEqual(["s-7", "p60"])
+    expect(blocco.classList).toContain("al-c-scheletro__tondo")
   })
 
   it("a pile of cards sits in one column", () => {
@@ -199,8 +221,8 @@ describe("Scheletro", () => {
     )
     const gruppo = screen
       .getByRole("status")
-      .querySelector(".al-c-scheletro__blocco-5") as HTMLElement
-    expect(gruppo.style.display).toBe("flex")
+      .querySelector(".al-c-scheletro__gruppo") as HTMLElement
+    expect(gruppo.dataset.forma).toBe("riga")
     expect(gruppo.querySelectorAll(".al-c-scheletro__blocco-3")).toHaveLength(3)
   })
 })
@@ -423,7 +445,7 @@ describe("the two sheets", () => {
     // the board's head rule `a{color:inherit}` weighs one element: `:where` keeps it there
     const app = readFileSync(resolve(radice, "src", "stili", "app.css"), "utf-8")
     expect(app).toContain(
-      ":where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a {\n  color: inherit;\n  text-decoration: none;\n}",
+      ":where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a {\n  color: inherit;\n  text-decoration: none;\n}",
     )
     const main = readFileSync(resolve(radice, "src", "main.tsx"), "utf-8")
     const fogli = [...main.matchAll(/import "(\.\/stili\/[^"]+)"/g)].map((m) => m[1])

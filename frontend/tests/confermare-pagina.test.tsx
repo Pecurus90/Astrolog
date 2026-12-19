@@ -200,7 +200,7 @@ describe("Da confermare -- il guscio della pagina", () => {
   it("se non si legge lo dice, e si riprova da li'", async () => {
     aperta(PAGINA, { "/api/v1/review": { stato: 500, corpo: {} } })
     await apri()
-    const avviso = (await screen.findByText("Da confermare non disponibile")).closest(".al-c-avviso__blocco-1") as HTMLElement
+    const avviso = (await screen.findByText("Da confermare non disponibile")).closest("[role=status]") as HTMLElement
     const quante = () => chiamate().filter((u) => u.endsWith("/api/v1/review")).length
     const prima = quante()
     fireEvent.click(within(avviso).getByRole("button", { name: "Riprova" }))

@@ -48,42 +48,91 @@ export function esitoDelloSpostamento(
   }
 }
 
+/** The overlap as the first run draws it (tavola v139 `SOVRA`): a name, a sentence, the listed
+ *  folders one per row, and Sostituisci when the new folder holds them. */
+export interface Sovrapposizione {
+  titolo: string
+  testo: string
+  righe: { percorso: string; frame: string }[]
+  /** Missing when the folder sits inside a listed one: nothing to replace. */
+  sostituisci?: () => void
+}
+
+/** The overlap decision, one home for both pages: inside a listed folder (nothing to replace),
+ *  or holding listed folders that one gesture replaces; `fatto` hears whether it was added. */
+function sovrapposta(c: ReturnType<typeof useCartelle>, fatto: (aggiunta: boolean) => void) {
+  const v = c.vista
+  if (!v) return null
+  // 0 is not "none": the database counts frames only after the scan
+  const riga = (h: { root_path: string; frames: number }) => ({
+    percorso: h.root_path,
+    frame: h.frames > 0 ? numero(h.frames) : undefined,
+  })
+  if (v.inside) return { percorso: v.root_path, dentro: riga(v.inside), tenute: [] }
+  const tenute = v.holds.map(riga)
+  if (tenute.length === 0) return null
+  const sostituisci = () => {
+    if (!c.inCorso) void c.aggiungi(v.holds.map((h) => h.id)).then(fatto)
+  }
+  return { percorso: v.root_path, dentro: undefined, tenute, sostituisci }
+}
+
+/** One row of the overlap box: the folder and its frames, blank when not counted yet. */
+const rigaDelRiquadro = (h: { percorso: string; frame: string | undefined }) => ({
+  percorso: h.percorso,
+  frame: h.frame ? t("unit.frames", { n: h.frame }) : "",
+})
+
+/** The probe's overlap for the first run, or nothing; `fatto` hears whether it was added. */
+export function sovrapposizioneDi(
+  c: ReturnType<typeof useCartelle>,
+  fatto: (aggiunta: boolean) => void,
+): Sovrapposizione | null {
+  const s = c.rotto || !c.vista?.reachable ? null : sovrapposta(c, fatto)
+  if (!s) return null
+  if (s.dentro !== undefined)
+    return {
+      titolo: t("folders.inside.title"),
+      testo: t("wizard.folders.inside", { percorso: s.percorso }),
+      righe: [rigaDelRiquadro(s.dentro)],
+    }
+  const una = s.tenute.length === 1
+  return {
+    titolo: t(una ? "folders.holds.titleOne" : "folders.holds.title"),
+    testo: t(una ? "wizard.folders.holds.one" : "wizard.folders.holds.many", {
+      percorso: s.percorso,
+    }),
+    righe: s.tenute.map(rigaDelRiquadro),
+    sostituisci: s.sostituisci,
+  }
+}
+
 /** The probe's overlap notices, same on both pages: a folder inside a listed one is refused with
  *  it; one holding listed folders offers to replace them all. `fatto` hears whether it was added. */
 export function esitoDellaSovrapposizione(
   c: ReturnType<typeof useCartelle>,
   fatto: (aggiunta: boolean) => void,
 ): ContenutoAvviso | null {
-  const v = c.vista
-  if (!v) return null
-  if (v.inside)
+  const s = sovrapposta(c, fatto)
+  if (!s) return null
+  if (s.dentro !== undefined)
     return {
       segno: "!",
       titolo: t("folders.inside.title"),
-      testo: t("folders.inside", { percorso: v.root_path, dentro: v.inside.root_path }),
+      testo: t("folders.inside", { percorso: s.percorso, dentro: s.dentro.percorso }),
     }
-  const tenute = v.holds
-  if (tenute.length === 0) return null
-  const una = tenute.length === 1
-  const cartelle = tenute
-    // 0 is not "none": the database counts frames only after the scan
+  const una = s.tenute.length === 1
+  const cartelle = s.tenute
     .map((h) =>
-      h.frames > 0
-        ? t("folders.holds.item", { percorso: h.root_path, n: numero(h.frames) })
-        : h.root_path,
+      h.frame ? t("folders.holds.item", { percorso: h.percorso, n: h.frame }) : h.percorso,
     )
     .join(", ")
   return {
     segno: "!",
     titolo: t(una ? "folders.holds.titleOne" : "folders.holds.title"),
-    testo: t(una ? "folders.holds.one" : "folders.holds.many", {
-      percorso: v.root_path,
-      cartelle,
-    }),
+    testo: t(una ? "folders.holds.one" : "folders.holds.many", { percorso: s.percorso, cartelle }),
     azione: t("action.replace"),
-    onAzione: () => {
-      if (!c.inCorso) void c.aggiungi(tenute.map((h) => h.id)).then(fatto)
-    },
+    onAzione: s.sostituisci,
   }
 }
 
@@ -150,6 +199,12 @@ export function useCartelle(chiaveErrore: "wizard.folders.failed" | "settings.fo
     inCorso,
     nonSpostata,
     guarda,
+    /** Annulla: the probe's outcome goes, nothing is written. */
+    dimentica: () => {
+      setVista(undefined)
+      setRotto(undefined)
+      setNonSpostata(undefined)
+    },
     /** True when registered. `sostituite`: the listed folders it holds, as the probe named them. */
     aggiungi: async (sostituite?: number[]): Promise<boolean> => {
       setInCorso(true)

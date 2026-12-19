@@ -447,7 +447,7 @@ describe("l'ingranaggio e la scansione", () => {
     const corpo = await screen.findByRole("main")
     // the delivery's Avviso in a row (v82 `componenti/Avviso` tipo riga), "!" before the words
     const riga = (await within(corpo).findByText(/Scansione di una cartella non completata/)).closest('[role="status"]') as HTMLElement
-    expect(riga.classList.contains("al-c-avviso__riga-3")).toBe(true)
+    expect(riga.classList.contains("al-tessera--riga")).toBe(true)
     expect(riga.textContent?.startsWith("!")).toBe(true)
     fireEvent.click(within(riga).getByRole("button", { name: "Dettagli" }))
     expect(window.location.pathname).toBe("/impostazioni/scansioni")
@@ -464,7 +464,7 @@ describe("l'ingranaggio e la scansione", () => {
     fireEvent.click(within(await apriIngranaggio()).getByRole("menuitem", { name: /^Scansiona/ }))
     const corpo = await screen.findByRole("main")
     const riga = (await within(corpo).findByText(/\/\/nas\/foto/)).closest('[role="status"]') as HTMLElement
-    expect(riga.classList.contains("al-c-avviso__riga-3")).toBe(true)
+    expect(riga.classList.contains("al-tessera--riga")).toBe(true)
     fireEvent.click(within(riga).getByRole("button", { name: "Dettagli" }))
     expect(window.location.pathname).toBe("/impostazioni/cartelle")
   })

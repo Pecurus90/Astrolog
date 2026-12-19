@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 178, tipi 407, regole 7097).
+Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 178, tipi 408, regole 7098).
 
 ## backend/astrolog/__main__.py
 
@@ -7211,16 +7211,18 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 - `AvvisoDiAvvio` componente: A page notice in the first start's frame (`appErr`): its margins, not the edges of the window.
 - `CampoAvvio` componente: A field of the board (`F`): label, input, the reason under it once there is one.
 - `Comando` componente: A command of the board (`B`): a `<a role="button">`, its spinner and word while it works.
-- `CorniceAvvio` componente: The first run's frame (tavola v82 `Primo avvio`): title and steps on the side, the step in a card with its name and reason, the gestures at the card's foot or, on the phone, in a bar.
-- `Fondo` componente: The page of the first run: dark sheet of the saved theme, no frame around it.
-- `MISURE` costante: Primo avvio.dc.html `L` (282-283): the measures of tavola v82
-- `Misure` tipo: The board's `L`, per format: what `Primo avvio` passes with `style=`.
+- `CorniceAvvio` componente: The first run's frame (tavola v139 `Primo avvio`): title and steps on the side, the step in a card with its name and reason, the gestures at the card's foot or, on the phone, in a bar.
+- `Fondo` componente: The page of the first run: the board's root, the saved theme, no frame around it.
+- `Gruppo` componente: A group of a step (`al-conf__fin`, `al-avvio__colonna-15`): its bold name, then its parts.
 - `PAROLA` costante: spoken word of each first-run step state: done, skipped, here, later
 - `Passo` tipo: One step in the side list: its name, how it stands, and its number.
+- `Pastiglia` tipo: The ASTAP step's pill in the title (`pastiglia`): found, or what is still missing.
+- `SEGNI` costante: the board's Segno piece per state (`SEG`): given, skipped, here, later, to look at
+- `Segno` componente: The board's Segno (`sg`): word or number inside, and never the colour alone.
 - `Tappa` tipo: How a step stands: given, skipped, the one on screen, still to come.
-- `Tappe` componente: first-run step list with "step n of total": numbered dots on phone, side list on desktop
-- `VERSO` costante: button style classes of a first-run command: full, muted, inverted, outline
-- `segno` funzione: A round sign of the board (`sg`): word or number inside, and never the colour alone.
+- `Tappe` componente: first-run step list with "step n of total": signs on a thread on the phone, a list on desktop
+- `TestaDelPasso` componente: The step card's head: its name, ASTAP's pill beside it, and why the app asks.
+- `VERSO` costante: button style classes of a first-run command: full, muted, inverted, outline, plain word
 
 ## frontend/src/Progetti.tsx
 
@@ -7757,7 +7759,7 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 - `Manca` tipo: What the app lacks, with the API's generated codes.
 - `NOMI` costante: name of each first-run step: name, site, theme, folders, services, solver
 - `PASSI` costante: tavola v82 order: the theme after the site, ASTAP last and only when missing
-- `PERCHE` costante: text saying why each first-run step is asked
+- `PERCHE` costante: text saying why each first-run step is asked; Tema has none (tavola v139)
 - `Passo` tipo: A first-run step: name, site, theme, folders, services, or ASTAP when it is missing.
 - `RICONOSCITORE_NON_PRONTO` costante: the recognizer is not ready: no program, or the program without its star catalogue
 - `Wizard` componente: The first run (tavola v82 `Primo avvio`): name, site, theme, folders, seeing, and ASTAP to whom lacks it; then it gets out of the way. Decisions in `docs/domini/sito.md`. - **The steps are fixed on entry**: writing the solver path drops `no_solver`, and a live list would pull the last step from under whoever is on it. - **Skip from every step**, without asking; skipping and finishing write the same stamp. - **A step stands done or skipped** by what the API holds when one moves on, never by colour. - **A failed write is said**, and one stays on the step.
@@ -7765,9 +7767,8 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 ## frontend/src/WizardChiusura.tsx
 
-- `AVVISO` costante: warning colours of a first-run summary row that needs attention
 - `Chiuso` tipo: What the closing tells, read from the database once the stamp is written.
-- `ChiusuraAvvio` componente: "Primo avvio completato" (tavola v82 `chiusura`): only what is true, given or not given.
+- `ChiusuraAvvio` componente: "Primo avvio completato" (tavola v139 `chiusura`): only what is true, given or not given.
 - `PUNTO` costante: glifo-ok: punto della tavola
 - `Riga` tipo: A row of the first-run summary: step, what was given, whether given, needs attention.
 
@@ -7775,8 +7776,9 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 - `Cartelle` tipo: The folder hook shared with Impostazioni, as the first run's folders step uses it.
 - `Sfoglia` componente: The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona la cartella, up, back to the data root, the subfolders with Apri. Where you are is what was clicked, not the answer still on its way: falling back to it, Seleziona would register the folder before.
+- `Sovrapposta` componente: A folder over listed ones (tavola v139 `al-avvio__sovra`): the listed folders one per row, Sostituisci and Annulla when it holds them; none when it sits inside one.
 - `WizardFolders` componente: The folders step (tavola v82 `Primo avvio`, `V.pc`, `V.nas`, `C`). **As many folders as you want**: adding one does not close the first run, Fine does. Where the app has a data root (the NAS in Docker) folders are chosen, since the path inside the container cannot be guessed; on the computer the path is written. Looked at before registering: the probe counts without writing.
-- `esitoDellaSonda` funzione: The probe's outcome (tavola `EC`): found, partial count, unreachable, inside or holding listed folders, the files of a registered folder that moved here; a refused registration says why. The command that registers sits in it.
+- `esitoDellaSonda` funzione: The probe's outcome (tavola `EC`): found, partial count, unreachable, the files of a registered folder that moved here; a refused registration says why. An overlap is drawn apart (`SOVRA`). The command that registers sits in it.
 - `quanti` funzione: How many FITS the probe saw, or its floor when the count stopped at its time limit.
 
 ## frontend/src/WizardSeeing.tsx
@@ -7937,9 +7939,13 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 ## frontend/src/cartelle.tsx
 
 - `RIFIUTI_SPOSTA` costante: text key for each reason the backend refuses moving a registered folder
+- `Sovrapposizione` tipo: The overlap as the first run draws it (tavola v139 `SOVRA`): a name, a sentence, the listed folders one per row, and Sostituisci when the new folder holds them.
 - `esitoDellaSovrapposizione` funzione: The probe's overlap notices, same on both pages: a folder inside a listed one is refused with it; one holding listed folders offers to replace them all. `fatto` hears whether it was added.
 - `esitoDelloSpostamento` funzione: The probe's move notices, same on both pages: a refused move says why; a registered folder's files found here offer to move it. `fatto` hears whether it moved.
 - `percorsoDellaSonda` funzione: The folder the probe looked at, as the backend will register it (`root_path`), same on both pages: never the path as typed.
+- `rigaDelRiquadro` funzione: One row of the overlap box: the folder and its frames, blank when not counted yet.
+- `sovrapposizioneDi` funzione: The probe's overlap for the first run, or nothing; `fatto` hears whether it was added.
+- `sovrapposta` funzione: The overlap decision, one home for both pages: inside a listed folder (nothing to replace), or holding listed folders that one gesture replaces; `fatto` hears whether it was added.
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
 
@@ -7955,12 +7961,10 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 ## frontend/src/componenti/Avviso.tsx
 
-- `A_CAPO` costante: a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
-- `Avviso` componente: A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is aria-hidden: the title says it in words, so colour never speaks alone.
+- `Avviso` componente: A notice of page, block or row, with its sign and its action (v139 `Avviso`). The sign is aria-hidden: the title says it in words, so colour never speaks alone.
 - `ContenutoAvviso` tipo: A notice as a page keeps it before drawing it with `Avviso`.
 - `NonDisponibile` componente: A load that failed (Marco 11/12/2026): "X non disponibile", under it why, and Riprova.
 - `SegnoAvviso` tipo: "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes).
-- `TONDI` costante: The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
 - `TipoAvviso` tipo: How much a notice takes: the whole page, a block in it, or one row.
 
 ## frontend/src/componenti/BarraFiltri.tsx
@@ -8047,7 +8051,7 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 ## frontend/src/componenti/Luna.tsx
 
-- `Luna` componente: The Moon (v76 `Luna`): phase disc, and beside it title and line when given. The lit side comes from the app (`lit_side`), so the southern hemisphere draws right too.
+- `Luna` componente: The Moon (v139 `Luna`): phase disc, and beside it title and line when given. The lit side comes from the app (`lit_side`), so the southern hemisphere draws right too.
 
 ## frontend/src/componenti/Modulo.tsx
 
@@ -8104,25 +8108,26 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 ## frontend/src/componenti/SceltaTema.tsx
 
-- `MISURE` costante: SceltaTema.dc.html `L`: the layout per format
 - `NOMI_ACCENTO` costante: Text key of each accent colour of the theme.
 - `NOMI_MODO` costante: Text key of each theme mode: light, dark, automatic.
-- `SceltaTema` componente: **SceltaTema** (v82 component): the mode and the five accents, each accent with its swatch in the mode worn now (`useTema`). The swatch wears the sheet's tokens under its own `data-accento`. - **Automatico** follows the home site's sunset and sunrise: without a site (`sito` null) it is off and the note says why; chosen, the note names the site.
+- `SceltaTema` componente: **SceltaTema** (v139 component): the mode and the five accents, each accent with its swatch in the mode worn now (`useTema`). The swatch wears the sheet's tokens under its own `data-accento`. - **Automatico** follows the home site's sunset and sunrise: without a site (`sito` null) it is off and the note says why; chosen, the note names the site.
 
 ## frontend/src/componenti/Scheletro.tsx
 
-- `Blocco` componente: One grey skeleton block with its height, width, flex and corner radius.
+- `Blocco` componente: One grey skeleton block; a full radius makes it round.
 - `BloccoScheletro` tipo: A grey block; a circle is `{ h, w, r: "50%", flex: "none" }`.
 - `CartaScheletro` tipo: One loading card: its grid column, height, padding and the blocks inside it.
 - `Figlio` componente: Inside a group: a word, a block, or a stack of blocks (the delivery goes no deeper).
 - `GruppoScheletro` tipo: Blocks side by side (`riga`), stacked (`colonna`) or on a grid (`griglia` with `figli`).
 - `PRIMA` costante: Default skeleton when the page passes none: one card with a title bar and a body.
+- `Parola` componente: A word shown while loading.
 - `Pezzo` componente: A piece of a skeleton card: a word, a block, or a row, column or grid of pieces.
 - `PezzoScheletro` tipo: A string is a real word shown while loading (a section title).
 - `PilaScheletro` tipo: Cards piled in the same column.
-- `Scheletro` componente: The loading skeleton, card by card (v58 `Scheletro`): the page passes the shape of what is coming. It says "Caricamento" to who listens; the blocks are only seen.
+- `Scheletro` componente: The loading skeleton, card by card (v139 `Scheletro`): the page passes the shape of what is coming, each measure going to the nearest step of the sheet's scale. It says "Caricamento" to who listens; the blocks are only seen.
 - `figliDi` funzione: The pieces inside a skeleton group, whether laid as a row, a column or plain children.
 - `gruppo` funzione: Whether a skeleton piece is a group of pieces rather than a word or a single block.
+- `tondo` funzione: Scheletro v139 gives a radius only to circles ("50%"); the pages not yet moved pass the corners of their cards too, which keep the sheet's corner.
 
 ## frontend/src/componenti/Striscia.tsx
 
@@ -8168,10 +8173,18 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 
 ## frontend/src/componenti/formato.ts
 
+- `CENTO` costante: Scheletro v139: the widths in percent the sheet draws
+- `GRIGLIE` costante: Scheletro v139: grid templates the sheet names, written without spaces
+- `PASSI` costante: Scheletro v139: the scale steps the sheet draws, by their pixels
 - `SOTTO_PX` costante: the delivery's switch (tema.js `telefono`): under 700 px the phone form
 - `campata` funzione: Grid columns or nothing: a bare whole number spans that many, anything else stays as written; empty or missing gives undefined.
+- `colonna` funzione: A grid column as the sheet names it: "span 5" is "span5"; auto is none.
+- `flessa` funzione: Only a growing or a fixed block has a flex of its own on the sheet.
+- `griglia` funzione: A grid template as the sheet names it: N equal columns, a named one, or a side column.
 - `misura` funzione: A CSS length or nothing: a bare number, decimals too, becomes pixels; empty or missing gives undefined.
+- `passo` funzione: A measure as the sheet reads it: a scale step kept, pixels and percents to the nearest step (Scheletro v139).
 - `useFormato` funzione: Desktop or phone, as the delivery picks it: `?formato=` first, else the window's width.
+- `vicino` funzione: The nearest of a list to a number, the first one on a tie (the board's `vicino`).
 
 ## frontend/src/componenti/gesto.ts
 
@@ -8612,14 +8625,15 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 ## frontend/src/stili/app.css
 
 - `*, *::before, *::after` regola: Piano 44.3.2.5: the v37.3 sheet sizes every box by its border; every box gets the browser's sizing back, as the boards have and as the old pages had under the argine. Goes with v37.3.
-- `.al-avvio__colonna-8 > .app-vecchio` regola: The first run's steps still on the old sheet (until commit C) sit boxed inside the card.
+- `.al-avvio__riga-14 .al-colonna` regola: First run's added folders (v139 `al-avvio__riga-14`): a long path wraps instead of widening the page, as before the port (to Design for the sheet).
 - `.al-c-menu__colonna-1[data-posto="bolla"]` regola: The phone's Altro menu (Menu v76 `P`): stuck over the bubble, its shadow upwards.
 - `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
 - `.al-c-telaio__colonna-1 > .app-corpo` regola: On the desktop the body stacks the page's cards with the column's gap.
 - `.al-c-telaio__colonna-1 > .foglio-vecchio` regola: Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's line height, proportional digits); the new column gives the moved pages the delivery's.
-- `.al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2` regola: Settings skeleton (#141): its wrapper is display contents, so in the 12-column grid it sat in one 95 px cell; the whole row, as on Meteo.
+- `.al-imp__griglia-2 .al-c-scheletro__blocco-2` regola: Settings skeleton (#141): its wrappers are display contents, so in the 12-column grid it sat in one 95 px cell; the whole row, as on Meteo. Out of the old scope: Scheletro is on the new sheet.
 - `.al-plan__crea` regola: The Crea card keeps the board's 190 px height.
 - `.al-plan__crea > *` regola: Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900.
+- `.al-tessera[role="status"] .al-colonna` regola: Avviso v139 has short texts only: a path or a name without spaces wraps in its column instead of pushing the action out of the tile (to Design for the sheet).
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
 - `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
 - `.app-luna-ore` regola: Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38» not; one line everywhere, 9 px with no tracking is 37 px at most.
@@ -8633,8 +8647,8 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
 - `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
 - `:where(.app-telaio)` regola: The board's head keeps the browser's line height, not the old sheet's body 1.45.
-- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a` regola: Board heads reset links; here frame, pages and window do (the window's measures are an old root under it: `:scope`); zero specificity, so every al- class still wins.
-- `:where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder` regola: Five boards' heads grey a field's example text to the text colour at half; only pages whose board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey.
+- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a` regola: Board heads reset links; here frame, pages and window do (the window's measures are an old root under it: `:scope`); zero specificity, so every al- class still wins.
+- `:where([class*="al-conf__"], [class*="al-imp__"]) input::placeholder` regola: Five boards' heads grey a field's example text to the text colour at half; only pages whose board says so (Da confermare, Impostazioni): the others keep the browser's grey.
 - `:where([data-modo], .app-telaio)` regola: Ported code gets the browser's line height back from the old sheet's 1.45.
 - `:where([data-modo], .app-telaio), :where([data-modo], .app-telaio) *, :where([data-modo], .app-telaio) *::before, :where([data-modo], .app-telaio) *::after` regola: The boards have no box-sizing reset and the browser's line height; the old sheet sets both for the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back.
 - `:where([data-pagina="planner"]) :where(button, input)` regola: The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and colour, the example text at half; zero specificity, the sheet's classes still win.

@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { t } from "../i18n"
-import { campata, misura } from "./formato"
-import { type Formato, useTema } from "./Tema"
+import { Carta } from "./Carta"
+import { type Formato, Tema } from "./Tema"
 
 /** "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes). */
 export type SegnoAvviso = "!" | "?" | "\u2713"
@@ -18,22 +18,8 @@ export interface ContenutoAvviso {
   onAzione?: () => void
 }
 
-// The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
-const TONDI: Record<SegnoAvviso, { background: string; color: string; anello: string }> = {
-  "!": { background: "var(--avviso)", color: "var(--avviso-testo)", anello: "transparent" },
-  "?": { background: "var(--carta)", color: "var(--testo)", anello: "var(--linea)" },
-  "\u2713": {
-    background: "var(--buono-fondo)",
-    color: "var(--buono-testo)",
-    anello: "transparent",
-  },
-}
-
-// a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
-const A_CAPO: CSSProperties = { overflowWrap: "anywhere" }
-
 /**
- * A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is
+ * A notice of page, block or row, with its sign and its action (v139 `Avviso`). The sign is
  * aria-hidden: the title says it in words, so colour never speaks alone.
  */
 export function Avviso({
@@ -45,7 +31,6 @@ export function Avviso({
   azione,
   onAzione,
   colonne,
-  rientro = 0,
 }: {
   tipo?: TipoAvviso
   formato?: Formato
@@ -56,138 +41,126 @@ export function Avviso({
   onAzione?: () => void
   /** Grid columns of the page notice on desktop: a number is a span, a string goes as it is. */
   colonne?: number | string
-  /** Side margin on the phone. */
-  rientro?: number | string
 }) {
-  const { modo, accento } = useTema()
-  const tinta = TONDI[segno]
-  const tondo: CSSProperties = {
-    background: segno === "?" && tipo === "pagina" ? "var(--carta-2)" : tinta.background,
-    color: tinta.color,
-    boxShadow: `inset 0 0 0 1.5px ${tinta.anello}`,
-  }
-  const colonna = colonne === undefined ? "span 12" : campata(colonne)
-  const margine = { margin: `0 ${misura(rientro) ?? "0"}` }
+  // [T] Avviso v139 `s`: "!" is a failure, its tile red
+  const rossa = segno === "!"
   const telefono = formato === "telefono"
-  // classes literal at each call: the template only keeps the sheet guard able to read this one
+  const tondo = (
+    <span
+      className={
+        rossa
+          ? "al-segno al-segno--avviso"
+          : segno === "?"
+            ? "al-segno al-segno--neutra"
+            : "al-segno al-segno--buona"
+      }
+      aria-hidden="true"
+    >
+      {segno}
+    </span>
+  )
   const gesto = (classe: string): ReactNode =>
     azione ? (
+      // classes literal at each call: the template only keeps the sheet guard able to read this one
       <button type="button" className={`${classe}`} onClick={onAzione}>
         {azione}
       </button>
     ) : null
 
   let corpo: ReactNode
-  if (tipo === "pagina" && !telefono) {
+  if (tipo === "pagina") {
     corpo = (
-      <div className="al-c-avviso__griglia-1" role="status" style={{ gridColumn: colonna }}>
-        <span className="al-c-avviso__tondo-1" aria-hidden="true" style={tondo}>
-          {segno}
-        </span>
-        <span className="al-c-avviso__colonna-1">
-          <b className="al-c-avviso__testo-1" style={A_CAPO}>
-            {titolo}
-          </b>
-          {testo && (
-            <span className="al-c-avviso__testo-2" style={A_CAPO}>
-              {testo}
+      <Carta formato={formato} colonne={colonne ?? 12} etichetta={titolo}>
+        {telefono ? (
+          <div className="al-colonna al-spazio-4" role="status">
+            <span className="al-riga al-spazio-4">
+              {tondo}
+              <b className="al-testo al-testo--medio al-testo--forte">{titolo}</b>
             </span>
-          )}
-        </span>
-        {gesto("al-bottone al-bottone--contorno")}
-      </div>
-    )
-  } else if (tipo === "pagina") {
-    corpo = (
-      <div className="al-c-avviso__colonna-2" role="status">
-        <span className="al-c-avviso__riga-1">
-          <span className="al-c-avviso__tondo-2" aria-hidden="true" style={tondo}>
-            {segno}
-          </span>
-          <b className="al-c-avviso__testo-3" style={A_CAPO}>
-            {titolo}
-          </b>
-        </span>
-        {testo && (
-          <span className="al-c-avviso__testo-4" style={A_CAPO}>
-            {testo}
-          </span>
+            {testo && <span className="al-testo al-testo--testo al-testo--tenue">{testo}</span>}
+            {gesto("al-bottone al-bottone--contorno al-bottone--blocco")}
+          </div>
+        ) : (
+          <div className="al-riga al-spazio-4" role="status">
+            {tondo}
+            <span className="al-colonna al-spazio-2 al-flessibile">
+              <b className="al-testo al-testo--grande al-testo--forte">{titolo}</b>
+              {testo && <span className="al-testo al-testo--testo al-testo--tenue">{testo}</span>}
+            </span>
+            {gesto("al-bottone al-bottone--contorno")}
+          </div>
         )}
-        {gesto("al-bottone al-bottone--contorno al-bottone--blocco")}
-      </div>
+      </Carta>
     )
   } else if (tipo === "blocco" && !telefono) {
     corpo = (
-      <div className="al-c-avviso__griglia-2" role="status">
-        <span className="al-c-avviso__tondo-3" aria-hidden="true" style={tondo}>
-          {segno}
-        </span>
-        <span className="al-c-avviso__colonna-1">
-          <b className="al-c-avviso__testo-5" style={A_CAPO}>
-            {titolo}
-          </b>
-          {testo && (
-            <span className="al-c-avviso__testo-2" style={A_CAPO}>
-              {testo}
-            </span>
-          )}
+      <div
+        className={
+          rossa
+            ? "al-tessera al-tessera--non-adatta al-tessera--riga al-tessera--fissa"
+            : "al-tessera al-tessera--riga al-tessera--fissa"
+        }
+        role="status"
+      >
+        {tondo}
+        <span className="al-colonna al-spazio-2 al-flessibile">
+          <b className="al-testo al-testo--medio al-testo--forte">{titolo}</b>
+          {testo && <span className="al-testo al-testo--testo al-testo--tenue">{testo}</span>}
         </span>
         {gesto("al-bottone al-bottone--contorno")}
       </div>
     )
   } else if (tipo === "blocco") {
     corpo = (
-      <div className="al-c-avviso__colonna-3" role="status" style={margine}>
-        <span className="al-c-avviso__riga-2">
-          <span className="al-c-avviso__tondo-4" aria-hidden="true" style={tondo}>
-            {segno}
-          </span>
-          <b className="al-c-avviso__testo-6" style={A_CAPO}>
-            {titolo}
-          </b>
+      <div
+        className={
+          rossa
+            ? "al-tessera al-tessera--non-adatta al-tessera--fissa al-spazio-3"
+            : "al-tessera al-tessera--fissa al-spazio-3"
+        }
+        role="status"
+      >
+        <span className="al-riga al-spazio-3">
+          {tondo}
+          <b className="al-testo al-testo--medio al-testo--forte">{titolo}</b>
         </span>
-        {testo && (
-          <span className="al-c-avviso__testo-7" style={A_CAPO}>
-            {testo}
-          </span>
-        )}
+        {testo && <span className="al-testo al-testo--piccolo al-testo--tenue">{testo}</span>}
         {gesto("al-bottone al-bottone--contorno al-bottone--blocco")}
       </div>
     )
-  } else if (!telefono) {
-    corpo = (
-      <div className="al-c-avviso__riga-3" role="status">
-        <span className="al-c-avviso__tondo-5" aria-hidden="true" style={tondo}>
-          {segno}
-        </span>
-        <span className="al-c-avviso__blocco-2" style={A_CAPO}>
-          {titolo}
-        </span>
-        {gesto("al-bottone al-bottone--testo al-bottone--piccolo")}
-      </div>
-    )
   } else {
-    corpo = (
-      <div className="al-c-avviso__colonna-4" role="status" style={margine}>
-        <span className="al-c-avviso__riga-4">
-          <span className="al-c-avviso__tondo-6" aria-hidden="true" style={tondo}>
-            {segno}
-          </span>
-          <span className="al-c-avviso__testo-8" style={A_CAPO}>
-            {titolo}
-          </span>
-        </span>
-        {gesto(
-          "al-bottone al-bottone--testo al-bottone--blocco al-bottone--a-sinistra al-c-avviso__blocco-3",
+    // a row: its title and, after a space, the why in the quiet tone
+    const detto = (
+      <>
+        {titolo}
+        {testo && (
+          <>
+            {" "}
+            <span className="al-testo al-testo--testo al-testo--tenue">{testo}</span>
+          </>
         )}
+      </>
+    )
+    corpo = telefono ? (
+      <div className="al-tessera al-tessera--fissa al-spazio-3" role="status">
+        <span className="al-riga al-riga--in-alto al-spazio-3">
+          {tondo}
+          <span className="al-testo al-testo--testo">{detto}</span>
+        </span>
+        {gesto("al-bottone al-bottone--testo al-bottone--blocco al-bottone--a-sinistra")}
+      </div>
+    ) : (
+      <div className="al-tessera al-tessera--riga al-tessera--fissa" role="status">
+        {tondo}
+        <span className="al-testo al-testo--testo al-flessibile">{detto}</span>
+        {gesto("al-bottone al-bottone--testo")}
       </div>
     )
   }
 
   return (
-    <div className="al-c-avviso__blocco-1" data-modo={modo} data-accento={accento}>
-      {corpo}
-    </div>
+    // the delivery's sheet even inside a page not yet moved (piano 44.3.2.5)
+    <Tema foglio="nuovo">{corpo}</Tema>
   )
 }
 

@@ -49,7 +49,7 @@ const tappe = () =>
 const righe = (carta: HTMLElement) =>
   [...carta.querySelectorAll("li.al-avvio__centro-7")].map(
     (r) =>
-      `${r.querySelector(".al-avvio__testo-21")?.textContent}=${r.querySelector(".al-avvio__testo-22")?.textContent}`,
+      `${r.querySelector(":scope > span:nth-child(2)")?.textContent}=${r.querySelector(".al-avvio__testo-22")?.textContent}`,
   )
 
 async function apri() {
@@ -180,7 +180,7 @@ describe("la chiusura legge dal database", () => {
     await apri()
     const carta = await finisci()
     expect(righe(carta)).toEqual([
-      "Nome utente=Non disponibile",
+      "Nome utente=Non indicato",
       "Sito di osservazione=Vicenza",
       expect.stringMatching(/^Tema=Chiaro · /),
       "Cartelle=Nessuna",
@@ -270,9 +270,9 @@ describe("le ragioni che cambiano con l'installazione", () => {
     for (let i = 0; i < 5; i++) avanti()
     await screen.findByRole("region", { name: /ASTAP/ })
     expect(document.querySelector("header > .al-avvio__blocco-3")?.textContent).toBe(
-      "ASTAP \u00e8 installato, ma manca il catalogo stellare. Si scarica a parte, anche dopo.",
+      "Manca il catalogo stellare.",
     )
-    expect(document.querySelector("h2.al-avvio__riga-4 > .al-avvio__pillola-1")?.textContent).toBe(
+    expect(document.querySelector("h2.al-avvio__riga-4 .al-pillola")?.textContent).toBe(
       "! Catalogo mancante",
     )
   })
@@ -284,7 +284,7 @@ describe("le ragioni che cambiano con l'installazione", () => {
     await apri()
     for (let i = 0; i < 5; i++) avanti()
     await screen.findByRole("region", { name: /ASTAP/ })
-    expect(document.querySelector("h2.al-avvio__riga-4 > .al-avvio__pillola-1")?.textContent).toBe(
+    expect(document.querySelector("h2.al-avvio__riga-4 .al-pillola")?.textContent).toBe(
       "! Non trovato",
     )
   })
@@ -294,6 +294,6 @@ describe("le ragioni che cambiano con l'installazione", () => {
     await apri()
     for (let i = 0; i < 4; i++) avanti()
     expect(screen.getByRole("button", { name: /^fine$/i })).toBeDefined()
-    expect(document.querySelector(".al-avvio__pillola-1")).toBeNull()
+    expect(document.querySelector("h2 .al-pillola")).toBeNull()
   })
 })

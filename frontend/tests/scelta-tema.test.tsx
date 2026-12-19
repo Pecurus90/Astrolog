@@ -99,13 +99,13 @@ describe("la scelta del tema", () => {
     expect(accenti).toEqual(["ghiaccio"])
   })
 
-  it("classi, misure e campioni restano quelli della consegna, su desktop e telefono", () => {
+  it("classi e campioni restano quelli della tavola v139, su desktop e telefono", () => {
     const visti = (["desktop", "telefono"] as const).map((f) => {
       const { container } = monta(f)
       const html = container.innerHTML
       pulisci()
       return impronta(html)
     })
-    expect(visti).toEqual(["ade1506", "2b609e2e"])
+    expect(visti).toEqual(["ff5a13ef", "630a9f2b"])
   })
 })

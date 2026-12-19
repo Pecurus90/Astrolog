@@ -54,14 +54,14 @@ describe("Impostazioni / Siti", () => {
     await disegna()
     vai("/impostazioni/siti")
     const scheletro = await waitFor(() => {
-      const s = document.querySelector(".al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2")
+      const s = document.querySelector(".al-imp__griglia-2 .al-c-scheletro__blocco-2")
       if (!s) throw new Error("scheletro dei siti")
       return s as HTMLElement
     })
     expect(scheletro.textContent).toBe("Caricamento…")
     // jsdom has no layout: the rule that spans the 12 columns is read from the sheet
     const foglio = readFileSync(resolve(process.cwd(), "src", "stili", "app.css"), "utf-8")
-    expect(foglio).toContain(".al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2 {\n  grid-column: 1 / -1;\n}")
+    expect(foglio).toContain(".al-imp__griglia-2 .al-c-scheletro__blocco-2 {\n  grid-column: 1 / -1;\n}")
   })
 
   it("le pillole dei siti, il predefinito acceso, e ogni numero con la sua provenienza", async () => {

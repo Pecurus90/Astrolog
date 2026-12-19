@@ -258,14 +258,7 @@ export function Protagonista({
           {modifica}
           {l && (
             <span className="al-notti__riga-32">
-              <Luna
-                percento={l.pct}
-                lato={l.lato}
-                misura={34}
-                titolo={l.titolo}
-                testo={l.testo}
-                formato="telefono"
-              />
+              <Luna percento={l.pct} lato={l.lato} misura={34} titolo={l.titolo} testo={l.testo} />
             </span>
           )}
         </div>
@@ -316,14 +309,7 @@ export function Protagonista({
         {modifica}
         {l && (
           <span className="al-notti__riga-10">
-            <Luna
-              percento={l.pct}
-              lato={l.lato}
-              misura={30}
-              titolo={l.titolo}
-              testo={l.testo}
-              formato="desktop"
-            />
+            <Luna percento={l.pct} lato={l.lato} misura={30} titolo={l.titolo} testo={l.testo} />
           </span>
         )}
       </div>

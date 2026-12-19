@@ -1129,3 +1129,12 @@ con l'oggetto in Inquadratura le due carte prendono la riga intera - 44.3.2.8.2:
 il periodo migliore: un mese, un tratto, tutto l'anno o nessuno - 44.3.2.8.2: periodo() di PlannerDati serviva solo a CieloNotte
 anche in testa alla frase; da e di restano come sono - 44.3.2.8.2: planner.year.one, l'unica chiave con «A {mese}» in testa, tolta con CieloNotte; rinominato "da e di restano come sono"
 test_the_route_answers_the_four_groups - 44.3.2.5 Cerca: rinominato test_the_route_answers_the_five_groups, coi progetti
+ora, dopo, fatto e saltato hanno fondo, colore e bordo loro - 44.3.2.5 Primo avvio: rinominato "ora, dopo, fatto e saltato sono i Segni della tavola, col numero o col segno": le misure in linea sono diventate le classi al-segno
+il passo di adesso ha il fondo della carta e il nome in grassetto; quelli dopo sono tenui - 44.3.2.5 Primo avvio: rinominato "il nome di ogni passo porta il suo stato: il foglio fa forte quello di adesso, tenui i dopo": lo stato sta in data-stato, colori e peso li da' il foglio
+sul telefono i cerchi dicono il passo di adesso, e solo il primo non allunga il filo - 44.3.2.5 Primo avvio: rinominato "sul telefono i segni dicono il passo di adesso, e solo il primo non allunga il filo"
+non trovato: la pastiglia ha i colori dell'incerto - 44.3.2.5 Primo avvio: rinominato "non trovato: la pastiglia e' la Pillola incerta, col suo segno": la pastiglia e' il componente Pillola
+trovato: la pastiglia ha i colori del buono, e mentre verifica il comando gira e non riparte - 44.3.2.5 Primo avvio: rinominato "trovato: la pastiglia e' la Pillola buona, e mentre verifica il comando gira e non riparte"
+%s on %s wears its own classes and says status - 44.3.2.5 common components: renamed "%s on %s wears the board's pieces and says status": Avviso v139 is a Carta, a tile or a tile in a row
+a bare number with decimals is pixels, as in Carta (#141) - 44.3.2.5 common components: the rientro prop went with Avviso v139, which has none and no caller passed it
+each sign takes its colours from the sheet's tokens - 44.3.2.5 common components: renamed "each sign is a Segno of the sheet; only a failure reddens the tile": the colours are the sheet's al-segno classes
+classi, misure e campioni restano quelli della consegna, su desktop e telefono - 44.3.2.5 common components: renamed "classi e campioni restano quelli della tavola v139, su desktop e telefono": no measures in line left

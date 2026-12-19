@@ -6,7 +6,7 @@ import { useFormato } from "./componenti/formato"
 import { SceltaTema } from "./componenti/SceltaTema"
 import { sceltaDa } from "./componenti/Tema"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
-import { Comando, CorniceAvvio, type Passo as Voce, type Tappa } from "./PrimoAvvioCornice"
+import { CampoAvvio, Comando, CorniceAvvio, type Passo as Voce, type Tappa } from "./PrimoAvvioCornice"
 import { ChiusuraAvvio, type Chiuso } from "./WizardChiusura"
 import { WizardFolders } from "./WizardFolders"
 import { WizardSeeing } from "./WizardSeeing"
@@ -39,11 +39,11 @@ const NOMI: Record<Passo, Chiave> = {
   astap: "settings.solver",
 }
 
-// text saying why each first-run step is asked
-const PERCHE: Record<Passo, Chiave> = {
+// text saying why each first-run step is asked; Tema has none (tavola v139)
+const PERCHE: Record<Passo, Chiave | null> = {
   nome: "wizard.name.why",
   sito: "wizard.site.why",
-  tema: "wizard.theme.why",
+  tema: null,
   cartelle: "wizard.folders.intro",
   seeing: "wizard.services.why",
   astap: "wizard.solver.intro",
@@ -90,7 +90,11 @@ export function Wizard({
   // NAS or computer, ASTAP or its catalogue: which reason is true is decided on entry too
   const radice = useRadiceDati()
   const [senzaCatalogo] = useState(() => manca.includes("no_star_database"))
-  const perche = (p: Passo): Chiave => {
+  const perche = (p: Passo): string | undefined => {
+    const chiave = perchePasso(p)
+    return chiave ? t(chiave) : undefined
+  }
+  const perchePasso = (p: Passo): Chiave | null => {
     if (p === "cartelle" && radice !== null) return "wizard.folders.introNas"
     if (p === "astap" && senzaCatalogo) return "wizard.solver.introNoDatabase"
     return PERCHE[p]
@@ -228,7 +232,7 @@ export function Wizard({
   const gesti = (
     <>
       <a
-        className="al-avvio__riga-17"
+        className="al-avvio__riga-17 al-sottolinea al-testo al-testo--testo al-testo--tenue"
         href="#"
         role="button"
         aria-disabled={stamp.isPending ? "true" : undefined}
@@ -239,7 +243,7 @@ export function Wizard({
       >
         {t("wizard.skip")}
       </a>
-      <span className="al-avvio__blocco-9" />
+      <span className="al-flessibile" />
       {step > 0 && (
         <Comando
           testo={t("wizard.back")}
@@ -267,9 +271,9 @@ export function Wizard({
     qui !== "astap"
       ? undefined
       : astapTrovato
-        ? { testo: `✓ ${t("wizard.solver.state.found")}`, buono: true } // glifo-ok: segno della tavola
+        ? { testo: t("wizard.solver.state.found"), buono: true }
         : {
-            testo: `! ${t(soloCatalogo ? "wizard.solver.state.noDatabase" : "wizard.solver.state")}`,
+            testo: t(soloCatalogo ? "wizard.solver.state.noDatabase" : "wizard.solver.state"),
             buono: false,
           }
 
@@ -279,28 +283,19 @@ export function Wizard({
         passi={voci}
         titolo={t(NOMI[qui])}
         pastiglia={pastiglia}
-        perche={t(perche(qui))}
+        perche={perche(qui)}
         gesti={gesti}
       >
         {qui === "nome" && (
-          <div className="al-avvio__blocco-5">
-            <div className="al-avvio__colonna-10">
-              <label className="al-avvio__testo-11" htmlFor="pa-nome">
-                {t("wizard.name.label")}
-              </label>
-              <div className="al-avvio__riga-6">
-                <input
-                  id="pa-nome"
-                  className="al-campo al-avvio__blocco-6"
-                  placeholder={t("wizard.name.placeholder")}
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <span className="al-avvio__testo-12">{t("wizard.name.hint")}</span>
-            </div>
+          <div className="al-finestra__pannello--stretta">
+            <CampoAvvio
+              id="pa-nome"
+              etichetta={t("wizard.name.label")}
+              valore={name}
+              onScrivi={setName}
+              segnaposto={t("wizard.name.placeholder")}
+              aiuto={t("wizard.name.hint")}
+            />
           </div>
         )}
         {qui === "sito" && <WizardSite sito={sito} formato={formato} />}

@@ -101,8 +101,8 @@ export function App() {
   return (
     <VesteSalvata veste={veste}>
     <BrowserRouter key={lingua}>
-      {/* the first start's screens wear the old sheet until they move (piano 44.3.2.5) */}
-      {porta ? <Tema foglio="vecchio">{porta}</Tema> : (
+      {/* the first start's screens, on the delivery's sheet like the frame (piano 44.3.2.5) */}
+      {porta ? <Tema foglio="nuovo">{porta}</Tema> : (
       <Layout>
         {/* a page downloads when opened (pagine.tsx): the frame stays while it arrives */}
         <Pigre>

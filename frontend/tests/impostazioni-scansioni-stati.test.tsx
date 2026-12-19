@@ -53,10 +53,11 @@ describe("Impostazioni / Scansioni, gli stati della sezione", () => {
   it("mentre l'elenco arriva ci sono due carte d'attesa, e niente 'nessuna'", async () => {
     await app({ ...pagina([]), attesa: new Promise(() => {}) })
     await screen.findByText(/^Le scansioni passate/)
-    const carte = [...document.querySelectorAll(".al-imp-sezione .al-c-scheletro__blocco-4")]
-    expect(carte.map((c) => (c as HTMLElement).style.height)).toEqual(["220px", "220px"])
+    const carte = [...document.querySelectorAll(".al-imp-sezione .al-c-scheletro__carta")]
+    // each measure at the nearest step of the sheet scale (Scheletro v139)
+    expect(carte.map((c) => (c as HTMLElement).dataset.h)).toEqual(["z-200", "z-200"])
     const primo = carte[0]!.querySelector<HTMLElement>(".al-c-scheletro__blocco-3")!
-    expect([primo.style.height, primo.style.width]).toEqual(["24px", "180px"])
+    expect([primo.dataset.h, primo.dataset.w]).toEqual(["s-6", "z-160"])
     expect(screen.queryByText("Nessuna scansione ancora")).toBeNull()
   })
 
@@ -64,7 +65,7 @@ describe("Impostazioni / Scansioni, gli stati della sezione", () => {
     await app({ stato: 500, corpo: {} })
     expect(await screen.findByText("Scansioni non disponibili")).toBeDefined()
     expect(screen.queryByText("Nessuna scansione ancora")).toBeNull()
-    expect(document.querySelector(".al-imp-sezione .al-c-scheletro__blocco-4")).toBeNull()
+    expect(document.querySelector(".al-imp-sezione .al-c-scheletro__carta")).toBeNull()
     const prima = letture()
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(letture()).toBeGreaterThan(prima))

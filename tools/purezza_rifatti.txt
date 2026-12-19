@@ -15,3 +15,15 @@ frontend/src/Ricerca.tsx
 frontend/src/RiepilogoComune.tsx
 frontend/src/TuttoDellaNotte.tsx
 frontend/src/TuttoDellOggetto.tsx
+# Primo avvio: Backup.tsx stays out, its ImpostazioniBackup moves with Impostazioni.
+frontend/src/PrimoAvvioCornice.tsx
+frontend/src/Wizard.tsx
+frontend/src/WizardChiusura.tsx
+frontend/src/WizardFolders.tsx
+frontend/src/WizardSeeing.tsx
+frontend/src/WizardSite.tsx
+frontend/src/WizardSolver.tsx
+frontend/src/componenti/Avviso.tsx
+frontend/src/componenti/Scheletro.tsx
+frontend/src/componenti/SceltaTema.tsx
+frontend/src/componenti/Luna.tsx

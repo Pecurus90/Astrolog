@@ -301,7 +301,6 @@ fogli	frontend/src/main.tsx	import ./stili/astrolog.css
 fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "190px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "25px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
@@ -6427,7 +6426,6 @@ jscpd	backend/astrolog/api/objects.py | backend/astrolog/api/objects.py	python
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	frontend/src/ModuloDelPezzo.tsx | frontend/src/ModuloDelPezzo.tsx	tsx
-jscpd	frontend/src/componenti/Avviso.tsx | frontend/src/componenti/Avviso.tsx	tsx
 jscpd	tools/test_guard.py | tools/test_guard.py	python
 jscpd	tools/test_guard.py | tools/test_guard.py	python
 jscpd	tools/test_guard.py | tools/test_guard.py	python
@@ -6458,9 +6456,6 @@ knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
 knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
 knip	frontend/src/api/salvataggio.ts	types ProgettoNuovo
 knip	frontend/src/componenti/CalendarioLuna.tsx	types GradinoLuna
-knip	frontend/src/componenti/Scheletro.tsx	types BloccoScheletro
-knip	frontend/src/componenti/Scheletro.tsx	types GruppoScheletro
-knip	frontend/src/componenti/Scheletro.tsx	types PezzoScheletro
 knip	frontend/src/componenti/Striscia.tsx	types CellaStriscia
 knip	frontend/src/disegnoDelTreno.ts	types Gruppo
 knip	frontend/src/disegnoDelTreno.ts	types Tratto
@@ -6647,7 +6642,6 @@ limiti	frontend/src/Wizard.tsx	complexity Function 'Wizard' has a complexity of 
 limiti	frontend/src/WizardChiusura.tsx	complexity Function 'ChiusuraAvvio' has a complexity of N
 limiti	frontend/src/WizardFolders.tsx	complexity Function 'Sfoglia' has a complexity of N
 limiti	frontend/src/WizardFolders.tsx	complexity Function 'WizardFolders' has a complexity of N
-limiti	frontend/src/WizardFolders.tsx	complexity Function 'esitoDellaSonda' has a complexity of N
 limiti	frontend/src/WizardSeeing.tsx	complexity Function 'WizardSeeing' has a complexity of N
 limiti	frontend/src/WizardSolver.tsx	complexity Function 'WizardSolver' has a complexity of N
 limiti	frontend/src/api/salvataggio.ts	complexity Async method 'mutationFn' has a complexity of N
@@ -6658,15 +6652,11 @@ limiti	frontend/src/componenti/CardMeteo.tsx	complexity Function 'CardMeteo' has
 limiti	frontend/src/componenti/Carta.tsx	complexity Function 'Carta' has a complexity of N
 limiti	frontend/src/componenti/Filtri.tsx	complexity Function 'Filtri' has a complexity of N
 limiti	frontend/src/componenti/Finestra.tsx	complexity Function 'Finestra' has a complexity of N
-limiti	frontend/src/componenti/Luna.tsx	complexity Function 'Luna' has a complexity of N
 limiti	frontend/src/componenti/Modulo.tsx	complexity Function 'BloccoDelModulo' has a complexity of N
 limiti	frontend/src/componenti/Modulo.tsx	complexity Function 'Modulo' has a complexity of N
 limiti	frontend/src/componenti/Pillola.tsx	complexity Function 'Pillola' has a complexity of N
 limiti	frontend/src/componenti/PillolaScelta.tsx	complexity Function 'PillolaScelta' has a complexity of N
 limiti	frontend/src/componenti/Ripresa.tsx	complexity Function 'Ripresa' has a complexity of N
-limiti	frontend/src/componenti/Scheletro.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/componenti/Scheletro.tsx	complexity Function 'Pezzo' has a complexity of N
-limiti	frontend/src/componenti/Scheletro.tsx	complexity Function 'Scheletro' has a complexity of N
 limiti	frontend/src/componenti/Striscia.tsx	complexity Function 'Striscia' has a complexity of N
 limiti	frontend/src/disegnoDelTreno.ts	complexity Function 'esploso' has a complexity of N
 limiti	frontend/src/disegnoDelTreno.ts	complexity Function 'ottica' has a complexity of N
@@ -6679,7 +6669,7 @@ limiti	frontend/src/preferenze.ts	complexity Arrow function has a complexity of 
 limiti	frontend/src/vociDellaScheda.ts	complexity Function 'vociDellaScheda' has a complexity of N
 metodo	.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js	1000 righe
 metodo	CLAUDE.md | tools/commenti.py	2 righe
-regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
+regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
 regole	frontend/src/stili/app.css	[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce = frontend/src/stili/vecchio/consegna.css .al-c-telaio__riga-13
 stile	frontend/src/Anno.tsx	VUOTO_TELEFONO
 stile	frontend/src/Anno.tsx	pallinoDellaRiga(r)
@@ -6716,7 +6706,6 @@ stile	frontend/src/AttrezzaturaIndice.tsx	{ fontWeight: su ? 600 : 500 }
 stile	frontend/src/AttrezzaturaIndice.tsx	{ gap: m.stacco }
 stile	frontend/src/AttrezzaturaIndice.tsx	{ gridTemplateColumns: m.colonne, gap: m.stacco }
 stile	frontend/src/AttrezzaturaIndice.tsx	{ width: `${r.bar_pct}%`, background: "var(--accento)" }
-stile	frontend/src/Backup.tsx	{ gridTemplateColumns: MISURE[formato].conti }
 stile	frontend/src/CampoDelSetup.tsx	pallinoDi(f.passband)
 stile	frontend/src/CampoDelSetup.tsx	{ background: LUNA[modo] }
 stile	frontend/src/CampoDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
@@ -7007,20 +6996,6 @@ stile	frontend/src/PlannerScheda.tsx	{ fontSize: s ? 30 : telefono ? 38 : 48 }
 stile	frontend/src/PlannerScheda.tsx	{ fontSize: telefono ? 26 : 30 }
 stile	frontend/src/PlannerScheda.tsx	{ left: h.x }
 stile	frontend/src/PlannerScheda.tsx	{ padding: telefono ? "10px 16px 16px" : "18px 18px 16px", gap: telefono ? 14 : 12, }
-stile	frontend/src/PrimoAvvioCornice.tsx	pastiglia.buono ? { background: "var(--buono-fondo)", color: "var(--buono-testo)" } : { background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
-stile	frontend/src/PrimoAvvioCornice.tsx	s.stile
-stile	frontend/src/PrimoAvvioCornice.tsx	s.stile
-stile	frontend/src/PrimoAvvioCornice.tsx	{ background: ora ? "var(--carta)" : "transparent" }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ borderRadius: m.angolo, padding: m.dentroCarta }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ color: "var(--male)" }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ flex: j ? "1" : "none" }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ fontSize: m.titolo }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ fontSize: m.titoloPasso }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ fontWeight: ora ? 600 : 400, color: p.tappa === "dopo" ? "var(--tenue)" : "var(--testo)", }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ maxWidth: m.largo, padding: m.dentro, gridTemplateColumns: m.colonne, gap: m.stacco, }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ maxWidth: m.largo, width: "100%", margin: "0 auto", padding: m.dentro, boxSizing: "border-box", }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ maxWidth: m.largo, width: "100%", margin: "0 auto", padding: m.dentro, boxSizing: "border-box", }
-stile	frontend/src/PrimoAvvioCornice.tsx	{ position: m.posizione, gap: m.staccoLato }
 stile	frontend/src/Progetti.tsx	CORTO
 stile	frontend/src/Progetti.tsx	CORTO
 stile	frontend/src/Progetti.tsx	{ background: riempimento(p) }
@@ -7119,38 +7094,9 @@ stile	frontend/src/TrenoOttico.tsx	{ minWidth: 0, overflow: "hidden", textOverfl
 stile	frontend/src/TrenoOttico.tsx	{ padding: telefono ? "10px 6px" : "18px 16px" }
 stile	frontend/src/TrenoOttico.tsx	{ position: "relative", height: 30 }
 stile	frontend/src/TrenoOttico.tsx	{ width: 22, height: 22, flex: "none", borderRadius: "50%", boxShadow: "inset 0 0 0 1.5px currentColor", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700, }
-stile	frontend/src/WizardChiusura.tsx	r.attenzione ? AVVISO : s.stile
-stile	frontend/src/WizardChiusura.tsx	{ gridColumn: m.valore, color: r.dato ? "var(--testo)" : "var(--tenue)" }
-stile	frontend/src/WizardChiusura.tsx	{ gridTemplateColumns: m.chiusura }
-stile	frontend/src/WizardFolders.tsx	s.stile
-stile	frontend/src/WizardSite.tsx	sel ? { background: "var(--accento)", color: "var(--scelta-testo)" } : { background: "var(--carta-2)", color: "var(--testo)" }
-stile	frontend/src/WizardSite.tsx	{ boxShadow: `inset 0 0 0 ${sel ? "2px" : "0"} var(--testo)` }
-stile	frontend/src/WizardSite.tsx	{ fontWeight: cielo ? 600 : 400 }
-stile	frontend/src/WizardSite.tsx	{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }
-stile	frontend/src/WizardSite.tsx	{ gridTemplateColumns: tel ? "repeat(5,minmax(0,1fr))" : "repeat(9,minmax(0,1fr))" }
-stile	frontend/src/WizardSolver.tsx	{ gridTemplateColumns: formato === "telefono" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", }
 stile	frontend/src/componenti/Avanzamento.tsx	colonna ? { gridColumn: colonna } : undefined
 stile	frontend/src/componenti/Avanzamento.tsx	{ background: anello }
 stile	frontend/src/componenti/Avanzamento.tsx	{ width: f.w, background: f.c }
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	A_CAPO
-stile	frontend/src/componenti/Avviso.tsx	margine
-stile	frontend/src/componenti/Avviso.tsx	margine
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	tondo
-stile	frontend/src/componenti/Avviso.tsx	{ gridColumn: colonna }
 stile	frontend/src/componenti/BarraFiltri.tsx	{ flex: f.peso }
 stile	frontend/src/componenti/BarraFiltri.tsx	{ fontSize: telefono ? "12px" : "13px" }
 stile	frontend/src/componenti/BarraFiltri.tsx	{ gridTemplateColumns: `12px minmax(0,1fr) auto ${telefono ? "66px" : "76px"}`, gap: telefono ? "8px" : "10px", fontSize: telefono ? "13px" : "14px", }
@@ -7191,8 +7137,6 @@ stile	frontend/src/componenti/Filtri.tsx	{ gridTemplateColumns: telefono ? "minm
 stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto }
 stile	frontend/src/componenti/Filtri.tsx	{ minHeight: alto, background: acceso ? "var(--scelta)" : "var(--carta-2)", color: acceso ? "var(--scelta-testo)" : "var(--testo)", }
 stile	frontend/src/componenti/Filtri.tsx	{ paddingTop: telefono ? "10px" : "12px" }
-stile	frontend/src/componenti/Luna.tsx	{ fontSize: formato === "telefono" ? "15px" : "14px" }
-stile	frontend/src/componenti/Luna.tsx	{ gap: misura >= 34 ? "12px" : "10px" }
 stile	frontend/src/componenti/Modulo.tsx	disco
 stile	frontend/src/componenti/Modulo.tsx	r.avviso ? { background: "var(--avviso)", color: "var(--avviso-testo)", border: "0" } : { background: "transparent", color: "var(--testo)", border: "1.5px solid var(--accento)", }
 stile	frontend/src/componenti/Modulo.tsx	valore ? { fontSize: "16px", color: "var(--testo)", textDecoration: "underline dotted" } : { fontSize: "14px", color: "var(--tenue)", textDecoration: "none" }
@@ -7221,24 +7165,6 @@ stile	frontend/src/componenti/Quartili.tsx	{ left: q1, width: qw }
 stile	frontend/src/componenti/Ripresa.tsx	{ fontSize: riga ? (formato === "telefono" ? "14px" : "15px") : "12px", fontWeight: riga ? 500 : 400, color: parole, }
 stile	frontend/src/componenti/Ripresa.tsx	{ gap: riga ? "10px" : "6px", color: segno }
 stile	frontend/src/componenti/Ripresa.tsx	{ marginTop: riga ? "4px" : "3px" }
-stile	frontend/src/componenti/SceltaTema.tsx	sel ? { background: "var(--testo)", color: "var(--carta)", border: "1.5px solid var(--testo)", } : { background: "transparent", color: "var(--testo)", border: "1.5px solid var(--tenue)", }
-stile	frontend/src/componenti/SceltaTema.tsx	{ alignSelf: "flex-start" }
-stile	frontend/src/componenti/SceltaTema.tsx	{ background: "var(--carta)" }
-stile	frontend/src/componenti/SceltaTema.tsx	{ background: "var(--scelta)", color: "var(--scelta-testo)" }
-stile	frontend/src/componenti/SceltaTema.tsx	{ border: "3px solid var(--accento)" }
-stile	frontend/src/componenti/SceltaTema.tsx	{ flexDirection: L.dir, alignItems: L.al, gap: L.gap, minHeight: L.voceH, background: sel ? "var(--carta-2)" : "transparent", boxShadow: `inset 0 0 0 ${sel ? "2px" : "1px"} ${sel ? "var(--testo)" : "var(--linea)"}`, }
-stile	frontend/src/componenti/SceltaTema.tsx	{ fontWeight: sel ? 600 : 400 }
-stile	frontend/src/componenti/SceltaTema.tsx	{ gridTemplateColumns: L.cols }
-stile	frontend/src/componenti/SceltaTema.tsx	{ opacity: no ? 0.45 : 1, cursor: no ? "not-allowed" : "pointer" }
-stile	frontend/src/componenti/SceltaTema.tsx	{ padding: L.nomePad }
-stile	frontend/src/componenti/SceltaTema.tsx	{ width: L.campW, height: L.campH, background: "var(--telaio)", boxShadow: "inset 0 0 0 1px var(--linea)", }
-stile	frontend/src/componenti/Scheletro.tsx	{ display: telefono && !griglia ? "flex" : "grid", gridTemplateColumns: griglia ?? (telefono ? "none" : "repeat(12,minmax(0,1fr))"), gap: stacco, }
-stile	frontend/src/componenti/Scheletro.tsx	{ display: x.griglia ? "grid" : "flex", gridTemplateColumns: x.griglia ?? "none", flexDirection: x.colonna ? "column" : "row", justifyContent: x.tra ? "space-between" : x.attorno ? "space-around" : "flex-start", alignItems: x.al ?? (x.griglia || x.colonna ? "stretch" : "center"), gap: x.gap ?? "0", flex: x.flex ?? "0 1 auto", height: x.h ?? "auto", }
-stile	frontend/src/componenti/Scheletro.tsx	{ gap: f.gap ?? "0", flex: f.flex ?? "0 1 auto" }
-stile	frontend/src/componenti/Scheletro.tsx	{ gridColumn: c.col ?? "auto", gap: stacco }
-stile	frontend/src/componenti/Scheletro.tsx	{ gridColumn: c.col ?? "auto", height: c.h ?? "auto", borderRadius: angolo, padding: c.pad ?? dentro, display: c.griglia ? "grid" : "flex", gridTemplateColumns: c.griglia ?? "none", gap: c.gap ?? (telefono ? "14px" : "18px"), }
-stile	frontend/src/componenti/Scheletro.tsx	{ height: b.h ?? "auto", width: b.w ?? "auto", flex: b.flex ?? "0 1 auto", borderRadius: b.r ?? "14px", }
-stile	frontend/src/componenti/Scheletro.tsx	{ height: q.h ?? "auto", flex: q.flex ?? "0 1 auto", borderRadius: angolo, padding: q.pad ?? dentro, gap: q.gap ?? "0", }
 stile	frontend/src/componenti/Striscia.tsx	stile
 stile	frontend/src/componenti/Striscia.tsx	{ ...stile, width: scorre ? "164px" : "auto", flex: scorre ? "none" : "0 1 auto" }
 stile	frontend/src/componenti/Striscia.tsx	{ ["--n" as string]: notti.length, display: scorre ? "flex" : "grid", gridTemplateColumns: `repeat(${notti.length},minmax(0,1fr))`, overflowX: scorre ? "auto" : "visible", paddingBottom: scorre ? "4px" : "0", }

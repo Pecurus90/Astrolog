@@ -16,7 +16,7 @@ afterEach(pulisci)
 
 /** Where the NAS list says you are (tavola v82 `N.dir`, the path written whole). */
 function dove() {
-  return document.querySelector(".al-avvio__colonna-18 .al-avvio__testo-18")?.textContent ?? ""
+  return document.querySelector(".al-avvio__colonna-18 > .al-colonna > .al-testo--testo")?.textContent ?? ""
 }
 
 const SONDA = {
@@ -101,7 +101,7 @@ describe("le cartelle del primo avvio", () => {
     primoAvvio()
     await alTerzoPasso()
     const campo = await screen.findByLabelText(/percorso della cartella/i)
-    const aiuto = campo.closest(".al-avvio__colonna-10")?.querySelector(".al-avvio__testo-12")
+    const aiuto = campo.closest(".al-colonna")?.querySelector(":scope > .al-testo--piccolo")
     expect(aiuto).not.toBeNull()
     expect(aiuto?.textContent).toBe("")
   })
@@ -132,7 +132,7 @@ describe("le cartelle del primo avvio", () => {
     primoAvvio({}, [])
     await alTerzoPasso()
     const campo = screen.getByLabelText(/percorso della cartella/i)
-    expect(campo.closest(".al-avvio__riga-6")?.textContent).toBe("Verifica")
+    expect(campo.closest(".al-riga")?.textContent).toBe("Verifica")
     const avanti = () => screen.getByRole("button", { name: /^avanti$/i })
     // tavola `cmd`: without folders the step's command is the full one, Avanti tenue
     expect(avanti().className).toContain("al-bottone--tenue")
@@ -153,16 +153,16 @@ describe("le cartelle del primo avvio", () => {
     primoAvvio({}, ["D:/Astro/2024", "E:/Vecchie"])
     await alTerzoPasso()
     const voci = await waitFor(() => {
-      const trovate = [...document.querySelectorAll(".al-avvio__colonna-13 > .al-avvio__riga-14")]
+      const trovate = [...document.querySelectorAll(".al-comune__colonna-6 > .al-avvio__riga-14")]
       expect(trovate).toHaveLength(2)
       return trovate
     })
-    expect(voci[0]?.querySelector(".al-avvio__tondo-4")?.textContent).toBe("✓")
-    expect(voci[0]?.querySelector(".al-avvio__testo-19")?.textContent).toBe("D:/Astro/2024")
+    expect(voci[0]?.querySelector(".al-segno")?.textContent).toBe("✓")
+    expect(voci[0]?.querySelector(".al-testo--testo")?.textContent).toBe("D:/Astro/2024")
     // never read yet: no count is made up from the database's zero
-    expect(voci[0]?.querySelector(".al-avvio__testo-9")).toBeNull()
+    expect(voci[0]?.querySelector(".al-testo--piccolo")).toBeNull()
     expect(
-      voci[0]?.closest(".al-avvio__colonna-15")?.querySelector(".al-avvio__testo-13")?.textContent,
+      voci[0]?.closest(".al-avvio__colonna-15")?.querySelector(":scope > .al-testo--forte")?.textContent,
     ).toBe("Cartelle aggiunte")
     // folders added, nothing waiting: Avanti is the full command again
     expect(screen.getByRole("button", { name: /^avanti$/i }).className).toContain("al-bottone--pieno")
@@ -416,13 +416,13 @@ describe("le cartelle del primo avvio", () => {
     // l'altra meta' del titolo: li' il percorso NON si scrive
     expect(screen.queryByLabelText(/percorso della cartella/i)).toBeNull()
     // la forma del foglio: l'elenco scorre nel suo pozzo, una riga per cartella
-    expect(elenco.className).toBe("al-avvio__colonna-20")
+    expect(elenco.className).toBe("al-avvio__colonna-20 al-fondo--carta")
     expect(
-      elenco.closest(".al-avvio__colonna-18")?.querySelector(".al-avvio__testo-17")?.textContent,
+      elenco.closest(".al-avvio__colonna-18")?.querySelector(":scope > .al-testo--medio")?.textContent,
     ).toBe("Seleziona la cartella")
     const voce = within(elenco).getByText("M31").closest("li") as HTMLElement
     expect(voce.className).toBe("al-avvio__riga-13")
-    expect(within(elenco).getByText("M31").className).toBe("al-avvio__blocco-7")
+    expect(within(elenco).getByText("M31").className).toBe("al-flessibile al-riducibile al-testo al-testo--testo")
     const apri = within(voce).getByRole("button", { name: /apri m31/i })
     expect(apri.className).toContain("al-bottone--tenue")
     expect(voce.children).toHaveLength(2)
@@ -442,7 +442,7 @@ describe("le cartelle del primo avvio", () => {
     })
     await alTerzoPasso()
     const niente = await screen.findByText("Nessuna sottocartella.")
-    expect(niente.className).toBe("al-avvio__blocco-8")
+    expect(niente.className).toBe("al-avvio__blocco-8 al-testo al-testo--testo al-testo--tenue")
   })
 
   it("sul NAS la carta spiega che si sfoglia, non che si scrive", async () => {
@@ -470,7 +470,7 @@ describe("le cartelle del primo avvio", () => {
     primoAvvio()
     await alTerzoPasso()
 
-    expect(screen.getByText(/indica una cartella/i)).toBeDefined()
+    expect(screen.getByText(/anche le sottocartelle\. più di una/i)).toBeDefined()
     expect(screen.queryByText(/l'app \u00e8 in un container/i)).toBeNull()
   })
 })
@@ -519,6 +519,12 @@ describe("una cartella spostata", () => {
 })
 
 describe("una cartella che ne contiene altre gia' in elenco", () => {
+  const senzaSpazio = (s: string) => s.replace(/\s/g, "")
+  // the overlap's rows: «path|frames», spaces dropped so the thousands separator does not matter
+  const righe = () =>
+    [...document.querySelectorAll(".al-avvio__sovra-riga")].map((r) =>
+      senzaSpazio([...r.children].map((c) => c.textContent).join("|") + (r.children.length < 2 ? "|" : "")),
+    )
   async function guardaAstro(
     sonda: Record<string, unknown>,
     altre: Record<string, { stato: number; corpo: unknown }> = {},
@@ -540,13 +546,16 @@ describe("una cartella che ne contiene altre gia' in elenco", () => {
       ],
     })
 
-    expect(await screen.findByText("Contiene cartelle gi\u00e0 in elenco")).toBeDefined()
+    // tavola v139 `SOVRA`: name, sentence, the listed folders one per row with their frames
+    const sovra = await screen.findByRole("status", { name: "Contiene cartelle gi\u00e0 in elenco" })
+    expect(sovra.className).toBe("al-avvio__sovra al-tinta--testo al-interno")
     expect(
-      screen.getByText(
-        // le migliaia col separatore della lingua, qualunque sia il carattere
-        /^D:\/Astro contiene D:\/Astro\/M31 \(12\D400 frame\), D:\/Astro\/M42 \(310 frame\)\. Sostituirle con D:\/Astro\? I loro frame e le tue risposte restano; si leggono solo i file nuovi\.$/,
+      within(sovra).getByText(
+        "Sostituisci mette D:/Astro al posto di quelle in elenco: i frame restano, nessuno si perde.",
       ),
     ).toBeDefined()
+    // le migliaia col separatore della lingua, qualunque sia il carattere
+    expect(righe()).toEqual(["D:/Astro/M31|12\u202f400 frame", "D:/Astro/M42|310 frame"].map(senzaSpazio))
     expect(screen.queryByRole("button", { name: /aggiungi/i })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: /^sostituisci$/i }))
 
@@ -565,16 +574,20 @@ describe("una cartella che ne contiene altre gia' in elenco", () => {
     await guardaAstro({ holds: [{ id: 3, root_path: "D:/Astro/M31", frames: 1 }] })
 
     expect(await screen.findByText("Contiene una cartella gi\u00e0 in elenco")).toBeDefined()
-    expect(screen.getByText(/D:\/Astro\/M31 \(1 frame\)\. Sostituirla con D:\/Astro\? I suoi frame/)).toBeDefined()
+    expect(
+      screen.getByText(
+        "Sostituisci mette D:/Astro al posto di quella in elenco: i frame restano, nessuno si perde.",
+      ),
+    ).toBeDefined()
+    expect(righe()).toEqual(["D:/Astro/M31|1frame"])
   })
 
   it("una cartella non ancora letta non dice 0 frame, che sarebbe falso", async () => {
     // il conto viene dal database, che conta solo dopo la scansione (collaudo 25/11)
     await guardaAstro({ holds: [{ id: 3, root_path: "D:/Astro/M31", frames: 0 }] })
 
-    expect(
-      await screen.findByText(/^D:\/Astro contiene D:\/Astro\/M31\. Sostituirla con D:\/Astro\?/),
-    ).toBeDefined()
+    await screen.findByRole("button", { name: /^sostituisci$/i })
+    expect(righe()).toEqual(["D:/Astro/M31|"])
   })
 
   it("se nel frattempo le cartelle dentro sono cambiate, guarda di nuovo invece di fallire", async () => {
@@ -598,9 +611,19 @@ describe("una cartella che ne contiene altre gia' in elenco", () => {
 
     expect(await screen.findByText("Gi\u00e0 dentro una cartella in elenco")).toBeDefined()
     expect(
-      screen.getByText("D:/Astro/M31/Notte1 sta dentro D:/Astro/M31: i suoi file si leggono gi\u00e0."),
+      screen.getByText("D:/Astro/M31/Notte1 \u00e8 dentro una cartella gi\u00e0 letta."),
     ).toBeDefined()
-    expect(screen.queryByRole("button", { name: /aggiungi|sostituisci/i })).toBeNull()
+    expect(righe()).toEqual(["D:/Astro/M31|1frame"])
+    expect(screen.queryByRole("button", { name: /aggiungi|sostituisci|annulla/i })).toBeNull()
+  })
+
+  it("Annulla chiude la domanda senza scrivere niente", async () => {
+    await guardaAstro({ holds: [{ id: 3, root_path: "D:/Astro/M31", frames: 1 }] })
+    fireEvent.click(await screen.findByRole("button", { name: /^annulla$/i }))
+    expect(screen.queryByRole("status", { name: /contiene/i })).toBeNull()
+    expect(scritture().some((s) => s.url.endsWith("/api/v1/folders"))).toBe(false)
+    // as on the board, the step starts over: the field is empty again
+    expect((screen.getByLabelText(/percorso della cartella/i) as HTMLInputElement).value).toBe("")
   })
 })
 

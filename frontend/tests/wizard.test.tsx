@@ -52,7 +52,7 @@ function conTimbro(fatto: boolean, extra: Parameters<typeof rispondi>[0] = {}) {
 function righe(carta: HTMLElement) {
   return [...carta.querySelectorAll("li.al-avvio__centro-7")].map(
     (r) =>
-      `${r.querySelector(".al-avvio__tondo-5")?.textContent} ${r.querySelector(".al-avvio__testo-21")?.textContent}=${r.querySelector(".al-avvio__testo-22")?.textContent}`,
+      `${r.querySelector(".al-segno")?.textContent} ${r.querySelector(":scope > span:nth-child(2)")?.textContent}=${r.querySelector(".al-avvio__testo-22")?.textContent}`,
   )
 }
 
@@ -338,7 +338,7 @@ describe("il primo avvio", () => {
     await screen.findByRole("button", { name: /salta/i })
     const tappe = () => [...document.querySelectorAll(".al-avvio__riga-1")]
     const etichette = () => tappe().map((t) => t.getAttribute("aria-label"))
-    const segni = () => tappe().map((t) => t.querySelector(".al-avvio__tondo-1")?.textContent)
+    const segni = () => tappe().map((t) => t.querySelector(".al-segno")?.textContent)
 
     // al primo passo: la prima e' quella di adesso, le altre da fare, e lo dicono a parole
     expect(etichette()).toEqual([
@@ -362,10 +362,10 @@ describe("il primo avvio", () => {
     ])
     // il segno per intero, e la parola visibile sotto il nome
     expect(segni().slice(0, 3)).toEqual(["\u2713", "\u2013", "3"])
-    expect(tappe()[1]?.querySelector(".al-avvio__testo-4")?.textContent).toBe("saltato")
-    expect(tappe()[0]?.querySelector(".al-avvio__testo-4")?.textContent).toBe("fatto")
+    expect(tappe()[1]?.querySelector(".al-testo--nota")?.textContent).toBe("saltato")
+    expect(tappe()[0]?.querySelector(".al-testo--nota")?.textContent).toBe("fatto")
     // e quelle che vengono non dicono niente sotto il nome
-    expect(tappe()[3]?.querySelector(".al-avvio__testo-4")).toBeNull()
+    expect(tappe()[3]?.querySelector(".al-testo--nota")).toBeNull()
   })
 
   it("la pagina ha i passi di lato, il passo in una carta col suo nome, e i gesti in fondo", async () => {
@@ -376,13 +376,13 @@ describe("il primo avvio", () => {
     const pagina = screen.getByRole("main")
     expect(pagina.className).toBe("al-avvio__centro-1")
     const lato = pagina.querySelector(":scope > .al-avvio__colonna-2")
-    expect(lato?.querySelector("h1.al-avvio__testo-1")?.textContent).toBe("Primo avvio")
-    expect(lato?.querySelector(".al-avvio__testo-2")?.textContent).toBe("Tutti i passi sono facoltativi.")
+    expect(lato?.querySelector("h1.al-titolo-pagina")?.textContent).toBe("Primo avvio")
+    expect(lato?.querySelector("h1 + p")?.textContent).toBe("Tutti i passi sono facoltativi.")
     expect(lato?.querySelector(".al-avvio__blocco-2")?.textContent).toMatch(/passo 1 di 5/i)
-    expect(lato?.querySelector("ol.al-avvio__colonna-5")).not.toBeNull()
+    expect(lato?.querySelector("ol.al-passi")).not.toBeNull()
     // la carta porta il nome del passo, per chi ascolta e per chi guarda
     const carta = screen.getByRole("region", { name: "Nome utente" })
-    expect(carta.className).toBe("al-avvio__colonna-8")
+    expect(carta.className).toBe("al-avvio__colonna-8 al-fondo--carta")
     expect(carta.querySelector("h2.al-avvio__riga-4")?.textContent).toBe("Nome utente")
     // saltare sta per primo, lontano da cio' che manda avanti; il pieno e' l'ultimo
     const gesti = () => [...carta.querySelectorAll(".al-avvio__riga-16 > *")]
@@ -401,12 +401,12 @@ describe("il primo avvio", () => {
     await disegna()
     await screen.findAllByRole("button", { name: /salta/i })
     // niente nomi di lato: i cerchi, e sotto «Passo 1 di 5 · Nome utente»
-    expect(document.querySelector("ol.al-avvio__colonna-5")).toBeNull()
+    expect(document.querySelector("ol.al-passi")).toBeNull()
     const cerchi = [...document.querySelectorAll("ol.al-avvio__riga-2 > li")]
     expect(cerchi).toHaveLength(5)
-    expect(cerchi[0]?.querySelector(".al-avvio__riquadro-1")).toBeNull()
-    expect(cerchi[1]?.querySelector(".al-avvio__riquadro-1")).not.toBeNull()
-    expect(document.querySelector(".al-avvio__testo-5")?.textContent).toBe("Passo 1 di 5 · Nome utente")
+    // il filo c'e' in ogni passo, il foglio lo mostra da quello dopo il primo (`data-mostra`)
+    expect(cerchi.map((c) => c.querySelector(".al-avvio__riquadro-1")?.getAttribute("data-mostra"))).toEqual(["false", "true", "true", "true", "true"])
+    expect(document.querySelector("ol.al-avvio__riga-2 + span")?.textContent).toBe("Passo 1 di 5 · Nome utente")
     // i gesti fuori dalla carta, nella barra fissa
     expect(document.querySelector(".al-avvio__riga-16")).toBeNull()
     const barra = document.querySelector(".al-avvio__riga-18")
@@ -419,9 +419,10 @@ describe("il primo avvio", () => {
     await disegna()
     await screen.findByRole("button", { name: /salta/i })
     vaiAlPasso(2)
-    expect(screen.getByText(/come si vede l'app/i)).toBeDefined()
     // passo Sito saltato, nessun sito predefinito: Automatico spento e la nota dice perche' (v82)
     screen.getByText(/Automatico ha bisogno di un sito di osservazione/)
+    // tavola v139: il passo Tema non ha testo sotto il titolo
+    expect(document.querySelector(".al-avvio__colonna-8 > header > .al-avvio__blocco-3")).toBeNull()
     expect(screen.getByRole("radio", { name: "Automatico" }).getAttribute("aria-disabled")).toBe("true")
     fireEvent.click(screen.getByRole("radio", { name: "Chiaro" }))
     await waitFor(() => {
@@ -448,9 +449,9 @@ describe("il primo avvio", () => {
     await disegna()
     await screen.findByRole("button", { name: /salta/i })
     vaiAlPasso(1)
-    expect(screen.getByText(/calcolare le notti/i)).toBeDefined()
+    expect(screen.getByText(/per le notti e l'altezza/i)).toBeDefined()
     vaiAlPasso(1)
-    expect(screen.queryByText(/calcolare le notti/i)).toBeNull()
+    expect(screen.queryByText(/per le notti e l'altezza/i)).toBeNull()
   })
 
   it("ogni passo dice a che punto sei e perche' l app chiede", async () => {
@@ -476,11 +477,11 @@ describe("il primo avvio", () => {
       document.querySelector(".al-avvio__colonna-8 > header > .al-avvio__blocco-3")?.textContent ?? ""
     const attesi = [
       /intestare le statistiche/i,
-      /calcolare le notti/i,
-      /come si vede l'app/i,
-      /indica una cartella/i,
-      /chiave Meteoblue/i,
-      /ASTAP non \u00e8 installato/i,
+      /per le notti e l'altezza/i,
+      /^$/,
+      /^anche le sottocartelle\. più di una\.$/i,
+      /seeing ora per ora, sette notti/i,
+      /ASTAP non installato/i,
     ]
     for (const [i, atteso] of attesi.entries()) {
       expect(screen.getByText(new RegExp(`passo ${i + 1} di 6`, "i"))).toBeDefined()
@@ -488,7 +489,7 @@ describe("il primo avvio", () => {
       if (i < attesi.length - 1) vaiAlPasso(1)
     }
     // all'ultimo passo lo stato di ASTAP sta accanto al titolo, col segno e la parola
-    expect(document.querySelector("h2.al-avvio__riga-4 > .al-avvio__pillola-1")?.textContent).toBe(
+    expect(document.querySelector("h2.al-avvio__riga-4 .al-pillola")?.textContent).toBe(
       "! Non trovato",
     )
   })
@@ -523,6 +524,8 @@ describe("il primo avvio", () => {
     const attesa = screen.getByRole("status")
     expect(attesa.textContent).toContain("Caricamento…")
     expect(attesa.closest(".al-avvio__colonna-1")).not.toBeNull()
+    // tavola v139 riga 16: una colonna sola, le carte una sopra l'altra
+    expect(attesa.getAttribute("data-griglia")).toBe("colonne-1")
     expect(screen.queryByRole("main")).toBeNull()
   })
 
@@ -545,7 +548,7 @@ describe("il primo avvio", () => {
     fireEvent.click(screen.getByRole("button", { name: /^fine$/i }))
 
     const carta = await screen.findByRole("region", { name: "Primo avvio completato" })
-    expect(carta.className).toBe("al-avvio__colonna-8")
+    expect(carta.className).toBe("al-avvio__colonna-8 al-fondo--carta")
     expect(within(carta).getByText("Tutto si cambia dalle Impostazioni.")).toBeDefined()
     // tavola v82 `righe`: cinque righe, col segno dato/non dato accanto
     expect(righe(carta)).toEqual([
@@ -688,7 +691,7 @@ describe("il primo avvio", () => {
     fireEvent.click(screen.getByRole("button", { name: /^fine$/i }))
 
     const carta = await screen.findByRole("region", { name: "Primo avvio completato" })
-    const nomi = [...carta.querySelectorAll(".al-avvio__testo-21")].map((v) => v.textContent)
+    const nomi = [...carta.querySelectorAll("li.al-avvio__centro-7 > span:nth-child(2)")].map((v) => v.textContent)
     expect(nomi).toEqual(["Nome utente", "Tema", "Seeing"])
   })
 

@@ -2,15 +2,16 @@ import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 
 import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
-import { gesto } from "./componenti/gesto"
+import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
-import { CampoAvvio, Comando, segno } from "./PrimoAvvioCornice"
+import { CampoAvvio, Comando, Gruppo, Segno } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import type { ProbeOut as Probe } from "./api/tipi"
 import {
-  esitoDellaSovrapposizione,
   esitoDelloSpostamento,
   percorsoDellaSonda,
+  type Sovrapposizione,
+  sovrapposizioneDi,
   useCartelle,
 } from "./cartelle"
 import { numero, t } from "./i18n"
@@ -28,8 +29,8 @@ function quanti(v: Probe): string {
     : t("unit.fitsFiles", { n })
 }
 
-/** The probe's outcome (tavola `EC`): found, partial count, unreachable, inside or holding listed
- *  folders, the files of a registered folder that moved here; a refused registration says why.
+/** The probe's outcome (tavola `EC`): found, partial count, unreachable, the files of a registered
+ *  folder that moved here; a refused registration says why. An overlap is drawn apart (`SOVRA`).
  *  The command that registers sits in it. */
 function esitoDellaSonda(
   c: Cartelle,
@@ -55,8 +56,6 @@ function esitoDellaSonda(
       titolo: t("settings.folders.unreachableTitle"),
       testo: t("settings.folders.unreachableHelp"),
     }
-  const sovrapposta = esitoDellaSovrapposizione(c, (ok) => ok && onAggiunta(v))
-  if (sovrapposta) return sovrapposta
   const spostamento = esitoDelloSpostamento(c, (ok) => ok && onSpostata())
   if (spostamento) return spostamento
   const parziale = v.complete === false
@@ -115,13 +114,15 @@ function Sfoglia({
   const su = pronto ? sfoglia.data?.parent : null
   const sotto = pronto ? (sfoglia.data?.folders ?? []) : []
   return (
-    <div className="al-avvio__colonna-18">
-      <span className="al-avvio__testo-17">{t("action.selectFolder")}</span>
-      <div className="al-avvio__colonna-19">
-        <span className="al-avvio__testo-9">{t("settings.folders.nas.here")}</span>
-        <span className="al-avvio__testo-18">{dove}</span>
+    <div className="al-avvio__colonna-18 al-interno">
+      <span className="al-testo al-testo--medio al-testo--forte">{t("action.selectFolder")}</span>
+      <div className="al-colonna al-spazio-1 al-riducibile">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("settings.folders.nas.here")}
+        </span>
+        <span className="al-testo al-testo--testo">{dove}</span>
       </div>
-      <div className="al-avvio__riga-12">
+      <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
         <Comando
           testo={t("action.selectFolder")}
           verso={pende ? "rovescio" : "pieno"}
@@ -142,25 +143,57 @@ function Sfoglia({
           onClick={() => setQui(undefined)}
         />
       </div>
-      <ul className="al-avvio__colonna-20" aria-label={t("wizard.folders.subfolders")}>
+      <ul
+        className="al-avvio__colonna-20 al-fondo--carta"
+        aria-label={t("wizard.folders.subfolders")}
+      >
         {sotto.map((d) => (
           <li key={d.path} className="al-avvio__riga-13">
-            <span className="al-avvio__blocco-7">{d.name}</span>
-            <a
-              href="#"
-              role="button"
-              aria-label={t("wizard.folders.openOne", { nome: d.name })}
-              onClick={gesto(() => setQui(d.path))}
-              className="al-bottone al-bottone--tenue al-avvio__blocco-4"
-            >
-              {t("wizard.folders.open")}
-            </a>
+            <span className="al-flessibile al-riducibile al-testo al-testo--testo">{d.name}</span>
+            <Comando
+              testo={t("wizard.folders.open")}
+              verso="tenue"
+              etichetta={t("wizard.folders.openOne", { nome: d.name })}
+              onClick={() => setQui(d.path)}
+            />
           </li>
         ))}
         {sfoglia.isSuccess && pronto && sotto.length === 0 && (
-          <li className="al-avvio__blocco-8">{t("settings.folders.nas.none")}</li>
+          <li className="al-avvio__blocco-8 al-testo al-testo--testo al-testo--tenue">
+            {t("settings.folders.nas.none")}
+          </li>
         )}
       </ul>
+    </div>
+  )
+}
+
+/** A folder over listed ones (tavola v139 `al-avvio__sovra`): the listed folders one per row,
+ *  Sostituisci and Annulla when it holds them; none when it sits inside one. */
+function Sovrapposta({ sovra, onAnnulla }: { sovra: Sovrapposizione; onAnnulla: () => void }) {
+  return (
+    <div role="status" aria-label={sovra.titolo} className="al-avvio__sovra al-tinta--testo al-interno">
+      <span className="al-riga al-riga--in-alto al-spazio-3">
+        <Pillola forma="segno" esito="avviso" segno="!" fondo="carta" />
+        <span className="al-colonna al-spazio-1 al-riducibile">
+          <b className="al-testo al-testo--testo al-testo--forte">{sovra.titolo}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{sovra.testo}</span>
+        </span>
+      </span>
+      <ul className="al-avvio__sovra-lista">
+        {sovra.righe.map((r) => (
+          <li key={r.percorso} className="al-avvio__sovra-riga al-testo al-testo--piccolo">
+            <span className="al-riducibile al-testo al-testo--forte">{r.percorso}</span>
+            {r.frame && <span className="al-tinta--tenue">{r.frame}</span>}
+          </li>
+        ))}
+      </ul>
+      {sovra.sostituisci && (
+        <span className="al-avvio__sovra-azioni">
+          <Comando testo={t("action.replace")} verso="pieno" onClick={sovra.sostituisci} />
+          <Comando testo={t("action.cancel")} verso="testo" onClick={onAnnulla} />
+        </span>
+      )}
     </div>
   )
 }
@@ -196,11 +229,14 @@ export function WizardFolders({
     await cartelle.guarda(quale.trim()).catch(() => undefined)
     setVerifica(false)
   }
-  const esito = esitoDellaSonda(cartelle, (v) => {
+  const aggiunta = (v: Probe) => {
     setPath("")
     setContati((c) => ({ ...c, [v.root_path]: quanti(v) }))
-  }, () => setPath(""))
-  const pende = esito?.azione !== undefined
+  }
+  const vista = cartelle.vista
+  const sovra = sovrapposizioneDi(cartelle, (ok) => ok && vista && aggiunta(vista))
+  const esito = sovra ? null : esitoDellaSonda(cartelle, aggiunta, () => setPath(""))
+  const pende = esito?.azione !== undefined || sovra?.sostituisci !== undefined
   const aggiunte = cartelle.elenco.data?.items ?? []
   // tavola `cmd`: Avanti is full only with folders added and nothing waiting to be added
   const fermo = aggiunte.length > 0 && !pende && (!conPercorso || !path.trim())
@@ -256,30 +292,36 @@ export function WizardFolders({
           onCaduto={setNasCaduto}
         />
       )}
+      {sovra && (
+        <Sovrapposta
+          sovra={sovra}
+          onAnnulla={() => {
+            // the board empties the field too: Annulla starts the step over
+            cartelle.dimentica()
+            setPath("")
+          }}
+        />
+      )}
       {esito && <Avviso tipo="blocco" formato={formato} {...esito} />}
       {aggiunte.length > 0 && (
-        <div className="al-avvio__colonna-15">
-          <span className="al-avvio__testo-13">{t("wizard.folders.added")}</span>
-          <ul className="al-avvio__colonna-13">
+        <Gruppo nome={t("wizard.folders.added")} separato>
+          <ul className="al-comune__colonna-6">
             {aggiunte.map((c) => {
-              const s = segno("fatto", 0)
               const n =
                 contati[c.root_path] ??
                 (c.frames > 0 ? t("unit.fitsFiles", { n: numero(c.frames) }) : "")
               return (
-                <li key={c.id} className="al-avvio__riga-14">
-                  <span className="al-avvio__tondo-4" aria-hidden="true" style={s.stile}>
-                    {s.testo}
-                  </span>
-                  <span className="al-avvio__colonna-19">
-                    <span className="al-avvio__testo-19">{c.root_path}</span>
-                    {n && <span className="al-avvio__testo-9">{n}</span>}
+                <li key={c.id} className="al-avvio__riga-14 al-interno">
+                  <Segno tappa="fatto" />
+                  <span className="al-colonna al-spazio-1 al-riducibile">
+                    <span className="al-testo al-testo--testo">{c.root_path}</span>
+                    {n && <span className="al-testo al-testo--piccolo al-testo--tenue">{n}</span>}
                   </span>
                 </li>
               )
             })}
           </ul>
-        </div>
+        </Gruppo>
       )}
     </>
   )

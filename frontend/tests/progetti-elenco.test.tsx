@@ -77,37 +77,35 @@ describe("mentre legge, se non risponde, se e' vuoto", () => {
     const stato = await waitFor(() => {
       const s = within(screen.getByRole("main"))
         .getAllByRole("status", { name: "Caricamento…" })
-        .find((x) => x.querySelector(".al-c-scheletro__testo-1"))
+        .find((x) => x.querySelector(".al-c-scheletro__carta"))
       if (!s) throw new Error("scheletro della pagina")
       return s
     })
-    expect(stato.style.gridTemplateColumns).toBe("minmax(0px, 5fr) minmax(0px, 7fr)")
-    expect(stato.style.gap).toBe("16px")
-    const carte = [...stato.querySelectorAll(".al-c-scheletro__blocco-4")] as HTMLElement[]
-    expect(carte.map((c) => `${c.style.gridColumn}|${c.style.height}`)).toEqual([
-      "1|520px",
-      "2|520px",
-    ])
+    // each measure at the nearest step of the sheet scale (Scheletro v139)
+    expect(stato.dataset.gap).toBe("s-5")
+    const carte = [...stato.querySelectorAll(".al-c-scheletro__carta")] as HTMLElement[]
+    expect(carte.map((c) => `${c.dataset.col}|${c.dataset.h}`)).toEqual(["1|z-480", "2|z-480"])
     const blocchi = (c: HTMLElement) =>
       ([...c.querySelectorAll(".al-c-scheletro__blocco-3")] as HTMLElement[]).map(
-        (b) => `${b.style.height}|${b.style.width}|${b.style.borderRadius}|${b.style.flex}`,
+        (b) =>
+          `${b.dataset.h}|${b.dataset.w}|${b.classList.contains("al-c-scheletro__tondo")}|${b.dataset.flex}`,
       )
     expect(blocchi(carte[0] as HTMLElement)).toEqual([
-      "40px|auto|999px|0 1 auto",
-      "14px|120px|14px|0 1 auto",
-      "64px|auto|18px|0 1 auto",
-      "64px|auto|18px|0 1 auto",
-      "64px|auto|18px|0 1 auto",
-      "auto|auto|14px|1 1 0%",
+      "s-7|undefined|true|undefined",
+      "s-4|z-128|false|undefined",
+      "s-9|undefined|false|undefined",
+      "s-9|undefined|false|undefined",
+      "s-9|undefined|false|undefined",
+      "undefined|undefined|false|1",
     ])
     expect(blocchi(carte[1] as HTMLElement)).toEqual([
-      "30px|220px|14px|0 1 auto",
-      "170px|170px|999px|0 1 auto",
-      "auto|auto|14px|1 1 0%",
+      "s-7|z-200|false|undefined",
+      "z-160|z-160|true|undefined",
+      "undefined|undefined|false|1",
     ])
-    const riga2 = carte[1]?.querySelector(".al-c-scheletro__blocco-5") as HTMLElement
-    expect(riga2.style.justifyContent).toBe("space-between")
-    expect(testoDi(riga2.querySelector(".al-c-scheletro__testo-1"))).toBe("Caricamento…")
+    const riga2 = carte[1]?.querySelector(".al-c-scheletro__gruppo") as HTMLElement
+    expect(riga2.dataset.tra).toBe("tra")
+    expect(testoDi(riga2.querySelector(".al-testo--tenue"))).toBe("Caricamento…")
   })
 
   it("se l'API non risponde lo dice, e Riprova rilegge", async () => {

@@ -43,27 +43,28 @@ describe("l'elenco sul telefono", () => {
     const stato = await waitFor(() => {
       const s = within(screen.getByRole("main"))
         .getAllByRole("status", { name: "Caricamento…" })
-        .find((x) => x.querySelector(".al-c-scheletro__testo-1"))
+        .find((x) => x.querySelector(".al-c-scheletro__carta"))
       if (!s) throw new Error("scheletro della pagina")
       return s
     })
-    expect(stato.style.gridTemplateColumns).toBe("minmax(0px, 1fr)")
-    expect(stato.style.gap).toBe("12px")
-    const carte = [...stato.querySelectorAll(".al-c-scheletro__blocco-4")] as HTMLElement[]
-    expect(carte.map((c) => `${c.style.gridColumn}|${c.style.height}`)).toEqual(["auto|420px"])
+    // each measure at the nearest step of the sheet scale (Scheletro v139)
+    expect([stato.dataset.griglia, stato.dataset.gap]).toEqual(["colonne-1", "s-4"])
+    const carte = [...stato.querySelectorAll(".al-c-scheletro__carta")] as HTMLElement[]
+    expect(carte.map((c) => `${c.dataset.col}|${c.dataset.h}`)).toEqual(["undefined|z-400"])
     expect(
       ([...stato.querySelectorAll(".al-c-scheletro__blocco-3")] as HTMLElement[]).map(
-        (b) => `${b.style.height}|${b.style.width}|${b.style.borderRadius}|${b.style.flex}`,
+        (b) =>
+          `${b.dataset.h}|${b.dataset.w}|${b.classList.contains("al-c-scheletro__tondo")}|${b.dataset.flex}`,
       ),
     ).toEqual([
-      "14px|100px|14px|0 1 auto",
-      "64px|auto|18px|0 1 auto",
-      "64px|auto|18px|0 1 auto",
-      "auto|auto|14px|1 1 0%",
+      "s-4|z-80|false|undefined",
+      "s-9|undefined|false|undefined",
+      "s-9|undefined|false|undefined",
+      "undefined|undefined|false|1",
     ])
-    expect(
-      stato.querySelector(".al-c-scheletro__blocco-5 .al-c-scheletro__testo-1")?.textContent,
-    ).toBe("Caricamento…")
+    expect(stato.querySelector(".al-c-scheletro__gruppo .al-testo--tenue")?.textContent).toBe(
+      "Caricamento…",
+    )
   })
 
   it("vuoto: la carta ha il margine del telefono", async () => {

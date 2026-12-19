@@ -309,7 +309,7 @@ Scelte diverse:
 - **La fine della chiave** «...a3f9» con tre punti (tavola «…a3f9»): e' `config.hint`, la stessa
   in tutta l'app (anche in `GET /settings`).
 
-## Primo avvio -- Sito, Cartelle, Seeing e ASTAP (passo 33, Primo avvio commit C, 16/11)
+## Primo avvio -- Sito, Cartelle, Seeing e ASTAP (passo 33, Primo avvio commit C, 16/11; foglio nuovo 44.3.2.5, 19/12)
 
 Tavola v82 `Primo avvio.dc.html` (`V.sito`, `V.pc`, `V.nas`, `V.seeing`, `V.astapNo`, `V.astapCat`).
 Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
@@ -332,9 +332,15 @@ Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
 - **Stesso percorso gia' registrato**: «Cartella già registrata» con «{percorso} è già fra le
   cartelle…», come nelle Impostazioni. La tavola usa quel titolo per la cartella spostata
   («Corrisponde a…», «Usa questo percorso»), che l'app ha uguale.
-- **Cartelle che si sovrappongono** (passo 38, 25/11): gli stessi due esiti delle Impostazioni
-  («Già dentro una cartella in elenco» senza tasto; «Contiene ...» con **Sostituisci**, senza
-  *Annulla*, le cartelle in una frase). La tavola non li disegna.
+- **Cartelle che si sovrappongono** (passo 38, 25/11; foglio nuovo 19/12): il riquadro
+  `al-avvio__sovra` della tavola v139, una cartella per riga coi suoi frame, **Sostituisci** e
+  **Annulla** (chiude senza scrivere e svuota il campo, come la tavola). La cartella dentro una
+  gia' in elenco come la tavola, senza tasti, col testo «{percorso} è dentro una cartella già
+  letta.». In piu' della tavola: una cartella non ancora letta senza numero di frame (0 sarebbe
+  falso).
+- **Segno del riquadro delle cartelle sovrapposte**: `Pillola forma="segno"` col `fondo="carta"`,
+  perche' la Pillola dell'app mette `al-segno--carta-2` di suo e il tondo perderebbe il fondo
+  dell'avviso; la Pillola della tavola non lo mette.
 - **Elenco del NAS che cade sotto la cartella dei dati**: l'avviso porta «Cartella dei dati» per
   tornare su; la tavola disegna solo l'elenco che non arriva affatto, senza gesto.
 - **Seleziona la cartella spento** mentre arriva l'elenco della cartella appena aperta: si
@@ -352,14 +358,14 @@ Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
   catalogo stellare…», Riprova dentro la ricerca caduta e nell'elenco del NAS, le briciole del
   percorso del NAS, il catalogo da SourceForge (ora hnsky.org come la tavola), «circa 870 MB» del D50.
 
-## Primo avvio -- il guscio, Nome, Tema, chiusura e backup (passo 33, Primo avvio commit B, 16/11)
+## Primo avvio -- il guscio, Nome, Tema, chiusura e backup (passo 33, Primo avvio commit B, 16/11; foglio nuovo 44.3.2.5, 19/12)
 
 Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla tavola:
-- **Automatico** spento nel passo Tema, e lo stato «tema: automatico senza sito» non c'e'. Perche':
-  Marco 15/11, piu' recente della tavola: Automatico arriva col passo Tema (`navigazione.md`).
 - **«Caricamento…» e «AstroLog non risponde, riprova.»** si vedono all'apertura dell'app
   anche a chi il primo avvio l'ha gia' fatto. Perche': finche' le impostazioni non si leggono
-  l'app non sa se mostrare il primo avvio o le pagine (`App.tsx`); dal 11/12 dice «Caricamento…» come ogni attesa (Issue #141).
+  l'app non sa se mostrare il primo avvio o le pagine (`App.tsx`); dal 11/12 dice «Caricamento…» come ogni attesa (Issue #141),
+  anche contro il testo della tavola v139 per questa attesa: la scelta di Marco dell'11/12 e' piu'
+  recente del testo della tavola.
 - **Backup trovato**: se Ripristina o Inizia da zero non riescono, un avviso di blocco col perche'
   sotto i bottoni. La tavola non lo disegna; tacerlo lascerebbe credere fatto un ripristino che
   non c'e'. Senza la data dell'ultimo backup la riga sotto il titolo non c'e'.
@@ -372,8 +378,6 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
   l'app sa solo del sito salvato in questa pagina.
 - **«Ultimo backup: 16 nov 2026, 17:37.»** col mese corto; la tavola «12 ottobre 2026, 22:14».
   Perche': la data viene da `giorno()`, lo stesso formato di tutta l'app.
-- **Lettura delle impostazioni a 1440**: lo Scheletro esce in due colonne strette col testo
-  tagliato, come nella tavola. A Design (`handoff/per-design.md`).
 
 ## Notti -- la pagina fra 700 e 1000 px e il sito lungo (v78, 10/11)
 
@@ -1507,6 +1511,31 @@ della Selezione con «togli» restano.
   «q»», «Domanda prima», «domande da confermare», «notte di ripresa», «ore fatte», «posa»,
   «Integrazione», «ancora», «Altre notti non disponibili».
 
+## Componenti comuni -- Avviso, Scheletro, SceltaTema, Luna sul foglio nuovo (44.3.2.5, 19/12)
+
+I quattro componenti che le pagine gia' portate (telaio, Cerca, Riepilogo, Primo avvio) mostrano
+sono quelli della tavola v139 (`componenti/*.dc.html`), anche dentro una pagina non ancora
+portata: ognuno apre un buco del foglio nuovo (`Tema foglio="nuovo"`), perche' sotto il foglio
+vecchio le classi della consegna tornano a quelle del browser. Prima uscivano senza veste sotto
+il foglio nuovo (l'avviso dei file trovati tutto attaccato in una riga).
+- **Avviso.** Come la tavola: pagina in una Carta, blocco e riga in una Tessera, il «!» rosso
+  solo nel fallimento. Diversi: l'azione e' un bottone (tavola: un link «#»); non ci sono i tipi
+  `vuoto`, `dentro` e `neutro`, che nessuna pagina portata chiede ancora; un percorso o un nome
+  senza spazi va a capo nella sua colonna invece di spingere l'azione fuori dalla tessera (la
+  tavola ha solo testi corti: regola in `app.css`, a Design per il foglio). Il margine di lato
+  sul telefono (`rientro`) esce: la tavola non lo ha e nessuno lo passava.
+- **Scheletro.** Come la tavola: ogni misura va al passo piu' vicino della scala del foglio
+  (`data-h`, `data-w`, `data-gap`...), con la stessa regola della tavola (a pari distanza il
+  passo piu' piccolo). Diverso: le pagine non ancora portate passano anche gli angoli delle loro
+  carte (`r: "18px"`); fanno tondo un blocco solo un raggio pieno (`50%` o `999px`), come la
+  tavola, che il raggio lo da' solo ai cerchi; gli altri tengono l'angolo del foglio. Una
+  griglia che la tavola non nomina (Progetti, `5fr 7fr`) cade sulle 12 colonne: torna giusta
+  quando Progetti passa al foglio nuovo.
+- **SceltaTema.** Come la tavola: Tessere piccole, la scelta piena; il campione con la Pillola
+  della scelta. Diverso: niente `piede`, che nessuna pagina passa.
+- **Luna.** Come la tavola: il disco `al-luna` col tratto del foglio e la riga di titolo e testo.
+  Diverso: niente `misura="riga"`, che nessuna pagina passa; il formato esce, il foglio non lo usa.
+
 ## Tutte le pagine -- Il foglio desktop rifatto sui pezzi (passo 44.3.2.8.1, 18/12)
 
 Le tavole di `handoff/desktop/pagine/` (foglio v139) disegnano ogni cosa ripetuta con un pezzo
@@ -1525,7 +1554,8 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   App: anello o contorno dell'accento, fondo trasparente.
 - **Segni e passi.** Tavola: Segno da 24 (Avviso, Passi di Primo avvio e della Dashboard, esempi di
   Si cercano): fatto buono con la spunta, passo attuale neutro con l'anello, saltato neutro senza
-  tratteggio. App: tondi da 28-44, passo attuale pieno nell'accento, saltato tratteggiato.
+  tratteggio. App: tondi da 28-44, passo attuale pieno nell'accento, saltato tratteggiato. Il
+  Primo avvio ha i Segni della tavola dal 19/12 (44.3.2.5); restano Dashboard ed esempi di Si cercano.
 - **Tieni e scarta in Selezione dei frame.** Tavola: una Scelta Segmentata con le icone croce e
   spunta al posto dei due tondi da 56; lo scarto scelto prende il colore della scelta, non il
   rosso. App: i due tondi, lo scarto rosso.

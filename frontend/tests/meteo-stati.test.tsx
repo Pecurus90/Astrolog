@@ -23,8 +23,8 @@ async function avviso(titolo: RegExp) {
   const a = t.closest("[role=status]") as HTMLElement
   return {
     segno: a.querySelector("[aria-hidden=true]")?.textContent ?? null,
-    pagina: a.classList.contains("al-c-avviso__griglia-1"),
-    testo: a.querySelector(".al-c-avviso__testo-2")?.textContent ?? null,
+    pagina: a.parentElement?.classList.contains("al-c-carta__blocco-1") === true,
+    testo: a.querySelector(".al-colonna > .al-testo--tenue")?.textContent ?? null,
     azione: within(a).queryByRole("button"),
   }
 }

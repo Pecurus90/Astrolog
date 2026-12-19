@@ -247,7 +247,7 @@ describe("il posto da cui osservi", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: /^Bortle 3 -/ }))
     // e la scelta si legge: la riga dice cosa ci si vede, non solo il numero
-    expect(document.querySelector(".al-avvio__colonna-17 .al-avvio__testo-16")?.textContent).toMatch(/Via Lattea/i)
+    expect(document.querySelector(".al-avvio__colonna-17 .al-testo--tenue")?.textContent).toMatch(/Via Lattea/i)
     expect(screen.getByRole("radio", { name: /^Bortle 3 -/ }).getAttribute("aria-checked")).toBe("true")
 
     fireEvent.click(screen.getByRole("button", { name: /salva sito/i }))
@@ -414,7 +414,7 @@ describe("il posto da cui osservi", () => {
     expect([...gesti.children].map((g) => g.textContent)).toEqual(["Salta", "", "Indietro", "Avanti"])
     const pieni = document.querySelectorAll(".as-bottone--primario, .al-bottone--pieno")
     expect([...pieni].map((b) => b.textContent)).toEqual(["Salva sito"])
-    expect(pieni[0]?.closest(".al-avvio__riga-11")).not.toBeNull()
+    expect(pieni[0]?.parentElement?.className).toBe("al-riga al-riga--estesa")
     expect(gesti.lastElementChild?.className).toContain("al-bottone--tenue")
     // e fuori dal passo del sito Avanti torna pieno
     fireEvent.click(screen.getByRole("button", { name: /indietro/i }))
@@ -470,30 +470,32 @@ describe("il posto da cui osservi", () => {
     await screen.findByRole("button", { name: /salta/i })
     vaiAlPasso(1)
     // tavola v82 `V.sito`: search, coordinates and Bortle, the last two under a rule
-    const passo = document.querySelector(".al-avvio__colonna-8 .al-avvio__colonna-11") as HTMLElement
+    const passo = document.querySelector(".al-avvio__colonna-8 > .al-colonna.al-spazio-6") as HTMLElement
     expect([...passo.children].map((c) => c.className)).toEqual([
-      "al-avvio__colonna-12",
-      "al-avvio__colonna-15",
-      "al-avvio__colonna-15",
-      "al-avvio__riga-11",
+      "al-conf__fin",
+      "al-avvio__colonna-15 al-separato",
+      "al-avvio__colonna-15 al-separato",
+      "al-riga al-riga--estesa",
     ])
     expect(document.querySelector(".app-vecchio")).toBeNull()
     // the field and its button in one row, the two coordinates side by side
-    expect(screen.getByLabelText(/cerca un luogo/i).closest(".al-avvio__riga-6")?.textContent).toBe("Cerca")
+    expect(screen.getByLabelText(/cerca un luogo/i).closest(".al-riga")?.textContent).toBe("Cerca")
     expect(screen.getByLabelText(/latitudine/i).closest(".al-avvio__centro-3")).toBe(
       screen.getByLabelText(/longitudine/i).closest(".al-avvio__centro-3"),
     )
     expect(screen.getByText("Si scrivono anche senza rete.")).toBeDefined()
     expect(screen.getAllByRole("radio")).toHaveLength(9)
-    expect(screen.getByText("Nessuna classe selezionata.")).toBeDefined()
+    expect(screen.getByText("Nessuna classe")).toBeDefined()
     fireEvent.change(screen.getByLabelText(/cerca un luogo/i), { target: { value: "Verona" } })
     fireEvent.click(screen.getByRole("button", { name: /^cerca$/i }))
     const voce = (await screen.findByText("Verona")).closest("li") as HTMLElement
-    expect(voce.className).toBe("al-avvio__riga-8")
-    expect(voce.parentElement?.className).toBe("al-avvio__colonna-13")
+    expect(voce.className).toBe("al-avvio__riga-8 al-interno")
+    expect(voce.parentElement?.className).toBe("al-comune__colonna-6")
+    expect(voce.getAttribute("data-scelto")).toBe("false")
     expect(voce.getAttribute("aria-current")).toBeNull()
     fireEvent.click(within(voce).getByRole("button", { name: /seleziona/i }))
     expect(voce.getAttribute("aria-current")).toBe("true")
+    expect(voce.getAttribute("data-scelto")).toBe("true")
     expect(voce.querySelector(".al-avvio__riga-9")?.textContent).toBe("✓ Selezionato")
   })
 

@@ -1,44 +1,7 @@
-import type { CSSProperties } from "react"
-
 import { type Chiave, t } from "../i18n"
 import { gesto } from "./gesto"
-import { ACCENTI, type Accento, type Formato, type ModoScelto, useTema } from "./Tema"
-
-// [T] SceltaTema.dc.html `L`: the layout per format
-const MISURE: Record<
-  Formato,
-  {
-    cols: string
-    dir: CSSProperties["flexDirection"]
-    al: string
-    gap: string
-    voceH: string
-    campW: string
-    campH: string
-    nomePad: string
-  }
-> = {
-  desktop: {
-    cols: "repeat(auto-fill,minmax(124px,1fr))",
-    dir: "column",
-    al: "stretch",
-    gap: "10px",
-    voceH: "0",
-    campW: "100%",
-    campH: "64px",
-    nomePad: "0 4px 4px",
-  },
-  telefono: {
-    cols: "minmax(0,1fr)",
-    dir: "row",
-    al: "center",
-    gap: "14px",
-    voceH: "60px",
-    campW: "112px",
-    campH: "44px",
-    nomePad: "0",
-  },
-}
+import { Pillola } from "./Pillola"
+import { ACCENTI, type Accento, type Formato, type ModoScelto, Tema, useTema } from "./Tema"
 
 // Text key of each theme mode: light, dark, automatic.
 export const NOMI_MODO: Record<ModoScelto, Chiave> = {
@@ -57,7 +20,7 @@ export const NOMI_ACCENTO: Record<Accento, Chiave> = {
 }
 
 /**
- * **SceltaTema** (v82 component): the mode and the five accents, each accent with its swatch in
+ * **SceltaTema** (v139 component): the mode and the five accents, each accent with its swatch in
  * the mode worn now (`useTema`). The swatch wears the sheet's tokens under its own `data-accento`.
  *
  * - **Automatico** follows the home site's sunset and sunrise: without a site (`sito` null) it is
@@ -78,7 +41,6 @@ export function SceltaTema({
   onModo: (m: ModoScelto) => void
   onAccento: (a: Accento) => void
 }) {
-  const L = MISURE[formato]
   const visto = useTema().modo
   const nota =
     sito === null
@@ -101,117 +63,90 @@ export function SceltaTema({
         onClick={gesto(() => {
           if (!no) onModo(k)
         })}
-        style={{ opacity: no ? 0.45 : 1, cursor: no ? "not-allowed" : "pointer" }}
       >
         {t(NOMI_MODO[k])}
       </a>
     )
   }
   return (
-    <div className="al-c-scelta-tema__colonna-1" role="group" aria-label={t("theme.label")}>
-      <div className="al-c-scelta-tema__colonna-2">
-        <span className="al-c-scelta-tema__testo-1" id="st-modo">
-          {t("theme.mode")}
-        </span>
-        <span
-          className="al-scelta al-scelta--segmentato al-scelta--sottili"
-          role="radiogroup"
-          aria-labelledby="st-modo"
-          style={{ alignSelf: "flex-start" }}
-        >
-          {voceModo("chiaro")}
-          {voceModo("scuro")}
-          {voceModo("automatico")}
-        </span>
-        {nota && <span className="al-c-scelta-tema__testo-2">{nota}</span>}
-      </div>
-      <div className="al-c-scelta-tema__colonna-2">
-        <span className="al-c-scelta-tema__testo-1" id="st-acc">
-          {t("theme.accent")}
-        </span>
-        <span
-          className="al-c-scelta-tema__centro-1"
-          role="radiogroup"
-          aria-labelledby="st-acc"
-          style={{ gridTemplateColumns: L.cols }}
-        >
-          {ACCENTI.map((k) => {
-            const sel = k === accento
-            return (
-              <a
-                key={k}
-                className="al-c-scelta-tema__riga-3"
-                href="#"
-                role="radio"
-                aria-checked={sel ? "true" : "false"}
-                onClick={gesto(() => onAccento(k))}
-                style={{
-                  flexDirection: L.dir,
-                  alignItems: L.al,
-                  gap: L.gap,
-                  minHeight: L.voceH,
-                  background: sel ? "var(--carta-2)" : "transparent",
-                  boxShadow: `inset 0 0 0 ${sel ? "2px" : "1px"} ${sel ? "var(--testo)" : "var(--linea)"}`,
-                }}
-              >
-                {/* the swatch wears the accent's own tokens, in the mode in use */}
-                <span
-                  className="al-c-scelta-tema__riga-4"
-                  aria-hidden="true"
-                  data-modo={visto}
-                  data-accento={k}
-                  style={{
-                    width: L.campW,
-                    height: L.campH,
-                    background: "var(--telaio)",
-                    boxShadow: "inset 0 0 0 1px var(--linea)",
-                  }}
+    // the delivery's sheet even inside a page not yet moved (piano 44.3.2.5)
+    <Tema foglio="nuovo">
+      <div
+        className="al-c-scelta-tema__colonna-1 al-carattere al-tinta--testo"
+        role="group"
+        aria-label={t("theme.label")}
+      >
+        <div className="al-comune__colonna-10">
+          <span className="al-testo al-testo--testo al-testo--forte" id="st-modo">
+            {t("theme.mode")}
+          </span>
+          <span
+            className="al-scelta al-scelta--segmentato al-scelta--sottili al-c-scelta-tema__modi"
+            role="radiogroup"
+            aria-labelledby="st-modo"
+          >
+            {voceModo("chiaro")}
+            {voceModo("scuro")}
+            {voceModo("automatico")}
+          </span>
+          {nota && <span className="al-testo al-testo--piccolo al-testo--tenue">{nota}</span>}
+        </div>
+        <div className="al-comune__colonna-10">
+          <span className="al-testo al-testo--testo al-testo--forte" id="st-acc">
+            {t("theme.accent")}
+          </span>
+          <span
+            className="al-comune__centro-2 al-c-scelta-tema__blocco-1"
+            role="radiogroup"
+            aria-labelledby="st-acc"
+            data-formato={formato}
+          >
+            {ACCENTI.map((k) => {
+              const sel = k === accento
+              return (
+                <a
+                  key={k}
+                  className={
+                    sel
+                      ? "al-tessera al-tessera--piccola al-tessera--scelta al-c-scelta-tema__voce"
+                      : "al-tessera al-tessera--piccola al-c-scelta-tema__voce"
+                  }
+                  href="#"
+                  role="radio"
+                  aria-checked={sel ? "true" : "false"}
+                  onClick={gesto(() => onAccento(k))}
                 >
-                  <span className="al-c-scelta-tema__riga-5" style={{ background: "var(--carta)" }}>
+                  {/* the swatch wears the accent's own tokens, in the mode in use */}
+                  <Tema modo={visto} accento={k}>
                     <span
-                      className="al-c-scelta-tema__tondo-1"
-                      style={{ border: "3px solid var(--accento)" }}
-                    />
-                    <span
-                      className="al-c-scelta-tema__pillola-1"
-                      style={{ background: "var(--scelta)", color: "var(--scelta-testo)" }}
+                      className="al-c-scelta-tema__riga-4 al-filo al-fondo--telaio"
+                      aria-hidden="true"
+                      data-modo={visto}
+                      data-accento={k}
                     >
-                      {t("theme.swatch")}
+                      <span className="al-c-scelta-tema__riga-5 al-fondo--carta">
+                        <span className="al-comune__tondo-7 al-c-scelta-tema__blocco-3" />
+                        <Pillola esito="scelta" dimensione="piccola" testo={t("theme.swatch")} />
+                      </span>
+                    </span>
+                  </Tema>
+                  <span className="al-riga al-spazio-3 al-riducibile">
+                    <span
+                      className="al-c-scelta-tema__tondo-2 al-bordo--tenue al-testo al-testo--nota al-testo--forte"
+                      aria-hidden="true"
+                    >
+                      {sel ? "✓" /* glifo-ok: segno della tavola */ : ""}
+                    </span>
+                    <span className="al-riducibile al-testo al-testo--piccolo">
+                      {t(NOMI_ACCENTO[k])}
                     </span>
                   </span>
-                </span>
-                <span className="al-c-scelta-tema__riga-6" style={{ padding: L.nomePad }}>
-                  <span
-                    className="al-c-scelta-tema__tondo-2"
-                    aria-hidden="true"
-                    style={
-                      sel
-                        ? {
-                            background: "var(--testo)",
-                            color: "var(--carta)",
-                            border: "1.5px solid var(--testo)",
-                          }
-                        : {
-                            background: "transparent",
-                            color: "var(--testo)",
-                            border: "1.5px solid var(--tenue)",
-                          }
-                    }
-                  >
-                    {sel ? "✓" /* glifo-ok: segno della tavola */ : ""}
-                  </span>
-                  <span
-                    className="al-c-scelta-tema__blocco-2"
-                    style={{ fontWeight: sel ? 600 : 400 }}
-                  >
-                    {t(NOMI_ACCENTO[k])}
-                  </span>
-                </span>
-              </a>
-            )
-          })}
-        </span>
+                </a>
+              )
+            })}
+          </span>
+        </div>
       </div>
-    </div>
+    </Tema>
   )
 }

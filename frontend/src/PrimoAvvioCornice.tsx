@@ -1,108 +1,50 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { useId } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { Pillola } from "./componenti/Pillola"
 import { Scheletro } from "./componenti/Scheletro"
 import { type Formato, Tema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
 
-/** The board's `L`, per format: what `Primo avvio` passes with `style=`. */
-interface Misure {
-  largo: string
-  dentro: string
-  colonne: string
-  stacco: string
-  posizione: "sticky" | "static"
-  staccoLato: string
-  titolo: string
-  angolo: string
-  dentroCarta: string
-  titoloPasso: string
-  conti: string
-  chiusura: string
-  valore: string
-}
-
-// [T] Primo avvio.dc.html `L` (282-283): the measures of tavola v82
-export const MISURE: Record<Formato, Misure> = {
-  desktop: {
-    largo: "1160px",
-    dentro: "64px 40px 80px",
-    colonne: "300px minmax(0,1fr)",
-    stacco: "56px",
-    posizione: "sticky",
-    staccoLato: "28px",
-    titolo: "34px",
-    angolo: "28px",
-    dentroCarta: "32px",
-    titoloPasso: "28px",
-    conti: "repeat(4,minmax(0,1fr))",
-    chiusura: "26px 200px minmax(0,1fr)",
-    valore: "auto",
-  },
-  telefono: {
-    largo: "none",
-    dentro: "20px 16px 28px",
-    colonne: "minmax(0,1fr)",
-    stacco: "18px",
-    posizione: "static",
-    staccoLato: "16px",
-    titolo: "24px",
-    angolo: "24px",
-    dentroCarta: "20px",
-    titoloPasso: "24px",
-    conti: "repeat(2,minmax(0,1fr))",
-    chiusura: "26px minmax(0,1fr)",
-    valore: "2",
-  },
-}
-
 /** How a step stands: given, skipped, the one on screen, still to come. */
 export type Tappa = "fatto" | "saltato" | "ora" | "dopo"
 
-/** A round sign of the board (`sg`): word or number inside, and never the colour alone. */
-export function segno(m: Tappa, n: number): { testo: string; stile: CSSProperties } {
-  if (m === "fatto")
-    return {
-      testo: "✓", // glifo-ok: segno della tavola
-      stile: {
-        background: "var(--buono-fondo)",
-        color: "var(--buono-testo)",
-        border: "1.5px solid transparent",
-      },
-    }
-  if (m === "saltato")
-    return {
-      testo: "–", // glifo-ok: segno della tavola
-      stile: {
-        background: "transparent",
-        color: "var(--tenue)",
-        border: "1.5px dashed var(--tenue)",
-      },
-    }
-  if (m === "ora")
-    return {
-      testo: String(n),
-      stile: {
-        background: "var(--accento)",
-        color: "var(--scelta-testo)",
-        border: "1.5px solid transparent",
-      },
-    }
-  return {
-    testo: String(n),
-    stile: { background: "transparent", color: "var(--tenue)", border: "1.5px solid var(--linea)" },
-  }
+// the board's Segno piece per state (`SEG`): given, skipped, here, later, to look at
+const SEGNI = {
+  fatto: "al-segno--buona",
+  saltato: "al-segno--neutra",
+  ora: "al-segno--neutra al-segno--anello",
+  dopo: "al-segno--neutra",
+  avviso: "al-segno--avviso",
+} as const
+
+/** The board's Segno (`sg`): word or number inside, and never the colour alone. */
+export function Segno({ tappa, n = 0 }: { tappa: Tappa | "avviso"; n?: number }) {
+  const testo =
+    tappa === "fatto"
+      ? "✓" // glifo-ok: segno della tavola
+      : tappa === "saltato"
+        ? "–" // glifo-ok: segno della tavola
+        : tappa === "avviso"
+          ? "!"
+          : String(n)
+  return (
+    <span className={`al-segno ${SEGNI[tappa]}`} aria-hidden="true">
+      {testo}
+    </span>
+  )
 }
 
-// button style classes of a first-run command: full, muted, inverted, outline
+// button style classes of a first-run command: full, muted, inverted, outline, plain word
 const VERSO = {
   pieno: "al-bottone--pieno",
   tenue: "al-bottone--tenue",
   rovescio: "al-bottone--tenue al-bottone--rovescio",
   contorno: "al-bottone--contorno",
+  testo: "al-bottone--testo",
 } as const
 
 /** A command of the board (`B`): a `<a role="button">`, its spinner and word while it works. */
@@ -111,6 +53,7 @@ export function Comando({
   verso,
   spento = false,
   occupato,
+  etichetta,
   onClick,
 }: {
   testo: string
@@ -118,20 +61,23 @@ export function Comando({
   spento?: boolean
   /** The word while it works ("Ripristino..."); set, the command is busy. */
   occupato?: string | undefined
+  /** The spoken name, when the word alone does not say which (Apri, Seleziona). */
+  etichetta?: string
   onClick: () => void
 }) {
   return (
     <a
       href="#"
       role="button"
+      aria-label={etichetta}
       aria-disabled={spento ? "true" : undefined}
       aria-busy={occupato ? "true" : undefined}
       onClick={gesto(() => {
         if (!spento && !occupato) onClick()
       })}
-      className={`al-bottone ${VERSO[verso]} al-avvio__blocco-4`}
+      className={`al-bottone ${VERSO[verso]} al-fisso`}
     >
-      {occupato && <span className="al-avvio__tondo-3" aria-hidden="true" />}
+      {occupato && <span className="al-in-corso" aria-hidden="true" />}
       {occupato ?? testo}
     </a>
   )
@@ -154,38 +100,38 @@ const PAROLA: Record<
   dopo: "wizard.mark.later",
 }
 
-// first-run step list with "step n of total": numbered dots on phone, side list on desktop
+// first-run step list with "step n of total": signs on a thread on the phone, a list on desktop
 function Tappe({ passi, formato }: { passi: readonly Passo[]; formato: Formato }) {
   const corrente = passi.findIndex((p) => p.tappa === "ora")
   const quanti =
     corrente >= 0 ? t("wizard.passo", { n: numero(corrente + 1), tot: numero(passi.length) }) : ""
   const etichetta = (p: Passo) => `${p.nome}, ${t(PAROLA[p.tappa])}`
+  const attuale = (p: Passo) => (p.tappa === "ora" ? "step" : undefined)
   if (formato === "telefono")
     return (
-      <div className="al-avvio__colonna-7">
+      <div className="al-colonna al-spazio-3">
         <ol className="al-avvio__riga-2" aria-label={t("wizard.steps")}>
-          {passi.map((p, j) => {
-            const s = segno(p.tappa, j + 1)
-            return (
-              <li
-                key={p.nome}
-                className="al-avvio__riga-3"
-                aria-current={p.tappa === "ora" ? "step" : undefined}
-                aria-label={etichetta(p)}
-                style={{ flex: j ? "1" : "none" }}
-              >
-                {j > 0 && <span className="al-avvio__riquadro-1" aria-hidden="true" />}
-                <span className="al-avvio__tondo-2" aria-hidden="true" style={s.stile}>
-                  {s.testo}
-                </span>
-              </li>
-            )
-          })}
+          {passi.map((p, j) => (
+            <li
+              key={p.nome}
+              className="al-riga al-riducibile al-avvio__blocco-1"
+              aria-current={attuale(p)}
+              aria-label={etichetta(p)}
+              data-linea={String(j > 0)}
+            >
+              <span
+                className="al-avvio__riquadro-1 al-fondo--linea"
+                aria-hidden="true"
+                data-mostra={String(j > 0)}
+              />
+              <Segno tappa={p.tappa} n={j + 1} />
+            </li>
+          ))}
         </ol>
         {quanti && (
-          <span className="al-avvio__testo-5">
-            <b className="al-avvio__testo-6">{quanti}</b>
-            <span className="al-avvio__testo-7">
+          <span className="al-testo al-testo--testo">
+            <b className="al-testo al-testo--forte">{quanti}</b>
+            <span className="al-testo al-testo--tenue">
               {` · ${passi[corrente]!.nome}` /* glifo-ok: punto della tavola */}
             </span>
           </span>
@@ -193,53 +139,51 @@ function Tappe({ passi, formato }: { passi: readonly Passo[]; formato: Formato }
       </div>
     )
   return (
-    <div className="al-avvio__colonna-4">
-      {quanti && <span className="al-avvio__blocco-2">{quanti}</span>}
-      <ol className="al-avvio__colonna-5" aria-label={t("wizard.steps")}>
-        {passi.map((p, j) => {
-          const s = segno(p.tappa, j + 1)
-          const ora = p.tappa === "ora"
-          return (
-            <li
-              key={p.nome}
-              className="al-avvio__riga-1"
-              aria-current={ora ? "step" : undefined}
-              aria-label={etichetta(p)}
-              style={{ background: ora ? "var(--carta)" : "transparent" }}
-            >
-              <span className="al-avvio__tondo-1" aria-hidden="true" style={s.stile}>
-                {s.testo}
+    <div className="al-colonna al-spazio-3">
+      {quanti && (
+        <span className="al-avvio__blocco-2 al-testo al-testo--piccolo al-testo--tenue">
+          {quanti}
+        </span>
+      )}
+      <ol className="al-passi" aria-label={t("wizard.steps")}>
+        {passi.map((p, j) => (
+          <li
+            key={p.nome}
+            className="al-passi__passo al-avvio__riga-1"
+            aria-current={attuale(p)}
+            aria-label={etichetta(p)}
+          >
+            <Segno tappa={p.tappa} n={j + 1} />
+            <span className="al-comune__colonna-1">
+              <span
+                className="al-testo al-testo--testo al-avvio__nome al-testo--pieno"
+                data-stato={p.tappa}
+              >
+                {p.nome}
               </span>
-              <span className="al-avvio__colonna-6">
-                <span
-                  className="al-avvio__testo-3"
-                  style={{
-                    fontWeight: ora ? 600 : 400,
-                    color: p.tappa === "dopo" ? "var(--tenue)" : "var(--testo)",
-                  }}
-                >
-                  {p.nome}
+              {(p.tappa === "fatto" || p.tappa === "saltato") && (
+                <span className="al-testo al-testo--nota al-testo--tenue">
+                  {t(PAROLA[p.tappa])}
                 </span>
-                {(p.tappa === "fatto" || p.tappa === "saltato") && (
-                  <span className="al-avvio__testo-4">{t(PAROLA[p.tappa])}</span>
-                )}
-              </span>
-            </li>
-          )
-        })}
+              )}
+            </span>
+          </li>
+        ))}
       </ol>
     </div>
   )
 }
 
-/** The page of the first run: dark sheet of the saved theme, no frame around it. */
-function Fondo({ children }: { children: ReactNode }) {
+/** The page of the first run: the board's root, the saved theme, no frame around it. */
+function Fondo({ formato, children }: { formato: Formato; children: ReactNode }) {
   return (
     <Tema>
-      <div className="al-avvio__blocco-1">
-        <div className="al-avvio__colonna-1" data-screen-label={t("wizard.title")}>
-          {children}
-        </div>
+      <div
+        className="al-avvio__colonna-1 al-carattere al-tinta--testo al-fondo--telaio"
+        data-screen-label={t("wizard.title")}
+        data-formato={formato}
+      >
+        {children}
       </div>
     </Tema>
   )
@@ -248,22 +192,14 @@ function Fondo({ children }: { children: ReactNode }) {
 /** Settings still unread (`appCar`): the board's skeleton, inside the first run's page. */
 export function AvvioInAttesa() {
   const formato = useFormato()
-  const m = MISURE[formato]
   return (
-    <Fondo>
-      <div
-        style={{
-          maxWidth: m.largo,
-          width: "100%",
-          margin: "0 auto",
-          padding: m.dentro,
-          boxSizing: "border-box",
-        }}
-      >
+    <Fondo formato={formato}>
+      <div className="al-avvio__contenitore">
         <Scheletro
           formato={formato}
           testo={t("state.loading")}
-          // [T] Primo avvio.dc.html `appSk` (186)
+          griglia="minmax(0,1fr)"
+          // [T] Primo avvio.dc.html `appSk` (186), one column as the board's line 16
           carte={[
             { h: "120px", blocchi: [{ h: "32px", w: "50%" }, t("state.loading")] },
             { h: "280px", blocchi: [{ h: "28px", w: "40%" }, { flex: "1" }] },
@@ -299,18 +235,9 @@ export function AvvisoDiAvvio({
   onAzione: () => void
 }) {
   const formato = useFormato()
-  const m = MISURE[formato]
   return (
-    <Fondo>
-      <div
-        style={{
-          maxWidth: m.largo,
-          width: "100%",
-          margin: "0 auto",
-          padding: m.dentro,
-          boxSizing: "border-box",
-        }}
-      >
+    <Fondo formato={formato}>
+      <div className="al-avvio__contenitore">
         <Avviso
           tipo="pagina"
           formato={formato}
@@ -325,8 +252,50 @@ export function AvvisoDiAvvio({
   )
 }
 
+/** The ASTAP step's pill in the title (`pastiglia`): found, or what is still missing. */
+export interface Pastiglia {
+  testo: string
+  buono: boolean
+}
+
+/** The step card's head: its name, ASTAP's pill beside it, and why the app asks. */
+function TestaDelPasso({
+  id,
+  tel,
+  titolo,
+  pastiglia,
+  perche,
+}: {
+  id: string
+  tel: boolean
+  titolo: string
+  pastiglia?: Pastiglia | undefined
+  perche?: string | undefined
+}) {
+  return (
+    <header className="al-colonna al-spazio-3">
+      <h2
+        className={`al-avvio__riga-4 al-testo al-testo--forte ${tel ? "al-testo--titolo" : "al-testo--titolo-grande"}`}
+        id={id}
+      >
+        <span>{titolo}</span>
+        {pastiglia && (
+          <Pillola
+            esito={pastiglia.buono ? "buona" : "incerta"}
+            segno={pastiglia.buono ? "✓" : "!"} // glifo-ok: segno della tavola
+            testo={pastiglia.testo}
+          />
+        )}
+      </h2>
+      {perche && (
+        <p className="al-avvio__blocco-3 al-testo al-testo--testo al-testo--tenue">{perche}</p>
+      )}
+    </header>
+  )
+}
+
 /**
- * The first run's frame (tavola v82 `Primo avvio`): title and steps on the side, the step in a
+ * The first run's frame (tavola v139 `Primo avvio`): title and steps on the side, the step in a
  * card with its name and reason, the gestures at the card's foot or, on the phone, in a bar.
  */
 export function CorniceAvvio({
@@ -340,65 +309,42 @@ export function CorniceAvvio({
   /** The side list; none for the backup's question, which comes before the steps. */
   passi?: readonly Passo[]
   titolo: string
-  pastiglia?: { testo: string; buono: boolean } | undefined
+  pastiglia?: Pastiglia | undefined
   perche?: string | undefined
   gesti?: ReactNode
   children: ReactNode
 }) {
   const formato = useFormato()
   const tel = formato === "telefono"
-  const m = MISURE[formato]
   const idTitolo = useId()
   return (
-    <Fondo>
-      <main
-        className="al-avvio__centro-1"
-        data-formato={formato}
-        style={{
-          maxWidth: m.largo,
-          padding: m.dentro,
-          gridTemplateColumns: m.colonne,
-          gap: m.stacco,
-        }}
-      >
-        <div className="al-avvio__colonna-2" style={{ position: m.posizione, gap: m.staccoLato }}>
-          <div className="al-avvio__colonna-3">
-            <h1 className="al-avvio__testo-1" style={{ fontSize: m.titolo }}>
-              {t("wizard.title")}
-            </h1>
-            <p className="al-avvio__testo-2">{t("wizard.reassure")}</p>
+    <Fondo formato={formato}>
+      <main className="al-avvio__centro-1">
+        <div className="al-avvio__colonna-2">
+          <div className="al-colonna al-spazio-2">
+            <h1 className="al-titolo-pagina">{t("wizard.title")}</h1>
+            <p className="al-testo al-testo--testo al-testo--tenue">{t("wizard.reassure")}</p>
           </div>
           {passi && <Tappe passi={passi} formato={formato} />}
         </div>
 
-        <section
-          className="al-avvio__colonna-8"
-          aria-labelledby={idTitolo}
-          style={{ borderRadius: m.angolo, padding: m.dentroCarta }}
-        >
-          <header className="al-avvio__colonna-4">
-            <h2 className="al-avvio__riga-4" id={idTitolo} style={{ fontSize: m.titoloPasso }}>
-              <span>{titolo}</span>
-              {pastiglia && (
-                <span
-                  className="al-avvio__pillola-1"
-                  style={
-                    pastiglia.buono
-                      ? { background: "var(--buono-fondo)", color: "var(--buono-testo)" }
-                      : { background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
-                  }
-                >
-                  {pastiglia.testo}
-                </span>
-              )}
-            </h2>
-            {perche && <p className="al-avvio__blocco-3">{perche}</p>}
-          </header>
+        <section className="al-avvio__colonna-8 al-fondo--carta" aria-labelledby={idTitolo}>
+          <TestaDelPasso
+            id={idTitolo}
+            tel={tel}
+            titolo={titolo}
+            pastiglia={pastiglia}
+            perche={perche}
+          />
           {children}
-          {gesti && !tel && <div className="al-avvio__riga-16">{gesti}</div>}
+          {gesti && !tel && <div className="al-avvio__riga-16 al-separato">{gesti}</div>}
         </section>
       </main>
-      {gesti && tel && <div className="al-avvio__riga-18">{gesti}</div>}
+      {gesti && tel && (
+        <div className="al-avvio__riga-18 al-fondo--carta al-separato al-separato--riga">
+          {gesti}
+        </div>
+      )}
     </Fondo>
   )
 }
@@ -427,11 +373,11 @@ export function CampoAvvio({
   aiuto?: string | undefined
 }) {
   return (
-    <div className="al-avvio__colonna-10">
-      <label className="al-avvio__testo-11" htmlFor={id}>
+    <div className="al-colonna al-spazio-2 al-riducibile">
+      <label className="al-testo al-testo--testo al-testo--forte" htmlFor={id}>
         {etichetta}
       </label>
-      <div className="al-avvio__riga-6">
+      <div className="al-riga al-a-capo al-spazio-3 al-riducibile">
         <input
           id={id}
           className="al-campo al-avvio__blocco-6"
@@ -447,12 +393,46 @@ export function CampoAvvio({
         {dopo}
       </div>
       {errore && (
-        <span className="al-avvio__riga-7" id={`${id}-e`} style={{ color: "var(--male)" }}>
+        <span
+          className="al-avvio__riga-7 al-interlinea-ampia al-tinta--non-adatto-testo"
+          id={`${id}-e`}
+        >
           <b aria-hidden="true">!</b>
           {errore}
         </span>
       )}
-      {aiuto !== undefined && <span className="al-avvio__testo-12">{aiuto}</span>}
+      {aiuto !== undefined && (
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{aiuto}</span>
+      )}
+    </div>
+  )
+}
+
+/** A group of a step (`al-conf__fin`, `al-avvio__colonna-15`): its bold name, then its parts. */
+export function Gruppo({
+  nome,
+  nota,
+  separato = false,
+  children,
+}: {
+  nome: string
+  /** The line under the name ("Si scrivono anche senza rete."). */
+  nota?: string
+  separato?: boolean
+  children: ReactNode
+}) {
+  const titolo = <span className="al-testo al-testo--testo al-testo--forte">{nome}</span>
+  return (
+    <div className={separato ? "al-avvio__colonna-15 al-separato" : "al-conf__fin"}>
+      {nota ? (
+        <span className="al-colonna al-spazio-1">
+          {titolo}
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{nota}</span>
+        </span>
+      ) : (
+        titolo
+      )}
+      {children}
     </div>
   )
 }

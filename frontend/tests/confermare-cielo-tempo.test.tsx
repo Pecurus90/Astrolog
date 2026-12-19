@@ -303,7 +303,7 @@ it("le sezioni senza domande non si vedono", async () => {
   await disegna()
   vai("/da-confermare")
   // il conto, o "niente da confermare" se non resta nessuna sezione
-  await waitFor(() => expect(document.querySelector(".al-conf__riga-1, .al-c-avviso__blocco-1")).not.toBeNull())
+  await waitFor(() => expect(document.querySelector(".al-conf__riga-1, [role=status]")).not.toBeNull())
   for (const nome of [/frame senza sito/i, /mosaici/i]) {
     expect(screen.queryByRole("region", { name: nome })).toBeNull()
   }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { CampoAvvio, Comando } from "./PrimoAvvioCornice"
+import { CampoAvvio, Comando, Gruppo } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { PlaceOut as Posto } from "./api/tipi"
@@ -99,8 +99,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
   const [scelto, setScelto] = useState<string>()
   const { q, setQ, stato, trovati, cerca } = useCercaPosto(() => setScelto(undefined))
   return (
-    <div className="al-avvio__colonna-12">
-      <span className="al-avvio__testo-13">{t("wizard.site.searchGroup")}</span>
+    <Gruppo nome={t("wizard.site.searchGroup")}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -124,41 +123,38 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
         />
       </form>
       {trovati && trovati.length > 0 && (
-        <div className="al-avvio__colonna-4">
-          <span className="al-avvio__testo-9">{t("site.found")}</span>
-          <ul className="al-avvio__colonna-13">
+        <div className="al-colonna al-spazio-3">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("site.found")}</span>
+          <ul className="al-comune__colonna-6">
             {trovati.map((p) => {
               const sel = scelto === chiave(p)
               return (
                 <li
                   key={chiave(p)}
-                  className="al-avvio__riga-8"
+                  className="al-avvio__riga-8 al-interno"
                   aria-current={sel ? "true" : undefined}
-                  style={{ boxShadow: `inset 0 0 0 ${sel ? "2px" : "0"} var(--testo)` }}
+                  data-scelto={String(sel)}
                 >
                   <span className="al-avvio__colonna-14">
-                    <span className="al-avvio__testo-14">{p.name}</span>
-                    <span className="al-avvio__testo-15">
+                    <span className="al-testo al-testo--testo al-testo--forte">{p.name}</span>
+                    <span className="al-testo al-testo--piccolo al-testo--tenue">
                       {coordinate(p.latitude, p.longitude)}
                     </span>
                   </span>
                   {sel ? (
-                    <span className="al-avvio__riga-9">
+                    <span className="al-avvio__riga-9 al-testo al-testo--testo al-testo--forte al-testo--pieno">
                       {`✓ ${t("site.chosen")}` /* glifo-ok: segno della tavola */}
                     </span>
                   ) : (
-                    <a
-                      href="#"
-                      role="button"
-                      aria-label={t("site.chooseOne", { nome: p.name })}
-                      onClick={gesto(() => {
+                    <Comando
+                      testo={t("action.select")}
+                      verso="rovescio"
+                      etichetta={t("site.chooseOne", { nome: p.name })}
+                      onClick={() => {
                         setScelto(chiave(p))
                         onScegli(p)
-                      })}
-                      className="al-bottone al-bottone--tenue al-bottone--rovescio al-avvio__blocco-4"
-                    >
-                      {t("action.select")}
-                    </a>
+                      }}
+                    />
                   )}
                 </li>
               )
@@ -186,14 +182,14 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
           onAzione={() => document.getElementById("pa-lat")?.focus()}
         />
       )}
-    </div>
+    </Gruppo>
   )
 }
 
 /** Bortle from 1 to 9 (tavola `bortle`, `bL`): nine radios, the chosen one again clears it.
  *  One tab stop, the arrows move inside the scale and never wrap: a turn would jump from city
  *  centre to full dark with one key, and left on 1 would clear the choice in silence. */
-function SceltaBortle({ sito, tel }: { sito: Sito; tel: boolean }) {
+function SceltaBortle({ sito }: { sito: Sito }) {
   const { cielo, setCielo } = sito.campi
   const freccia = (n: ClasseDiCielo, key: string, el: HTMLElement) => {
     const passo =
@@ -210,22 +206,21 @@ function SceltaBortle({ sito, tel }: { sito: Sito; tel: boolean }) {
     return true
   }
   return (
-    <div className="al-avvio__colonna-15">
-      <span className="al-avvio__testo-13" id="pa-b">
+    <div className="al-avvio__colonna-15 al-separato">
+      <span className="al-testo al-testo--testo al-testo--forte" id="pa-b">
         {t("sky.scale")}
       </span>
       <div
-        className="al-avvio__centro-4"
+        className="al-comune__centro-5 al-avvio__bortle-scala"
         role="radiogroup"
         aria-labelledby="pa-b"
-        style={{ gridTemplateColumns: tel ? "repeat(5,minmax(0,1fr))" : "repeat(9,minmax(0,1fr))" }}
       >
         {CLASSI.map((n) => {
           const sel = cielo === n
           return (
             <a
               key={n}
-              className="al-avvio__centro-5"
+              className="al-avvio__centro-5 al-interno al-testo al-testo--medio al-testo--forte al-testo--pieno"
               href="#"
               role="radio"
               aria-checked={sel ? "true" : "false"}
@@ -235,30 +230,32 @@ function SceltaBortle({ sito, tel }: { sito: Sito; tel: boolean }) {
               onKeyDown={(e) => {
                 if (freccia(n, e.key, e.currentTarget)) e.preventDefault()
               }}
-              style={
-                sel
-                  ? { background: "var(--accento)", color: "var(--scelta-testo)" }
-                  : { background: "var(--carta-2)", color: "var(--testo)" }
-              }
             >
               {n}
             </a>
           )
         })}
       </div>
-      <div className="al-avvio__riga-10" aria-hidden="true">
+      <div
+        className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--nota al-testo--tenue"
+        aria-hidden="true"
+      >
         <span>{t("sky.low")}</span>
         <span>{t("sky.high")}</span>
       </div>
-      <div className="al-avvio__colonna-17" aria-live="polite">
-        <span className="al-avvio__testo-3" style={{ fontWeight: cielo ? 600 : 400 }}>
+      <div className="al-avvio__colonna-17 al-interno" aria-live="polite">
+        <span className="al-testo al-testo--testo al-avvio__bortle" data-scelto={String(!!cielo)}>
           {cielo
             ? t("sky.chosen", { n: cielo, cielo: t(`sky.${cielo}` as Chiave) })
             : t("sky.noneChosen")}
         </span>
-        {cielo && <span className="al-avvio__testo-16">{t(`sky.${cielo}.what` as Chiave)}</span>}
+        {cielo && (
+          <span className="al-testo al-testo--testo al-testo--tenue">
+            {t(`sky.${cielo}.what` as Chiave)}
+          </span>
+        )}
       </div>
-      <span className="al-avvio__testo-12">{t("wizard.name.hint")}</span>
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{t("wizard.name.hint")}</span>
     </div>
   )
 }
@@ -273,7 +270,7 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
   const [lasciati, setLasciati] = useState<Record<string, boolean>>({})
   const lascia = (k: string) => () => setLasciati((s) => (s[k] ? s : { ...s, [k]: true }))
   return (
-    <div className="al-avvio__colonna-11">
+    <div className="al-colonna al-spazio-6 al-riducibile">
       <CercaPerNome
         formato={formato}
         onScegli={(p) => {
@@ -281,11 +278,7 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
           setLasciati({})
         }}
       />
-      <div className="al-avvio__colonna-15">
-        <span className="al-avvio__colonna-16">
-          <span className="al-avvio__testo-13">{t("site.coords")}</span>
-          <span className="al-avvio__testo-12">{t("wizard.site.manualWhy")}</span>
-        </span>
+      <Gruppo nome={t("site.coords")} nota={t("wizard.site.manualWhy")} separato>
         <CampoAvvio
           id="pa-sn"
           etichetta={t("site.name")}
@@ -295,10 +288,7 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
           segnaposto={t("site.namePlaceholder")}
           errore={lasciati["nome"] && !campi.nome.trim() ? t("site.nameNeeded") : undefined}
         />
-        <div
-          className="al-avvio__centro-3"
-          style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}
-        >
+        <div className="al-avvio__centro-3">
           <CampoAvvio
             id="pa-lat"
             etichetta={t("site.lat")}
@@ -318,10 +308,12 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
             errore={lasciati["lon"] ? campi.fuoriScala(campi.lon, "lon") : undefined}
           />
         </div>
-        <span className="al-avvio__testo-12">{t("site.coordsHelp")}</span>
-      </div>
-      <SceltaBortle sito={sito} tel={formato === "telefono"} />
-      <div className="al-avvio__riga-11">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("wizard.site.coordsExample")}
+        </span>
+      </Gruppo>
+      <SceltaBortle sito={sito} />
+      <div className="al-riga al-riga--estesa">
         <Comando
           testo={t("site.save")}
           verso="pieno"

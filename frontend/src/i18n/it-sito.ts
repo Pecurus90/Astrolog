@@ -5,7 +5,7 @@
  * Impostazioni sarebbe stato un nome che mente. */
 export const itSito = {
   "site.found": "Risultati della ricerca",
-  "sky.noneChosen": "Nessuna classe selezionata.",
+  "sky.noneChosen": "Nessuna classe",
   "site.chooseOne": "Seleziona {nome}",
   "site.chosen": "Selezionato",
   "site.latPlaceholder": "46,4843 N",

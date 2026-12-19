@@ -82,14 +82,19 @@ export function WizardSeeing({
   }, [chiave, mutateAsync, onPrimaDiAvanti])
 
   return (
-    <div className="al-avvio__colonna-21">
+    <div className="al-colonna al-spazio-5 al-riducibile">
       <Avviso
         tipo="riga"
         formato={formato}
         segno={salvata ? "\u2713" : "?"}
         titolo={salvata ? t("meteoblue.current", { fine: String(salvata) }) : t("meteoblue.none")}
       />
-      <a className="al-avvio__riga-15" href={METEOBLUE} target="_blank" rel="noopener">
+      <a
+        className="al-comune__riga-57 al-testo al-testo--testo al-testo--forte"
+        href={METEOBLUE}
+        target="_blank"
+        rel="noopener"
+      >
         {t("wizard.services.where")}
       </a>
       <form
@@ -115,7 +120,7 @@ export function WizardSeeing({
         />
       </form>
       {salvata && (
-        <div className="al-avvio__riga-11">
+        <div className="al-riga al-riga--estesa">
           <Comando
             testo={t("meteoblue.remove")}
             verso="contorno"

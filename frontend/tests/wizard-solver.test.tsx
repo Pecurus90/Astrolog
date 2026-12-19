@@ -72,7 +72,7 @@ describe("la forma dei passi Seeing e ASTAP", () => {
       "https://www.meteoblue.com/it/weather-api",
     )
     const campo = screen.getByLabelText(/chiave meteoblue/i)
-    expect(campo.closest(".al-avvio__riga-6")?.textContent).toBe("Verifica e salva")
+    expect(campo.closest(".al-riga")?.textContent).toBe("Verifica e salva")
     // tavola `cmd`: without a saved key the full command is the one that saves it, spento
     // while the field is empty; Fine steps down to tenue
     expect(pieni()).toEqual(["Verifica e salva"])
@@ -86,15 +86,15 @@ describe("la forma dei passi Seeing e ASTAP", () => {
     primoAvvio(["no_active_site", "no_solver"])
     await alPassoDelSolver()
     // tavola v82 `V.astapNo`: two boxes side by side, then the field
-    const titoletti = [...document.querySelectorAll(".al-avvio__colonna-8 .al-avvio__testo-13")]
+    const titoletti = [...document.querySelectorAll(".al-avvio__colonna-22 > span.al-testo--forte, .al-conf__fin > span.al-testo--forte")]
     expect(titoletti.map((p) => p.textContent)).toEqual([
       "Senza ASTAP",
       "Download",
       "Gi\u00e0 installato",
     ])
-    expect(document.querySelectorAll(".al-avvio__centro-6 > .al-avvio__colonna-22")).toHaveLength(2)
+    expect(document.querySelectorAll(".al-avvio__due > .al-avvio__colonna-22")).toHaveLength(2)
     const campo = screen.getByLabelText(/percorso di astap/i)
-    expect(campo.closest(".al-avvio__riga-6")?.textContent).toBe("Verifica percorso")
+    expect(campo.closest(".al-riga")?.textContent).toBe("Verifica percorso")
     expect(pieni()).toEqual(["Verifica percorso"])
     expect(screen.getByRole("button", { name: /^fine$/i }).className).toContain("al-bottone--tenue")
   })
@@ -135,7 +135,7 @@ describe("il passo del riconoscitore, quando manca", () => {
     avanti()
     avanti()
     avanti()
-    expect(screen.getByText(/gli oggetti ripresi non vengono identificati/i)).toBeDefined()
+    expect(screen.getByText(/gli oggetti non si identificano/i)).toBeDefined()
     // non un allarme: manca una cosa da fare, non e' un guasto
     expect(screen.queryByRole("status")).toBeNull()
     expect(screen.getByText("L'app non scarica n\u00e9 installa ASTAP.")).toBeDefined()
@@ -154,7 +154,7 @@ describe("il passo del riconoscitore, quando manca", () => {
     expect(
       screen.getByText("Qui non si cambia: lo decide la variabile ASTROLOG_ASTAP del container."),
     ).toBeDefined()
-    expect(screen.getByText(/gli oggetti ripresi non vengono identificati/i)).toBeDefined()
+    expect(screen.getByText(/gli oggetti non si identificano/i)).toBeDefined()
     expect(screen.queryByLabelText(/percorso di astap/i)).toBeNull()
     expect(screen.queryByRole("link", { name: /scarica astap/i })).toBeNull()
   })
@@ -182,7 +182,7 @@ describe("il passo del riconoscitore, quando manca", () => {
     // congelano li', percio' continua a dire cio' che mancava allora. Cambiarla adesso vorrebbe
     // dire riscrivere la schermata sotto chi ci sta scrivendo, che e' il difetto che questa
     // prova sorveglia.
-    expect(screen.getByText(/astap non \u00e8 installato/i)).toBeDefined()
+    expect(screen.getByText(/astap non installato/i)).toBeDefined()
     // e i passi restano quelli: toglierne uno adesso lascerebbe una schermata vuota sotto i
     // piedi di chi ci sta dentro
     expect(screen.getAllByRole("listitem")).toHaveLength(6)
@@ -228,14 +228,14 @@ describe("il passo del riconoscitore, quando manca", () => {
     // aspetta niente, e la prova passava anche col corpo sbagliato.
     const catalogo = await screen.findByRole("link", { name: /scarica il catalogo/i })
     expect(catalogo.getAttribute("href")).toBe("https://www.hnsky.org/astap.htm")
-    expect(screen.getByText(/catalogo consigliato: D50/i)).toBeDefined()
+    expect(screen.getByText(/catalogo D50 \(D80 per campi stretti\)/i)).toBeDefined()
     expect(screen.getByText("Catalogo stellare mancante")).toBeDefined()
     // Il percorso qui non si chiede: e' gia' giusto, e chiederlo manda a correggere cio' che
     // non e' sbagliato.
     expect(screen.queryByLabelText(/percorso di astap/i)).toBeNull()
     // E la ragione e' **la sua**: "non trovo ASTAP" a chi ce l'ha manda a cercare la cosa
     // sbagliata.
-    expect(screen.queryByText(/astap non \u00e8 installato/i)).toBeNull()
+    expect(screen.queryByText(/astap non installato/i)).toBeNull()
     expect(screen.getByText(/^! catalogo mancante$/i)).toBeTruthy()
   })
 

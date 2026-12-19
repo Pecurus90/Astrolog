@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRef } from "react"
 
-import { Comando, CorniceAvvio, MISURE } from "./PrimoAvvioCornice"
+import { Comando, CorniceAvvio } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
@@ -66,22 +66,22 @@ export function RipristinoProposto({ stato }: { stato: Stato }) {
   return (
     <CorniceAvvio titolo={t("backup.found.title")} perche={conti ? `${quando(conti)}.` : undefined}>
       {conti && (
-        <div className="al-avvio__centro-2" style={{ gridTemplateColumns: MISURE[formato].conti }}>
+        <div className="al-comune__centro-3 al-avvio__conti">
           {[
             { n: conti.answers, l: t("backup.count.answers") },
             { n: conti.sites, l: t("backup.count.sites") },
             { n: conti.folders, l: t("backup.count.folders") },
             { n: conti.instruments + conti.filters, l: t("backup.count.gear") },
           ].map((c) => (
-            <div key={c.l} className="al-avvio__colonna-9">
-              <span className="al-avvio__testo-8">{numero(c.n)}</span>
-              <span className="al-avvio__testo-9">{c.l}</span>
+            <div key={c.l} className="al-avvio__colonna-9 al-interno">
+              <span className="al-testo al-testo--titolo-grande">{numero(c.n)}</span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">{c.l}</span>
             </div>
           ))}
         </div>
       )}
-      <p className="al-avvio__testo-10">{t("backup.found.question")}</p>
-      <div className="al-avvio__riga-5">
+      <p className="al-testo al-testo--medio">{t("backup.found.question")}</p>
+      <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
         <Comando
           testo={t("backup.found.restore")}
           verso="pieno"

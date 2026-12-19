@@ -1,9 +1,9 @@
 import { tracciatoDellaLuna } from "../disegnoDellaLuna"
 import { numero, t } from "../i18n"
-import { type Formato, useTema } from "./Tema"
+import { Tema } from "./Tema"
 
 /**
- * The Moon (v76 `Luna`): phase disc, and beside it title and line when given. The lit side comes
+ * The Moon (v139 `Luna`): phase disc, and beside it title and line when given. The lit side comes
  * from the app (`lit_side`), so the southern hemisphere draws right too.
  */
 export function Luna({
@@ -13,7 +13,6 @@ export function Luna({
   piena = false,
   titolo,
   testo,
-  formato = "desktop",
 }: {
   /** Illuminated fraction, 0-100. */
   percento: number
@@ -25,45 +24,37 @@ export function Luna({
   piena?: boolean
   titolo?: string
   testo?: string
-  formato?: Formato
 }) {
-  const { modo, accento } = useTema()
   const m = piena ? 10.2 : 12
-  // delivery's stroke: about 1 px on screen at any size
-  const tratto = piena ? 24 / misura : misura <= 24 ? 1 : misura <= 34 ? 0.8 : 24 / misura
   const illuminata = tracciatoDellaLuna(percento, lato === "destra")
   const detto = t("ui.moon.lit", { pct: numero(percento) })
   const disco = (
     <svg
-      className="al-c-luna__grafico-1"
+      className="al-luna"
       width={misura}
       height={misura}
       viewBox={`${-m} ${-m} ${2 * m} ${2 * m}`}
       role="img"
       aria-label={titolo ? `${titolo}, ${detto}` : detto}
     >
-      <circle r="10" fill="var(--luna-scura)" stroke="var(--luna-linea)" strokeWidth={tratto} />
-      {illuminata && <path d={illuminata} fill="var(--luna-chiara)" />}
+      <circle className="al-luna__disco" r="10" />
+      {illuminata && <path className="al-luna__luce" d={illuminata} />}
     </svg>
   )
   return (
-    <div className="al-c-luna__blocco-1" data-modo={modo} data-accento={accento}>
+    // the delivery's sheet even inside a page not yet moved (piano 44.3.2.5)
+    <Tema foglio="nuovo">
       {titolo || testo ? (
-        <span className="al-c-luna__riga-1" style={{ gap: misura >= 34 ? "12px" : "10px" }}>
+        <span className="al-riga al-spazio-3 al-riducibile">
           {disco}
-          <span className="al-c-luna__colonna-1">
-            <b
-              className="al-c-luna__testo-1"
-              style={{ fontSize: formato === "telefono" ? "15px" : "14px" }}
-            >
-              {titolo}
-            </b>
-            <span className="al-c-luna__testo-2">{testo}</span>
+          <span className="al-colonna al-riducibile">
+            <b className="al-testo al-testo--testo al-testo--forte">{titolo}</b>
+            <span className="al-testo al-testo--nota al-testo--tenue">{testo}</span>
           </span>
         </span>
       ) : (
         disco
       )}
-    </div>
+    </Tema>
   )
 }

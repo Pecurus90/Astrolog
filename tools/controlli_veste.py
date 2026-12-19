@@ -172,6 +172,8 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/ConfermareGuscio.tsx",
     # unreadable horizon file: board v82 (Impostazioni 55) draws its own al-imp__riga-7 alert row
     "frontend/src/ImpostazioniSitiOrizzonte.tsx",
+    # folder over listed ones: board v139 (Primo avvio) draws al-avvio__sovra with its "!" Pillola
+    "frontend/src/WizardFolders.tsx",
 }
 
 

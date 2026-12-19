@@ -291,7 +291,7 @@ describe("Da confermare -- i filtri", () => {
     await disegna()
     vai("/da-confermare")
     // il conto, o "niente da confermare" se non resta nessuna sezione
-    await waitFor(() => expect(document.querySelector(".al-conf__riga-1, .al-c-avviso__blocco-1")).not.toBeNull())
+    await waitFor(() => expect(document.querySelector(".al-conf__riga-1, [role=status]")).not.toBeNull())
     expect(screen.queryByRole("region", { name: /^filtri$/i })).toBeNull()
   })
 

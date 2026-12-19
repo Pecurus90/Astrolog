@@ -53,15 +53,17 @@ describe("Luna", () => {
     expect(disco.getAttribute("aria-label")).toBe("Luna 83%, Luna illuminata all'83%")
     expect(disco.getAttribute("width")).toBe("30")
     expect(disco.getAttribute("viewBox")).toBe("-12 -12 24 24")
-    expect(document.querySelector(".al-c-luna__testo-1")?.textContent).toBe("Luna 83%")
-    expect(document.querySelector(".al-c-luna__testo-2")?.textContent).toBe("sorge 21:40")
+    expect(document.querySelector(".al-luna + .al-colonna b")?.textContent).toBe("Luna 83%")
+    expect(document.querySelector(".al-luna + .al-colonna .al-testo--tenue")?.textContent).toBe(
+      "sorge 21:40",
+    )
   })
 
   it("a new Moon keeps the dark disc and draws nothing lit", () => {
     const { container } = render(<Luna percento={0} lato="destra" misura={22} />)
     expect(container.querySelector("circle")).not.toBeNull()
     expect(container.querySelector("path")).toBeNull()
-    expect(container.querySelector(".al-c-luna__riga-1")).toBeNull()
+    expect(container.querySelector(".al-luna + .al-colonna")).toBeNull()
   })
 })
 

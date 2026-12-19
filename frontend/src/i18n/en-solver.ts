@@ -10,7 +10,6 @@ export const enSolver = {
   "solver.whereGroup": "Download",
   "solver.haveItGroup": "Already installed",
   "solver.noDownload": "The app does not download or install ASTAP.",
-  "solver.pathHelp": "Path of the program (astap_cli), not of the folder.",
   "solver.placeholder": "C:\\Program Files\\astap\\astap_cli.exe",
   "solver.foundTitle": "ASTAP found",
   "solver.download": "Download ASTAP from the author's site",

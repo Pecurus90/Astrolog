@@ -672,7 +672,7 @@ export function quantiControlli() {
  * Leggere `textContent` le prenderebbe tutte e tre, e le prove che chiamano questa funzione
  * guardano **come si chiamano i passi**: quello sta nel suo pezzo. */
 export function nomiDeiPassi() {
-  return [...document.querySelectorAll(".al-avvio__riga-1 .al-avvio__testo-3")].map((n) =>
+  return [...document.querySelectorAll(".al-avvio__riga-1 .al-avvio__nome")].map((n) =>
     (n.textContent ?? "").trim(),
   )
 }

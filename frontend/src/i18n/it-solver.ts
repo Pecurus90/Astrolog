@@ -10,7 +10,6 @@ export const itSolver = {
   "solver.whereGroup": "Download",
   "solver.haveItGroup": "Gi\u00e0 installato",
   "solver.noDownload": "L'app non scarica n\u00e9 installa ASTAP.",
-  "solver.pathHelp": "Percorso del programma (astap_cli), non della cartella.",
   // La barra rovescia si raddoppia: in una stringa di questo linguaggio `\a` non e' una barra
   // seguita da una `a`, e il segnaposto usciva a schermo come `C:Program Filesastap...`.
   "solver.placeholder": "C:\\Program Files\\astap\\astap_cli.exe",

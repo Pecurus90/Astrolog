@@ -20,10 +20,19 @@ export type Esito =
   | "avviso"
   | "spenta"
   | "contorno"
+  | "scelta"
 
 /** The pill's look, one per outcome family: the many spellings of Esito fold into these. */
 type Tono =
-  "buona" | "incerta" | "non-adatta" | "mancante" | "neutra" | "avviso" | "spenta" | "contorno"
+  | "buona"
+  | "incerta"
+  | "non-adatta"
+  | "mancante"
+  | "neutra"
+  | "avviso"
+  | "spenta"
+  | "contorno"
+  | "scelta"
 
 // Tone of a pill for each way an outcome is written: index, Italian word, or state.
 const TONI: Record<Esito, Tono> = {
@@ -41,6 +50,7 @@ const TONI: Record<Esito, Tono> = {
   avviso: "avviso",
   spenta: "spenta",
   contorno: "contorno",
+  scelta: "scelta",
 }
 
 // Signs from the delivery's tema.js (SEGNI); neutral, warning and off carry only the given text.
@@ -79,6 +89,8 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
   spenta: { segno: "", pillola: "al-pillola al-pillola--spenta", tondo: "al-segno" },
   // [T] Pillola v139: a key to press, "Esc" or "Invio", drawn only by its outline
   contorno: { segno: "", pillola: "al-pillola al-pillola--contorno", tondo: "al-segno" },
+  // [T] Pillola v139: the choice's own ground, as on a button to press (theme swatch)
+  scelta: { segno: "", pillola: "al-pillola al-pillola--scelta", tondo: "al-segno" },
 }
 
 /** A pill's size, from medium down to the micro one inside dense rows. */

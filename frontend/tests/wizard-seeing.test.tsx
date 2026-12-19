@@ -52,7 +52,7 @@ async function alSeeing(fine: string | null, chiave?: Voce) {
 
 /** Gli avvisi di riga del passo: «segno frase». */
 const avvisi = () =>
-  [...document.querySelectorAll(".al-avvio__colonna-21 [role=status]")].map(
+  [...document.querySelectorAll("section [role=status]")].map(
     (s) => `${s.querySelector("[aria-hidden=true]")?.textContent} ${s.textContent?.slice(1)}`,
   )
 const campo = () => screen.getByLabelText<HTMLInputElement>(/chiave meteoblue/i)

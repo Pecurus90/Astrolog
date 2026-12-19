@@ -203,7 +203,8 @@ describe("Impostazioni, le impronte della consegna", () => {
       declared: null,
       databases: [],
     })
-    expect([...trovato, ...assente]).toEqual(["2fc2da56", "41e2be2e", "d2e5cc60", "240a627e"])
+    // 44.3.2.5: Avviso on the board v139
+    expect([...trovato, ...assente]).toEqual(["c2c09023", "f9caa3ab", "ac8d62bb", "1ef7a163"])
   })
 
   it("Luna", async () => {

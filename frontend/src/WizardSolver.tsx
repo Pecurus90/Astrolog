@@ -1,6 +1,6 @@
 import { Avviso } from "./componenti/Avviso"
 import type { Formato } from "./componenti/Tema"
-import { CampoAvvio, Comando } from "./PrimoAvvioCornice"
+import { CampoAvvio, Comando, Gruppo } from "./PrimoAvvioCornice"
 import { t } from "./i18n"
 import { usePienoDelPasso } from "./pienoDelPasso"
 import { DOVE_SI_SCARICA, useDoveStaASTAP, useSolver } from "./riconoscitore"
@@ -34,7 +34,7 @@ export function WizardSolver({
 
   if (senzaCatalogo)
     return (
-      <div className="al-avvio__colonna-12">
+      <div className="al-conf__fin">
         <Avviso
           tipo="blocco"
           formato={formato}
@@ -64,41 +64,46 @@ export function WizardSolver({
           : undefined
   return (
     <>
-      <div className="al-avvio__colonna-11">
-        <div
-          className="al-avvio__centro-6"
-          style={{
-            gridTemplateColumns:
-              formato === "telefono" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))",
-          }}
-        >
-          <div className="al-avvio__colonna-22">
-            <span className="al-avvio__testo-13">{t("solver.withoutTitle")}</span>
-            <span className="al-avvio__testo-20">{t("solver.without")}</span>
+      <div className="al-colonna al-spazio-6 al-riducibile">
+        <div className="al-comune__centro-2 al-avvio__due">
+          <div className="al-avvio__colonna-22 al-interno">
+            <span className="al-testo al-testo--testo al-testo--forte">
+              {t("solver.withoutTitle")}
+            </span>
+            <span className="al-testo al-testo--testo al-testo--tenue">
+              {t("wizard.solver.without")}
+            </span>
           </div>
           {admin ? (
-            <div className="al-avvio__colonna-22">
-              <span className="al-avvio__testo-13">{t("settings.solver.channel.admin")}</span>
-              <span className="al-avvio__testo-20">{t("settings.solver.channel.admin.sub")}</span>
+            <div className="al-avvio__colonna-22 al-interno">
+              <span className="al-testo al-testo--testo al-testo--forte">
+                {t("settings.solver.channel.admin")}
+              </span>
+              <span className="al-testo al-testo--testo al-testo--tenue">
+                {t("settings.solver.channel.admin.sub")}
+              </span>
             </div>
           ) : (
-            <div className="al-avvio__colonna-22">
-              <span className="al-avvio__testo-13">{t("solver.whereGroup")}</span>
+            <div className="al-avvio__colonna-22 al-interno">
+              <span className="al-testo al-testo--testo al-testo--forte">
+                {t("solver.whereGroup")}
+              </span>
               <a
-                className="al-avvio__riga-15"
+                className="al-comune__riga-57 al-testo al-testo--testo al-testo--forte"
                 href={DOVE_SI_SCARICA}
                 target="_blank"
                 rel="noopener"
               >
                 {`${t("solver.download")} ↗` /* glifo-ok: freccia della tavola */}
               </a>
-              <span className="al-avvio__testo-12">{t("solver.noDownload")}</span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">
+                {t("solver.noDownload")}
+              </span>
             </div>
           )}
         </div>
         {chiede && (
-          <div className="al-avvio__colonna-12">
-            <span className="al-avvio__testo-13">{t("solver.haveItGroup")}</span>
+          <Gruppo nome={t("solver.haveItGroup")}>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -117,7 +122,7 @@ export function WizardSolver({
                 // a path typed by hand is kept also when the field is left (riconoscitore.tsx)
                 onLascia={dove.manda}
                 segnaposto={t("solver.placeholder")}
-                aiuto={t("solver.pathHelp")}
+                aiuto={t("wizard.solver.pathHelp")}
                 dopo={
                   <Comando
                     testo={t("solver.use")}
@@ -129,7 +134,7 @@ export function WizardSolver({
                 }
               />
             </form>
-          </div>
+          </Gruppo>
         )}
       </div>
       {esito && <Avviso tipo="blocco" formato={formato} {...esito} />}
@@ -143,11 +148,16 @@ export function WizardSolver({
 /** Where the star catalogue is taken, and which one (ADR 0036). */
 function Catalogo() {
   return (
-    <div className="al-avvio__colonna-22">
-      <a className="al-avvio__riga-15" href={DOVE_SI_SCARICA} target="_blank" rel="noopener">
+    <div className="al-avvio__colonna-22 al-interno">
+      <a
+        className="al-comune__riga-57 al-testo al-testo--testo al-testo--forte"
+        href={DOVE_SI_SCARICA}
+        target="_blank"
+        rel="noopener"
+      >
         {`${t("solver.databaseGet")} ↗` /* glifo-ok: freccia della tavola */}
       </a>
-      <span className="al-avvio__testo-20">{t("wizard.solver.which")}</span>
+      <span className="al-testo al-testo--testo al-testo--tenue">{t("wizard.solver.which")}</span>
     </div>
   )
 }

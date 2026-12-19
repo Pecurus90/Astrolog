@@ -103,10 +103,11 @@ describe("cosa la pagina chiede", () => {
 
 describe("mentre arriva, e se non arriva", () => {
   it("mentre l'elenco arriva c'e' lo scheletro, sul desktop e sul telefono", async () => {
-    // le carte dello scheletro stanno dove staranno quelle vere (tavola v76, `SK`)
-    const casi: [string, string[], string[]][] = [
-      ["/notti", ["span 8", "span 4", "span 12"], ["560px", "", "520px"]],
-      ["/notti?formato=telefono", ["auto", "auto"], ["390px", "420px"]],
+    // le carte dello scheletro stanno dove staranno quelle vere (tavola v76, `SK`), ogni misura
+    // al passo piu' vicino della scala del foglio (Scheletro v139)
+    const casi: [string, (string | undefined)[], (string | undefined)[]][] = [
+      ["/notti", ["span8", "span4", "span12"], ["z-560", undefined, "z-480"]],
+      ["/notti?formato=telefono", [undefined, undefined], ["z-400", "z-400"]],
     ]
     for (const [indirizzo, colonne, altezze] of casi) {
       const reso = await apri(
@@ -116,8 +117,8 @@ describe("mentre arriva, e se non arriva", () => {
       const scheletro = await screen.findByRole("status", { name: "Caricamento…" })
       expect(scheletro.textContent).toBe("Caricamento…")
       const carte = [...scheletro.children] as HTMLElement[]
-      expect(carte.map((c) => c.style.gridColumn)).toEqual(colonne)
-      expect(carte.map((c) => c.style.height)).toEqual(altezze)
+      expect(carte.map((c) => c.dataset.col)).toEqual(colonne)
+      expect(carte.map((c) => c.dataset.h)).toEqual(altezze)
       reso.unmount()
       pulisci()
     }
