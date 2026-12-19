@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
 from astrolog.catalog.load import beside_the_moon, extent_ly, parsecs
+from astrolog.spine import night_detail
 from conftest import LATER
 from night_bench import progetto
 from test_night_measures import _World
@@ -169,3 +170,33 @@ def test_an_object_with_projects_names_its_first_for_projects(conn, db_path, wor
     conn.commit()
     facts = {o["key"]: o["project_id"] for o in _get(db_path, world.night).json()["objects"]}
     assert facts == {"ngc-6992": first, "M 31": None}
+
+
+def test_the_facts_are_written_whole_for_each_object_of_the_night(conn, world) -> None:
+    """Read straight from the spine, so the changed function's mutants map to a test."""
+    veil = world.object("NGC 6992")
+    world.frame(obj=veil)
+    world.frame(obj=world.object("Cometa"))
+    _catalog(conn, veil, distance_ly=2400.0, size_arcmin=60.0)
+    pid = progetto(conn, "a|b|400", (314.0, 31.0), slug="ngc-6992")
+    facts = night_detail.detail(conn, world.night)["objects"]
+    assert sorted(facts, key=lambda f: f["key"]) == [
+        {
+            "key": "Cometa",
+            "common_name": None,
+            "type_code": None,
+            "constellation": None,
+            "distance": None,
+            "extent_ly": None,
+            "project_id": None,
+        },
+        {
+            "key": "ngc-6992",
+            "common_name": "Veil",
+            "type_code": "SUPERNOVA_REMNANT",
+            "constellation": "Cyg",
+            "distance": {"value": 2400.0, "unit": "ly"},
+            "extent_ly": 42.0,
+            "project_id": pid,
+        },
+    ]
