@@ -24,6 +24,8 @@ COPY = ROOT / "frontend" / "src" / "stili" / "consegna"
 STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 # Low on purpose: jscpd's default is 50 tokens, a repeated control is shorter.
 COPY_TOKENS = "30"
+# Findings printed by a run: enough to start fixing, few enough for a CI log.
+SHOWN = 40
 # A state board copies its page by purpose: it shows the states, it is never ported as code.
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
 CUSTOM_SET = re.compile(r"(?<![\w-])(--[a-zA-Z][\w-]*)\s*:")
@@ -240,6 +242,9 @@ def main(argv: list[str]) -> int:
         count = sum(1 for e in found if e.tool == category)
         if count:
             print(f"{category}: {count}")
+    # the CI keeps no report: the first findings, so a red hook says where
+    for entry in sorted(found, key=Entry.line)[:SHOWN]:
+        print(f"  {entry.line()}")
     print(f"purezza {args[0]}: {len(found)} voci")
     return 1 if found else 0
 

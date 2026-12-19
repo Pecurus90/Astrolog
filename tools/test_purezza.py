@@ -439,6 +439,15 @@ def test_only_findings_on_moved_files_count_and_a_class_outside_the_delivery_is_
     assert kept[-1].text.startswith("al-vecchia:")
 
 
+def test_a_failing_run_prints_where_its_findings_sit(monkeypatch, capsys):
+    # the CI keeps no report: a red hook must say what it found, not only how many
+    clone = Entry("copie", ("Notti.dc.html:12", "Archivio.dc.html:40"), "markup, 9 righe")
+    monkeypatch.setattr(purezza, "delivery", lambda _root: [clone])
+    monkeypatch.setattr(purezza, "copied", lambda: [])
+    assert purezza.main(["consegna"]) == 1
+    assert "Notti.dc.html:12 | Archivio.dc.html:40" in capsys.readouterr().out
+
+
 def test_the_report_says_each_rule_once_then_its_findings():
     found = purezza_css.same(purezza_css.desktop("f.css", ".a { gap: 0 } .b { gap: 0 }"))
     text = purezza.report(found, "consegna")
