@@ -250,6 +250,8 @@ def base_items(ref: str, files: list[str]) -> list[cc.Item]:
 
 def main(argv: list[str]) -> int:
     """Exit 1 when a similar of a touched function has no answer, or says "si usa"."""
+    # a description with Greek letters (H alpha) breaks a cp1252 pipe on Windows
+    sys.stdout.reconfigure(encoding="utf-8")
     default = os.environ.get("PRE_COMMIT_FROM_REF") or "HEAD"
     ref = argv[argv.index("--base") + 1] if "--base" in argv else default
     names = _git("diff", "--name-only", ref).stdout.splitlines()

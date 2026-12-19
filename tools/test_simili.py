@@ -299,3 +299,25 @@ def test_an_answer_names_a_selector_with_spaces_and_colons():
             "frontend/src/stili/consegna/astrolog.css .x:hover y",
         ): "diversa perche' altro stato"
     }
+
+
+def test_an_owed_line_with_greek_letters_prints_on_a_windows_pipe(monkeypatch):
+    """A cp1252 stdout (Windows pipe) does not stop the check on a description with alpha."""
+    import io
+
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(simili, "_git", lambda *a: subprocess_result())
+    monkeypatch.setattr(simili.cc, "collect", lambda: [])
+    monkeypatch.setattr(simili, "touched", lambda *a: ["x"])
+    monkeypatch.setattr(simili, "base_items", lambda *a: [])
+    monkeypatch.setattr(simili, "rank", lambda *a: [])
+    monkeypatch.setattr(simili, "check", lambda *a: ["bandeScritte -- Hα + OIII: "])
+    assert simili.main([]) == 1
+    out.flush()
+    assert "Hα" in out.buffer.getvalue().decode("utf-8")
+
+
+def subprocess_result():
+    """A git diff that names no file."""
+    return dataclasses.make_dataclass("R", [("stdout", str)])("")
