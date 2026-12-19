@@ -1,37 +1,36 @@
 /**
- * **Tutto della notte** (tavola v76, `componenti/FinestraRiepilogo.dc.html` e
+ * **Tutto della notte** (tavola v139, `componenti/FinestraRiepilogo.dc.html` e
  * `componenti/Riepilogo.dc.html`, tipo `notte`): il riepilogo di una notte in una finestra sopra
  * le Notti, larga 1180 sul desktop, pagina intera sul telefono. Si chiude con x, Esc o fuori;
  * le frecce vanno alla notte prima e dopo. Formatta e basta: la notte, i setup e il catalogo da
  * `GET /api/v1/nights/{id}`, le misure da `GET /api/v1/nights/{id}/measures`.
  */
 import { useQuery } from "@tanstack/react-query"
+import { Fragment } from "react"
+import { Link } from "react-router"
 
 import { useApriOggetto } from "./apriOggetto"
+import {
+  inCatalogo,
+  type Fatti,
+  FiltriInTesta,
+  FinestraRiepilogo,
+  type Gesti,
+  MisureNelRiepilogo,
+  Setups,
+  type Stato,
+  TestaDelRiepilogo,
+  useMisure,
+} from "./RiepilogoComune"
 import { api } from "./api/client"
 import { gesto } from "./componenti/gesto"
 import type { components } from "./api/schema"
-import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Pillola } from "./componenti/Pillola"
-import { Scheletro } from "./componenti/Scheletro"
 import type { Formato } from "./componenti/Tema"
 import { dataLunga, nessunaDurata, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import { MisureDeiFrame } from "./MisureDeiFrame"
-import { medianeInTesta } from "./MisureDati"
-import { MENTRE_LEGGE_MS } from "./api/rilettura"
 import { cielo, segnoDi } from "./NottiDati"
-import {
-  CroceDegliStati,
-  FiltriInTesta,
-  FinestraRiepilogo,
-  NumeriInTesta,
-  inCatalogo,
-  MISURE,
-  RigaDiTesta,
-  SCHELETRO,
-  Setups,
-} from "./RiepilogoComune"
 import { tipoDi } from "./RigaDellArchivio"
 import { costellazione } from "./costellazioni"
 
@@ -64,104 +63,50 @@ async function misure(id: number) {
 export function TuttoDellaNotte({
   id,
   formato,
-  onChiudi,
-  onPrima,
-  onDopo,
-}: {
-  id: number
-  formato: Formato
-  onChiudi: () => void
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
-}) {
+  ...gesti
+}: { id: number; formato: Formato } & Gesti) {
   const notte = useQuery({
     queryKey: ["nights", "detail", id],
     queryFn: () => dettaglio(id),
     retry: (n, e) => !(e instanceof NonTrovata) && n < 2,
   })
-  const mis = useQuery({
-    queryKey: ["nights", "measures", id],
-    queryFn: () => misure(id),
-    refetchInterval: (q) => ((q.state.data?.pending ?? 0) > 0 ? MENTRE_LEGGE_MS : false),
-  })
-  const L = MISURE[formato]
-
-  let pronto = false
-  let corpo
-  if (notte.isPending) {
-    corpo = (
-      <Scheletro
-        formato={formato}
-        carte={SCHELETRO}
-        griglia="minmax(0,1fr)"
-        gap={L.gap}
-        testo={t("state.loading")}
-      />
-    )
-  } else if (notte.error instanceof NonTrovata) {
-    corpo = (
-      <Avviso
-        tipo="pagina"
-        formato={formato}
-        segno="?"
-        titolo={t("window.gone")}
-        testo={t("window.gone.text")}
-      />
-    )
-  } else if (notte.isError) {
-    corpo = (
-      <Avviso
-        tipo="pagina"
-        formato={formato}
-        segno="!"
-        titolo={t("state.unreachable")}
-        testo={t("window.failed.text")}
-        azione={t("action.retry")}
-        onAzione={() => void notte.refetch()}
-      />
-    )
-  } else {
-    pronto = true
-    const d = notte.data
-    corpo = (
-      <div className="al-c-riepilogo__centro-1">
-        <Testa
-          d={d}
-          misure={mis.data}
-          formato={formato}
-          onChiudi={onChiudi}
-          onPrima={onPrima}
-          onDopo={onDopo}
-        />
-        <Setups setups={d.rigs} formato={formato} />
-        <Oggetti d={d} formato={formato} onChiudi={onChiudi} />
-        <div className="al-c-riepilogo__blocco-4">
-          {mis.data && (
-            <MisureDeiFrame
-              key={id}
-              misure={mis.data}
-              formato={formato}
-              selezione={`/selezione-dei-frame?notte=${d.night.night_date}`}
-            />
-          )}
-          {mis.isError && !mis.data && (
-            <Avviso
-              formato={formato}
-              segno="!"
-              titolo={t("state.unreachable")}
-              azione={t("action.retry")}
-              onAzione={() => void mis.refetch()}
-            />
-          )}
-        </div>
-      </div>
-    )
-  }
-
+  const mis = useMisure(["nights", "measures", id], () => misure(id))
+  const stato: Stato = notte.isPending
+    ? "attesa"
+    : notte.error instanceof NonTrovata
+      ? "assente"
+      : notte.isError
+        ? "errore"
+        : "pronto"
   return (
-    <FinestraRiepilogo aria={t("window.night")} formato={formato} onChiudi={onChiudi}>
-      {!pronto && <CroceDegliStati onChiudi={onChiudi} />}
-      {corpo}
+    <FinestraRiepilogo
+      aria={t("window.night")}
+      formato={formato}
+      stato={stato}
+      assente={{ titolo: t("window.gone"), testo: t("window.gone.text") }}
+      onRiprova={() => void notte.refetch()}
+      onChiudi={gesti.onChiudi}
+    >
+      {() => {
+        const d = notte.data as Dettaglio
+        return (
+          <>
+            <Testa d={d} misure={mis.data} formato={formato} gesti={gesti} />
+            <Setups setups={d.rigs} formato={formato} />
+            <Oggetti d={d} formato={formato} onChiudi={gesti.onChiudi} />
+            <MisureNelRiepilogo formato={formato} misure={mis}>
+              {(m) => (
+                <MisureDeiFrame
+                  key={id}
+                  misure={m}
+                  formato={formato}
+                  selezione={`/selezione-dei-frame?notte=${d.night.night_date}`}
+                />
+              )}
+            </MisureNelRiepilogo>
+          </>
+        )
+      }}
     </FinestraRiepilogo>
   )
 }
@@ -171,20 +116,16 @@ function Testa({
   d,
   misure: m,
   formato,
-  onChiudi,
-  onPrima,
-  onDopo,
+  gesti,
 }: {
   d: Dettaglio
   misure: components["schemas"]["NightMeasures"] | undefined
   formato: Formato
-  onChiudi: () => void
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
+  gesti: Gesti
 }) {
   const n = d.night
   const conOre = !nessunaDurata(n.integration_s, n.untimed)
-  const orario = ` \u00b7 ${
+  const quando = ` \u00b7 ${
     d.first_start && d.last_end
       ? t("unit.span", { da: oraDelSito(d.first_start), a: oraDelSito(d.last_end) })
       : t("window.span.untimed")
@@ -193,54 +134,41 @@ function Testa({
   const sotto = conOre
     ? `${t("unit.frames", { n: numero(n.frames) })} \u00B7 ${t("unit.objects", { n: n.objects.length })}`
     : t("state.untimed")
-  const kpi = medianeInTesta(m)
   const c = cielo(n)
-  const esito = (
-    <Pillola
-      esito={c.esito === -1 ? "mancante" : c.esito}
-      testo={c.pillola}
-      segno={segnoDi(c.esito)}
-      dimensione="piccola"
-      allinea="flex-start"
-    />
-  )
-  const filtri = <FiltriInTesta filtri={n.filters} />
   return (
-    <Carta formato={formato} etichetta={t("window.summary")} colonne={7} ritardo={0} gap={16}>
-      <RigaDiTesta
-        siti={[n.site]}
-        prima="nights.prev"
-        dopo="nights.next"
-        onChiudi={onChiudi}
-        onPrima={onPrima}
-        onDopo={onDopo}
-      />
-      <div className="al-c-riepilogo__colonna-1">
-        <span className="al-c-riepilogo__testo-1">{t("window.above")}</span>
-        <span className="al-c-riepilogo__riga-5">
-          <b className="al-c-riepilogo__testo-2">{dataLunga(n.night_date)}</b>
-        </span>
-        {/* v79: long site with the dots, the time stays whole */}
-        <span className="al-c-riepilogo__testo-4 al-c-riepilogo__periodo" title={n.site + orario}>
-          <span className="al-c-riepilogo__periodo-s">{n.site}</span>
-          <span className="al-c-riepilogo__periodo-t">{orario}</span>
-        </span>
-      </div>
-      <NumeriInTesta
-        formato={formato}
-        grande={grande}
-        sotto={sotto}
-        conOre={conOre}
-        kpi={kpi}
-        esito={esito}
-        filtri={filtri}
-      />
-    </Carta>
+    <TestaDelRiepilogo
+      formato={formato}
+      gesti={gesti}
+      misure={m}
+      siti={[n.site]}
+      frecce={["nights.prev", "nights.next"]}
+      titolo={{
+        sopra: t("window.above"),
+        titolo: dataLunga(n.night_date),
+        nome: "",
+        periodo: { sito: n.site, quando },
+      }}
+      numeri={{
+        grande,
+        sotto,
+        conOre,
+        esito: (
+          <Pillola
+            esito={c.esito === -1 ? "mancante" : c.esito}
+            testo={c.pillola}
+            segno={segnoDi(c.esito)}
+            dimensione="piccola"
+            allinea="flex-start"
+          />
+        ),
+        filtri: <FiltriInTesta filtri={n.filters} />,
+      }}
+    />
   )
 }
 
 // an object's distance in light years or millions of them, or "unknown"
-export function distanza(f: components["schemas"]["ObjectFacts"]): string {
+export function distanza(f: Fatti): string {
   if (!f.distance) return t("window.fact.distance.none")
   return t(f.distance.unit === "ly" ? "window.fact.ly" : "window.fact.mly", {
     n: numero(f.distance.value),
@@ -248,7 +176,7 @@ export function distanza(f: components["schemas"]["ObjectFacts"]): string {
 }
 
 // an object's real size in light years, or "unknown"
-export function estensione(f: components["schemas"]["ObjectFacts"]): string {
+export function estensione(f: Fatti): string {
   return f.extent_ly != null
     ? t("window.fact.extent.value", { n: numero(f.extent_ly) })
     : t("state.unavailable.word")
@@ -272,11 +200,13 @@ function Oggetti({
       etichetta={t("window.objects.title")}
       colonne={12}
       ritardo={60}
-      gap={14}
+      gap="var(--s-5)"
     >
-      <span className="al-c-riepilogo__riga-10">
-        <span className="al-c-riepilogo__testo-14">{t("window.objects.title")}</span>
-        <span className="al-c-riepilogo__testo-8">{t("window.objects.sub")}</span>
+      <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--titolo al-testo--forte">
+          {t("window.objects.title")}
+        </span>
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("window.objects.sub")}</span>
       </span>
       <div className="al-c-riepilogo__griglia-3">
         {d.night.objects.map((o) => {
@@ -297,12 +227,13 @@ function Oggetti({
               : []
           const nome = !dentro ? t("window.objects.outside") : (f?.common_name ?? "")
           return (
-            <span key={o.key} className="al-c-riepilogo__colonna-10">
-              <span className="al-c-riepilogo__riga-11">
-                <span className="al-c-riepilogo__colonna-11">
+            <span key={o.key} className="al-c-riepilogo__colonna-10 al-interno">
+              <span className="al-riga al-riga--base al-tra al-spazio-3">
+                <span className="al-colonna al-spazio-1 al-riducibile">
                   {apriOggetto ? (
                     // one window at a time: two would close together on the same Esc
                     <a
+                      className="al-cliccabile"
                       href="#"
                       aria-haspopup="dialog"
                       onClick={gesto(() => {
@@ -310,28 +241,40 @@ function Oggetti({
                         apriOggetto(o.key, o.name ?? o.key)
                       })}
                     >
-                      <b className="al-c-riepilogo__testo-17">{o.name ?? o.key}</b>
+                      <b className="al-testo al-testo--grande al-testo--forte">{o.name ?? o.key}</b>
                     </a>
                   ) : (
-                    <b className="al-c-riepilogo__testo-17">{o.name ?? o.key}</b>
+                    <b className="al-testo al-testo--grande al-testo--forte">{o.name ?? o.key}</b>
                   )}
-                  {nome && <span className="al-c-riepilogo__testo-12">{nome}</span>}
+                  {nome && (
+                    <span className="al-testo al-testo--piccolo al-testo--tenue">{nome}</span>
+                  )}
                 </span>
-                <span style={{ display: "flex", alignItems: "center", gap: 8, flex: "none" }}>
-                  <span className="al-c-riepilogo__testo-18">
+                <span className="al-riga al-spazio-3 al-fisso">
+                  <span className="al-testo al-testo--testo al-testo--di-fila">
                     {!nessunaDurata(o.integration_s, o.untimed)
                       ? oreEMinuti(o.integration_s)
                       : t("unit.frames", { n: numero(o.frames) })}
                   </span>
+                  {f?.project_id != null && (
+                    <Link
+                      className="al-bottone al-bottone--tenue al-bottone--icona"
+                      to={`/progetti?p=${f.project_id}`}
+                      aria-label={t("window.objects.project", { nome: o.name ?? o.key })}
+                      title={t("window.objects.project.title")}
+                    >
+                      {"↗" /* glifo-ok: freccia della tavola */}
+                    </Link>
+                  )}
                 </span>
               </span>
               {dati.length > 0 && (
-                <span className="al-c-riepilogo__griglia-4">
+                <span className="al-c-riepilogo__griglia-4 al-testo al-testo--piccolo">
                   {dati.map((x) => (
-                    <span key={x.l} style={{ display: "contents" }}>
-                      <span className="al-c-riepilogo__testo-3">{x.l}</span>
-                      <span className="al-c-riepilogo__testo-19">{x.v}</span>
-                    </span>
+                    <Fragment key={x.l}>
+                      <span className="al-testo al-testo--tenue">{x.l}</span>
+                      <span className="al-comune__testo-34">{x.v}</span>
+                    </Fragment>
                   ))}
                 </span>
               )}

@@ -52,6 +52,7 @@ Le prove del backend stanno in `backend/tests/test_api_nights.py` e nei file acc
 | Fondo, rumore e luminosita' del cielo di piu' filtri dicono "per filtro": ogni filtro ha la sua scala (tavola v76, MisureFrame 236) | `test_background_and_sky_brightness_compare_per_filter` |
 | I frame che non dicono il filtro hanno il loro insieme, *Filtro non indicato*, ultimo: pillola, Per filtro e grafici, non solo il totale | `test_frames_naming_no_filter_are_a_set_of_their_own`, `test_frames_naming_no_filter_have_their_own_key`; *i frame senza filtro hanno pillola, riga per filtro e grafico col loro nome* |
 | Apro una notte e vedo tutto (↗ "Tutto della notte"): quando ho ripreso nel fuso del sito, i setup, cosa dice il catalogo degli oggetti | `test_the_shooting_from_the_first_start_to_the_last_end_in_the_sites_zone`, `test_the_setups_of_the_night_with_what_they_took_that_night`, `test_an_object_in_the_catalog_says_what_it_is_and_how_big` (`GET /api/v1/nights/{id}`); a schermo col modale (passo 33) |
+| Da un oggetto della notte che ha un progetto vado al progetto (↗ Progetti, tavola Riepilogo v139) | `test_an_object_with_projects_names_its_first_for_projects` (`project_id`, il primo progetto dell'oggetto); a schermo `un oggetto con un progetto ha il suo ↗ verso Progetti` |
 
 ## La pagina
 

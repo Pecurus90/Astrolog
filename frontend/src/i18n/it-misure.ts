@@ -42,6 +42,8 @@ export const itMisure = {
   "window.objects.title": "Gli oggetti",
   "window.objects.sub": "dal catalogo",
   "window.objects.outside": "non \u00E8 nel catalogo",
+  "window.objects.project": "Apri {nome} in Progetti",
+  "window.objects.project.title": "Progetti",
   "window.fact.type": "tipo",
   "window.fact.constellation": "costellazione",
   "window.fact.distance": "distanza",

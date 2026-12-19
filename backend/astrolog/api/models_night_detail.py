@@ -48,6 +48,15 @@ class ObjectFacts(BaseModel):
     )
 
 
+class NightObjectFacts(ObjectFacts):
+    """An object of the night with what the catalog says and its project, if it has one."""
+
+    project_id: int | None = Field(
+        description="The object's first project, for the link to Progetti (Riepilogo v139);"
+        " null: none."
+    )
+
+
 class NightDetail(BaseModel):
     """Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts."""
 
@@ -58,4 +67,4 @@ class NightDetail(BaseModel):
     )
     last_end: str | None = Field(description="The last frame's end: its start plus its exposure.")
     rigs: list[NightRig] = Field(description="Most time first; frames with no known rig are out.")
-    objects: list[ObjectFacts] = Field(description="In the order of the night's objects.")
+    objects: list[NightObjectFacts] = Field(description="In the order of the night's objects.")

@@ -130,7 +130,9 @@ describe("la finestra dell'oggetto", () => {
     expect(f.getAttribute("aria-label")).toBe("Riepilogo: M 31")
     expect(await within(f).findByText("Galassia di Andromeda")).toBeDefined()
     expect(within(f).getByText("dal 17 al 18 maggio 2024 · 2 notti, 2 siti")).toBeDefined()
-    const siti = [...f.querySelectorAll(".al-c-riepilogo__pillola-1")].map((p) => p.textContent)
+    const siti = [...f.querySelectorAll(".al-c-riepilogo__testa-destra .al-pillola")].map(
+      (p) => p.textContent,
+    )
     expect(siti).toEqual(["Casa", "Cima Ekar"])
     expect(within(f).getByText("12 h")).toBeDefined()
     expect(within(f).getByText("120 frame")).toBeDefined()
@@ -407,7 +409,9 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
   it("senza notti nessun periodo", async () => {
     const f = await apriM31(scheda(M31, { nights: [], first_night: null, last_night: null }))
     const testa = await within(f).findByRole("region", { name: t("window.summary") })
-    expect(testa.querySelector(".al-c-riepilogo__testo-4")?.textContent).toBe("")
+    // over the title, the title, and no period line under them
+    const titolo = testa.querySelector(".al-testo--numero-enorme")?.closest(".al-colonna")
+    expect(titolo?.children.length).toBe(2)
   })
 
   it("frame senza durata: le ore e quanti frame non le dicono; senza ore, solo i frame", async () => {

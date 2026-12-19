@@ -90,15 +90,6 @@ export function PillolaFinito({
   )
 }
 
-// Riepilogo.dc.html 41-42: una riga in fondo al setup, col filetto sopra.
-const FONDO: CSSProperties = {
-  display: "flex",
-  gap: "8px 12px",
-  marginTop: 10,
-  paddingTop: 12,
-  boxShadow: "inset 0 1px 0 var(--linea)",
-}
-
 /** In fondo a un setup della finestra: finito (con "Apri in Progetti") o il gesto "E un progetto
  *  in corso", che apre il Planner su oggetto e setup (passo 44.3). */
 export function ProgettoDelSetup({
@@ -121,25 +112,16 @@ export function ProgettoDelSetup({
       ? t("object.project.firstScan", { mese: quando(fine, false) })
       : t("object.project.finished", { data: quando(fine, false) })
     return (
-      <div style={{ ...FONDO, flexWrap: "wrap", alignItems: "center" }}>
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            fontSize: 13,
-            fontWeight: 600,
-          }}
-        >
+      <div className="al-c-riepilogo__progetto">
+        <span className="al-c-riepilogo__progetto-t al-testo al-testo--piccolo al-testo--forte">
           <span aria-hidden="true">{SPUNTA}</span>
           {testo}
         </span>
         {via && (
           <Link
-            className="al-bottone al-bottone--tenue al-bottone--piccolo"
+            className="al-bottone al-bottone--tenue al-a-destra"
             to={via}
             aria-label={t("object.project.open.aria", { nome })}
-            style={{ minHeight: 44, marginLeft: "auto" }}
           >
             {t("object.project.open")} <span aria-hidden="true">{FRECCIA}</span>
           </Link>
@@ -150,18 +132,14 @@ export function ProgettoDelSetup({
   if (!pianificabile || slug === null) return null
   const q = encodeURIComponent(slug)
   return (
-    <div style={{ ...FONDO, flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+    <div className="al-c-riepilogo__progetto al-c-riepilogo__progetto--colonna">
       <Link
-        className="al-bottone al-bottone--tenue al-bottone--piccolo"
+        className="al-bottone al-bottone--tenue"
         to={`/planner?sel=${q}&piano=${q}&setup=${setup.id}`}
         aria-label={t("object.project.running.aria", { nome, setup: nomeSetup })}
-        style={{ minHeight: 44 }}
       >
         {t("object.project.running")} <span aria-hidden="true">{FRECCIA}</span>
       </Link>
-      <span style={{ fontSize: 12, lineHeight: 1.45, color: "var(--tenue)", textWrap: "pretty" }}>
-        {t("object.project.running.why")}
-      </span>
     </div>
   )
 }

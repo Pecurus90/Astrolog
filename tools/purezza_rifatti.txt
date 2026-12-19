@@ -12,3 +12,6 @@ frontend/src/componenti/RigaElenco.tsx
 frontend/src/componenti/Tema.tsx
 frontend/src/RicevutaScansione.tsx
 frontend/src/Ricerca.tsx
+frontend/src/RiepilogoComune.tsx
+frontend/src/TuttoDellaNotte.tsx
+frontend/src/TuttoDellOggetto.tsx

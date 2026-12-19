@@ -418,8 +418,18 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
   della tavola non ha una misura sua (Issue #73).
 - **Setup, titolo.** Tavola: «Setup» o «Due setup». App: anche «Tre setup»... «Nove setup», poi
   «10 setup». Perche': la tavola non dice il caso; in lettere fino a nove, Marco 9/11.
-- **Setup, link a Progetti e «simulato».** Tavola: ↗ Progetti accanto all'oggetto, «simulato»
-  accanto al titolo. App: assenti. Perche': Progetti non e' ancora portata; niente e' simulato.
+- **Setup, «simulato».** Tavola: «simulato» accanto al titolo. App: assente; niente e' simulato.
+- **↗ Progetti accanto all'oggetto (44.3.2.5, 19/12).** Tavola: un ↗ verso
+  `Progetti.dc.html?oggetto=` sugli oggetti che hanno un progetto. App: lo stesso ↗, sul primo
+  progetto dell'oggetto (`project_id` della notte, `/progetti?p=`), come gli esempi di Cerca.
+- **«e N altri oggetti».** Tavola: «dal catalogo · e 2 altri oggetti» (simulato: la notte disegna
+  solo alcuni oggetti). App: assente; la carta mostra tutti gli oggetti della notte.
+- **Foglio nuovo (44.3.2.5, 19/12).** La finestra e' rifatta dalla tavola v139 coi pezzi standard
+  (`al-finestra--larga`, Pillola, Tessera, Carta); le misure dei frame restano sul foglio vecchio
+  finche' non tocca alla loro pagina.
+- **Telefono, una colonna.** Tavola: le carte impilate a tutta larghezza, ma il foglio v139 non ha
+  regola del telefono per `al-c-riepilogo__centro-1` (12 colonne). App: una colonna sotto
+  `data-formato="telefono"` (`app.css`), come la tavola la mostra.
 - **Frame scelto all'apertura.** Tavola: il sesto misurato (368). App: il primo misurato.
   Perche': il sesto e' una scelta della dimostrazione.
 
@@ -520,7 +530,9 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 - **Dalla notte.** Tavola: gli oggetti della notte non aprono niente (Riepilogo.dc.html 53). App:
   il nome apre la finestra dell'oggetto al posto di quella della notte. Perche': lista fissa di
   Marco, 9/11 (si apre da Archivio, Gli oggetti delle Notti, Ricerca).
-- **↗ Progetti.** Assente: Progetti non e' ancora portata.
+- **«È un progetto in corso» senza la frase sotto.** Tavola: solo il bottone (Riepilogo 42). App
+  (44.3.2.5, 19/12): lo stesso; la riga «Apre il Planner con questo setup…» e' tolta (testi lunghi
+  tolti, Marco 13/12). Il bottone apre il Planner come prima, non Progetti.
 - **Una Luna piena e mezza.** Tavola: «più di 1 Lune piene» da 1,5 a 2 Lune (132). App: «più di
   una Luna piena». Lo stesso giorno da due siti: tavola non lo dice; app «il 18 maggio 2024 · 2
   notti».

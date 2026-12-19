@@ -134,6 +134,7 @@ const DETTAGLIO = {
       constellation: "CVn",
       distance: { value: 23.0, unit: "million_ly" },
       extent_ly: 76000,
+      project_id: null,
     },
   ],
 }
@@ -158,7 +159,7 @@ describe("la finestra della notte", () => {
     // v79: site with the dots and the whole time, one line, all of it in the title
     const periodo = una(testa, ".al-c-riepilogo__periodo")
     expect(una(periodo, ".al-c-riepilogo__periodo-s").textContent).toBe("Cima Ekar")
-    expect(una(periodo, ".al-c-riepilogo__periodo-t").textContent).toBe(" · dalle 23:00 alle 01:30")
+    expect(una(periodo, ".al-fisso").textContent).toBe(" · dalle 23:00 alle 01:30")
     expect(periodo.getAttribute("title")).toBe("Cima Ekar · dalle 23:00 alle 01:30")
     expect(within(testa).getByText("3 h")).toBeTruthy()
     expect(await within(testa).findByText("2,4″")).toBeTruthy()
@@ -201,6 +202,20 @@ describe("la finestra della notte", () => {
     expect(within(ogg).getByText("23 milioni di anni luce")).toBeTruthy()
     // lo spazio sottile delle migliaia: la libreria lo normalizza in uno spazio
     expect(within(ogg).getByText("circa 76 000 anni luce")).toBeTruthy()
+    // no project for M 51: no way to Progetti
+    expect(within(ogg).queryByRole("link", { name: /in Progetti/ })).toBeNull()
+  })
+
+  it("un oggetto con un progetto ha il suo ↗ verso Progetti, sul progetto", async () => {
+    const objects = [{ ...DETTAGLIO.objects[0], project_id: 12 }]
+    const d = await finestra({
+      ...FINESTRA,
+      "/api/v1/nights/7": { stato: 200, corpo: { ...DETTAGLIO, objects } },
+    })
+    const ogg = await within(d).findByRole("region", { name: "Gli oggetti" })
+    const via = within(ogg).getByRole("link", { name: "Apri M 51 in Progetti" })
+    expect(via.getAttribute("href")).toBe("/progetti?p=12")
+    expect(via.getAttribute("title")).toBe("Progetti")
   })
 
   it("gli oggetti si chiamano col nome, non con la chiave, anche a confronto e isolati", async () => {
@@ -502,6 +517,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
         constellation: null,
         distance: { value: 900, unit: "ly" },
         extent_ly: null,
+        project_id: null,
       },
     ]
     const d = await finestra(conDettaglio({ ...DETTAGLIO, objects }))

@@ -1,5 +1,5 @@
 /**
- * La **finestra dell'oggetto** (tavola v76, `componenti/FinestraRiepilogo.dc.html` e
+ * La **finestra dell'oggetto** (tavola v139, `componenti/FinestraRiepilogo.dc.html` e
  * `componenti/Riepilogo.dc.html`, tipo `oggetto`): il riepilogo di una riga dell'Archivio sopra
  * la pagina, coi pezzi della notte. Formatta e basta: tutto da `GET /api/v1/objects/{key}`, una
  * produzione alla volta quando sono piu' d'una.
@@ -8,14 +8,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link } from "react-router"
 
-import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { Avviso } from "./componenti/Avviso"
+import { api } from "./api/client"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { Luna } from "./componenti/Luna"
 import { Pillola } from "./componenti/Pillola"
-import { Scheletro } from "./componenti/Scheletro"
 import type { Formato } from "./componenti/Tema"
 import { costellazione } from "./costellazioni"
 import {
@@ -31,19 +29,18 @@ import {
   t,
 } from "./i18n"
 import { MisureDeiFrame } from "./MisureDeiFrame"
-import { MENTRE_LEGGE_MS } from "./api/rilettura"
-import { type EsitoDelGruppo, type Misure, medianeInTesta } from "./MisureDati"
+import { type EsitoDelGruppo, type Misure } from "./MisureDati"
 import { cielo, luna, segnoDi } from "./NottiDati"
 import {
-  CroceDegliStati,
   FiltriInTesta,
   FinestraRiepilogo,
-  NumeriInTesta,
+  type Gesti,
   inCatalogo,
-  MISURE,
-  RigaDiTesta,
-  SCHELETRO,
+  MisureNelRiepilogo,
   Setups,
+  type Stato,
+  TestaDelRiepilogo,
+  useMisure,
 } from "./RiepilogoComune"
 import { ProgettoDelSetup } from "./ArchivioProgetto"
 import { tipoDi } from "./RigaDellArchivio"
@@ -135,17 +132,12 @@ export function TuttoDellOggetto({
   chiave,
   nome,
   formato,
-  onChiudi,
-  onPrima,
-  onDopo,
   progetti = false,
-}: {
+  ...gesti
+}: Gesti & {
   chiave: string
   nome: string
   formato: Formato
-  onChiudi: () => void
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
   /** Il piede del progetto in fondo ai setup: solo dall'Archivio (tavola v83, Riepilogo 177-182). */
   progetti?: boolean
 }) {
@@ -167,115 +159,78 @@ export function TuttoDellOggetto({
   })
   const dati = quale !== "" ? una : intera
   // Aspetta l'intera: con piu' produzioni le misure sono di una sola, mai di tutte insieme.
-  const mis = useQuery({
-    queryKey: ["objects", "measures", chiave, quale],
-    queryFn: () => misure(chiave, scelta1?.domanda ?? {}),
-    enabled: !!intera.data,
-    refetchInterval: (q) => ((q.state.data?.pending ?? 0) > 0 ? MENTRE_LEGGE_MS : false),
-  })
+  const mis = useMisure(
+    ["objects", "measures", chiave, quale],
+    () => misure(chiave, scelta1?.domanda ?? {}),
+    !!intera.data,
+  )
   const mosaico = !!intera.data?.row.panels
-  const L = MISURE[formato]
-
-  let pronto = false
-  let corpo
-  if (intera.isPending || (dati.isPending && !dati.data)) {
-    corpo = (
-      <Scheletro
-        formato={formato}
-        carte={SCHELETRO}
-        griglia="minmax(0,1fr)"
-        gap={L.gap}
-        testo={t("state.loading")}
-      />
-    )
-  } else if (intera.error instanceof NonTrovato) {
-    corpo = (
-      <Avviso
-        tipo="pagina"
-        formato={formato}
-        segno="?"
-        titolo={t("object.gone")}
-        testo={t("object.gone.text")}
-      />
-    )
-  } else if (dati.isError || !dati.data) {
-    corpo = (
-      <Avviso
-        tipo="pagina"
-        formato={formato}
-        segno="!"
-        titolo={t("state.unreachable")}
-        testo={t("window.failed.text")}
-        azione={t("action.retry")}
-        onAzione={() => void dati.refetch()}
-      />
-    )
-  } else {
-    pronto = true
-    const d = dati.data
-    corpo = (
-      <div className="al-c-riepilogo__centro-1">
-        <Testa
-          d={d}
-          misure={mis.data}
-          formato={formato}
-          lingue={lingue}
-          scelta={indice}
-          mosaico={mosaico}
-          onScegli={setScelta}
-          onChiudi={onChiudi}
-          onPrima={onPrima}
-          onDopo={onDopo}
-        />
-        <Setups
-          setups={d.rigs}
-          formato={formato}
-          piede={
-            progetti
-              ? (s) => (
-                  <ProgettoDelSetup
-                    setup={s}
-                    nome={d.row.name ?? d.row.key}
-                    nomeSetup={s.title}
-                    slug={d.row.slug}
-                    pianificabile={d.plannable}
-                  />
-                )
-              : undefined
-          }
-        />
-        <InCielo f={d.facts} formato={formato} />
-        <div className="al-c-riepilogo__blocco-4">
-          {mis.data && (
-            <MisureDeiFrame
-              key={`${chiave}|${quale}`}
+  const stato: Stato =
+    intera.isPending || (dati.isPending && !dati.data)
+      ? "attesa"
+      : intera.error instanceof NonTrovato
+        ? "assente"
+        : dati.isError || !dati.data
+          ? "errore"
+          : "pronto"
+  return (
+    <FinestraRiepilogo
+      aria={t("object.window", { nome })}
+      formato={formato}
+      stato={stato}
+      assente={{ titolo: t("object.gone"), testo: t("object.gone.text") }}
+      onRiprova={() => void dati.refetch()}
+      onChiudi={gesti.onChiudi}
+    >
+      {() => {
+        const d = dati.data as Dettaglio
+        return (
+          <>
+            <Testa
+              d={d}
               misure={mis.data}
               formato={formato}
-              tipo="oggetto"
-              esiti={esitiDelleNotti(d)}
+              lingue={lingue}
+              scelta={indice}
+              mosaico={mosaico}
+              onScegli={setScelta}
+              gesti={gesti}
             />
-          )}
-          {mis.isError && !mis.data && (
-            <Avviso
+            <Setups
+              setups={d.rigs}
               formato={formato}
-              segno="!"
-              titolo={t("state.unreachable")}
-              azione={t("action.retry")}
-              onAzione={() => void mis.refetch()}
+              piede={
+                progetti
+                  ? (s) => (
+                      <ProgettoDelSetup
+                        setup={s}
+                        nome={d.row.name ?? d.row.key}
+                        nomeSetup={s.title}
+                        slug={d.row.slug}
+                        pianificabile={d.plannable}
+                      />
+                    )
+                  : undefined
+              }
             />
-          )}
-        </div>
-        <div className="al-c-riepilogo__colonna-12">
-          <LeNotti d={d} formato={formato} />
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <FinestraRiepilogo aria={t("object.window", { nome })} formato={formato} onChiudi={onChiudi}>
-      {!pronto && <CroceDegliStati onChiudi={onChiudi} />}
-      {corpo}
+            <InCielo f={d.facts} formato={formato} />
+            <MisureNelRiepilogo formato={formato} misure={mis}>
+              {(m) => (
+                <MisureDeiFrame
+                  key={`${chiave}|${quale}`}
+                  misure={m}
+                  formato={formato}
+                  tipo="oggetto"
+                  esiti={esitiDelleNotti(d)}
+                />
+              )}
+            </MisureNelRiepilogo>
+            <div className="al-c-riepilogo__colonna-12">
+              <LeNotti d={d} formato={formato} />
+            </div>
+          </>
+        )
+      }}
     </FinestraRiepilogo>
   )
 }
@@ -318,9 +273,7 @@ function Testa({
   scelta,
   mosaico,
   onScegli,
-  onChiudi,
-  onPrima,
-  onDopo,
+  gesti,
 }: {
   d: Dettaglio
   misure: Misure | undefined
@@ -329,9 +282,7 @@ function Testa({
   scelta: number
   mosaico: boolean
   onScegli: (i: number) => void
-  onChiudi: () => void
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
+  gesti: Gesti
 }) {
   const r = d.row
   const conOre = !nessunaDurata(r.integration_s, r.untimed)
@@ -350,64 +301,45 @@ function Testa({
   const filtri = r.filters.length ? (
     <FiltriInTesta filtri={r.filters} />
   ) : (
-    <span className="al-c-riepilogo__testo-3">{t("archive.unknown.filters")}</span>
+    <span className="al-testo al-testo--nota al-testo--tenue">{t("archive.unknown.filters")}</span>
   )
   return (
-    <Carta formato={formato} etichetta={t("window.summary")} colonne={7} ritardo={0} gap={16}>
-      <RigaDiTesta
-        siti={d.sites}
-        prima="object.prev"
-        dopo="object.next"
-        onChiudi={onChiudi}
-        onPrima={onPrima}
-        onDopo={onDopo}
-      />
-      <div className="al-c-riepilogo__colonna-1">
-        <span className="al-c-riepilogo__testo-1">{t("object.above")}</span>
-        <span className="al-c-riepilogo__riga-5">
-          <b className="al-c-riepilogo__testo-2">{r.name ?? r.key}</b>
-          {nome && <span className="al-c-riepilogo__testo-3 al-c-riepilogo__nome">{nome}</span>}
-        </span>
-        <span className="al-c-riepilogo__testo-4">{periodo(d)}</span>
-      </div>
-      {lingue && (
-        <div className="al-c-riepilogo__riga-6" role="tablist" aria-label={gruppo}>
-          <span className="al-c-riepilogo__blocco-2">{gruppo}</span>
-          {lingue.map((p, i) => {
-            const sel = i === scelta
-            return (
-              <a
-                key={p.chiave || "tutto"}
-                className="al-c-riepilogo__colonna-2"
-                href="#"
-                role="tab"
-                aria-selected={sel ? "true" : "false"}
-                onClick={gesto(() => onScegli(i))}
-                style={{
-                  background: "transparent",
-                  color: sel ? "var(--testo)" : "var(--tenue)",
-                  boxShadow: sel ? "inset 0 -2px 0 var(--accento)" : "inset 0 -1px 0 var(--linea)",
-                  borderRadius: 0,
-                }}
-              >
-                <b className="al-c-riepilogo__testo-5">{p.titolo}</b>
-                <span className="al-c-riepilogo__testo-6" style={{ color: "var(--tenue)" }}>
-                  {p.sotto}
-                </span>
-              </a>
-            )
-          })}
-        </div>
-      )}
-      <NumeriInTesta
-        formato={formato}
-        grande={grande}
-        sotto={sotto}
-        conOre={conOre}
-        kpi={medianeInTesta(m)}
-        filtri={filtri}
-      />
-    </Carta>
+    <TestaDelRiepilogo
+      formato={formato}
+      gesti={gesti}
+      siti={d.sites}
+      frecce={["object.prev", "object.next"]}
+      titolo={{ sopra: t("object.above"), titolo: r.name ?? r.key, nome, periodo: periodo(d) }}
+      numeri={{ grande, sotto, conOre, filtri }}
+      misure={m}
+      schede={
+        lingue && (
+          <div className="al-c-riepilogo__riga-6" role="tablist" aria-label={gruppo}>
+            <span className="al-c-riepilogo__blocco-2 al-testo al-testo--piccolo al-testo--tenue">
+              {gruppo}
+            </span>
+            {lingue.map((p, i) => {
+              const sel = i === scelta
+              return (
+                <a
+                  key={p.chiave || "tutto"}
+                  className="al-c-riepilogo__colonna-2 al-cliccabile"
+                  href="#"
+                  role="tab"
+                  aria-selected={sel ? "true" : "false"}
+                  onClick={gesto(() => onScegli(i))}
+                >
+                  <b className="al-interruttore__nome">{p.titolo}</b>
+                  <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
+                    {p.sotto}
+                  </span>
+                </a>
+              )
+            })}
+          </div>
+        )
+      }
+    />
   )
 }
 
@@ -455,22 +387,17 @@ function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
         },
       ]
   return (
-    <Carta formato={formato} etichetta={t("object.sky")} colonne={12} ritardo={60} gap={14}>
-      <span className="al-c-riepilogo__riga-10">
-        <span className="al-c-riepilogo__testo-14">{t("object.sky")}</span>
-        <span className="al-c-riepilogo__testo-8">{t("window.objects.sub")}</span>
+    <Carta formato={formato} etichetta={t("object.sky")} colonne={12} ritardo={60} gap="var(--s-5)">
+      <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("object.sky")}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("window.objects.sub")}</span>
       </span>
       <div className="al-c-riepilogo__griglia-2">
         {tessere.map((x) => (
-          <span key={x.l} className="al-c-riepilogo__colonna-9">
-            <span className="al-c-riepilogo__testo-12">{x.l}</span>
-            <span
-              className="al-c-riepilogo__testo-15"
-              style={{ fontSize: formato === "telefono" ? "18px" : "24px" }}
-            >
-              {x.v}
-            </span>
-            <span className="al-c-riepilogo__testo-16">{x.s}</span>
+          <span key={x.l} className="al-tessera al-tessera--fissa">
+            <span className="al-tessera__nome">{x.l}</span>
+            <span className="al-tessera__valore">{x.v}</span>
+            <span className="al-tessera__sotto">{x.s}</span>
           </span>
         ))}
       </div>
@@ -481,10 +408,16 @@ function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
 // the object's nights card: each night with its sky outcome, frames and hours
 function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
   return (
-    <Carta formato={formato} etichetta={t("object.nights")} colonne={12} ritardo={300} gap={4}>
+    <Carta
+      formato={formato}
+      etichetta={t("object.nights")}
+      colonne={12}
+      ritardo={300}
+      gap="var(--s-2)"
+    >
       <span className="al-c-riepilogo__riga-12">
-        <span className="al-c-riepilogo__testo-14">{t("object.nights")}</span>
-        <span className="al-c-riepilogo__testo-8">
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("object.nights")}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">
           {t("object.nights.sub", { nome: d.row.name ?? d.row.key })}
         </span>
       </span>
@@ -495,38 +428,38 @@ function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
         return (
           <Link
             key={n.id}
-            className="al-c-riepilogo__centro-2"
+            className="al-c-riepilogo__centro-2 al-separato al-separato--riga al-testo al-testo--testo"
             to={`/notti?notte=${n.id}`}
             aria-label={t("object.night.open", { data })}
           >
-            <span className="al-c-riepilogo__colonna-13">
-              <b className="al-c-riepilogo__testo-20">{data}</b>
-              <span className="al-c-riepilogo__testo-8">{n.site}</span>
+            <span className="al-colonna">
+              <b className="al-testo al-testo--testo al-testo--forte">{data}</b>
+              <span className="al-testo al-testo--nota al-testo--tenue">{n.site}</span>
             </span>
-            <span className="al-c-riepilogo__testo-21">
-              {oreOSenzaDurata(integration_s, untimed)}
-            </span>
-            <span className="al-c-riepilogo__testo-22 al-c-riepilogo__solo-desk">
+            <span className="al-comune__testo-36">{oreOSenzaDurata(integration_s, untimed)}</span>
+            <span className="al-ric__imp-quando al-c-riepilogo__solo-desk">
               {t("unit.frames", { n: numero(frames) })}
             </span>
-            <span className="al-c-riepilogo__blocco-5 al-c-riepilogo__solo-desk">
+            <span className="al-c-riepilogo__blocco-5 al-testo al-testo--piccolo al-testo--tenue al-c-riepilogo__solo-desk">
               {l && (
                 <>
-                  <Luna percento={l.pct} lato={l.lato} misura={20} />
+                  <Luna percento={l.pct} lato={l.lato} misura={24} />
                   {`${numero(l.pct)}%`}
                 </>
               )}
             </span>
-            <span className="al-c-riepilogo__colonna-14">
+            <span className="al-colonna al-colonna--a-sinistra al-spazio-1">
               <Pillola
                 esito={c.esito === -1 ? "mancante" : c.esito}
                 testo={c.pillola}
                 segno={segnoDi(c.esito)}
                 dimensione="minima"
               />
-              <span className="al-c-riepilogo__testo-23 al-c-riepilogo__solo-desk">{c.corto}</span>
+              <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila al-c-riepilogo__solo-desk">
+                {c.corto}
+              </span>
             </span>
-            <span className="al-c-riepilogo__blocco-6" aria-hidden="true">
+            <span className="al-c-riepilogo__blocco-6 al-testo al-testo--medio" aria-hidden="true">
               {"\u2197"}
             </span>
           </Link>

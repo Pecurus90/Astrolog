@@ -6427,7 +6427,6 @@ jscpd	backend/astrolog/api/objects.py | backend/astrolog/api/objects.py	python
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	frontend/src/ModuloDelPezzo.tsx | frontend/src/ModuloDelPezzo.tsx	tsx
-jscpd	frontend/src/TuttoDellOggetto.tsx | frontend/src/TuttoDellaNotte.tsx	tsx
 jscpd	frontend/src/componenti/Avviso.tsx | frontend/src/componenti/Avviso.tsx	tsx
 jscpd	tools/test_guard.py | tools/test_guard.py	python
 jscpd	tools/test_guard.py | tools/test_guard.py	python
@@ -6450,7 +6449,6 @@ knip	frontend/src/PlannerInquadraComandi.tsx	exports SOPRA_ACCESSO
 knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
 knip	frontend/src/PlannerInquadraSetup.tsx	exports FATTORI
 knip	frontend/src/PlannerInquadraSetup.tsx	exports Riquadro
-knip	frontend/src/RiepilogoComune.tsx	exports Tondo
 knip	frontend/src/Riga.tsx	files src/Riga.tsx
 knip	frontend/src/SelezioneDati.ts	types Grafico
 knip	frontend/src/SelezioneDati.ts	types StatoFrame
@@ -6681,10 +6679,7 @@ limiti	frontend/src/preferenze.ts	complexity Arrow function has a complexity of 
 limiti	frontend/src/vociDellaScheda.ts	complexity Function 'vociDellaScheda' has a complexity of N
 metodo	.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js	1000 righe
 metodo	CLAUDE.md | tools/commenti.py	2 righe
-regole	frontend/src/stili/app.css	:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a = frontend/src/stili/app.css :where(.app-telaio) a
-regole	frontend/src/stili/app.css	:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
-regole	frontend/src/stili/app.css	:where(.app-telaio) a = frontend/src/stili/app.css :where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a
-regole	frontend/src/stili/app.css	:where(.app-telaio) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
+regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
 regole	frontend/src/stili/app.css	[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce = frontend/src/stili/vecchio/consegna.css .al-c-telaio__riga-13
 stile	frontend/src/Anno.tsx	VUOTO_TELEFONO
 stile	frontend/src/Anno.tsx	pallinoDellaRiga(r)
@@ -6699,14 +6694,8 @@ stile	frontend/src/ArchivioAnteprime.tsx	{ gridTemplateColumns: `repeat(${colonn
 stile	frontend/src/ArchivioProgetto.tsx	TAGLIO
 stile	frontend/src/ArchivioProgetto.tsx	stile
 stile	frontend/src/ArchivioProgetto.tsx	stile
-stile	frontend/src/ArchivioProgetto.tsx	{ ...FONDO, flexDirection: "column", alignItems: "flex-start", gap: 6 }
-stile	frontend/src/ArchivioProgetto.tsx	{ ...FONDO, flexWrap: "wrap", alignItems: "center" }
 stile	frontend/src/ArchivioProgetto.tsx	{ ...TAGLIO, fontWeight: 500, color: "var(--tenue)" }
 stile	frontend/src/ArchivioProgetto.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/ArchivioProgetto.tsx	{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, }
-stile	frontend/src/ArchivioProgetto.tsx	{ fontSize: 12, lineHeight: 1.45, color: "var(--tenue)", textWrap: "pretty" }
-stile	frontend/src/ArchivioProgetto.tsx	{ minHeight: 44 }
-stile	frontend/src/ArchivioProgetto.tsx	{ minHeight: 44, marginLeft: "auto" }
 stile	frontend/src/ArchivioRighe.tsx	{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }
 stile	frontend/src/Attrezzatura.tsx	{ background: aggiungo ? "var(--scelta)" : "var(--carta)", color: aggiungo ? "var(--scelta-testo)" : "var(--testo)", boxShadow: `inset 0 0 0 1.5px ${aggiungo ? "transparent" : "var(--linea)"}`, }
 stile	frontend/src/Attrezzatura.tsx	{ borderRadius: m.angolo }
@@ -7073,13 +7062,6 @@ stile	frontend/src/ProgettiScheda.tsx	{ minHeight: m.bh }
 stile	frontend/src/ProgettiScheda.tsx	{ position: "absolute", right: 0, top: tel ? "auto" : "calc(100% + 6px)", bottom: tel ? "calc(100% + 6px)" : "auto", zIndex: 6, minWidth: "220px", display: "flex", flexDirection: "column", padding: "6px", borderRadius: "20px", background: "var(--carta)", boxShadow: "0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--linea)", }
 stile	frontend/src/ProgettiScheda.tsx	{ position: "relative", display: "flex", gap: "8px", alignItems: "center", flexWrap: tel ? undefined : "wrap", }
 stile	frontend/src/ProgettiScheda.tsx	{ width: `${pct}%` }
-stile	frontend/src/RiepilogoComune.tsx	{ alignItems: "center" }
-stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }
-stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", gap: 10, alignItems: "flex-start", minWidth: 0 }
-stile	frontend/src/RiepilogoComune.tsx	{ flex: "none", width: 32, height: 32, borderRadius: "50%", background: "var(--carta-2)", display: "grid", placeItems: "center", color: "var(--tenue)", }
-stile	frontend/src/RiepilogoComune.tsx	{ marginLeft: "auto" }
-stile	frontend/src/RiepilogoComune.tsx	{ textWrap: "pretty" }
-stile	frontend/src/RiepilogoComune.tsx	{ width: 44, height: 44, marginLeft: "auto", flex: "none" }
 stile	frontend/src/Selezione.tsx	{ borderRadius: "50%", width: 44, flex: "none" }
 stile	frontend/src/Selezione.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
 stile	frontend/src/Selezione.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
@@ -7137,11 +7119,6 @@ stile	frontend/src/TrenoOttico.tsx	{ minWidth: 0, overflow: "hidden", textOverfl
 stile	frontend/src/TrenoOttico.tsx	{ padding: telefono ? "10px 6px" : "18px 16px" }
 stile	frontend/src/TrenoOttico.tsx	{ position: "relative", height: 30 }
 stile	frontend/src/TrenoOttico.tsx	{ width: 22, height: 22, flex: "none", borderRadius: "50%", boxShadow: "inset 0 0 0 1.5px currentColor", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700, }
-stile	frontend/src/TuttoDellOggetto.tsx	{ background: "transparent", color: sel ? "var(--testo)" : "var(--tenue)", boxShadow: sel ? "inset 0 -2px 0 var(--accento)" : "inset 0 -1px 0 var(--linea)", borderRadius: 0, }
-stile	frontend/src/TuttoDellOggetto.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/TuttoDellOggetto.tsx	{ fontSize: formato === "telefono" ? "18px" : "24px" }
-stile	frontend/src/TuttoDellaNotte.tsx	{ display: "contents" }
-stile	frontend/src/TuttoDellaNotte.tsx	{ display: "flex", alignItems: "center", gap: 8, flex: "none" }
 stile	frontend/src/WizardChiusura.tsx	r.attenzione ? AVVISO : s.stile
 stile	frontend/src/WizardChiusura.tsx	{ gridColumn: m.valore, color: r.dato ? "var(--testo)" : "var(--tenue)" }
 stile	frontend/src/WizardChiusura.tsx	{ gridTemplateColumns: m.chiusura }

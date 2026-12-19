@@ -15,8 +15,15 @@ describe("la finestra del Riepilogo", () => {
     "sul %s il contenuto sta sotto la radice col formato",
     (f) => {
       const { container } = render(
-        <FinestraRiepilogo aria="prova" formato={f} onChiudi={() => undefined}>
-          <span className="dentro" />
+        <FinestraRiepilogo
+          aria="prova"
+          formato={f}
+          stato="pronto"
+          assente={{ titolo: "", testo: "" }}
+          onRiprova={() => undefined}
+          onChiudi={() => undefined}
+        >
+          {() => <span className="dentro" />}
         </FinestraRiepilogo>,
       )
       const radice = container.querySelector(`.al-c-riepilogo__blocco-1[data-formato="${f}"]`)

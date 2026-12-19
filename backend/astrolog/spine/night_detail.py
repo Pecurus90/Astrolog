@@ -32,11 +32,12 @@ GROUP BY f.rig_id
 {counts.ORDER_BY_TIME}, f.rig_id
 """  # noqa: S608 - constant fragments of the spine
 
-# A night's objects with their catalog facts and frame counts, most integration first.
+# A night's objects with their catalog facts, frame counts and first project, most time first.
 _OBJECTS = f"""
 SELECT o.id, o.catalog_slug, {obj.NAME_COLUMNS}, e.common_name, e.type_code, e.constellation,
        e.distance_ly,
-       e.extent_ly, {counts.AGGREGATE}
+       e.extent_ly, {counts.AGGREGATE},
+       (SELECT MIN(p.id) FROM projects p WHERE p.catalog_slug = o.catalog_slug) AS project_id
 FROM frames f JOIN objects o ON o.id = f.object_id
 LEFT JOIN catalog_entries e ON e.slug = o.catalog_slug
 WHERE f.night_id = ? AND {counts.COUNTED}
@@ -83,7 +84,7 @@ def rigs_with(conn: sqlite3.Connection, taken: Iterable[sqlite3.Row]) -> list[di
 
 
 def _facts(r: sqlite3.Row) -> dict[str, Any]:
-    """An object's facts for the night: key, common name, type, constellation, distance, extent."""
+    """Object's facts for the night: key, name, type, constellation, distance, extent, project."""
     return {
         "key": obj.stable_key(r),
         "common_name": r["common_name"],
@@ -91,6 +92,7 @@ def _facts(r: sqlite3.Row) -> dict[str, Any]:
         "constellation": r["constellation"],
         "distance": distance(r["distance_ly"]),
         "extent_ly": r["extent_ly"],
+        "project_id": r["project_id"],
     }
 
 

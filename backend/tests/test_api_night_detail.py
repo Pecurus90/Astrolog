@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from astrolog.api.app import create_app
 from astrolog.catalog.load import beside_the_moon, extent_ly, parsecs
 from conftest import LATER
+from night_bench import progetto
 from test_night_measures import _World
 
 
@@ -128,6 +129,7 @@ def test_an_object_in_the_catalog_says_what_it_is_and_how_big(conn, db_path, wor
             "distance": {"value": 2400.0, "unit": "ly"},
             # 2400 ly x 60' x pi / 10800: 41.9, two figures
             "extent_ly": 42.0,
+            "project_id": None,
         }
     ]
 
@@ -152,4 +154,18 @@ def test_an_object_outside_the_catalog_has_no_facts(conn, db_path, world) -> Non
         "constellation": None,
         "distance": None,
         "extent_ly": None,
+        "project_id": None,
     }
+
+
+def test_an_object_with_projects_names_its_first_for_projects(conn, db_path, world) -> None:
+    veil = world.object("NGC 6992")
+    world.frame(obj=veil)
+    world.frame(obj=world.object("M 31"))
+    _catalog(conn, veil, distance_ly=2400.0, size_arcmin=60.0)
+    first = progetto(conn, "a|b|400", (314.0, 31.0), slug="ngc-6992")
+    progetto(conn, "c|d|200", (314.0, 31.0), slug="ngc-6992")
+    progetto(conn, "a|b|400", (10.0, 41.0))  # this night's M 31 is outside the catalog
+    conn.commit()
+    facts = {o["key"]: o["project_id"] for o in _get(db_path, world.night).json()["objects"]}
+    assert facts == {"ngc-6992": first, "M 31": None}

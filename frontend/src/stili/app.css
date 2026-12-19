@@ -151,18 +151,17 @@ body {
   line-height: normal;
 }
 
-/* The board's head resets links; zero specificity, so every al- class still wins. */
-:where(.app-telaio) a {
+/* Every board's head resets links; no head per page here, so frame, pages and window carry it;
+   zero specificity, so every al- class still wins (`al-c-filtri__riga-3` is underlined). */
+:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a {
   color: inherit;
   text-decoration: none;
 }
 
-/* Every board's head resets links (`a{color:inherit;text-decoration:none}`); the app has no
-   head per page, so the frame carries it, and the window that lies over it; zero specificity,
-   or it would beat the sheet's classes (`al-c-filtri__riga-3` is underlined). */
-:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a {
-  color: inherit;
-  text-decoration: none;
+/* Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone):
+   one column, as the board shows it. */
+[data-formato^="telefono"] .al-c-riepilogo__centro-1 {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and

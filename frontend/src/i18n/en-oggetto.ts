@@ -40,6 +40,4 @@ export const enOggetto = {
   "object.project.open.aria": "Open the finished project of {nome} in Projects",
   "object.project.running": "It is a project in progress",
   "object.project.running.aria": "{nome} with {setup} is a project in progress: open the Planner",
-  "object.project.running.why":
-    "Opens the Planner with this setup, the framing and the hours done: you write the goal there. While the project is in progress, these frames leave the Archive.",
 }

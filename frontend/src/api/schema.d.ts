@@ -6366,7 +6366,7 @@ export interface components {
              * Objects
              * @description In the order of the night's objects.
              */
-            objects: components["schemas"]["ObjectFacts"][];
+            objects: components["schemas"]["NightObjectFacts"][];
         };
         /**
          * NightList
@@ -6526,6 +6526,40 @@ export interface components {
              * @description Its hours as a share of the night's longest object, 0-100; at least 2 when it has any time, so a bar never vanishes; 0 without time.
              */
             bar_pct: number;
+        };
+        /**
+         * NightObjectFacts
+         * @description An object of the night with what the catalog says and its project, if it has one.
+         */
+        NightObjectFacts: {
+            /**
+             * Key
+             * @description The stable key, the same as the night's objects.
+             */
+            key: string;
+            /**
+             * Common Name
+             * @description The catalog's common name, as the search's.
+             */
+            common_name: string | null;
+            /** Type Code */
+            type_code: string | null;
+            /**
+             * Constellation
+             * @description Three-letter IAU code.
+             */
+            constellation: string | null;
+            distance: components["schemas"]["Distance"] | null;
+            /**
+             * Extent Ly
+             * @description How big it really is, two figures: distance times its larger size.
+             */
+            extent_ly: number | null;
+            /**
+             * Project Id
+             * @description The object's first project, for the link to Progetti (Riepilogo v139); null: none.
+             */
+            project_id: number | null;
         };
         /**
          * NightOut
@@ -7087,35 +7121,6 @@ export interface components {
              * @default false
              */
             online: boolean;
-        };
-        /**
-         * ObjectFacts
-         * @description What the catalog says of an object of the night; all null outside the catalog.
-         */
-        ObjectFacts: {
-            /**
-             * Key
-             * @description The stable key, the same as the night's objects.
-             */
-            key: string;
-            /**
-             * Common Name
-             * @description The catalog's common name, as the search's.
-             */
-            common_name: string | null;
-            /** Type Code */
-            type_code: string | null;
-            /**
-             * Constellation
-             * @description Three-letter IAU code.
-             */
-            constellation: string | null;
-            distance: components["schemas"]["Distance"] | null;
-            /**
-             * Extent Ly
-             * @description How big it really is, two figures: distance times its larger size.
-             */
-            extent_ly: number | null;
         };
         /**
          * ObjectMeasures

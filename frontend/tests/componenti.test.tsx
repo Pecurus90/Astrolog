@@ -422,7 +422,9 @@ describe("the two sheets", () => {
   it("app.css resets the frame's links without beating any al- class, and loads last", () => {
     // the board's head rule `a{color:inherit}` weighs one element: `:where` keeps it there
     const app = readFileSync(resolve(radice, "src", "stili", "app.css"), "utf-8")
-    expect(app).toContain(":where(.app-telaio) a {\n  color: inherit;\n  text-decoration: none;\n}")
+    expect(app).toContain(
+      ":where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a {\n  color: inherit;\n  text-decoration: none;\n}",
+    )
     const main = readFileSync(resolve(radice, "src", "main.tsx"), "utf-8")
     const fogli = [...main.matchAll(/import "(\.\/stili\/[^"]+)"/g)].map((m) => m[1])
     expect(fogli.at(-1)).toBe("./stili/app.css")

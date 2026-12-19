@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { type Chiave, t } from "../i18n"
 import { PAROLA, SEGNO } from "./esito"
 import { useTema } from "./Tema"
@@ -104,6 +106,8 @@ export function Pillola({
   acapo = false,
   allinea,
   classe,
+  children,
+  titolo,
 }: {
   esito?: Esito
   /** The word; without it, the outcome's word from the dictionary. */
@@ -117,6 +121,10 @@ export function Pillola({
   allinea?: string
   /** A class of the place, from the page's own section of the sheet. */
   classe?: string
+  /** What the pill holds instead of sign and word: a filter of the summary (v139). */
+  children?: ReactNode
+  /** The whole text on hover, for a pill cut with dots. */
+  titolo?: string
 }) {
   const { modo, accento } = useTema()
   const veste = VESTI[TONI[esito]]
@@ -139,13 +147,14 @@ export function Pillola({
   return (
     <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
       <span
+        title={titolo}
         className={`${veste.pillola}${DIMENSIONI[dimensione]}${acapo ? " al-pillola--acapo" : ""}${fondo === "carta" ? " al-pillola--su-carta" : ""}${piu}`}
         style={{
           alignSelf: allinea,
           textAlign: acapo && allinea === "flex-end" ? "right" : undefined,
         }}
       >
-        {scritto ? `${scritto} ${parola}` : parola}
+        {children ?? (scritto ? `${scritto} ${parola}` : parola)}
       </span>
     </div>
   )

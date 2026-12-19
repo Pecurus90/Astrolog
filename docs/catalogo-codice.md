@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 178, tipi 404, regole 7097).
+Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 178, tipi 407, regole 7097).
 
 ## backend/astrolog/__main__.py
 
@@ -248,6 +248,7 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 
 - `Distance` classe: An object's distance from the catalog, rounded for reading, in light years or millions.
 - `NightDetail` classe: Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
+- `NightObjectFacts` classe: An object of the night with what the catalog says and its project, if it has one.
 - `NightRig` classe: A setup that took the night: as the Gear page names it, with that night's frames.
 - `ObjectFacts` classe: What the catalog says of an object of the night; all null outside the catalog.
 
@@ -4331,9 +4332,9 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 - `MILLION` costante: from here a distance reads in millions
 - `WHOLE_MILLIONS` costante: from here without the decimal
 - `_HOURS` costante: The last end is a start plus its exposure; one without exposure ends where it starts.
-- `_OBJECTS` costante: A night's objects with their catalog facts and frame counts, most integration first.
+- `_OBJECTS` costante: A night's objects with their catalog facts, frame counts and first project, most time first.
 - `_RIGS` costante: A night's frame counts per rig, most integration first.
-- `_facts` funzione: An object's facts for the night: key, common name, type, constellation, distance, extent.
+- `_facts` funzione: Object's facts for the night: key, name, type, constellation, distance, extent, project.
 - `_rigs` funzione: The night's rigs with the frames and hours each took.
 - `detail` funzione: None: no such night. `night` is left to the caller, who reads it as the list does.
 - `distance` funzione: Light years whole, or millions with a decimal up to ten million.
@@ -6024,7 +6025,6 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 
 ## frontend/src/ArchivioProgetto.tsx
 
-- `FONDO` costante: Riepilogo.dc.html 41-42: una riga in fondo al setup, col filetto sopra.
 - `FRECCIA` costante: glifo-ok: segno della tavola
 - `Fine` tipo: A finished project: closed with Segna come finito, or a Finito of the first reading.
 - `FineDellaRiga` tipo: A row's finished label: the latest finished production and how many are finished.
@@ -7306,23 +7306,29 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 ## frontend/src/RiepilogoComune.tsx
 
 - `CORTE` costante: Chiusa, la carta mostra solo questi (tavola v56.5, `CORTE`).
-- `Croce` componente: round close button of a summary window
-- `CroceDegliStati` componente: La x sopra caricamento, errore e non trovato: la finestra si chiude anche senza dati.
-- `FiltriInTesta` componente: I filtri della testa: tondo del colore, nome, frame.
-- `FinestraRiepilogo` componente: Larga 1180 sul desktop, pagina intera sul telefono; si chiude con x, Esc o fuori.
-- `MISURE` costante: v77: sizes live in the sheet under data-formato; only the Scheletro gap stays here
-- `NumeriInTesta` componente: I numeri della testa: ore (o frame), mediane, cielo della notte se c'e', filtri. Il telefono li mette in griglia, il desktop in riga.
+- `Croce` componente: close button of a summary window
+- `Fatti` tipo: What the catalog says of an object: the night's or its own window's, as the API sends them.
+- `FiltriInTesta` componente: I filtri della testa, una pillola ciascuno: pallino del colore, nome, frame.
+- `FinestraRiepilogo` componente: Larga sul desktop, pagina intera sul telefono; si chiude con x, Esc o fuori. Senza dati: scheletro, "non trovato" o errore con Riprova, sotto la x (tavola v139, `stati`).
+- `Freccia` componente: round previous/next arrow button of a summary window, disabled without a handler
+- `Gesti` tipo: Prima, dopo e chiudi di una finestra di riepilogo; senza prima o dopo la freccia e' spenta.
+- `MISURE` costante: Riepilogo.dc.html:84 the Scheletro gap per format, steps of the sheet
+- `MisureNelRiepilogo` componente: Le misure dei frame nel riepilogo; un errore dice di riprovare. Restano sul foglio vecchio finche' non tocca alla loro pagina (44.3.2.5).
+- `NumeriInTesta` componente: head numbers: hours or frames, medians, the night sky if any, filters; grid on the phone
 - `PEZZI` costante: L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
 - `Parte` tipo: The kind of a setup's extra piece: reducer, wheel, spacer, mount, focuser, guide, software.
-- `RigaDiTesta` componente: La riga in cima: le frecce a sinistra, le pillole dei siti e la x a destra.
 - `RigaSetup` tipo: One row of the setup card: key for the folded view, label, value, piece icon.
-- `SCHELETRO` costante: loading skeleton of a summary window (night or object)
+- `SCHELETRO` costante: Riepilogo.dc.html:83 loading skeleton of a summary window, the sizes of the real cards
 - `SETUP_IN_LETTERE` costante: Spelled out up to nine, like the board's "Due setup".
 - `Setup` tipo: A setup that took the night or the object, named as Gear names it, with its frames and parts.
 - `Setups` componente: `piede`: una riga in fondo a ogni setup, solo dove la finestra la vuole (l'oggetto aperto dall'Archivio, v83).
-- `Tondo` componente: round previous/next arrow button of a summary window, disabled without a handler
+- `Stato` tipo: Where a summary's data stands: still coming, gone, failed, or here.
+- `TestaDelRiepilogo` componente: La carta di testa: frecce, siti e x; sopra, titolo e periodo; le schede se ci sono; i numeri.
+- `TitoloDelRiepilogo` componente: over the title, the big title with its name beside, the period: site cut, time whole (v79)
+- `UnSetup` componente: one setup's tile: name and use, its pieces (four while folded), the toggle, the foot
 - `inCatalogo` funzione: Il catalogo sa dire qualcosa dell'oggetto: per la notte e per l'oggetto, una regola.
 - `righe` funzione: a setup's rows in train order: optics, parts, camera, then field of view and scale
+- `useMisure` funzione: Le misure dei frame di una notte o di un oggetto, rilette finche' se ne misurano.
 
 ## frontend/src/Riga.tsx
 
@@ -8626,9 +8632,8 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 - `.app-pagina` regola: A ported page (`componenti/Pagina`) lays its cards straight in the frame's column.
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
 - `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
-- `:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a` regola: Every board's head resets links (`a{color:inherit;text-decoration:none}`); the app has no head per page, so the frame carries it, and the window that lies over it; zero specificity, or it would beat the sheet's classes (`al-c-filtri__riga-3` is underlined).
 - `:where(.app-telaio)` regola: The board's head keeps the browser's line height, not the old sheet's body 1.45.
-- `:where(.app-telaio) a` regola: The board's head resets links; zero specificity, so every al- class still wins.
+- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a` regola: Every board's head resets links; no head per page here, so frame, pages and window carry it; zero specificity, so every al- class still wins (`al-c-filtri__riga-3` is underlined).
 - `:where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder` regola: Five boards' heads grey a field's example text to the text colour at half; only pages whose board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey.
 - `:where([data-modo], .app-telaio)` regola: Ported code gets the browser's line height back from the old sheet's 1.45.
 - `:where([data-modo], .app-telaio), :where([data-modo], .app-telaio) *, :where([data-modo], .app-telaio) *::before, :where([data-modo], .app-telaio) *::after` regola: The boards have no box-sizing reset and the browser's line height; the old sheet sets both for the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back.
@@ -8644,6 +8649,7 @@ Voci: 13957 (funzioni 3039, componenti 413, costanti 2041, classi 785, metodi 17
 - `[data-formato="telefono"] .app-luna-ore` regola: On the phone the Moon hours shrink to 9 px with no tracking.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
+- `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it.
 - `[data-modo="chiaro"] .app-orizzonte__sagoma, [data-modo="chiaro"] :scope .app-orizzonte__sagoma` regola: The horizon's shape, lighter in light mode.
 - `[data-modo="chiaro"] .app-orizzonte__segno-sagoma, [data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, light mode.
 - `[data-modo] :scope :is(.as-pagina, .app-vecchio), [data-modo] :is(.as-pagina, .app-vecchio)` regola: Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values; data-modo above the scope's root or inside it (a bare selector looks only inside).

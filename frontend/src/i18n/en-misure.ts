@@ -38,6 +38,8 @@ export const enMisure = {
   "window.objects.title": "The objects",
   "window.objects.sub": "from the catalog",
   "window.objects.outside": "not in the catalog",
+  "window.objects.project": "Open {nome} in Projects",
+  "window.objects.project.title": "Projects",
   "window.fact.type": "type",
   "window.fact.constellation": "constellation",
   "window.fact.distance": "distance",
