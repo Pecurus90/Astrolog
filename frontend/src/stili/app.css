@@ -60,6 +60,12 @@ body {
   margin: 0 var(--s-5) var(--s-4);
 }
 
+/* Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone):
+   one column, as the board shows it; out of the old scope, the window is on the new sheet. */
+[data-formato^="telefono"] .al-c-riepilogo__centro-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
 @scope (.foglio-vecchio) to (.foglio-nuovo) {
 /* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
@@ -151,17 +157,11 @@ body {
   line-height: normal;
 }
 
-/* Every board's head resets links; no head per page here, so frame, pages and window carry it;
-   zero specificity, so every al- class still wins (`al-c-filtri__riga-3` is underlined). */
-:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a {
+/* Board heads reset links; here frame, pages and window do (the window's measures are an old
+   root under it: `:scope`); zero specificity, so every al- class still wins. */
+:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a {
   color: inherit;
   text-decoration: none;
-}
-
-/* Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone):
-   one column, as the board shows it. */
-[data-formato^="telefono"] .al-c-riepilogo__centro-1 {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and

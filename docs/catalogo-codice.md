@@ -8633,7 +8633,7 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
 - `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
 - `:where(.app-telaio)` regola: The board's head keeps the browser's line height, not the old sheet's body 1.45.
-- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a` regola: Every board's head resets links; no head per page here, so frame, pages and window carry it; zero specificity, so every al- class still wins (`al-c-filtri__riga-3` is underlined).
+- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a` regola: Board heads reset links; here frame, pages and window do (the window's measures are an old root under it: `:scope`); zero specificity, so every al- class still wins.
 - `:where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder` regola: Five boards' heads grey a field's example text to the text colour at half; only pages whose board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey.
 - `:where([data-modo], .app-telaio)` regola: Ported code gets the browser's line height back from the old sheet's 1.45.
 - `:where([data-modo], .app-telaio), :where([data-modo], .app-telaio) *, :where([data-modo], .app-telaio) *::before, :where([data-modo], .app-telaio) *::after` regola: The boards have no box-sizing reset and the browser's line height; the old sheet sets both for the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back.
@@ -8649,7 +8649,7 @@ Voci: 13963 (funzioni 3040, componenti 415, costanti 2040, classi 786, metodi 17
 - `[data-formato="telefono"] .app-luna-ore` regola: On the phone the Moon hours shrink to 9 px with no tracking.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
-- `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it.
+- `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it; out of the old scope, the window is on the new sheet.
 - `[data-modo="chiaro"] .app-orizzonte__sagoma, [data-modo="chiaro"] :scope .app-orizzonte__sagoma` regola: The horizon's shape, lighter in light mode.
 - `[data-modo="chiaro"] .app-orizzonte__segno-sagoma, [data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, light mode.
 - `[data-modo] :scope :is(.as-pagina, .app-vecchio), [data-modo] :is(.as-pagina, .app-vecchio)` regola: Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values; data-modo above the scope's root or inside it (a bare selector looks only inside).

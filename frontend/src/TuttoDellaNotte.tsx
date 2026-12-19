@@ -125,7 +125,7 @@ function Testa({
 }) {
   const n = d.night
   const conOre = !nessunaDurata(n.integration_s, n.untimed)
-  const quando = ` \u00b7 ${
+  const quando = `\u00a0\u00b7 ${
     d.first_start && d.last_end
       ? t("unit.span", { da: oraDelSito(d.first_start), a: oraDelSito(d.last_end) })
       : t("window.span.untimed")

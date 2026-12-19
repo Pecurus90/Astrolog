@@ -6679,7 +6679,7 @@ limiti	frontend/src/preferenze.ts	complexity Arrow function has a complexity of 
 limiti	frontend/src/vociDellaScheda.ts	complexity Function 'vociDellaScheda' has a complexity of N
 metodo	.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js	1000 righe
 metodo	CLAUDE.md | tools/commenti.py	2 righe
-regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
+regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
 regole	frontend/src/stili/app.css	[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce = frontend/src/stili/vecchio/consegna.css .al-c-telaio__riga-13
 stile	frontend/src/Anno.tsx	VUOTO_TELEFONO
 stile	frontend/src/Anno.tsx	pallinoDellaRiga(r)

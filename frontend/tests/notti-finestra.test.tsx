@@ -159,8 +159,9 @@ describe("la finestra della notte", () => {
     // v79: site with the dots and the whole time, one line, all of it in the title
     const periodo = una(testa, ".al-c-riepilogo__periodo")
     expect(una(periodo, ".al-c-riepilogo__periodo-s").textContent).toBe("Cima Ekar")
-    expect(una(periodo, ".al-fisso").textContent).toBe(" · dalle 23:00 alle 01:30")
-    expect(periodo.getAttribute("title")).toBe("Cima Ekar · dalle 23:00 alle 01:30")
+    // a no-break space: the period is a flex row and a plain leading space would go
+    expect(una(periodo, ".al-fisso").textContent).toBe("\u00a0· dalle 23:00 alle 01:30")
+    expect(periodo.getAttribute("title")).toBe("Cima Ekar\u00a0· dalle 23:00 alle 01:30")
     expect(within(testa).getByText("3 h")).toBeTruthy()
     expect(await within(testa).findByText("2,4″")).toBeTruthy()
     expect(within(testa).getByText("36")).toBeTruthy()
@@ -479,7 +480,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
     const d = await finestra(conDettaglio(corpo))
     const testa = await within(d).findByRole("region", { name: "Riepilogo" })
     expect(una(testa, ".al-c-riepilogo__periodo").getAttribute("title")).toBe(
-      `Cima Ekar · ${t("window.span.untimed")}`,
+      `Cima Ekar\u00a0· ${t("window.span.untimed")}`,
     )
     expect(within(testa).getByText(t("unit.frames", { n: "4" }))).toBeTruthy()
     expect(within(testa).getByText(t("state.untimed"))).toBeTruthy()
