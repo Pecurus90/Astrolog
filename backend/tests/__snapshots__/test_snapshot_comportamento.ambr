@@ -2645,16 +2645,22 @@
     'empty': None,
     'filter_choices': list([
       dict({
+        'bands': list([
+        ]),
         'id': 3,
         'name': 'Lum',
         'passband': 'L',
       }),
       dict({
+        'bands': list([
+        ]),
         'id': 5,
         'name': 'R',
         'passband': 'R',
       }),
       dict({
+        'bands': list([
+        ]),
         'id': 1,
         'name': 'OSC',
         'passband': 'OSC',

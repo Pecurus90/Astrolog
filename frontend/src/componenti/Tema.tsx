@@ -18,9 +18,9 @@ export interface Veste {
 // Theme worn before any choice and in place of an unknown one: dark, amber.
 const PARTENZA: Veste = { modo: "scuro", accento: "ambra" }
 
-// The theme in force where a component sits, as the nearest Tema set it.
-const Contesto = createContext<Veste>(PARTENZA)
-// The user's saved choice (Impostazioni, Tema): what a `Tema` without props wears.
+// The theme in force where a component sits, as the nearest Tema set it; null outside any Tema.
+const Contesto = createContext<Veste | null>(null)
+// The user's saved choice (Impostazioni, Tema): what an outermost `Tema` without props wears.
 const Salvata = createContext<Veste>(PARTENZA)
 
 // The theme modes a user can save: dark, light, automatic.
@@ -54,14 +54,14 @@ export function vesteDa(modo: unknown, accento: unknown, ora?: Modo | null): Ves
   }
 }
 
-/** The saved mode and accent, for every `Tema` below that does not name its own. */
+/** The saved mode and accent, for an outermost `Tema` below that does not name its own. */
 export function VesteSalvata({ veste, children }: { veste: Veste; children: ReactNode }) {
   return <Salvata.Provider value={veste}>{children}</Salvata.Provider>
 }
 
 /** Mode and accent of the nearest `Tema`; dark and amber without one. */
 export function useTema(): Veste {
-  return useContext(Contesto)
+  return useContext(Contesto) ?? PARTENZA
 }
 
 /**
@@ -81,10 +81,12 @@ export function Tema({
   foglio?: "vecchio" | "nuovo" | undefined
   children: ReactNode
 }) {
+  // what is not named comes from the nearest Tema, else from the saved choice
   const salvata = useContext(Salvata)
+  const base = useContext(Contesto) ?? salvata
   const veste = useMemo(
-    () => ({ modo: modo ?? salvata.modo, accento: accento ?? salvata.accento }),
-    [modo, accento, salvata],
+    () => ({ modo: modo ?? base.modo, accento: accento ?? base.accento }),
+    [modo, accento, base],
   )
   return (
     <Contesto.Provider value={veste}>

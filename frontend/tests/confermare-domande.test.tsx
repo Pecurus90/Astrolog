@@ -56,7 +56,7 @@ const chiusa = (nome: string) => {
   if (!trovata) throw new Error(`nessuna riga chiusa "${nome}"`)
   return trovata
 }
-const pillola = (dove: Element) => dove.querySelector(".al-conf__riga-7") as HTMLElement
+const pillola = (dove: Element) => dove.querySelector(".al-pillola") as HTMLElement
 
 describe("Da confermare -- una domanda aperta alla volta", () => {
   it("si apre la prima senza risposta, e le altre sono righe chiuse col loro gesto", async () => {
@@ -65,11 +65,11 @@ describe("Da confermare -- una domanda aperta alla volta", () => {
     expect(aperte()[0]?.getAttribute("aria-label")).toBe("ATR2600M(USB2.0), senza risposta")
     expect(aperte()[0]?.querySelector("h3")?.textContent).toBe("ATR2600M(USB2.0)")
 
-    expect(chiuse().map((r) => r.querySelector(".al-conf__testo-11")?.textContent)).toEqual([
+    expect(chiuse().map((r) => r.querySelector(".al-colonna > .al-testo--forte")?.textContent)).toEqual([
       "D:/Astro/dark",
       "D:/Astro/M51",
     ])
-    expect(chiusa("D:/Astro/dark").querySelector(".al-conf__testo-10")?.textContent).toBe("120 frame")
+    expect(chiusa("D:/Astro/dark").querySelector(".al-colonna > .al-testo--piccolo")?.textContent).toBe("120 frame")
     // senza risposta si risponde, con una risposta si cambia: e il bottone dice di quale riga
     expect(within(chiusa("D:/Astro/dark")).getByRole("button", { name: "Rispondi: D:/Astro/dark" }).textContent).toBe("Rispondi")
     expect(within(chiusa("D:/Astro/M51")).getByRole("button", { name: "Cambia: D:/Astro/M51" }).textContent).toBe("Cambia")
@@ -97,31 +97,31 @@ describe("Da confermare -- una domanda aperta alla volta", () => {
   it("lo stato di una risposta ha quattro forme, ognuna col suo segno e la sua parola", async () => {
     await apri()
     // senza risposta, e salvata
-    expect(pillola(chiusa("D:/Astro/dark")).textContent).toBe("\u25CBsenza risposta")
-    expect(pillola(chiusa("D:/Astro/M51")).textContent).toBe("\u2713salvata")
+    expect(pillola(chiusa("D:/Astro/dark")).textContent).toBe("\u25CB senza risposta")
+    expect(pillola(chiusa("D:/Astro/M51")).textContent).toBe("\u2713 salvata")
 
     // data ora: da applicare
     fireEvent.click(screen.getByRole("button", { name: "Rispondi: D:/Astro/dark" }))
     fireEvent.click(screen.getByRole("radio", { name: "Calibrazione" }))
-    expect(pillola(aperte()[0]!).textContent).toBe("\u25CFda applicare")
+    expect(pillola(aperte()[0]!).textContent).toBe("\u25CF da applicare")
     expect(aperte()[0]?.getAttribute("aria-label")).toBe("D:/Astro/dark, da applicare")
 
     // una salvata che cambio: dice anche cos'era
     fireEvent.click(screen.getByRole("button", { name: "Cambia: D:/Astro/M51" }))
     fireEvent.click(screen.getByRole("radio", { name: "Calibrazione" }))
-    expect(pillola(aperte()[0]!).textContent).toBe("\u25D0cambiata, da applicare")
+    expect(pillola(aperte()[0]!).textContent).toBe("\u25D0 cambiata, da applicare")
     expect(statoDellaDomanda(aperte()[0]!)).toBe("cambiata, da applicare")
-    expect(aperte()[0]?.querySelector(".al-conf__riga-12 > .al-conf__testo-10")?.textContent).toBe("era Light")
+    expect(aperte()[0]?.querySelector(".al-comune__riga-11 > .al-testo--piccolo")?.textContent).toBe("era Light")
   })
 
   it("la riga chiusa dice la risposta in breve, o fra cosa si sceglie", async () => {
     await apri()
     const breve = (nome: string) => chiusa(nome).querySelector(".al-conf__blocco-9") as HTMLElement
     expect(breve("D:/Astro/dark").textContent).toBe("Light \u00b7 Calibrazione")
-    expect(breve("D:/Astro/dark").style.fontWeight).toBe("400")
+    expect(breve("D:/Astro/dark").hasAttribute("data-fatto")).toBe(false)
     // la risposta e' in evidenza, non una parola fra le altre
     expect(breve("D:/Astro/M51").textContent).toBe("Light")
-    expect(breve("D:/Astro/M51").style.fontWeight).toBe("600")
+    expect(breve("D:/Astro/M51").dataset.fatto).toBe("true")
     // la coppia di strumenti, chiusa senza risposta: le due scelte e nient'altro
     fireEvent.click(screen.getByRole("button", { name: "Rispondi: D:/Astro/dark" }))
     expect(breve("ATR2600M(USB2.0)").textContent).toBe("S\u00ec, unisci a ATR2600M \u00b7 No, sono distinti")
@@ -156,7 +156,7 @@ describe("Da confermare -- una domanda aperta alla volta", () => {
     const riga = document.querySelector(".al-conf__riga-9") as HTMLElement
     expect(riga.querySelector(".al-conf__blocco-7")?.textContent).toBe("Strumenti duplicati")
     // la pillola dice lo stato col segno e la parola, non col colore da solo
-    expect(riga.querySelector(".al-conf__riga-7")?.textContent).toBe("\u25CF1 risposta da applicare")
+    expect(riga.querySelector(".al-pillola")?.textContent).toBe("\u25CF 1 risposta da applicare")
     // resta prima di Frame senza tipo: non sale e non scende
     expect(riga.nextElementSibling?.getAttribute("aria-labelledby")).toBe("frame-senza-tipo-nome")
     // la voce dell'indice porta ancora qui: l'ancora della sezione sta sulla riga chiusa
@@ -186,7 +186,7 @@ describe("Da confermare -- una domanda aperta alla volta", () => {
     await apri({ ...PAGINA, typeless: [cartellaSenzaTipo({ key: "D:/Astro/M51", frames: 30, answer: "light" })] })
     const riga = document.querySelector(".al-conf__riga-9") as HTMLElement
     expect(riga.querySelector(".al-conf__blocco-7")?.textContent).toBe("Frame senza tipo")
-    expect(riga.querySelector(".al-conf__riga-7")?.textContent).toBe("\u27131 risposta salvata")
+    expect(riga.querySelector(".al-pillola")?.textContent).toBe("\u2713 1 risposta salvata")
   })
 
   it("i dati che aiutano a rispondere stanno in una tabellina: la parola, e il dato", async () => {

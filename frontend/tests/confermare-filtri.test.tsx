@@ -43,7 +43,7 @@ afterEach(pulisci)
 const PAGINA = daConfermare({
   to_confirm: 2,
   filters: [filtroIgnoto({ id: 7, name: "H", frames: 120 }), filtroIgnoto({ id: 8, name: "Filter 3", frames: 40 })],
-  filter_choices: [{ id: 9, name: "Antlia ALP-T 3nm", passband: "DUO_HAOIII" }],
+  filter_choices: [{ id: 9, name: "Antlia ALP-T 3nm", passband: "DUO_HAOIII", bands: [{ band: "HA", width_nm: 3 }, { band: "OIII", width_nm: 3 }] }],
 })
 
 function aperta(pagina: unknown = PAGINA) {
@@ -102,11 +102,11 @@ describe("Da confermare -- i filtri", () => {
     const modi = within(h).getByRole("radiogroup", { name: "Come rispondere per H" })
     expect(modi.className).toBe("al-scelta al-scelta--risposta")
     // con un filtro proprio fra cui scegliere si parte da li'
-    expect(voci(modi)).toEqual(["[x] Filtro esistente", "Nuovo filtro"])
+    expect(voci(modi)).toEqual(["[x] Filtro esistente / uno dei tuoi filtri", "Nuovo filtro / va in Attrezzatura"])
     expect(within(h).queryByLabelText("Nome")).toBeNull()
     // i propri filtri si scelgono fra pillole, sotto
     const miei = within(h).getByRole("radiogroup", { name: "Filtro esistente" })
-    expect(voci(miei)).toEqual(["Antlia ALP-T 3nm"])
+    expect(voci(miei)).toEqual(["Antlia ALP-T 3nm / H\u03b1 + OIII \u00b7 3 nm"])
     fireEvent.click(scelta(miei, "Antlia ALP-T 3nm"))
     applicaAcceso()
     // un'altra strada non si somma a quella di prima
@@ -124,9 +124,36 @@ describe("Da confermare -- i filtri", () => {
     const h = await suH()
     expect(voci(within(h).getByRole("radiogroup", { name: "Come rispondere per H" }))).toEqual([
       "Filtro esistente",
-      "[x] Nuovo filtro",
+      "[x] Nuovo filtro / va in Attrezzatura",
     ])
     expect(within(h).getByLabelText("Nome")).toBeDefined()
+  })
+
+  it("sotto ogni tuo filtro le sue bande e la larghezza, come la tavola (v139, 362)", async () => {
+    aperta({
+      ...PAGINA,
+      filter_choices: [
+        ...PAGINA.filter_choices,
+        { id: 10, name: "Baader L", passband: "L", bands: [{ band: "L", width_nm: null }] },
+        { id: 11, name: "Senza bande", passband: "OSC", bands: [] },
+        {
+          id: 12,
+          name: "Due larghezze",
+          passband: "DUO_HAOIII",
+          bands: [
+            { band: "HA", width_nm: 3 },
+            { band: "OIII", width_nm: 5 },
+          ],
+        },
+      ],
+    })
+    const h = await suH()
+    expect(voci(within(h).getByRole("radiogroup", { name: "Filtro esistente" }))).toEqual([
+      "Antlia ALP-T 3nm / H\u03b1 + OIII \u00b7 3 nm",
+      "Baader L / L",
+      "Senza bande",
+      "Due larghezze / H\u03b1 3 nm + OIII 5 nm",
+    ])
   })
 
   it("chi scrive nome e banda manda nome e bande, e basta", async () => {
@@ -291,7 +318,7 @@ describe("Da confermare -- i filtri", () => {
     await disegna()
     vai("/da-confermare")
     // il conto, o "niente da confermare" se non resta nessuna sezione
-    await waitFor(() => expect(document.querySelector(".al-conf__riga-1, [role=status]")).not.toBeNull())
+    await waitFor(() => expect(document.querySelector("[data-an=esito], [role=status]")).not.toBeNull())
     expect(screen.queryByRole("region", { name: /^filtri$/i })).toBeNull()
   })
 

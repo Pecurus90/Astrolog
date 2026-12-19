@@ -60,10 +60,12 @@ export function OggettoOnline({ scheda }: { scheda: Scheda }) {
   const trovato = proponeCoordinate(scheda)
   const nessuno = scheda.online.answer && !scheda.online.answer.found
   return (
-    <div className="al-conf__colonna-22">
+    <div className="al-colonna al-spazio-3">
       {trovato && (
         <>
-          <span className="al-conf__testo-14">{t("planner.search.online")}</span>
+          <span className="al-testo al-testo--testo al-testo--forte">
+            {t("planner.search.online")}
+          </span>
           <Nota>{nomeTrovato(scheda, trovato)}</Nota>
           <Nota>{dettagli(trovato)}</Nota>
           {trovato.source && (

@@ -179,7 +179,7 @@ describe("Da confermare -- i frame senza data", () => {
     applicaSpento()
     fireEvent.change(data(dove), { target: { value: "13/08/2025" } })
     applicaAcceso()
-    expect(dove.querySelector(".al-conf__riga-12 > .al-conf__testo-10")?.textContent).toBe(
+    expect(dove.querySelector(".al-comune__riga-11 > .al-testo--piccolo")?.textContent).toBe(
       "era Notte del 12 ago 2025",
     )
     fireEvent.click(scelta(dove, "Scelgo una notte"))

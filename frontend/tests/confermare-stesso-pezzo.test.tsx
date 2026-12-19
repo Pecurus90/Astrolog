@@ -134,7 +134,7 @@ describe("Da confermare -- strumenti duplicati", () => {
     await disegna()
     vai("/da-confermare")
     // il conto, o "niente da confermare" se non resta nessuna sezione
-    await waitFor(() => expect(document.querySelector(".al-conf__riga-1, [role=status]")).not.toBeNull())
+    await waitFor(() => expect(document.querySelector("[data-an=esito], [role=status]")).not.toBeNull())
     expect(screen.queryByRole("region", { name: /strumenti duplicati/i })).toBeNull()
     expect(screen.queryByRole("region", { name: /strumenti/i })).toBeNull()
     expect(screen.queryByRole("region", { name: /setup/i })).toBeNull()

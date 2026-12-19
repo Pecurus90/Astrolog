@@ -77,7 +77,7 @@ function RigaStessoPezzo({
         },
       ]}
     >
-      <Parte capo={domanda} prima>
+      <Parte capo={domanda}>
         <Risposte
           etichetta={domanda}
           opzioni={[

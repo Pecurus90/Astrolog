@@ -57,7 +57,7 @@ async function apri(dove = "/da-confermare") {
 }
 
 const conto = () => screen.queryByRole("region", { name: "Il conto" })
-const numeroDelConto = () => conto()?.querySelector(".al-conf__testo-1")?.textContent
+const numeroDelConto = () => conto()?.querySelector("[data-an=conto]")?.textContent
 const tacche = () => screen.getByRole("img", { name: /^Con risposta: / })
 const piede = () => screen.queryByRole("region", { name: "Le modifiche da applicare" })
 const applica = () => within(piede() as HTMLElement).getByRole("button")
@@ -67,9 +67,9 @@ const indice = () =>
   within(nav() as HTMLElement)
     .getAllByRole("link")
     .map((v) => [
-      v.querySelector(".al-conf__testo-4")?.textContent,
-      v.querySelector(".al-conf__testo-5")?.textContent,
-      v.querySelector(".al-conf__tondo-1")?.textContent,
+      v.querySelector(".al-riga-elenco__titolo")?.textContent,
+      v.querySelector(".al-riga-elenco__info")?.textContent,
+      v.querySelector(".al-riga-elenco__numero")?.textContent,
     ])
 const rispondiLight = () => {
   fireEvent.click(screen.getByRole("button", { name: "Rispondi: D:/Astro/dark" }))
@@ -77,24 +77,21 @@ const rispondiLight = () => {
 }
 
 describe("Da confermare -- il guscio della pagina", () => {
-  it("a sinistra il conto e l'indice, a destra le sezioni e il piede, con le misure della tavola", async () => {
+  it("a sinistra il conto e l'indice, a destra le sezioni e il piede, sul foglio nuovo della tavola", async () => {
     aperta()
     await apri()
     await screen.findByRole("region", { name: "Le modifiche da applicare" })
-    const griglia = document.querySelector(".al-conf__blocco-1 > .al-conf__centro-1") as HTMLElement
-    expect(griglia.style.gridTemplateColumns).toBe("300px minmax(0px, 1fr)")
-    expect(griglia.style.gap).toBe("16px")
+    const griglia = document.querySelector(".foglio-nuovo .al-conf__centro-1") as HTMLElement
+    // due colonne: il foglio le disegna, la pagina dice solo il formato
+    expect(griglia.dataset.formato).toBe("desktop")
+    expect(griglia.hasAttribute("data-carica")).toBe(false)
     const sinistra = griglia.querySelector(":scope > .al-conf__colonna-1") as HTMLElement
-    expect(sinistra.style.position).toBe("sticky")
     expect(sinistra.contains(conto())).toBe(true)
     expect(sinistra.contains(nav())).toBe(true)
 
-    // il conto: le domande senza risposta, grande; la regola sotto
-    expect((conto()?.querySelector(".al-conf__testo-1") as HTMLElement).style.fontSize).toBe("64px")
-    expect(conto()?.querySelector(".al-conf__riga-1")?.textContent).toBe("2da confermare")
-    expect(conto()?.querySelector(".al-conf__testo-3")?.textContent).toBe(
-      "Le risposte si salvano tutte insieme con Applica. Rispondere \u00e8 facoltativo: senza risposta i frame restano invariati.",
-    )
+    // il conto: le domande senza risposta, grande; la regola lunga la tavola v139 l'ha tolta
+    expect(conto()?.querySelector("[data-an=conto]")?.className).toContain("al-testo--numero-enorme")
+    expect(conto()?.textContent).toBe("2da confermare")
     // una tacca per domanda, anche quella gia' salvata
     expect(tacche().getAttribute("aria-label")).toBe("Con risposta: 1 su 3")
     expect(tacche().querySelectorAll(".al-conf__blocco-2")).toHaveLength(3)
@@ -108,12 +105,12 @@ describe("Da confermare -- il guscio della pagina", () => {
     const senzaTipo = screen.getByRole("region", { name: "Frame senza tipo" })
     expect(sezioni.contains(senzaTipo)).toBe(true)
     // accanto al titolo quante domande ha la sezione
-    const quante = (s: HTMLElement) => s.querySelector("header .al-conf__riga-11 > .al-conf__testo-10")?.textContent
+    const quante = (s: HTMLElement) => s.querySelector("header .al-comune__riga-61 > .al-testo--piccolo")?.textContent
     expect(quante(senzaTipo)).toBe("2 domande")
     expect(quante(screen.getByRole("region", { name: "Strumenti duplicati" }))).toBe("1 domanda")
 
     // il piede: niente in mano, e Applica spento
-    expect(piede()?.className).toBe("al-conf__riga-17")
+    expect(piede()?.className).toBe("al-conf__riga-17 al-ombra-2 al-fondo--carta")
     expect(piede()?.querySelector(".al-conf__riga-18")?.textContent).toBe("0modifiche da applicare")
     expect(applica().textContent).toBe("Applica")
     expect(applica().getAttribute("aria-disabled")).toBe("true")
@@ -123,12 +120,12 @@ describe("Da confermare -- il guscio della pagina", () => {
     aperta()
     await apri()
     await screen.findByRole("region", { name: "Il conto" })
-    const segni = () => [...tacche().querySelectorAll<HTMLElement>(".al-conf__blocco-2")].map((x) => x.style.border)
-    expect(segni()).toEqual(["1.5px solid var(--tenue)", "1.5px solid var(--tenue)", "0px"])
+    const segni = () => [...tacche().querySelectorAll<HTMLElement>(".al-conf__blocco-2")].map((x) => x.dataset.st)
+    expect(segni()).toEqual(["dare", "dare", "salvata"])
     rispondiLight()
     expect(numeroDelConto()).toBe("1")
     expect(tacche().getAttribute("aria-label")).toBe("Con risposta: 2 su 3")
-    expect(segni()).toEqual(["1.5px solid var(--tenue)", "0px", "0px"])
+    expect(segni()).toEqual(["dare", "ora", "salvata"])
     expect(piede()?.querySelector(".al-conf__riga-18")?.textContent).toBe("1modifica da applicare")
     expect(applica().getAttribute("aria-disabled")).toBeNull()
   })
@@ -152,7 +149,7 @@ describe("Da confermare -- il guscio della pagina", () => {
     // aperta e' la prima senza risposta: lo strumento duplicato
     expect(voce("Strumenti duplicati").getAttribute("aria-current")).toBe("true")
     expect(voce("Frame senza tipo").hasAttribute("aria-current")).toBe(false)
-    expect(voce("Frame senza tipo").getAttribute("href")).toBe("#frame-senza-tipo")
+    expect(voce("Frame senza tipo").getAttribute("href")).toBe("/da-confermare#frame-senza-tipo")
 
     // risposto allo strumento e passati alla cartella, la sezione si chiude in una riga
     fireEvent.click(screen.getByRole("radio", { name: /sono distinti/i }))
@@ -186,12 +183,12 @@ describe("Da confermare -- il guscio della pagina", () => {
     await apri()
     const scheletro = await waitFor(() => {
       const s = screen.getAllByRole("status", { name: "Caricamento\u2026" }).find((x) =>
-        x.closest(".al-conf__colonna-6"),
+        x.closest(".al-conf__gruppo"),
       )
       if (!s) throw new Error("scheletro della pagina")
       return s
     })
-    expect(scheletro.closest(".al-conf__colonna-6")).not.toBeNull()
+    expect(scheletro.closest(".al-conf__gruppo")).not.toBeNull()
     expect(scheletro.textContent).toBe("Caricamento\u2026")
     expect(nav()).toBeNull()
     expect(conto()).toBeNull()
@@ -284,7 +281,7 @@ describe("Da confermare -- il guscio della pagina", () => {
     const esito = (await screen.findByText("1 modifica applicata, 38 frame da rielaborare")).closest(".al-conf__riga-4") as HTMLElement
     expect(esito.getAttribute("role")).toBe("status")
     // il lavoro e' partito: niente riga sulla coda
-    expect(esito.querySelector(".al-conf__testo-7")).toBeNull()
+    expect(esito.querySelector(".al-conf__colonna-7 > span")).toBeNull()
     expect(screen.getByText("Niente da confermare")).toBeDefined()
     fireEvent.click(within(esito).getByRole("button", { name: "Chiudi" }))
     expect(screen.queryByText("1 modifica applicata, 38 frame da rielaborare")).toBeNull()
@@ -299,7 +296,7 @@ describe("Da confermare -- il guscio della pagina", () => {
     rispondiLight()
     fireEvent.click(applica())
     const esito = (await screen.findByText("2 modifiche applicate")).closest(".al-conf__riga-4") as HTMLElement
-    expect(esito.querySelector(".al-conf__testo-7")?.textContent).toBe(
+    expect(esito.querySelector(".al-conf__colonna-7 > span")?.textContent).toBe(
       "\u00abNessun filtro\u00bb c'era gi\u00e0 in Attrezzatura: i frame usano quello.",
     )
   })
@@ -313,8 +310,8 @@ describe("Da confermare -- il guscio della pagina", () => {
     rispondiLight()
     fireEvent.click(applica())
     const esito = (await screen.findByText("1 modifica applicata, 12 frame da rielaborare")).closest(".al-conf__riga-4") as HTMLElement
-    expect(esito.querySelector(".al-conf__testo-7")?.textContent).toBe(
-      "La rielaborazione \u00e8 in coda: parte dopo, i numeri si aggiornano da soli.",
+    expect(esito.querySelector(".al-conf__colonna-7 > span")?.textContent).toBe(
+      "Rielaborazione in coda.",
     )
   })
 
@@ -325,8 +322,8 @@ describe("Da confermare -- il guscio della pagina", () => {
     rispondiLight()
     fireEvent.click(applica())
     const esito = await screen.findByRole("alert")
-    expect(esito.querySelector(".al-conf__testo-6")?.textContent).toBe("Modifiche non applicate")
-    expect(esito.querySelector(".al-conf__testo-7")?.textContent).toMatch(/bande indicate.*Nessuna modifica salvata\.$/)
+    expect(esito.querySelector(".al-conf__colonna-7 > b")?.textContent).toBe("Modifiche non applicate")
+    expect(esito.querySelector(".al-conf__colonna-7 > span")?.textContent).toMatch(/bande indicate.*Nessuna modifica salvata\.$/)
     expect(within(esito).queryByRole("button", { name: "Chiudi" })).toBeNull()
   })
 
@@ -343,14 +340,14 @@ describe("Da confermare -- il guscio della pagina", () => {
     // al lavoro: una risposta data adesso si perderebbe, quindi le sezioni non si toccano
     await waitFor(() => expect(applica().getAttribute("aria-busy")).toBe("true"))
     expect(applica().textContent).toBe("Applicazione in corso\u2026")
-    expect(applica().querySelector(".al-conf__tondo-6")).not.toBeNull()
+    expect(applica().querySelector(".al-in-corso")).not.toBeNull()
     const sezioni = document.querySelector(".al-conf__colonna-11") as HTMLElement
     expect(sezioni.hasAttribute("inert")).toBe(true)
     expect(sezioni.getAttribute("aria-disabled")).toBe("true")
     const indiceSpento = nav() as HTMLElement
     expect(indiceSpento.getAttribute("aria-disabled")).toBe("true")
-    expect(indiceSpento.style.opacity).toBe("0.45")
-    expect(indiceSpento.style.pointerEvents).toBe("none")
+    // l'opacita' e' del foglio (`.al-conf__colonna-3[aria-disabled]`); i clic li ferma inert
+    expect(indiceSpento.hasAttribute("inert")).toBe(true)
 
     finisci()
     const esito = (await screen.findByText("1 modifica applicata, 320 frame da rielaborare")).closest(".al-conf__riga-4") as HTMLElement
@@ -377,6 +374,6 @@ describe("Da confermare -- il guscio della pagina", () => {
     await apri("/da-confermare?sezione=senza-data")
     const voce = within(await screen.findByRole("navigation", { name: "Sezioni" })).getByRole("link", { name: /^Frame senza data/ })
     expect(voce.getAttribute("aria-current")).toBe("true")
-    expect(document.querySelector("article.al-conf__colonna-16")?.closest("section")?.id).toBe(voce.getAttribute("href")?.slice(1))
+    expect(document.querySelector("article.al-conf__colonna-16")?.closest("section")?.id).toBe(voce.getAttribute("href")?.split("#")[1])
   })
 })

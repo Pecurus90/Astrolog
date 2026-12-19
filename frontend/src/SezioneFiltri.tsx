@@ -18,7 +18,7 @@ type Risposta = components["schemas"]["FilterEdit"]
  * I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e'
  * H?". Quelli che riconosce non sono una domanda e qui non arrivano.
  *
- * **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v82, 190-199; il catalogo
+ * **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v139, 197-205; il catalogo
  * dei modelli e' uscito con l'ADR 0031):
  *
  * - **filtro esistente**: uno dei filtri con la banda nota; la grafia dell'header diventa quello.
@@ -58,6 +58,27 @@ const MODI = {
 } as const satisfies Record<string, Chiave>
 // The way a filter card is answered: one of your filters, or a new filter's bands.
 type Modo = keyof typeof MODI
+// the line under each way (tavola v139, 200)
+const SOTTO_DEI_MODI = {
+  mio: "review.filters.way.mine.why",
+  nuovo: "review.filters.way.new.why",
+} as const satisfies Record<Modo, Chiave>
+
+/** Bands as the board writes them (v139, 362): "HA + OIII, 7 nm" with one shared width, each
+ *  band with its own when they differ, names alone when no width is known. */
+const bandeScritte = (bande: readonly { band: Banda; width_nm?: number | null }[]): string => {
+  const nomi = bande.map((b) => nomeDellaBanda(b.band)).join(" + ")
+  const larghe = new Set(bande.map((b) => b.width_nm ?? null))
+  const [una] = larghe
+  if (larghe.size === 1) return una == null ? nomi : `${nomi} \u00b7 ${numero(una)} nm`
+  return bande
+    .map((b) =>
+      b.width_nm == null
+        ? nomeDellaBanda(b.band)
+        : `${nomeDellaBanda(b.band)} ${numero(b.width_nm)} nm`,
+    )
+    .join(" + ")
+}
 
 /** Cio' che si scrive per un filtro nuovo: nome, bande nell'ordine dell'elenco, larghezze. */
 interface Nuovo {
@@ -137,13 +158,7 @@ function RigaFiltri({
       return t("review.filters.mine", {
         nome: miei.find((f) => f.id === risposta.merge_into)?.name ?? "",
       })
-    const bande = (risposta.bands ?? [])
-      .map((b) =>
-        b.width_nm == null
-          ? nomeDellaBanda(b.band)
-          : `${nomeDellaBanda(b.band)} ${numero(b.width_nm)} nm`,
-      )
-      .join(" + ")
+    const bande = bandeScritte(risposta.bands ?? [])
     return t("review.filters.newNamed", { nome: risposta.name ?? "", bande })
   }
   const detta = breve()
@@ -164,24 +179,34 @@ function RigaFiltri({
       }
       prova={[...provaDegliOggetti(filtro.subjects), ...provaDegliStrumenti(filtro.rigs)]}
     >
-      <Parte capo={capo} prima>
+      <Parte capo={capo}>
         <Risposte
           etichetta={capo}
           opzioni={(Object.keys(MODI) as Modo[]).map((m) =>
-            voce(modo === m, t(MODI[m]), () => {
-              setModo(m)
-              manda(m, {})
-            }),
+            voce(
+              modo === m,
+              t(MODI[m]),
+              () => {
+                setModo(m)
+                manda(m, {})
+              },
+              m === "mio" && miei.length === 0 ? undefined : t(SOTTO_DEI_MODI[m]),
+            ),
           )}
         />
         {modo === "mio" && (
           <Sotto
             etichetta={t("review.filters.way.mine")}
             opzioni={miei.map((f) =>
-              voce(mio === f.id, f.name, () => {
-                setMio(f.id)
-                manda("mio", { mio: f.id })
-              }),
+              voce(
+                mio === f.id,
+                f.name,
+                () => {
+                  setMio(f.id)
+                  manda("mio", { mio: f.id })
+                },
+                f.bands.length ? bandeScritte(f.bands) : undefined,
+              ),
             )}
           />
         )}
@@ -216,7 +241,7 @@ function RigaFiltri({
         )}
       </Parte>
       {modo === "nuovo" && nuovo.bande.length > 0 && (
-        <Parte capo={t("review.filters.widths")} prima={false}>
+        <Parte capo={t("review.filters.widths")}>
           <Campi
             campi={nuovo.bande.map((b) => ({
               id: `nm-${filtro.id}-${b}`,

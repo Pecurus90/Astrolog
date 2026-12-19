@@ -95,7 +95,7 @@ export function LaNotte({
       forma="segmentato"
       classe="al-scelta--sottili"
       fondo="protagonista"
-      allinea="flex-start"
+      allinea="inizio"
       etichetta={t("meteo.objective")}
       formato={formato}
       {...(tel ? { misura: "piccola" as const } : {})}

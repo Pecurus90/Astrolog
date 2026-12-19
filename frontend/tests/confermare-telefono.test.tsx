@@ -50,60 +50,55 @@ const elenco = () => screen.queryByRole("region", { name: "Tipi di domanda" })
 const tipi = () =>
   within(elenco() as HTMLElement)
     .getAllByRole("link")
-    .map((b) => [b.querySelector(".al-conf__blocco-5")?.textContent, ...[...b.querySelectorAll(".al-conf__riga-7")].map((s) => s.textContent)])
+    .map((b) => [b.querySelector(".al-flessibile")?.textContent, ...[...b.querySelectorAll(".al-pillola")].map((s) => s.textContent)])
 const tipo = (nome: string) =>
   fireEvent.click(within(elenco() as HTMLElement).getByRole("link", { name: new RegExp(`^${nome}`) }))
 // dove si e' sta sopra la colonna delle sezioni (tavola 42), fuori dalla sezione
-const dove = () => document.querySelector(".al-conf__riga-8 > .al-conf__blocco-6")?.textContent
+const dove = () => document.querySelector(".al-conf__gruppo > .al-riga > .al-conf__blocco-6")?.textContent
 const aperte = () => document.querySelectorAll("article.al-conf__colonna-16")
 const gesto = (nome: string) => screen.getByRole("button", { name: nome })
 const spento = (nome: string) => gesto(nome).getAttribute("aria-disabled") === "true"
 const piede = () => screen.getByRole("region", { name: "Le modifiche da applicare" })
 
 describe("Da confermare -- il telefono", () => {
-  it("prima i tipi: ognuno dice quante risposte ha, e in che stato; sopra il conto con la regola", async () => {
+  it("prima i tipi: ognuno dice quante risposte ha, e in che stato; sopra il conto", async () => {
     await aperta()
     const griglia = document.querySelector(".al-conf__centro-1") as HTMLElement
-    expect(griglia.style.gridTemplateColumns).toBe("minmax(0px, 1fr)")
-    expect(griglia.style.gap).toBe("12px")
+    expect(griglia.dataset.formato).toBe("telefono")
     const conto = screen.getByRole("region", { name: "Il conto" })
-    expect((conto.querySelector(".al-conf__testo-1") as HTMLElement).style.fontSize).toBe("48px")
-    expect(conto.querySelector(".al-conf__testo-3")).not.toBeNull()
+    expect(conto.querySelector("[data-an=conto]")?.textContent).toBe("2")
     expect(tipi()).toEqual([
-      ["Strumenti duplicati", "\u25CB1 senza risposta"],
-      ["Frame senza tipo", "\u25CB1 senza risposta", "\u27131 salvata"],
+      ["Strumenti duplicati", "\u25CB 1 senza risposta"],
+      ["Frame senza tipo", "\u25CB 1 senza risposta", "\u2713 1 salvata"],
     ])
     // nessuna domanda a schermo finche' non si sceglie un tipo, e niente indice
     expect(document.querySelector(".al-conf__colonna-16, .al-conf__centro-2")).toBeNull()
     expect(screen.queryByRole("navigation", { name: "Sezioni" })).toBeNull()
   })
 
-  it("il piede e' una bolla di 64 px staccata a sinistra, e dice solo da applicare", async () => {
+  it("il piede sul telefono dice solo da applicare", async () => {
     await aperta()
     const bolla = piede()
-    expect(bolla.style.minHeight).toBe("64px")
-    expect(bolla.style.marginLeft).toBe("76px")
-    expect(bolla.style.borderRadius).toBe("32px")
     expect(bolla.querySelector(".al-conf__riga-18")?.textContent).toBe("0da applicare")
   })
 
-  it("scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche'; il conto resta, senza la regola", async () => {
+  it("scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche'; il conto resta", async () => {
     await aperta()
     tipo("Frame senza tipo")
     expect(dove()).toBe("domanda 1 di 2")
     expect(screen.getByRole("heading", { level: 2, name: "Frame senza tipo" })).toBeDefined()
     const sezione = screen.getByRole("region", { name: "Frame senza tipo" })
-    expect(sezione.querySelector("p.al-conf__blocco-8")?.textContent).toMatch(/^Tipo di frame non indicato nei file/)
+    expect(sezione.querySelector("p.al-conf__blocco-8")?.textContent).toBe("Tipo di frame non indicato: fuori dalle ore.")
     expect(aperte()).toHaveLength(1)
     expect(aperte()[0]?.getAttribute("aria-label")).toBe("D:/Astro/dark, senza risposta")
     expect(document.querySelector(".al-conf__centro-2")).toBeNull()
     // dove si e' sta sopra la colonna, come si va avanti sotto: fuori dalla sezione
     const colonna = document.querySelector(".al-conf__colonna-11") as HTMLElement
-    expect(colonna.previousElementSibling?.className).toBe("al-conf__riga-8")
-    expect(colonna.nextElementSibling?.className).toBe("al-conf__griglia-1")
+    expect(colonna.previousElementSibling?.className).toBe("al-riga al-tra al-spazio-3")
+    expect(colonna.nextElementSibling?.className).toBe("al-comune__griglia-1")
     expect(sezione.contains(gesto("Domanda dopo"))).toBe(false)
     expect(elenco()).toBeNull()
-    expect(screen.getByRole("region", { name: "Il conto" }).querySelector(".al-conf__testo-3")).toBeNull()
+    expect(screen.getByRole("region", { name: "Il conto" })).toBeDefined()
   })
 
   it("un tipo si apre sulla prima domanda senza risposta, non sempre sul caso 1", async () => {
@@ -172,7 +167,7 @@ describe("Da confermare -- il telefono", () => {
     expect(piede().querySelector(".al-conf__blocco-18")?.textContent).toBe("Include un'unione di strumenti: non \u00e8 reversibile.")
 
     fireEvent.click(screen.getByRole("button", { name: /Tutti i tipi/ }))
-    expect(tipi()[0]).toEqual(["Strumenti duplicati", "\u25CF1 da applicare"])
+    expect(tipi()[0]).toEqual(["Strumenti duplicati", "\u25CF 1 da applicare"])
     // e tornando sul caso la risposta e' ancora li'
     tipo("Strumenti duplicati")
     expect(scelto(scelta(document.body, /unisci a ATR2600M/i))).toBe(true)

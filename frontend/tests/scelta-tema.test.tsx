@@ -106,6 +106,7 @@ describe("la scelta del tema", () => {
       pulisci()
       return impronta(html)
     })
-    expect(visti).toEqual(["ff5a13ef", "630a9f2b"])
+    // 44.3.2.5 Da confermare: PillolaScelta on its v139 board, under the new sheet
+    expect(visti).toEqual(["fb75046e", "4dd35af2"])
   })
 })

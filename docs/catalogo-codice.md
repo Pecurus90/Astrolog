@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 178, tipi 408, regole 7098).
+Voci: 13978 (funzioni 3049, componenti 420, costanti 2039, classi 786, metodi 178, tipi 408, regole 7098).
 
 ## backend/astrolog/__main__.py
 
@@ -797,6 +797,7 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `_with_online` funzione: What Sesame said at the last click; landed on a catalog entry, that entry is a candidate.
 - `asks` funzione: No answer yet, on a group or a doubt: what the sky or the catalog settled is not asked, a catalog name without a sky included (ADR 0014, S4).
 - `asks_online` funzione: The card of a name the catalog lacks, with no sky to speak (FREE_NAME_ONLY): only there Sesame is offered (ADR 0026).
+- `bands_by_filter` funzione: Each filter's declared bands with their widths, by filter id: the asked and the chosen.
 - `filter_choices` funzione: Filters with a known band, minus the "no filter" row, which is another answer. One home for the dropdowns and for the writer: Apply does not accept a filter the dropdown does not offer.
 - `objects` funzione: `(open, settled)`: open asks, has something to click or an answer; questions first, so the work shows. Settled: found objects the app knows, with nothing to click.
 - `optics_choices` funzione: A name that is not here can be written too, and the piece comes into being.
@@ -6153,9 +6154,9 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 ## frontend/src/Confermare.tsx
 
 - `Accumulo` tipo: Le risposte in mano, una voce per sezione, coi nomi dell'API: cosi' l'Applica le manda come sono, e una sezione nuova e' una riga qui e non uno stato in piu' da tenere in pari.
-- `Confermare` componente: Da confermare: le domande che l'app ha su cio' che ha letto, e le risposte (tavola v82). Tre regole che valgono per tutta la pagina (Marco, 14/9/2026): - **le risposte si accumulano** e partono con un solo *Applica*: una sola attesa e un solo ricalcolo, invece di uno per risposta; - le **sezioni vuote si nascondono**, col conto in cima: una pagina di undici titoli vuoti sembra rotta, e il giorno che hai finito vuoi vederlo; - dopo *Applica* **si ricarica dicendo cosa e' cambiato**, coi numeri della ricevuta: l'elenco di prima direbbe cose non piu' vere, perche' la risposta rifa' il lavoro sui frame toccati. *Applica* scrive solo le risposte: una domanda guardata e lasciata li' resta aperta (ADR 0014).
+- `Confermare` componente: Da confermare: le domande che l'app ha su cio' che ha letto, e le risposte (tavola v139). Tre regole che valgono per tutta la pagina (Marco, 14/9/2026): - **le risposte si accumulano** e partono con un solo *Applica*: una sola attesa e un solo ricalcolo, invece di uno per risposta; - le **sezioni vuote si nascondono**, col conto in cima: una pagina di undici titoli vuoti sembra rotta, e il giorno che hai finito vuoi vederlo; - dopo *Applica* **si ricarica dicendo cosa e' cambiato**, coi numeri della ricevuta: l'elenco di prima direbbe cose non piu' vere, perche' la risposta rifa' il lavoro sui frame toccati. *Applica* scrive solo le risposte: una domanda guardata e lasciata li' resta aperta (ADR 0014).
 - `LaPagina` componente: Body of the To confirm page: count, sections with open questions, answers in hand, Apply.
-- `PER_NOME` costante: `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v82, `componentDidMount`)
+- `PER_NOME` costante: `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v139, `componentDidMount`)
 - `RIFIUTI` costante: I rifiuti che l'*Applica* puo' ricevere, detti per nome. Non e' una cortesia: `POST /review/apply` e' **una transazione sola**, quindi uno qualunque di questi annulla anche le risposte buone. Un "non ha funzionato" generico lascerebbe l'utente senza sapere ne' cosa e' stato scritto ne' cosa riparare -- e le riparazioni sono diverse: si cambia bersaglio, si ricarica la pagina, si aspetta.
 - `Schema` tipo: Every OpenAPI schema; Accumulo picks the answer shape of each Da confermare section from it.
 - `TUTTE` costante: Every section of the To confirm page, in display order.
@@ -6164,30 +6165,26 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/ConfermareGuscio.tsx
 
-- `CartaDelConto` componente: Il conto vivo, una tacca per domanda, e la regola finche' qualcosa aspetta.
+- `CartaDelConto` componente: Il conto vivo, una tacca per domanda.
 - `CasoAccanto` componente: Domanda prima e Domanda dopo, sempre tutti e due: ai bordi spenti.
 - `Esito` componente: L'esito dell'Applica: fatto (si chiude) o rifiutato col motivo.
-- `FRECCIA` costante: Da confermare.dc.html:39 il tondo della freccia, scritto in linea dalla tavola
 - `FormatoConf` costante: Il formato della pagina, per le domande e le sezioni: una casa, non un ascoltatore per riga.
+- `GRIGLIA_SCHELETRO` costante: The skeleton's grid: the board's two columns on the desktop, one on the phone.
 - `Guscio` componente: Il guscio: a sinistra il conto e l'indice (se ci sono), a destra il resto.
 - `Indice` componente: L'indice delle sezioni: quante aspettano, e la corrente. Spento mentre Applica lavora.
-- `MISURE` costante: Da confermare.dc.html `L` (176-177) e `piede` (283): le misure della tavola v82
-- `Misure` tipo: Le misure che la tavola passa con `style=`, per formato.
-- `PAROLE` costante: Da confermare.dc.html `PL` (178-180): la parola di ogni stato
-- `PILLOLE` costante: Da confermare.dc.html `PL` (178-180): segno e colori di ogni stato, mai il colore da solo
+- `PAROLE` costante: Da confermare.dc.html `PL` (v139): the word of each state
+- `PILLOLE` costante: Da confermare.dc.html `PL` (v139): look and sign of each state, never colour alone
 - `Piede` componente: Il piede: quante modifiche partono, l'avviso dell'unione, Applica.
-- `Pillola` componente: Pill coloured by answer state, its sign before the given words.
+- `PillolaDelloStato` componente: The board's pill of an answer state: its look and sign, before the given words.
 - `PillolaDi` componente: La pillola con la parola del suo stato.
-- `SCHELETRO` costante: Da confermare.dc.html `SK` (299-300): lo scheletro con le carte della pagina
+- `SCHELETRO` costante: Da confermare.dc.html `SK` (v139): the skeleton with the page's cards
 - `SezioneChiusa` componente: Una sezione con tutte le risposte, chiusa in una riga: porta l'ancora, l'indice arriva qui.
 - `StatoParte` tipo: Lo stato di una parte di una domanda: come una risposta, o ancora da indicare.
 - `StatoRisposta` tipo: Come sta una risposta: senza, in mano da applicare, salvata, salvata e cambiata in mano.
-- `TACCHE` costante: Look of a question's tick in the count card, by answer state.
 - `TIPI` costante: Text key of "N unanswered / in hand / saved / changed" on a section of the phone's type list.
 - `TipiDiDomanda` componente: Il telefono, prima di un caso: i tipi di domanda coi loro stati.
 - `VoceIndice` tipo: One entry of the desktop section index: which section, how many wait, whether it is open.
 - `VoceTipo` tipo: One question type on the phone's list: its section and how many cards are in each state.
-- `spenta` funzione: Cio' che non si tocca mentre Applica lavora (tavola `fz`).
 - `statoDi` funzione: State of an answer from whether one is saved and whether one is in hand.
 
 ## frontend/src/Dashboard.tsx
@@ -6284,20 +6281,20 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/Domanda.tsx
 
-- `Campi` componente: I campi di una parte (tavola 60): etichetta sopra, aiuto sotto.
+- `Campi` componente: I campi di una parte (tavola v139, 66): etichetta sopra, aiuto sotto.
 - `CampoConf` tipo: Un campo da scrivere di una parte.
-- `Domanda` componente: Una domanda di *Da confermare* (tavola v82, 51-65): **chiusa** e' una riga (di cosa si parla, la risposta in breve, lo stato, il gesto che la apre); **aperta** e' la scheda con le prove e le parti. - **I controlli esistono solo da aperta**: cio' che la sezione tiene in mano vive nella sezione. - **Il gesto dice di quale riga**: a vista tutti i bottoni si chiamano "Rispondi" o "Cambia".
+- `Domanda` componente: Una domanda di *Da confermare* (tavola v139, 51-70): **chiusa** e' una riga (di cosa si parla, la risposta in breve, lo stato, il gesto che la apre); **aperta** e' la scheda con le prove e le parti. - **I controlli esistono solo da aperta**: cio' che la sezione tiene in mano vive nella sezione. - **Il gesto dice di quale riga**: a vista tutti i bottoni si chiamano "Rispondi" o "Cambia".
 - `DomandaAperta` costante: Context of the To confirm page: which question is open, one at a time, and how to open one.
-- `Nota` componente: Una nota sotto le scelte (tavola 63).
-- `Parte` componente: Una parte di una domanda (tavola 56-64): il capo, lo stato se la parte ne ha uno, il resto.
+- `Nota` componente: Una nota sotto le scelte (tavola v139, 68).
+- `Parte` componente: Una parte di una domanda (tavola v139, 56-69): il capo, lo stato se la parte ne ha uno, il resto.
 - `Prova` tipo: Una riga delle prove: la parola, e il dato in una o piu' righe. `tenue` e' cio' che manca.
 - `Risposte` componente: Le scelte di una parte, a risposta: il gruppo porta il nome della domanda.
 - `STATI` costante: Text key of each answer state, as said on a question's row.
-- `Sotto` componente: Le scelte che una risposta apre sotto di se' (tavola 62), col loro titolo se ne hanno uno.
+- `Sotto` componente: Le scelte che una risposta apre sotto di se' (tavola v139, 67), col loro titolo se ne hanno uno.
 - `UnCaso` costante: Sul telefono si vede **un caso alla volta**: quale caso della sezione. `null` sulla pagina larga.
 - `fuocoSu` funzione: After the gesture that opens a question: its row unmounts with the button that had the focus, so the focus goes to the open question's title instead of falling back to the page's body.
 - `provaDellaDurata` funzione: La durata nelle prove: le ore, anche 0 h, e quanti frame non la dicono (glossario, #141).
-- `rigaDeiFrame` funzione: La riga dei frame sotto il nome (tavola `frameL`, 246): pannelli, frame, ore, senza durata.
+- `rigaDeiFrame` funzione: La riga dei frame sotto il nome (tavola v139, `frameL`, 255): pannelli, frame, ore, senza durata.
 - `righeDelleNotti` funzione: Le notti nelle prove: una si scrive intera, di piu' una riga per mese (`ago 2025: 12, 13`).
 - `sensore` funzione: Il sensore come si legge nelle prove: lati in px, poi il pixel; `null` se i file non lo dicono.
 - `titoloDi` funzione: Quale domanda e' aperta: **una sola in tutta la pagina**. Lo tiene la pagina e lo leggono le domande e le sezioni, senza passarlo di mano in mano per cinque file.
@@ -7536,7 +7533,7 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 ## frontend/src/Sezione.tsx
 
 - `PerGruppo` tipo: Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive.
-- `Sezione` componente: Una sezione aperta di *Da confermare* (tavola v82, 47-48): titolo, quante domande, il perche' e le domande in fila. - **Il titolo nomina la sezione** (`aria-labelledby`); nome e ancora vengono da `sezioniDaConfermare`, dove li legge anche l'indice. - **Il perche' si legge dove si lavora**: la sezione con la domanda aperta, e sul telefono il caso. - **Sul telefono una voce sola**, quella del caso: dove si e' e come si va avanti li disegna la pagina, sopra e sotto la colonna delle sezioni.
+- `Sezione` componente: Una sezione aperta di *Da confermare* (tavola v139, 47-48): titolo, quante domande, il perche' e le domande in fila. - **Il titolo nomina la sezione** (`aria-labelledby`); nome e ancora vengono da `sezioniDaConfermare`, dove li legge anche l'indice. - **Il perche' si legge dove si lavora**: la sezione con la domanda aperta, e sul telefono il caso. - **Sul telefono una voce sola**, quella del caso: dove si e' e come si va avanti li disegna la pagina, sopra e sotto la colonna delle sezioni.
 
 ## frontend/src/SezioneAttrezzatura.tsx
 
@@ -7549,7 +7546,7 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `Risposta` tipo: The answer on a gear card: a known rig or a written camera, the optics, the filter.
 - `Scheda` tipo: A card of frames whose files leave out camera, optics or filter, one per header signature.
 - `Setup` tipo: One of your rigs with a camera, offered as the answer to "which camera took these".
-- `SezioneAttrezzatura` componente: **L'attrezzatura da completare** (ADR 0014, S1; tavola v82, 200-209): una scheda per gruppo di file che scrivono le stesse intestazioni, quando non dicono la camera, l'ottica o il filtro. - **Chiede solo le parti che mancano**, una alla volta: una parte non toccata non si manda, e la sua risposta di prima resta. - **La camera e' un setup dell'elenco oppure scritta con la sua focale**. Con l'ottica data a parte nello stesso Applica, il setup parte **per strumenti scritti** (camera, focale, ottica): un setup dell'elenco e un'ottica insieme il backend li rifiuta (Issue #20). - **Il filtro si sceglie quando la camera si sa**: "a colori" si scrive sulla sua scheda. - **Una scheda risposta resta in pagina**; conta fra le cose da confermare finche' non ha tutte le parti che chiede.
+- `SezioneAttrezzatura` componente: **L'attrezzatura da completare** (ADR 0014, S1; tavola v139, 206-215): una scheda per gruppo di file che scrivono le stesse intestazioni, quando non dicono la camera, l'ottica o il filtro. - **Chiede solo le parti che mancano**, una alla volta: una parte non toccata non si manda, e la sua risposta di prima resta. - **La camera e' un setup dell'elenco oppure scritta con la sua focale**. Con l'ottica data a parte nello stesso Applica, il setup parte **per strumenti scritti** (camera, focale, ottica): un setup dell'elenco e un'ottica insieme il backend li rifiuta (Issue #20). - **Il filtro si sceglie quando la camera si sa**: "a colori" si scrive sulla sua scheda. - **Una scheda risposta resta in pagina**; conta fra le cose da confermare finche' non ha tutte le parti che chiede.
 - `campoDa` funzione: a number as a form field writes it, empty when missing
 - `partenza` funzione: Da dove si parte: dalla risposta in mano, se c'e' (la sezione si rimonta), poi dalla salvata.
 - `setupDi` funzione: a setup's name as "optics, middle dot, camera"
@@ -7563,7 +7560,9 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `Nuovo` tipo: Cio' che si scrive per un filtro nuovo: nome, bande nell'ordine dell'elenco, larghezze.
 - `RigaFiltri` componente: review question for one unrecognised header filter: an existing filter, or a new one
 - `Risposta` tipo: The answer on a filter card: its bands, a merge into one of yours, or "it is no filter".
-- `SezioneFiltri` componente: I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e' H?". Quelli che riconosce non sono una domanda e qui non arrivano. **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v82, 190-199; il catalogo dei modelli e' uscito con l'ADR 0031): - **filtro esistente**: uno dei filtri con la banda nota; la grafia dell'header diventa quello. - **nuovo filtro**: nome, una o piu' bande (i filtri doppi ne hanno due), la larghezza facoltativa. Parte solo intero: un filtro a meta' non e' una modifica. Il filtro **esiste gia'**: nasce dagli header con banda `UNKNOWN`. Qui gli si da' un'identita'.
+- `SOTTO_DEI_MODI` costante: the line under each way (tavola v139, 200)
+- `SezioneFiltri` componente: I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e' H?". Quelli che riconosce non sono una domanda e qui non arrivano. **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v139, 197-205; il catalogo dei modelli e' uscito con l'ADR 0031): - **filtro esistente**: uno dei filtri con la banda nota; la grafia dell'header diventa quello. - **nuovo filtro**: nome, una o piu' bande (i filtri doppi ne hanno due), la larghezza facoltativa. Parte solo intero: un filtro a meta' non e' una modifica. Il filtro **esiste gia'**: nasce dagli header con banda `UNKNOWN`. Qui gli si da' un'identita'.
+- `bandeScritte` funzione: Bands as the board writes them (v139, 362): "HA + OIII, 7 nm" with one shared width, each band with its own when they differ, names alone when no width is known.
 - `diNuovo` funzione: Il filtro nuovo come risposta, o `null` finche' non e' intero (nome, una banda, larghezze lette).
 - `modoDi` funzione: Il modo da cui riparte una domanda gia' in mano (la sezione si rimonta), o quello consigliato: un filtro proprio se ce n'e' uno fra cui scegliere.
 
@@ -7598,7 +7597,7 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `PRIMI` costante: Da confermare.dc.html `ricN` (254-260): 5 in vista, poi 50 alla volta
 - `RigaOggetti` componente: review card "which object is it" for one frame group: a found entry, a typed name, or none
 - `Risposta` tipo: The answer on an object card: catalogue slug, written name, not an object, or Sesame's place.
-- `SezioneOggetti` componente: **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v82, 210-213) -- un oggetto su cui l'app ha un dubbio, o frame che non dicono cosa e' stato ripreso e di cui il plate solving non dice niente. - **Una risposta sola fra tre**: una voce trovata nel campo, un nome scritto, "non e' un oggetto". - **Un nome vuoto non e' una risposta**; ridare la risposta salvata non manda niente. - **Gli oggetti identificati non sono domande**: chiusi in fondo, nell'ordine dell'API (piu' frame prima), 5 e poi 50 alla volta; si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola 254-260).
+- `SezioneOggetti` componente: **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v139, 216-223) -- un oggetto su cui l'app ha un dubbio, o frame che non dicono cosa e' stato ripreso e di cui il plate solving non dice niente. - **Una risposta sola fra tre**: una voce trovata nel campo, un nome scritto, "non e' un oggetto". - **Un nome vuoto non e' una risposta**; ridare la risposta salvata non manda niente. - **Gli oggetti identificati non sono domande**: chiusi in fondo, nell'ordine dell'API (piu' frame prima), 5 e poi 50 alla volta; si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola v139, 79-83 e 263-266).
 - `proveDi` funzione: Le prove di una scheda: perche' l'app dubita di un nome, o cosa si sa dei frame senza nome.
 - `salvataDi` funzione: Cosa dice una risposta salvata, nella forma di una scelta: una sigla, o una delle due.
 - `stessoNome` funzione: "m31" and "M 31" are one name to whoever types it: not a correction to send.
@@ -7610,7 +7609,7 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `Ordine` tipo: The rows' order: latest night, object name, or hours done.
 - `PRIME` costante: Da confermare.dc.html 234, 244: 12 righe, poi 50 alla volta
 - `Risposta` tipo: The first reading's answer: finished stays in the Archivio, running becomes a project.
-- `SezioneProgettiFiniti` componente: Da confermare > Progetti finiti (tavola v72, `fin`, 67-72 e 231-245; ADR 0052): una riga per oggetto e setup della prima scansione, Finito, In corso. - **Finito resta in Archivio**; **In corso** diventa un progetto con le ore fatte, l'obiettivo da scrivere. Le risposte partono con l'Applica della pagina, come le altre. - **Tutti finiti** mette Finito su chi non ha In corso (allora si chiama *Gli altri finiti*). - **Decido dopo** chiude la sezione: restano in Archivio, la domanda resta qui.
+- `SezioneProgettiFiniti` componente: Da confermare > Progetti finiti (tavola v139, `fin`, 72-77 e 241-252; ADR 0052): una riga per oggetto e setup della prima scansione, Finito, In corso. - **Finito resta in Archivio**; **In corso** diventa un progetto con le ore fatte, l'obiettivo da scrivere. Le risposte partono con l'Applica della pagina, come le altre. - **Tutti finiti** mette Finito su chi non ha In corso (allora si chiama *Gli altri finiti*). - **Decido dopo** chiude la sezione: restano in Archivio, la domanda resta qui.
 - `chiaveDi` funzione: La chiave di una riga: oggetto e setup, come li risponde l'API.
 
 ## frontend/src/SezioneSenzaData.tsx
@@ -8070,10 +8069,11 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 
 ## frontend/src/componenti/Pillola.tsx
 
+- `ALLINEA` costante: tema.js `AL.ALLINEA` (v139): the column's alignment as the board's `data-allinea` word
 - `DIMENSIONI` costante: Extra class of a pill for each size; the medium one has none.
 - `Dimensione` tipo: A pill's size, from medium down to the micro one inside dense rows.
 - `Esito` tipo: The outcome as the app sends it: 0 good, 1 uncertain, 2 not suitable, or the delivery's word.
-- `Pillola` componente: The outcome with colour, sign and word (v58 `Pillola`): it shows, never judges. `forma="segno"` is the round alone, aria-hidden, beside a text that already says it.
+- `Pillola` componente: The outcome with colour, sign and word (v139 `Pillola`): it shows, never judges. `forma="segno"` is the round alone, aria-hidden, beside a text that already says it.
 - `TONI` costante: Tone of a pill for each way an outcome is written: index, Italian word, or state.
 - `Tono` tipo: The pill's look, one per outcome family: the many spellings of Esito fold into these.
 - `VESTI` costante: Signs from the delivery's tema.js (SEGNI); neutral, warning and off carry only the given text. The round of an uncertain outcome is the warning one; neutral and off have no round class.
@@ -8084,8 +8084,9 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 - `FORME` costante: Classes stay literal in these maps; className={`${...}`} below only lets the sheet guard read it.
 - `FormaScelta` tipo: How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch.
 - `OpzioneScelta` tipo: One option of a choice control as the caller fills it: word, chosen, click, extras per form.
-- `PillolaScelta` componente: The choices (v58 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles follow the form: pills pressed, segmented tabs selected, `ruolo="radio"` a radiogroup.
-- `Tinta` componente: Colour dot of an option (a filter's tint), and its line sample when asked.
+- `PillolaScelta` componente: The choices (v139 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles follow the form: pills pressed, segmented tabs selected, `ruolo="radio"` a radiogroup.
+- `Tinta` componente: PillolaScelta v139 `sw` and `ln`: the option's colour dot, and its line sample when asked.
+- `TintaDelFiltro` tipo: A filter's colour: its ground, the thread of unknown and no filter, and which thread it is (`vuoto` dashed, `anello` solid: the choice dot draws them).
 - `Voce` tipo: An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
 - `voce` funzione: An option ready to draw: chosen and disabled as ARIA strings, and its click (none if disabled).
 
@@ -8139,17 +8140,17 @@ Voci: 13977 (funzioni 3048, componenti 420, costanti 2039, classi 786, metodi 17
 
 - `ACCENTI` costante: The five accent colours of the theme.
 - `Accento` tipo: The five accents of the v58 sheet (`data-accento`); the sheet's default is amber.
-- `Contesto` costante: The theme in force where a component sits, as the nearest Tema set it.
+- `Contesto` costante: The theme in force where a component sits, as the nearest Tema set it; null outside any Tema.
 - `Formato` tipo: Desktop or phone: the delivery's components take it as a parameter, never guess it.
 - `Modo` tipo: The two modes of the v58 sheet (`data-modo`).
 - `ModoScelto` tipo: What the user picks: a mode, or Automatico, which wears the one the API says is in force.
 - `PARTENZA` costante: Theme worn before any choice and in place of an unknown one: dark, amber.
 - `SCELTE` costante: The theme modes a user can save: dark, light, automatic.
-- `Salvata` costante: The user's saved choice (Impostazioni, Tema): what a `Tema` without props wears.
+- `Salvata` costante: The user's saved choice (Impostazioni, Tema): what an outermost `Tema` without props wears.
 - `Scelta` tipo: What the user saved: Automatico stays itself, unlike the `Veste` worn.
 - `Tema` componente: The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its own. `foglio` says which sheet dresses what is inside (piano 44.3.2.5): `vecchio` the v58 copy, for pages not yet moved; `nuovo` the delivery's, a hole for a moved piece inside an old page. The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
 - `Veste` tipo: The theme actually worn: a resolved mode (never Automatico) and an accent.
-- `VesteSalvata` componente: The saved mode and accent, for every `Tema` below that does not name its own.
+- `VesteSalvata` componente: The saved mode and accent, for an outermost `Tema` below that does not name its own.
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
 - `vesteDa` funzione: The saved values as the `Veste` worn. Automatico wears `ora`, the mode in force from the API (`theme_now`), and scuro while it is not known (board v82).

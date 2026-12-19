@@ -85,16 +85,16 @@ async function mandati() {
 }
 
 const applicaSpento = () => expect(screen.getByRole("button", { name: /applica/i }).getAttribute("aria-disabled")).toBe("true")
-const frame = (scheda: HTMLElement) => scheda.querySelector(":scope > .al-conf__colonna-17 > .al-conf__testo-7")?.textContent
+const frame = (scheda: HTMLElement) => scheda.querySelector(":scope > .al-colonna > .al-testo--tenue")?.textContent
 
 describe("Da confermare -- gli oggetti", () => {
   it("la sezione c'e', nell'indice e in pagina, dopo i filtri e prima dei frame senza tipo", async () => {
     aperta({ ...PAGINA, typeless: [cartellaSenzaTipo({ key: "D:/Astro/dark", frames: 12 })] })
     const sezione = await vaiASezione(/^oggetti$/i)
-    expect(sezione.querySelector("header .al-conf__testo-10")?.textContent).toBe("2 domande")
+    expect(sezione.querySelector("header .al-testo--piccolo")?.textContent).toBe("2 domande")
     const indice = within(screen.getByRole("navigation", { name: "Sezioni" })).getAllByRole("listitem")
-    // il nome, quante senza risposta, e il tondo col numero
-    expect(indice.map((v) => v.textContent)).toEqual(["Oggetti2 senza risposta2", "Frame senza tipo1 senza risposta1"])
+    // il tondo col numero, il nome, quante senza risposta (RigaElenco v139)
+    expect(indice.map((v) => v.textContent)).toEqual(["2Oggetti2 senza risposta", "1Frame senza tipo1 senza risposta"])
   })
 
   it("un oggetto in dubbio dice perche' l'app dubita, e per ogni voce se e' nell'inquadratura", async () => {
@@ -150,7 +150,7 @@ describe("Da confermare -- gli oggetti", () => {
     expect(scheda.getAttribute("aria-label")).toBe("Frame senza nome, 12 ago 2025, ASI294MC, senza risposta")
     expect(frame(scheda)).toBe("18 frame \u00b7 36 min")
     expect(prove(scheda)).toEqual([
-      "Oggetti nel campo=Nessun oggetto trovato: il plate solving non riconosce il campo",
+      "Oggetti nel campo=Campo non riconosciuto",
       "Notte=12 ago 2025",
       "Camera e telescopio=ASI294MC \u00b7 RedCat 51",
       "Puntamento=RA 83,8 Dec \u22125,4",
@@ -170,7 +170,7 @@ describe("Da confermare -- gli oggetti", () => {
       "Non è un oggetto / frame di prova o di messa a fuoco: esclusi dalle ore",
     ])
     // la proposta non e' il cielo: il plate solving resta senza oggetti
-    expect(prove(scheda)[0]).toBe("Oggetti nel campo=Nessun oggetto trovato: il plate solving non riconosce il campo")
+    expect(prove(scheda)[0]).toBe("Oggetti nel campo=Campo non riconosciuto")
     fireEvent.click(scelta(scheda, /^M 42/))
     expect(await mandati()).toEqual([{ key: "frames:abc", slug: "m-42", not_an_object: false, online: false }])
   })
@@ -195,7 +195,7 @@ describe("Da confermare -- gli oggetti", () => {
     })
     const scheda = riga(await vaiASezione(/^oggetti$/i), "Frame senza nome")
     expect(prove(scheda)).toEqual([
-      "Oggetti nel campo=Non ancora cercato: il plate solving non \u00e8 ancora passato su questi frame",
+      "Oggetti nel campo=Non ancora cercato",
       "Notte=Non disponibile",
       "Camera e telescopio=Non disponibile",
       "Puntamento=Non disponibile",

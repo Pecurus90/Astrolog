@@ -233,7 +233,10 @@ describe("nomi, chiavi e insiemi", () => {
     expect(tintaDi(undefined)).toEqual({
       fondo: "none",
       bordo: "var(--segno-filo) dashed var(--ignoto-tratteggio)",
+      vuoto: true,
     })
+    // senza filtro e' l'anello pieno, come il pallino della tavola
+    expect(tintaDi("NONE").anello).toBe(true)
   })
 
   it("una palette sola: ogni banda dipinge coi token del foglio, come la barra delle Notti", () => {

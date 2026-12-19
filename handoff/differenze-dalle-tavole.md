@@ -645,6 +645,34 @@ il 12/11. Restano diverse dalla tavola:
   181). App: in piu' `inert`, anche sui tipi del telefono. Perche': cosi' anche la tastiera non
   tocca risposte che andrebbero perse.
 
+## Da confermare -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 19/12)
+
+Markup e classi della tavola v139 (`Da confermare.dc.html`), con Pillola, PillolaScelta, RigaElenco,
+Avviso e Scheletro comuni; niente misure in linea. Restano diversi dalla tavola:
+- **La regola sotto il conto** («Le risposte si salvano tutte insieme con Applica...») esce: la
+  tavola v139 l'ha tolta. Testo tolto anche dalle traduzioni.
+- **Una colonna senza la sinistra.** Tavola: `data-carica` solo in caricamento. App: anche negli
+  stati vuoti (errore, zero frame, niente da confermare). Perche': la voce del guscio qui sopra.
+- **Rifiuto di Applica.** Tavola: il tondo buono anche col «!». App: il Segno d'avviso del foglio
+  (`al-segno--avviso`). Perche': un rifiuto col tondo verde direbbe il contrario.
+- **Il segno della pillola si legge.** Tavola e app ora uguali: «○ senza risposta» in un testo solo
+  (prima il segno era nascosto a chi ascolta).
+- **Telefono, caso prima e dopo.** Tavola: «Caso prima», «Caso dopo». App: «Domanda prima»,
+  «Domanda dopo» (glossario, voce piu' sotto).
+- **Progetti finiti, «Decido dopo».** Tavola: il bottone solo. App: accanto la riga che spiega, o
+  l'errore se non si scrive (voce dei Progetti dall'archivio).
+- **Cerca online, campi e note** restano funzioni in piu' (voci del 41.5), coi testi del foglio.
+- **Testi della v128.** Tavola e app ora uguali: perche' delle sezioni al dato (310-320), «Non
+  ancora cercato», «Campo non riconosciuto», «Rielaborazione in coda.», rifiuti di Applica
+  «... Niente salvato.» e «Dati non aggiornati: ricarica.» (372-373).
+- **Filtri, la riga sotto le scelte** (200-202, 362). Tavola e app uguali per «uno dei tuoi
+  filtri», «va in Attrezzatura» e la riga di ogni tuo filtro: bande e larghezza («Hα + OIII · 7 nm»;
+  con due larghezze diverse ogni banda la sua, senza larghezza le bande sole; un filtro senza
+  bande dichiarate non ha riga). Restano diversi: niente «stessa banda dei frame», niente
+  «nessuno dei tuoi ha {banda}» ne' la nota «Nessuno dei tuoi filtri ha la banda X.»; senza filtri
+  tuoi, «Filtro esistente» senza riga. Perche': il filtro chiesto ha banda ignota per definizione
+  (`passband` UNKNOWN), e l'app non ne indovina una dai frame.
+
 ## Da confermare -- Un vocabolario dei filtri (passo 40.6, 28/11)
 
 - **Modello da catalogo.** Tavola: tre strade, «Modello da catalogo» predefinita, con ricerca fra
@@ -1156,9 +1184,12 @@ quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal 
   dopo una lettura nuova la riga tace (i file letti sarebbero quelli dell'ultima).
 - **«Tutti finiti» in Dashboard e Progetti.** Tavola: chiude solo la carta (`fineDopo`, 620). App:
   scrive Finito su tutte le coppie senza risposta e la domanda si chiude, come dice il bottone.
-- **«Decido dopo» in Da confermare.** Tavola: chiude la sezione nello stato della pagina (243).
-  App: lo scrive (`offers_later_at`), cosi' vale anche per le carte e dopo un riavvio; la sezione
-  chiusa dice «decido dopo: restano in Archivio» con «Riapri» (DECISIONI 288).
+- **«Decido dopo» in Da confermare.** Tavola v139: chiude la sezione nello stato della pagina; la
+  sezione chiusa ha la pillola «○ decidi dopo» in forma «senza risposta» e l'indice dice «decidi
+  dopo» (270, 288). App: lo scrive (`offers_later_at`, ADR 0052 del 6/12), cosi' vale anche per
+  le carte e dopo un riavvio, con «Riapri». Pillola e indice come la tavola dal 19/12: la v128
+  (13/12) e' piu' recente della decisione del 6/12, che riguarda dove si scrive, non come si
+  mostra.
 - **Telefono.** Tavola: la sezione fra i tipi, un caso alla volta. App: la sezione e' una domanda
   sola su tante righe, tutte insieme, senza «caso 1 di N».
 - **Mosaici e corpi mobili.** Tavola: non li distingue. App: fuori dalla domanda (un campo solo
@@ -1535,6 +1566,27 @@ il foglio nuovo (l'avviso dei file trovati tutto attaccato in una riga).
   della scelta. Diverso: niente `piede`, che nessuna pagina passa.
 - **Luna.** Come la tavola: il disco `al-luna` col tratto del foglio e la riga di titolo e testo.
   Diverso: niente `misura="riga"`, che nessuna pagina passa; il formato esce, il foglio non lo usa.
+
+## Componenti comuni -- Pillola, PillolaScelta, RigaElenco sul foglio nuovo (44.3.2.5 Da confermare, 19/12)
+
+Portati con Da confermare, che li mostra; come Avviso aprono un buco del foglio nuovo anche nelle
+pagine non ancora portate, col modo e l'accento del `Tema` piu' vicino.
+- **Pillola.** Come la tavola: allineamento e testo a destra sono `data-allinea` e `data-destra`
+  del foglio, non stile in linea. Diverso: si aggiunge la veste `contorno accento` della tavola
+  («cambiata, da applicare»), che prima mancava.
+- **PillolaScelta.** Come la tavola: il pallino del filtro e' `--scelta-background` con
+  `data-vuoto` (ignoto, tratteggio) e `data-anello` (senza filtro), la linea `--scelta-border-top-color`,
+  l'allineamento `data-allinea` con le parole della tavola (inizio, centro, fine). Diverso: niente
+  forma `contatore` e niente icone nelle voci, che nessuna pagina chiede; la voce a risposta con la
+  riga sotto non ha piu' la classe in piu' del foglio vecchio.
+- **Classi del foglio vecchio passate dalle pagine non portate.** Il componente apre un buco del
+  foglio nuovo, dove le classi della copia vecchia non valgono: le pillole del Planner Inquadra
+  (fattore, mono e colore: `al-scelta--riempie`) non riempiono piu' la riga, e cosi' le pillole
+  delle soglie della Selezione (`al-sel__pillola-3`) e la scelta di Misure dei frame e Frame per
+  frame (`al-c-misure-frame__scelta`) perdono il loro ritocco. Le pagine restano leggibili; si
+  chiude col porting di Planner, Selezione dei frame e Misure dei frame in questo passo.
+- **RigaElenco.** Prende il `numero` della tavola (il tondo col conto o la spunta). Diverso: il
+  link e' del router, quindi l'`href` dell'indice e' `/da-confermare#sezione` invece di `#sezione`.
 
 ## Tutte le pagine -- Il foglio desktop rifatto sui pezzi (passo 44.3.2.8.1, 18/12)
 

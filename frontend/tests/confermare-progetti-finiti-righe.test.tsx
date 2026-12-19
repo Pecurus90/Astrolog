@@ -60,8 +60,9 @@ function aperta(offerte: Offerta[], porte: Record<string, { stato: number; corpo
 
 const righe = (s: HTMLElement) => [...s.querySelectorAll<HTMLElement>("li.al-conf__fin-riga")]
 const nomi = (s: HTMLElement) =>
-  righe(s).map((r) => r.querySelector(".al-conf__testo-11")?.textContent)
-const conto = (s: HTMLElement) => s.querySelector(".al-conf__fin-conto")?.textContent
+  righe(s).map((r) => r.querySelector(".al-colonna > .al-testo--forte")?.textContent)
+const conto = (s: HTMLElement) =>
+  s.querySelector(".al-conf__fin-barra > .al-testo--forte")?.textContent
 const scegli = (r: HTMLElement, nome: "Finito" | "In corso") =>
   fireEvent.click(within(r).getByRole("radio", { name: nome }))
 
@@ -69,11 +70,7 @@ describe("il conto e le risposte", () => {
   it("un oggetto solo si dice al singolare; il conto segue le risposte", async () => {
     const s = await aperta([offerta("M 27")])
     expect(conto(s)).toBe("1 oggetto ripreso")
-    expect(
-      within(s).getByText(
-        /^Dopo la prima scansione, una volta: quali oggetti ripresi sono progetti finiti\?/,
-      ),
-    ).toBeDefined()
+    expect(within(s).getByText("Quali oggetti ripresi sono progetti finiti?")).toBeDefined()
     const r = righe(s)[0] as HTMLElement
     const scelte = within(r).getAllByRole("radio")
     expect(scelte.map((x) => [x.textContent, x.getAttribute("aria-checked")])).toEqual([
@@ -83,11 +80,11 @@ describe("il conto e le risposte", () => {
     scegli(r, "Finito")
     expect(scelte.map((x) => x.getAttribute("aria-checked"))).toEqual(["true", "false"])
     expect(conto(s)).toBe("1 oggetto ripreso · 1 finito")
-    expect(r.querySelector(".al-conf__fin-nota")).toBeNull()
+    expect(r.querySelector(".al-foglio__carta--larga")).toBeNull()
     scegli(r, "In corso")
     expect(scelte.map((x) => x.getAttribute("aria-checked"))).toEqual(["false", "true"])
     expect(conto(s)).toBe("1 oggetto ripreso · 1 in corso")
-    expect(r.querySelector(".al-conf__fin-nota")?.textContent).toBe(
+    expect(r.querySelector(".al-foglio__carta--larga")?.textContent).toBe(
       "Diventa un progetto in Progetti: 1 h fatte, l'obiettivo lo scrivi tu.",
     )
   })
@@ -141,16 +138,17 @@ describe("le righe", () => {
       offerta("M 2", { rig_title: null, last_night: null }),
     ])
     const [uno, due] = righe(s) as [HTMLElement, HTMLElement]
-    expect(uno.querySelector(".al-conf__fin-setup")?.textContent).toBe("Notte in quota")
-    expect(uno.querySelector(".al-conf__testo-10")?.textContent).toBe(
+    expect(uno.querySelector(".al-testo--pieno")?.textContent).toBe("Notte in quota")
+    expect(uno.querySelector(".al-testo--piccolo")?.textContent).toBe(
       "Ha 6 h 28 (2 senza durata) · nessun filtro 30 min · ultima notte 27 set 2026",
     )
     expect(within(uno).getByRole("radiogroup").getAttribute("aria-label")).toBe(
       "M 1, Notte in quota",
     )
-    expect(uno.style.gridTemplateColumns).toBe("minmax(0px, 1fr) auto")
-    expect(due.querySelector(".al-conf__fin-setup")).toBeNull()
-    expect(due.querySelector(".al-conf__testo-10")?.textContent).toBe("L 1 h")
+    // due colonne sul desktop: la regola del foglio (`.al-conf__blocco-4`)
+    expect(uno.classList.contains("al-conf__blocco-4")).toBe(true)
+    expect(due.querySelector(".al-testo--pieno")).toBeNull()
+    expect(due.querySelector(".al-testo--piccolo")?.textContent).toBe("L 1 h")
     expect(within(due).getByRole("radiogroup").getAttribute("aria-label")).toBe("M 2")
   })
 
@@ -176,7 +174,7 @@ describe("le righe", () => {
       ["nome", "Per nome"],
       ["ore", "Per ore"],
     ])
-    const setup = () => righe(s).map((r) => r.querySelector(".al-conf__fin-setup")?.textContent)
+    const setup = () => righe(s).map((r) => r.querySelector(".al-testo--pieno")?.textContent)
     expect(nomi(s)).toEqual(["M 42", "M 9", "M 13", "M 42"])
     expect(setup()).toEqual(["A", "Notte in quota", "Notte in quota", "B"])
     fireEvent.change(tendina, { target: { value: "nome" } })
@@ -219,7 +217,7 @@ describe("Decido dopo", () => {
     scegli(righe(s)[0] as HTMLElement, "Finito")
     expect(conto(s)).toBe("2 oggetti ripresi · 1 finito · 1 senza risposta")
     const piede = s.querySelector(".al-conf__fin-piede") as HTMLElement
-    expect(piede.querySelector(".al-conf__testo-17")?.textContent).toBe(
+    expect(piede.querySelector(".al-conf__fin-piede > .al-testo")?.textContent).toBe(
       "Restano tutti in Archivio; la domanda resta qui.",
     )
     const dopo = within(piede).getByRole("button", { name: "Decido dopo" })
@@ -227,7 +225,7 @@ describe("Decido dopo", () => {
     fireEvent.click(dopo)
     expect(conto(s)).toBe("2 oggetti ripresi")
     await waitFor(() =>
-      expect(piede.querySelector(".al-conf__testo-17")?.textContent).toBe(
+      expect(piede.querySelector(".al-conf__fin-piede > .al-testo")?.textContent).toBe(
         "Non salvato: AstroLog non risponde, riprova.",
       ),
     )
@@ -262,6 +260,8 @@ describe("sul telefono", () => {
       if (!prima) throw new Error("nessuna riga")
       return prima
     })) as HTMLElement
-    expect(r.style.gridTemplateColumns).toBe("minmax(0px, 1fr)")
+    // una colonna: la regola del foglio sotto `[data-formato^=telefono]`
+    expect(r.classList.contains("al-conf__blocco-4")).toBe(true)
+    expect(r.closest("[data-formato=telefono]")).not.toBeNull()
   })
 })

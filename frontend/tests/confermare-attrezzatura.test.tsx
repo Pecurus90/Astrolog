@@ -50,8 +50,8 @@ const QHY = { id: 7, name: null, optics: null, camera: "QHY268M", focal_mm: 400 
 const PAGINA = daConfermare({
   to_confirm: 1,
   filter_choices: [
-    { id: 1, name: "Ha 7 nm", passband: "HA" },
-    { id: 3, name: "L", passband: "L" },
+    { id: 1, name: "Ha 7 nm", passband: "HA", bands: [{ band: "HA", width_nm: 7 }] },
+    { id: 3, name: "L", passband: "L", bands: [] },
   ],
   gear: [SCHEDA],
   rig_choices: [

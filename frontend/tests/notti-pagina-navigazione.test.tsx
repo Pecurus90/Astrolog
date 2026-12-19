@@ -270,15 +270,19 @@ describe("i criteri sul desktop", () => {
     await apri(rotte(TRE))
     await apriCriteri()
     expect(
-      opzione("Filtri", "Ha").querySelector<HTMLElement>(".al-scelta__tinta")?.style.background,
+      opzione("Filtri", "Ha")
+        .querySelector<HTMLElement>(".al-scelta__tinta")
+        ?.style.getPropertyValue("--scelta-background"),
     ).toBe("var(--filtro-ha)")
     expect(
-      opzione("Filtri", "OIII").querySelector<HTMLElement>(".al-scelta__tinta")?.style.background,
+      opzione("Filtri", "OIII")
+        .querySelector<HTMLElement>(".al-scelta__tinta")
+        ?.style.getPropertyValue("--scelta-background"),
     ).toBe("var(--filtro-oiii)")
-    // la tavola da' un pallino a ogni filtro: l'ignoto e' il tratteggio della barra (tema.js FD)
+    // la tavola da' un pallino a ogni filtro: l'ignoto e' vuoto, tratteggiato dal foglio (v139 `sw`)
     for (const nome of ["Strano", "Filtro non disponibile"]) {
       const tinta = opzione("Filtri", nome).querySelector<HTMLElement>(".al-scelta__tinta")
-      expect(tinta?.style.border, nome).toContain("dashed")
+      expect(tinta?.dataset.vuoto, nome).toBe("true")
     }
     expect(opzione("Sito", "Casa").querySelector(".al-scelta__tinta")).toBeNull()
   })

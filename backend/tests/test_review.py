@@ -241,6 +241,11 @@ def test_review_declares_a_filter_with_its_bands(client):
     dopo = review(client)
     assert "N" not in [f["name"] for f in dopo["filters"]]
     assert by_name(dopo["filter_choices"], "Optolong L-Ultimate")["passband"] == "DUO_HAOIII"
+    # among your filters it carries its bands with their widths, as the question shows them
+    assert by_name(dopo["filter_choices"], "Optolong L-Ultimate")["bands"] == [
+        {"band": "HA", "width_nm": 3.0},
+        {"band": "OIII", "width_nm": 3.0},
+    ]
     with db(client) as conn:
         riga = conn.execute("SELECT brand FROM filters WHERE id = ?", (h["id"],)).fetchone()
         assert riga["brand"] == "Optolong"

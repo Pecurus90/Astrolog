@@ -15,13 +15,12 @@ import {
   FormatoConf,
   Guscio,
   Indice,
-  MISURE,
+  GRIGLIA_SCHELETRO,
   Piede,
   SCHELETRO,
   SezioneChiusa,
   type StatoRisposta,
   TipiDiDomanda,
-  spenta,
   statoDi,
 } from "./ConfermareGuscio"
 import { DomandaAperta, UnCaso, fuocoSu } from "./Domanda"
@@ -71,7 +70,7 @@ const VUOTO: Accumulo = {
   mosaics: {},
 }
 
-// `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v82, `componentDidMount`)
+// `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v139, `componentDidMount`)
 const PER_NOME: Record<string, QualeSezione> = { siti: "unclear", "senza-data": "undated" }
 // Every section of the To confirm page, in display order.
 const TUTTE = Object.keys(SEZIONI) as QualeSezione[]
@@ -85,7 +84,7 @@ function sezioneChiesta(hash: string, chiesta: string | null): QualeSezione | nu
 }
 
 /**
- * Da confermare: le domande che l'app ha su cio' che ha letto, e le risposte (tavola v82).
+ * Da confermare: le domande che l'app ha su cio' che ha letto, e le risposte (tavola v139).
  *
  * Tre regole che valgono per tutta la pagina (Marco, 14/9/2026):
  *
@@ -112,7 +111,6 @@ export function Confermare() {
 // Body of the To confirm page: count, sections with open questions, answers in hand, Apply.
 function LaPagina({ formato }: { formato: Formato }) {
   const tel = formato === "telefono"
-  const m = MISURE[formato]
   const vaiA = useNavigate()
   const scansiona = useGesto()
   // Rispondi of the frame lands on its section: the router does not follow a hash
@@ -200,11 +198,10 @@ function LaPagina({ formato }: { formato: Formato }) {
 
   if (pagina.isPending) {
     return (
-      <Guscio m={m}>
+      <Guscio formato={formato}>
         <Scheletro
           carte={SCHELETRO[formato]}
-          griglia={tel ? "minmax(0,1fr)" : MISURE.desktop.colonne}
-          gap={m.stacco}
+          griglia={GRIGLIA_SCHELETRO[formato]}
           testo={t("state.loading")}
           formato={formato}
         />
@@ -213,7 +210,7 @@ function LaPagina({ formato }: { formato: Formato }) {
   }
   if (pagina.error) {
     return (
-      <Guscio m={m}>
+      <Guscio formato={formato}>
         <NonDisponibile
           formato={formato}
           titolo={t("review.failed")}
@@ -302,7 +299,6 @@ function LaPagina({ formato }: { formato: Formato }) {
       {fatto && !esitoChiuso && (
         <Esito
           segno={"✓" /* glifo-ok: segno della tavola */}
-          m={m}
           titolo={
             fatto.requeued > 0
               ? t("review.applied", { n: numero(fatto.changed), frame: numero(fatto.requeued) })
@@ -319,7 +315,7 @@ function LaPagina({ formato }: { formato: Formato }) {
         />
       )}
       {applica.error && (
-        <Esito segno="!" m={m} titolo={t("review.apply.failed")} testo={applica.error.message} />
+        <Esito segno="!" titolo={t("review.apply.failed")} testo={applica.error.message} />
       )}
     </>
   )
@@ -340,7 +336,7 @@ function LaPagina({ formato }: { formato: Formato }) {
     // folders added and never read: the gesture is reading them, not adding more (Issue #20)
     const daLeggere = dati.empty === "unread"
     return (
-      <Guscio m={m}>
+      <Guscio formato={formato}>
         <Avviso
           tipo="pagina"
           formato={formato}
@@ -358,7 +354,7 @@ function LaPagina({ formato }: { formato: Formato }) {
   // Lo stato in cui la pagina sta quasi sempre: niente conto, indice e piede, non c'e' da fare.
   if (presenti.length === 0 && dati.to_confirm === 0) {
     return (
-      <Guscio m={m}>
+      <Guscio formato={formato}>
         {esiti}
         {niente}
       </Guscio>
@@ -471,9 +467,7 @@ function LaPagina({ formato }: { formato: Formato }) {
   }
   // Dopo un Applica il tipo scelto puo' non esserci piu': si torna ai tipi.
   const qui = tel && tipo !== null && presenti.includes(tipo) ? tipo : null
-  const cartaConto = (
-    <CartaDelConto conto={conto} tacche={tacche} regola={conto > 0 && qui === null} m={m} />
-  )
+  const cartaConto = <CartaDelConto conto={conto} tacche={tacche} />
 
   if (tel) {
     if (qui === null) {
@@ -492,13 +486,12 @@ function LaPagina({ formato }: { formato: Formato }) {
           .filter((v) => v.n > 0)
       }
       return (
-        <Guscio m={m} sinistra={cartaConto}>
+        <Guscio formato={formato} sinistra={cartaConto}>
           {avvisi}
           {presenti.length > 0 && (
             <TipiDiDomanda
               voci={presenti.map((s) => ({ sezione: s, stati: stati(s) }))}
               ferma={ferma}
-              m={m}
               // un tipo si apre sulla prima domanda che aspetta (tavola `vaiSez`, 167-169)
               onTipo={(s) => {
                 const d = senzaRisposta(s)[0]
@@ -515,10 +508,10 @@ function LaPagina({ formato }: { formato: Formato }) {
     const k = Math.min(caso, Math.max(0, casi.length - 1))
     const idCaso = casi[k] ? `${qui}:${casi[k].chiave}` : null
     return (
-      <Guscio m={m} sinistra={cartaConto}>
+      <Guscio formato={formato} sinistra={cartaConto}>
         {avvisi}
         {/* [T] Da confermare.dc.html 42: dove si e', sopra la colonna delle sezioni */}
-        <div className="al-conf__riga-8">
+        <div className="al-riga al-tra al-spazio-3">
           <a
             href="#"
             role="button"
@@ -528,16 +521,15 @@ function LaPagina({ formato }: { formato: Formato }) {
             {t("review.phone.all")}
           </a>
           {casi.length > 0 && (
-            <span className="al-conf__blocco-6">
+            <span className="al-conf__blocco-6 al-testo al-testo--piccolo al-testo--tenue">
               {t("review.phone.case", { k: numero(k + 1), n: numero(casi.length) })}
             </span>
           )}
         </div>
         <div
-          className="al-conf__colonna-11"
+          className="al-conf__colonna-11 al-dissolvenza"
           aria-disabled={ferma ? "true" : undefined}
           inert={ferma}
-          style={{ gap: m.stacco, ...spenta(ferma) }}
         >
           {/* Aperto e' il caso; gli oggetti identificati, senza casi, si aprono fuori dal caso. */}
           <DomandaAperta.Provider value={{ aperta: fuoriCaso ?? idCaso, apri: setFuoriCaso }}>
@@ -575,24 +567,23 @@ function LaPagina({ formato }: { formato: Formato }) {
             sezione: s,
             aspettano: aspettano[s],
             corrente: aperta?.startsWith(`${s}:`) ?? false,
+            rimandata: s === "projects" && chiusa(s) && rimandata,
           }))}
           ferma={ferma}
-          m={m}
           onVai={vaiSez}
         />
       )}
     </>
   )
   return (
-    <Guscio m={m} sinistra={sinistra}>
+    <Guscio formato={formato} sinistra={sinistra}>
       {avvisi}
       {/* L'ordine delle sezioni e' fisso: prima gli strumenti, poi come si montano insieme, poi il
           dove e il quando, poi il cielo. Una sezione che si sposta non si ritrova. */}
       <div
-        className="al-conf__colonna-11"
+        className="al-conf__colonna-11 al-dissolvenza"
         aria-disabled={ferma ? "true" : undefined}
         inert={ferma}
-        style={{ gap: m.stacco, ...spenta(ferma) }}
       >
         <DomandaAperta.Provider value={{ aperta, apri: setScelta }}>
           <Fragment key={giro}>
@@ -604,8 +595,7 @@ function LaPagina({ formato }: { formato: Formato }) {
                   // tutte quelle in mano, anche la correzione di un oggetto a posto
                   inMano={Object.keys(inManoDi(s)).length}
                   salvate={domande[s].length}
-                  pillola={s === "projects" ? t("review.projects.closed") : undefined}
-                  m={m}
+                  pillola={s === "projects" && rimandata ? t("review.projects.closed") : undefined}
                   onRiapri={() => {
                     setRiaperte((prima) => [...prima, s])
                     // Decido dopo sta sul server: Riapri lo toglie, la domanda torna nel conto

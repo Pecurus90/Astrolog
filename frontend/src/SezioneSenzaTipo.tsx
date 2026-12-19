@@ -77,7 +77,7 @@ function RigaSenzaTipo({
         provaDellaDurata(gruppo.integration_s, gruppo.untimed),
       ]}
     >
-      <Parte capo={domanda} prima>
+      <Parte capo={domanda}>
         <Risposte
           etichetta={domanda}
           opzioni={SCELTE.map(([kind, parola]) =>

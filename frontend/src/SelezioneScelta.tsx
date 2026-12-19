@@ -210,7 +210,7 @@ export function LaScelta({
             <PillolaScelta
               forma="segmentato"
               ruolo="radio"
-              allinea="flex-start"
+              allinea="inizio"
               classe="al-scelta--sottili"
               etichetta={t("selection.from")}
               formato={formato}

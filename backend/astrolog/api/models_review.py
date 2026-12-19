@@ -69,6 +69,9 @@ class FilterCandidate(BaseModel):
     id: int
     name: str
     passband: str
+    bands: list[BandOut] = Field(
+        description="Its declared bands with their widths, the line under it. Empty: none declared."
+    )
 
 
 class FilterOut(BaseModel):

@@ -3,6 +3,7 @@ import { useContext, useState } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { FormatoConf, statoDi } from "./ConfermareGuscio"
 import {
   Campi,
@@ -37,14 +38,14 @@ const stessoNome = (a: string, b: string) =>
   a.replace(/\s+/g, "").toLocaleLowerCase() === b.replace(/\s+/g, "").toLocaleLowerCase()
 
 /**
- * **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v82, 210-213) -- un
+ * **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v139, 216-223) -- un
  * oggetto su cui l'app ha un dubbio, o frame che non dicono cosa e' stato ripreso e di cui il
  * plate solving non dice niente.
  *
  * - **Una risposta sola fra tre**: una voce trovata nel campo, un nome scritto, "non e' un oggetto".
  * - **Un nome vuoto non e' una risposta**; ridare la risposta salvata non manda niente.
  * - **Gli oggetti identificati non sono domande**: chiusi in fondo, nell'ordine dell'API (piu' frame prima), 5 e poi 50 alla volta;
- *   si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola 254-260).
+ *   si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola v139, 79-83 e 263-266).
  */
 export function SezioneOggetti({
   schede,
@@ -120,9 +121,9 @@ function Identificati({
   const dati = pagina.data
   const restano = dati ? dati.total - dati.items.length : 0
   return (
-    <div className="al-conf__colonna-23">
+    <div className="al-conf__colonna-23 al-separato">
       <a
-        className="al-conf__riga-15"
+        className="al-bottone al-bottone--testo al-bottone--riga"
         href="#"
         role="button"
         aria-expanded={aperti ? "true" : "false"}
@@ -131,29 +132,15 @@ function Identificati({
           if (!aperti) apri(ELENCO)
         })}
       >
-        <span className="al-conf__blocco-15">
-          {t("review.settled.count", { n: numero(quanti) })}
-        </span>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d={aperti ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
-        </svg>
+        <span className="al-flessibile">{t("review.settled.count", { n: numero(quanti) })}</span>
+        <Icona nome={aperti ? "su" : "giu"} />
       </a>
       {aperti && pagina.error && (
         <Avviso tipo="riga" formato={formato} segno="!" titolo={pagina.error.message} />
       )}
       {aperti && dati && (
         <>
-          <ul className="al-conf__colonna-9">
+          <ul className="al-comune__colonna-6">
             {dati.items.map((s) => (
               <Identificato
                 key={s.key}
@@ -221,10 +208,10 @@ function Identificato({
   const titolo = t("review.settled.which", { nome })
   return (
     <>
-      <li className="al-conf__riga-16">
-        <span className="al-conf__colonna-24">
-          <span className="al-conf__testo-18">{nome}</span>
-          <span className="al-conf__testo-10">
+      <li className="al-conf__riga-16 al-interno">
+        <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
+          <span className="al-testo al-testo--testo al-testo--forte">{nome}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
             {[scheda.common_name, frames].filter(Boolean).join(" \u00b7 ")}
           </span>
         </span>
@@ -239,8 +226,8 @@ function Identificato({
         </a>
       </li>
       {aperta && (
-        <li className="al-conf__corr">
-          <span className="al-conf__testo-14">{titolo}</span>
+        <li className="al-conf__corr al-interno">
+          <span className="al-testo al-testo--testo al-testo--forte">{titolo}</span>
           <Risposte
             etichetta={titolo}
             opzioni={[
@@ -269,10 +256,10 @@ function Identificato({
               placeholder={t("review.settled.hint")}
               autoComplete="off"
               spellCheck={false}
-              className="al-campo al-campo--rovescio al-conf__blocco-13"
+              className="al-campo al-conf__blocco-13"
             />
           )}
-          <span className="al-conf__testo-10">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
             {t("review.settled.scope", { n: scheda.frames, frame: frames })}
           </span>
         </li>
@@ -445,7 +432,7 @@ function RigaOggetti({
       breve={detta ?? alternative.join(" \u00b7 ")}
       prova={proveDi(scheda)}
     >
-      <Parte capo={capo} prima>
+      <Parte capo={capo}>
         {scheda.online.can_ask && <OggettoOnline scheda={scheda} />}
         <Risposte
           etichetta={capo}

@@ -278,7 +278,7 @@ export function IlFrame({
             forma="segmentato"
             ruolo="radio"
             misura="piccola"
-            allinea="flex-start"
+            allinea="inizio"
             etichetta={t("selection.stretch")}
             formato={formato}
             opzioni={[

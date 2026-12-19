@@ -1,7 +1,16 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react"
 
 import { t } from "../i18n"
-import { type Formato, useTema } from "./Tema"
+import { type Formato, Tema, useTema } from "./Tema"
+
+/** A filter's colour: its ground, the thread of unknown and no filter, and which thread it is
+ *  (`vuoto` dashed, `anello` solid: the choice dot draws them). */
+export interface TintaDelFiltro {
+  fondo: string
+  bordo?: string
+  vuoto?: boolean
+  anello?: boolean
+}
 
 /** One option of a choice control as the caller fills it: word, chosen, click, extras per form. */
 export interface OpzioneScelta {
@@ -15,8 +24,8 @@ export interface OpzioneScelta {
   c?: string
   /** Switched off: shown, not answering. */
   no?: boolean
-  /** Pills only: the dot's ground and border, as the caller's filter colour gives them. */
-  tinta?: { fondo: string; bordo?: string }
+  /** Pills only: the dot's colour. */
+  tinta?: TintaDelFiltro
   /** Pills only: the colour of the curve this option draws. */
   linea?: string
   /** Ticks only: the colour of the measure (`--voce-colore`). */
@@ -71,23 +80,30 @@ const voce = (o: OpzioneScelta): Voce => {
   }
 }
 
-// Colour dot of an option (a filter's tint), and its line sample when asked.
+// [T] PillolaScelta v139 `sw` and `ln`: the option's colour dot, and its line sample when asked.
 function Tinta({ o, linea = true }: { o: OpzioneScelta; linea?: boolean }) {
   return (
     <>
       {o.tinta && (
         <i
-          className="al-scelta__tinta"
-          style={{ background: o.tinta.fondo, border: o.tinta.bordo ?? "0" }}
+          className="al-scelta__tinta al-scelta__blocco-2"
+          style={{ "--scelta-background": o.tinta.fondo } as CSSProperties}
+          data-vuoto={o.tinta.vuoto ? "true" : undefined}
+          data-anello={o.tinta.anello ? "true" : undefined}
         />
       )}
-      {linea && o.linea && <i className="al-scelta__linea" style={{ borderTopColor: o.linea }} />}
+      {linea && o.linea && (
+        <i
+          className="al-scelta__linea al-scelta__blocco-3"
+          style={{ "--scelta-border-top-color": o.linea } as CSSProperties}
+        />
+      )}
     </>
   )
 }
 
 /**
- * The choices (v58 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles
+ * The choices (v139 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles
  * follow the form: pills pressed, segmented tabs selected, `ruolo="radio"` a radiogroup.
  */
 export function PillolaScelta({
@@ -108,7 +124,8 @@ export function PillolaScelta({
   misura?: "normale" | "piccola"
   fondo?: keyof typeof FONDI
   scorre?: boolean
-  allinea?: string
+  /** Segmented and radio forms: where the group sits in its column (v139 `data-allinea`). */
+  allinea?: "inizio" | "centro" | "fine"
   /** The group's name; without it, the dictionary's word. */
   etichetta?: string
   ruolo?: "radio"
@@ -123,7 +140,6 @@ export function PillolaScelta({
   const voci = opzioni.map(voce)
   const piu = classe ? ` ${classe}` : ""
   const radio = ruolo === "radio"
-  const posto: CSSProperties = { alignSelf: allinea }
   const gruppo =
     forma === "interruttore"
       ? ""
@@ -180,7 +196,7 @@ export function PillolaScelta({
             aria-checked={sel}
             aria-disabled={no}
             onClick={clic}
-            className={o.sub ? "al-scelta__voce al-scelta__voce--con-riga" : "al-scelta__voce"}
+            className="al-scelta__voce"
           >
             <span aria-hidden="true" className="al-scelta__tondo" />
             <span className="al-scelta__testi">
@@ -194,7 +210,12 @@ export function PillolaScelta({
   } else if (radio) {
     // segmented, tabs and pills alike: one choice, said as a radiogroup
     corpo = (
-      <div role="radiogroup" aria-label={nome} className={`${gruppo}`} style={posto}>
+      <div
+        role="radiogroup"
+        aria-label={nome}
+        className={`${gruppo} al-scelta__blocco-1`}
+        data-allinea={allinea}
+      >
         {voci.map(({ o, sel, no, clic }, i) => (
           <a
             key={i}
@@ -215,7 +236,12 @@ export function PillolaScelta({
     )
   } else if (forma === "segmentato" || forma === "linguette") {
     corpo = (
-      <span role="tablist" aria-label={nome} className={`${gruppo}`} style={posto}>
+      <span
+        role="tablist"
+        aria-label={nome}
+        className={`${gruppo} al-scelta__blocco-1`}
+        data-allinea={allinea}
+      >
         {voci.map(({ o, sel, clic }, i) => (
           <a
             key={i}
@@ -253,13 +279,16 @@ export function PillolaScelta({
   }
 
   return (
-    <div
-      className="al-c-pillola-scelta__blocco-1"
-      data-modo={modo}
-      data-accento={accento}
-      data-formato={formato}
-    >
-      {corpo}
-    </div>
+    // used by pages still on the old sheet too: its own ground is the new one
+    <Tema foglio="nuovo">
+      <div
+        className="al-riquadro__riga"
+        data-modo={modo}
+        data-accento={accento}
+        data-formato={formato}
+      >
+        {corpo}
+      </div>
+    </Tema>
   )
 }

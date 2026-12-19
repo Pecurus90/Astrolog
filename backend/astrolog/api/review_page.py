@@ -24,6 +24,7 @@ from ..spine import objects as obj
 from ..spine.group import GroupReason
 from ..spine.identify_decide import DOUBT, IdentityMethod
 from .models_review import (
+    BandOut,
     CardOnline,
     FilterCandidate,
     ObjectAnswer,
@@ -46,15 +47,26 @@ OBJECT_KEY: Final = "object:"
 FRAMES_KEY: Final = unnamed.FRAMES_KEY  # Key head of a group of frames without an object.
 
 
+def bands_by_filter(conn: sqlite3.Connection) -> dict[int, list[BandOut]]:
+    """Each filter's declared bands with their widths, by filter id: the asked and the chosen."""
+    bands: dict[int, list[BandOut]] = {}
+    for b in conn.execute("SELECT filter_id, band, width_nm FROM filter_bands ORDER BY band"):
+        bands.setdefault(b["filter_id"], []).append(BandOut(band=b["band"], width_nm=b["width_nm"]))
+    return bands
+
+
 def filter_choices(conn: sqlite3.Connection) -> list[FilterCandidate]:
     """Filters with a known band, minus the "no filter" row, which is another answer. One home for
     the dropdowns and for the writer: Apply does not accept a filter the dropdown does not offer."""
+    bands = bands_by_filter(conn)
     rows = conn.execute(
         "SELECT id, name, passband, is_none FROM filters x ORDER BY "  # noqa: S608 - our order
         + filters_used.order_by("x")
     )
     return [
-        FilterCandidate(id=r["id"], name=r["name"], passband=r["passband"])
+        FilterCandidate(
+            id=r["id"], name=r["name"], passband=r["passband"], bands=bands.get(r["id"], [])
+        )
         for r in rows
         if gear.filter_target(r)
     ]

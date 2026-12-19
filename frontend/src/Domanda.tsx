@@ -2,13 +2,7 @@ import { Fragment, type ReactNode, createContext, useContext } from "react"
 
 import { gesto } from "./componenti/gesto"
 import { type OpzioneScelta, PillolaScelta } from "./componenti/PillolaScelta"
-import {
-  FormatoConf,
-  MISURE,
-  PillolaDi,
-  type StatoParte,
-  type StatoRisposta,
-} from "./ConfermareGuscio"
+import { FormatoConf, PillolaDi, type StatoParte, type StatoRisposta } from "./ConfermareGuscio"
 import { nessunaDurata, notte, nottiPerMese, numero, oreEMinuti, t } from "./i18n"
 
 /**
@@ -39,7 +33,7 @@ export interface Prova {
   tenue?: boolean
 }
 
-/** La riga dei frame sotto il nome (tavola `frameL`, 246): pannelli, frame, ore, senza durata. */
+/** La riga dei frame sotto il nome (tavola v139, `frameL`, 255): pannelli, frame, ore, senza durata. */
 export function rigaDeiFrame(
   frames: number,
   secondi?: number,
@@ -116,7 +110,7 @@ const STATI: Record<
 }
 
 /**
- * Una domanda di *Da confermare* (tavola v82, 51-65): **chiusa** e' una riga (di cosa si parla,
+ * Una domanda di *Da confermare* (tavola v139, 51-70): **chiusa** e' una riga (di cosa si parla,
  * la risposta in breve, lo stato, il gesto che la apre); **aperta** e' la scheda con le prove e le
  * parti.
  *
@@ -153,31 +147,32 @@ export function Domanda({
   children: ReactNode
 }) {
   const { aperta, apri } = useContext(DomandaAperta)
-  const m = MISURE[useContext(FormatoConf)]
+  const tel = useContext(FormatoConf) === "telefono"
   const pillola = <PillolaDi stato={stato} />
   const eraDetta = stato === "cambiata" && era ? t("review.state.was", { era }) : ""
 
   if (aperta !== id) {
     const parola = t(stato === "dare" ? "action.answer" : "action.change")
     return (
-      <div
-        className="al-conf__centro-2"
-        style={{ gridTemplateColumns: m.riga, padding: m.rigaDentro }}
-      >
-        <span className="al-conf__colonna-14">
+      <div className="al-conf__centro-2 al-interno al-conf__voce">
+        <span className="al-colonna al-spazio-1 al-riducibile">
           {/* lo spazio scritto stacca nome e frame per chi legge il testo: in colonna non si vede */}
-          <span className="al-conf__testo-11">{nome}</span>{" "}
-          <span className="al-conf__testo-10">{frame}</span>
+          <span className="al-testo al-testo--testo al-testo--forte">{nome}</span>{" "}
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{frame}</span>
         </span>
         <span
-          className="al-conf__blocco-9"
-          style={{ fontWeight: detta ? 600 : 400, color: detta ? "var(--testo)" : "var(--tenue)" }}
+          className="al-conf__blocco-9 al-testo al-testo--testo al-testo--tenue"
+          data-fatto={detta ? "true" : undefined}
         >
           {breve}
         </span>
-        <span className="al-conf__colonna-15">
+        <span className="al-colonna al-colonna--a-sinistra al-spazio-1">
           {pillola}
-          {eraDetta && <span className="al-conf__blocco-10">{eraDetta}</span>}
+          {eraDetta && (
+            <span className="al-conf__blocco-10 al-testo al-testo--nota al-testo--tenue">
+              {eraDetta}
+            </span>
+          )}
         </span>
         <a
           href="#"
@@ -196,37 +191,36 @@ export function Domanda({
   }
   return (
     <article
-      className="al-conf__colonna-16"
+      className="al-conf__colonna-16 al-interno"
       aria-label={`${chi}, ${t(STATI[stato])}`}
-      style={{ padding: m.domandaDentro }}
+      data-an="dom"
     >
-      <div className="al-conf__colonna-17">
-        <div className="al-conf__riga-12">
+      <div className="al-colonna al-spazio-2 al-riducibile">
+        <div className="al-comune__riga-11">
           <h3
             id={titoloDi(id)}
             tabIndex={-1}
-            className="al-conf__blocco-12"
-            style={{ fontSize: m.titoloDomanda }}
+            className={
+              tel
+                ? "al-conf__blocco-12 al-testo al-testo--forte al-testo--grande"
+                : "al-conf__blocco-12 al-testo al-testo--forte al-testo--titolo"
+            }
           >
             {nome}
           </h3>
           {pillola}
-          {eraDetta && <span className="al-conf__testo-10">{eraDetta}</span>}
+          {eraDetta && (
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{eraDetta}</span>
+          )}
         </div>
-        <span className="al-conf__testo-7">{frame}</span>
+        <span className="al-testo al-testo--testo al-testo--tenue">{frame}</span>
       </div>
       {prova.length > 0 && (
-        <dl
-          className="al-conf__centro-3"
-          style={{ gridTemplateColumns: m.prove, gap: m.proveStacco }}
-        >
+        <dl className="al-conf__centro-3 al-testo al-testo--testo">
           {prova.map((p) => (
             <Fragment key={p.nome}>
-              <dt className="al-conf__testo-12">{p.nome}</dt>
-              <dd
-                className="al-conf__colonna-18"
-                style={{ color: p.tenue ? "var(--tenue)" : "var(--testo)" }}
-              >
+              <dt className="al-testo al-testo--tenue">{p.nome}</dt>
+              <dd className="al-conf__colonna-18" data-tenue={p.tenue ? "true" : undefined}>
                 {p.righe.map((r, i) => (
                   <span key={i}>{r}</span>
                 ))}
@@ -240,29 +234,21 @@ export function Domanda({
   )
 }
 
-/** Una parte di una domanda (tavola 56-64): il capo, lo stato se la parte ne ha uno, il resto. */
+/** Una parte di una domanda (tavola v139, 56-69): il capo, lo stato se la parte ne ha uno, il resto. */
 export function Parte({
   capo,
-  prima,
   stato,
   children,
 }: {
   capo: string
-  /** La prima parte non ha la linea sopra. */
-  prima: boolean
   stato?: StatoParte | undefined
   children: ReactNode
 }) {
+  // the sheet draws the line between two parts (`.al-conf__fin + .al-conf__fin`)
   return (
-    <div
-      className="al-conf__colonna-19"
-      style={{
-        paddingTop: prima ? "0" : "16px",
-        borderTop: prima ? "0" : "1px solid var(--linea)",
-      }}
-    >
+    <div className="al-conf__fin">
       <span className="al-conf__riga-13">
-        <span className="al-conf__testo-13">{capo}</span>
+        <span className="al-testo al-testo--testo al-testo--forte">{capo}</span>
         {stato && <PillolaDi stato={stato} />}
       </span>
       {children}
@@ -303,14 +289,13 @@ export interface CampoConf {
   numerico?: boolean
 }
 
-/** I campi di una parte (tavola 60): etichetta sopra, aiuto sotto. */
+/** I campi di una parte (tavola v139, 66): etichetta sopra, aiuto sotto. */
 export function Campi({ campi }: { campi: readonly CampoConf[] }) {
-  const m = MISURE[useContext(FormatoConf)]
   return (
-    <div className="al-conf__centro-4" style={{ gridTemplateColumns: m.campi }}>
+    <div className="al-conf__centro-4">
       {campi.map((f) => (
-        <div className="al-conf__colonna-17" key={f.id}>
-          <label className="al-conf__testo-14" htmlFor={f.id}>
+        <div className="al-colonna al-spazio-2 al-riducibile" key={f.id}>
+          <label className="al-testo al-testo--testo al-testo--forte" htmlFor={f.id}>
             {f.etichetta}
           </label>
           <input
@@ -321,16 +306,16 @@ export function Campi({ campi }: { campi: readonly CampoConf[] }) {
             autoComplete="off"
             spellCheck={false}
             inputMode={f.numerico ? "decimal" : undefined}
-            className="al-campo al-campo--rovescio al-conf__blocco-13"
+            className="al-campo al-conf__blocco-13"
           />
-          {f.aiuto && <span className="al-conf__testo-10">{f.aiuto}</span>}
+          {f.aiuto && <span className="al-testo al-testo--piccolo al-testo--tenue">{f.aiuto}</span>}
         </div>
       ))}
     </div>
   )
 }
 
-/** Le scelte che una risposta apre sotto di se' (tavola 62), col loro titolo se ne hanno uno. */
+/** Le scelte che una risposta apre sotto di se' (tavola v139, 67), col loro titolo se ne hanno uno. */
 export function Sotto({
   titolo,
   etichetta,
@@ -343,16 +328,16 @@ export function Sotto({
   multipla?: boolean
 }) {
   return (
-    <div className="al-conf__colonna-22">
-      {titolo && <span className="al-conf__testo-14">{titolo}</span>}
+    <div className="al-colonna al-spazio-3">
+      {titolo && <span className="al-testo al-testo--testo al-testo--forte">{titolo}</span>}
       <Risposte opzioni={opzioni} etichetta={etichetta} multipla={multipla} />
     </div>
   )
 }
 
-/** Una nota sotto le scelte (tavola 63). */
+/** Una nota sotto le scelte (tavola v139, 68). */
 export const Nota = ({ children }: { children: ReactNode }) => (
-  <span className="al-conf__testo-17" aria-live="polite">
+  <span className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
     {children}
   </span>
 )

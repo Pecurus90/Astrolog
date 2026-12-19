@@ -4,6 +4,7 @@ import { FormatoConf } from "./ConfermareGuscio"
 import { Sezione } from "./Sezione"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { useDomandaDeiFiniti } from "./api/progetti"
 import type { components } from "./api/schema"
 import type { ProjectOffer as Offerta } from "./api/tipi"
@@ -20,7 +21,7 @@ const PRIME = 12
 const ALTRE = 50
 
 /** La chiave di una riga: oggetto e setup, come li risponde l'API. */
-export const chiaveDi = (o: Offerta) => `${o.catalog_slug}\u0000${o.rig_key}`
+const chiaveDi = (o: Offerta) => `${o.catalog_slug}\u0000${o.rig_key}`
 
 // orders of the finished-projects rows: latest night, object name, hours done
 const ORDINI: Record<Ordine, (a: Offerta, b: Offerta) => number> = {
@@ -32,7 +33,7 @@ const ORDINI: Record<Ordine, (a: Offerta, b: Offerta) => number> = {
 }
 
 /**
- * Da confermare > Progetti finiti (tavola v72, `fin`, 67-72 e 231-245; ADR 0052): una riga per
+ * Da confermare > Progetti finiti (tavola v139, `fin`, 72-77 e 241-252; ADR 0052): una riga per
  * oggetto e setup della prima scansione, Finito, In corso.
  *
  * - **Finito resta in Archivio**; **In corso** diventa un progetto con le ore fatte, l'obiettivo
@@ -80,9 +81,9 @@ export function SezioneProgettiFiniti({
   const corpo = (
     <div className="al-conf__fin">
       <div className="al-conf__fin-barra">
-        <span className="al-conf__fin-conto">{conto}</span>
-        <span className="al-conf__fin-comandi">
-          <span className="al-conf__fin-tendina">
+        <span className="al-testo al-testo--testo al-testo--forte">{conto}</span>
+        <span className="al-riga al-a-capo al-spazio-3">
+          <span className="al-foglio__freccia">
             <select
               value={ordine}
               onChange={(e) => setOrdine(e.target.value as Ordine)}
@@ -101,20 +102,7 @@ export function SezioneProgettiFiniti({
                 </option>
               ))}
             </select>
-            <svg
-              aria-hidden="true"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="al-tendina__freccia"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
+            <Icona nome="giu" classe="al-tendina__freccia" />
           </span>
           <a
             href="#"
@@ -145,13 +133,12 @@ export function SezioneProgettiFiniti({
           return (
             <li
               key={chiaveDi(o)}
-              className="al-conf__centro-2 al-conf__fin-riga"
-              style={{ gridTemplateColumns: tel ? "minmax(0,1fr)" : "minmax(0,1fr) auto" }}
+              className="al-conf__centro-2 al-interno al-conf__fin-riga al-conf__blocco-4"
             >
-              <span className="al-conf__colonna-14">
-                <span className="al-conf__testo-11">{o.object_name}</span>
-                {setup && <span className="al-conf__fin-setup">{setup}</span>}
-                <span className="al-conf__testo-10">
+              <span className="al-colonna al-spazio-1 al-riducibile">
+                <span className="al-testo al-testo--testo al-testo--forte">{o.object_name}</span>
+                {setup && <span className="al-testo al-testo--testo al-testo--pieno">{setup}</span>}
+                <span className="al-testo al-testo--piccolo al-testo--tenue">
                   {[ore, quando].filter(Boolean).join(" \u00b7 ")}
                 </span>
               </span>
@@ -174,7 +161,7 @@ export function SezioneProgettiFiniti({
                 ]}
               />
               {detta(o) === "running" && (
-                <span className="al-conf__testo-17 al-conf__fin-nota">
+                <span className="al-testo al-testo--piccolo al-testo--tenue al-foglio__carta--larga">
                   {t("review.projects.note", { ore: oreEMinuti(o.done_s) })}
                 </span>
               )}
@@ -208,7 +195,7 @@ export function SezioneProgettiFiniti({
         >
           {t("action.decideLater")}
         </a>
-        <span className="al-conf__testo-17">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
           {rimanda.error ? rimanda.error.message : t("review.projects.later.text")}
         </span>
       </span>

@@ -6,6 +6,7 @@
 import type { components } from "./api/schema"
 import { puntoDellaLinea } from "./componenti/disegno"
 import type { Esito } from "./componenti/Pillola"
+import type { TintaDelFiltro } from "./componenti/PillolaScelta"
 import { varianteDi } from "./FiltriUsati"
 import { type Chiave, decimali, giornoEMese, gradi, maiuscola, numero, t } from "./i18n"
 
@@ -299,13 +300,21 @@ export function filtriDi(m: Misure, gruppo: string | null): Misure["filters"] {
 }
 
 /** Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo. */
-export function tintaDi(passband: string | undefined): { fondo: string; bordo?: string } {
+export function tintaDi(passband: string | undefined): TintaDelFiltro {
   const variante = varianteDi(passband).split("--")[1] ?? "ignoto"
   if (variante === "ignoto") {
-    return { fondo: "none", bordo: "var(--segno-filo) dashed var(--ignoto-tratteggio)" }
+    return {
+      fondo: "none",
+      bordo: "var(--segno-filo) dashed var(--ignoto-tratteggio)",
+      vuoto: true,
+    }
   }
   if (variante === "senza") {
-    return { fondo: "none", bordo: "var(--segno-filo) solid var(--linea-significato)" }
+    return {
+      fondo: "none",
+      bordo: "var(--segno-filo) solid var(--linea-significato)",
+      anello: true,
+    }
   }
   // the delivered sheet names the OSC stripes `a-colori`; it is not ours to rename
   return { fondo: `var(--filtro-${variante === "colori" ? "a-colori" : variante})` }

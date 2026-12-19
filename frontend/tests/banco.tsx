@@ -436,20 +436,21 @@ export function prove(domanda: HTMLElement): string[] {
   })
 }
 
-/** La parola di una pillola di stato, senza il segno (che e' `aria-hidden`). */
-export const parolaDi = (pillola: Element | null): string | null => pillola?.lastChild?.textContent ?? null
+/** La parola di una pillola di stato, senza il segno che la apre (tavola v139 `PL`). */
+export const parolaDi = (pillola: Element | null): string | null =>
+  pillola?.textContent?.replace(/^[\u25CB\u25CF\u2713\u25D0] /, "") ?? null
 
 /** Le parti di una domanda aperta: `capo: stato`, o il capo solo se la parte non ha stato. */
 export function parti(domanda: HTMLElement): string[] {
-  return [...domanda.querySelectorAll(".al-conf__colonna-19")].map((p) => {
-    const stato = parolaDi(p.querySelector(".al-conf__riga-13 > .al-conf__riga-7"))
-    const capo = p.querySelector(".al-conf__testo-13")?.textContent
+  return [...domanda.querySelectorAll(".al-conf__fin")].map((p) => {
+    const stato = parolaDi(p.querySelector(".al-conf__riga-13 .al-pillola"))
+    const capo = p.querySelector(".al-conf__riga-13 > .al-testo--forte")?.textContent
     return stato ? `${capo}: ${stato}` : `${capo}`
   })
 }
 
 /** Lo stato di una domanda, aperta o chiusa: la parola della sua pillola. */
-export const statoDellaDomanda = (domanda: Element): string | null => parolaDi(domanda.querySelector(".al-conf__riga-7"))
+export const statoDellaDomanda = (domanda: Element): string | null => parolaDi(domanda.querySelector(".al-pillola"))
 
 type Schema = components["schemas"]
 /** Una fabbrica di dati di prova: il dato vuoto dello schema, e la prova accende cio' che le serve. */

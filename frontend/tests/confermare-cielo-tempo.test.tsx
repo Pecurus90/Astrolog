@@ -194,7 +194,7 @@ describe("Da confermare -- i mosaici proposti", () => {
     const sezione = await vaiASezione(/mosaici/i)
     const mosaico = riga(sezione, "M 42, NGC 1977")
     // fra le ore e i frame senza durata c'e' un punto, non uno spazio solo
-    expect(mosaico.querySelector(".al-conf__testo-7")?.textContent).toBe("setup non disponibile — 3 pannelli · 90 frame · 3 h · 2 senza durata")
+    expect(mosaico.querySelector(":scope > .al-colonna > .al-testo--tenue")?.textContent).toBe("setup non disponibile — 3 pannelli · 90 frame · 3 h · 2 senza durata")
     expect(prove(mosaico)).toEqual(["Oggetti nel campo=M 42, NGC 1977", "Notte=10 gen 2024"])
     expect(voci(mosaico)).toEqual(["Mosaico", "Non è un mosaico"])
   })
@@ -303,7 +303,7 @@ it("le sezioni senza domande non si vedono", async () => {
   await disegna()
   vai("/da-confermare")
   // il conto, o "niente da confermare" se non resta nessuna sezione
-  await waitFor(() => expect(document.querySelector(".al-conf__riga-1, [role=status]")).not.toBeNull())
+  await waitFor(() => expect(document.querySelector("[data-an=esito], [role=status]")).not.toBeNull())
   for (const nome of [/frame senza sito/i, /mosaici/i]) {
     expect(screen.queryByRole("region", { name: nome })).toBeNull()
   }

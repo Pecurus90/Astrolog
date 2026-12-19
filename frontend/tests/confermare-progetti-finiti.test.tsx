@@ -127,7 +127,12 @@ describe("Da confermare -- Progetti finiti", () => {
     aperta(true)
     await disegna()
     vai("/da-confermare")
-    expect(await screen.findByText("decido dopo: restano in Archivio")).toBeTruthy()
+    // as the board (v139, 270 and 288): the pill and the index say it is still unanswered
+    const chiusa = await screen.findByRole("button", { name: "Riapri: Progetti finiti" })
+    const pillola = chiusa.parentElement?.querySelector(".al-pillola")
+    expect(pillola?.textContent).toContain("decidi dopo")
+    expect(pillola?.textContent).toContain("\u25cb")
+    expect(document.querySelector(".al-passi")?.textContent).toContain("decidi dopo")
     fireEvent.click(screen.getByRole("button", { name: "Riapri: Progetti finiti" }))
     const sezione = await screen.findByRole("region", { name: /progetti finiti/i })
     expect(righe(sezione)).toHaveLength(2)

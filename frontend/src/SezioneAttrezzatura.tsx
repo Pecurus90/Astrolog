@@ -53,7 +53,7 @@ type Mano = {
 }
 
 /**
- * **L'attrezzatura da completare** (ADR 0014, S1; tavola v82, 200-209): una scheda per gruppo di
+ * **L'attrezzatura da completare** (ADR 0014, S1; tavola v139, 206-215): una scheda per gruppo di
  * file che scrivono le stesse intestazioni, quando non dicono la camera, l'ottica o il filtro.
  *
  * - **Chiede solo le parti che mancano**, una alla volta: una parte non toccata non si manda, e la
@@ -451,8 +451,8 @@ function RigaAttrezzatura({
         ...provaDeiSoggetti(scheda.subjects),
       ]}
     >
-      {chieste.map((c, i) => (
-        <Parte key={c.parte} capo={capo(c.parte)} prima={i === 0} stato={statoDellaParte(c)}>
+      {chieste.map((c) => (
+        <Parte key={c.parte} capo={capo(c.parte)} stato={statoDellaParte(c)}>
           {corpo(c.parte)}
         </Parte>
       ))}

@@ -27,3 +27,21 @@ frontend/src/componenti/Avviso.tsx
 frontend/src/componenti/Scheletro.tsx
 frontend/src/componenti/SceltaTema.tsx
 frontend/src/componenti/Luna.tsx
+# Da confermare, with the common Pillola and PillolaScelta it shows.
+frontend/src/Confermare.tsx
+frontend/src/ConfermareGuscio.tsx
+frontend/src/Domanda.tsx
+frontend/src/OggettoOnline.tsx
+frontend/src/Sezione.tsx
+frontend/src/SezioneAttrezzatura.tsx
+frontend/src/SezioneFiltri.tsx
+frontend/src/SezioneLuoghi.tsx
+frontend/src/SezioneMosaici.tsx
+frontend/src/SezioneOggetti.tsx
+frontend/src/SezioneProgettiFiniti.tsx
+frontend/src/SezioneSenzaData.tsx
+frontend/src/SezioneSenzaTipo.tsx
+frontend/src/SezioneStessoPezzo.tsx
+frontend/src/sezioniDaConfermare.ts
+frontend/src/componenti/Pillola.tsx
+frontend/src/componenti/PillolaScelta.tsx

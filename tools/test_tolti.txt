@@ -1138,3 +1138,7 @@ trovato: la pastiglia ha i colori del buono, e mentre verifica il comando gira e
 a bare number with decimals is pixels, as in Carta (#141) - 44.3.2.5 common components: the rientro prop went with Avviso v139, which has none and no caller passed it
 each sign takes its colours from the sheet's tokens - 44.3.2.5 common components: renamed "each sign is a Segno of the sheet; only a failure reddens the tile": the colours are the sheet's al-segno classes
 classi, misure e campioni restano quelli della consegna, su desktop e telefono - 44.3.2.5 common components: renamed "classi e campioni restano quelli della tavola v139, su desktop e telefono": no measures in line left
+a sinistra il conto e l'indice, a destra le sezioni e il piede, con le misure della tavola - 44.3.2.5 Da confermare: renamed "... sul foglio nuovo della tavola": the measures in line went, the sheet draws the grid
+prima i tipi: ognuno dice quante risposte ha, e in che stato; sopra il conto con la regola - 44.3.2.5 Da confermare: renamed "... sopra il conto": the v139 board took the rule away
+il piede e' una bolla di 64 px staccata a sinistra, e dice solo da applicare - 44.3.2.5 Da confermare: renamed "il piede sul telefono dice solo da applicare": the bubble's size is the sheet's, no style in line
+scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche'; il conto resta, senza la regola - 44.3.2.5 Da confermare: renamed "... il conto resta": the v139 board has no rule to hide

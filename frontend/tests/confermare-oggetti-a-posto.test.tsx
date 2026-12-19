@@ -78,7 +78,7 @@ async function mandati() {
 
 const gesto = (sezione: HTMLElement) => within(sezione).getByRole("button", { name: `${TOTALE} oggetti identificati` })
 const righe = (sezione: HTMLElement) => [...sezione.querySelectorAll<HTMLElement>("li.al-conf__riga-16")]
-const nomi = (sezione: HTMLElement) => righe(sezione).map((r) => r.querySelector(".al-conf__testo-18")?.textContent)
+const nomi = (sezione: HTMLElement) => righe(sezione).map((r) => r.querySelector(".al-testo--forte")?.textContent)
 const correzione = (sezione: HTMLElement) => sezione.querySelector<HTMLElement>("li.al-conf__corr") as HTMLElement
 const piede = () => screen.getByRole("region", { name: "Le modifiche da applicare" }).querySelector(".al-conf__riga-18")?.textContent
 
@@ -108,8 +108,8 @@ describe("Da confermare -- gli oggetti identificati", () => {
     expect(nomi(sezione)).toEqual(["M 1", "M 2", "M 3", "M 4", "M 5"])
     // non e' una domanda: niente stato, e il gesto dice di quale riga
     const prima = righe(sezione)[0] as HTMLElement
-    expect(prima.querySelector(".al-conf__riga-7")).toBeNull()
-    expect(prima.querySelector(".al-conf__testo-10")?.textContent).toBe("Nebulosa del Granchio · 101 frame")
+    expect(prima.querySelector(".al-pillola")).toBeNull()
+    expect(prima.querySelector(".al-testo--piccolo")?.textContent).toBe("Nebulosa del Granchio · 101 frame")
     expect(within(prima).getByRole("button").textContent).toBe("Correggi")
 
     fireEvent.click(within(sezione).getByRole("button", { name: "Mostra altri 50 di 55" }))

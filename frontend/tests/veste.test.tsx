@@ -85,13 +85,10 @@ describe("una riga di Da confermare", () => {
     conUnaDomanda()
     const sezione = await vaiASezione(/frame senza tipo/i)
     const voce = riga(sezione, CARTELLA)
-    const stato = () => voce.querySelector(".al-conf__riga-7") as HTMLElement
-    const segno = () => stato().querySelector("[aria-hidden=true]")?.textContent
-    expect(segno()).toBe("\u25CB")
-    expect(stato().lastChild?.textContent).toBe("senza risposta")
+    const stato = () => voce.querySelector(".al-pillola")?.textContent
+    expect(stato()).toBe("\u25CB senza risposta")
     fireEvent.click(scelta(voce, "Calibrazione"))
-    expect(segno()).toBe("\u25CF")
-    expect(stato().lastChild?.textContent).toBe("da applicare")
+    expect(stato()).toBe("\u25CF da applicare")
   })
 
   it("cio' che si puo' fare sta nelle parti della domanda, dopo le prove", async () => {
@@ -100,7 +97,7 @@ describe("una riga di Da confermare", () => {
     conUnaDomanda()
     const sezione = await vaiASezione(/frame senza tipo/i)
     const voce = riga(sezione, CARTELLA)
-    const parte = scelta(voce, "Calibrazione").closest(".al-conf__colonna-19")
+    const parte = scelta(voce, "Calibrazione").closest(".al-conf__fin")
     expect(parte).not.toBeNull()
     expect(voce.querySelector("dl.al-conf__centro-3")?.compareDocumentPosition(parte as Element)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -149,12 +146,12 @@ describe("una riga di Da confermare", () => {
   })
 
   it("ogni sezione e' una carta, nella colonna delle sezioni della pagina portata", async () => {
-    // La pagina sta nella colonna del telaio (`app-pagina`), col guscio della tavola v82.
+    // La pagina sta nella colonna del telaio (`app-pagina`), sul foglio nuovo della tavola v139.
     conUnaDomanda()
     const sezione = await vaiASezione(/frame senza tipo/i)
-    expect(sezione.className).toBe("al-conf__colonna-12")
-    expect(sezione.parentElement?.className).toBe("al-conf__colonna-11")
-    expect(sezione.closest(".al-conf__blocco-1")?.parentElement?.className).toBe("app-cornice app-pagina")
+    expect(sezione.className).toBe("al-conf__colonna-12 al-fondo--carta")
+    expect(sezione.parentElement?.className).toBe("al-conf__colonna-11 al-dissolvenza")
+    expect(sezione.closest(".foglio-nuovo")?.closest(".app-pagina")).not.toBeNull()
   })
 })
 

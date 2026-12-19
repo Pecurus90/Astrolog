@@ -3972,6 +3972,11 @@ export interface components {
             name: string;
             /** Passband */
             passband: string;
+            /**
+             * Bands
+             * @description Its declared bands with their widths, the line under it. Empty: none declared.
+             */
+            bands: components["schemas"]["BandOut"][];
         };
         /**
          * FilterCorrection

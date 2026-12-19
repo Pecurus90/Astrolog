@@ -6431,7 +6431,6 @@ jscpd	tools/test_guard.py | tools/test_guard.py	python
 jscpd	tools/test_guard.py | tools/test_guard.py	python
 knip	frontend/package.json	devDependencies stylelint-config-standard
 knip	frontend/src/CampoDiRicerca.tsx	files src/CampoDiRicerca.tsx
-knip	frontend/src/ConfermareGuscio.tsx	exports Pillola
 knip	frontend/src/Elenco.tsx	exports Altre
 knip	frontend/src/EliminaDelModulo.tsx	exports inFila
 knip	frontend/src/EliminaDelModulo.tsx	exports percheNo
@@ -6450,8 +6449,6 @@ knip	frontend/src/PlannerInquadraSetup.tsx	exports Riquadro
 knip	frontend/src/Riga.tsx	files src/Riga.tsx
 knip	frontend/src/SelezioneDati.ts	types Grafico
 knip	frontend/src/SelezioneDati.ts	types StatoFrame
-knip	frontend/src/SezioneProgettiFiniti.tsx	exports chiaveDi
-knip	frontend/src/SezioneSenzaData.tsx	exports dataScritta
 knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
 knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
 knip	frontend/src/api/salvataggio.ts	types ProgettoNuovo
@@ -6731,29 +6728,6 @@ stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: `${b.x / 10}%`, 
 stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: sinistra, right: destra, top: 0, height: 34, pointerEvents: "none", }
 stile	frontend/src/CieloLista.tsx	{ background: corrente ? "var(--carta-2)" : "transparent" }
 stile	frontend/src/CieloLista.tsx	{ width: `min(100%, ${p.done_pct ?? 0}%)` }
-stile	frontend/src/Confermare.tsx	{ gap: m.stacco, ...spenta(ferma) }
-stile	frontend/src/Confermare.tsx	{ gap: m.stacco, ...spenta(ferma) }
-stile	frontend/src/ConfermareGuscio.tsx	FRECCIA
-stile	frontend/src/ConfermareGuscio.tsx	TACCHE[x]
-stile	frontend/src/ConfermareGuscio.tsx	tinta
-stile	frontend/src/ConfermareGuscio.tsx	v.aspettano ? { background: "transparent", color: "var(--testo)", border: "1.5px solid var(--tenue)", } : { background: "var(--buono-fondo)", color: "var(--buono-testo)", border: "1.5px solid transparent", }
-stile	frontend/src/ConfermareGuscio.tsx	{ background: "var(--scelta)", color: "var(--scelta-testo)", opacity: inMano === 0 && !ferma ? 0.45 : 1, cursor: ferma ? "progress" : spento ? "not-allowed" : "pointer", }
-stile	frontend/src/ConfermareGuscio.tsx	{ background: p.fondo, color: p.testo, boxShadow: `inset 0 0 0 1.5px ${p.anello}` }
-stile	frontend/src/ConfermareGuscio.tsx	{ background: v.corrente ? "var(--carta-2)" : "transparent" }
-stile	frontend/src/ConfermareGuscio.tsx	{ borderRadius: m.angolo, ...spenta(ferma) }
-stile	frontend/src/ConfermareGuscio.tsx	{ borderRadius: m.angolo, ...spenta(ferma) }
-stile	frontend/src/ConfermareGuscio.tsx	{ borderRadius: m.angolo, padding: m.chiusa }
-stile	frontend/src/ConfermareGuscio.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/ConfermareGuscio.tsx	{ borderRadius: m.angolo, padding: m.esitoDentro }
-stile	frontend/src/ConfermareGuscio.tsx	{ bottom: m.piedeSotto, background: m.piedeFondo, borderRadius: m.piedeAngolo, padding: m.piedeDentro, flexWrap: tel && !testoUnione ? "nowrap" : "wrap", marginLeft: m.piedeMargine, width: m.piedeLargo, gap: m.piedeStacco, minHeight: m.piedeAlto, boxSizing: "border-box", backdropFilter: m.piedeVelo, WebkitBackdropFilter: m.piedeVelo, }
-stile	frontend/src/ConfermareGuscio.tsx	{ fontSize: m.grande }
-stile	frontend/src/ConfermareGuscio.tsx	{ fontSize: m.piedeNumero }
-stile	frontend/src/ConfermareGuscio.tsx	{ fontWeight: v.corrente ? 600 : 400 }
-stile	frontend/src/ConfermareGuscio.tsx	{ gap: m.stacco }
-stile	frontend/src/ConfermareGuscio.tsx	{ gridTemplateColumns: sinistra ? m.colonne : "minmax(0,1fr)", gap: m.stacco }
-stile	frontend/src/ConfermareGuscio.tsx	{ minHeight: m.alto, background: "transparent", color: "var(--testo)", boxShadow: "inset 0 0 0 1.5px var(--linea)", }
-stile	frontend/src/ConfermareGuscio.tsx	{ opacity: fuori ? 0.4 : 1 }
-stile	frontend/src/ConfermareGuscio.tsx	{ position: m.posizione, gap: m.stacco }
 stile	frontend/src/Dashboard.tsx	r.segno === "!" ? { background: "var(--avviso)", color: "var(--avviso-testo)" } : { background: "var(--carta)", color: "var(--testo)", boxShadow: "inset 0 0 0 1.5px var(--linea)", }
 stile	frontend/src/Dashboard.tsx	tondo
 stile	frontend/src/Dashboard.tsx	tondo
@@ -6820,14 +6794,6 @@ stile	frontend/src/DettaglioSetup.tsx	{ gridColumn: m.quattro, gap: m.stacco }
 stile	frontend/src/DettaglioSetup.tsx	{ gridTemplateColumns: m.griglia, gap: m.stacco }
 stile	frontend/src/DettaglioSetup.tsx	{ gridTemplateColumns: m.testa }
 stile	frontend/src/DettaglioSetup.tsx	{ minHeight: m.bottone, boxShadow: "inset 0 0 0 1.5px var(--linea)" }
-stile	frontend/src/Domanda.tsx	{ color: p.tenue ? "var(--tenue)" : "var(--testo)" }
-stile	frontend/src/Domanda.tsx	{ fontSize: m.titoloDomanda }
-stile	frontend/src/Domanda.tsx	{ fontWeight: detta ? 600 : 400, color: detta ? "var(--testo)" : "var(--tenue)" }
-stile	frontend/src/Domanda.tsx	{ gridTemplateColumns: m.campi }
-stile	frontend/src/Domanda.tsx	{ gridTemplateColumns: m.prove, gap: m.proveStacco }
-stile	frontend/src/Domanda.tsx	{ gridTemplateColumns: m.riga, padding: m.rigaDentro }
-stile	frontend/src/Domanda.tsx	{ padding: m.domandaDentro }
-stile	frontend/src/Domanda.tsx	{ paddingTop: prima ? "0" : "16px", borderTop: prima ? "0" : "1px solid var(--linea)", }
 stile	frontend/src/FramePerFrame.tsx	margini
 stile	frontend/src/FramePerFrame.tsx	pallinoDi(passband)
 stile	frontend/src/FramePerFrame.tsx	tendina
@@ -7063,9 +7029,6 @@ stile	frontend/src/SelezioneScelta.tsx	stile
 stile	frontend/src/SelezioneSoglie.tsx	{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--tenue)", whiteSpace: "nowrap", }
 stile	frontend/src/SelezioneSoglie.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
 stile	frontend/src/SelezioneSoglie.tsx	{ minHeight: 44 }
-stile	frontend/src/Sezione.tsx	{ borderRadius: m.angolo, padding: m.dentro }
-stile	frontend/src/Sezione.tsx	{ fontSize: m.titolo }
-stile	frontend/src/SezioneProgettiFiniti.tsx	{ gridTemplateColumns: tel ? "minmax(0,1fr)" : "minmax(0,1fr) auto" }
 stile	frontend/src/TelaioComune.tsx	alone as CSSProperties
 stile	frontend/src/TelaioComune.tsx	{ position: "relative", background: "var(--da-confermare-fondo)", color: "var(--da-confermare-testo)", borderRadius: 999, padding: "1px 8px", fontWeight: 600, fontSize: 13, animation: "alPulse 1.6s ease-in-out infinite", }
 stile	frontend/src/TelaioComune.tsx	{ position: "relative", display: "inline-grid", placeItems: "center" }
@@ -7154,12 +7117,6 @@ stile	frontend/src/componenti/Modulo.tsx	{ minHeight: fisso ? "40px" : "44px", c
 stile	frontend/src/componenti/Modulo.tsx	{ minHeight: tel ? "44px" : "40px" }
 stile	frontend/src/componenti/Modulo.tsx	{ opacity: spento && !salva.occupato ? 0.45 : 1, cursor: salva.occupato ? "progress" : spento ? "not-allowed" : "pointer", }
 stile	frontend/src/componenti/Modulo.tsx	{ position: tel ? "sticky" : "static", background: tel ? `color-mix(in srgb, ${fondo} 92%, transparent)` : "transparent", padding: tel ? "10px" : "0", margin: tel ? "0 -6px" : "0", boxShadow: tel ? "0 8px 24px rgba(0,0,0,.18)" : "none", }
-stile	frontend/src/componenti/Pillola.tsx	{ alignSelf: allinea }
-stile	frontend/src/componenti/Pillola.tsx	{ alignSelf: allinea, textAlign: acapo && allinea === "flex-end" ? "right" : undefined, }
-stile	frontend/src/componenti/PillolaScelta.tsx	posto
-stile	frontend/src/componenti/PillolaScelta.tsx	posto
-stile	frontend/src/componenti/PillolaScelta.tsx	{ background: o.tinta.fondo, border: o.tinta.bordo ?? "0" }
-stile	frontend/src/componenti/PillolaScelta.tsx	{ borderTopColor: o.linea }
 stile	frontend/src/componenti/Quartili.tsx	{ left: m }
 stile	frontend/src/componenti/Quartili.tsx	{ left: q1, width: qw }
 stile	frontend/src/componenti/Ripresa.tsx	{ fontSize: riga ? (formato === "telefono" ? "14px" : "15px") : "12px", fontWeight: riga ? 500 : 400, color: parole, }

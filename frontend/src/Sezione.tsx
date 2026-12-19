@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode, useContext } from "react"
 
-import { FormatoConf, MISURE } from "./ConfermareGuscio"
 import { DomandaAperta, UnCaso } from "./Domanda"
 import { numero, t } from "./i18n"
 import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
@@ -13,7 +12,7 @@ export type PerGruppo<G, R> = {
 }
 
 /**
- * Una sezione aperta di *Da confermare* (tavola v82, 47-48): titolo, quante domande, il perche'
+ * Una sezione aperta di *Da confermare* (tavola v139, 47-48): titolo, quante domande, il perche'
  * e le domande in fila.
  *
  * - **Il titolo nomina la sezione** (`aria-labelledby`); nome e ancora vengono da
@@ -46,7 +45,6 @@ export function Sezione<V>({
   corpo?: ReactNode
 }) {
   const { ancora, titolo } = SEZIONI[quale]
-  const m = MISURE[useContext(FormatoConf)]
   const caso = useContext(UnCaso)
   const { aperta } = useContext(DomandaAperta)
   // `quale:` da solo e' un elenco aperto senza domanda (gli oggetti identificati): niente perche'
@@ -57,24 +55,25 @@ export function Sezione<V>({
   const sola = caso === null ? null : voci[caso]
   return (
     <section
-      className="al-conf__colonna-12"
+      className="al-conf__colonna-12 al-fondo--carta"
       id={ancora}
       aria-labelledby={`${ancora}-nome`}
-      style={{ borderRadius: m.angolo, padding: m.dentro }}
     >
       <header className="al-conf__colonna-13">
-        <span className="al-conf__riga-11">
-          <h2 className="al-conf__testo-9" id={`${ancora}-nome`} style={{ fontSize: m.titolo }}>
+        <span className="al-comune__riga-61">
+          <h2 className="al-testo al-testo--forte al-testo--titolo" id={`${ancora}-nome`}>
             {t(titolo)}
           </h2>
           {/* senza domande la sezione c'e' per il suo piede: "0 domande" non direbbe niente */}
           {voci.length > 0 && (
-            <span className="al-conf__testo-10">
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
               {t("unit.questions", { n: numero(corpo === undefined ? voci.length : 1) })}
             </span>
           )}
         </span>
-        {domanda && quiSiLavora && <p className="al-conf__blocco-8">{domanda}</p>}
+        {domanda && quiSiLavora && (
+          <p className="al-conf__blocco-8 al-testo al-testo--testo al-testo--tenue">{domanda}</p>
+        )}
       </header>
       {corpo ??
         (caso === null

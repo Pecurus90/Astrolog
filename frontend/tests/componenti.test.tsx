@@ -20,7 +20,7 @@ import { Pillola } from "../src/componenti/Pillola"
 import { PillolaScelta } from "../src/componenti/PillolaScelta"
 import { RigaElenco } from "../src/componenti/RigaElenco"
 import { Scheletro } from "../src/componenti/Scheletro"
-import { Tema } from "../src/componenti/Tema"
+import { Tema, VesteSalvata } from "../src/componenti/Tema"
 import { t } from "../src/i18n"
 import { pulisci } from "./banco"
 
@@ -41,9 +41,36 @@ describe("Tema", () => {
         <Pillola esito={0} />
       </Tema>,
     )
-    const blocco = container.querySelector(".al-pillola")?.parentElement as HTMLElement
+    // the pill's own Tema reads the nearest one: its outer wrapper carries the same mode
+    const blocco = container.querySelector(".al-pillola")?.closest("[data-modo]") as HTMLElement
     expect(blocco.dataset["modo"]).toBe("chiaro")
     expect(blocco.dataset["accento"]).toBe("ghiaccio")
+  })
+
+  it("a nested Tema without props wears the nearest Tema, not the saved theme", () => {
+    const { container } = render(
+      <VesteSalvata veste={{ modo: "scuro", accento: "ambra" }}>
+        <Tema modo="chiaro" accento="ghiaccio">
+          <Avviso titolo="x" />
+        </Tema>
+      </VesteSalvata>,
+    )
+    const vesti = [...container.querySelectorAll<HTMLElement>("[data-modo]")]
+    expect(vesti.map((v) => `${v.dataset["modo"]} ${v.dataset["accento"]}`)).toEqual(
+      vesti.map(() => "chiaro ghiaccio"),
+    )
+    expect(vesti.length).toBeGreaterThan(1)
+  })
+
+  it("an outermost Tema without props wears the saved theme", () => {
+    const { container } = render(
+      <VesteSalvata veste={{ modo: "chiaro", accento: "corallo" }}>
+        <Tema>x</Tema>
+      </VesteSalvata>,
+    )
+    const involucro = container.firstElementChild as HTMLElement
+    expect(involucro.dataset["modo"]).toBe("chiaro")
+    expect(involucro.dataset["accento"]).toBe("corallo")
   })
 })
 
@@ -132,7 +159,7 @@ describe("Pillola", () => {
     )
     const pillola = container.querySelector(".al-pillola") as HTMLElement
     expect(pillola.className).toBe(
-      "al-pillola al-pillola--neutra al-pillola--micro al-pillola--su-carta",
+      "al-pillola al-pillola--neutra al-pillola--micro al-pillola--su-carta al-riquadro__blocco-1",
     )
     expect(pillola.textContent).toBe("12 frame")
   })
@@ -140,7 +167,9 @@ describe("Pillola", () => {
   it("the sign shape is the round alone, hidden from who listens", () => {
     const { container } = render(<Pillola forma="segno" esito={1} fondo="carta2" />)
     const segno = container.querySelector(".al-segno") as HTMLElement
-    expect(segno.className).toBe("al-segno al-segno--avviso al-segno--carta-2")
+    expect(segno.className).toBe(
+      "al-segno al-segno--avviso al-segno--carta-2 al-riquadro__blocco-1",
+    )
     expect(segno.getAttribute("aria-hidden")).toBe("true")
     expect(segno.textContent).toBe("!")
   })
@@ -268,7 +297,7 @@ describe("PillolaScelta", () => {
   it("radio role: a radiogroup with checked voices", () => {
     render(<PillolaScelta opzioni={opzioni} ruolo="radio" forma="segmentato" etichetta="Vista" />)
     expect(screen.getByRole("radiogroup", { name: "Vista" }).className).toBe(
-      "al-scelta al-scelta--segmentato",
+      "al-scelta al-scelta--segmentato al-scelta__blocco-1",
     )
     expect(screen.getByRole("radio", { name: "Notti" }).getAttribute("aria-checked")).toBe("true")
   })
@@ -276,7 +305,7 @@ describe("PillolaScelta", () => {
   it("segmented without radio is a tab list", () => {
     render(<PillolaScelta opzioni={opzioni} forma="linguette" misura="piccola" />)
     expect(screen.getByRole("tablist").className).toBe(
-      "al-scelta al-scelta--linguette al-scelta--piccola",
+      "al-scelta al-scelta--linguette al-scelta--piccola al-scelta__blocco-1",
     )
     expect(screen.getByRole("tab", { name: "Notti" }).getAttribute("aria-selected")).toBe("true")
   })
@@ -302,7 +331,7 @@ describe("PillolaScelta", () => {
       />,
     )
     const voce = screen.getByRole("radio", { name: /Si/ })
-    expect(voce.className).toBe("al-scelta__voce al-scelta__voce--con-riga")
+    expect(voce.className).toBe("al-scelta__voce")
     expect(screen.getByRole("radiogroup").className).toBe(
       "al-scelta al-scelta--risposta al-scelta--fondo-carta-2",
     )
@@ -324,7 +353,27 @@ describe("PillolaScelta", () => {
 
   it("on the phone the wrapper says so to the sheet", () => {
     const { container } = render(<PillolaScelta opzioni={opzioni} formato="telefono" />)
-    expect((container.firstElementChild as HTMLElement).dataset["formato"]).toBe("telefono")
+    expect(
+      container.querySelector(".foglio-nuovo [data-formato]")?.getAttribute("data-formato"),
+    ).toBe("telefono")
+  })
+
+  it("a filter's dot draws its colour, and the empty ones their thread, as the v139 board", () => {
+    render(
+      <PillolaScelta
+        opzioni={[
+          { l: "Ha", tinta: { fondo: "var(--filtro-ha)" } },
+          { l: "?", tinta: { fondo: "none", vuoto: true } },
+        ]}
+        allinea="inizio"
+        ruolo="radio"
+      />,
+    )
+    const [ha, ignoto] = [...document.querySelectorAll<HTMLElement>(".al-scelta__tinta")]
+    expect(ha?.style.getPropertyValue("--scelta-background")).toBe("var(--filtro-ha)")
+    expect(ha?.hasAttribute("data-vuoto")).toBe(false)
+    expect(ignoto?.dataset.vuoto).toBe("true")
+    expect(screen.getByRole("radiogroup").dataset.allinea).toBe("inizio")
   })
 })
 

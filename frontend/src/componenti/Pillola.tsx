@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { type Chiave, t } from "../i18n"
 import { PAROLA, SEGNO } from "./esito"
-import { useTema } from "./Tema"
+import { Tema } from "./Tema"
 
 /** The outcome as the app sends it: 0 good, 1 uncertain, 2 not suitable, or the delivery's word. */
 export type Esito =
@@ -20,6 +20,7 @@ export type Esito =
   | "avviso"
   | "spenta"
   | "contorno"
+  | "contorno accento"
   | "scelta"
 
 /** The pill's look, one per outcome family: the many spellings of Esito fold into these. */
@@ -32,6 +33,7 @@ type Tono =
   | "avviso"
   | "spenta"
   | "contorno"
+  | "contorno-accento"
   | "scelta"
 
 // Tone of a pill for each way an outcome is written: index, Italian word, or state.
@@ -50,6 +52,7 @@ const TONI: Record<Esito, Tono> = {
   avviso: "avviso",
   spenta: "spenta",
   contorno: "contorno",
+  "contorno accento": "contorno-accento",
   scelta: "scelta",
 }
 
@@ -89,6 +92,12 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
   spenta: { segno: "", pillola: "al-pillola al-pillola--spenta", tondo: "al-segno" },
   // [T] Pillola v139: a key to press, "Esc" or "Invio", drawn only by its outline
   contorno: { segno: "", pillola: "al-pillola al-pillola--contorno", tondo: "al-segno" },
+  // [T] Pillola v139: an answer changed and still to apply, outlined in the accent
+  "contorno-accento": {
+    segno: "",
+    pillola: "al-pillola al-pillola--contorno-accento",
+    tondo: "al-segno",
+  },
   // [T] Pillola v139: the choice's own ground, as on a button to press (theme swatch)
   scelta: { segno: "", pillola: "al-pillola al-pillola--scelta", tondo: "al-segno" },
 }
@@ -104,8 +113,15 @@ const DIMENSIONI: Record<Dimensione, string> = {
   micro: " al-pillola--micro",
 }
 
+// [T] tema.js `AL.ALLINEA` (v139): the column's alignment as the board's `data-allinea` word
+const ALLINEA: Record<"flex-start" | "center" | "flex-end", string> = {
+  "flex-start": "inizio",
+  center: "centro",
+  "flex-end": "fine",
+}
+
 /**
- * The outcome with colour, sign and word (v58 `Pillola`): it shows, never judges. `forma="segno"`
+ * The outcome with colour, sign and word (v139 `Pillola`): it shows, never judges. `forma="segno"`
  * is the round alone, aria-hidden, beside a text that already says it.
  */
 export function Pillola({
@@ -130,7 +146,7 @@ export function Pillola({
   dimensione?: Dimensione
   fondo?: "carta2" | "carta"
   acapo?: boolean
-  allinea?: string
+  allinea?: "flex-start" | "center" | "flex-end"
   /** A class of the place, from the page's own section of the sheet. */
   classe?: string
   /** What the pill holds instead of sign and word: a filter of the summary (v139). */
@@ -138,36 +154,34 @@ export function Pillola({
   /** The whole text on hover, for a pill cut with dots. */
   titolo?: string
 }) {
-  const { modo, accento } = useTema()
   const veste = VESTI[TONI[esito]]
   const piu = classe ? ` ${classe}` : ""
   const scritto = segno ?? veste.segno
   if (forma === "segno") {
     return (
-      <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
+      // used by pages still on the old sheet too: its own ground is the new one
+      <Tema foglio="nuovo">
         <span
           aria-hidden="true"
-          className={`${veste.tondo}${fondo === "carta2" ? " al-segno--carta-2" : ""}${piu}`}
-          style={{ alignSelf: allinea }}
+          className={`${veste.tondo}${fondo === "carta2" ? " al-segno--carta-2" : ""}${piu} al-riquadro__blocco-1`}
+          data-allinea={allinea ? ALLINEA[allinea] : undefined}
         >
           {scritto || "?"}
         </span>
-      </div>
+      </Tema>
     )
   }
   const parola = testo ?? (veste.parola ? t(veste.parola) : "")
   return (
-    <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
+    <Tema foglio="nuovo">
       <span
         title={titolo}
-        className={`${veste.pillola}${DIMENSIONI[dimensione]}${acapo ? " al-pillola--acapo" : ""}${fondo === "carta" ? " al-pillola--su-carta" : ""}${piu}`}
-        style={{
-          alignSelf: allinea,
-          textAlign: acapo && allinea === "flex-end" ? "right" : undefined,
-        }}
+        className={`${veste.pillola}${DIMENSIONI[dimensione]}${acapo ? " al-pillola--acapo" : ""}${fondo === "carta" ? " al-pillola--su-carta" : ""}${piu} al-riquadro__blocco-1`}
+        data-allinea={allinea ? ALLINEA[allinea] : undefined}
+        data-destra={acapo && allinea === "flex-end" ? "true" : undefined}
       >
         {children ?? (scritto ? `${scritto} ${parola}` : parola)}
       </span>
-    </div>
+    </Tema>
   )
 }

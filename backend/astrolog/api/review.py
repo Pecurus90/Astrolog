@@ -25,7 +25,6 @@ from . import review_write as write
 from .deps import get_db
 from .models_page import page_of
 from .models_review import (
-    BandOut,
     FilterOut,
     ProjectOffer,
     ReviewOut,
@@ -58,9 +57,7 @@ FROM filters fi WHERE fi.passband = ?
 @router.get("/review", response_model=ReviewOut)
 def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     """The open questions about what the scan found, and the objects."""
-    bands: dict[int, list[BandOut]] = {}
-    for r in conn.execute("SELECT filter_id, band, width_nm FROM filter_bands ORDER BY band"):
-        bands.setdefault(r["filter_id"], []).append(BandOut(band=r["band"], width_nm=r["width_nm"]))
+    bands = page.bands_by_filter(conn)
     # the most used first
     rows = conn.execute(_FILTERS, (Passband.UNKNOWN,)).fetchall()
     rows.sort(key=lambda r: (-r["frames"], r["name"]))

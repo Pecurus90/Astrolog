@@ -276,7 +276,7 @@ describe("l accessibilita della prima pagina", () => {
           ],
           // una cartella senza data: la scelta fra scriverla e sceglierla
           undated: [cartellaSenzaData({ key: "D:/Astro/senza-data", frames: 12, rig_nights: ["2025-08-12"] })],
-          filter_choices: [{ id: 3, name: "Lum", passband: "L" }],
+          filter_choices: [{ id: 3, name: "Lum", passband: "L", bands: [] }],
           optics_choices: ["Askar 103Apo"],
           // una cartella di file che non dicono che file sono: due scelte in un gruppo, una
           // risposta gia' data e una ancora da dare

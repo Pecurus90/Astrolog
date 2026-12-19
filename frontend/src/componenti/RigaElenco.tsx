@@ -29,6 +29,7 @@ function attributi(
 
 // What the row says: icon, title with its name, info line, the pill at the end.
 function Dentro({
+  numero,
   icona,
   titolo,
   nome,
@@ -36,6 +37,7 @@ function Dentro({
   pillola,
   opzione,
 }: {
+  numero: string | undefined
   icona: string | undefined
   titolo: string
   nome: string | null | undefined
@@ -45,6 +47,11 @@ function Dentro({
 }) {
   return (
     <>
+      {numero && (
+        <b className="al-riga-elenco__numero" aria-hidden="true">
+          {numero}
+        </b>
+      )}
       {icona && (
         <b className="al-riga-elenco__numero" aria-hidden="true">
           <Icona nome={icona} piccola />
@@ -83,6 +90,7 @@ export function RigaElenco({
   attiva = false,
   occupata = false,
   spenta = false,
+  numero,
   icona,
   titolo,
   nome,
@@ -101,6 +109,8 @@ export function RigaElenco({
   occupata?: boolean
   /** A gesture that cannot be made now: the info line says why, a touch does nothing. */
   spenta?: boolean
+  /** What the round at the start says, a count or a sign (v139 `numero`). */
+  numero?: string | undefined
   /** The sprite's name, without `ico-`. */
   icona?: string | undefined
   titolo: string
@@ -114,6 +124,7 @@ export function RigaElenco({
 }) {
   const dentro = (
     <Dentro
+      numero={numero}
       icona={icona}
       titolo={titolo}
       nome={nome}
@@ -123,7 +134,7 @@ export function RigaElenco({
     />
   )
   const comune = {
-    ...attributi(ruolo, !!icona, attiva, { occupata, spenta }),
+    ...attributi(ruolo, !!icona || !!numero, attiva, { occupata, spenta }),
     id,
     onMouseMove: onPassa,
   }

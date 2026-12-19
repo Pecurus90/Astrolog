@@ -92,7 +92,7 @@ function RigaLuoghi({
       detta={scelto !== undefined}
       breve={scelto ? scelto.name : posto.candidates.map((c) => c.name).join(" \u00b7 ")}
     >
-      <Parte capo={domanda} prima>
+      <Parte capo={domanda}>
         {senzaSiti ? (
           <Avviso
             tipo="blocco"

@@ -43,7 +43,7 @@ export function SezioneSenzaData({ gruppi, risposte, onRisposta }: PerGruppo<Car
 }
 
 /** `gg/mm/aaaa` come data `YYYY-MM-DD`, o `null` se non e' un giorno del calendario. */
-export function dataScritta(scritta: string): string | null {
+function dataScritta(scritta: string): string | null {
   const parti = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(scritta.trim())
   if (!parti) return null
   const [g, m, a] = [Number(parti[1]), Number(parti[2]), Number(parti[3])]
@@ -124,7 +124,7 @@ function RigaSenzaData({
         ...provaDegliStrumenti(cartella.rigs),
       ]}
     >
-      <Parte capo={capo} prima>
+      <Parte capo={capo}>
         <Risposte
           etichetta={capo}
           opzioni={[
