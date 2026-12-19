@@ -23,7 +23,7 @@ from astrolog.pipeline import reading
 from astrolog.pipeline import scan as pipeline_scan
 from astrolog.pipeline.board import Stage, WorkerBusyError
 from astrolog.pipeline.changes import open_receipt
-from astrolog.pipeline.receipts import COUNTS
+from astrolog.pipeline.receipts import COUNTS, ScanStatus, finish_run
 from astrolog.spine import chain
 from astrolog.spine.stages import mark_pending
 from conftest import add_folder, insert_frame, receipts, settle, wait_until, write_light
@@ -181,6 +181,23 @@ def test_the_last_scan_receipt_sums_the_gesture_and_says_each_folder(app, tmp_pa
 
     client.delete(f"/api/v1/folders/{due}")
     assert [c["retired"] for c in status(client)["last_scan"]["folders"]] == [False, True]
+
+
+def test_each_folder_line_of_the_receipt_carries_its_own_counts(conn):
+    """Ogni conto di una cartella arriva al suo campo: numeri tutti diversi, cosi' due campi
+    scambiati o uno perso si vedono."""
+    prima = open_receipt(conn, add_folder(conn, "D:/Astro"), "2026-11-29T12:00:00.000Z")
+    finish_run(conn, prima, prima, ScanStatus.OK, None,
+               {"found": 50, "born": 2, "duplicates": 3, "errors": 5}, {"rewritten": 7},
+               [], "2026-11-29T12:05:00.000Z")  # fmt: skip
+    conn.execute("UPDATE pipeline_scans SET gone = 11 WHERE id = ?", (prima,))
+
+    ultima = pipeline._last_scan(conn, None)
+
+    assert ultima is not None
+    riga = ultima.folders[0].model_dump()
+    assert riga == {"path": "D:/Astro", "retired": False, "new": 2, "duplicates": 3,
+                    "missing": 11, "skipped": 7, "not_read": 5}  # fmt: skip
 
 
 def test_a_gesture_still_open_leaves_the_last_closed_one_said(app, db_path):

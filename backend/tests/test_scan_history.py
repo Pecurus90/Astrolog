@@ -56,6 +56,34 @@ def test_an_open_receipt_is_running_only_for_the_gesture_the_worker_reads(conn):
     assert lasciato.run_ids == [a, b]
 
 
+def test_the_receipt_sums_every_count_in_all_and_folder_by_folder(conn):
+    """La ricevuta del menu (Menu v139): ogni conto si somma fra le cartelle, e una cartella letta
+    due volte nello stesso gesto (Stop, poi Riprendi) e' una riga sola. Numeri tutti diversi, cosi'
+    uno scambiato o perso si vede; invariati e saltati con la regola di `_left_out`."""
+    a = open_receipt(conn, add_folder(conn, "D:/A"), PRIMA)
+    b = open_receipt(conn, add_folder(conn, "D:/B"), PRIMA, gesture=a)
+    a2 = open_receipt(
+        conn,
+        conn.execute("SELECT root_id FROM pipeline_scans WHERE id = ?", (a,)).fetchone()[0],
+        DOPO,
+        gesture=a,
+    )
+    _chiudi(conn, a, a, PRIMA, {"found": 100, "born": 2, "same": 3, "duplicates": 5, "errors": 7,
+            "online_only": 11}, {"calibration": 13}, unchanged=17)  # fmt: skip
+    _chiudi(conn, b, a, DOPO, {"found": 200, "born": 19, "duplicates": 23, "errors": 29}, {})
+    _chiudi(conn, a2, a, DOPO, {"found": 300, "born": 31}, {"rewritten": 37})
+    conn.execute("UPDATE pipeline_scans SET gone = id * 41 WHERE gesture = ?", (a,))
+
+    total, folders = sh.receipt(conn, a)
+
+    assert total == sh.Tally(found=600, new=52, unchanged=20, duplicates=28,
+                             missing=41 * (a + b + a2), skipped=61, not_read=36)  # fmt: skip
+    assert [(f.path, f.retired, f.tally) for f in folders] == [
+        ("D:/A", False, sh.Tally(400, 33, 20, 5, 41 * (a + a2), 61, 7)),
+        ("D:/B", False, sh.Tally(200, 19, 0, 23, 41 * b, 0, 29)),
+    ]
+
+
 def test_the_scans_are_counted_by_gesture_not_by_folder(conn):
     a = open_receipt(conn, add_folder(conn, "D:/A"), PRIMA)
     open_receipt(conn, add_folder(conn, "D:/B"), PRIMA, gesture=a)
