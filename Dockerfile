@@ -16,10 +16,10 @@ RUN pip install --no-cache-dir build && python -m build --wheel --outdir /wheel 
 
 FROM python:3.12-slim-bookworm
 ARG TARGETARCH
-# ASTAP command-line 2026.11.12, md5 as published on SourceForge (linux_installer).
+# ASTAP command-line 2026.12.16, md5 as published on SourceForge (linux_installer).
 ARG ASTAP_URL=https://sourceforge.net/projects/astap-program/files/linux_installer
-ARG ASTAP_MD5_amd64=82eaeea5020dfc787ebc9cfe8fabbcf3
-ARG ASTAP_MD5_arm64=d7f725d736d4c23615806871b46ccf42
+ARG ASTAP_MD5_amd64=a447b1f22a8871acbb365531d954de34
+ARG ASTAP_MD5_arm64=f03033cfc9abbbd158ab83e3d553a67a
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
