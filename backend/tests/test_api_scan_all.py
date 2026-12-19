@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from astrolog.api import pipeline
 from astrolog.api import scan as scan_api
 from astrolog.api.app import create_app
+from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.pipeline import reading
 from astrolog.pipeline import scan as pipeline_scan
@@ -198,6 +199,20 @@ def test_each_folder_line_of_the_receipt_carries_its_own_counts(conn):
     riga = ultima.folders[0].model_dump()
     assert riga == {"path": "D:/Astro", "retired": False, "new": 2, "duplicates": 3,
                     "missing": 11, "skipped": 7, "not_read": 5}  # fmt: skip
+
+
+def test_the_receipt_says_today_by_the_zone_it_is_given(conn):
+    """«oggi, 07:12» della ricevuta: il giorno relativo viene da `ended_at` nel fuso dato; senza
+    fuso tace, e la pagina scrive la data."""
+    prima = open_receipt(conn, add_folder(conn, "D:/Astro"), now_iso())
+    finita = now_iso()
+    finish_run(conn, prima, prima, ScanStatus.OK, None, {"found": 1}, {}, [], finita)
+
+    oggi = pipeline._last_scan(conn, "Europe/Rome")
+
+    assert oggi is not None
+    assert (oggi.ended_at, oggi.ended_day) == (finita, "today")
+    assert pipeline._last_scan(conn, None).ended_day is None  # type: ignore[union-attr]
 
 
 def test_a_gesture_still_open_leaves_the_last_closed_one_said(app, db_path):
