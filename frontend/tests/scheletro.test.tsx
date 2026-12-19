@@ -179,9 +179,9 @@ describe("Da confermare", () => {
     fireEvent.click(pillola)
     expect(pillola.getAttribute("aria-expanded")).toBe("true")
     const pannello = await screen.findByRole("dialog", { name: "Da confermare" })
-    expect(pannello.querySelector(".al-c-da-confermare__riga-1")?.textContent).toBe("12da confermare")
+    expect(pannello.querySelector(".al-riga--base")?.textContent).toBe("12da confermare")
     const sezioni = within(within(pannello).getByRole("list", { name: "Sezioni" })).getAllByRole("listitem")
-    expect(sezioni.map((s) => s.querySelector(".al-c-da-confermare__colonna-3")?.textContent)).toEqual(["Filtri1 domanda", "Oggetti2 domande"])
+    expect(sezioni.map((s) => s.querySelector(".al-colonna")?.textContent)).toEqual(["Filtri1 domanda", "Oggetti2 domande"])
     const rispondi = within(pannello).getByRole("link", { name: "Rispondi: Filtri" })
     expect(rispondi.textContent).toBe("Rispondi")
     expect(rispondi.getAttribute("href")).toBe("/da-confermare#filtri")
@@ -258,7 +258,7 @@ describe("l'ingranaggio e la scansione", () => {
     app({ ...INTERROTTA, worker: { ...INTERROTTA.worker, ended_day: "yesterday" } })
     await disegna()
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
-    expect(riquadro.querySelector(".al-c-menu__testo-2")?.textContent).toMatch(
+    expect(riquadro.querySelector(".al-riga--base .al-testo--nota")?.textContent).toMatch(
       /^Lettura dei file · ieri, \d\d:\d\d$/,
     )
   })
@@ -291,8 +291,8 @@ describe("l'ingranaggio e la scansione", () => {
     expect(within(riquadro).getByText("Scansione in corso")).toBeDefined()
     expect(within(riquadro).getByText("Lettura dei file")).toBeDefined()
     // la barra e' un disegno (ARIA non ammette un progressbar in un menu): i numeri li dice la riga
-    expect((riquadro.querySelector(".al-c-menu__pillola-1") as HTMLElement).style.width).toBe("19%")
-    expect(riquadro.querySelector(".al-c-menu__testo-3")?.textContent).toBe("file letti 3412 su 18 430 · ancora circa 1 h 20")
+    expect((riquadro.querySelector(".al-barra__pieno") as HTMLElement).style.getPropertyValue("--barra-parte")).toBe("19%")
+    expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe("file letti 3412 su 18 430 · ancora circa 1 h 20")
     // a scansione accesa il riquadro prende il posto di Scansiona
     expect(within(menu).queryByRole("menuitem", { name: /^Scansiona/ })).toBeNull()
     fireEvent.click(within(riquadro).getByRole("menuitem", { name: "Interrompi" }))
@@ -303,8 +303,8 @@ describe("l'ingranaggio e la scansione", () => {
     app({ ...AL_LAVORO, worker: { ...AL_LAVORO.worker, stages: [{ ...AL_LAVORO.worker.stages[0], current: 1, total: 2, pct: 37 }] } })
     await disegna()
     const menu = await apriIngranaggio()
-    const pieno = menu.querySelector(".al-c-menu__pillola-1") as HTMLElement
-    expect(pieno.style.width).toBe("37%")
+    const pieno = menu.querySelector(".al-barra__pieno") as HTMLElement
+    expect(pieno.style.getPropertyValue("--barra-parte")).toBe("37%")
   })
 
   it("interrotta: il segno, l'ora, quanto ha letto e Riprendi", async () => {
@@ -313,7 +313,7 @@ describe("l'ingranaggio e la scansione", () => {
     expect(await screen.findByRole("link", { name: "Impostazioni · scansione interrotta" })).toBeDefined()
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
     expect(within(riquadro).getByText("! Scansione interrotta")).toBeDefined()
-    expect(riquadro.querySelector(".al-c-menu__testo-3")?.textContent).toBe("Interrotta a mano: 3412 file letti su 18 430. Riprende da dove si era fermata.")
+    expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe("Interrotta a mano: 3412 file letti su 18 430. Riprende da dove si era fermata.")
     fireEvent.click(within(riquadro).getByRole("menuitem", { name: "Riprendi" }))
     await waitFor(() => expect(scritture().some((s) => s.url.endsWith("/api/v1/pipeline/run"))).toBe(true))
   })
@@ -324,8 +324,8 @@ describe("l'ingranaggio e la scansione", () => {
     expect(await screen.findByRole("link", { name: "Impostazioni · scansione bloccata" })).toBeDefined()
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
     expect(within(riquadro).getByText("! Scansione bloccata")).toBeDefined()
-    expect(riquadro.querySelector(".al-c-menu__riga-2")).toBeNull()
-    expect(riquadro.querySelector(".al-c-menu__testo-3")?.textContent).toBe(
+    expect(riquadro.querySelector(".al-barra")).toBeNull()
+    expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe(
       "Scansione interrotta da un errore. 3412 file letti su 18 430.",
     )
     expect(within(riquadro).getByRole("menuitem", { name: "Dettagli" }).getAttribute("href")).toBe("/impostazioni/scansioni")
@@ -337,7 +337,7 @@ describe("l'ingranaggio e la scansione", () => {
     app({ ...BLOCCATA, scan: { ...BLOCCATA.scan, state: "error" } })
     await disegna()
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
-    expect(riquadro.querySelector(".al-c-menu__testo-3")?.textContent).toBe(
+    expect(riquadro.querySelector(":scope > .al-testo--nota")?.textContent).toBe(
       "Scansione di una cartella non completata. Controlla il disco e riprova. 3412 file letti su 18 430.",
     )
   })

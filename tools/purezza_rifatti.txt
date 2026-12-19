@@ -1,3 +1,12 @@
 # Files moved to the delivery's sheet (piano 44.3.2.5): `purezza.py frontend --rifatti` holds
 # them at zero. A page's files join the list in the commit that moves the page. The sheet's
 # copy is not here: `purezza.py consegna` holds it equal to the pure delivery.
+# C2, the desktop frame; the phone's (TelaioTelefono, TelaioComune) waits for step 48.
+frontend/src/Layout.tsx
+frontend/src/Menu.tsx
+frontend/src/PannelloDaConfermare.tsx
+frontend/src/Scansiona.tsx
+frontend/src/Stanotte.tsx
+frontend/src/componenti/Icona.tsx
+frontend/src/componenti/RigaElenco.tsx
+frontend/src/componenti/Tema.tsx

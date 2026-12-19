@@ -17,18 +17,16 @@ body {
   height: 100%;
 }
 
-/* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
-@scope (.foglio-vecchio) {
-/* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
-.app-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+/* Piano 44.3.2.5: the v37.3 sheet sizes every box by its border; every box gets the browser's
+   sizing back, as the boards have and as the old pages had under the argine. Goes with v37.3. */
+*,
+*::before,
+*::after {
+  box-sizing: revert-layer;
 }
 
-/* v76 frame body: the old sheet's `telaio` container, so its pages still narrow on a phone;
-   on the desktop it lays the page in the column's gap, as the board does. */
+/* Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope:
+   on the desktop the body is the scope's root, which bare scoped selectors do not reach. */
 .app-corpo {
   container: telaio / inline-size;
   min-width: 0;
@@ -38,6 +36,85 @@ body {
   display: flex;
   flex-direction: column;
   gap: inherit;
+}
+/* Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's
+   line height, proportional digits); the new column gives the moved pages the delivery's. */
+.al-c-telaio__colonna-1 > .foglio-vecchio {
+  font-size: var(--z-15);
+  line-height: normal;
+  font-variant-numeric: normal;
+}
+
+/* Tema's sheet root has no box of its own: the argine's revert would make it a block. */
+.foglio-vecchio.al-riquadro__riga {
+  display: contents;
+}
+
+/* The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button:
+   the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet. */
+[data-formato="telefono"] .al-c-telaio__notte {
+  position: relative;
+  right: auto;
+  top: auto;
+  width: auto;
+  margin: 0 var(--s-5) var(--s-4);
+}
+
+/* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
+@scope (.foglio-vecchio) to (.foglio-nuovo) {
+/* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
+.app-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2). */
+[data-formato="telefono"].al-c-telaio__colonna-2 {
+  min-height: var(--z-100vh);
+}
+
+/* The phone's Altro menu (Menu v76 `P`): stuck over the bubble, its shadow upwards. */
+.al-c-menu__colonna-1[data-posto="bolla"] {
+  position: sticky;
+  bottom: var(--z-84);
+  margin: 0 var(--s-4) calc(-1 * var(--s-3));
+  box-shadow: var(--ombra-su);
+}
+/* The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture. */
+.al-c-menu__colonna-1[data-posto="cielo"] {
+  box-shadow: var(--ombra-3);
+}
+
+/* The scan's mark on the phone's Altro tab: the turning ring, or the amber «!». */
+[data-segno-scheda] {
+  position: absolute;
+  left: calc(50% + var(--z-5));
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+/* The phone tab's ring while the scan works: accent border, one side open, turning. */
+[data-segno-scheda="giro"] {
+  top: var(--z-6);
+  width: var(--s-4);
+  height: var(--s-4);
+  border: var(--s-1) solid var(--accento);
+  border-right-color: transparent;
+  animation: alSpin 1.1s linear infinite;
+}
+/* The phone tab's amber «!» when the scan stopped on an error, ringed by the card. */
+[data-segno-scheda="avviso"] {
+  top: var(--s-2);
+  width: var(--s-5);
+  height: var(--s-5);
+  display: grid;
+  place-items: center;
+  background: var(--avviso);
+  color: var(--avviso-testo);
+  font-size: var(--z-11);
+  font-weight: 700;
+  box-shadow: 0 0 0 var(--s-1) var(--carta);
 }
 
 /* The old sheet's 44 px phone targets hung from its frame, which is gone. */
@@ -177,8 +254,9 @@ body {
   opacity: 0.5;
 }
 
-/* Old-sheet pages under the frame's data-modo stay dark until ported: the four tokens both
-   sheets name, back to the old :root values (stili/astrolog.css). Goes with the Tema step. */
+/* Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values;
+   data-modo above the scope's root or inside it (a bare selector looks only inside). */
+[data-modo] :scope :is(.as-pagina, .app-vecchio),
 [data-modo] :is(.as-pagina, .app-vecchio) {
   --inchiostro: #eef1ff;
   --linea: rgb(var(--tinta-velo) / 0.075);
@@ -202,7 +280,8 @@ body {
   fill-opacity: 0.42;
 }
 /* The horizon's shape, lighter in light mode. */
-[data-modo="chiaro"] .app-orizzonte__sagoma {
+[data-modo="chiaro"] .app-orizzonte__sagoma,
+[data-modo="chiaro"] :scope .app-orizzonte__sagoma {
   fill-opacity: 0.32;
 }
 /* Legend swatch of the horizon's shape, dark mode. */
@@ -211,7 +290,8 @@ body {
   border-top: 0;
 }
 /* Legend swatch of the horizon's shape, light mode. */
-[data-modo="chiaro"] .app-orizzonte__segno-sagoma {
+[data-modo="chiaro"] .app-orizzonte__segno-sagoma,
+[data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma {
   background: color-mix(in srgb, var(--tenue) 32%, transparent);
 }
 /* Legend swatch of the minimum altitude: a dashed line. */

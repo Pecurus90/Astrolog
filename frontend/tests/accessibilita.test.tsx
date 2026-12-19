@@ -146,7 +146,7 @@ describe("l accessibilita della prima pagina", () => {
     const { container } = await disegna()
     fireEvent.click(await screen.findByRole("link", { name: /^stanotte a vicenza/i }))
     const pannello = await screen.findByRole("dialog", { name: "Stanotte" })
-    expect(within(pannello).getByText("Vicenza")).toBeDefined()
+    expect(within(pannello).getAllByText("Vicenza")).toHaveLength(2)
     expect(await violazioni(container)).toEqual([])
   })
 

@@ -13,7 +13,7 @@
 /* the delivery shares class names with this copy: back to the browser's own, under this copy;
    not where attributes size or paint (revert would drop them too) */
 @layer argine {
-  @scope (.foglio-vecchio) {
+  @scope (.foglio-vecchio) to (.foglio-nuovo) {
     :where(:scope, :scope :not([hidden], svg, svg *, img, canvas, video, iframe, table, td, th, col)) { all: revert; }
     /* pseudo-elements cannot sit in :where(); in this layer specificity loses nothing. One rule
        each for the vendor ones: a selector a browser does not know drops its whole list. */
@@ -22,7 +22,7 @@
     :scope ::-webkit-outer-spin-button { all: revert; }
   }
 }
-@scope (.foglio-vecchio) {
+@scope (.foglio-vecchio) to (.foglio-nuovo) {
 
 /* ── 1. Token ─────────────────────────────────────────────────────────── */
 

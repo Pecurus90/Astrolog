@@ -30,7 +30,7 @@ describe("Tema", () => {
     const involucro = container.firstElementChild as HTMLElement
     expect(involucro.dataset["modo"]).toBe("scuro")
     expect(involucro.dataset["accento"]).toBe("ambra")
-    expect(involucro.style.display).toBe("contents")
+    expect(involucro.className).toBe("al-riquadro__riga")
   })
 
   it("hands its mode and accent to the bricks inside", () => {
@@ -39,7 +39,7 @@ describe("Tema", () => {
         <Pillola esito={0} />
       </Tema>,
     )
-    const blocco = container.querySelector(".al-c-pillola__blocco-1") as HTMLElement
+    const blocco = container.querySelector(".al-pillola")?.parentElement as HTMLElement
     expect(blocco.dataset["modo"]).toBe("chiaro")
     expect(blocco.dataset["accento"]).toBe("ghiaccio")
   })

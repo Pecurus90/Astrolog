@@ -65,16 +65,20 @@ export function useTema(): Veste {
 }
 
 /**
- * The wrapper of a v58 page: the sheet's tokens hang from `data-modo` / `data-accento`, and its
- * :root is the old sheet's while both live together (step 33). No box of its own.
+ * The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its
+ * own. `foglio` says which sheet dresses what is inside (piano 44.3.2.5): `vecchio` the v58 copy,
+ * for pages not yet moved; `nuovo` the delivery's, a hole for a moved piece inside an old page.
+ * The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
  */
 export function Tema({
   modo,
   accento,
+  foglio,
   children,
 }: {
   modo?: Modo
   accento?: Accento
+  foglio?: "vecchio" | "nuovo" | undefined
   children: ReactNode
 }) {
   const salvata = useContext(Salvata)
@@ -84,8 +88,8 @@ export function Tema({
   )
   return (
     <Contesto.Provider value={veste}>
-      <div style={{ display: "contents" }} data-modo={veste.modo} data-accento={veste.accento}>
-        {children}
+      <div className="al-riquadro__riga" data-modo={veste.modo} data-accento={veste.accento}>
+        {foglio ? <div className={`foglio-${foglio} al-riquadro__riga`}>{children}</div> : children}
       </div>
     </Contesto.Provider>
   )

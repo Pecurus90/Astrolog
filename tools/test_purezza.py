@@ -397,6 +397,22 @@ def test_a_frontend_sheet_not_byte_for_byte_the_delivery_is_said(tmp_path):
     assert [e.tool for e in purezza.copied(delivered, copy)] == ["copia"]
 
 
+def test_a_control_is_dressed_by_a_piece_or_its_item_as_in_the_boards():
+    sheet = "@layer pezzi {\n.al-scelta{}\n.al-scelta__voce{}\n.al-scelta--x{}\n}\n.al-p__b{}\n"
+    assert purezza_frontend.control_classes(sheet) == {"al-scelta", "al-scelta__voce"}
+
+
+def test_the_icons_sprite_is_the_delivery_components_one(tmp_path):
+    delivered, copy = tmp_path / "pagine", tmp_path / "consegna"
+    (delivered / "componenti").mkdir(parents=True)
+    copy.mkdir()
+    (delivered / "componenti" / "icone.js").write_text("a", encoding="utf-8")
+    (copy / "icone.js").write_text("a", encoding="utf-8")
+    assert purezza.copied(delivered, copy) == []
+    (copy / "icone.js").write_text("b", encoding="utf-8")
+    assert [e.tool for e in purezza.copied(delivered, copy)] == ["copia"]
+
+
 def test_the_moved_list_skips_comments_and_blank_lines(tmp_path):
     listed = tmp_path / "rifatti.txt"
     listed.write_text("# why\n\nfrontend/src/A.tsx\n  frontend/src/B.tsx  \n", encoding="utf-8")

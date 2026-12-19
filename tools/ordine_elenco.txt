@@ -6890,14 +6890,6 @@ stile	frontend/src/ImpostazioniSitiCielo.tsx	anello(via === k, 1.5)
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	a.stile
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ outline: fuoco ? "2px solid var(--testo)" : "none" }
-stile	frontend/src/Layout.tsx	tel ? { display: "contents" } : { minHeight: "100vh", background: "var(--pagina)", padding: "40px 0" }
-stile	frontend/src/Layout.tsx	tel ? { minHeight: "100vh" } : { boxSizing: "border-box" }
-stile	frontend/src/Layout.tsx	{ background: aperto === "imp" ? "var(--carta-2)" : "var(--carta)" }
-stile	frontend/src/Layout.tsx	{ background: su ? "var(--nav-su)" : "transparent", color: su ? "var(--nav-su-testo)" : "var(--tenue)", fontWeight: su ? 500 : 400, }
-stile	frontend/src/Layout.tsx	{ color: altro ? "var(--testo)" : "var(--tenue)", background: altro ? "var(--carta-2)" : "transparent", }
-stile	frontend/src/Layout.tsx	{ flex: "none" }
-stile	frontend/src/Layout.tsx	{ position: "relative" }
-stile	frontend/src/Menu.tsx	posto ?? POSTI[tipo]
 stile	frontend/src/Meteo.tsx	tel ? undefined : { display: "flex", gap: 8, alignItems: "center" }
 stile	frontend/src/Meteo.tsx	{ background: sel ? "var(--carta-2)" : "transparent" }
 stile	frontend/src/MeteoCielo.tsx	{ display: "flex", alignItems: "center", gap: 8 }
@@ -6950,7 +6942,6 @@ stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 
 stile	frontend/src/NottiCarte.tsx	{ opacity: onDopo ? 1 : 0.35 }
 stile	frontend/src/NottiCarte.tsx	{ opacity: onPrima ? 1 : 0.35 }
 stile	frontend/src/NottiCarte.tsx	{ width: x.larghezza }
-stile	frontend/src/PannelloDaConfermare.tsx	POSTO
 stile	frontend/src/PartiDelSetup.tsx	{ background: vuoto ? "transparent" : "var(--carta)", border: vuoto ? "1.5px dashed var(--tenue)" : "0", }
 stile	frontend/src/PartiDelSetup.tsx	{ borderRadius: m.angolo, padding: m.dentro }
 stile	frontend/src/PartiDelSetup.tsx	{ fontSize: fisso ? "19px" : "15px" }
@@ -7098,10 +7089,6 @@ stile	frontend/src/RiepilogoComune.tsx	{ flex: "none", width: 32, height: 32, bo
 stile	frontend/src/RiepilogoComune.tsx	{ marginLeft: "auto" }
 stile	frontend/src/RiepilogoComune.tsx	{ textWrap: "pretty" }
 stile	frontend/src/RiepilogoComune.tsx	{ width: 44, height: 44, marginLeft: "auto", flex: "none" }
-stile	frontend/src/Scansiona.tsx	forma
-stile	frontend/src/Scansiona.tsx	{ minHeight: alto }
-stile	frontend/src/Scansiona.tsx	{ minHeight: alto, background: pieno ? "var(--carta)" : "var(--accento)", color: pieno ? "var(--testo)" : "var(--scelta-testo)", }
-stile	frontend/src/Scansiona.tsx	{ width: `${d.pct}%` }
 stile	frontend/src/Selezione.tsx	{ borderRadius: "50%", width: 44, flex: "none" }
 stile	frontend/src/Selezione.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
 stile	frontend/src/Selezione.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
@@ -7295,7 +7282,6 @@ stile	frontend/src/componenti/Striscia.tsx	{ gridColumn: `span ${notti.length - 
 stile	frontend/src/componenti/Striscia.tsx	{ gridColumn: `span ${piene}` }
 stile	frontend/src/componenti/Striscia.tsx	{ height: `${c.h}%`, background: c.esito === null ? "var(--barretta-spenta)" : TINTA[c.esito].testo, }
 stile	frontend/src/componenti/Striscia.tsx	{ padding: `0 ${rientro}px 2px`, scrollPadding: `0 ${rientro}px` }
-stile	frontend/src/componenti/Tema.tsx	{ display: "contents" }
 tavole-codice	handoff/desktop/pagine/Archivio Ricerca.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Archivio Ricerca.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Archivio.dc.html	complexity Arrow function has a complexity of N

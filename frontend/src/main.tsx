@@ -18,6 +18,8 @@ import "@fontsource/atkinson-hyperlegible-mono/700.css"
 // delivery's sheet, all in layers; the v58 copy after, unlayered and scoped to unmoved pages
 import "./stili/consegna/astrolog.css"
 import "./stili/consegna/caratteri.css"
+// delivery's icons sprite (`<use href="#ico-...">`), mounted once in the body
+import "./stili/consegna/icone.js"
 import "./stili/vecchio/consegna.css"
 // Il foglio della consegna: dentro, prima i token e poi i mattoni che li leggono.
 import "./stili/astrolog.css"

@@ -52,11 +52,14 @@ def classes() -> list[Entry]:
     return found + [Entry("classi", (line.split(":")[0],), line) for line in unreadable]
 
 
+def control_classes(sheet_text: str) -> set[str]:
+    """What dresses a control: a standard piece or one of its items, as in the boards' check."""
+    return purezza_tavole.standard_bases(sheet_text) | purezza_tavole.piece_items(sheet_text)
+
+
 def controls() -> list[Entry]:
     """Controls outside the components without a standard piece's class (eslint.purezza)."""
-    bases = "|".join(
-        sorted(purezza_tavole.standard_bases(DELIVERY_SHEET.read_text(encoding="utf-8")))
-    )
+    bases = "|".join(sorted(control_classes(DELIVERY_SHEET.read_text(encoding="utf-8"))))
     command = ordine.node(
         "eslint/bin/eslint.js", "-c", "eslint.purezza.config.js", "--no-inline-config"
     )

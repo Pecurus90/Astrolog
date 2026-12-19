@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from "react"
+import { type CSSProperties, Fragment, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router"
 
 import { api } from "./api/client"
@@ -16,7 +16,7 @@ import { useFormato } from "./componenti/formato"
 import type { components } from "./api/schema"
 import { motivo } from "./api/motivo"
 import { gesto } from "./componenti/gesto"
-import type { Formato } from "./componenti/Tema"
+import { RigaElenco } from "./componenti/RigaElenco"
 import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
 
 /**
@@ -164,46 +164,14 @@ export function useFineDelLavoro() {
   }, [finita, cache, stato.isSuccess])
 }
 
-/** Il segno della scansione: l'anello che gira mentre lavora, "!" ambra interrotta o bloccata.
- *  Le misure sono quelle della tavola, per l'ingranaggio (`tondo`) e per la scheda Altro. */
-export function SegnoDellaScansione({
-  stato,
-  dove,
-}: {
-  stato: StatoScansione
-  dove: "tondo" | "scheda"
-}) {
+/** Il segno della scansione sull'ingranaggio (Telaio v139 `segno`): l'anello che gira mentre
+ *  lavora, "!" ambra interrotta o bloccata. */
+export function SegnoDellaScansione({ stato }: { stato: StatoScansione }) {
   if (stato === "ferma") return null
-  const gira = stato === "in corso"
-  const tondo = dove === "tondo"
-  const forma: CSSProperties = gira
-    ? {
-        position: "absolute",
-        borderRadius: "50%",
-        border: "2px solid var(--accento)",
-        borderRightColor: "transparent",
-        animation: "alSpin 1.1s linear infinite",
-        ...(tondo
-          ? { inset: "-3px", borderBottomColor: "transparent" }
-          : { top: 6, left: "calc(50% + 5px)", width: 12, height: 12, boxSizing: "border-box" }),
-      }
-    : {
-        position: "absolute",
-        width: 16,
-        height: 16,
-        borderRadius: "50%",
-        background: "var(--avviso)",
-        color: "var(--avviso-testo)",
-        fontSize: 11,
-        fontWeight: 700,
-        display: "grid",
-        placeItems: "center",
-        boxShadow: `0 0 0 2px ${tondo ? "var(--telaio)" : "var(--carta)"}`,
-        ...(tondo ? { top: "-3px", right: "-3px" } : { top: 4, left: "calc(50% + 5px)" }),
-      }
+  if (stato === "in corso") return <span aria-hidden="true" className="al-c-telaio__segno-giro" />
   return (
-    <span aria-hidden="true" style={forma}>
-      {gira ? null : "!"}
+    <span aria-hidden="true" className="al-c-telaio__segno-avviso al-peso-700">
+      !
     </span>
   )
 }
@@ -235,25 +203,20 @@ function rigaUltima(ultima: components["schemas"]["LastScanOut"]): string {
       })
 }
 
-/** *Scansiona* a riposo, voce del menu dell'ingranaggio col suo percorso (Menu v76). */
-export function VoceScansiona({ icona }: { icona: ReactNode }) {
+/** *Scansiona* a riposo, voce del menu dell'ingranaggio con l'ultima scansione (Menu v139). */
+export function VoceScansiona() {
   const stato = useStato()
   const azione = useGesto()
   const ultima = stato.data?.last_scan ?? null
   return (
-    <a
-      className="al-c-menu__riga-5"
-      href="#"
-      role="menuitem"
-      aria-disabled={azione.isPending || undefined}
-      onClick={gesto(() => !azione.isPending && azione.mutate(stato.data?.action ?? "start"))}
-    >
-      {icona}
-      <span className="al-c-menu__colonna-3">
-        <span className="al-c-menu__testo-4">{t("scan.start")}</span>
-        {ultima && <span className="al-c-menu__testo-2">{rigaUltima(ultima)}</span>}
-      </span>
-    </a>
+    <RigaElenco
+      ruolo="menuitem"
+      icona="rotatore"
+      titolo={t("scan.start")}
+      info={ultima ? rigaUltima(ultima) : undefined}
+      occupata={azione.isPending}
+      onScegli={() => !azione.isPending && azione.mutate(stato.data?.action ?? "start")}
+    />
   )
 }
 
@@ -322,53 +285,54 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
   }
 }
 
-/** Il riquadro della scansione accesa, in testa al menu dell'ingranaggio e al menu Altro del
- *  telefono: titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*. */
-export function RiquadroDellaScansione({ formato }: { formato: Formato }) {
+/** Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono):
+ *  titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*. */
+export function RiquadroDellaScansione() {
   const dati = useStato().data
   const azione = useGesto()
   const stato = statoDi(dati)
   if (!dati || stato === "ferma") return null
   const d = detto(dati, stato)
-  const alto = formato === "telefono" ? "44px" : "36px"
-  const pieno = stato === "in corso"
   return (
-    <div className="al-c-menu__colonna-2" role="group" aria-label={t("frame.scan.group")}>
-      <span className="al-c-menu__riga-1">
-        <b className="al-c-menu__testo-1">{d.titolo}</b>
-        <span className="al-c-menu__testo-2">{d.fase}</span>
+    <div
+      className="al-tessera al-tessera--a-sinistra al-tessera--fissa al-c-menu__colonna-2"
+      role="group"
+      aria-label={t("frame.scan.group")}
+    >
+      <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-3">
+        <b className="al-testo al-testo--testo al-testo--forte">{d.titolo}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">{d.fase}</span>
       </span>
       {/* not a progressbar: ARIA allows none inside a menu; the line below says the numbers */}
       {d.pct !== null && (
-        <span className="al-c-menu__riga-2" aria-hidden="true">
-          <span className="al-c-menu__pillola-1" style={{ width: `${d.pct}%` }} />
+        <span className="al-barra" aria-hidden="true">
+          <span
+            className="al-barra__pieno"
+            style={{ "--barra-parte": `${d.pct}%` } as CSSProperties}
+          />
         </span>
       )}
-      {d.riga && <span className="al-c-menu__testo-3">{d.riga}</span>}
-      <a
-        className="al-c-menu__riga-3"
-        href="#"
-        role="menuitem"
-        aria-disabled={azione.isPending || undefined}
-        onClick={gesto(() => !azione.isPending && azione.mutate(dati.action))}
-        style={{
-          minHeight: alto,
-          background: pieno ? "var(--carta)" : "var(--accento)",
-          color: pieno ? "var(--testo)" : "var(--scelta-testo)",
-        }}
-      >
-        {d.bottone}
-      </a>
-      {stato === "bloccata" && (
-        <Link
-          className="al-c-menu__riga-4"
-          to="/impostazioni/scansioni"
+      {d.riga && <span className="al-testo al-testo--nota al-testo--tenue">{d.riga}</span>}
+      <span className="al-riga al-a-capo al-spazio-3">
+        <a
+          className="al-bottone al-bottone--tenue"
+          href="#"
           role="menuitem"
-          style={{ minHeight: alto }}
+          aria-disabled={azione.isPending || undefined}
+          onClick={gesto(() => !azione.isPending && azione.mutate(dati.action))}
         >
-          {t("scan.blocked.see")}
-        </Link>
-      )}
+          {d.bottone}
+        </a>
+        {stato === "bloccata" && (
+          <Link
+            className="al-bottone al-bottone--testo"
+            to="/impostazioni/scansioni"
+            role="menuitem"
+          >
+            {t("scan.blocked.see")}
+          </Link>
+        )}
+      </span>
     </div>
   )
 }

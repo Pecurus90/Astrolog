@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { api } from "./api/client"
 import { PREVISIONE } from "./api/previsione"
 import { Avviso } from "./componenti/Avviso"
+import { Tema } from "./componenti/Tema"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
 import type { TonightOut as Notte } from "./api/tipi"
@@ -190,9 +191,8 @@ function righeDi(notte: Notte, sito: components["schemas"]["SiteSkyOut"]): Riga[
   ]
 }
 
-/** Il pannello di Stanotte (Telaio v76, `al-c-telaio__notte`): sotto la pastiglia sul desktop,
- *  sotto la testa sul telefono. */
-export function PannelloStanotte({ telefono }: { telefono: boolean }) {
+/** Il pannello di Stanotte (Telaio v139, `al-c-telaio__notte`): sotto la pastiglia. */
+export function PannelloStanotte() {
   const stanotte = useStanotte()
   const notte = stanotte.data
   const sito = notte?.site ?? null
@@ -201,40 +201,47 @@ export function PannelloStanotte({ telefono }: { telefono: boolean }) {
     : t("frame.tonight")
   return (
     <div
-      className={telefono ? "al-c-telaio__notte al-c-telaio__notte--tel" : "al-c-telaio__notte"}
+      className="al-c-telaio__notte al-fondo--carta al-tinta--testo"
       role="dialog"
       aria-label={t("frame.tonight")}
       data-menu="1"
     >
       <span className="al-c-telaio__notte-testa">
-        <b className="al-c-telaio__notte-tit">{titolo}</b>
+        <b className="al-testo al-testo--medio al-testo--forte">{titolo}</b>
+        {sito && <span className="al-testo al-testo--nota al-testo--tenue">{sito.name}</span>}
       </span>
-      {stanotte.isPending && <span className="al-c-telaio__notte-s">{t("state.loading")}</span>}
-      {stanotte.isError && <Avviso tipo="riga" titolo={t("tonight.failed")} />}
+      {stanotte.isPending && (
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("state.loading")}</span>
+      )}
+      {stanotte.isError && (
+        // the row notice wears the old sheet until Avviso moves (piano 44.3.2.5)
+        <Tema foglio="vecchio">
+          <Avviso tipo="riga" titolo={t("tonight.failed")} />
+        </Tema>
+      )}
       {notte &&
         sito &&
         righeDi(notte, sito).map((r) => (
-          <div className="al-c-telaio__notte-riga" key={r.l}>
-            <span className="al-c-telaio__notte-l">{r.l}</span>
-            <span className="al-c-telaio__notte-v">
+          <div className="al-c-telaio__notte-riga al-separato al-separato--riga" key={r.l}>
+            <span className="al-c-telaio__notte-l al-testo al-testo--piccolo al-testo--tenue">
+              {r.l}
+            </span>
+            <span className="al-c-telaio__notte-v al-testo al-testo--testo">
               <b>{r.v}</b>
-              <span className="al-c-telaio__notte-s">{r.s}</span>
+              <span className="al-testo al-testo--nota al-testo--tenue">{r.s}</span>
             </span>
             {r.a && (
-              <Link to={r.a.a} className="al-bottone al-bottone--testo al-bottone--piccolo">
+              <Link to={r.a.a} className="al-bottone al-bottone--testo">
                 {r.a.l}
               </Link>
             )}
           </div>
         ))}
-      <span className="al-c-telaio__notte-gesti">
-        <Link to="/meteo" className="al-bottone al-bottone--pieno al-bottone--piccolo">
+      <span className="al-c-telaio__notte-gesti al-separato">
+        <Link to="/meteo" className="al-bottone al-bottone--pieno">
           {t("frame.tonight.open.weather")}
         </Link>
-        <Link
-          to="/piano-della-notte"
-          className="al-bottone al-bottone--contorno al-bottone--piccolo"
-        >
+        <Link to="/piano-della-notte" className="al-bottone al-bottone--contorno">
           {t("frame.tonight.open.plan")}
         </Link>
       </span>

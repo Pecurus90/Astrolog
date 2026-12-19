@@ -103,7 +103,7 @@ function righe(pannello: HTMLElement) {
   return [...pannello.querySelectorAll(".al-c-telaio__notte-riga")].map((r) => [
     r.querySelector(".al-c-telaio__notte-l")?.textContent,
     r.querySelector(".al-c-telaio__notte-v b")?.textContent,
-    r.querySelector(".al-c-telaio__notte-s")?.textContent,
+    r.querySelector(".al-c-telaio__notte-v .al-testo--nota")?.textContent,
   ])
 }
 
@@ -169,7 +169,7 @@ describe("il pannello di Stanotte", () => {
     // 23:40 e' l'ora a Cima Ekar: la macchina sta su UTC, quindi passando da Date direbbe 21:40.
     await app({})
     const pannello = await apri(/^stanotte a cima ekar/i)
-    expect(pannello.querySelector(".al-c-telaio__notte-tit")?.textContent).toBe(
+    expect(pannello.querySelector(".al-c-telaio__notte-testa b")?.textContent).toBe(
       "Stanotte · mercoledì 30 settembre",
     )
     expect(righe(pannello)).toEqual([
@@ -283,7 +283,7 @@ describe("il pannello di Stanotte", () => {
       weather: null,
     })
     const pannello = await apri(/^stanotte a cima ekar/i)
-    expect(pannello.querySelector(".al-c-telaio__notte-tit")?.textContent).toBe("Stanotte")
+    expect(pannello.querySelector(".al-c-telaio__notte-testa b")?.textContent).toBe("Stanotte")
     expect(righe(pannello)[1]?.[1]).toBe(
       "Fuso orario del sito non riconosciuto: Luna non calcolabile.",
     )
@@ -355,7 +355,9 @@ describe("Stanotte sul telefono", () => {
     expect(titolo.querySelector("span[title='Cima Ekar']")?.textContent).toBe("Cima Ekar▾")
     fireEvent.click(titolo)
     const pannello = await screen.findByRole("dialog", { name: "Stanotte" })
-    expect(pannello.className).toBe("al-c-telaio__notte al-c-telaio__notte--tel")
+    // the desktop's panel, in a hole of the delivery's sheet inside the phone's old one
+    expect(pannello.classList).toContain("al-c-telaio__notte")
+    expect(pannello.closest(".foglio-nuovo")?.closest(".foglio-vecchio")).not.toBeNull()
   })
 })
 

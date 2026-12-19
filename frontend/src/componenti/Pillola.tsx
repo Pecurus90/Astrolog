@@ -119,7 +119,7 @@ export function Pillola({
   const scritto = segno ?? veste.segno
   if (forma === "segno") {
     return (
-      <div className="al-c-pillola__blocco-1" data-modo={modo} data-accento={accento}>
+      <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
         <span
           aria-hidden="true"
           className={`${veste.tondo}${fondo === "carta2" ? " al-segno--carta-2" : ""}${piu}`}
@@ -132,7 +132,7 @@ export function Pillola({
   }
   const parola = testo ?? (veste.parola ? t(veste.parola) : "")
   return (
-    <div className="al-c-pillola__blocco-1" data-modo={modo} data-accento={accento}>
+    <div className="al-riquadro__riga" data-modo={modo} data-accento={accento}>
       <span
         className={`${veste.pillola}${DIMENSIONI[dimensione]}${acapo ? " al-pillola--acapo" : ""}${fondo === "carta" ? " al-pillola--su-carta" : ""}${piu}`}
         style={{

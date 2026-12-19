@@ -6,7 +6,7 @@ import { RipristinoProposto, useBackup } from "./Backup"
 import { Layout } from "./Layout"
 import { PaginaCheNonCe } from "./PaginaCheNonCe"
 import { AvvioInAttesa, AvvioNonRisponde } from "./PrimoAvvioCornice"
-import { VesteSalvata, vesteDa } from "./componenti/Tema"
+import { Tema, VesteSalvata, vesteDa } from "./componenti/Tema"
 import { caricaLingua, usaLingua } from "./i18n"
 import { LINGUA_SORGENTE } from "./i18n/lingue"
 import { ComingSoon } from "./ComingSoon"
@@ -101,7 +101,8 @@ export function App() {
   return (
     <VesteSalvata veste={veste}>
     <BrowserRouter key={lingua}>
-      {porta ?? (
+      {/* the first start's screens wear the old sheet until they move (piano 44.3.2.5) */}
+      {porta ? <Tema foglio="vecchio">{porta}</Tema> : (
       <Layout>
         {/* a page downloads when opened (pagine.tsx): the frame stays while it arrives */}
         <Pigre>

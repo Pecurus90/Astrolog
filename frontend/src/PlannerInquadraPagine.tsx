@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 
-import { Menu } from "./Menu"
+import { MenuTelefono, SegnoDellaScheda, Tratto } from "./TelaioComune"
 import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
-import { SegnoDellaScansione, nomeConScansione, statoDi, useStato } from "./Scansiona"
-import { Tratto } from "./TelaioComune"
+import { nomeConScansione, statoDi, useStato } from "./Scansiona"
 import { ICONE, nomeDellaScheda, schedeDelTelefono } from "./TelaioTelefono"
 import { t } from "./i18n"
 import { paginaDi } from "./pagine"
@@ -59,7 +58,7 @@ export function PillolaDellePagine({
             >
               {nome}
             </span>
-            {a === "altro" && <SegnoDellaScansione stato={stato} dove="scheda" />}
+            {a === "altro" && <SegnoDellaScheda stato={stato} />}
           </>
         )
         const nascosta = via ? { "aria-hidden": true, tabIndex: -1 } : {}
@@ -133,7 +132,7 @@ export function AltroSulCielo({ onChiudi }: { onChiudi: () => void }) {
         }}
         className="al-plan__strato-76"
       >
-        <Menu tipo="altro telefono" posto={{ boxShadow: "0 24px 60px rgba(0,0,0,.5)" }} />
+        <MenuTelefono posto="cielo" />
       </div>
     </>
   )

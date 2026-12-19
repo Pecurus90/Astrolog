@@ -9,6 +9,26 @@ dopo. Quando la tavola si allinea o l'app la raggiunge, la voce esce.
 Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nelle voci di
 `per-design.md`; da qui in poi stanno qui.
 
+## Telaio -- il desktop sul foglio v139 (passo 44.3.2.5 C2, tavola a 18cc36c8, 19/12)
+
+Tavola: `handoff/desktop/pagine/componenti/telaio.js`, `menu.js`, `da-confermare.js`. Il telefono
+resta v76 col foglio vecchio fino al passo 48 (solo cio' che si rompe).
+- **Il tondo chiaro/scuro e "Modo automatico".** Tavola: tondo nella testa, voce nell'ingranaggio.
+  App: niente ancora. Perche': passo dopo (C2.2), scrive l'impostazione e ne gestisce l'errore.
+- **La ricevuta dell'ultima scansione e la catena delle fasi.** Tavola: in cima all'ingranaggio.
+  App: niente ancora. Perche': passo dopo (C2.3), servono campi nuovi dal backend.
+- **Torre di controllo e Crediti in Altro.** Tavola: due voci in piu'. App: fuori. Perche':
+  nessuna delle due pagine c'e' nell'app.
+- **La barra della scansione non e' un `progressbar`.** Come la voce del passo 33 qui sotto.
+- **Il nome del sito in Stanotte.** Tavola: in testa al pannello, a destra. App: come la tavola
+  (prima non c'era).
+- **Il conto di Da confermare a zero.** Tavola: sempre la pillola (`nDom`, 4 di prova). App:
+  niente pillola a zero. Perche': una pillola «0» color «incerta» segnala cio' che non c'e'.
+- **Il link "Vai al contenuto".** Tavola: non c'e'. App: resta, con la classe del foglio v37.3
+  (`as-telaio__salta`) fino all'ultimo commit del passo, che lo compone coi pezzi del foglio.
+- **Le pagine non ancora portate** («Pagina non trovata» compresa). Restano sul foglio vecchio,
+  carattere da 15 px e cifre proporzionali come prima; la testa nuova e' alta 48 px (prima 54).
+
 ## Telaio (passo 33, commit B, 10/11)
 
 Fuori per ora (esiti della lista fissa):

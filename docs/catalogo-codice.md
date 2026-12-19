@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 177, tipi 399, regole 7087).
+Voci: 13928 (funzioni 3032, componenti 408, costanti 2034, classi 781, metodi 177, tipi 399, regole 7097).
 
 ## backend/astrolog/__main__.py
 
@@ -6595,21 +6595,18 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 ## frontend/src/Layout.tsx
 
-- `GRANAGGIO` costante: Gear-wheel icon path of the desktop head's Settings button.
-- `Layout` componente: App frame around every page: skip link, theme, desktop or phone head, main, phone tail.
-- `SEGNO_DA_CONFERMARE` costante: Telaio.dc.html:30 the Da confermare sign of the narrow head
+- `CORNICE` costante: App frame around every page: skip link, theme, desktop or phone head, main, phone tail. Telaio.dc.html: the desktop's frame on the page's grey, full height
+- `Layout` componente: The app's frame around every page: desktop head (v139) or phone head and bubble (v76).
+- `Pastiglia` componente: La pastiglia di Stanotte (Telaio v139 25): il sito, che apre il pannello; senza sito porta ad aggiungerlo.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
-- `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html:14-41).
+- `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
 
 ## frontend/src/Menu.tsx
 
-- `ICONE` costante: the board's icons (Menu.dc.html `IC`), by address
-- `Menu` componente: Un menu del telaio, col suo posto e le sue voci; `posto` lo mette altrove (il Planner sul telefono lo apre sopra il cielo).
-- `POSTI` costante: where each menu opens (Menu.dc.html `P`): under its button on the desktop, over the bubble on the phone
-- `SCANSIONA` costante: Circular arrow icon path of the menu's Scan item.
-- `TipoMenu` tipo: I tre menu della tavola (`tipo`).
-- `VoceDesktop` componente: Una voce di pagina del desktop: icona, nome e sottotitolo.
+- `ICONE` costante: Menu.dc.html `IC`: each page's sprite icon, by address
+- `Menu` componente: Un menu del telaio, col suo posto e le sue voci.
+- `TipoMenu` tipo: I due menu del desktop (`tipo` della tavola).
 
 ## frontend/src/Meteo.tsx
 
@@ -6930,8 +6927,7 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 ## frontend/src/PannelloDaConfermare.tsx
 
-- `POSTO` costante: DaConfermare.dc.html: under its pill, as wide as the board
-- `PannelloDaConfermare` componente: Il pannello di *Da confermare* (tavola `DaConfermare` v76): quante domande aspettano, e le sezioni che ne hanno, ognuna col suo *Rispondi* che apre la pagina su quella sezione. Il totale e i conti arrivano dal backend (`to_confirm`, `sections`): qui non si somma niente.
+- `PannelloDaConfermare` componente: Il pannello di *Da confermare* (tavola `DaConfermare` v139): quante domande aspettano, e le sezioni che ne hanno, ognuna col suo *Rispondi* che apre la pagina su quella sezione. Il totale e i conti arrivano dal backend (`to_confirm`, `sections`): qui non si somma niente.
 - `SezioneAperta` tipo: A Da confermare section with open questions and how many: one row of the panel.
 
 ## frontend/src/PartiDelSetup.tsx
@@ -7329,13 +7325,13 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `Relativo` tipo: A scan's end day said in words by the site's clock: today, yesterday, or null for the date.
 - `Rifiuto` classe: Un rifiuto del gesto, con la chiave della sua frase: serve a sapere dove porta *Dettagli*.
 - `Rifiuto.constructor` metodo: keeps the phrase's key beside its translated message
-- `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio e al menu Altro del telefono: titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
+- `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono): titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
 - `SALTI` costante: Perche' una cartella e' stata saltata. Chiusa: un motivo nuovo qui non compilerebbe.
 - `STATO` costante: the App asks it beside the settings, before the shell mounts
-- `SegnoDellaScansione` componente: Il segno della scansione: l'anello che gira mentre lavora, "!" ambra interrotta o bloccata. Le misure sono quelle della tavola, per l'ingranaggio (`tondo`) e per la scheda Altro.
+- `SegnoDellaScansione` componente: Il segno della scansione sull'ingranaggio (Telaio v139 `segno`): l'anello che gira mentre lavora, "!" ambra interrotta o bloccata.
 - `Stato` tipo: Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
 - `StatoScansione` tipo: Lo stato della scansione come lo disegna la tavola (`scansione` del Telaio).
-- `VoceScansiona` componente: *Scansiona* a riposo, voce del menu dell'ingranaggio col suo percorso (Menu v76).
+- `VoceScansiona` componente: *Scansiona* a riposo, voce del menu dell'ingranaggio con l'ultima scansione (Menu v139).
 - `conSaltate` funzione: whether a scan command's answer carries the skipped folders
 - `detto` funzione: Cio' che il riquadro dice in ogni stato acceso: titolo, fase, riga, la parola del bottone.
 - `giornoDetto` funzione: Oggi o ieri come li dice l'API (fuso del sito), se no la data.
@@ -7622,7 +7618,7 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 ## frontend/src/Stanotte.tsx
 
-- `PannelloStanotte` componente: Il pannello di Stanotte (Telaio v76, `al-c-telaio__notte`): sotto la pastiglia sul desktop, sotto la testa sul telefono.
+- `PannelloStanotte` componente: Il pannello di Stanotte (Telaio v139, `al-c-telaio__notte`): sotto la pastiglia.
 - `PastigliaDetta` tipo: Cio' che la pastiglia dice: il sito (la freccia la disegna il telaio), o "Aggiungi sito"; vuoto finche' non si sa.
 - `Riga` tipo: A row of the Tonight panel (site, Moon, weather): label, value, subline, optional link.
 - `STANOTTE` costante: the App asks it beside the settings, before the shell mounts
@@ -7642,16 +7638,21 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 ## frontend/src/TelaioComune.tsx
 
-- `Aperto` tipo: Cio' che il telaio v76 apre, uno alla volta.
+- `Aperto` tipo: Cio' che il telaio apre, uno alla volta.
 - `Comandi` tipo: Il telaio condiviso fra desktop e telefono: cosa e' aperto, come si apre, a chi torna il fuoco.
-- `Conto` componente: Il conto di Da confermare, col battito e l'alone della tavola (`alPulse`, `alHalo`).
+- `Conto` componente: Il conto di Da confermare del telefono, col battito e l'alone (`alPulse`, `alHalo`).
+- `ICONE` costante: the phone menu's icons (Menu.dc.html v76 `IC`), by address
 - `LENTE` costante: SVG path of the search magnifier icon
-- `Tratto` componente: Un'icona a tratto della testa o di un menu (`menu`), come nella tavola.
+- `MenuTelefono` componente: Il menu Altro del telefono (tavola `Menu` v76): la scansione in testa quando c'e', poi le pagine fuori dalla bolla; `posto` dice dove sta (app.css): sopra la bolla o sopra il cielo.
+- `SegnoDellaScheda` componente: Il segno della scansione sulla scheda Altro del telefono: l'anello che gira, o "!" ambra.
+- `Tratto` componente: Un'icona a tratto del telefono o del suo menu (`menu`).
 - `titoloDi` funzione: Il titolo della pagina aperta; sul telefono i nomi lunghi si accorciano come nella tavola.
 
 ## frontend/src/TelaioTelefono.tsx
 
 - `Bolla` componente: La bolla di vetro: la pagina, e toccata le cinque schede (Telaio.dc.html:148-177).
+- `COLONNA_TELEFONO` costante: The phone's column, on the old sheet until step 48; Layout writes the desktop's beside it in one tree, so crossing 700 px keeps the page.
+- `CORPO_TELEFONO` costante: The phone's body: the old sheet's third row of the frame, and the app's `telaio` container.
 - `CodaTelefono` componente: Il telefono sotto il corpo: menu Altro e bolla di vetro.
 - `ICONE` costante: Telaio.dc.html `NV`: the tab icons, by address
 - `POSTO_BOLLA` costante: Telaio.dc.html: the bubble sits 28 px over the bottom, 64 px tall, glass over the page
@@ -8003,6 +8004,10 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `trattieni` funzione: Tab turns among the window's controls and never slips behind the veil.
 - `useApertura` funzione: A window's panel: the focus goes in on opening and back on closing; Esc closes it.
 
+## frontend/src/componenti/Icona.tsx
+
+- `Icona` componente: A line icon of the delivery's sprite (`componenti/icone.js`, mounted by main.tsx), by name.
+
 ## frontend/src/componenti/IconaATratto.tsx
 
 - `IconaATratto` componente: A line icon from one SVG path: the stroke takes the text colour, the shape is aria-hidden.
@@ -8051,6 +8056,10 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 - `Quartili` componente: La misura di molti frame su una riga (tavola v76, `componenti/Quartili.dc.html`): traccia, banda dal primo al terzo quartile, segno della mediana. Le posizioni arrivano in %; colori e misure stanno nel foglio.
 
+## frontend/src/componenti/RigaElenco.tsx
+
+- `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title and its info line. `a` leads to a page; without it the row is a gesture.
+
 ## frontend/src/componenti/Ripresa.tsx
 
 - `Ripresa` componente: The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. The sign takes the text colour, never the accent: shape and word say the kind.
@@ -8097,7 +8106,7 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `SCELTE` costante: The theme modes a user can save: dark, light, automatic.
 - `Salvata` costante: The user's saved choice (Impostazioni, Tema): what a `Tema` without props wears.
 - `Scelta` tipo: What the user saved: Automatico stays itself, unlike the `Veste` worn.
-- `Tema` componente: The wrapper of a v58 page: the sheet's tokens hang from `data-modo` / `data-accento`, and its :root is the old sheet's while both live together (step 33). No box of its own.
+- `Tema` componente: The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its own. `foglio` says which sheet dresses what is inside (piano 44.3.2.5): `vecchio` the v58 copy, for pages not yet moved; `nuovo` the delivery's, a hole for a moved piece inside an old page. The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
 - `Veste` tipo: The theme actually worn: a resolved mode (never Automatico) and an accent.
 - `VesteSalvata` componente: The saved mode and accent, for every `Tema` below that does not name its own.
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
@@ -8564,13 +8573,17 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 
 ## frontend/src/stili/app.css
 
+- `*, *::before, *::after` regola: Piano 44.3.2.5: the v37.3 sheet sizes every box by its border; every box gets the browser's sizing back, as the boards have and as the old pages had under the argine. Goes with v37.3.
 - `.al-avvio__colonna-8 > .app-vecchio` regola: The first run's steps still on the old sheet (until commit C) sit boxed inside the card.
+- `.al-c-menu__colonna-1[data-posto="bolla"]` regola: The phone's Altro menu (Menu v76 `P`): stuck over the bubble, its shadow upwards.
+- `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
 - `.al-c-telaio__colonna-1 > .app-corpo` regola: On the desktop the body stacks the page's cards with the column's gap.
+- `.al-c-telaio__colonna-1 > .foglio-vecchio` regola: Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's line height, proportional digits); the new column gives the moved pages the delivery's.
 - `.al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2` regola: Settings skeleton (#141): its wrapper is display contents, so in the 12-column grid it sat in one 95 px cell; the whole row, as on Meteo.
 - `.al-plan__crea` regola: The Crea card keeps the board's 190 px height.
 - `.al-plan__crea > *` regola: Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900.
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
-- `.app-corpo` regola: v76 frame body: the old sheet's `telaio` container, so its pages still narrow on a phone; on the desktop it lays the page in the column's gap, as the board does.
+- `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
 - `.app-luna-ore` regola: Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38» not; one line everywhere, 9 px with no tracking is 37 px at most.
 - `.app-ora-x` regola: An hour under the Planner's night curve sits at its share of the width, given as --ora-x (the v139 sheet does it with --plan-left, not yet delivered here).
 - `.app-orizzonte` regola: The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles.
@@ -8580,6 +8593,7 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `.app-orizzonte__segno-sopra` regola: Legend swatch of the line above the horizon: a solid line.
 - `.app-pagina` regola: A ported page (`componenti/Pagina`) lays its cards straight in the frame's column.
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
+- `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
 - `:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a` regola: Every board's head resets links (`a{color:inherit;text-decoration:none}`); the app has no head per page, so the frame carries it, and the window that lies over it; zero specificity, or it would beat the sheet's classes (`al-c-filtri__riga-3` is underlined).
 - `:where(.app-telaio)` regola: The board's head keeps the browser's line height, not the old sheet's body 1.45.
 - `:where(.app-telaio) a` regola: The board's head resets links; zero specificity, so every al- class still wins.
@@ -8589,6 +8603,7 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `:where([data-pagina="planner"]) :where(button, input)` regola: The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and colour, the example text at half; zero specificity, the sheet's classes still win.
 - `:where([data-pagina="planner"]) input::placeholder` regola: The Planner's example text: the field's colour at half.
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
+- `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways, «Non conta» cut; they go in two by two.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > *` regola: Each of the four segments centres its label in its cell.
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
@@ -8596,9 +8611,13 @@ Voci: 13915 (funzioni 3032, componenti 404, costanti 2035, classi 781, metodi 17
 - `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
 - `[data-formato="telefono"] .app-luna-ore` regola: On the phone the Moon hours shrink to 9 px with no tracking.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
-- `[data-modo="chiaro"] .app-orizzonte__sagoma` regola: The horizon's shape, lighter in light mode.
-- `[data-modo="chiaro"] .app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, light mode.
-- `[data-modo] :is(.as-pagina, .app-vecchio)` regola: Old-sheet pages under the frame's data-modo stay dark until ported: the four tokens both sheets name, back to the old :root values (stili/astrolog.css). Goes with the Tema step.
+- `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
+- `[data-modo="chiaro"] .app-orizzonte__sagoma, [data-modo="chiaro"] :scope .app-orizzonte__sagoma` regola: The horizon's shape, lighter in light mode.
+- `[data-modo="chiaro"] .app-orizzonte__segno-sagoma, [data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, light mode.
+- `[data-modo] :scope :is(.as-pagina, .app-vecchio), [data-modo] :is(.as-pagina, .app-vecchio)` regola: Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values; data-modo above the scope's root or inside it (a bare selector looks only inside).
+- `[data-segno-scheda="avviso"]` regola: The phone tab's amber «!» when the scan stopped on an error, ringed by the card.
+- `[data-segno-scheda="giro"]` regola: The phone tab's ring while the scan works: accent border, one side open, turning.
+- `[data-segno-scheda]` regola: The scan's mark on the phone's Altro tab: the turning ring, or the amber «!».
 - `html, body` regola: The app's node fills the window with no browser margin.
 
 ## frontend/src/stili/astrolog.css

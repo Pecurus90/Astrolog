@@ -201,10 +201,11 @@ def report(found: list[Entry], target: str) -> str:
 
 
 def copied(delivered: Path = DELIVERY, copy: Path = COPY) -> list[Entry]:
-    """The frontend's sheets are the delivery's, byte for byte: the hook judges what enters."""
+    """The frontend's sheets and icons are the delivery's, byte for byte: the hook judges them."""
     found = []
-    for path in sorted(copy.glob("*.css")):
-        source = delivered / path.name
+    for path in sorted([*copy.glob("*.css"), *copy.glob("*.js")]):
+        # the icons' sprite sits beside the delivery's components, not beside its sheet
+        source = delivered / ("componenti" if path.suffix == ".js" else "") / path.name
         if not source.is_file() or source.read_bytes() != path.read_bytes():
             found.append(Entry("copia", (_shown(path),), f"diverso da {_shown(source)}"))
     return found

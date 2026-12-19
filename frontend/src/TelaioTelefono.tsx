@@ -1,11 +1,18 @@
 import { type CSSProperties, useEffect, useState } from "react"
 import { Link, useLocation } from "react-router"
 
-import { Menu } from "./Menu"
 import { Ricerca } from "./Ricerca"
-import { SegnoDellaScansione, nomeConScansione, statoDi, useStato } from "./Scansiona"
+import { nomeConScansione, statoDi, useStato } from "./Scansiona"
 import { PannelloStanotte, usePastiglia } from "./Stanotte"
-import { type Comandi, Conto, LENTE, Tratto, titoloDi } from "./TelaioComune"
+import {
+  type Comandi,
+  Conto,
+  LENTE,
+  MenuTelefono,
+  SegnoDellaScheda,
+  Tratto,
+  titoloDi,
+} from "./TelaioComune"
 import { useRevisione } from "./api/revisione"
 import { gesto } from "./componenti/gesto"
 import { Tema } from "./componenti/Tema"
@@ -22,6 +29,12 @@ import { PAGINE, type Pagina, paginaDi } from "./pagine"
  * - **Niente vetro accanto alla bolla** (Marco, v50: `CON=[]`), niente modo chiaro nel menu Altro
  *   (arriva col passo Tema).
  */
+
+// The phone's column, on the old sheet until step 48; Layout writes the desktop's beside it
+// in one tree, so crossing 700 px keeps the page.
+export const COLONNA_TELEFONO = "al-c-telaio__colonna-2"
+// The phone's body: the old sheet's third row of the frame, and the app's `telaio` container.
+export const CORPO_TELEFONO = "al-c-telaio__colonna-3 app-corpo"
 
 // [T] Telaio.dc.html `NV`: the tab icons, by address
 export const ICONE: Record<string, string> = {
@@ -151,7 +164,7 @@ function Bolla({ comandi }: { comandi: Comandi }) {
               >
                 {nomeDellaScheda(a)}
               </span>
-              {altro && <SegnoDellaScansione stato={stato} dove="scheda" />}
+              {altro && <SegnoDellaScheda stato={stato} />}
             </>
           )
           const nascosta = via ? { "aria-hidden": true, tabIndex: -1 } : {}
@@ -313,8 +326,9 @@ export function TestaTelefono({ comandi }: { comandi: Comandi }) {
         </Tema>
       )}
       {aperto === "notte" && (
-        <Tema>
-          <PannelloStanotte telefono />
+        // the desktop's panel, on the delivery's sheet, under the phone's head
+        <Tema foglio="nuovo">
+          <PannelloStanotte />
         </Tema>
       )}
     </>
@@ -327,7 +341,7 @@ export function CodaTelefono({ comandi }: { comandi: Comandi }) {
     <>
       {comandi.aperto === "altro" && (
         <Tema>
-          <Menu tipo="altro telefono" />
+          <MenuTelefono />
         </Tema>
       )}
       <Tema>

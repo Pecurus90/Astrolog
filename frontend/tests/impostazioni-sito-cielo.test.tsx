@@ -449,6 +449,7 @@ describe("Impostazioni / Il cielo del sito", () => {
       visti.push(impronta(carta.outerHTML))
       pulisci()
     }
-    expect(visti).toEqual(["e13dd68c", "65f1fd9d", "78eba1d5", "b42427fe", "8b8a0e43", "c2e9b793"])
+    // 44.3.2.5 C2: Pillola and Tema wrap with al-riquadro__riga, the class both sheets know
+    expect(visti).toEqual(["87ccc857", "214ad592", "e78c4a08", "9cdaa745", "7aab88d4", "1fb4cd62"])
   })
 })
