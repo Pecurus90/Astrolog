@@ -48,10 +48,10 @@ export function CartaScansione({ formato }: { formato: Formato }) {
       gap={tel ? 12 : 14}
       etichetta={t("frame.scan.group")}
     >
-      <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>{t("frame.scan.group")}</span>
-      <span className="al-imp__colonna-1" aria-live="polite">
-        <b className="al-imp__testo-7">{titolo}</b>
-        {riga && <span className="al-imp__testo-5">{riga}</span>}
+      <span className="al-testo al-testo--titolo al-testo--forte">{t("frame.scan.group")}</span>
+      <span className="al-colonna al-spazio-1" aria-live="polite">
+        <b className="al-testo--forte">{titolo}</b>
+        {riga && <span className="al-testo al-testo--piccolo al-testo--tenue">{riga}</span>}
       </span>
       <a
         href="#"
@@ -69,13 +69,15 @@ export function CartaScansione({ formato }: { formato: Formato }) {
         {bottone}
       </a>
       {azione.error && (
-        <span className="al-imp__testo-20" aria-live="polite">
+        <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
           {`✕ ${azione.error.message}` /* glifo-ok: segno della tavola */}
         </span>
       )}
-      <span className={tel ? "al-imp__testo-8" : "al-imp__testo-11"}>
-        {t(tel ? "settings.scan.also.phone" : "settings.scan.also")}
-      </span>
+      {tel && (
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("settings.scan.also.phone")}
+        </span>
+      )}
     </Carta>
   )
 }

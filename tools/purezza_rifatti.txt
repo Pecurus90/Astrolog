@@ -129,3 +129,22 @@ frontend/src/SelezioneDati.ts
 frontend/src/componenti/VistaFrame.tsx
 frontend/src/componenti/SceltaIcone.tsx
 frontend/src/SelezioneProgetto.tsx
+# Impostazioni, with Backup's section; the phone keeps its v76 rules until step 48.
+frontend/src/Impostazioni.tsx
+frontend/src/ImpostazioniCartelle.tsx
+frontend/src/ImpostazioniGenerale.tsx
+frontend/src/ImpostazioniLuna.tsx
+frontend/src/ImpostazioniMeteo.tsx
+frontend/src/ImpostazioniNina.tsx
+frontend/src/ImpostazioniPlanner.tsx
+frontend/src/ImpostazioniRiconoscitore.tsx
+frontend/src/ImpostazioniScansione.tsx
+frontend/src/ImpostazioniScansioni.tsx
+frontend/src/ImpostazioniSelezione.tsx
+frontend/src/ImpostazioniServizi.tsx
+frontend/src/ImpostazioniSiti.tsx
+frontend/src/ImpostazioniSitiCielo.tsx
+frontend/src/ImpostazioniSitiNuovo.tsx
+frontend/src/ImpostazioniSitiOrizzonte.tsx
+frontend/src/ImpostazioniSitiSito.tsx
+frontend/src/Backup.tsx

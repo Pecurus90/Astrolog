@@ -3,11 +3,13 @@ import { useNavigate } from "react-router"
 
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
+import { useFormato } from "./componenti/formato"
 import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import { useSiti } from "./api/siti"
-import { anello, useScriviSito } from "./ImpostazioniSiti"
+import { useScriviSito } from "./ImpostazioniSiti"
 import type { SiteOut as Sito } from "./api/tipi"
 import { type Chiave, dueCifre, meseEAnno, mesiIniziali, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
@@ -81,42 +83,38 @@ export function CieloDelSito({ formato, sito }: { formato: Formato; sito: Sito }
       etichetta={t("sites.sky.card")}
     >
       <div className="al-imp__riga-9">
-        <span className="al-imp__testo-3">{t("sites.sky.card")}</span>
-        <span className="al-imp__testo-5">{t("sites.sky.sub")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("sites.sky.card")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("sites.sky.sub")}</span>
       </div>
       <Proposta sito={sito} onEsito={setEsito} onUsato={() => setVia("frames")} />
       {esito && (
-        <span className="al-imp__cielo-esito" aria-live="polite">
+        <span
+          className="al-imp__cielo-esito al-testo al-testo--piccolo al-testo--forte"
+          aria-live="polite"
+        >
           {`✓ ${esito}` /* glifo-ok: segno della tavola */}
         </span>
       )}
-      <div className="al-imp__cielo-riga">
-        <span className="al-imp__testo-2">{t("sites.sky.now")}</span>
-        <span className="al-imp__cielo-val">{adesso.v}</span>
-        <span className="al-imp__testo-5">{adesso.da}</span>
+      <div className="al-imp__cielo-riga al-separato al-separato--riga">
+        <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.sky.now")}</span>
+        <span className="al-testo al-testo--grande al-testo--forte">{adesso.v}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{adesso.da}</span>
       </div>
-      <div className="al-imp__cielo-riga">
-        <span className="al-imp__testo-2">{t("sites.sky.from")}</span>
-        <span className="al-imp__riga-17" role="group" aria-label={t("sites.sky.from.group")}>
-          {VIE.map((k) => (
-            <a
-              key={k}
-              className="al-imp__riga-18"
-              href="#"
-              onClick={gesto(() => apri(k))}
-              role="button"
-              aria-pressed={via === k ? "true" : "false"}
-              style={anello(via === k, 1.5)}
-            >
-              {t(`sites.sky.way.${k}` as Chiave)}
-            </a>
-          ))}
+      <div className="al-imp__cielo-riga al-separato al-separato--riga">
+        <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.sky.from")}</span>
+        <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+          <PillolaScelta
+            ruolo="radio"
+            etichetta={t("sites.sky.from.group")}
+            formato={formato}
+            opzioni={VIE.map((k) => ({
+              l: t(`sites.sky.way.${k}` as Chiave),
+              sel: via === k,
+              on: () => apri(k),
+            }))}
+          />
           {via !== null && (
-            <a
-              href="#"
-              onClick={vuota}
-              className="al-bottone al-bottone--testo al-bottone--piccolo"
-            >
+            <a href="#" onClick={vuota} className="al-bottone al-bottone--testo">
               {t("sites.sky.leaveEmpty")}
             </a>
           )}
@@ -142,6 +140,7 @@ function Via({
 }) {
   const scrivi = useScriviSito(sito.is_default)
   const vai = useNavigate()
+  const formato = useFormato()
   const percorso = { params: { path: { site_id: sito.id } } }
   const bastano = sito.measured.status === "enough"
   const nota: Chiave = {
@@ -154,44 +153,38 @@ function Via({
   return (
     <>
       {via === "scale" && (
-        <span className="al-imp__riga-17" role="group" aria-label={t("sites.sky.classes")}>
-          {Array.from({ length: 9 }, (_, i) => i + 1).map((b) => {
-            const su = sito.sky_source === "scale" && sito.bortle === b
-            return (
-              <a
-                key={b}
-                className="al-imp__riga-18"
-                href="#"
-                role="button"
-                aria-pressed={su ? "true" : "false"}
-                style={anello(su, 1.5)}
-                onClick={gesto(() => {
-                  void scrivi(() =>
-                    api.PATCH("/api/v1/sites/{site_id}", { ...percorso, body: { bortle: b } }),
-                  )
-                })}
-              >
-                {numero(b)}
-              </a>
-            )
-          })}
+        <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+          <PillolaScelta
+            ruolo="radio"
+            etichetta={t("sites.sky.classes")}
+            formato={formato}
+            opzioni={Array.from({ length: 9 }, (_, i) => i + 1).map((b) => ({
+              l: numero(b),
+              sel: sito.sky_source === "scale" && sito.bortle === b,
+              on: () => {
+                void scrivi(() =>
+                  api.PATCH("/api/v1/sites/{site_id}", { ...percorso, body: { bortle: b } }),
+                )
+              },
+            }))}
+          />
         </span>
       )}
       {via === "measured" && <CampoSqm key={sito.id} sito={sito} />}
       {mappaTace && (
-        <span className="al-imp__testo-20" aria-live="polite">
+        <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
           {`✕ ${t("sites.sky.map.failed")}` /* glifo-ok: segno della tavola */}
         </span>
       )}
       {/* "resta senza cielo" is true only of a site without one: opening the way keeps the sky */}
       {!(via === "frames" && !bastano && sito.bortle !== null) && (
-        <span className="al-imp__testo-11">{t(nota)}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">{t(nota)}</span>
       )}
       {via === "service" && !chiave && (
         <a
           href="#"
           onClick={gesto(() => void vai("/impostazioni/servizi"))}
-          className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-10"
+          className="al-bottone al-bottone--contorno al-imp__blocco-10"
         >
           {t("action.openServices")}
         </a>
@@ -221,7 +214,7 @@ function CampoSqm({ sito }: { sito: Sito }) {
   }
   return (
     <>
-      <span className="al-imp__riga-12">
+      <span className="al-riga al-spazio-3">
         <input
           type="text"
           inputMode="decimal"
@@ -232,12 +225,12 @@ function CampoSqm({ sito }: { sito: Sito }) {
           placeholder={t("sites.sky.sqm.example")}
           aria-label={t("sites.sky.sqm")}
           aria-invalid={v && !ok ? "true" : "false"}
-          className="al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19"
+          className="al-campo al-campo--numero al-imp__blocco-19"
         />
-        <span className="al-imp__testo-2">{t("sites.sky.sqm.unit")}</span>
+        <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.sky.sqm.unit")}</span>
       </span>
       {v && !ok && range && (
-        <span className="al-imp__testo-20" aria-live="polite">
+        <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
           {
             `✕ ${t("sites.sky.sqm.range", { min: numero(range.min), max: numero(range.max) })}` /* glifo-ok: segno della tavola */
           }
@@ -286,15 +279,11 @@ function Proposta({
         <Pillola forma="segno" esito="mancante" segno="?" fondo="carta" />
         <span>{frase}</span>
       </span>
-      <span className="al-imp__sito-gesti">
-        <a href="#" onClick={usa} className="al-bottone al-bottone--pieno al-bottone--piccolo">
+      <span className="al-riga al-a-capo al-spazio-3">
+        <a href="#" onClick={usa} className="al-bottone al-bottone--pieno">
           {t("sites.sky.use", { b })}
         </a>
-        <a
-          href="#"
-          onClick={lascia}
-          className="al-bottone al-bottone--contorno al-bottone--piccolo"
-        >
+        <a href="#" onClick={lascia} className="al-bottone al-bottone--contorno">
           {sito.bortle === null
             ? t("sites.sky.leaveEmpty")
             : t("sites.sky.keep", { b: sito.bortle })}
@@ -325,8 +314,8 @@ function Mesi({ sito }: { sito: Sito }) {
             })
           : t("sites.months.few", { notti, mesi })
   return (
-    <div className="al-imp__cielo-riga">
-      <span className="al-imp__testo-2">{t("measures.title")}</span>
+    <div className="al-imp__cielo-riga al-separato al-separato--riga">
+      <span className="al-testo al-testo--testo al-testo--tenue">{t("measures.title")}</span>
       {m.month_marks.length > 0 && (
         <span
           className="al-imp__mesi"
@@ -347,8 +336,8 @@ function Mesi({ sito }: { sito: Sito }) {
           })}
         </span>
       )}
-      <span className="al-imp__testo-9">{testo}</span>
-      <span className="al-imp__testo-11">{t("sites.months.rule")}</span>
+      <span className="al-testo al-testo--testo">{testo}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.months.rule")}</span>
     </div>
   )
 }

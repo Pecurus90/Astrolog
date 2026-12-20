@@ -309,6 +309,53 @@ Scelte diverse:
 - **La fine della chiave** «...a3f9» con tre punti (tavola «…a3f9»): e' `config.hint`, la stessa
   in tutta l'app (anche in `GET /settings`).
 
+## Impostazioni -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+
+Guscio, linguette e ogni sezione sul foglio della consegna (`Tema foglio="nuovo"`): carte,
+righe con separatore, pillole a scelta (`PillolaScelta`), `Pillola` dei cataloghi, bottoni e
+campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Restano diversi:
+- **Sezioni che la tavola disegna e l'app non ha.** Diagnostica: simulata nella tavola (voce di
+  Servizi, 14/11). Computer col plugin in N.I.N.A.: arriva col plugin (44.5). Tempi della notte
+  nel Planner: l'API per setup c'e' (44.4.1), la pagina e' il passo 44.4.2.2. Punti dei bordi e
+  Margine nell'orizzonte: tabella dei punti e scarto dai bordi non sono nello schema, passo 44.5.1.
+  **Codice MPC** del sito (tavola: campo «K99» fra Notti e Predefinito, «Per ritrovare le misure
+  nelle MPEC.»): non e' nello schema; arriva con le importazioni MPC dell'Archivio › Ricerca,
+  passo 44.6.1.
+- **«Tempo minimo di ripresa» nel Planner** (tavola: 60 min accanto a «Durata minima sopra
+  l'altezza»). App: un numero solo, `planner_min_min`, che il Planner usa per le notti buone e il
+  Piano della notte come blocco minimo (`night_compose.py`, `_Run`); un `min_block_s` a parte
+  (`notte-col-plugin.md` riga 58) non e' nello schema: entra con le Impostazioni del piano, passo
+  44.4.2.2.
+- **Margine per gli scarti** nel Planner come la tavola (`planner_margin_pct`, 25 %, Target
+  Scheduler), fra le soglie; «Rimetti i valori di partenza» rimette anche lui.
+- **Orbite di comete e asteroidi** (Servizi, API del 41.4): interruttore `orbits_auto`, riga
+  Stato/Ultimo con pillola, prossimo scaricamento, *Scarica ora*, fonte. Diversi: niente «in
+  scaricamento» con la barra dei MB (l'API non dice un giro in corso); «mai scaricate» senza «Partono
+  da sole stanotte alle 03:10» (acceso, il giro parte subito, non alle 03:10); il non riuscito dice
+  quando e da quando restano le vecchie, non il motivo (l'API da' solo lo stato); la fonte e' quella
+  dell'API, «Minor Planet Center», senza «(MPC)». L'interruttore e' `PillolaScelta` come nella
+  `PillolaScelta` della tavola (binario, poi la parola in grassetto); `SezioneServizi` lo scrive a
+  mano con la parola prima, piccola e tenue. Mentre `GET /orbits` carica la carta non c'e'.
+- **Esito della chiave in Servizi.** Tavola: riga «Verifica» con pillola e quando. App: la frase
+  sotto la carta, col suo segno. Perche': il quando della verifica non e' salvato.
+- **Camere in N.I.N.A.** Tavola: una tendina di binning per banda. App: per ogni banda anche
+  gain e offset, con la loro etichetta, sulla stessa riga. Perche': il plugin li legge da qui.
+- **Testi come la tavola v139 sul desktop**: niente riga sotto «Impostazioni» (`tabSub` vuoto),
+  niente note sotto Nome utente, Lingua, Tema, Aggiungi una cartella (sul computer) e Scansione,
+  niente riga di Luna sul cielo buio, niente intro di Servizi e Backup; «Sole: non ancora
+  attivo», «Open-Meteo · Meteoblue per il seeing», «plate solving», «Percorso fino ad
+  astap_cli.», «D50; D80 per campi stretti.», «hnsky.org ↗», «Come funzionano» a una riga per
+  segno, N.I.N.A. «Conto dei blocchi» con «Come «Dither after exposures» in N.I.N.A.» (DECISIONI
+  v100). Resta la riga sotto *Da dove viene* di ASTAP solo sul NAS («Qui non si cambia: lo decide
+  la variabile ASTROLOG_ASTAP»), perche' la tavola non ha il caso (#95, Marco 19/11).
+- **Telefono.** La tavola v139 e' solo desktop: l'indice e' una `Carta` con `RigaElenco`, il
+  ritorno un bottone a testo allineato a sinistra (`al-bottone--a-sinistra` del foglio: nella
+  colonna il bottone si stende e centrava la freccia), il resto le stesse carte coi testi di v82 (le note e le intro qui
+  sopra restano sul telefono); si ridisegna col passo 48. In `app.css`, fino al 48: una riga dei
+  criteri di Selezione in una colonna, e il percorso di una cartella che va a capo dove capita.
+- **Scheletro a tutta riga.** La regola in `app.css` e' tolta: lo scheletro sta in
+  `al-imp__tutta`, che il foglio stende su tutte le colonne.
+
 ## Primo avvio -- Sito, Cartelle, Seeing e ASTAP (passo 33, Primo avvio commit C, 16/11; foglio nuovo 44.3.2.5, 19/12)
 
 Tavola v82 `Primo avvio.dc.html` (`V.sito`, `V.pc`, `V.nas`, `V.seeing`, `V.astapNo`, `V.astapCat`).

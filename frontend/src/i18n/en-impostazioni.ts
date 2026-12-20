@@ -23,7 +23,6 @@ export const enImpostazioni = {
   "settings.general.saved": "✓ Saved", // glifo-ok: board sign
   "settings.general.language": "Language",
   "settings.general.language.why": "The app's words. Names read from the files stay as they are.",
-  "settings.general.theme.sub": "how the app looks",
   "settings.folders": "Folders and scan",
   // Impostazioni.dc.html, Weather (v82)
   "settings.weather": "Weather",
@@ -32,14 +31,13 @@ export const enImpostazioni = {
   "settings.weather.opens": "Weather opens on",
   "settings.weather.deepSky": "Deep sky",
   "settings.weather.sun": "Sun",
-  "settings.weather.sunOff": "Sun is off: it arrives with the Sun, together with the Solar system.",
-  "settings.weather.sources": "Sources: Open-Meteo for the weather, Meteoblue for the seeing.",
+  "settings.weather.sunOff": "Sun: not active yet",
+  "settings.weather.sources": "Open-Meteo · Meteoblue for the seeing", // glifo-ok: board text
   "settings.weather.sources.phone":
     "Sources: Open-Meteo for the weather, Meteoblue for the seeing. The Meteoblue key is in Services.",
-  "settings.weather.key": "The Meteoblue key, for the seeing, is in Services.",
   // Impostazioni.dc.html, ASTAP (v82)
   "settings.solver": "ASTAP",
-  "settings.solver.sub.card": "the program that identifies the field from the stars (plate solving)",
+  "settings.solver.sub.card": "plate solving",
   "settings.solver.what": "The program that identifies the field from the stars (plate solving).",
   "settings.solver.from": "Where it comes from",
   "settings.solver.channel": "installed separately, from hnsky.org",
@@ -49,8 +47,7 @@ export const enImpostazioni = {
   "settings.solver.channel.admin.sub":
     "It cannot be changed here: the container's ASTROLOG_ASTAP variable decides it.",
   "settings.solver.path": "Program path",
-  "settings.solver.pathHelp":
-    "The path must end with the program (astap_cli). \u201cFind it for me\u201d suggests a path, it does not write it.",
+  "settings.solver.pathHelp": "Path up to astap_cli.",
   "settings.solver.notThere": "ASTAP not found at this path.",
   "settings.solver.notThere.why": "The path must end with the program (astap_cli).",
   "settings.solver.none": "ASTAP not found.",
@@ -69,16 +66,15 @@ export const enImpostazioni = {
   "settings.solver.adopt": "Use this path",
   "settings.solver.failed": "ASTAP path not available",
   "settings.solver.cat": "Catalog {nome}",
-  "settings.solver.cat.found": "✓ found", // glifo-ok: board text
+  "settings.solver.cat.found": "found",
   "settings.solver.cat.d05": "small, for wide fields",
   "settings.solver.cat.d50": "recommended: fine for almost all fields",
   "settings.solver.cat.d80": "for very narrow fields",
   "settings.solver.cats": "Catalogs",
-  "settings.solver.cats.none": "? no catalog", // glifo-ok: board text
+  "settings.solver.cats.none": "no catalog",
   "settings.solver.cats.none.why": "Without a catalog, objects are not identified.",
-  "settings.solver.advice":
-    "D50 recommended, in the ASTAP folder; D80 for very narrow fields. Catalogs are recognised by their file names.",
-  "settings.solver.site": "ASTAP and the catalogs, on the hnsky.org site ↗", // glifo-ok: board text
+  "settings.solver.advice": "D50; D80 for narrow fields.",
+  "settings.solver.site": "hnsky.org ↗", // glifo-ok: board text
   "settings.site": "Sites",
   // Impostazioni.dc.html, Moon (v82); sources in the registry (config.py KEYS and MOON_FLOORS)
   "settings.moon": "Moon",
@@ -110,6 +106,8 @@ export const enImpostazioni = {
   "settings.planner.new.broad": "New project: broadband exposure",
   "settings.planner.new.narrow": "New project: narrowband exposure",
   "settings.planner.new.frame.source": "no convention: depends on sky and camera",
+  "settings.planner.margin": "Margin for rejects, on each filter",
+  "settings.planner.margin.source": "Target Scheduler: Exposure Throttle 125%",
   "settings.planner.start": "default {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· changed", // glifo-ok: testo della tavola
   "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
@@ -152,10 +150,8 @@ export const enImpostazioni = {
   "settings.nina.empty.why":
     "Gain, offset and binning are set per camera. Add the camera in Equipment: its row appears here by itself.",
   "settings.nina.empty.gear": "Open Equipment",
-  "settings.nina.dither.note":
-    "Starts at {n}, like \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.: one dither after every frame.",
-  "settings.nina.sequences": "Planner sequences",
-  "settings.nina.sequences.sub": "How the Planner prepares the N.I.N.A. sequence.",
+  "settings.nina.dither.note": "Like \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.",
+  "settings.nina.sequences": "Block count",
   "settings.nina.dither": "Dithering",
   "settings.nina.dither.every": "every",
   "settings.nina.dither.frames": "frames",
@@ -165,8 +161,6 @@ export const enImpostazioni = {
   "settings.nina.cameras.table": "Gain, offset and binning per camera",
   "settings.nina.cameras.note":
     "A colour camera has a single row: no separate narrowband filters. Cameras come from Equipment.",
-  "settings.nina.col.camera": "Camera",
-  "settings.nina.col.band": "Band",
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
@@ -183,13 +177,11 @@ export const enImpostazioni = {
   "settings.services.aria": "{servizio} key",
   "settings.services.failed": "Services not available",
   "settings.services.meteoblue": "Meteoblue",
-  "settings.services.meteoblue.what": "The night's seeing in arcseconds, in Weather.",
-  "settings.services.meteoblue.without": "Without the key, seeing is only an estimate from the upper wind, when it is strong: “poor”.", // glifo-ok: board text
+  "settings.services.meteoblue.what": "The night's seeing, in Weather.",
+  "settings.services.meteoblue.without": "Without a key: only an estimate from the upper wind.",
   "settings.services.sky": "Sky service · lightpollutionmap.info", // glifo-ok: board text
-  "settings.services.sky.what":
-    "A site's sky from the World Atlas of artificial light, without measurements: one of the four ways to set the sky, in Sites. The key is free: you ask for it by email from the site's author; it allows 500 requests per day.", // glifo-ok: board text
-  "settings.services.sky.without":
-    "Without the key, in Sites the “From the map” way can be chosen but gives no sky until you add it; the other three work.", // glifo-ok: board text
+  "settings.services.sky.what": "Sky from the World Atlas. Free key, 500 requests per day.",
+  "settings.services.sky.without": "Without a key “From the map” gives no sky.", // glifo-ok: board text
   "settings.services.ok": "Key valid, saved.",
   "settings.services.removed": "Key removed.",
   "settings.services.refused": "Key refused: check the key on the service's site and paste it again.",
@@ -198,6 +190,22 @@ export const enImpostazioni = {
   "settings.services.spent_today":
     "The sky service has used up today's requests: key not checked and not saved. Try again tomorrow.",
   "settings.services.sendFailed": "Key not sent: AstroLog is not responding, try again.",
+  "settings.orbits": "Comet and asteroid orbits",
+  "settings.orbits.on": "on",
+  "settings.orbits.off": "off",
+  "settings.orbits.offNote": "Off: no comets or asteroids. First time 95 MB.",
+  "settings.orbits.state": "Status",
+  "settings.orbits.last": "Last",
+  "settings.orbits.never": "never downloaded",
+  "settings.orbits.ok": "downloaded",
+  "settings.orbits.failed": "failed",
+  "settings.orbits.counts": "{quando} · {comete} comets · {asteroidi} asteroids", // glifo-ok: board text
+  "settings.orbits.kept": "{quando} · The ones from {giorno} stay.", // glifo-ok: board text
+  "settings.orbits.next": "Next download: {quando}.",
+  "settings.orbits.retry": "Next try: {quando}.",
+  "settings.orbits.now": "Download now",
+  "settings.orbits.unavailable": "Orbits not available",
+  "settings.orbits.sendFailed": "Download not requested: AstroLog is not responding, try again.",
 
   // Impostazioni.dc.html, Folders and scan (v82)
   "settings.folders.title": "Folders",
@@ -244,8 +252,6 @@ export const enImpostazioni = {
   "settings.scan.last.unread": "{nuovi} \u00b7 {nonLetti}",
   "settings.scan.never.how": "Scan reads the folders next to it.",
   "settings.scan.never.how.phone": "Scan reads the folders above.",
-  "settings.scan.also":
-    "Subfolders are read too. It also starts from Scan, in the gear menu.",
   "settings.scan.also.phone":
     "Subfolders are read too. It also starts from Scan, in the More menu.",
   "folders.move.foundTitle": "Folder already registered",
@@ -459,19 +465,12 @@ export const enImpostazioni = {
   "settings.selection.note":
     "Frame selection starts from these values. There you change them only for the group you are looking at; here they are saved for everyone.",
   "settings.selection.how": "How they work",
-  "settings.selection.how.mark":
-    "A threshold marks the frame to discard; moving it to \u201cscartate\u201d is up to you, and it can be undone.",
-  "settings.selection.how.hand": "A choice made by hand always wins, even if you change the threshold afterwards.",
-  "settings.selection.how.group":
-    "The group is object, setup, filter, exposure, gain, offset and binning, with all the nights. Thresholds relative to the group are counted there, on the measured frames; below 10 frames they stay silent and say so.",
-  "settings.selection.how.relative":
-    "Relative to the group: how far a frame is from the median, in group dispersions; the default is {k}. Eccentricity is counted on the setup and only upwards: the setup elongates the stars.",
-  "settings.selection.how.limit":
-    "Marginal: on the good side, within one dispersion of the threshold. A threshold on a value has no \u201cmarginal\u201d.",
-  "settings.selection.how.here":
-    "Here the defaults are saved, for all groups. In Frame selection you change them only for the group you are looking at: there they stay \u201cchanged for this group\u201d, with Restore.",
-  "settings.selection.how.formula":
-    "The formula reads all the frame measures, even those without a threshold: the \u201cAdd\u2026\u201d list in Selection shows them.",
-  "settings.selection.how.unmeasured":
-    "Frames not yet measured stay out: the thresholds do not touch them.",
+  "settings.selection.how.mark": "threshold: frame to discard",
+  "settings.selection.how.hand": "by hand: always wins",
+  "settings.selection.how.group": "group: object, setup, filter, exposure, gain, offset, binning",
+  "settings.selection.how.relative": "relative to the group: dispersions from the median, default {k}",
+  "settings.selection.how.limit": "marginal: within one dispersion",
+  "settings.selection.how.here": "here: defaults for all groups",
+  "settings.selection.how.formula": "formula: all the measures",
+  "settings.selection.how.unmeasured": "not measured: out",
 }

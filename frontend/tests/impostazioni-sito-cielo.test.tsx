@@ -86,8 +86,8 @@ async function apri(
 }
 
 const via = (carta: HTMLElement, nome: string) =>
-  within(within(carta).getByRole("group", { name: "Da dove viene il cielo" })).getByText(nome)
-const premuta = (el: HTMLElement) => el.getAttribute("aria-pressed")
+  within(within(carta).getByRole("radiogroup", { name: "Da dove viene il cielo" })).getByText(nome)
+const premuta = (el: HTMLElement) => el.getAttribute("aria-checked")
 const scritte = (metodo: string, coda: string) =>
   scritture().filter((s) => s.metodo === metodo && s.url.endsWith(coda))
 const attendi = () => new Promise((r) => setTimeout(r, 30))
@@ -245,10 +245,10 @@ describe("Impostazioni / Il cielo del sito", () => {
 
   it("Bortle a mano accende la classe del sito solo se viene dalla scala", async () => {
     const { carta } = await apri({ ...CASA, sky_source: "scale", bortle: 6 })
-    const classi = within(carta).getByRole("group", { name: "Classe di Bortle" })
+    const classi = within(carta).getByRole("radiogroup", { name: "Classe di Bortle" })
     expect(
       within(classi)
-        .getAllByRole("button")
+        .getAllByRole("radio")
         .map((b) => `${b.textContent}${premuta(b) === "true" ? "*" : ""}`),
     ).toEqual(["1", "2", "3", "4", "5", "6*", "7", "8", "9"])
     pulisci()
@@ -256,8 +256,8 @@ describe("Impostazioni / Il cielo del sito", () => {
     fireEvent.click(via(misurato, "Bortle a mano"))
     expect(within(misurato).getByText("Da 1, cielo buio, a 9, centro città.")).toBeTruthy()
     const tutte = within(
-      within(misurato).getByRole("group", { name: "Classe di Bortle" }),
-    ).getAllByRole("button")
+      within(misurato).getByRole("radiogroup", { name: "Classe di Bortle" }),
+    ).getAllByRole("radio")
     expect(tutte.filter((b) => premuta(b) === "true")).toEqual([])
   })
 
@@ -450,6 +450,6 @@ describe("Impostazioni / Il cielo del sito", () => {
       pulisci()
     }
     // 44.3.2.5 Da confermare: Pillola and PillolaScelta on their v139 boards, under the new sheet
-    expect(visti).toEqual(["9dddc75c", "78ff062d", "143a6ab5", "52588e11", "93c42ee0", "58b14dfe"])
+    expect(visti).toEqual(["3649a12d", "dd1dd00a", "f639ff37", "9909c3d8", "502d45d", "e52317a2"])
   })
 })

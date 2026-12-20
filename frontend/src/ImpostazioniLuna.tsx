@@ -3,10 +3,9 @@ import { useState } from "react"
 
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
-import { gesto } from "./componenti/gesto"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
-import { anello } from "./ImpostazioniSiti"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Range } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
@@ -50,7 +49,7 @@ export function Luna() {
   const scelte = (preferenze.choices.moon_above_deg ?? []).map(Number)
   return (
     <Tema>
-      <div className={formato === "telefono" ? "al-imp__colonna-18" : "al-imp__griglia-2"}>
+      <div className={formato === "telefono" ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
         <CartaLuna formato={formato} salvati={salvati} misure={misure} scelte={scelte} />
       </div>
     </Tema>
@@ -115,22 +114,19 @@ function CartaLuna({
     },
   ]
   const pillole = (
-    <span className="al-imp__riga-17" role="radiogroup" aria-label={t("settings.moon.above")}>
-      {scelte.map((a) => (
-        <a
-          key={a}
-          className={tel ? "al-imp__riga-40" : "al-imp__riga-18"}
-          href="#"
-          role="radio"
-          aria-checked={salvati.sopra === a ? "true" : "false"}
-          onClick={gesto(() => {
+    <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+      <PillolaScelta
+        ruolo="radio"
+        etichetta={t("settings.moon.above")}
+        formato={formato}
+        opzioni={scelte.map((a) => ({
+          l: altezza(a),
+          sel: salvati.sopra === a,
+          on: () => {
             if (a !== salvati.sopra) scrivi.mutate({ moon_above_deg: a })
-          })}
-          style={anello(salvati.sopra === a, 1.5)}
-        >
-          {altezza(a)}
-        </a>
-      ))}
+          },
+        }))}
+      />
     </span>
   )
   const fonteSopra = t(FONTI[salvati.sopra] ?? "settings.moon.above.none")
@@ -144,16 +140,16 @@ function CartaLuna({
       etichetta={t("settings.moon")}
     >
       {tel ? (
-        <span className="al-imp__testo-28">{t("settings.moon")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.moon")}</span>
       ) : (
         <span className="al-imp__riga-9">
-          <span className="al-imp__testo-3">{t("settings.moon")}</span>
-          <span className="al-imp__testo-5">{t("settings.moon.sub")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.moon")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.sub")}</span>
         </span>
       )}
       {righe.map((r) => {
         const campo = (
-          <span className="al-imp__riga-12">
+          <span className="al-riga al-spazio-3">
             <input
               type="text"
               inputMode="numeric"
@@ -166,57 +162,52 @@ function CartaLuna({
               placeholder={r.ph}
               aria-label={t("settings.moon.aria", { riga: r.l })}
               aria-invalid={r.err ? "true" : "false"}
-              className={
-                tel
-                  ? "al-campo al-campo--numero al-imp__blocco-19"
-                  : "al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19"
-              }
+              className="al-campo al-campo--numero al-imp__blocco-19"
             />
-            <span className="al-imp__testo-2">{"%"}</span>
+            <span className="al-testo al-testo--testo al-testo--tenue">{"%"}</span>
           </span>
         )
         const errore = r.err && (
-          <span className="al-imp__testo-20" aria-live="polite">
+          <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
             {`✕ ${r.err}` /* glifo-ok: segno della tavola */}
           </span>
         )
         return tel ? (
-          <div key={r.k} className="al-imp__colonna-26">
-            <span className="al-imp__testo-5">{r.l}</span>
+          <div key={r.k} className="al-colonna al-spazio-3 al-separato">
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{r.l}</span>
             {campo}
             {errore}
-            <span className="al-imp__testo-8">{r.s}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">{r.s}</span>
           </div>
         ) : (
-          <div key={r.k} className="al-imp__griglia-8">
-            <span className="al-imp__testo-2">{r.l}</span>
-            <span className="al-imp__colonna-13">
+          <div key={r.k} className="al-imp__griglia-8 al-separato al-separato--riga">
+            <span className="al-testo al-testo--testo al-testo--tenue">{r.l}</span>
+            <span className="al-colonna al-spazio-2 al-riducibile">
               {campo}
               {errore}
             </span>
-            <span className="al-imp__testo-5">{r.s}</span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{r.s}</span>
           </div>
         )
       })}
       {tel ? (
-        <div className="al-imp__colonna-26">
-          <span className="al-imp__testo-5">{t("settings.moon.above")}</span>
+        <div className="al-colonna al-spazio-3 al-separato">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.above")}</span>
           {pillole}
-          <span className="al-imp__testo-8">{fonteSopra}</span>
+          <span className="al-testo al-testo--nota al-testo--tenue">{fonteSopra}</span>
         </div>
       ) : (
-        <div className="al-imp__griglia-8">
-          <span className="al-imp__testo-2">{t("settings.moon.above")}</span>
-          <span className="al-imp__colonna-13">{pillole}</span>
-          <span className="al-imp__testo-5">{fonteSopra}</span>
+        <div className="al-imp__griglia-8 al-separato al-separato--riga">
+          <span className="al-testo al-testo--testo al-testo--tenue">{t("settings.moon.above")}</span>
+          <span className="al-colonna al-spazio-2 al-riducibile">{pillole}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{fonteSopra}</span>
         </div>
       )}
       {tel ? (
-        <span className="al-imp__blocco-31">{t("settings.moon.dark")}</span>
+        <span className="al-testo al-testo--testo al-separato">{t("settings.moon.dark")}</span>
       ) : (
-        <span className="al-imp__riga-20">
-          <span>{t("settings.moon.dark")}</span>
-          <span className="al-imp__testo-21">
+        <span className="al-imp__riga-20 al-separato al-testo al-testo--testo">
+          <span className="al-testo al-testo--tenue">
             {t("settings.moon.now", {
               buona: numero(salvati.buona),
               limite: numero(salvati.limite),

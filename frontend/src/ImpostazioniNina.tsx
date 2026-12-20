@@ -5,11 +5,12 @@ import { useNavigate } from "react-router"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
 import { CampoIntero, SceltaBinning, intero } from "./componenti/CampoIntero"
 import { useFormato } from "./componenti/formato"
 import { Scheletro } from "./componenti/Scheletro"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
-import { Sezione } from "./ImpostazioniScansioni"
+import { Sezione, Testa } from "./ImpostazioniScansioni"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
@@ -43,6 +44,7 @@ export function Nina() {
 
 /** "Sequenze del Planner": dithering every N frames, a setting of AstroLog. */
 function CartaSequenze() {
+  const formato = useFormato()
   const preferenze = usePreferenze().data
   const scrivi = useScriviImpostazioni()
   const [scritto, setScritto] = useState<string | null>(null)
@@ -56,19 +58,14 @@ function CartaSequenze() {
     if (!fuori && n !== Number(salvato)) scrivi.mutate({ [DITHER]: n })
   }
   return (
-    <section className="al-imp-carta" aria-label={t("settings.nina.sequences")}>
-      <div className="al-imp-testa">
-        <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{t("settings.nina.sequences")}</b>
-          <span className="al-imp-sotto">{t("settings.nina.sequences.sub")}</span>
-        </span>
-      </div>
-      <div className="al-imp-riga">
-        <span className="al-imp-etichetta">{t("settings.nina.dither")}</span>
+    <Carta formato={formato} gap="s-4" etichetta={t("settings.nina.sequences")}>
+      <Testa titolo={t("settings.nina.sequences")} />
+      <div className="al-imp-riga al-separato al-testo al-testo--testo">
+        <span className="al-testo--tenue">{t("settings.nina.dither")}</span>
         <span className="al-imp-valore">
-          <span className="al-imp__nina-testo-5">{t("settings.nina.dither.every")}</span>
+          <span className="al-testo al-testo--testo">{t("settings.nina.dither.every")}</span>
           <input
-            className="al-campo al-imp__nina-blocco-2"
+            className="al-campo al-campo--numero al-campo--stretto"
             inputMode="numeric"
             aria-label={t("settings.nina.dither.aria")}
             aria-invalid={fuori ? "true" : "false"}
@@ -80,15 +77,15 @@ function CartaSequenze() {
               if (e.key === "Enter") e.currentTarget.blur()
             }}
           />
-          <span className="al-imp__nina-testo-5">{t("settings.nina.dither.frames")}</span>
+          <span className="al-testo al-testo--testo">{t("settings.nina.dither.frames")}</span>
         </span>
       </div>
-      <p className="al-imp-nota" aria-live="polite">
+      <p className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
         {fuori
           ? t("settings.planner.range", { min: numero(m.min), max: numero(m.max) })
-          : t("settings.nina.dither.note", { n: numero(Number(preferenze.factory[DITHER])) })}
+          : t("settings.nina.dither.note")}
       </p>
-    </section>
+    </Carta>
   )
 }
 
@@ -111,13 +108,8 @@ function CartaCamere() {
     },
   })
   return (
-    <section className="al-imp-carta" aria-label={t("gear.kind.camera")}>
-      <div className="al-imp-testa">
-        <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{t("gear.kind.camera")}</b>
-          <span className="al-imp-sotto">{t("settings.nina.cameras.sub")}</span>
-        </span>
-      </div>
+    <Carta formato={formato} gap="s-4" etichetta={t("gear.kind.camera")}>
+      <Testa titolo={t("gear.kind.camera")} sotto={t("settings.nina.cameras.sub")} />
       {camere.isPending && (
         <Scheletro
           formato={formato}
@@ -161,14 +153,12 @@ function CartaCamere() {
         />
       )}
       {!!camere.data?.cameras.length && <TabellaCamere camere={camere.data.cameras} />}
-    </section>
+    </Carta>
   )
 }
 
 /** One row per band, one for a colour camera; a change writes that band whole. */
 function TabellaCamere({ camere }: { camere: Camera[] }) {
-  const formato = useFormato()
-  const tel = formato === "telefono"
   const cache = useQueryClient()
   const fallito = useContext(SalvataggioFallito)
   const scrivi = useMutation({
@@ -184,101 +174,56 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
     },
     onError: (_e, body) => fallito(() => scrivi.mutate(body)),
   })
-  const righe = camere.flatMap((c) =>
-    (c.colour ? (["broad"] as const) : (["broad", "narrow"] as const)).map((b, i) => ({
-      c,
-      b,
-      prima: i === 0,
-      banda: c.colour ? t("settings.nina.band.colour") : t(BANDE[b]),
-    })),
-  )
-  const bordo = (prima: boolean) => (prima && !tel ? " al-imp__nina-cella--prima" : "")
+  // [T] SezioneServizi v139 45-50: a row per camera, its bands one under the other
   return (
     <>
-      <div
-        role="table"
-        aria-label={t("settings.nina.cameras.table")}
-        className="al-imp__nina-griglia-1"
-        style={{
-          gridTemplateColumns: tel
-            ? "minmax(0,1fr) auto auto auto"
-            : "minmax(0,1.3fr) minmax(0,1fr) auto auto auto",
-        }}
-      >
-        {!tel && (
-          <div role="row" className="al-imp__nina-contenuto">
-            {(
-              [
-                "settings.nina.col.camera",
-                "settings.nina.col.band",
-                "settings.nina.col.gain",
-                "settings.nina.col.offset",
-                "settings.nina.col.binning",
-              ] as const
-            ).map((k) => (
-              <span key={k} role="columnheader" className="al-imp__nina-testata">
-                {t(k)}
-              </span>
-            ))}
+      <div className="al-colonna" role="group" aria-label={t("settings.nina.cameras.table")}>
+        {camere.map((c) => (
+          <div key={c.camera_id} className="al-imp-riga al-separato al-testo al-testo--testo">
+            <b className="al-testo--forte">{c.camera_name}</b>
+            <span className="al-imp-valore al-imp-valore--colonna">
+              {(c.colour ? (["broad"] as const) : (["broad", "narrow"] as const)).map((b) => {
+                const p = c[b]
+                const banda = c.colour ? t("settings.nina.band.colour") : t(BANDE[b])
+                const manda = (nuova: Partenza) =>
+                  scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
+                const nomi = { c: c.camera_name, b: banda }
+                return (
+                  <span key={b} className="al-riga al-a-capo al-spazio-3">
+                    <span className="al-testo--forte">{banda}</span>
+                    <span className="al-testo--tenue">{t("settings.nina.col.gain")}</span>
+                    <Campo
+                      valore={p.gain ?? null}
+                      aria={t("settings.nina.gain.aria", nomi)}
+                      onNumero={(gain) => manda({ gain })}
+                    />
+                    <span className="al-testo--tenue">{t("settings.nina.col.offset")}</span>
+                    <Campo
+                      valore={p.offset ?? null}
+                      aria={t("settings.nina.offset.aria", nomi)}
+                      onNumero={(offset) => manda({ offset })}
+                    />
+                    <span className="al-testo--tenue">{t("settings.nina.col.binning")}</span>
+                    <SceltaBinning
+                      valore={p.binning ?? null}
+                      aria={t("settings.nina.binning.aria", nomi)}
+                      onBinning={(binning) => manda({ binning })}
+                    />
+                  </span>
+                )
+              })}
+            </span>
           </div>
-        )}
-        {righe.map(({ c, b, prima, banda }) => {
-          const p = c[b]
-          const manda = (nuova: Partenza) =>
-            scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
-          const nomi = { c: c.camera_name, b: banda }
-          return (
-            <div key={`${c.camera_id}-${b}`} role="row" className="al-imp__nina-contenuto">
-              <span
-                role="cell"
-                className={
-                  "al-imp__nina-cella" +
-                  (prima ? " al-imp__nina-cella--prima" : "") +
-                  (tel ? " al-imp__nina-cella--tel" : "") +
-                  (tel && !prima ? " al-imp__nina-cella--nascosta" : "")
-                }
-                style={{ fontWeight: 600, gridColumn: tel ? "1 / -1" : "auto" }}
-              >
-                {prima ? c.camera_name : ""}
-              </span>
-              <span
-                role="cell"
-                className={"al-imp__nina-cella al-imp__nina-cella--banda" + bordo(prima)}
-              >
-                {banda}
-              </span>
-              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
-                <Campo
-                  valore={p.gain ?? null}
-                  aria={t("settings.nina.gain.aria", nomi)}
-                  onNumero={(gain) => manda({ gain })}
-                />
-              </span>
-              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
-                <Campo
-                  valore={p.offset ?? null}
-                  aria={t("settings.nina.offset.aria", nomi)}
-                  onNumero={(offset) => manda({ offset })}
-                />
-              </span>
-              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
-                <SceltaBinning
-                  valore={p.binning ?? null}
-                  aria={t("settings.nina.binning.aria", nomi)}
-                  onBinning={(binning) => manda({ binning })}
-                  stile={{ minHeight: 36, paddingRight: 28 }}
-                />
-              </span>
-            </div>
-          )
-        })}
+        ))}
       </div>
-      <p className="al-imp-nota">{t("settings.nina.cameras.note")}</p>
+      <p className="al-testo al-testo--piccolo al-testo--tenue">
+        {t("settings.nina.cameras.note")}
+      </p>
     </>
   )
 }
 
-// Whole-number cell of the cameras table: gain or offset.
+// Whole-number field of a camera's band: gain or offset.
 function Campo(p: { valore: number | null; aria: string; onNumero: (n: number | null) => void }) {
-  return <CampoIntero {...p} classe="al-imp__nina-blocco-3" />
+  return <CampoIntero {...p} classe="al-campo--numero al-campo--stretto" />
 }

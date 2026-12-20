@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { altezza } from "./ImpostazioniLuna"
@@ -75,6 +76,13 @@ const SOGLIE: readonly Soglia[] = [
     u: "settings.planner.seconds",
     scala: 1,
   },
+  {
+    k: "planner_margin_pct",
+    l: "settings.planner.margin",
+    fonte: "settings.planner.margin.source",
+    u: "settings.planner.pct",
+    scala: 1,
+  },
 ]
 
 // The board's `luna.bersaglio` rows, one per `vocab.filters.MoonBand`.
@@ -126,7 +134,7 @@ export function Planner() {
   const manda: Scrivi = (v) => scrivi.mutate(v)
   return (
     <Tema>
-      <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>
+      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
         <CartaSoglie
           formato={formato}
           values={values}
@@ -165,11 +173,11 @@ type Dati = {
 
 // Title of a Planner settings card, its subtitle beside it on desktop only.
 function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
-  if (tel) return <span className="al-imp__testo-28">{tit}</span>
+  if (tel) return <span className="al-testo al-testo--titolo al-testo--forte">{tit}</span>
   return (
     <span className="al-imp__riga-9">
-      <span className="al-imp__testo-3">{tit}</span>
-      {sub && <span className="al-imp__testo-5">{sub}</span>}
+      <span className="al-testo al-testo--titolo al-testo--forte">{tit}</span>
+      {sub && <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>}
     </span>
   )
 }
@@ -178,8 +186,15 @@ function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
 function Errore({ tel, testo }: { tel: boolean; testo: string }) {
   if (!testo) return null
   return (
-    <span className={tel ? "al-imp__testo-30" : "al-imp__testo-20"} aria-live="polite">
-      {`✕ ${testo}` /* glifo-ok: segno della tavola */}
+    <span
+      className={
+        tel
+          ? "al-testo al-testo--nota al-tinta--male al-peso-600"
+          : "al-imp__testo-20 al-tinta--male al-peso-600"
+      }
+      aria-live="polite"
+    >
+      {`\u2715 ${testo}`}
     </span>
   )
 }
@@ -214,7 +229,7 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
       onClick={gesto(rimetti)}
       className={
         tel
-          ? "al-bottone al-bottone--contorno al-bottone--blocco al-imp__testo-31"
+          ? "al-bottone al-bottone--contorno al-bottone--blocco"
           : "al-bottone al-bottone--contorno"
       }
     >
@@ -238,7 +253,7 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
           fonte: t(s.fonte),
         })
         const campo = (
-          <span className={tel ? "al-imp__riga-42" : "al-imp__riga-12"}>
+          <span className={tel ? "al-riga al-spazio-2" : "al-riga al-spazio-3"}>
             <input
               type="text"
               inputMode="decimal"
@@ -251,42 +266,48 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
               placeholder={nelCampo(p0, s.scala)}
               aria-label={t(s.l)}
               aria-invalid={err ? "true" : "false"}
+              className="al-campo al-campo--numero al-imp__blocco-19"
+            />
+            <span
               className={
                 tel
-                  ? "al-campo al-campo--numero al-imp__blocco-19"
-                  : "al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19"
+                  ? "al-testo al-testo--piccolo al-testo--tenue"
+                  : "al-testo al-testo--testo al-testo--tenue"
               }
-            />
-            <span className={tel ? "al-imp__testo-5" : "al-imp__testo-2"}>{unita}</span>
+            >
+              {unita}
+            </span>
             {!tel && cambiato && (
-              <span className="al-imp__testo-22">{t("settings.planner.changed")}</span>
+              <span className="al-testo al-testo--nota al-testo--forte">
+                {t("settings.planner.changed")}
+              </span>
             )}
           </span>
         )
         return tel ? (
-          <div key={s.k} className="al-imp__riga-41">
-            <span className="al-imp__colonna-27">
-              <span className="al-imp__testo-17">{t(s.l)}</span>
-              <span className="al-imp__testo-8">{fonte}</span>
+          <div key={s.k} className="al-riga al-tra al-spazio-4 al-separato">
+            <span className="al-colonna al-spazio-1 al-riducibile">
+              <span className="al-testo al-testo--testo">{t(s.l)}</span>
+              <span className="al-testo al-testo--nota al-testo--tenue">{fonte}</span>
               <Errore tel testo={err} />
             </span>
             {campo}
           </div>
         ) : (
-          <div key={s.k} className="al-imp__griglia-9">
-            <span className="al-imp__testo-2">{t(s.l)}</span>
-            <span className="al-imp__colonna-13">
+          <div key={s.k} className="al-imp__griglia-9 al-separato al-separato--riga">
+            <span className="al-testo al-testo--testo al-testo--tenue">{t(s.l)}</span>
+            <span className="al-colonna al-spazio-2 al-riducibile">
               {campo}
               <Errore tel={false} testo={err} />
             </span>
-            <span className="al-imp__testo-5">{fonte}</span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{fonte}</span>
           </div>
         )
       })}
       {tel ? (
         bottone
       ) : (
-        <span className="al-imp__riga-21">
+        <span className="al-imp__riga-21 al-separato al-testo al-testo--testo">
           <span>{t("settings.planner.readers")}</span>
           {bottone}
         </span>
@@ -320,11 +341,11 @@ function CartaRighe({
       etichetta={tit}
     >
       <span className="al-imp__riga-22">
-        <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>{tit}</span>
-        <span className="al-imp__testo-5">{sub}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{tit}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>
       </span>
       {children}
-      {nota && <span className="al-imp__blocco-21">{nota}</span>}
+      {nota && <span className="al-testo al-testo--testo al-separato">{nota}</span>}
     </Carta>
   )
 }
@@ -332,17 +353,16 @@ function CartaRighe({
 // Line of a Planner settings card: label, control, then its default or note.
 function Riga({ l, s, children }: { l: string; s: string; children: ReactNode }) {
   return (
-    <div className="al-imp__riga-15">
-      <span className="al-imp__blocco-16">{l}</span>
+    <div className="al-imp__riga-15 al-separato al-separato--riga">
+      <span className="al-imp__blocco-16 al-testo al-testo--testo al-testo--tenue">{l}</span>
       <span className="al-imp__colonna-12">{children}</span>
-      <span className="al-imp__blocco-17">{s}</span>
+      <span className="al-imp__blocco-17 al-testo al-testo--piccolo al-testo--tenue">{s}</span>
     </div>
   )
 }
 
 // Moon per object card: per filter band, distance at full Moon and days to halve it.
 function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { sopra: string }) {
-  const tel = formato === "telefono"
   const chiavi = BANDE.flatMap(({ b }) => [`moon_${b}_deg`, `moon_${b}_days`])
   const [scritti, setScritti] = useState<Record<string, string>>(() =>
     Object.fromEntries(chiavi.map((k) => [k, nelCampo(values[k], 1)])),
@@ -365,8 +385,8 @@ function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { 
         // the first wrong field speaks, as the board writes one message per row
         const sbagliata = [kd, kg].find(bad)
         const campo = (k: string, aria: Chiave, u: Chiave, pre?: Chiave) => (
-          <span className="al-imp__riga-12">
-            {pre && <span className="al-imp__testo-2">{t(pre)}</span>}
+          <span className="al-riga al-spazio-3">
+            {pre && <span className="al-testo al-testo--testo al-testo--tenue">{t(pre)}</span>}
             <input
               type="text"
               inputMode="numeric"
@@ -379,11 +399,9 @@ function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { 
               placeholder={nelCampo(factory[k], 1)}
               aria-label={t(aria, { riga: t(l) })}
               aria-invalid={bad(k) ? "true" : "false"}
-              className={
-                tel ? "al-campo al-imp__blocco-19" : "al-campo al-campo--piccolo al-imp__blocco-19"
-              }
+              className="al-campo al-imp__blocco-19"
             />
-            <span className="al-imp__testo-2">{t(u)}</span>
+            <span className="al-testo al-testo--testo al-testo--tenue">{t(u)}</span>
           </span>
         )
         return (
@@ -396,7 +414,7 @@ function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { 
               fonte: t(fonte),
             })}
           >
-            <span className="al-imp__riga-16">
+            <span className="al-riga al-a-capo al-spazio-3">
               {campo(kd, "settings.planner.moon.aria.deg", "settings.planner.moon.full")}
               {campo(
                 kg,
@@ -427,7 +445,6 @@ function CartaNotte({
   scelte: readonly string[]
   manda: Scrivi
 }) {
-  const tel = formato === "telefono"
   const nome = (k: string) => t(NOMI_CREPUSCOLO[k] ?? "settings.planner.twilight.astronomical")
   const etichetta = t("settings.planner.twilight.narrow")
   return (
@@ -437,27 +454,24 @@ function CartaNotte({
       sub={t("settings.planner.night.sub")}
     >
       <Riga l={t("settings.planner.twilight.broad")} s={t("settings.planner.twilight.fixed")}>
-        <span className="al-imp__testo-19">{t("settings.planner.twilight.astronomical")}</span>
+        <span className="al-testo al-testo--testo">
+          {t("settings.planner.twilight.astronomical")}
+        </span>
       </Riga>
       <Riga l={etichetta} s={t("settings.planner.twilight.start", { v: nome(partenza) })}>
-        <span className="al-imp__riga-17" role="radiogroup" aria-label={etichetta}>
-          {scelte.map((k) => (
-            <a
-              key={k}
-              className={
-                (tel ? "al-imp__riga-40 al-imp__anello" : "al-imp__riga-18 al-imp__anello") +
-                (scelto === k ? " al-imp__anello--scelto" : "")
-              }
-              href="#"
-              role="radio"
-              aria-checked={scelto === k ? "true" : "false"}
-              onClick={gesto(() => {
+        <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+          <PillolaScelta
+            ruolo="radio"
+            etichetta={etichetta}
+            formato={formato}
+            opzioni={scelte.map((k) => ({
+              l: nome(k),
+              sel: scelto === k,
+              on: () => {
                 if (k !== scelto) manda({ [TWILIGHT]: k })
-              })}
-            >
-              {nome(k)}
-            </a>
-          ))}
+              },
+            }))}
+          />
         </span>
       </Riga>
     </CartaRighe>

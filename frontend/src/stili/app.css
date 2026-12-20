@@ -79,12 +79,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* Settings skeleton (#141): its wrappers are display contents, so in the 12-column grid it sat in
-   one 95 px cell; the whole row, as on Meteo. Out of the old scope: Scheletro is on the new sheet. */
-.al-imp__griglia-2 .al-c-scheletro__blocco-2 {
-  grid-column: 1 / -1;
-}
-
 /* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
 @scope (.foglio-vecchio) to (.foglio-nuovo) {
 /* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
@@ -268,44 +262,6 @@ body {
   color: var(--inchiostro);
   border-radius: 28px;
 }
-/* The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles. */
-.app-orizzonte {
-  display: block;
-  overflow: visible;
-  cursor: crosshair;
-  touch-action: none;
-  outline-offset: 4px;
-  border-radius: 50%;
-}
-/* The horizon's shape over the sky, dark mode. */
-.app-orizzonte__sagoma {
-  fill-opacity: 0.42;
-}
-/* The horizon's shape, lighter in light mode. */
-[data-modo="chiaro"] .app-orizzonte__sagoma,
-[data-modo="chiaro"] :scope .app-orizzonte__sagoma {
-  fill-opacity: 0.32;
-}
-/* Legend swatch of the horizon's shape, dark mode. */
-.app-orizzonte__segno-sagoma {
-  background: color-mix(in srgb, var(--tenue) 42%, transparent);
-  border-top: 0;
-}
-/* Legend swatch of the horizon's shape, light mode. */
-[data-modo="chiaro"] .app-orizzonte__segno-sagoma,
-[data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma {
-  background: color-mix(in srgb, var(--tenue) 32%, transparent);
-}
-/* Legend swatch of the minimum altitude: a dashed line. */
-.app-orizzonte__segno-minimo {
-  background: transparent;
-  border-top: 2px dashed var(--testo);
-}
-/* Legend swatch of the line above the horizon: a solid line. */
-.app-orizzonte__segno-sopra {
-  background: transparent;
-  border-top: 3.5px solid var(--testo);
-}
 }
 
 /* Archive cards on the phone (44.3.2.5): the sheet is desktop only, five columns; the board's
@@ -339,6 +295,12 @@ body {
 /* The project's ring over its bars on the phone, till step 48: side by side the hours of a bar
    leave the 390 screen (v139 puts them in two columns everywhere). */
 [data-formato="telefono"] .al-sel__centro-2 { grid-template-columns: minmax(0, 1fr); }
+/* Settings › frame selection on the phone, till step 48: a criterion row in one column, the
+   v139 three columns (200 px label) leave the 390 screen. */
+[data-formato="telefono"] .al-imp__sel-riga { grid-template-columns: minmax(0, 1fr); }
+/* Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs
+   under Sposta and out of the card. */
+[data-formato="telefono"] .al-imp__riga-10 b { overflow-wrap: anywhere; }
 /* Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the
    frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line). */
 [data-formato="telefono"] .al-sel__griglia-1 {

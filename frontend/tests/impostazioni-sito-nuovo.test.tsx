@@ -411,6 +411,6 @@ describe("Impostazioni / Nuovo sito", () => {
       visti.push(impronta(carta.outerHTML))
       pulisci()
     }
-    expect(visti).toEqual(["e4eaf456", "486c7a9e", "f08f8918", "f6baa918"])
+    expect(visti).toEqual(["9a017672", "5a4628fa", "6d1f46df", "8b8feb97"])
   })
 })

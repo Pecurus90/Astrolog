@@ -43,7 +43,7 @@ async function apri(siti: Sito[], indirizzo = "/impostazioni/siti", piu = {}, ch
   app(siti, piu, chiave)
   await disegna()
   vai(indirizzo)
-  return screen.findByRole("group", { name: "Siti" })
+  return screen.findByRole("radiogroup", { name: "Siti" })
 }
 
 const carta = (nome: string) => screen.findByRole("region", { name: nome })
@@ -54,19 +54,22 @@ describe("Impostazioni / Siti", () => {
     await disegna()
     vai("/impostazioni/siti")
     const scheletro = await waitFor(() => {
-      const s = document.querySelector(".al-imp__griglia-2 .al-c-scheletro__blocco-2")
+      const s = document.querySelector(".al-imp__griglia-2 > .al-imp__tutta .al-c-scheletro__blocco-2")
       if (!s) throw new Error("scheletro dei siti")
       return s as HTMLElement
     })
     expect(scheletro.textContent).toBe("Caricamento…")
-    // jsdom has no layout: the rule that spans the 12 columns is read from the sheet
-    const foglio = readFileSync(resolve(process.cwd(), "src", "stili", "app.css"), "utf-8")
-    expect(foglio).toContain(".al-imp__griglia-2 .al-c-scheletro__blocco-2 {\n  grid-column: 1 / -1;\n}")
+    // jsdom has no layout: the rule that spans the 12 columns is read from the delivery's sheet
+    const foglio = readFileSync(
+      resolve(process.cwd(), "src", "stili", "consegna", "astrolog.css"),
+      "utf-8",
+    )
+    expect(foglio).toMatch(/\.al-imp__tutta,[^{]*\{ grid-column: 1 \/ -1; \}/)
   })
 
   it("le pillole dei siti, il predefinito acceso, e ogni numero con la sua provenienza", async () => {
     const pillole = await apri([CASA, USCITA])
-    expect((await within(pillole).findByText("Cima Ekar")).getAttribute("aria-pressed")).toBe("true")
+    expect((await within(pillole).findByText("Cima Ekar")).getAttribute("aria-checked")).toBe("true")
     expect(await screen.findByText("dalla ricerca per nome")).toBeTruthy()
     expect(screen.getByText("1366 m")).toBeTruthy()
     expect(screen.getByText("dal modello del terreno")).toBeTruthy()
@@ -105,7 +108,7 @@ describe("Impostazioni / Siti", () => {
     // aprire una via non scrive
     fireEvent.click(screen.getByText("Bortle a mano"))
     expect(scritture()).toEqual([])
-    fireEvent.click(within(screen.getByRole("group", { name: "Classe di Bortle" })).getByText("3"))
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Classe di Bortle" })).getByText("3"))
     await waitFor(() => expect(scritture()).toContainEqual(expect.objectContaining({ metodo: "PATCH", corpo: { bortle: 3 } })))
   })
 
@@ -131,8 +134,8 @@ describe("Impostazioni / Siti", () => {
     fireEvent.click(screen.getByText("Usa Bortle 4"))
     expect(await screen.findByText("✓ Bortle 4 nel sito, dalle misure.")).toBeTruthy()
     // la via segue cio' che si e' scritto: «Dalle misure», non la via di prima
-    expect(screen.getByText("Dalle misure").getAttribute("aria-pressed")).toBe("true")
-    expect(screen.getByText("SQM a mano").getAttribute("aria-pressed")).toBe("false")
+    expect(screen.getByText("Dalle misure").getAttribute("aria-checked")).toBe("true")
+    expect(screen.getByText("SQM a mano").getAttribute("aria-checked")).toBe("false")
   })
 
   it("il sito predefinito che cambia fa rileggere Stanotte; rinominare un sito d'uscita no", async () => {

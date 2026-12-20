@@ -79,8 +79,8 @@ describe("Impostazioni, il guscio", () => {
     expect(
       within(linguette).getByRole("tab", { name: "ASTAP" }).getAttribute("aria-selected"),
     ).toBe("true")
-    // la riga accanto al titolo dice cosa c'e' nella sezione
-    expect(screen.getByText("identificazione degli oggetti")).toBeDefined()
+    // la tavola v139 non mette una riga accanto al titolo (tabSub vuoto)
+    expect(screen.queryByText("identificazione degli oggetti")).toBeNull()
 
     fireEvent.click(within(linguette).getByRole("tab", { name: "Generale" }))
     expect(window.location.pathname).toBe("/impostazioni/generale")
@@ -99,7 +99,7 @@ describe("Impostazioni, il guscio", () => {
     // le altre col loro riassunto della tavola
     expect(voci[4]!.textContent).toContain("identificazione degli oggetti")
 
-    fireEvent.click(voci[0]!)
+    fireEvent.click(within(voci[0]!).getByRole("link"))
     expect(await screen.findByRole("textbox", { name: "Nome utente" })).toBeDefined()
     fireEvent.click(screen.getByRole("link", { name: "← Impostazioni" }))
     expect(await screen.findByRole("list")).toBeDefined()
@@ -179,7 +179,7 @@ describe("Impostazioni, Generale", () => {
         "chiaro",
       ),
     )
-    expect(container.querySelector(".al-imp__griglia-1")).not.toBeNull()
+    expect(container.querySelector(".al-comune__griglia-3")).not.toBeNull()
   })
 
   it("automatico veste il modo che l'API dice in vigore e nomina il sito predefinito", async () => {
@@ -328,7 +328,7 @@ describe("Impostazioni, Generale", () => {
     const visti: string[] = []
     for (const [indirizzo, classe] of [
       ["/impostazioni/generale", ".al-imp__griglia-2"],
-      ["/impostazioni/generale?formato=telefono", ".al-imp__colonna-18"],
+      ["/impostazioni/generale?formato=telefono", "main .al-colonna.al-spazio-4"],
     ] as const) {
       window.history.pushState({}, "", indirizzo)
       const { container } = await app({}, { user_name: "Elena" })
@@ -338,7 +338,7 @@ describe("Impostazioni, Generale", () => {
     }
     // 44.3.2.5: SceltaTema on the board v139; its PillolaScelta on its own board (Da confermare);
     // Carta on its board (Dashboard)
-    expect(visti).toEqual(["5ed70a90", "d3519"])
+    expect(visti).toEqual(["9262dbe1", "2b2527d9"])
   })
 
   it("un salvataggio non riuscito lo dice in testa, e Riprova riscrive", async () => {

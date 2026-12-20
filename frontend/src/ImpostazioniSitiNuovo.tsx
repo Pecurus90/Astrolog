@@ -112,18 +112,14 @@ export function NuovoSito({
       gap={12}
       etichetta={t("sites.new")}
     >
-      <div className="al-imp__riga-6">
-        <span className="al-imp__testo-3">{t("sites.new")}</span>
-        <span className="al-imp__testo-5">{t("sites.new.sub")}</span>
+      <div className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("sites.new")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("sites.new.sub")}</span>
       </div>
       <span
         role="radiogroup"
         aria-label={t("sites.new.how")}
-        className={
-          tel
-            ? "al-scelta al-scelta--segmentato al-scelta--sottili al-scelta--riempie"
-            : "al-scelta al-scelta--segmentato al-scelta--sottili"
-        }
+        className="al-scelta al-scelta--segmentato al-scelta--sottili"
       >
         {(["nome", "coord"] as const).map((k) => (
           <a
@@ -151,7 +147,7 @@ export function NuovoSito({
         />
       ) : (
         <>
-          <span className="al-imp__riga-4">
+          <span className="al-riga al-a-capo al-spazio-3">
             <input
               value={lat}
               onChange={(e) => setLat(e.target.value)}
@@ -167,7 +163,7 @@ export function NuovoSito({
               className="al-campo al-imp__coord"
             />
           </span>
-          <span className="al-imp__testo-8">{t("site.coordsHelp")}</span>
+          <span className="al-testo al-testo--nota al-testo--tenue">{t("site.coordsHelp")}</span>
         </>
       )}
       {anteprima.isError && (
@@ -181,10 +177,10 @@ export function NuovoSito({
         />
       )}
       {pronto && p && (
-        <div className="al-imp__nuovo-dati">
-          <div className="al-imp__griglia-3">
-            <span className="al-imp__testo-2">{t("sites.new.name")}</span>
-            <span className="al-imp__colonna-1">
+        <div className="al-colonna">
+          <div className="al-imp__griglia-3 al-separato al-separato--riga">
+            <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.new.name")}</span>
+            <span className="al-colonna al-spazio-1">
               <input
                 value={nome}
                 onChange={(e) => {
@@ -196,7 +192,7 @@ export function NuovoSito({
                 className="al-campo"
               />
               {doppio && (
-                <span className="al-imp__testo-20" aria-live="polite">
+                <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
                   {`✕ ${t("sites.name.taken")}` /* glifo-ok: segno della tavola */}
                 </span>
               )}
@@ -215,21 +211,23 @@ export function NuovoSito({
             )}
             sotto={anteprima.data?.timezone ? t("sites.zone.from") : ""}
           />
-          <div className="al-imp__griglia-3">
-            <span className="al-imp__testo-2">{t("sites.elevation")}</span>
-            <span className="al-imp__colonna-1">
-              <span className="al-imp__riga-12">
+          <div className="al-imp__griglia-3 al-separato al-separato--riga">
+            <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.elevation")}</span>
+            <span className="al-colonna al-spazio-1">
+              <span className="al-riga al-spazio-3">
                 <input
                   type="text"
                   inputMode="numeric"
                   value={altV}
                   onChange={(e) => setAlt(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
                   aria-label={t("sites.new.elevation")}
-                  className="al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19"
+                  className="al-campo al-campo--numero al-imp__blocco-19"
                 />
-                <span className="al-imp__testo-2">{t("sites.new.elevation.unit")}</span>
+                <span className="al-testo al-testo--testo al-testo--tenue">
+                  {t("sites.new.elevation.unit")}
+                </span>
               </span>
-              <span className="al-imp__testo-8">
+              <span className="al-testo al-testo--nota al-testo--tenue">
                 {modello === null
                   ? t("sites.elevation.none.why")
                   : altV !== modelloScritto
@@ -240,12 +238,12 @@ export function NuovoSito({
           </div>
         </div>
       )}
-      <div className="al-imp__sito-gesti al-imp__sito-fondo al-imp__sito-fondo--riga">
+      <div className="al-riga al-a-capo al-spazio-3 al-imp__sito-fondo al-separato al-imp__sito-fondo--riga">
         <a
           href="#"
           onClick={salva}
           aria-disabled={ok ? "false" : "true"}
-          className="al-bottone al-bottone--pieno al-imp__salva"
+          className="al-bottone al-bottone--pieno"
         >
           {t("site.save")}
         </a>
@@ -255,7 +253,7 @@ export function NuovoSito({
           </a>
         )}
       </div>
-      <span className="al-imp__testo-11">{t("sites.new.after")}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.new.after")}</span>
     </Carta>
   )
 }
@@ -279,7 +277,7 @@ function PerNome({
     p.longitude === scelto.longitude
   return (
     <>
-      <span className="al-imp__riga-4">
+      <span className="al-riga al-a-capo al-spazio-3">
         <input
           value={q}
           onChange={(e) => {
@@ -304,10 +302,10 @@ function PerNome({
               onClick={gesto(() => onScegli(p))}
               role="button"
               aria-pressed={stesso(p) ? "true" : "false"}
-              className="al-imp__nas-voce"
+              className="al-imp__nas-voce al-separato al-testo al-testo--testo"
             >
               <span>{p.name}</span>
-              <span className="al-imp__testo-4">
+              <span className="al-testo al-testo--piccolo al-peso-600">
                 {t(stesso(p) ? "sites.new.chosen" : "sites.new.choose")}
               </span>
             </a>

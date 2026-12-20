@@ -28,10 +28,23 @@ function conChiavi(meteoblue: string | null, cielo: string | null = null) {
   return { ...base, values: { ...base.values, meteoblue_key: meteoblue, sky_service_key: cielo } }
 }
 
+// Le orbite come le dice `GET /orbits`: spente di fabbrica, mai scaricate.
+const ORBITE = {
+  enabled: false,
+  status: null as string | null,
+  attempted_at: null as string | null,
+  succeeded_at: null as string | null,
+  next_at: null as string | null,
+  comets: 0,
+  asteroids: 0,
+  source: "Minor Planet Center",
+}
+
 function comune(meteoblue: string | null, cielo: string | null = null): Record<string, Voce> {
   return {
     ...STANOTTE,
     "/api/v1/settings": { stato: 200, corpo: conChiavi(meteoblue, cielo) },
+    "/api/v1/orbits": { stato: 200, corpo: ORBITE },
     "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
     "/api/health": { stato: 200, corpo: SALUTE },
     ...SPINA,
@@ -59,7 +72,7 @@ describe("Impostazioni / Servizi", () => {
     await app(null, { stato: 200, corpo: { status: "ok", hint: "...1234" } })
     await vaiAiServizi()
     const meteoblue = await carta(/^meteoblue$/i)
-    expect(within(meteoblue).getByText(/senza la chiave il seeing è solo una stima dal vento in quota, quando è forte: «scarso»/i)).toBeDefined()
+    expect(within(meteoblue).getByText("Senza chiave: solo una stima dal vento in quota.")).toBeDefined()
 
     fireEvent.change(within(meteoblue).getByLabelText("Chiave di Meteoblue"), {
       target: { value: "segretissima1234" },
@@ -145,7 +158,7 @@ describe("Impostazioni / Servizi", () => {
 
 describe("Impostazioni / Servizi, gli esiti uno per uno", () => {
   const nota = (dentro: HTMLElement) =>
-    [...dentro.querySelectorAll("p.al-imp-nota[aria-live]")].map((p) => p.textContent)
+    [...dentro.querySelectorAll("p[aria-live]")].map((p) => p.textContent)
   const campoDi = (dentro: HTMLElement) =>
     within(dentro).getByLabelText<HTMLInputElement>(/^chiave di /i)
 
@@ -249,9 +262,9 @@ describe("Impostazioni / Servizi, gli esiti uno per uno", () => {
     expect(within(cielo).getByRole("link", { name: /dove si prende/i }).getAttribute("href")).toBe(
       "https://www.lightpollutionmap.info/",
     )
-    expect(within(meteo).getByText("Il seeing della notte in secondi d'arco, nel Meteo.")).toBeDefined()
-    expect(within(cielo).getByText(/^Il cielo di un sito dal World Atlas/)).toBeDefined()
-    expect(within(cielo).getByText(/^Senza la chiave, in Siti la via/)).toBeDefined()
+    expect(within(meteo).getByText("Seeing della notte, nel Meteo.")).toBeDefined()
+    expect(within(cielo).getByText("Cielo dal World Atlas. Chiave gratuita, 500 richieste al giorno.")).toBeDefined()
+    expect(within(cielo).getByText("Senza chiave «Dalla mappa» non dà un cielo.")).toBeDefined()
     expect(within(meteo).getByText("Chiave")).toBeDefined()
     expect(campoDi(meteo).getAttribute("placeholder")).toBe("Incolla la chiave")
     expect(campoDi(meteo).getAttribute("spellcheck")).toBe("false")
@@ -275,5 +288,85 @@ describe("Impostazioni / Servizi, la veste e chi non vede", () => {
     await screen.findByRole("button", { name: /^togli$/i })
 
     expect(await violazioni(container)).toEqual([])
+  })
+})
+
+describe("Impostazioni / Servizi, le orbite di comete e asteroidi (41.4)", () => {
+  const orbite = () => carta(/^orbite di comete e asteroidi$/i)
+
+  async function conOrbite(o: Partial<typeof ORBITE>, altre: Record<string, Voce> = {}) {
+    rispondi({ ...comune(null), "/api/v1/orbits": { stato: 200, corpo: { ...ORBITE, ...o } }, ...altre })
+    await disegna()
+    await vaiAiServizi()
+    return orbite()
+  }
+
+  it("spente: l'interruttore scrive orbits_auto acceso, e niente Scarica ora", async () => {
+    const c = await conOrbite({}, { "PATCH /api/v1/settings": { stato: 200, corpo: conChiavi(null) } })
+    expect(within(c).getByText("Spento: niente comete e asteroidi. Prima volta 95 MB.")).toBeDefined()
+    expect(within(c).queryByRole("button", { name: /^scarica ora$/i })).toBeNull()
+    const interruttore = within(c).getByRole("switch", { name: /^orbite di comete e asteroidi$/i })
+    expect(interruttore.getAttribute("aria-checked")).toBe("false")
+    fireEvent.click(interruttore)
+    await waitFor(() =>
+      expect(scritture()).toContainEqual({
+        url: expect.stringContaining("/api/v1/settings"),
+        metodo: "PATCH",
+        corpo: { values: { orbits_auto: 1 } },
+      }),
+    )
+  })
+
+  it("accese e mai scaricate: Stato, mai scaricate; Scarica ora chiede il giro", async () => {
+    const c = await conOrbite(
+      { enabled: true },
+      { "POST /api/v1/orbits/refresh": { stato: 202, corpo: { ...ORBITE, enabled: true } } },
+    )
+    expect(within(c).getByText("Stato")).toBeDefined()
+    expect(within(c).getByText("mai scaricate")).toBeDefined()
+    expect(within(c).queryByText(/^Spento:/)).toBeNull()
+    fireEvent.click(within(c).getByRole("button", { name: /^scarica ora$/i }))
+    await waitFor(() =>
+      expect(
+        scritture().some((s) => s.metodo === "POST" && s.url.includes("/api/v1/orbits/refresh")),
+      ).toBe(true),
+    )
+  })
+
+  it("scaricate: Ultimo coi conteggi e il prossimo scaricamento; la fonte in fondo", async () => {
+    const c = await conOrbite({
+      enabled: true,
+      status: "ok",
+      attempted_at: "2026-12-01T02:10:00Z",
+      succeeded_at: "2026-12-01T02:10:00Z",
+      next_at: "2027-01-01T02:10:00Z",
+      comets: 1284,
+      asteroids: 1402311,
+    })
+    expect(within(c).getByText("Ultimo")).toBeDefined()
+    expect(within(c).getByText("✓ scaricate")).toBeDefined()
+    expect(within(c).getByText(/ · 1284 comete · .+ asteroidi$/)).toBeDefined()
+    expect(within(c).getByText(/^Prossimo scaricamento: .+\.$/)).toBeDefined()
+    expect(within(c).getByText("Minor Planet Center")).toBeDefined()
+  })
+
+  it("non riuscito: da quando restano le vecchie, e il prossimo tentativo", async () => {
+    const c = await conOrbite({
+      enabled: true,
+      status: "unreachable",
+      attempted_at: "2026-12-01T02:10:00Z",
+      succeeded_at: "2026-11-01T12:00:00Z",
+      next_at: "2026-12-02T02:10:00Z",
+    })
+    expect(within(c).getByText("✕ non riuscito")).toBeDefined()
+    expect(within(c).getByText(/ · Restano quelle dell'1 nov 2026\.$/)).toBeDefined()
+    expect(within(c).getByText(/^Prossimo tentativo: .+\.$/)).toBeDefined()
+  })
+
+  it("se le orbite non rispondono lo dice, con Riprova", async () => {
+    rispondi({ ...comune(null), "/api/v1/orbits": { stato: 500, corpo: {} } })
+    await disegna()
+    await vaiAiServizi()
+    expect(await screen.findByText("Orbite non disponibili")).toBeDefined()
   })
 })

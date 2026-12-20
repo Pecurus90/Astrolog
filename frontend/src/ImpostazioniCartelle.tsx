@@ -40,6 +40,7 @@ export function Cartelle() {
   let corpo
   if (cartelle.elenco.isPending) {
     corpo = (
+      <div className="al-imp__tutta">
       <Scheletro
         formato={formato}
         testo={t("state.loading")}
@@ -50,6 +51,7 @@ export function Cartelle() {
         ]}
         gap={tel ? "12px" : "16px"}
       />
+      </div>
     )
   } else if (cartelle.elenco.isError) {
     corpo = (
@@ -69,7 +71,7 @@ export function Cartelle() {
   }
   return (
     <Tema>
-      <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>{corpo}</div>
+      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
     </Tema>
   )
 }
@@ -93,10 +95,10 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
       etichetta={t("settings.folders.title")}
     >
       <span className="al-imp__riga-9">
-        <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>
+        <span className="al-testo al-testo--titolo al-testo--forte">
           {t("settings.folders.title")}
         </span>
-        <span className={tel ? "al-imp__testo-8" : "al-imp__testo-5"}>
+        <span className={tel ? "al-testo al-testo--nota al-testo--tenue" : "al-testo al-testo--piccolo al-testo--tenue"}>
           {t("unit.folders", { n: numero(elenco.length) })}
         </span>
       </span>
@@ -146,13 +148,13 @@ function Riga({
   }
   return (
     <div>
-      <div className="al-imp__riga-10">
-        <span className={c.reachable ? "al-imp__tondo-2" : "al-imp__tondo-1"} aria-hidden="true">
+      <div className="al-imp__riga-10 al-separato al-separato--riga">
+        <span className={c.reachable ? "al-segno al-segno--buona" : "al-segno al-segno--avviso"} aria-hidden="true">
           {c.reachable ? "✓" : "!" /* glifo-ok: segni della tavola */}
         </span>
-        <span className="al-imp__colonna-6">
-          <b className="al-imp__testo-14">{c.root_path}</b>
-          <span className="al-imp__testo-8">
+        <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
+          <b className="al-testo--forte al-riducibile">{c.root_path}</b>
+          <span className="al-testo al-testo--nota al-testo--tenue">
             {c.reachable
               ? frame
               : t("settings.folders.unreachable.line", {
@@ -160,13 +162,13 @@ function Riga({
                 })}
           </span>
         </span>
-        <span className="al-imp__sito-gesti">
+        <span className="al-riga al-a-capo al-spazio-3">
           <a
             href="#"
           role="button"
             onClick={gesto(() => onApri("sposta"))}
             aria-expanded={aperta === "sposta"}
-            className="al-bottone al-bottone--testo al-bottone--piccolo"
+            className="al-bottone al-bottone--testo"
           >
             {t("settings.folders.move")}
           </a>
@@ -175,7 +177,7 @@ function Riga({
           role="button"
             onClick={gesto(() => onApri("togli"))}
             aria-expanded={aperta === "togli"}
-            className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-7"
+            className="al-bottone al-bottone--contorno al-imp__blocco-7"
           >
             {t("action.remove")}
           </a>
@@ -183,17 +185,17 @@ function Riga({
       </div>
       {aperta === "togli" && (
         <div
-          className="al-imp__pannello al-imp__cart-pannello"
+          className="al-imp__pannello al-interno al-testo al-testo--testo al-imp__cart-pannello"
           role="alertdialog"
           aria-label={t("action.remove")}
         >
           <span>{t("settings.folders.confirm", { percorso: c.root_path })}</span>
-          <span className="al-imp__sito-gesti">
+          <span className="al-riga al-a-capo al-spazio-3">
             <a
               href="#"
           role="button"
               onClick={gesto(() => void togli())}
-              className="al-bottone al-bottone--pericolo al-bottone--piccolo"
+              className="al-bottone al-bottone--pericolo"
             >
               {t("settings.folders.stop")}
             </a>
@@ -201,13 +203,13 @@ function Riga({
               href="#"
           role="button"
               onClick={gesto(() => onApri("togli"))}
-              className="al-bottone al-bottone--testo al-bottone--piccolo"
+              className="al-bottone al-bottone--testo"
             >
               {t("action.cancel")}
             </a>
           </span>
           {nonTolta && (
-            <span className="al-imp__testo-20" aria-live="polite">
+            <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
               {`✕ ${t("settings.folders.removeFailed")}` /* glifo-ok: segno della tavola */}
             </span>
           )}
@@ -265,12 +267,12 @@ function Sposta({
     )
   }
   return (
-    <div className="al-imp__pannello al-imp__cart-pannello">
-      <span style={{ overflowWrap: "anywhere" }}>
+    <div className="al-imp__pannello al-interno al-testo al-testo--testo al-imp__cart-pannello">
+      <span className="al-riducibile">
         {t("settings.folders.move.what", { percorso: c.root_path })}
       </span>
       <form
-        className="al-imp__riga-4"
+        className="al-riga al-a-capo al-spazio-3"
         onSubmit={(e) => {
           e.preventDefault()
           void verifica()
@@ -291,7 +293,7 @@ function Sposta({
           href="#"
           role="button"
           onClick={gesto(() => void verifica())}
-          className="al-bottone al-bottone--pieno al-bottone--piccolo"
+          className="al-bottone al-bottone--pieno"
         >
           {t(inCorso ? "state.checking" : "action.check")}
         </a>
@@ -299,7 +301,7 @@ function Sposta({
           href="#"
           role="button"
           onClick={gesto(onAnnulla)}
-          className="al-bottone al-bottone--testo al-bottone--piccolo"
+          className="al-bottone al-bottone--testo"
         >
           {t("action.cancel")}
         </a>
@@ -332,15 +334,11 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
   const esito = guardato === pc ? esitoDellaSonda(cartelle, fatto) : null
   const verifica = (
     <a
-      className={tel ? "al-imp__riga-37" : "al-imp__riga-5"}
+      className={tel ? "al-bottone al-bottone--pieno al-bottone--blocco" : "al-bottone al-bottone--pieno"}
       href="#"
-          role="button"
+      role="button"
       onClick={gesto(() => void guarda(pc))}
       aria-disabled={pc ? "false" : "true"}
-      style={{
-        background: pc && !esito ? "var(--scelta)" : "var(--carta-2)",
-        color: pc && !esito ? "var(--scelta-testo)" : "var(--tenue)",
-      }}
     >
       {t(guardando ? "state.checking" : "action.check")}
     </a>
@@ -359,8 +357,8 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
     />
   )
   return (
-    <div className={tel ? "al-imp__colonna-22" : "al-imp__colonna-7"}>
-      <span className={tel ? "al-imp__testo-23" : "al-imp__testo-15"}>
+    <div className={tel ? "al-colonna al-spazio-3 al-separato" : "al-imp__colonna-7"}>
+      <span className={tel ? "al-testo al-testo--testo al-peso-600" : "al-testo al-testo--medio al-peso-600"}>
         {t("settings.folders.add.title")}
       </span>
       {radice !== null && <Sfoglia radice={radice} onScegli={(d) => void guarda(d)} />}
@@ -370,14 +368,16 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
           {verifica}
         </>
       ) : (
-        <span className="al-imp__riga-4">
+        <span className="al-riga al-a-capo al-spazio-3">
           {campo}
           {verifica}
         </span>
       )}
-      <span className="al-imp__testo-8">
-        {t(radice === null ? "settings.folders.help" : "settings.folders.help.nas")}
-      </span>
+      {(tel || radice !== null) && (
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t(radice === null ? "settings.folders.help" : "settings.folders.help.nas")}
+        </span>
+      )}
       {esito && <Avviso tipo="blocco" formato={formato} {...esito} />}
     </div>
   )
@@ -452,36 +452,36 @@ function Sfoglia({ radice, onScegli }: { radice: string; onScegli: (dove: string
   const sotto = sfoglia.data?.path === dove ? sfoglia.data.folders : []
   return (
     <div className="al-imp__nas">
-      <span className="al-imp__riga-11">
-        <span className="al-imp__testo-5">
-          {t("settings.folders.nas.here")} <b className="al-imp__testo-14">{dove}</b>
+      <span className="al-riga al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("settings.folders.nas.here")} <b className="al-testo--forte al-riducibile">{dove}</b>
         </span>
         {su && (
           <a
             href="#"
           role="button"
             onClick={gesto(() => setQui(su))}
-            className="al-bottone al-bottone--testo al-bottone--piccolo"
+            className="al-bottone al-bottone--testo"
           >
             {t("settings.folders.nas.up")}
           </a>
         )}
       </span>
       {sotto.map((d) => (
-        <a key={d.path} href="#" role="button" onClick={gesto(() => setQui(d.path))} className="al-imp__nas-voce">
+        <a key={d.path} href="#" role="button" onClick={gesto(() => setQui(d.path))} className="al-imp__nas-voce al-separato al-testo al-testo--testo">
           <span>{d.name}</span>
-          <span aria-hidden="true">{"›" /* glifo-ok: freccia della tavola */}</span>
+          <span aria-hidden="true">{"\u203a"}</span>
         </a>
       ))}
       {sfoglia.isSuccess && sotto.length === 0 && (
-        <span className="al-imp__testo-5">{t("settings.folders.nas.none")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.folders.nas.none")}</span>
       )}
-      {sfoglia.isError && <span className="al-imp__testo-20" aria-live="polite">{sfoglia.error.message}</span>}
+      {sfoglia.isError && <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">{sfoglia.error.message}</span>}
       <a
         href="#"
           role="button"
         onClick={gesto(() => onScegli(dove))}
-        className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-10"
+        className="al-bottone al-bottone--contorno al-imp__blocco-10"
       >
         {t("action.selectFolder")}
       </a>

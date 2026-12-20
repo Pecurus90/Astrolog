@@ -1098,3 +1098,391 @@ frontend/src/SelezioneDati.ts ancora -> frontend/src/SelezioneSoglie.tsx riga: d
 frontend/src/SelezioneDati.ts ancora -> frontend/src/SelezioneSoglie.tsx nelCampo: diversa perche' applica la regola dei tentativi del client di react-query; l'altra e' una riga di soglia, un campo, un giudizio o un catalogo
 frontend/src/SelezioneDati.ts ancora -> frontend/src/SelezioneDati.ts giudizioDi: diversa perche' applica la regola dei tentativi del client di react-query; l'altra e' una riga di soglia, un campo, un giudizio o un catalogo
 frontend/src/SelezioneDati.ts useVista -> frontend/src/Selezione.tsx useFonte: diversa perche' legge la pagina e non riprova un progetto che non c'e'; l'altra tiene la fonte e ci ripiega
+frontend/src/Backup.tsx ImpostazioniBackup -> backend/astrolog/spine/backup.py BackupError: diversa perche' disegna la sezione Backup con file, data e due gesti; l'altra e' l'eccezione del backend per un file che non e' un backup
+frontend/src/Backup.tsx ImpostazioniBackup -> frontend/src/Backup.tsx RipristinoProposto: diversa perche' e' la sezione delle Impostazioni con Esporta e Importa; l'altra e' la domanda del primo avvio se rimettere le risposte
+frontend/src/Backup.tsx ImpostazioniBackup -> frontend/src/Backup.tsx useBackup: diversa perche' disegna la carta; l'altra e' la query che legge lo stato del file, e questa la usa
+frontend/src/Backup.tsx ImpostazioniBackup -> backend/astrolog/api/models_site.py BackupStatus: diversa perche' disegna la carta; l'altra e' la forma della risposta che la carta legge
+frontend/src/Backup.tsx ImpostazioniBackup -> backend/astrolog/spine/backup.py load: diversa perche' disegna la carta; l'altra legge il JSON di un backup nel backend
+frontend/src/componenti/CampoIntero.tsx SceltaBinning -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' e' la tendina intera; l'altra scrive un binning come testo e la tendina la usa per ogni voce
+frontend/src/componenti/CampoIntero.tsx SceltaBinning -> backend/astrolog/spine/camera_specs.py _whole_sensor: diversa perche' e' un controllo dello schermo; l'altra calcola la misura del sensore dal binning del file
+frontend/src/componenti/CampoIntero.tsx SceltaBinning -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' e' la sola tendina del binning; l'altra e' la riga intera del Planner che la usa accanto a gain e offset
+frontend/src/componenti/CampoIntero.tsx SceltaBinning -> frontend/src/componenti/Modulo.tsx TendinaDelModulo: diversa perche' ha le voci fisse del binning e il trattino; l'altra e' la tendina generica del Modulo con le voci che riceve
+frontend/src/componenti/CampoIntero.tsx SceltaBinning -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' e' un controllo dello schermo; l'altra converte una scala in micron di pixel
+frontend/src/Impostazioni.tsx Impostazioni -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' il guscio con linguette e indice; l'altra e' una sola sezione che il guscio mostra
+frontend/src/Impostazioni.tsx Impostazioni -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' e' il guscio delle Impostazioni; l'altra e' la carta della Luna della Dashboard
+frontend/src/Impostazioni.tsx Impostazioni -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' e' la pagina; l'altra e' il componente dell'avviso che la pagina usa per il salvataggio fallito
+frontend/src/Impostazioni.tsx Impostazioni -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' il guscio delle Impostazioni; l'altra sono i numeri in testa al riepilogo di una notte
+frontend/src/Impostazioni.tsx Impostazioni -> frontend/src/MisureSezioni.tsx IlFrame: diversa perche' e' il guscio delle Impostazioni; l'altra e' la sezione di un frame misurato
+frontend/src/Impostazioni.tsx Indice -> frontend/src/pagine.tsx sezioniAperte: diversa perche' disegna l'indice del telefono; l'altra filtra le sezioni che esistono, e l'indice le riceve gia' filtrate
+frontend/src/Impostazioni.tsx Indice -> frontend/src/Impostazioni.tsx Impostazioni: diversa perche' e' la sola prima schermata del telefono; l'altra e' la pagina che la mostra
+frontend/src/Impostazioni.tsx Indice -> frontend/src/ConfermareGuscio.tsx Indice: diversa perche' elenca le sezioni con il loro riassunto e porta all'indirizzo; l'altra conta le domande in attesa e si spegne mentre Applica lavora
+frontend/src/Impostazioni.tsx Indice -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' elenca le sezioni delle Impostazioni; l'altra e' il pannello delle domande da confermare
+frontend/src/Impostazioni.tsx Indice -> frontend/src/ProgettiTelefono.tsx ProgettiTelefono: diversa perche' elenca le sezioni delle Impostazioni; l'altra e' la pagina dei progetti sul telefono
+frontend/src/ImpostazioniCartelle.tsx Cartelle -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' e' la sezione con stati e le due carte; l'altra e' la sola carta dell'elenco
+frontend/src/ImpostazioniCartelle.tsx Cartelle -> frontend/src/WizardFolders.tsx Cartelle: diversa perche' e' la sezione delle Impostazioni; l'altra e' il tipo del gancio delle cartelle che le due pagine condividono
+frontend/src/ImpostazioniCartelle.tsx Cartelle -> frontend/src/Impostazioni.tsx Cartelle: diversa perche' e' la sezione; l'altra e' il suo caricamento pigro nel guscio
+frontend/src/ImpostazioniCartelle.tsx Cartelle -> frontend/src/SelezioneFile.tsx cartelle: diversa perche' e' la sezione; l'altra scrive "1 cartella" o "n cartelle"
+frontend/src/ImpostazioniCartelle.tsx Cartelle -> frontend/src/Wizard.tsx Cartelle: diversa perche' e' la sezione; l'altra legge dalla cache se il passo delle cartelle del primo avvio e' fatto
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/ImpostazioniCartelle.tsx Cartelle: diversa perche' e' la sola carta dell'elenco; l'altra e' la sezione che la mette accanto alla Scansione
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' tiene quale riga e' aperta; l'altra e' una riga con Sposta e Togli
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/SelezioneFile.tsx cartelle: diversa perche' e' una carta; l'altra e' una parola contata
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/Archivio.tsx Archivio: diversa perche' elenca le cartelle guardate; l'altra e' la pagina dell'Archivio
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/WizardFolders.tsx Cartelle: diversa perche' disegna l'elenco; l'altra e' il tipo del gancio che lo legge
+frontend/src/ImpostazioniCartelle.tsx Riga -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' e' la riga con percorso e gesti; l'altra e' il pannello del nuovo percorso che la riga apre
+frontend/src/ImpostazioniCartelle.tsx Riga -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' e' una riga; l'altra e' la carta che le mette in fila
+frontend/src/ImpostazioniCartelle.tsx Riga -> frontend/src/SelezioneFile.tsx ChiediSposta: diversa perche' sposta una cartella registrata; l'altra chiede di spostare i frame scartati in una cartella
+frontend/src/ImpostazioniCartelle.tsx Riga -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' e' la riga di una cartella; l'altra e' il componente degli avvisi
+frontend/src/ImpostazioniCartelle.tsx Riga -> frontend/src/componenti/Filtri.tsx Filtri: diversa perche' e' la riga di una cartella; l'altra sono i criteri dei filtri
+frontend/src/ImpostazioniCartelle.tsx Sposta -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' e' il pannello del nuovo percorso; l'altra e' la riga che lo apre
+frontend/src/ImpostazioniCartelle.tsx Sposta -> frontend/src/cartelle.tsx sposta: diversa perche' disegna campo, Verifica e Usa; l'altra manda lo spostamento all'API e questa la chiama
+frontend/src/ImpostazioniCartelle.tsx Sposta -> frontend/src/cartelle.tsx esitoDelloSpostamento: diversa perche' disegna; l'altra prepara l'avviso dell'esito, e questa lo mostra
+frontend/src/ImpostazioniCartelle.tsx Sposta -> frontend/src/ImpostazioniCartelle.tsx Aggiungi: diversa perche' sposta una cartella gia' registrata; l'altra ne aggiunge una nuova
+frontend/src/ImpostazioniCartelle.tsx Sposta -> backend/astrolog/api/folders.py check_move: diversa perche' e' lo schermo; l'altra e' la rotta che risponde a Verifica
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/WizardFolders.tsx WizardFolders: diversa perche' aggiunge una cartella per volta nelle Impostazioni; l'altra e' il passo del primo avvio con piu' cartelle e Avanti
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' aggiunge; l'altra sposta una cartella registrata
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniCartelle.tsx Sfoglia: diversa perche' e' la carta con campo e Verifica; l'altra e' lo sfoglio del NAS che la carta apre
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/WizardFolders.tsx Sfoglia: diversa perche' e' il campo con Verifica; l'altra e' lo sfoglio del NAS del primo avvio
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' verifica un percorso; l'altra salva il nome dell'utente
+frontend/src/ImpostazioniCartelle.tsx Sfoglia -> frontend/src/WizardFolders.tsx Sfoglia: diversa perche' qui Seleziona riempie il campo di Aggiungi; nel primo avvio la cartella scelta entra nell'elenco del passo
+frontend/src/ImpostazioniCartelle.tsx Sfoglia -> frontend/src/radiceDati.ts useRadiceDati: diversa perche' disegna le sottocartelle; l'altra dice la radice dei dati del NAS, e questa parte da li'
+frontend/src/ImpostazioniCartelle.tsx Sfoglia -> frontend/src/WizardFolders.tsx WizardFolders: diversa perche' e' il solo sfoglio; l'altra e' il passo intero del primo avvio
+frontend/src/ImpostazioniCartelle.tsx Sfoglia -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' sfoglia il NAS; l'altra e' la riga di una cartella gia' registrata
+frontend/src/ImpostazioniCartelle.tsx Sfoglia -> frontend/src/ImpostazioniCartelle.tsx Aggiungi: diversa perche' e' lo sfoglio; l'altra e' la carta che lo contiene e riceve la cartella scelta
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniGenerale.tsx Tema: diversa perche' e' la sezione con le tre carte; l'altra e' la sola carta del tema
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/PrimoAvvioCornice.tsx Fondo: diversa perche' e' una sezione delle Impostazioni; l'altra e' la pagina del primo avvio senza telaio
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniLuna.tsx Luna: diversa perche' tiene nome, lingua e tema; l'altra la regola della Luna
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniServizi.tsx Servizi: diversa perche' tiene nome, lingua e tema; l'altra le chiavi dei servizi
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniGenerale.tsx Lingua: diversa perche' e' la sezione; l'altra e' la sola carta della lingua
+frontend/src/ImpostazioniGenerale.tsx Nome -> frontend/src/ImpostazioniGenerale.tsx Lingua: diversa perche' e' un campo di testo salvato con Salva; l'altra una scelta salvata subito
+frontend/src/ImpostazioniGenerale.tsx Nome -> frontend/src/ImpostazioniGenerale.tsx Tema: diversa perche' e' un campo di testo; l'altra sceglie modo e accento
+frontend/src/ImpostazioniGenerale.tsx Nome -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' salva il nome; l'altra e' la sezione Meteo
+frontend/src/ImpostazioniGenerale.tsx Nome -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' un solo campo di testo; l'altra una riga numerica per soglia con partenza e fonte
+frontend/src/ImpostazioniGenerale.tsx Nome -> frontend/src/ImpostazioniSitiSito.tsx Nome: diversa perche' il nome dell'utente va nelle preferenze; l'altra rinomina un sito e dice il 409 del nome preso
+frontend/src/ImpostazioniGenerale.tsx Lingua -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' e' una scelta salvata subito; l'altra un campo con Salva
+frontend/src/ImpostazioniGenerale.tsx Lingua -> frontend/src/i18n/index.ts linguaDa: diversa perche' e' la carta; l'altra decide quale lingua vale da un valore salvato
+frontend/src/ImpostazioniGenerale.tsx Lingua -> frontend/src/i18n/lingue.ts Lingua: diversa perche' e' la carta; l'altra e' il tipo del codice di una lingua
+frontend/src/ImpostazioniGenerale.tsx Lingua -> frontend/src/ImpostazioniGenerale.tsx Tema: diversa perche' sceglie la lingua; l'altra modo e accento col componente SceltaTema
+frontend/src/ImpostazioniGenerale.tsx Lingua -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' la carta della lingua; l'altra la sezione Meteo
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/componenti/SceltaTema.tsx SceltaTema: diversa perche' e' la carta che salva; l'altra e' il componente della scelta che la carta contiene
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' sceglie il tema; l'altra salva il nome
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniGenerale.tsx Lingua: diversa perche' sceglie modo e accento; l'altra la lingua
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' la carta del tema; l'altra la sezione Meteo
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniPlanner.tsx CartaRighe: diversa perche' contiene SceltaTema; l'altra e' la carta a righe etichetta, controllo, fonte del Planner
+frontend/src/ImpostazioniLuna.tsx Luna -> frontend/src/ImpostazioniPlanner.tsx Planner: diversa perche' tiene la regola della Luna di tutta l'app; l'altra le soglie del Planner
+frontend/src/ImpostazioniLuna.tsx Luna -> frontend/src/ImpostazioniServizi.tsx Servizi: diversa perche' tiene la regola della Luna; l'altra le chiavi dei servizi
+frontend/src/ImpostazioniLuna.tsx Luna -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' e' la sezione con gli stati; l'altra e' la carta che mostra
+frontend/src/ImpostazioniLuna.tsx Luna -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' tiene la regola della Luna; l'altra nome, lingua e tema
+frontend/src/ImpostazioniLuna.tsx Luna -> backend/astrolog/levels.py MoonRule: diversa perche' e' la sezione dello schermo; l'altra e' la regola nel backend che la sezione scrive
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' scrive le soglie della Luna; l'altra mostra i numeri in testa a una notte
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' la carta della Luna; l'altra la sezione Meteo
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' ha le percentuali della banda larga e l'altezza della Luna; l'altra le soglie del Planner con Rimetti
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' scrive impostazioni; l'altra elenca le notti di un oggetto
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' scrive la regola; l'altra mostra la Luna di stanotte sulla Dashboard
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la sezione Meteo delle Impostazioni; l'altra i numeri in testa a una notte
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' una sezione delle Impostazioni; l'altra le notti di un oggetto
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' sceglie dove si apre il Meteo e la fonte; l'altra la regola della Luna
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' e' una sezione delle Impostazioni; l'altra una carta della pagina Meteo
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' e' una sezione delle Impostazioni; l'altra la Luna della Dashboard
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' e' un numero intero del dithering con intervallo; l'altra il nome dell'utente
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniNina.tsx TabellaCamere: diversa perche' e' l'impostazione del dithering; l'altra le partenze per camera
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' scrive il dithering; l'altra la regola della Luna
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' ha un campo solo con la sua nota; l'altra una riga per soglia con fonte e Rimetti
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' una carta di N.I.N.A.; l'altra la sezione Meteo
+frontend/src/ImpostazioniNina.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' titolo e riga sotto di una carta; l'altra sono numeri in testa a una notte
+frontend/src/ImpostazioniNina.tsx Testa -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' e' la testa di una carta; l'altra una riga etichetta, valore e fonte
+frontend/src/ImpostazioniNina.tsx Testa -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' e' la testa di una carta; l'altra le parole dentro un anello
+frontend/src/ImpostazioniNina.tsx Testa -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' la testa di una carta; l'altra la carta intera della notte protagonista
+frontend/src/ImpostazioniNina.tsx Testa -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' e' la testa di una carta; l'altra la carta della Luna
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/ImpostazioniNina.tsx Camere: diversa perche' disegna la carta e i suoi stati; l'altra e' il tipo della risposta che legge
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/ImpostazioniNina.tsx TabellaCamere: diversa perche' tiene caricamento, errore e vuoto; l'altra le righe quando ci sono camere
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/ImpostazioniNina.tsx Camera: diversa perche' e' la carta; l'altra il tipo di una camera
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/ImpostazioniNina.tsx Nina: diversa perche' e' una carta; l'altra la sezione che la mette sotto il dithering
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/Impostazioni.tsx Nina: diversa perche' e' una carta; l'altra il caricamento pigro della sezione
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniNina.tsx CartaCamere: diversa perche' sono le righe e la scrittura; l'altra la carta con gli stati
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniNina.tsx Camere: diversa perche' disegna; l'altra e' il tipo della risposta
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniNina.tsx Camera: diversa perche' disegna; l'altra e' il tipo di una camera
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' sono le camere di N.I.N.A.; l'altra la sezione Meteo
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniNina.tsx CartaSequenze: diversa perche' sono le partenze per camera; l'altra il dithering
+frontend/src/ImpostazioniNina.tsx Campo -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' e' un controllo; l'altra scrive un numero come lo scrive un campo
+frontend/src/ImpostazioniNina.tsx Campo -> frontend/src/ModuloDelPezzo.tsx valore: diversa perche' e' un controllo; l'altra legge il valore di un campo del Modulo
+frontend/src/ImpostazioniNina.tsx Campo -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' e' gain o offset di una banda; l'altra campo e scala di un setup
+frontend/src/ImpostazioniNina.tsx Campo -> frontend/src/componenti/CampoIntero.tsx CampoIntero: diversa perche' fissa solo le classi del campo stretto; l'altra e' il campo intero che questa usa
+frontend/src/ImpostazioniNina.tsx Campo -> frontend/src/PlannerInquadraSetup.tsx Campo: diversa perche' e' gain o offset; l'altra campo e scala condivisi del setup
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniPlanner.tsx Dati: diversa perche' e' la sezione; l'altra il tipo di cio' che ogni carta riceve
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniLuna.tsx Luna: diversa perche' tiene le soglie del Planner; l'altra la regola della Luna
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniPlanner.tsx CartaNotte: diversa perche' e' la sezione; l'altra una sua carta
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' tiene le soglie; l'altra nome, lingua e tema
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniServizi.tsx Servizi: diversa perche' tiene le soglie; l'altra le chiavi dei servizi
+frontend/src/ImpostazioniPlanner.tsx Testa -> frontend/src/ImpostazioniPlanner.tsx CartaRighe: diversa perche' e' la testa; l'altra la carta che la usa
+frontend/src/ImpostazioniPlanner.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' titolo e sottotitolo accanto; l'altra numeri in testa a una notte
+frontend/src/ImpostazioniPlanner.tsx Testa -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' la testa di una carta; l'altra le notti di un oggetto
+frontend/src/ImpostazioniPlanner.tsx Testa -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' e' la testa di una carta; l'altra la carta del campionamento
+frontend/src/ImpostazioniPlanner.tsx Testa -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' la testa di una carta; l'altra la notte protagonista
+frontend/src/ImpostazioniPlanner.tsx Errore -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' e' il solo errore di un campo; l'altra la carta che lo usa
+frontend/src/ImpostazioniPlanner.tsx Errore -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' l'errore di un campo; l'altra la sezione Meteo
+frontend/src/ImpostazioniPlanner.tsx Errore -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' e' una riga d'errore sotto un campo; l'altra le righe d'avviso e il rifiuto del Modulo
+frontend/src/ImpostazioniPlanner.tsx Errore -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' e' un errore; l'altra le parole di un anello
+frontend/src/ImpostazioniPlanner.tsx Errore -> frontend/src/ImpostazioniPlanner.tsx Testa: diversa perche' e' un errore; l'altra la testa di una carta
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniPlanner.tsx CartaLuna: diversa perche' ha un campo per soglia e Rimetti; l'altra due campi per banda, gradi e giorni
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' sono le soglie del Planner; l'altra la regola della Luna a banda larga
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' una carta del Planner; l'altra la sezione Meteo
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' scrive soglie; l'altra mostra numeri di una notte
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' scrive soglie; l'altra elenca notti
+frontend/src/ImpostazioniPlanner.tsx CartaRighe -> frontend/src/ImpostazioniPlanner.tsx Testa: diversa perche' e' la carta intera con la nota; l'altra solo la sua testa
+frontend/src/ImpostazioniPlanner.tsx CartaRighe -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' e' la carta; l'altra una sua riga
+frontend/src/ImpostazioniPlanner.tsx CartaRighe -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' la cornice delle carte a righe del Planner; l'altra le notti di un oggetto
+frontend/src/ImpostazioniPlanner.tsx CartaRighe -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una cornice di carta; l'altra numeri in testa
+frontend/src/ImpostazioniPlanner.tsx CartaRighe -> frontend/src/ArchivioRighe.tsx ElencoArchivio: diversa perche' e' una carta di impostazioni; l'altra l'elenco dell'Archivio
+frontend/src/ImpostazioniPlanner.tsx Riga -> frontend/src/ImpostazioniScansioni.tsx Riga: diversa perche' ha tre colonne etichetta, controllo, fonte della tavola plCarte; l'altra etichetta e valore di una scansione, in riga o in colonna
+frontend/src/ImpostazioniPlanner.tsx Riga -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' e' una riga a tre colonne; l'altra un gruppo di un passo del primo avvio col nome in grassetto
+frontend/src/ImpostazioniPlanner.tsx Riga -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' ha anche la fonte a destra; l'altra solo etichetta e contenuto nella griglia di ASTAP
+frontend/src/ImpostazioniPlanner.tsx Riga -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una riga di impostazione; l'altra numeri in testa
+frontend/src/ImpostazioniPlanner.tsx Riga -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' porta un controllo; l'altra un valore in grassetto con la provenienza sotto
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' ha gradi e giorni per banda; l'altra una soglia per riga
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' e' la distanza dalla Luna per banda del filtro; l'altra la luce della Luna a banda larga di tutta l'app
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> backend/astrolog/db/config.py moon_avoidance: diversa perche' e' la carta; l'altra legge i due numeri nel backend
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> frontend/src/api/planner.ts MoonChoice: diversa perche' e' la carta; l'altra il tipo della banda scelta per un oggetto
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' una carta del Planner; l'altra la sezione Meteo
+frontend/src/ImpostazioniPlanner.tsx CartaNotte -> frontend/src/ImpostazioniPlanner.tsx Planner: diversa perche' e' la carta del crepuscolo; l'altra la sezione
+frontend/src/ImpostazioniPlanner.tsx CartaNotte -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' sceglie il crepuscolo; l'altra la sezione Meteo
+frontend/src/ImpostazioniPlanner.tsx CartaNotte -> frontend/src/ImpostazioniPlanner.tsx CartaLuna: diversa perche' sceglie il crepuscolo con pillole; l'altra campi della Luna
+frontend/src/ImpostazioniPlanner.tsx CartaNotte -> frontend/src/ImpostazioniPlanner.tsx CartaRighe: diversa perche' e' una carta; l'altra la cornice che la contiene
+frontend/src/ImpostazioniPlanner.tsx CartaNotte -> frontend/src/Impostazioni.tsx Planner: diversa perche' e' una carta; l'altra il caricamento pigro della sezione
+frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore -> frontend/src/ImpostazioniRiconoscitore.tsx esitoDelPercorso: diversa perche' e' la sezione; l'altra calcola l'esito sotto il percorso
+frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore -> frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP: diversa perche' e' la sezione con gli stati; l'altra la carta
+frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore -> frontend/src/WizardSolver.tsx WizardSolver: diversa perche' e' la sezione sempre aperta; l'altra il passo del primo avvio solo quando ASTAP manca
+frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore -> frontend/src/ImpostazioniRiconoscitore.tsx Solver: diversa perche' e' la sezione; l'altra il tipo della risposta di dove sta ASTAP
+frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore -> frontend/src/riconoscitore.tsx useSolver: diversa perche' disegna; l'altra e' la query che legge
+frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP -> frontend/src/WizardSolver.tsx WizardSolver: diversa perche' e' la carta delle Impostazioni coi cataloghi; l'altra il passo del primo avvio
+frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP -> frontend/src/ImpostazioniRiconoscitore.tsx esitoDelPercorso: diversa perche' disegna; l'altra prepara l'esito che la carta mostra
+frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP -> frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi: diversa perche' e' la carta intera; l'altra le righe dei cataloghi
+frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP -> frontend/src/riconoscitore.tsx useSolver: diversa perche' disegna; l'altra e' la query
+frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP -> frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore: diversa perche' e' la carta; l'altra la sezione con gli stati
+frontend/src/ImpostazioniRiconoscitore.tsx Voce -> frontend/src/ImpostazioniScansioni.tsx Riga: diversa perche' vive nella griglia a due colonne di ASTAP; l'altra e' la riga al-imp-riga di una scansione
+frontend/src/ImpostazioniRiconoscitore.tsx Voce -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' ha due colonne; l'altra tre, con la fonte
+frontend/src/ImpostazioniRiconoscitore.tsx Voce -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' e' una riga etichettata; l'altra la colonna di carte del telefono
+frontend/src/ImpostazioniRiconoscitore.tsx Voce -> frontend/src/Planner.tsx AlCentro: diversa perche' e' una riga etichettata; l'altra un messaggio al centro del cielo
+frontend/src/ImpostazioniRiconoscitore.tsx Voce -> frontend/src/componenti/Modulo.tsx BloccoSenzaTitolo: diversa perche' e' una riga di ASTAP; l'altra un blocco del Modulo
+frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi -> frontend/src/ImpostazioniRiconoscitore.tsx CartaASTAP: diversa perche' sono le sole righe dei cataloghi; l'altra la carta
+frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' elenca cataloghi con la pillola; l'altra numeri di una notte
+frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' elenca cataloghi; l'altra notti
+frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi -> frontend/src/ImpostazioniLuna.tsx CartaLuna: diversa perche' elenca cataloghi; l'altra la regola della Luna
+frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' elenca cataloghi; l'altra la notte protagonista
+frontend/src/ImpostazioniScansione.tsx CartaScansione -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' e' la carta delle Impostazioni con l'ultima scansione; l'altra il riquadro nel menu dell'ingranaggio
+frontend/src/ImpostazioniScansione.tsx CartaScansione -> frontend/src/Scansiona.tsx detto: diversa perche' disegna; l'altra prepara le parole del riquadro in ogni stato
+frontend/src/ImpostazioniScansione.tsx CartaScansione -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' la carta della scansione; l'altra la sezione Meteo
+frontend/src/ImpostazioniScansione.tsx CartaScansione -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' e' una carta; l'altra il componente degli avvisi
+frontend/src/ImpostazioniScansione.tsx CartaScansione -> frontend/src/ImpostazioniScansioni.tsx Gesti: diversa perche' e' l'ultima scansione con Scansiona; l'altra i gesti di una scansione passata
+frontend/src/ImpostazioniScansioni.tsx Sezione -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' e' la cornice al-imp-sezione delle sezioni a servizi; l'altra la colonna del telefono della Dashboard
+frontend/src/ImpostazioniScansioni.tsx Sezione -> frontend/src/PlannerInquadraTelefono.tsx Sezione: diversa perche' e' la cornice delle Impostazioni; l'altra una linguetta del foglio del piano
+frontend/src/ImpostazioniScansioni.tsx Sezione -> frontend/src/Planner.tsx AlCentro: diversa perche' e' una cornice; l'altra un messaggio al centro
+frontend/src/ImpostazioniScansioni.tsx Sezione -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' e' la cornice di una sezione; l'altra una riga
+frontend/src/ImpostazioniScansioni.tsx Sezione -> frontend/src/ImpostazioniNina.tsx Nina: diversa perche' e' la cornice; l'altra una sezione che la usa
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> backend/astrolog/api/models.py ScanList: diversa perche' disegna; l'altra e' la risposta che legge
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx CartaScansione: diversa perche' e' la sezione con gli stati; l'altra una carta
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx NonLeggibili: diversa perche' e' la sezione; l'altra la riga dei file non letti
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx esitoDetto: diversa perche' disegna; l'altra scrive l'esito in parole
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> backend/astrolog/api/scan_history.py scans: diversa perche' disegna; l'altra e' la rotta che risponde
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/ImpostazioniScansioni.tsx esitoDetto: diversa perche' e' la carta; l'altra le parole dell'esito che usa
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' racconta una scansione; l'altra notti
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' racconta una scansione; l'altra numeri di una notte
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' racconta una scansione; l'altra una notte
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' racconta una scansione; l'altra la sezione Meteo
+frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' e' la riga al-imp-riga coi valori anche in colonna; l'altra la riga nella griglia di ASTAP
+frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' ha etichetta e valore; l'altra anche il controllo e la fonte
+frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' il valore e' libero, in riga o in colonna; l'altra valore in grassetto con la provenienza
+frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' e' una riga; l'altra una colonna di carte
+frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' e' una riga di una carta; l'altra un gruppo di un passo del primo avvio
+frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' disegna e chiede il resto; l'altra raccoglie i file nel backend
+frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> backend/astrolog/pipeline/scan_history.py _Receipt.unread_lost: diversa perche' disegna; l'altra conta i file che solo l'ultima scansione tiene
+frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> frontend/src/ImpostazioniScansioni.tsx CartaScansione: diversa perche' e' una riga; l'altra la carta che la contiene
+frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> frontend/src/ImpostazioniScansioni.tsx Scansioni: diversa perche' e' una riga; l'altra la sezione
+frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> backend/astrolog/pipeline/scan_history.py _gesture: diversa perche' disegna; l'altra somma un gesto nel backend
+frontend/src/ImpostazioniScansioni.tsx Gesti -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' sono i gesti della carta di una scansione; l'altra il riquadro del menu
+frontend/src/ImpostazioniScansioni.tsx Gesti -> frontend/src/PrimoAvvioCornice.tsx AvvisoDiAvvio: diversa perche' sono gesti; l'altra un avviso del primo avvio
+frontend/src/ImpostazioniScansioni.tsx Gesti -> frontend/src/Scansiona.tsx Azione: diversa perche' disegna i bottoni; l'altra e' il tipo del verbo deciso dall'API
+frontend/src/ImpostazioniScansioni.tsx Gesti -> frontend/src/ImpostazioniScansione.tsx CartaScansione: diversa perche' riguarda una scansione passata o in corso nell'elenco; l'altra la carta dell'ultima con Scansiona
+frontend/src/ImpostazioniScansioni.tsx Gesti -> frontend/src/Scansiona.tsx VoceScansiona: diversa perche' sono gesti di una carta; l'altra la voce del menu a riposo
+frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame -> frontend/src/ImpostazioniSelezione.tsx usePartenze: diversa perche' e' la sezione; l'altra la query che legge
+frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame -> frontend/src/Selezione.tsx Selezione: diversa perche' scrive le partenze per setup e filtro; l'altra e' la pagina che seleziona i frame
+frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame -> frontend/src/ImpostazioniSiti.tsx Siti: diversa perche' tiene le partenze della selezione; l'altra i siti
+frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame -> frontend/src/ImpostazioniRiconoscitore.tsx Riconoscitore: diversa perche' tiene le partenze della selezione; l'altra ASTAP
+frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame -> frontend/src/ImpostazioniCartelle.tsx Cartelle: diversa perche' tiene le partenze della selezione; l'altra le cartelle
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/ImpostazioniSelezione.tsx Partenze: diversa perche' e' la carta di un setup e filtro; l'altra sceglie quale aprire
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/ImpostazioniSelezione.tsx useRighe: diversa perche' disegna; l'altra e' la query delle righe
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' disegna; l'altra e' il tipo di un setup
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/SelezioneSoglie.tsx Soglie: diversa perche' scrive le partenze salvate; l'altra le soglie di un gruppo che si applicano ai frame scelti
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' scrive regole; l'altra mostra i numeri misurati di un setup
+frontend/src/ImpostazioniSelezione.tsx RigaPartenza -> frontend/src/SelezioneSoglie.tsx RigaSoglia: diversa perche' mostra partenza e fonte e salva la regola; l'altra conta i frame che scarta nella selezione
+frontend/src/ImpostazioniSelezione.tsx RigaPartenza -> frontend/src/SelezioneSoglie.tsx Confronto: diversa perche' e' la riga intera; l'altra la sola tendina del confronto
+frontend/src/ImpostazioniSelezione.tsx RigaPartenza -> frontend/src/SelezioneSoglie.tsx riga: diversa perche' disegna; l'altra costruisce la regola da mandare
+frontend/src/ImpostazioniSelezione.tsx RigaPartenza -> backend/astrolog/selection/rules.py Rule: diversa perche' disegna; l'altra e' la regola nel backend
+frontend/src/ImpostazioniSelezione.tsx RigaPartenza -> frontend/src/componenti/CampoIntero.tsx CampoIntero: diversa perche' e' la riga con interruttore, confronto e tipo; l'altra un campo intero
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx Formula: diversa perche' salva la formula di partenza di un setup e filtro; l'altra la formula della selezione in corso col menu d'inserimento e i frame scartati
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx ErroreFormula: diversa perche' e' il campo; l'altra il solo errore della selezione
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx RigaSoglia: diversa perche' e' la formula; l'altra una soglia
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/ImpostazioniSelezione.tsx Scheda: diversa perche' e' il campo della formula; l'altra la carta che lo contiene
+frontend/src/ImpostazioniSelezione.tsx Formula -> backend/astrolog/api/models_selection.py ExpressionCheckOut: diversa perche' disegna; l'altra e' la risposta del controllo
+frontend/src/ImpostazioniServizi.tsx Servizi -> frontend/src/ImpostazioniLuna.tsx Luna: diversa perche' tiene le chiavi; l'altra la Luna
+frontend/src/ImpostazioniServizi.tsx Servizi -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' tiene le chiavi; l'altra nome, lingua e tema
+frontend/src/ImpostazioniServizi.tsx Servizi -> frontend/src/ImpostazioniPlanner.tsx Planner: diversa perche' tiene le chiavi; l'altra le soglie
+frontend/src/ImpostazioniServizi.tsx Servizi -> frontend/src/preferenze.ts usePreferenze: diversa perche' disegna; l'altra e' la query che legge le fini delle chiavi
+frontend/src/ImpostazioniServizi.tsx Servizi -> frontend/src/ImpostazioniNina.tsx CartaSequenze: diversa perche' e' la sezione delle chiavi; l'altra la carta del dithering
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' verifica e salva una chiave; l'altra la sezione Meteo
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' e' una chiave; l'altra la Luna
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' e' una carta; l'altra il componente degli avvisi
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' e' una chiave; l'altra la modifica di un progetto
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' una chiave; l'altra una notte
+frontend/src/ImpostazioniSiti.tsx PilloleSiti -> frontend/src/ImpostazioniSiti.tsx Siti: diversa perche' sono le pillole nella testa del guscio; l'altra le carte del sito scelto
+frontend/src/ImpostazioniSiti.tsx PilloleSiti -> frontend/src/ImpostazioniSiti.tsx useSitoScelto: diversa perche' disegna; l'altra legge il sito scelto dall'indirizzo
+frontend/src/ImpostazioniSiti.tsx PilloleSiti -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' sceglie il sito; l'altra mostra quello scelto
+frontend/src/ImpostazioniSiti.tsx PilloleSiti -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' sceglie fra i siti; l'altra ne crea uno
+frontend/src/ImpostazioniSiti.tsx PilloleSiti -> frontend/src/ImpostazioniSitiNuovo.tsx PerNome: diversa perche' sceglie fra i siti salvati; l'altra cerca un luogo per nome
+frontend/src/ImpostazioniSiti.tsx Siti -> frontend/src/ImpostazioniSiti.tsx PilloleSiti: diversa perche' sono le carte; l'altra le pillole della testa
+frontend/src/ImpostazioniSiti.tsx Siti -> frontend/src/ImpostazioniSiti.tsx useSitoScelto: diversa perche' disegna; l'altra legge il sito dall'indirizzo
+frontend/src/ImpostazioniSiti.tsx Siti -> frontend/src/Selezione.tsx Selezione: diversa perche' e' la sezione dei siti; l'altra la pagina della selezione
+frontend/src/ImpostazioniSiti.tsx Siti -> frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame: diversa perche' e' la sezione dei siti; l'altra le partenze della selezione
+frontend/src/ImpostazioniSiti.tsx Siti -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' e' la sezione con gli stati; l'altra una delle sue carte
+frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito -> frontend/src/ImpostazioniSitiCielo.tsx Via: diversa perche' e' la carta; l'altra cio' che una via mostra sotto le pillole
+frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' e' la carta; l'altra la proposta delle misure in testa
+frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' e' il cielo del sito; l'altra nome, coordinate e orizzonte
+frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito -> frontend/src/ImpostazioniSitiCielo.tsx CampoSqm: diversa perche' e' la carta; l'altra il campo dello SQM a mano
+frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' disegna; l'altra scrive il cielo salvato e la sua fonte
+frontend/src/ImpostazioniSitiCielo.tsx Via -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' e' una via sola; l'altra la carta che le mette in pillole
+frontend/src/ImpostazioniSitiCielo.tsx Via -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' e' una via scelta; l'altra la proposta delle misure con Usa e Lascia
+frontend/src/ImpostazioniSitiCielo.tsx Via -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' disegna i controlli; l'altra il testo del cielo di ora
+frontend/src/ImpostazioniSitiCielo.tsx Via -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' e' una via del cielo; l'altra la carta del sito
+frontend/src/ImpostazioniSitiCielo.tsx Via -> frontend/src/ImpostazioniSitiCielo.tsx CampoSqm: diversa perche' sceglie fra classi, SQM, mappa e misure; l'altra il solo campo dello SQM che la via usa
+frontend/src/ImpostazioniSitiCielo.tsx CampoSqm -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' e' un campo; l'altra il testo del cielo salvato
+frontend/src/ImpostazioniSitiCielo.tsx CampoSqm -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' scrive a mano; l'altra propone dalle misure
+frontend/src/ImpostazioniSitiCielo.tsx CampoSqm -> frontend/src/MisureSezioni.tsx tesseraDelCielo: diversa perche' scrive lo SQM del sito; l'altra mostra lo SQM misurato di un frame
+frontend/src/ImpostazioniSitiCielo.tsx CampoSqm -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' e' un campo; l'altra la carta
+frontend/src/ImpostazioniSitiCielo.tsx CampoSqm -> frontend/src/ImpostazioniSitiCielo.tsx sqm: diversa perche' e' il campo; l'altra scrive un valore di SQM come testo
+frontend/src/ImpostazioniSitiCielo.tsx Proposta -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' e' la proposta con Usa e Lascia; l'altra il cielo salvato
+frontend/src/ImpostazioniSitiCielo.tsx Proposta -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' propone un cielo; l'altra la carta del sito
+frontend/src/ImpostazioniSitiCielo.tsx Proposta -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' e' la proposta; l'altra la carta che la mette in testa
+frontend/src/ImpostazioniSitiCielo.tsx Proposta -> frontend/src/ImpostazioniSitiCielo.tsx Via: diversa perche' propone dalle misure; l'altra mostra la via scelta
+frontend/src/ImpostazioniSitiCielo.tsx Proposta -> frontend/src/ImpostazioniSitiCielo.tsx CampoSqm: diversa perche' propone; l'altra scrive lo SQM a mano
+frontend/src/ImpostazioniSitiCielo.tsx Mesi -> frontend/src/Dashboard.tsx AnnoVuoto: diversa perche' segna i mesi misurati del cielo di un sito; l'altra l'anno vuoto della Dashboard
+frontend/src/ImpostazioniSitiCielo.tsx Mesi -> frontend/src/componenti/Mesi.tsx Mesi: diversa perche' segna fatto o no per mese; l'altra un grafico a barre dei mesi con valori
+frontend/src/ImpostazioniSitiCielo.tsx Mesi -> frontend/src/ProgettiDati.ts mesiBuoni: diversa perche' disegna; l'altra calcola i mesi buoni di un progetto
+frontend/src/ImpostazioniSitiCielo.tsx Mesi -> frontend/src/ProgettiDati.ts sottoDelCalendario: diversa perche' disegna i mesi; l'altra scrive la riga del calendario
+frontend/src/ImpostazioniSitiCielo.tsx Mesi -> backend/astrolog/pipeline/site_sky.py SkyLevel: diversa perche' disegna; l'altra e' il cielo misurato coi suoi segni mensili, che legge
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiSito.tsx Nome: diversa perche' crea un sito; l'altra rinomina uno esistente
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' crea un sito; l'altra mostra uno esistente
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte: diversa perche' crea un sito; l'altra importa l'orizzonte di uno esistente
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiNuovo.tsx PerNome: diversa perche' e' la carta intera; l'altra la sola ricerca per nome
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' crea un sito; l'altra il cielo di uno esistente
+frontend/src/ImpostazioniSitiNuovo.tsx PerNome -> frontend/src/WizardSite.tsx CercaPerNome: diversa perche' mostra i trovati nel pannello delle Impostazioni; l'altra quelli del passo del primo avvio
+frontend/src/ImpostazioniSitiNuovo.tsx PerNome -> frontend/src/sito.tsx useCercaPosto: diversa perche' disegna; l'altra e' il gancio della ricerca che le due pagine usano
+frontend/src/ImpostazioniSitiNuovo.tsx PerNome -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' e' la ricerca; l'altra la carta che la contiene
+frontend/src/ImpostazioniSitiNuovo.tsx PerNome -> frontend/src/ricercaVoci.ts Trovati: diversa perche' cerca luoghi; l'altra e' la risposta della ricerca generale di Cerca
+frontend/src/ImpostazioniSitiNuovo.tsx PerNome -> frontend/src/ImpostazioniSiti.tsx PilloleSiti: diversa perche' cerca luoghi nuovi; l'altra sceglie fra i siti salvati
+frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' e' la riga dell'orizzonte; l'altra la carta che la contiene
+frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' importa un file d'orizzonte; l'altra crea un sito
+frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte -> frontend/src/ImpostazioniSitiSito.tsx Nome: diversa perche' importa un file; l'altra rinomina
+frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' e' l'orizzonte; l'altra il cielo
+frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' l'orizzonte di un sito; l'altra una notte
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte: diversa perche' disegna l'orizzonte a 360 gradi; l'altra importa e toglie il file
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' un disegno; l'altra numeri in testa
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' disegna l'orizzonte del sito; l'altra lo schema dell'inquadratura
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' disegna; l'altra crea un sito
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' disegna l'orizzonte; l'altra le notti di un oggetto
+frontend/src/ImpostazioniSitiSito.tsx scarto -> frontend/src/AnnoTelefono.tsx scarto: diversa perche' scrive lo scarto da UTC in ore e minuti; l'altra una differenza di ore con segno fra due anni
+frontend/src/ImpostazioniSitiSito.tsx scarto -> frontend/src/i18n/index.ts cieloOre: diversa perche' scrive un fuso; l'altra un punto del cielo in ore
+frontend/src/ImpostazioniSitiSito.tsx scarto -> frontend/src/i18n/index.ts oreEMinuti: diversa perche' scrive UTC col segno e i due punti; l'altra le ore di una notte
+frontend/src/ImpostazioniSitiSito.tsx scarto -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' e' un fuso; l'altra una differenza di backfocus in mm
+frontend/src/ImpostazioniSitiSito.tsx scarto -> frontend/src/i18n/index.ts durata: diversa perche' e' un fuso; l'altra quanto e' durata una cosa
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una riga del sito; l'altra numeri in testa
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/ImpostazioniScansioni.tsx Riga: diversa perche' ha la provenienza sotto il valore in grassetto; l'altra il valore libero di una scansione
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' mostra un valore; l'altra porta un controllo e la fonte a destra
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' e' una riga; l'altra una carta del Meteo
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/ImpostazioniNina.tsx Testa: diversa perche' e' una riga etichettata; l'altra la testa di una carta
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' e' la carta del sito; l'altra la proposta del cielo
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' nome, numeri e orizzonte; l'altra il cielo
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiSito.tsx Nome: diversa perche' e' la carta; l'altra la testa col nome e Rinomina
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte: diversa perche' e' la carta; l'altra la riga dell'orizzonte che contiene
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiSito.tsx righe: diversa perche' disegna; l'altra prepara le righe con la loro fonte
+frontend/src/ImpostazioniSitiSito.tsx Nome -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' e' la testa col nome e Rinomina; l'altra la carta
+frontend/src/ImpostazioniSitiSito.tsx Nome -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' rinomina; l'altra crea
+frontend/src/ImpostazioniSitiSito.tsx Nome -> frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte: diversa perche' rinomina; l'altra importa l'orizzonte
+frontend/src/ImpostazioniSitiSito.tsx Nome -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' rinomina; l'altra il cielo
+frontend/src/ImpostazioniSitiSito.tsx Nome -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' rinomina; l'altra propone un cielo
+frontend/src/ImpostazioniNina.tsx CartaSequenze -> frontend/src/ImpostazioniServizi.tsx Servizi: diversa perche' scrive il dithering; l'altra e' la sezione delle chiavi e delle orbite
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' scrive le partenze per camera e banda; l'altra le cambia per un progetto nel Planner
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' e' la ricevuta di una scansione; l'altra un passo di Per cominciare
+frontend/src/ImpostazioniServizi.tsx quando -> frontend/src/i18n/index.ts giornoBreve: diversa perche' unisce giorno con l'anno e ora di un istante; l'altra solo giorno e mese per esteso
+frontend/src/ImpostazioniServizi.tsx quando -> frontend/src/i18n/index.ts giorno: diversa perche' unisce giorno e ora dell'istante; l'altra ne da' il giorno solo, e qui si chiama
+frontend/src/ImpostazioniServizi.tsx quando -> frontend/src/DashboardNotte.tsx quandoDellEvento: diversa perche' e' un istante del backend nel fuso di chi guarda; l'altra un evento della Luna nel fuso del sito, con domani
+frontend/src/ImpostazioniServizi.tsx quando -> frontend/src/i18n/index.ts orario: diversa perche' unisce giorno e ora dell'istante; l'altra ne da' l'ora sola, e qui si chiama
+frontend/src/ImpostazioniServizi.tsx quando -> frontend/src/i18n/index.ts oraDelSito: diversa perche' l'istante e' in UTC e va nel fuso di chi guarda; l'altra taglia l'ora del sito dalla stringa
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> frontend/src/ImpostazioniServizi.tsx Orbite: diversa perche' disegna la carta; l'altra e' il tipo della risposta
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> frontend/src/ImpostazioniServizi.tsx OrbiteAccese: diversa perche' e' la carta con l'interruttore; l'altra cio' che si vede da acceso
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> frontend/src/ImpostazioniServizi.tsx UltimoScaricamento: diversa perche' e' la carta intera; l'altra la riga dell'ultimo scaricamento
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> frontend/src/ImpostazioniServizi.tsx dopoLaPillola: diversa perche' disegna; l'altra scrive il testo dopo la pillola
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> backend/astrolog/api/orbits.py read_orbits: diversa perche' disegna la carta; l'altra e' la rotta che la carta legge
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> backend/astrolog/api/orbits.py refresh_orbits: diversa perche' disegna la carta; l'altra e' la rotta di Scarica ora
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> backend/astrolog/spine/identify_store.py minor_orbits: diversa perche' mostra lo stato dello scaricamento; l'altra legge le orbite per riconoscere i corpi
+frontend/src/ImpostazioniServizi.tsx Orbite -> frontend/src/ImpostazioniServizi.tsx CartaOrbite: diversa perche' e' il tipo della risposta; l'altra la carta
+frontend/src/ImpostazioniServizi.tsx Orbite -> frontend/src/ImpostazioniServizi.tsx OrbiteAccese: diversa perche' e' il tipo della risposta; l'altra cio' che si vede da acceso
+frontend/src/ImpostazioniServizi.tsx Orbite -> frontend/src/ImpostazioniServizi.tsx UltimoScaricamento: diversa perche' e' il tipo della risposta; l'altra la riga dell'ultimo scaricamento
+frontend/src/ImpostazioniServizi.tsx Orbite -> backend/astrolog/api/orbits.py read_orbits: diversa perche' e' il tipo generato dall'OpenAPI; l'altra la rotta che lo risponde
+frontend/src/ImpostazioniServizi.tsx Orbite -> backend/astrolog/api/orbits.py refresh_orbits: diversa perche' e' il tipo generato dall'OpenAPI; l'altra la rotta di Scarica ora
+frontend/src/ImpostazioniServizi.tsx Orbite -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' e' l'alias del tipo generato dall'OpenAPI; l'altra il modello Python
+frontend/src/ImpostazioniServizi.tsx Orbite -> backend/astrolog/api/orbits.py scheduler: diversa perche' e' il tipo della risposta; l'altra il giro che scarica
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> backend/astrolog/api/orbits.py _out: diversa perche' formatta il testo a schermo; l'altra compone la risposta
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/ImpostazioniServizi.tsx CartaOrbite: diversa perche' scrive il testo dopo la pillola; l'altra disegna la carta
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/ImpostazioniServizi.tsx OrbiteAccese: diversa perche' scrive il testo dopo la pillola; l'altra disegna lo stato acceso
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/ImpostazioniServizi.tsx UltimoScaricamento: diversa perche' scrive il testo; l'altra disegna la riga che lo mostra
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' formatta a schermo alcuni campi; l'altra e' il modello della risposta
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/ImpostazioniServizi.tsx Orbite: diversa perche' scrive il testo; l'altra e' il tipo che legge
+frontend/src/ImpostazioniServizi.tsx Orbite -> backend/astrolog/spine/identify_store.py minor_orbits: diversa perche' e' lo stato dello scaricamento; l'altra legge le orbite per riconoscere i corpi
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' scrive l'ultimo scaricamento delle orbite; l'altra un setup del Planner
+frontend/src/ImpostazioniServizi.tsx dopoLaPillola -> frontend/src/PlannerInquadra.tsx Popover: diversa perche' scrive l'ultimo scaricamento delle orbite; l'altra un riquadro del Planner
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la riga delle orbite; l'altra i numeri in testa al riepilogo
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' ha pillola e prossimo scaricamento; l'altra etichetta, controllo e predefinito
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' lo scaricamento delle orbite; l'altra le notti di un oggetto
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' e' lo scaricamento delle orbite; l'altra la notte protagonista
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' e' lo scaricamento delle orbite; l'altra il meteo delle prossime notti
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/ImpostazioniServizi.tsx CartaOrbite: diversa perche' e' la riga; l'altra la carta intera
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/ImpostazioniServizi.tsx OrbiteAccese: diversa perche' e' la riga; l'altra la riga piu' Scarica ora
+frontend/src/ImpostazioniServizi.tsx UltimoScaricamento -> frontend/src/ImpostazioniServizi.tsx Orbite: diversa perche' disegna; l'altra e' il tipo
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/ImpostazioniServizi.tsx CartaOrbite: diversa perche' e' cio' che si vede da acceso; l'altra la carta con l'interruttore
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/ImpostazioniServizi.tsx Orbite: diversa perche' disegna; l'altra e' il tipo
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/ImpostazioniServizi.tsx UltimoScaricamento: diversa perche' aggiunge Scarica ora; l'altra e' la riga che contiene
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/api/planner.ts useAggiungi: diversa perche' chiede lo scaricamento delle orbite; l'altra aggiunge un oggetto al Planner
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' chiede lo scaricamento delle orbite; l'altra legge la scheda di un progetto
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' sono le orbite accese; l'altra la sezione Meteo
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> backend/astrolog/api/orbits.py read_orbits: diversa perche' disegna; l'altra e' la rotta letta dalla carta
+frontend/src/ImpostazioniServizi.tsx OrbiteAccese -> backend/astrolog/api/orbits.py refresh_orbits: diversa perche' disegna; l'altra e' la rotta di Scarica ora
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> backend/astrolog/api/orbits.py _out: diversa perche' disegna; l'altra compone la risposta
+frontend/src/ImpostazioniServizi.tsx CartaOrbite -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' disegna; l'altra e' il modello della risposta
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga -> frontend/src/stili/app.css [data-formato="telefono"] .al-sel__centro-2: diversa perche' mette in colonna una riga dei criteri nelle Impostazioni; l'altra l'anello del progetto nella pagina Selezione
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga -> frontend/src/stili/app.css [data-formato="telefono"] .al-sel__griglia-1: diversa perche' e' la riga di un criterio nelle Impostazioni; l'altra le righe del resoconto nella pagina Selezione
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga -> frontend/src/stili/vecchio/consegna.css [data-formato="telefono"] .al-imp__sel-riga: diversa perche' vale sul foglio nuovo, dove la regola del foglio vecchio perde contro le tre colonne di v139; quella resta per il foglio vecchio fino al passo 48
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga -> frontend/src/stili/vecchio/consegna.css [data-formato="telefono"] .al-imp-riga: diversa perche' e' la riga di un criterio della Selezione; l'altra la riga generica delle sezioni di servizio, del foglio vecchio
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga -> frontend/src/stili/vecchio/consegna.css [data-formato="telefono"] .al-c-misure-frame__centro-4: diversa perche' e' la riga di un criterio nelle Impostazioni; l'altra una griglia delle Misure dei frame, del foglio vecchio
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__riga-10 b -> frontend/src/stili/app.css .al-tessera[role="status"] .al-colonna: diversa perche' manda a capo il percorso di una cartella sul telefono; l'altra i testi lunghi dentro un Avviso a tessera, su ogni formato
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__riga-10 b -> frontend/src/stili/app.css [data-formato="telefono"] .al-imp__sel-riga: diversa perche' manda a capo un percorso; l'altra mette in colonna una riga dei criteri
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__riga-10 b -> frontend/src/stili/vecchio/consegna.css [data-formato="telefono"] .al-imp__riga-10: diversa perche' spezza il percorso dentro la sua colonna sul foglio nuovo; quella manda a capo i bottoni della riga, sul foglio vecchio
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__riga-10 b -> frontend/src/stili/vecchio/consegna.css .al-imp__testo-14: diversa perche' e' il percorso della riga di una cartella sul telefono; l'altra un testo del foglio vecchio, su ogni formato
+frontend/src/stili/app.css [data-formato="telefono"] .al-imp__riga-10 b -> frontend/src/stili/vecchio/consegna.css .al-sel__testo-35: diversa perche' e' il percorso di una cartella nelle Impostazioni; l'altra un testo della pagina Selezione, del foglio vecchio
+frontend/src/ImpostazioniCartelle.tsx Sposta -> frontend/src/WizardFolders.tsx WizardFolders: diversa perche' sposta una cartella gia' registrata; l'altra e' il passo Cartelle del Primo avvio, che ne aggiunge
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniGenerale.tsx useScriviModo: diversa perche' e' la carta del tema; l'altra e' il gancio che scrive il modo, usato anche fuori dalla carta
+frontend/src/ImpostazioniGenerale.tsx Tema -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' e' una carta; l'altra e' la sezione che mette insieme Nome, Lingua e Tema
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' e' la sezione Meteo con la scelta della pagina; l'altra la carta delle soglie del Planner
+frontend/src/ImpostazioniPlanner.tsx CartaLuna -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' scrive le partenze della Luna per banda; l'altra le legge per un filtro di stanotte
+frontend/src/ImpostazioniScansioni.tsx Testa -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' e' la testa di una carta con titolo grande e gesti a destra; l'altra una riga etichetta, controllo, fonte
+frontend/src/ImpostazioniScansioni.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' titolo e riga sotto di una carta; l'altra sono numeri in testa a una notte
+frontend/src/ImpostazioniScansioni.tsx Testa -> frontend/src/Domanda.tsx Nota: diversa perche' e' la testa di una carta; l'altra una nota sotto una domanda di Da confermare
+frontend/src/ImpostazioniScansioni.tsx Testa -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' e' la testa con titolo grande e gesti a destra; l'altra un gruppo di un passo del primo avvio col nome sopra le parti
+frontend/src/ImpostazioniScansioni.tsx Testa -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' e' la testa di una carta; l'altra una riga etichetta, valore e fonte
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/ImpostazioniScansioni.tsx NonLeggibili: diversa perche' e' la carta; l'altra la riga dei file non letti che contiene
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/ImpostazioniScansioni.tsx Scansioni: diversa perche' e' una carta; l'altra la sezione che le mette in fila
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> backend/astrolog/api/models.py ScanList: diversa perche' disegna una scansione; l'altra e' la risposta paginata che legge
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> backend/astrolog/api/scan_history.py _out: diversa perche' disegna; l'altra costruisce nel backend la scansione che la carta mostra
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/WizardSeeing.tsx WizardSeeing: diversa perche' e' la carta di un servizio qualsiasi nelle Impostazioni; l'altra il passo del primo avvio della sola chiave Meteoblue
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/ImpostazioniServizi.tsx Servizio: diversa perche' disegna; l'altra e' il tipo coi testi e le chiamate che la carta riceve
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' verifica una chiave; l'altra un percorso nuovo di una cartella
+frontend/src/ImpostazioniServizi.tsx CartaServizio -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' e' la carta di una chiave; l'altra la riga di una cartella
+frontend/src/ImpostazioniSitiSito.tsx Riga -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' una riga del sito; l'altra la carta delle notti di un oggetto

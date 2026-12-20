@@ -5,6 +5,7 @@ import { Comando, CorniceAvvio } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Scheletro } from "./componenti/Scheletro"
@@ -164,11 +165,12 @@ export function ImpostazioniBackup() {
   // the server did not answer an import: nothing changed, Riprova sends the same file again.
   // The offer of the file found (tavola "ripristino al primo avvio") is App's, before any page.
   const nonRiuscito = importa.isError && !(importa.error instanceof Rifiuto)
-  const bottone = "al-bottone"
 
   return (
     <Sezione>
-      <p className="al-imp-intro">{t("backup.intro")}</p>
+      {formato === "telefono" && (
+        <p className="al-testo al-testo--testo al-testo--tenue">{t("backup.intro")}</p>
+      )}
       {stato.isPending && (
         <Scheletro
           formato={formato}
@@ -206,17 +208,17 @@ export function ImpostazioniBackup() {
         />
       )}
       {dati && (
-        <section className="al-imp-carta" aria-label={t("settings.backup.sub")}>
-          <div className="al-imp-riga">
-            <span className="al-imp-etichetta">{t("backup.file")}</span>
+        <Carta formato={formato} gap="s-4" etichetta={t("settings.backup.sub")}>
+          <div className="al-imp-riga al-separato al-testo al-testo--testo">
+            <span className="al-testo--tenue">{t("backup.file")}</span>
             <span className="al-imp-valore">
               <span className="al-imp-percorso">{dati.path}</span>
             </span>
           </div>
           {/* a file that cannot be read has no date to say: the Avviso above says it */}
           {!dati.unreadable && (
-            <div className="al-imp-riga">
-              <span className="al-imp-etichetta">{t("backup.written")}</span>
+            <div className="al-imp-riga al-separato al-testo al-testo--testo">
+              <span className="al-testo--tenue">{t("backup.written")}</span>
               <span className="al-imp-valore">
                 {ultimo?.written_at && dati.size_bytes !== null
                   ? t("backup.written.when", {
@@ -228,14 +230,14 @@ export function ImpostazioniBackup() {
               </span>
             </div>
           )}
-          <div className="al-imp-gesti al-imp-gesti--inizio">
+          <div className="al-imp-gesti al-bottone--a-sinistra">
             <a
               href="#"
               role="button"
               // Esporta reads the database: only a file never written leaves it off
               aria-disabled={mai || esporta.isPending ? "true" : undefined}
               onClick={gesto(() => !mai && !esporta.isPending && esporta.mutate())}
-              className={`${bottone} al-bottone--pieno`}
+              className="al-bottone al-bottone--pieno"
             >
               {t("backup.export")}
             </a>
@@ -244,7 +246,7 @@ export function ImpostazioniBackup() {
               role="button"
               aria-disabled={importa.isPending ? "true" : undefined}
               onClick={gesto(() => !importa.isPending && scegli.current?.click())}
-              className={`${bottone} al-bottone--contorno`}
+              className="al-bottone al-bottone--contorno"
             >
               {t("backup.import")}
             </a>
@@ -252,6 +254,7 @@ export function ImpostazioniBackup() {
               ref={scegli}
               type="file"
               accept="application/json,.json"
+              className="al-solo-voce"
               hidden
               onChange={(e) => {
                 const file = e.target.files?.[0]
@@ -260,13 +263,13 @@ export function ImpostazioniBackup() {
               }}
             />
           </div>
-          <p className="al-imp-nota">{t("backup.note")}</p>
+          <p className="al-testo al-testo--piccolo al-testo--tenue">{t("backup.note")}</p>
           <span aria-live="polite">
-            {importa.isSuccess && <p className="al-imp-nota">{t("backup.imported")}</p>}
-            {esporta.error && <p className="al-imp-nota">{esporta.error.message}</p>}
-            {importa.error instanceof Rifiuto && <p className="al-imp-nota">{importa.error.message}</p>}
+            {importa.isSuccess && <p className="al-testo al-testo--piccolo al-testo--tenue">{t("backup.imported")}</p>}
+            {esporta.error && <p className="al-testo al-testo--piccolo al-testo--tenue">{esporta.error.message}</p>}
+            {importa.error instanceof Rifiuto && <p className="al-testo al-testo--piccolo al-testo--tenue">{importa.error.message}</p>}
           </span>
-        </section>
+        </Carta>
       )}
     </Sezione>
   )

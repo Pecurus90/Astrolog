@@ -55,7 +55,7 @@ export function SceltaBinning({
   valore: number | null
   aria: string
   onBinning: (b: number | null) => void
-  stile: CSSProperties
+  stile?: CSSProperties
 }) {
   return (
     <select

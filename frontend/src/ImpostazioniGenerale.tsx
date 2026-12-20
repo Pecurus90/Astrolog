@@ -76,7 +76,7 @@ export function Generale() {
     />
   )
   return (
-    <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>
+    <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
       {tel ? (
         <>
           <Nome formato={formato} salvato={salvato} />
@@ -120,49 +120,36 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
       gap={tel ? 12 : 14}
       etichetta={t("settings.general.name")}
     >
-      <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>
+      <span className="al-testo al-testo--titolo al-testo--forte">
         {t("settings.general.name")}
       </span>
-      {tel ? (
-        <span className="al-imp__riga-28">
-          <input
-            value={v}
-            onChange={(e) => scrive(e.target.value)}
-            aria-label={t("settings.general.name")}
-            placeholder={t("settings.general.name.placeholder")}
-            className="al-campo al-imp__blocco-26"
-          />
-          {cambiato && (
-            <a className="al-imp__strato-1" href="#" onClick={salva}>
-              <span className="al-imp__riga-29">{t("action.save")}</span>
-            </a>
-          )}
-        </span>
-      ) : (
-        <span className="al-imp__riga-4">
-          <input
-            value={v}
-            onChange={(e) => scrive(e.target.value)}
-            aria-label={t("settings.general.name")}
-            placeholder={t("settings.general.name.placeholder")}
-            className="al-campo al-imp__blocco-4"
-          />
+      <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
+        <input
+          value={v}
+          onChange={(e) => scrive(e.target.value)}
+          aria-label={t("settings.general.name")}
+          placeholder={t("settings.general.name.placeholder")}
+          className="al-campo al-imp__blocco-4"
+        />
+        {(!tel || cambiato) && (
           <a
-            className="al-imp__riga-5"
+            className="al-bottone al-bottone--pieno"
             href="#"
             onClick={salva}
             aria-disabled={nm ? "false" : "true"}
-            style={{
-              background: nm ? "var(--scelta)" : "var(--carta-2)",
-              color: nm ? "var(--scelta-testo)" : "var(--tenue)",
-            }}
           >
             {t("action.save")}
           </a>
+        )}
+      </span>
+      {fatto && (
+        <span className="al-testo al-testo--piccolo al-testo--forte">
+          {t("settings.general.saved")}
         </span>
       )}
-      {fatto && <span className="al-imp__testo-4">{t("settings.general.saved")}</span>}
-      <span className={tel ? "al-imp__testo-8" : "al-imp__testo-5"}>{t("wizard.name.why")}</span>
+      {tel && (
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("wizard.name.why")}</span>
+      )}
     </Carta>
   )
 }
@@ -179,17 +166,13 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
       gap={tel ? 12 : 14}
       etichetta={t("settings.general.language")}
     >
-      <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>
+      <span className="al-testo al-testo--titolo al-testo--forte">
         {t("settings.general.language")}
       </span>
       <span
         role="radiogroup"
         aria-label={t("settings.general.language")}
-        className={
-          tel
-            ? "al-scelta al-scelta--segmentato al-scelta--sottili al-scelta--riempie"
-            : "al-scelta al-scelta--segmentato al-scelta--sottili"
-        }
+        className="al-scelta al-scelta--segmentato al-scelta--sottili"
       >
         {LINGUE.map((l) => (
           <a
@@ -206,9 +189,11 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
           </a>
         ))}
       </span>
-      <span className={tel ? "al-imp__testo-8" : "al-imp__testo-5"}>
-        {t("settings.general.language.why")}
-      </span>
+      {tel && (
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("settings.general.language.why")}
+        </span>
+      )}
     </Carta>
   )
 }
@@ -238,11 +223,10 @@ function Tema({
       etichetta={t("theme.label")}
     >
       {tel ? (
-        <span className="al-imp__testo-27">{t("theme.label")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("theme.label")}</span>
       ) : (
-        <span className="al-imp__riga-6">
-          <span className="al-imp__testo-3">{t("theme.label")}</span>
-          <span className="al-imp__testo-5">{t("settings.general.theme.sub")}</span>
+        <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("theme.label")}</span>
         </span>
       )}
       <SceltaTema

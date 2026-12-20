@@ -53,6 +53,21 @@ describe("Impostazioni, il Planner", () => {
     expect(within(carta).queryByText("Rimetti i valori di partenza")).toBeNull()
   })
 
+  it("il margine per gli scarti, su ogni filtro, con la partenza di Target Scheduler", async () => {
+    const carta = await vaiAlPlanner()
+
+    const margine = within(carta).getByLabelText("Margine per gli scarti, su ogni filtro")
+    expect((margine as HTMLInputElement).value).toBe("25")
+    expect(carta.textContent).toContain("partenza 25 % · Target Scheduler: Exposure Throttle 125%")
+    fireEvent.change(margine, { target: { value: "30" } })
+    fireEvent.blur(margine)
+    await waitFor(() =>
+      expect(patch()).toContainEqual(
+        expect.objectContaining({ corpo: { values: { planner_margin_pct: 30 } } }),
+      ),
+    )
+  })
+
   it("un'ora e mezza parte come 90 minuti, lasciando il campo", async () => {
     const carta = await vaiAlPlanner()
 
@@ -107,6 +122,7 @@ describe("Impostazioni, il Planner", () => {
               planner_new_min: 600,
               planner_broad_s: 120,
               planner_narrow_s: 300,
+              planner_margin_pct: 25,
             },
           },
         }),

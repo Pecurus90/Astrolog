@@ -46,7 +46,7 @@ const letture = () => chiamate().filter((u) => new URL(u).pathname === "/api/v1/
 const righe = (carta: HTMLElement) =>
   [...carta.querySelectorAll(".al-imp-riga")].map(
     (r) =>
-      `${r.querySelector(".al-imp-etichetta")?.textContent}=${r.querySelector(".al-imp-valore")?.textContent}`,
+      `${r.querySelector(":scope > .al-testo--tenue")?.textContent}=${r.querySelector(".al-imp-valore")?.textContent}`,
   )
 
 describe("Impostazioni / Scansioni, gli stati della sezione", () => {
@@ -117,9 +117,11 @@ describe("Impostazioni / Scansioni, la carta", () => {
     )
     const carta = await screen.findByRole("region", { name: "adesso · in corso · 35%" })
     expect(within(carta).getByRole("progressbar").getAttribute("aria-valuenow")).toBe("35")
-    expect(carta.querySelector<HTMLElement>(".al-imp-barra > span")?.style.width).toBe("35%")
+    expect(
+      carta.querySelector<HTMLElement>(".al-barra__pieno")?.style.getPropertyValue("--barra-parte"),
+    ).toBe("35%")
     // durata non ancora nota: niente riga sotto il titolo
-    expect(carta.querySelector(".al-imp-sotto")).toBeNull()
+    expect(carta.querySelector(".al-riga--in-alto .al-testo--piccolo")).toBeNull()
     const ferma = within(carta).getByRole("button", { name: /^interrompi$/i })
     expect(ferma.className).toContain("al-bottone--contorno")
   })

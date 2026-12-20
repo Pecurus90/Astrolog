@@ -253,7 +253,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
     within(sezione)
       .getByLabelText(t("settings.selection.value", { misura: nomeMisura(misura) }))
       .closest(".al-imp__sel-riga")
-      ?.querySelector(".al-imp__sel-fonte")?.textContent ?? ""
+      ?.querySelector(":scope > .al-colonna.al-testo--piccolo")?.textContent ?? ""
 
   it("ogni misura cita la sua fonte, le altre Rousseeuw & Croux", async () => {
     const misure = [

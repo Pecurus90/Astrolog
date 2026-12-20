@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 178, tipi 436, regole 7108).
+Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 178, tipi 437, regole 7102).
 
 ## backend/astrolog/__main__.py
 
@@ -6556,7 +6556,7 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 - `CAMERE` costante: Query key of the cameras' starting gain, offset and binning.
 - `Camera` tipo: One Gear camera's starting gain, offset, binning for broadband and narrowband.
 - `Camere` tipo: Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
-- `Campo` componente: Whole-number cell of the cameras table: gain or offset.
+- `Campo` componente: Whole-number field of a camera's band: gain or offset.
 - `CartaCamere` componente: "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card.
 - `CartaSequenze` componente: "Sequenze del Planner": dithering every N frames, a setting of AstroLog.
 - `DITHER` costante: Setting of N.I.N.A.'s dithering: every how many frames.
@@ -6611,6 +6611,7 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 - `Scansione` tipo: One past scan as the user made it, however many folders it read: a row of the scans list.
 - `Scansioni` componente: **Scansioni** (tavola Impostazioni v82, `SezioneServizi`): the scans as the user made them (`GET /scans`), newest first. While one runs the list follows it.
 - `Sezione` componente: The sections' frame (tavola `SezioneServizi`): the sheet's `al-imp-sezione`, desktop and phone.
+- `Testa` componente: A card's head in the services' cards (SezioneServizi v139): big title, its line under, extras right.
 - `esitoDetto` funzione: Outcome of a scan in words, with its percentage while it runs.
 - `quando` funzione: When a scan started, as day and time, or "now" while it runs.
 
@@ -6635,19 +6636,25 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 ## frontend/src/ImpostazioniServizi.tsx
 
 - `CIELO` costante: page where the light pollution map key is asked
+- `CartaOrbite` componente: **Orbite di comete e asteroidi** (tavola v139 `SezioneServizi`, passo 41.4): the `orbits_auto` switch, the last download as `GET /orbits` wrote it, and Scarica ora (`POST /orbits/refresh`).
 - `CartaServizio` componente: Card of one service key: what it gives, where to get it, the key's end, change, remove, check.
 - `Esito` tipo: How saving a service key went, for either service: ok, removed, refused, or a trouble.
 - `METEOBLUE` costante: Where the keys are asked: addresses, not texts to translate (tavola `SezioneServizi`).
+- `Orbite` tipo: The orbits' state as `GET /orbits` answers it.
+- `OrbiteAccese` componente: Switched on: the Stato or Ultimo row, the next download, and Scarica ora.
+- `RIGA_ORBITE` costante: The row's label, pill outcome and word, by how the last download went (null: never).
 - `SEGNI` costante: Sign before the outcome of a service key check: accepted, refused, or a trouble.
 - `SERVIZI` costante: External services with a key: meteoblue for the weather, the light pollution map for sites.
 - `Servizi` componente: **Servizi** (tavola Impostazioni v82, `SezioneServizi`): the services' keys in one place. A key is tried before it is saved; only its end comes out. "Ultimo tentativo", AAVSO and TNS stay out (lista fissa 14/11): the row is simulated, and no page reads those keys yet.
 - `Servizio` tipo: An external service's card: its texts, where to get the key, how to send it, what rereads.
+- `UltimoScaricamento` componente: The Stato or Ultimo row with its pill, then the next download or the next try.
+- `dopoLaPillola` funzione: What follows the pill of the last download: when, and the counts or since when the old stay.
+- `quando` funzione: A backend instant as "1 dic 2026, 03:10", in the viewer's zone.
 
 ## frontend/src/ImpostazioniSiti.tsx
 
 - `PilloleSiti` componente: The pills of the sites and "+ Aggiungi sito": in the shell's title row on the desktop, on top of the section on the phone (tavola 20, 246).
 - `Siti` componente: **Siti** (tavola Impostazioni v82, 43-105 and 245-305): the chosen site in two cards, Il sito Il cielo del sito and L'orizzonte a 360 gradi, or the Nuovo sito card.
-- `anello` funzione: The tavola's `pill`: the choice wears the accent ring, the others the line.
 - `useScriviSito` funzione: A write of a site: the answer refreshes the list; a fault goes to the page's notice with its retry; expected refusals stay with the caller. `casa`: the write touches the home site, so tonight and the Moon calendar (which read home) are read again -- only then, because `GET /tonight` redoes the ephemerides and is the dearest route of the app.
 - `useSitoScelto` funzione: The chosen site lives in the address (`?sito=<id>`, `?sito=nuovo`): the shell's pills and the section read the same one, and the search opens a site by link.
 
@@ -9001,18 +9008,12 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 - `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
 - `.al-c-telaio__colonna-1 > .app-corpo` regola: On the desktop the body stacks the page's cards with the column's gap.
 - `.al-c-telaio__colonna-1 > .foglio-vecchio` regola: Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's line height, proportional digits); the new column gives the moved pages the delivery's.
-- `.al-imp__griglia-2 .al-c-scheletro__blocco-2` regola: Settings skeleton (#141): its wrappers are display contents, so in the 12-column grid it sat in one 95 px cell; the whole row, as on Meteo. Out of the old scope: Scheletro is on the new sheet.
 - `.al-plan__crea` regola: The Crea card keeps the board's 190 px height.
 - `.al-plan__crea > *` regola: Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900.
 - `.al-tessera[role="status"] .al-colonna` regola: Avviso v139 has short texts only: a path or a name without spaces wraps in its column instead of pushing the action out of the tile (to Design for the sheet).
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
 - `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
 - `.app-ora-x` regola: An hour under the Planner's night curve sits at its share of the width, given as --ora-x (the v139 sheet does it with --plan-left, not yet delivered here).
-- `.app-orizzonte` regola: The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles.
-- `.app-orizzonte__sagoma` regola: The horizon's shape over the sky, dark mode.
-- `.app-orizzonte__segno-minimo` regola: Legend swatch of the minimum altitude: a dashed line.
-- `.app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, dark mode.
-- `.app-orizzonte__segno-sopra` regola: Legend swatch of the line above the horizon: a solid line.
 - `.app-pagina` regola: A ported page (`componenti/Pagina`) lays its cards straight in the frame's column.
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
 - `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
@@ -9033,6 +9034,8 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 - `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
+- `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
+- `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways, «Non conta» cut; they go in two by two.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > *` regola: Each of the four segments centres its label in its cell.
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
@@ -9045,8 +9048,6 @@ Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 17
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
 - `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it; out of the old scope, the window is on the new sheet.
-- `[data-modo="chiaro"] .app-orizzonte__sagoma, [data-modo="chiaro"] :scope .app-orizzonte__sagoma` regola: The horizon's shape, lighter in light mode.
-- `[data-modo="chiaro"] .app-orizzonte__segno-sagoma, [data-modo="chiaro"] :scope .app-orizzonte__segno-sagoma` regola: Legend swatch of the horizon's shape, light mode.
 - `[data-modo] :scope :is(.as-pagina, .app-vecchio), [data-modo] :is(.as-pagina, .app-vecchio)` regola: Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values; data-modo above the scope's root or inside it (a bare selector looks only inside).
 - `[data-segno-scheda="avviso"]` regola: The phone tab's amber «!» when the scan stopped on an error, ringed by the card.
 - `[data-segno-scheda="giro"]` regola: The phone tab's ring while the scan works: accent border, one side open, turning.

@@ -6428,7 +6428,6 @@ knip	frontend/src/FramePerFrameDati.ts	types Rettangolo
 knip	frontend/src/Icons.tsx	exports Icon
 knip	frontend/src/Icons.tsx	types IconName
 knip	frontend/src/Icons.tsx	types SegnoDellaMisura
-knip	frontend/src/ImpostazioniSitiSito.tsx	exports scarto
 knip	frontend/src/MeteoDati.ts	types Campo
 knip	frontend/src/PlannerInquadraComandi.tsx	exports SOPRA_ACCESSO
 knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
@@ -6491,7 +6490,6 @@ limiti	frontend/src/FramePerFrame.tsx	complexity Function 'Riquadro' has a compl
 limiti	frontend/src/FramePerFrame.tsx	complexity Function 'nota' has a complexity of N
 limiti	frontend/src/FramePerFrameDati.ts	complexity Arrow function has a complexity of N
 limiti	frontend/src/GruppoDellAttrezzatura.tsx	complexity Function 'Uso' has a complexity of N
-limiti	frontend/src/Impostazioni.tsx	complexity Function 'Impostazioni' has a complexity of N
 limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'Aggiungi' has a complexity of N
 limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'Sfoglia' has a complexity of N
 limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'esitoDellaSonda' has a complexity of N
@@ -6674,22 +6672,6 @@ stile	frontend/src/DashboardTelefono.tsx	{ flex: b.done_s, background: tintaDi(b
 stile	frontend/src/DashboardTelefono.tsx	{ flex: p.missing_s ?? 0, background: "transparent" }
 stile	frontend/src/DashboardTelefono.tsx	{ fontWeight: primo ? 600 : 500 }
 stile	frontend/src/DashboardTelefono.tsx	{ width: `${p.barra.pct}%` }
-stile	frontend/src/Impostazioni.tsx	{ borderTop: i ? "1px solid var(--linea)" : "0" }
-stile	frontend/src/Impostazioni.tsx	{ gridColumn: "1 / -1" }
-stile	frontend/src/ImpostazioniCartelle.tsx	{ background: pc && !esito ? "var(--scelta)" : "var(--carta-2)", color: pc && !esito ? "var(--scelta-testo)" : "var(--tenue)", }
-stile	frontend/src/ImpostazioniCartelle.tsx	{ overflowWrap: "anywhere" }
-stile	frontend/src/ImpostazioniGenerale.tsx	{ background: nm ? "var(--scelta)" : "var(--carta-2)", color: nm ? "var(--scelta-testo)" : "var(--tenue)", }
-stile	frontend/src/ImpostazioniLuna.tsx	anello(salvati.sopra === a, 1.5)
-stile	frontend/src/ImpostazioniNina.tsx	{ fontWeight: 600, gridColumn: tel ? "1 / -1" : "auto" }
-stile	frontend/src/ImpostazioniNina.tsx	{ gridTemplateColumns: tel ? "minmax(0,1fr) auto auto auto" : "minmax(0,1.3fr) minmax(0,1fr) auto auto auto", }
-stile	frontend/src/ImpostazioniRiconoscitore.tsx	r.ok ? { background: "var(--buono-fondo)", color: "var(--buono-testo)" } : { background: "var(--carta-2)", color: "var(--testo)" }
-stile	frontend/src/ImpostazioniScansioni.tsx	{ width: `${s.progress.pct}%` }
-stile	frontend/src/ImpostazioniSiti.tsx	anello(!nuovo && s.id === scelto?.id)
-stile	frontend/src/ImpostazioniSitiCielo.tsx	anello(su, 1.5)
-stile	frontend/src/ImpostazioniSitiCielo.tsx	anello(via === k, 1.5)
-stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	a.stile
-stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
-stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ outline: fuoco ? "2px solid var(--testo)" : "none" }
 stile	frontend/src/MeteoCieloTelefono.tsx	{ display: "flex", alignItems: "center", gap: 8 }
 stile	frontend/src/MeteoCieloTelefono.tsx	{ flex: 1 }
 stile	frontend/src/MeteoCieloTelefono.tsx	{ fontWeight: 600, fontSize: 13 }

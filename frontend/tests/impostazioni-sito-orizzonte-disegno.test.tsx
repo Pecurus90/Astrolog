@@ -122,7 +122,7 @@ describe("le misure del disegno", () => {
 
   it("la sagoma: il cielo intero col buco della linea degli ostacoli, a ogni grado", async () => {
     const carta = await apri(con(MURO))
-    const sagoma = disegno(carta).querySelector(".app-orizzonte__sagoma") as SVGPathElement
+    const sagoma = disegno(carta).querySelector(".al-imp__orizzonte-sagoma") as SVGPathElement
     const d = sagoma.getAttribute("d") ?? ""
     expect(
       d.startsWith("M200 30 A170 170 0 1 1 200 370 A170 170 0 1 1 200 30 Z M200.0 48.9 L"),
@@ -192,22 +192,19 @@ describe("le misure del disegno", () => {
     expect(num(punta, "cx")).toBeCloseTo(200 + 151.111 * Math.SQRT1_2, 2)
     expect(
       [...carta.querySelectorAll(".al-imp__riga-8")].map((v) => [
-        v.querySelector("i")?.className,
+        v.querySelector("i")?.getAttribute("data-linea") ?? "sagoma",
         v.textContent,
       ]),
     ).toEqual([
-      ["al-imp__blocco-6 app-orizzonte__segno-sagoma", "sagoma degli ostacoli"],
-      [
-        "al-imp__blocco-6 app-orizzonte__segno-sopra",
-        "tratto spesso = la sagoma supera la linea: conta la sagoma",
-      ],
+      ["sagoma", "sagoma degli ostacoli"],
+      ["spessa", "tratto spesso = la sagoma supera la linea: conta la sagoma"],
     ])
   })
 
   it("senza orizzonte: niente sagoma, la legenda solo del minimo, il puntatore sul minimo", async () => {
     const carta = await apri(SITO_DI_CASA)
     const svg = disegno(carta)
-    expect(svg.querySelector(".app-orizzonte__sagoma")).toBeNull()
+    expect(svg.querySelector(".al-imp__orizzonte-sagoma")).toBeNull()
     expect(svg.querySelector('path[stroke-width="3.5"]')).toBeNull()
     expect([...carta.querySelectorAll(".al-imp__riga-8")].map((v) => v.textContent)).toEqual([
       "altezza minima, deep sky: 30° · dal Planner",
@@ -290,15 +287,13 @@ describe("leggere una direzione", () => {
     )
   })
 
-  it("col fuoco il disegno ha il contorno", async () => {
+  it("il disegno si raggiunge col tasto, e il contorno del fuoco viene dal foglio", async () => {
     const carta = await apri(con(MURO))
     const svg = disegno(carta)
-    // jsdom writes "outline: none" back as its initial value
-    expect(svg.getAttribute("style")).toBe("outline: medium;")
-    fireEvent.focus(svg)
-    expect(svg.style.outline).toBe("2px solid var(--testo)")
-    fireEvent.blur(svg)
-    expect(svg.getAttribute("style")).toBe("outline: medium;")
+    expect(svg.getAttribute("tabindex")).toBe("0")
+    expect(svg.getAttribute("class")).toBe("al-imp__orizzonte")
+    expect(svg.getAttribute("style")).toBeNull()
+    expect(svg.parentElement?.className).toBe("al-imp__orizzonte-disegno")
   })
 })
 
@@ -306,36 +301,41 @@ describe("la carta, sul desktop e sul telefono", () => {
   it("sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce", async () => {
     const carta = await apri(con(MURO))
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
-    expect(carta.querySelector(".al-imp__testo-12")?.textContent).toBe("L'orizzonte a 360°")
-    expect(carta.querySelector(".al-imp__testo-5")?.textContent).toBe(
+    expect(carta.querySelector(".al-testo--titolo.al-testo--di-fila")?.textContent).toBe(
+      "L'orizzonte a 360°",
+    )
+    expect(carta.querySelector(".al-testo--piccolo.al-testo--tenue")?.textContent).toBe(
       "visto dall'alto · N in alto, E a destra",
     )
-    expect(carta.querySelector(".al-imp__testo-13")?.textContent).toBe(
+    expect(carta.querySelector(".al-testo--grande[aria-live]")?.textContent).toBe(
       "Est 90°: ostacolo fino a 45°",
     )
-    expect(carta.querySelector(".al-imp__colonna-4 > .al-imp__testo-11")?.textContent).toBe(
+    expect(carta.querySelector(".al-imp__griglia-5 .al-testo--nota")?.textContent).toBe(
       "Passa sul disegno, o usa le frecce, per leggere ogni direzione.",
     )
-    expect([...carta.querySelectorAll(".al-imp__riga-8 i")].map((i) => i.className)).toEqual([
-      "al-imp__blocco-6 app-orizzonte__segno-sagoma",
-      "al-imp__blocco-6 app-orizzonte__segno-minimo",
-      "al-imp__blocco-6 app-orizzonte__segno-sopra",
+    // [T] v139 534: the shape's swatch in its fill, the minimum dashed, the line over it thick
+    const segni = [...carta.querySelectorAll<HTMLElement>(".al-imp__riga-8 i")]
+    expect(segni.map((i) => [i.className, i.getAttribute("data-linea")])).toEqual([
+      ["al-imp__blocco-6 al-imp__blocco-23", null],
+      ["al-imp__blocco-6 al-imp__blocco-23", "minima"],
+      ["al-imp__blocco-6 al-imp__blocco-23", "spessa"],
     ])
+    expect(segni[0]?.style.getPropertyValue("--imp-background")).toBe(
+      "color-mix(in srgb, var(--tenue) 42%, transparent)",
+    )
   })
 
   it("sul telefono: la carta stretta e il suggerimento del tocco", async () => {
     window.innerWidth = 500
     const carta = await apri(con(MURO))
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px 12px")
-    expect(carta.querySelector(".al-imp__blocco-27")?.textContent).toBe("L'orizzonte a 360°")
-    expect(carta.querySelector(".al-imp__blocco-29")?.textContent).toBe(
-      "Est 90°: ostacolo fino a 45°",
-    )
-    expect(carta.querySelector(".al-imp__blocco-30")?.textContent).toBe(
+    expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("L'orizzonte a 360°")
+    expect(carta.querySelector("[aria-live]")?.textContent).toBe("Est 90°: ostacolo fino a 45°")
+    expect(carta.querySelector(":scope > .al-testo--nota:last-child")?.textContent).toBe(
       "Tocca il disegno per leggere ogni direzione.",
     )
-    expect(carta.querySelectorAll(".al-imp__colonna-21 .al-imp__riga-8")).toHaveLength(3)
-    expect(carta.querySelector(".al-imp__testo-5")).toBeNull()
+    expect(carta.querySelectorAll(".al-imp__riga-8")).toHaveLength(3)
+    expect(carta.querySelector(".al-testo--piccolo.al-testo--tenue")).toBeNull()
   })
 })
 
@@ -347,13 +347,11 @@ describe("la riga Orizzonte", () => {
   it("le parole e i colori dei gesti: Importa pieno, Sostituisci e Togli di contorno", async () => {
     await apri(SITO_DI_CASA)
     let carta = await riga()
-    expect(carta.querySelector(".al-imp__griglia-4 > .al-imp__testo-2")?.textContent).toBe(
+    expect(carta.querySelector(".al-imp__griglia-4 > .al-testo--tenue")?.textContent).toBe(
       "Orizzonte",
     )
     const importa = within(carta).getByText("Importa file")
-    expect(importa.style.fontWeight).toBe("600")
-    expect(importa.style.background).toBe("var(--scelta)")
-    expect(importa.style.color).toBe("var(--scelta-testo)")
+    expect(importa.className).toBe("al-bottone al-bottone--pieno")
     const input = sceltaFile() as HTMLInputElement
     expect(input.getAttribute("accept")).toBe(".hrz,.txt,text/plain")
     const clic = vi.spyOn(input, "click").mockImplementation(() => undefined)
@@ -364,10 +362,7 @@ describe("la riga Orizzonte", () => {
     carta = await riga()
     expect(within(carta).getByText("7 punti · importato ieri")).toBeDefined()
     for (const nome of ["Sostituisci", "Togli"]) {
-      const a = within(carta).getByText(nome)
-      expect(a.style.fontWeight).toBe("500")
-      expect(a.style.color).toBe("var(--testo)")
-      expect(a.style.boxShadow).toBe("inset 0 0 0 1.5px var(--linea)")
+      expect(within(carta).getByText(nome).className).toBe("al-bottone al-bottone--contorno")
     }
     const clic2 = vi
       .spyOn(sceltaFile() as HTMLInputElement, "click")
@@ -408,8 +403,7 @@ describe("la riga Orizzonte", () => {
     expect(avviso.textContent).toBe(
       "!Il file non si legge: servono almeno due righe azimut altezza.",
     )
-    expect(avviso.style.background).toBe("var(--incerto-fondo)")
-    expect(avviso.style.color).toBe("var(--incerto-testo)")
+    expect(avviso.className).toBe("al-imp__riga-7 al-tinta--incerto-testo al-fondo--incerto-fondo")
     expect(within(carta).queryByText("Nessun orizzonte: conta solo l'altezza minima.")).toBeNull()
   })
 

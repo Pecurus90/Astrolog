@@ -19,11 +19,7 @@ export function Meteo() {
     <span
       role="radiogroup"
       aria-label={t("settings.weather.opens")}
-      className={
-        tel
-          ? "al-scelta al-scelta--linguette al-scelta--sottili al-scelta--riempie"
-          : "al-scelta al-scelta--linguette al-scelta--sottili"
-      }
+      className="al-scelta al-scelta--linguette al-scelta--sottili"
     >
       <a
         href="#"
@@ -52,7 +48,7 @@ export function Meteo() {
       className={
         tel
           ? "al-bottone al-bottone--contorno al-bottone--blocco"
-          : "al-bottone al-bottone--contorno al-bottone--piccolo"
+          : "al-bottone al-bottone--contorno"
       }
     >
       {t("action.openServices")}
@@ -60,7 +56,7 @@ export function Meteo() {
   )
   return (
     <Tema>
-      <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>
+      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
         <Carta
           formato={formato}
           colonne={6}
@@ -69,27 +65,38 @@ export function Meteo() {
           gap={tel ? 12 : 14}
           etichetta={t("settings.weather.card")}
         >
-          <span className={tel ? "al-imp__testo-27" : "al-imp__testo-3"}>
+          <span className="al-testo al-testo--titolo al-testo--forte">
             {t("settings.weather.card")}
           </span>
           {tel ? (
             <>
-              <span className="al-imp__testo-5">{t("settings.weather.opens")}</span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">
+                {t("settings.weather.opens")}
+              </span>
               {scelte}
-              <span className="al-imp__testo-8">{t("settings.weather.sunOff")}</span>
-              <span className="al-imp__testo-8">{t("settings.weather.sources.phone")}</span>
+              <span className="al-testo al-testo--nota al-testo--tenue">
+                {t("settings.weather.sunOff")}
+              </span>
+              <span className="al-testo al-testo--nota al-testo--tenue">
+                {t("settings.weather.sources.phone")}
+              </span>
               {servizi}
             </>
           ) : (
             <>
-              <span className="al-imp__colonna-8">
-                <span className="al-imp__testo-2">{t("settings.weather.opens")}</span>
+              <span className="al-colonna al-spazio-3">
+                <span className="al-testo al-testo--testo al-testo--tenue">
+                  {t("settings.weather.opens")}
+                </span>
                 {scelte}
-                <span className="al-imp__testo-8">{t("settings.weather.sunOff")}</span>
+                <span className="al-testo al-testo--nota al-testo--tenue">
+                  {t("settings.weather.sunOff")}
+                </span>
               </span>
-              <span className="al-imp__testo-16">{t("settings.weather.sources")}</span>
-              <span className="al-imp__riga-4 al-imp__allinea">
-                <span className="al-imp__testo-9">{t("settings.weather.key")}</span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">
+                {t("settings.weather.sources")}
+              </span>
+              <span className="al-riga al-riga--estesa al-a-capo al-spazio-3 al-imp__allinea al-separato">
                 {servizi}
               </span>
             </>

@@ -5,6 +5,7 @@ import { Avviso, NonDisponibile, type SegnoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { Pillola } from "./componenti/Pillola"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema, type Formato } from "./componenti/Tema"
 import { api } from "./api/client"
@@ -37,13 +38,15 @@ export function Riconoscitore() {
   let corpo
   if (solver.isPending) {
     corpo = (
-      <Scheletro
-        formato={formato}
-        testo={t("state.loading")}
-        griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
-        carte={[{ h: "420px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] }]}
-        gap={tel ? "12px" : "16px"}
-      />
+      <div className="al-imp__tutta">
+        <Scheletro
+          formato={formato}
+          testo={t("state.loading")}
+          griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
+          carte={[{ h: "420px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] }]}
+          gap={tel ? "12px" : "16px"}
+        />
+      </div>
     )
   } else if (solver.isError) {
     corpo = (
@@ -59,7 +62,7 @@ export function Riconoscitore() {
   }
   return (
     <Tema>
-      <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>{corpo}</div>
+      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
     </Tema>
   )
 }
@@ -148,7 +151,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
   // on a NAS only ASTROLOG_ASTAP picks it (#95): the path is read, not written
   const admin = solver.set_by_admin
   const sola = admin && solver.path !== null && (
-    <span className="al-imp__testo-7">{solver.path}</span>
+    <span className="al-testo--forte">{solver.path}</span>
   )
   const canale = t(admin ? "settings.solver.channel.admin" : "settings.solver.channel")
   const canaleSotto = t(admin ? "settings.solver.channel.admin.sub" : "settings.solver.channel.sub")
@@ -164,14 +167,20 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
     >
       {tel ? (
         <>
-          <span className="al-imp__testo-27">{t("settings.solver")}</span>
-          <span className="al-imp__testo-5">{t("settings.solver.what")}</span>
-          <span className="al-imp__colonna-1">
-            <span className="al-imp__testo-5">{t("settings.solver.from")}</span>
-            <b className="al-imp__testo-7">{canale}</b>
-            <span className="al-imp__testo-8">{canaleSotto}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.solver")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t("settings.solver.what")}
           </span>
-          <span className="al-imp__testo-5">{t("settings.solver.path")}</span>
+          <span className="al-colonna al-spazio-1">
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
+              {t("settings.solver.from")}
+            </span>
+            <b className="al-testo--forte">{canale}</b>
+            <span className="al-testo al-testo--nota al-testo--tenue">{canaleSotto}</span>
+          </span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t("settings.solver.path")}
+          </span>
           {admin ? (
             sola
           ) : (
@@ -184,35 +193,50 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
           {trovato}
           {riga}
           {cataloghi}
-          <span className="al-imp__testo-8">{t("settings.solver.advice")}</span>
-          <a className="al-imp__riga-38" href={DOVE_SI_SCARICA} target="_blank" rel="noopener">
+          <span className="al-testo al-testo--nota al-testo--tenue">
+            {t("settings.solver.advice")}
+          </span>
+          <a
+            className="al-imp__blocco-14 al-testo al-testo--testo al-testo--forte"
+            href={DOVE_SI_SCARICA}
+            target="_blank"
+            rel="noopener"
+          >
             {t("settings.solver.site")}
           </a>
         </>
       ) : (
         <>
-          <span className="al-imp__riga-6">
-            <span className="al-imp__testo-3">{t("settings.solver")}</span>
-            <span className="al-imp__testo-5">{t("settings.solver.sub.card")}</span>
+          <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+            <span className="al-testo al-testo--titolo al-testo--forte">
+              {t("settings.solver")}
+            </span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
+              {t("settings.solver.sub.card")}
+            </span>
           </span>
           <Voce etichetta={t("settings.solver.from")}>
-            <span className="al-imp__colonna-1">
-              <b className="al-imp__testo-7">{canale}</b>
-              <span className="al-imp__testo-8">{canaleSotto}</span>
+            <span className="al-colonna al-spazio-1">
+              <b className="al-testo--forte">{canale}</b>
+              {admin && (
+                <span className="al-testo al-testo--nota al-testo--tenue">{canaleSotto}</span>
+              )}
             </span>
           </Voce>
           <Voce etichetta={t("settings.solver.path")}>
-            <span className="al-imp__colonna-9">
+            <span className="al-colonna al-spazio-3 al-riducibile">
               {admin ? (
                 sola
               ) : (
                 <>
-                  <span className="al-imp__riga-4">
+                  <span className="al-riga al-a-capo al-spazio-3">
                     {campo}
                     {verifica}
                     {cercalo}
                   </span>
-                  <span className="al-imp__testo-8">{t("settings.solver.pathHelp")}</span>
+                  <span className="al-testo al-testo--nota al-testo--tenue">
+                    {t("settings.solver.pathHelp")}
+                  </span>
                 </>
               )}
               {trovato}
@@ -220,8 +244,15 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
             </span>
           </Voce>
           {cataloghi}
-          <span className="al-imp__testo-16">{t("settings.solver.advice")}</span>
-          <a className="al-imp__blocco-14" href={DOVE_SI_SCARICA} target="_blank" rel="noopener">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t("settings.solver.advice")}
+          </span>
+          <a
+            className="al-imp__blocco-14 al-testo al-testo--testo al-testo--forte"
+            href={DOVE_SI_SCARICA}
+            target="_blank"
+            rel="noopener"
+          >
             {t("settings.solver.site")}
           </a>
         </>
@@ -233,7 +264,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
 // Labelled line of the ASTAP card: the label on the left, its content beside it.
 function Voce({ etichetta, children }: { etichetta: string; children: ReactNode }) {
   return (
-    <div className="al-imp__griglia-6">
+    <div className="al-imp__griglia-6 al-separato">
       <span className="al-imp__blocco-12">{etichetta}</span>
       {children}
     </div>
@@ -302,31 +333,28 @@ function Cataloghi({ formato, quali }: { formato: Formato; quali: readonly strin
       }))
     : [{ k: "", l: t("settings.solver.cats"), ok: false, d: t("settings.solver.cats.none.why") }]
   return righe.map((r) => {
+    // [T] board 159 and 410: found check buona, none ? mancante, small
     const pillola = (
-      <span
-        className={tel ? "al-imp__pillola-3" : "al-imp__riga-13"}
-        style={
-          r.ok
-            ? { background: "var(--buono-fondo)", color: "var(--buono-testo)" }
-            : { background: "var(--carta-2)", color: "var(--testo)" }
-        }
-      >
-        {t(r.ok ? "settings.solver.cat.found" : "settings.solver.cats.none")}
-      </span>
+      <Pillola
+        esito={r.ok ? "buona" : "mancante"}
+        segno={r.ok ? "\u2713" : "?"}
+        testo={t(r.ok ? "settings.solver.cat.found" : "settings.solver.cats.none")}
+        dimensione="piccola"
+      />
     )
     return tel ? (
-      <div key={r.k} className="al-imp__colonna-23">
-        <span className="al-imp__riga-39">
-          <span className="al-imp__testo-17">{r.l}</span>
+      <div key={r.k} className="al-colonna al-spazio-2 al-separato">
+        <span className="al-riga al-tra al-spazio-3">
+          <span className="al-testo al-testo--testo">{r.l}</span>
           {pillola}
         </span>
-        {r.d && <span className="al-imp__testo-8">{r.d}</span>}
+        {r.d && <span className="al-testo al-testo--nota al-testo--tenue">{r.d}</span>}
       </div>
     ) : (
-      <div key={r.k} className="al-imp__griglia-7">
-        <span className="al-imp__testo-2">{r.l}</span>
-        <span className="al-imp__riga-12">{pillola}</span>
-        <span className="al-imp__testo-5">{r.d}</span>
+      <div key={r.k} className="al-imp__griglia-7 al-separato">
+        <span className="al-testo al-testo--testo al-testo--tenue">{r.l}</span>
+        <span className="al-riga al-spazio-3">{pillola}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{r.d}</span>
       </div>
     )
   })

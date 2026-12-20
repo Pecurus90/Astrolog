@@ -56,16 +56,16 @@ describe("le soglie", () => {
   it("ogni riga: etichetta, valore nella sua unita', partenza e fonte", async () => {
     const carta = await planner()
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
-    expect(carta.querySelector(".al-imp__riga-9 .al-imp__testo-3")?.textContent).toBe("Planner")
-    expect(carta.querySelector(".al-imp__riga-9 .al-imp__testo-5")?.textContent).toBe(
+    expect(carta.querySelector(".al-imp__riga-9 .al-testo--titolo")?.textContent).toBe("Planner")
+    expect(carta.querySelector(".al-imp__riga-9 .al-testo--piccolo")?.textContent).toBe(
       "soglie, con la partenza e la fonte",
     )
     const righe = [...carta.querySelectorAll(".al-imp__griglia-9")].map((r) => [
-      r.querySelector(":scope > .al-imp__testo-2")?.textContent,
+      r.querySelector(":scope > .al-testo--tenue")?.textContent,
       (r.querySelector("input") as HTMLInputElement).value,
       r.querySelector("input")?.getAttribute("placeholder"),
-      r.querySelector(".al-imp__riga-12 > .al-imp__testo-2")?.textContent,
-      r.querySelector(":scope > .al-imp__testo-5")?.textContent,
+      r.querySelector(".al-riga > .al-testo--tenue")?.textContent,
+      r.querySelector(":scope > .al-testo--piccolo")?.textContent,
     ])
     expect(righe).toEqual([
       [ALT, "30", "30", "°", "partenza 30° · massa d'aria 2"],
@@ -111,14 +111,21 @@ describe("le soglie", () => {
         "s",
         "partenza 300 s · nessuna convenzione: dipende da cielo e camera",
       ],
+      [
+        "Margine per gli scarti, su ogni filtro",
+        "25",
+        "25",
+        "%",
+        "partenza 25 % · Target Scheduler: Exposure Throttle 125%",
+      ],
     ])
     const alt = campo(carta, ALT)
-    expect(alt.className).toBe("al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19")
+    expect(alt.className).toBe("al-campo al-campo--numero al-imp__blocco-19")
     expect(alt.getAttribute("aria-invalid")).toBe("false")
     expect(carta.querySelector(".al-imp__riga-21 > span")?.textContent).toBe(
       "Il Planner, Progetti e il Piano della notte leggono questi valori.",
     )
-    expect(carta.querySelector(".al-imp__testo-22")).toBeNull()
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")).toBeNull()
     expect(document.querySelector(".al-imp__griglia-2")).not.toBeNull()
   })
 
@@ -126,16 +133,16 @@ describe("le soglie", () => {
     const carta = await planner()
     const alt = campo(carta, ALT)
     fireEvent.change(alt, { target: { value: "40" } })
-    expect(carta.querySelector(".al-imp__testo-22")?.textContent).toBe("· cambiato")
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")?.textContent).toBe("· cambiato")
     fireEvent.change(alt, { target: { value: "30" } })
-    expect(carta.querySelector(".al-imp__testo-22")).toBeNull()
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")).toBeNull()
     // empty is not zero
     fireEvent.change(alt, { target: { value: "" } })
     const errore = carta.querySelector(".al-imp__testo-20") as HTMLElement
     expect(errore.textContent).toBe("✕ Un numero da 0 a 90.")
     expect(errore.getAttribute("aria-live")).toBe("polite")
     expect(alt.getAttribute("aria-invalid")).toBe("true")
-    expect(carta.querySelector(".al-imp__testo-22")).toBeNull()
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")).toBeNull()
     // the range's ends are in
     fireEvent.change(alt, { target: { value: "0" } })
     expect(carta.querySelector(".al-imp__testo-20")).toBeNull()
@@ -178,13 +185,13 @@ describe("le soglie", () => {
     const carta = await planner(preferenze({ planner_alt_deg: 40, planner_month_min: 240 }))
     expect(campo(carta, ALT).value).toBe("40")
     expect(campo(carta, "Mesi buoni: ore visibili almeno, il 15 del mese").value).toBe("4")
-    expect([...carta.querySelectorAll(".al-imp__testo-22")]).toHaveLength(2)
+    expect([...carta.querySelectorAll(".al-testo--nota.al-testo--forte")]).toHaveLength(2)
     const rimetti = within(carta).getByText("Rimetti i valori di partenza")
     expect(rimetti.className).toBe("al-bottone al-bottone--contorno")
     fireEvent.click(rimetti)
     expect(campo(carta, ALT).value).toBe("30")
     expect(campo(carta, "Mesi buoni: ore visibili almeno, il 15 del mese").value).toBe("3")
-    expect(carta.querySelector(".al-imp__testo-22")).toBeNull()
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")).toBeNull()
   })
 })
 
@@ -195,10 +202,10 @@ describe("la Luna per oggetto", () => {
     await planner()
     const c = await luna()
     expect(c.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
-    expect(c.querySelector(".al-imp__riga-22 .al-imp__testo-3")?.textContent).toBe(
+    expect(c.querySelector(".al-imp__riga-22 .al-testo--titolo")?.textContent).toBe(
       "Luna per oggetto",
     )
-    expect(c.querySelector(".al-imp__riga-22 .al-imp__testo-5")?.textContent).toBe(
+    expect(c.querySelector(".al-imp__riga-22 .al-testo--piccolo")?.textContent).toBe(
       "per la banda del filtro · al posto della distanza fissa",
     )
     const righe = [...c.querySelectorAll(".al-imp__riga-15")].map((r) => [
@@ -208,7 +215,7 @@ describe("la Luna per oggetto", () => {
         i.value,
         i.placeholder,
       ]),
-      [...r.querySelectorAll(".al-imp__testo-2")].map((x) => x.textContent),
+      [...r.querySelectorAll(".al-imp__colonna-12 .al-testo--tenue")].map((x) => x.textContent),
       r.querySelector(".al-imp__blocco-17")?.textContent,
     ])
     expect(righe).toEqual([
@@ -240,12 +247,10 @@ describe("la Luna per oggetto", () => {
         "partenza 60° · metà a 7 giorni · Target Scheduler",
       ],
     ])
-    expect(c.querySelector(".al-imp__blocco-21")?.textContent).toBe(
+    expect(c.querySelector(":scope > span.al-separato")?.textContent).toBe(
       "Più la Luna è piena, più l'oggetto deve stare lontano. Sotto l'orizzonte la Luna non conta.",
     )
-    expect(campo(c, "Luna, OIII, gradi a Luna piena").className).toBe(
-      "al-campo al-campo--piccolo al-imp__blocco-19",
-    )
+    expect(campo(c, "Luna, OIII, gradi a Luna piena").className).toBe("al-campo al-imp__blocco-19")
   })
 
   it("parla il primo campo sbagliato della riga; ogni campo dice se e' sbagliato", async () => {
@@ -289,7 +294,7 @@ describe("la Luna per oggetto", () => {
   it("la nota dice l'altezza sotto cui la Luna non conta", async () => {
     await planner(preferenze({ moon_above_deg: -5 }))
     const c = await luna()
-    expect(c.querySelector(".al-imp__blocco-21")?.textContent).toMatch(
+    expect(c.querySelector(":scope > span.al-separato")?.textContent).toMatch(
       /Sotto −5° la Luna non conta\.$/,
     )
   })
@@ -299,11 +304,11 @@ describe("la notte del piano", () => {
   it("la banda larga fissa, la stretta a scelta; la scelta ha l'anello", async () => {
     await planner()
     const c = await screen.findByRole("region", { name: "La notte del piano" })
-    expect(c.querySelector(".al-imp__riga-22 .al-imp__testo-3")?.textContent).toBe(
+    expect(c.querySelector(".al-imp__riga-22 .al-testo--titolo")?.textContent).toBe(
       "La notte del piano",
     )
-    expect(c.querySelector(".al-imp__riga-22 .al-imp__testo-5")?.textContent).toBe("crepuscolo")
-    expect(c.querySelector(".al-imp__blocco-21")).toBeNull()
+    expect(c.querySelector(".al-imp__riga-22 .al-testo--piccolo")?.textContent).toBe("crepuscolo")
+    expect(c.querySelector(":scope > span.al-separato")).toBeNull()
     const righe = [...c.querySelectorAll(".al-imp__riga-15")]
     expect(righe.map((r) => r.querySelector(".al-imp__blocco-16")?.textContent)).toEqual([
       "Crepuscolo ammesso, banda larga",
@@ -313,12 +318,14 @@ describe("la notte del piano", () => {
       "fisso",
       "partenza buio astronomico",
     ])
-    expect(righe[0]?.querySelector(".al-imp__testo-19")?.textContent).toBe("buio astronomico")
+    expect(righe[0]?.querySelector(".al-imp__colonna-12 > .al-testo")?.textContent).toBe(
+      "buio astronomico",
+    )
     const scelte = within(c).getAllByRole("radio")
     expect(scelte.map((s) => [s.textContent, s.getAttribute("aria-checked"), s.className])).toEqual(
       [
-        ["buio astronomico", "true", "al-imp__riga-18 al-imp__anello al-imp__anello--scelto"],
-        ["crepuscolo nautico · Sole sotto −6°", "false", "al-imp__riga-18 al-imp__anello"],
+        ["buio astronomico", "true", "al-scelta__voce"],
+        ["crepuscolo nautico · Sole sotto −6°", "false", "al-scelta__voce"],
       ],
     )
     // the one already chosen writes nothing
@@ -332,30 +339,31 @@ describe("sul telefono", () => {
   it("le carte strette, le teste senza sottotitolo, gli errori e il bottone del telefono", async () => {
     window.innerWidth = 500
     const carta = await planner(preferenze({ planner_alt_deg: 40 }))
-    expect(document.querySelector(".al-imp__colonna-18")).not.toBeNull()
+    expect(document.querySelector(".al-comune__griglia-3")).toBeNull()
+    expect(document.querySelector(".al-imp__griglia-2")).toBeNull()
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px")
-    expect(carta.querySelector(".al-imp__testo-28")?.textContent).toBe("Planner")
+    expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("Planner")
     expect(carta.querySelector(".al-imp__riga-9")).toBeNull()
-    const righe = [...carta.querySelectorAll(".al-imp__riga-41")]
-    expect(righe).toHaveLength(7)
-    expect(righe[0]?.querySelector(".al-imp__testo-17")?.textContent).toBe(ALT)
-    expect(righe[0]?.querySelector(".al-imp__testo-8")?.textContent).toBe(
+    const righe = [...carta.querySelectorAll(".al-riga.al-tra.al-separato")]
+    expect(righe).toHaveLength(8)
+    expect(righe[0]?.querySelector(".al-colonna > .al-testo--testo")?.textContent).toBe(ALT)
+    expect(righe[0]?.querySelector(".al-colonna > .al-testo--nota")?.textContent).toBe(
       "partenza 30° · massa d'aria 2",
     )
-    expect(righe[0]?.querySelector(".al-imp__riga-42 .al-imp__testo-5")?.textContent).toBe("°")
+    expect(righe[0]?.querySelector(":scope > .al-riga > .al-testo--piccolo")?.textContent).toBe("°")
     const alt = campo(carta, ALT)
     expect(alt.className).toBe("al-campo al-campo--numero al-imp__blocco-19")
     // the phone does not say "cambiato"
-    expect(carta.querySelector(".al-imp__testo-22")).toBeNull()
+    expect(carta.querySelector(".al-testo--nota.al-testo--forte")).toBeNull()
     fireEvent.change(alt, { target: { value: "99" } })
-    expect(carta.querySelector(".al-imp__testo-30")?.textContent).toBe("✕ Un numero da 0 a 90.")
+    expect(carta.querySelector(".al-tinta--male")?.textContent).toBe("✕ Un numero da 0 a 90.")
     expect(within(carta).getByText("Rimetti i valori di partenza").className).toBe(
-      "al-bottone al-bottone--contorno al-bottone--blocco al-imp__testo-31",
+      "al-bottone al-bottone--contorno al-bottone--blocco",
     )
     expect(carta.querySelector(".al-imp__riga-21")).toBeNull()
     const luna = screen.getByRole("region", { name: "Luna per oggetto" })
     expect(luna.style.getPropertyValue("--carta-pad")).toBe("20px")
-    expect(luna.querySelector(".al-imp__testo-27")?.textContent).toBe("Luna per oggetto")
+    expect(luna.querySelector(".al-testo--titolo")?.textContent).toBe("Luna per oggetto")
     expect(campo(luna, "Luna, OIII, gradi a Luna piena").className).toBe(
       "al-campo al-imp__blocco-19",
     )
@@ -364,9 +372,6 @@ describe("sul telefono", () => {
       within(notte)
         .getAllByRole("radio")
         .map((r) => r.className),
-    ).toEqual([
-      "al-imp__riga-40 al-imp__anello al-imp__anello--scelto",
-      "al-imp__riga-40 al-imp__anello",
-    ])
+    ).toEqual(["al-scelta__voce", "al-scelta__voce"])
   })
 })

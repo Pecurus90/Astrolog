@@ -146,16 +146,16 @@ describe("Impostazioni, le impronte della consegna", () => {
       BLOCCATA,
     )
     expect([...piene, ...vuote, ...corre, ...ferma, ...rotta]).toEqual([
-      "b9f16c9c",
-      "b0f22422",
-      "71cea46e",
-      "1eafa92c",
-      "52f0a49f",
-      "c056a5df",
-      "817f12ac",
-      "ee5c1742",
-      "d4f2cab3",
-      "6975045f",
+      "5e624bf0",
+      "8b85a33d",
+      "bf70d348",
+      "40cfa335",
+      "2a05e3d3",
+      "f82482aa",
+      "2044f3c2",
+      "1502c3d3",
+      "2f833fdf",
+      "f414e3e",
     ])
   })
 
@@ -173,7 +173,7 @@ describe("Impostazioni, le impronte della consegna", () => {
       expect(riga).toBeTruthy()
       pulisci()
     }
-    expect(visti).toEqual(["cb29a37a", "9dccb", "e18e2728", "23eafae3"])
+    expect(visti).toEqual(["8dbf72d0", "8f0f32b5", "4fbeb9f", "8abd6dba"])
   })
 
   it("togliere una cartella rilegge anche il conto di Da confermare (Issue #20)", async () => {
@@ -191,8 +191,8 @@ describe("Impostazioni, le impronte della consegna", () => {
 
   it("Meteo", async () => {
     expect(await impronte("meteo", "Previsione", () => Promise.resolve())).toEqual([
-      "7f714a49",
-      "710cf58d",
+      "ae9cb354",
+      "6b15e942",
     ])
   })
 
@@ -207,7 +207,7 @@ describe("Impostazioni, le impronte della consegna", () => {
       databases: [],
     })
     // 44.3.2.5: Avviso on the board v139; Carta on its board (Dashboard)
-    expect([...trovato, ...assente]).toEqual(["3efc588", "78c79d8f", "dee67846", "630630af"])
+    expect([...trovato, ...assente]).toEqual(["cfcf0427", "4f16e591", "f6838b6a", "fd49a1c8"])
   })
 
   it("Luna", async () => {
@@ -215,6 +215,6 @@ describe("Impostazioni, le impronte della consegna", () => {
       await impronte("luna", "Luna", () =>
         screen.findByLabelText("Banda larga buona fino a, in percento"),
       ),
-    ).toEqual(["fc23d99e", "e025f195"])
+    ).toEqual(["aba4201c", "539bf892"])
   })
 })

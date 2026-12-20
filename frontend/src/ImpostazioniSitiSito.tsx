@@ -10,7 +10,7 @@ import { RigaOrizzonte } from "./ImpostazioniSitiOrizzonte"
 import { coordinate, dueCifre, numero, t } from "./i18n"
 
 /** "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it. */
-export function scarto(minuti: number): string {
+function scarto(minuti: number): string {
   const segno = minuti < 0 ? "−" : "+" // glifo-ok: il meno vero
   const a = Math.abs(minuti)
   const ore = Math.floor(a / 60)
@@ -37,11 +37,11 @@ export function Riga({
   sotto?: string
 }) {
   return (
-    <div className="al-imp__griglia-3">
-      <span className="al-imp__testo-2">{etichetta}</span>
-      <span className="al-imp__colonna-1">
-        <b className="al-imp__testo-7">{valore}</b>
-        {sotto ? <span className="al-imp__testo-8">{sotto}</span> : null}
+    <div className="al-imp__griglia-3 al-separato al-separato--riga">
+      <span className="al-testo al-testo--testo al-testo--tenue">{etichetta}</span>
+      <span className="al-colonna al-spazio-1">
+        <b className="al-testo--forte">{valore}</b>
+        {sotto ? <span className="al-testo al-testo--nota al-testo--tenue">{sotto}</span> : null}
       </span>
     </div>
   )
@@ -126,20 +126,16 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
       {righe(sito).map((r) => (
         <Riga key={r.etichetta} {...r} />
       ))}
-      <div className="al-imp__griglia-3">
-        <span className="al-imp__testo-2">{t("sites.default")}</span>
-        <span className="al-imp__colonna-2">
-          <b className="al-imp__testo-7">{t(sito.is_default ? "state.yes" : "state.no")}</b>
+      <div className="al-imp__griglia-3 al-separato al-separato--riga">
+        <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.default")}</span>
+        <span className="al-colonna al-colonna--a-sinistra al-spazio-3">
+          <b className="al-testo--forte">{t(sito.is_default ? "state.yes" : "state.no")}</b>
           {!sito.is_default && (
-            <a
-              href="#"
-              onClick={usaPredefinito}
-              className="al-bottone al-bottone--contorno al-bottone--piccolo"
-            >
+            <a href="#" onClick={usaPredefinito} className="al-bottone al-bottone--contorno">
               {t("sites.default.use")}
             </a>
           )}
-          <span className="al-imp__testo-8">{t("sites.default.what")}</span>
+          <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.default.what")}</span>
         </span>
       </div>
       <RigaOrizzonte sito={sito} />
@@ -151,18 +147,14 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
             aria-label={t("sites.delete.ask", { nome: sito.name })}
           >
             <span>{t("sites.delete.ask", { nome: sito.name })}</span>
-            <span className="al-imp__sito-gesti">
-              <a
-                href="#"
-                onClick={eliminaDavvero}
-                className="al-bottone al-bottone--pericolo al-bottone--piccolo"
-              >
+            <span className="al-riga al-a-capo al-spazio-3">
+              <a href="#" onClick={eliminaDavvero} className="al-bottone al-bottone--pericolo">
                 {t("action.delete")}
               </a>
               <a
                 href="#"
                 onClick={gesto(() => setElimina(false))}
-                className="al-bottone al-bottone--testo al-bottone--piccolo"
+                className="al-bottone al-bottone--testo"
               >
                 {t("action.cancel")}
               </a>
@@ -174,11 +166,11 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
               href="#"
               onClick={gesto(() => !bloccato && setElimina(true))}
               aria-disabled={bloccato ? "true" : "false"}
-              className="al-bottone al-bottone--pericolo al-bottone--piccolo al-imp__elimina"
+              className="al-bottone al-bottone--pericolo"
             >
               {t("sites.delete")}
             </a>
-            <span className="al-imp__testo-8">{perche}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">{perche}</span>
           </>
         )}
       </div>
@@ -195,11 +187,11 @@ function Nome({ sito }: { sito: Sito }) {
   if (scritto === null) {
     return (
       <div className="al-imp__sito-testa">
-        <span className="al-imp__sito-nome">{sito.name}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{sito.name}</span>
         <a
           href="#"
           onClick={gesto(() => setScritto(sito.name))}
-          className="al-bottone al-bottone--contorno al-bottone--piccolo"
+          className="al-bottone al-bottone--contorno"
         >
           {t("action.rename")}
         </a>
@@ -225,7 +217,7 @@ function Nome({ sito }: { sito: Sito }) {
   })
   return (
     <div className="al-imp__sito-rin">
-      <span className="al-imp__riga-4">
+      <span className="al-riga al-a-capo al-spazio-3">
         <input
           value={scritto}
           onChange={(e) => {
@@ -240,20 +232,20 @@ function Nome({ sito }: { sito: Sito }) {
           href="#"
           onClick={salva}
           aria-disabled={errore ? "true" : "false"}
-          className="al-bottone al-bottone--pieno al-bottone--piccolo"
+          className="al-bottone al-bottone--pieno"
         >
           {t("action.save")}
         </a>
         <a
           href="#"
           onClick={gesto(() => setScritto(null))}
-          className="al-bottone al-bottone--testo al-bottone--piccolo"
+          className="al-bottone al-bottone--testo"
         >
           {t("action.cancel")}
         </a>
       </span>
       {errore && (
-        <span className="al-imp__testo-20" aria-live="polite">
+        <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
           {`✕ ${errore}` /* glifo-ok: segno della tavola */}
         </span>
       )}

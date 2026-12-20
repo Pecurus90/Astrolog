@@ -207,10 +207,10 @@ describe("l accessibilita di dove si risponde", () => {
     const { container } = await disegna()
     vai("/impostazioni/siti")
     fireEvent.click(await screen.findByText("Bortle a mano"))
-    await screen.findByRole("group", { name: "Classe di Bortle" })
+    await screen.findByRole("radiogroup", { name: "Classe di Bortle" })
     expect(await violazioni(container)).toEqual([])
 
-    fireEvent.click(screen.getByText("+ Aggiungi sito", { selector: ".al-imp__aggiungi" }))
+    fireEvent.click(screen.getByText("+ Aggiungi sito", { selector: ".al-bottone--contorno" }))
     fireEvent.click(await screen.findByRole("radio", { name: "Per coordinate" }))
     expect(await violazioni(container)).toEqual([])
   })

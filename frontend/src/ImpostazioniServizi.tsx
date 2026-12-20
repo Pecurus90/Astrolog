@@ -1,14 +1,18 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { NonDisponibile } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
-import { type Chiave, t } from "./i18n"
-import { Sezione } from "./ImpostazioniScansioni"
+import { type Chiave, giorno, numero, orario, t } from "./i18n"
+import { useScriviImpostazioni } from "./ImpostazioniGenerale"
+import { Sezione, Testa } from "./ImpostazioniScansioni"
 import { usePreferenze } from "./preferenze"
 
 // How saving a service key went, for either service: ok, removed, refused, or a trouble.
@@ -22,13 +26,13 @@ const CIELO = "https://www.lightpollutionmap.info/"
 
 // Sign before the outcome of a service key check: accepted, refused, or a trouble.
 const SEGNI: Record<Esito, string> = {
-  ok: "✓", // glifo-ok: segno della tavola
+  ok: "\u2713",
   removed: "",
-  refused: "✕", // glifo-ok: segno della tavola
-  limited: "!", // glifo-ok: segno della tavola
-  unreachable: "!", // glifo-ok: segno della tavola
-  bad_answer: "!", // glifo-ok: segno della tavola
-  spent_today: "!", // glifo-ok: segno della tavola
+  refused: "\u2715",
+  limited: "!",
+  unreachable: "!",
+  bad_answer: "!",
+  spent_today: "!",
 }
 
 // An external service's card: its texts, where to get the key, how to send it, what rereads.
@@ -84,7 +88,9 @@ export function Servizi() {
   const preferenze = usePreferenze()
   return (
     <Sezione>
-      <p className="al-imp-intro">{t("settings.services.intro")}</p>
+      {formato === "telefono" && (
+        <p className="al-testo al-testo--testo al-testo--tenue">{t("settings.services.intro")}</p>
+      )}
       {preferenze.isPending && (
         <Scheletro
           formato={formato}
@@ -112,12 +118,153 @@ export function Servizi() {
             fine={(preferenze.data.values[s.valore] as string | null | undefined) ?? null}
           />
         ))}
+      {preferenze.data && <CartaOrbite />}
     </Sezione>
+  )
+}
+
+// A backend instant as "1 dic 2026, 03:10", in the viewer's zone.
+const quando = (istante: string) => `${giorno(istante)}, ${orario(istante)}`
+
+/**
+ * **Orbite di comete e asteroidi** (tavola v139 `SezioneServizi`, passo 41.4): the `orbits_auto`
+ * switch, the last download as `GET /orbits` wrote it, and Scarica ora (`POST /orbits/refresh`).
+ */
+function CartaOrbite() {
+  const formato = useFormato()
+  const cache = useQueryClient()
+  const orbite = useQuery({
+    queryKey: ["orbits"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/orbits")
+      if (error) throw new Error(t("settings.orbits.unavailable"))
+      return data
+    },
+  })
+  const scrivi = useScriviImpostazioni(() => void cache.invalidateQueries({ queryKey: ["orbits"] }))
+  const nome = t("settings.orbits")
+  if (orbite.isError)
+    return (
+      <NonDisponibile
+        tipo="blocco"
+        formato={formato}
+        titolo={t("settings.orbits.unavailable")}
+        riprova={() => void orbite.refetch()}
+      />
+    )
+  const o = orbite.data
+  if (!o) return null
+  return (
+    <Carta formato={formato} gap="s-4" etichetta={nome}>
+      <Testa titolo={nome}>
+        <PillolaScelta
+          forma="interruttore"
+          formato={formato}
+          opzioni={[
+            {
+              l: t(o.enabled ? "settings.orbits.on" : "settings.orbits.off"),
+              sel: o.enabled,
+              no: scrivi.isPending,
+              titolo: nome,
+              on: () => scrivi.mutate({ orbits_auto: o.enabled ? 0 : 1 }),
+            },
+          ]}
+        />
+      </Testa>
+      {o.enabled ? (
+        <OrbiteAccese o={o} />
+      ) : (
+        <p className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.orbits.offNote")}</p>
+      )}
+      <p className="al-testo al-testo--piccolo al-testo--tenue">{o.source}</p>
+    </Carta>
+  )
+}
+
+// The orbits' state as `GET /orbits` answers it.
+type Orbite = components["schemas"]["OrbitsOut"]
+
+// What follows the pill of the last download: when, and the counts or since when the old stay.
+function dopoLaPillola(o: Orbite): string {
+  const prova = quando(o.attempted_at ?? "")
+  if (o.status === "ok")
+    return t("settings.orbits.counts", {
+      quando: prova,
+      comete: numero(o.comets),
+      asteroidi: numero(o.asteroids),
+    })
+  if (!o.succeeded_at) return prova
+  return t("settings.orbits.kept", { quando: prova, giorno: giorno(o.succeeded_at) })
+}
+
+// The row's label, pill outcome and word, by how the last download went (null: never).
+const RIGA_ORBITE = {
+  mai: { l: "settings.orbits.state", esito: "neutra", p: "settings.orbits.never" },
+  ok: { l: "settings.orbits.last", esito: 0, p: "settings.orbits.ok" },
+  no: { l: "settings.orbits.last", esito: 2, p: "settings.orbits.failed" },
+} as const
+
+// The Stato or Ultimo row with its pill, then the next download or the next try.
+function UltimoScaricamento({ o }: { o: Orbite }) {
+  const mai = o.status === null
+  const ok = o.status === "ok"
+  const r = RIGA_ORBITE[mai ? "mai" : ok ? "ok" : "no"]
+  return (
+    <>
+      <div className="al-imp-riga al-separato al-testo al-testo--testo">
+        <span className="al-testo--tenue">{t(r.l)}</span>
+        <span className="al-imp-valore al-c-sezione-servizi__a-capo">
+          <Pillola esito={r.esito} testo={t(r.p)} dimensione="piccola" />
+          {!mai && (
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{dopoLaPillola(o)}</span>
+          )}
+        </span>
+      </div>
+      {!mai && o.next_at && (
+        <p className="al-testo al-testo--piccolo al-testo--tenue">
+          {t(ok ? "settings.orbits.next" : "settings.orbits.retry", { quando: quando(o.next_at) })}
+        </p>
+      )}
+    </>
+  )
+}
+
+// Switched on: the Stato or Ultimo row, the next download, and Scarica ora.
+function OrbiteAccese({ o }: { o: Orbite }) {
+  const cache = useQueryClient()
+  const scarica = useMutation({
+    mutationFn: async () => {
+      const { error } = await api.POST("/api/v1/orbits/refresh")
+      if (error) throw new Error(t("settings.orbits.sendFailed"))
+    },
+    onSuccess: () => cache.invalidateQueries({ queryKey: ["orbits"] }),
+  })
+  return (
+    <>
+      <UltimoScaricamento o={o} />
+      <div>
+        <a
+          href="#"
+          role="button"
+          aria-disabled={scarica.isPending ? "true" : undefined}
+          onClick={gesto(() => !scarica.isPending && scarica.mutate())}
+          className="al-bottone al-bottone--contorno"
+        >
+          {t("settings.orbits.now")}
+        </a>
+      </div>
+      {scarica.error && (
+        <p className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
+          {`${SEGNI.refused} ${scarica.error.message}`}
+        </p>
+      )}
+    </>
   )
 }
 
 // Card of one service key: what it gives, where to get it, the key's end, change, remove, check.
 function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
+  const formato = useFormato()
   const cache = useQueryClient()
   const nome = t(s.nome)
   const [chiave, setChiave] = useState("")
@@ -136,23 +283,19 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
   const campo = !fine || cambia
   const esito = invia.data
   return (
-    <section className="al-imp-carta" aria-label={nome}>
-      <div className="al-imp-testa">
-        <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{nome}</b>
-          <span className="al-imp-sotto">{t(s.serve)}</span>
-        </span>
+    <Carta formato={formato} gap="s-4" etichetta={nome}>
+      <Testa titolo={nome} sotto={t(s.serve)}>
         <a
           href={s.dove}
           target="_blank"
           rel="noopener noreferrer"
-          className="al-bottone al-bottone--testo al-bottone--piccolo"
+          className="al-bottone al-bottone--testo"
         >
           {t("settings.services.where")}
         </a>
-      </div>
-      <div className="al-imp-riga">
-        <span className="al-imp-etichetta">{t("settings.services.key")}</span>
+      </Testa>
+      <div className="al-imp-riga al-separato al-testo al-testo--testo">
+        <span className="al-testo--tenue">{t("settings.services.key")}</span>
         <span className="al-imp-valore">
           {fine && !cambia && (
             <>
@@ -161,7 +304,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 href="#"
                 role="button"
                 onClick={gesto(() => setCambia(true))}
-                className="al-bottone al-bottone--contorno al-bottone--piccolo"
+                className="al-bottone al-bottone--contorno"
               >
                 {t("action.change")}
               </a>
@@ -170,7 +313,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 role="button"
                 aria-disabled={invia.isPending ? "true" : undefined}
                 onClick={gesto(() => !invia.isPending && invia.mutate(""))}
-                className="al-bottone al-bottone--testo al-bottone--piccolo"
+                className="al-bottone al-bottone--testo"
               >
                 {t("action.remove")}
               </a>
@@ -179,7 +322,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
           {campo && (
             <>
               <input
-                className="al-campo al-campo--piccolo al-c-sezione-servizi__blocco-2"
+                className="al-campo al-flessibile"
                 aria-label={t("settings.services.aria", { servizio: nome })}
                 placeholder={t("settings.services.paste")}
                 autoComplete="off"
@@ -195,7 +338,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 role="button"
                 aria-disabled={invia.isPending || !chiave.trim() ? "true" : undefined}
                 onClick={gesto(() => chiave.trim() && !invia.isPending && invia.mutate(chiave))}
-                className="al-bottone al-bottone--pieno al-bottone--piccolo"
+                className="al-bottone al-bottone--pieno"
               >
                 {t("action.check")}
               </a>
@@ -207,7 +350,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                     setCambia(false)
                     setChiave("")
                   })}
-                  className="al-bottone al-bottone--testo al-bottone--piccolo"
+                  className="al-bottone al-bottone--testo"
                 >
                   {t("action.cancel")}
                 </a>
@@ -217,7 +360,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
         </span>
       </div>
       {esito && (
-        <p className="al-imp-nota" aria-live="polite">
+        <p className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
           {[
             SEGNI[esito],
             esito === "limited"
@@ -229,11 +372,11 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
         </p>
       )}
       {invia.error && (
-        <p className="al-imp-nota" aria-live="polite">
+        <p className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
           {`${SEGNI.refused} ${invia.error.message}`}
         </p>
       )}
-      {!fine && <p className="al-imp-nota">{t(s.senza)}</p>}
-    </section>
+      {!fine && <p className="al-testo al-testo--piccolo al-testo--tenue">{t(s.senza)}</p>}
+    </Carta>
   )
 }

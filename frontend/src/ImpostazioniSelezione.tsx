@@ -93,24 +93,26 @@ export function SelezioneDeiFrame() {
   let corpo
   if (partenze.isPending) {
     corpo = (
-      <Scheletro
-        formato={formato}
-        testo={t("state.loading")}
-        griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
-        carte={[
-          {
-            ...(tel ? {} : { col: "span 8" }),
-            h: "760px",
-            blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }],
-          },
-          {
-            ...(tel ? {} : { col: "span 4" }),
-            h: "420px",
-            blocchi: [{ h: "20px", w: "140px" }, { flex: "1" }],
-          },
-        ]}
-        gap={tel ? "12px" : "16px"}
-      />
+      <div className="al-imp__tutta">
+        <Scheletro
+          formato={formato}
+          testo={t("state.loading")}
+          griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
+          carte={[
+            {
+              ...(tel ? {} : { col: "span 8" }),
+              h: "760px",
+              blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }],
+            },
+            {
+              ...(tel ? {} : { col: "span 4" }),
+              h: "420px",
+              blocchi: [{ h: "20px", w: "140px" }, { flex: "1" }],
+            },
+          ]}
+          gap={tel ? "12px" : "16px"}
+        />
+      </div>
     )
   } else if (partenze.isError) {
     corpo = (
@@ -133,7 +135,7 @@ export function SelezioneDeiFrame() {
       {partenze.isPending ? (
         corpo
       ) : (
-        <div className={tel ? "al-imp__colonna-18" : "al-imp__griglia-2"}>{corpo}</div>
+        <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
       )}
     </Tema>
   )
@@ -232,8 +234,12 @@ function Scheda({
     <>
       <Carta formato={formato} ritardo={0} gap={0} etichetta={t("settings.selection")} {...carta}>
         <span className="al-imp__riga-9">
-          <span className="al-imp__testo-3">{t("settings.selection")}</span>
-          <span className="al-imp__testo-5">{t("settings.selection.sub")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">
+            {t("settings.selection")}
+          </span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t("settings.selection.sub")}
+          </span>
         </span>
         <div className="al-imp__sel-testa">
           <select
@@ -282,7 +288,7 @@ function Scheda({
             formato={formato}
           />
         )}
-        <span className="al-imp__riga-21">
+        <span className="al-imp__riga-21 al-separato al-testo al-testo--testo">
           <span>{t("settings.selection.note")}</span>
           {setup.changed && (
             <button
@@ -302,7 +308,9 @@ function Scheda({
         etichetta={t("settings.selection.how")}
         {...cartaCome}
       >
-        <span className="al-imp__testo-3">{t("settings.selection.how")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">
+          {t("settings.selection.how")}
+        </span>
         {COME.map(([s, c]) => (
           <span key={c} className="al-imp__sel-come">
             <Pillola forma="segno" esito="mancante" segno={s} fondo="carta2" />
@@ -381,7 +389,7 @@ function RigaPartenza({
           value={r.comparison}
           onChange={(e) => manda({ comparison: e.target.value as RigaIn["comparison"] })}
           aria-label={t("settings.selection.cmp", { misura: nome })}
-          className="al-tendina al-tendina--piccolo al-imp__sel-op"
+          className="al-tendina al-imp__sel-op"
         >
           {CONFRONTI.map(([c, w]) => (
             <option key={c} value={c} disabled={!ammessi.has(c)}>
@@ -408,7 +416,7 @@ function RigaPartenza({
           }}
           aria-label={t("settings.selection.value", { misura: nome })}
           aria-invalid={cattivo ? "true" : "false"}
-          className="al-campo al-campo--numero al-campo--piccolo al-imp__sel-numero"
+          className="al-campo al-campo--numero al-imp__sel-numero"
         />
         <select
           value={r.kind}
@@ -419,19 +427,23 @@ function RigaPartenza({
             manda({ kind, amount: k ?? r.amount })
           }}
           aria-label={t("settings.selection.kind", { misura: nome })}
-          className="al-tendina al-tendina--piccolo al-imp__sel-tipo"
+          className="al-tendina al-imp__sel-tipo"
         >
           <option value="relative">{t(perGruppo(r.measure))}</option>
           <option value="value">
             {u ? t("settings.selection.kind.valueIn", { u }) : t("settings.selection.kind.value")}
           </option>
         </select>
-        {r.changed && <span className="al-imp__testo-22">{t("settings.planner.changed")}</span>}
+        {r.changed && (
+          <span className="al-testo al-testo--nota al-testo--forte">
+            {t("settings.planner.changed")}
+          </span>
+        )}
       </span>
-      <span className="al-imp__sel-fonte">
+      <span className="al-colonna al-spazio-2 al-testo al-testo--piccolo al-testo--tenue al-riducibile">
         {fonte(r, arcsec)}
         {cattivo && (
-          <span className="al-imp__testo-20" aria-live="assertive">
+          <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="assertive">
             {`\u2715 ${t("selection.rules.notNumber")}`}
           </span>
         )}
@@ -488,13 +500,13 @@ function Formula({
           aria-invalid={errore ? "true" : "false"}
           spellCheck={false}
           placeholder={t("selection.formula.placeholder")}
-          className="al-campo al-campo--piccolo al-imp__sel-formula"
+          className="al-campo al-imp__sel-formula"
         />
       </span>
-      <span className="al-imp__sel-fonte">
+      <span className="al-colonna al-spazio-2 al-testo al-testo--piccolo al-testo--tenue al-riducibile">
         {t("settings.selection.formula.source")}
         {errore && (
-          <span className="al-imp__testo-20" aria-live="assertive">
+          <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="assertive">
             {`\u2715 ${t(`selection.formula.err.${errore.problem}` as Chiave, { parola: errore.word })}`}
           </span>
         )}

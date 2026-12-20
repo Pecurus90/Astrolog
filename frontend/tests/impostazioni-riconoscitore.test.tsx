@@ -100,7 +100,7 @@ describe("Impostazioni / ASTAP", () => {
 
     expect(within(carta).getByText("? nessun catalogo")).toBeTruthy()
     expect(within(carta).getByText(/senza catalogo gli oggetti non vengono identificati/i)).toBeTruthy()
-    const dove = within(carta).getByRole("link", { name: /sul sito di hnsky\.org/i })
+    const dove = within(carta).getByRole("link", { name: /hnsky\.org/i })
     expect(dove.getAttribute("href")).toContain("hnsky.org")
     expect(dove.getAttribute("rel")).toContain("noopener")
   })

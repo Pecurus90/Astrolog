@@ -25,7 +25,6 @@ export const itImpostazioni = {
   "settings.general.saved": "✓ Salvato", // glifo-ok: segno della tavola
   "settings.general.language": "Lingua",
   "settings.general.language.why": "Le parole dell'app. I nomi letti dai file restano come sono.",
-  "settings.general.theme.sub": "come si vede l'app",
   "settings.folders": "Cartelle e scansione",
   // Impostazioni.dc.html, Meteo (v82)
   "settings.weather": "Meteo",
@@ -34,14 +33,13 @@ export const itImpostazioni = {
   "settings.weather.opens": "Meteo apre su",
   "settings.weather.deepSky": "Deep sky",
   "settings.weather.sun": "Sole",
-  "settings.weather.sunOff": "Sole spento: arriva col Sole, insieme al Sistema solare.",
-  "settings.weather.sources": "Fonti: Open-Meteo per il meteo, Meteoblue per il seeing.",
+  "settings.weather.sunOff": "Sole: non ancora attivo",
+  "settings.weather.sources": "Open-Meteo · Meteoblue per il seeing", // glifo-ok: testo della tavola
   "settings.weather.sources.phone":
     "Fonti: Open-Meteo per il meteo, Meteoblue per il seeing. La chiave Meteoblue sta in Servizi.",
-  "settings.weather.key": "La chiave Meteoblue, per il seeing, sta in Servizi.",
   // Impostazioni.dc.html, ASTAP (v82)
   "settings.solver": "ASTAP",
-  "settings.solver.sub.card": "il programma che identifica il campo dalle stelle (plate solving)",
+  "settings.solver.sub.card": "plate solving",
   "settings.solver.what": "Il programma che identifica il campo dalle stelle (plate solving).",
   "settings.solver.from": "Da dove viene",
   "settings.solver.channel": "installato a parte, da hnsky.org",
@@ -52,8 +50,7 @@ export const itImpostazioni = {
   "settings.solver.channel.admin.sub":
     "Qui non si cambia: lo decide la variabile ASTROLOG_ASTAP del container.",
   "settings.solver.path": "Percorso del programma",
-  "settings.solver.pathHelp":
-    "Il percorso deve terminare con il programma (astap_cli). \u00abCercalo tu\u00bb propone un percorso, non lo scrive.",
+  "settings.solver.pathHelp": "Percorso fino ad astap_cli.",
   "settings.solver.notThere": "ASTAP non trovato in questo percorso.",
   "settings.solver.notThere.why": "Il percorso deve terminare con il programma (astap_cli).",
   "settings.solver.none": "ASTAP non trovato.",
@@ -72,16 +69,15 @@ export const itImpostazioni = {
   "settings.solver.adopt": "Usa questo percorso",
   "settings.solver.failed": "Percorso di ASTAP non disponibile",
   "settings.solver.cat": "Catalogo {nome}",
-  "settings.solver.cat.found": "\u2713 trovato", // glifo-ok: testo della tavola
+  "settings.solver.cat.found": "trovato",
   "settings.solver.cat.d05": "piccolo, per i campi larghi",
   "settings.solver.cat.d50": "consigliato: va bene per quasi tutti i campi",
   "settings.solver.cat.d80": "per i campi molto stretti",
   "settings.solver.cats": "Cataloghi",
-  "settings.solver.cats.none": "? nessun catalogo", // glifo-ok: testo della tavola
+  "settings.solver.cats.none": "nessun catalogo",
   "settings.solver.cats.none.why": "Senza catalogo gli oggetti non vengono identificati.",
-  "settings.solver.advice":
-    "Consigliato D50, nella cartella di ASTAP; D80 per i campi molto stretti. I cataloghi si riconoscono dal nome dei file.",
-  "settings.solver.site": "ASTAP e i cataloghi, sul sito di hnsky.org \u2197", // glifo-ok: testo della tavola
+  "settings.solver.advice": "D50; D80 per campi stretti.",
+  "settings.solver.site": "hnsky.org \u2197", // glifo-ok: testo della tavola
   "settings.site": "Siti",
   // Impostazioni.dc.html, Luna (v82); fonti nel registro (config.py KEYS e MOON_FLOORS)
   "settings.moon": "Luna",
@@ -113,6 +109,8 @@ export const itImpostazioni = {
   "settings.planner.new.broad": "Progetto nuovo: posa in banda larga",
   "settings.planner.new.narrow": "Progetto nuovo: posa in banda stretta",
   "settings.planner.new.frame.source": "nessuna convenzione: dipende da cielo e camera",
+  "settings.planner.margin": "Margine per gli scarti, su ogni filtro",
+  "settings.planner.margin.source": "Target Scheduler: Exposure Throttle 125%",
   "settings.planner.start": "partenza {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· cambiato", // glifo-ok: testo della tavola
   "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
@@ -155,10 +153,8 @@ export const itImpostazioni = {
   "settings.nina.empty.why":
     "Gain, offset e binning si danno per camera. Aggiungi la camera in Attrezzatura: la riga compare qui da sola.",
   "settings.nina.empty.gear": "Apri Attrezzatura",
-  "settings.nina.dither.note":
-    "Parte da {n}, come \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.: un dithering dopo ogni frame.",
-  "settings.nina.sequences": "Sequenze del Planner",
-  "settings.nina.sequences.sub": "Come il Planner prepara la sequenza di N.I.N.A.",
+  "settings.nina.dither.note": "Come \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.",
+  "settings.nina.sequences": "Conto dei blocchi",
   "settings.nina.dither": "Dithering",
   "settings.nina.dither.every": "ogni",
   "settings.nina.dither.frames": "frame",
@@ -168,8 +164,6 @@ export const itImpostazioni = {
   "settings.nina.cameras.table": "Gain, offset e binning per camera",
   "settings.nina.cameras.note":
     "Una camera a colori ha una riga sola: niente filtri a banda stretta separati. Le camere vengono dall\u{2019}Attrezzatura.",
-  "settings.nina.col.camera": "Camera",
-  "settings.nina.col.band": "Banda",
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
@@ -187,13 +181,11 @@ export const itImpostazioni = {
   "settings.services.aria": "Chiave di {servizio}",
   "settings.services.failed": "Servizi non disponibili",
   "settings.services.meteoblue": "Meteoblue",
-  "settings.services.meteoblue.what": "Il seeing della notte in secondi d'arco, nel Meteo.",
-  "settings.services.meteoblue.without": "Senza la chiave il seeing è solo una stima dal vento in quota, quando è forte: «scarso».", // glifo-ok: testo della tavola
+  "settings.services.meteoblue.what": "Seeing della notte, nel Meteo.",
+  "settings.services.meteoblue.without": "Senza chiave: solo una stima dal vento in quota.",
   "settings.services.sky": "Servizio del cielo · lightpollutionmap.info", // glifo-ok: testo della tavola
-  "settings.services.sky.what":
-    "Il cielo di un sito dal World Atlas della luce artificiale, senza misure: una delle quattro vie del cielo, in Siti. La chiave è gratuita: si chiede con una email all'autore del sito; vale 500 richieste al giorno.", // glifo-ok: testo della tavola
-  "settings.services.sky.without":
-    "Senza la chiave, in Siti la via «Dalla mappa» si può scegliere ma non dà un cielo finché non la aggiungi; le altre tre funzionano.", // glifo-ok: testo della tavola
+  "settings.services.sky.what": "Cielo dal World Atlas. Chiave gratuita, 500 richieste al giorno.",
+  "settings.services.sky.without": "Senza chiave «Dalla mappa» non dà un cielo.", // glifo-ok: testo della tavola
   // Com'e' andata la Verifica: il backend manda il codice, qui la frase.
   "settings.services.ok": "Chiave valida, salvata.",
   "settings.services.removed": "Chiave tolta.",
@@ -203,6 +195,22 @@ export const itImpostazioni = {
   "settings.services.spent_today":
     "Il servizio del cielo ha finito le richieste di oggi: chiave non verificata e non salvata. Riprova domani.",
   "settings.services.sendFailed": "Chiave non inviata: AstroLog non risponde, riprova.",
+  "settings.orbits": "Orbite di comete e asteroidi",
+  "settings.orbits.on": "acceso",
+  "settings.orbits.off": "spento",
+  "settings.orbits.offNote": "Spento: niente comete e asteroidi. Prima volta 95 MB.",
+  "settings.orbits.state": "Stato",
+  "settings.orbits.last": "Ultimo",
+  "settings.orbits.never": "mai scaricate",
+  "settings.orbits.ok": "scaricate",
+  "settings.orbits.failed": "non riuscito",
+  "settings.orbits.counts": "{quando} · {comete} comete · {asteroidi} asteroidi", // glifo-ok: testo della tavola
+  "settings.orbits.kept": "{quando} · Restano quelle del {giorno}.", // glifo-ok: testo della tavola
+  "settings.orbits.next": "Prossimo scaricamento: {quando}.",
+  "settings.orbits.retry": "Prossimo tentativo: {quando}.",
+  "settings.orbits.now": "Scarica ora",
+  "settings.orbits.unavailable": "Orbite non disponibili",
+  "settings.orbits.sendFailed": "Scaricamento non chiesto: AstroLog non risponde, riprova.",
 
   // Impostazioni.dc.html, Cartelle e scansione (v82)
   "settings.folders.title": "Cartelle",
@@ -251,8 +259,6 @@ export const itImpostazioni = {
   "settings.scan.last.unread": "{nuovi} \u00b7 {nonLetti}",
   "settings.scan.never.how": "Scansiona legge le cartelle qui accanto.",
   "settings.scan.never.how.phone": "Scansiona legge le cartelle qui sopra.",
-  "settings.scan.also":
-    "Vengono lette anche le sottocartelle. Si avvia anche da Scansiona, nel menu dell'ingranaggio.",
   "settings.scan.also.phone":
     "Vengono lette anche le sottocartelle. Si avvia anche da Scansiona, nel menu Altro.",
   "folders.move.foundTitle": "Cartella gi\u00e0 registrata",
@@ -471,19 +477,12 @@ export const itImpostazioni = {
   "settings.selection.note":
     "La Selezione dei frame parte da questi valori. L\u00ec li cambi solo per il gruppo che guardi; qui si salvano per tutti.",
   "settings.selection.how": "Come funzionano",
-  "settings.selection.how.mark":
-    "Una soglia segna il frame da scartare; lo spostamento in \u00abscartate\u00bb lo fai tu, e si annulla.",
-  "settings.selection.how.hand": "La scelta a mano vince sempre, anche se poi cambi la soglia.",
-  "settings.selection.how.group":
-    "Il gruppo \u00e8 oggetto, setup, filtro, posa, guadagno, offset e binning, con tutte le notti. Le soglie rispetto al gruppo si contano l\u00ec, sui frame misurati; sotto 10 frame tacciono e lo dicono.",
-  "settings.selection.how.relative":
-    "Rispetto al gruppo: quanto un frame si allontana dalla mediana, in dispersioni del gruppo; la partenza \u00e8 {k}. L'eccentricit\u00e0 si conta sul setup e solo verso l'alto: le stelle le allunga il setup.",
-  "settings.selection.how.limit":
-    "Al limite: dalla parte buona, entro una dispersione dalla soglia. Una soglia a valore non ha \u00abal limite\u00bb.",
-  "settings.selection.how.here":
-    "Qui si salvano le partenze, per tutti i gruppi. Nella Selezione dei frame le cambi solo per il gruppo che guardi: l\u00ec restano \u00abcambiata per questo gruppo\u00bb, con Ripristina.",
-  "settings.selection.how.formula":
-    "La formula legge tutte le misure dei frame, anche quelle senza soglia: l'elenco \u00abAggiungi\u2026\u00bb della Selezione le mostra.",
-  "settings.selection.how.unmeasured":
-    "I frame non ancora misurati restano fuori: le soglie non li toccano.",
+  "settings.selection.how.mark": "soglia: frame da scartare",
+  "settings.selection.how.hand": "a mano: vince sempre",
+  "settings.selection.how.group": "gruppo: oggetto, setup, filtro, posa, gain, offset, binning",
+  "settings.selection.how.relative": "rispetto al gruppo: dispersioni dalla mediana, partenza {k}",
+  "settings.selection.how.limit": "al limite: entro una dispersione",
+  "settings.selection.how.here": "qui: partenze per tutti i gruppi",
+  "settings.selection.how.formula": "formula: tutte le misure",
+  "settings.selection.how.unmeasured": "non misurati: fuori",
 }

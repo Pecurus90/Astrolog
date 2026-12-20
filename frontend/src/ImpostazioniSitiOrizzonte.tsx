@@ -1,10 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { type ChangeEvent, type KeyboardEvent, type PointerEvent, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  useRef,
+  useState,
+} from "react"
 
 import { Carta } from "./componenti/Carta"
 import { puntoDellaLinea } from "./componenti/disegno"
 import { gesto } from "./componenti/gesto"
-import type { Formato } from "./componenti/Tema"
+import { type Formato, useTema } from "./componenti/Tema"
 import { api } from "./api/client"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { useScriviSito } from "./ImpostazioniSiti"
@@ -94,66 +101,60 @@ export function RigaOrizzonte({ sito }: { sito: Sito }) {
     await dopo(fatto.data)
   })
   const apri = gesto(() => file.current?.click())
-  const secondaria = {
-    fontWeight: 500,
-    background: "transparent",
-    color: "var(--testo)",
-    boxShadow: "inset 0 0 0 1.5px var(--linea)",
-  }
   const azioni = o
     ? [
-        { l: t("action.replace"), on: apri, stile: secondaria },
-        { l: t("action.remove"), on: togli, stile: secondaria },
+        { l: t("action.replace"), on: apri, pieno: false },
+        { l: t("action.remove"), on: togli, pieno: false },
       ]
-    : [
-        {
-          l: t("sites.horizon.import"),
-          on: apri,
-          stile: { fontWeight: 600, background: "var(--scelta)", color: "var(--scelta-testo)" },
-        },
-      ]
+    : [{ l: t("sites.horizon.import"), on: apri, pieno: true }]
   return (
-    <div className="al-imp__griglia-4">
+    <div className="al-imp__griglia-4 al-separato">
       <input
         ref={file}
-        className="al-imp__blocco-2"
+        className="al-solo-voce"
         type="file"
         accept=".hrz,.txt,text/plain"
         aria-label={t("sites.horizon.file")}
         tabIndex={-1}
         onChange={(e) => void importa(e)}
       />
-      <span className="al-imp__testo-2">{t("sites.horizon")}</span>
-      <span className="al-imp__colonna-3">
+      <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.horizon")}</span>
+      <span className="al-colonna al-spazio-4 al-riducibile">
         {o ? (
-          <span className="al-imp__colonna-1">
-            <b className="al-imp__testo-7">{o.file}</b>
-            <span className="al-imp__testo-8">{sottotitolo(o)}</span>
+          <span className="al-colonna al-spazio-1">
+            <b className="al-testo--forte">{o.file}</b>
+            <span className="al-testo al-testo--nota al-testo--tenue">{sottotitolo(o)}</span>
           </span>
         ) : null}
         {!o && !illeggibile ? (
-          <span className="al-imp__testo-9">{t("sites.horizon.none")}</span>
+          <span className="al-testo al-testo--testo">{t("sites.horizon.none")}</span>
         ) : null}
         {illeggibile ? (
           <span
-            className="al-imp__riga-7"
+            className="al-imp__riga-7 al-tinta--incerto-testo al-fondo--incerto-fondo"
             role="alert"
-            style={{ background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }}
           >
-            <b className="al-imp__tondo-1" aria-hidden="true">
+            <b className="al-segno al-segno--avviso" aria-hidden="true">
               !
             </b>
-            <span className="al-imp__testo-10">{t("sites.horizon.unreadable")}</span>
+            <span className="al-comune__testo-14">{t("sites.horizon.unreadable")}</span>
           </span>
         ) : null}
-        <span className="al-imp__riga-4">
+        <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
           {azioni.map((a) => (
-            <a key={a.l} className="al-imp__pillola-2" href="#" onClick={a.on} style={a.stile}>
+            <a
+              key={a.l}
+              className={
+                a.pieno ? "al-bottone al-bottone--pieno" : "al-bottone al-bottone--contorno"
+              }
+              href="#"
+              onClick={a.on}
+            >
               {a.l}
             </a>
           ))}
         </span>
-        <span className="al-imp__testo-11">{t("sites.horizon.what")}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.horizon.what")}</span>
       </span>
     </div>
   )
@@ -193,7 +194,7 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
   const scritto = usePreferenze().data?.values.planner_alt_deg
   const minimo = typeof scritto === "number" ? scritto : null
   const [az, setAz] = useState(90)
-  const [fuoco, setFuoco] = useState(false)
+  const scuro = useTema().modo === "scuro"
   const o = sito.horizon
   const h = o ? altezzaA(o, az) : 0
   const direzione = maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
@@ -230,132 +231,138 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
           ]
         : [[`${minimo}${GRADO}`, minimo]]
   const disegno = (
-    <svg
-      viewBox={`0 0 ${S} ${S}`}
-      width="100%"
-      height="100%"
-      role="slider"
-      tabIndex={0}
-      aria-label={t("sites.horizon.aria")}
-      aria-valuemin={0}
-      aria-valuemax={359}
-      aria-valuenow={az}
-      aria-valuetext={lettura}
-      onPointerMove={scegli}
-      onPointerDown={scegli}
-      onKeyDown={tasto}
-      onFocus={() => setFuoco(true)}
-      onBlur={() => setFuoco(false)}
-      className="app-orizzonte"
-      style={{ outline: fuoco ? "2px solid var(--testo)" : "none" }}
-    >
-      <circle cx={C} cy={C} r={RR} fill="var(--carta-2)" />
-      <circle
-        cx={C}
-        cy={C}
-        r={raggio(60)}
-        fill="none"
-        stroke="var(--tenue)"
-        strokeOpacity={0.3}
-        strokeDasharray="2 4"
-      />
-      <circle cx={C} cy={C} r={2} fill="var(--tenue)" />
-      {Array.from({ length: 12 }, (_, k) => {
-        const a = k * 30
-        const [x1, y1] = punto(a, 0)
-        return (
-          <line
-            key={a}
-            x1={x1}
-            y1={y1}
-            x2={C + (RR + 6) * Math.sin(a * RAD)}
-            y2={C - (RR + 6) * Math.cos(a * RAD)}
-            stroke="var(--tenue)"
-            strokeOpacity={0.6}
-          />
-        )
-      })}
-      {o ? (
-        <path
-          key={o.imported_at}
-          d={sagoma(o)}
-          fillRule="evenodd"
-          className="app-orizzonte__sagoma"
-          fill="var(--tenue)"
-          stroke="var(--testo)"
-          strokeOpacity={0.55}
-          strokeWidth={1}
-        />
-      ) : null}
-      {minimo !== null ? (
+    <div className="al-imp__orizzonte-disegno">
+      <svg
+        viewBox={`0 0 ${S} ${S}`}
+        width="100%"
+        height="100%"
+        role="slider"
+        tabIndex={0}
+        aria-label={t("sites.horizon.aria")}
+        aria-valuemin={0}
+        aria-valuemax={359}
+        aria-valuenow={az}
+        aria-valuetext={lettura}
+        onPointerMove={scegli}
+        onPointerDown={scegli}
+        onKeyDown={tasto}
+        className="al-imp__orizzonte"
+      >
+        <circle cx={C} cy={C} r={RR} fill="var(--carta-2)" />
         <circle
           cx={C}
           cy={C}
-          r={raggio(minimo)}
+          r={raggio(60)}
           fill="none"
-          stroke="var(--testo)"
+          stroke="var(--tenue)"
+          strokeOpacity={0.3}
+          strokeDasharray="2 4"
+        />
+        <circle cx={C} cy={C} r={2} fill="var(--tenue)" />
+        {Array.from({ length: 12 }, (_, k) => {
+          const a = k * 30
+          const [x1, y1] = punto(a, 0)
+          return (
+            <line
+              key={a}
+              x1={x1}
+              y1={y1}
+              x2={C + (RR + 6) * Math.sin(a * RAD)}
+              y2={C - (RR + 6) * Math.cos(a * RAD)}
+              stroke="var(--tenue)"
+              strokeOpacity={0.6}
+            />
+          )
+        })}
+        {o ? (
+          <path
+            key={o.imported_at}
+            d={sagoma(o)}
+            fillRule="evenodd"
+            className="al-imp__orizzonte-sagoma"
+            fillOpacity={scuro ? 0.42 : 0.32}
+            fill="var(--tenue)"
+            stroke="var(--testo)"
+            strokeOpacity={0.55}
+            strokeWidth={1}
+          />
+        ) : null}
+        {minimo !== null ? (
+          <circle
+            cx={C}
+            cy={C}
+            r={raggio(minimo)}
+            fill="none"
+            stroke="var(--testo)"
+            strokeWidth={1.5}
+            strokeDasharray="6 4"
+            strokeOpacity={0.85}
+          />
+        ) : null}
+        {o && minimo !== null ? (
+          <path
+            d={sopra(o, minimo)}
+            fill="none"
+            stroke="var(--testo)"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : null}
+        {etichette.map(([l, a]) => (
+          <text key={l} x={C + 5} y={C - raggio(a) - 4} fill="var(--tenue)" fontSize={11}>
+            {l}
+          </text>
+        ))}
+        {CARDINALI.map(([k, a]) => (
+          <text
+            key={k}
+            x={C + (RR + 18) * Math.sin(a * RAD)}
+            y={C - (RR + 18) * Math.cos(a * RAD) + 4.5}
+            fill="var(--testo)"
+            fontSize={13}
+            fontWeight={600}
+            textAnchor="middle"
+          >
+            {t(k)}
+          </text>
+        ))}
+        <line
+          x1={ex}
+          y1={ey}
+          x2={C}
+          y2={C}
+          stroke="var(--accento)"
           strokeWidth={1.5}
-          strokeDasharray="6 4"
-          strokeOpacity={0.85}
+          strokeDasharray="3 3"
         />
-      ) : null}
-      {o && minimo !== null ? (
-        <path
-          d={sopra(o, minimo)}
-          fill="none"
-          stroke="var(--testo)"
-          strokeWidth={3.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <circle
+          cx={px}
+          cy={py}
+          r={6}
+          fill="var(--su-immagine)"
+          stroke="var(--accento)"
+          strokeWidth={2.5}
         />
-      ) : null}
-      {etichette.map(([l, a]) => (
-        <text key={l} x={C + 5} y={C - raggio(a) - 4} fill="var(--tenue)" fontSize={11}>
-          {l}
-        </text>
-      ))}
-      {CARDINALI.map(([k, a]) => (
-        <text
-          key={k}
-          x={C + (RR + 18) * Math.sin(a * RAD)}
-          y={C - (RR + 18) * Math.cos(a * RAD) + 4.5}
-          fill="var(--testo)"
-          fontSize={13}
-          fontWeight={600}
-          textAnchor="middle"
-        >
-          {t(k)}
-        </text>
-      ))}
-      <line
-        x1={ex}
-        y1={ey}
-        x2={C}
-        y2={C}
-        stroke="var(--accento)"
-        strokeWidth={1.5}
-        strokeDasharray="3 3"
-      />
-      <circle
-        cx={px}
-        cy={py}
-        r={6}
-        fill="var(--su-immagine)"
-        stroke="var(--accento)"
-        strokeWidth={2.5}
-      />
-    </svg>
+      </svg>
+    </div>
   )
+  // [T] v139 534: the shape's swatch in its fill, the two lines by data-linea
+  const sagomaFondo = `color-mix(in srgb, var(--tenue) ${scuro ? 42 : 32}%, transparent)`
   const legenda = [
-    o ? { n: t("sites.horizon.legend.shape"), segno: "app-orizzonte__segno-sagoma" } : null,
+    o ? { n: t("sites.horizon.legend.shape"), fondo: sagomaFondo, linea: undefined } : null,
     minimo !== null
-      ? { n: t("sites.horizon.legend.floor", { n: minimo }), segno: "app-orizzonte__segno-minimo" }
+      ? { n: t("sites.horizon.legend.floor", { n: minimo }), fondo: "transparent", linea: "minima" }
       : null,
-    o ? { n: t("sites.horizon.legend.over"), segno: "app-orizzonte__segno-sopra" } : null,
+    o ? { n: t("sites.horizon.legend.over"), fondo: "transparent", linea: "spessa" } : null,
   ].filter((v) => v !== null)
   const voci = legenda.map((l) => (
     <span key={l.n} className="al-imp__riga-8">
-      <i className={`al-imp__blocco-6 ${l.segno}`} />
+      <i
+        className="al-imp__blocco-6 al-imp__blocco-23"
+        data-linea={l.linea}
+        style={{ "--imp-background": l.fondo } as CSSProperties}
+      />
       <span>{l.n}</span>
     </span>
   ))
@@ -368,13 +375,17 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
         gap={12}
         etichetta={t("sites.horizon.card")}
       >
-        <span className="al-imp__blocco-27">{t("sites.horizon.card")}</span>
-        <div className="al-imp__blocco-28">{disegno}</div>
-        <span className="al-imp__blocco-29" aria-live="polite">
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("sites.horizon.card")}</span>
+        {disegno}
+        <span className="al-testo al-testo--testo al-testo--forte" aria-live="polite">
           {lettura}
         </span>
-        <span className="al-imp__colonna-21">{voci}</span>
-        <span className="al-imp__blocco-30">{t("sites.horizon.hint.phone")}</span>
+        <span className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
+          {voci}
+        </span>
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("sites.horizon.hint.phone")}
+        </span>
       </Carta>
     )
   }
@@ -387,18 +398,24 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
       gap={14}
       etichetta={t("sites.horizon.card")}
     >
-      <div className="al-imp__riga-6">
-        <span className="al-imp__testo-12">{t("sites.horizon.card")}</span>
-        <span className="al-imp__testo-5">{t("sites.horizon.card.sub")}</span>
+      <div className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">
+          {t("sites.horizon.card")}
+        </span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("sites.horizon.card.sub")}
+        </span>
       </div>
       <div className="al-imp__griglia-5">
         <div className="al-imp__blocco-5">{disegno}</div>
-        <div className="al-imp__colonna-4">
-          <span className="al-imp__testo-13" aria-live="polite">
+        <div className="al-colonna al-spazio-5 al-riducibile">
+          <span className="al-testo al-testo--grande al-testo--forte" aria-live="polite">
             {lettura}
           </span>
-          <span className="al-imp__colonna-5">{voci}</span>
-          <span className="al-imp__testo-11">{t("sites.horizon.hint")}</span>
+          <span className="al-colonna al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">
+            {voci}
+          </span>
+          <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.horizon.hint")}</span>
         </div>
       </div>
     </Carta>

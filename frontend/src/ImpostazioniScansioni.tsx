@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { type CSSProperties, useState } from "react"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { MENTRE_GIRA_MS } from "./api/rilettura"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
 import { PER_VOLTA } from "./dati"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import { Scheletro } from "./componenti/Scheletro"
-import { Tema } from "./componenti/Tema"
 import { durata, numero, orario, t } from "./i18n"
 import { giornoDetto, useGesto, useStato } from "./Scansiona"
 
@@ -27,13 +27,27 @@ const PILLOLE: Record<Scansione["outcome"], { esito: Esito; segno: string }> = {
 
 /** The sections' frame (tavola `SezioneServizi`): the sheet's `al-imp-sezione`, desktop and phone. */
 export function Sezione({ children }: { children: React.ReactNode }) {
-  const formato = useFormato()
+  return <div className="al-imp-sezione">{children}</div>
+}
+
+/** A card's head in the services' cards (SezioneServizi v139): big title, its line under, extras right. */
+export function Testa({
+  titolo,
+  sotto,
+  children,
+}: {
+  titolo: string
+  sotto?: string | undefined
+  children?: React.ReactNode
+}) {
   return (
-    <Tema>
-      <div className="al-c-sezione-servizi__blocco-1" data-formato={formato}>
-        <div className="al-imp-sezione">{children}</div>
-      </div>
-    </Tema>
+    <div className="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4">
+      <span className="al-colonna al-spazio-1 al-riducibile">
+        <b className="al-testo al-testo--grande al-testo--forte">{titolo}</b>
+        {sotto && <span className="al-testo al-testo--piccolo al-testo--tenue">{sotto}</span>}
+      </span>
+      {children}
+    </div>
   )
 }
 
@@ -68,7 +82,7 @@ export function Scansioni() {
   const voci = scansioni.data?.items ?? []
   return (
     <Sezione>
-      <p className="al-imp-intro">{t("settings.scans.intro")}</p>
+      <p className="al-testo al-testo--testo al-testo--tenue">{t("settings.scans.intro")}</p>
       {scansioni.isPending && (
         <Scheletro
           formato={formato}
@@ -100,12 +114,12 @@ export function Scansioni() {
         <CartaScansione key={s.id} s={s} />
       ))}
       {(scansioni.data?.total ?? 0) > voci.length && (
-        <div className="al-imp-gesti al-imp-gesti--inizio">
+        <div className="al-imp-gesti">
           <a
             href="#"
             role="button"
             onClick={gesto(() => setQuante((n) => n + PER_VOLTA))}
-            className="al-bottone al-bottone--contorno al-bottone--piccolo"
+            className="al-bottone al-bottone--contorno"
           >
             {t("settings.scans.more")}
           </a>
@@ -137,17 +151,11 @@ function CartaScansione({ s }: { s: Scansione }) {
   const titolo = quando(s)
   const lungo = durata(s.duration_s)
   const pillola = PILLOLE[s.outcome]
+  const formato = useFormato()
   return (
     // with the outcome: two scans in the same minute are still two regions with their own name
-    <section
-      className="al-imp-carta"
-      aria-label={`${titolo} · ${esitoDetto(s)}` /* glifo-ok: segno della tavola */}
-    >
-      <div className="al-imp-testa">
-        <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{titolo}</b>
-          {lungo && <span className="al-imp-sotto">{lungo}</span>}
-        </span>
+    <Carta formato={formato} gap="s-4" etichetta={`${titolo} \u00b7 ${esitoDetto(s)}`}>
+      <Testa titolo={titolo} sotto={lungo}>
         <Pillola
           esito={pillola.esito}
           segno={pillola.segno}
@@ -155,7 +163,7 @@ function CartaScansione({ s }: { s: Scansione }) {
           dimensione="piccola"
           fondo="carta"
         />
-      </div>
+      </Testa>
       {s.progress && (
         <span
           role="progressbar"
@@ -163,9 +171,12 @@ function CartaScansione({ s }: { s: Scansione }) {
           aria-valuenow={s.progress.pct}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="al-imp-barra"
+          className="al-barra al-barra--spessa"
         >
-          <span style={{ width: `${s.progress.pct}%` }} />
+          <span
+            className="al-barra__pieno"
+            style={{ "--barra-parte": `${s.progress.pct}%` } as CSSProperties}
+          />
         </span>
       )}
       <Riga etichetta={t("settings.scans.folders")} colonna>
@@ -206,7 +217,7 @@ function CartaScansione({ s }: { s: Scansione }) {
         </Riga>
       )}
       <Gesti s={s} />
-    </section>
+    </Carta>
   )
 }
 
@@ -221,8 +232,8 @@ function Riga({
   children: React.ReactNode
 }) {
   return (
-    <div className="al-imp-riga">
-      <span className="al-imp-etichetta">{etichetta}</span>
+    <div className="al-imp-riga al-separato al-testo al-testo--testo">
+      <span className="al-testo--tenue">{etichetta}</span>
       <span className={colonna ? "al-imp-valore al-imp-valore--colonna" : "al-imp-valore"}>
         {children}
       </span>
@@ -257,18 +268,26 @@ function NonLeggibili({ s }: { s: Scansione }) {
         // the path is relative to its folder: two folders can repeat it
         <span key={i} className="al-imp-file">
           <span className="al-imp-percorso">{f.file}</span>
-          <span className="al-imp-nota">{t(`settings.scans.file.${f.reason}`)}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t(`settings.scans.file.${f.reason}`)}
+          </span>
         </span>
       ))}
-      {!s.unread_kept && <span className="al-imp-nota">{t("settings.scans.unread.gone")}</span>}
-      {elenco.isError && <span className="al-imp-nota">{elenco.error.message}</span>}
+      {!s.unread_kept && (
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("settings.scans.unread.gone")}
+        </span>
+      )}
+      {elenco.isError && (
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{elenco.error.message}</span>
+      )}
       {altri && (
         <a
           href="#"
           role="button"
           aria-disabled={elenco.isFetching ? "true" : undefined}
           onClick={gesto(() => setTutti(true))}
-          className="al-bottone al-bottone--testo al-bottone--piccolo al-bottone--a-filo"
+          className="al-bottone al-bottone--testo al-bottone--a-filo"
         >
           {t("planner.list.all", { n: numero(s.unread) })}
         </a>
@@ -285,7 +304,9 @@ function Gesti({ s }: { s: Scansione }) {
   const ferma = s.outcome === "running"
   return (
     <div className="al-imp-gesti">
-      {azione.error && <span className="al-imp-nota">{azione.error.message}</span>}
+      {azione.error && (
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{azione.error.message}</span>
+      )}
       <a
         href="#"
         role="button"
@@ -295,11 +316,7 @@ function Gesti({ s }: { s: Scansione }) {
           if (ferma) azione.mutate("stop")
           else if (stato) azione.mutate(stato.action)
         })}
-        className={
-          ferma
-            ? "al-bottone al-bottone--contorno al-bottone--piccolo"
-            : "al-bottone al-bottone--pieno al-bottone--piccolo"
-        }
+        className={ferma ? "al-bottone al-bottone--contorno" : "al-bottone al-bottone--pieno"}
       >
         {t(ferma ? "settings.scans.stop" : "action.retry")}
       </a>

@@ -3,7 +3,10 @@ import { Link, useLocation } from "react-router"
 
 import { ImpostazioniBackup } from "./Backup"
 import { Avviso } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
+import { Pagina } from "./componenti/Pagina"
+import { RigaElenco } from "./componenti/RigaElenco"
 import { NOMI_MODO } from "./componenti/SceltaTema"
 import { Tema, sceltaDa } from "./componenti/Tema"
 import { useSiti } from "./api/siti"
@@ -150,48 +153,53 @@ export function Impostazioni() {
       }}
     />
   )
-  // the shell wears the sheet (Tema); a section brings its own, the old ones none
+  // [T] v139 1-20: one sheet, the new one, on both forms (phone: v76 rules until step 48)
   return (
-    <div className="app-cornice app-pagina" data-formato={formato}>
-      <SalvataggioFallito.Provider value={fallito}>
-        {tel ? (
-          <div className="al-imp__colonna-15">
-            <Tema>
+    <Pagina formato={formato}>
+      <Tema foglio="nuovo">
+        <SalvataggioFallito.Provider value={fallito}>
+          {tel ? (
+            <div className="al-colonna al-spazio-4">
               {avviso}
               {indice ? (
                 <Indice sezioni={aperte} search={dove.search} />
               ) : (
                 <>
                   <Link
-                    className="al-imp__riga-27"
+                    className="al-bottone al-bottone--testo al-bottone--a-filo al-bottone--a-sinistra"
                     to={{ pathname: "/impostazioni", search: dove.search }}
                   >
-                    {`← ${t("nav.settings")}` /* glifo-ok: freccia della tavola */}
+                    {`\u2190 ${t("nav.settings")}`}
                   </Link>
-                  <span className="al-imp__colonna-17">
-                    <span className="al-imp__testo-26">{t(qui.chiave)}</span>
-                    {qui.sotto && <span className="al-imp__testo-5">{t(qui.sotto)}</span>}
+                  <span className="al-colonna al-spazio-1">
+                    <span className="al-testo al-testo--titolo-grande al-testo--forte">
+                      {t(qui.chiave)}
+                    </span>
+                    {qui.sotto && (
+                      <span className="al-testo al-testo--piccolo al-testo--tenue">
+                        {t(qui.sotto)}
+                      </span>
+                    )}
                   </span>
+                  <Suspense>{qui.elemento}</Suspense>
                 </>
               )}
-            </Tema>
-            {!indice && <Suspense>{qui.elemento}</Suspense>}
-          </div>
-        ) : (
-          <div className="al-imp__griglia-1">
-            <Tema>
-              {avviso && <div style={{ gridColumn: "1 / -1" }}>{avviso}</div>}
+            </div>
+          ) : (
+            <div className="al-comune__griglia-3">
+              {avviso && <div className="al-imp__tutta">{avviso}</div>}
               <div className="al-imp__riga-1">
-                <span className="al-imp__riga-2">
-                  <span className="al-imp__testo-1 al-solo-voce">{t("nav.settings")}</span>
-                  {qui.sotto && <span className="al-imp__testo-2">{t(qui.sotto)}</span>}
+                <span className="al-riga al-riga--base al-spazio-4">
+                  <span className="al-testo al-testo--titolo-grande al-testo--forte al-solo-voce">
+                    {t("nav.settings")}
+                  </span>
                 </span>
                 <Suspense>{qui.testa}</Suspense>
               </div>
               <div
                 role="tablist"
                 aria-label={t("settings.sections")}
-                className="al-scelta al-scelta--linguette al-scelta--sottili al-imp__blocco-3"
+                className="al-scelta al-scelta--sottili al-imp__blocco-3"
               >
                 {aperte.map((s) => (
                   <Link
@@ -205,12 +213,12 @@ export function Impostazioni() {
                   </Link>
                 ))}
               </div>
-            </Tema>
-            <Suspense>{qui.elemento}</Suspense>
-          </div>
-        )}
-      </SalvataggioFallito.Provider>
-    </div>
+              <Suspense>{qui.elemento}</Suspense>
+            </div>
+          )}
+        </SalvataggioFallito.Provider>
+      </Tema>
+    </Pagina>
   )
 }
 
@@ -219,28 +227,19 @@ export function Impostazioni() {
 function Indice({ sezioni, search }: { sezioni: readonly Sezione[]; search: string }) {
   const riassunti = useRiassunti()
   return (
-    <div className="al-imp__colonna-16" role="list">
-      {sezioni.map((s, i) => {
-        const sotto = riassunti[s.a] ?? (s.sotto ? t(s.sotto) : "")
-        return (
-          <Link
-            key={s.a}
-            className="al-imp__riga-26"
-            to={{ pathname: s.a, search }}
-            role="listitem"
-            style={{ borderTop: i ? "1px solid var(--linea)" : "0" }}
-          >
-            <span className="al-imp__colonna-6">
-              <b className="al-imp__testo-25">{t(s.chiave)}</b>
-              <span className="al-imp__blocco-24">{sotto}</span>
-            </span>
-            <span className="al-imp__blocco-25" aria-hidden="true">
-              {"↗" /* glifo-ok: freccia della tavola */}
-            </span>
-          </Link>
-        )
-      })}
-    </div>
+    <Carta formato="telefono" etichetta={t("settings.sections")}>
+      <div className="al-colonna" role="list">
+        {sezioni.map((s) => (
+          <div key={s.a} role="listitem">
+            <RigaElenco
+              a={`${s.a}${search}`}
+              titolo={t(s.chiave)}
+              info={riassunti[s.a] ?? (s.sotto ? t(s.sotto) : "")}
+            />
+          </div>
+        ))}
+      </div>
+    </Carta>
   )
 }
 

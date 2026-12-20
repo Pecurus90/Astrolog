@@ -50,7 +50,7 @@ async function vaiANina(camere: { stato: number; corpo: unknown } = { stato: 200
 describe("Impostazioni, N.I.N.A.", () => {
   it("il dithering si scrive lasciando il campo; fuori misura non parte", async () => {
     await vaiANina()
-    const carta = await screen.findByRole("region", { name: "Sequenze del Planner" })
+    const carta = await screen.findByRole("region", { name: "Conto dei blocchi" })
     const campo = within(carta).getByLabelText("Dithering ogni quanti frame") as HTMLInputElement
     expect(campo.value).toBe("1")
     fireEvent.change(campo, { target: { value: "3" } })
@@ -67,8 +67,12 @@ describe("Impostazioni, N.I.N.A.", () => {
   it("camere: due bande per la mono, una «a colori»; una modifica scrive la banda intera", async () => {
     await vaiANina()
     const carta = await screen.findByRole("region", { name: "Camere" })
-    const tabella = await within(carta).findByRole("table")
-    expect(within(tabella).getAllByRole("row")).toHaveLength(4) // intestazione + 3 righe
+    const tabella = await within(carta).findByRole("group", {
+      name: "Gain, offset e binning per camera",
+    })
+    // [T] SezioneServizi v139 49: a row per camera, its bands one under the other
+    expect(tabella.querySelectorAll(":scope > .al-imp-riga")).toHaveLength(2)
+    expect(tabella.querySelectorAll(".al-imp-valore > .al-riga")).toHaveLength(3)
     expect(tabella.textContent).toContain("a colori")
     expect(within(carta).queryByLabelText("Gain, ASI294MC, banda stretta")).toBeNull()
     const gain = within(carta).getByLabelText("Gain, ASI2600MM, banda stretta")
@@ -100,8 +104,8 @@ describe("Impostazioni, N.I.N.A.", () => {
 
   it("la nota del dithering dice la partenza di N.I.N.A. (v93.2)", async () => {
     await vaiANina()
-    const carta = await screen.findByRole("region", { name: "Sequenze del Planner" })
-    expect(carta.textContent).toContain("Parte da 1, come \u{00ab}Dither after exposures\u{00bb}")
+    const carta = await screen.findByRole("region", { name: "Conto dei blocchi" })
+    expect(carta.textContent).toContain("Come \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.")
   })
 
   it("se le camere non arrivano: l'avviso con Riprova, dentro la carta", async () => {
@@ -115,7 +119,7 @@ describe("Impostazioni, N.I.N.A.", () => {
     await vaiANina({ stato: 200, corpo: { cameras: [] } })
     const carta = await screen.findByRole("region", { name: "Camere" })
     fireEvent.click(await within(carta).findByRole("button", { name: "Apri Attrezzatura" }))
-    expect(within(carta).queryByRole("table")).toBeNull()
+    expect(within(carta).queryByRole("group")).toBeNull()
     await waitFor(() => expect(window.location.pathname).toBe("/attrezzatura"))
   })
 })
