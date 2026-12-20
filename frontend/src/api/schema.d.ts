@@ -3960,6 +3960,31 @@ export interface components {
              * @description As the project's; the bar's width and its number.
              */
             done_pct: number | null;
+            /**
+             * Frames
+             * @description Frames shot, every panel.
+             */
+            frames: number;
+            /**
+             * Goal Frames
+             * @description Frames covering the goal at the plan's exposure, ceil; null without either.
+             */
+            goal_frames: number | null;
+            /**
+             * Exposure S
+             * @description The plan's; null: none, or panels disagree.
+             */
+            exposure_s: number | null;
+            /**
+             * Gain
+             * @description The plan's; null: none, or panels disagree.
+             */
+            gain: number | null;
+            /**
+             * Offset
+             * @description The plan's; null: none, or panels disagree.
+             */
+            offset: number | null;
         };
         /**
          * FilterCandidate
@@ -8462,6 +8487,8 @@ export interface components {
             /** Months */
             months: components["schemas"]["SkyMonth"][];
             measures: components["schemas"]["ProjectMeasures"] | null;
+            /** @description The card's picture: the Archive's photo of the object with this rig's optics and camera; null: none was put. */
+            picture: components["schemas"]["ArchivePreview"] | null;
         };
         /**
          * ProjectEdit
@@ -8483,6 +8510,11 @@ export interface components {
              * @description Sent: replaces the star rows.
              */
             stars?: components["schemas"]["GoalIn"][] | null;
+            /**
+             * Stars On
+             * @description Modifica's Stelle: false drops the star rows; true with none writes Crea's.
+             */
+            stars_on?: boolean | null;
             /** Priority */
             priority?: ("high" | "medium" | "low") | null;
             /** Finished */

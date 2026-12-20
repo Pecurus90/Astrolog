@@ -5,15 +5,27 @@ import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { type Formato, Tema } from "./componenti/Tema"
 import { useDomandaDeiFiniti } from "./api/progetti"
+import { CartaPrimaLetturaTelefono } from "./CartaPrimaLetturaTelefono"
 import { numero, t } from "./i18n"
 
 // [T] Dashboard.dc.html 23, 173: "Scelgo io" apre Da confermare sulla sezione
-const SCELGO = "/da-confermare#finiti"
-// the board's "?" circle (`sSeg['?']`, 615)
-const TONDO = {
-  background: "var(--carta)",
-  color: "var(--testo)",
-  boxShadow: "inset 0 0 0 1.5px var(--linea)",
+export const SCELGO = "/da-confermare#finiti"
+
+/** The question's words and gestures, one home for both sheets. */
+export function useLetturaDeiFiniti(dove: "dashboard" | "progetti", asked: number) {
+  const { tutti, rimanda } = useDomandaDeiFiniti()
+  const uno = asked === 1
+  let testo: string
+  if (dove === "progetti")
+    testo = uno ? t("projects.offers.text.one") : t("projects.offers.text", { n: numero(asked) })
+  else testo = uno ? t("projects.offers.dash.one") : t("projects.offers.dash", { n: numero(asked) })
+  return {
+    testo,
+    errore: tutti.error?.message ?? rimanda.error?.message,
+    ferma: tutti.isPending || rimanda.isPending,
+    tutti: () => tutti.mutate(),
+    rimanda: () => rimanda.mutate(),
+  }
 }
 
 /**
@@ -33,99 +45,56 @@ export function CartaPrimaLettura({
   totali?: { file: number; notti: number } | undefined
   formato: Formato
 }) {
-  const tel = formato === "telefono"
-  const { tutti, rimanda } = useDomandaDeiFiniti()
-  const errore = tutti.error?.message ?? rimanda.error?.message
-  const ferma = tutti.isPending || rimanda.isPending
-  const piccolo = tel && dove === "dashboard" ? "" : "al-bottone--piccolo"
-  const bottoni = (stile?: { gridColumn: string }) => (
-    <span style={{ display: "flex", gap: "8px", flexWrap: "wrap", ...stile }}>
+  const d = useLetturaDeiFiniti(dove, asked)
+  if (formato === "telefono") return <CartaPrimaLetturaTelefono dove={dove} asked={asked} />
+  const bottoni = (
+    <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
       <a
-        className={`al-bottone al-bottone--pieno ${piccolo}`}
+        className="al-bottone al-bottone--pieno"
         href="#"
         role="button"
-        aria-disabled={ferma ? "true" : undefined}
-        onClick={gesto(() => tutti.mutate())}
+        aria-disabled={d.ferma ? "true" : undefined}
+        onClick={gesto(d.tutti)}
       >
         {t("projects.offers.all")}
       </a>
-      <Link className={`al-bottone al-bottone--contorno ${piccolo}`} to={SCELGO}>
+      <Link className="al-bottone al-bottone--contorno" to={SCELGO}>
         {t("projects.offers.choose")}
       </Link>
       <a
-        className={`al-bottone al-bottone--contorno ${piccolo}`}
+        className="al-bottone al-bottone--contorno"
         href="#"
         role="button"
-        aria-disabled={ferma ? "true" : undefined}
-        onClick={gesto(() => rimanda.mutate())}
+        aria-disabled={d.ferma ? "true" : undefined}
+        onClick={gesto(d.rimanda)}
       >
         {t("action.decideLater")}
       </a>
     </span>
   )
-  const testo =
-    dove === "progetti"
-      ? asked === 1
-        ? t("projects.offers.text.one")
-        : t("projects.offers.text", { n: numero(asked) })
-      : asked === 1
-        ? t("projects.offers.dash.one")
-        : t("projects.offers.dash", { n: numero(asked) })
-  const sbaglio = errore && <span className="al-dash__testo-4">{errore}</span>
-
+  const sbaglio = d.errore && (
+    <span className="al-testo al-testo--piccolo al-testo--tenue">{d.errore}</span>
+  )
   if (dove === "progetti") {
-    // [T] Progetti.dc.html 37: in cima all'elenco, stili della tavola
+    // [T] Progetti.dc.html 32: atop the list
     return (
-      <div
-        role="region"
-        aria-label={t("projects.offers.title")}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          padding: "14px 16px",
-          borderRadius: "20px",
-          background: "var(--carta-2)",
-        }}
-      >
-        <span style={{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }}>
-          <b style={{ fontSize: "15px", fontWeight: 600 }}>
+      <Tema foglio="nuovo">
+        <div
+          role="region"
+          aria-label={t("projects.offers.title")}
+          className="al-prog__fine al-interno"
+        >
+          <b className="al-testo al-testo--testo al-testo--forte">
             {`? ${t("projects.offers.question")}`}
           </b>
-          <span style={{ fontSize: "12px", color: "var(--tenue)" }}>
-            {t("projects.offers.done")}
-          </span>
-        </span>
-        <span style={{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }}>{testo}</span>
-        {bottoni()}
-        {sbaglio}
-      </div>
+          <span className="al-testo al-testo--piccolo">{d.testo}</span>
+          {bottoni}
+          {sbaglio}
+        </div>
+      </Tema>
     )
   }
   const titolo = t("projects.offers.title")
-  const domanda = (
-    <>
-      <span className="al-dash__tondo-1" aria-hidden="true" style={TONDO}>
-        ?
-      </span>
-      <span className="al-dash__colonna-1">
-        <b className="al-dash__testo-3">{t("projects.offers.question")}</b>
-        <span className="al-dash__testo-4">{testo}</span>
-        {sbaglio}
-      </span>
-    </>
-  )
-  if (tel) {
-    return (
-      <Carta formato="telefono" etichetta={titolo} ritardo={0} padding="20px" gap="10">
-        <span className="al-dash__testo-29">{titolo}</span>
-        <div className="al-dash__griglia-16">
-          {domanda}
-          {bottoni({ gridColumn: "1 / -1" })}
-        </div>
-      </Carta>
-    )
-  }
   // [T] Dashboard.dc.html 21-24, board v139
   return (
     <Tema foglio="nuovo">
@@ -147,32 +116,10 @@ export function CartaPrimaLettura({
             <b className="al-testo al-testo--testo al-testo--forte">
               {t("projects.offers.question")}
             </b>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{testo}</span>
-            {errore && <span className="al-testo al-testo--piccolo al-testo--tenue">{errore}</span>}
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{d.testo}</span>
+            {sbaglio}
           </span>
-          <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
-            <a
-              className="al-bottone al-bottone--pieno"
-              href="#"
-              role="button"
-              aria-disabled={ferma ? "true" : undefined}
-              onClick={gesto(() => tutti.mutate())}
-            >
-              {t("projects.offers.all")}
-            </a>
-            <Link className="al-bottone al-bottone--contorno" to={SCELGO}>
-              {t("projects.offers.choose")}
-            </Link>
-            <a
-              className="al-bottone al-bottone--contorno"
-              href="#"
-              role="button"
-              aria-disabled={ferma ? "true" : undefined}
-              onClick={gesto(() => rimanda.mutate())}
-            >
-              {t("action.decideLater")}
-            </a>
-          </span>
+          {bottoni}
         </div>
       </Carta>
     </Tema>

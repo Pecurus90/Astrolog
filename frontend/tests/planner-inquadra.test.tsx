@@ -7,7 +7,7 @@
  */
 import { QueryClientProvider } from "@tanstack/react-query"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { MemoryRouter } from "react-router"
+import { MemoryRouter, useLocation } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { PlannerObject } from "../src/api/planner"
@@ -30,6 +30,12 @@ beforeEach(() => {
 })
 afterEach(pulisci)
 
+/** Where the page sent the user: the memory router keeps no address bar. */
+function Dove() {
+  const l = useLocation()
+  return <output aria-label="dove">{l.pathname + l.search}</output>
+}
+
 async function inquadra(o: PlannerObject, risposte: Record<string, Voce>) {
   rispondi({
     "/api/v1/gear": { stato: 200, corpo: { rigs: [RIG] } },
@@ -50,6 +56,7 @@ async function inquadra(o: PlannerObject, risposte: Record<string, Voce>) {
           oreMese={3}
           onTorna={() => {}}
         />
+        <Dove />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -94,6 +101,11 @@ describe("Inquadratura, Pose e Salva", () => {
       priority: "high",
       framing: { ra_deg: 10.68, dec_deg: 41.27, rotation_deg: 0, cols: 1, rows: 1 },
     })
+    // [T] Progetti stati «appena creato»: the new project opens in Progetti with the accent ring
+    fireEvent.click(await screen.findByRole("button", { name: "Salvato: apri Progetti" }))
+    await waitFor(() =>
+      expect(screen.getByLabelText("dove").textContent).toBe("/progetti?p=9&nuovo=1"),
+    )
   })
 
   it("un mosaico salva ogni riga su ogni pannello", async () => {

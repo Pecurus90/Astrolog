@@ -154,9 +154,8 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Ore per filtro** (col mosaico «per pannello» e il totale); **posa, gain, offset, binning** (Marco,
   7/12), da Impostazioni › N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.),
   anche a mano; cambiabili nel piano («cambiati per questo progetto»); Modifica non li tocca.
-- **Frame per le stelle** (tavola v93.2), interruttore: righe fuori da obiettivo e banda, coi nomi
-  veri. Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se
-  no nessuna riga («mancano G, B»: solo le bande assenti, #136); 20 frame per filtro da 30 s, passo 5, gain banda larga.
+- **Frame per le stelle** (tavola v93.2), interruttore anche in Modifica (`stars_on`): righe fuori da obiettivo e banda, coi nomi veri.
+  Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se no nessuna riga («mancano G, B»: solo le bande assenti, #136); 20 frame per filtro da 30 s, passo 5, gain banda larga.
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
   maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe; un filtro nuovo senza obiettivo, lo scrive l'utente (#141).
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
@@ -327,15 +326,16 @@ plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
   distanza fra i filtri del progetto conta solo il buio con la Luna sotto la sua altezza (ADR 0034). Gruppo e
   notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore da riprendere zero (formula in [`notte-col-plugin.md`](notte-col-plugin.md) §2: «Obiettivo raggiunto. Segnarlo
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
-- **Scheda**: miniatura (foto finale se c'e', altrimenti l'inquadratura), anello di avanzamento
-  (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141), barre per filtro, griglia dei pannelli col
+- **Scheda**: miniatura (da finito, la foto dell'Archivio di oggetto, ottica e camera, `picture`; se no il cielo), anello
+  (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141), barre per filtro con
+  «{n} di {m} frame» e «posa · gain · offset» del piano (nulli se i pannelli discordano), griglia dei pannelli col
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
   (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e
   notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
   volta nel piano: {data}».
-- **Azioni**: «Reinquadra ↗» o, senza obiettivo, «Scrivi l'obiettivo»: aprono il Planner (44.1); menu
-  «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
+- **Azioni** (v139): «Reinquadra ↗» (Planner); senza obiettivo «Scrivi l'obiettivo» apre Modifica col tondo ↗;
+  menu «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
 - **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un
   progetto iniziato: «{durata} fatte non conterebbero piu'.» · «Salva lo stesso» /
   «Annulla», contato sui frame veri. Supera «griglia congelata» (`ereditato.md` A).

@@ -23,7 +23,7 @@ function domanda(url: string): { key: string; production?: string } {
 }
 
 /** The photo read with the page's key and shown from memory: an `<img>` sends no header. */
-function useFoto(a: Anteprima): string | null {
+export function useFoto(a: Anteprima): string | null {
   const [src, setSrc] = useState<string | null>(null)
   useEffect(() => {
     if (a.at === null) {

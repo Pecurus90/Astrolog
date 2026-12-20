@@ -1,13 +1,16 @@
 """Le rotte dei Progetti (planner.md, "La pagina Progetti"): un progetto per oggetto e setup,
 risposte pronte per lo schermo, ogni gesto riscrive subito frame, ore e misure del progetto."""
 
+import io
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.spine import backup, gear_usage
+from astrolog.spine import archive_rows, backup, gear_usage
 from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
 
@@ -102,8 +105,71 @@ def test_the_row_carries_its_ring_and_its_bar(banco):
     assert p["bar"] == [
         {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "untimed": 0,
          "goal_s": 3600,
-         "done_pct": 25}
+         "done_pct": 25, "frames": 3, "goal_frames": None, "exposure_s": None, "gain": None,
+         "offset": None}
     ]  # fmt: skip
+
+
+def test_the_bar_says_its_frames_and_the_plan_of_the_filter(banco):
+    """Tavola Progetti v139 (Avanzamento): sotto ogni barra «N di M frame» e la posa, gain e
+    offset del piano; M e' l'obiettivo diviso la posa, contato qui e non nella pagina."""
+    client, rig = banco
+    riga = {"filter": "Ha", "goal_s": 3600, "exposure_s": 300, "gain": 100, "offset": 50}
+    _crea(client, rig, goals=[riga])
+    b = client.get(URL).json()["projects"][0]["bar"][0]
+    assert (b["frames"], b["goal_frames"], b["exposure_s"], b["gain"], b["offset"]) == (
+        3,
+        12,
+        300,
+        100,
+        50,
+    )
+
+
+def test_the_frames_of_the_goal_round_up_as_the_planner_counts_them(banco):
+    """M frame sono quelli che servono a coprire l'obiettivo: per eccesso, come i frame che il
+    Planner chiede (planner_create, math.ceil). 2 h a pose da 420 s: 18, non 17 (7140 s)."""
+    client, rig = banco
+    _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 7200, "exposure_s": 420}])
+    assert client.get(URL).json()["projects"][0]["bar"][0]["goal_frames"] == 18
+
+
+def test_the_card_carries_the_archive_photo_of_its_object_and_rig(banco, db_path_col_catalogo):
+    """planner.md, la Scheda: la miniatura e' la foto finale se c'e' (la foto della produzione
+    nell'Archivio: stesso oggetto, stessa ottica e camera), e solo se si puo' leggere."""
+    client, rig = banco
+    with connect(db_path_col_catalogo) as c:
+        o, k = c.execute("SELECT optics_id, camera_id FROM rigs WHERE id = ?", (rig,)).fetchone()
+        archive_rows.write(c)  # the Archive's rows, as a scan writes them: the photo's place
+        c.commit()
+    posto = f"/api/v1/archive/preview?key=m-31&production={o}%3A{k}"
+    out = io.BytesIO()
+    Image.new("RGB", (300, 200), (200, 40, 40)).save(out, "PNG")
+    messa = client.put(posto, content=out.getvalue(), headers={"Content-Type": "image/png"})
+    assert messa.status_code == 200, messa.text
+    pid = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}]).json()["id"]
+    # running, the object lives in Progetti and leaves the Archive: its photo place cannot be read
+    assert client.get(f"{URL}/{pid}").json()["picture"] is None
+    client.patch(f"{URL}/{pid}", json={"finished": True, "confirm": False})
+    foto = client.get(f"{URL}/{pid}").json()["picture"]
+    assert foto == {"url": posto, "at": messa.json()["at"]}
+    assert client.get(foto["url"]).status_code == 200
+    altro = {"catalog_slug": "m-45", "rig_id": rig, "goals": [{"filter": "Ha", "goal_s": 3600}]}
+    assert client.post(URL, json=altro).json()["picture"] is None
+
+
+def test_the_bar_says_no_plan_when_the_panels_disagree(banco):
+    """Due pannelli con pose diverse: la barra unisce i pannelli, quindi non ne sceglie una."""
+    client, rig = banco
+    framing = {"ra_deg": M31[0], "dec_deg": M31[1], "rotation_deg": 0, "cols": 2, "rows": 1}
+    goals = [
+        {"filter": "Ha", "goal_s": 1800, "exposure_s": 300, "gain": 100, "panel": 1},
+        {"filter": "Ha", "goal_s": 1800, "exposure_s": 600, "gain": 100, "panel": 2},
+    ]
+    r = _crea(client, rig, framing=framing, goals=goals)
+    assert r.status_code == 201, r.text
+    b = r.json()["bar"][0]
+    assert (b["exposure_s"], b["goal_frames"], b["gain"]) == (None, None, 100)
 
 
 @pytest.mark.parametrize(

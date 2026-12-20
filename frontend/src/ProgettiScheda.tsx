@@ -1,315 +1,184 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
+import type { CSSProperties } from "react"
 import { useNavigate } from "react-router"
 
+import { type Anteprima, useFoto } from "./ArchivioAnteprime"
 import { Avanzamento } from "./componenti/Avanzamento"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
-import type { Formato } from "./componenti/Tema"
+import { Pillola } from "./componenti/Pillola"
 import { ProgettiModifica } from "./ProgettiModifica"
 import { ProgettiNotti } from "./ProgettiNotti"
-import { type Riga, anelloDi, durataDi, nomeDi, riempimento, fatteDi } from "./ProgettiDati"
-import type { ProjectDetail as Scheda } from "./api/tipi"
-import { tintaDi } from "./MisureDati"
-import { api } from "./api/client"
+import { useAzioniDellaScheda } from "./ProgettiAzioni"
+import { BottoniSiNo } from "./ProgettiPezzi"
 import {
-  type Chiave,
-  decimali,
-  giornoMeseAnno,
-  nomeDelMese,
-  numero,
-  oreEMinuti,
-  oreOSenzaDurata,
-  t,
-  giornoIso,
-} from "./i18n"
+  COLORE_ANELLO,
+  type Riga,
+  type Scheda,
+  colonneDelMosaico,
+  inquadratura,
+  nomeDi,
+  pannelliDelMosaico,
+  parte,
+  sottoDelMosaico,
+  vociDelleMisure,
+} from "./ProgettiDati"
+import { numero, t } from "./i18n"
 
-// [T] Progetti.dc.html `L` (302-303)
-const MISURE: Record<Formato, { pad: string; h2: string; bh: string; mis: string; mos: number }> = {
-  desktop: { pad: "24px 28px", h2: "40px", bh: "40px", mis: "repeat(3,minmax(0,1fr))", mos: 4 },
-  telefono: { pad: "20px", h2: "30px", bh: "44px", mis: "repeat(3,minmax(0,1fr))", mos: 2 },
-}
-
-/** The group's pill: sign, words and ground (`GRd`, 230); never colour alone. */
-function pillola(r: Riga): { segno: string; testo: string; fondo: string; colore: string } {
-  switch (r.group) {
-    case "running":
-      return {
-        segno: "●", // glifo-ok: segno della tavola
-        testo: t(r.goal_s === null ? "projects.card.running.noGoal" : "projects.card.running"),
-        fondo: "var(--buono-fondo)",
-        colore: "var(--buono-testo)",
-      }
-    case "waiting":
-      return {
-        segno: "◷", // glifo-ok: segno della tavola
-        testo:
-          r.back_month === null
-            ? t("projects.card.waiting.never")
-            : t("projects.card.waiting", { mese: nomeDelMese(r.back_month) }),
-        fondo: "var(--carta-2)",
-        colore: "var(--testo)",
-      }
-    case "stalled":
-      return {
-        segno: "!",
-        testo: t("projects.card.stalled", { durata: durataDi(r.stalled?.for_months ?? 0) }),
-        fondo: "var(--incerto-fondo)",
-        colore: "var(--incerto-testo)",
-      }
-    case "finished":
-      return {
-        segno: "✓", // glifo-ok: segno della tavola
-        testo: t("projects.card.finished", { data: giornoMeseAnnoDi(r.finished_at) }),
-        fondo: "var(--carta-2)",
-        colore: "var(--testo)",
-      }
-  }
-}
-
-// day, month and year of an ISO date, or empty when there is none
-const giornoMeseAnnoDi = (iso: string | null): string => (iso ? giornoMeseAnno(giornoIso(iso)) : "")
+// [T] Progetti.dc.html `L` (302): the desktop card's padding
+const PAD = "var(--s-6) var(--s-7)"
 
 /**
- * The card of a project (`s`, 222-299): its group, the one full action, the menu, the ring and
- * the bars, the mosaic, the nights and the medians. Every number from the API.
+ * The card of a project (`s`, 222-299): its group, the actions with the rest in the more menu, name and
+ * rig, the ring and the bars per filter, then the mosaic, the nights and the medians below.
  */
 export function ProgettiScheda({
   riga,
   tutti,
-  formato,
-  onIndietro,
   onVia,
   senzaCasa,
 }: {
   riga: Riga
   tutti: Riga[]
-  formato: Formato
-  onIndietro: () => void
   onVia: () => void
-  /** No home site: no next night to say. */
   senzaCasa: boolean
 }) {
-  const tel = formato === "telefono"
-  const m = MISURE[formato]
   const vai = useNavigate()
-  const cache = useQueryClient()
-  const id = riga.id
-  const dettaglio = useQuery({
-    queryKey: ["projects", id],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/projects/{project_id}", {
-        params: { path: { project_id: id } },
-      })
-      if (error) throw new Error(t("state.unreachable"))
-      return data
-    },
-  })
-  const s = dettaglio.data
-  const [menu, setMenu] = useState(false)
-  const [conferma, setConferma] = useState(false)
-  const [modifica, setModifica] = useState(false)
-  const aggiorna = () => cache.invalidateQueries({ queryKey: ["projects"] })
-  const segna = useMutation({
-    mutationFn: async (g: { finished: boolean }) => {
-      const { error } = await api.PATCH("/api/v1/projects/{project_id}", {
-        params: { path: { project_id: id } },
-        body: { ...g, confirm: false },
-      })
-      if (error) throw new Error(t("state.notSaved"))
-    },
-    onSuccess: aggiorna,
-  })
-  const elimina = useMutation({
-    mutationFn: async () => {
-      const { error } = await api.DELETE("/api/v1/projects/{project_id}", {
-        params: { path: { project_id: id } },
-      })
-      if (error) throw new Error(t("projects.delete.failed"))
-    },
-    onSuccess: async () => {
-      await aggiorna()
-      onVia()
-    },
-  })
-
-  const gr = pillola(riga)
-  const reinquadra = `/planner?p=${id}`
-  // both open the Planner, the one place that writes a goal (44.1, Marco 6/12)
-  const prima: { l: string; href: string; on?: () => void } = {
-    l: t(riga.goal_s === null ? "projects.action.writeGoal" : "projects.action.reframe"),
-    href: reinquadra,
-    on: () => void vai(reinquadra),
-  }
-  const voci: { l: string; on: () => void; rosso?: boolean }[] = [
-    { l: t("action.edit"), on: () => setModifica(true) },
-    riga.group === "finished"
-      ? { l: t("action.reopen"), on: () => segna.mutate({ finished: false }) }
-      : { l: t("projects.action.finish"), on: () => segna.mutate({ finished: true }) },
-    { l: t("action.delete"), on: () => setConferma(true), rosso: true },
-  ]
-  const azioni = (
-    // [T] Progetti.dc.html:52 and :75: the desktop row in the head, the phone's at the card's foot
-    <span
-      className={tel ? "al-prog__riga-18" : "al-prog__riga-8"}
-      style={{
-        position: "relative",
-        display: "flex",
-        gap: "8px",
-        alignItems: "center",
-        flexWrap: tel ? undefined : "wrap",
-      }}
-    >
-      <a
-        className={tel ? "al-prog__riga-19" : "al-prog__riga-9"}
-        href={prima.href}
-        onClick={gesto(prima.on)}
-        style={{ fontWeight: 600, background: "var(--scelta)", color: "var(--scelta-testo)" }}
-      >
-        {prima.l}
-      </a>
-      <button
-        type="button"
-        className="al-bottone al-bottone--tenue al-bottone--icona"
-        onClick={() => setMenu(!menu)}
-        aria-haspopup="menu"
-        aria-expanded={menu ? "true" : "false"}
-        aria-label={t("projects.action.more")}
-        title={t("projects.action.more.title")}
-        style={{ borderRadius: "50%", width: "44px", fontSize: "18px" }}
-      >
-        {"⋯" /* glifo-ok: segno della tavola */}
-      </button>
-      {menu && (
-        <div
-          role="menu"
-          aria-label={t("projects.action.more")}
-          style={{
-            position: "absolute",
-            right: 0,
-            top: tel ? "auto" : "calc(100% + 6px)",
-            bottom: tel ? "calc(100% + 6px)" : "auto",
-            zIndex: 6,
-            minWidth: "220px",
-            display: "flex",
-            flexDirection: "column",
-            padding: "6px",
-            borderRadius: "20px",
-            background: "var(--carta)",
-            boxShadow: "0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--linea)",
-          }}
-        >
-          {voci.map((v) => (
-            <a
-              key={v.l}
-              role="menuitem"
-              href="#"
-              onClick={gesto(() => {
-                setMenu(false)
-                v.on()
-              })}
-              style={{
-                minHeight: "44px",
-                display: "flex",
-                alignItems: "center",
-                padding: "0 14px",
-                borderRadius: "14px",
-                fontSize: "14px",
-                fontWeight: 500,
-                color: v.rosso ? "var(--male)" : "var(--testo)",
-                borderTop: v.rosso ? "1px solid var(--linea)" : "0",
-              }}
-            >
-              {v.l}
-            </a>
-          ))}
-        </div>
-      )}
-    </span>
-  )
-
-  const proposta = riga.group === "running" && riga.goal_reached && !conferma && !modifica
+  const {
+    s,
+    segna,
+    elimina,
+    menu,
+    setMenu,
+    conferma,
+    setConferma,
+    modifica,
+    setModifica,
+    gr,
+    prima,
+    proposta,
+    anello,
+    scrivi,
+    tondo,
+    vociDellaScheda,
+  } = useAzioniDellaScheda(riga, onVia)
   return (
-    <div className="al-prog__colonna-6">
-      {tel && (
-        <a className="al-prog__riga-5" href="#" onClick={gesto(onIndietro)}>
-          {`← ${t("projects.back")}` /* glifo-ok: freccia della tavola */}
-        </a>
-      )}
-      <Carta formato={formato} padding={m.pad} gap={16} etichetta={nomeDi(riga)}>
-        <div className="al-prog__riga-6">
-          <span className="al-prog__riga-7" style={{ background: gr.fondo, color: gr.colore }}>
-            <span
-              className="al-prog__tondo-5"
-              aria-hidden="true"
-              style={{ background: gr.colore, color: gr.fondo }}
+    <div className="al-prog__colonna-6 al-entra">
+      <Carta formato="desktop" padding={PAD} gap="s-5" etichetta={nomeDi(riga)}>
+        <div className="al-riga al-a-capo al-tra al-spazio-4">
+          <Pillola esito={gr.esito} segno={gr.segno} testo={gr.testo} />
+          <span className="al-riga al-riga--estesa al-a-capo al-spazio-3 al-prog__azioni">
+            <a
+              className="al-bottone al-bottone--pieno"
+              href={scrivi ? "#" : prima.href}
+              onClick={gesto(() => (scrivi ? setModifica(true) : void vai(prima.href)))}
             >
-              {gr.segno}
-            </span>
-            {gr.testo}
+              {prima.l}
+            </a>
+            {tondo && (
+              <a
+                className="al-bottone al-bottone--tenue al-bottone--icona"
+                href={tondo.href}
+                onClick={gesto(() => void vai(tondo.href))}
+                aria-label={tondo.aria}
+                title={tondo.tit}
+              >
+                {"↗" /* glifo-ok: segno della tavola */}
+              </a>
+            )}
+            <button
+              type="button"
+              className="al-bottone al-bottone--tenue al-bottone--icona al-testo al-testo--grande"
+              onClick={() => setMenu(!menu)}
+              aria-haspopup="menu"
+              aria-expanded={menu ? "true" : "false"}
+              aria-label={t("projects.action.more")}
+              title={t("projects.action.more.title")}
+            >
+              {"⋯" /* glifo-ok: segno della tavola */}
+            </button>
+            {menu && (
+              <div
+                role="menu"
+                aria-label={t("projects.action.more")}
+                className="al-pannello al-pannello--sopra al-prog__menu"
+                data-su="false"
+              >
+                {vociDellaScheda.map((v) => (
+                  <a
+                    key={v.l}
+                    role="menuitem"
+                    href="#"
+                    onClick={gesto(() => {
+                      setMenu(false)
+                      v.on()
+                    })}
+                    className="al-bottone al-bottone--testo al-prog__menu-voce al-testo al-testo--forte"
+                    data-elimina={v.rosso ? "true" : undefined}
+                  >
+                    {v.l}
+                  </a>
+                ))}
+              </div>
+            )}
           </span>
-          {!tel && azioni}
         </div>
-        <div className="al-prog__colonna-3">
-          <span className="al-prog__riga-10">
-            <span className="al-prog__testo-12" style={{ fontSize: m.h2 }}>
+        <div className="al-colonna al-spazio-2">
+          <span className="al-riga al-riga--base al-a-capo al-spazio-4">
+            <span className="al-testo al-testo--forte al-testo--compatto al-testo--numero">
               {nomeDi(riga)}
             </span>
-            <span className="al-prog__testo-13">
+            <span className="al-testo al-testo--testo al-testo--tenue">
               {riga.name ? riga.object_name : (riga.common_name ?? "")}
             </span>
           </span>
-          <span className="al-prog__testo-14">{riga.rig_title ?? ""}</span>
-          <span className="al-prog__testo-7">{inquadratura(riga)}</span>
+          <span className="al-testo al-testo--testo">{riga.rig_title ?? ""}</span>
         </div>
         {proposta && (
-          <div className="al-prog__riga-11" aria-live="polite">
-            <span className="al-prog__tondo-6" aria-hidden="true">
+          <div
+            className="al-tessera al-tessera--riga al-tessera--buona al-tessera--fissa al-prog__riga-11 al-entra"
+            role="status"
+          >
+            <span className="al-prog__tondo-6 al-peso-700" aria-hidden="true">
               {"✓" /* glifo-ok: segno della tavola */}
             </span>
-            <b className="al-prog__blocco-10">{t("projects.proposal")}</b>
+            <b className="al-prog__blocco-10 al-testo al-testo--forte">{t("projects.proposal")}</b>
             <a
-              className="al-prog__riga-12"
+              className="al-bottone al-bottone--pieno"
               href="#"
               onClick={gesto(() => segna.mutate({ finished: true }))}
-              style={{ minHeight: m.bh }}
             >
               {t("projects.action.finish")}
             </a>
           </div>
         )}
-        {segna.isError && <Avviso tipo="riga" formato={formato} titolo={t("state.notSaved")} />}
+        {segna.isError && <Avviso tipo="riga" segno="!" titolo={t("state.notSaved")} />}
         {conferma && (
           <div
-            className="al-prog__riga-13"
+            className="al-prog__riga-13 al-entra al-interno"
             role="alertdialog"
             aria-label={t("projects.delete.aria")}
           >
-            <span className="al-prog__tondo-7" aria-hidden="true">
+            <span
+              className="al-prog__tondo-6 al-peso-700 al-prog__tondo-6--elimina"
+              aria-hidden="true"
+            >
               {"✕" /* glifo-ok: segno della tavola */}
             </span>
-            <b className="al-prog__blocco-11">{t("projects.delete.what")}</b>
+            <b className="al-prog__blocco-10 al-testo al-testo--forte al-prog__blocco-10--elimina">
+              {t("projects.delete.what")}
+            </b>
             {elimina.isError && (
-              <Avviso tipo="riga" formato={formato} titolo={t("projects.delete.failed")} />
+              <Avviso tipo="riga" segno="!" titolo={t("projects.delete.failed")} />
             )}
-            <span className="al-prog__riga-14">
-              <a
-                className="al-prog__riga-15"
-                href="#"
-                onClick={gesto(() => elimina.mutate())}
-                style={{ minHeight: m.bh }}
-              >
-                {elimina.isError ? t("action.retry") : t("action.delete")}
-              </a>
-              <a
-                href="#"
-                onClick={gesto(() => setConferma(false))}
-                className="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra"
-              >
-                {t("action.cancel")}
-              </a>
-            </span>
+            <BottoniSiNo
+              classe="al-riga al-riga--estesa al-spazio-3"
+              si="al-bottone al-bottone--pericolo"
+              salvaL={elimina.isError ? t("action.retry") : t("action.delete")}
+              spento={elimina.isPending}
+              onSalva={() => elimina.mutate()}
+              onAnnulla={() => setConferma(false)}
+            />
           </div>
         )}
         {modifica && s && (
@@ -317,228 +186,164 @@ export function ProgettiScheda({
             riga={riga}
             scheda={s}
             tutti={tutti}
-            formato={formato}
             onChiudi={() => setModifica(false)}
           />
         )}
-        <AvanzamentoDi riga={riga} formato={formato} />
-        {tel && azioni}
+        <div className="al-colonna al-spazio-5">
+          <div className="al-prog__centro-2 al-prog__blocco-1" data-vista="desktop">
+            <Miniatura riga={riga} foto={s?.picture ?? null} />
+            <Avanzamento
+              percento={parte(riga.done_pct)}
+              colore={COLORE_ANELLO[riga.group]}
+              {...anello}
+              intera
+            />
+          </div>
+        </div>
       </Carta>
-      {s && <Sotto s={s} formato={formato} senzaCasa={senzaCasa} />}
+      {s && <Sotto s={s} senzaCasa={senzaCasa} />}
     </div>
   )
 }
 
-// a project's framing in words: mosaic panels or single frame, with rotation; or none
-function inquadratura(r: Riga): string {
-  const f = r.framing
-  if (!f) return t("projects.framing.none")
-  const rot = numero(Math.round(f.rotation_deg))
-  return f.cols * f.rows > 1
-    ? t("projects.framing", { c: numero(f.cols), r: numero(f.rows), rot })
-    : t("projects.framing.single", { rot })
-}
-
-/** The ring and the bars (`Avanzamento`), the same as the Dashboard's. */
-function AvanzamentoDi({ riga, formato }: { riga: Riga; formato: Formato }) {
-  const tel = formato === "telefono"
-  const fatte = oreOSenzaDurata(riga.done_s, riga.untimed)
-  const ob = riga.goal_s
-  const aria =
-    ob === null
-      ? t("projects.ring.aria.noGoal", { fatte })
-      : riga.over_s > 0
-        ? t("projects.ring.aria.over", {
-            fatte,
-            ob: oreEMinuti(ob),
-            pct: numero(riga.done_pct ?? 0),
-            oltre: oreEMinuti(riga.over_s),
-          })
-        : t("projects.ring.aria", { fatte, ob: oreEMinuti(ob), pct: numero(riga.done_pct ?? 0) })
-  const obiettivo =
-    ob === null
-      ? "—" // glifo-ok: segno della tavola
-      : riga.over_s > 0
-        ? t("projects.ring.overGoal", { ob: oreEMinuti(ob), oltre: oreEMinuti(riga.over_s) })
-        : oreEMinuti(ob)
-  const mosaico = (riga.framing?.cols ?? 1) * (riga.framing?.rows ?? 1) > 1
+/** The card's picture (board 65): the Archive's photo of the object, the framing written on it. */
+function Miniatura({ riga, foto }: { riga: Riga; foto: Anteprima | null }) {
   return (
-    <div
-      className="al-prog__centro-2"
-      style={{ gridTemplateColumns: tel ? "104px minmax(0,1fr)" : "200px minmax(0,1fr)" }}
-    >
-      <Avanzamento
-        anello={riempimento(riga)}
-        testo={anelloDi(riga)}
-        sotto={t("projects.ring.of")}
-        fatte={fatte}
-        obiettivo={`${t("projects.row.of", { ore: obiettivo })}`}
-        aria={aria}
-        titolo={t(mosaico ? "projects.perFilter.mosaic" : "projects.perFilter")}
-        filtri={riga.bar.map((b) => ({
-          l: b.filter_name ?? t("projects.noFilter"),
-          c: tintaDi(b.passband ?? undefined).fondo,
-          w: `${Math.min(100, b.done_pct ?? 0)}%`,
-          fatte: fatteDi(b.done_s, b.untimed),
-          ob: b.goal_s ? ` ${t("projects.row.of", { ore: oreEMinuti(b.goal_s) })}` : "",
-        }))}
-        colonna="auto"
-        piccola={tel}
-        formato={formato}
-      />
-    </div>
-  )
-}
-
-/** Mosaic, nights and measures: the cards under the head. */
-function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCasa: boolean }) {
-  const m = MISURE[formato]
-  const f = s.framing
-  let mosaico: ReactNode = null
-  // the even share the API wrote on every panel (no panel goals of its own): the board's "a pannello"
-  const prima = s.panels[0]?.goal_s ?? null
-  const quota = s.panels.every((p) => p.goal_s === prima) ? prima : null
-  if (f && s.panels.length > 0) {
-    mosaico = (
-      <Carta formato={formato} padding={m.pad} gap={14} etichetta={t("projects.mosaic")}>
-        <div className="al-prog__riga-20">
-          <span className="al-prog__testo-26">
-            {t("projects.mosaic.shape", { c: numero(f.cols), r: numero(f.rows) })}
-          </span>
-          <span className="al-prog__testo-16">
-            {quota === null
-              ? t("projects.mosaic.sub", { ov: numero(f.overlap_pct) })
-              : t("projects.mosaic.sub.share", {
-                  ov: numero(f.overlap_pct),
-                  ore: oreEMinuti(quota),
-                })}
-          </span>
-        </div>
-        <div
-          className="al-prog__centro-5"
-          style={{ gridTemplateColumns: `repeat(${Math.min(f.cols, m.mos)},minmax(0,1fr))` }}
-        >
-          {s.panels.map((p) => {
-            const pct = Math.min(100, p.done_pct ?? 0)
-            return (
-              <div key={p.panel} className="al-prog__colonna-16">
-                <span className="al-prog__riga-21">
-                  <b className="al-prog__testo-27">
-                    {t("projects.mosaic.panel", { i: numero(p.panel) })}
-                  </b>
-                  {p.done_pct !== null && (
-                    <span className="al-prog__testo-16">{`${numero(p.done_pct)}%`}</span>
-                  )}
-                </span>
-                <span className="al-prog__testo-28">
-                  {oreOSenzaDurata(p.done_s, p.untimed)}{" "}
-                  {p.goal_s !== null && (
-                    <span className="al-prog__testo-16">
-                      {t("projects.row.of", { ore: oreEMinuti(p.goal_s) })}
-                    </span>
-                  )}
-                </span>
-                <span className="al-prog__riga-22">
-                  <span className="al-prog__pillola-2" style={{ width: `${pct}%` }} />
-                </span>
-              </div>
-            )
-          })}
-        </div>
-        {s.unplaced_frames > 0 && (
-          <span className="al-prog__riga-23">
-            <span className="al-prog__tondo-12" aria-hidden="true">
-              ?
-            </span>
-            {t("projects.mosaic.unplaced", { n: numero(s.unplaced_frames) })}
-          </span>
-        )}
-      </Carta>
-    )
-  }
-  return (
-    <div className="al-prog__blocco-13" style={{ display: "contents" }}>
-      {mosaico}
+    <div className="al-colonna al-spazio-2 al-riducibile al-prog__mini" data-vista="desktop">
       <div
-        className="al-prog__blocco-15"
-        style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)" }}
+        className="al-prog__riquadro-1 al-fondo--cielo"
+        role="img"
+        aria-label={t("projects.framing.aria", { nome: nomeDi(riga), cosa: inquadratura(riga) })}
       >
-        <ProgettiNotti s={s} formato={formato} senzaCasa={senzaCasa} />
-        <Misure s={s} formato={formato} />
+        {foto && <Foto foto={foto} />}
+        <span className="al-prog__strato-2">{inquadratura(riga)}</span>
       </div>
     </div>
   )
 }
 
-// word for each sampling verdict: under, ideal, over
-const CAMPIONAMENTO: Record<string, Chiave> = {
-  under: "measures.sampling.under",
-  ideal: "measures.sampling.ideal",
-  over: "measures.sampling.over",
+/** The photo read as the Archive reads it: with the page's key, shown from memory. */
+function Foto({ foto }: { foto: Anteprima }) {
+  const src = useFoto(foto)
+  return src ? <img src={src} alt="" draggable={false} className="al-prog__mini-foto" /> : null
 }
 
-/** The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11). */
-function Misure({ s, formato }: { s: Scheda; formato: Formato }) {
-  const m = MISURE[formato]
+/** Mosaic, nights and measures: the cards under the head (`mos`, 296-297). */
+function Sotto({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean }) {
+  const f = s.framing
+  return (
+    <div className="al-prog__blocco-13 al-prog__blocco-18" data-carosello="false">
+      {f && s.panels.length > 0 && (
+        <div className="al-prog__blocco-14 al-prog__blocco-19" data-carosello="false">
+          <Carta
+            formato="desktop"
+            ritardo={60}
+            padding={PAD}
+            gap="s-5"
+            etichetta={t("projects.mosaic")}
+          >
+            <div className="al-riga al-riga--base al-tra al-spazio-4">
+              <span className="al-testo al-testo--grande al-testo--forte">
+                {t("projects.mosaic.shape", { c: numero(f.cols), r: numero(f.rows) })}
+              </span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">
+                {sottoDelMosaico(s)}
+              </span>
+            </div>
+            <div
+              className="al-prog__centro-5 al-prog__blocco-1"
+              style={
+                { "--prog-grid-template-columns": colonneDelMosaico(f.cols, 4) } as CSSProperties
+              }
+            >
+              {pannelliDelMosaico(s).map((p) => (
+                <div key={p.k} className="al-prog__colonna-16 al-interno">
+                  <span className="al-riga al-riga--estesa al-tra al-spazio-3">
+                    <b className="al-testo al-testo--forte">{p.l}</b>
+                    {p.pct && (
+                      <span className="al-testo al-testo--piccolo al-testo--tenue">{p.pct}</span>
+                    )}
+                  </span>
+                  <span className="al-testo al-testo--grande al-testo--leggero">
+                    {p.fatte}{" "}
+                    {p.ob && (
+                      <span className="al-testo al-testo--piccolo al-testo--tenue">{p.ob}</span>
+                    )}
+                  </span>
+                  <span className="al-comune__riga-44 al-fondo--traccia">
+                    <span
+                      className="al-prog__pillola-2 al-fondo--accento al-prog__blocco-20"
+                      style={{ "--prog-width": p.w } as CSSProperties}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+            {s.unplaced_frames > 0 && (
+              <span className="al-riga al-spazio-3 al-testo al-testo--testo">
+                <span className="al-segno al-segno--neutra" aria-hidden="true">
+                  ?
+                </span>
+                {t("projects.mosaic.unplaced", { n: numero(s.unplaced_frames) })}
+              </span>
+            )}
+          </Carta>
+        </div>
+      )}
+      <div className="al-spazio-5 al-prog__blocco-21" data-carosello="false">
+        <div className="al-prog__blocco-14 al-prog__blocco-19" data-carosello="false">
+          <ProgettiNotti s={s} senzaCasa={senzaCasa} />
+        </div>
+        <div className="al-prog__blocco-14 al-prog__blocco-19" data-carosello="false">
+          <Misure s={s} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The three medians (`mis`, 252-255): numbers and the sampling, no verdict (v77 n.11). */
+function Misure({ s }: { s: Scheda }) {
   const vai = useNavigate()
   const x = s.measures
-  const voci = x
-    ? [
-        {
-          l: t("measure.name.fwhm"),
-          v:
-            [
-              x.fwhm_arcsec === null ? null : `${decimali(x.fwhm_arcsec, 1)}″`, // glifo-ok: secondi d arco
-              x.fwhm_px === null ? null : `${decimali(x.fwhm_px, 1)} px`,
-            ]
-              .filter(Boolean)
-              .join(" · ") || "—", // glifo-ok: segni della tavola
-          s: x.sampling ? t(CAMPIONAMENTO[x.sampling] as Chiave) : "",
-        },
-        {
-          l: t("measure.name.eccentricity"),
-          v: x.eccentricity === null ? "—" : decimali(x.eccentricity, 2), // glifo-ok: segno della tavola
-          s: "",
-        },
-        {
-          l: t("measure.name.sky_brightness"),
-          v: x.sqm === null ? "—" : t("measure.unit.sqm", { v: decimali(x.sqm, 1) }), // glifo-ok: segno della tavola
-          s: "",
-        },
-      ]
-    : []
+  const archivio = `/archivio?q=${encodeURIComponent(s.object_name)}`
   return (
-    <Carta formato={formato} padding={m.pad} gap={12} etichetta={t("projects.measures")}>
-      <span className="al-prog__riga-16">
-        <span className="al-prog__testo-26">{t("projects.measures")}</span>
+    <Carta
+      formato="desktop"
+      ritardo={180}
+      padding={PAD}
+      gap="s-4"
+      etichetta={t("projects.measures")}
+    >
+      <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-3">
+        <span className="al-testo al-testo--grande al-testo--forte">{t("projects.measures")}</span>
         {x && (
-          <span className="al-prog__testo-7">
+          <span className="al-testo al-testo--nota al-testo--tenue">
             {t("projects.measures.sub", { n: numero(x.frames) })}
           </span>
         )}
       </span>
       {x ? (
         <>
-          <div className="al-prog__centro-6" style={{ gridTemplateColumns: m.mis }}>
-            {voci.map((q) => (
-              <div key={q.l} className="al-prog__colonna-19">
-                <span className="al-prog__testo-7">{q.l}</span>
-                <b className="al-prog__blocco-17">{q.v}</b>
-                {q.s && <span className="al-prog__testo-33">{q.s}</span>}
+          <div className="al-comune__centro-3 al-prog__blocco-1" data-vista="desktop">
+            {vociDelleMisure(x).map((q) => (
+              <div key={q.l} className="al-prog__colonna-19 al-interno">
+                <span className="al-testo al-testo--nota al-testo--tenue">{q.l}</span>
+                <b className="al-testo al-testo--medio al-testo--forte al-testo--una-riga">{q.v}</b>
+                {q.s && <span className="al-testo al-testo--nota al-testo--tenue">{q.s}</span>}
               </div>
             ))}
           </div>
           <a
-            className="al-prog__riga-27"
-            href={`/archivio?q=${encodeURIComponent(s.object_name)}`}
-            onClick={gesto(() => void vai(`/archivio?q=${encodeURIComponent(s.object_name)}`))}
-            style={{ minHeight: formato === "telefono" ? "44px" : "34px" }}
+            className="al-prog__riga-27 al-testo al-testo--piccolo al-testo--forte al-prog__blocco-6"
+            href={archivio}
+            onClick={gesto(() => void vai(archivio))}
           >
             {t("projects.measures.archive")}
           </a>
         </>
       ) : (
-        <span className="al-prog__testo-2">
+        <span className="al-testo al-testo--testo al-testo--tenue">
           {t(s.done_s > 0 ? "projects.measures.notYet" : "projects.measures.none")}
         </span>
       )}

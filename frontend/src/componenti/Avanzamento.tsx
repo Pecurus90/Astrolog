@@ -1,22 +1,30 @@
-import { type Formato, useTema } from "./Tema"
+import type { CSSProperties } from "react"
+
+import { Anello } from "./Anello"
+import type { Formato } from "./Tema"
 
 /** One filter's bar, already written by the page. */
 export interface BarraAvanzamento {
   l: string
-  /** The bar's ground: the filter's colour. */
+  /** The bar's colour: the filter's. */
   c: string
   /** Width, done over goal, as a CSS length. */
   w: string
   fatte: string
   ob: string
+  /** "74 di 96 frame"; empty: no line. */
+  fr?: string
+  /** "posa 300 s \u00b7 gain 100 \u00b7 offset 50"; empty: no line. */
+  imp?: string
 }
 
 /**
- * A project's progress (v82 `Avanzamento`): the ring of hours done over the goal, and a bar per
- * filter. Two sibling blocks (the wrapper is `display: contents`): the page lays them in its grid.
+ * A project's progress (board v139 `Avanzamento`): the big ring of hours done over the goal with
+ * done and goal under it, then a bar per filter. Every word arrives written by the caller.
  */
 export function Avanzamento({
-  anello,
+  percento,
+  colore,
   testo,
   sotto,
   fatte,
@@ -24,78 +32,73 @@ export function Avanzamento({
   aria,
   titolo,
   filtri,
-  colonna,
-  piccola = false,
+  intera = false,
   formato = "desktop",
 }: {
-  /** The ring's fill, a conic gradient from the data. */
-  anello: string
+  /** The ring's filled part, 0-100. */
+  percento: number
+  colore?: string
   testo: string
   /** The word under the number: "delle ore". */
   sotto: string
   fatte: string
+  /** "di 20 h". */
   obiettivo: string
   aria: string
   titolo: string
   filtri: BarraAvanzamento[]
-  /** The bars' grid column in the page. */
-  colonna?: string
-  piccola?: boolean
+  /** The bars take the whole row of the page's grid. */
+  intera?: boolean
   formato?: Formato
 }) {
-  const { modo, accento } = useTema()
   return (
-    <div
-      className="al-c-avanzamento__blocco-1"
-      data-modo={modo}
-      data-accento={accento}
-      data-formato={formato}
-    >
-      <div
-        className={
-          piccola
-            ? "al-c-avanzamento__colonna-1 al-c-avanzamento--piccola"
-            : "al-c-avanzamento__colonna-1"
-        }
-      >
-        <span
-          className="al-c-avanzamento__tondo-1"
-          role="img"
-          aria-label={aria}
-          style={{ background: anello }}
-        >
-          <span className="al-c-avanzamento__tondo-2">
-            <span className="al-c-avanzamento__testo-1">{testo}</span>
-            <span className="al-c-avanzamento__testo-2">{sotto}</span>
-          </span>
-        </span>
-        <span className="al-c-avanzamento__colonna-2">
-          <b className="al-c-avanzamento__testo-3">{fatte}</b>
-          <span className="al-c-avanzamento__testo-4">{obiettivo}</span>
+    <div className="al-c-avanzamento" data-formato={formato}>
+      <div className="al-colonna al-colonna--al-centro al-spazio-3">
+        <Anello
+          valore={percento}
+          colore={colore}
+          testo={testo}
+          sotto={sotto}
+          misura="grande"
+          aria={aria}
+        />
+        <span className="al-colonna al-colonna--al-centro">
+          <b className="al-testo al-testo--titolo">{fatte}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{obiettivo}</span>
         </span>
       </div>
       <div
-        className={
-          piccola
-            ? "al-c-avanzamento__colonna-3 al-c-avanzamento--piccola"
-            : "al-c-avanzamento__colonna-3"
-        }
-        style={colonna ? { gridColumn: colonna } : undefined}
+        className="al-colonna al-spazio-3 al-c-avanzamento__filtri"
+        data-intera={intera ? "true" : undefined}
       >
-        <span className="al-c-avanzamento__testo-4">{titolo}</span>
-        {filtri.map((f, i) => (
-          <div key={i} className="al-c-avanzamento__centro-1">
-            <b className="al-c-avanzamento__testo-5">{f.l}</b>
-            <span className="al-c-avanzamento__pillola-1">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{titolo}</span>
+        {filtri.map((f) => (
+          <div
+            key={f.l}
+            className="al-c-avanzamento__filtro"
+            data-frame={f.fr ? "true" : undefined}
+          >
+            <b className="al-testo al-testo--testo al-testo--forte">{f.l}</b>
+            <span className="al-barra al-barra--spessa" aria-hidden="true">
               <span
-                className="al-c-avanzamento__strato-1"
-                style={{ width: f.w, background: f.c }}
+                className="al-barra__pieno"
+                style={{ "--barra-parte": f.w, "--barra-colore": f.c } as CSSProperties}
               />
             </span>
-            <span className="al-c-avanzamento__testo-6">
-              <b className="al-c-avanzamento__testo-7">{f.fatte}</b>
-              <span className="al-c-avanzamento__testo-8">{f.ob}</span>
-            </span>
+            <b className="al-c-avanzamento__ore al-testo al-testo--piccolo al-testo--forte">
+              {f.fatte}
+              {f.ob}
+            </b>
+            {f.fr && (
+              <span className="al-c-avanzamento__frame al-testo al-testo--piccolo al-testo--tenue">
+                {f.fr}
+              </span>
+            )}
+            {f.imp && (
+              <span className="al-c-avanzamento__impostazioni al-testo al-testo--nota al-testo--tenue">
+                {f.imp}
+              </span>
+            )}
           </div>
         ))}
       </div>

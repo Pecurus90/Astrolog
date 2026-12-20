@@ -69,11 +69,6 @@ conti	frontend/src/PlannerInquadraStanotte.tsx	Math.min(ZENIT_DEG, a)
 conti	frontend/src/PlannerScheda.tsx	Math.max(-10, Math.min(90, h))
 conti	frontend/src/PlannerScheda.tsx	Math.max(0, bw)
 conti	frontend/src/PlannerScheda.tsx	Math.min(90, h)
-conti	frontend/src/ProgettiModifica.tsx	Math.max(passo, x)
-conti	frontend/src/ProgettiNotti.tsx	[...new Set(s.nights.map((n) => meseIso(n.night_date)))].sort()
-conti	frontend/src/ProgettiScheda.tsx	Math.min(100, b.done_pct ?? 0)
-conti	frontend/src/ProgettiScheda.tsx	Math.min(100, p.done_pct ?? 0)
-conti	frontend/src/ProgettiScheda.tsx	Math.min(f.cols, m.mos)
 conti	frontend/src/Ricerca.tsx	Math.max(0, voci.length - 1)
 conti	frontend/src/Ricerca.tsx	Math.min(i, 10)
 conti	frontend/src/Ricerca.tsx	Math.min(scelta, Math.max(0, voci.length - 1))
@@ -6470,7 +6465,6 @@ knip	frontend/tests/planner-pagina-banco.ts	exports NGC7000
 knip	frontend/tests/planner-pagina-banco.ts	exports PROGETTI
 knip	frontend/tests/planner-pagina-banco.ts	exports RIPRESE
 knip	frontend/tests/planner-pagina-banco.ts	exports conFoglioDelPlanner
-knip	frontend/tests/progetti-banco.tsx	exports RIGA
 knip	frontend/tests/progetti-banco.tsx	exports RIGS
 knip	frontend/tests/selezione-banco.tsx	exports GRUPPO
 knip	frontend/tests/selezione-banco.tsx	exports LINGUETTA
@@ -6483,7 +6477,6 @@ limiti	frontend/src/Attrezzatura.tsx	complexity Function 'Attrezzatura' has a co
 limiti	frontend/src/AttrezzaturaIndice.tsx	complexity Function 'CartaSetup' has a complexity of N
 limiti	frontend/src/Backup.tsx	complexity Function 'ImpostazioniBackup' has a complexity of N
 limiti	frontend/src/Bottone.tsx	complexity Function 'Bottone' has a complexity of N
-limiti	frontend/src/CartaPrimaLettura.tsx	complexity Function 'CartaPrimaLettura' has a complexity of N
 limiti	frontend/src/CieloCriteri.tsx	complexity Function 'CieloCriteri' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'CieloLista' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'riga' has a complexity of N
@@ -6573,16 +6566,11 @@ limiti	frontend/src/PlannerInquadraStelle.tsx	complexity Function 'Stelle' has a
 limiti	frontend/src/PlannerInquadraTelefono.tsx	complexity Function 'Foglio' has a complexity of N
 limiti	frontend/src/PlannerInquadraTelefono.tsx	complexity Function 'PlannerInquadraTelefono' has a complexity of N
 limiti	frontend/src/PlannerScheda.tsx	complexity Function 'PlannerScheda' has a complexity of N
-limiti	frontend/src/Progetti.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/Progetti.tsx	complexity Function 'Progetti' has a complexity of N
-limiti	frontend/src/Progetti.tsx	complexity Function 'RigaProgetto' has a complexity of N
 limiti	frontend/src/ProgettiDati.ts	complexity Function 'statoDi' has a complexity of N
-limiti	frontend/src/ProgettiModifica.tsx	complexity Function 'ProgettiModifica' has a complexity of N
-limiti	frontend/src/ProgettiNotti.tsx	complexity Function 'ProgettiNotti' has a complexity of N
-limiti	frontend/src/ProgettiNotti.tsx	complexity Function 'voci' has a complexity of N
-limiti	frontend/src/ProgettiScheda.tsx	complexity Function 'AvanzamentoDi' has a complexity of N
-limiti	frontend/src/ProgettiScheda.tsx	complexity Function 'Misure' has a complexity of N
 limiti	frontend/src/ProgettiScheda.tsx	complexity Function 'ProgettiScheda' has a complexity of N
+limiti	frontend/src/ProgettiSchedaTelefono.tsx	complexity Function 'ProgettiSchedaTelefono' has a complexity of N
+limiti	frontend/src/ProgettiTelefono.tsx	complexity Function 'ProgettiTelefono' has a complexity of N
+limiti	frontend/src/ProgettiTelefono.tsx	complexity Function 'RigaProgettoTelefono' has a complexity of N
 limiti	frontend/src/Ricerca.tsx	complexity Function 'Ricerca' has a complexity of N
 limiti	frontend/src/RiepilogoComune.tsx	complexity Function 'righe' has a complexity of N
 limiti	frontend/src/Scansiona.tsx	complexity Function 'detto' has a complexity of N
@@ -6652,13 +6640,13 @@ stile	frontend/src/AnnoTelefono.tsx	{ ...VIA, height: b.h, background: b.bg, box
 stile	frontend/src/AnnoTelefono.tsx	{ alignItems: "center" }
 stile	frontend/src/AnnoTelefono.tsx	{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }
 stile	frontend/src/AnnoTelefono.tsx	{ height: b.gh }
-stile	frontend/src/CartaPrimaLettura.tsx	TONDO
-stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px 16px", borderRadius: "20px", background: "var(--carta-2)", }
-stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }
-stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", gap: "8px", flexWrap: "wrap", ...stile }
-stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "12px", color: "var(--tenue)" }
-stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
-stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "15px", fontWeight: 600 }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	TONDO
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px 16px", borderRadius: "20px", background: "var(--carta-2)", }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ display: "flex", gap: "8px", flexWrap: "wrap", ...stile }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "12px", color: "var(--tenue)" }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
+stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "15px", fontWeight: 600 }
 stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
 stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
 stile	frontend/src/CieloFasce.tsx	{ fillOpacity: `var(--banda-${LIVELLO[b.kind]})` }
@@ -6836,47 +6824,46 @@ stile	frontend/src/PlannerScheda.tsx	{ fontSize: s ? 30 : telefono ? 38 : 48 }
 stile	frontend/src/PlannerScheda.tsx	{ fontSize: telefono ? 26 : 30 }
 stile	frontend/src/PlannerScheda.tsx	{ left: h.x }
 stile	frontend/src/PlannerScheda.tsx	{ padding: telefono ? "10px 16px 16px" : "18px 18px 16px", gap: telefono ? 14 : 12, }
-stile	frontend/src/Progetti.tsx	CORTO
-stile	frontend/src/Progetti.tsx	CORTO
-stile	frontend/src/Progetti.tsx	{ background: riempimento(p) }
-stile	frontend/src/Progetti.tsx	{ background: scelto ? "var(--carta-2)" : "transparent", boxShadow: `inset 0 0 0 1.5px ${scelto && !tel ? "var(--accento)" : "transparent"}`, }
-stile	frontend/src/Progetti.tsx	{ background: scelto ? "var(--carta-2)" : "var(--carta)", fontSize: tondo ? "15px" : "11px", }
-stile	frontend/src/Progetti.tsx	{ color: p.group === "stalled" ? "var(--avviso)" : "var(--tenue)" }
-stile	frontend/src/Progetti.tsx	{ color: p.over_s > 0 ? "var(--testo)" : "var(--tenue)" }
-stile	frontend/src/Progetti.tsx	{ flex: "0 1 auto", maxWidth: "136px", minWidth: 0, textOverflow: "ellipsis", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
-stile	frontend/src/Progetti.tsx	{ flex: b.done_s, background: tintaDi(b.passband ?? undefined).fondo }
-stile	frontend/src/Progetti.tsx	{ flex: p.missing_s ?? 0, background: "transparent" }
-stile	frontend/src/Progetti.tsx	{ gap: "3px" }
-stile	frontend/src/Progetti.tsx	{ gap: m.gap }
-stile	frontend/src/Progetti.tsx	{ gridTemplateColumns: m.colonne }
-stile	frontend/src/Progetti.tsx	{ margin: "3px 0 1px" }
-stile	frontend/src/ProgettiModifica.tsx	{ alignSelf: "flex-start", maxWidth: "100%", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
-stile	frontend/src/ProgettiModifica.tsx	{ background: tintaDi(b.passband ?? undefined).fondo }
-stile	frontend/src/ProgettiModifica.tsx	{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px 14px", borderRadius: "16px", boxShadow: "inset 0 0 0 1.5px var(--linea)", }
-stile	frontend/src/ProgettiModifica.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
-stile	frontend/src/ProgettiModifica.tsx	{ fontSize: "14px", fontWeight: 600 }
-stile	frontend/src/ProgettiModifica.tsx	{ width: tondo, height: tondo }
-stile	frontend/src/ProgettiModifica.tsx	{ width: tondo, height: tondo }
-stile	frontend/src/ProgettiNotti.tsx	CAMPIONE[scelta.shooting]
-stile	frontend/src/ProgettiNotti.tsx	{ borderTop: "1px solid var(--linea)" }
-stile	frontend/src/ProgettiNotti.tsx	{ minHeight: tel ? "44px" : "34px" }
-stile	frontend/src/ProgettiScheda.tsx	{ background: gr.colore, color: gr.fondo }
-stile	frontend/src/ProgettiScheda.tsx	{ background: gr.fondo, color: gr.colore }
-stile	frontend/src/ProgettiScheda.tsx	{ borderRadius: "50%", width: "44px", fontSize: "18px" }
-stile	frontend/src/ProgettiScheda.tsx	{ display: "contents" }
-stile	frontend/src/ProgettiScheda.tsx	{ display: "grid", gridTemplateColumns: "minmax(0,1fr)" }
-stile	frontend/src/ProgettiScheda.tsx	{ fontSize: m.h2 }
-stile	frontend/src/ProgettiScheda.tsx	{ fontWeight: 600, background: "var(--scelta)", color: "var(--scelta-testo)" }
-stile	frontend/src/ProgettiScheda.tsx	{ gridTemplateColumns: `repeat(${Math.min(f.cols, m.mos)},minmax(0,1fr))` }
-stile	frontend/src/ProgettiScheda.tsx	{ gridTemplateColumns: m.mis }
-stile	frontend/src/ProgettiScheda.tsx	{ gridTemplateColumns: tel ? "104px minmax(0,1fr)" : "200px minmax(0,1fr)" }
-stile	frontend/src/ProgettiScheda.tsx	{ minHeight: "44px", display: "flex", alignItems: "center", padding: "0 14px", borderRadius: "14px", fontSize: "14px", fontWeight: 500, color: v.rosso ? "var(--male)" : "var(--testo)", borderTop: v.rosso ? "1px solid var(--linea)" : "0", }
-stile	frontend/src/ProgettiScheda.tsx	{ minHeight: formato === "telefono" ? "44px" : "34px" }
-stile	frontend/src/ProgettiScheda.tsx	{ minHeight: m.bh }
-stile	frontend/src/ProgettiScheda.tsx	{ minHeight: m.bh }
-stile	frontend/src/ProgettiScheda.tsx	{ position: "absolute", right: 0, top: tel ? "auto" : "calc(100% + 6px)", bottom: tel ? "calc(100% + 6px)" : "auto", zIndex: 6, minWidth: "220px", display: "flex", flexDirection: "column", padding: "6px", borderRadius: "20px", background: "var(--carta)", boxShadow: "0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--linea)", }
-stile	frontend/src/ProgettiScheda.tsx	{ position: "relative", display: "flex", gap: "8px", alignItems: "center", flexWrap: tel ? undefined : "wrap", }
-stile	frontend/src/ProgettiScheda.tsx	{ width: `${pct}%` }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ alignSelf: "flex-start", maxWidth: "100%", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ background: tintaDi(b.passband ?? undefined).fondo }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px 14px", borderRadius: "16px", boxShadow: "inset 0 0 0 1.5px var(--linea)", }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ fontSize: "14px", fontWeight: 600 }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ width: "44px", height: "44px" }
+stile	frontend/src/ProgettiModificaTelefono.tsx	{ width: "44px", height: "44px" }
+stile	frontend/src/ProgettiNottiTelefono.tsx	CAMPIONE[scelta.shooting]
+stile	frontend/src/ProgettiNottiTelefono.tsx	{ borderTop: "1px solid var(--linea)" }
+stile	frontend/src/ProgettiNottiTelefono.tsx	{ minHeight: "44px" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ background: gr.colore, color: gr.fondo }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ background: gr.fondo, color: gr.colore }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ borderRadius: "50%", width: "44px", fontSize: "18px" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ display: "contents" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ display: "grid", gridTemplateColumns: "minmax(0,1fr)" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ fontSize: "30px" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ fontWeight: 600, background: "var(--scelta)", color: "var(--scelta-testo)" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ gridTemplateColumns: "104px minmax(0,1fr)" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ gridTemplateColumns: "repeat(3,minmax(0,1fr))" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ gridTemplateColumns: colonneDelMosaico(f.cols, 2) }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ minHeight: "44px" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ minHeight: "44px", display: "flex", alignItems: "center", padding: "0 14px", borderRadius: "14px", fontSize: "14px", fontWeight: 500, color: v.rosso ? "var(--male)" : "var(--testo)", borderTop: v.rosso ? "1px solid var(--linea)" : "0", }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ minHeight: BH }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ minHeight: BH }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ position: "absolute", right: 0, top: "auto", bottom: "calc(100% + 6px)", zIndex: 6, minWidth: "220px", display: "flex", flexDirection: "column", padding: "6px", borderRadius: "20px", background: "var(--carta)", boxShadow: "0 12px 32px rgba(0,0,0,.28), inset 0 0 0 1px var(--linea)", }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ position: "relative", display: "flex", gap: "8px", alignItems: "center" }
+stile	frontend/src/ProgettiSchedaTelefono.tsx	{ width: p.w }
+stile	frontend/src/ProgettiTelefono.tsx	CORTO
+stile	frontend/src/ProgettiTelefono.tsx	CORTO
+stile	frontend/src/ProgettiTelefono.tsx	{ background: "var(--carta)", fontSize: tondo ? "15px" : "11px" }
+stile	frontend/src/ProgettiTelefono.tsx	{ background: riempimento(p) }
+stile	frontend/src/ProgettiTelefono.tsx	{ color: p.group === "stalled" ? "var(--avviso)" : "var(--tenue)" }
+stile	frontend/src/ProgettiTelefono.tsx	{ color: p.over_s > 0 ? "var(--testo)" : "var(--tenue)" }
+stile	frontend/src/ProgettiTelefono.tsx	{ flex: "0 1 auto", maxWidth: "136px", minWidth: 0, textOverflow: "ellipsis", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/ProgettiTelefono.tsx	{ flex: b.done_s, background: tintaDi(b.passband ?? undefined).fondo }
+stile	frontend/src/ProgettiTelefono.tsx	{ flex: p.missing_s ?? 0, background: "transparent" }
+stile	frontend/src/ProgettiTelefono.tsx	{ gap: "3px" }
+stile	frontend/src/ProgettiTelefono.tsx	{ gap: GAP }
+stile	frontend/src/ProgettiTelefono.tsx	{ gridTemplateColumns: "minmax(0,1fr)" }
+stile	frontend/src/ProgettiTelefono.tsx	{ margin: "3px 0 1px" }
 stile	frontend/src/Selezione.tsx	{ borderRadius: "50%", width: 44, flex: "none" }
 stile	frontend/src/Selezione.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
 stile	frontend/src/Selezione.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
@@ -6918,11 +6905,11 @@ stile	frontend/src/TelaioTelefono.tsx	{ minWidth: 0, overflow: "hidden", textOve
 stile	frontend/src/TelaioTelefono.tsx	{ position: "absolute", left: "12px", bottom: "28px", height: "64px", width: aperta ? "calc(100% - 24px)" : "64px", boxSizing: "border-box", padding: "5px", borderRadius: "32px", display: "flex", justifyContent: "center", overflow: "hidden", pointerEvents: "auto", background: "color-mix(in srgb, var(--carta) 90%, transparent)", backdropFilter: VETRO, WebkitBackdropFilter: VETRO, boxShadow: "inset 0 0 0 1px var(--linea), 0 12px 30px rgba(0,0,0,.28)", transition: "width .5s var(--curva-entrata)", }
 stile	frontend/src/TiltCurvatura.tsx	pallinoDi(f.passband)
 stile	frontend/src/TiltCurvatura.tsx	{ left: c.lx, top: c.ly }
-stile	frontend/src/componenti/Avanzamento.tsx	colonna ? { gridColumn: colonna } : undefined
-stile	frontend/src/componenti/Avanzamento.tsx	{ background: anello }
-stile	frontend/src/componenti/Avanzamento.tsx	{ width: f.w, background: f.c }
-stile	frontend/src/componenti/CalendarioDelProgetto.tsx	{ ...cella, background: "var(--carta-2)", color: "var(--testo)", fontWeight: 500 }
-stile	frontend/src/componenti/CalendarioDelProgetto.tsx	{ ...cella, background: g.sel ? "var(--testo)" : "var(--giorno-su)", color: g.sel ? "var(--carta)" : "var(--giorno-su-testo)", fontWeight: 500, cursor: "pointer", }
+stile	frontend/src/componenti/AvanzamentoTelefono.tsx	colonna ? { gridColumn: colonna } : undefined
+stile	frontend/src/componenti/AvanzamentoTelefono.tsx	{ background: anello }
+stile	frontend/src/componenti/AvanzamentoTelefono.tsx	{ width: f.w, background: f.c }
+stile	frontend/src/componenti/CalendarioDelProgettoTelefono.tsx	{ ...cella, background: "var(--carta-2)", color: "var(--testo)", fontWeight: 500 }
+stile	frontend/src/componenti/CalendarioDelProgettoTelefono.tsx	{ ...cella, background: g.sel ? "var(--testo)" : "var(--giorno-su)", color: g.sel ? "var(--carta)" : "var(--giorno-su-testo)", fontWeight: 500, cursor: "pointer", }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ ...cellaDi(formato), visibility: "hidden" }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ background: v.bg, color: v.fg }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ fontSize: L.tfs }

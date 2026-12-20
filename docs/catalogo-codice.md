@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 178, tipi 427, regole 7101).
+Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 178, tipi 429, regole 7101).
 
 ## backend/astrolog/__main__.py
 
@@ -40,6 +40,7 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `_row_finished` funzione: An archive row's finished label from its productions, or None when none is finished.
 - `archive_page` funzione: The archive rows -- confirmed objects and mosaics -- with each one's filters, in the order `sort` chooses, narrowed by the criteria. A repeated criterion is either (`?year=2024&year=2025`), different criteria hold together.
 - `items_of` funzione: One query per kind of row for the whole page; an object row carries only its frames outside mosaics, like its hours. Nothing narrowing, what `archive_rows` wrote while fresh.
+- `production_of` funzione: A production as the photo's address writes it: `{optics}:{camera}` by id.
 - `url_of` funzione: The one address of a photo place, for reading, putting and removing (`api/previews.py`): the page never builds it.
 
 ## backend/astrolog/api/backup.py
@@ -705,7 +706,6 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 - `_ask` funzione: The Crea request for the project calculation: scheme, filter and star rows, panels.
 - `_create_row` funzione: A Crea filter row for the API: goal over all panels, percent done, reached, seconds left.
-- `_create_setup` funzione: The setup, this object's project with it, the rig's title, and the panels the project or the frames without one hold (a confirmed mosaic's grid).
 - `_criteria` funzione: The Planner list's criteria from the query, settings filling altitude and duration; 409 `no_field` for a rig whose field is unknown.
 - `_known` funzione: Key of the object Sesame named, if the catalogue or the added objects hold it already.
 - `_list_row` funzione: A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project.
@@ -713,6 +713,7 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `_setup_frame` funzione: One setup's framing of the object: field and mosaic size in degrees, scale, fit, panels and sampling for the seeing.
 - `_setups` funzione: The setups to frame with: the trial setup first if sent, then each rig asked; 404 `no_rig`, 409 `no_field`.
 - `_star_frames` funzione: The page moves the star rows together: the first one's frames per panel.
+- `create_setup` funzione: The setup, this object's project with it, the rig's title, and the panels the project or the frames without one hold (a confirmed mosaic's grid).
 - `planner_add_found` funzione: Fly there: the object Sesame found for `name` joins the added objects.
 - `planner_list_rows` funzione: A list of the Planner tonight at home, read from what the sky round wrote.
 - `planner_object_card` funzione: One object's card tonight at home and over the year, read from what the sky round wrote: its curve every 15 minutes with the site's horizon under it, the window above the altitude in the dark, highest and culmination with their direction, which bands the Moon is near, the 12 months with the good ones and the season. The dark and the Moon: `/tonight`.
@@ -721,6 +722,11 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `planner_online` funzione: Asks Sesame of the CDS for a name the catalogue lacks, every gesture anew. Only the name leaves the app; the answer is written, nothing is added.
 - `planner_search_name` funzione: Objects of the catalogue and added ones whose designation or common name matches `q`; the Criteri do not count.
 - `planner_sensors` funzione: Our list of sensors for the trial setup, grouped by the use the makers declare (planner.md, "Il setup"): `first` opens on that group (Planetario in the solar system, Solare with the Sun), `other` last. A sensor of two uses sits in both groups.
+
+## backend/astrolog/api/planner_stars.py
+
+- `_OF` costante: A project's object and rig key.
+- `proposed_stars` funzione: The star rows Crea proposes for the project's object and rig, whole field; none without the rig or the filters ("mancano R, G, B").
 
 ## backend/astrolog/api/previews.py
 
@@ -739,8 +745,10 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 - `_DROP` costante: a role's goal rows
 - `_FRAMING` costante: a project's framing columns, as stored
+- `_HAS_STARS` costante: Whether a project has star rows.
 - `_KEPT` costante: goal numbers kept from the old row when not sent
 - `_OLD` costante: a project's goal rows of one role, before a rewrite
+- `_PIECES` costante: A rig's optics and camera, ids and names: the Archive's photo place of its production.
 - `_ahead` funzione: Rewrites the projects' good months, group and next night from tonight at home, committed.
 - `_counted` funzione: Frames whose hours count for the project (as `project_hours`), with their exposure.
 - `_detail` funzione: A project's card for the API; 404 `project_not_found`.
@@ -749,7 +757,9 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `_framing_values` funzione: Framing column values to store; without a framing: no centre, one panel, 20% overlap.
 - `_object_or_raise` funzione: Refuses an object that cannot be a project: 422 if it moves, 404 if unknown.
 - `_offers` funzione: Project offers from the archive: how many wait, and whether they were put off for later.
+- `_picture` funzione: The Archive's photo of the object made with the rig's optics and camera, if one was put and the Archive shows the object: a running project's object lives in Progetti, its place unread.
 - `_reopen_if_raised` funzione: Reopened, its frames leave the Archive: the derived rows follow again.
+- `_turn_stars` funzione: Modifica's "Stelle": off drops the star rows; on with none writes Crea's (planner.md).
 - `_write_goals` funzione: Replaces the rows of one role; a number not sent stays as the row had it.
 - `create_project` funzione: A project for an object and a rig of Gear; frames already shot count at once.
 - `delete_project` funzione: The project goes; its frames stay in the archive. Its derived rows go with it (ON DELETE CASCADE): a frame belongs to one project, so no other takes it. 404 `project_not_found`.
@@ -758,7 +768,6 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `offers_later` funzione: Decido dopo hides the cards and stops counting in Da confermare; the question stays there, closed, until "Riapri" (`later` false).
 - `project_detail` funzione: The card: hours per panel and filter, nights with their kind of shooting, good months, the three medians. 404 `project_not_found`.
 - `project_list` funzione: Every project with its group, hours and next night as the round wrote them. `home_site` null: no good months, so only running and finished.
-- `rig_key_by_id` funzione: The stable key of a rig by id; 404 `rig_not_found`.
 
 ## backend/astrolog/api/review.py
 
@@ -832,6 +841,10 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `answer_typeless` funzione: Only sky pictures go back in the queue: a calibration file has no sky to look for.
 - `answer_unnamed` funzione: `groups` are the unnamed groups that ask, read once for the whole Apply.
 - `rig_parts` funzione: Always NAMES: a merge deletes the detected row, and the declaration must survive. A rig `choices` does not offer (one without a camera, say) is a target that does not exist.
+
+## backend/astrolog/api/rig_key.py
+
+- `rig_key_by_id` funzione: The stable key of a rig by id; 404 `rig_not_found`.
 
 ## backend/astrolog/api/scan.py
 
@@ -5054,7 +5067,8 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `_SEASONS` costante: A project's visible seconds per month, and whether the month is good.
 - `_TONIGHT` costante: Columns of a project's tonight row, read with a `t_` prefix.
 - `_WAITING` costante: How many asked project offers wait for an answer.
-- `_bar` funzione: Every panel of a filter together; its goal from the rows the project's goal counts.
+- `_agreed` funzione: The one value the plan rows give, None when they disagree or none says.
+- `_bar` funzione: Every panel of a filter together; its goal from the rows the project's goal counts; frames, and the plan's exposure, gain and offset when its rows agree (tavola Progetti v139).
 - `_dicts` funzione: A query's rows as plain dicts, keys case-sensitive.
 - `_filters` funzione: filter key -> (Gear's name, passband).
 - `_framing` funzione: A row's framing (centre, angle, grid, overlap), None without a centre.
@@ -6121,6 +6135,11 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 - `CartaPrimaLettura` componente: La domanda della prima scansione fuori da Da confermare (DECISIONI 130, 286; ADR 0052): *Tutti finiti*, *Scelgo io* verso la sezione, *Decido dopo* toglie la carta. La mostra chi la chiama finche' `offers.asked > 0` e non c'e' *Decido dopo*.
 - `SCELGO` costante: Dashboard.dc.html 23, 173: "Scelgo io" apre Da confermare sulla sezione
+- `useLetturaDeiFiniti` funzione: The question's words and gestures, one home for both sheets.
+
+## frontend/src/CartaPrimaLetturaTelefono.tsx
+
+- `CartaPrimaLetturaTelefono` componente: The first reading's question on the phone (board v76, until step 48): atop the Dashboard as a card, atop the project list as a region.
 - `TONDO` costante: the board's "?" circle (`sSeg['?']`, 615)
 
 ## frontend/src/CieloCriteri.tsx
@@ -6315,7 +6334,6 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 - `DashboardProgetti` componente: **Progetti in corso** on desktop (board v139, Dashboard.dc.html 85-91): each running project as the common row; with one or two the rows keep their height and the Planner is offered under them. The phone's card is `ProgettiTelefono`.
 - `RigaDesktop` componente: A running project as the common row: ring, words, filters, tonight's three cells.
-- `filtriDi` funzione: The row's filters: words, colour and share of the goal (board v139 `segs`); the API's done past the goal widens it so the bar stays within 100%.
 - `stanotteDi` funzione: Tonight's three cells as words ("4 h 06", "22:10", "74 deg"), or what is missing.
 - `tipoDi` funzione: The project's kind: "banda stretta", "mosaico, 2 pannelli", or nothing.
 - `useOrdineDeiProgetti` funzione: The order of the running projects and its choice: by hours, or best tonight with a forecast.
@@ -7354,64 +7372,127 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 ## frontend/src/Progetti.tsx
 
-- `CORTO` costante: Progetti.dc.html:42, inline in the board: a long name ends in dots
-- `CampoCerca` componente: search field that filters the project list
-- `MISURE` costante: Progetti.dc.html `L` (302-303): the page measures per format
-- `NOME_GRUPPO` costante: title of each project group: running, waiting, stalled, finished
-- `NOTA_GRUPPO` costante: note under each project group's title
-- `ORDINI` costante: project list orders: by date, by what is missing, by name
-- `Progetti` componente: **Progetti** (board v82): every project in its group, from the good months the backend wrote; the card of the chosen one beside it on the desktop, in its place on the phone. - **Nothing is counted here**: percentages, bars, groups, nights and medians come ready. - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it.
-- `RIGHE_CHIUSE` costante: Progetti.dc.html `gruppi` (216): a closed group shows three rows
-- `RigaProgetto` componente: A list row (`riga`, 202-209): ring, name, rig, the filters' bar, state; hours on the right.
-- `SCHELETRO` costante: loading skeleton of the Projects page: list and detail on desktop, list on phone
-- `TendinaOrdine` componente: dropdown choosing the project list's order
-- `VUOTO_GRUPPO` costante: text of a project group with no projects
+- `Progetti` componente: **Progetti** (board v139): every project in its group, from the good months the backend wrote; the card of the chosen one beside it. The phone keeps its v76 page until step 48. - **Nothing is counted here**: percentages, bars, groups, nights and medians come ready. - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it.
+- `ProgettiDesktop` componente: Desktop page on board v139: list card left, chosen project right
+- `RIGHE_CHIUSE` costante: Progetti.dc.html `gruppi` (208): a closed group shows three rows
+- `RigaDelProgetto` componente: A list row (`riga`, 190-199): ring, name, rig, the filters' bar, state; hours and goal.
+- `SCHELETRO` costante: loading skeleton of the Projects page: the list and the card
+- `corpoDeiProgetti` funzione: The page in place of the list: the skeleton, the error, or no project yet (board 21-24).
+
+## frontend/src/ProgettiAzioni.ts
+
+- `Esito` tipo: How Modifica's save went: done, or the 409's code and the seconds it would lose.
+- `conStelle` funzione: Whether the project has star rows: Modifica's "Stelle" starts from them.
+- `corpoDellaModifica` funzione: What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, every goal.
+- `primaAzione` funzione: The full action's words and the Planner's address: the phone opens it for both (v76).
+- `sceltoDi` funzione: The project in the address; else the first on the desktop, none on the phone (the list).
+- `scrittiDelModulo` funzione: Modifica's words: the duplicate rig, the hours a rig change drops, the save button.
+- `senzaObiettivo` funzione: Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes the round arrow beside it, and the desktop menu leaves Modifica out.
+- `useAzioniDellaScheda` funzione: The card's state and words, one home for the desktop and the phone: the detail and its gestures, the menu, the delete question, Modifica, the proposal to finish, the ring's words.
+- `useModificaDelProgetto` funzione: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
+- `useNottiDelProgetto` funzione: The calendar of "Le notti": the month shown, its shot nights, the night chosen.
+- `usePaginaDeiProgetti` funzione: The page's state, one home for the desktop and the phone: the list, the search, the order, the first-reading question, and the chosen project in the address (`?p=`, the Dashboard's rows open it). The desktop opens on the first project; the phone on the list.
+- `useSchedaDelProgetto` funzione: A project's card and its gestures (`s`, 222-299), one home for the desktop and the phone: the detail, Segna come finito / Riapri, Elimina. Every number from the API.
+- `vociDelMenu` funzione: The menu's gestures: Modifica, Segna come finito or Riapri, Elimina last and red.
 
 ## frontend/src/ProgettiDati.ts
 
+- `CAMPIONAMENTO` costante: word for each sampling verdict: under, ideal, over
 - `COLORE_ANELLO` costante: The ring's colour per group (`RC`, 199).
 - `GRUPPI` costante: Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
 - `Gruppo` tipo: The Progetti group a project falls in: running, waiting, stalled, or finished.
+- `NOME_GRUPPO` costante: title of each project group: running, waiting, stalled, finished
+- `ORDINI` costante: project list orders: by date, by what is missing, by name
 - `Ordine` tipo: The order inside a group: last night first, most missing first, or by name.
 - `OrdineStanotte` tipo: The Dashboard's two orders (Dashboard.dc.html:511): most hours done, or most exposure tonight and the earliest transit; what tonight does not know goes last.
+- `RIPRESA_DELLA_NOTTE` costante: A shot night's kind in words: broadband, mixed, narrowband.
 - `Riga` tipo: A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
+- `Scheda` tipo: One project's card: the row with its filters, nights, months and medians.
+- `VUOTO_GRUPPO` costante: text of a project group with no projects
+- `Voce` tipo: A row of "Le notti" and "Le misure": label, value, the line under it.
 - `anelloDi` funzione: The ring's text: the percentage, a tick from the goal on, a dash without one.
+- `ariaDellAnello` funzione: The ring's words for who listens: done over the goal, and past it.
+- `barreDelProgetto` funzione: Each filter's bar of the card (`fil`, 246-247): name, colour, part, done and goal, frames and plan.
+- `colonneDelMosaico` funzione: The mosaic's grid: its columns, at most `fino` (board `gc`, 297: 4 desktop, 2 phone).
 - `conSenzaDurata` funzione: A text with its frames without a duration after it, as the Archive says them (#141).
 - `corsaDi` funzione: The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one.
 - `durataDi` funzione: "1 anno e 5 mesi", from the whole months the API counted.
 - `fatteDi` funzione: A filter's done hours with its untimed frames after them; all untimed: "senza durata" (#141).
+- `filtriDi` funzione: The row's filters: words, colour and share of the goal (board v139 `segs`, 193); the API's done past the goal widens it so the bar stays within 100%.
+- `giornoMeseAnnoDi` funzione: Day, month and year of an ISO date, or empty when there is none.
+- `inquadratura` funzione: A project's framing in words: mosaic panels or single frame, with rotation; or none.
+- `mesiBuoni` funzione: A waiting project's good months: when it comes back, and the rule of a good month.
+- `mesiDelleNotti` funzione: The months with shot nights, oldest first (YYYY-MM).
 - `nomeDi` funzione: The project's name: the user's, or its object.
+- `obiettivoDellAnello` funzione: The goal under the ring: the hours, past it with the hours over, a dash without one.
 - `ordina` funzione: Order inside a group: last night first, most missing first, or by name.
 - `ordinaStanotte` funzione: projects sorted by hours done, or by tonight's exposure then earliest transit
+- `pannelliDelMosaico` funzione: Each mosaic panel in words (`mos.p`, 297): name, percent, done, goal, bar part.
+- `parte` funzione: A percent the API wrote, as a bar's or a ring's part: past the goal it stays full.
+- `pianoDelFiltro` funzione: A filter's plan under its bar (`imp`, 246): exposure, gain, offset, each when the plan says.
+- `pillolaDelGruppo` funzione: The group's pill (`GRd`, 222): sign, words, the sheet's outcome and the v76 grounds.
+- `prossimaNotte` funzione: A running project's next night: its day and visible hours, or why there is none.
+- `quotaDelMosaico` funzione: The even share the API wrote on every panel (no panel goals of its own): the board's "a pannello".
 - `riempimento` funzione: The ring as a conic fill: the group's colour over the track.
+- `sottoDelCalendario` funzione: The calendar's line: nights in months.
+- `sottoDelMosaico` funzione: The mosaic's line under its title: overlap, and the share of each panel when even.
 - `sottoDi` funzione: The right column's small line (`subDi`, 201).
+- `sottotitoloDeiProgetti` funzione: The page's line under its title: how many projects, how many running.
 - `statoDi` funzione: The list row's state line (Progetti.dc.html `statoDi`, 191).
 - `trova` funzione: Search on the name and the common name (`trova`, 214).
+- `vociDelleMisure` funzione: The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11).
+- `vociDelleNotti` funzione: The rows of "Le notti" (`notti`, 256-260): last night, then what the group says next.
 
 ## frontend/src/ProgettiModifica.tsx
 
-- `Esito` tipo: How Modifica's save went: done, or the 409's code and the seconds it would lose.
-- `ProgettiModifica` componente: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
+- `ProgettiModifica` componente: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted; one project per object and rig.
+
+## frontend/src/ProgettiModificaTelefono.tsx
+
+- `ProgettiModificaTelefono` componente: Modifica on the phone (`ed`, 280-289, board v82 until step 48): name, rig, goal per filter.
 
 ## frontend/src/ProgettiNotti.tsx
 
+- `ProgettiNotti` componente: "Le notti" (`notti`, 256-260, `cal`, 268-271): the rows, then the calendar of the nights.
+- `RIP` costante: Progetti.dc.html `RIP` (261): the shooting's swatch on the sheet
+
+## frontend/src/ProgettiNottiTelefono.tsx
+
 - `CAMPIONE` costante: Progetti.dc.html `RIP` (261): the shooting's swatch, the same three as the Nights
-- `ProgettiNotti` componente: "Le notti": the rows, then the calendar of the nights shot, one month at a time.
-- `RIPRESA` costante: word for a night's shooting kind: broadband, mixed, narrowband
-- `Voce` tipo: A row of "Le notti": label, date, and the line under it.
-- `voci` funzione: The rows of "Le notti" (`notti`, 256-260): last night, then what the group says next.
+- `ProgettiNottiTelefono` componente: "Le notti" on the phone (board v82 until step 48): the rows, then the calendar of the nights.
+
+## frontend/src/ProgettiPezzi.tsx
+
+- `ApriIlPlanner` componente: No project yet: the way to make one, the Planner (board 23).
+- `BottoniSiNo` componente: The yes and the Annulla of Modifica (board 61) and of Elimina (board 54).
+- `ErroreDeiProgetti` componente: The page that cannot read the projects: it says so, and Riprova reads again.
 
 ## frontend/src/ProgettiScheda.tsx
 
-- `AvanzamentoDi` componente: The ring and the bars (`Avanzamento`), the same as the Dashboard's.
-- `CAMPIONAMENTO` costante: word for each sampling verdict: under, ideal, over
-- `MISURE` costante: Progetti.dc.html `L` (302-303)
-- `Misure` componente: The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11).
-- `ProgettiScheda` componente: The card of a project (`s`, 222-299): its group, the one full action, the menu, the ring and the bars, the mosaic, the nights and the medians. Every number from the API.
+- `Foto` componente: The photo read as the Archive reads it: with the page's key, shown from memory.
+- `Miniatura` componente: The card's picture (board 65): the Archive's photo of the object, the framing written on it.
+- `Misure` componente: The three medians (`mis`, 252-255): numbers and the sampling, no verdict (v77 n.11).
+- `PAD` costante: Progetti.dc.html `L` (302): the desktop card's padding
+- `ProgettiScheda` componente: The card of a project (`s`, 222-299): its group, the actions with the rest in the more menu, name and rig, the ring and the bars per filter, then the mosaic, the nights and the medians below.
+- `Sotto` componente: Mosaic, nights and measures: the cards under the head (`mos`, 296-297).
+
+## frontend/src/ProgettiSchedaTelefono.tsx
+
+- `BH` costante: Phone button height (v76)
+- `Misure` componente: The three medians on the phone (`mis`, 252-255).
+- `PAD` costante: Progetti.dc.html `L` (302): the phone's measures
+- `ProgettiSchedaTelefono` componente: The card of a project on the phone (`s`, 222-299, board v82 until step 48): the arrow back, its group, the ring and the bars, the actions at the foot, the mosaic, the nights, the medians.
 - `Sotto` componente: Mosaic, nights and measures: the cards under the head.
-- `giornoMeseAnnoDi` funzione: day, month and year of an ISO date, or empty when there is none
-- `inquadratura` funzione: a project's framing in words: mosaic panels or single frame, with rotation; or none
-- `pillola` funzione: The group's pill: sign, words and ground (`GRd`, 230); never colour alone.
+
+## frontend/src/ProgettiTelefono.tsx
+
+- `CORTO` costante: Progetti.dc.html:42, inline in the board: a long name ends in dots
+- `GAP` costante: Progetti.dc.html `L` (302): the phone's measures
+- `PAD_V` costante: Phone empty-card padding (v76)
+- `ProgettiTelefono` componente: **Progetti** on the phone (board v82, until step 48 redraws it): the list in tabs, the card of the chosen one in its place with the arrow back.
+- `RigaProgettoTelefono` componente: A list row on the phone (`riga`, 202-209): ring, name, rig, the filters' bar, state; hours.
+- `SCHELETRO` costante: loading skeleton of the Projects page on the phone: the list
+- `TendinaOrdine` componente: dropdown choosing the project list's order
 
 ## frontend/src/Ricerca.tsx
 
@@ -8093,7 +8174,12 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 ## frontend/src/componenti/Avanzamento.tsx
 
-- `Avanzamento` componente: A project's progress (v82 `Avanzamento`): the ring of hours done over the goal, and a bar per filter. Two sibling blocks (the wrapper is `display: contents`): the page lays them in its grid.
+- `Avanzamento` componente: A project's progress (board v139 `Avanzamento`): the big ring of hours done over the goal with done and goal under it, then a bar per filter. Every word arrives written by the caller.
+- `BarraAvanzamento` tipo: One filter's bar, already written by the page.
+
+## frontend/src/componenti/AvanzamentoTelefono.tsx
+
+- `AvanzamentoTelefono` componente: A project's progress (v82 `Avanzamento`, on the phone until step 48): the ring of hours done over the goal, and a bar per filter. Two sibling blocks (the wrapper is `display: contents`): the page lays them in its grid.
 - `BarraAvanzamento` tipo: One filter's bar, already written by the page.
 
 ## frontend/src/componenti/Avviso.tsx
@@ -8112,8 +8198,13 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 
 ## frontend/src/componenti/CalendarioDelProgetto.tsx
 
-- `CalendarioDelProgetto` componente: A project's nights in a month (v82 `CalendarioNotti`, `tipo="luna"` with `buone`): the days a night was shot are lit and can be chosen, the others plain; one legend line.
+- `CalendarioDelProgetto` componente: A project's nights in a month (board v139 `CalendarioNotti`, `tipo="luna"` with `buone`): the days a night was shot are lit and can be chosen, the chosen one marked; one legend line.
 - `GiornoRipreso` tipo: A shot night of the project, as the page writes it.
+- `SEGNO` costante: glifo-ok: segno della tavola
+
+## frontend/src/componenti/CalendarioDelProgettoTelefono.tsx
+
+- `CalendarioDelProgettoTelefono` componente: A project's nights in a month (v82 `CalendarioNotti` on the phone until step 48, `tipo="luna"` with `buone`): the days a night was shot are lit and can be chosen, the others plain; one legend line.
 
 ## frontend/src/componenti/CalendarioLuna.tsx
 
@@ -8297,6 +8388,7 @@ Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 17
 - `Dentro` componente: What the row says: icon, title with its name, info line, the pill at the end.
 - `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title with the name beside it, its info line, a pill at the end. `a` leads to a page; without it the row is a gesture.
 - `Ruolo` tipo: The row's role: a menu entry, an option of a listbox (Cerca), or a plain link.
+- `acceso` funzione: The accent ring's state attribute (v139 `evidenza`), absent when off.
 - `attributi` funzione: The row's classes and state attributes, shared by the link and the gesture. An option says it is chosen with `aria-selected`, every other row with `aria-current` (board v119).
 
 ## frontend/src/componenti/RigaProgetto.tsx

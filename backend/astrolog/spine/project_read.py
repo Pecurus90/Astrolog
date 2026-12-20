@@ -1,6 +1,7 @@
 """Projects, read: their rows as `project_frames`, `project_hours`, `project_ahead`,
 `project_seasons` and `project_measures` wrote them. Sums and names only."""
 
+import math
 import sqlite3
 from collections import defaultdict
 from collections.abc import Mapping
@@ -89,6 +90,7 @@ def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[
         rows[r["project_id"]][(r["panel"], r["filter_key"])] = {
             "panel": r["panel"], "filter_key": r["filter_key"], "done_s": r["integration_s"],
             "frames": r["frames"], "untimed": r["untimed"], "goal_s": None, "exposure_s": None,
+            "gain": None, "offset": None,
         }  # fmt: skip
     for r in _dicts(conn.execute(_GOALS.format(where), args)):
         slot = rows[r["project_id"]].setdefault(
@@ -102,6 +104,7 @@ def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[
             },
         )
         slot["goal_s"], slot["exposure_s"] = r["goal_s"], r["exposure_s"]
+        slot["gain"], slot["offset"] = r["gain"], r["offset"]
     names = _filters(conn)
     out: dict[int, list[dict]] = {}
     for pid, slots in rows.items():
@@ -165,21 +168,36 @@ def done_pct(done: float, goal: float | None) -> int | None:
     return min(pct, 99) if done < goal else pct
 
 
+def _agreed(rows: list[dict], key: str) -> Any:
+    """The one value the plan rows give, None when they disagree or none says."""
+    values = {r.get(key) for r in rows if r.get("exposure_s") or r.get("goal_s")}
+    return values.pop() if len(values) == 1 else None
+
+
 def _bar(slots: list[dict], panels: int) -> list[dict]:
-    """Every panel of a filter together; its goal from the rows the project's goal counts."""
+    """Every panel of a filter together; its goal from the rows the project's goal counts; frames,
+    and the plan's exposure, gain and offset when its rows agree (tavola Progetti v139)."""
     by: dict[str, dict] = {}
     for s in slots:
         b = by.setdefault(s["filter_key"], {
             "filter_key": s["filter_key"], "filter_name": s["filter_name"],
             "passband": s["passband"], "done_s": 0.0, "untimed": 0, "goal_s": None,
+            "frames": 0,
         })  # fmt: skip
         b["done_s"] += s["done_s"]
         b["untimed"] += s["untimed"]
+        b["frames"] += s["frames"]
     for s in goal_rows(slots, panels):
         b = by[s["filter_key"]]
         b["goal_s"] = (b["goal_s"] or 0) + s["goal_s"]
-    for b in by.values():
+    for key, b in by.items():
+        plan = [s for s in slots if s["filter_key"] == key]
         b["done_pct"] = done_pct(b["done_s"], b["goal_s"])
+        for k in ("exposure_s", "gain", "offset"):
+            b[k] = _agreed(plan, k)
+        b["goal_frames"] = (
+            math.ceil(b["goal_s"] / b["exposure_s"]) if b["goal_s"] and b["exposure_s"] else None
+        )
     return sorted(by.values(), key=lambda b: (-b["done_s"], b["filter_key"]))
 
 

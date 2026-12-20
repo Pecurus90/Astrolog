@@ -69,7 +69,7 @@ from .models_planner_frame import (
 )
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
-from .projects import rig_key_by_id
+from .rig_key import rig_key_by_id
 
 router = APIRouter(prefix="/api/v1", tags=["planner"])
 
@@ -315,7 +315,7 @@ def planner_object_frame(
     )
 
 
-def _create_setup(
+def create_setup(
     conn: sqlite3.Connection, body: CreateIn, slug: str
 ) -> tuple[pc.Setup, pc.Project | None, str | None, int]:
     """The setup, this object's project with it, the rig's title, and the panels the project or
@@ -409,7 +409,7 @@ def planner_object_create(
     )
     if card is None:
         raise HTTPException(status_code=404, detail={"code": "not_found"})
-    setup, project, title, held = _create_setup(conn, body, key)
+    setup, project, title, held = create_setup(conn, body, key)
     months = [m.visible_s for m in card.months] or None
     setup = replace(setup, months=months)
     panels = _panels(body, held)

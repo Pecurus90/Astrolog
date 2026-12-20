@@ -97,3 +97,14 @@ frontend/src/MeteoEventi.tsx
 frontend/src/MeteoMisure.tsx
 frontend/src/MeteoNotte.tsx
 frontend/src/componenti/Eventi.tsx
+# Progetti, with the common Avanzamento and the project's calendar on MeseDelCalendario, and
+# CartaPrimaLettura; the phone's (ProgettiTelefono, ProgettiSchedaTelefono, ProgettiNottiTelefono,
+# ProgettiModificaTelefono, AvanzamentoTelefono, CalendarioDelProgettoTelefono,
+# CartaPrimaLetturaTelefono) waits for step 48.
+frontend/src/Progetti.tsx
+frontend/src/ProgettiScheda.tsx
+frontend/src/ProgettiNotti.tsx
+frontend/src/ProgettiModifica.tsx
+frontend/src/CartaPrimaLettura.tsx
+frontend/src/componenti/Avanzamento.tsx
+frontend/src/componenti/CalendarioDelProgetto.tsx

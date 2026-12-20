@@ -100,6 +100,29 @@ def test_stars_come_in_frames_with_their_hours_and_every_row_its_start(banco):
     assert client.post(URL.format("m-31"), json={"rig_id": rig}).json()["star_frames"] is None
 
 
+def test_modifica_turns_the_stars_on_with_the_planners_rule_and_off(banco):
+    """Tavola Progetti v139 (Modifica, «Stelle»): acceso su un progetto senza righe delle stelle,
+    le scrive la regola di Crea (planner.md, «Frame per le stelle»: R, G, B, 20 frame da 30 s);
+    spento le toglie."""
+    client, rig, _ = banco
+    nuovo = {"catalog_slug": "m-31", "rig_id": rig, "goals": [{"filter": "L", "goal_s": 3600}]}
+    pid = client.post("/api/v1/projects", json=nuovo).json()["id"]
+
+    def stelle(r):
+        rows = [g for g in r.json()["plan"] if g["role"] == "stars"]
+        return [(g["filter_name"], g["goal_s"], g["exposure_s"]) for g in rows]
+
+    acceso = client.patch(f"/api/v1/projects/{pid}", json={"stars_on": True})
+    assert acceso.status_code == 200, acceso.text
+    assert sorted(stelle(acceso)) == [("B", 600, 30), ("G", 600, 30), ("R", 600, 30)]
+    ancora = client.patch(f"/api/v1/projects/{pid}", json={"stars_on": True})
+    assert sorted(stelle(ancora)) == sorted(stelle(acceso))  # acceso due volte: niente doppioni
+    altro = client.patch(f"/api/v1/projects/{pid}", json={"name": "Andromeda"})
+    assert sorted(stelle(altro)) == sorted(stelle(acceso))  # senza stars_on non si toccano
+    spento = client.patch(f"/api/v1/projects/{pid}", json={"stars_on": False})
+    assert stelle(spento) == []
+
+
 def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_catalogo):
     """Tavola v93 SezioneServizi:51: «Una camera a colori ha una riga sola»; il duo e' stretto."""
     client, _, _ = banco
@@ -296,16 +319,16 @@ def test_the_setup_of_crea_called_directly(banco, db_path_col_catalogo):
         client.put("/api/v1/settings/nina/cameras", json=body)
     conn = connect(db_path_col_catalogo)
     try:
-        setup, project, title, held = planner._create_setup(conn, corpo(rig_id=rig), "m-31")
+        setup, project, title, held = planner.create_setup(conn, corpo(rig_id=rig), "m-31")
         assert setup.starts == {"broad": (100, 50, 1), "narrow": (300, 50, 1)}
         assert (project, title) == (None, rigs.titles(conn)[rig]) and title
         for camera_type, mono in (("mono", True), ("color", False)):
             prova = CreateIn.model_validate({"trial": PROVA, "camera": camera_type})
-            setup, project, title, held = planner._create_setup(conn, prova, "m-31")
+            setup, project, title, held = planner.create_setup(conn, prova, "m-31")
             assert (setup.filters, setup.mono, setup.trial) == (pc.trial_filters(mono), mono, True)
             assert (project, title, held) == (None, None, 1)
         with pytest.raises(HTTPException) as no:
-            planner._create_setup(conn, corpo(rig_id=999), "m-31")
+            planner.create_setup(conn, corpo(rig_id=999), "m-31")
         assert no.value.detail == {"code": "no_rig", "rig_id": 999}
     finally:
         conn.close()

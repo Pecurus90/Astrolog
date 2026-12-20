@@ -1,13 +1,21 @@
 import { PUNTO } from "./ArchivioDati"
 import type { components } from "./api/schema"
+import { pc } from "./componenti/disegno"
+import type { Esito } from "./componenti/Pillola"
+import { tintaDi } from "./MisureDati"
 import {
+  type Chiave,
+  decimali,
+  giornoEMese,
   giornoENumero,
   giornoMeseAnno,
   meseEAnno,
+  meseIso,
   nessunaDurata,
   nomeDelMese,
   numero,
   oreEMinuti,
+  oreOSenzaDurata,
   t,
   annoIso,
   giornoIso,
@@ -16,6 +24,8 @@ import {
 
 // A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
 export type Riga = components["schemas"]["ProjectRow"]
+// One project's card: the row with its filters, nights, months and medians.
+export type Scheda = components["schemas"]["ProjectDetail"]
 // The Progetti group a project falls in: running, waiting, stalled, or finished.
 export type Gruppo = Riga["group"]
 // The order inside a group: last night first, most missing first, or by name.
@@ -23,6 +33,35 @@ export type Ordine = "data" | "manca" | "nome"
 
 // [T] Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
 export const GRUPPI: readonly Gruppo[] = ["running", "waiting", "stalled", "finished"]
+
+// title of each project group: running, waiting, stalled, finished
+export const NOME_GRUPPO: Record<Gruppo, Chiave> = {
+  running: "projects.group.running",
+  waiting: "projects.group.waiting",
+  stalled: "projects.group.stalled",
+  finished: "projects.group.finished",
+}
+// text of a project group with no projects
+export const VUOTO_GRUPPO: Record<Gruppo, Chiave> = {
+  running: "projects.group.running.empty",
+  waiting: "projects.group.waiting.empty",
+  stalled: "projects.group.stalled.empty",
+  finished: "projects.group.finished.empty",
+}
+// project list orders: by date, by what is missing, by name
+export const ORDINI: [Ordine, Chiave][] = [
+  ["data", "projects.order.date"],
+  ["manca", "projects.order.missing"],
+  ["nome", "projects.order.name"],
+]
+
+/** The page's line under its title: how many projects, how many running. */
+export function sottotitoloDeiProgetti(progetti: Riga[]): string {
+  const corso = numero(progetti.filter((p) => p.group === "running").length)
+  return progetti.length === 1
+    ? t("projects.sub.one", { corso })
+    : t("projects.sub", { n: numero(progetti.length), corso })
+}
 
 /** The project's name: the user's, or its object. */
 export const nomeDi = (p: Riga): string => p.name ?? p.object_name
@@ -124,6 +163,281 @@ export function ordinaStanotte(righe: Riga[], ordine: OrdineStanotte): Riga[] {
   const posa = (p: Riga) => p.tonight?.exposure_s ?? -1
   const transito = (p: Riga) => p.tonight?.transit ?? "\uffff"
   return copia.sort((a, b) => posa(b) - posa(a) || transito(a).localeCompare(transito(b)))
+}
+
+/** The row's filters: words, colour and share of the goal (board v139 `segs`, 193); the API's
+ *  done past the goal widens it so the bar stays within 100%. */
+export function filtriDi(p: Riga): { l: string; c: string; w: string }[] {
+  const tutto = p.goal_s === null ? p.done_s : p.goal_s + p.over_s
+  return p.bar.map((b) => ({
+    l: `${b.filter_name ?? t("projects.noFilter")} ${oreOSenzaDurata(b.done_s, b.untimed)}`,
+    c: tintaDi(b.passband ?? undefined).fondo,
+    w: tutto ? pc(b.done_s, tutto) : "0%",
+  }))
+}
+
+/** Day, month and year of an ISO date, or empty when there is none. */
+const giornoMeseAnnoDi = (iso: string | null): string => (iso ? giornoMeseAnno(giornoIso(iso)) : "")
+
+/** The group's pill (`GRd`, 222): sign, words, the sheet's outcome and the v76 grounds. */
+export function pillolaDelGruppo(r: Riga): {
+  segno: string
+  testo: string
+  esito: Esito
+  fondo: string
+  colore: string
+} {
+  switch (r.group) {
+    case "running":
+      return {
+        segno: "●", // glifo-ok: segno della tavola
+        testo: t(r.goal_s === null ? "projects.card.running.noGoal" : "projects.card.running"),
+        esito: "buona",
+        fondo: "var(--buono-fondo)",
+        colore: "var(--buono-testo)",
+      }
+    case "waiting":
+      return {
+        segno: "◷", // glifo-ok: segno della tavola
+        testo:
+          r.back_month === null
+            ? t("projects.card.waiting.never")
+            : t("projects.card.waiting", { mese: nomeDelMese(r.back_month) }),
+        esito: "neutra",
+        fondo: "var(--carta-2)",
+        colore: "var(--testo)",
+      }
+    case "stalled":
+      return {
+        segno: "!",
+        testo: t("projects.card.stalled", { durata: durataDi(r.stalled?.for_months ?? 0) }),
+        esito: "incerta",
+        fondo: "var(--incerto-fondo)",
+        colore: "var(--incerto-testo)",
+      }
+    case "finished":
+      return {
+        segno: "✓", // glifo-ok: segno della tavola
+        testo: t("projects.card.finished", { data: giornoMeseAnnoDi(r.finished_at) }),
+        esito: "neutra",
+        fondo: "var(--carta-2)",
+        colore: "var(--testo)",
+      }
+  }
+}
+
+/** A project's framing in words: mosaic panels or single frame, with rotation; or none. */
+export function inquadratura(r: Riga): string {
+  const f = r.framing
+  if (!f) return t("projects.framing.none")
+  const rot = numero(Math.round(f.rotation_deg))
+  return f.cols * f.rows > 1
+    ? t("projects.framing", { c: numero(f.cols), r: numero(f.rows), rot })
+    : t("projects.framing.single", { rot })
+}
+
+/** A row of "Le notti" and "Le misure": label, value, the line under it. */
+export type Voce = { l: string; v: string; s: string }
+
+/** A running project's next night: its day and visible hours, or why there is none. */
+function prossimaNotte(s: Scheda, senzaCasa: boolean): Voce {
+  const l = t("projects.nights.next")
+  if (senzaCasa) return { l, v: t("projects.nights.next.noSite"), s: "" }
+  const n = s.next_night
+  if (!n) return { l, v: t("projects.nights.next.none"), s: "" }
+  return {
+    l,
+    v: giornoEMese(n.night_date),
+    s: t("planner.season.night.v", { ore: oreEMinuti(n.visible_s) }),
+  }
+}
+
+/** A waiting project's good months: when it comes back, and the rule of a good month. */
+function mesiBuoni(s: Scheda, meseBuono: number | null): Voce {
+  return {
+    l: t("planner.season.title"),
+    v:
+      s.back_month === null
+        ? t("projects.nights.months.never")
+        : t("projects.nights.months.back", { mese: nomeDelMese(s.back_month) }),
+    s: meseBuono === null ? "" : t("projects.nights.months.rule", { ore: numero(meseBuono) }),
+  }
+}
+
+/** The rows of "Le notti" (`notti`, 256-260): last night, then what the group says next. */
+export function vociDelleNotti(s: Scheda, meseBuono: number | null, senzaCasa: boolean): Voce[] {
+  const ultima = {
+    l: t("projects.nights.last"),
+    v: s.last_night ? giornoEMese(s.last_night) : t("projects.nights.none"),
+    s: "",
+  }
+  const dopo: Record<Gruppo, () => Voce> = {
+    running: () => prossimaNotte(s, senzaCasa),
+    waiting: () => mesiBuoni(s, meseBuono),
+    stalled: () => ({
+      l: t("projects.nights.stalled"),
+      v: t("projects.nights.stalled.since", { durata: durataDi(s.stalled?.for_months ?? 0) }),
+      s: t("projects.nights.stalled.why", { mesi: corsaDi(s) }),
+    }),
+    finished: () => ({
+      l: t("projects.nights.finished"),
+      v: giornoMeseAnnoDi(s.finished_at),
+      s: t("projects.nights.finished.byYou"),
+    }),
+  }
+  return [ultima, dopo[s.group]()]
+}
+
+/** The months with shot nights, oldest first (YYYY-MM). */
+export const mesiDelleNotti = (s: Scheda): string[] =>
+  [...new Set(s.nights.map((n) => meseIso(n.night_date)))].sort()
+
+/** The calendar's line: nights in months. */
+export function sottoDelCalendario(s: Scheda, mesi: number): string {
+  return t(s.nights.length === 1 ? "projects.calendar.sub.one" : "projects.calendar.sub.many", {
+    n: numero(s.nights.length),
+    m: mesi === 1 ? t("unit.months.one") : t("unit.months", { n: numero(mesi) }),
+  })
+}
+
+/** A shot night's kind in words: broadband, mixed, narrowband. */
+export const RIPRESA_DELLA_NOTTE: Record<string, Chiave> = {
+  broadband: "band.broad",
+  mixed: "projects.shooting.mixed",
+  narrowband: "weather.word.moon.nogo",
+}
+
+// word for each sampling verdict: under, ideal, over
+const CAMPIONAMENTO: Record<string, Chiave> = {
+  under: "measures.sampling.under",
+  ideal: "measures.sampling.ideal",
+  over: "measures.sampling.over",
+}
+
+/** The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11). */
+export function vociDelleMisure(x: Scheda["measures"]): Voce[] {
+  if (!x) return []
+  const fwhm = [
+    x.fwhm_arcsec === null ? null : `${decimali(x.fwhm_arcsec, 1)}″`, // glifo-ok: secondi d arco
+    x.fwhm_px === null ? null : `${decimali(x.fwhm_px, 1)} px`,
+  ].filter(Boolean)
+  return [
+    {
+      l: t("measure.name.fwhm"),
+      v: fwhm.join(" · ") || "—", // glifo-ok: segni della tavola
+      s: x.sampling ? t(CAMPIONAMENTO[x.sampling] as Chiave) : "",
+    },
+    {
+      l: t("measure.name.eccentricity"),
+      v: x.eccentricity === null ? "—" : decimali(x.eccentricity, 2), // glifo-ok: segno della tavola
+      s: "",
+    },
+    {
+      l: t("measure.name.sky_brightness"),
+      v: x.sqm === null ? "—" : t("measure.unit.sqm", { v: decimali(x.sqm, 1) }), // glifo-ok: segno della tavola
+      s: "",
+    },
+  ]
+}
+
+/** A percent the API wrote, as a bar's or a ring's part: past the goal it stays full. */
+export const parte = (pct: number | null): number => Math.min(100, pct ?? 0)
+
+/** A filter's plan under its bar (`imp`, 246): exposure, gain, offset, each when the plan says. */
+function pianoDelFiltro(b: Riga["bar"][number]): string {
+  return [
+    b.exposure_s === null ? "" : t("projects.bar.exposure", { s: numero(b.exposure_s) }),
+    b.gain === null ? "" : t("projects.bar.gain", { g: numero(b.gain) }),
+    b.offset === null ? "" : t("projects.bar.offset", { o: numero(b.offset) }),
+  ]
+    .filter(Boolean)
+    .join(" \u00b7 ")
+}
+
+/** Each filter's bar of the card (`fil`, 246-247): name, colour, part, done and goal, frames and plan. */
+export function barreDelProgetto(r: Riga): {
+  l: string
+  c: string
+  w: string
+  fatte: string
+  ob: string
+  fr: string
+  imp: string
+}[] {
+  return r.bar.map((b) => ({
+    l: b.filter_name ?? t("projects.noFilter"),
+    c: tintaDi(b.passband ?? undefined).fondo,
+    w: `${parte(b.done_pct)}%`,
+    fatte: fatteDi(b.done_s, b.untimed),
+    ob: b.goal_s ? ` ${t("projects.row.of", { ore: oreEMinuti(b.goal_s) })}` : "",
+    fr:
+      b.goal_frames === null
+        ? t("unit.frames", { n: numero(b.frames) })
+        : t("projects.bar.framesOf", { n: numero(b.frames), m: numero(b.goal_frames) }),
+    imp: pianoDelFiltro(b),
+  }))
+}
+
+/** Each mosaic panel in words (`mos.p`, 297): name, percent, done, goal, bar part. */
+export function pannelliDelMosaico(s: Scheda): {
+  k: number
+  l: string
+  pct: string
+  fatte: string
+  ob: string
+  w: string
+}[] {
+  return s.panels.map((p) => ({
+    k: p.panel,
+    l: t("projects.mosaic.panel", { i: numero(p.panel) }),
+    pct: p.done_pct === null ? "" : `${numero(p.done_pct)}%`,
+    fatte: oreOSenzaDurata(p.done_s, p.untimed),
+    ob: p.goal_s === null ? "" : t("projects.row.of", { ore: oreEMinuti(p.goal_s) }),
+    w: `${parte(p.done_pct)}%`,
+  }))
+}
+
+/** The mosaic's grid: its columns, at most `fino` (board `gc`, 297: 4 desktop, 2 phone). */
+export const colonneDelMosaico = (cols: number, fino: number): string =>
+  `repeat(${Math.min(cols, fino)},minmax(0,1fr))`
+
+/** The even share the API wrote on every panel (no panel goals of its own): the board's "a pannello". */
+function quotaDelMosaico(s: Scheda): number | null {
+  const prima = s.panels[0]?.goal_s ?? null
+  return s.panels.every((p) => p.goal_s === prima) ? prima : null
+}
+
+/** The mosaic's line under its title: overlap, and the share of each panel when even. */
+export function sottoDelMosaico(s: Scheda): string {
+  const ov = numero(s.framing?.overlap_pct ?? 0)
+  const quota = quotaDelMosaico(s)
+  return quota === null
+    ? t("projects.mosaic.sub", { ov })
+    : t("projects.mosaic.sub.share", { ov, ore: oreEMinuti(quota) })
+}
+
+/** The ring's words for who listens: done over the goal, and past it. */
+export function ariaDellAnello(riga: Riga, fatte: string): string {
+  const ob = riga.goal_s
+  if (ob === null) return t("projects.ring.aria.noGoal", { fatte })
+  const pct = numero(riga.done_pct ?? 0)
+  return riga.over_s > 0
+    ? t("projects.ring.aria.over", {
+        fatte,
+        ob: oreEMinuti(ob),
+        pct,
+        oltre: oreEMinuti(riga.over_s),
+      })
+    : t("projects.ring.aria", { fatte, ob: oreEMinuti(ob), pct })
+}
+
+/** The goal under the ring: the hours, past it with the hours over, a dash without one. */
+export function obiettivoDellAnello(riga: Riga): string {
+  const ob = riga.goal_s
+  if (ob === null) return "—" // glifo-ok: segno della tavola
+  return riga.over_s > 0
+    ? t("projects.ring.overGoal", { ob: oreEMinuti(ob), oltre: oreEMinuti(riga.over_s) })
+    : oreEMinuti(ob)
 }
 
 /** The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one. */

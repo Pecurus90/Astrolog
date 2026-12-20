@@ -22,15 +22,15 @@ describe("la domanda in Progetti", () => {
     progetti([riga()], { offers: { asked: 3, later: false } })
     await apri()
     const d = await domanda()
-    expect(d.style.padding).toBe("14px 16px")
-    expect(d.style.background).toBe("var(--carta-2)")
+    // board v139 (32): the sheet's region, no "already done" line
+    expect(d.className).toBe("al-prog__fine al-interno")
     expect(d.querySelector("b")?.textContent).toBe("? Quali progetti sono finiti?")
-    expect(within(d).getByText("prima scansione finita")).toBeDefined()
-    const gesti = [...(d.querySelector("span[style*='flex-wrap']:last-of-type")?.children ?? [])]
+    expect(within(d).queryByText("prima scansione finita")).toBeNull()
+    const gesti = [...(d.querySelector(".al-riga--estesa")?.children ?? [])]
     expect(gesti.map((g) => [g.textContent, g.className])).toEqual([
-      ["Tutti finiti", "al-bottone al-bottone--pieno al-bottone--piccolo"],
-      ["Scelgo io ↗", "al-bottone al-bottone--contorno al-bottone--piccolo"],
-      ["Decido dopo", "al-bottone al-bottone--contorno al-bottone--piccolo"],
+      ["Tutti finiti", "al-bottone al-bottone--pieno"],
+      ["Scelgo io ↗", "al-bottone al-bottone--contorno"],
+      ["Decido dopo", "al-bottone al-bottone--contorno"],
     ])
     expect(within(d).getByRole("link", { name: "Scelgo io ↗" }).getAttribute("href")).toBe(
       "/da-confermare#finiti",
@@ -107,10 +107,10 @@ describe("la domanda in Progetti", () => {
     })
     await apri()
     d = await domanda()
-    expect(d.querySelector(".al-dash__testo-4")).toBeNull()
+    expect(d.querySelector(":scope > .al-testo--tenue")).toBeNull()
     fireEvent.click(within(d).getByRole("button", { name: "Decido dopo" }))
     await waitFor(() =>
-      expect(d.querySelector(".al-dash__testo-4")?.textContent).toBe(
+      expect(d.querySelector(":scope > .al-testo--tenue")?.textContent).toBe(
         "Non salvato: AstroLog non risponde, riprova.",
       ),
     )
@@ -125,7 +125,7 @@ describe("la domanda in Progetti", () => {
     const d = await domanda()
     fireEvent.click(within(d).getByRole("button", { name: "Tutti finiti" }))
     await waitFor(() =>
-      expect(d.querySelector(".al-dash__testo-4")?.textContent).toBe(
+      expect(d.querySelector(":scope > .al-testo--tenue")?.textContent).toBe(
         "Non salvato: AstroLog non risponde, riprova.",
       ),
     )

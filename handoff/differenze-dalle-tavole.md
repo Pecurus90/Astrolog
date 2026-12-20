@@ -1223,9 +1223,12 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
 - **Reinquadra e «Apri il Planner».** Tavola: aprono il Planner coi parametri del progetto (234,
   23). App: `/planner?p={id}` e `/planner`, che dicono «in arrivo». Perche': il Planner e' 44.2.
 - **La miniatura.** Tavola: immagine DSS2 da hips2fits col rettangolo del campo (225-229, 293).
-  App: la riga «{c} × {r} · rotazione {rot}°», o «nessuna inquadratura: i frame contano per nome»
-  (Marco 6/12). Perche': le immagini del cielo passano dal proxy HiPS del Planner (44.2,
-  planner.md 94-107), e il campo del setup non e' ancora nella risposta.
+  App (20/12): la foto dell'Archivio dello stesso oggetto con ottica e camera del setup
+  (`picture` della scheda), se l'utente l'ha messa e il progetto e' finito (in corso l'oggetto
+  esce dall'Archivio, e il suo posto foto non si legge); senza, il fondo del cielo; sopra la scritta
+  «{c} × {r} · rotazione {rot}°». Perche': l'app non scarica immagini del cielo (nessuna rotta
+  verso hips2fits nel backend) e la scheda non porta il campo del setup in gradi, che servirebbe
+  al rettangolo.
 - **«Seleziona i frame ↗».** Tavola: tondo verso Selezione col progetto (238). App: niente.
   Perche': Selezione non sa ancora scegliere per progetto.
 - **Prima scansione.** Tavola: Finiti «dalla prima scansione · {mese anno}», «Finito · dalla prima
@@ -1547,12 +1550,10 @@ le righe che non hanno un campo.
 
 ## Progetti e Dashboard -- gli ingressi del Planner (passo 44.3 C6d, tavola v93.1, 8/12)
 
-- **«Scrivi l'obiettivo» apre il Planner.** Tavola: apre Modifica con un'ora sopra le fatte
-  (DECISIONI.md:175 e :292, «resta non fatto»). App: `/planner?p={id}` come «Reinquadra ↗»,
-  perche' il Planner e' il posto unico che scrive l'obiettivo (Marco 6/12, piano 44.1).
-- **Le azioni senza obiettivo.** Tavola: accanto a «Scrivi l'obiettivo» il tondo «Reinquadra ↗»
-  (Progetti.dc.html:240-245), menu Segna come finito ed Elimina. App: niente tondo, la meta e'
-  la stessa della prima azione; nel menu anche «Modifica», cosi' resta raggiungibile.
+- **«Scrivi l'obiettivo» apre Modifica come la tavola** (20/12, 44.3.2.5), col tondo «Reinquadra
+  ↗» accanto e il menu senza «Modifica». Resta diverso: la tavola parte da un'ora sopra le fatte
+  per filtro, l'app da zero. Perche': la proposta e' un numero da derivare, e il backend non lo
+  da' ancora (le derivazioni stanno in Python, CLAUDE.md).
 
 ## Planner e Impostazioni -- gain, offset, binning, stelle, N.I.N.A. (passo 44.3 C6e, tavola v93.2, 8/12)
 
@@ -1754,6 +1755,23 @@ Luna; niente misure in linea, solo le `--props` della tavola. Restano diversi:
 - **Il ↗ della protagonista e ogni voce di *Tutto l'archivio* portano dove dice la tavola**: la
   finestra di *Tutto della notte* e la pagina della voce (Da confermare, Impostazioni).
 - **Ore e minuti**, «12 h 40», come prima (#141).
+
+## Progetti -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+
+Desktop dalla tavola `Progetti.dc.html`: testa, elenco a gruppi con RigaElenco, scheda con
+Pillola del gruppo, azioni e menu «⋯», proposta, Elimina, Modifica, l'anello grande coi filtri
+(Avanzamento comune), Mosaico, Le notti col calendario comune, Le misure; la domanda della prima
+scansione nella regione `al-prog__fine`. Restano valide le voci della sezione «Progetti -- La
+pagina» (Sistema solare, Piano della notte, Seleziona i frame, miniatura, ordine, misure senza
+giudizio). In piu':
+- **Il telefono resta quello della v76** (`ProgettiTelefono.tsx`, `ProgettiSchedaTelefono.tsx`,
+  `ProgettiNottiTelefono.tsx`, `ProgettiModificaTelefono.tsx`, `AvanzamentoTelefono.tsx`,
+  `CalendarioDelProgettoTelefono.tsx`, `CartaPrimaLetturaTelefono.tsx`) fino al passo 48.
+- **«Prima di salvare» e' l'Avviso comune** (`role="status"`), come la tavola; prima era un
+  `alertdialog` in linea. Il titolo e' quello del Planner, una casa sola.
+- **Niente ore «provvisorie»/«non trovate»** nelle righe e nella scheda. Perche': le provvisorie
+  le manda il plugin a ogni posa (`POST /api/v1/stanotte/pose`, notte-col-plugin.md §2), e
+  quella rotta nasce col passo 44.5: oggi nessuna ora e' provvisoria.
 
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 

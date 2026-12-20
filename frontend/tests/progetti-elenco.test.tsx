@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * L'**elenco dei Progetti** (tavola v82, `gruppi` 189-216): lo scheletro mentre legge, l'errore,
+ * L'**elenco dei Progetti** (tavola v139, `gruppi` 190-210): lo scheletro mentre legge, l'errore,
  * il vuoto, i gruppi con le loro righe, la ricerca, l'ordine, i gruppi chiusi a tre righe e il
  * progetto scelto nell'indirizzo.
  */
@@ -16,12 +16,12 @@ const testoDi = (el: Element | null): string | null => el?.textContent ?? null
 const elenco = () => screen.findByRole("region", { name: "Elenco dei progetti" })
 /** The list's rows, as the names they show. */
 const nomi = (dentro: HTMLElement) =>
-  [...dentro.querySelectorAll(".al-prog__griglia-1 .al-prog__testo-8")].map((n) => n.textContent)
+  [...dentro.querySelectorAll(".al-prog__griglia-1 b.al-prog__taglia")].map((n) => n.textContent)
 /** A group's block in the list, by its header. */
 const gruppo = (dentro: HTMLElement, testa: RegExp): HTMLElement =>
-  within(dentro).getByText(testa).closest(".al-prog__colonna-3") as HTMLElement
+  within(dentro).getByText(testa).closest(".al-colonna.al-spazio-2") as HTMLElement
 const rigaDi = (dentro: HTMLElement, nome: string): HTMLElement =>
-  within(dentro).getByText(nome, { selector: ".al-prog__testo-8" }).closest("a") as HTMLElement
+  within(dentro).getByText(nome, { selector: "b.al-prog__taglia" }).closest("a") as HTMLElement
 
 const ATTESA = riga({
   id: 2,
@@ -127,12 +127,14 @@ describe("mentre legge, se non risponde, se e' vuoto", () => {
     progetti([])
     await apri()
     const vuoto = await screen.findByRole("region", { name: "Nessun progetto" })
-    expect(vuoto.style.getPropertyValue("--carta-pad")).toBe("36px 32px")
+    expect(vuoto.dataset.pad).toBe("s-7")
     expect(vuoto.dataset.allinea).toBe("flex-start")
-    expect(testoDi(vuoto.querySelector(".al-prog__tondo-1"))).toBe("◉")
-    expect(testoDi(vuoto.querySelector(".al-prog__testo-3"))).toBe("Nessun progetto ancora.")
+    expect(testoDi(vuoto.querySelector(".al-comune__tondo-12"))).toBe("◉")
+    expect(testoDi(vuoto.querySelector(".al-testo--titolo.al-testo--forte"))).toBe(
+      "Nessun progetto ancora.",
+    )
     expect(screen.queryByRole("region", { name: "Elenco dei progetti" })).toBeNull()
-    expect(document.querySelector(".al-prog__riga-1")).toBeNull()
+    expect(document.querySelector(".al-comune__riga-64")).toBeNull()
     const planner = within(vuoto).getByRole("link", { name: "Apri il Planner" })
     expect(planner.getAttribute("href")).toBe("/planner")
     fireEvent.click(planner)
@@ -170,20 +172,16 @@ describe("i gruppi e le righe", () => {
     expect(testoDi(await screen.findByText(/progetto, /))).toBe("1 progetto, 0 in corso")
   })
 
-  it("ogni gruppo ha la sua testa, la sua nota e le sue parole quando e' vuoto", async () => {
+  it("ogni gruppo ha la sua testa e le sue parole quando e' vuoto", async () => {
     progetti([riga(), FERMO])
     await apri()
     const l = await elenco()
-    expect(
-      [...l.querySelectorAll(".al-prog__riga-4")].map((t) => [
-        testoDi(t.querySelector(".al-prog__testo-6")),
-        testoDi(t.querySelector(".al-prog__testo-7")),
-      ]),
-    ).toEqual([
-      ["IN CORSO · 1", "nei loro mesi buoni"],
-      ["IN ATTESA · 0", "fuori dai mesi buoni"],
-      ["FERMI · 1", "mesi buoni passati senza frame"],
-      ["FINITI · 0", "segnati come finiti"],
+    // board v139: the head is the group and its count, no note under it
+    expect([...l.querySelectorAll(".al-prog__riga-4")].map((t) => t.textContent)).toEqual([
+      "IN CORSO · 1",
+      "IN ATTESA · 0",
+      "FERMI · 1",
+      "FINITI · 0",
     ])
     expect([...l.querySelectorAll(".al-prog__blocco-9")].map((v) => v.textContent)).toEqual([
       "Nessun progetto fuori dai mesi buoni.",
@@ -238,58 +236,51 @@ describe("i gruppi e le righe", () => {
     const l = await elenco()
     const r1 = rigaDi(l, "M 42")
     expect(r1.getAttribute("aria-current")).toBe("true")
-    expect(r1.style.background).toBe("var(--carta-2)")
-    expect(r1.style.boxShadow).toBe("inset 0 0 0 1.5px var(--accento)")
+    expect(r1.classList.contains("al-prog__griglia-1")).toBe(true)
     const tondo = r1.querySelector(".al-prog__tondo-3") as HTMLElement
-    expect(tondo.style.background).toBe(
+    expect(tondo.style.getPropertyValue("--sfondo")).toBe(
       "conic-gradient(var(--anello) 0 65%, var(--traccia) 65% 100%)",
     )
     const dentro = r1.querySelector(".al-prog__tondo-4") as HTMLElement
     expect(dentro.textContent).toBe("65%")
-    expect(dentro.style.fontSize).toBe("11px")
-    expect(dentro.style.background).toBe("var(--carta-2)")
-    expect(testoDi(r1.querySelector(".al-prog__testo-9"))).toBe("Rifrattore 80 · Mono 26")
-    const pezzi = [...r1.querySelectorAll(".al-dash__riga-20 > span")] as HTMLElement[]
-    expect(pezzi.map((p) => p.getAttribute("style"))).toEqual([
-      "flex: 12600 1 0%; background: var(--filtro-ha);",
-      "flex: 6000 1 0%; background: none;",
-      "flex: 10200 1 0%; background: none;",
+    expect(dentro.dataset.grande).toBeUndefined()
+    const [nome, setup] = r1.querySelectorAll(".al-prog__taglia")
+    expect(testoDi(nome ?? null)).toBe("M 42")
+    expect(testoDi(setup ?? null)).toBe("Rifrattore 80 · Mono 26")
+    // each piece its share of the goal (`segs`, 193): 12600 s and 6000 s of 28800
+    const pezzi = [...r1.querySelectorAll(".al-prog__barra > span")] as HTMLElement[]
+    expect(
+      pezzi.map((p) => [
+        p.style.getPropertyValue("--prog-width"),
+        p.style.getPropertyValue("--sfondo"),
+      ]),
+    ).toEqual([
+      ["43.75%", "var(--filtro-ha)"],
+      ["20.83%", "none"],
     ])
     const stato = r1.querySelector(".al-prog__blocco-7") as HTMLElement
     expect(stato.textContent).toBe("prossima: sab 5 · 4 h 45 visibili")
-    expect(stato.style.color).toBe("var(--tenue)")
-    expect(testoDi(r1.querySelector(".al-prog__testo-10"))).toBe("5 h 10")
+    expect(stato.dataset.fermo).toBeUndefined()
+    expect(testoDi(r1.querySelector(".al-prog__colonna-5 b"))).toBe("5 h 10")
     const sotto = r1.querySelector(".al-prog__testo-11") as HTMLElement
     expect(sotto.textContent).toBe("di 8 h")
-    expect(sotto.style.color).toBe("var(--tenue)")
+    expect(sotto.dataset.oltre).toBeUndefined()
 
     const r2 = rigaDi(l, "M 1")
     expect(r2.getAttribute("aria-current")).toBeNull()
-    expect(r2.style.background).toBe("none")
-    expect(r2.style.boxShadow).toBe("transparent 0px 0px 0px 1.5px inset")
     const dentro2 = r2.querySelector(".al-prog__tondo-4") as HTMLElement
     expect(dentro2.textContent).toBe("✓")
-    expect(dentro2.style.fontSize).toBe("15px")
-    expect(dentro2.style.background).toBe("var(--carta)")
-    expect(testoDi(r2.querySelector(".al-prog__testo-9"))).toBe("")
-    expect(r2.querySelector(".al-dash__riga-20")).toBeNull()
+    expect(dentro2.dataset.grande).toBe("true")
+    expect(testoDi(r2.querySelectorAll(".al-prog__taglia")[1] ?? null)).toBe("")
+    expect(r2.querySelector(".al-prog__barra")).toBeNull()
     const sotto2 = r2.querySelector(".al-prog__testo-11") as HTMLElement
     expect(sotto2.textContent).toBe("+ 1 h")
-    expect(sotto2.style.color).toBe("var(--testo)")
+    expect(sotto2.dataset.oltre).toBe("true")
 
     const r3 = rigaDi(l, "M 51")
     // nothing done: no bar even with filters
-    expect(r3.querySelector(".al-dash__riga-20")).toBeNull()
-    expect((r3.querySelector(".al-prog__blocco-7") as HTMLElement).style.color).toBe(
-      "var(--avviso)",
-    )
-  })
-
-  it("una barra senza ore che mancano non ha il pezzo vuoto", async () => {
-    progetti([riga({ missing_s: 0 })])
-    await apri()
-    const r1 = rigaDi(await elenco(), "M 42")
-    expect(r1.querySelectorAll(".al-dash__riga-20 > span").length).toBe(1)
+    expect(r3.querySelector(".al-prog__barra")).toBeNull()
+    expect((r3.querySelector(".al-prog__blocco-7") as HTMLElement).dataset.fermo).toBe("true")
   })
 
   it("una riga senza percentuale ha l'anello col segno grande", async () => {
@@ -297,7 +288,7 @@ describe("i gruppi e le righe", () => {
     await apri()
     const dentro = rigaDi(await elenco(), "M 42").querySelector(".al-prog__tondo-4") as HTMLElement
     expect(dentro.textContent).toBe("—")
-    expect(dentro.style.fontSize).toBe("15px")
+    expect(dentro.dataset.grande).toBe("true")
   })
 
   it("toccare una riga la sceglie: l'indirizzo e la scheda cambiano", async () => {
@@ -311,6 +302,17 @@ describe("i gruppi e le righe", () => {
     expect(rigaDi(l, "M 101").getAttribute("aria-current")).toBe("true")
     expect(rigaDi(l, "M 42").getAttribute("aria-current")).toBeNull()
     expect(screen.queryByRole("region", { name: "M 42" })).toBeNull()
+  })
+
+  it("il progetto appena creato porta l'anello d'accento finche' non se ne sceglie un altro", async () => {
+    progetti([riga(), ATTESA])
+    await apri("/progetti?p=2&nuovo=1")
+    const l = await elenco()
+    expect(rigaDi(l, "M 101").dataset.evidenza).toBe("true")
+    expect(rigaDi(l, "M 42").dataset.evidenza).toBeUndefined()
+    fireEvent.click(rigaDi(l, "M 42"))
+    await waitFor(() => expect(window.location.search).toBe("?p=1"))
+    expect(rigaDi(l, "M 101").dataset.evidenza).toBeUndefined()
   })
 
   it("l'indirizzo sceglie il progetto; uno che non c'e' apre il primo", async () => {
@@ -353,7 +355,7 @@ describe("cerca e ordina", () => {
     const l = await elenco()
     const cerca = within(l).getByRole("searchbox", { name: "Cerca un progetto" })
     expect(cerca.getAttribute("placeholder")).toBe("Cerca un progetto")
-    expect(cerca.className).toBe("al-campo al-campo--tondo al-campo--piccolo al-prog__testo-5")
+    expect(cerca.className).toBe("al-campo al-campo--tondo")
     fireEvent.change(cerca, { target: { value: "  m 101 " } })
     expect(nomi(l)).toEqual(["M 101"])
     expect(l.querySelector(".al-prog__blocco-5")).toBeNull()
@@ -381,13 +383,7 @@ describe("cerca e ordina", () => {
     await apri()
     const l = await elenco()
     const ordine = within(l).getByRole("combobox", { name: "Ordine nei gruppi" })
-    expect(ordine.className).toBe("al-tendina al-tendina--tondo")
-    expect(ordine.style.maxWidth).toBe("136px")
-    expect(ordine.style.minHeight).toBe("44px")
-    expect(ordine.style.flex).toBe("0 1 auto")
-    expect(ordine.style.textOverflow).toBe("ellipsis")
-    expect(ordine.style.boxSizing).toBe("border-box")
-    expect(ordine.style.fontFamily).toBe("var(--carattere)")
+    expect(ordine.className).toBe("al-tendina al-tendina--tondo al-prog__ordine")
     expect(
       [...ordine.querySelectorAll("option")].map((o) => [o.getAttribute("value"), o.textContent]),
     ).toEqual([

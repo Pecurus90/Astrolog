@@ -119,6 +119,8 @@ const scheda = (r: typeof RIGA) => ({
   ],
   months: [],
   measures: null,
+  plan: [],
+  picture: null,
 })
 
 function progetti(

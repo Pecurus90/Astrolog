@@ -9,6 +9,7 @@ from ..levels import SamplingClass
 from ..spine.planner_create import GOAL_STEP_S
 from ..spine.project_panels import MOSAIC_MAX
 from ..vocab.filters import Shooting
+from .models_archive import ArchivePreview
 from .models_counts import Counted
 
 Group = Literal["running", "waiting", "stalled", "finished"]
@@ -102,6 +103,10 @@ class ProjectEdit(BaseModel):
     framing: Framing | None = None
     goals: list[GoalIn] | None = None
     stars: list[GoalIn] | None = Field(default=None, description="Sent: replaces the star rows.")
+    stars_on: bool | None = Field(
+        default=None,
+        description="Modifica's Stelle: false drops the star rows; true with none writes Crea's.",
+    )
     priority: Priority | None = None
     finished: bool | None = None
     confirm: bool = Field(
@@ -134,6 +139,13 @@ class FilterBar(BaseModel):
     untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
     goal_s: float | None
     done_pct: int | None = Field(description="As the project's; the bar's width and its number.")
+    frames: int = Field(description="Frames shot, every panel.")
+    goal_frames: int | None = Field(
+        description="Frames covering the goal at the plan's exposure, ceil; null without either."
+    )
+    exposure_s: float | None = Field(description="The plan's; null: none, or panels disagree.")
+    gain: int | None = Field(description="The plan's; null: none, or panels disagree.")
+    offset: int | None = Field(description="The plan's; null: none, or panels disagree.")
 
 
 class PanelHours(BaseModel):
@@ -305,6 +317,10 @@ class ProjectDetail(ProjectRow):
     plan: list[GoalOut] = Field(description="Crea's rows as saved, light first.")
     months: list[SkyMonth]
     measures: ProjectMeasures | None
+    picture: ArchivePreview | None = Field(
+        description="The card's picture: the Archive's photo of the object with this rig's optics"
+        " and camera; null: none was put."
+    )
 
 
 class ProjectDeleted(BaseModel):

@@ -10,9 +10,11 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import home_site, home_tonight
-from ..spine import project_ahead, project_frames, project_read, project_write, rigs
+from ..spine import archive, previews, project_ahead, project_frames, project_read, project_write
 from ..spine.declarations import answer_key
+from .archive import production_of, url_of
 from .deps import get_db
+from .models_archive import ArchivePreview
 from .models_projects import (
     Framing,
     GoalIn,
@@ -25,6 +27,8 @@ from .models_projects import (
     ProjectList,
     ProjectRow,
 )
+from .planner_stars import proposed_stars
+from .rig_key import rig_key_by_id
 
 router = APIRouter(prefix="/api/v1", tags=["projects"])
 
@@ -51,14 +55,6 @@ def _ahead(conn: sqlite3.Connection) -> None:
     """Rewrites the projects' good months, group and next night from tonight at home, committed."""
     project_ahead.follow(conn, home_tonight(conn))
     conn.commit()
-
-
-def rig_key_by_id(conn: sqlite3.Connection, rig_id: int) -> str:
-    """The stable key of a rig by id; 404 `rig_not_found`."""
-    for key, r in rigs.rigs_with_keys(conn):
-        if r["id"] == rig_id:
-            return key
-    raise HTTPException(status_code=404, detail={"code": "rig_not_found"})
 
 
 def _object_or_raise(conn: sqlite3.Connection, slug: str) -> None:
@@ -97,6 +93,14 @@ _OLD = (  # a project's goal rows of one role, before a rewrite
     " WHERE project_id = ? AND role = ?"
 )
 _DROP = "DELETE FROM project_goals WHERE project_id = ? AND role = ?"  # a role's goal rows
+# A rig's optics and camera, ids and names: the Archive's photo place of its production.
+_PIECES = """
+SELECT r.optics_id, o.name, r.camera_id, k.name FROM rigs AS r
+LEFT JOIN instruments AS o ON o.id = r.optics_id LEFT JOIN instruments AS k ON k.id = r.camera_id
+WHERE r.id = ?
+"""
+# Whether a project has star rows.
+_HAS_STARS = "SELECT 1 FROM project_goals WHERE project_id = ? AND role = 'stars' LIMIT 1"
 
 
 def _write_goals(
@@ -127,7 +131,19 @@ def _detail(conn: sqlite3.Connection, project_id: int) -> ProjectDetail:
     found = project_read.detail(conn, project_id)
     if found is None:
         raise HTTPException(status_code=404, detail={"code": "project_not_found"})
-    return ProjectDetail(**found)
+    return ProjectDetail(**found, picture=_picture(conn, found["catalog_slug"], found["rig_id"]))
+
+
+def _picture(conn: sqlite3.Connection, slug: str, rig_id: int | None) -> ArchivePreview | None:
+    """The Archive's photo of the object made with the rig's optics and camera, if one was put and
+    the Archive shows the object: a running project's object lives in Progetti, its place unread."""
+    pieces = None if rig_id is None else conn.execute(_PIECES, (rig_id,)).fetchone()
+    if pieces is None or not archive.page(conn, limit=1, offset=0, key=slug)[0]:
+        return None
+    optics_id, optics, camera_id, camera = pieces
+    at = previews.of(conn, [slug]).get(("object", slug, optics, camera))
+    url = url_of(slug, production_of(optics_id, camera_id))
+    return None if at is None else ArchivePreview(url=url, at=at)
 
 
 @router.get("/projects", response_model=ProjectList)
@@ -198,6 +214,7 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
         _write_goals(conn, project_id, body.goals)
     if body.stars is not None:
         _write_goals(conn, project_id, body.stars, "stars")
+    _turn_stars(conn, project_id, body.stars_on)
     if body.priority is not None:
         conn.execute("UPDATE projects SET priority = ? WHERE id = ?", (body.priority, project_id))
     if body.finished is not None:
@@ -205,6 +222,17 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
             "UPDATE projects SET finished_at = ? WHERE id = ?",
             (now_iso() if body.finished else None, project_id),
         )
+
+
+def _turn_stars(conn: sqlite3.Connection, project_id: int, on: bool | None) -> None:
+    """Modifica's "Stelle": off drops the star rows; on with none writes Crea's (planner.md)."""
+    if on is None:
+        return
+    has = conn.execute(_HAS_STARS, (project_id,)).fetchone() is not None
+    if not on:
+        conn.execute(_DROP, (project_id, "stars"))
+    elif not has:
+        _write_goals(conn, project_id, proposed_stars(conn, project_id), "stars")
 
 
 def _reopen_if_raised(conn: sqlite3.Connection, project_id: int, goal_before: float | None) -> None:

@@ -190,7 +190,7 @@ def _previews(
         return [ArchivePreview(url=url_of(row["key"], None), at=at)]
     return [
         ArchivePreview(
-            url=url_of(row["key"], f"{_id(p['optics_id'])}:{_id(p['camera_id'])}"),
+            url=url_of(row["key"], production_of(p["optics_id"], p["camera_id"])),
             at=put.get(("object", row["key"], p["optics"], p["camera"])),
         )
         for p in made
@@ -205,6 +205,11 @@ def url_of(key: str, production: str | None) -> str:
     the page never builds it."""
     query = {"key": key} | ({"production": production} if production else {})
     return f"/api/v1{PREVIEW_PATH}?{urlencode(query)}"
+
+
+def production_of(optics_id: int | None, camera_id: int | None) -> str:
+    """A production as the photo's address writes it: `{optics}:{camera}` by id."""
+    return f"{_id(optics_id)}:{_id(camera_id)}"
 
 
 def _id(instrument_id: int | None) -> str:

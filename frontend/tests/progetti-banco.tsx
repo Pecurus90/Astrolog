@@ -31,6 +31,11 @@ export const RIGA: Campi = {
       done_s: 12600,
       goal_s: 18000,
       done_pct: 70,
+      frames: 42,
+      goal_frames: 60,
+      exposure_s: 300,
+      gain: 100,
+      offset: 50,
     },
   ],
   last_night: "2026-11-20",
@@ -79,6 +84,8 @@ export const scheda = (r: Campi, campi: Campi = {}): Campi => ({
   ],
   months: [],
   measures: null,
+  plan: [],
+  picture: null,
   ...campi,
 })
 
@@ -132,7 +139,3 @@ export async function apri(indirizzo = "/progetti") {
 /** The card of the open project, by its name. */
 export const cartaDi = (nome = "M 42"): Promise<HTMLElement> =>
   screen.findByRole("region", { name: nome })
-
-/** The card's state pill: sign and words. */
-export const pillola = (carta: HTMLElement): HTMLElement =>
-  carta.querySelector(".al-prog__riga-7") as HTMLElement

@@ -36,7 +36,7 @@ const righe = (carta: HTMLElement) =>
 describe("le righe delle notti", () => {
   it("in corso: l'ultima notte e la prossima con le ore visibili", async () => {
     const c = await notti(riga())
-    expect(c.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
+    expect(c.dataset.pad).toBe("s-6 s-7")
     expect(c.dataset.gap).toBe("0")
     expect(c.querySelector(".al-prog__testo-29")?.textContent).toBe("Le notti")
     expect(righe(c)).toEqual([
@@ -44,7 +44,7 @@ describe("le righe delle notti", () => {
       ["Prossima notte", "sabato 5 dicembre", "4 h 45 visibili"],
     ])
     const prima = c.querySelector(".al-prog__colonna-17") as HTMLElement
-    expect(prima.style.borderTop).toBe("1px solid var(--linea)")
+    expect(prima.className).toBe("al-prog__colonna-17 al-separato al-separato--riga")
   })
 
   it("in corso senza notti: nessuna, ancora; nessuna entro un anno", async () => {
@@ -113,7 +113,7 @@ describe("il calendario delle notti riprese", () => {
 
   it("una notte in un mese lo dice al singolare", async () => {
     const c = await notti(riga())
-    expect(c.querySelector(".al-prog__colonna-18 > .al-prog__testo-16")?.textContent).toBe(
+    expect(c.querySelector(".al-comune__colonna-27 > .al-testo--piccolo")?.textContent).toBe(
       "1 notte in 1 mese · tocca un giorno acceso",
     )
     expect(within(c).getByText("Novembre 2026")).toBeDefined()
@@ -126,12 +126,12 @@ describe("il calendario delle notti riprese", () => {
 
   it("parte dal mese piu' recente, e le frecce vanno fra i mesi con notti", async () => {
     const c = await notti(riga(), { nights: TRE })
-    expect(c.querySelector(".al-prog__colonna-18 > .al-prog__testo-16")?.textContent).toBe(
+    expect(c.querySelector(".al-comune__colonna-27 > .al-testo--piccolo")?.textContent).toBe(
       "3 notti in 2 mesi · tocca un giorno acceso",
     )
     expect(within(c).getByText("Novembre 2026")).toBeDefined()
     // every day of the month, the shot ones as buttons
-    const giorni = [...c.querySelectorAll(".al-c-calendario-notti__colonna-4:not([aria-hidden])")]
+    const giorni = [...c.querySelectorAll(".al-calendario__giorno:not([aria-hidden])")]
     expect(giorni.map((g) => g.firstChild?.textContent)).toEqual(
       Array.from({ length: 30 }, (_, i) => String(i + 1)),
     )
@@ -141,8 +141,7 @@ describe("il calendario delle notti riprese", () => {
         .map((b) => b.getAttribute("aria-label")),
     ).toEqual(["venerdì 20 novembre, 1 h 40", "domenica 22 novembre, 1 h 40"])
     const spento = giorni[0] as HTMLElement
-    expect(spento.style.background).toBe("var(--carta-2)")
-    expect(spento.style.color).toBe("var(--testo)")
+    expect(spento.dataset.tinta).toBeUndefined()
     const prima = within(c).getByRole("link", { name: "Mese prima" })
     const dopo = within(c).getByRole("link", { name: "Mese dopo" })
     expect(prima.getAttribute("aria-disabled")).toBeNull()
@@ -169,31 +168,31 @@ describe("il calendario delle notti riprese", () => {
     const c = await notti(riga(), { nights: TRE })
     const venti = within(c).getByRole("button", { name: "venerdì 20 novembre, 1 h 40" })
     expect(venti.getAttribute("aria-pressed")).toBe("false")
-    expect(venti.style.background).toBe("var(--giorno-su)")
-    expect(venti.style.color).toBe("var(--giorno-su-testo)")
+    expect(venti.dataset.tinta).toBe("su")
     expect(venti.lastChild?.textContent).toBe("✓")
     expect(c.querySelector(".al-prog__griglia-2")).toBeNull()
     fireEvent.click(venti)
     expect(venti.getAttribute("aria-pressed")).toBe("true")
-    expect(venti.style.background).toBe("var(--testo)")
-    expect(venti.style.color).toBe("var(--carta)")
+    expect(venti.dataset.tinta).toBe("scelto-luna")
     const giorno = c.querySelector(".al-prog__griglia-2") as HTMLElement
-    expect(giorno.querySelector(".al-prog__testo-31")?.textContent).toBe("venerdì 20 novembre")
-    expect(giorno.querySelector(".al-prog__testo-32")?.textContent).toBe("1 h 40")
-    expect(giorno.querySelector(".al-prog__riga-24")?.textContent).toBe("consigliata banda stretta")
+    expect(giorno.querySelector("b")?.textContent).toBe("venerdì 20 novembre")
+    expect(giorno.querySelector(".al-testo--di-fila")?.textContent).toBe("1 h 40")
+    expect(giorno.querySelector(".al-prog__pillola-3")?.parentElement?.textContent).toBe(
+      "consigliata banda stretta",
+    )
     const campione = giorno.querySelector(".al-prog__pillola-3") as HTMLElement
-    expect(campione.getAttribute("style")).toContain("background: none;")
+    expect(campione.dataset.rip).toBe("s")
     const apriNotte = within(giorno).getByRole("link", { name: "Apri in Notti ↗" })
     expect(apriNotte.getAttribute("href")).toBe("/notti?notte=11")
-    expect(apriNotte.style.minHeight).toBe("34px")
+    expect(apriNotte.classList.contains("al-prog__riga-25")).toBe(true)
     // another day takes its place; the same day again closes it
     const ventidue = within(c).getByRole("button", { name: "domenica 22 novembre, 1 h 40" })
     fireEvent.click(ventidue)
     expect(venti.getAttribute("aria-pressed")).toBe("false")
     expect(ventidue.getAttribute("aria-pressed")).toBe("true")
-    expect(c.querySelector(".al-prog__testo-31")?.textContent).toBe("domenica 22 novembre")
+    expect(c.querySelector(".al-prog__griglia-2 b")?.textContent).toBe("domenica 22 novembre")
     // a night without the shooting known says nothing of it
-    expect(c.querySelector(".al-prog__riga-24")).toBeNull()
+    expect(c.querySelector(".al-prog__pillola-3")).toBeNull()
     fireEvent.click(ventidue)
     expect(ventidue.getAttribute("aria-pressed")).toBe("false")
     expect(c.querySelector(".al-prog__griglia-2")).toBeNull()
@@ -203,7 +202,7 @@ describe("il calendario delle notti riprese", () => {
     expect(c.querySelector(".al-prog__griglia-2")).toBeNull()
     const tre = within(c).getByRole("button", { name: "sabato 3 ottobre, 2 h 30" })
     fireEvent.click(tre)
-    expect(c.querySelector(".al-prog__riga-24")?.textContent).toBe("banda larga")
+    expect(c.querySelector(".al-prog__pillola-3")?.parentElement?.textContent).toBe("banda larga")
     fireEvent.click(within(c).getByRole("link", { name: "Apri in Notti ↗" }))
     await waitFor(() =>
       expect(window.location.pathname + window.location.search).toBe("/notti?notte=12"),
@@ -221,28 +220,17 @@ describe("il calendario delle notti riprese", () => {
     const viste = []
     for (const b of within(c).getAllByRole("button")) {
       fireEvent.click(b)
-      const pezzo = c.querySelector(".al-prog__riga-24") as HTMLElement
+      const pezzo = c.querySelector(".al-prog__pillola-3")?.parentElement as HTMLElement
       viste.push([
         pezzo.textContent,
-        (pezzo.querySelector(".al-prog__pillola-3") as HTMLElement).getAttribute("style"),
+        (pezzo.querySelector(".al-prog__pillola-3") as HTMLElement).dataset.rip,
       ])
     }
-    expect(viste.map((v) => v[0])).toEqual([
-      "banda larga",
-      "banda larga, poi consigliata banda stretta",
-      "consigliata banda stretta",
+    // `RIP` (261): the sheet draws each swatch by its `data-rip`
+    expect(viste).toEqual([
+      ["banda larga", "l"],
+      ["banda larga, poi consigliata banda stretta", "m"],
+      ["consigliata banda stretta", "s"],
     ])
-    expect(viste[0]?.[1]).toContain("color-mix(in srgb, var(--testo) 55%, transparent)")
-    expect(viste[0]?.[1]).toContain("box-shadow: none")
-    expect(viste[1]?.[1]).toContain(
-      "linear-gradient(90deg, color-mix(in srgb, var(--testo) 55%, transparent) 50%, transparent 50%)",
-    )
-    expect(viste[1]?.[1]).toContain(
-      "box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--testo) 55%, transparent)",
-    )
-    expect(viste[2]?.[1]).toContain("background: none;")
-    expect(viste[2]?.[1]).toContain(
-      "box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--testo) 55%, transparent)",
-    )
   })
 })

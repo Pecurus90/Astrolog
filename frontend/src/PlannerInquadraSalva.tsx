@@ -143,7 +143,8 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
   const attesa = salva.isPending
   const clic = () => {
     if (bottone.no || attesa) return
-    if (salvato) void vai(`/progetti?p=${salvato.id}`)
+    // [T] Progetti stati "appena creato": a project just made opens with the accent ring
+    if (salvato) void vai(`/progetti?p=${salvato.id}${salvato.aggiornato ? "" : "&nuovo=1"}`)
     else manda(false)
   }
 

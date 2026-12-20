@@ -9,7 +9,7 @@ from ..db.transaction import transaction
 from ..spine import night_setup
 from .deps import get_db
 from .models_night_plan import NightSetupIn, NightSetupOut, PlannableSetup, PlannableSetups
-from .projects import rig_key_by_id
+from .rig_key import rig_key_by_id
 
 router = APIRouter(prefix="/api/v1", tags=["night plan"])
 

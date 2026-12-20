@@ -3,12 +3,10 @@ import { Link } from "react-router"
 
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
-import { pc } from "./componenti/disegno"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { type PezzoDelProgetto, RigaProgetto } from "./componenti/RigaProgetto"
+import { RigaProgetto } from "./componenti/RigaProgetto"
 import type { Formato } from "./componenti/Tema"
 import { gradi, nomeDelMese, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
-import { tintaDi } from "./MisureDati"
 import {
   type OrdineStanotte,
   type Riga,
@@ -16,6 +14,7 @@ import {
   nomeDi,
   ordinaStanotte,
   COLORE_ANELLO,
+  filtriDi,
   sottoDi,
 } from "./ProgettiDati"
 
@@ -56,17 +55,6 @@ export function stanotteDi(p: Riga): {
     transito,
     luna,
   }
-}
-
-/** The row's filters: words, colour and share of the goal (board v139 `segs`); the API's done
- *  past the goal widens it so the bar stays within 100%. */
-function filtriDi(p: Riga): PezzoDelProgetto[] {
-  const tutto = p.goal_s === null ? p.done_s : p.goal_s + p.over_s
-  return p.bar.map((b) => ({
-    l: `${b.filter_name ?? t("projects.noFilter")} ${oreOSenzaDurata(b.done_s, b.untimed)}`,
-    c: tintaDi(b.passband ?? undefined).fondo,
-    w: tutto ? pc(b.done_s, tutto) : "0%",
-  }))
 }
 
 /** A running project as the common row: ring, words, filters, tonight's three cells. */

@@ -27,6 +27,9 @@ function attributi(
   }
 }
 
+// The accent ring's state attribute (v139 `evidenza`), absent when off.
+const acceso = (si: boolean | undefined) => (si ? ("true" as const) : undefined)
+
 // What the row says: icon, title with its name, info line, the pill at the end.
 function Dentro({
   numero,
@@ -101,6 +104,7 @@ export function RigaElenco({
   classe,
   etichetta,
   an,
+  evidenza,
   children,
 }: {
   /** The page the row opens. */
@@ -131,6 +135,8 @@ export function RigaElenco({
   etichetta?: string
   /** The sheet's entrance (`data-an`). */
   an?: string
+  /** The accent ring (v139 `evidenza`): the row just made. */
+  evidenza?: boolean
   children?: ReactNode
 }) {
   const dentro = children ?? (
@@ -149,6 +155,7 @@ export function RigaElenco({
     id,
     "aria-label": etichetta,
     "data-an": an,
+    "data-evidenza": acceso(evidenza),
     onMouseMove: onPassa,
   }
   const scegli = spenta ? undefined : onScegli

@@ -36,20 +36,25 @@ const salva = (modulo: HTMLElement) =>
 const patch = () => scritture().filter((s) => s.metodo === "PATCH")
 const obiettivi = (modulo: HTMLElement) =>
   [...modulo.querySelectorAll(".al-prog__riga-17")].map((r) => [
-    r.querySelector(".al-prog__testo-17")?.textContent,
-    r.querySelector(".al-prog__testo-18")?.textContent,
-    r.querySelector(".al-prog__blocco-12")?.textContent,
+    r.querySelector(".al-prog__colonna-9 b")?.textContent,
+    r.querySelector(".al-prog__colonna-9 .al-testo--tenue")?.textContent,
+    r.querySelector(".al-contatore__valore")?.textContent,
   ])
+/** The swatch of the filter in row `i` (board 58: `--legenda-colore`). */
+const tinta = (modulo: HTMLElement, i = 0) =>
+  (modulo.querySelectorAll(".al-legenda__pallino")[i] as HTMLElement).style.getPropertyValue(
+    "--legenda-colore",
+  )
 
 describe("il modulo", () => {
   it("il nome, il setup e l'obiettivo di ogni filtro come sono adesso", async () => {
     const modulo = await modifica()
-    expect(modulo.querySelector(".al-prog__testo-15")?.textContent).toBe("Modifica")
-    expect(modulo.querySelector(".al-prog__riga-16 .al-prog__testo-7")?.textContent).toBe(
+    expect(modulo.querySelector(":scope > b")?.textContent).toBe("Modifica")
+    expect(modulo.querySelector(":scope > .al-testo--nota")?.textContent).toBe(
       "le ore fatte restano; oggetto e inquadratura si cambiano con «Reinquadra»; un progetto per setup",
     )
     expect(
-      [...modulo.querySelectorAll(".al-prog__colonna-8 > .al-prog__testo-16")].map(
+      [...modulo.querySelectorAll(".al-colonna.al-spazio-2 > .al-testo--piccolo")].map(
         (x) => x.textContent,
       ),
     ).toEqual(["Nome", "Setup", "Obiettivo per filtro"])
@@ -60,21 +65,14 @@ describe("il modulo", () => {
       ["7", "Rifrattore 80 · Mono 26"],
       ["8", "Astrografo 51 · Colori 29"],
     ])
-    expect(setup.style.alignSelf).toBe("flex-start")
-    expect(setup.style.maxWidth).toBe("100%")
-    expect(setup.style.minHeight).toBe("44px")
-    expect(setup.style.boxSizing).toBe("border-box")
-    expect(setup.style.fontFamily).toBe("var(--carattere)")
+    expect(setup.className).toBe("al-tendina al-tendina--tondo al-prog__setup")
     expect(obiettivi(modulo)).toEqual([["Hα 7nm", "3 h 30 fatte", "5 h"]])
-    expect((modulo.querySelector(".al-prog__tondo-8") as HTMLElement).style.background).toBe(
-      "var(--filtro-ha)",
-    )
-    const meno = within(modulo).getByRole("link", { name: "Hα 7nm, 30 minuti in meno" })
-    const piu = within(modulo).getByRole("link", { name: "Hα 7nm, 30 minuti in più" })
+    expect(tinta(modulo)).toBe("var(--filtro-ha)")
+    const meno = within(modulo).getByRole("button", { name: "Hα 7nm, 30 minuti in meno" })
+    const piu = within(modulo).getByRole("button", { name: "Hα 7nm, 30 minuti in più" })
     expect(meno.textContent).toBe("−")
     expect(piu.textContent).toBe("+")
-    expect(meno.style.width).toBe("34px")
-    expect(piu.style.height).toBe("34px")
+    expect(meno.className).toBe("al-bottone al-bottone--tenue al-bottone--icona")
     expect(within(modulo).getByText("Salva").getAttribute("aria-disabled")).toBeNull()
   })
 
@@ -107,12 +105,10 @@ describe("il modulo", () => {
       ["L", "1 h 30 fatte", "0 h"],
       ["nessun filtro", "niente ancora", "0 h"],
     ])
-    expect((modulo.querySelectorAll(".al-prog__tondo-8")[1] as HTMLElement).style.background).toBe(
-      "none",
-    )
-    fireEvent.click(within(modulo).getByRole("link", { name: "L, 30 minuti in meno" }))
+    expect(tinta(modulo, 1)).toBe("none")
+    fireEvent.click(within(modulo).getByRole("button", { name: "L, 30 minuti in meno" }))
     expect(obiettivi(modulo)[0]?.[2]).toBe("0 h")
-    fireEvent.click(within(modulo).getByRole("link", { name: "L, 30 minuti in più" }))
+    fireEvent.click(within(modulo).getByRole("button", { name: "L, 30 minuti in più" }))
     expect(obiettivi(modulo)[0]?.[2]).toBe("30 min")
     salva(modulo)
     await waitFor(() => expect(patch()).toHaveLength(1))
@@ -137,8 +133,8 @@ describe("il modulo", () => {
         ],
       }),
     )
-    const piu = within(modulo).getByRole("link", { name: "L, 30 minuti in più" })
-    const meno = within(modulo).getByRole("link", { name: "L, 30 minuti in meno" })
+    const piu = within(modulo).getByRole("button", { name: "L, 30 minuti in più" })
+    const meno = within(modulo).getByRole("button", { name: "L, 30 minuti in meno" })
     fireEvent.click(piu)
     expect(obiettivi(modulo)[0]?.[2]).toBe("1 h 30")
     fireEvent.click(meno)
@@ -176,6 +172,35 @@ describe("cosa manda Salva", () => {
     // saved: the form closes and the list is read again
     await waitFor(() => expect(screen.queryByRole("form")).toBeNull())
     expect(chiamate().filter((u) => u.endsWith("/api/v1/projects")).length).toBeGreaterThan(prima)
+  })
+
+  it("Stelle come la tavola: acceso dalle righe delle stelle, e va nel corpo solo se si sposta", async () => {
+    const stella = {
+      role: "stars",
+      panel: 0,
+      filter_key: "r",
+      filter_name: "R",
+      passband: "R",
+      goal_s: 600,
+      exposure_s: 30,
+      gain: null,
+      offset: null,
+      binning: null,
+    }
+    let modulo = await modifica(riga(), { campi: { plan: [stella] } })
+    const interruttore = within(modulo).getByRole("switch")
+    expect(interruttore.getAttribute("aria-checked")).toBe("true")
+    expect(interruttore.textContent).toBe("StelleRGB corte nel crepuscolo, fuori dalle ore")
+    fireEvent.click(interruttore)
+    expect(interruttore.getAttribute("aria-checked")).toBe("false")
+    salva(modulo)
+    await waitFor(() => expect(patch()[0]?.corpo).toMatchObject({ stars_on: false }))
+    pulisci()
+    modulo = await modifica()
+    expect(within(modulo).getByRole("switch").getAttribute("aria-checked")).toBe("false")
+    fireEvent.click(within(modulo).getByRole("switch"))
+    salva(modulo)
+    await waitFor(() => expect(patch()[0]?.corpo).toMatchObject({ stars_on: true }))
   })
 
   it("un nome nuovo va pulito; lo stesso dell'oggetto o vuoto torna nullo", async () => {
@@ -372,17 +397,16 @@ describe("le risposte del backend", () => {
     const setup = within(modulo).getByRole("combobox", { name: "Setup" })
     fireEvent.change(setup, { target: { value: "8" } })
     salva(modulo)
-    const domanda = await within(modulo).findByRole("alertdialog", { name: "! Prima di salvare" })
-    expect(domanda.querySelector("b")?.textContent).toBe("! Prima di salvare")
-    expect(domanda.querySelector("span")?.textContent).toBe(
+    // board 60: the question is the common Avviso, a block with its title and its why
+    const domanda = (await within(modulo).findByText("Prima di salvare")).closest(
+      ".al-tessera",
+    ) as HTMLElement
+    expect(domanda.querySelector(".al-testo--tenue")?.textContent).toBe(
       "Con Astrografo 51 · Colori 29 le 2 h 30 fatte non conterebbero più: sono di un altro setup. I frame restano nell'archivio.",
     )
-    expect(domanda.style.flexDirection).toBe("column")
-    expect(domanda.style.padding).toBe("12px 14px")
-    expect(domanda.style.borderRadius).toBe("16px")
     expect(within(modulo).getByText("Salva lo stesso")).toBeDefined()
     fireEvent.change(setup, { target: { value: "7" } })
-    expect(within(modulo).queryByRole("alertdialog")).toBeNull()
+    expect(within(modulo).queryByText("Prima di salvare")).toBeNull()
     expect(within(modulo).getByText("Salva")).toBeDefined()
   })
 
@@ -394,8 +418,10 @@ describe("le risposte del backend", () => {
       target: { value: "8" },
     })
     salva(modulo)
-    const domanda = await within(modulo).findByRole("alertdialog")
-    expect(domanda.querySelector("span")?.textContent).toMatch(
+    const domanda = (await within(modulo).findByText("Prima di salvare")).closest(
+      ".al-tessera",
+    ) as HTMLElement
+    expect(domanda.querySelector(".al-testo--tenue")?.textContent).toMatch(
       /^Con Astrografo 51 · Colori 29 le 0 h fatte/,
     )
   })
