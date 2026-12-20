@@ -147,7 +147,10 @@ function monta(
 
 const grafico = (nome: string) => screen.getByRole("img", { name: nome })
 const sullAsse = (c: HTMLElement) =>
-  [...c.querySelectorAll<HTMLElement>(".al-c-misure-frame__strato-1")].map((s) => s.textContent)
+  [...c.querySelectorAll<HTMLElement>(".al-grafico-misura__etichetta")].map((s) => s.textContent)
+
+// a custom property the sheet reads, as the element writes it
+const cssVar = (x: HTMLElement | null | undefined, k: string) => x?.style.getPropertyValue(k)
 
 describe("un grafico per filtro", () => {
   it("il primo filtro della notte, con le mediane e l'asse delle due misure", () => {
@@ -159,13 +162,13 @@ describe("un grafico per filtro", () => {
     // 10%, 50% e 90% della scala col 15% d'aria: FWHM 1,85-3,15, Eccentricity 0,385-0,515
     expect(sullAsse(container)).toEqual(["2,0", "2,5", "3,0", "0,40", "0,45", "0,50"])
     const [primo, , , quarto] = container.querySelectorAll<HTMLElement>(
-      ".al-c-misure-frame__strato-1",
+      ".al-grafico-misura__etichetta",
     )
-    expect(primo?.style.left).toBe("3.8%")
-    expect(primo?.style.top).toBe("88.09%")
-    expect(primo?.style.transform).toBe("translate(-100%, -50%)")
-    expect(quarto?.style.left).toBe("96.2%")
-    expect(quarto?.style.transform).toBe("translate(0px, -50%)")
+    expect(cssVar(primo, "--etichetta-x")).toBe("3.80%")
+    expect(cssVar(primo, "--etichetta-y")).toBe("88.09%")
+    expect(cssVar(primo, "--etichetta-tr")).toBe("translate(-100%,-50%)")
+    expect(cssVar(quarto, "--etichetta-x")).toBe("96.20%")
+    expect(cssVar(quarto, "--etichetta-tr")).toBe("translate(0,-50%)")
   })
 
   it("le barre: stimata, accesa sul frame aperto, tratteggiata la seconda misura", () => {
@@ -173,27 +176,27 @@ describe("un grafico per filtro", () => {
     const barre = [...container.querySelectorAll("rect.al-c-misure-frame__barra")]
     expect(barre.map((r) => r.getAttribute("class"))).toEqual([
       "al-c-misure-frame__barra al-c-misure-frame__barra--accesa",
-      "al-c-misure-frame__barra al-c-misure-frame__barra--stimata",
+      "al-c-misure-frame__barra al-riempi--nessuno al-tratto--accento",
     ])
-    expect(container.querySelectorAll("rect.al-c-misure-frame__tratto-2")).toHaveLength(2)
-    expect(container.querySelector(".al-c-misure-frame__tratto-6")).toBeNull()
+    expect(container.querySelectorAll("rect.al-c-misure-frame__spark")).toHaveLength(2)
+    expect(container.querySelector(".al-comune__tratto-4")).toBeNull()
   })
 
   it("una misura sola: niente seconda scala, l'asse finisce piu' a destra", () => {
     const { container } = monta(MISURE, ["fwhm"])
     expect(grafico("Ha: FWHM di 4 frame")).toBeTruthy()
     expect(sullAsse(container)).toEqual(["2,0", "2,5", "3,0"])
-    const asse = container.querySelector("line.al-c-misure-frame__tratto-1")
+    const asse = container.querySelector("line.al-grafico-misura__griglia")
     expect(asse?.getAttribute("x2")).toBe("992")
   })
 
   it("i nomi degli oggetti sotto l'asse, dove ne comincia uno", () => {
     const { container } = monta()
-    const nomi = [...container.querySelectorAll<HTMLElement>(".al-c-misure-frame__strato-2")]
+    const nomi = [...container.querySelectorAll<HTMLElement>(".al-grafico-misura__gruppo")]
     expect(nomi.map((n) => n.textContent)).toEqual(["M 51", "M 101"])
-    expect(nomi[1]?.style.left).toBe("calc(45.6%)")
+    expect(cssVar(nomi[1], "--gruppo-x")).toBe("calc(50.00% - 4.40%)")
     // fra due oggetti, il separatore tratteggiato
-    expect(container.querySelectorAll("line.al-c-misure-frame__tratto-2")).toHaveLength(1)
+    expect(container.querySelectorAll("line.al-grafico-misura__separa")).toHaveLength(1)
   })
 
   it("un nome che non ci sta salta", () => {
@@ -211,7 +214,7 @@ describe("un grafico per filtro", () => {
       ],
     } as unknown as Misure
     const { container } = monta(lungo)
-    const nomi = [...container.querySelectorAll(".al-c-misure-frame__strato-2")]
+    const nomi = [...container.querySelectorAll(".al-grafico-misura__gruppo")]
     expect(nomi.map((n) => n.textContent)).toEqual(["Nebulosa Nord America e Pellicano"])
   })
 
@@ -242,19 +245,23 @@ describe("i comandi della vista", () => {
     const linee = screen.getByRole("radio", { name: t("chart.view.linee") })
     expect(barre.getAttribute("aria-checked")).toBe("true")
     expect(linee.getAttribute("aria-checked")).toBe("false")
-    expect(container.querySelector(".al-c-misure-frame__tratto-5")).toBeNull()
+    expect(container.querySelector(".al-grafico-misura__svg path.al-tratto--accento")).toBeNull()
     fireEvent.click(linee)
     expect(linee.getAttribute("aria-checked")).toBe("true")
     expect(container.querySelectorAll("rect.al-c-misure-frame__barra")).toHaveLength(0)
-    const tracciati = [...container.querySelectorAll("path.al-c-misure-frame__tratto-5")]
+    const tracciati = [
+      ...container.querySelectorAll(".al-grafico-misura__svg path.al-tratto--accento"),
+    ]
     expect(tracciati).toHaveLength(2)
     expect(tracciati[0]?.getAttribute("d")).toMatch(/^M158\.0 [\d.]+L386\.0 [\d.]+$/)
-    expect(container.querySelector("circle.al-c-misure-frame__tratto-6")).toBeTruthy()
-    expect(container.querySelector(".al-c-misure-frame__pillola-1--linea-1")).toBeTruthy()
-    expect(container.querySelector(".al-c-misure-frame__pillola-1--linea-2")).toBeTruthy()
+    expect(container.querySelector("circle.al-comune__tratto-4")).toBeTruthy()
+    expect(container.querySelector(".al-legenda__linea--accento")).toBeTruthy()
+    expect(container.querySelector(".al-legenda__linea--tratteggio")).toBeTruthy()
     fireEvent.click(barre)
-    expect(container.querySelector(".al-c-misure-frame__pillola-1--barra-1")).toBeTruthy()
-    expect(container.querySelector(".al-c-misure-frame__pillola-1--barra-2")).toBeTruthy()
+    expect(
+      container.querySelector(".al-mesi__campione:not(.al-mesi__campione--prima)"),
+    ).toBeTruthy()
+    expect(container.querySelector(".al-mesi__campione--prima")).toBeTruthy()
   })
 
   it("per valore: solo i misurati, dal piu' basso, senza oggetti sotto l'asse", () => {
@@ -266,7 +273,7 @@ describe("i comandi della vista", () => {
     expect(grafico("Ha: FWHM e Eccentricity di 2 frame")).toBeTruthy()
     expect(container.textContent).toContain(t("chart.low"))
     expect(container.textContent).toContain(t("chart.high", { m: "FWHM" }))
-    expect(container.querySelectorAll(".al-c-misure-frame__strato-2")).toHaveLength(0)
+    expect(container.querySelectorAll(".al-grafico-misura__gruppo")).toHaveLength(0)
     fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
       target: { value: "ora" },
     })
@@ -389,7 +396,11 @@ describe("la nota accanto al filtro", () => {
     )
     cleanup()
     const fwhm = monta(camera, ["fwhm"])
-    expect(fwhm.container.querySelector(".al-c-misure-frame__testo-2")).toBeNull()
+    expect(
+      fwhm.container.querySelector(
+        ".al-c-misure-frame__riga-20 > .al-testo--nota:not(:last-child)",
+      ),
+    ).toBeNull()
   })
 })
 
@@ -409,8 +420,8 @@ describe("il frame sotto il dito", () => {
     expect(riquadro.textContent).toContain("FWHM2,0″")
     expect(riquadro.textContent).toContain("Eccentricity0,40")
     expect(riquadro.textContent).toContain("Airmass1,23")
-    expect(riquadro.style.left).toBe("15.8%")
-    expect(riquadro.style.transform).toBe("translateX(12px)")
+    expect(cssVar(riquadro, "--suggerimento-x")).toBe("15.80%")
+    expect(cssVar(riquadro, "--suggerimento-tr")).toBe("translateX(var(--s-4))")
     fireEvent.click(area, { clientX: 158 })
     expect(onSel).toHaveBeenCalledWith(1)
     fireEvent.mouseLeave(area)
@@ -423,7 +434,7 @@ describe("il frame sotto il dito", () => {
     const riquadro = screen.getByRole("tooltip")
     expect(riquadro.textContent).toContain(t("shot.title", { i: "4", n: "4", f: "Ha" }))
     expect(riquadro.textContent).toContain(t("measures.pending"))
-    expect(riquadro.style.transform).toBe("translateX(calc(-100% - 12px))")
+    expect(cssVar(riquadro, "--suggerimento-tr")).toBe("translateX(calc(-100% - var(--s-4)))")
   })
 
   it("un frame con troppo poche stelle lo dice; fuori dall'asse si prende il piu' vicino", () => {
@@ -465,8 +476,7 @@ describe("il frame sotto il dito", () => {
 describe("la legenda", () => {
   it("i segni che ci sono: forma stimata, troppo poche stelle, in corso", () => {
     const { container } = monta()
-    const legenda = container.querySelector(".al-c-misure-frame__riga-26") as HTMLElement
-    expect(legenda.textContent).toContain(t("chart.caption"))
+    const legenda = container.querySelector(".al-ric__legenda") as HTMLElement
     expect(legenda.textContent).toContain(t("chart.estimated"))
     expect(legenda.textContent).toContain(t("shot.few"))
     expect(legenda.textContent).toContain(t("measures.pending"))
@@ -475,9 +485,9 @@ describe("la legenda", () => {
       p.getAttribute("d"),
     ])
     expect(segni).toEqual([
-      ["al-c-misure-frame__chiave--accento", "M6 1h6v8h-6z"],
-      ["al-c-misure-frame__chiave--tenue", "M6 2l6 6m0 -6l-6 6"],
-      ["al-c-misure-frame__chiave--tenue", "M7 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],
+      ["al-tratto--accento", "M6 1h6v8h-6z"],
+      ["al-c-misure-frame__spark", "M6 2l6 6m0 -6l-6 6"],
+      ["al-c-misure-frame__spark", "M7 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],
     ])
     fireEvent.click(screen.getByRole("radio", { name: t("chart.view.linee") }))
     expect(legenda.querySelector("path")?.getAttribute("d")).toBe(
@@ -487,7 +497,7 @@ describe("la legenda", () => {
 
   it("nel gruppo scelto, solo i segni dei suoi frame", () => {
     const { container } = monta(MISURE, ["fwhm"], { gruppo: "a", filtro: null })
-    const legenda = container.querySelector(".al-c-misure-frame__riga-26") as HTMLElement
+    const legenda = container.querySelector(".al-ric__legenda") as HTMLElement
     expect(legenda.textContent).toContain(t("chart.estimated"))
     expect(legenda.textContent).not.toContain(t("shot.few"))
     expect(legenda.textContent).not.toContain(t("measures.pending"))
@@ -515,7 +525,7 @@ describe("la finestra dei frame", () => {
     fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
     expect(tratto.getAttribute("aria-valuetext")).toBe("frame 1–182 di 400")
     const cursore = tratto.querySelector<HTMLElement>(".al-c-misure-frame__strato-3")
-    expect(cursore?.style.width).toBe("45.5%")
+    expect(cssVar(cursore, "--misure-frame-width")).toBe("45.50%")
   })
 
   it("trascinando, la finestra si centra dove sta il dito; senza tasto non si muove", () => {

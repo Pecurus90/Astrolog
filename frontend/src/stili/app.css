@@ -335,3 +335,25 @@ body {
   flex-wrap: wrap;
   flex-shrink: 1;
 }
+
+/* Misure dei frame v139 has no phone rule: tiles and sensors two by two, as v76, till step 48. */
+[data-formato="telefono"] .al-c-misure-frame__centro-1--tessere,
+[data-formato="telefono"] .al-c-misure-frame__centro-1--filtri,
+[data-formato="telefono"] .al-c-misure-frame__colonna-1 .al-tessere {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Misure dei frame on the phone: the big sensor over the small ones, one column (v76). */
+[data-formato="telefono"] .al-c-misure-frame__centro-4 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A confronto on the phone: quartiles and value on one line under the name (v76). */
+[data-formato="telefono"] .al-c-misure-frame__centro-2 {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* A confronto on the phone: the name and its frames take the whole first line (v76). */
+[data-formato="telefono"] .al-c-misure-frame__colonna-11 {
+  grid-column: 1 / -1;
+}

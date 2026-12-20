@@ -63,10 +63,7 @@ export const enMisure = {
   "measures.sqm.noLOrColour": "no L or colour frame",
   "measures.sqm.needsBias": "needs the camera bias \u00B7 Bias (ADU) in Equipment",
   "measures.other": "Other measures",
-  "measures.other.pick": "Select a measure",
   "measures.other.none": "No other measures",
-  "measures.how":
-    "Medians, with the quartiles below. Tap a measure and it goes into the charts: the first solid, the second dashed. One verdict per measure, where there is a threshold; no rejection. Other measures: one at a time, it works like a tile and the page remembers it; without a public threshold, without a verdict.",
   "measures.zenith": "at zenith {v}",
   "measures.saturated": "{n} saturated",
   "measures.per.filter": "per filter",
@@ -122,6 +119,8 @@ export const enMisure = {
   "shot.snr.sub.object": "compared within the night and the object",
   "shot.tilt.sub": "HFD between the corners",
   "shot.curvature.sub": "HFD beyond 75% toward the corners minus HFD at the centre",
+  // [T] MisureFrame.dc.html 345
+  "shot.bias.gear": "Bias (ADU) in Equipment ↗", // glifo-ok: the board's arrow
   "shot.fwhm.field.sub": "pure numbers: between corners \u00B7 corners and centre",
 
   "chart.section": "The charts",
@@ -161,24 +160,18 @@ export const enMisure = {
   "chart.window": "frames {a}\u2013{b} of {n}",
   "chart.window.label": "Stretch of frames in view",
   "chart.estimated": "estimated shape",
-  "chart.caption":
-    "One bar per frame, in shooting order. Hover for the values, tap to open the frame.",
 
   "sensor.title": "Tilt and field curvature",
   "sensor.all": "All filters",
   "sensor.label": "HFD at the corners {a}, at the centre {c}: tilt {t}, curvature {k}",
-  "sensor.how":
-    "From the HFD of the four corners and the centre, in px; medians of the measured frames. The largest circle is the corner with the highest HFD. Tilt and curvature over time: tap them among the measures.",
 
   "compare.objects": "Objects compared",
   "compare.nights": "Nights compared",
   "compare.measure": "Measure",
-  "compare.scale": "same scale for all rows \u00B7 tap a row and only that one stays",
+  "compare.scale": "same scale for all rows",
   "perfilter.title": "Per filter",
   "perfilter.table": "Medians per filter",
   "perfilter.head.filter": "Filter",
   "perfilter.frames": "{m} of {n} frames",
   "perfilter.noise": "\u00B1 {n}",
-  "perfilter.how":
-    "Sky background and noise compare only between frames with the same camera, the same gain and the same exposure; background per second also across frames with a different exposure. Tap a row and only that filter stays.",
 }

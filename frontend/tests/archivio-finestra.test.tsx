@@ -355,10 +355,11 @@ describe("le misure dell'oggetto", () => {
     const f = await finestra()
     const confronto = await within(f).findByRole("region", { name: "Le notti a confronto" })
     const righe = within(confronto).getAllByRole("link")
-    expect(righe.map((r) => r.querySelector(".al-c-misure-frame__testo-15")?.textContent)).toEqual([
-      "Venerdì 17 maggio",
-      "Sabato 18 maggio",
-    ])
+    expect(
+      righe.map(
+        (r) => r.querySelector(".al-c-misure-frame__colonna-11 > .al-testo--forte")?.textContent,
+      ),
+    ).toEqual(["Venerdì 17 maggio", "Sabato 18 maggio"])
     expect(righe[0]?.querySelector(".al-pillola")).not.toBeNull()
     expect(within(f).getByText("2,5″")).toBeDefined()
     expect(within(f).getByText("SNR mediano")).toBeDefined()

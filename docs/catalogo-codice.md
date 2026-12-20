@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 178, tipi 429, regole 7101).
+Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 178, tipi 429, regole 7105).
 
 ## backend/astrolog/__main__.py
 
@@ -6414,10 +6414,10 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 
 ## frontend/src/FramePerFrame.tsx
 
+- `CAMPIONE` costante: The legend's swatch of the first and second measure, as bars or as lines (tavola `sw`).
 - `Comandi` componente: Chart view controls: bars or lines, by time or by value, measured or at zenith, Moon on/off.
 - `Finestra` componente: Scroller of a chart with too many frames: overview strip, previous/next, jump to an object.
 - `FramePerFrame` componente: Frame by frame section: view controls, filter choice, one measures chart per chosen filter.
-- `ICONE` costante: Icon paths of the two chart views: bars and lines.
 - `Legenda` componente: Sotto i grafici: come si leggono, e i segni che ci sono (tavola 312-313).
 - `Oggetti` componente: I nomi degli oggetti sotto l'asse, dove ne comincia uno; uno che non ci sta salta.
 - `Riquadro` componente: Tooltip of the frame under the pointer: its number, object, time and measured values.
@@ -6896,9 +6896,11 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `chiaveDi` funzione: La chiave della misura dietro una tessera o un'altra misura.
 - `chiaveIn` funzione: Come `chiaveDi`, ma FWHM e HFD senza scala nell'insieme passano ai pixel (tavola, `noScala`).
 - `conSegno` funzione: a value with d decimals and a plus sign when positive
+- `curvatura` funzione: La curvatura in px e in \u2033, solo px senza scala (tavola MisureFrame 159, `cvF`).
 - `diversi` funzione: Cosa cambia fra i frame, a parole: "camera e guadagno".
 - `diversiCoiValori` funzione: Cosa cambia coi suoi valori (tavola MisureFrame `nonConf`); null se un valore manca.
 - `filtriDi` funzione: I filtri che hanno frame nel gruppo scelto, nell'ordine dell'app.
+- `giudizio` funzione: A verdict as a tile's pill: tilt (go, marginal, nogo) or the sky on the site's Bortle; none without a verdict.
 - `insieme` funzione: L'insieme per gruppo e filtro, `null` = tutti.
 - `intero` funzione: a measure value rounded to a whole number
 - `latoDelPilastro` funzione: Il lato del pilastro dell'insieme dai suoi conti (tavola MisureFrame 248).
@@ -6909,6 +6911,7 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `pallinoDi` funzione: Lo stile di un pallino di filtro: fondo e, per ignoto e senza, il filo.
 - `posizione` funzione: Dove sta un valore sulla scala comune di *A confronto*, in %.
 - `quartili` funzione: Il primo e il terzo quartile, col trattino lungo fra i due.
+- `quartiliDellaCurvatura` funzione: I quartili della curvatura, in px e in \u2033 come la mediana.
 - `scritto` funzione: Il valore di una misura per lo schermo, o la lineetta.
 - `statistica` funzione: the statistics (median, quartiles, trend, verdict) of one measure in a frame set
 - `tintaDi` funzione: Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo.
@@ -6930,8 +6933,8 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 
 - `AConfronto` componente: "A confronto" section: one measure's median and quartiles per object or night on a shared scale
 - `COLONNE` costante: Le colonne della tabella, come la tavola (`PFK`).
+- `Casella` componente: one cell of the table: its column's side, the board's two nested boxes
 - `Cella` componente: one cell of the per-filter table: median with sampling, noise or verdict pill
-- `GiudizioDelCielo` componente: pill with the sky-darkness verdict of an SQM value
 - `IlFrame` componente: "The frame" section: one measured frame's tiles, with previous and next to step through
 - `PerFiltro` componente: "Per filter" table: the main measures' medians, one row per filter
 - `Riquadro` tipo: One tile of the open frame: name, value, subline, tag, tilt or sky pill, big for the FWHM.
@@ -6939,6 +6942,7 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `due` funzione: a frame's measure in arcseconds and pixels, or pixels only when there is no scale
 - `nota` funzione: La nota sopra le tessere: forma stimata, senza scala del cielo, senza sito.
 - `riquadri` funzione: Le tessere di un frame misurato, quelle che il frame ha (tavola, `FX.tiles`). `sito`: la classe del sito della notte, `null` se non ne ha; nella finestra dell'oggetto `undefined`, e tace.
+- `tesseraDelCielo` funzione: the frame's SQM tile; a colour camera without bias says so, with the way to Attrezzatura
 
 ## frontend/src/ModuloDelFiltro.tsx
 
@@ -7912,11 +7916,10 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `ANGOLI` costante: Angoli ai pixel (1,1) (W,1) (W,H) (1,H), come li scrive la pipeline; il sensore si disegna con la riga 1 in basso, come lo standard FITS. Posti sulla tavola 300 x 200 (336).
 - `Cerchio` tipo: One HFD circle on the sensor drawing: a corner or the centre, sized by its HFD, with its label.
 - `Disegno` componente: sensor outline with HFD circles at centre and corners, labelled when drawn large
-- `Giudizio` componente: pill with the tilt verdict, or nothing
+- `Giudizio` componente: the tilt verdict's pill on its own line, or the empty line
 - `Sensore` tipo: The sensor drawing of a set: five circles, tilt and curvature written, verdict, spoken label.
-- `TiltCurvatura` componente: "Tilt and field curvature" section: sensor drawing for the chosen set, small ones per filter
+- `TiltCurvatura` componente: Tilt e curvatura di campo: il sensore della scelta, grande, e uno piccolo per filtro.
 - `sensore` funzione: Il disegno del sensore di un insieme; null se le mediane degli angoli non ci sono.
-- `valoreCurvatura` funzione: field curvature as the signed median off-axis value in pixels, with arcseconds when known
 
 ## frontend/src/TrenoOttico.tsx
 
@@ -8254,7 +8257,7 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `ESITO_DEL_VALORE` costante: CardMeteo v139 `esK`: the number takes the outcome's ink, else the quiet one
 - `ORA` costante: CardMeteo v139 `KC`: an hour's bar by its outcome, spent outside the dark, hatched unknown
 - `ParoleDellAvviso` tipo: The words of a missing state the page writes itself (the Weather's jet estimate).
-- `PillolaMeteo` tipo: The card's pill: its outcome and words.
+- `PillolaMeteo` tipo: A pill's outcome and words: the weather card's, and a measure tile's.
 - `PropsDellaCarta` tipo: The card's props, shared with the Weather page's own card until that page moves.
 - `StatoMeteo` tipo: Where the measure is not there, and why (v79 `CardMeteo`, `stato`).
 - `chiaveDi` funzione: Text key stem of a missing state: its words joined by hyphens.
@@ -8356,6 +8359,10 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 
 - `Pagina` componente: A ported page inside the v76 frame: the sheet's tokens (`Tema`) and the format for its `[data-formato]` rules. The column is the frame's (desktop `colonna-1`, phone `colonna-3`): no box of its own, the cards sit in the frame's gap.
 
+## frontend/src/componenti/PallinoDelFiltro.tsx
+
+- `PallinoDelFiltro` componente: The legend's dot of a filter, in its band's colour; dashed when the band is unknown.
+
 ## frontend/src/componenti/Pillola.tsx
 
 - `ALLINEA` costante: tema.js `AL.ALLINEA` (v139): the column's alignment as the board's `data-allinea` word
@@ -8381,7 +8388,7 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 
 ## frontend/src/componenti/Quartili.tsx
 
-- `Quartili` componente: La misura di molti frame su una riga (tavola v76, `componenti/Quartili.dc.html`): traccia, banda dal primo al terzo quartile, segno della mediana. Le posizioni arrivano in %; colori e misure stanno nel foglio.
+- `Quartili` componente: The measure of many frames on one line (board v139 `Quartili`): track, band from the first to the third quartile, the median's mark, a dashed threshold if any. Positions arrive in %; colours and sizes stay in the sheet.
 
 ## frontend/src/componenti/RigaElenco.tsx
 
@@ -8455,6 +8462,11 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `useFoglio` funzione: The sheet of the nearest region (piano 44.3.2.5); the new one outside any.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
 - `vesteDa` funzione: The saved values as the `Veste` worn. Automatico wears `ora`, the mode in force from the API (`theme_now`), and scuro while it is not known (board v82).
+
+## frontend/src/componenti/TesseraMisura.tsx
+
+- `FORMA` costante: The tile's class: fixed without a press, else ringed as first or dashed as second choice.
+- `TesseraMisura` componente: The tile of one measure (board v139 `TesseraMisura`): name, value, line under, pill, tag and the night's small curve. Pressed it is chosen: `prima` ringed, `seconda` dashed.
 
 ## frontend/src/componenti/disegno.ts
 
@@ -8964,6 +8976,10 @@ Voci: 14204 (funzioni 3153, componenti 497, costanti 2060, classi 786, metodi 17
 - `[data-formato="telefono"] .al-arch__elenco-ore` regola: The archive list on the phone puts the hours to the right (board `oreAl`).
 - `[data-formato="telefono"] .al-arch__elenco-righe` regola: The archive list on the phone: name and hours only (board `L.lc`).
 - `[data-formato="telefono"] .al-arch__solo-desk` regola: The archive list on the phone hides kind, filters and productions (board `lD`).
+- `[data-formato="telefono"] .al-c-misure-frame__centro-1--tessere, [data-formato="telefono"] .al-c-misure-frame__centro-1--filtri, [data-formato="telefono"] .al-c-misure-frame__colonna-1 .al-tessere` regola: Misure dei frame v139 has no phone rule: tiles and sensors two by two, as v76, till step 48.
+- `[data-formato="telefono"] .al-c-misure-frame__centro-2` regola: A confronto on the phone: quartiles and value on one line under the name (v76).
+- `[data-formato="telefono"] .al-c-misure-frame__centro-4` regola: Misure dei frame on the phone: the big sensor over the small ones, one column (v76).
+- `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways, «Non conta» cut; they go in two by two.

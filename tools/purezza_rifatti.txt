@@ -108,3 +108,12 @@ frontend/src/ProgettiModifica.tsx
 frontend/src/CartaPrimaLettura.tsx
 frontend/src/componenti/Avanzamento.tsx
 frontend/src/componenti/CalendarioDelProgetto.tsx
+# Misure dei frame, inside the summary windows; the phone keeps its v76 rules until step 48.
+frontend/src/MisureDeiFrame.tsx
+frontend/src/MisureSezioni.tsx
+frontend/src/FramePerFrame.tsx
+frontend/src/TiltCurvatura.tsx
+frontend/src/MisureDati.ts
+frontend/src/componenti/Quartili.tsx
+frontend/src/componenti/TesseraMisura.tsx
+frontend/src/componenti/PallinoDelFiltro.tsx

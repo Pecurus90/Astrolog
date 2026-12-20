@@ -70,10 +70,7 @@ export const itMisure = {
   "measures.sqm.noLOrColour": "nessun frame L o a colori",
   "measures.sqm.needsBias": "serve il bias della camera \u00B7 Bias (ADU) in Attrezzatura",
   "measures.other": "Altre misure",
-  "measures.other.pick": "Seleziona una misura",
   "measures.other.none": "Nessuna altra misura",
-  "measures.how":
-    "Mediane, coi quartili sotto. Toccata una misura, entra nei grafici: la prima piena, la seconda tratteggiata. Un giudizio per misura, dove c\u2019\u00E8 una soglia; nessuno scarto. Altre misure: una alla volta, fa come una tessera e la pagina la ricorda; senza soglia pubblica, senza giudizio.",
   "measures.zenith": "allo zenit {v}",
   "measures.saturated": "{n} sature",
   "measures.per.filter": "per filtro",
@@ -131,6 +128,8 @@ export const itMisure = {
   "shot.snr.sub.object": "si confronta nella notte e nell'oggetto",
   "shot.tilt.sub": "HFD fra gli angoli",
   "shot.curvature.sub": "HFD oltre il 75% verso gli angoli meno HFD al centro",
+  // [T] MisureFrame.dc.html 345
+  "shot.bias.gear": "Bias (ADU) in Attrezzatura ↗", // glifo-ok: freccia della tavola
   "shot.fwhm.field.sub": "numeri puri: fra gli angoli \u00B7 angoli e centro",
 
   // Frame per frame.
@@ -173,26 +172,20 @@ export const itMisure = {
   "chart.window": "frame {a}\u2013{b} di {n}",
   "chart.window.label": "Tratto dei frame in vista",
   "chart.estimated": "forma stimata",
-  "chart.caption":
-    "Una barra per frame, nell\u2019ordine di ripresa. Passa sopra per i valori, tocca per aprire il frame.",
 
   // Tilt e curvatura.
   "sensor.title": "Tilt e curvatura di campo",
   "sensor.all": "Tutti i filtri",
   "sensor.label": "HFD agli angoli {a}, al centro {c}: tilt {t}, curvatura {k}",
-  "sensor.how":
-    "Dalle HFD dei quattro angoli e del centro, in px; mediane dei frame misurati. Il cerchio pi\u00F9 grande \u00E8 l\u2019angolo con la HFD pi\u00F9 alta. Tilt e curvatura nel tempo: toccali fra le misure.",
 
   // A confronto e per filtro.
   "compare.objects": "Gli oggetti a confronto",
   "compare.nights": "Le notti a confronto",
   "compare.measure": "Misura",
-  "compare.scale": "stessa scala per tutte le righe \u00B7 toccata una riga, resta solo quella",
+  "compare.scale": "stessa scala per tutte le righe",
   "perfilter.title": "Per filtro",
   "perfilter.table": "Mediane per filtro",
   "perfilter.head.filter": "Filtro",
   "perfilter.frames": "{m} di {n} frame",
   "perfilter.noise": "\u00B1 {n}",
-  "perfilter.how":
-    "Fondo cielo e rumore si confrontano solo fra frame con la stessa camera, lo stesso guadagno e la stessa posa; il fondo al secondo anche fra frame con posa diversa. Toccata una riga, resta solo quel filtro.",
 }

@@ -16,6 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { Avviso } from "../src/componenti/Avviso"
 import { Carta } from "../src/componenti/Carta"
 import { Finestra } from "../src/componenti/Finestra"
+import { PallinoDelFiltro } from "../src/componenti/PallinoDelFiltro"
 import { Pillola } from "../src/componenti/Pillola"
 import { PillolaScelta } from "../src/componenti/PillolaScelta"
 import { RigaElenco } from "../src/componenti/RigaElenco"
@@ -426,6 +427,22 @@ describe("PillolaScelta", () => {
     expect(ha?.hasAttribute("data-vuoto")).toBe(false)
     expect(ignoto?.dataset.vuoto).toBe("true")
     expect(screen.getByRole("radiogroup").dataset.allinea).toBe("inizio")
+  })
+})
+
+describe("PallinoDelFiltro", () => {
+  // [T] tema.js `FD.senza` 'tenue': no filter is a full muted dot; only the unknown is dashed
+  it("no filter is a full muted dot, the unknown band a dashed empty one", () => {
+    render(
+      <>
+        <PallinoDelFiltro passband="NONE" />
+        <PallinoDelFiltro passband="UNKNOWN" />
+      </>,
+    )
+    const [senza, ignoto] = [...document.querySelectorAll<HTMLElement>(".al-legenda__pallino")]
+    expect(senza?.dataset.vuoto).toBe("false")
+    expect(senza?.style.getPropertyValue("--legenda-colore")).toBe("var(--tenue)")
+    expect(ignoto?.dataset.vuoto).toBe("true")
   })
 })
 

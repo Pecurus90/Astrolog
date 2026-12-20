@@ -6531,7 +6531,6 @@ limiti	frontend/src/MisureDati.ts	complexity Function 'latoDelPilastro' has a co
 limiti	frontend/src/MisureDeiFrame.tsx	complexity Function 'MisureDeiFrame' has a complexity of N
 limiti	frontend/src/MisureDeiFrame.tsx	complexity Function 'UnaTessera' has a complexity of N
 limiti	frontend/src/MisureDeiFrame.tsx	complexity Function 'sotto' has a complexity of N
-limiti	frontend/src/MisureDeiFrame.tsx	complexity Function 'valore' has a complexity of N
 limiti	frontend/src/MisureSezioni.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/MisureSezioni.tsx	complexity Function 'Cella' has a complexity of N
 limiti	frontend/src/MisureSezioni.tsx	complexity Function 'IlFrame' has a complexity of N
@@ -6679,21 +6678,6 @@ stile	frontend/src/DashboardTelefono.tsx	{ flex: b.done_s, background: tintaDi(b
 stile	frontend/src/DashboardTelefono.tsx	{ flex: p.missing_s ?? 0, background: "transparent" }
 stile	frontend/src/DashboardTelefono.tsx	{ fontWeight: primo ? 600 : 500 }
 stile	frontend/src/DashboardTelefono.tsx	{ width: `${p.barra.pct}%` }
-stile	frontend/src/FramePerFrame.tsx	margini
-stile	frontend/src/FramePerFrame.tsx	pallinoDi(passband)
-stile	frontend/src/FramePerFrame.tsx	tendina
-stile	frontend/src/FramePerFrame.tsx	tendina
-stile	frontend/src/FramePerFrame.tsx	{ borderRadius: "50%", width: 44 }
-stile	frontend/src/FramePerFrame.tsx	{ display: "contents" }
-stile	frontend/src/FramePerFrame.tsx	{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginLeft: "auto", }
-stile	frontend/src/FramePerFrame.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
-stile	frontend/src/FramePerFrame.tsx	{ left: `calc(${pc(o.x, g.W)} - ${ml})` }
-stile	frontend/src/FramePerFrame.tsx	{ left: pc(d.inizio, n), width: pc(quanti, n) }
-stile	frontend/src/FramePerFrame.tsx	{ left: pc(j ? g.x1 + 6 : g.x0 - 6, g.W), top: pc(y, g.H), transform: j ? "translate(0,-50%)" : "translate(-100%,-50%)", }
-stile	frontend/src/FramePerFrame.tsx	{ left: pc(x, g.W), transform: i > d.vis.length * 0.6 ? "translateX(calc(-100% - 12px))" : "translateX(12px)", }
-stile	frontend/src/FramePerFrame.tsx	{ marginLeft: margini.marginLeft }
-stile	frontend/src/FramePerFrame.tsx	{ marginLeft: ml, marginRight: pc(g.W - g.x1, g.W) }
-stile	frontend/src/FramePerFrame.tsx	{ width: 44, height: 44, padding: 0, border: 0, borderRadius: "50%", cursor: "pointer", display: "grid", placeItems: "center", background: "transparent", color: on ? "var(--testo)" : "var(--tenue)", boxShadow: on ? "inset 0 0 0 2px var(--accento)" : "none", }
 stile	frontend/src/Impostazioni.tsx	{ borderTop: i ? "1px solid var(--linea)" : "0" }
 stile	frontend/src/Impostazioni.tsx	{ gridColumn: "1 / -1" }
 stile	frontend/src/ImpostazioniCartelle.tsx	{ background: pc && !esito ? "var(--scelta)" : "var(--carta-2)", color: pc && !esito ? "var(--scelta-testo)" : "var(--tenue)", }
@@ -6737,19 +6721,6 @@ stile	frontend/src/MeteoNotteTelefono.tsx	{ background: k.c, boxShadow: `inset 0
 stile	frontend/src/MeteoNotteTelefono.tsx	{ background: pill.bg, color: pill.fg }
 stile	frontend/src/MeteoNotteTelefono.tsx	{ fontSize: fs }
 stile	frontend/src/MeteoTelefono.tsx	{ background: sel ? "var(--carta-2)" : "transparent" }
-stile	frontend/src/MisureDeiFrame.tsx	{ alignItems: "center" }
-stile	frontend/src/MisureSezioni.tsx	pallinoDi(f.passband)
-stile	frontend/src/MisureSezioni.tsx	pallinoDi(passband.get(f.name))
-stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-end" }
-stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-end", textAlign: "right" }
-stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-start" }
-stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-start", textAlign: "left" }
-stile	frontend/src/MisureSezioni.tsx	{ flex: "none", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
-stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 400 }
-stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 600 }
-stile	frontend/src/MisureSezioni.tsx	{ gridTemplateColumns: griglia, minWidth: `${100 + colonne.length * 72}px` }
-stile	frontend/src/MisureSezioni.tsx	{ textAlign: "left" }
-stile	frontend/src/MisureSezioni.tsx	{ textAlign: "right" }
 stile	frontend/src/NottiTelefono.tsx	{ background: aperto ? "var(--accento)" : "var(--carta-2)", color: aperto ? "var(--scelta-testo)" : "var(--testo)", }
 stile	frontend/src/NottiTelefono.tsx	{ background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)", }
 stile	frontend/src/NottiTelefono.tsx	{ color: brutto ? "var(--avviso)" : "var(--testo)" }
@@ -6903,8 +6874,6 @@ stile	frontend/src/TelaioTelefono.tsx	{ fontSize: "10px", lineHeight: 1, whiteSp
 stile	frontend/src/TelaioTelefono.tsx	{ fontSize: 17, fontWeight: 600, lineHeight: 1.1, color: "var(--testo)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", }
 stile	frontend/src/TelaioTelefono.tsx	{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }
 stile	frontend/src/TelaioTelefono.tsx	{ position: "absolute", left: "12px", bottom: "28px", height: "64px", width: aperta ? "calc(100% - 24px)" : "64px", boxSizing: "border-box", padding: "5px", borderRadius: "32px", display: "flex", justifyContent: "center", overflow: "hidden", pointerEvents: "auto", background: "color-mix(in srgb, var(--carta) 90%, transparent)", backdropFilter: VETRO, WebkitBackdropFilter: VETRO, boxShadow: "inset 0 0 0 1px var(--linea), 0 12px 30px rgba(0,0,0,.28)", transition: "width .5s var(--curva-entrata)", }
-stile	frontend/src/TiltCurvatura.tsx	pallinoDi(f.passband)
-stile	frontend/src/TiltCurvatura.tsx	{ left: c.lx, top: c.ly }
 stile	frontend/src/componenti/AvanzamentoTelefono.tsx	colonna ? { gridColumn: colonna } : undefined
 stile	frontend/src/componenti/AvanzamentoTelefono.tsx	{ background: anello }
 stile	frontend/src/componenti/AvanzamentoTelefono.tsx	{ width: f.w, background: f.c }
@@ -6922,8 +6891,6 @@ stile	frontend/src/componenti/CampoIntero.tsx	stile
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	bordo
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	{ height: b.height, background: b.background }
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	{ height: b.height, background: b.background, opacity: b.op }
-stile	frontend/src/componenti/Quartili.tsx	{ left: m }
-stile	frontend/src/componenti/Quartili.tsx	{ left: q1, width: qw }
 stile	frontend/src/componenti/Striscia.tsx	stile
 stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
 stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }

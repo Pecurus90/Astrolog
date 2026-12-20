@@ -82,18 +82,14 @@ function monta(misure: Misure = MISURE, tipo: "notte" | "oggetto" = "notte") {
 }
 
 const tessera = (sezione: HTMLElement, nome: string) =>
-  within(sezione)
-    .getAllByRole("button")
-    .find(
-      (b) => b.querySelector(".al-c-misure-frame__blocco-2")?.textContent === nome,
-    ) as HTMLElement
+  [...sezione.querySelectorAll<HTMLElement>("a.al-tessera")].find(
+    (b) => b.querySelector(".al-tessera__nome")?.textContent === nome,
+  ) as HTMLElement
 
 const parti = (b: HTMLElement) =>
-  [
-    ".al-c-misure-frame__testo-5",
-    ".al-c-misure-frame__testo-6",
-    ".al-c-misure-frame__blocco-3",
-  ].map((c) => b.querySelector(c)?.textContent ?? null)
+  [".al-tessera__valore", ".al-tessera__sotto", ".al-tessera__etichetta"].map(
+    (c) => b.querySelector(c)?.textContent ?? null,
+  )
 
 describe("le tessere", () => {
   it("valore, sotto e campionamento di ognuna, dall'API", () => {
@@ -115,6 +111,26 @@ describe("le tessere", () => {
     expect(parti(tessera(s, "SQM"))).toEqual(["SQM 21,3", t("measures.sqm.unit"), null])
     expect(parti(tessera(s, "Airmass"))).toEqual(["1,20", "1,10 – 1,30", null])
     expect(tessera(s, "Tilt").textContent).toContain(t("measures.tilt.nogo"))
+  })
+
+  it("i quartili della curvatura in px e in ″, solo px senza scala (MisureFrame 159)", () => {
+    const px = stat("off_axis_px", 0.27, { q1: 0.25, q3: 0.29 })
+    const conScala = {
+      ...MISURE,
+      sets: [set(null, null, 6, [px, stat("off_axis_arcsec", 0.52, { q1: 0.49, q3: 0.57 })])],
+    } as unknown as Misure
+    expect(parti(tessera(monta(conScala), "Curvature"))).toEqual([
+      "+0,27 px · +0,5″",
+      "+0,25 px · +0,5″ – +0,29 px · +0,6″",
+      null,
+    ])
+    cleanup()
+    const senza = { ...MISURE, sets: [set(null, null, 6, [px])] } as unknown as Misure
+    expect(parti(tessera(monta(senza), "Curvature"))).toEqual([
+      "+0,27 px",
+      "+0,25 px – +0,29 px",
+      null,
+    ])
   })
 
   it("una misura senza valore dice perche'; le stelle senza quartili non dicono le sature", () => {
@@ -194,12 +210,10 @@ describe("le tessere", () => {
     const s = monta()
     const fwhm = tessera(s, "FWHM").querySelector("path")
     expect(fwhm?.getAttribute("d")).toBe("M0.0 27.0L50.0 15.0L100.0 3.0")
-    expect(fwhm?.getAttribute("class")).toBe(
-      "al-c-misure-frame__spark al-c-misure-frame__spark--prima",
-    )
-    expect(tessera(s, "HFD").querySelector("path")?.getAttribute("class")).toBe(
-      "al-c-misure-frame__spark ",
-    )
+    expect(fwhm?.getAttribute("class")).toBe("al-curva")
+    expect(tessera(s, "FWHM").classList.contains("al-tessera--prima")).toBe(true)
+    expect(tessera(s, "HFD").querySelector("path")?.getAttribute("class")).toBe("al-curva")
+    expect(tessera(s, "HFD").classList.contains("al-tessera--prima")).toBe(false)
     expect(tessera(s, "Stars").querySelector("svg")).toBeNull()
   })
 })
@@ -209,18 +223,14 @@ describe("le due misure dei grafici", () => {
     within(s)
       .getAllByRole("button")
       .filter((b) => b.getAttribute("aria-pressed") === "true")
-      .map((b) => b.querySelector(".al-c-misure-frame__blocco-2")?.textContent)
+      .map((b) => b.querySelector(".al-tessera__nome")?.textContent)
 
   it("la notte parte da FWHM ed Eccentricity, l'oggetto da FWHM e SNR", () => {
     const s = monta()
     expect(premute(s)).toEqual(["FWHM", "Eccentricity"])
-    expect(tessera(s, "FWHM").className).toBe(
-      "al-c-misure-frame__colonna-3 al-c-misure-frame__colonna-3--prima",
-    )
-    expect(tessera(s, "Eccentricity").className).toBe(
-      "al-c-misure-frame__colonna-3 al-c-misure-frame__colonna-3--seconda",
-    )
-    expect(tessera(s, "SNR").className).toBe("al-c-misure-frame__colonna-3 ")
+    expect(tessera(s, "FWHM").className).toBe("al-tessera al-tessera--prima")
+    expect(tessera(s, "Eccentricity").className).toBe("al-tessera al-tessera--seconda")
+    expect(tessera(s, "SNR").className).toBe("al-tessera")
     cleanup()
     expect(premute(monta(MISURE, "oggetto"))).toEqual(["FWHM", "SNR"])
   })
@@ -283,7 +293,7 @@ describe("filtro, oggetto e altra misura", () => {
   it("l'altra misura diventa una tessera, entra nei grafici e si ricorda; tolta, se ne va", () => {
     const s = monta()
     const menu = within(s).getByRole("combobox", { name: t("measures.other") })
-    expect(within(menu).getAllByRole("option")[0]?.textContent).toBe(t("measures.other.pick"))
+    expect(within(menu).getAllByRole("option")[0]?.textContent).toBe(t("action.select"))
     fireEvent.change(menu, { target: { value: "kept" } })
     expect(localStorage.getItem(RICORDA)).toBe("kept")
     expect(parti(tessera(s, "HFD Stars"))[0]).toBe("120")
@@ -329,9 +339,11 @@ describe("filtro, oggetto e altra misura", () => {
       target: { value: "pier_side" },
     })
     expect(parti(tessera(s, "Pier Side"))).toEqual(["est e ovest", "a ovest 1 di 3 frame", null])
-    expect(tessera(s, "Pier Side").getAttribute("aria-pressed")).toBe("false")
+    // non si preme: tessera fissa, fuori dal Tab (tavola TesseraMisura)
+    expect(tessera(s, "Pier Side").className).toBe("al-tessera al-tessera--fissa")
+    expect(tessera(s, "Pier Side").getAttribute("role")).toBe("group")
     fireEvent.click(tessera(s, "Pier Side"))
-    expect(tessera(s, "Pier Side").getAttribute("aria-pressed")).toBe("false")
+    expect(tessera(s, "Pier Side").getAttribute("aria-pressed")).toBeNull()
     expect(screen.getByRole("img", { name: /^Ha: FWHM e Eccentricity/ })).toBeTruthy()
     const riga = within(screen.getByRole("table")).getAllByRole("row")[1]
     expect(within(riga!).getAllByRole("cell").at(-1)?.textContent).toBe("—")

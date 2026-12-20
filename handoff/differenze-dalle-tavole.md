@@ -1686,9 +1686,9 @@ pagine non ancora portate, col modo e l'accento del `Tema` piu' vicino.
 - **Classi del foglio vecchio passate dalle pagine non portate.** Il componente apre un buco del
   foglio nuovo, dove le classi della copia vecchia non valgono: le pillole del Planner Inquadra
   (fattore, mono e colore: `al-scelta--riempie`) non riempiono piu' la riga, e cosi' le pillole
-  delle soglie della Selezione (`al-sel__pillola-3`) e la scelta di Misure dei frame e Frame per
-  frame (`al-c-misure-frame__scelta`) perdono il loro ritocco. Le pagine restano leggibili; si
-  chiude col porting di Planner, Selezione dei frame e Misure dei frame in questo passo.
+  delle soglie della Selezione (`al-sel__pillola-3`) perdono il loro ritocco. Le pagine restano
+  leggibili; si chiude col porting di Planner e Selezione dei frame in questo passo. Misure dei
+  frame e Frame per frame sono chiuse (20/12): la scelta e' `al-scelta--sottili` della tavola.
 - **RigaElenco.** Prende il `numero` della tavola (il tondo col conto o la spunta). Diverso: il
   link e' del router, quindi l'`href` dell'indice e' `/da-confermare#sezione` invece di `#sezione`.
 
@@ -1772,6 +1772,32 @@ giudizio). In piu':
 - **Niente ore «provvisorie»/«non trovate»** nelle righe e nella scheda. Perche': le provvisorie
   le manda il plugin a ogni posa (`POST /api/v1/stanotte/pose`, notte-col-plugin.md §2), e
   quella rotta nasce col passo 44.5: oggi nessuna ora e' provvisoria.
+
+## Misure dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+
+Dal componente della tavola `componenti/MisureFrame.dc.html`, nelle finestre della notte e
+dell'oggetto: sei Carte (Le misure dei frame, I grafici, Il frame, A confronto, Per filtro, Tilt e
+curvatura di campo) coi componenti comuni Carta, Pillola, PillolaScelta e i nuovi TesseraMisura,
+Quartili (con `soglia` e `scelto` della tavola) e PallinoDelFiltro (il pallino della legenda, gia'
+in due posti). Restano valide le voci di «Archivio -- La finestra dell'oggetto». In piu':
+- **La pagina `Misure dei frame.dc.html` non ha una rotta.** Tavola: una vetrina con il
+  componente, le misure di una produzione dell'Archivio, la luminosita' del cielo per filtro, il
+  Bortle del sito dalle misure e gli stati. App: il componente vive nel Riepilogo della notte e
+  nella finestra dell'oggetto; il Bortle sta nelle Impostazioni del sito, come dice la tavola
+  stessa. Perche': la tavola e' di riferimento dalla v17.1 (DECISIONI, «esce Misure dei frame»);
+  le misure di una produzione e le tessere dello SQM per filtro non hanno un dato dell'API che le
+  dia gia' fatte, e arrivano col loro passo.
+- **Testi sotto le carte tolti** («Mediane, coi quartili sotto…», «Dalle HFD dei quattro
+  angoli…», «Ogni barra…», la tabella per filtro). Tavola: non ci sono. La riga della scala di A
+  confronto dice solo «stessa scala per tutte le righe», come la tavola.
+- **La tessera del lato del pilastro e' fissa** (`al-tessera--fissa`, fuori dal Tab): non entra
+  nei grafici, quindi non si preme. Prima era un bottone che non faceva niente.
+- **Sotto la Curvatura del frame** (tavola 345: «HFD angoli − centro»). App: «HFD oltre il 75%
+  verso gli angoli meno HFD al centro». Perche': difetto della tavola; la misura e' l'aberrazione
+  fuori asse di ASTAP (anello esterno meno centro, `inspection.py`), non i quattro angoli.
+- **Il telefono prende le colonne della v76** (tessere e sensori a due, la carta del sensore in
+  una colonna, il nome sopra la riga di A confronto): la v139 non ha regole del telefono per
+  questi pezzi; stanno in `app.css` fino al passo 48, come quelle dell'Archivio.
 
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 

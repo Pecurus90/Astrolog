@@ -1,11 +1,22 @@
 /**
- * *Frame per frame* (tavola v76, `componenti/MisureFrame.dc.html` 35-66, 265-321): un grafico per
+ * *Frame per frame* (tavola v139, `componenti/MisureFrame.dc.html` 28-62): un grafico per
  * filtro, una barra per frame nell'ordine di ripresa; le misure scelte nelle tessere, la prima
  * piena e la seconda tratteggiata. Valori ed estremi dall'API; qui il disegno e le scelte.
  */
-import { type MouseEvent, type PointerEvent, type TouchEvent, useState } from "react"
+import {
+  type CSSProperties,
+  Fragment,
+  type MouseEvent,
+  type PointerEvent,
+  type TouchEvent,
+  useState,
+} from "react"
 import { Link } from "react-router"
 
+import { Carta } from "./componenti/Carta"
+import { Icona } from "./componenti/Icona"
+import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
+import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
@@ -37,14 +48,16 @@ import {
   nomeDi,
   scritto,
   statistica,
-  pallinoDi,
   tintaDi,
 } from "./MisureDati"
 
-// Icon paths of the two chart views: bars and lines.
-const ICONE = {
-  barre: "M5 20V10M10 20V4M15 20v-7M20 20v-11",
-  linee: "M3 18l5-6 4 4 9-10",
+// The legend's swatch of the first and second measure, as bars or as lines (tavola `sw`).
+const CAMPIONE = {
+  barre: ["al-mesi__campione", "al-mesi__campione al-mesi__campione--prima"],
+  linee: [
+    "al-legenda__linea al-legenda__linea--accento",
+    "al-legenda__linea al-legenda__linea--tratteggio",
+  ],
 } as const
 
 // The chart's view switches: lines or bars, by value or by time, at zenith, Moon altitude.
@@ -114,26 +127,31 @@ export function FramePerFrame({
   })
   const zenitNome = (id: string) => (zenit && haZenit(id, tutta) ? t("chart.at.zenith") : "")
   return (
-    <section className="al-c-misure-frame__colonna-4" aria-label={t("chart.section")}>
-      <div className="al-c-misure-frame__riga-9">
-        <h2 className="al-c-misure-frame__blocco-4">{t("chart.title")}</h2>
+    <Carta etichetta={t("chart.section")} padding={tel ? 0 : "s-6 s-7"} gap="s-4" formato={formato}>
+      <div className="al-comune__riga-9">
+        <h2 className="al-testo al-testo--titolo al-testo--forte">{t("chart.title")}</h2>
         {selezione && (
           <Link
             to={selezione}
             className="al-bottone al-bottone--tenue al-bottone--icona"
             aria-label={t("chart.selection")}
             title={t("nav.selection")}
-            style={{ borderRadius: "50%", width: 44 }}
           >
             {"\u2197"}
           </Link>
         )}
-        <Comandi vista={vista} cambia={cambia} conZenit={conZenit} conLuna={conLuna} />
+        <Comandi
+          vista={vista}
+          cambia={cambia}
+          conZenit={conZenit}
+          conLuna={conLuna}
+          formato={formato}
+        />
       </div>
-      <div className="al-c-misure-frame__riga-19">
-        <span className="al-c-misure-frame__testo-9">{t("chart.per.filter")}</span>
+      <div className="al-comune__riga-11">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("chart.per.filter")}</span>
         <PillolaScelta
-          classe="al-c-misure-frame__scelta al-scelta--sottili"
+          classe="al-scelta--sottili"
           scorre={tel}
           opzioni={opzioniFiltri}
           etichetta={t("chart.per.filter.label")}
@@ -156,13 +174,13 @@ export function FramePerFrame({
         />
       ))}
       {vista.perValore && (
-        <span className="al-c-misure-frame__riga-25">
+        <span className="al-riga al-riga--estesa al-tra al-testo al-testo--nota al-testo--tenue">
           <span>{t("chart.low")}</span>
           <span>{t("chart.high", { m: nomeDi(due[0] ?? "fwhm") })}</span>
         </span>
       )}
       <Legenda misure={misure} scelta={scelta} linee={vista.linee} />
-    </section>
+    </Carta>
   )
 }
 
@@ -172,91 +190,46 @@ function Comandi({
   cambia,
   conZenit,
   conLuna,
+  formato,
 }: {
   vista: Vista
   cambia: (o: Partial<Vista>) => void
   conZenit: boolean
   conLuna: boolean
+  formato: Formato
 }) {
-  const tendina = {
-    flex: "none",
-    minHeight: 44,
-    boxSizing: "border-box",
-    fontFamily: "var(--carattere)",
-  } as const
   return (
     <div
       role="group"
       aria-label={t("chart.view.group")}
-      style={{
-        display: "flex",
-        gap: 8,
-        alignItems: "center",
-        flexWrap: "wrap",
-        marginLeft: "auto",
-      }}
+      className="al-riga al-a-capo al-spazio-3 al-a-destra"
     >
       <div
         role="radiogroup"
         aria-label={t("chart.view")}
-        style={{
-          flex: "none",
-          display: "flex",
-          gap: 2,
-          padding: 2,
-          borderRadius: 999,
-          background: "var(--carta-2)",
-        }}
+        className="al-scelta al-scelta--segmentato"
       >
-        {(["barre", "linee"] as const).map((k) => {
-          const on = vista.linee === (k === "linee")
-          return (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={on ? "true" : "false"}
-              aria-label={t(`chart.view.${k}`)}
-              title={t(`chart.view.${k}`)}
-              onClick={() => cambia({ linee: k === "linee" })}
-              style={{
-                width: 44,
-                height: 44,
-                padding: 0,
-                border: 0,
-                borderRadius: "50%",
-                cursor: "pointer",
-                display: "grid",
-                placeItems: "center",
-                background: "transparent",
-                color: on ? "var(--testo)" : "var(--tenue)",
-                boxShadow: on ? "inset 0 0 0 2px var(--accento)" : "none",
-              }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d={ICONE[k]} />
-              </svg>
-            </button>
-          )
-        })}
+        {(["barre", "linee"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={vista.linee === (k === "linee") ? "true" : "false"}
+            aria-label={t(`chart.view.${k}`)}
+            title={t(`chart.view.${k}`)}
+            onClick={() => cambia({ linee: k === "linee" })}
+            className="al-scelta__voce"
+          >
+            <Icona nome={k} />
+          </button>
+        ))}
       </div>
       <select
         key={vista.perValore ? "val" : "ora"}
         defaultValue={vista.perValore ? "val" : "ora"}
         onChange={(e) => cambia({ perValore: e.target.value === "val" })}
         aria-label={t("chart.order")}
-        className="al-tendina al-tendina--tondo"
-        style={tendina}
+        className="al-tendina al-tendina--tondo al-fisso"
       >
         <option value="ora">{t("chart.order.time")}</option>
         <option value="val">{t("chart.order.value")}</option>
@@ -267,8 +240,7 @@ function Comandi({
           defaultValue={vista.zenit ? "z" : "m"}
           onChange={(e) => cambia({ zenit: e.target.value === "z" })}
           aria-label={t("chart.value")}
-          className="al-tendina al-tendina--tondo"
-          style={tendina}
+          className="al-tendina al-tendina--tondo al-fisso"
         >
           <option value="m">{t("chart.value.measured")}</option>
           <option value="z">{t("chart.value.zenith")}</option>
@@ -277,6 +249,7 @@ function Comandi({
       {conLuna && (
         <PillolaScelta
           forma="interruttore"
+          formato={formato}
           opzioni={[
             {
               l: t("chart.moon"),
@@ -371,47 +344,34 @@ function UnGrafico({
     v: scritto(chiavi[j] ?? "", statistica(set, chiavi[j] ?? "")?.median),
   }))
   return (
-    <div className="al-c-misure-frame__colonna-6">
+    <div className="al-c-misure-frame__colonna-6 al-separato">
       <div className="al-c-misure-frame__riga-20">
-        <span className="al-c-misure-frame__riga-21">
-          <span
-            className="al-c-misure-frame__tondo-1"
-            aria-hidden="true"
-            style={pallinoDi(passband)}
-          />
-          {nomeDelFiltro(filtro)}
-        </span>
+        <Pillola esito="neutra">
+          <span className="al-legenda__voce al-testo--forte">
+            <PallinoDelFiltro passband={passband} />
+            {nomeDelFiltro(filtro)}
+          </span>
+        </Pillola>
         {nota(set, chiavi) && (
-          <span className="al-c-misure-frame__testo-2">{nota(set, chiavi)}</span>
+          <span className="al-testo al-testo--nota al-testo--tenue">{nota(set, chiavi)}</span>
         )}
         {met.map((id, j) => (
-          <span key={id} className="al-c-misure-frame__riga-22">
+          <span key={id} className="al-legenda__voce al-testo al-testo--piccolo">
             <i
-              className={
-                vista.linee
-                  ? j
-                    ? "al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--linea-2"
-                    : "al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--linea-1"
-                  : j
-                    ? "al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--barra-2"
-                    : "al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--barra-1"
-              }
+              className={CAMPIONE[vista.linee ? "linee" : "barre"][j ? 1 : 0]}
               aria-hidden="true"
             />
             {nomeMisura(id)}
           </span>
         ))}
         {vista.luna && (
-          <span className="al-c-misure-frame__riga-22">
-            <i
-              className="al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--luna"
-              aria-hidden="true"
-            />
+          <span className="al-legenda__voce al-testo al-testo--piccolo">
+            <i className="al-legenda__linea al-legenda__linea--punti" aria-hidden="true" />
             {t("chart.moon.key")}
           </span>
         )}
-        <span className="al-c-misure-frame__blocco-5" />
-        <span className="al-c-misure-frame__testo-10">
+        <span className="al-flessibile" />
+        <span className="al-testo al-testo--nota al-testo--tenue">
           {mediane.map((m) => (
             <span key={m.n} className="al-c-misure-frame__testo-11">
               {m.n} {m.v}
@@ -447,13 +407,15 @@ function UnGrafico({
             return (
               <span
                 key={`${k}-${q}`}
-                className="al-c-misure-frame__strato-1"
+                className="al-grafico-misura__etichetta al-testo al-testo--nota al-testo--tenue al-testo--compatto"
                 aria-hidden="true"
-                style={{
-                  left: pc(j ? g.x1 + 6 : g.x0 - 6, g.W),
-                  top: pc(y, g.H),
-                  transform: j ? "translate(0,-50%)" : "translate(-100%,-50%)",
-                }}
+                style={
+                  {
+                    "--etichetta-x": pc(j ? g.x1 + 6 : g.x0 - 6, g.W),
+                    "--etichetta-y": pc(y, g.H),
+                    "--etichetta-tr": j ? "translate(0,-50%)" : "translate(-100%,-50%)",
+                  } as CSSProperties
+                }
               >
                 {sullAsse(k, v)}
               </span>
@@ -529,14 +491,14 @@ function nota(set: ReturnType<typeof insieme>, chiavi: string[]): string {
 function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean; label: string }) {
   return (
     <svg
-      className="al-c-misure-frame__grafico-2"
+      className="al-grafico-misura__svg"
       viewBox={`0 0 ${g.W} ${g.H}`}
       width="100%"
       role="img"
       aria-label={label}
     >
       <line
-        className="al-c-misure-frame__tratto-1"
+        className="al-grafico-misura__griglia"
         x1={g.x0}
         x2={g.x1}
         y1={g.bot}
@@ -546,7 +508,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       {d.sep.map((x) => (
         <line
           key={x}
-          className="al-c-misure-frame__tratto-2"
+          className="al-grafico-misura__separa"
           x1={x}
           x2={x}
           y1="0"
@@ -558,7 +520,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       {d.B.filter((r) => !r.sol).map((r) => (
         <rect
           key={`t${r.x}`}
-          className="al-c-misure-frame__tratto-2"
+          className="al-c-misure-frame__spark"
           x={r.x}
           y={r.y}
           width={r.w}
@@ -575,7 +537,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
           key={`a${r.x}`}
           className={
             r.stimata
-              ? "al-c-misure-frame__barra al-c-misure-frame__barra--stimata"
+              ? "al-c-misure-frame__barra al-riempi--nessuno al-tratto--accento"
               : r.accesa
                 ? "al-c-misure-frame__barra al-c-misure-frame__barra--accesa"
                 : "al-c-misure-frame__barra"
@@ -591,13 +553,13 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       {d.B.map((r) => (
         <g key={`b${r.x}`}>
           <path
-            className="al-c-misure-frame__tratto-3"
+            className="al-grafico-misura__segno-alone"
             d={r.d}
             strokeWidth="3.5"
             strokeLinecap="round"
           />
           <path
-            className="al-c-misure-frame__tratto-4"
+            className="al-grafico-misura__segno"
             d={r.d}
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -607,7 +569,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       {linee && (
         <>
           <path
-            className="al-c-misure-frame__tratto-5"
+            className="al-tratto--accento"
             d={d.dA}
             fill="none"
             strokeOpacity=".18"
@@ -616,7 +578,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
             strokeLinecap="round"
           />
           <path
-            className="al-c-misure-frame__tratto-5"
+            className="al-tratto--accento"
             d={d.dA}
             fill="none"
             strokeWidth="1.75"
@@ -624,7 +586,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
             strokeLinecap="round"
           />
           <path
-            className="al-c-misure-frame__tratto-4"
+            className="al-grafico-misura__soglia"
             d={d.dB}
             fill="none"
             strokeWidth="1.25"
@@ -635,7 +597,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       )}
       {d.dL && (
         <path
-          className="al-c-misure-frame__tratto-2"
+          className="al-c-misure-frame__spark"
           d={d.dL}
           fill="none"
           strokeWidth="2"
@@ -645,27 +607,20 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
         />
       )}
       {d.segni.map((p, i) => (
-        <path key={i} className="al-c-misure-frame__tratto-2" d={p} strokeWidth="1.5" fill="none" />
+        <path key={i} className="al-c-misure-frame__spark" d={p} strokeWidth="1.5" fill="none" />
       ))}
       {d.hx !== null && (
         <>
           <line
-            className="al-c-misure-frame__tratto-4"
+            className="al-grafico-misura__cursore"
             x1={d.hx}
             x2={d.hx}
             y1="0"
             y2={g.bot}
             strokeWidth="1"
-            strokeOpacity=".35"
           />
           {linee && d.hy !== null && (
-            <circle
-              className="al-c-misure-frame__tratto-6"
-              cx={d.hx}
-              cy={d.hy}
-              r="5"
-              strokeWidth="2"
-            />
+            <circle className="al-comune__tratto-4" cx={d.hx} cy={d.hy} r="5" strokeWidth="2" />
           )}
         </>
       )}
@@ -720,11 +675,16 @@ function Riquadro({
   return (
     <div
       role="tooltip"
-      className="al-riquadro al-c-misure-frame__blocco-7"
-      style={{
-        left: pc(x, g.W),
-        transform: i > d.vis.length * 0.6 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
-      }}
+      className="al-riquadro al-grafico-misura__suggerimento"
+      style={
+        {
+          "--suggerimento-x": pc(x, g.W),
+          "--suggerimento-tr":
+            i > d.vis.length * 0.6
+              ? "translateX(calc(-100% - var(--s-4)))"
+              : "translateX(var(--s-4))",
+        } as CSSProperties
+      }
     >
       <b className="al-riquadro__titolo">
         {t("shot.title", {
@@ -737,10 +697,10 @@ function Riquadro({
         {[nome, f.start ? oraDelSito(f.start) : null].filter(Boolean).join(" \u00B7 ")}
       </span>
       {righe.map((r) => (
-        <span key={r.n} style={{ display: "contents" }}>
+        <Fragment key={r.n}>
           <span>{r.n}</span>
           <b className="al-riquadro__valore">{r.v}</b>
-        </span>
+        </Fragment>
       ))}
     </div>
   )
@@ -760,14 +720,19 @@ function Oggetti({ misure, d, g }: { misure: Misure; d: Disegno; g: Geometria })
   const ml = pc(g.x0, g.W)
   return (
     <div
-      className="al-c-misure-frame__blocco-8"
-      style={{ marginLeft: ml, marginRight: pc(g.W - g.x1, g.W) }}
+      className="al-grafico-misura__gruppi al-grafico-misura__sotto"
+      style={
+        {
+          "--grafico-ml": pc(g.x0, g.W),
+          "--grafico-mr": pc(g.W - g.x1, g.W),
+        } as CSSProperties
+      }
     >
       {gl.map((o) => (
         <span
           key={`${o.x}`}
-          className="al-c-misure-frame__strato-2"
-          style={{ left: `calc(${pc(o.x, g.W)} - ${ml})` }}
+          className="al-grafico-misura__gruppo al-testo al-testo--nota al-testo--tenue"
+          style={{ "--gruppo-x": `calc(${pc(o.x, g.W)} - ${ml})` } as CSSProperties}
         >
           {o.l}
         </span>
@@ -810,20 +775,27 @@ function Finestra({
   }
   const oggetti = perOra ? [...new Set(frames.map((f) => f.group))] : []
   const nomi = new Map(misure.groups.map((o) => [o.key, nomeDelGruppo(o)]))
-  const margini = { marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }
   return (
     <>
-      <div className="al-c-misure-frame__riga-23" style={margini}>
+      <div
+        className="al-comune__riga-12 al-grafico-misura__sotto"
+        style={
+          {
+            "--grafico-ml": pc(g.x0, g.W),
+            "--grafico-mr": pc(g.W - g.x1, g.W),
+          } as CSSProperties
+        }
+      >
         <button
           type="button"
-          className="al-bottone al-c-misure-frame__tondo-5"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
           aria-label={t("shot.prev")}
           onClick={gesto(() => vai(d.inizio - Math.floor(quanti / 2)))}
         >
-          {"\u2039"}
+          <Icona nome="sinistra" />
         </button>
         <div
-          className="al-c-misure-frame__riquadro-1"
+          className="al-c-misure-frame__riquadro-1 al-fondo--carta-2"
           onPointerDown={trascina}
           onPointerMove={trascina}
           role="slider"
@@ -834,7 +806,7 @@ function Finestra({
           aria-valuemax={n}
         >
           <svg
-            className="al-c-misure-frame__grafico-3"
+            className="al-comune__grafico-3"
             viewBox="0 0 100 24"
             preserveAspectRatio="none"
             width="100%"
@@ -842,34 +814,44 @@ function Finestra({
             aria-hidden="true"
           >
             <path
-              className="al-c-misure-frame__tratto-2"
+              className="al-c-misure-frame__spark"
               d={striscia(frames, chiave, s)}
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
           </svg>
           <span
-            className="al-c-misure-frame__strato-3"
-            style={{ left: pc(d.inizio, n), width: pc(quanti, n) }}
+            className="al-c-misure-frame__strato-3 al-c-misure-frame__blocco-13"
+            style={
+              {
+                "--misure-frame-left": pc(d.inizio, n),
+                "--misure-frame-width": pc(quanti, n),
+              } as CSSProperties
+            }
           />
         </div>
         <button
           type="button"
-          className="al-bottone al-c-misure-frame__tondo-5"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
           aria-label={t("shot.next")}
           onClick={gesto(() => vai(d.inizio + Math.floor(quanti / 2)))}
         >
-          {"\u203A"}
+          <Icona nome="destra" />
         </button>
       </div>
-      <div className="al-c-misure-frame__riga-24" style={{ marginLeft: margini.marginLeft }}>
-        <span className="al-c-misure-frame__testo-12">{testo}</span>
+      <div
+        className="al-riga al-a-capo al-spazio-2 al-grafico-misura__sotto-sinistra"
+        style={{ "--grafico-ml": pc(g.x0, g.W) } as CSSProperties}
+      >
+        <span className="al-c-misure-frame__testo-12 al-testo al-testo--nota al-testo--tenue">
+          {testo}
+        </span>
         {oggetti.length > 1 &&
           oggetti.map((k) => (
             <button
               key={k ?? ""}
               type="button"
-              className="al-bottone al-bottone--tenue al-bottone--piccolo"
+              className="al-bottone al-bottone--tenue"
               onClick={gesto(() => vai(frames.findIndex((f) => f.group === k)))}
             >
               {(k && nomi.get(k)) ?? t("archive.panel.noObject")}
@@ -901,17 +883,12 @@ function Legenda({ misure, scelta, linee }: { misure: Misure; scelta: Scelta; li
     },
   ].filter((x) => x !== false)
   return (
-    <div className="al-c-misure-frame__riga-26">
-      <span>{t("chart.caption")}</span>
+    <div className="al-ric__legenda al-testo al-testo--nota al-testo--tenue">
       {segni.map((s) => (
         <span key={s.n} className="al-c-misure-frame__riga-27">
           <svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10">
             <path
-              className={
-                s.accento
-                  ? "al-c-misure-frame__chiave--accento"
-                  : "al-c-misure-frame__chiave--tenue"
-              }
+              className={s.accento ? "al-tratto--accento" : "al-c-misure-frame__spark"}
               d={s.d}
               fill="none"
               strokeWidth="1.5"

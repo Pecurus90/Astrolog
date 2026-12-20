@@ -64,7 +64,7 @@ const MISURE = {
 } as unknown as Misure
 
 function monta(scelta: Scelta = { gruppo: null, filtro: null }, misure: Misure = MISURE) {
-  render(<TiltCurvatura misure={misure} scelta={scelta} />)
+  render(<TiltCurvatura misure={misure} scelta={scelta} formato="desktop" />)
   return screen.getByRole("region", { name: t("sensor.title") })
 }
 
@@ -76,8 +76,8 @@ const cerchi = (svg: Element) =>
     c.getAttribute("class"),
   ])
 
-const C = "al-c-misure-frame__cerchio"
-const MAX = `${C} ${C}--max`
+const C = "al-c-misure-frame__cerchio al-tratto--testo"
+const MAX = `${C} al-c-misure-frame__cerchio--max al-tratto--accento`
 
 describe("il sensore grande", () => {
   it("i quattro angoli e il centro, il raggio che cresce con la HFD, il piu' alto acceso", () => {
@@ -100,16 +100,21 @@ describe("il sensore grande", () => {
       ["150.0", "96.0", "9.0", C],
     ])
     const etichette = [...sezione.querySelectorAll<HTMLElement>(".al-c-misure-frame__strato-4")]
-    expect(etichette.map((e) => [e.textContent, e.style.left, e.style.top])).toEqual([
+    expect(
+      etichette.map((e) => [
+        e.textContent,
+        e.style.getPropertyValue("--misure-frame-left"),
+        e.style.getPropertyValue("--misure-frame-top"),
+      ]),
+    ).toEqual([
       ["3,1 px", "23.3%", "60.3%"],
       ["3,2 px", "76.7%", "59.2%"],
-      ["3,3 px", "76.7%", "39%"],
+      ["3,3 px", "76.7%", "39.0%"],
       ["3,6 px", "23.3%", "42.5%"],
-      ["3,0 px", "50%", "58.5%"],
+      ["3,0 px", "50.0%", "58.5%"],
     ])
-    expect(etichette[3]?.className).toBe(
-      "al-c-misure-frame__strato-4 al-c-misure-frame__strato-4--max",
-    )
+    expect(etichette[3]?.classList.contains("al-c-misure-frame__strato-4--max")).toBe(true)
+    expect(etichette[2]?.classList.contains("al-c-misure-frame__strato-4--max")).toBe(false)
   })
 
   it("in testa la scelta e i frame misurati; tilt col giudizio, curvatura in px e secondi d'arco", () => {
@@ -117,7 +122,7 @@ describe("il sensore grande", () => {
     expect(sezione.textContent).toContain(
       `${t("sensor.all")} · ${t("measures.of", { m: "5", n: "6" })}`,
     )
-    const [tilt, curv] = sezione.querySelectorAll(".al-c-misure-frame__griglia-1 > div")
+    const [tilt, curv] = sezione.querySelectorAll(".al-comune__griglia-1 > div")
     expect(tilt?.textContent).toBe(`Tilt14%! ${t("measures.tilt.marginal")}`)
     expect(curv?.textContent).toBe("Curvature+0,25 px · +0,5″")
   })
@@ -145,13 +150,9 @@ describe("i sensori per filtro", () => {
   it("uno per filtro che li ha, piccolo, col suo tilt e il suo giudizio", () => {
     const sezione = monta()
     const piccoli = [...sezione.querySelectorAll(".al-c-misure-frame__colonna-19")]
-    expect(piccoli.map((p) => p.querySelector(".al-c-misure-frame__riga-38")?.textContent)).toEqual(
-      ["Ha", "SII"],
-    )
+    expect(piccoli.map((p) => p.querySelector(".al-riga")?.textContent)).toEqual(["Ha", "SII"])
     const [ha, sii] = piccoli
-    expect(ha?.querySelector(".al-c-misure-frame__testo-20")?.textContent).toBe(
-      "Tilt 20% · Curvature +0,25 px",
-    )
+    expect(ha?.querySelector("svg + .al-testo")?.textContent).toBe("Tilt 20% · Curvature +0,25 px")
     expect(ha?.textContent).toContain(t("measures.tilt.go"))
     expect(sii?.textContent).toContain(t("measures.tilt.marginal"))
     const svg = ha?.querySelector("svg") as SVGElement
@@ -165,9 +166,11 @@ describe("i sensori per filtro", () => {
       ["35.0", "25.0", "4.0", MAX],
       ["75.0", "48.0", "4.0", C],
     ])
-    expect(ha?.querySelector<HTMLElement>(".al-c-misure-frame__tondo-1")?.style.background).toBe(
-      "var(--filtro-ha)",
-    )
+    expect(
+      ha
+        ?.querySelector<HTMLElement>(".al-legenda__pallino")
+        ?.style.getPropertyValue("--legenda-colore"),
+    ).toBe("var(--filtro-ha)")
     expect(sezione.querySelectorAll(".al-c-misure-frame__strato-4")).toHaveLength(5)
   })
 
@@ -181,9 +184,7 @@ describe("i sensori per filtro", () => {
     } as unknown as Misure
     const sezione = monta({ gruppo: null, filtro: null }, muto)
     const ha = sezione.querySelector(".al-c-misure-frame__colonna-19")
-    expect(ha?.querySelector(".al-c-misure-frame__testo-20")?.textContent).toBe(
-      "Tilt 5% · Curvature +0,25 px",
-    )
-    expect(ha?.querySelector(".al-c-misure-frame__riga-37")?.textContent).toBe("")
+    expect(ha?.querySelector("svg + .al-testo")?.textContent).toBe("Tilt 5% · Curvature +0,25 px")
+    expect(ha?.querySelector(".al-riga--estesa")?.textContent).toBe("")
   })
 })

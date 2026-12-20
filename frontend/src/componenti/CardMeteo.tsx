@@ -53,7 +53,7 @@ export type ParoleDellAvviso = { titolo?: string; testo?: string; pillola?: stri
 
 /** A phone bar: its key, height, fill and dimming. */
 export type BarraMeteo = { key: number; height: string; background: string; op: number }
-/** The card's pill: its outcome and words. */
+/** A pill's outcome and words: the weather card's, and a measure tile's. */
 export type PillolaMeteo = { esito: Esito; testo: string }
 
 // [T] CardMeteo v139 `KC`: an hour's bar by its outcome, spent outside the dark, hatched unknown

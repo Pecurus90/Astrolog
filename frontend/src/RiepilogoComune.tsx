@@ -3,13 +3,7 @@
  * `componenti/FinestraRiepilogo.dc.html` e `componenti/Riepilogo.dc.html`): la finestra sopra la
  * pagina, lo scheletro, la riga di testa, la carta dei setup, i numeri. Formattano e basta.
  */
-import {
-  type ComponentProps,
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-  useState,
-} from "react"
+import { type ComponentProps, type MouseEvent, type ReactNode, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 
@@ -21,12 +15,13 @@ import { Carta } from "./componenti/Carta"
 import { trattieni, useApertura } from "./componenti/Finestra"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
+import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { Pillola } from "./componenti/Pillola"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { type Formato, Tema, useTema } from "./componenti/Tema"
 import { type Chiave, decimali, numero, oreOSenzaDurata, t } from "./i18n"
 import type { ICONE } from "./iconeDeiPezzi"
-import { type Misure, medianeInTesta, tintaDi } from "./MisureDati"
+import { type Misure, medianeInTesta } from "./MisureDati"
 
 // A setup that took the night or the object, named as Gear names it, with its frames and parts.
 type Setup = components["schemas"]["NightRig"]
@@ -554,17 +549,10 @@ export function inCatalogo(f: Fatti): boolean {
 /** I filtri della testa, una pillola ciascuno: pallino del colore, nome, frame. */
 export function FiltriInTesta({ filtri }: { filtri: components["schemas"]["FilterUsed"][] }) {
   return filtri.map((f) => {
-    const tinta = tintaDi(f.passband)
-    const vuoto = tinta.fondo === "none"
     return (
       <Pillola key={f.name} esito="neutra">
         <span className="al-legenda__voce al-testo--piccolo">
-          <i
-            className="al-legenda__pallino"
-            aria-hidden="true"
-            data-vuoto={vuoto ? "true" : undefined}
-            style={{ "--legenda-colore": vuoto ? undefined : tinta.fondo } as CSSProperties}
-          />
+          <PallinoDelFiltro passband={f.passband} />
           <b className="al-testo--forte">{f.name}</b>
           <span className="al-testo--tenue">{numero(f.frames)}</span>
         </span>

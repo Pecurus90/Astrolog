@@ -1,17 +1,23 @@
 /**
- * Tre sezioni delle misure di una notte (tavola v76, `componenti/MisureFrame.dc.html` 74-104): il
+ * Tre sezioni delle misure di una notte (tavola v139, `componenti/MisureFrame.dc.html` 64-96): il
  * frame scelto, gli oggetti a confronto sulla stessa scala, le mediane per filtro. Scrivono e
  * basta: valori, quartili, estremi e giudizi arrivano dall'API.
  */
-import { ESITO, type Livello } from "./componenti/esito"
+import type { CSSProperties, ReactNode } from "react"
+import { Link } from "react-router"
+
+import { Carta } from "./componenti/Carta"
+import type { PillolaMeteo } from "./componenti/CardMeteo"
+import { Icona } from "./componenti/Icona"
+import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { Pillola } from "./componenti/Pillola"
 import { Quartili } from "./componenti/Quartili"
 import { gesto } from "./componenti/gesto"
+import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { numero, oraDelSito, t } from "./i18n"
 import { MISURATO, frameMostrato } from "./FramePerFrameDati"
 import {
-  CIELO,
   type EsitoDelGruppo,
   type FrameMisurato,
   type Misure,
@@ -19,8 +25,9 @@ import {
   type Scelta,
   type Tipo,
   chiaveIn,
+  curvatura,
   filtriDi,
-  pallinoDi,
+  giudizio,
   insieme,
   bortleDelSito,
   latoDelPilastro,
@@ -50,25 +57,19 @@ interface Riquadro {
   v: string
   sub?: string
   tag?: string
-  tilt?: string | null
-  cielo?: string | null
+  pillola?: PillolaMeteo | undefined
   grande?: boolean
-}
-
-// pill with the sky-darkness verdict of an SQM value
-function GiudizioDelCielo({ verdetto }: { verdetto: string }) {
-  const g = CIELO[verdetto]
-  if (!g) return null
-  return (
-    <span className="al-c-misure-frame__riga-8">
-      <Pillola esito={g.esito} testo={t(g.chiave)} dimensione="micro" fondo="carta" />
-    </span>
-  )
+  link?: { testo: string; a: string }
 }
 
 /** Le tessere di un frame misurato, quelle che il frame ha (tavola, `FX.tiles`). `sito`: la classe
  *  del sito della notte, `null` se non ne ha; nella finestra dell'oggetto `undefined`, e tace. */
-function riquadri(f: FrameMisurato, tipo: Tipo, sito?: number | null): Riquadro[] {
+function riquadri(
+  f: FrameMisurato,
+  tipo: Tipo,
+  sito?: number | null,
+  senzaBias = false,
+): Riquadro[] {
   const v = f.values
   const stimata = f.state === "estimated"
   const r: Riquadro[] = [
@@ -127,7 +128,7 @@ function riquadri(f: FrameMisurato, tipo: Tipo, sito?: number | null): Riquadro[
       k: nomeDi("tilt"),
       v: scritto("hfd_tilt_pct", v.hfd_tilt_pct),
       sub: t("shot.tilt.sub"),
-      tilt: f.tilt_level,
+      pillola: giudizio("tilt", f.tilt_level),
     })
   if (v.off_axis_px !== undefined) {
     const arc =
@@ -147,15 +148,34 @@ function riquadri(f: FrameMisurato, tipo: Tipo, sito?: number | null): Riquadro[
       sub: t("shot.fwhm.field.sub"),
     })
   }
-  if (v.sqm !== undefined)
-    r.push({
+  const cielo = tesseraDelCielo(f, sito, senzaBias)
+  if (cielo) r.push(cielo)
+  return r
+}
+
+// the frame's SQM tile; a colour camera without bias says so, with the way to Attrezzatura
+function tesseraDelCielo(
+  f: FrameMisurato,
+  sito: number | null | undefined,
+  senzaBias: boolean,
+): Riquadro | null {
+  if (f.values.sqm !== undefined)
+    return {
       k: nomeDi("sqm"),
-      v: scritto("sqm", v.sqm),
+      v: scritto("sqm", f.values.sqm),
       // [T] MisureFrame.dc.html 358
       sub: t(sito === null ? "measures.sqm.unit.noSite" : "measures.sqm.unit"),
-      cielo: f.sky_verdict ?? null,
-    })
-  return r
+      pillola: giudizio("sqm", f.sky_verdict),
+    }
+  // [T] MisureFrame.dc.html 345
+  if (senzaBias)
+    return {
+      k: nomeDi("sqm"),
+      v: scritto("sqm", null),
+      sub: t("chart.sqm.needsBias"),
+      link: { testo: t("shot.bias.gear"), a: "/attrezzatura" },
+    }
+  return null
 }
 
 /** La nota sopra le tessere: forma stimata, senza scala del cielo, senza sito. */
@@ -178,13 +198,16 @@ export function IlFrame({
   sel,
   onSel,
   tipo,
+  formato,
 }: {
   misure: Misure
   scelta: Scelta
   sel: number | null
   onSel: (id: number) => void
   tipo: Tipo
+  formato: Formato
 }) {
+  const tel = formato === "telefono"
   const nomi = new Map(misure.groups.map((o) => [o.key, nomeDelGruppo(o)]))
   const { vista, f } = frameMostrato(misure, scelta, sel)
   const i = f ? vista.indexOf(f) : -1
@@ -205,11 +228,14 @@ export function IlFrame({
       ].filter(Boolean)
     : []
   const n = f && MISURATO.has(f.state) ? nota(f) : null
+  // the frame's own set says why its SQM is missing; the frame row carries no reason
+  const senzaBias =
+    !!f && statistica(insieme(misure, f.group, f.filter), "sqm")?.silent === "needs_camera_bias"
   return (
-    <section className="al-c-misure-frame__colonna-4" aria-label={t("shot.section")}>
+    <Carta etichetta={t("shot.section")} padding={tel ? 0 : "s-6 s-7"} gap="s-4" formato={formato}>
       <div className="al-c-misure-frame__riga-28">
         <div className="al-c-misure-frame__colonna-7">
-          <h2 className="al-c-misure-frame__testo-1">
+          <h2 className="al-testo al-testo--titolo al-testo--forte">
             {f
               ? t("shot.title", {
                   i: numero(i + 1),
@@ -218,77 +244,88 @@ export function IlFrame({
                 })
               : t("shot.none")}
           </h2>
-          <span className="al-c-misure-frame__testo-4">{dove.join(" \u00B7 ")}</span>
+          <span className="al-testo al-testo--testo al-testo--tenue">{dove.join(" \u00B7 ")}</span>
         </div>
-        <div className="al-c-misure-frame__riga-29">
+        <div className="al-riga al-riga--estesa al-spazio-2">
           <button
             type="button"
-            className="al-bottone al-c-misure-frame__tondo-6"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
             aria-label={t("shot.prev")}
             onClick={vai(-1)}
             disabled={vista.length < 2}
           >
-            {"\u2039"}
+            <Icona nome="sinistra" />
           </button>
           <button
             type="button"
-            className="al-bottone al-c-misure-frame__tondo-6"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
             aria-label={t("shot.next")}
             onClick={vai(1)}
             disabled={vista.length < 2}
           >
-            {"\u203A"}
+            <Icona nome="destra" />
           </button>
         </div>
       </div>
       {f?.state === "pending" && (
-        <div className="al-c-misure-frame__riga-30">
-          <span className="al-c-misure-frame__tondo-7" aria-hidden="true" />
+        <div className="al-c-misure-frame__riga-30 al-interno al-testo al-testo--grande al-testo--tenue">
+          <span className="al-in-corso--punto" aria-hidden="true" />
           {t("measures.pending")}
         </div>
       )}
       {f?.state === "too_few_stars" && (
-        <div className="al-c-misure-frame__riga-31">
-          <span className="al-c-misure-frame__tondo-8" aria-hidden="true">
+        <div className="al-c-misure-frame__riga-31 al-interno al-testo al-testo--medio al-testo--forte">
+          <span className="al-segno al-segno--mancante" aria-hidden="true">
             ?
           </span>
           {t("shot.few")}
         </div>
       )}
       {n && (
-        <div className="al-c-misure-frame__riga-32">
+        <div className="al-riga al-spazio-3 al-testo al-testo--testo">
           <Pillola forma="segno" esito={n.esito} segno={n.segno} fondo="carta2" />
           {n.testo}
         </div>
       )}
       {f && MISURATO.has(f.state) && (
-        <div className="al-c-misure-frame__centro-1 al-c-misure-frame__centro-1--frame">
-          {riquadri(f, tipo, bortleDelSito(misure)).map((x) => (
-            <div key={x.k} className="al-c-misure-frame__colonna-8">
-              <span className="al-c-misure-frame__testo-2">{x.k}</span>
+        <div className="al-tessere">
+          {riquadri(f, tipo, bortleDelSito(misure), senzaBias).map((x) => (
+            <div key={x.k} className="al-tessera al-tessera--fissa">
+              <span className="al-tessera__nome">{x.k}</span>
               <span
-                className={`al-c-misure-frame__testo-13 ${x.grande ? "al-c-misure-frame__testo-13--grande" : ""}`}
+                className={
+                  x.grande
+                    ? "al-testo al-testo--grande al-testo--compatto al-testo--titolo-grande"
+                    : "al-testo al-testo--grande al-testo--compatto"
+                }
               >
                 {x.v}
               </span>
-              {x.sub && <span className="al-c-misure-frame__testo-14">{x.sub}</span>}
-              {x.tilt && (
-                <span className="al-c-misure-frame__riga-8">
+              {x.sub && <span className="al-tessera__sotto">{x.sub}</span>}
+              {x.pillola && (
+                <span className="al-tessera__pillola">
                   <Pillola
-                    esito={ESITO[x.tilt as Livello] ?? 0}
-                    testo={t(`measures.tilt.${x.tilt as "go"}`)}
+                    esito={x.pillola.esito}
+                    testo={x.pillola.testo}
                     dimensione="micro"
                     fondo="carta"
                   />
                 </span>
               )}
-              {x.cielo && <GiudizioDelCielo verdetto={x.cielo} />}
-              {x.tag && <span className="al-c-misure-frame__blocco-3">{x.tag}</span>}
+              {x.link && (
+                <Link
+                  className="al-c-misure-frame__riga-33 al-sottolinea al-testo al-testo--piccolo al-testo--forte"
+                  to={x.link.a}
+                >
+                  {x.link.testo}
+                </Link>
+              )}
+              {x.tag && <span className="al-tessera__etichetta">{x.tag}</span>}
             </div>
           ))}
         </div>
       )}
-    </section>
+    </Carta>
   )
 }
 
@@ -302,6 +339,7 @@ export function AConfronto({
   onOggetto,
   tipo,
   esiti,
+  formato,
 }: {
   misure: Misure
   scelta: Scelta
@@ -311,7 +349,9 @@ export function AConfronto({
   onOggetto: (o: string | null) => void
   tipo: Tipo
   esiti?: ReadonlyMap<string, EsitoDelGruppo> | undefined
+  formato: Formato
 }) {
+  const tel = formato === "telefono"
   const titolo = t(tipo === "oggetto" ? "compare.nights" : "compare.objects")
   const tutta = insieme(misure, null, scelta.filtro)
   const chiave = chiaveIn(misura, tutta)
@@ -320,21 +360,15 @@ export function AConfronto({
   const alto = scala?.high ?? 1
   const passband = new Map(misure.filters.map((f) => [f.name, f.passband]))
   return (
-    <section className="al-c-misure-frame__colonna-9" aria-label={titolo}>
-      <div className="al-c-misure-frame__riga-9">
-        <h2 className="al-c-misure-frame__blocco-4">{titolo}</h2>
+    <Carta etichetta={titolo} padding={tel ? 0 : "s-6 s-7"} gap="s-4" formato={formato}>
+      <div className="al-comune__riga-9">
+        <h2 className="al-testo al-testo--titolo al-testo--forte al-flessibile">{titolo}</h2>
         <select
           key={misura}
           defaultValue={misura}
           onChange={(e) => onMisura(e.target.value)}
           aria-label={t("compare.measure")}
-          className="al-tendina al-tendina--tondo"
-          style={{
-            flex: "none",
-            minHeight: 44,
-            boxSizing: "border-box",
-            fontFamily: "var(--carattere)",
-          }}
+          className="al-tendina al-tendina--tondo al-fisso"
         >
           {scelte.map((k) => (
             <option key={k} value={k}>
@@ -343,7 +377,7 @@ export function AConfronto({
           ))}
         </select>
       </div>
-      <div className="al-c-misure-frame__colonna-10">
+      <div className="al-colonna al-spazio-2 al-riducibile">
         {misure.groups.map((o) => {
           const set = insieme(misure, o.key, scelta.filtro)
           const s = statistica(set, chiave)
@@ -353,35 +387,33 @@ export function AConfronto({
           return (
             <a
               key={o.key}
-              className="al-c-misure-frame__centro-2"
+              className="al-tessera al-c-misure-frame__centro-2"
               href="#"
               onClick={gesto(() => onOggetto(acceso ? null : o.key))}
               aria-pressed={acceso ? "true" : "false"}
             >
               <span className="al-c-misure-frame__colonna-11">
-                <span className="al-c-misure-frame__testo-15">{nomeDelGruppo(o)}</span>
-                <span className="al-c-misure-frame__riga-34">
+                <span className="al-testo al-testo--testo al-testo--forte">{nomeDelGruppo(o)}</span>
+                <span className="al-riga al-a-capo al-spazio-2 al-testo al-testo--nota al-testo--tenue">
                   {filtriDi(misure, o.key).map((f) => (
-                    <span
-                      key={f.name}
-                      className="al-c-misure-frame__tondo-10"
-                      aria-hidden="true"
-                      style={pallinoDi(passband.get(f.name))}
-                    />
+                    <PallinoDelFiltro key={f.name} passband={passband.get(f.name)} />
                   ))}
                   {t("measures.of", { m: numero(s?.measured ?? 0), n: numero(set?.frames ?? 0) })}
                 </span>
               </span>
-              <span className="al-c-misure-frame__colonna-12">
+              <span className="al-colonna al-spazio-2 al-riducibile">
                 <Quartili
                   misura="piccola"
+                  scelto={acceso}
                   q1={ha ? posizione(s.q1 ?? 0, basso, alto) : "0%"}
                   qw={ha ? posizione((s.q3 ?? 0) - (s.q1 ?? 0) + basso, basso, alto) : "0%"}
                   m={ha ? posizione(s.median ?? 0, basso, alto) : "-10%"}
                 />
               </span>
-              <span className="al-c-misure-frame__colonna-13">
-                <span className="al-c-misure-frame__testo-16">{scritto(chiave, s?.median)}</span>
+              <span className="al-colonna al-colonna--a-destra al-spazio-2 al-riducibile">
+                <span className="al-testo al-testo--grande al-testo--di-fila">
+                  {scritto(chiave, s?.median)}
+                </span>
                 {es && (
                   <Pillola
                     esito={es.esito}
@@ -396,12 +428,12 @@ export function AConfronto({
           )
         })}
       </div>
-      <span className="al-c-misure-frame__riga-35">
+      <span className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--nota al-testo--tenue">
         <span>{scritto(chiave, scala?.low)}</span>
         <span>{t("compare.scale")}</span>
         <span>{scritto(chiave, scala?.high)}</span>
       </span>
-    </section>
+    </Carta>
   )
 }
 
@@ -414,41 +446,54 @@ export function PerFiltro({
   scelta,
   altra,
   onFiltro,
+  formato,
 }: {
   misure: Misure
   scelta: Scelta
   altra: string | null
   onFiltro: (f: string | null) => void
+  formato: Formato
 }) {
+  const tel = formato === "telefono"
   const colonne = [
     ...COLONNE.map((id) => ({ id, testa: nomeDi(id) })),
     ...(altra ? [{ id: altra, testa: nomeDi(altra) }] : []),
   ]
-  const griglia = `minmax(92px,1.1fr) ${colonne.map((c) => (c.id === "sqm" || c.id === "fwhm" ? "minmax(84px,1.3fr)" : "minmax(64px,1fr)")).join(" ")}`
+  const griglia = `minmax(var(--z-92),1.1fr) ${colonne.map((c) => (c.id === "sqm" || c.id === "fwhm" ? "minmax(var(--z-84),1.3fr)" : "minmax(var(--s-9),1fr)")).join(" ")}`
   return (
-    <section className="al-c-misure-frame__colonna-9" aria-label={t("perfilter.title")}>
-      <h2 className="al-c-misure-frame__testo-1">{t("perfilter.title")}</h2>
+    <Carta
+      etichetta={t("perfilter.title")}
+      padding={tel ? 0 : "s-6 s-7"}
+      gap="s-4"
+      formato={formato}
+    >
+      <h2 className="al-testo al-testo--titolo al-testo--forte">{t("perfilter.title")}</h2>
       <div className="al-c-misure-frame__blocco-9">
         <div
-          className="al-c-misure-frame__centro-3"
+          className="al-c-misure-frame__centro-3 al-c-misure-frame__blocco-14"
           role="table"
           aria-label={t("perfilter.table")}
-          style={{ gridTemplateColumns: griglia, minWidth: `${100 + colonne.length * 72}px` }}
+          style={
+            {
+              "--misure-frame-grid-template-columns": griglia,
+              "--misure-frame-min-width": `calc(var(--z-100) + ${colonne.length} * var(--z-72))`,
+            } as CSSProperties
+          }
         >
-          <div className="al-c-misure-frame__blocco-1" role="row">
+          <div className="al-riquadro__riga" role="row">
             <span
-              className="al-c-misure-frame__blocco-10"
+              className="al-c-misure-frame__blocco-10 al-testo al-testo--nota al-testo--tenue al-c-misure-frame__testo-1"
               role="columnheader"
-              style={{ textAlign: "left" }}
+              data-lato="inizio"
             >
               {t("perfilter.head.filter")}
             </span>
             {colonne.map((c) => (
               <span
                 key={c.id}
-                className="al-c-misure-frame__blocco-10"
+                className="al-c-misure-frame__blocco-10 al-testo al-testo--nota al-testo--tenue al-c-misure-frame__testo-1"
                 role="columnheader"
-                style={{ textAlign: "right" }}
+                data-lato="fine"
               >
                 {c.testa}
               </span>
@@ -460,37 +505,24 @@ export function PerFiltro({
             return (
               <a
                 key={f.name}
-                className="al-c-misure-frame__blocco-1"
+                className="al-riquadro__riga"
                 href="#"
                 role="row"
                 onClick={gesto(() => onFiltro(acceso ? null : f.name))}
                 aria-pressed={acceso ? "true" : "false"}
               >
-                <span
-                  className="al-c-misure-frame__colonna-14"
-                  role="cell"
-                  style={{ alignItems: "flex-start" }}
-                >
-                  <span
-                    className="al-c-misure-frame__colonna-15"
-                    style={{ alignItems: "flex-start", textAlign: "left" }}
-                  >
-                    <span className="al-c-misure-frame__riga-36" style={{ fontWeight: 600 }}>
-                      <span
-                        className="al-c-misure-frame__tondo-1"
-                        aria-hidden="true"
-                        style={pallinoDi(f.passband)}
-                      />
-                      {nomeDelFiltro(f.name)}
-                    </span>
-                    <span className="al-c-misure-frame__testo-17">
-                      {t("perfilter.frames", {
-                        m: numero(statistica(set, "hfd_px")?.measured ?? 0),
-                        n: numero(set?.frames ?? 0),
-                      })}
-                    </span>
+                <Casella lato="inizio">
+                  <span className="al-c-misure-frame__riga-36" data-peso="forte">
+                    <PallinoDelFiltro passband={f.passband} />
+                    {nomeDelFiltro(f.name)}
                   </span>
-                </span>
+                  <span className="al-testo al-testo--nota al-testo--tenue">
+                    {t("perfilter.frames", {
+                      m: numero(statistica(set, "hfd_px")?.measured ?? 0),
+                      n: numero(set?.frames ?? 0),
+                    })}
+                  </span>
+                </Casella>
                 {colonne.map((c) => (
                   <Cella key={c.id} id={c.id} set={set} />
                 ))}
@@ -499,8 +531,22 @@ export function PerFiltro({
           })}
         </div>
       </div>
-      <span className="al-c-misure-frame__testo-18">{t("perfilter.how")}</span>
-    </section>
+    </Carta>
+  )
+}
+
+// one cell of the table: its column's side, the board's two nested boxes
+function Casella({ lato, children }: { lato: "inizio" | "fine"; children: ReactNode }) {
+  return (
+    <span
+      className="al-c-misure-frame__colonna-14 al-testo al-testo--testo al-c-misure-frame__blocco-15"
+      role="cell"
+      data-lato={lato}
+    >
+      <span className="al-c-misure-frame__colonna-15 al-c-misure-frame__blocco-16" data-lato={lato}>
+        {children}
+      </span>
+    </span>
   )
 }
 
@@ -513,39 +559,32 @@ function Cella({ id, set }: { id: string; set: ReturnType<typeof insieme> }) {
   const rumore = statistica(set, "noise_adu")?.median
   if (id === "background" && s?.median != null && rumore != null)
     sotto = t("perfilter.noise", { n: numero(Math.round(rumore)) })
-  const tilt = id === "tilt" ? s?.verdict : null
-  const cielo = id === "sqm" && s?.sky_verdict ? CIELO[s.sky_verdict] : undefined
+  const pillola =
+    id === "tilt"
+      ? giudizio("tilt", s?.verdict)
+      : id === "sqm"
+        ? giudizio("sqm", s?.sky_verdict)
+        : undefined
   return (
-    <span className="al-c-misure-frame__colonna-14" role="cell" style={{ alignItems: "flex-end" }}>
-      <span
-        className="al-c-misure-frame__colonna-15"
-        style={{ alignItems: "flex-end", textAlign: "right" }}
-      >
-        <span className="al-c-misure-frame__riga-36" style={{ fontWeight: 400 }}>
-          {id === PILASTRO ? latoDelPilastro(set).v : scritto(chiave, s?.median)}
-        </span>
-        {tilt && (
-          <Pillola
-            esito={ESITO[tilt as Livello] ?? 0}
-            testo={t(`measures.tilt.${tilt as "go"}`)}
-            acapo
-            allinea="flex-end"
-            dimensione="micro"
-            fondo="carta"
-          />
-        )}
-        {cielo && (
-          <Pillola
-            esito={cielo.esito}
-            testo={t(cielo.chiave)}
-            acapo
-            allinea="flex-end"
-            dimensione="micro"
-            fondo="carta"
-          />
-        )}
-        {sotto && <span className="al-c-misure-frame__testo-17">{sotto}</span>}
+    <Casella lato="fine">
+      <span className="al-c-misure-frame__riga-36" data-peso="normale">
+        {id === PILASTRO
+          ? latoDelPilastro(set).v
+          : id === "curvature"
+            ? curvatura(set, "median")
+            : scritto(chiave, s?.median)}
       </span>
-    </span>
+      {pillola && (
+        <Pillola
+          esito={pillola.esito}
+          testo={pillola.testo}
+          acapo
+          allinea="flex-end"
+          dimensione="micro"
+          fondo="carta"
+        />
+      )}
+      {sotto && <span className="al-testo al-testo--nota al-testo--tenue">{sotto}</span>}
+    </Casella>
   )
 }

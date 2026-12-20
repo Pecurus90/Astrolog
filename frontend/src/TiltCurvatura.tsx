@@ -1,22 +1,27 @@
 /**
- * *Tilt e curvatura di campo* (tavola v76, `componenti/MisureFrame.dc.html` 106-120, 334-342): il
+ * *Tilt e curvatura di campo* (tavola v139, `componenti/MisureFrame.dc.html` 98-115): il
  * sensore con le HFD mediane dei quattro angoli e del centro, grande per la scelta e piccolo per
  * filtro. Mediane, tilt, curvatura e giudizio dall'API; qui il disegno.
  */
-import { ESITO, type Livello } from "./componenti/esito"
+import type { CSSProperties } from "react"
+
+import { Carta } from "./componenti/Carta"
+import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { Pillola } from "./componenti/Pillola"
+import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { numero, t } from "./i18n"
 import {
   type Insieme,
   type Misure,
   type Scelta,
+  curvatura,
   filtriDi,
+  giudizio,
   insieme,
   nomeDi,
   scritto,
   statistica,
-  pallinoDi,
 } from "./MisureDati"
 
 // Angoli ai pixel (1,1) (W,1) (W,H) (1,H), come li scrive la pipeline; il sensore si disegna
@@ -75,27 +80,19 @@ function sensore(set: Insieme | undefined, W: number, H: number, grande: boolean
   const punti = ANGOLI.map((a, j) => punto(a.x, a.y, v[j] ?? 0, a.sopra, v[j] === max))
   punti.push(punto(150, 96, centro, true, false))
   const tilt = statistica(set, "hfd_tilt_pct")
-  const curvatura = valoreCurvatura(set)
+  const curva = curvatura(set, "median")
   return {
     punti,
     tilt: scritto("hfd_tilt_pct", tilt?.median),
-    curvatura,
+    curvatura: curva,
     giudizio: tilt?.verdict ?? null,
     label: t("sensor.label", {
       a: v.map((x) => scritto("hfd_px", x)).join(" / "),
       c: scritto("hfd_px", centro),
       t: scritto("hfd_tilt_pct", tilt?.median),
-      k: curvatura,
+      k: curva,
     }),
   }
-}
-
-// field curvature as the signed median off-axis value in pixels, with arcseconds when known
-function valoreCurvatura(set: Insieme | undefined): string {
-  const px = statistica(set, "off_axis_px")?.median
-  const arc = statistica(set, "off_axis_arcsec")?.median
-  const base = scritto("off_axis_px", px)
-  return arc == null ? base : `${base} \u00B7 ${scritto("off_axis_arcsec", arc)}`
 }
 
 // sensor outline with HFD circles at centre and corners, labelled when drawn large
@@ -105,8 +102,8 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
       key={i}
       className={
         c.max
-          ? "al-c-misure-frame__cerchio al-c-misure-frame__cerchio--max"
-          : "al-c-misure-frame__cerchio"
+          ? "al-c-misure-frame__cerchio al-tratto--testo al-c-misure-frame__cerchio--max al-tratto--accento"
+          : "al-c-misure-frame__cerchio al-tratto--testo"
       }
       cx={c.x.toFixed(1)}
       cy={c.y.toFixed(1)}
@@ -117,13 +114,13 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
   if (!grande)
     return (
       <svg
-        className="al-c-misure-frame__grafico-3"
+        className="al-comune__grafico-3"
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         aria-hidden="true"
       >
         <rect
-          className="al-c-misure-frame__tratto-7"
+          className="al-comune__tratto-5"
           x="6"
           y="5"
           width="138"
@@ -137,14 +134,14 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
   return (
     <div className="al-c-misure-frame__blocco-11">
       <svg
-        className="al-c-misure-frame__grafico-3"
+        className="al-comune__grafico-3"
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         role="img"
         aria-label={s.label}
       >
         <rect
-          className="al-c-misure-frame__tratto-7"
+          className="al-comune__tratto-5"
           x="20"
           y="10"
           width="260"
@@ -159,11 +156,11 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
           key={i}
           className={
             c.max
-              ? "al-c-misure-frame__strato-4 al-c-misure-frame__strato-4--max"
-              : "al-c-misure-frame__strato-4"
+              ? "al-c-misure-frame__strato-4 al-peso-500 al-c-misure-frame__strato-4--max al-testo al-testo--forte al-c-misure-frame__blocco-17"
+              : "al-c-misure-frame__strato-4 al-peso-500 al-c-misure-frame__blocco-17"
           }
           aria-hidden="true"
-          style={{ left: c.lx, top: c.ly }}
+          style={{ "--misure-frame-left": c.lx, "--misure-frame-top": c.ly } as CSSProperties}
         >
           {c.l}
         </span>
@@ -172,21 +169,26 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
   )
 }
 
-// pill with the tilt verdict, or nothing
+// the tilt verdict's pill on its own line, or the empty line
 function Giudizio({ g }: { g: string | null }) {
-  if (!g) return null
+  const p = giudizio("tilt", g)
   return (
-    <Pillola
-      esito={ESITO[g as Livello] ?? 0}
-      testo={t(`measures.tilt.${g as "go"}`)}
-      dimensione="micro"
-      fondo="carta"
-    />
+    <span className="al-riga al-riga--estesa">
+      {p && <Pillola esito={p.esito} testo={p.testo} dimensione="micro" fondo="carta" />}
+    </span>
   )
 }
 
-// "Tilt and field curvature" section: sensor drawing for the chosen set, small ones per filter
-export function TiltCurvatura({ misure, scelta }: { misure: Misure; scelta: Scelta }) {
+/** Tilt e curvatura di campo: il sensore della scelta, grande, e uno piccolo per filtro. */
+export function TiltCurvatura({
+  misure,
+  scelta,
+  formato,
+}: {
+  misure: Misure
+  scelta: Scelta
+  formato: Formato
+}) {
   const set = insieme(misure, scelta.gruppo, scelta.filtro)
   const grande = sensore(set, 300, 200, true)
   const misurati = statistica(set, "hfd_px")?.measured ?? 0
@@ -194,60 +196,61 @@ export function TiltCurvatura({ misure, scelta }: { misure: Misure; scelta: Scel
     .map((f) => ({ f, s: sensore(insieme(misure, scelta.gruppo, f.name), 150, 100, false) }))
     .filter((x) => x.s !== null)
   return (
-    <section className="al-c-misure-frame__colonna-4" aria-label={t("sensor.title")}>
-      <h2 className="al-c-misure-frame__testo-1">{t("sensor.title")}</h2>
+    <Carta
+      etichetta={t("sensor.title")}
+      padding={formato === "telefono" ? 0 : "s-6 s-7"}
+      gap="s-4"
+      formato={formato}
+    >
+      <h2 className="al-testo al-testo--titolo al-testo--forte">{t("sensor.title")}</h2>
       <div className="al-c-misure-frame__centro-4">
         {grande ? (
-          <div className="al-c-misure-frame__colonna-16">
-            <span className="al-c-misure-frame__testo-9">
+          <div className="al-tessera al-tessera--fissa al-c-misure-frame__colonna-16">
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
               {`${scelta.filtro ? nomeDelFiltro(scelta.filtro) : t("sensor.all")} \u00B7 ${t("measures.of", { m: numero(misurati), n: numero(set?.frames ?? 0) })}`}
             </span>
             <Disegno s={grande} W={300} H={200} grande />
-            <div className="al-c-misure-frame__griglia-1">
-              <div className="al-c-misure-frame__colonna-17">
-                <span className="al-c-misure-frame__testo-9">{nomeDi("tilt")}</span>
-                <span className="al-c-misure-frame__testo-19">{grande.tilt}</span>
-                <span className="al-c-misure-frame__riga-37">
-                  <Giudizio g={grande.giudizio} />
-                </span>
+            <div className="al-comune__griglia-1">
+              <div className="al-colonna al-spazio-1">
+                <span className="al-testo al-testo--piccolo al-testo--tenue">{nomeDi("tilt")}</span>
+                <span className="al-testo al-testo--titolo-grande">{grande.tilt}</span>
+                <Giudizio g={grande.giudizio} />
               </div>
-              <div className="al-c-misure-frame__colonna-17">
-                <span className="al-c-misure-frame__testo-9">{nomeDi("curvature")}</span>
-                <span className="al-c-misure-frame__testo-19">{grande.curvatura}</span>
+              <div className="al-colonna al-spazio-1">
+                <span className="al-testo al-testo--piccolo al-testo--tenue">
+                  {nomeDi("curvature")}
+                </span>
+                <span className="al-testo al-testo--titolo-grande">{grande.curvatura}</span>
               </div>
             </div>
           </div>
         ) : (
-          <span className="al-c-misure-frame__testo-9">{t("measures.none")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("measures.none")}</span>
         )}
-        <div className="al-c-misure-frame__colonna-18">
-          <span className="al-c-misure-frame__testo-9">{t("perfilter.title")}</span>
-          <div className="al-c-misure-frame__centro-1 al-c-misure-frame__centro-1--filtri">
+        <div className="al-comune__colonna-10">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("perfilter.title")}</span>
+          <div className="al-comune__centro-2 al-c-misure-frame__centro-1--filtri">
             {piccoli.map(({ f, s }) =>
               s ? (
-                <div key={f.name} className="al-c-misure-frame__colonna-19">
-                  <span className="al-c-misure-frame__riga-38">
-                    <span
-                      className="al-c-misure-frame__tondo-1"
-                      aria-hidden="true"
-                      style={pallinoDi(f.passband)}
-                    />
+                <div
+                  key={f.name}
+                  className="al-tessera al-tessera--fissa al-c-misure-frame__colonna-19"
+                >
+                  <span className="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--forte">
+                    <PallinoDelFiltro passband={f.passband} />
                     {nomeDelFiltro(f.name)}
                   </span>
                   <Disegno s={s} W={150} H={100} grande={false} />
-                  <span className="al-c-misure-frame__testo-20">
+                  <span className="al-testo al-testo--piccolo">
                     {`${nomeDi("tilt")} ${s.tilt} \u00B7 ${nomeDi("curvature")} ${s.curvatura}`}
                   </span>
-                  <span className="al-c-misure-frame__riga-37">
-                    <Giudizio g={s.giudizio} />
-                  </span>
+                  <Giudizio g={s.giudizio} />
                 </div>
               ) : null,
             )}
           </div>
-          <span className="al-c-misure-frame__testo-7">{t("sensor.how")}</span>
         </div>
       </div>
-    </section>
+    </Carta>
   )
 }

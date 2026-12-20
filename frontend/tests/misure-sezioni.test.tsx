@@ -4,6 +4,7 @@
  * tessere e le sue note, *A confronto* sulla scala comune, la tabella *Per filtro*.
  */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { t } from "../src/i18n"
@@ -76,11 +77,18 @@ function ilFrame(
   tipo: "notte" | "oggetto" = "notte",
 ) {
   const onSel = vi.fn()
-  render(<IlFrame misure={conSerie(series)} scelta={TUTTI} sel={sel} onSel={onSel} tipo={tipo} />)
-  const sezione = screen.getByRole("region", { name: t("shot.section") })
-  const tessere = [...sezione.querySelectorAll(".al-c-misure-frame__colonna-8")].map(
-    (x) => x.textContent,
+  render(
+    <IlFrame
+      misure={conSerie(series)}
+      scelta={TUTTI}
+      sel={sel}
+      onSel={onSel}
+      tipo={tipo}
+      formato="desktop"
+    />,
   )
+  const sezione = screen.getByRole("region", { name: t("shot.section") })
+  const tessere = [...sezione.querySelectorAll(".al-tessera")].map((x) => x.textContent)
   return { onSel, sezione, tessere }
 }
 
@@ -107,8 +115,8 @@ describe("il frame", () => {
       `SQMSQM 21,3${t("measures.sqm.unit")}`,
     ])
     // scala e sito ci sono: nessuna nota
-    expect(sezione.querySelector(".al-c-misure-frame__riga-32")).toBeNull()
-    const grande = sezione.querySelector(".al-c-misure-frame__testo-13--grande")
+    expect(sezione.querySelector(".al-segno")).toBeNull()
+    const grande = sezione.querySelector(".al-testo--titolo-grande")
     expect(grande?.textContent).toBe("2,4″ · 1,3 px")
   })
 
@@ -117,9 +125,18 @@ describe("il frame", () => {
     const notte = (site_bortle: number | null) =>
       ({ ...conSerie([giudicato]), site_bortle }) as unknown as Misure
     const monta = (m: Misure) => {
-      render(<IlFrame misure={m} scelta={TUTTI} sel={null} onSel={vi.fn()} tipo="notte" />)
+      render(
+        <IlFrame
+          misure={m}
+          scelta={TUTTI}
+          sel={null}
+          onSel={vi.fn()}
+          tipo="notte"
+          formato="desktop"
+        />,
+      )
       const s = screen.getByRole("region", { name: t("shot.section") })
-      return [...s.querySelectorAll(".al-c-misure-frame__colonna-8")].at(-1)?.textContent
+      return [...s.querySelectorAll(".al-tessera")].at(-1)?.textContent
     }
     // la pillola d'avviso porta il suo segno davanti al testo
     expect(monta(notte(4))).toBe(
@@ -129,6 +146,29 @@ describe("il frame", () => {
     expect(monta(notte(null))).toBe(
       `SQMSQM 21,3${t("measures.sqm.unit.noSite")}! ${t("measures.sky.brighter")}`,
     )
+  })
+
+  it("camera a colori senza bias: lo SQM dice perche' e porta in Attrezzatura (tavola 345)", () => {
+    const m = {
+      ...conSerie([frame(1, "measured", { fwhm_px: 1.24 })]),
+      sets: [set("a", "Ha", [stat("sqm", { silent: "needs_camera_bias" })])],
+    } as unknown as Misure
+    render(
+      <MemoryRouter>
+        <IlFrame
+          misure={m}
+          scelta={TUTTI}
+          sel={null}
+          onSel={vi.fn()}
+          tipo="notte"
+          formato="desktop"
+        />
+      </MemoryRouter>,
+    )
+    const s = screen.getByRole("region", { name: t("shot.section") })
+    const sqm = [...s.querySelectorAll(".al-tessera")].at(-1) as HTMLElement
+    expect(sqm.textContent).toBe(`SQM—${t("chart.sqm.needsBias")}${t("shot.bias.gear")}`)
+    expect(within(sqm).getByRole("link").getAttribute("href")).toBe("/attrezzatura")
   })
 
   it("il gradiente dice verso dove il cielo e' piu' chiaro (tavola 357)", () => {
@@ -212,7 +252,9 @@ describe("il frame", () => {
     expect(within(vuoto.sezione).getByRole("heading").textContent).toBe(t("shot.none"))
     cleanup()
     const ignoto = ilFrame([frame(1, "measured", {}, { group: "zz", start: null } as never)])
-    expect(ignoto.sezione.querySelector(".al-c-misure-frame__testo-4")?.textContent).toBe("zz")
+    expect(
+      ignoto.sezione.querySelector(".al-c-misure-frame__colonna-7 .al-testo--tenue")?.textContent,
+    ).toBe("zz")
   })
 })
 
@@ -279,10 +321,17 @@ function confronto(
       onOggetto={onOggetto}
       tipo={tipo}
       esiti={esiti}
+      formato="desktop"
     />,
   )
   return { onMisura, onOggetto }
 }
+
+// left and width of a quartile mark, as the sheet reads them
+const posto = (x: HTMLElement | null | undefined) => [
+  x?.style.getPropertyValue("--quartili-left"),
+  x?.style.getPropertyValue("--quartili-width") || undefined,
+]
 
 describe("a confronto", () => {
   it("una riga per gruppo sulla scala comune: nome, frame misurati, quartili e mediana", () => {
@@ -292,17 +341,18 @@ describe("a confronto", () => {
     expect(a?.textContent).toBe(`M 51${t("measures.of", { m: "3", n: "4" })}2,5″`)
     expect(b?.textContent).toBe(`b${t("measures.of", { m: "1", n: "2" })}3,0″`)
     const banda = a?.querySelector<HTMLElement>(".al-quartili__banda")
-    expect([banda?.style.left, banda?.style.width]).toEqual(["10%", "30%"])
-    expect(a?.querySelector<HTMLElement>(".al-quartili__mediana")?.style.left).toBe("25%")
+    expect(posto(banda)).toEqual(["10.0%", "30.0%"])
+    expect(posto(a?.querySelector<HTMLElement>(".al-quartili__mediana"))[0]).toBe("25.0%")
     // senza primo quartile la riga non disegna la banda
     const senza = b?.querySelector<HTMLElement>(".al-quartili__banda")
-    expect([senza?.style.left, senza?.style.width]).toEqual(["0%", "0%"])
-    expect(b?.querySelector<HTMLElement>(".al-quartili__mediana")?.style.left).toBe("-10%")
-    const tinte = [...(b?.querySelectorAll<HTMLElement>(".al-c-misure-frame__tondo-10") ?? [])]
-    expect(tinte.map((x) => x.style.background)).toEqual(["var(--filtro-ha)", "var(--filtro-oiii)"])
-    expect(sezione.querySelector(".al-c-misure-frame__riga-35")?.textContent).toBe(
-      `2,0″${t("compare.scale")}4,0″`,
-    )
+    expect(posto(senza)).toEqual(["0%", "0%"])
+    expect(posto(b?.querySelector<HTMLElement>(".al-quartili__mediana"))[0]).toBe("-10%")
+    const tinte = [...(b?.querySelectorAll<HTMLElement>(".al-legenda__pallino") ?? [])]
+    expect(tinte.map((x) => x.style.getPropertyValue("--legenda-colore"))).toEqual([
+      "var(--filtro-ha)",
+      "var(--filtro-oiii)",
+    ])
+    expect(sezione.querySelector(".al-tra")?.textContent).toBe(`2,0″${t("compare.scale")}4,0″`)
   })
 
   it("toccata una riga la sceglie, ritoccata la toglie; la misura cambia dal menu", () => {
@@ -343,10 +393,10 @@ describe("a confronto", () => {
     const [a] = screen.getAllByRole("link")
     expect(a?.textContent).toContain("1,5 px")
     const banda = a?.querySelector<HTMLElement>(".al-quartili__banda")
-    expect([banda?.style.left, banda?.style.width]).toEqual(["100%", "100%"])
-    expect(
-      screen.getByRole("region").querySelector(".al-c-misure-frame__riga-35")?.textContent,
-    ).toBe(`—${t("compare.scale")}—`)
+    expect(posto(banda)).toEqual(["100.0%", "100.0%"])
+    expect(screen.getByRole("region").querySelector(".al-tra")?.textContent).toBe(
+      `—${t("compare.scale")}—`,
+    )
   })
 
   it("col filtro scelto, la scala e le righe di quel filtro", () => {
@@ -378,6 +428,8 @@ describe("per filtro", () => {
         stat("background_adu", { median: 900 }),
         stat("noise_adu", { median: 12.4 }),
         stat("hfd_tilt_pct", { median: 14, verdict: "nogo" }),
+        stat("off_axis_px", { median: 0.27 }),
+        stat("off_axis_arcsec", { median: 0.52 }),
         stat("sqm", { median: 21.3, sky_verdict: "as_site" }),
         stat("kept", { median: 120 }),
       ]),
@@ -393,7 +445,15 @@ describe("per filtro", () => {
 
   function tabella(scelta: Scelta = TUTTI, altra: string | null = null) {
     const onFiltro = vi.fn()
-    render(<PerFiltro misure={TABELLA} scelta={scelta} altra={altra} onFiltro={onFiltro} />)
+    render(
+      <PerFiltro
+        misure={TABELLA}
+        scelta={scelta}
+        altra={altra}
+        onFiltro={onFiltro}
+        formato="desktop"
+      />,
+    )
     const t0 = screen.getByRole("table", { name: t("perfilter.table") })
     const righe = within(t0).getAllByRole("row")
     return { onFiltro, t0, righe }
@@ -417,12 +477,13 @@ describe("per filtro", () => {
       "SQM",
       "HFD Stars",
     ])
-    expect(t0.style.minWidth).toBe("748px")
-    expect(t0.style.gridTemplateColumns).toBe(
-      "minmax(92px, 1.1fr) minmax(84px, 1.3fr) minmax(64px, 1fr) minmax(64px, 1fr) minmax(64px, 1fr) minmax(64px, 1fr) minmax(64px, 1fr) minmax(64px, 1fr) minmax(84px, 1.3fr) minmax(64px, 1fr)",
+    const lato = (x: HTMLElement, p: string) => x.style.getPropertyValue(`--misure-frame-${p}`)
+    expect(lato(t0, "min-width")).toBe("calc(var(--z-100) + 9 * var(--z-72))")
+    expect(lato(t0, "grid-template-columns")).toBe(
+      "minmax(var(--z-92),1.1fr) minmax(var(--z-84),1.3fr) minmax(var(--s-9),1fr) minmax(var(--s-9),1fr) minmax(var(--s-9),1fr) minmax(var(--s-9),1fr) minmax(var(--s-9),1fr) minmax(var(--s-9),1fr) minmax(var(--z-84),1.3fr) minmax(var(--s-9),1fr)",
     )
     cleanup()
-    expect(tabella().t0.style.minWidth).toBe("676px")
+    expect(lato(tabella().t0, "min-width")).toBe("calc(var(--z-100) + 8 * var(--z-72))")
   })
 
   it("una riga per filtro: frame misurati, mediane, campionamento, rumore e tilt", () => {
@@ -437,6 +498,8 @@ describe("per filtro", () => {
     expect(celle[5]).toBe(`900 ADU${t("perfilter.noise", { n: "12" })}`)
     expect(celle[6]).toContain("14%")
     expect(celle[6]).toContain(t("measures.tilt.nogo"))
+    // la curvatura in px e in ″, come la tavola (MisureFrame 159)
+    expect(celle[7]).toBe("+0,27 px · +0,5″")
     expect(celle[8]).toBe(`SQM 21,3✓ ${t("measures.sky.asSite")}`)
     expect(celle[9]).toBe("120")
     const oiii = within(righe[2] as HTMLElement)

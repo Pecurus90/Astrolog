@@ -5,6 +5,8 @@
  */
 import type { components } from "./api/schema"
 import { puntoDellaLinea } from "./componenti/disegno"
+import { ESITO, type Livello } from "./componenti/esito"
+import type { PillolaMeteo } from "./componenti/CardMeteo"
 import type { Esito } from "./componenti/Pillola"
 import type { TintaDelFiltro } from "./componenti/PillolaScelta"
 import { varianteDi } from "./FiltriUsati"
@@ -261,6 +263,20 @@ export function quartili(chiave: string, s: Statistica | undefined): string {
   return `${scritto(chiave, s.q1)} \u2013 ${scritto(chiave, s.q3)}`
 }
 
+/** La curvatura in px e in \u2033, solo px senza scala (tavola MisureFrame 159, `cvF`). */
+export function curvatura(set: Insieme | undefined, p: "median" | "q1" | "q3"): string {
+  const px = scritto("off_axis_px", statistica(set, "off_axis_px")?.[p])
+  const arc = statistica(set, "off_axis_arcsec")?.[p]
+  return arc == null ? px : `${px} \u00b7 ${scritto("off_axis_arcsec", arc)}`
+}
+
+/** I quartili della curvatura, in px e in \u2033 come la mediana. */
+export function quartiliDellaCurvatura(set: Insieme | undefined): string {
+  const s = statistica(set, "off_axis_px")
+  if (!s || s.q1 === null || s.q3 === null) return ""
+  return `${curvatura(set, "q1")} \u2013 ${curvatura(set, "q3")}`
+}
+
 /** La riga sotto una tessera, dai 24 punti della notte: un disegno, non un conto (tavola, `spark`). */
 export function linea(trend: number[] | null | undefined): string {
   if (!trend || trend.length < 2) return ""
@@ -279,9 +295,23 @@ export function posizione(v: number, basso: number, alto: number): string {
 }
 
 /** Lo SQM sul Bortle del sito, dall'API (tavola `MS.cielo`: buono o avviso). */
-export const CIELO: Record<string, { esito: 0 | 1; chiave: Chiave }> = {
+const CIELO: Record<string, { esito: 0 | 1; chiave: Chiave }> = {
   as_site: { esito: 0, chiave: "measures.sky.asSite" },
   brighter: { esito: 1, chiave: "measures.sky.brighter" },
+}
+
+/** A verdict as a tile's pill: tilt (go, marginal, nogo) or the sky on the site's Bortle; none
+ *  without a verdict. */
+export function giudizio(
+  misura: "tilt" | "sqm",
+  verdetto: string | null | undefined,
+): PillolaMeteo | undefined {
+  if (!verdetto) return undefined
+  if (misura === "sqm") {
+    const g = CIELO[verdetto]
+    return g ? { esito: g.esito, testo: t(g.chiave) } : undefined
+  }
+  return { esito: ESITO[verdetto as Livello] ?? 0, testo: t(`measures.tilt.${verdetto as "go"}`) }
 }
 
 /** La classe del sito della notte; `undefined` nella finestra dell'oggetto, che non ne ha una. */
