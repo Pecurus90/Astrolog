@@ -9062,7 +9062,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `[data-formato="telefono"] .al-plan__strato-45` regola: The phone's Mosaico (v84 449) sits above the ruler and the bottom sheet, full width.
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
 - `[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce` regola: Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and «Le mie riprese» is cut; a narrower inner margin keeps all three in view.
-- `[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide; WCAG 2.5.5 target 44 x 44.
+- `[data-formato="telefono"] .al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138), outside the old copy's scope so the new sheet's choices get it too: the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44.
 - `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
 - `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
 - `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.

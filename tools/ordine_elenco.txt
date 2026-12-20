@@ -294,9 +294,7 @@ fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "25px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "currentColor" of "color" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/app.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/astrolog.css	declaration-no-important Disallowed !important (declaration-no-important)
 fogli-severi	frontend/src/stili/astrolog.css	declaration-no-important Disallowed !important (declaration-no-important)
 fogli-severi	frontend/src/stili/astrolog.css	declaration-no-important Disallowed !important (declaration-no-important)
@@ -6614,7 +6612,6 @@ limiti	frontend/src/vociDellaScheda.ts	complexity Function 'vociDellaScheda' has
 metodo	.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js	1000 righe
 metodo	CLAUDE.md | tools/commenti.py	2 righe
 regole	frontend/src/stili/app.css	:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
-regole	frontend/src/stili/app.css	[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce = frontend/src/stili/vecchio/consegna.css .al-c-telaio__riga-13
 stile	frontend/src/AnnoTelefono.tsx	VUOTO_TELEFONO
 stile	frontend/src/AnnoTelefono.tsx	pallinoDellaRiga(r)
 stile	frontend/src/AnnoTelefono.tsx	{ ...VIA, background: anello(anno.filters, FILO) }

@@ -91,6 +91,13 @@ body {
   justify-content: center;
 }
 
+/* Thin tabs on the phone (Issue #138), outside the old copy's scope so the new sheet's choices
+   get it too: the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44. */
+[data-formato="telefono"] .al-scelta--sottili .al-scelta__voce {
+  min-width: var(--z-44);
+  justify-content: center;
+}
+
 /* Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and
    «Le mie riprese» is cut; a narrower inner margin keeps all three in view. */
 [data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce {
@@ -335,13 +342,6 @@ body {
    (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
 [data-formato="telefono"] [data-pagina="planner"] > section {
   scroll-margin-top: 76px;
-}
-
-/* Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide;
-   WCAG 2.5.5 target 44 x 44. */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce {
-  min-width: 44px;
-  justify-content: center;
 }
 
 /* Five boards' heads grey a field's example text to the text colour at half; only pages whose

@@ -12,7 +12,7 @@ import cattura
 ROOT = Path(__file__).resolve().parent.parent
 STILI = ROOT / "frontend" / "src" / "stili"
 NUOVO, VECCHIO, APP = STILI / "consegna" / "astrolog.css", STILI / "astrolog.css", STILI / "app.css"
-V58 = STILI / "vecchio" / "consegna.css"  # the board sheet of these rows, scoped (44.3.2.5)
+V58 = STILI / "vecchio" / "consegna.css"  # the old copy, scoped (44.3.2.5); Planner is out of it
 CARATTERI = STILI / "consegna" / "caratteri.css"  # imported by the delivery, no more by V58
 
 # La riga dell'elenco dell'Archivio (min-height 56, padding 10 12), un testo da 12 px e il bottone
@@ -34,41 +34,50 @@ MISURA = (
 needs_chrome = pytest.mark.skipif(cattura.find_chrome() is None, reason="Chrome is not installed")
 
 
-# Planner, carta Pose (Issue #133): la colonna di destra alta 900 col suo avviso lungo; sopra e
-# sotto carte fisse, una riga di filtro col suo gain/offset/binning (53 px) sotto i comandi.
+# Planner, carta Pose (Issue #133) come la rende l'app sul foglio nuovo (v139 Planner 199-212):
+# l'aside alto 400; sopra e sotto carte fisse, la riga a griglia di un filtro col suo
+# gain/offset/binning (53 px) sotto i comandi.
 APP_CORPO = f'<body class="as-app">{CORPO}</body>'
-POSE = """<div data-modo="scuro" style="font-family: var(--carattere)">
-<div class="app-cornice app-pagina" data-formato="desktop">
-<div style="display: flex; flex-direction: column; height: 400px; overflow: auto">
+POSE = """<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra">
+<div class="foglio-nuovo al-riquadro__riga" style="font-family: var(--carattere)">
+<div style="position: relative; height: 400px; width: 436px">
+<aside class="al-plan__strato-46">
 <div style="flex: none; height: 300px"></div>
-<section class="al-plan__crea" id="crea">
+<section class="al-pannello al-pannello--in-colonna" id="crea">
 <span class="al-plan__riga-43" style="height: 30px"></span>
-<div class="al-plan__griglia-7" id="riga">
-<span class="al-plan__riga-44" style="height: 32px"></span>
+<div class="al-plan__griglia-7 al-separato" id="riga">
+<span class="al-riga al-spazio-3 al-riducibile" style="height: 32px"></span>
 <span style="height: 36px; width: 60px"></span><span style="height: 36px; width: 60px"></span>
 <span class="al-plan__riga-47" style="height: 53px"></span></div>
-<div class="al-plan__griglia-7"><span class="al-plan__riga-44" style="height: 32px"></span></div>
+<div class="al-plan__griglia-7 al-separato">
+<span class="al-riga al-spazio-3 al-riducibile" style="height: 32px"></span></div>
 </section>
 <div style="flex: none; height: 120px"></div>
-</div></div></div>"""
+</aside></div></div></div>"""
 POSE_MISURA = (
     "[riga.getBoundingClientRect().height, riga.scrollHeight, crea.getBoundingClientRect().height]"
 )
 
 
-# Planner al telefono (Issue #138): la Luna dei Criteri in 298 px, come a 390x844; la linguetta
-# sottile piu' corta (Eventi, 15 px) sotto i 44 di bersaglio.
-TELEFONO = """<div data-modo="scuro" style="font-family: var(--carattere)">
-<div class="app-cornice app-pagina" data-formato="telefono">
-<div class="al-plan__colonna-55" style="width: 298px">
-<span class="al-c-pillola-scelta__blocco-1">
-<span role="radiogroup" class="al-scelta al-scelta--segmentato al-scelta--piccola" id="luna">
-<button class="al-scelta__voce">Banda larga</button><button class="al-scelta__voce">OIII</button>
-<button class="al-scelta__voce">Banda stretta</button>
-<button class="al-scelta__voce">Non conta</button>
-</span></span></div>
-<div class="al-scelta al-scelta--sottili"><button class="al-scelta__voce" id="voce">Eventi</button>
-</div></div></div>"""
+# Planner al telefono (Issue #138): la Luna dei Criteri dentro al-plan__blocco-40, in 298 px come
+# a 390x844, col markup di PillolaScelta; la linguetta sottile piu' corta (Eventi, 15 px) sotto i
+# 44 di bersaglio.
+TELEFONO = """<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra">
+<div class="foglio-nuovo al-riquadro__riga" style="font-family: var(--carattere)">
+<div data-formato="telefono">
+<div class="al-plan__blocco-40" style="width: 298px">
+<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra">
+<div class="foglio-nuovo al-riquadro__riga">
+<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra" data-formato="telefono">
+<div role="radiogroup" id="luna"
+ class="al-scelta al-scelta--segmentato al-scelta--piccola al-scelta__blocco-1">
+<a href="#" role="radio" class="al-scelta__voce"><span>Banda larga</span></a>
+<a href="#" role="radio" class="al-scelta__voce"><span>OIII</span></a>
+<a href="#" role="radio" class="al-scelta__voce"><span>Banda stretta</span></a>
+<a href="#" role="radio" class="al-scelta__voce"><span>Non conta</span></a>
+</div></div></div></div></div>
+<div class="al-scelta al-scelta--sottili"><a href="#" class="al-scelta__voce" id="voce">Eventi</a>
+</div></div></div></div>"""
 TELEFONO_MISURA = (
     "[luna.getBoundingClientRect().width, luna.scrollWidth, voce.getBoundingClientRect().width]"
 )
