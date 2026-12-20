@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
+import { type CSSProperties, useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 
 import type { PlannerCreate } from "./api/planner"
@@ -189,7 +189,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
         fondo="carta"
         onChiudi={() => setChiedi(null)}
       >
-        <span className="al-finestra__testo">
+        <span className="al-testo al-testo--testo">
           {t("planner.save.ask.text", {
             cambi: cambi.length ? cambi.join(t("unit.and")) : t("planner.save.ask.framing"),
             ore: oreEMinuti(chiedi),
@@ -226,47 +226,8 @@ export function IconaSalva({ salvato, lato = 17 }: { salvato: boolean; lato?: nu
   return <IconaATratto d={d} lato={lato} spessore={2} />
 }
 
-/** The toast with Annulla or Riprova (tavola v84 246, phone 457): not an Avviso, announced. */
-export function AvvisoDelSalva({ s, stile }: { s: Salva; stile: CSSProperties }): ReactNode {
-  const a = s.avviso
-  if (!a) return null
-  return (
-    <div aria-live="polite" data-toast="" className="al-plan__salvato" style={stile}>
-      <span className="al-plan__testo-72">{a.testo}</span>
-      <button
-        type="button"
-        className="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-4"
-        onClick={a.on}
-      >
-        {a.az}
-      </button>
-    </div>
-  )
-}
-
-/** The running project's bar, linked to Progetti (tavola v84 244, phone 394). */
-export function BarraInCorso({
-  inCorso,
-  stile,
-}: {
-  inCorso: { pct: number; l: string; id: number }
-  stile?: CSSProperties
-}) {
-  return (
-    <Link to={`/progetti?p=${inCorso.id}`} className="al-plan__salva-riga" style={stile}>
-      <span aria-hidden="true" className="al-plan__testo-68">
-        <i className="al-plan__testo-69" style={{ width: `${inCorso.pct}%` }} />
-      </span>
-      <span className="al-plan__testo-70">
-        {inCorso.l}
-        {" \u{2197}"}
-      </span>
-    </Link>
-  )
-}
-
 /**
- * The foot of the plan (tavola v84 243-246, 966-993, 263-265): the note on the setup's project,
+ * The foot of the plan (tavola v139 Planner 220-224, 236-239): the note on the setup's project,
  * the running project's bar, the summary, Salva, its toast with Annulla, "Prima di salvare".
  */
 export function CartaDelSalva({
@@ -283,18 +244,36 @@ export function CartaDelSalva({
   const s = useSalva(dati)
   const b = s.bottone
   return (
-    <div className="al-plan__colonna-34">
+    <div className="al-pannello al-pannello--in-colonna al-plan__colonna-34">
       {avviso && (
-        <span role="note" className="al-plan__testo-67">
+        <span role="note" className="al-testo al-testo--nota al-testo--pieno">
           {avviso}
         </span>
       )}
-      {inCorso && <BarraInCorso inCorso={inCorso} />}
-      <span className="al-plan__riga-54">
-        <span className="al-plan__testo-71">{riassunto}</span>
+      {inCorso && (
+        <Link
+          to={`/progetti?p=${inCorso.id}`}
+          className="al-plan__salva-riga al-testo al-testo--nota al-testo--tenue"
+        >
+          <span aria-hidden="true" className="al-barra al-flessibile">
+            <i
+              className="al-barra__pieno al-plan__blocco-31"
+              style={{ "--plan-width": `${inCorso.pct}%` } as CSSProperties}
+            />
+          </span>
+          <span className="al-testo--di-fila al-testo--pieno">
+            {inCorso.l}
+            {" \u{2197}"}
+          </span>
+        </Link>
+      )}
+      <span className="al-riga al-spazio-4">
+        <span className="al-flessibile al-riducibile al-testo al-testo--piccolo al-testo--tenue">
+          {riassunto}
+        </span>
         <button
           type="button"
-          className="al-bottone al-bottone--pieno al-plan__blocco-25"
+          className="al-bottone al-bottone--pieno al-fisso"
           aria-disabled={b.no || s.attesa || undefined}
           aria-label={b.aria}
           onClick={s.clic}
@@ -303,19 +282,23 @@ export function CartaDelSalva({
           {b.l}
         </button>
       </span>
-      <AvvisoDelSalva
-        s={s}
-        stile={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: "calc(100% + 10px)",
-          minHeight: 50,
-          borderRadius: 18,
-          background: "var(--carta-2)",
-          boxShadow: "0 16px 40px rgba(0,0,0,.45)",
-        }}
-      />
+      {s.avviso && (
+        <div
+          aria-live="polite"
+          data-toast=""
+          role="status"
+          className="al-plan__strato-47 al-ombra-2 al-tinta--testo al-entra al-interno"
+        >
+          <span className="al-flessibile al-testo al-testo--testo">{s.avviso.testo}</span>
+          <button
+            type="button"
+            className="al-bottone al-bottone--testo al-testo al-testo--forte"
+            onClick={s.avviso.on}
+          >
+            {s.avviso.az}
+          </button>
+        </div>
+      )}
       {s.finestra}
     </div>
   )

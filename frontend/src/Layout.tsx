@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router"
 
+import { CornicePiena } from "./cornicePiena"
 import { FinestraDellOggetto } from "./FinestraDellOggetto"
 import { IconSprite } from "./Icons"
 import { useScriviModo } from "./ImpostazioniGenerale"
@@ -121,6 +122,8 @@ function useComandi(): Comandi {
 // App frame around every page: skip link, theme, desktop or phone head, main, phone tail.
 // [T] Telaio.dc.html: the desktop's frame on the page's grey, full height
 const CORNICE = { "data-cornice": "si", "data-sfondo": "pagina", "data-alto": "si" }
+// [T] Telaio 104-110, Planner 969 `pienoD`: the Inquadratura fills the window, no margins
+const PIENO = { "data-pieno": "si", "data-sfondo": "telaio", "data-alto": "si" }
 
 /** The app's frame around every page: desktop head (v139) or phone head and bubble (v76). */
 export function Layout({ children }: { children: ReactNode }) {
@@ -129,6 +132,8 @@ export function Layout({ children }: { children: ReactNode }) {
   useFineDelLavoro()
   const dove = useLocation()
   const tel = formato === "telefono"
+  // a page that fills the window asks for it (the Planner's Inquadratura, once its object is here)
+  const [piena, setPiena] = useState(false)
   // one tree for both forms, main in the same place: crossing 700 px keeps the page (Issue #61)
   return (
     <>
@@ -147,7 +152,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Tema foglio={tel ? "vecchio" : "nuovo"}>
           <div
             className={tel ? "al-riquadro__riga" : "al-c-telaio__blocco-2"}
-            {...(tel ? {} : CORNICE)}
+            {...(tel ? {} : piena ? PIENO : CORNICE)}
           >
             <div
               className={
@@ -166,7 +171,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <h1 className="as-solo-lettori">{titoloDi(dove.pathname, tel)}</h1>
                 <FoglioVecchio>
                   <AvvisiDellaScansione />
-                  {children}
+                  <CornicePiena.Provider value={setPiena}>{children}</CornicePiena.Provider>
                 </FoglioVecchio>
               </main>
               {tel && <CodaTelefono comandi={comandi} />}

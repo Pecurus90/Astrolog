@@ -77,9 +77,13 @@ describe("la scheda dell'oggetto", () => {
     ])
     const archivio = within(s).getByRole("link", { name: "Archivio ↗" })
     expect(archivio.getAttribute("href")).toBe("/archivio?q=M%2031")
-    expect(archivio.className).toBe("al-bottone al-bottone--tenue al-bottone--piccolo")
+    expect(archivio.className).toBe("al-bottone al-bottone--tenue")
     expect(within(s).getByRole("button", { name: "Pianifica" }).className).toBe(
-      "al-bottone al-bottone--pieno al-bottone--piccolo",
+      "al-bottone al-bottone--pieno",
+    )
+    // the board's panel over the sky, on the new sheet
+    expect(s.className).toBe(
+      "al-pannello al-pannello--sopra al-plan__strato-7 al-entra al-plan__blocco-11",
     )
   })
 
@@ -130,12 +134,11 @@ describe("la scheda dell'oggetto", () => {
     expect(screen.queryByRole("complementary", { name: "Scheda di M 31" })).toBeNull()
   })
 
-  it("al telefono la scheda sta sulla carta, coi bottoni grandi", async () => {
+  it("al telefono la scheda sta sulla carta, a 18 dal bordo", async () => {
     await suM31({}, "telefono")
     const s = await scheda()
-    expect(within(s).getByRole("button", { name: "Pianifica" }).className).toBe(
-      "al-bottone al-bottone--pieno ",
-    )
+    expect(s.style.getPropertyValue("--plan-right")).toBe("var(--z-18)")
+    expect(within(s).getByRole("button", { name: "Pianifica" })).toBeDefined()
   })
 })
 
@@ -155,6 +158,12 @@ describe("Pianifica e l'ingresso dai Progetti", () => {
     expect(parametro("sel")).toBe("m-31")
     expect(parametro("setup")).toBeNull()
     expect(parametro("formato")).toBe("desktop")
+    // [T] Planner 969 `pienoD`: the frame fills the window, no margins
+    const telaio = document.querySelector<HTMLElement>(".al-c-telaio__blocco-2")
+    expect([telaio?.dataset.pieno, telaio?.dataset.cornice]).toEqual(["si", undefined])
+    fireEvent.click(screen.getByRole("button", { name: "← Cielo" }))
+    await waitFor(() => expect(telaio?.dataset.cornice).toBe("si"))
+    expect(telaio?.dataset.pieno).toBeUndefined()
   })
 
   it("?p= apre il piano del progetto sul suo setup, e se ne va dall'indirizzo", async () => {

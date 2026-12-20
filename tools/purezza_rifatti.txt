@@ -148,3 +148,21 @@ frontend/src/ImpostazioniSitiNuovo.tsx
 frontend/src/ImpostazioniSitiOrizzonte.tsx
 frontend/src/ImpostazioniSitiSito.tsx
 frontend/src/Backup.tsx
+# Planner: the sky and the Inquadratura on the v139 sheet; the phone-only Inquadratura files
+# (PlannerInquadraTelefono*, PlannerInquadraPagine) keep their v84 classes until step 48.
+frontend/src/Planner.tsx
+frontend/src/PlannerCerca.tsx
+frontend/src/PlannerDati.ts
+frontend/src/PlannerScheda.tsx
+frontend/src/CieloCriteri.tsx
+frontend/src/CieloLista.tsx
+frontend/src/PlannerInquadraComandi.tsx
+frontend/src/PlannerInquadraSchema.tsx
+frontend/src/PlannerInquadra.tsx
+frontend/src/PlannerInquadraColonna.tsx
+frontend/src/PlannerInquadraPose.tsx
+frontend/src/PlannerInquadraSalva.tsx
+frontend/src/PlannerInquadraSetup.tsx
+frontend/src/PlannerInquadraStanotte.tsx
+frontend/src/PlannerInquadraStato.ts
+frontend/src/PlannerInquadraStelle.tsx

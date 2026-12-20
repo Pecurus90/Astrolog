@@ -79,6 +79,135 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Planner Criteri on the phone (Issue #138), on the new sheet until step 48: four segments
+   overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell. */
+[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 25px;
+}
+/* Each of the four segments centres its label in its cell. */
+[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) > * {
+  justify-content: center;
+}
+
+/* Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and
+   «Le mie riprese» is cut; a narrower inner margin keeps all three in view. */
+[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce {
+  padding-inline: var(--s-3);
+}
+
+/* Inquadratura popovers on the phone (Planner v84 433, 438): Setup and Setup virtuale under the
+   two top bars, not under the desktop's one. */
+[data-formato="telefono"] :is(.al-plan__strato-43, .al-plan__strato-44) {
+  top: calc(116px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  width: min(340px, calc(100% - 24px));
+}
+
+/* The phone's Setup virtuale (v84 438) takes the whole width between the margins. */
+[data-formato="telefono"] .al-plan__strato-44 {
+  right: 12px;
+  width: auto;
+}
+
+/* The phone's Mosaico (v84 449) sits above the ruler and the bottom sheet, full width. */
+[data-formato="telefono"] .al-plan__strato-45 {
+  left: 12px;
+  right: 12px;
+  bottom: calc(198px + env(safe-area-inset-bottom, 0px));
+  transform: none;
+  width: auto;
+  max-width: none;
+}
+
+/* The phone's ruler (Planner v84 373): above the access bar, 126 px from the bottom. */
+[data-formato="telefono"] .app-righello-tel {
+  left: 12px;
+  right: 12px;
+  bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  height: calc(var(--z-30) * 2);
+  gap: var(--s-2);
+  padding: 0 var(--s-2) 0 var(--s-4);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--curva-entrata);
+}
+
+/* The ruler withdraws while the sheet is open (v84 373). */
+[data-formato="telefono"] .app-righello-tel[data-visibile="false"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(30px);
+}
+
+/* The ruler's angle column and its small label (v84 373). */
+[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-17 {
+  min-width: var(--s-8);
+}
+
+/* The ruler's «Rotazione» word, 10 px on the phone. */
+[data-formato="telefono"] .app-righello-tel .al-plan__testo-27 {
+  font-size: var(--z-10);
+}
+
+/* The ruler's mosaic tile keeps its 64 px. */
+[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-18 {
+  min-width: var(--s-9);
+}
+
+/* The ruler's ticks as the sheet's al-righello draws them, slid by the angle: the old copy
+   resets them under the phone's glass, and its blocco-28 is another box. */
+[data-formato="telefono"] .app-righello-tel .al-righello {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--bianco-80) 0 var(--z-1),
+    transparent var(--z-1) var(--z-10)
+  );
+  background-position: var(--plan-background-position);
+}
+
+/* The folded ruler's two pills (v84 369-372) over the field. */
+[data-formato="telefono"] .app-mini-tel {
+  z-index: 5;
+}
+
+/* The folded ruler hides while the full one shows. */
+[data-formato="telefono"] .app-mini-tel[data-visibile="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The phone's save toast (v84 457): above the folded ruler, or low with the sheet open. */
+[data-formato="telefono"] .app-toast-tel {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 24px;
+  z-index: 30;
+  min-height: var(--z-52);
+  border-radius: var(--r-4);
+  background: var(--carta);
+  box-shadow: var(--ombra-2);
+}
+
+/* With the sheet folded the toast sits above the ruler's pills. */
+[data-formato="telefono"] .app-toast-tel[data-alto="true"] {
+  bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+}
+
+/* The phone's running project bar (v84 394) under the sheet's head. */
+[data-formato="telefono"] .app-in-corso-tel {
+  flex: none;
+  margin: calc(-1 * var(--s-2)) var(--s-5) var(--s-2);
+  min-height: var(--z-44);
+}
+
+/* Its filled part, as wide as the share done (--plan-width). */
+[data-formato="telefono"] .app-in-corso-tel .al-plan__testo-69 {
+  width: var(--plan-width);
+}
+
 /* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
 @scope (.foglio-vecchio) to (.foglio-nuovo) {
 /* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
@@ -187,34 +316,6 @@ body {
 :where([data-pagina="planner"]) input::placeholder {
   color: currentColor;
   opacity: 0.5;
-}
-
-/* Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under
-   their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900. */
-.al-plan__crea > * {
-  flex-shrink: 0;
-}
-/* The Crea card keeps the board's 190 px height. */
-.al-plan__crea {
-  min-height: 190px;
-}
-
-/* Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways,
-   «Non conta» cut; they go in two by two. */
-[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-radius: 25px;
-}
-/* Each of the four segments centres its label in its cell. */
-[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > * {
-  justify-content: center;
-}
-
-/* An hour under the Planner's night curve sits at its share of the width, given as --ora-x
-   (the v139 sheet does it with --plan-left, not yet delivered here). */
-.app-ora-x {
-  left: var(--ora-x);
 }
 
 

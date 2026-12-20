@@ -148,9 +148,8 @@ describe("Pose", () => {
     )
     expect(carta.textContent).toContain("\u{2713} obiettivo raggiunto")
     expect(carta.textContent).toContain("2 pannelli")
-    expect((carta.querySelector("span[aria-hidden='true'] > i") as HTMLElement).style.width).toBe(
-      "100%",
-    )
+    const barra = carta.querySelector("span[aria-hidden='true'] > i") as HTMLElement
+    expect(barra.style.getPropertyValue("--plan-width")).toBe("100%")
   })
 
   it("mancano le ore della riga, coi frame su piu' pannelli", () => {
@@ -266,7 +265,7 @@ describe("Pose", () => {
 
   it("Frame per le stelle: l'interruttore chiede a Crea, la riga va a passi di cinque", () => {
     const { onStelle } = pose(proposta())
-    const interruttore = screen.getByRole("switch", { name: /Frame per le stelle/ })
+    const interruttore = screen.getByRole("switch", { name: "Stelle" })
     expect(interruttore.getAttribute("aria-checked")).toBe("false")
     fireEvent.click(interruttore)
     expect(onStelle).toHaveBeenCalledWith(true, null)

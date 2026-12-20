@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import type { PlannerFrame, SensorOut, SetupFrame } from "./api/planner"
 import type { components } from "./api/schema"
@@ -16,7 +16,7 @@ type Use = components["schemas"]["Use"]
 // [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2] and the tavola's other two (959)
 const SOVRAPPOSIZIONI = [10, 20, 30]
 // [T] Planner v84 952: the reducers and Barlows offered
-export const FATTORI = [0.8, 1, 1.5, 2]
+const FATTORI = [0.8, 1, 1.5, 2]
 
 // pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 const FIT: Record<Fit, Esito> = {
@@ -81,37 +81,23 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
   return t(`planner.setup.seeing.${campo.seeing_state}` as Chiave)
 }
 
-/** A choice among few (the tavola's `pillC`), as the shared radio pills. */
-export function Scelta({
-  voci,
-  aria,
-  flex,
-}: {
-  voci: { l: string; sel: boolean; on: () => void }[]
-  aria: string
-  flex?: boolean
-}) {
-  return (
-    <PillolaScelta
-      ruolo="radio"
-      etichetta={aria}
-      classe={flex ? "al-scelta--riempie" : ""}
-      opzioni={voci}
-    />
-  )
-}
+// [T] Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top
+// bar, Mosaico above the ruler (the phone moves them in app.css until step 48)
+const POSTI = {
+  setup: "al-pannello al-pannello--sopra al-plan__strato-43 al-entra",
+  prova: "al-pannello al-pannello--sopra al-plan__strato-44 al-entra",
+  mosaico: "al-pannello al-pannello--sopra al-plan__strato-45 al-entra",
+} as const
 
 /** The veil and the box of a popover: a click on the veil closes, Esc too, Tab stays inside. */
-export function Riquadro({
+function Riquadro({
   onChiudi,
-  stile,
-  ruolo,
+  posto,
   aria,
   children,
 }: {
   onChiudi: () => void
-  stile: CSSProperties
-  ruolo: "listbox" | "dialog"
+  posto: keyof typeof POSTI
   aria: string
   children: ReactNode
 }) {
@@ -119,7 +105,7 @@ export function Riquadro({
     <>
       <div aria-hidden="true" onClick={onChiudi} className="al-plan__strato-42" />
       <div
-        role={ruolo === "listbox" ? "listbox" : "dialog"}
+        role="dialog"
         aria-label={aria}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -127,8 +113,7 @@ export function Riquadro({
             onChiudi()
           } else trattieni(e)
         }}
-        className="al-plan__riquadro-sopra"
-        style={stile}
+        className={`${POSTI[posto]}`}
       >
         {children}
       </div>
@@ -148,7 +133,30 @@ export interface RigaSetup {
   sel: boolean
 }
 
-/** **Setup** popover (tavola v84 196-201): each rig with its field, fit and sampling. */
+// The line under a rig's name: its field or why none, the fit, sampling, project and frames.
+function sottoDelSetup(c: RigaSetup, carico: boolean): string {
+  const campo = c.senzaCampo
+    ? t("planner.setup.noField")
+    : c.campo
+      ? rigaDelCampo(c.campo)
+      : carico
+        ? t("planner.setup.loading")
+        : "\u{2014}"
+  return [
+    campo,
+    c.campo && c.campo.fit !== "unknown"
+      ? t(`planner.frame.fitShort.${c.campo.fit}` as Chiave)
+      : "",
+    c.campo ? campionamento(c.campo) : "",
+    c.progetto ? `\u{25cf} ${c.progetto}` : "",
+    c.frame ? `\u{25ce} ${c.frame}` : "",
+  ]
+    .filter(Boolean)
+    .join(" \u{00b7} ")
+}
+
+/** **Setup** popover (tavola v139 Planner 174-178): each rig as an answer with its field, fit
+ *  and sampling; the seeing; the second setup to compare; the trial setup. */
 export function SceltaDelSetup({
   righe,
   carico,
@@ -158,10 +166,7 @@ export function SceltaDelSetup({
   onProva,
   prova,
   onChiudi,
-  posto,
 }: {
-  /** Where the box goes when not the desktop's place (the phone). */
-  posto?: CSSProperties
   righe: RigaSetup[]
   carico: boolean
   seeing: string
@@ -172,76 +177,51 @@ export function SceltaDelSetup({
   onChiudi: () => void
 }) {
   return (
-    <Riquadro
-      onChiudi={onChiudi}
-      ruolo="listbox"
-      aria={t("planner.setup.list")}
-      stile={{ top: 112, left: 16, width: 380, padding: 6, borderRadius: 22, gap: 2, ...posto }}
-    >
-      {righe.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          className="al-bottone al-bottone--riga al-plan__griglia-3"
-          role="option"
-          aria-selected={c.sel}
-          aria-disabled={c.senzaCampo || undefined}
-          onClick={() => !c.senzaCampo && onSetup(c.id)}
-          style={{ background: c.sel ? "var(--accento-14)" : "transparent" }}
-        >
-          <b className="al-plan__testo-42">{c.nome}</b>
-          {c.campo ? <PillolaDelCampo fit={c.campo.fit} breve /> : <span />}
-          <span className="al-plan__testo-43">
-            {c.senzaCampo
-              ? t("planner.setup.noField")
-              : c.campo
-                ? rigaDelCampo(c.campo)
-                : carico
-                  ? t("planner.setup.loading")
-                  : "\u{2014}"}
-          </span>
-          {c.campo && campionamento(c.campo) && (
-            <span className="al-plan__testo-44">{campionamento(c.campo)}</span>
-          )}
-          {c.progetto && (
-            <span className="al-plan__testo-44">
-              {"\u{25cf} "}
-              {c.progetto}
-            </span>
-          )}
-          {c.frame && (
-            <span className="al-plan__testo-44">
-              {"\u{25ce} "}
-              {c.frame}
-            </span>
-          )}
-        </button>
-      ))}
+    <Riquadro onChiudi={onChiudi} posto="setup" aria={t("planner.setup.list")}>
+      <PillolaScelta
+        forma="risposta"
+        ruolo="radio"
+        fondo="vuoto"
+        etichetta={t("planner.setup.list")}
+        opzioni={righe.map((c) => ({
+          l: c.nome,
+          sub: sottoDelSetup(c, carico),
+          sel: c.sel,
+          no: c.senzaCampo,
+          on: () => onSetup(c.id),
+        }))}
+      />
       {seeing && (
-        <span className="al-plan__testo-53" style={{ padding: "2px 10px 6px" }}>
-          {seeing}
-        </span>
+        <span className="al-plan__testo-46 al-testo al-testo--nota al-testo--tenue">{seeing}</span>
       )}
       {confronto && (
         <>
-          <span aria-hidden="true" className="al-plan__testo-47" />
+          <span className="al-divisore" aria-hidden="true" />
           <div className="al-plan__colonna-19">
-            <span className="al-plan__testo-7">{t("planner.setup.compare")}</span>
-            <span className="al-plan__riga-8">
-              <Scelta voci={confronto} aria={t("planner.setup.compare.aria")} />
+            <span className="al-testo al-testo--nota al-testo--tenue">
+              {t("planner.setup.compare")}
+            </span>
+            <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+              <PillolaScelta
+                ruolo="radio"
+                etichetta={t("planner.setup.compare.aria")}
+                opzioni={confronto}
+              />
             </span>
           </div>
         </>
       )}
-      <span aria-hidden="true" className="al-plan__testo-47" />
+      <span className="al-divisore" aria-hidden="true" />
       <button
         type="button"
-        className="al-bottone al-bottone--riga al-plan__colonna-20"
+        className="al-bottone al-bottone--riga al-colonna al-colonna--a-sinistra al-spazio-1 al-testo--pieno"
         onClick={onProva}
-        style={{ background: prova ? "var(--accento-14)" : "transparent" }}
+        data-acceso={prova}
       >
-        <b className="al-plan__testo-38">{t("planner.setup.trial")}</b>
-        <span className="al-plan__testo-7">{t("planner.setup.trial.sub")}</span>
+        <b className="al-testo al-testo--testo al-testo--forte">{t("planner.setup.trial")}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("planner.setup.trial.sub")}
+        </span>
       </button>
     </Riquadro>
   )
@@ -255,7 +235,8 @@ export interface Prova {
   camera: "mono" | "color"
 }
 
-/** **Setup virtuale** (tavola v84 202-212): focal, reducer, sensor, camera; never saved. */
+/** **Setup virtuale** (tavola v139 Planner 179-187): focal, reducer, sensor, camera; never
+ *  saved. */
 export function SetupVirtuale({
   prova,
   onProva,
@@ -266,10 +247,7 @@ export function SetupVirtuale({
   tornaA,
   onTorna,
   onChiudi,
-  posto,
 }: {
-  /** Where the box goes when not the desktop's place (the phone). */
-  posto?: CSSProperties
   prova: Prova
   onProva: (p: Prova) => void
   gruppi: { use: Use; sensors: SensorOut[] }[]
@@ -282,44 +260,41 @@ export function SetupVirtuale({
 }) {
   const vuoto = !sensoriCarico && gruppi.every((g) => g.sensors.length === 0)
   return (
-    <Riquadro
-      onChiudi={onChiudi}
-      ruolo="dialog"
-      aria={t("planner.trial.title")}
-      stile={{ top: 112, left: 16, width: 420, padding: 16, borderRadius: 24, gap: 12, ...posto }}
-    >
-      <span className="al-plan__riga-33">
-        <b className="al-plan__testo-48">{t("planner.trial.title")}</b>
-        <span className="al-plan__testo-7">{t("planner.trial.sub")}</span>
+    <Riquadro onChiudi={onChiudi} posto="prova" aria={t("planner.trial.title")}>
+      <span className="al-riga al-riga--base al-tra al-spazio-3">
+        <b className="al-testo al-testo--medio al-testo--forte">{t("planner.trial.title")}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">{t("planner.trial.sub")}</span>
       </span>
       <div className="al-plan__griglia-4">
-        <label className="al-plan__colonna-21">
+        <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
           {t("planner.trial.focal")}
           <input
-            className="al-campo al-plan__blocco-17"
+            className="al-campo al-campo--piena"
             type="text"
             inputMode="numeric"
             value={prova.focale}
             onChange={(e) => onProva({ ...prova, focale: e.target.value.replace(/[^0-9]/g, "") })}
           />
         </label>
-        <span className="al-plan__colonna-21">
+        <span className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
           {t("planner.trial.factor")}
-          <Scelta
-            flex
-            aria={t("planner.trial.factor")}
-            voci={FATTORI.map((x) => ({
-              l: t("planner.trial.factor.v", { x: alPiu(x, 1) }),
-              sel: prova.fattore === x,
-              on: () => onProva({ ...prova, fattore: x }),
-            }))}
-          />
+          <span className="al-riga al-riga--estesa al-spazio-2">
+            <PillolaScelta
+              ruolo="radio"
+              etichetta={t("planner.trial.factor")}
+              opzioni={FATTORI.map((x) => ({
+                l: t("planner.trial.factor.v", { x: alPiu(x, 1) }),
+                sel: prova.fattore === x,
+                on: () => onProva({ ...prova, fattore: x }),
+              }))}
+            />
+          </span>
         </span>
       </div>
-      <label className="al-plan__colonna-21">
+      <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
         {t("planner.trial.sensor")}
         <select
-          className="al-tendina al-plan__blocco-19"
+          className="al-tendina al-tendina--piena"
           value={prova.sensore ?? ""}
           onChange={(e) => onProva({ ...prova, sensore: e.target.value })}
         >
@@ -334,23 +309,29 @@ export function SetupVirtuale({
           ))}
         </select>
       </label>
-      {vuoto && <span className="al-plan__testo-7">{t("planner.trial.sensors.none")}</span>}
-      <Scelta
-        flex
-        aria={t("planner.trial.camera")}
-        voci={(["mono", "color"] as const).map((k) => ({
-          l: t(k === "mono" ? "planner.trial.mono" : "planner.trial.color"),
-          sel: prova.camera === k,
-          on: () => onProva({ ...prova, camera: k }),
-        }))}
-      />
-      <span className="al-plan__testo-49">
+      {vuoto && (
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("planner.trial.sensors.none")}
+        </span>
+      )}
+      <span className="al-riga al-riga--estesa al-spazio-2">
+        <PillolaScelta
+          ruolo="radio"
+          etichetta={t("planner.trial.camera")}
+          opzioni={(["mono", "color"] as const).map((k) => ({
+            l: t(k === "mono" ? "planner.trial.mono" : "planner.trial.color"),
+            sel: prova.camera === k,
+            on: () => onProva({ ...prova, camera: k }),
+          }))}
+        />
+      </span>
+      <span className="al-plan__testo-49 al-interno al-testo al-testo--piccolo">
         {campo ? t("planner.trial.field", campoEScala(campo)) : t("planner.trial.field.none")}
       </span>
-      <span className="al-plan__riga-40">
+      <span className="al-riga al-riga--estesa al-spazio-3">
         <button
           type="button"
-          className="al-bottone al-bottone--pieno al-plan__blocco-18"
+          className="al-bottone al-bottone--pieno al-flessibile"
           onClick={() => onUsa?.()}
           aria-disabled={onUsa === null || undefined}
         >
@@ -366,7 +347,8 @@ export function SetupVirtuale({
   )
 }
 
-/** **Mosaico** (tavola v84 213-219): columns, rows, overlap; the whole field and the fit. */
+/** **Mosaico** (tavola v139 Planner 188-192): columns and rows as counters, overlap, the whole
+ *  field and the fit. */
 export function SceltaDelMosaico({
   cols,
   rows,
@@ -375,10 +357,7 @@ export function SceltaDelMosaico({
   massimo,
   onMosaico,
   onChiudi,
-  posto,
 }: {
-  /** Where the box goes when not the desktop's place (the phone). */
-  posto?: CSSProperties
   cols: number
   rows: number
   sovrapposizione: number
@@ -390,51 +369,28 @@ export function SceltaDelMosaico({
 }) {
   const m = t("planner.frame.mosaic.grid", { c: numero(cols), r: numero(rows) })
   const passo = (l: string, v: number, meno: Chiave, piu: Chiave, cambia: (n: number) => void) => (
-    <span className="al-plan__riga-16">
-      <span className="al-plan__testo-14">{l}</span>
-      <span className="al-plan__riga-41">
-        <button
-          type="button"
-          className="al-bottone al-bottone--tenue al-bottone--icona"
-          aria-label={t(meno)}
-          aria-disabled={v <= 1 || undefined}
-          onClick={() => v > 1 && cambia(v - 1)}
-        >
-          {"\u{2212}"}
-        </button>
-        <b className="al-plan__testo-51">{numero(v)}</b>
-        <button
-          type="button"
-          className="al-bottone al-bottone--tenue al-bottone--icona"
-          aria-label={t(piu)}
-          aria-disabled={v >= (massimo ?? v) || undefined}
-          onClick={() => v < (massimo ?? v) && cambia(v + 1)}
-        >
-          +
-        </button>
-      </span>
+    <span className="al-riga al-tra al-spazio-3">
+      <span className="al-testo al-testo--testo">{l}</span>
+      <PillolaScelta
+        forma="contatore"
+        etichetta={l}
+        opzioni={[
+          {
+            l: numero(v),
+            meno: v > 1 ? () => cambia(v - 1) : undefined,
+            piu: v < (massimo ?? v) ? () => cambia(v + 1) : undefined,
+            menoL: t(meno),
+            piuL: t(piu),
+          },
+        ]}
+      />
     </span>
   )
   return (
-    <Riquadro
-      onChiudi={onChiudi}
-      ruolo="dialog"
-      aria={t("planner.frame.mosaic")}
-      stile={{
-        left: "50%",
-        bottom: 92,
-        transform: "translateX(-50%)",
-        width: 400,
-        maxWidth: "calc(100% - 32px)",
-        padding: "16px 18px",
-        borderRadius: 24,
-        gap: 10,
-        ...posto,
-      }}
-    >
-      <span className="al-plan__riga-33">
-        <b className="al-plan__testo-48">{t("planner.frame.mosaic")}</b>
-        <span className="al-plan__testo-50">
+    <Riquadro onChiudi={onChiudi} posto="mosaico" aria={t("planner.frame.mosaic")}>
+      <span className="al-riga al-riga--base al-tra al-spazio-3">
+        <b className="al-testo al-testo--medio al-testo--forte">{t("planner.frame.mosaic")}</b>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
           {campo
             ? `${m} \u{00b7} ${campoScritto(campo.total_width_deg, campo.total_height_deg)}`
             : m}
@@ -455,22 +411,24 @@ export function SceltaDelMosaico({
         (n) => onMosaico({ cols, rows: n, ov: sovrapposizione }),
       )}
       {cols * rows > 1 && (
-        <span className="al-plan__riga-16">
-          <span className="al-plan__colonna-22">
-            <span className="al-plan__testo-52">{t("planner.frame.mosaic.overlap")}</span>
-            <span className="al-plan__testo-53">{t("planner.frame.mosaic.overlap.sub")}</span>
+        <span className="al-riga al-tra al-spazio-3">
+          <span className="al-colonna">
+            <span className="al-testo al-testo--testo">{t("planner.frame.mosaic.overlap")}</span>
           </span>
-          <Scelta
-            aria={t("planner.frame.mosaic.overlap")}
-            voci={SOVRAPPOSIZIONI.map((o) => ({
-              l: `${numero(o)}%`,
-              sel: sovrapposizione === o,
-              on: () => onMosaico({ cols, rows, ov: o }),
-            }))}
-          />
+          <span className="al-riga al-riga--estesa al-spazio-2">
+            <PillolaScelta
+              ruolo="radio"
+              etichetta={t("planner.frame.mosaic.overlap")}
+              opzioni={SOVRAPPOSIZIONI.map((o) => ({
+                l: `${numero(o)}%`,
+                sel: sovrapposizione === o,
+                on: () => onMosaico({ cols, rows, ov: o }),
+              }))}
+            />
+          </span>
         </span>
       )}
-      <span className="al-plan__riga-16">
+      <span className="al-riga al-tra al-spazio-3">
         {campo ? <PillolaDelCampo fit={campo.fit} /> : <span />}
         <button type="button" className="al-bottone al-bottone--pieno" onClick={onChiudi}>
           {t("planner.frame.mosaic.done")}

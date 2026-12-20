@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
 import type { TonightOut as Notte } from "./api/tipi"
-import { gradi, numero, oraDelSito, oreOSenzaDurata, t } from "./i18n"
+import { frameEProduzioni } from "./CieloLista"
+import { gradi, oraDelSito, oreOSenzaDurata, t } from "./i18n"
 import {
   asseDellaNotte,
   buioSulGrafico,
@@ -21,21 +23,22 @@ const H = 90
 const Y = (h: number) => (90 - Math.max(-10, Math.min(90, h))) * 0.9
 
 /**
- * The card of the chosen object (tavola v84 Planner 62-98): its kind, the catalogue, my shots,
+ * The card of the chosen object (tavola v139 Planner 56-98): its kind, the catalogue, my shots,
  * the night's curve and two rows. Without the time bar (step 45) it says the night's highest.
  */
 export function PlannerScheda({
   oggetto,
   notte,
-  telefono,
   onChiudi,
   onPianifica,
+  destra,
 }: {
   oggetto: PlannerObject
   notte: Notte | undefined
-  telefono: boolean
   onChiudi: () => void
   onPianifica: () => void
+  /** [T] Planner v139 `disp.schR`: the room the list keeps on its right. */
+  destra: string
 }) {
   const r = oggetto.row
   const alt = oggetto.altitude_deg ?? 0
@@ -47,27 +50,41 @@ export function PlannerScheda({
   const { bx, bw } = buioSulGrafico(notte, x)
   const s = r.shot
   const finestra = oggetto.window
+  const righe = [
+    {
+      l: t("planner.card.highest"),
+      v: sale
+        ? t("planner.card.highest.v", { alt: gradi(alto.altitude_deg), ora: oraDelSito(alto.at) })
+        : sotto,
+    },
+    {
+      l: t("planner.card.above", { alt: gradi(alt) }),
+      v:
+        finestra && finestra.length === 2
+          ? `${oraDelSito(finestra[0] ?? "")}\u2013${oraDelSito(finestra[1] ?? "")}`
+          : oggetto.state === "ready"
+            ? t("planner.card.never")
+            : "\u2014",
+    },
+  ]
   return (
     <aside
       aria-label={t("planner.card", { id: r.name })}
-      className="al-plan__scheda-sopra"
-      style={{
-        padding: telefono ? "10px 16px 16px" : "18px 18px 16px",
-        gap: telefono ? 14 : 12,
-      }}
+      className="al-pannello al-pannello--sopra al-plan__strato-7 al-entra al-plan__blocco-11"
+      style={{ "--plan-right": destra } as CSSProperties}
     >
-      <div className="al-plan__riga-13">
-        <div className="al-plan__colonna-7">
-          <span className="al-plan__testo-7">{tipoECostellazione(r)}</span>
-          <b className="al-plan__testo-13" style={{ fontSize: telefono ? 26 : 30 }}>
-            {r.name}
-          </b>
-          {r.common_name && <span className="al-plan__testo-14">{r.common_name}</span>}
-          <span className="al-plan__testo-7">{datiDelCatalogo(r.magnitude, r.size_arcmin)}</span>
+      <div className="al-riga al-riga--in-alto al-spazio-4">
+        <div className="al-colonna al-spazio-2 al-flessibile al-riducibile">
+          <span className="al-testo al-testo--nota al-testo--tenue">{tipoECostellazione(r)}</span>
+          <b className="al-testo al-testo--titolo-grande al-testo--normale">{r.name}</b>
+          {r.common_name && <span className="al-testo al-testo--testo">{r.common_name}</span>}
+          <span className="al-testo al-testo--nota al-testo--tenue">
+            {datiDelCatalogo(r.magnitude, r.size_arcmin)}
+          </span>
         </div>
         <button
           type="button"
-          className="al-bottone al-bottone--icona al-bottone--tenue al-plan__blocco-6"
+          className="al-bottone al-bottone--icona al-bottone--tenue al-fisso"
           onClick={onChiudi}
           aria-label={t("planner.card.close")}
         >
@@ -76,36 +93,32 @@ export function PlannerScheda({
       </div>
 
       {s && (
-        <div className="al-plan__colonna-8">
-          <span className="al-plan__testo-7">{t("planner.list.shots")}</span>
-          <span className="al-plan__riga-15">
-            <b className="al-plan__testo-15">{oreOSenzaDurata(s.integration_s, s.untimed)}</b>
-            <span className="al-plan__testo-1">
-              {t("planner.list.frames", {
-                n: numero(s.frames),
-                prod:
-                  s.productions === 1
-                    ? t("unit.productions.one")
-                    : t("unit.productions", { n: numero(s.productions) }),
-              })}
+        <div className="al-plan__colonna-8 al-interno">
+          <span className="al-testo al-testo--nota al-testo--tenue">{t("planner.list.shots")}</span>
+          <span className="al-riga al-riga--base al-a-capo al-spazio-3">
+            <b className="al-testo al-testo--numero-enorme">
+              {oreOSenzaDurata(s.integration_s, s.untimed)}
+            </b>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
+              {frameEProduzioni(s.frames, s.productions)}
             </span>
           </span>
         </div>
       )}
 
-      <div className="al-plan__colonna-9">
-        <span className="al-plan__riga-17">
-          <b className="al-plan__testo-16" style={{ fontSize: s ? 30 : telefono ? 38 : 48 }}>
+      <div className="al-colonna al-spazio-3">
+        <span className="al-riga al-riga--base al-spazio-3">
+          <b className="al-plan__testo-16 al-testo al-testo--numero-enorme">
             {sale ? gradi(alto.altitude_deg) : "\u2014"}
           </b>
-          <span className="al-plan__testo-1">
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
             {sale
               ? t("planner.card.high", { ora: oraDelSito(alto.at), dir: verso(alto.toward) })
               : sotto}
           </span>
         </span>
         {oggetto.track.length > 1 && (
-          <div className="al-plan__colonna-10">
+          <div className="al-colonna al-spazio-2">
             <svg
               viewBox={`0 0 ${W} ${H}`}
               preserveAspectRatio="none"
@@ -133,59 +146,40 @@ export function PlannerScheda({
                 strokeDasharray="3 4"
                 vectorEffect="non-scaling-stroke"
               />
-              <path
-                d={percorso(oggetto.track, x, Y)}
-                fill="none"
-                stroke="var(--accento)"
-                strokeWidth={2}
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
+              <path className="al-curva al-tratto--accento" d={percorso(oggetto.track, x, Y)} />
             </svg>
-            <div className="al-plan__blocco-7">
+            <div className="al-comune__blocco-12 al-testo al-testo--nota al-testo--tenue">
               {oreDellAsse(oggetto.track, 3).map((h) => (
-                <span key={h.x} className="al-plan__strato-8" style={{ left: h.x }}>
+                <span
+                  key={h.x}
+                  className="al-comune__strato-3 al-plan__blocco-6"
+                  style={{ "--plan-left": h.x } as CSSProperties}
+                >
                   {h.l}
                 </span>
               ))}
             </div>
           </div>
         )}
-        <span className="al-plan__riga-18">
-          <span className="al-plan__testo-5">{t("planner.card.highest")}</span>
-          <span className="al-plan__testo-17">
-            {sale
-              ? t("planner.card.highest.v", {
-                  alt: gradi(alto.altitude_deg),
-                  ora: oraDelSito(alto.at),
-                })
-              : sotto}
+        {righe.map((x) => (
+          <span
+            key={x.l}
+            className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"
+          >
+            <span className="al-testo al-testo--tenue">{x.l}</span>
+            <span className="al-comune__testo-34">{x.v}</span>
           </span>
-        </span>
-        <span className="al-plan__riga-18">
-          <span className="al-plan__testo-5">{t("planner.card.above", { alt: gradi(alt) })}</span>
-          <span className="al-plan__testo-17">
-            {finestra && finestra.length === 2
-              ? `${oraDelSito(finestra[0] ?? "")}\u2013${oraDelSito(finestra[1] ?? "")}`
-              : oggetto.state === "ready"
-                ? t("planner.card.never")
-                : "\u2014"}
-          </span>
-        </span>
+        ))}
       </div>
 
-      <div className="al-plan__riga-19">
-        <button
-          type="button"
-          className={`al-bottone al-bottone--pieno ${telefono ? "" : "al-bottone--piccolo"}`}
-          onClick={onPianifica}
-        >
+      <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
+        <button type="button" className="al-bottone al-bottone--pieno" onClick={onPianifica}>
           {t("planner.card.plan")}
         </button>
         {s && (
           <Link
             to={`/archivio?q=${encodeURIComponent(r.name)}`}
-            className={`al-bottone al-bottone--tenue ${telefono ? "" : "al-bottone--piccolo"}`}
+            className="al-bottone al-bottone--tenue"
           >
             {t("planner.card.archive")}
           </Link>

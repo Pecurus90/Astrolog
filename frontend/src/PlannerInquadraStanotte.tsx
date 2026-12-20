@@ -3,14 +3,22 @@ import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
 import type { TonightOut as Notte } from "./api/tipi"
+import {
+  AreaDelGrafico,
+  FondoDelGrafico,
+  LineaDelGrafico,
+  SvgDelGrafico,
+} from "./componenti/Grafico"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { giornoEMese, gradi, numero, oraDelSito, t } from "./i18n"
 import { asseDellaNotte, buioSulGrafico, oreDellAsse, percorso, verso } from "./PlannerDati"
 
-// [T] Planner v84 1038: the night curve's box, 600 x 200
-const W = 600
+// the common night chart's box (componenti/Grafico): 1000 x 200
+const W = 1000
 // Height of the night altitude chart, in its own units.
 const H = 200
+// [T] Planner v139 862 `lvl: [0, 4, 0]`: the dark is the band's deepest level
+const BUIO = 4
 // Filter bands judged against the Moon: broadband, OIII, narrowband.
 const BANDE = ["broad", "oiii", "narrow"] as const
 
@@ -41,140 +49,82 @@ function meridianoDi(oggetto: PlannerObject): string {
     : t("planner.night.meridian.none")
 }
 
-/** The hours under a night curve; on the sky's glass smaller and in its faint colour. */
-function OreSottoLaCurva({ traccia, vetro }: { traccia: PlannerObject["track"]; vetro: boolean }) {
-  return (
-    <div className={vetro ? "al-plan__blocco-14" : "al-plan__blocco-7"}>
-      {oreDellAsse(traccia, 2).map((o) => (
-        <span
-          key={o.x}
-          className="al-plan__strato-80 app-ora-x"
-          style={{ "--ora-x": o.x } as CSSProperties}
-        >
-          {o.l}
-        </span>
-      ))}
-    </div>
-  )
-}
-
 // y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
 
 // A label and value row under the curve: tonight's window, the highest point.
 type Riga = { l: string; v: string }
 
-/** The curve's pieces on the 600 x 200 box: dark band, line of now, path. */
-function curvaDi(oggetto: PlannerObject, notte: Notte | undefined, adesso: string | null) {
-  const { x } = asseDellaNotte(oggetto.track, W)
-  const { bx, bw } = buioSulGrafico(notte, x)
-  // The line of now only inside the night the track covers (adesso is null outside)
-  const xOra = adesso !== null ? x(new Date().toISOString()) : null
-  return { bx, bw, xOra, d: percorso(oggetto.track, x, Y) }
-}
-
-// The altitude chart's colours: dark band, faint lines, area, curve, now; paper or sky glass.
-type Colori = { buio: string; tenue: string; area: string; linea: string; ora: string }
-
-// [T] Planner v84 1043 on paper, 166-177 on the sky's glass
-const SU_CARTA: Colori = {
-  buio: "var(--carta-2)",
-  tenue: "var(--tenue)",
-  area: "var(--accento-14)",
-  linea: "var(--accento)",
-  ora: "var(--testo)",
-}
-// altitude chart colours over the sky's dark glass
-const SUL_VETRO: Colori = {
-  buio: "rgba(255,255,255,.07)",
-  tenue: "var(--cielo-tenue)",
-  area: "color-mix(in srgb, var(--cielo-accento) 16%, transparent)",
-  linea: "var(--cielo-accento)",
-  ora: "var(--cielo-testo)",
-}
-
-/** The curve with the dark, the minimum altitude and now, then its hours. */
+/** The curve (tavola v139 Planner 195, 862-865): the dark, the minimum altitude dashed, the
+ *  object's path with its area and the line of now, then the hours under it. */
 function Curva({
   oggetto,
   notte,
   adesso,
-  altezza,
-  colori,
 }: {
   oggetto: PlannerObject
   notte: Notte | undefined
   adesso: string | null
-  altezza: number
-  colori: Colori
 }) {
-  const { bx, bw, xOra, d } = curvaDi(oggetto, notte, adesso)
+  const { x } = asseDellaNotte(oggetto.track, W)
+  const { bx, bw } = buioSulGrafico(notte, x)
+  const d = percorso(oggetto.track, x, Y)
+  // the line of now only inside the night the track covers (adesso is null outside)
+  const xOra = adesso !== null ? x(new Date().toISOString()) : null
   const yMin = Y(oggetto.altitude_deg ?? 0)
   return (
-    <div className="al-plan__colonna-16">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
+    <div className="al-colonna al-spazio-1">
+      <div
+        className="al-plan__grafico-2 al-grafico-notte__cornice"
         role="img"
         aria-label={t("planner.frame.tonight.curve")}
-        className="al-plan__grafico-6"
-        style={{ height: altezza }}
       >
-        <rect x={bx} y={0} width={Math.max(0, bw)} height={H} fill={colori.buio} />
-        <line
-          x1={0}
-          x2={W}
-          y1={yMin}
-          y2={yMin}
-          stroke={colori.tenue}
-          strokeWidth={1}
-          strokeDasharray="3 4"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path d={`${d}L${W} ${H}L0 ${H}Z`} fill={colori.area} />
-        <path
-          d={d}
-          fill="none"
-          stroke={colori.linea}
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-        {xOra !== null && (
+        <SvgDelGrafico>
+          <FondoDelGrafico
+            bande={[{ x0: bx, x1: bx + Math.max(0, bw), livello: BUIO }]}
+            griglia={false}
+          />
           <line
-            x1={xOra}
-            x2={xOra}
-            y1={0}
-            y2={H}
-            stroke={colori.ora}
-            strokeWidth={1.5}
+            x1={0}
+            x2={W}
+            y1={yMin}
+            y2={yMin}
+            stroke="var(--tenue)"
+            strokeWidth={1}
+            strokeDasharray="3 4"
             vectorEffect="non-scaling-stroke"
           />
-        )}
-      </svg>
-      <OreSottoLaCurva traccia={oggetto.track} vetro={colori === SUL_VETRO} />
+          <AreaDelGrafico id="stanotte-area" d={`${d}L${W} ${H}L0 ${H}Z`} c="var(--accento)" />
+          <LineaDelGrafico d={d} c="var(--accento)" />
+          {xOra !== null && (
+            <line
+              x1={xOra}
+              x2={xOra}
+              y1={0}
+              y2={H}
+              stroke="var(--testo)"
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </SvgDelGrafico>
+      </div>
+      <div className="al-plan__blocco-14 al-legenda--piccola al-testo--su-cielo-tenue">
+        {oreDellAsse(oggetto.track, 2).map((o) => (
+          <span
+            key={o.x}
+            className="al-comune__strato-3 al-plan__blocco-6"
+            style={{ "--plan-left": o.x } as CSSProperties}
+          >
+            {o.l}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
 
-/** Label on the left, value on the right, one line each. */
-function Righe({
-  righe,
-  fontSize,
-  etichetta,
-}: {
-  righe: Riga[]
-  fontSize: number
-  etichetta: CSSProperties
-}) {
-  return righe.map((r) => (
-    <span key={r.l} className="al-plan__riga-18" style={{ fontSize }}>
-      <span style={etichetta}>{r.l}</span>
-      <span className="al-plan__testo-17">{r.v}</span>
-    </span>
-  ))
-}
-
-/** Window and highest (tavola v84 1043 `R2`); no site or never up: one row that says so. */
+/** Window and highest (tavola v139 Planner 857 `R2`); no site or never up: one row that says so. */
 function righeDiStanotte(oggetto: PlannerObject): Riga[] {
   const pronto = oggetto.state === "ready"
   const alto = oggetto.highest
@@ -206,101 +156,66 @@ function righeDiStanotte(oggetto: PlannerObject): Riga[] {
   ]
 }
 
+// The section's rows: window and highest; the phone adds Moon per filter and meridian.
+function righeDellaSezione(oggetto: PlannerObject, notte: Notte | undefined, telefono: boolean) {
+  const base = righeDiStanotte(oggetto)
+  const mai = oggetto.highest !== null && oggetto.highest.altitude_deg < 0
+  if (!telefono || oggetto.state === "no_site" || mai) return base
+  return [
+    ...base,
+    { l: t("planner.criteria.moon"), v: lunaPerFiltro(oggetto, notte) },
+    { l: t("planner.night.meridian"), v: meridianoDi(oggetto) },
+  ]
+}
+
 /**
- * **Stanotte** in the phone's sheet (tavola v84 399-410, 1043-1044): the curve on paper, window
- * and highest, then the Moon per filter and the meridian.
+ * **Stanotte** (tavola v139 Planner 193-198, 857-865): the curve, window and highest; in the
+ * phone's sheet (`telefono`, the board's `righeT`) also the Moon per filter and the meridian.
  */
 export function SezioneStanotte({
   oggetto,
   notte,
   adesso,
-}: {
-  oggetto: PlannerObject
-  notte: Notte | undefined
-  adesso: string | null
-}) {
-  const senzaSito = oggetto.state === "no_site"
-  const traccia = oggetto.track
-  const base = righeDiStanotte(oggetto)
-  const mai = oggetto.highest !== null && oggetto.highest.altitude_deg < 0
-  const righe =
-    senzaSito || mai
-      ? base
-      : [
-          ...base,
-          { l: t("planner.criteria.moon"), v: lunaPerFiltro(oggetto, notte) },
-          { l: t("planner.night.meridian"), v: meridianoDi(oggetto) },
-        ]
-  return (
-    <section aria-label={t("planner.frame.tonight.title")} className="al-plan__colonna-48">
-      <span className="al-plan__riga-33">
-        <span className="al-plan__colonna-22">
-          <b className="al-plan__testo-91">{t("planner.frame.tonight.title")}</b>
-          <span className="al-plan__testo-7">
-            {senzaSito
-              ? t("state.noSite.word")
-              : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
-          </span>
-        </span>
-        {oggetto.night && <span className="al-plan__testo-7">{giornoEMese(oggetto.night)}</span>}
-      </span>
-      {!senzaSito && traccia.length > 1 && (
-        <Curva oggetto={oggetto} notte={notte} adesso={adesso} altezza={96} colori={SU_CARTA} />
-      )}
-      <Righe righe={righe} fontSize={14} etichetta={{ flex: "none", color: "var(--tenue)" }} />
-      {senzaSito && (
-        <Link to="/impostazioni/siti" className="al-bottone al-bottone--tenue al-plan__blocco-4">
-          {t("planner.frame.tonight.addSite")}
-        </Link>
-      )}
-    </section>
-  )
-}
-
-/**
- * **Stanotte** over the Inquadratura (tavola v84 166-177): the object's curve with the dark, the
- * minimum altitude and now, the useful window and the highest. All from the object's card.
- */
-export function PlannerInquadraStanotte({
-  oggetto,
-  notte,
-  adesso,
-  onChiudi,
+  telefono = false,
 }: {
   oggetto: PlannerObject
   notte: Notte | undefined
   /** "52 degrees", or null outside the night. */
   adesso: string | null
-  onChiudi: () => void
+  telefono?: boolean
 }) {
   const senzaSito = oggetto.state === "no_site"
-  const traccia = oggetto.track
-  const righe = righeDiStanotte(oggetto)
-
+  const righe = righeDellaSezione(oggetto, notte, telefono)
   return (
-    <section aria-label={t("planner.frame.tonight.title")} className="al-plan__strato-35">
-      <span className="al-plan__riga-33">
-        <button
-          type="button"
-          onClick={onChiudi}
-          aria-expanded="true"
-          aria-label={t("planner.frame.tonight.close.aria")}
-          className="al-plan__riga-34"
-        >
-          {t("planner.frame.tonight.close")}
-        </button>
-        <span className="al-plan__testo-21">
+    <section
+      aria-label={t("planner.frame.tonight.title")}
+      className="al-pannello al-pannello--in-colonna"
+    >
+      <span className="al-riga al-riga--base al-tra al-spazio-3">
+        <b className="al-testo al-testo--testo al-testo--forte">
+          {t("planner.frame.tonight.title")}
+        </b>
+        <span className="al-testo al-testo--nota al-testo--tenue">
           {senzaSito
             ? t("state.noSite.word")
             : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
+          {telefono && oggetto.night && ` \u00b7 ${giornoEMese(oggetto.night)}`}
         </span>
       </span>
-      {!senzaSito && traccia.length > 1 && (
-        <Curva oggetto={oggetto} notte={notte} adesso={adesso} altezza={52} colori={SUL_VETRO} />
+      {!senzaSito && oggetto.track.length > 1 && (
+        <Curva oggetto={oggetto} notte={notte} adesso={adesso} />
       )}
-      <Righe righe={righe} fontSize={13} etichetta={{ color: "var(--cielo-tenue)" }} />
+      {righe.map((r) => (
+        <span
+          key={r.l}
+          className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"
+        >
+          <span className="al-testo--su-cielo-tenue">{r.l}</span>
+          <span className="al-comune__testo-34">{r.v}</span>
+        </span>
+      ))}
       {senzaSito && (
-        <Link to="/impostazioni/siti" className="al-plan__riga-35">
+        <Link to="/impostazioni/siti" className="al-bottone al-bottone--testo al-fisso">
           {t("planner.frame.tonight.addSite")}
         </Link>
       )}

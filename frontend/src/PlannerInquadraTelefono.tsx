@@ -4,6 +4,7 @@ import type { PlannerObject } from "./api/planner"
 import { trattieni, useApertura } from "./componenti/Finestra"
 import type { TonightOut as Notte } from "./api/tipi"
 import { Pillola } from "./componenti/Pillola"
+import { Tema } from "./componenti/Tema"
 import { type Chiave, gradi, t } from "./i18n"
 import {
   BottoneAdatta,
@@ -20,14 +21,9 @@ import {
   pillolaDellaStagione,
   stagioneBreve,
 } from "./PlannerInquadraColonna"
-import { RigaDellaRotazione, RotazioneMini } from "./PlannerInquadraComandi"
-import {
-  AvvisoDelSalva,
-  BarraInCorso,
-  IconaSalva,
-  type Salva,
-  useSalva,
-} from "./PlannerInquadraSalva"
+import { RigaDellaRotazioneTelefono, RotazioneMini } from "./PlannerInquadraTelefonoRighello"
+import { IconaSalva, type Salva, useSalva } from "./PlannerInquadraSalva"
+import { AvvisoDelSalva, BarraInCorso } from "./PlannerInquadraTelefonoSalva"
 import { passoDellaGriglia } from "./PlannerInquadraSchema"
 import { AiutoDeiGesti, AltroSulCielo, PillolaDellePagine, useAiuto } from "./PlannerInquadraPagine"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
@@ -59,8 +55,6 @@ const SPIA_FERMA_MS = 700
 
 // no-op handler
 const NIENTE = () => {}
-// CSS bottom safe-area inset of the phone screen
-const SICURO_BASSO = "env(safe-area-inset-bottom, 0px)"
 // tabs of the phone plan sheet: tonight, season, frames
 const LINGUETTE: readonly [Sezione, Chiave][] = [
   ["notte", "planner.frame.tonight.title"],
@@ -159,7 +153,9 @@ export function PlannerInquadraTelefono({
         aria-label={t("planner.frame.aria", { id: r.name })}
         className="al-plan__strato-1 al-plan__strato-1--fuoco"
       >
-        <Disegno q={q} centro={null} telefono={{ ritirati: fg === "pieno" }} />
+        <Tema foglio="nuovo">
+          <Disegno q={q} centro={null} telefono={{ ritirati: fg === "pieno" }} />
+        </Tema>
       </div>
 
       <div className={"al-plan__strato-62" + alto.eventi} style={alto.style}>
@@ -183,19 +179,25 @@ export function PlannerInquadraTelefono({
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <PillolaOggetto q={q} altezza={44} riempie />
+        <Tema foglio="nuovo">
+          <PillolaOggetto q={q} />
+        </Tema>
       </div>
       <div className={"al-plan__strato-63" + alto.eventi} style={alto.style}>
-        <BottoneSetup q={q} telefono />
-        <BottoneAdatta q={q} telefono />
+        <Tema foglio="nuovo">
+          <BottoneSetup q={q} />
+          <BottoneAdatta q={q} />
+        </Tema>
       </div>
       <div className={"al-plan__strato-64" + alto.eventi} style={alto.style}>
-        <PillolaDeiFrame q={q} />
+        <Tema foglio="nuovo">
+          <PillolaDeiFrame q={q} />
+        </Tema>
         <NotaDelloSchema q={q} />
       </div>
 
       {righello.pieno ? (
-        <RigaDellaRotazione
+        <RigaDellaRotazioneTelefono
           rot={q.rot}
           onRuota={q.ruota}
           mosaico={q.mos(q.cols, q.rows)}
@@ -204,7 +206,8 @@ export function PlannerInquadraTelefono({
             if (pop !== "mos") righello.tieni()
             setPop(pop === "mos" ? null : "mos")
           }}
-          telefono={{ visibile: chiuso, onFine: righello.piega }}
+          visibile={chiuso}
+          onFine={righello.piega}
         />
       ) : (
         <RotazioneMini
@@ -249,23 +252,12 @@ export function PlannerInquadraTelefono({
         onAltezza={apri}
       />
 
-      <Popover q={q} sito={sito} telefono />
+      <Tema foglio="nuovo">
+        <Popover q={q} sito={sito} />
+      </Tema>
       {altro && <AltroSulCielo onChiudi={() => setAltro(false)} />}
       {aiuto.dovuto && chiuso && !pop && !altro && <AiutoDeiGesti onVia={aiuto.via} />}
-      <AvvisoDelSalva
-        s={salva}
-        stile={{
-          position: "absolute",
-          left: 12,
-          right: 12,
-          bottom: chiuso ? `calc(176px + ${SICURO_BASSO})` : 24,
-          zIndex: 30,
-          minHeight: 52,
-          borderRadius: 18,
-          background: "var(--carta)",
-          boxShadow: "0 16px 40px rgba(0,0,0,.5)",
-        }}
-      />
+      <AvvisoDelSalva s={salva} alto={chiuso} />
       {salva.finestra}
     </div>
   )
@@ -534,12 +526,7 @@ function Foglio({
           {q.avvisoSalva}
         </span>
       )}
-      {q.inCorso && (
-        <BarraInCorso
-          inCorso={q.inCorso}
-          stile={{ flex: "none", margin: "-6px 16px 4px", minHeight: 44 }}
-        />
-      )}
+      {q.inCorso && <BarraInCorso inCorso={q.inCorso} />}
       <div role="tablist" aria-label={t("planner.sheet.tabs")} className="al-plan__riga-71">
         {LINGUETTE.map(([k, l]) => {
           const on = sez === k
@@ -564,26 +551,38 @@ function Foglio({
         })}
       </div>
       <div ref={scorre} onScroll={(e) => spia(e.currentTarget)} className="al-plan__blocco-34">
-        <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} foglio />
+        <Tema foglio="nuovo">
+          <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} />
+        </Tema>
         {sezione(
           "notte",
-          <SezioneStanotte
-            oggetto={oggetto}
-            notte={notte}
-            adesso={q.adesso ? gradi(q.adesso.altitude_deg) : null}
-          />,
+          <Tema foglio="nuovo">
+            <SezioneStanotte
+              telefono
+              oggetto={oggetto}
+              notte={notte}
+              adesso={q.adesso ? gradi(q.adesso.altitude_deg) : null}
+            />
+          </Tema>,
         )}
         {sezione(
           "stagione",
-          <CartaDeiMesi
-            oggetto={oggetto}
-            sito={sito}
-            oreMese={oreMese}
-            meseMigliore={q.crea.data?.best_month ?? null}
-            foglio
-          />,
+          <Tema foglio="nuovo">
+            <CartaDeiMesi
+              oggetto={oggetto}
+              sito={sito}
+              oreMese={oreMese}
+              meseMigliore={q.crea.data?.best_month ?? null}
+              foglio
+            />
+          </Tema>,
         )}
-        {sezione("frame", <CartaPose q={q} sito={sito} foglio />)}
+        {sezione(
+          "frame",
+          <Tema foglio="nuovo">
+            <CartaPose q={q} sito={sito} />
+          </Tema>,
+        )}
       </div>
     </div>
   )

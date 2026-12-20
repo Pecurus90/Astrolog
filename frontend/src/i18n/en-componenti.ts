@@ -6,6 +6,8 @@ export const enComponenti = {
   "ui.outcome.unsuitable": "unsuitable",
   "ui.close.sign": "\u00d7",
   "ui.choice": "Choice",
+  "ui.less": "Less",
+  "ui.more": "More",
   "ui.strip.label": "the seven nights",
   "ui.strip.hourly": "hour by hour",
   "ui.strip.trend": "trend",

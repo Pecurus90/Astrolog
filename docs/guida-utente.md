@@ -607,7 +607,7 @@ Per partenza un progetto nuovo ha 10 ore divise fra i filtri, la posa e' di 120 
 e di 300 s in banda stretta: tutti valori di *Impostazioni*, *Planner*, perche' non c'e' una
 convenzione e dipendono dal tuo cielo e dalla tua camera. Gain, offset e binning partono da
 *Impostazioni*, *N.I.N.A.* e si cambiano per il progetto. **+ Aggiungi un filtro** porta un
-altro filtro del setup. Con **Frame per le stelle** aggiungi frame corti per le stelle delle
+altro filtro del setup. Con **Stelle** aggiungi frame corti per le stelle delle
 immagini a banda stretta (per partenza 20 frame per filtro da 30 s), fuori dall'obiettivo.
 Scegli la **priorita'** (Alta, Media, Bassa), che ordina Progetti e Dashboard; in fondo leggi il
 totale e circa quante notti servono nel mese migliore. Se l'oggetto l'hai gia' ripreso con quel

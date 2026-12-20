@@ -1,15 +1,26 @@
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
+import { useCornicePiena } from "./cornicePiena"
 import { useProgetti } from "./api/progetti"
-import { CieloCriteri } from "./CieloCriteri"
-import { CieloLista, type QualeLista, RIGHE_DELLA_LISTA } from "./CieloLista"
+import { CieloCriteri, type DatiDeiCriteri } from "./CieloCriteri"
+import {
+  CieloLista,
+  LISTE,
+  type QualeLista,
+  RIGHE_DELLA_LISTA,
+  titoloDellaLista,
+} from "./CieloLista"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
+import { Filtri } from "./componenti/Filtri"
 import { useFormato } from "./componenti/formato"
+import { Icona } from "./componenti/Icona"
 import { Pagina } from "./componenti/Pagina"
-import { type Chiave, oraDelSito, oreEMinuti, t } from "./i18n"
+import { PillolaScelta } from "./componenti/PillolaScelta"
+import { Tema } from "./componenti/Tema"
+import { type Chiave, oreEMinuti, t } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
 import { PlannerInquadra } from "./PlannerInquadra"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
@@ -18,8 +29,6 @@ import { PlannerScheda } from "./PlannerScheda"
 import { usePreferenze } from "./preferenze"
 import { useStanotte } from "./Stanotte"
 
-// Planner list shortcuts: best tonight, projects in progress, objects already shot
-const LISTE: readonly QualeLista[] = ["best", "projects", "shots"]
 // [T] "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 const TUTTE = 1_000_000
 // Planner mode switch (deep sky, solar system, events), each with whether it is available
@@ -28,14 +37,14 @@ const MODI: readonly [Chiave, boolean][] = [
   ["dashboard.view.solar", false],
   ["planner.mode.events", false],
 ]
-// [T] Planner v84 1079: the sky's height by format
+// [T] Planner v139 898 `altD`: the sky's height, and the Inquadratura's; the phone keeps v84's
 const ALTEZZA = {
-  desktop: "clamp(620px, calc(100vh - 150px), 940px)",
-  telefono: "max(470px, calc(100svh - 236px))",
+  desktop: "clamp(var(--z-620), calc(100vh - var(--z-150)), var(--z-940))",
+  telefono: "max(var(--z-470), calc(100svh - var(--z-236)))",
+  inquadra: "max(var(--z-560), calc(var(--al-vh, 100vh) - var(--z-80)))",
 }
-// [T] Planner v84 1079 `altD`: the Inquadratura on desktop, minus the frame the app keeps
-// (padding 40+24 above and below, head and gap): the ruler stays above the fold
-const ALTEZZA_INQUADRA = "max(560px, calc(100vh - 194px))"
+// [T] Planner v139 613 `disp.schR`: the card leaves the list its column on the right
+const DESTRA_DELLA_SCHEDA = { desktop: "var(--z-436)", telefono: "var(--z-18)" }
 
 /** A setting's number: the user's, else the factory's, else 0 while settings load. */
 function impostazione(
@@ -49,9 +58,9 @@ function impostazione(
 }
 
 /**
- * **Planner > Cielo profondo** (tavola v84), the Cielo mode: search, Criteri, the three lists, the
- * chosen object's card, its night and its year. The sky map is step 45: until then the controls
- * sit on the sky's ground without the drawing (planner.md, "La carta").
+ * **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the
+ * three lists, the chosen object's card, its night and its year. The sky map is step 45: until
+ * then the controls sit on the sky's ground without the drawing (planner.md, "La carta").
  *
  * - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`.
  * - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
@@ -68,10 +77,12 @@ export function Planner() {
   const [cercaAperta, setCercaAperta] = useState(false)
   const [cercaTel, setCercaTel] = useState(false)
   const [critOn, setCritOn] = useState(false)
-  const [listaOn, setListaOn] = useState(false)
+  // [T] v119: on the desktop the list is always in its column, until it is reduced
+  const [listaChiusa, setListaChiusa] = useState(false)
+  // the phone's list opens under the sky
+  const [listaTel, setListaTel] = useState(false)
   const [quale, setQuale] = useState<QualeLista>("best")
   const [tutti, setTutti] = useState(false)
-  const [altriOn, setAltriOn] = useState(false)
 
   const scelto = indirizzo.get("sel")
   const piano = indirizzo.get("piano")
@@ -98,7 +109,6 @@ export function Planner() {
   const oggetto = useOggettoPlanner(scelto, criteri.alt, criteri.luna)
 
   const sito = stanotte?.site?.name ?? ""
-  const buio = stanotte?.chart
   const stato = migliori.data?.state
   const senzaSito = stato === "no_site"
 
@@ -135,7 +145,7 @@ export function Planner() {
     setQ("")
     setCercaAperta(false)
     setCercaTel(false)
-    setListaOn(false)
+    setListaTel(false)
     setCritOn(false)
   }
   const chiudiScheda = () => segna(null, null)
@@ -145,7 +155,8 @@ export function Planner() {
     setCercaAperta(false)
     setCercaTel(false)
     setCritOn(false)
-    setListaOn(true)
+    setListaChiusa(false)
+    setListaTel(true)
   }
   const cambiaCriteri = (c: Criteri) => {
     setCriteri(c)
@@ -156,90 +167,57 @@ export function Planner() {
   // phone: the list opens under a sky as tall as the screen (#138), so it comes into view
   const testaLista = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (tel && listaOn) testaLista.current?.closest("section")?.scrollIntoView?.({ block: "start" })
-  }, [tel, listaOn, quale, piano])
+    if (tel && listaTel) testaLista.current?.scrollIntoView?.({ block: "start" })
+  }, [tel, listaTel, quale, piano])
 
-  const sotto =
-    quale === "best"
-      ? buio?.dark_from && buio.dark_until
-        ? t("planner.list.sub.best", {
-            sito,
-            da: oraDelSito(buio.dark_from),
-            a: oraDelSito(buio.dark_until),
-          })
-        : t("planner.list.sub.best.noDark", { sito })
-      : t(quale === "projects" ? "planner.list.sub.projects" : "planner.list.sub.shots")
+  // [T] Planner v139 698: under the list's title, the site's name (`lista.sub`)
+  const sotto = sito
 
-  const pannelloCriteri = (chiudi?: () => void, mostra?: () => void) => (
-    <CieloCriteri
-      criteri={criteri}
-      cambia={cambiaCriteri}
-      altezze={migliori.data?.altitudes ?? []}
-      altezzaImp={altezzaImp}
-      durataImp={durataImp}
-      totale={migliori.data?.total ?? null}
-      archivioVuoto={migliori.data?.archive_empty ?? false}
-      altriAperti={altriOn}
-      onAltri={() => setAltriOn(!altriOn)}
-      formato={formato}
-      onChiudi={chiudi}
-      onMostra={mostra}
-    />
-  )
-
-  const rigaCriteri =
-    quale === "best" ? (
-      <button
-        type="button"
-        onClick={() => setCritOn(!critOn)}
-        aria-expanded={critOn}
-        className="al-plan__riga-81"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-          className="al-plan__blocco-6"
-        >
-          <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-          <circle cx="16" cy="7" r="2" />
-          <circle cx="10" cy="17" r="2" />
-        </svg>
-        <span className="al-plan__testo-105">
-          {riassunto(
-            criteri,
-            criteri.alt ?? altezzaImp,
-            oreEMinuti((criteri.dur ?? durataImp) * 60),
-          )}
-        </span>
-        <span className="al-plan__testo-106">
-          {t(tel && critOn ? "action.close" : "action.change")}
-        </span>
-      </button>
-    ) : null
+  const datiCriteri: DatiDeiCriteri = {
+    criteri,
+    cambia: cambiaCriteri,
+    altezze: migliori.data?.altitudes ?? [],
+    altezzaImp,
+    durataImp,
+    totale: migliori.data?.total ?? null,
+    archivioVuoto: migliori.data?.archive_empty ?? false,
+  }
 
   const laLista = (
     <CieloLista
       quale={quale}
       lista={lista.data}
       sotto={sotto}
+      onQuale={(k) => {
+        setQuale(k)
+        setTutti(false)
+      }}
       criteri={
-        <>
-          {rigaCriteri}
-          {tel && critOn && quale === "best" && (
-            <div className="al-plan__blocco-40">{pannelloCriteri()}</div>
-          )}
-        </>
+        quale === "best"
+          ? riassunto(
+              criteri,
+              criteri.alt ?? altezzaImp,
+              oreEMinuti((criteri.dur ?? durataImp) * 60),
+            )
+          : null
+      }
+      critOn={critOn}
+      onCriteri={() => {
+        setCritOn(!critOn)
+        setCercaAperta(false)
+      }}
+      critInline={
+        tel && critOn && quale === "best" ? (
+          <CieloCriteri dati={datiCriteri} formato={formato} />
+        ) : null
       }
       tutti={tutti}
       onTutti={() => setTutti(!tutti)}
+      onRiduci={tel ? undefined : () => setListaChiusa(true)}
       scelto={scelto}
       onScegli={scegli}
+      formato={formato}
+      errore={lista.isError && !lista.data}
     />
   )
 
@@ -257,46 +235,26 @@ export function Planner() {
       <PlannerScheda
         oggetto={oggetto.data}
         notte={stanotte}
-        telefono={tel}
         onChiudi={chiudiScheda}
         onPianifica={() => segna(scelto, scelto)}
+        destra={DESTRA_DELLA_SCHEDA[formato]}
       />
     ) : null
 
-  const modi = (
-    <div
-      role="radiogroup"
-      aria-label={t("planner.modes")}
-      className={
-        tel ? "al-scelta al-scelta--sottili" : "al-scelta al-scelta--segmentato al-scelta--sottili"
-      }
-    >
-      {MODI.map(([k, attivo]) => (
-        <button
-          key={k}
-          type="button"
-          className="al-scelta__voce"
-          role="radio"
-          aria-checked={attivo}
-          disabled={!attivo}
-        >
-          {t(k)}
-        </button>
-      ))}
+  const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
+  useCornicePiena(inquadra)
+  const carica = caricoIlCielo && (
+    <div className="al-plan__strato-2">
+      <span className="al-testo al-testo--testo al-testo--su-cielo-tenue">
+        {t("state.loading")}
+      </span>
     </div>
   )
 
-  const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
-  const cielo = {
-    className: tel ? "al-plan__cielo al-plan__cielo--tel" : "al-plan__cielo",
-    style: { height: inquadra ? ALTEZZA_INQUADRA : ALTEZZA[formato] },
-  }
-
-  let sezione: ReactNode
-  if (inquadra && oggetto.data && tel) {
-    // tavola v84 348: on the phone the Inquadratura takes the whole screen
-    sezione = (
-      <PlannerInquadraTelefono
+  let dentro: ReactNode
+  if (inquadra && oggetto.data) {
+    dentro = (
+      <PlannerInquadra
         key={piano}
         oggetto={oggetto.data}
         setupIniziale={setupIniziale}
@@ -306,48 +264,25 @@ export function Planner() {
         onTorna={() => segna(scelto, null)}
       />
     )
-  } else if (inquadra && oggetto.data) {
-    sezione = (
-      <section aria-label={t("planner.plan.aria", { id: oggetto.data.row.name })} {...cielo}>
-        <PlannerInquadra
-          key={piano}
-          oggetto={oggetto.data}
-          setupIniziale={setupIniziale}
-          notte={stanotte}
-          sito={sito}
-          oreMese={oreMese}
-          onTorna={() => segna(scelto, null)}
-        />
-      </section>
-    )
   } else if (tel) {
-    sezione = (
-      <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
-        {caricoIlCielo && <AlCentro>{t("state.loading")}</AlCentro>}
-        <div className="al-plan__angolo">
-          <button
-            type="button"
-            className="al-bottone al-bottone--cielo al-bottone--icona"
-            onClick={() => setCercaTel(true)}
-            aria-label={t("planner.search")}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
+    dentro = (
+      <>
+        {carica}
+        {/* the open field takes the lens's place, its own lens in front */}
+        {!cercaTel && (
+          <div className="al-plan__strato-3">
+            <button
+              type="button"
+              className="al-bottone al-bottone--cielo al-bottone--icona"
+              onClick={() => setCercaTel(true)}
+              aria-label={t("planner.search")}
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-          </button>
-        </div>
+              <Icona nome="lente" />
+            </button>
+          </div>
+        )}
         {cercaTel && (
-          <div className="al-plan__strato-53">
+          <div className="al-plan__strato-5">
             <PlannerCerca
               q={q}
               onQ={setQ}
@@ -357,7 +292,6 @@ export function Planner() {
               liste={scorciatoie}
               onLista={apriLista}
               criteriOn={false}
-              criteriCambiati={cambiati}
               onScegli={scegli}
               onChiudi={() => {
                 setCercaTel(false)
@@ -366,17 +300,14 @@ export function Planner() {
             />
           </div>
         )}
-        {scheda && <div className="al-plan__pannello-ricerca-tel">{scheda}</div>}
-      </section>
+        {scheda}
+      </>
     )
   } else {
-    sezione = (
-      <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
-        {caricoIlCielo && <AlCentro>{t("state.loading")}</AlCentro>}
-        <div
-          className="al-plan__strato-5"
-          style={{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }}
-        >
+    dentro = (
+      <>
+        {carica}
+        <div className="al-plan__strato-5">
           <PlannerCerca
             q={q}
             onQ={setQ}
@@ -386,124 +317,171 @@ export function Planner() {
             liste={scorciatoie}
             onLista={apriLista}
             criteriOn={critOn}
-            criteriCambiati={cambiati}
-            onCriteri={() => {
-              setCritOn(!critOn)
-              setCercaAperta(false)
-            }}
+            bottoneCriteri={
+              <Filtri
+                parte="bottone"
+                attivi={cambiati ? 1 : 0}
+                aperto={critOn}
+                onApri={() => {
+                  setCritOn(!critOn)
+                  setCercaAperta(false)
+                }}
+              />
+            }
             onScegli={scegli}
           />
           {critOn && (
-            <div className="al-plan__blocco-5">
-              {pannelloCriteri(
-                () => setCritOn(false),
-                () => apriLista("best"),
-              )}
+            <div className="al-pannello al-pannello--sopra al-plan__blocco-5 al-entra">
+              <CieloCriteri
+                dati={datiCriteri}
+                formato={formato}
+                onChiudi={() => setCritOn(false)}
+                onMostra={() => apriLista("best")}
+              />
             </div>
           )}
-          {listaOn && !critOn && (
-            <div className="al-plan__colonna-5">
-              <div className="al-plan__riga-10">
-                <span className="al-plan__testo-7">{t("planner.list.onMap")}</span>
+          {!critOn && listaChiusa && (
+            <Filtri
+              parte="bottone"
+              etichetta={titoloDellaLista(quale)}
+              attivi={lista.data?.total ?? 0}
+              onApri={() => setListaChiusa(false)}
+            />
+          )}
+          {!critOn && !listaChiusa && (
+            <div className="al-pannello al-pannello--sopra al-plan__colonna-5">{laLista}</div>
+          )}
+        </div>
+        {scheda}
+      </>
+    )
+  }
+
+  const avvisi = [
+    errore && (
+      <Avviso
+        key="errore"
+        tipo="blocco"
+        formato={formato}
+        segno="!"
+        titolo={t("state.unreachable")}
+        testo={t("planner.failed.why")}
+        azione={t("action.retry")}
+        onAzione={() => void migliori.refetch()}
+      />
+    ),
+    erroreScheda !== null && !errore && (
+      <Avviso
+        key="scheda"
+        tipo="blocco"
+        formato={formato}
+        segno="!"
+        titolo={erroreScheda}
+        azione={t("planner.card.close")}
+        onAzione={chiudiScheda}
+      />
+    ),
+    senzaSito && (
+      <Avviso
+        key="sito"
+        tipo="blocco"
+        formato={formato}
+        segno="?"
+        titolo={t("state.noSite")}
+        testo={t("planner.noSite.why")}
+        azione={t("action.addSite")}
+        onAzione={() => void vai("/impostazioni/siti")}
+      />
+    ),
+    (stato === "pending" || stato === "stale") && (
+      <Avviso
+        key="stato"
+        tipo="blocco"
+        formato={formato}
+        segno="?"
+        titolo={t(stato === "pending" ? "planner.pending" : "planner.stale")}
+      />
+    ),
+  ].filter(Boolean)
+
+  if (inquadra && oggetto.data && tel)
+    // tavola v84 348: on the phone the Inquadratura takes the whole screen, still on v84
+    return (
+      <Pagina formato={formato}>
+        <PlannerInquadraTelefono
+          key={piano}
+          oggetto={oggetto.data}
+          setupIniziale={setupIniziale}
+          notte={stanotte}
+          sito={sito}
+          oreMese={oreMese}
+          onTorna={() => segna(scelto, null)}
+        />
+      </Pagina>
+    )
+
+  return (
+    <Pagina formato={formato}>
+      <Tema foglio="nuovo">
+        <div data-pagina="planner" className="al-colonna al-spazio-5">
+          {/* [T] v139 `M.sopra`: the modes above the sky, hidden by the Inquadratura */}
+          {!inquadra && (
+            <div className="al-riga al-a-capo al-spazio-5">
+              <PillolaScelta
+                forma="segmentato"
+                ruolo="radio"
+                classe="al-scelta--sottili"
+                etichetta={t("planner.modes")}
+                formato={formato}
+                opzioni={MODI.map(([k, attivo]) => ({ l: t(k), sel: attivo, no: !attivo }))}
+              />
+            </div>
+          )}
+          <section
+            aria-label={
+              inquadra && oggetto.data
+                ? t("planner.plan.aria", { id: oggetto.data.row.name })
+                : sito
+                  ? t("planner.sky", { sito })
+                  : t("planner.sky.noSite")
+            }
+            className="al-plan__blocco-2 al-cielo al-tinta--cielo-testo al-carattere al-angolo-5 al-plan__blocco-7"
+            style={
+              { "--plan-height": inquadra ? ALTEZZA.inquadra : ALTEZZA[formato] } as CSSProperties
+            }
+            data-mostra="true"
+          >
+            {dentro}
+          </section>
+          {tel && listaTel && !inquadra && (
+            <Carta formato="telefono">
+              <div ref={testaLista} className="al-riga al-tra al-spazio-3">
+                <span className="al-testo al-testo--nota al-testo--tenue">
+                  {t("planner.list.onMap")}
+                </span>
                 <button
                   type="button"
                   className="al-bottone al-bottone--icona al-bottone--tenue"
-                  onClick={() => setListaOn(false)}
+                  onClick={() => setListaTel(false)}
                   aria-label={t("planner.list.close")}
                 >
                   {"\u00d7"}
                 </button>
               </div>
               {laLista}
+            </Carta>
+          )}
+          {avvisi.length > 0 && !(tel && inquadra) && (
+            <div className="al-comune__griglia-3">
+              {avvisi.map((a, i) => (
+                <div key={i} className="al-foglio__carta--larga">
+                  {a}
+                </div>
+              ))}
             </div>
           )}
         </div>
-        {scheda && !listaOn && !critOn && <div className="al-plan__pannello-ricerca">{scheda}</div>}
-      </section>
-    )
-  }
-
-  const conAvviso =
-    errore || erroreScheda !== null || senzaSito || stato === "pending" || stato === "stale"
-  const avvisi = conAvviso && (
-    <div className="al-plan__colonna-22 al-plan--tutta" style={{ gap: tel ? 12 : 16 }}>
-      {errore && (
-        <Avviso
-          tipo="blocco"
-          formato={formato}
-          segno="!"
-          titolo={t("state.unreachable")}
-          testo={t("planner.failed.why")}
-          azione={t("action.retry")}
-          onAzione={() => void migliori.refetch()}
-        />
-      )}
-      {erroreScheda !== null && !errore && (
-        <Avviso
-          tipo="blocco"
-          formato={formato}
-          segno="!"
-          titolo={erroreScheda}
-          azione={t("planner.card.close")}
-          onAzione={chiudiScheda}
-        />
-      )}
-      {senzaSito && (
-        <Avviso
-          tipo="blocco"
-          formato={formato}
-          segno="?"
-          titolo={t("state.noSite")}
-          testo={t("planner.noSite.why")}
-          azione={t("action.addSite")}
-          onAzione={() => void vai("/impostazioni/siti")}
-        />
-      )}
-      {(stato === "pending" || stato === "stale") && (
-        <Avviso
-          tipo="blocco"
-          formato={formato}
-          segno="?"
-          titolo={t(stato === "pending" ? "planner.pending" : "planner.stale")}
-        />
-      )}
-    </div>
-  )
-
-  return (
-    <Pagina formato={formato}>
-      <div data-pagina="planner" className="al-plan__colonna-22" style={{ gap: tel ? 12 : 16 }}>
-        {/* [T] v84 `M.sopra && !qOn`: the Inquadratura hides the modes */}
-        {!inquadra && modi}
-        {sezione}
-        {tel && listaOn && !inquadra && (
-          <Carta formato="telefono" colonne={12} padding="14px 18px 18px" gap={8}>
-            <div ref={testaLista} className="al-plan__riga-10">
-              <span className="al-plan__testo-7">{t("planner.list.onMap")}</span>
-              <button
-                type="button"
-                className="al-bottone al-bottone--icona al-bottone--tenue"
-                onClick={() => setListaOn(false)}
-                aria-label={t("planner.list.close")}
-              >
-                {"\u00d7"}
-              </button>
-            </div>
-            {laLista}
-          </Carta>
-        )}
-        {/* [T] v84 `M.sotto = M.cielo && !qOn`: under the phone's Inquadratura nothing */}
-        {tel ? !inquadra && avvisi : <div className="al-plan__griglia-9">{avvisi}</div>}
-      </div>
+      </Tema>
     </Pagina>
-  )
-}
-
-// a message centred over the Planner sky, such as while it loads
-function AlCentro({ children }: { children: ReactNode }) {
-  return (
-    <div className="al-plan__strato-48">
-      <span className="al-plan__testo-2">{children}</span>
-    </div>
   )
 }

@@ -68,6 +68,39 @@ const corpiDiCrea = () =>
     .filter((x) => x.url.endsWith("/create"))
     .map((x) => x.corpo as Record<string, unknown>)
 
+describe("Inquadratura sul foglio nuovo", () => {
+  it("l'aside della tavola v139: Progetto, Stanotte, Pose, Mesi buoni, Salva; niente «Stanotte ▾»", async () => {
+    await inquadra(oggetto(), {
+      "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea() },
+    })
+    const aside = screen.getByRole("complementary")
+    expect(aside.className).toBe("al-plan__strato-46")
+    const sezioni = [...aside.querySelectorAll("section")].map((s) => s.getAttribute("aria-label"))
+    expect(sezioni).toEqual(["Nome del progetto", "Stanotte", "Pose", "Mesi buoni"])
+    // the phone's sheet alone carries the Moon per filter and the meridian (`righeT`)
+    expect(screen.queryByText("Passa al meridiano")).toBeNull()
+    expect(screen.queryByRole("button", { name: /Stanotte/ })).toBeNull()
+    expect(screen.getByRole("application").className).toBe("al-plan__strato-20")
+    // [T] Planner v139 942: the keys are said in the area's name, not written on screen
+    expect(screen.getByRole("application").getAttribute("aria-label")).toContain("[ e ] ruotano")
+    expect(screen.getByRole("group", { name: /Rotazione/ }).className).toContain(
+      "al-plan__strato-36",
+    )
+  })
+
+  it("Pose e i riquadri della tavola v139: righe a griglia, contatore, Setup al suo posto", async () => {
+    await inquadra(oggetto(), {
+      "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea() },
+    })
+    const pose = screen.getByRole("region", { name: "Pose" })
+    expect(pose.querySelectorAll(".al-plan__griglia-7").length).toBeGreaterThan(0)
+    expect(screen.getByRole("group", { name: "Ha" }).className).toBe("al-contatore")
+    expect(screen.getByRole("switch", { name: "Stelle" }).className).toContain("al-interruttore")
+    fireEvent.click(screen.getByRole("button", { name: /^Setup/ }))
+    expect(screen.getByRole("dialog", { name: /setup/i }).className).toContain("al-plan__strato-43")
+  })
+})
+
 describe("Inquadratura, Pose e Salva", () => {
   it("un oggetto nuovo: righe di Crea, riassunto, i gesti rimandano le righe a Crea", async () => {
     const carta = await inquadra(oggetto(), {

@@ -68,8 +68,8 @@ Fuori per ora (esiti della lista fissa):
   strisce, non della v78 ne' della v79; va col passo che porta la prima striscia del telefono che ancora manca (piano, passo 33).
 - **Gli stati dell'app (caricamento, errore).** Tavola: prop `app` del Telaio (Telaio 13, 38, 55).
   App: li disegna ogni pagina, come prima. Perche': la lista fissa li tiene nelle pagine.
-- **Pieno (il Planner a tutto schermo).** Tavola: `pn` (Telaio 147). App: niente. Perche': il
-  Planner non c'e' ancora.
+- **Pieno (il Planner a tutto schermo).** Tavola: `pieno` (Telaio 104, Planner 969) anche coi modi
+  Sistema solare ed Eventi. App: solo nell'Inquadratura. Perche': i due modi non ci sono ancora.
 
 Scelte diverse dalla tavola:
 - **La scelta del sito in Stanotte.** Tavola v67: i siti coi bottoni; v70: *Cambia ↗*. App: *Cambia ↗*
@@ -1878,6 +1878,83 @@ o Tieni, anche nel Frame per frame delle Misure) e PallinoDelFiltro. Restano val
   tenuti» una parola per riga.
 - **Testi della tavola**: «★ notte con frame» nella legenda del calendario, «← → · S scarta · T
   tiene · Esc» nello schermo intero, il titolo senza sottotitolo sul desktop (il telefono tiene la sua riga della v76).
+
+## Planner -- il cielo sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+
+Desktop dalla tavola `Planner.dc.html` (15-98) e `componenti/CieloLista`: i modi sopra il cielo,
+la ricerca con «Liste pronte», i Criteri nel pannello Filtri (v115), la lista, la scheda, gli
+avvisi sotto il cielo. Componenti comuni cresciuti: PillolaScelta col contatore (v110), Filtri coi
+gruppi di forme diverse, numeri, tendina, nota e piede (v115), RigaElenco con valore, riga sotto e
+barra (v119). Restano valide le voci della sezione «Cielo profondo, il modo Cielo senza carta»,
+salvo quelle che questa cambia. In piu':
+- **Inquadratura sul foglio nuovo** (tavola 113-225): cornice, righello, carta Schema, popover
+  Setup, Setup virtuale e Mosaico, e l'aside nell'ordine della tavola: Progetto, Stanotte, `Pose`,
+  Mesi buoni, Salva. Differenze:
+  - **Stanotte sta nell'aside**, sempre: via il bottone «Stanotte ▾» e la carta sovrapposta al
+    campo. La curva e' il Grafico comune.
+  - **Via la riga dei tasti** sotto il righello («frecce 1°, maiuscolo 10°»), il suggerimento
+    «[ ] ruota · + − zoom · A adatta» e il sottotitolo della rotazione: la tavola non li scrive
+    a schermo. I tasti restano (funzione in piu' sul righello e sull'area); quelli dell'area si
+    dicono nel suo nome per chi ascolta, come l'`aria` dell'immagine della tavola (942).
+  - **Il bottone Setup non porta piu' il campo** (gradi): il campo sta nella pillola sotto il
+    riquadro e nella carta Schema, come la tavola.
+  - **Schema ancora disegnato** (SVG a scala vera), senza l'immagine di Aladin e senza la
+    tendina «DSS2 colore»: passo 45.
+  - **Avviso dei frame** (rotazione misurata) e' Avviso riga; il segno ◎ diventa «?» (Avviso ha
+    un insieme chiuso di segni).
+  - **`Pose`: gain e offset restano** accanto al binning: la tavola mostra solo il binning, ma la
+    riga li manda a N.I.N.A. e l'API li porta (`CreateRow.gain/offset`). La riga delle Stelle
+    tiene «gain, offset, binning» in lettura.
+  - **«Stelle»** e' l'etichetta corta della tavola: via «Frame per le stelle» e la riga sotto.
+  - **`Pose`, nota delle ore annunciate dal plugin e non trovate** (`nonTrov`): passo 44.5.
+  - **Popover Setup**: ogni setup e' una risposta di PillolaScelta, col campo, l'adattamento,
+    il campionamento, il progetto e i frame in una riga sotto.
+  - **Telefono** (passo 48): v139 non ha l'Inquadratura del telefono; i pezzi comuni passano al
+    foglio nuovo dentro la v84 del telefono (Tema nuovo), il righello, il toast e la barra in
+    corso del telefono restano v84 (`PlannerInquadraTelefonoRighello`, `...TelefonoSalva`); i
+    popover sotto le due barre del telefono con regole di `app.css`.
+  - **Il nome del setup si taglia coi puntini** (`al-testo--una-riga`, tavola `al-testo--di-fila`):
+    sul telefono a 390 px un setup lungo spingeva «Adatta» fuori dallo schermo. Difetto della
+    tavola, corretto; a nome corto non cambia niente.
+  - **Il telaio va pieno** (`data-pieno`, tavola `M.pienoD`): l'Inquadratura sta nella finestra,
+    righello e «Aggiorna il progetto» compresi; lo chiede il Planner solo con l'oggetto arrivato
+    (mentre carica o se non c'e' piu' resta la cornice).
+  - **Telefono, testa di Stanotte**: dopo l'ora porta la data della notte, come la v84 del
+    telefono; la v139 non ha il telefono.
+- **Telefono, ricerca aperta**: il campo prende il posto della lente, che sparisce finche' la
+  ricerca e' aperta (prima restava mezza sotto il campo). Le tre linguette della lista stanno a
+  390 px col margine interno stretto (`app.css`, passo 48).
+- **La lista che non c'e' ancora non dice «0 oggetti»**: senza risposta, e col cielo di stanotte
+  ancora da scrivere (`state: pending`), niente conto; al posto
+  delle righe «Caricamento…» con sei righe finte (tavola, «lista in preparazione»), o «AstroLog non
+  risponde, riprova.» se l'API e' caduta, oltre all'avviso sotto il cielo.
+- **La lista e' sempre aperta sul desktop** nella sua colonna a destra, come la v119; il tasto ▴
+  «Riduci la lista» la chiude in un bottone col suo nome e il conto, che la riapre. Prima si
+  apriva solo dalle «Liste pronte». La scheda le lascia il posto (`--plan-right` 436), e
+  scegliere una riga non chiude piu' la lista. Le tre liste si cambiano anche dalla lista stessa.
+- **Criteri: il pannello Filtri.** «Altri criteri» non si apre piu' a parte: numeri e
+  costellazione stanno sempre nel loro gruppo, come la tavola; «Ripristina» diventa «Togli i
+  criteri» del piede, sotto il conto. Il titolo e' «Criteri di Migliori di stanotte», senza la
+  riga «Valgono per la lista; la ricerca per nome li ignora.» (Marco 10/12): la tavola del 18/12
+  non la porta (`sub: ''`). I passi spenti di altezza e durata sono `aria-disabled`.
+- **Criteri, «Campo del setup» (Entra nel campo di {setup}).** Tavola: un interruttore. App:
+  niente, come prima; arriva col setup del piano nella lista (`planner.md`).
+- **I risultati della ricerca sono righe RigaElenco** in un `listbox`, come Cerca, non la scelta
+  «risposta» della tavola: le frecce e Invio scelgono con `aria-activedescendant`, il campo
+  tiene il fuoco. Il bottone Criteri accanto al campo e' il `bottone` di Filtri.
+- **Le righe della lista sono RigaElenco**: numero, nome, info o barra del progetto, ore e riga
+  sotto. Tavola: anche la pillola «com'e' alle {hh}»; app no (vedi sopra, la barra dell'ora e'
+  il passo 45).
+- **Scheda: il tipo senza pallino colorato** e senza la riga verticale dell'ora (passo 45); i
+  bottoni a misura piena, non piu' piccoli. Le ore sotto la curva con `--plan-left` della tavola.
+- **Avvisi sotto il cielo** nella griglia della pagina (`al-comune__griglia-3`), uno per carta
+  larga, come `Sito mancante` della tavola.
+- **Fuori, coi passi che li fanno.** Viste, «Cosa colora il cielo», «Mostra», ingrandimento,
+  legenda, barra dell'ora, «Cercalo sulla sfera» e l'immagine di Aladin: passo 45. Sistema solare
+  ed Eventi (`PlannerSolare2`, `PlannerEventi2`): passo 45.1. Il piano della notte coi progetti:
+  44.4.2. Il setup scelto nel plugin: 44.5.
+- **Telefono non rotto** (passo 48): stessa pagina, la lente in alto a sinistra apre la ricerca,
+  la lista sotto il cielo in una Carta; la Luna dei Criteri resta due per riga (`app.css`).
 
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 

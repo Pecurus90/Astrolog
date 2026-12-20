@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react"
+
 import type { PlannerObject } from "./api/planner"
 import { Pillola, type Esito } from "./componenti/Pillola"
 import {
@@ -13,51 +15,47 @@ import {
 } from "./i18n"
 import { altezzaDelMese } from "./PlannerDati"
 
-/** **Progetto** (tavola v84 222-223): the name, as in Progetti, and the setups with frames. */
+/** **Progetto** (tavola v139 Planner 191-192): the name, as in Progetti, and the setups with
+ *  frames. */
 export function CartaDelProgetto({
   nome,
   onNome,
   due,
-  foglio = false,
 }: {
-  /** Inside the phone's sheet (tavola v84 397-398): a line under it, no card. */
-  foglio?: boolean
   nome: string
   onNome: (n: string) => void
   /** "{id} ha frame con 2 setup...": the note and its "Passa a" buttons; null with one. */
   due: { l: string; alt: { l: string; on: () => void }[] } | null
 }) {
   return (
-    <section
-      aria-label={t("planner.plan.name")}
-      className={foglio ? "al-plan__sezione-tel" : "al-plan__carta-colonna"}
-    >
-      <label className="al-plan__colonna-24">
-        <span className="al-plan__riga-33">
-          <b className="al-plan__testo-54">{t("planner.plan.name")}</b>
-          <span className="al-plan__testo-7">{t("planner.plan.name.sub")}</span>
+    <section aria-label={t("planner.plan.name")} className="al-pannello al-pannello--in-colonna">
+      <label className="al-colonna al-spazio-2">
+        <span className="al-riga al-riga--base al-tra al-spazio-3">
+          <b className="al-testo al-testo--testo al-testo--forte">{t("planner.plan.name")}</b>
+          <span className="al-testo al-testo--nota al-testo--tenue">
+            {t("planner.plan.name.sub")}
+          </span>
         </span>
         <input
-          className="al-campo al-plan__blocco-17"
+          className="al-campo al-campo--piena"
           type="text"
           value={nome}
           onChange={(e) => onNome(e.target.value)}
-          style={{ minHeight: foglio ? 44 : 40, fontSize: foglio ? 16 : 15 }}
         />
       </label>
       {due && (
-        <span role="note" className="al-plan__colonna-25">
+        <span role="note" className="al-plan__colonna-25 al-testo al-testo--nota al-testo--pieno">
           <span>
             {"\u{25cf} "}
             {due.l}
           </span>
-          <span className="al-plan__riga-42">
+          <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
             {due.alt.map((x) => (
               <button
                 key={x.l}
                 type="button"
                 onClick={x.on}
-                className="al-bottone al-bottone--tenue al-bottone--piccolo"
+                className="al-bottone al-bottone--tenue"
               >
                 {x.l}
               </button>
@@ -180,6 +178,9 @@ export function CartaDeiMesi({
   const brevi = mesiBrevi()
   const qui = oggetto.night ? numeroDelMese(oggetto.night) : null
   const acceso = (i: number) => stato !== "no_site" && (mesi[i]?.good ?? false)
+  // [T] Planner v139 881 `st`: good month and this month, as the sheet's data-stato words
+  const statoDelMese = (i: number) =>
+    [acceso(i) && "buono", qui === i + 1 && "ora"].filter(Boolean).join(" ") || undefined
   const aria =
     stato === "no_site"
       ? t("planner.season.aria.noSite")
@@ -195,74 +196,63 @@ export function CartaDeiMesi({
         })
 
   return (
-    <section
-      aria-label={t("planner.season.title")}
-      className={
-        foglio
-          ? "al-plan__sezione-tel al-plan__sezione-tel--mesi"
-          : "al-plan__carta-colonna al-plan__carta-colonna--mesi"
-      }
-    >
-      <span className="al-plan__riga-10">
-        <b className="al-plan__testo-4" style={{ fontSize: foglio ? 16 : 15 }}>
-          {t("planner.season.title")}
-        </b>
+    <section aria-label={t("planner.season.title")} className="al-pannello al-pannello--in-colonna">
+      <span className="al-riga al-tra al-spazio-3">
+        <b className="al-testo al-testo--testo al-testo--forte">{t("planner.season.title")}</b>
         {foglio ? (
-          <span className="al-plan__testo-7">{t("planner.season.from", { sito })}</span>
+          <span className="al-testo al-testo--nota al-testo--tenue">
+            {t("planner.season.from", { sito })}
+          </span>
         ) : (
           <Pillola esito={pillola.esito} testo={pillola.testo} dimensione="piccola" />
         )}
       </span>
-      <span className="al-plan__colonna-27">
-        <b className="al-plan__testo-55" style={{ fontSize: foglio ? 26 : 24 }}>
-          {lungo}
-        </b>
-        <span className="al-plan__testo-5" style={{ fontSize: foglio ? 13 : 12 }}>
-          {sub}
-        </span>
+      <span className="al-colonna al-spazio-1">
+        <b className="al-testo al-testo--titolo al-testo--leggero al-testo--compatto">{lungo}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">{sub}</span>
       </span>
-      <div
-        role="img"
-        aria-label={aria}
-        className="al-plan__griglia-5"
-        style={{ height: foglio ? 64 : 44 }}
-      >
+      <div role="img" aria-label={aria} className="al-plan__griglia-5">
         {Array.from({ length: 12 }, (_, i) => (
           <i
             key={i}
-            className="al-plan__testo-56"
-            style={{
-              height: stato === "no_site" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4),
-              background: acceso(i) ? "var(--accento)" : "var(--traccia)",
-              boxShadow: qui === i + 1 ? "0 0 0 2px var(--testo)" : "none",
-            }}
+            className="al-plan__testo-56 al-angolo-1 al-plan__blocco-1"
+            data-stato={statoDelMese(i)}
+            style={
+              {
+                "--plan-height":
+                  stato === "no_site" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4),
+              } as CSSProperties
+            }
           />
         ))}
       </div>
-      <div aria-hidden="true" className="al-plan__griglia-6">
+      <div
+        aria-hidden="true"
+        className="al-plan__griglia-6 al-testo--centro al-testo al-testo--nota"
+      >
         {iniziali.map((l, i) => (
           <span
             key={i}
-            className="al-plan__colonna-28"
-            style={{
-              color: acceso(i) || qui === i + 1 ? "var(--testo)" : "var(--tenue)",
-              fontWeight: acceso(i) ? 700 : 400,
-            }}
+            className="al-plan__colonna-28 al-testo al-testo--tenue"
+            data-stato={statoDelMese(i)}
           >
             {l}
-            <b className="al-plan__testo-57">{acceso(i) ? "\u{2713}" : ""}</b>
+            <b className="al-plan__testo-57 al-testo al-testo--forte">
+              {acceso(i) ? "\u{2713}" : ""}
+            </b>
           </span>
         ))}
       </div>
       {righe.map((r) => (
-        <span key={r.l} className="al-plan__riga-18" style={{ fontSize: foglio ? 14 : 13 }}>
-          <span className="al-plan__testo-58">{r.l}</span>
-          <span className="al-plan__testo-59">{r.v}</span>
+        <span
+          key={r.l}
+          className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"
+        >
+          <span className="al-comune__grafico-1">{r.l}</span>
+          <span className="al-testo al-testo--a-destra">{r.v}</span>
         </span>
       ))}
-      <span className="al-plan__testo-5" style={{ fontSize: foglio ? 12 : 11 }}>
-        {nota}
-      </span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{nota}</span>
     </section>
   )
 }

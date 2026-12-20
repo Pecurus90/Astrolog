@@ -37,14 +37,19 @@ export interface OpzioneScelta {
   href?: string
   /** Pills only: a sprite icon before the word (its name, without `ico-`). */
   icona?: string
+  /** Counter only (v110): one step down and up, each with its name; absent means stopped. */
+  meno?: (() => void) | undefined
+  piu?: (() => void) | undefined
+  menoL?: string
+  piuL?: string
 }
 
-/** How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch. */
+/** How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, a switch, a counter. */
 export type FormaScelta =
-  "pillole" | "segmentato" | "linguette" | "spunta" | "risposta" | "interruttore"
+  "pillole" | "segmentato" | "linguette" | "spunta" | "risposta" | "interruttore" | "contatore"
 
 // Classes stay literal in these maps; className={`${...}`} below only lets the sheet guard read it.
-const FORME: Record<Exclude<FormaScelta, "interruttore">, string> = {
+const FORME: Record<Exclude<FormaScelta, "interruttore" | "contatore">, string> = {
   pillole: "al-scelta al-scelta--pillole",
   segmentato: "al-scelta al-scelta--segmentato",
   linguette: "al-scelta al-scelta--linguette",
@@ -59,6 +64,11 @@ const FONDI = {
   vuoto: " al-scelta--fondo-vuoto",
   protagonista: " al-scelta--su-protagonista",
 } as const
+
+// Extra class of a choice for its size.
+const MISURE = { normale: "", piccola: " al-scelta--piccola" } as const
+// Extra class of a choice whose row scrolls sideways.
+const SCORRE = { true: " al-scelta--scorre", false: "" } as const
 
 // An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
 interface Voce {
@@ -151,12 +161,44 @@ export function PillolaScelta({
   const piu = classe ? ` ${classe}` : ""
   const radio = ruolo === "radio"
   const gruppo =
-    forma === "interruttore"
+    forma === "interruttore" || forma === "contatore"
       ? ""
-      : `${FORME[forma]}${FONDI[fondo]}${misura === "piccola" ? " al-scelta--piccola" : ""}${scorre ? " al-scelta--scorre" : ""}${piu}`
+      : `${FORME[forma]}${FONDI[fondo]}${MISURE[misura]}${SCORRE[`${scorre}`]}${piu}`
 
   let corpo: ReactNode
-  if (forma === "interruttore") {
+  if (forma === "contatore") {
+    // [T] PillolaScelta v110 `con`: one option, its value between minus and plus
+    corpo = opzioni.map((o, i) => (
+      <span
+        key={i}
+        className={classe ? `al-contatore ${classe}` : "al-contatore"}
+        role="group"
+        aria-label={nome}
+      >
+        <button
+          type="button"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
+          onClick={() => o.meno?.()}
+          aria-disabled={o.meno ? undefined : "true"}
+          aria-label={o.menoL ?? t("ui.less")}
+        >
+          {"\u2212"}
+        </button>
+        <b className="al-contatore__valore" aria-live="polite">
+          {o.l}
+        </b>
+        <button
+          type="button"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
+          onClick={() => o.piu?.()}
+          aria-disabled={o.piu ? undefined : "true"}
+          aria-label={o.piuL ?? t("ui.more")}
+        >
+          +
+        </button>
+      </span>
+    ))
+  } else if (forma === "interruttore") {
     corpo = voci.map(({ o, sel, no, clic }, i) => (
       <button
         key={i}

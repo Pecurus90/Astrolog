@@ -174,6 +174,12 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/ImpostazioniSitiOrizzonte.tsx",
     # folder over listed ones: board v139 (Primo avvio) draws al-avvio__sovra with its "!" Pillola
     "frontend/src/WizardFolders.tsx",
+    # list waiting line: board v139 (Planner Cielo senza carta 27) draws its al-in-corso status
+    "frontend/src/CieloLista.tsx",
+    # note on the field: board v139 (Planner 134) draws al-plan__strato-32 status, no sign
+    "frontend/src/PlannerInquadra.tsx",
+    # save toast: board v139 (Planner 223) draws al-plan__strato-47 status with Annulla
+    "frontend/src/PlannerInquadraSalva.tsx",
     # frames to rework: board v139 (Attrezzatura) draws al-attr__riga-3 status with its rework round
     "frontend/src/Attrezzatura.tsx",
     # goal reached: board v139 (Progetti 52) draws al-prog__riga-11 status with its check round

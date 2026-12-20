@@ -318,7 +318,7 @@ describe("l'inquadratura dai frame", () => {
     await waitFor(() => expect(h.result.current.inq).not.toBeNull())
     const sub = t("planner.framing.sub", { n: numero(120), notti: numero(4), rot: gradi(30) })
     expect(h.result.current.inq).toMatchObject({
-      segno: "\u{25ce}",
+      segno: "?",
       l: t("planner.framing.title"),
       sub,
       az: t("planner.framing.ok"),
@@ -341,7 +341,7 @@ describe("l'inquadratura dai frame", () => {
     expect(h.result.current.inq?.sub).toBe(`${ruotata} \u{00b7} ${mos}`)
     act(() => h.result.current.inq?.on())
     expect(h.result.current.rot).toBe(30)
-    expect(h.result.current.inq).toMatchObject({ segno: "\u{25ce}", az: t("planner.framing.ok") })
+    expect(h.result.current.inq).toMatchObject({ segno: "?", az: t("planner.framing.ok") })
   })
 
   it("le righe e la sovrapposizione spostano il mosaico", async () => {

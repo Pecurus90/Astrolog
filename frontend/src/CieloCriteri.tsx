@@ -1,5 +1,5 @@
 import type { components } from "./api/schema"
-import { PillolaScelta } from "./componenti/PillolaScelta"
+import { Filtri, type GruppoFiltri } from "./componenti/Filtri"
 import type { Formato } from "./componenti/Tema"
 import { COSTELLAZIONI, inOrdineDiNome } from "./costellazioni"
 import { type Chiave, gradi, numero, oreEMinuti, t } from "./i18n"
@@ -9,7 +9,6 @@ import {
   CRITERI_DI_PARTENZA,
   type Criteri,
   DIREZIONI,
-  altriScritti,
   nomeDelCatalogo,
 } from "./PlannerDati"
 
@@ -63,24 +62,8 @@ function scambia<T>(elenco: readonly T[], v: T): T[] {
   return elenco.includes(v) ? elenco.filter((x) => x !== v) : [...elenco, v]
 }
 
-/**
- * **Criteri** of Migliori di stanotte (tavola v84 CieloCriteri): what the user chooses goes to
- * `GET /planner/list` as it is; the count and the list come back from there.
- */
-export function CieloCriteri({
-  criteri: c,
-  cambia,
-  altezze,
-  altezzaImp,
-  durataImp,
-  totale,
-  archivioVuoto,
-  altriAperti,
-  onAltri,
-  formato,
-  onChiudi,
-  onMostra,
-}: {
+/** What the Criteri start from and what the list says back. */
+export interface DatiDeiCriteri {
   criteri: Criteri
   cambia: (c: Criteri) => void
   altezze: readonly number[]
@@ -88,247 +71,190 @@ export function CieloCriteri({
   durataImp: number
   totale: number | null
   archivioVuoto: boolean
-  altriAperti: boolean
-  onAltri: () => void
+}
+
+/**
+ * The groups of the Criteri (tavola v139 Planner 685-693, v115: the Filtri of the Archivio):
+ * counters, Moon, direction, kind, catalogue, archive, the other numbers, the order.
+ */
+function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
+  const c = d.criteri
+  const metti = (x: Partial<Criteri>) => d.cambia({ ...c, ...x })
+  const alt = c.alt ?? d.altezzaImp
+  const dur = c.dur ?? d.durataImp
+  const piuBassa = [...d.altezze].reverse().find((a) => a < alt)
+  const piuAlta = d.altezze.find((a) => a > alt)
+  return [
+    {
+      l: t("planner.criteria.altitude"),
+      forma: "contatore",
+      opz: [
+        {
+          l: gradi(alt),
+          meno: piuBassa === undefined ? undefined : () => metti({ alt: piuBassa }),
+          piu: piuAlta === undefined ? undefined : () => metti({ alt: piuAlta }),
+          menoL: t("planner.criteria.altitude.less"),
+          piuL: t("planner.criteria.altitude.more"),
+        },
+      ],
+    },
+    {
+      l: t("planner.criteria.duration"),
+      forma: "contatore",
+      opz: [
+        {
+          l: oreEMinuti(dur * 60),
+          meno: dur > DURATA_MIN ? () => metti({ dur: dur - DURATA_PASSO }) : undefined,
+          piu: dur < DURATA_MAX ? () => metti({ dur: dur + DURATA_PASSO }) : undefined,
+          menoL: t("planner.criteria.duration.less"),
+          piuL: t("planner.criteria.duration.more"),
+        },
+      ],
+    },
+    {
+      l: t("planner.criteria.moon"),
+      forma: "segmentato",
+      ruolo: "radio",
+      misura: "piccola",
+      opz: (["broad", "oiii", "narrow", "none"] as const).map((k) => ({
+        l: t(`planner.criteria.moon.${k}`),
+        sel: c.luna === k,
+        on: () => metti({ luna: k }),
+      })),
+    },
+    {
+      l: t("planner.criteria.direction"),
+      forma: "spunta",
+      opz: DIREZIONI.map((k) => ({
+        l: t(`unit.dir.${k}` as Chiave),
+        sel: c.dir.includes(k),
+        on: () => metti({ dir: scambia(c.dir, k) }),
+      })),
+    },
+    {
+      l: t("planner.criteria.kind"),
+      forma: "spunta",
+      opz: TIPI.map(([k, colore]) => ({
+        l: t(`planner.kind.${k}` as Chiave),
+        colore,
+        sel: c.tipi.includes(k),
+        on: () => metti({ tipi: scambia(c.tipi, k) }),
+      })),
+    },
+    {
+      l: t("planner.criteria.catalogue"),
+      forma: "spunta",
+      opz: CATALOGHI.map((k) => ({
+        l: nomeDelCatalogo(k),
+        sel: c.cats.includes(k),
+        on: () => metti({ cats: scambia(c.cats, k) }),
+      })),
+    },
+    d.archivioVuoto
+      ? { l: t("planner.criteria.archive"), nota: t("planner.criteria.archive.empty") }
+      : {
+          l: t("planner.criteria.archive"),
+          forma: "segmentato",
+          ruolo: "radio",
+          misura: "piccola",
+          opz: (["all", "never", "shot"] as const).map((k) => ({
+            l: t(`planner.criteria.archive.${k}`),
+            sel: c.arch === k,
+            on: () => metti({ arch: k }),
+          })),
+        },
+    {
+      l: t("planner.criteria.others"),
+      campi: CAMPI_ALTRI.map((k) => {
+        const [chiave, segnaposto] = ETICHETTE_ALTRI[k]
+        return {
+          l: t(chiave),
+          v: c.altri[k],
+          ph: segnaposto ?? t("planner.criteria.all"),
+          on: (v: string) => metti({ altri: { ...c.altri, [k]: v } }),
+        }
+      }),
+      tendina: {
+        l: t("planner.criteria.constellation"),
+        v: c.cost,
+        on: (v: string) => metti({ cost: v }),
+        opz: [
+          { v: "", l: t("planner.criteria.constellation.all") },
+          ...inOrdineDiNome(Object.keys(COSTELLAZIONI)).map((k) => ({
+            v: k,
+            l: COSTELLAZIONI[k] ?? k,
+          })),
+        ],
+      },
+    },
+    {
+      l: t("planner.criteria.order"),
+      ruolo: "radio",
+      misura: "piccola",
+      opz: ORDINI.map(([k, chiave]) => ({
+        l: t(chiave),
+        sel: c.ord === k,
+        on: () => metti({ ord: k }),
+      })),
+    },
+  ]
+}
+
+/** How many objects answer the Criteri tonight, as the foot says it. */
+function contoDeiCriteri(totale: number | null): string {
+  if (totale === null) return ""
+  return totale === 1
+    ? t("planner.criteria.count.one")
+    : t("planner.criteria.count", { n: numero(totale) })
+}
+
+/**
+ * **Criteri** of Migliori di stanotte (tavola v139 Planner 47, CieloLista 18): the Filtri with
+ * their foot. What the user chooses goes to `GET /planner/list` as it is.
+ */
+export function CieloCriteri({
+  dati,
+  formato,
+  onChiudi,
+  onMostra,
+}: {
+  dati: DatiDeiCriteri
   formato: Formato
   onChiudi?: (() => void) | undefined
   onMostra?: (() => void) | undefined
 }) {
-  const metti = (x: Partial<Criteri>) => cambia({ ...c, ...x })
-  const alt = c.alt ?? altezzaImp
-  const dur = c.dur ?? durataImp
-  const piuBassa = [...altezze].reverse().find((a) => a < alt)
-  const piuAlta = altezze.find((a) => a > alt)
-  const passi = [
-    {
-      l: t("planner.criteria.altitude"),
-      v: gradi(alt),
-      meno: piuBassa === undefined ? undefined : () => metti({ alt: piuBassa }),
-      piu: piuAlta === undefined ? undefined : () => metti({ alt: piuAlta }),
-      menoL: t("planner.criteria.altitude.less"),
-      piuL: t("planner.criteria.altitude.more"),
-    },
-    {
-      l: t("planner.criteria.duration"),
-      v: oreEMinuti(dur * 60),
-      meno: dur > DURATA_MIN ? () => metti({ dur: dur - DURATA_PASSO }) : undefined,
-      piu: dur < DURATA_MAX ? () => metti({ dur: dur + DURATA_PASSO }) : undefined,
-      menoL: t("planner.criteria.duration.less"),
-      piuL: t("planner.criteria.duration.more"),
-    },
-  ]
-  const n = altriScritti(c)
-  const cambiati = JSON.stringify(c) !== JSON.stringify(CRITERI_DI_PARTENZA)
-  const piccola = { misura: "piccola", fondo: "carta", formato } as const
-
+  const cambiati = JSON.stringify(dati.criteri) !== JSON.stringify(CRITERI_DI_PARTENZA)
+  const filtri = (
+    <Filtri
+      gruppi={gruppiDeiCriteri(dati)}
+      colonne={1}
+      piede
+      conto={contoDeiCriteri(dati.totale)}
+      attivi={cambiati ? 1 : 0}
+      onTogli={() => dati.cambia(CRITERI_DI_PARTENZA)}
+      formato={formato}
+      {...(onMostra && { mostra: t("planner.criteria.show"), onMostra })}
+    />
+  )
+  if (!onChiudi) return filtri
   return (
-    <div className="al-plan__colonna-52">
-      <div className="al-plan__riga-73">
-        <div className="al-plan__colonna-53">
-          <b className="al-plan__testo-95">{t("planner.criteria.title")}</b>
-          <span className="al-plan__testo-96">{t("planner.criteria.sub")}</span>
-        </div>
-        {onChiudi && (
-          <button
-            type="button"
-            className="al-bottone al-bottone--icona al-bottone--tenue"
-            onClick={onChiudi}
-            aria-label={t("planner.criteria.close")}
-          >
-            {"\u00d7"}
-          </button>
-        )}
-      </div>
-      <div className="al-plan__colonna-54">
-        {passi.map((x) => (
-          <div key={x.l} className="al-plan__riga-74">
-            <span className="al-plan__testo-97">{x.l}</span>
-            <span className="al-plan__riga-75">
-              <button
-                type="button"
-                className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
-                onClick={x.meno}
-                disabled={!x.meno}
-                aria-label={x.menoL}
-              >
-                {"\u2212"}
-              </button>
-              <b className="al-plan__testo-98">{x.v}</b>
-              <button
-                type="button"
-                className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
-                onClick={x.piu}
-                disabled={!x.piu}
-                aria-label={x.piuL}
-              >
-                +
-              </button>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="al-plan__colonna-55">
-        <span className="al-plan__testo-96">{t("planner.criteria.moon")}</span>
-        <PillolaScelta
-          forma="segmentato"
-          {...piccola}
-          etichetta={t("planner.criteria.moon")}
-          opzioni={(["broad", "oiii", "narrow", "none"] as const).map((k) => ({
-            l: t(`planner.criteria.moon.${k}`),
-            sel: c.luna === k,
-            on: () => metti({ luna: k }),
-          }))}
-        />
-      </div>
-      <div className="al-plan__colonna-55">
-        <span className="al-plan__testo-96">{t("planner.criteria.direction")}</span>
-        <PillolaScelta
-          forma="spunta"
-          {...piccola}
-          multipla
-          etichetta={t("planner.criteria.direction.label")}
-          opzioni={DIREZIONI.map((d) => ({
-            l: t(`unit.dir.${d}` as Chiave),
-            sel: c.dir.includes(d),
-            on: () => metti({ dir: scambia(c.dir, d) }),
-          }))}
-        />
-      </div>
-      <div className="al-plan__colonna-55">
-        <span className="al-plan__testo-96">{t("planner.criteria.kind")}</span>
-        <PillolaScelta
-          forma="spunta"
-          {...piccola}
-          multipla
-          etichetta={t("planner.criteria.kind")}
-          opzioni={TIPI.map(([k, colore]) => ({
-            l: t(`planner.kind.${k}` as Chiave),
-            colore,
-            sel: c.tipi.includes(k),
-            on: () => metti({ tipi: scambia(c.tipi, k) }),
-          }))}
-        />
-      </div>
-      <div className="al-plan__colonna-55">
-        <span className="al-plan__testo-96">{t("planner.criteria.catalogue")}</span>
-        <PillolaScelta
-          forma="spunta"
-          {...piccola}
-          multipla
-          etichetta={t("planner.criteria.catalogue")}
-          opzioni={CATALOGHI.map((k) => ({
-            l: nomeDelCatalogo(k),
-            sel: c.cats.includes(k),
-            on: () => metti({ cats: scambia(c.cats, k) }),
-          }))}
-        />
-      </div>
-      {archivioVuoto ? (
-        <span className="al-plan__testo-96">{t("planner.criteria.archive.empty")}</span>
-      ) : (
-        <div className="al-plan__colonna-55">
-          <span className="al-plan__testo-96">{t("planner.criteria.archive")}</span>
-          <PillolaScelta
-            forma="segmentato"
-            {...piccola}
-            etichetta={t("planner.criteria.archive")}
-            opzioni={(["all", "never", "shot"] as const).map((k) => ({
-              l: t(`planner.criteria.archive.${k}`),
-              sel: c.arch === k,
-              on: () => metti({ arch: k }),
-            }))}
-          />
-        </div>
-      )}
-      <div className="al-plan__colonna-57">
+    <>
+      <span className="al-plan__criteri-testa">
+        <span className="al-colonna al-spazio-1 al-riducibile">
+          <b className="al-testo al-testo--titolo al-testo--forte">
+            {t("planner.criteria.button.title")}
+          </b>
+        </span>
         <button
           type="button"
-          onClick={onAltri}
-          aria-expanded={altriAperti}
-          className="al-plan__riga-77"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
+          onClick={onChiudi}
+          aria-label={t("planner.criteria.close")}
         >
-          <span>
-            {n ? t("planner.criteria.others.n", { n: numero(n) }) : t("planner.criteria.others")}
-          </span>
-          <span aria-hidden="true">{altriAperti ? "\u25b4" : "\u25be"}</span>
+          {"\u00d7"}
         </button>
-        {altriAperti && (
-          <div className="al-plan__griglia-15">
-            {CAMPI_ALTRI.map((k) => {
-              const [chiave, segnaposto] = ETICHETTE_ALTRI[k]
-              return (
-                <label key={k} className="al-plan__colonna-58" style={{ textWrap: "pretty" }}>
-                  {t(chiave)}
-                  <input
-                    inputMode="decimal"
-                    value={c.altri[k]}
-                    placeholder={segnaposto ?? t("planner.criteria.all")}
-                    onChange={(e) => metti({ altri: { ...c.altri, [k]: e.target.value } })}
-                    className="al-campo al-campo--numero al-campo--piccolo al-plan__blocco-38"
-                  />
-                </label>
-              )
-            })}
-            <label className="al-plan__colonna-59" style={{ textWrap: "pretty" }}>
-              {t("planner.criteria.constellation")}
-              <select
-                className="al-tendina al-plan__blocco-39"
-                value={c.cost}
-                onChange={(e) => metti({ cost: e.target.value })}
-              >
-                <option value="">{t("planner.criteria.constellation.all")}</option>
-                {inOrdineDiNome(Object.keys(COSTELLAZIONI)).map((k) => (
-                  <option key={k} value={k}>
-                    {COSTELLAZIONI[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-      </div>
-      <div className="al-plan__colonna-55">
-        <span className="al-plan__testo-96">{t("planner.criteria.order")}</span>
-        <PillolaScelta
-          forma="pillole"
-          {...piccola}
-          etichetta={t("planner.criteria.order")}
-          opzioni={ORDINI.map(([k, chiave]) => ({
-            l: t(chiave),
-            sel: c.ord === k,
-            on: () => metti({ ord: k }),
-          }))}
-        />
-      </div>
-      <div className="al-plan__riga-78">
-        <b className="al-plan__testo-100">
-          {totale === null
-            ? ""
-            : totale === 1
-              ? t("planner.criteria.count.one")
-              : t("planner.criteria.count", { n: numero(totale) })}
-        </b>
-        <span className="al-plan__riga-79">
-          {cambiati && (
-            <button
-              type="button"
-              className="al-bottone al-bottone--testo al-bottone--piccolo"
-              onClick={() => cambia(CRITERI_DI_PARTENZA)}
-            >
-              {t("planner.criteria.reset")}
-            </button>
-          )}
-          {onMostra && (
-            <button
-              type="button"
-              className="al-bottone al-bottone--pieno al-bottone--piccolo"
-              onClick={onMostra}
-            >
-              {t("planner.criteria.show")}
-            </button>
-          )}
-        </span>
-      </div>
-    </div>
+      </span>
+      {filtri}
+    </>
   )
 }

@@ -2,6 +2,7 @@ import type { CSSProperties, PointerEvent as EventoPuntatore } from "react"
 import { useEffect, useRef, useState } from "react"
 
 import type { PlannerFrame, SetupFrame } from "./api/planner"
+import { Icona } from "./componenti/Icona"
 import { t } from "./i18n"
 import { misuraAngolare } from "./PlannerDati"
 
@@ -106,10 +107,7 @@ export function PlannerInquadraSchema({
   ritirati?: boolean
 }) {
   const presa = useRef<boolean>(false)
-  const via: CSSProperties = {
-    opacity: ritirati ? 0 : 1,
-    transition: "opacity .3s",
-  }
+  const via = ritirati ? 0 : 1
   const passo = PASSI.find((g) => g * d.k >= PASSO_PX) ?? PASSI[PASSI.length - 1] ?? 600
   const pg = passo * d.k
   const pannelli = campo.panels
@@ -118,25 +116,21 @@ export function PlannerInquadraSchema({
   const raggio = Math.max(0, ...angoli.map(([x, y]) => Math.hypot(x, y)))
   const r = raggio * d.k + OLTRE
   const giro = (rotazione * Math.PI) / 180
-  // East left: an angle from North through East turns the field's top toward the left
-  const maniglia = { x: d.cx - r * Math.sin(giro), y: d.cy - r * Math.cos(giro) }
+  // East left: an angle from North through East turns the field's top toward the left; from
+  // the field's centre, as the board's strato-21 holds handle, label and pill
+  const maniglia = { x: -r * Math.sin(giro), y: -r * Math.cos(giro) }
 
   const tira = (e: EventoPuntatore<HTMLButtonElement>) => {
     if (!presa.current) return
     const box = e.currentTarget.parentElement?.getBoundingClientRect()
     if (!box) return
-    const a = Math.atan2(-(e.clientX - box.left - d.cx), -(e.clientY - box.top - d.cy))
+    const a = Math.atan2(-(e.clientX - box.left), -(e.clientY - box.top))
     onRotazione((a * 180) / Math.PI)
   }
 
   return (
     <>
-      <svg
-        aria-hidden="true"
-        width={larghezza}
-        height={altezza}
-        className="al-plan__strato-25 al-plan--senza-eventi"
-      >
+      <svg aria-hidden="true" width={larghezza} height={altezza} className="al-plan__strato-25">
         <defs>
           <pattern
             id="planner-griglia"
@@ -177,51 +171,55 @@ export function PlannerInquadraSchema({
           />
         )}
       </svg>
-      <button
-        type="button"
-        className={"al-tocco al-plan__maniglia" + (ritirati ? " al-plan--senza-eventi" : "")}
-        aria-label={t("planner.frame.rotation.handle")}
-        title={t("planner.frame.rotation.handle.title")}
-        onPointerDown={(e) => {
-          e.stopPropagation()
-          e.currentTarget.setPointerCapture(e.pointerId)
-          presa.current = true
-        }}
-        onPointerMove={tira}
-        onPointerUp={() => (presa.current = false)}
-        onPointerCancel={() => (presa.current = false)}
-        style={{ left: maniglia.x, top: maniglia.y, ...via }}
+      <div
+        className="al-plan__strato-21 al-plan__blocco-18"
+        style={{ "--plan-left": `${d.cx}px`, "--plan-top": `${d.cy}px` } as CSSProperties}
       >
-        <span aria-hidden="true" className="al-plan__tondo-11">
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" />
-          </svg>
-        </span>
-      </button>
-      <span
-        className="al-plan__etichetta-mosaico"
-        style={{ left: d.cx, top: d.cy + fondo * d.k + 14, ...via }}
-      >
-        {etichetta}
-      </span>
-      {centro && (
-        <span
-          className="al-vetro al-vetro--alto al-plan__pillola-nome"
-          style={{ left: d.cx, top: d.cy + fondo * d.k + 46 }}
+        <button
+          type="button"
+          className="al-tocco al-cliccabile al-plan__strato-29 al-plan__blocco-26 al-opacita"
+          data-pieno={ritirati}
+          aria-label={t("planner.frame.rotation.handle")}
+          title={t("planner.frame.rotation.handle.title")}
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            e.currentTarget.setPointerCapture(e.pointerId)
+            presa.current = true
+          }}
+          onPointerMove={tira}
+          onPointerUp={() => (presa.current = false)}
+          onPointerCancel={() => (presa.current = false)}
+          style={
+            {
+              "--plan-left": `${maniglia.x}px`,
+              "--plan-top": `${maniglia.y}px`,
+              "--opacita": via,
+            } as CSSProperties
+          }
         >
-          <span className="al-plan__testo-22">{centro.l}</span>
-          <Copia testo={centro.copia} />
+          <span
+            aria-hidden="true"
+            className="al-plan__tondo-11 al-alone-scuro al-fondo--cielo-accento al-tinta--cielo-accento-testo al-tondo"
+          >
+            <Icona nome="rotatore" piccola />
+          </span>
+        </button>
+        <span
+          className="al-plan__strato-30 al-dissolvenza al-legenda--piccola al-fondo--cielo-accento al-tinta--cielo-accento-testo al-peso-600 al-angolo-pillola al-plan__blocco-27 al-opacita"
+          style={{ "--plan-top": `${fondo * d.k + 14}px`, "--opacita": via } as CSSProperties}
+        >
+          {etichetta}
         </span>
-      )}
+        {centro && (
+          <div
+            className="al-plan__strato-31 al-filo al-fondo--carta al-angolo-pillola al-testo al-testo--piccolo al-testo--pieno al-plan__blocco-3"
+            style={{ "--plan-top": `${fondo * d.k + 46}px` } as CSSProperties}
+          >
+            <span className="al-comune__testo-72">{centro.l}</span>
+            <Copia testo={centro.copia} />
+          </div>
+        )}
+      </div>
     </>
   )
 }
@@ -251,8 +249,7 @@ function Copia({ testo }: { testo: string }) {
     <button
       type="button"
       onClick={copia}
-      // the pill lets the pointer through to the handle; the button alone takes it
-      className="al-bottone al-bottone--cielo al-bottone--piccolo al-bottone--copia al-plan--eventi"
+      className="al-bottone al-bottone--tenue al-bottone--copia"
       aria-label={t("planner.frame.copy.aria")}
       title={t("planner.frame.copy.aria")}
     >

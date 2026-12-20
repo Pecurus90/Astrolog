@@ -1,12 +1,12 @@
-import { useState } from "react"
+import { type CSSProperties, useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
 import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
 import { nomeDellaBanda, BANDE } from "./bande"
-import { pallinoDi } from "./MisureDati"
+import { PillolaScelta } from "./componenti/PillolaScelta"
+import { pallinoDi, tintaDi } from "./MisureDati"
 import { nomeDelMese, numero, oreEMinuti, t } from "./i18n"
-import { Scelta } from "./PlannerInquadraSetup"
 import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
 
 // A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
@@ -29,7 +29,7 @@ export const SCHEMI = {
 const PRIORITA: Priorita[] = ["high", "medium", "low"]
 
 /** A row as Crea takes it back: Gear's name, or the trial setup's passband. */
-export function richiestaDi(r: Riga, prova: boolean): RigaChiesta {
+function richiestaDi(r: Riga, prova: boolean): RigaChiesta {
   return {
     filter: prova ? r.passband : r.filter_name,
     goal_s: r.goal_s,
@@ -49,9 +49,6 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
   const banda = BANDE.find((x) => x === b)
   return banda ? nomeDellaBanda(banda) : b
 }
-
-// class suffix for small buttons outside the phone sheet
-const PICCOLO = " al-bottone--piccolo"
 
 /** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */
 function sottoDi(r: Riga, pannelli: number): string {
@@ -74,7 +71,7 @@ function sottoDi(r: Riga, pannelli: number): string {
 }
 
 /**
- * The exposures card (tavola v84 232-241, 916-993): scheme, rows with exposure and goal, added filters, total
+ * The exposures card (tavola v139 Planner 199-212): scheme, rows with exposure and goal, added filters, total
  * and priority, all from Crea (`POST .../create`). A gesture sends the rows back; Crea answers.
  */
 export function CartaDellePose({
@@ -87,10 +84,7 @@ export function CartaDellePose({
   onRighe,
   onPriorita,
   onStelle,
-  foglio = false,
 }: {
-  /** Inside the phone's sheet (tavola v84 419-428): no card, 44 px targets. */
-  foglio?: boolean
   proposta: PlannerCreate
   prova: boolean
   sito: string
@@ -164,175 +158,190 @@ export function CartaDellePose({
     .join(" \u{00b7} ")
 
   return (
-    <section
-      aria-label={t("planner.crea.title")}
-      className={foglio ? "al-plan__crea-tel" : "al-plan__crea"}
-    >
+    <section aria-label={t("planner.crea.title")} className="al-pannello al-pannello--in-colonna">
       <span className="al-plan__riga-43">
-        <b className="al-plan__testo-4" style={{ fontSize: foglio ? 16 : 15 }}>
-          {t("planner.crea.title")}
-        </b>
-        <Scelta voci={schemi} aria={t("planner.crea.schemes.aria")} />
+        <b className="al-testo al-testo--testo al-testo--forte">{t("planner.crea.title")}</b>
+        <span className="al-riga al-riga--estesa al-spazio-2">
+          <PillolaScelta
+            ruolo="radio"
+            opzioni={schemi}
+            etichetta={t("planner.crea.schemes.aria")}
+          />
+        </span>
       </span>
       {p.filters.map((r, i) => {
-        const nome = nomeDi(r, prova)
         const riga = righe[i]
         if (!riga) return null
-        const conFatte = r.done_s > 0
-        const goal = r.goal_s
-        // [T] tavola v84 935: minus to the hours done clears the goal; plus from none starts at
-        // zero, the user writes the goal (#141)
-        const meno = () => {
-          if (goal === null) return
-          const giu = goal - passo
-          if (conFatte) cambia(i, { ...riga, goal_s: giu * pannelli < r.done_s ? null : giu })
-          else cambia(i, goal <= passo ? null : { ...riga, goal_s: giu })
-        }
-        const piu = () => {
-          cambia(i, { ...riga, goal_s: (goal ?? 0) + passo })
-        }
-        const menoNo = goal === null
-        const menoL =
-          goal === null
-            ? t("planner.crea.noGoal.less")
-            : conFatte
-              ? (goal - passo) * pannelli < r.done_s
-                ? t("planner.crea.removeGoal", { f: nome })
-                : t("planner.crea.less", { f: nome })
-              : goal <= passo
-                ? t("planner.crea.remove", { f: nome })
-                : t("planner.crea.less", { f: nome })
-        const piuL =
-          conFatte && goal === null
-            ? t("planner.crea.writeGoal", { f: nome })
-            : t("planner.crea.more", { f: nome })
         return (
-          <div
+          <RigaDellaPosa
             key={r.filter_key}
-            className="al-plan__griglia-7"
-            style={foglio ? { minHeight: 56 } : undefined}
-          >
-            <span className="al-plan__riga-44">
-              <i aria-hidden="true" className="al-plan__pallino" style={pallinoDi(r.passband)} />
-              <span className="al-plan__colonna-30">
-                <b
-                  className={
-                    foglio ? "al-plan__testo-60 al-plan__testo-60--tel" : "al-plan__testo-60"
-                  }
-                >
-                  {nome}
-                </b>
-                <span className="al-plan__testo-61">{sottoDi(r, pannelli)}</span>
-              </span>
-            </span>
-            <Posa
-              valore={r.exposure_s}
-              aria={t("planner.crea.exposure.aria", { f: nome })}
-              onPosa={(s) => cambia(i, { ...riga, exposure_s: s })}
-              foglio={foglio}
-            />
-            <span className="al-plan__riga-46">
-              <button
-                type="button"
-                className={
-                  "al-bottone al-bottone--tenue al-bottone--icona" + (foglio ? "" : PICCOLO)
-                }
-                onClick={menoNo ? undefined : meno}
-                aria-disabled={menoNo || undefined}
-                aria-label={menoL}
-              >
-                {!conFatte && goal !== null && goal <= passo ? "\u{00d7}" : "\u{2212}"}
-              </button>
-              <b
-                className="al-plan__testo-98"
-                style={{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }}
-              >
-                {goal === null ? "\u{2014}" : oreEMinuti(goal)}
-              </b>
-              <button
-                type="button"
-                className={
-                  "al-bottone al-bottone--tenue al-bottone--icona" + (foglio ? "" : PICCOLO)
-                }
-                onClick={piu}
-                aria-label={piuL}
-              >
-                +
-              </button>
-            </span>
-            <RigaNina r={r} riga={riga} nome={nome} foglio={foglio} onRiga={(x) => cambia(i, x)} />
-            {conFatte && r.done_pct !== null && (
-              <span aria-hidden="true" className="al-plan__testo-63">
-                <i
-                  className="al-plan__testo-64"
-                  style={{ width: `${r.done_pct}%`, background: pallinoDi(r.passband).background }}
-                />
-              </span>
-            )}
-          </div>
+            r={r}
+            riga={riga}
+            nome={nomeDi(r, prova)}
+            passo={passo}
+            pannelli={pannelli}
+            onRiga={(x) => cambia(i, x)}
+          />
         )
       })}
-      <Stelle
-        p={p}
-        righe={p.star_filters.map((r) => richiestaDi(r, prova))}
-        foglio={foglio}
-        onStelle={onStelle}
-      />
-      <span className="al-plan__testo-65">{partenza}</span>
-      <div className="al-plan__colonna-33">
+      <Stelle p={p} righe={p.star_filters.map((r) => richiestaDi(r, prova))} onStelle={onStelle} />
+      <span className="al-plan__testo-65 al-testo al-testo--nota al-testo--tenue">{partenza}</span>
+      <div className="al-plan__colonna-31 al-separato al-separato--riga">
         <button
           type="button"
           onClick={() => setAggiungi(!aggiungi)}
           aria-expanded={aggiungi}
-          className={"al-bottone al-bottone--tenue al-plan--inizio" + (foglio ? "" : PICCOLO)}
+          className="al-bottone al-bottone--tenue al-plan__blocco-4"
         >
           {aggiungi ? t("action.close") : t("planner.crea.add")}
         </button>
         {aggiungi && (
-          <span className="al-plan__riga-42">
-            {p.addable.map((f) => (
-              <button
-                key={f.name}
-                type="button"
-                className="al-bottone al-bottone--scelta al-bottone--tenue al-plan__riga-50"
-                onClick={() => {
+          <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+            <PillolaScelta
+              etichetta={t("planner.crea.add")}
+              opzioni={p.addable.map((f) => ({
+                l: nomeDi({ filter_name: f.name, passband: f.passband }, prova),
+                tinta: tintaDi(f.passband),
+                on: () => {
                   // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
                   onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
                   setAggiungi(false)
-                }}
-              >
-                <i
-                  aria-hidden="true"
-                  className="al-plan__pallino al-plan__pallino--menu"
-                  style={pallinoDi(f.passband)}
-                />
-                {nomeDi({ filter_name: f.name, passband: f.passband }, prova)}
-              </button>
-            ))}
+                },
+              }))}
+            />
             {p.addable.length === 0 && (
-              <span className="al-plan__testo-1">{t("planner.crea.add.none")}</span>
+              <span className="al-testo al-testo--piccolo al-testo--tenue">
+                {t("planner.crea.add.none")}
+              </span>
             )}
           </span>
         )}
       </div>
-      <span className="al-plan__riga-51">
-        <b className="al-plan__testo-66">{totaleV}</b>
-        <span className="al-plan__testo-7">{totaleSub}</span>
+      <span className="al-plan__riga-51 al-separato al-separato--riga">
+        <b className="al-testo al-testo--titolo-grande">{totaleV}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">{totaleSub}</span>
       </span>
-      <span className="al-plan__riga-52">
-        <span className="al-plan__colonna-22">
-          <span className="al-plan__testo-52">{t("planner.crea.priority")}</span>
-          <span className="al-plan__testo-53">{t("planner.crea.priority.sub")}</span>
+      <span className="al-plan__riga-52 al-separato">
+        <span className="al-colonna">
+          <span className="al-testo al-testo--testo">{t("planner.crea.priority")}</span>
         </span>
-        <Scelta
-          aria={t("planner.crea.priority")}
-          voci={PRIORITA.map((x) => ({
-            l: t(`planner.crea.priority.${x}`),
-            sel: x === priorita,
-            on: () => onPriorita(x),
-          }))}
-        />
+        <span className="al-riga al-riga--estesa al-spazio-2">
+          <PillolaScelta
+            ruolo="radio"
+            etichetta={t("planner.crea.priority")}
+            opzioni={PRIORITA.map((x) => ({
+              l: t(`planner.crea.priority.${x}`),
+              sel: x === priorita,
+              on: () => onPriorita(x),
+            }))}
+          />
+        </span>
       </span>
     </section>
+  )
+}
+
+// The names of a goal's minus and plus: clear the goal, write one, or a step less or more.
+function nomiDelPasso(r: Riga, nome: string, passo: number, pannelli: number): [string, string] {
+  const goal = r.goal_s
+  const conFatte = r.done_s > 0
+  const menoL =
+    goal === null
+      ? t("planner.crea.noGoal.less")
+      : conFatte && (goal - passo) * pannelli < r.done_s
+        ? t("planner.crea.removeGoal", { f: nome })
+        : t("planner.crea.less", { f: nome })
+  const piuL =
+    conFatte && goal === null
+      ? t("planner.crea.writeGoal", { f: nome })
+      : t("planner.crea.more", { f: nome })
+  return [menoL, piuL]
+}
+
+/** One filter's row (tavola v139 Planner 200-205): dot, name and frames, exposure, the goal as
+ *  the board's counter, N.I.N.A.'s numbers and the bar of what is done. */
+function RigaDellaPosa({
+  r,
+  riga,
+  nome,
+  passo,
+  pannelli,
+  onRiga,
+}: {
+  r: Riga
+  riga: RigaChiesta
+  nome: string
+  passo: number
+  pannelli: number
+  /** The new row; null takes it away. */
+  onRiga: (nuova: RigaChiesta | null) => void
+}) {
+  const conFatte = r.done_s > 0
+  const goal = r.goal_s
+  // [T] tavola v84 935: minus to the hours done clears the goal; minus at one step takes a new
+  // row away; plus from none starts at zero, the user writes the goal (#141)
+  // [T] Planner v139 203: a new row at one step loses the minus and shows x beside the counter
+  const togli = !conFatte && goal !== null && goal <= passo
+  const meno = () => {
+    if (goal === null) return
+    const giu = goal - passo
+    if (conFatte) onRiga({ ...riga, goal_s: giu * pannelli < r.done_s ? null : giu })
+    else onRiga({ ...riga, goal_s: giu })
+  }
+  const [menoL, piuL] = nomiDelPasso(r, nome, passo, pannelli)
+  const colore = pallinoDi(r.passband).background
+  return (
+    <div className="al-plan__griglia-7 al-separato">
+      <span className="al-riga al-spazio-3 al-riducibile">
+        <i
+          aria-hidden="true"
+          className="al-plan__tondo-13 al-tondo al-sfondo"
+          style={{ "--sfondo": colore } as CSSProperties}
+        />
+        <span className="al-colonna al-riducibile">
+          <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{nome}</b>
+          <span className="al-testo al-testo--nota al-testo--tenue">{sottoDi(r, pannelli)}</span>
+        </span>
+      </span>
+      <Posa
+        valore={r.exposure_s}
+        aria={t("planner.crea.exposure.aria", { f: nome })}
+        onPosa={(s) => onRiga({ ...riga, exposure_s: s })}
+      />
+      <span className="al-riga">
+        <PillolaScelta
+          forma="contatore"
+          etichetta={nome}
+          opzioni={[
+            {
+              l: goal === null ? "\u{2014}" : oreEMinuti(goal),
+              meno: goal === null || togli ? undefined : meno,
+              piu: () => onRiga({ ...riga, goal_s: (goal ?? 0) + passo }),
+              menoL,
+              piuL,
+            },
+          ]}
+        />
+        {togli && (
+          <button
+            type="button"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
+            onClick={() => onRiga(null)}
+            aria-label={t("planner.crea.remove", { f: nome })}
+          >
+            {"\u{00d7}"}
+          </button>
+        )}
+      </span>
+      <RigaNina r={r} riga={riga} nome={nome} onRiga={onRiga} />
+      {conFatte && r.done_pct !== null && (
+        <span aria-hidden="true" className="al-plan__testo-63 al-fondo--linea al-angolo-pillola">
+          <i
+            className="al-plan__testo-64 al-plan__blocco-29 al-sfondo"
+            style={{ "--plan-width": `${r.done_pct}%`, "--sfondo": colore } as CSSProperties}
+          />
+        </span>
+      )}
+    </div>
   )
 }

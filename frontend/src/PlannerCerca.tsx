@@ -1,7 +1,11 @@
-import { type KeyboardEvent, useEffect, useState } from "react"
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from "react"
 
 import { useAggiungi, useCercaNome, useCercaOnline } from "./api/planner"
-import type { QualeLista } from "./CieloLista"
+import { type QualeLista, titoloDellaLista } from "./CieloLista"
+import { Icona } from "./componenti/Icona"
+import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
+import { RigaElenco } from "./componenti/RigaElenco"
 import { type Chiave, cielo, numero, t } from "./i18n"
 import { tipoECostellazione } from "./PlannerDati"
 import { tipoDi } from "./RigaDellArchivio"
@@ -10,8 +14,12 @@ import { tipoDi } from "./RigaDellArchivio"
 const RISULTATI_TELEFONO = 6
 // [T] typing pause before Sesame is asked: one question per word, not per letter
 const PAUSA_ONLINE_MS = 600
+// [T] Planner v139 `chiudiDopo`: the results close this long after the field loses the focus
+const CHIUDI_DOPO_MS = 160
 // display name of each online database Sesame answers from
 const FONTI: Record<string, string> = { simbad: "SIMBAD", ned: "NED", vizier: "VizieR" }
+// DOM id of the results, named by the field's `aria-controls`
+const RISULTATI = "planner-risultati"
 
 // the value once it has stayed unchanged for ms milliseconds (debounce)
 function useDopo<T>(valore: T, ms: number): T {
@@ -27,8 +35,8 @@ function useDopo<T>(valore: T, ms: number): T {
 export type ScorciatoiaLista = { k: QualeLista; n: number | null; sel: boolean }
 
 /**
- * The search over the sky (tavola v84 Planner 41-52, phone 301-312): names of the catalogue and
- * of the added objects, then Sesame online when the catalogue has none.
+ * The search over the sky (tavola v139 Planner 38-46): names of the catalogue and of the added
+ * objects, then Sesame online when the catalogue has none; with the field empty, the lists.
  */
 export function PlannerCerca({
   q,
@@ -39,8 +47,7 @@ export function PlannerCerca({
   liste,
   onLista,
   criteriOn,
-  criteriCambiati,
-  onCriteri,
+  bottoneCriteri,
   onScegli,
   onChiudi,
 }: {
@@ -52,8 +59,8 @@ export function PlannerCerca({
   liste: ScorciatoiaLista[]
   onLista: (k: QualeLista) => void
   criteriOn: boolean
-  criteriCambiati: boolean
-  onCriteri?: () => void
+  /** The Criteri button beside the field (desktop). */
+  bottoneCriteri?: ReactNode
   onScegli: (key: string) => void
   onChiudi?: () => void
 }) {
@@ -88,205 +95,161 @@ export function PlannerCerca({
       onAperta(false)
     }
   }
+  // the panels under the field keep it open: a click there is not leaving the search
+  const lascia = (e: FocusEvent<HTMLInputElement>) => {
+    const verso = e.relatedTarget
+    if (verso instanceof Element && verso.closest("[data-cerca]")) return
+    setTimeout(() => onAperta(false), CHIUDI_DOPO_MS)
+  }
 
   const risposta = online.data
   const mostraRisultati = (aperta || telefono) && q.trim() !== ""
   const scorciatoie = (aperta || telefono) && q.trim() === "" && !criteriOn
+  const fonte = risposta?.answer?.source
+  const tipo = risposta?.answer ? tipoDi(risposta.answer) : null
+
+  const campo = (
+    <input
+      value={q}
+      onChange={(e) => {
+        onQ(e.target.value)
+        setAttiva(0)
+        onAperta(true)
+      }}
+      onKeyDown={tasti}
+      onFocus={() => onAperta(true)}
+      onBlur={lascia}
+      placeholder={t(telefono ? "planner.search.placeholder.phone" : "planner.search.placeholder")}
+      aria-label={t("planner.search")}
+      aria-autocomplete="list"
+      aria-controls={RISULTATI}
+      aria-activedescendant={mostraRisultati && voci.length > 0 ? `${RISULTATI}-${qui}` : undefined}
+      autoFocus={telefono}
+      className="al-campo al-campo--tondo al-flessibile al-riducibile"
+    />
+  )
 
   return (
     <>
-      <label className={telefono ? "al-plan__riga-60" : "al-plan__riga-5"}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
-        <input
-          value={q}
-          onChange={(e) => {
-            onQ(e.target.value)
-            setAttiva(0)
-            onAperta(true)
-          }}
-          onKeyDown={tasti}
-          onFocus={() => onAperta(true)}
-          onBlur={() => setTimeout(() => onAperta(false), 160)}
-          placeholder={t(
-            telefono ? "planner.search.placeholder.phone" : "planner.search.placeholder",
-          )}
-          aria-label={t("planner.search")}
-          aria-autocomplete="list"
-          autoFocus={telefono}
-          className={telefono ? "al-plan__blocco-29" : "al-plan__blocco-3"}
-        />
-        {q && !telefono && (
-          <button
-            type="button"
-            className="al-bottone al-bottone--icona al-bottone--testo"
-            onClick={() => onQ("")}
-            aria-label={t("planner.search.clear")}
-          >
-            {"\u00d7"}
-          </button>
-        )}
-        {telefono && onChiudi && (
-          <button
-            type="button"
-            className="al-bottone al-bottone--icona al-bottone--tenue"
-            onClick={onChiudi}
-            aria-label={t("planner.search.close")}
-          >
-            {"\u00d7"}
-          </button>
-        )}
-        {onCriteri && (
-          <button
-            type="button"
-            className="al-bottone al-bottone--scelta al-plan__riga-6"
-            onClick={onCriteri}
-            aria-expanded={criteriOn}
-            title={t("planner.criteria.button.title")}
-            style={{
-              background:
-                criteriOn || criteriCambiati ? "var(--cielo-accento)" : "rgba(255,255,255,.1)",
-              color:
-                criteriOn || criteriCambiati ? "var(--cielo-accento-testo)" : "var(--cielo-testo)",
-            }}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2" />
-              <circle cx="10" cy="17" r="2" />
-            </svg>
-            {t("planner.criteria.button")}
-          </button>
-        )}
-      </label>
-      {mostraRisultati && voci.length > 0 && (
-        <div
-          role="listbox"
-          aria-label={t("planner.search.results")}
-          className="al-plan__colonna-2"
-          style={{ maxHeight: telefono ? "56vh" : undefined, overflow: "auto" }}
-        >
-          {voci.map((r, i) => (
+      {telefono ? (
+        <label className="al-plan__riga-92">
+          <Icona nome="lente" />
+          {campo}
+          {onChiudi && (
             <button
-              key={r.key}
               type="button"
-              className="al-bottone al-bottone--riga"
-              role="option"
-              aria-selected={i === qui}
-              onMouseDown={(e) => {
-                e.preventDefault()
-                onScegli(r.key)
-              }}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(0,1fr)",
-                gap: "2px 12px",
-                alignItems: "baseline",
-                background: i === qui ? "var(--carta-2)" : "transparent",
-              }}
+              className="al-bottone al-bottone--tenue al-bottone--icona"
+              onClick={onChiudi}
+              aria-label={t("planner.search.close")}
             >
-              <span className="al-plan__testo-3">
-                <b className="al-plan__testo-4">{r.name}</b>
-                {r.common_name && <span className="al-plan__testo-5"> {r.common_name}</span>}
-              </span>
-              <span className="al-plan__testo-7">{tipoECostellazione(r)}</span>
+              {"\u00d7"}
             </button>
-          ))}
+          )}
+        </label>
+      ) : (
+        <div className="al-riga al-spazio-3">
+          {campo}
+          {q && (
+            <button
+              type="button"
+              className="al-bottone al-bottone--tenue al-bottone--icona"
+              onClick={() => onQ("")}
+              aria-label={t("planner.search.clear")}
+            >
+              {"\u00d7"}
+            </button>
+          )}
+          {bottoneCriteri}
         </div>
       )}
-      {mostraRisultati && senza && fermo === q && (
-        <div className="al-plan__colonna-3 al-plan__colonna-3--tendina">
-          {online.isPending ? (
-            <span className="al-plan__testo-12">{t("planner.search.none")}</span>
-          ) : risposta?.status === "found" && risposta.answer ? (
-            <>
-              <span className="al-plan__testo-10">{t("planner.search.online")}</span>
-              <span className="al-plan__riga-7">
-                <b className="al-plan__testo-4">{risposta.answer.name ?? q.trim()}</b>
-                {risposta.answer.source && (
-                  <span className="al-pillola al-pillola--neutra al-pillola--piccola">
-                    {t("planner.search.online.source", {
-                      fonte: FONTI[risposta.answer.source] ?? risposta.answer.source,
-                    })}
-                  </span>
-                )}
-              </span>
-              <span className="al-plan__testo-7">
-                {[
-                  tipoDi(risposta.answer) ? t(tipoDi(risposta.answer) as Chiave) : "",
-                  risposta.answer.ra_deg !== null && risposta.answer.dec_deg !== null
-                    ? cielo(risposta.answer.ra_deg, risposta.answer.dec_deg)
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" \u00b7 ")}
-              </span>
-              <button
-                type="button"
-                className="al-bottone al-bottone--pieno al-bottone--piccolo al-plan__blocco-4"
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  void vola()
-                }}
-                disabled={aggiungi.isPending}
-              >
-                {t("planner.fly")}
-              </button>
-            </>
-          ) : (
-            <span className="al-plan__testo-10">
-              {t(
-                risposta?.status === "not_found"
-                  ? "planner.search.online.none"
-                  : "planner.search.online.offline",
-              )}
+      {mostraRisultati && (voci.length > 0 || senza) && (
+        <div className="al-pannello al-pannello--sopra al-plan__colonna-2 al-entra" data-cerca>
+          {voci.length > 0 && (
+            <div id={RISULTATI} role="listbox" aria-label={t("planner.search.results")}>
+              {voci.map((r, i) => (
+                <RigaElenco
+                  key={r.key}
+                  id={`${RISULTATI}-${i}`}
+                  ruolo="option"
+                  attiva={i === qui}
+                  titolo={r.name}
+                  nome={r.common_name}
+                  info={tipoECostellazione(r)}
+                  onScegli={() => onScegli(r.key)}
+                />
+              ))}
+            </div>
+          )}
+          {senza && fermo === q && online.isPending && (
+            <span className="al-plan__testo-9 al-testo al-testo--piccolo al-testo--tenue">
+              {t("planner.search.none")}
             </span>
+          )}
+          {senza && fermo === q && !online.isPending && (
+            <div className="al-pannello al-pannello--in-colonna">
+              {risposta?.status === "found" && risposta.answer ? (
+                <>
+                  <span className="al-testo al-testo--nota al-testo--tenue">
+                    {t("planner.search.online")}
+                  </span>
+                  <span className="al-riga al-a-capo al-spazio-3">
+                    <b className="al-testo al-testo--forte">{risposta.answer.name ?? q.trim()}</b>
+                    {fonte && (
+                      <Pillola
+                        esito="neutra"
+                        dimensione="piccola"
+                        testo={t("planner.search.online.source", { fonte: FONTI[fonte] ?? fonte })}
+                      />
+                    )}
+                  </span>
+                  <span className="al-testo al-testo--nota al-testo--tenue">
+                    {[
+                      tipo ? t(tipo as Chiave) : "",
+                      risposta.answer.ra_deg !== null && risposta.answer.dec_deg !== null
+                        ? cielo(risposta.answer.ra_deg, risposta.answer.dec_deg)
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" \u00b7 ")}
+                  </span>
+                  <button
+                    type="button"
+                    className="al-bottone al-bottone--pieno al-plan__blocco-4"
+                    onClick={() => void vola()}
+                    disabled={aggiungi.isPending}
+                  >
+                    {t("planner.fly")}
+                  </button>
+                </>
+              ) : (
+                <span className="al-testo al-testo--nota al-testo--tenue">
+                  {t(
+                    risposta?.status === "not_found"
+                      ? "planner.search.online.none"
+                      : "planner.search.online.offline",
+                  )}
+                </span>
+              )}
+            </div>
           )}
         </div>
       )}
       {scorciatoie && (
-        <div className="al-plan__colonna-4">
-          <span className="al-plan__testo-7">{t("planner.search.lists")}</span>
-          <div className="al-plan__riga-8">
-            {liste.map((x) => (
-              <button
-                key={x.k}
-                type="button"
-                className="al-bottone al-bottone--scelta al-plan__riga-9"
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  onLista(x.k)
-                }}
-                style={{
-                  background: x.sel ? "var(--scelta)" : "var(--carta-2)",
-                  color: x.sel ? "var(--scelta-testo)" : "var(--testo)",
-                }}
-              >
-                {t(`planner.list.${x.k}`)}
-                <span className="al-plan__testo-11">{x.n === null ? "" : numero(x.n)}</span>
-              </button>
-            ))}
-          </div>
+        <div className="al-pannello al-pannello--sopra al-plan__colonna-4 al-entra" data-cerca>
+          <span className="al-testo al-testo--nota al-testo--tenue">
+            {t("planner.search.lists")}
+          </span>
+          <PillolaScelta
+            ruolo="radio"
+            etichetta={t("planner.search.lists")}
+            formato={telefono ? "telefono" : "desktop"}
+            opzioni={liste.map((x) => ({
+              l: titoloDellaLista(x.k),
+              c: x.n === null ? "" : numero(x.n),
+              sel: x.sel,
+              on: () => onLista(x.k),
+            }))}
+          />
         </div>
       )}
     </>

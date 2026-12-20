@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { type CSSProperties, useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
 import { CampoIntero, NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { numero, oreEMinuti, t, unite } from "./i18n"
 
 // [T] tavola v93 Planner:966: five frames a step, five at least
@@ -10,17 +11,16 @@ const PASSO_STELLE = 5
 // tavola v93 Planner:965: R, G and B in one dot
 const RGB = "conic-gradient(#ff7a45 0 33%, #4fc05a 0 66%, #4a78f0 0)"
 
-/** The exposure in seconds: written freely, sent when it is a number above 0. */
+/** The exposure in seconds (tavola v139 Planner 202): written freely, sent when it is a number
+ *  above 0. */
 export function Posa({
   valore,
   aria,
   onPosa,
-  foglio,
 }: {
   valore: number
   aria: string
   onPosa: (s: number) => void
-  foglio: boolean
 }) {
   const [scritto, setScritto] = useState<string | null>(null)
   const manda = () => {
@@ -29,7 +29,10 @@ export function Posa({
     setScritto(null)
   }
   return (
-    <label className="al-plan__riga-45" title={t("planner.crea.exposure.title")}>
+    <label
+      className="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue"
+      title={t("planner.crea.exposure.title")}
+    >
       <input
         type="text"
         inputMode="numeric"
@@ -40,80 +43,59 @@ export function Posa({
           if (e.key === "Enter") manda()
         }}
         aria-label={aria}
-        className={foglio ? "al-campo al-plan__blocco-36" : "al-campo al-plan__blocco-21"}
+        className="al-campo al-campo--numero al-campo--stretto"
       />
       {t("planner.crea.s")}
     </label>
   )
 }
 
-// whole-number field of a Crea row, sized for the phone sheet or the desktop
-function Numero({
-  foglio,
-  ...p
-}: {
-  valore: number | null
-  aria: string
-  onNumero: (n: number | null) => void
-  foglio: boolean
-}) {
-  return (
-    <CampoIntero
-      {...p}
-      classe={foglio ? "al-plan__blocco-22 al-plan__blocco-22--tel" : "al-plan__blocco-22"}
-    />
-  )
-}
-
 /**
- * Gain, offset and binning of a row (tavola v93 Planner:238, 961): they start from Impostazioni >
+ * Gain, offset and binning of a row (tavola v139 Planner 204): they start from Impostazioni >
  * N.I.N.A. and change for the project; the row's start, from Crea, tells which.
  */
 export function RigaNina({
   r,
   riga,
   nome,
-  foglio,
   onRiga,
 }: {
   r: Riga
   riga: RigaChiesta
   nome: string
-  foglio: boolean
   onRiga: (nuova: RigaChiesta) => void
 }) {
   const cambiati =
     r.gain !== r.start_gain || r.offset !== r.start_offset || r.binning !== r.start_binning
   return (
-    <span className="al-plan__riga-47">
-      <label className="al-plan__campo-etichetta">
+    <span className="al-plan__riga-47 al-testo al-testo--nota al-testo--tenue">
+      <label className="al-riga al-spazio-2">
         {t("planner.crea.gain")}
-        <Numero
+        <CampoIntero
           valore={r.gain}
           aria={t("planner.crea.gain.aria", { f: nome })}
           onNumero={(n) => onRiga({ ...riga, gain: n })}
-          foglio={foglio}
+          classe="al-campo--numero al-campo--stretto"
         />
       </label>
-      <label className="al-plan__campo-etichetta">
+      <label className="al-riga al-spazio-2">
         {t("planner.crea.offset")}
-        <Numero
+        <CampoIntero
           valore={r.offset}
           aria={t("planner.crea.offset.aria", { f: nome })}
           onNumero={(n) => onRiga({ ...riga, offset: n })}
-          foglio={foglio}
+          classe="al-campo--numero al-campo--stretto"
         />
       </label>
-      <label className="al-plan__campo-etichetta">
+      <label className="al-riga al-spazio-2">
         {t("planner.crea.binning")}
         <SceltaBinning
           valore={r.binning}
           aria={t("planner.crea.binning.aria", { f: nome })}
           onBinning={(binning) => onRiga({ ...riga, binning })}
-          stile={{ minHeight: foglio ? 44 : 32, padding: "0 24px 0 6px", fontSize: 13 }}
         />
       </label>
-      <span style={{ color: cambiati ? "var(--accento)" : "var(--tenue)" }}>
+      <span className={cambiati ? "al-plan__da--cambiato" : "al-testo--tenue"}>
         {cambiati ? t("planner.crea.nina.changed") : t("planner.crea.nina.start")}
       </span>
     </span>
@@ -124,19 +106,17 @@ export function RigaNina({
 const valoreDi = (n: number | null) => (n === null ? NIENTE : String(n))
 
 /**
- * "Frame per le stelle" (tavola v93.2 Planner:239-241, 964-970): a switch, then one row for the
- * star filters, moved together: frames per filter and their exposure. Crea counts the hours and
- * names the filters; a mono setup without R, G and B gets the row that says so.
+ * "Stelle" (tavola v139 Planner 207-208): a switch, then one row for the star filters, moved
+ * together: frames per filter and their exposure. Crea counts the hours and names the filters;
+ * a mono setup without R, G and B gets the row that says so.
  */
 export function Stelle({
   p,
   righe,
-  foglio,
   onStelle,
 }: {
   p: PlannerCreate
   righe: RigaChiesta[]
-  foglio: boolean
   onStelle: (on: boolean, righe: RigaChiesta[] | null) => void
 }) {
   const r0 = p.star_filters[0]
@@ -155,40 +135,42 @@ export function Stelle({
     )
   const ore = oreEMinuti(p.stars_s)
   return (
-    <div className="al-plan__colonna-31">
+    <div className="al-plan__colonna-31 al-separato al-separato--riga">
       <button
         type="button"
         className="al-interruttore al-plan__blocco-24"
         role="switch"
         aria-checked={p.stars}
         onClick={() => onStelle(!p.stars, null)}
-        style={{ minHeight: foglio ? 44 : undefined }}
       >
-        <span className="al-plan__colonna-32">
-          <span className="al-plan__testo-52">{t("planner.crea.stars")}</span>
-          <span className="al-plan__testo-53">{t("planner.crea.stars.sub")}</span>
+        <span className="al-colonna al-colonna--a-sinistra">
+          <span className="al-testo al-testo--testo">{t("planner.crea.stars")}</span>
         </span>
         <span className="al-interruttore__binario" aria-hidden="true">
           <span className="al-interruttore__pomello" />
         </span>
       </button>
       {p.stars && (
-        <div className="al-plan__griglia-8" style={{ minHeight: foglio ? 56 : 46 }}>
-          <span className="al-plan__riga-44">
+        <div className="al-plan__griglia-7">
+          <span className="al-riga al-spazio-3 al-riducibile">
             <i
               aria-hidden="true"
-              className="al-plan__tondo-13"
-              style={{ background: manca ? "var(--tenue)" : piu ? RGB : "var(--testo)" }}
+              className="al-plan__tondo-13 al-tondo al-sfondo"
+              style={
+                {
+                  "--sfondo": manca ? "var(--tenue)" : piu ? RGB : "var(--testo)",
+                } as CSSProperties
+              }
             />
-            <span className="al-plan__colonna-30">
-              <b className="al-plan__testo-4" style={{ fontSize: foglio ? 15 : 14 }}>
+            <span className="al-colonna al-riducibile">
+              <b className="al-testo al-testo--testo al-testo--forte">
                 {manca
                   ? t("planner.crea.stars.missing", { f: p.stars_missing.join(", ") })
                   : p.star_title === null
                     ? t("planner.crea.stars.none")
                     : t("planner.crea.stars.title", { f: p.star_title })}
               </b>
-              <span className="al-plan__testo-61">
+              <span className="al-testo al-testo--nota al-testo--tenue">
                 {manca
                   ? t("planner.crea.stars.missing.sub", { f: unite(p.stars_missing) })
                   : piu
@@ -197,30 +179,26 @@ export function Stelle({
               </span>
             </span>
           </span>
-          {!r0 && <b className="al-plan__stelle-cella">{NIENTE}</b>}
-          {r0 && (
-            <Controlli r0={r0} n={n} piu={piu} k={righe.length} foglio={foglio} manda={manda} />
-          )}
+          {!r0 && <b className="al-testo al-testo--forte">{NIENTE}</b>}
+          {r0 && <Controlli r0={r0} n={n} piu={piu} k={righe.length} manda={manda} />}
         </div>
       )}
     </div>
   )
 }
 
-/** Exposure, frames with minus and plus, and N.I.N.A.'s numbers, read only. */
+/** Exposure, frames as the board's counter, and N.I.N.A.'s numbers, read only. */
 function Controlli({
   r0,
   n,
   piu,
   k,
-  foglio,
   manda,
 }: {
   r0: Riga
   n: number
   piu: boolean
   k: number
-  foglio: boolean
   manda: (frame: number, posa?: number) => void
 }) {
   return (
@@ -229,40 +207,21 @@ function Controlli({
         valore={r0.exposure_s}
         aria={t("planner.crea.stars.exposure.aria")}
         onPosa={(s) => manda(n, s)}
-        foglio={foglio}
       />
-      <span className="al-plan__riga-46">
-        <button
-          type="button"
-          className={
-            "al-bottone al-bottone--tenue al-bottone--icona" +
-            (foglio ? "" : " al-bottone--piccolo")
-          }
-          onClick={n > PASSO_STELLE ? () => manda(n - PASSO_STELLE) : undefined}
-          aria-disabled={n <= PASSO_STELLE || undefined}
-          aria-label={t("planner.crea.stars.less")}
-        >
-          {"\u{2212}"}
-        </button>
-        <b
-          className="al-plan__testo-98"
-          style={{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }}
-        >
-          {piu ? `${numero(n)} \u{00d7} ${numero(k)}` : numero(n)}
-        </b>
-        <button
-          type="button"
-          className={
-            "al-bottone al-bottone--tenue al-bottone--icona" +
-            (foglio ? "" : " al-bottone--piccolo")
-          }
-          onClick={() => manda(n + PASSO_STELLE)}
-          aria-label={t("planner.crea.stars.more")}
-        >
-          +
-        </button>
-      </span>
-      <span className="al-plan__testo-7 al-plan__stelle-nota">
+      <PillolaScelta
+        forma="contatore"
+        etichetta={t("planner.crea.stars")}
+        opzioni={[
+          {
+            l: piu ? `${numero(n)} \u{00d7} ${numero(k)}` : numero(n),
+            meno: n > PASSO_STELLE ? () => manda(n - PASSO_STELLE) : undefined,
+            piu: () => manda(n + PASSO_STELLE),
+            menoL: t("planner.crea.stars.less"),
+            piuL: t("planner.crea.stars.more"),
+          },
+        ]}
+      />
+      <span className="al-plan__riga-47 al-testo al-testo--nota al-testo--tenue">
         {t("planner.crea.stars.nina", {
           g: valoreDi(r0.gain),
           o: valoreDi(r0.offset),

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 178, tipi 437, regole 7102).
+Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 178, tipi 440, regole 7115).
 
 ## backend/astrolog/__main__.py
 
@@ -6164,15 +6164,18 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 ## frontend/src/CieloCriteri.tsx
 
 - `CATALOGHI` costante: Catalogues the Planner list can be narrowed to.
-- `CieloCriteri` componente: **Criteri** of Migliori di stanotte (tavola v84 CieloCriteri): what the user chooses goes to `GET /planner/list` as it is; the count and the list come back from there.
+- `CieloCriteri` componente: **Criteri** of Migliori di stanotte (tavola v139 Planner 47, CieloLista 18): the Filtri with their foot. What the user chooses goes to `GET /planner/list` as it is.
 - `DURATA_MAX` costante: Longest session the Planner criteria allow, in minutes.
 - `DURATA_MIN` costante: half an hour to eight, by half hours
 - `DURATA_PASSO` costante: Step of the session length buttons, in minutes.
+- `DatiDeiCriteri` tipo: What the Criteri start from and what the list says back.
 - `ETICHETTE_ALTRI` costante: Label key and placeholder of each numeric Planner criterion (magnitude, size, Dec, RA).
 - `ORDINI` costante: Sort orders of the Planner list, each with its label key.
 - `Order` tipo: The Planner list's sort: hours first, then altitude, catalogue, size, magnitude, ...
 - `TIPI` costante: cupola.js 58-59: the six kinds of the sky and their colours on the map
 - `TypeGroup` tipo: One of the six object kinds the Criteri narrow the Planner list by.
+- `contoDeiCriteri` funzione: How many objects answer the Criteri tonight, as the foot says it.
+- `gruppiDeiCriteri` funzione: The groups of the Criteri (tavola v139 Planner 685-693, v115: the Filtri of the Archivio): counters, Moon, direction, kind, catalogue, archive, the other numbers, the order.
 - `scambia` funzione: The list with the value removed if present, added at the end if not.
 
 ## frontend/src/CieloFasce.tsx
@@ -6189,12 +6192,17 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/CieloLista.tsx
 
-- `CieloLista` componente: **CieloLista** (tavola v84): one of the three lists, rows as the backend sends them in its order. The number in the circle is the row's place, the marks on the map arrive with step 45.
+- `Attesa` componente: No list yet (the board's "lista in preparazione"): loading with its rows, or the failure.
+- `CieloLista` componente: **CieloLista** (tavola v139 componenti/CieloLista): one of the three lists, rows as the backend sends them in its order. The number in the circle is the row's place, the marks on the map arrive with step 45.
+- `LISTE` costante: Planner list shortcuts: best tonight, projects in progress, objects already shot
 - `QualeLista` tipo: Which Planner list: the best tonight, the projects, or the objects already shot.
 - `RIGHE_DELLA_LISTA` costante: twelve rows, then "Mostra tutti"
+- `SEGNAPOSTO` costante: Planner Cielo senza carta 27: six waiting rows under the line
 - `TITOLI` costante: Title key of each Planner list: best tonight, projects, shots.
-- `produzioni` funzione: "1 production" or "N productions", in the user's language.
+- `avanzamento` funzione: A project row's bar: done hours on the goal and the rig (tavola v139 CieloLista `avanzamento`).
+- `frameEProduzioni` funzione: "N frames - M productions" of my shots, in the user's language: list row and object card.
 - `riga` funzione: What a row says on its right and under its name, by list (tavola v84 Planner 863-868).
+- `titoloDellaLista` funzione: The title of a Planner list, in the user's language.
 
 ## frontend/src/ComingSoon.tsx
 
@@ -6713,6 +6721,7 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 - `CORNICE` costante: App frame around every page: skip link, theme, desktop or phone head, main, phone tail. Telaio.dc.html: the desktop's frame on the page's grey, full height
 - `Layout` componente: The app's frame around every page: desktop head (v139) or phone head and bubble (v76).
+- `PIENO` costante: Telaio 104-110, Planner 969 `pienoD`: the Inquadratura fills the window, no margins
 - `Pastiglia` componente: La pastiglia di Stanotte (Telaio v139 25): il sito, che apre il pannello; senza sito porta ad aggiungerlo.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
@@ -7153,20 +7162,20 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/Planner.tsx
 
-- `ALTEZZA` costante: Planner v84 1079: the sky's height by format
-- `ALTEZZA_INQUADRA` costante: Planner v84 1079 `altD`: the Inquadratura on desktop, minus the frame the app keeps (padding 40+24 above and below, head and gap): the ruler stays above the fold
-- `AlCentro` componente: a message centred over the Planner sky, such as while it loads
-- `LISTE` costante: Planner list shortcuts: best tonight, projects in progress, objects already shot
+- `ALTEZZA` costante: Planner v139 898 `altD`: the sky's height, and the Inquadratura's; the phone keeps v84's
+- `DESTRA_DELLA_SCHEDA` costante: Planner v139 613 `disp.schR`: the card leaves the list its column on the right
 - `MODI` costante: Planner mode switch (deep sky, solar system, events), each with whether it is available
-- `Planner` componente: **Planner > Cielo profondo** (tavola v84), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year. The sky map is step 45: until then the controls sit on the sky's ground without the drawing (planner.md, "La carta"). - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
+- `Planner` componente: **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year. The sky map is step 45: until then the controls sit on the sky's ground without the drawing (planner.md, "La carta"). - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
 - `TUTTE` costante: "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 - `impostazione` funzione: A setting's number: the user's, else the factory's, else 0 while settings load.
 
 ## frontend/src/PlannerCerca.tsx
 
+- `CHIUDI_DOPO_MS` costante: Planner v139 `chiudiDopo`: the results close this long after the field loses the focus
 - `FONTI` costante: display name of each online database Sesame answers from
 - `PAUSA_ONLINE_MS` costante: typing pause before Sesame is asked: one question per word, not per letter
-- `PlannerCerca` componente: The search over the sky (tavola v84 Planner 41-52, phone 301-312): names of the catalogue and of the added objects, then Sesame online when the catalogue has none.
+- `PlannerCerca` componente: The search over the sky (tavola v139 Planner 38-46): names of the catalogue and of the added objects, then Sesame online when the catalogue has none; with the field empty, the lists.
+- `RISULTATI` costante: DOM id of the results, named by the field's `aria-controls`
 - `RISULTATI_TELEFONO` costante: six results on the phone; the desktop's seven are the route's default
 - `ScorciatoiaLista` tipo: A list shortcut in the open search: which list, its count when known, whether it is shown.
 - `useDopo` funzione: the value once it has stayed unchanged for ms milliseconds (debounce)
@@ -7203,33 +7212,30 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 ## frontend/src/PlannerInquadra.tsx
 
 - `BottoneAdatta` componente: "Adatta": the whole field back in the middle.
-- `BottoneSetup` componente: "Setup {nome} {campo}" with its caret, the Setup popover's opener.
+- `BottoneSetup` componente: "Setup {nome}" with its caret, the Setup popover's opener; lit by a trial setup.
 - `CartaPose` componente: The `Pose` card, its skeleton or its error.
-- `Disegno` componente: The schema with its note or skeleton, inside the gesture area; the same on the phone.
-- `POSTO_TEL` costante: where each Inquadratura popover sits on the phone: setup, trial setup, mosaic
-- `PillolaDeiFrame` componente: "Inquadratura dai tuoi frame", confirmed or moved (44.3 c).
-- `PillolaOggetto` componente: The object's pill: id, common name, altitude now (tavola v84 152, phone 360).
+- `Disegno` componente: The schema with its note, inside the gesture area; the same on the phone.
+- `PillolaDeiFrame` componente: "Inquadratura dai tuoi frame", confirmed or moved (44.3 c), as the board's row notice.
+- `PillolaOggetto` componente: The object's pill: id, common name, altitude now (tavola v139 Planner 141).
 - `PlannerInquadra` componente: **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup without the sky map (planner.md, "Schema senza carta"). State and names: `useInquadra`.
 - `Popover` componente: Setup, Setup virtuale and Mosaico, whichever is open.
-- `SOTTO_BARRE` costante: Planner v84 433, 438, 449: the phone's popovers, under the top bars or above the ruler
 
 ## frontend/src/PlannerInquadraColonna.tsx
 
 - `CartaDeiMesi` componente: **Mesi buoni** (tavola v84 224-231, 1047-1064) from the card's months, season and best month.
-- `CartaDelProgetto` componente: **Progetto** (tavola v84 222-223): the name, as in Progetti, and the setups with frames.
+- `CartaDelProgetto` componente: **Progetto** (tavola v139 Planner 191-192): the name, as in Progetti, and the setups with frames.
 - `Stagione` tipo: Where the object's season stands, as the backend wrote it (#141).
 - `pillolaDellaStagione` funzione: The season's pill: good, waiting until a month, never, no site.
 - `stagioneBreve` funzione: The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito".
 
 ## frontend/src/PlannerInquadraComandi.tsx
 
-- `BottoneMini` componente: One glass pill of the folded ruler: a 16 px icon and its value.
-- `CartaDelloSchema` componente: The **Schema** card (tavola v84 188-194): grid, why there is no image, legend and fit; the keys' hint and the compass beside it.
+- `CartaDelloSchema` componente: The **Schema** card (tavola v139 Planner 166-172): grid, why there is no image, legend and fit, with the compass beside it.
 - `GIRO` costante: 0-180: a field turned by a half turn covers the same sky
 - `PX_PER_GRADO` costante: Planner v84 964: the ruler moves 5 px a degree
-- `RigaDellaRotazione` componente: **Rotazione e mosaico** (tavola v84 178-185): the ruler, by drag or keys, and the mosaic tile.
-- `RotazioneMini` componente: The phone's folded ruler (tavola v84 369-372): the angle, which opens the ruler, and the mosaic.
-- `SOPRA_ACCESSO` costante: Planner v84 369-373: on the phone the ruler and its pill sit 126 px above the bottom
+- `RigaDellaRotazione` componente: **Rotazione e mosaico** (tavola v139 Planner 157-164): the ruler, by drag or keys, and the mosaic tile that opens its card.
+- `TASTI` costante: Planner v139 `P.righello.tasti`: arrows a degree, page keys ten
+- `useRighello` funzione: The ruler's gestures, drag and keys, and where its ticks sit; `onFine` when a drag ends.
 
 ## frontend/src/PlannerInquadraPagine.tsx
 
@@ -7242,22 +7248,21 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 ## frontend/src/PlannerInquadraPose.tsx
 
 - `AGGIUNTO_S` costante: tavola v84 939: a filter added by hand starts at one hour
-- `CartaDellePose` componente: The exposures card (tavola v84 232-241, 916-993): scheme, rows with exposure and goal, added filters, total and priority, all from Crea (`POST .../create`). A gesture sends the rows back; Crea answers.
-- `PICCOLO` costante: class suffix for small buttons outside the phone sheet
+- `CartaDellePose` componente: The exposures card (tavola v139 Planner 199-212): scheme, rows with exposure and goal, added filters, total and priority, all from Crea (`POST .../create`). A gesture sends the rows back; Crea answers.
 - `PRIORITA` costante: project priorities offered when creating one, highest first
 - `Priorita` tipo: The priority Salva gives the new project: high, medium or low.
+- `RigaDellaPosa` componente: One filter's row (tavola v139 Planner 200-205): dot, name and frames, exposure, the goal as the board's counter, N.I.N.A.'s numbers and the bar of what is done.
 - `SCHEMI` costante: text key of each filter scheme: SHO, HOO, LRGB, multiband, no filter
 - `Schema` tipo: A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
 - `nomeDi` funzione: A row's name: Gear's; the trial setup's passband as the tavola writes it (tema.js `FD`).
+- `nomiDelPasso` funzione: The names of a goal's minus and plus: clear the goal, write one, or a step less or more.
 - `richiestaDi` funzione: A row as Crea takes it back: Gear's name, or the trial setup's passband.
 - `sottoDi` funzione: The line under a row's name (tavola v84 929-930): hours done, what is left, the frames.
 
 ## frontend/src/PlannerInquadraSalva.tsx
 
-- `AvvisoDelSalva` componente: The toast with Annulla or Riprova (tavola v84 246, phone 457): not an Avviso, announced.
-- `BarraInCorso` componente: The running project's bar, linked to Progetti (tavola v84 244, phone 394).
 - `Bottone` tipo: Words of the button: full, short (phone sheet, tavola v84 974-977), aria; `no` disabled.
-- `CartaDelSalva` componente: The foot of the plan (tavola v84 243-246, 966-993, 263-265): the note on the setup's project, the running project's bar, the summary, Salva, its toast with Annulla, "Prima di salvare".
+- `CartaDelSalva` componente: The foot of the plan (tavola v139 Planner 220-224, 236-239): the note on the setup's project, the running project's bar, the summary, Salva, its toast with Annulla, "Prima di salvare".
 - `DatiSalva` tipo: What `useSalva` needs from Inquadra: Crea's proposal, the season, what Salva would send.
 - `IconaSalva` componente: The button's icon: the bookmark, the check once saved.
 - `Salva` tipo: Salva's state as the desktop column and the phone sheet share it: button, click, toast.
@@ -7294,41 +7299,37 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `FATTORI` costante: Planner v84 952: the reducers and Barlows offered
 - `FIT` costante: pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 - `Fit` tipo: How the object fits a setup's field: fits, fits rotated, out, or unknown.
+- `POSTI` costante: Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top bar, Mosaico above the ruler (the phone moves them in app.css until step 48)
 - `PillolaDelCampo` componente: The fit as a pill: word and sign, never the colour alone.
 - `Prova` tipo: The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour.
 - `RigaSetup` tipo: A rig in the Setup popover: its field on the object, its project and frames, if chosen.
 - `Riquadro` componente: The veil and the box of a popover: a click on the veil closes, Esc too, Tab stays inside.
 - `SOVRAPPOSIZIONI` costante: and the tavola's other two (959)
-- `Scelta` componente: A choice among few (the tavola's `pillC`), as the shared radio pills.
-- `SceltaDelMosaico` componente: **Mosaico** (tavola v84 213-219): columns, rows, overlap; the whole field and the fit.
-- `SceltaDelSetup` componente: **Setup** popover (tavola v84 196-201): each rig with its field, fit and sampling.
-- `SetupVirtuale` componente: **Setup virtuale** (tavola v84 202-212): focal, reducer, sensor, camera; never saved.
+- `SceltaDelMosaico` componente: **Mosaico** (tavola v139 Planner 188-192): columns and rows as counters, overlap, the whole field and the fit.
+- `SceltaDelSetup` componente: **Setup** popover (tavola v139 Planner 174-178): each rig as an answer with its field, fit and sampling; the seeing; the second setup to compare; the trial setup.
+- `SetupVirtuale` componente: **Setup virtuale** (tavola v139 Planner 179-187): focal, reducer, sensor, camera; never saved.
 - `Use` tipo: What a sensor is made for (deep sky, planetary, solar, other): groups the trial's sensors.
 - `campionamento` funzione: The sampling word as Meteo says it, and the advice of planner.md "I consigli".
 - `campoEScala` funzione: Field and scale written, the setup's and the trial's.
 - `frameDelSetup` funzione: "i tuoi frame: 9 h 10, 412 frame".
 - `notaDelSeeing` funzione: The seeing's line under the setups, one per state of the route.
 - `rigaDelCampo` funzione: Field, scale and focal ratio, as the setup's card (ADR 0021).
+- `sottoDelSetup` funzione: The line under a rig's name: its field or why none, the fit, sampling, project and frames.
 
 ## frontend/src/PlannerInquadraStanotte.tsx
 
 - `BANDE` costante: Filter bands judged against the Moon: broadband, OIII, narrowband.
-- `Colori` tipo: The altitude chart's colours: dark band, faint lines, area, curve, now; paper or sky glass.
-- `Curva` componente: The curve with the dark, the minimum altitude and now, then its hours.
+- `BUIO` costante: Planner v139 862 `lvl: [0, 4, 0]`: the dark is the band's deepest level
+- `Curva` componente: The curve (tavola v139 Planner 195, 862-865): the dark, the minimum altitude dashed, the object's path with its area and the line of now, then the hours under it.
 - `H` costante: Height of the night altitude chart, in its own units.
-- `OreSottoLaCurva` componente: The hours under a night curve; on the sky's glass smaller and in its faint colour.
-- `PlannerInquadraStanotte` componente: **Stanotte** over the Inquadratura (tavola v84 166-177): the object's curve with the dark, the minimum altitude and now, the useful window and the highest. All from the object's card.
 - `Riga` tipo: A label and value row under the curve: tonight's window, the highest point.
-- `Righe` componente: Label on the left, value on the right, one line each.
-- `SUL_VETRO` costante: altitude chart colours over the sky's dark glass
-- `SU_CARTA` costante: Planner v84 1043 on paper, 166-177 on the sky's glass
-- `SezioneStanotte` componente: **Stanotte** in the phone's sheet (tavola v84 399-410, 1043-1044): the curve on paper, window and highest, then the Moon per filter and the meridian.
-- `W` costante: Planner v84 1038: the night curve's box, 600 x 200
+- `SezioneStanotte` componente: **Stanotte** (tavola v139 Planner 193-198, 857-865): the curve, window and highest; in the phone's sheet (`telefono`, the board's `righeT`) also the Moon per filter and the meridian.
+- `W` costante: the common night chart's box (componenti/Grafico): 1000 x 200
 - `Y` funzione: y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
-- `curvaDi` funzione: The curve's pieces on the 600 x 200 box: dark band, line of now, path.
 - `lunaPerFiltro` funzione: "Luna, per il filtro": lit part and distance, then each band with or without the Moon.
 - `meridianoDi` funzione: "Passa al meridiano": hour, altitude and direction, or not tonight.
-- `righeDiStanotte` funzione: Window and highest (tavola v84 1043 `R2`); no site or never up: one row that says so.
+- `righeDellaSezione` funzione: The section's rows: window and highest; the phone adds Moon per filter and meridian.
+- `righeDiStanotte` funzione: Window and highest (tavola v139 Planner 857 `R2`); no site or never up: one row that says so.
 
 ## frontend/src/PlannerInquadraStato.ts
 
@@ -7342,13 +7343,12 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/PlannerInquadraStelle.tsx
 
-- `Controlli` componente: Exposure, frames with minus and plus, and N.I.N.A.'s numbers, read only.
-- `Numero` componente: whole-number field of a Crea row, sized for the phone sheet or the desktop
+- `Controlli` componente: Exposure, frames as the board's counter, and N.I.N.A.'s numbers, read only.
 - `PASSO_STELLE` costante: tavola v93 Planner:966: five frames a step, five at least
-- `Posa` componente: The exposure in seconds: written freely, sent when it is a number above 0.
+- `Posa` componente: The exposure in seconds (tavola v139 Planner 202): written freely, sent when it is a number above 0.
 - `RGB` costante: tavola v93 Planner:965: R, G and B in one dot
-- `RigaNina` componente: Gain, offset and binning of a row (tavola v93 Planner:238, 961): they start from Impostazioni > N.I.N.A. and change for the project; the row's start, from Crea, tells which.
-- `Stelle` componente: "Frame per le stelle" (tavola v93.2 Planner:239-241, 964-970): a switch, then one row for the star filters, moved together: frames per filter and their exposure. Crea counts the hours and names the filters; a mono setup without R, G and B gets the row that says so.
+- `RigaNina` componente: Gain, offset and binning of a row (tavola v139 Planner 204): they start from Impostazioni > N.I.N.A. and change for the project; the row's start, from Crea, tells which.
+- `Stelle` componente: "Stelle" (tavola v139 Planner 207-208): a switch, then one row for the star filters, moved together: frames per filter and their exposure. Crea counts the hours and names the filters; a mono setup without R, G and B gets the row that says so.
 - `valoreDi` funzione: a number as text, or a dash when unset
 
 ## frontend/src/PlannerInquadraTelefono.tsx
@@ -7363,7 +7363,6 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `PlannerInquadraTelefono` componente: **Planner > Inquadratura** on the phone (tavola v84 348-463): the schema over the whole screen, the bars over it, the ruler, the access bar and the plan in a sheet at three heights. State and names: `useInquadra`, as on the desktop.
 - `RIGHELLO_DOPO_MS` costante: ms before the phone ruler folds again after a drag
 - `RIGHELLO_MS` costante: Planner v84 563, 559: the ruler opens full, folds after 4,5 s; after a drag 3,5 s
-- `SICURO_BASSO` costante: CSS bottom safe-area inset of the phone screen
 - `SPIA_FERMA_MS` costante: ms a tab's scroll keeps the scroll spy from moving the active tab
 - `SPIA_PX` costante: Planner v84 1150-1151: the spy reads 40 px under the top; a tab's scroll holds it 700 ms
 - `Sezione` tipo: A tab of the phone's plan sheet: tonight, season, frames to shoot.
@@ -7373,10 +7372,21 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `accessoDi` funzione: Words of the access bar (tavola v84 1066 `accT`): the season in short and where it stands.
 - `useRighello` funzione: The ruler full or folded: full at the start and while Mosaico is open, folded later.
 
+## frontend/src/PlannerInquadraTelefonoRighello.tsx
+
+- `BottoneMini` componente: One glass pill of the folded ruler: a 16 px icon and its value.
+- `RigaDellaRotazioneTelefono` componente: The phone's ruler (tavola v84 373), on the v76 rules until step 48: above the access bar, withdrawn while the sheet is open; `onFine` folds it back into the pill.
+- `RotazioneMini` componente: The phone's folded ruler (tavola v84 369-372): the angle, which opens the ruler, and the mosaic.
+
+## frontend/src/PlannerInquadraTelefonoSalva.tsx
+
+- `AvvisoDelSalva` componente: The phone's toast with Annulla or Riprova (tavola v84 457), on the v76 rules until step 48; `alto` lifts it above the folded ruler.
+- `BarraInCorso` componente: The phone's running project bar, linked to Progetti (tavola v84 394).
+
 ## frontend/src/PlannerScheda.tsx
 
 - `H` costante: height of the object card's altitude curve box
-- `PlannerScheda` componente: The card of the chosen object (tavola v84 Planner 62-98): its kind, the catalogue, my shots, the night's curve and two rows. Without the time bar (step 45) it says the night's highest.
+- `PlannerScheda` componente: The card of the chosen object (tavola v139 Planner 56-98): its kind, the catalogue, my shots, the night's curve and two rows. Without the time bar (step 45) it says the night's highest.
 - `W` costante: Planner v84 791: 300 x 90, from -10 to 90 degrees
 - `Y` funzione: y on the card's altitude curve of an altitude in degrees, clamped to -10..90
 
@@ -8328,8 +8338,11 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/componenti/Filtri.tsx
 
-- `Filtri` componente: The criteria (board v139 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo` holds search field, groups and, on the phone, the foot that shows the result. Which options combine is the page's, not this.
-- `GruppoFiltri` tipo: A group of criteria: its name and its options, as PillolaScelta takes them.
+- `CampoFiltri` tipo: A number to write in a group (v115 `campi`): its name, value, placeholder, change.
+- `Filtri` componente: The criteria (board v139 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo` holds search field, groups and the foot that shows the result. Which options combine is the page's, not this.
+- `Gruppo` componente: One group: its name, the choice, the numbers, the drop-down, the line under it.
+- `GruppoFiltri` tipo: A group of criteria: its name and its options, as PillolaScelta takes them. v115: also the form, role and size of the choice, a line under it, numbers to write and a drop-down.
+- `TendinaFiltri` tipo: A drop-down in a group (v115 `tendina`): its name, value, options and change.
 
 ## frontend/src/componenti/Finestra.tsx
 
@@ -8422,9 +8435,11 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 - `FONDI` costante: Extra class of a choice for the background it sits on.
 - `FORME` costante: Classes stay literal in these maps; className={`${...}`} below only lets the sheet guard read it.
-- `FormaScelta` tipo: How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch.
+- `FormaScelta` tipo: How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, a switch, a counter.
+- `MISURE` costante: Extra class of a choice for its size.
 - `OpzioneScelta` tipo: One option of a choice control as the caller fills it: word, chosen, click, extras per form.
 - `PillolaScelta` componente: The choices (v139 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles follow the form: pills pressed, segmented tabs selected, `ruolo="radio"` a radiogroup.
+- `SCORRE` costante: Extra class of a choice whose row scrolls sideways.
 - `Tinta` componente: PillolaScelta v139 `sw` and `ln`: the option's colour dot, and its line sample when asked.
 - `TintaDelFiltro` tipo: A filter's colour: its ground, the thread of unknown and no filter, and which thread it is (`vuoto` dashed, `anello` solid: the choice dot draws them).
 - `Voce` tipo: An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
@@ -8436,7 +8451,10 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/componenti/RigaElenco.tsx
 
-- `Dentro` componente: What the row says: icon, title with its name, info line, the pill at the end.
+- `AvanzamentoDellaRiga` tipo: A row's progress bar (v119 `avanzamento`): the filled part as a CSS length, and its line.
+- `Barra` componente: The row's bar under the title, with its line.
+- `Dentro` componente: What the row says: icon, title with its name, progress or info line, value and pill at the end.
+- `Fine` componente: The row's end: the value with its line under it, then the pill.
 - `RigaElenco` componente: The standard list row (delivery `componenti/RigaElenco` v119), in the parts the app uses: an icon, a title with the name beside it, its info line, a pill at the end. `a` leads to a page; without it the row is a gesture.
 - `Ruolo` tipo: The row's role: a menu entry, an option of a listbox (Cerca), or a plain link.
 - `acceso` funzione: The accent ring's state attribute (v139 `evidenza`), absent when off.
@@ -8590,6 +8608,11 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `guida` funzione: guide-scale row: guider arcsec per pixel, OAG or guide scope, in or out of range
 - `mancanza` funzione: "manca il pixel della camera", "manca la montatura": il campo, poi di chi (tavola `conti`).
 - `riga` funzione: one setup-figures row from value, subline and optional verdict pill
+
+## frontend/src/cornicePiena.ts
+
+- `CornicePiena` funzione: The frame's setter for the full window (Telaio 104-110, Planner 969 `pienoD`): a page asks for it while it shows something that fills the window, the frame answers.
+- `useCornicePiena` funzione: Asks for the full frame while `piena` holds, and gives it back on leaving the page.
 
 ## frontend/src/costellazioni.ts
 
@@ -9008,12 +9031,9 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
 - `.al-c-telaio__colonna-1 > .app-corpo` regola: On the desktop the body stacks the page's cards with the column's gap.
 - `.al-c-telaio__colonna-1 > .foglio-vecchio` regola: Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's line height, proportional digits); the new column gives the moved pages the delivery's.
-- `.al-plan__crea` regola: The Crea card keeps the board's 190 px height.
-- `.al-plan__crea > *` regola: Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900.
 - `.al-tessera[role="status"] .al-colonna` regola: Avviso v139 has short texts only: a path or a name without spaces wraps in its column instead of pushing the action out of the tile (to Design for the sheet).
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
 - `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
-- `.app-ora-x` regola: An hour under the Planner's night curve sits at its share of the width, given as --ora-x (the v139 sheet does it with --plan-left, not yet delivered here).
 - `.app-pagina` regola: A ported page (`componenti/Pagina`) lays its cards straight in the frame's column.
 - `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
 - `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
@@ -9036,14 +9056,30 @@ Voci: 14257 (funzioni 3178, componenti 508, costanti 2063, classi 791, metodi 17
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
 - `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
 - `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
-- `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways, «Non conta» cut; they go in two by two.
-- `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > *` regola: Each of the four segments centres its label in its cell.
+- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138), on the new sheet until step 48: four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.
+- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) > *` regola: Each of the four segments centres its label in its cell.
+- `[data-formato="telefono"] .al-plan__strato-44` regola: The phone's Setup virtuale (v84 438) takes the whole width between the margins.
+- `[data-formato="telefono"] .al-plan__strato-45` regola: The phone's Mosaico (v84 449) sits above the ruler and the bottom sheet, full width.
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
+- `[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce` regola: Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and «Le mie riprese» is cut; a narrower inner margin keeps all three in view.
 - `[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide; WCAG 2.5.5 target 44 x 44.
 - `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
 - `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
 - `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.
 - `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
+- `[data-formato="telefono"] .app-in-corso-tel` regola: The phone's running project bar (v84 394) under the sheet's head.
+- `[data-formato="telefono"] .app-in-corso-tel .al-plan__testo-69` regola: Its filled part, as wide as the share done (--plan-width).
+- `[data-formato="telefono"] .app-mini-tel` regola: The folded ruler's two pills (v84 369-372) over the field.
+- `[data-formato="telefono"] .app-mini-tel[data-visibile="false"]` regola: The folded ruler hides while the full one shows.
+- `[data-formato="telefono"] .app-righello-tel` regola: The phone's ruler (Planner v84 373): above the access bar, 126 px from the bottom.
+- `[data-formato="telefono"] .app-righello-tel .al-plan__testo-27` regola: The ruler's «Rotazione» word, 10 px on the phone.
+- `[data-formato="telefono"] .app-righello-tel .al-righello` regola: The ruler's ticks as the sheet's al-righello draws them, slid by the angle: the old copy resets them under the phone's glass, and its blocco-28 is another box.
+- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-17` regola: The ruler's angle column and its small label (v84 373).
+- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-18` regola: The ruler's mosaic tile keeps its 64 px.
+- `[data-formato="telefono"] .app-righello-tel[data-visibile="false"]` regola: The ruler withdraws while the sheet is open (v84 373).
+- `[data-formato="telefono"] .app-toast-tel` regola: The phone's save toast (v84 457): above the folded ruler, or low with the sheet open.
+- `[data-formato="telefono"] .app-toast-tel[data-alto="true"]` regola: With the sheet folded the toast sits above the ruler's pills.
+- `[data-formato="telefono"] :is(.al-plan__strato-43, .al-plan__strato-44)` regola: Inquadratura popovers on the phone (Planner v84 433, 438): Setup and Setup virtuale under the two top bars, not under the desktop's one.
 - `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).

@@ -1,8 +1,9 @@
-import { type CSSProperties, useState } from "react"
+import type { CSSProperties } from "react"
 
 import type { PlannerObject } from "./api/planner"
 import type { TonightOut as Notte } from "./api/tipi"
 import { Avviso } from "./componenti/Avviso"
+import { Icona } from "./componenti/Icona"
 import { Scheletro } from "./componenti/Scheletro"
 import { gradi, t } from "./i18n"
 import { campoScritto } from "./PlannerDati"
@@ -17,8 +18,8 @@ import {
   SetupVirtuale,
   notaDelSeeing,
 } from "./PlannerInquadraSetup"
-import { type Inquadra, type Pop, useInquadra } from "./PlannerInquadraStato"
-import { PlannerInquadraStanotte } from "./PlannerInquadraStanotte"
+import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
+import { SezioneStanotte } from "./PlannerInquadraStanotte"
 
 /**
  * **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup
@@ -41,19 +42,18 @@ export function PlannerInquadra({
   onTorna: () => void
 }) {
   const q = useInquadra({ oggetto, setupIniziale, sito, onTorna })
-  const [snAperto, setSnAperto] = useState(false)
   const { r, s0, pop, setPop } = q
 
   return (
-    <div className="al-plan__strato-18">
-      <div className="al-plan__fondo-inquadratura">
+    <div className="al-plan__strato-18 al-carattere al-tinta--testo al-fondo--telaio">
+      <div className="al-plan__fondo-inquadratura al-tinta--cielo-testo al-fondo--cielo al-angolo-5">
         <div
           ref={q.tela}
           role="application"
           tabIndex={0}
           onKeyDown={q.tasto}
-          aria-label={t("planner.frame.aria", { id: r.name })}
-          className="al-plan__strato-1 al-plan__strato-1--fuoco"
+          aria-label={t("planner.frame.aria.keys", { id: r.name })}
+          className="al-plan__strato-20"
         >
           {/* tavola v84 1126: no centre pill while the Mosaico card is open */}
           <Disegno q={q} centro={pop === "mos" ? null : { l: q.centroL, copia: q.copiaL }} />
@@ -61,46 +61,26 @@ export function PlannerInquadra({
 
         <div className="al-plan__strato-33">
           <div className="al-plan__colonna-14">
-            <span className="al-plan__riga-25">
+            <span className="al-riga al-spazio-3 al-testo--una-riga">
               <button
                 type="button"
                 onClick={onTorna}
-                className="al-bottone al-bottone--vetro al-bottone--piccolo al-plan__blocco-6"
+                className="al-bottone al-bottone--tenue al-fisso"
                 title={t("planner.frame.back.title")}
               >
                 {t("planner.frame.back")}
               </button>
-              <PillolaOggetto q={q} altezza={40} />
+              <PillolaOggetto q={q} />
             </span>
-            <span className="al-plan__riga-27">
+            <span className="al-riga al-a-capo al-spazio-3">
               <BottoneSetup q={q} />
-              {!snAperto && (
-                <button
-                  type="button"
-                  onClick={() => setSnAperto(true)}
-                  aria-expanded="false"
-                  aria-label={t("planner.frame.tonight.open.aria")}
-                  className="al-bottone al-bottone--vetro al-bottone--piccolo al-plan__blocco-6"
-                >
-                  {t("planner.frame.tonight.open")}
-                </button>
-              )}
             </span>
             <PillolaDeiFrame q={q} />
           </div>
-          <div className="al-plan__riga-31 al-plan--eventi" style={{ marginLeft: "auto" }}>
+          <div className="al-riga al-spazio-3 al-fisso al-a-destra al-cliccabile">
             <BottoneAdatta q={q} />
           </div>
         </div>
-
-        {snAperto && (
-          <PlannerInquadraStanotte
-            oggetto={oggetto}
-            notte={notte}
-            adesso={q.adesso ? gradi(q.adesso.altitude_deg) : null}
-            onChiudi={() => setSnAperto(false)}
-          />
-        )}
 
         <RigaDellaRotazione
           rot={q.rot}
@@ -118,19 +98,20 @@ export function PlannerInquadra({
         <Popover q={q} sito={sito} />
       </div>
 
-      <aside
-        aria-label={t("planner.plan.aria", { id: r.name })}
-        className="al-plan__strato-46"
-        style={{ overflow: "auto" }}
-      >
+      <aside aria-label={t("planner.plan.aria", { id: r.name })} className="al-plan__strato-46">
         <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} />
+        <SezioneStanotte
+          oggetto={oggetto}
+          notte={notte}
+          adesso={q.adesso ? gradi(q.adesso.altitude_deg) : null}
+        />
+        <CartaPose q={q} sito={sito} />
         <CartaDeiMesi
           oggetto={oggetto}
           sito={sito}
           oreMese={oreMese}
           meseMigliore={q.crea.data?.best_month ?? null}
         />
-        <CartaPose q={q} sito={sito} />
         <CartaDelSalva
           proposta={q.pc}
           avviso={q.avvisoSalva}
@@ -146,7 +127,7 @@ export function PlannerInquadra({
   )
 }
 
-/** The schema with its note or skeleton, inside the gesture area; the same on the phone. */
+/** The schema with its note, inside the gesture area; the same on the phone. */
 export function Disegno({
   q,
   centro,
@@ -155,7 +136,7 @@ export function Disegno({
   q: Inquadra
   centro: { l: string; copia: string } | null
   /** Phone: the label carries the angle (tavola v84 1116), handle and label withdrawn under
-   *  the full sheet, a narrower note. */
+   *  the full sheet. */
   telefono?: { ritirati: boolean } | null
 }) {
   const { s0, box, nota } = q
@@ -180,73 +161,70 @@ export function Disegno({
         />
       )}
       {(nota || !s0) && (
-        <div className="al-plan__messaggio-centro" style={{ width: telefono ? 280 : 360 }}>
-          {nota ? (
-            <Avviso
-              segno={nota.segno}
-              titolo={nota.l}
-              {...(nota.riprova && { azione: t("action.retry"), onAzione: nota.riprova })}
-            />
-          ) : (
-            <Scheletro
-              testo={t("planner.frame.loading")}
-              griglia="minmax(0,1fr)"
-              carte={[{ h: "120px", blocchi: [{ h: "16px", w: "60%" }, { flex: "1" }] }]}
-            />
-          )}
+        // the board's strato-21 is the box's centre, where the note sits
+        <div
+          className="al-plan__strato-21 al-plan__blocco-18"
+          style={
+            { "--plan-left": `${box.w / 2}px`, "--plan-top": `${box.h / 2}px` } as CSSProperties
+          }
+        >
+          <div
+            className="al-plan__strato-32 al-testo--testo al-tinta--cielo-testo al-testo--centro"
+            role="status"
+          >
+            {nota ? (
+              <>
+                <span className="al-plan__testo-23 al-angolo-4">{nota.l}</span>
+                {nota.riprova && (
+                  <button
+                    type="button"
+                    onClick={nota.riprova}
+                    className="al-bottone al-bottone--pieno al-bottone--cielo al-cliccabile"
+                  >
+                    {t("action.retry")}
+                  </button>
+                )}
+              </>
+            ) : (
+              <span className="al-plan__testo-23 al-angolo-4">{t("planner.frame.loading")}</span>
+            )}
+          </div>
         </div>
       )}
     </>
   )
 }
 
-/** The object's pill: id, common name, altitude now (tavola v84 152, phone 360). */
-export function PillolaOggetto({
-  q,
-  altezza,
-  riempie = false,
-}: {
-  q: Inquadra
-  altezza: number
-  /** Phone: the pill takes the row, the altitude at its end (tavola v84 360). */
-  riempie?: boolean
-}) {
+/** The object's pill: id, common name, altitude now (tavola v139 Planner 141). */
+export function PillolaOggetto({ q }: { q: Inquadra }) {
   const { r } = q
   return (
-    <span className="al-plan__riga-26" style={{ height: altezza, ...(riempie && { flex: 1 }) }}>
-      <b className="al-plan__testo-24">{r.name}</b>
-      {r.common_name && <span className="al-plan__testo-25">{r.common_name}</span>}
-      <span className="al-plan__testo-26" style={{ ...(riempie && { marginLeft: "auto" }) }}>
-        {q.oraL}
-      </span>
+    <span className="al-plan__riga-26 al-filo al-fondo--carta al-angolo-pillola al-testo al-testo--testo al-testo--pieno">
+      <b className="al-testo--di-fila al-fisso al-testo al-testo--forte">{r.name}</b>
+      {r.common_name && (
+        <span className="al-testo--su-cielo al-testo--una-riga al-riducibile">{r.common_name}</span>
+      )}
+      <span className="al-testo al-testo--di-fila">{q.oraL}</span>
     </span>
   )
 }
 
-/** "Setup {nome} {campo}" with its caret, the Setup popover's opener. */
-export function BottoneSetup({ q, telefono = false }: { q: Inquadra; telefono?: boolean }) {
-  const { s0, pop, setPop } = q
+/** "Setup {nome}" with its caret, the Setup popover's opener; lit by a trial setup. */
+export function BottoneSetup({ q }: { q: Inquadra }) {
+  const { pop, setPop } = q
   return (
     <button
       type="button"
-      className="al-bottone al-bottone--vetro al-plan__riga-4"
+      className="al-bottone al-bottone--tenue al-riga al-spazio-3 al-riducibile"
       onClick={() => setPop(pop === "setup" ? null : "setup")}
       aria-haspopup="listbox"
       aria-expanded={pop === "setup"}
-      style={{
-        minWidth: 0,
-        ...(telefono && { height: 44 }),
-        boxShadow: q.prova
-          ? "inset 0 0 0 1.5px var(--cielo-accento)"
-          : "inset 0 0 0 1px rgba(255,255,255,.14)",
-      }}
+      data-acceso={q.prova}
     >
-      <span className="al-plan__testo-27">{t("planner.frame.setup")}</span>
-      <b className="al-plan__testo-3 al-plan__testo-28">{q.nomeSetup}</b>
-      {s0 && !telefono && (
-        <span className="al-plan__testo-29">{campoScritto(s0.width_deg, s0.height_deg)}</span>
-      )}
-      <span aria-hidden="true" className="al-plan__testo-30">
+      <span className="al-testo--su-cielo">{t("planner.frame.setup")}</span>
+      {/* the name gives way, not "Adatta" beside it (phone, 390 px) */}
+      <b className="al-testo al-testo--forte al-testo--una-riga al-riducibile">{q.nomeSetup}</b>
+      <span aria-hidden="true" className="al-testo al-testo--nota al-testo--su-cielo">
         {"\u{25be}"}
       </span>
     </button>
@@ -254,90 +232,40 @@ export function BottoneSetup({ q, telefono = false }: { q: Inquadra; telefono?: 
 }
 
 /** "Adatta": the whole field back in the middle. */
-export function BottoneAdatta({ q, telefono = false }: { q: Inquadra; telefono?: boolean }) {
+export function BottoneAdatta({ q }: { q: Inquadra }) {
   return (
     <button
       type="button"
-      className="al-bottone al-bottone--vetro al-plan__riga-21"
+      className="al-bottone al-bottone--tenue al-riga al-spazio-2"
       onClick={q.adatta}
       aria-label={t("planner.frame.adapt.aria")}
-      style={telefono ? { height: 44 } : undefined}
     >
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-      </svg>
+      <Icona nome="schermo-intero" />
       {t("planner.frame.adapt")}
     </button>
   )
 }
 
-/** "Inquadratura dai tuoi frame", confirmed or moved (44.3 c). */
+/** "Inquadratura dai tuoi frame", confirmed or moved (44.3 c), as the board's row notice. */
 export function PillolaDeiFrame({ q }: { q: Inquadra }) {
   const { inq } = q
   if (!inq) return null
   return (
-    <span role="note" className="al-plan__riga-28">
-      <span aria-hidden="true" className="al-plan__testo-31">
-        {inq.segno}
-      </span>
-      <span className="al-plan__colonna-15">
-        <b className="al-plan__testo-4">{inq.l}</b>
-        <span className="al-plan__testo-32">{inq.sub}</span>
-      </span>
-      {inq.az && (
-        <button
-          type="button"
-          onClick={inq.on}
-          className={
-            inq.segno === "!"
-              ? "al-bottone al-bottone--piccolo al-plan__avviso-pulsante al-plan__avviso-pulsante--segno"
-              : "al-bottone al-bottone--piccolo al-plan__avviso-pulsante"
-          }
-        >
-          {inq.az}
-        </button>
-      )}
-    </span>
+    <div className="al-plan__riga-28 al-filo al-fondo--carta al-angolo-5 al-testo al-testo--piccolo al-testo--pieno">
+      <Avviso
+        tipo="riga"
+        segno={inq.segno}
+        titolo={inq.l}
+        testo={inq.sub}
+        {...(inq.az && { azione: inq.az, onAzione: inq.on })}
+      />
+    </div>
   )
 }
 
-// [T] Planner v84 433, 438, 449: the phone's popovers, under the top bars or above the ruler
-const SOTTO_BARRE = "calc(116px + env(safe-area-inset-top, 0px))"
-// where each Inquadratura popover sits on the phone: setup, trial setup, mosaic
-const POSTO_TEL: Record<Exclude<Pop, null>, CSSProperties> = {
-  setup: { top: SOTTO_BARRE, left: 12, width: "min(340px, calc(100% - 24px))" },
-  trial: { top: SOTTO_BARRE, left: 12, right: 12, width: "auto" },
-  mos: {
-    left: 12,
-    right: 12,
-    bottom: "calc(198px + env(safe-area-inset-bottom, 0px))",
-    transform: "none",
-    width: "auto",
-    maxWidth: "none",
-  },
-}
-
 /** Setup, Setup virtuale and Mosaico, whichever is open. */
-export function Popover({
-  q,
-  sito,
-  telefono = false,
-}: {
-  q: Inquadra
-  sito: string
-  telefono?: boolean
-}) {
+export function Popover({ q, sito }: { q: Inquadra; sito: string }) {
   const { pop, setPop } = q
-  const posto = telefono ? POSTO_TEL[pop ?? "setup"] : {}
   if (pop === "setup")
     return (
       <SceltaDelSetup
@@ -349,7 +277,6 @@ export function Popover({
         prova={q.prova}
         onProva={q.apriProva}
         onChiudi={() => setPop(null)}
-        posto={posto}
       />
     )
   if (pop === "trial")
@@ -364,7 +291,6 @@ export function Popover({
         tornaA={q.tornaA}
         onTorna={q.lasciaProva}
         onChiudi={() => setPop(null)}
-        posto={posto}
       />
     )
   if (pop === "mos")
@@ -377,26 +303,16 @@ export function Popover({
         massimo={q.campo.data?.mosaic_max ?? null}
         onMosaico={q.cambiaMosaico}
         onChiudi={() => setPop(null)}
-        posto={posto}
       />
     )
   return null
 }
 
 /** The `Pose` card, its skeleton or its error. */
-export function CartaPose({
-  q,
-  sito,
-  foglio = false,
-}: {
-  q: Inquadra
-  sito: string
-  foglio?: boolean
-}) {
+export function CartaPose({ q, sito }: { q: Inquadra; sito: string }) {
   if (q.pc)
     return (
       <CartaDellePose
-        foglio={foglio}
         proposta={q.pc}
         prova={q.prova}
         sito={sito}

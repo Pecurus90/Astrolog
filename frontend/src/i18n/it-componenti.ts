@@ -6,6 +6,8 @@ export const itComponenti = {
   "ui.outcome.unsuitable": "non adatta",
   "ui.close.sign": "\u00d7",
   "ui.choice": "Scelta",
+  "ui.less": "Meno",
+  "ui.more": "Pi\u00f9",
   "ui.strip.label": "le sette notti",
   "ui.strip.hourly": "ora per ora",
   "ui.strip.trend": "tendenza",
@@ -60,9 +62,9 @@ export const itComponenti = {
   "theme.auto.site": "Scuro dal tramonto all'alba di {sito}, chiaro di giorno.",
   "theme.accent": "Accento",
   "theme.accent.original": "originale",
-  "theme.accent.amber": "ambra · blu notte", // glifo-ok: testo della tavola
-  "theme.accent.teal": "turchese · petrolio", // glifo-ok: testo della tavola
-  "theme.accent.coral": "corallo · terracotta", // glifo-ok: testo della tavola
-  "theme.accent.ice": "ghiaccio · indaco", // glifo-ok: testo della tavola
+  "theme.accent.amber": "ambra \u00b7 blu notte", // glifo-ok: testo della tavola
+  "theme.accent.teal": "turchese \u00b7 petrolio", // glifo-ok: testo della tavola
+  "theme.accent.coral": "corallo \u00b7 terracotta", // glifo-ok: testo della tavola
+  "theme.accent.ice": "ghiaccio \u00b7 indaco", // glifo-ok: testo della tavola
   "theme.swatch": "Avanti",
 }

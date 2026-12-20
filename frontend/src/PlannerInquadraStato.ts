@@ -211,8 +211,13 @@ export function useInquadra({
   const B0 = !prova && !progetto ? (trovato?.framing ?? null) : null
   const mos = (c: number, r: number) =>
     t("planner.frame.mosaic.grid", { c: numero(c), r: numero(r) })
-  let inq: { segno: string; l: string; sub: string; az: string | null; on: () => void } | null =
-    null
+  let inq: {
+    segno: SegnoAvviso
+    l: string
+    sub: string
+    az: string | null
+    on: () => void
+  } | null = null
   if (B0 && trovato) {
     const mosT =
       B0.cols * B0.rows > 1 ? t("planner.framing.mosaic", { m: mos(B0.cols, B0.rows) }) : ""
@@ -236,7 +241,7 @@ export function useInquadra({
           },
         }
       : {
-          segno: inqOk ? "\u{2713}" : "\u{25ce}",
+          segno: inqOk ? "\u{2713}" : "?",
           l: t("planner.framing.title"),
           sub:
             (trovato.nights === null

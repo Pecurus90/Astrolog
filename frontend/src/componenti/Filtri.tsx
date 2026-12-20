@@ -2,18 +2,95 @@ import type { CSSProperties } from "react"
 
 import { numero, t } from "../i18n"
 import { gesto } from "./gesto"
-import { type OpzioneScelta, PillolaScelta } from "./PillolaScelta"
+import { type FormaScelta, type OpzioneScelta, PillolaScelta } from "./PillolaScelta"
 import { type Formato, Tema } from "./Tema"
 
-/** A group of criteria: its name and its options, as PillolaScelta takes them. */
+/** A number to write in a group (v115 `campi`): its name, value, placeholder, change. */
+interface CampoFiltri {
+  l: string
+  v: string
+  ph: string
+  on: (v: string) => void
+}
+
+/** A drop-down in a group (v115 `tendina`): its name, value, options and change. */
+interface TendinaFiltri {
+  l: string
+  v: string
+  opz: { v: string; l: string }[]
+  on: (v: string) => void
+}
+
+/**
+ * A group of criteria: its name and its options, as PillolaScelta takes them. v115: also the
+ * form, role and size of the choice, a line under it, numbers to write and a drop-down.
+ */
 export interface GruppoFiltri {
   l: string
-  opz: OpzioneScelta[]
+  opz?: OpzioneScelta[]
+  forma?: FormaScelta
+  ruolo?: "radio"
+  misura?: "normale" | "piccola"
+  nota?: string
+  campi?: CampoFiltri[]
+  tendina?: TendinaFiltri
+}
+
+// One group: its name, the choice, the numbers, the drop-down, the line under it.
+function Gruppo({ g, formato }: { g: GruppoFiltri; formato: Formato }) {
+  return (
+    <div className="al-colonna al-spazio-3 al-riducibile al-separato" role="group" aria-label={g.l}>
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{g.l}</span>
+      {g.opz && (
+        <PillolaScelta
+          opzioni={g.opz}
+          etichetta={g.l}
+          formato={formato}
+          {...(g.forma && { forma: g.forma })}
+          {...(g.ruolo && { ruolo: g.ruolo })}
+          {...(g.misura && { misura: g.misura })}
+        />
+      )}
+      {g.campi && (
+        <span className="al-c-filtri__campi">
+          {g.campi.map((c) => (
+            <label key={c.l} className="al-colonna al-spazio-2 al-riducibile">
+              <span className="al-testo al-testo--nota al-testo--tenue">{c.l}</span>
+              <input
+                value={c.v}
+                onChange={(e) => c.on(e.target.value)}
+                placeholder={c.ph}
+                inputMode="decimal"
+                className="al-campo"
+              />
+            </label>
+          ))}
+        </span>
+      )}
+      {g.tendina && (
+        <label className="al-colonna al-spazio-2 al-riducibile">
+          <span className="al-testo al-testo--nota al-testo--tenue">{g.tendina.l}</span>
+          <select
+            value={g.tendina.v}
+            onChange={(e) => g.tendina?.on(e.target.value)}
+            className="al-tendina"
+          >
+            {g.tendina.opz.map((o) => (
+              <option key={o.v} value={o.v}>
+                {o.l}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {g.nota && <span className="al-testo al-testo--nota al-testo--tenue">{g.nota}</span>}
+    </div>
+  )
 }
 
 /**
  * The criteria (board v139 `Filtri`) in three parts: `bottone` opens them, `togli` clears them,
- * `corpo` holds search field, groups and, on the phone, the foot that shows the result. Which
+ * `corpo` holds search field, groups and the foot that shows the result. Which
  * options combine is the page's, not this.
  */
 export function Filtri({
@@ -26,8 +103,11 @@ export function Filtri({
   attivi = 0,
   aperto = false,
   freccia = true,
+  etichetta,
   onApri,
   onTogli,
+  piede,
+  conto,
   mostra,
   onMostra,
   formato = "desktop",
@@ -44,9 +124,14 @@ export function Filtri({
   attivi?: number
   aperto?: boolean
   freccia?: boolean
+  /** The button's word, when not "Criteri" (v139 `etichetta`). */
+  etichetta?: string
   onApri?: () => void
   onTogli?: () => void
-  /** Phone only: the words of the button that closes and shows the result. */
+  /** The foot with the count, the show button and "Togli i criteri"; the phone's by default. */
+  piede?: boolean
+  conto?: string
+  /** The words of the button that closes and shows the result. */
   mostra?: string
   onMostra?: () => void
   formato?: Formato
@@ -64,11 +149,11 @@ export function Filtri({
           aria-expanded={aperto ? "true" : "false"}
           data-acceso={acceso ? "true" : "false"}
         >
-          {t("ui.filters.criteria")}
+          {etichetta ?? t("ui.filters.criteria")}
           {acceso && <span className="al-scelta__conto">{numero(attivi)}</span>}
           {freccia && (
             <span className="al-testo al-testo--nota" aria-hidden="true">
-              {aperto ? "\u25B4" : "\u25BE"}
+              {aperto ? "\u25b4" : "\u25be"}
             </span>
           )}
         </a>
@@ -82,6 +167,7 @@ export function Filtri({
         </a>
       </Tema>
     ) : null
+  const conPiede = piede ?? (telefono && !!mostra)
   return (
     <Tema foglio="nuovo">
       <div className="al-colonna al-spazio-4">
@@ -103,26 +189,21 @@ export function Filtri({
           style={{ "--filtri-colonne": telefono ? 1 : colonne } as CSSProperties}
         >
           {gruppi.map((g) => (
-            <div
-              key={g.l}
-              className="al-colonna al-spazio-3 al-riducibile al-separato"
-              role="group"
-              aria-label={g.l}
-            >
-              <span className="al-testo al-testo--piccolo al-testo--tenue">{g.l}</span>
-              <PillolaScelta opzioni={g.opz} etichetta={g.l} formato={formato} />
-            </div>
+            <Gruppo key={g.l} g={g} formato={formato} />
           ))}
         </div>
-        {telefono && mostra && (
+        {conPiede && (
           <div className="al-colonna al-spazio-3 al-separato">
-            <a
-              href="#"
-              onClick={gesto(onMostra)}
-              className="al-bottone al-bottone--pieno al-bottone--blocco"
-            >
-              {mostra}
-            </a>
+            {conto && <span className="al-testo al-testo--piccolo al-testo--tenue">{conto}</span>}
+            {mostra && (
+              <a
+                href="#"
+                onClick={gesto(onMostra)}
+                className="al-bottone al-bottone--pieno al-bottone--blocco"
+              >
+                {mostra}
+              </a>
+            )}
             {acceso && (
               <a
                 href="#"

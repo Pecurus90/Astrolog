@@ -2,6 +2,10 @@ import type { ReactNode } from "react"
 
 import type { ListRow, PlannerList } from "./api/planner"
 import type { components } from "./api/schema"
+import { Icona } from "./componenti/Icona"
+import { PillolaScelta } from "./componenti/PillolaScelta"
+import { RigaElenco } from "./componenti/RigaElenco"
+import type { Formato } from "./componenti/Tema"
 import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 
 // Which Planner list: the best tonight, the projects, or the objects already shot.
@@ -10,6 +14,9 @@ export type QualeLista = components["schemas"]["ListName"]
 // [D tavola v84 Planner:870] twelve rows, then "Mostra tutti"
 export const RIGHE_DELLA_LISTA = 12
 
+// Planner list shortcuts: best tonight, projects in progress, objects already shot
+export const LISTE: readonly QualeLista[] = ["best", "projects", "shots"]
+
 // Title key of each Planner list: best tonight, projects, shots.
 const TITOLI: Record<QualeLista, Chiave> = {
   best: "planner.list.best",
@@ -17,9 +24,15 @@ const TITOLI: Record<QualeLista, Chiave> = {
   shots: "planner.list.shots",
 }
 
-// "1 production" or "N productions", in the user's language.
-function produzioni(n: number): string {
-  return n === 1 ? t("unit.productions.one") : t("unit.productions", { n: numero(n) })
+/** The title of a Planner list, in the user's language. */
+export const titoloDellaLista = (quale: QualeLista) => t(TITOLI[quale])
+
+// "N frames - M productions" of my shots, in the user's language: list row and object card.
+export function frameEProduzioni(frames: number, prod: number): string {
+  return t("planner.list.frames", {
+    n: numero(frames),
+    prod: prod === 1 ? t("unit.productions.one") : t("unit.productions", { n: numero(prod) }),
+  })
 }
 
 /** What a row says on its right and under its name, by list (tavola v84 Planner 863-868). */
@@ -29,9 +42,7 @@ function riga(quale: QualeLista, r: ListRow) {
     return {
       v: s ? oreOSenzaDurata(s.integration_s, s.untimed) : t("state.untimed"),
       vSub: t("planner.list.exposure"),
-      info: s
-        ? t("planner.list.frames", { n: numero(s.frames), prod: produzioni(s.productions) })
-        : "",
+      info: s ? frameEProduzioni(s.frames, s.productions) : "",
     }
   }
   const sale = r.visible_min !== null && r.visible_min > 0
@@ -50,109 +61,176 @@ function riga(quale: QualeLista, r: ListRow) {
   }
 }
 
+// A project row's bar: done hours on the goal and the rig (tavola v139 CieloLista `avanzamento`).
+function avanzamento(r: ListRow) {
+  const p = r.project
+  if (!p) return undefined
+  const l =
+    p.goal_s === null
+      ? t("planner.list.project.noGoal", { fatte: oreEMinuti(p.done_s), setup: p.rig_title ?? "" })
+      : t("planner.list.project", {
+          fatte: oreEMinuti(p.done_s),
+          obiettivo: oreEMinuti(p.goal_s),
+          setup: p.rig_title ?? "",
+        })
+  return { parte: `min(100%, ${p.done_pct ?? 0}%)`, l }
+}
+
+// [T] Planner Cielo senza carta 27: six waiting rows under the line
+const SEGNAPOSTO = [0, 1, 2, 3, 4, 5]
+
+/** No list yet (the board's "lista in preparazione"): loading with its rows, or the failure. */
+function Attesa({ errore }: { errore: boolean }) {
+  return (
+    <div className="al-colonna al-spazio-3" role="status">
+      <span className="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue">
+        {!errore && <span className="al-in-corso" aria-hidden="true" />}
+        {t(errore ? "state.unreachable" : "state.loading")}
+      </span>
+      {!errore &&
+        SEGNAPOSTO.map((i) => (
+          <span key={i} className="al-plan__testo-140 al-interno" aria-hidden="true" />
+        ))}
+    </div>
+  )
+}
+
 /**
- * **CieloLista** (tavola v84): one of the three lists, rows as the backend sends them in its order.
- * The number in the circle is the row's place, the marks on the map arrive with step 45.
+ * **CieloLista** (tavola v139 componenti/CieloLista): one of the three lists, rows as the backend
+ * sends them in its order. The number in the circle is the row's place, the marks on the map
+ * arrive with step 45.
  */
 export function CieloLista({
   quale,
   lista,
   sotto,
+  onQuale,
   criteri,
+  critOn,
+  onCriteri,
+  critInline,
   tutti,
   onTutti,
+  onRiduci,
   scelto,
   onScegli,
+  formato,
+  errore = false,
 }: {
   quale: QualeLista
+  /** Undefined while it loads or when the API failed: no count, the board's waiting line. */
   lista: PlannerList | undefined
   sotto: string
-  criteri: ReactNode
+  onQuale: (k: QualeLista) => void
+  /** The summary of the Criteri, only on Migliori di stanotte. */
+  criteri: string | null
+  critOn: boolean
+  onCriteri: () => void
+  /** The phone's Criteri, open inside the list. */
+  critInline: ReactNode
   tutti: boolean
   onTutti: () => void
+  onRiduci?: (() => void) | undefined
   scelto: string | null
   onScegli: (key: string) => void
+  formato: Formato
+  /** The list's request failed: the waiting line says so instead of loading. */
+  errore?: boolean
 }) {
-  const righe = lista?.rows ?? []
-  const totale = lista?.total ?? 0
+  // tonight not written yet: the board's waiting line, no count (Cielo senza carta 63-65)
+  const pronta = lista?.state === "pending" ? undefined : lista
+  const righe = pronta?.rows ?? []
+  const totale = pronta?.total ?? 0
   const unita =
     quale === "best"
       ? t(totale === 1 ? "planner.list.unit.best.one" : "planner.list.unit.best")
       : t(quale === "projects" ? "planner.list.unit.projects" : "planner.list.unit.shots")
   return (
-    <div className="al-plan__colonna-60">
-      <div className="al-plan__riga-80">
-        <div className="al-plan__colonna-61">
-          <span className="al-plan__testo-101">{t(TITOLI[quale])}</span>
-          <span className="al-plan__testo-102">{sotto}</span>
+    <div className="al-colonna al-spazio-4 al-riducibile">
+      <div className="al-riga al-riga--in-alto al-tra al-spazio-5">
+        <div className="al-colonna al-spazio-2 al-riducibile">
+          <span className="al-testo al-testo--titolo al-testo--forte">
+            {titoloDellaLista(quale)}
+          </span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{sotto}</span>
         </div>
-        <span className="al-plan__colonna-62">
-          <b className="al-plan__testo-103">{numero(totale)}</b>
-          <span className="al-plan__testo-104">{unita}</span>
-        </span>
+        {pronta && (
+          <span className="al-colonna al-colonna--a-destra al-spazio-1 al-fisso">
+            <b className="al-testo al-testo--numero-enorme">{numero(totale)}</b>
+            <span className="al-testo al-testo--nota al-testo--tenue">{unita}</span>
+          </span>
+        )}
+        {onRiduci && (
+          <button
+            type="button"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
+            onClick={onRiduci}
+            aria-label={t("planner.list.reduce")}
+          >
+            {"\u25b4"}
+          </button>
+        )}
       </div>
-      {criteri}
-      <div className="al-plan__colonna-63">
+      <PillolaScelta
+        forma="segmentato"
+        misura="piccola"
+        scorre
+        etichetta={t("planner.list.onMap")}
+        formato={formato}
+        opzioni={LISTE.map((k) => ({
+          l: titoloDellaLista(k),
+          sel: quale === k,
+          on: () => onQuale(k),
+        }))}
+      />
+      {criteri !== null && (
+        <a
+          href="#"
+          role="button"
+          className="al-tessera al-tessera--riga"
+          onClick={(e) => {
+            e.preventDefault()
+            onCriteri()
+          }}
+          aria-expanded={critOn}
+        >
+          <Icona nome="filtri" />
+          <span className="al-testo al-testo--piccolo al-flessibile">{criteri}</span>
+          <span className="al-fisso al-testo al-testo--forte">
+            {t(critInline ? "action.close" : "action.change")}
+          </span>
+        </a>
+      )}
+      {critInline && <div className="al-plan__blocco-40">{critInline}</div>}
+      {!pronta && <Attesa errore={errore} />}
+      <div className="al-colonna">
         {righe.map((r, i) => {
           const d = riga(quale, r)
-          const corrente = scelto === r.key
-          const p = r.project
           return (
-            <button
+            <RigaElenco
               key={r.key}
-              type="button"
-              onClick={() => onScegli(r.key)}
-              aria-current={corrente ? "true" : undefined}
-              className="al-plan__griglia-16"
-              style={{ background: corrente ? "var(--carta-2)" : "transparent" }}
-            >
-              <b aria-hidden="true" className="al-plan__tondo-24">
-                {numero(i + 1)}
-              </b>
-              <span className="al-plan__colonna-64">
-                <span className="al-plan__riga-82">
-                  <b className="al-plan__testo-107">{r.name}</b>
-                  {r.common_name && <span className="al-plan__testo-108">{r.common_name}</span>}
-                </span>
-                {p && (
-                  <span className="al-plan__riga-83">
-                    <span className="al-plan__tondo-25">
-                      <i
-                        className="al-plan__testo-109"
-                        style={{ width: `min(100%, ${p.done_pct ?? 0}%)` }}
-                      />
-                    </span>
-                    <span className="al-plan__testo-110">
-                      {p.goal_s === null
-                        ? t("planner.list.project.noGoal", {
-                            fatte: oreEMinuti(p.done_s),
-                            setup: p.rig_title ?? "",
-                          })
-                        : t("planner.list.project", {
-                            fatte: oreEMinuti(p.done_s),
-                            obiettivo: oreEMinuti(p.goal_s),
-                            setup: p.rig_title ?? "",
-                          })}
-                    </span>
-                  </span>
-                )}
-                {d.info && <span className="al-plan__testo-111">{d.info}</span>}
-              </span>
-              <span className="al-plan__colonna-65">
-                <b className="al-plan__testo-112">{d.v}</b>
-                <span className="al-plan__testo-113">{d.vSub}</span>
-              </span>
-            </button>
+              numero={numero(i + 1)}
+              titolo={r.name}
+              nome={r.common_name}
+              info={d.info || undefined}
+              avanzamento={avanzamento(r)}
+              valore={d.v}
+              sotto={d.vSub}
+              attiva={scelto === r.key}
+              onScegli={() => onScegli(r.key)}
+            />
           )
         })}
       </div>
-      {lista && righe.length === 0 && quale === "best" && (
-        <span className="al-plan__testo-115">{t("planner.list.empty")}</span>
+      {lista?.state === "ready" && righe.length === 0 && quale === "best" && (
+        <span className="al-plan__testo-115 al-interno al-testo al-testo--piccolo">
+          {t("planner.list.empty")}
+        </span>
       )}
       {totale > RIGHE_DELLA_LISTA && (
         <button
           type="button"
-          className="al-bottone al-bottone--tenue al-bottone--piccolo al-plan__blocco-41"
+          className="al-bottone al-bottone--tenue al-plan__blocco-41"
           onClick={onTutti}
         >
           {tutti

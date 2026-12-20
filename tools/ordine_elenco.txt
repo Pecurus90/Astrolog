@@ -292,13 +292,10 @@ fogli	frontend/src/main.tsx	import ./stili/app.css
 fogli	frontend/src/main.tsx	import ./stili/astrolog.css
 fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
-fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "190px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "25px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/app.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "currentColor" of "color" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/app.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > *", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/app.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/app.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/astrolog.css	declaration-no-important Disallowed !important (declaration-no-important)
 fogli-severi	frontend/src/stili/astrolog.css	declaration-no-important Disallowed !important (declaration-no-important)
@@ -6429,10 +6426,6 @@ knip	frontend/src/Icons.tsx	exports Icon
 knip	frontend/src/Icons.tsx	types IconName
 knip	frontend/src/Icons.tsx	types SegnoDellaMisura
 knip	frontend/src/MeteoDati.ts	types Campo
-knip	frontend/src/PlannerInquadraComandi.tsx	exports SOPRA_ACCESSO
-knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
-knip	frontend/src/PlannerInquadraSetup.tsx	exports FATTORI
-knip	frontend/src/PlannerInquadraSetup.tsx	exports Riquadro
 knip	frontend/src/Riga.tsx	files src/Riga.tsx
 knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
 knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
@@ -6473,7 +6466,6 @@ limiti	frontend/src/Attrezzatura.tsx	complexity Function 'Attrezzatura' has a co
 limiti	frontend/src/AttrezzaturaIndice.tsx	complexity Function 'CartaSetup' has a complexity of N
 limiti	frontend/src/Backup.tsx	complexity Function 'ImpostazioniBackup' has a complexity of N
 limiti	frontend/src/Bottone.tsx	complexity Function 'Bottone' has a complexity of N
-limiti	frontend/src/CieloCriteri.tsx	complexity Function 'CieloCriteri' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'CieloLista' has a complexity of N
 limiti	frontend/src/CieloLista.tsx	complexity Function 'riga' has a complexity of N
 limiti	frontend/src/Confermare.tsx	complexity Function 'LaPagina' has a complexity of N
@@ -6544,14 +6536,11 @@ limiti	frontend/src/Planner.tsx	complexity Function 'Planner' has a complexity o
 limiti	frontend/src/Planner.tsx	max-statements Function 'Planner' has too many statements (N)
 limiti	frontend/src/PlannerCerca.tsx	complexity Function 'PlannerCerca' has a complexity of N
 limiti	frontend/src/PlannerInquadra.tsx	complexity Function 'Disegno' has a complexity of N
-limiti	frontend/src/PlannerInquadra.tsx	complexity Function 'Popover' has a complexity of N
 limiti	frontend/src/PlannerInquadraColonna.tsx	complexity Function 'CartaDeiMesi' has a complexity of N
 limiti	frontend/src/PlannerInquadraPagine.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/PlannerInquadraPose.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/PlannerInquadraPose.tsx	complexity Function 'CartaDellePose' has a complexity of N
 limiti	frontend/src/PlannerInquadraSalva.tsx	complexity Function 'bottoneDi' has a complexity of N
 limiti	frontend/src/PlannerInquadraSalva.tsx	complexity Function 'useSalva' has a complexity of N
-limiti	frontend/src/PlannerInquadraSetup.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/PlannerInquadraStanotte.tsx	complexity Function 'righeDiStanotte' has a complexity of N
 limiti	frontend/src/PlannerInquadraStato.ts	complexity Arrow function has a complexity of N
 limiti	frontend/src/PlannerInquadraStato.ts	complexity Function 'useInquadra' has a complexity of N
@@ -6640,14 +6629,10 @@ stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ display: "flex", gap: "8px", 
 stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "12px", color: "var(--tenue)" }
 stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
 stile	frontend/src/CartaPrimaLetturaTelefono.tsx	{ fontSize: "15px", fontWeight: 600 }
-stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
-stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
 stile	frontend/src/CieloFasce.tsx	{ fillOpacity: `var(--banda-${LIVELLO[b.kind]})` }
 stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: 0, top: `${[5, 51.25, 97.5][k]}%`, transform: "translateY(-50%)", fontSize: 11, color: "var(--prot-tenue)", }
 stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: `${b.x / 10}%`, top: k % 2 ? 17 : 0, transform: "translateX(-50%)", fontSize: 11, color: "var(--prot-tenue)", whiteSpace: "nowrap", fontWeight: b.forte ? 600 : 400, }
 stile	frontend/src/CieloFasce.tsx	{ position: "absolute", left: sinistra, right: destra, top: 0, height: 34, pointerEvents: "none", }
-stile	frontend/src/CieloLista.tsx	{ background: corrente ? "var(--carta-2)" : "transparent" }
-stile	frontend/src/CieloLista.tsx	{ width: `min(100%, ${p.done_pct ?? 0}%)` }
 stile	frontend/src/DashboardLunaTelefono.tsx	RIGA_SCELTA
 stile	frontend/src/DashboardLunaTelefono.tsx	{ gridColumn: "1 / -1" }
 stile	frontend/src/DashboardLunaTelefono.tsx	{ width: "44px", height: "44px" }
@@ -6705,62 +6690,8 @@ stile	frontend/src/NottiTelefono.tsx	{ color: brutto ? "var(--avviso)" : "var(--
 stile	frontend/src/NottiTelefono.tsx	{ display: "flex", alignItems: "center", gap: 10 }
 stile	frontend/src/NottiTelefono.tsx	{ opacity: f ? 1 : 0.35 }
 stile	frontend/src/NottiTelefono.tsx	{ width: x.larghezza }
-stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
-stile	frontend/src/Planner.tsx	{ gap: tel ? 12 : 16 }
-stile	frontend/src/Planner.tsx	{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }
-stile	frontend/src/PlannerCerca.tsx	{ background: criteriOn || criteriCambiati ? "var(--cielo-accento)" : "rgba(255,255,255,.1)", color: criteriOn || criteriCambiati ? "var(--cielo-accento-testo)" : "var(--cielo-testo)", }
-stile	frontend/src/PlannerCerca.tsx	{ background: x.sel ? "var(--scelta)" : "var(--carta-2)", color: x.sel ? "var(--scelta-testo)" : "var(--testo)", }
-stile	frontend/src/PlannerCerca.tsx	{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "2px 12px", alignItems: "baseline", background: i === qui ? "var(--carta-2)" : "transparent", }
-stile	frontend/src/PlannerCerca.tsx	{ maxHeight: telefono ? "56vh" : undefined, overflow: "auto" }
-stile	frontend/src/PlannerInquadra.tsx	telefono ? { height: 44 } : undefined
-stile	frontend/src/PlannerInquadra.tsx	{ ...(riempie && { marginLeft: "auto" }) }
-stile	frontend/src/PlannerInquadra.tsx	{ height: altezza, ...(riempie && { flex: 1 }) }
-stile	frontend/src/PlannerInquadra.tsx	{ marginLeft: "auto" }
-stile	frontend/src/PlannerInquadra.tsx	{ minWidth: 0, ...(telefono && { height: 44 }), boxShadow: q.prova ? "inset 0 0 0 1.5px var(--cielo-accento)" : "inset 0 0 0 1px rgba(255,255,255,.14)", }
-stile	frontend/src/PlannerInquadra.tsx	{ overflow: "auto" }
-stile	frontend/src/PlannerInquadra.tsx	{ width: telefono ? 280 : 360 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ color: acceso(i) || qui === i + 1 ? "var(--testo)" : "var(--tenue)", fontWeight: acceso(i) ? 700 : 400, }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ fontSize: foglio ? 12 : 11 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ fontSize: foglio ? 13 : 12 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ fontSize: foglio ? 14 : 13 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ fontSize: foglio ? 16 : 15 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ fontSize: foglio ? 26 : 24 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ height: foglio ? 64 : 44 }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ height: stato === "no_site" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4), background: acceso(i) ? "var(--accento)" : "var(--traccia)", boxShadow: qui === i + 1 ? "0 0 0 2px var(--testo)" : "none", }
-stile	frontend/src/PlannerInquadraColonna.tsx	{ minHeight: foglio ? 44 : 40, fontSize: foglio ? 16 : 15 }
-stile	frontend/src/PlannerInquadraComandi.tsx	posto
-stile	frontend/src/PlannerInquadraComandi.tsx	telefono ? { minWidth: 50 } : undefined
-stile	frontend/src/PlannerInquadraComandi.tsx	telefono ? { minWidth: 64 } : undefined
-stile	frontend/src/PlannerInquadraComandi.tsx	{ background: "repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 1px, transparent 1px 10px)", backgroundPosition: `${-rot * PX_PER_GRADO}px 0`, }
-stile	frontend/src/PlannerInquadraComandi.tsx	{ fontSize: telefono ? 10 : 11 }
-stile	frontend/src/PlannerInquadraComandi.tsx	{ zIndex: 5, opacity: visibile ? 1 : 0, pointerEvents: visibile ? "auto" : "none", }
 stile	frontend/src/PlannerInquadraPagine.tsx	{ maxHeight: aperta ? 12 : 0, opacity: aperta ? 1 : 0 }
 stile	frontend/src/PlannerInquadraPagine.tsx	{ width: aperta ? "calc(100% - 24px)" : 64, opacity: visibile ? 1 : 0, pointerEvents: visibile ? "auto" : "none", }
-stile	frontend/src/PlannerInquadraPose.tsx	foglio ? { minHeight: 56 } : undefined
-stile	frontend/src/PlannerInquadraPose.tsx	pallinoDi(f.passband)
-stile	frontend/src/PlannerInquadraPose.tsx	pallinoDi(r.passband)
-stile	frontend/src/PlannerInquadraPose.tsx	{ fontSize: foglio ? 16 : 15 }
-stile	frontend/src/PlannerInquadraPose.tsx	{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }
-stile	frontend/src/PlannerInquadraPose.tsx	{ width: `${r.done_pct}%`, background: pallinoDi(r.passband).background }
-stile	frontend/src/PlannerInquadraSalva.tsx	stile
-stile	frontend/src/PlannerInquadraSalva.tsx	stile
-stile	frontend/src/PlannerInquadraSalva.tsx	{ width: `${inCorso.pct}%` }
-stile	frontend/src/PlannerInquadraSchema.tsx	{ left: d.cx, top: d.cy + fondo * d.k + 14, ...via }
-stile	frontend/src/PlannerInquadraSchema.tsx	{ left: d.cx, top: d.cy + fondo * d.k + 46 }
-stile	frontend/src/PlannerInquadraSchema.tsx	{ left: maniglia.x, top: maniglia.y, ...via }
-stile	frontend/src/PlannerInquadraSetup.tsx	stile
-stile	frontend/src/PlannerInquadraSetup.tsx	{ background: c.sel ? "var(--accento-14)" : "transparent" }
-stile	frontend/src/PlannerInquadraSetup.tsx	{ background: prova ? "var(--accento-14)" : "transparent" }
-stile	frontend/src/PlannerInquadraSetup.tsx	{ padding: "2px 10px 6px" }
-stile	frontend/src/PlannerInquadraStanotte.tsx	etichetta
-stile	frontend/src/PlannerInquadraStanotte.tsx	{ fontSize }
-stile	frontend/src/PlannerInquadraStanotte.tsx	{ height: altezza }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ background: manca ? "var(--tenue)" : piu ? RGB : "var(--testo)" }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ color: cambiati ? "var(--accento)" : "var(--tenue)" }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ fontSize: foglio ? 15 : 14 }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ minHeight: foglio ? 44 : undefined }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ minHeight: foglio ? 56 : 46 }
-stile	frontend/src/PlannerInquadraStelle.tsx	{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }
 stile	frontend/src/PlannerInquadraTelefono.tsx	alto.style
 stile	frontend/src/PlannerInquadraTelefono.tsx	alto.style
 stile	frontend/src/PlannerInquadraTelefono.tsx	alto.style
@@ -6769,10 +6700,6 @@ stile	frontend/src/PlannerInquadraTelefono.tsx	{ // [T] tavola v84 979: off in c
 stile	frontend/src/PlannerInquadraTelefono.tsx	{ maxWidth: "100%" }
 stile	frontend/src/PlannerInquadraTelefono.tsx	{ minWidth: 44, borderBottom: `2px solid ${on ? "var(--accento)" : "transparent"}`, color: on ? "var(--testo)" : "var(--tenue)", fontWeight: on ? 600 : 500, }
 stile	frontend/src/PlannerInquadraTelefono.tsx	{ opacity: visibile ? 1 : 0, pointerEvents: visibile ? "auto" : "none", transform: `translateX(${spostata ? 30 : 0}px)`, }
-stile	frontend/src/PlannerScheda.tsx	{ fontSize: s ? 30 : telefono ? 38 : 48 }
-stile	frontend/src/PlannerScheda.tsx	{ fontSize: telefono ? 26 : 30 }
-stile	frontend/src/PlannerScheda.tsx	{ left: h.x }
-stile	frontend/src/PlannerScheda.tsx	{ padding: telefono ? "10px 16px 16px" : "18px 18px 16px", gap: telefono ? 14 : 12, }
 stile	frontend/src/ProgettiModificaTelefono.tsx	{ alignSelf: "flex-start", maxWidth: "100%", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
 stile	frontend/src/ProgettiModificaTelefono.tsx	{ background: tintaDi(b.passband ?? undefined).fondo }
 stile	frontend/src/ProgettiModificaTelefono.tsx	{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px 14px", borderRadius: "16px", boxShadow: "inset 0 0 0 1.5px var(--linea)", }

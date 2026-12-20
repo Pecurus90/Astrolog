@@ -25,7 +25,7 @@ const valore = (etichetta: string) => screen.getByText(etichetta).nextElementSib
 function sezione(o: Partial<PlannerObject> = {}) {
   render(
     <MemoryRouter>
-      <SezioneStanotte oggetto={{ ...OGGETTO, ...o }} notte={NOTTE} adesso={null} />
+      <SezioneStanotte oggetto={{ ...OGGETTO, ...o }} notte={NOTTE} adesso={null} telefono />
     </MemoryRouter>,
   )
 }
@@ -35,6 +35,11 @@ describe("Stanotte nel foglio del telefono", () => {
     sezione()
     expect(valore("Luna, per il filtro")).toBe("62% · a 95° · ✓ larga · ✓ OIII · ✕ stretta")
     expect(valore("Passa al meridiano")).toBe("01:10 · 72° verso sud")
+  })
+
+  it("la testa porta la data della notte, come il foglio v84 del telefono", () => {
+    sezione()
+    expect(screen.getByText(/30 settembre/)).toBeDefined()
   })
 
   it("senza distanza dalla Luna un trattino; senza transito 'non stanotte'", () => {
