@@ -21,12 +21,15 @@ describe("la Dashboard piena", () => {
     expect(await screen.findByText("Ore di posa stanotte")).toBeDefined()
     expect(screen.getByText("4 h 36")).toBeDefined()
     expect(screen.getByText("✓ notte buona")).toBeDefined()
-    const sotto = testo()
-    expect(sotto).toContain("3 h 06 in banda larga, 1 h 30 consigliata banda stretta")
-    expect(sotto).toContain("buio 20:48–05:48")
-    expect(sotto).toContain("trasparenza media 78/100")
-    expect(sotto).toContain("3 modelli d'accordo su 4")
-    expect(sotto).toContain("vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno")
+    // board v139 `hvSub`: on the normal night the line under the number is not drawn; the
+    // chart's name still says where the hours come from
+    expect(document.querySelector(".al-dash__blocco-2")).toBeNull()
+    const nome = screen.getByRole("slider").getAttribute("aria-label") ?? ""
+    expect(nome).toContain("3 h 06 in banda larga, 1 h 30 consigliata banda stretta")
+    expect(nome).toContain("buio 20:48–05:48")
+    expect(nome).toContain("trasparenza media 78/100")
+    expect(nome).toContain("3 modelli d'accordo su 4")
+    expect(nome).toContain("vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno")
   })
 
   it("la fascia della ripresa e le due tessere vengono dai tratti del buio", async () => {

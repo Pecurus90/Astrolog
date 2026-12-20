@@ -36,8 +36,8 @@ const righe = (carta: HTMLElement) =>
 describe("le righe delle notti", () => {
   it("in corso: l'ultima notte e la prossima con le ore visibili", async () => {
     const c = await notti(riga())
-    expect(c.style.padding).toBe("24px 28px")
-    expect(c.style.gap).toBe("0px")
+    expect(c.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
+    expect(c.dataset.gap).toBe("0")
     expect(c.querySelector(".al-prog__testo-29")?.textContent).toBe("Le notti")
     expect(righe(c)).toEqual([
       ["Ultima notte", "venerdì 20 novembre"],

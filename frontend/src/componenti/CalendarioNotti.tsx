@@ -88,7 +88,7 @@ const TINTA_GIORNO: Record<EsitoNotte, string> = {
   [-1]: "",
 }
 // the sheet's day cell, the base of every day's classes
-const GIORNO = "al-calendario__giorno"
+export const GIORNO = "al-calendario__giorno"
 
 /**
  * The month's nights (board v139 `CalendarioNotti`, `tipo="notti"`): a day per cell, its
@@ -131,9 +131,7 @@ export function CalendarioNotti({
   const fine = chiusa < nelMese ? chiusa : nelMese
   const mese2 = `${anno}-${dueCifre(mese + 1)}`
   const scritto = meseEAnno(mese2)
-  const celle: ReactNode[] = Array.from({ length: colonna(anno, mese, 1) }, (_, i) => (
-    <span key={`v${i}`} className={`${GIORNO} al-calendario__giorno--vuoto`} aria-hidden="true" />
-  ))
+  const celle = vuotiPrima(anno, mese)
 
   for (let d = 1; d <= fine; d++) {
     const g = perGiorno.get(d)
@@ -176,6 +174,67 @@ export function CalendarioNotti({
     )
   }
 
+  return (
+    <MeseDelCalendario
+      titolo={titolo || scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+      sub={sub}
+      sopra={
+        numero && (
+          <span className="al-colonna al-spazio-1">
+            <span className="al-riga al-riga--base al-a-capo al-spazio-3">
+              <span className="al-testo al-testo--numero">{numero}</span>
+              <span className="al-testo al-testo--testo">{numeroL}</span>
+            </span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{conta}</span>
+          </span>
+        )
+      }
+      celle={celle}
+      legenda={LEGENDA.map(([e, k]) => ({
+        k: String(e),
+        segno: SEGNO[e],
+        tinta: TINTA_GIORNO[e],
+        l: t(k),
+      }))}
+      {...(onPrima ? { onPrima } : {})}
+      {...(onDopo ? { onDopo } : {})}
+      primaNo={primaNo}
+      dopoNo={dopoNo}
+      formato={formato}
+    />
+  )
+}
+
+/** A legend entry of the sheet's calendar: its sign (a text or a drawing) on its tint, the words. */
+export interface VoceDelCalendario {
+  k: string
+  segno: ReactNode
+  tinta: string
+  l: string
+}
+
+/**
+ * The month on the sheet's calendar (board v139 `CalendarioNotti`), the same for nights and Moon:
+ * arrows and title, what goes above the grid, the weekdays, the day cells, the legend.
+ */
+export function MeseDelCalendario({
+  titolo,
+  sub,
+  sopra,
+  celle,
+  legenda,
+  onPrima,
+  onDopo,
+  primaNo = false,
+  dopoNo = false,
+  formato = "desktop",
+}: {
+  titolo: string
+  sub?: string | undefined
+  sopra?: ReactNode
+  celle: ReactNode[]
+  legenda: VoceDelCalendario[]
+} & NavigaMese) {
   const freccia = (no: boolean, f: (() => void) | undefined, chiave: Chiave, segno: string) => (
     <a
       className="al-calendario__freccia al-testo al-testo--grande"
@@ -195,22 +254,12 @@ export function CalendarioNotti({
         <div className="al-riga al-tra al-spazio-3">
           {freccia(primaNo, onPrima, "ui.calendar.prev", "\u2039")}
           <span className="al-colonna al-colonna--al-centro al-spazio-1 al-riducibile">
-            <b className="al-testo al-testo--grande al-testo--forte">
-              {titolo || scritto.charAt(0).toUpperCase() + scritto.slice(1)}
-            </b>
+            <b className="al-testo al-testo--grande al-testo--forte">{titolo}</b>
             {sub && <span className="al-testo al-testo--nota al-testo--tenue">{sub}</span>}
           </span>
           {freccia(dopoNo, onDopo, "ui.calendar.next", "\u203a")}
         </div>
-        {numero && (
-          <span className="al-colonna al-spazio-1">
-            <span className="al-riga al-riga--base al-a-capo al-spazio-3">
-              <span className="al-testo al-testo--numero">{numero}</span>
-              <span className="al-testo al-testo--testo">{numeroL}</span>
-            </span>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{conta}</span>
-          </span>
-        )}
+        {sopra}
         <div className="al-calendario__griglia">
           {SETTIMANA.map((k) => (
             <span
@@ -223,21 +272,28 @@ export function CalendarioNotti({
           {celle}
         </div>
         <div className="al-calendario__legenda al-testo al-testo--nota al-testo--tenue">
-          {LEGENDA.map(([e, k]) => (
-            <span key={e} className="al-riga al-spazio-2">
+          {legenda.map((v) => (
+            <span key={v.k} className="al-riga al-spazio-2">
               <i
                 className="al-calendario__segno al-testo al-testo--nota al-testo--forte"
-                data-tinta={TINTA_GIORNO[e]}
+                data-tinta={v.tinta}
               >
-                {SEGNO[e]}
+                {v.segno}
               </i>
-              {t(k)}
+              {v.l}
             </span>
           ))}
         </div>
       </div>
     </Tema>
   )
+}
+
+/** The blank cells before day one, Monday first. */
+export function vuotiPrima(anno: number, mese: number): ReactNode[] {
+  return Array.from({ length: colonna(anno, mese, 1) }, (_, i) => (
+    <span key={`v${i}`} className={`${GIORNO} al-calendario__giorno--vuoto`} aria-hidden="true" />
+  ))
 }
 
 /** The month arrows and the form, the same for both calendars. */

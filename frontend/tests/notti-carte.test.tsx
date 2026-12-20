@@ -122,9 +122,11 @@ const tacche = (carta: HTMLElement): string[] =>
 
 describe("la protagonista sul desktop", () => {
   it("occupa otto colonne accanto alla striscia, dodici da sola", () => {
-    expect(protagonista(PIENA, "desktop").style.gridColumn).toBe("span 8")
+    expect(protagonista(PIENA, "desktop").style.getPropertyValue("--carta-colonna")).toBe("span 8")
     pulisci()
-    expect(protagonista(PIENA, "desktop", { sola: true }).style.gridColumn).toBe("span 12")
+    expect(
+      protagonista(PIENA, "desktop", { sola: true }).style.getPropertyValue("--carta-colonna"),
+    ).toBe("span 12")
   })
 
   it("il sito porta il segno della misura del desktop e dice da dove viene", () => {
@@ -254,7 +256,7 @@ describe("la protagonista sul telefono", () => {
     expect(carta.querySelector(".al-notti__riga-5")).toBeNull()
     expect(una(carta, ".al-notti__riga-27 svg").getAttribute("width")).toBe("13")
     expect(una(carta, ".al-notti__testo-24").textContent).toBe("Mercoledì 30 settembre 2026")
-    expect(carta.style.gridColumn).toBe("")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("")
   })
 
   it("le frecce vanno alla notte prima e dopo; una che non c'e' e' spenta", () => {
@@ -394,7 +396,7 @@ describe("A confronto", () => {
       "Luna",
     ])
     expect(una(carta, ".al-notti__testo-16").textContent).toBe("2 di 30")
-    expect(carta.style.gridColumn).toBe("span 8")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 8")
   })
 
   it("senza criteri il titolo sta da solo", () => {
@@ -567,7 +569,7 @@ function archivio(formato: Formato, tot = TOTALI, fuori = FUORI) {
 describe("Tutto l'archivio", () => {
   it("sul desktop: le notti, i totali e le voci fuori", () => {
     const carta = archivio("desktop")
-    expect(carta.style.gridColumn).toBe("span 12")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 12")
     expect(una(carta, ".al-colonna > .al-testo--piccolo").textContent).toBe("tutto l’archivio")
     expect(una(carta, ".al-testo--numero-enorme").textContent).toBe("12")
     expect(una(carta, ".al-riga--base > .al-testo--medio").textContent).toBe("notti")
@@ -618,7 +620,7 @@ describe("Tutto l'archivio", () => {
 
   it("sul telefono: le stesse cose nei posti del telefono", () => {
     const carta = archivio("telefono")
-    expect(carta.style.gridColumn).toBe("")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("")
     expect(carta.querySelector(".al-notti__blocco-8")).toBeNull()
     expect(testi(carta, ":scope > .al-notti__testo-11")).toEqual(["tutto l’archivio"])
     expect(una(carta, ".al-notti__riga-33 .al-notti__testo-30").textContent).toBe("12")

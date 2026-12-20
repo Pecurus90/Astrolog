@@ -450,6 +450,6 @@ describe("Impostazioni / Il cielo del sito", () => {
       pulisci()
     }
     // 44.3.2.5 Da confermare: Pillola and PillolaScelta on their v139 boards, under the new sheet
-    expect(visti).toEqual(["aefe701e", "e43e9d23", "1b2c57f3", "c9364498", "87cc9c59", "9ec700f1"])
+    expect(visti).toEqual(["9dddc75c", "78ff062d", "143a6ab5", "52588e11", "93c42ee0", "58b14dfe"])
   })
 })

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { type CSSProperties } from "react"
 import { useNavigate } from "react-router"
 import { Link } from "react-router"
 
@@ -8,14 +9,27 @@ import { useProgetti } from "./api/progetti"
 import { useRevisione } from "./api/revisione"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
-import { TRATTEGGIO } from "./componenti/disegno"
 import { useFormato } from "./componenti/formato"
 import { Pagina } from "./componenti/Pagina"
+import { Pillola } from "./componenti/Pillola"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
-import type { Formato } from "./componenti/Tema"
+import { Tema } from "./componenti/Tema"
 import { DashboardLuna } from "./DashboardLuna"
+import { DashboardLunaTelefono } from "./DashboardLunaTelefono"
 import { MeteoDellaNotte, ProssimeNotti } from "./DashboardMeteo"
 import { DashboardNotte } from "./DashboardNotte"
+import { DashboardNotteTelefono } from "./DashboardNotteTelefono"
+import {
+  ColonnaTelefono,
+  DaRiprendereTelefono,
+  type Passo,
+  MeteoTelefono,
+  PerCominciareTelefono,
+  ProgettiTelefono,
+  ProssimeTelefono,
+  type Riga,
+  SCHELETRO_TEL,
+} from "./DashboardTelefono"
 import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { DashboardProgetti } from "./DashboardProgetti"
 import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t, annoIso } from "./i18n"
@@ -25,102 +39,258 @@ import { useStato } from "./Scansiona"
 import { useStanotte } from "./Stanotte"
 
 /**
- * The **Dashboard** on board v79: tonight's big card (Night and Solar System), the Moon with its
+ * The **Dashboard** on board v139: tonight's big card (Night and Solar System), the Moon with its
  * calendar, the night's weather in six cards, the running projects, the next three nights, what
- * is left to answer, and the year with its filters.
+ * is left to answer, and the year with its filters. The phone keeps board v76
+ * (`DashboardTelefono`) until step 48.
  * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather`, `/projects` and
  * the archive.
  *
- * - **Out until their step**: the chart's Progetti view and the finished-projects question
- *   (44.1), the Sun and Kp (46.10-46.12).
+ * - **Out until their step**: the chart's Progetti view, the Sun and Kp (46.10-46.12).
  */
 
-// the skeleton's cards at the real ones' sizes (board v79, `SK`)
+// the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
 const SCHELETRO_DESK: CartaScheletro[] = [
   {
     col: "span 7",
-    h: "606px",
+    h: "var(--z-606)",
     blocchi: [
-      { riga: [{ h: "36px", w: "300px" }, t("state.loading")], tra: true },
-      { h: "16px", w: "180px" },
-      { h: "64px", w: "260px" },
-      { h: "16px", w: "62%" },
+      { riga: [{ h: "var(--z-36)", w: "var(--z-300)" }, t("state.loading")], tra: true },
+      { h: "var(--s-5)", w: "var(--z-180)" },
+      { h: "var(--s-9)", w: "var(--z-260)" },
+      { h: "var(--s-5)", w: "62%" },
       { flex: "1", w: "100%" },
-      { h: "28px", w: "48%" },
+      { h: "var(--s-6)", w: "48%" },
     ],
   },
   {
     col: "span 5",
-    h: "606px",
+    h: "var(--z-606)",
     blocchi: [
-      { h: "36px", w: "150px" },
+      { h: "var(--z-36)", w: "var(--z-150)" },
       {
         riga: [
-          { h: "76px", w: "76px", r: "50%", flex: "none" },
+          { h: "var(--z-76)", w: "var(--z-76)", r: "50%", flex: "none" },
           {
             figli: [
-              { h: "14px", w: "40%" },
-              { h: "22px", w: "65%" },
-              { h: "14px", w: "55%" },
+              { h: "var(--z-14)", w: "40%" },
+              { h: "var(--z-22)", w: "65%" },
+              { h: "var(--z-14)", w: "55%" },
             ],
-            gap: "8px",
+            gap: "var(--s-3)",
             flex: "1",
           },
         ],
-        gap: "18px",
+        gap: "var(--s-5)",
       },
-      { h: "24px", w: "100%" },
+      { h: "var(--s-6)", w: "100%" },
       { flex: "1", w: "100%" },
     ],
   },
   {
     col: "span 12",
-    h: "348px",
+    h: "var(--z-348)",
     blocchi: [
-      { h: "24px", w: "220px" },
+      { h: "var(--s-6)", w: "var(--z-220)" },
       {
         griglia: "repeat(6,minmax(0,1fr))",
-        gap: "12px",
+        gap: "var(--s-4)",
         flex: "1",
         figli: [1, 2, 3, 4, 5, 6].map(() => ({ h: "100%" })),
       },
     ],
   },
   {
-    col: "span 12",
-    h: "308px",
+    col: "span 8",
+    h: "var(--z-742)",
     blocchi: [
-      { h: "24px", w: "200px" },
+      { h: "var(--s-6)", w: "var(--z-200)" },
+      {
+        colonna: [1, 2, 3, 4, 5].map(() => ({ h: "var(--z-56)", w: "100%" })),
+        attorno: true,
+        flex: "1",
+      },
+    ],
+  },
+  {
+    col: "span 4",
+    h: "var(--z-742)",
+    blocchi: [
+      { h: "var(--s-6)", w: "var(--z-190)" },
+      { colonna: [{ flex: "1" }, { flex: "1" }, { flex: "1" }], gap: "var(--s-4)", flex: "1" },
+    ],
+  },
+  {
+    col: "span 8",
+    h: "var(--z-308)",
+    blocchi: [
+      { h: "var(--s-6)", w: "var(--z-200)" },
       { flex: "1", w: "100%" },
+    ],
+  },
+  {
+    col: "span 4",
+    h: "var(--z-308)",
+    blocchi: [
+      { h: "var(--s-6)", w: "var(--z-160)" },
+      {
+        riga: [
+          { h: "var(--z-150)", w: "var(--z-150)", r: "50%", flex: "none" },
+          {
+            figli: [1, 2, 3, 4, 5].map(() => ({ h: "var(--z-14)", w: "100%" })),
+            gap: "var(--s-3)",
+            flex: "1",
+          },
+        ],
+        gap: "var(--s-5)",
+        flex: "1",
+      },
     ],
   },
 ]
-// Loading skeleton of the Dashboard on phone: its cards stacked in one column.
-const SCHELETRO_TEL: CartaScheletro[] = [
-  {
-    h: "470px",
-    blocchi: [
-      { h: "36px", w: "80%" },
-      t("state.loading"),
-      { h: "48px", w: "55%" },
-      { flex: "1", w: "100%" },
-    ],
-  },
-  {
-    h: "260px",
-    blocchi: [
-      { h: "36px", w: "45%" },
-      { flex: "1", w: "100%" },
-    ],
-  },
-  {
-    h: "230px",
-    blocchi: [
-      { h: "22px", w: "50%" },
-      { flex: "1", w: "100%" },
-    ],
-  },
-]
+
+/** A step of Per cominciare (board v139 `passi`): the first ringed and current, the next plain. */
+function PassoDelVia({ passo: p, n }: { passo: Passo; n: number }) {
+  const primo = n === 1
+  return (
+    <li className="al-passi__passo al-dash__griglia-8" aria-current={primo ? "step" : undefined}>
+      <span
+        className={
+          primo ? "al-segno al-segno--neutra al-segno--anello" : "al-segno al-segno--neutra"
+        }
+        aria-hidden="true"
+      >
+        {numero(n)}
+      </span>
+      <span className="al-colonna al-spazio-2 al-riducibile">
+        <b className="al-testo al-testo--forte">{p.titolo}</b>
+        <span className="al-testo al-testo--testo al-testo--tenue">{p.testo}</span>
+        {p.barra && (
+          <span className="al-dash__colonna-14">
+            <span
+              className="al-barra al-barra--spessa"
+              role="progressbar"
+              aria-label={t("dashboard.scan.bar")}
+              aria-valuenow={p.barra.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <span
+                className="al-barra__pieno"
+                style={{ "--barra-parte": `${p.barra.pct}%` } as CSSProperties}
+              />
+            </span>
+            <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+              {p.barra.righe.map((r) => (
+                <Pillola key={r} esito="neutra" testo={r} />
+              ))}
+            </span>
+          </span>
+        )}
+      </span>
+      {p.azione && (
+        <Link
+          className={`al-bottone ${primo ? "al-bottone--pieno" : "al-bottone--contorno"}`}
+          to={p.azione.a}
+        >
+          {p.azione.l}
+        </Link>
+      )}
+    </li>
+  )
+}
+
+/** "Per cominciare" (board v139): the numbered first steps still to do. */
+function PerCominciare({ passi }: { passi: Passo[] }) {
+  return (
+    <Carta padding="s-6 s-7" gap="s-5">
+      <span className="al-testo al-testo--titolo al-testo--forte">
+        {t("dashboard.start.title")}
+      </span>
+      <ol className="al-passi">
+        {passi.map((p, i) => (
+          <PassoDelVia key={p.titolo} passo={p} n={i + 1} />
+        ))}
+      </ol>
+    </Carta>
+  )
+}
+
+/** The year before the first scan: twelve empty months (board v139 `monthsEmpty`). */
+function AnnoVuoto({ anno }: { anno: string }) {
+  const mesi = mesiBrevi()
+  const iniziali = mesiIniziali()
+  return (
+    <Carta padding="s-6 s-7" gap="s-5" flex="1">
+      <div className="al-comune__riga-27">
+        <span className="al-testo al-testo--titolo al-testo--forte">
+          {t("dashboard.year.empty.title", { anno })}
+        </span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("dashboard.year.empty.sub")}
+        </span>
+      </div>
+      <div className="al-dash__griglia-9" aria-hidden="true">
+        {mesi.map((m) => (
+          <span key={m} className="al-dash__pillola-8" />
+        ))}
+      </div>
+      <div
+        className="al-dash__griglia-10 al-testo al-testo--nota al-testo--tenue"
+        aria-hidden="true"
+      >
+        {mesi.map((m, i) => (
+          <span key={m}>
+            <span className="al-dash__mese-lungo">{m}</span>
+            <span className="al-dash__mese-corto">{iniziali[i]}</span>
+          </span>
+        ))}
+      </div>
+    </Carta>
+  )
+}
+
+/** What is left half answered (board v139): the cases to confirm, the frames outside every night. */
+function DaRiprendere({ righe, errore }: { righe: Riga[]; errore: string | null }) {
+  return (
+    <Carta colonne={12} ritardo={0} padding="s-6" gap="s-4" etichetta={t("dashboard.redo.title")}>
+      <div className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+        <span className="al-testo al-testo--titolo al-testo--forte">
+          {t("dashboard.redo.title")}
+        </span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("dashboard.redo.sub")}
+        </span>
+      </div>
+      {errore && <Avviso tipo="riga" segno="!" titolo={errore} />}
+      {righe.map((r) => (
+        <div key={r.titolo} className="al-dash__griglia-2 al-interno">
+          <Pillola forma="segno" esito={r.segno === "!" ? "avviso" : "mancante"} segno={r.segno} />
+          <span className="al-colonna al-spazio-1 al-riducibile">
+            <b className="al-testo al-testo--testo al-testo--forte">{r.titolo}</b>
+            {r.testo && (
+              <span className="al-testo al-testo--piccolo al-testo--tenue">{r.testo}</span>
+            )}
+          </span>
+          {r.vai ? (
+            <Link
+              className="al-bottone al-bottone--tenue al-bottone--icona"
+              to={r.a}
+              aria-label={r.azione}
+              title={r.azione}
+            >
+              {"\u2197"}
+            </Link>
+          ) : (
+            <Link className="al-bottone al-bottone--pieno" to={r.a}>
+              {r.azione}
+            </Link>
+          )}
+        </div>
+      ))}
+    </Carta>
+  )
+}
 
 /** The archive in one line: the latest night and the totals. While the spine reads, it rereads. */
 function useArchivio(leggendo: boolean) {
@@ -145,223 +315,6 @@ function useCartelle() {
       return data
     },
   })
-}
-
-// A step of Per cominciare (site, folder, project): title, text, link, scan progress bar.
-type Passo = {
-  titolo: string
-  testo: string
-  azione?: { l: string; a: string }
-  barra?: { pct: number; righe: string[] }
-}
-
-/** A step of Per cominciare: the first one full, the second in outline (board v55.4). */
-function PassoDelVia({ passo: p, n, formato }: { passo: Passo; n: number; formato: Formato }) {
-  const tel = formato === "telefono"
-  const primo = n === 1
-  const tondo = {
-    background: primo ? "var(--accento)" : "transparent",
-    color: primo ? "var(--giorno-su-testo)" : "var(--tenue)",
-    boxShadow: primo ? "none" : "inset 0 0 0 1.5px var(--linea)",
-  }
-  const fondo = { background: primo ? "var(--carta-2)" : "transparent" }
-  const azione = p.azione && (
-    <Link
-      className={`al-bottone ${primo ? "al-bottone--pieno" : "al-bottone--contorno"}${tel ? " al-bottone--blocco" : ""}`}
-      to={p.azione.a}
-    >
-      {p.azione.l}
-    </Link>
-  )
-  const barra = p.barra && (
-    <>
-      <span
-        className="al-dash__riga-23"
-        role="progressbar"
-        aria-label={t("dashboard.scan.bar")}
-        aria-valuenow={p.barra.pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <span className="al-dash__pillola-5" style={{ width: `${p.barra.pct}%` }} />
-      </span>
-      <span className={tel ? "al-dash__colonna-18" : "al-dash__riga-24"}>
-        {p.barra.righe.map((r) => (
-          <span key={r} className={tel ? "al-dash__testo-40" : "al-dash__pillola-6"}>
-            {r}
-          </span>
-        ))}
-      </span>
-    </>
-  )
-  if (tel) {
-    return (
-      <div className="al-dash__colonna-28" style={{ ...fondo, padding: primo ? "16px" : "0 16px" }}>
-        <span className="al-dash__riga-41">
-          <span className="al-dash__tondo-14" style={tondo}>
-            {numero(n)}
-          </span>
-          <b className="al-dash__testo-38" style={{ fontWeight: primo ? 600 : 500 }}>
-            {p.titolo}
-          </b>
-        </span>
-        <span className="al-dash__testo-39">{p.testo}</span>
-        {barra}
-        {azione}
-      </div>
-    )
-  }
-  return (
-    <div
-      className="al-dash__griglia-8"
-      style={{ ...fondo, padding: primo ? "18px 20px" : "2px 20px 6px" }}
-    >
-      <span className="al-dash__tondo-9" style={tondo}>
-        {numero(n)}
-      </span>
-      <span className="al-dash__colonna-2">
-        <b style={{ fontSize: primo ? "17px" : "16px", fontWeight: primo ? 600 : 500 }}>
-          {p.titolo}
-        </b>
-        <span className="al-dash__testo-21">{p.testo}</span>
-        {barra && <span className="al-dash__colonna-14">{barra}</span>}
-      </span>
-      {azione}
-    </div>
-  )
-}
-
-// "To get started" card of the Dashboard: the numbered first steps still to do.
-function PerCominciare({ passi, formato }: { passi: Passo[]; formato: Formato }) {
-  const titolo = t("dashboard.start.title")
-  if (formato === "telefono") {
-    return (
-      <Carta formato="telefono" etichetta={titolo} ritardo={240} padding="20px" gap="14">
-        <span className="al-dash__testo-29">{titolo}</span>
-        {passi.map((p, i) => (
-          <PassoDelVia key={p.titolo} passo={p} n={i + 1} formato={formato} />
-        ))}
-      </Carta>
-    )
-  }
-  return (
-    <Carta padding="24px 28px" gap="16">
-      <span className="al-dash__testo-1">{titolo}</span>
-      {passi.map((p, i) => (
-        <PassoDelVia key={p.titolo} passo={p} n={i + 1} formato={formato} />
-      ))}
-    </Carta>
-  )
-}
-
-/** The year before the first scan: twelve empty months (board `monthsEmpty`). */
-function AnnoVuoto({ anno }: { anno: string }) {
-  const mesi = mesiBrevi()
-  const iniziali = mesiIniziali()
-  return (
-    <Carta padding="24px 28px" gap="14" flex="1">
-      <div className="al-dash__riga-25">
-        <span className="al-dash__testo-1">{t("dashboard.year.empty.title", { anno })}</span>
-        <span className="al-dash__testo-2">{t("dashboard.year.empty.sub")}</span>
-      </div>
-      <div className="al-dash__griglia-9" aria-hidden="true">
-        {mesi.map((m) => (
-          <span key={m} className="al-dash__pillola-8" style={{ background: TRATTEGGIO }} />
-        ))}
-      </div>
-      <div className="al-dash__griglia-10" aria-hidden="true">
-        {mesi.map((m, i) => (
-          <span key={m}>
-            <span className="al-dash__mese-lungo">{m}</span>
-            <span className="al-dash__mese-corto">{iniziali[i]}</span>
-          </span>
-        ))}
-      </div>
-      <span className="al-dash__testo-2">{t("dashboard.year.empty.text")}</span>
-    </Carta>
-  )
-}
-
-// A Da riprendere row: cases to confirm or frames outside every night, with where to go.
-type Riga = {
-  segno: "!" | "?"
-  titolo: string
-  testo: string
-  azione: string
-  a: string
-  vai: boolean
-}
-
-/** What is left half answered: the cases to confirm and the frames outside every night. */
-function DaRiprendere({
-  righe,
-  errore,
-  formato,
-}: {
-  righe: Riga[]
-  errore: string | null
-  formato: Formato
-}) {
-  const tel = formato === "telefono"
-  const titolo = t("dashboard.redo.title")
-  const riga = (r: Riga) => (
-    <div key={r.titolo} className={tel ? "al-dash__griglia-16" : "al-dash__griglia-2"}>
-      <span
-        className="al-dash__tondo-1"
-        aria-hidden="true"
-        style={
-          r.segno === "!"
-            ? { background: "var(--avviso)", color: "var(--avviso-testo)" }
-            : {
-                background: "var(--carta)",
-                color: "var(--testo)",
-                boxShadow: "inset 0 0 0 1.5px var(--linea)",
-              }
-        }
-      >
-        {r.segno}
-      </span>
-      <span className="al-dash__colonna-1">
-        <b className="al-dash__testo-3">{r.titolo}</b>
-        {r.testo && <span className="al-dash__testo-4">{r.testo}</span>}
-      </span>
-      {r.vai ? (
-        <Link className="al-dash__tondo-3" to={r.a} aria-label={r.azione} title={r.azione}>
-          {"\u2197"}
-        </Link>
-      ) : (
-        <Link
-          className={
-            tel
-              ? "al-bottone al-bottone--pieno al-bottone--blocco al-dash__riga-29"
-              : "al-bottone al-bottone--pieno al-bottone--piccolo"
-          }
-          to={r.a}
-        >
-          {r.azione}
-        </Link>
-      )}
-    </div>
-  )
-  if (tel) {
-    return (
-      <Carta formato="telefono" etichetta={titolo} ritardo={0} padding="20px" gap="10">
-        <span className="al-dash__testo-29">{titolo}</span>
-        {errore && <Avviso tipo="riga" formato={formato} segno="!" titolo={errore} />}
-        {righe.map(riga)}
-      </Carta>
-    )
-  }
-  return (
-    <Carta colonne={12} ritardo={0} padding="20px 24px" gap="10">
-      <div className="al-dash__riga-1">
-        <span className="al-dash__testo-1">{titolo}</span>
-        <span className="al-dash__testo-2">{t("dashboard.redo.sub")}</span>
-      </div>
-      {errore && <Avviso tipo="riga" formato={formato} segno="!" titolo={errore} />}
-      {righe.map(riga)}
-    </Carta>
-  )
 }
 
 // Dashboard page: tonight, Moon, weather, running work, first steps, next nights, the year.
@@ -504,14 +457,28 @@ export function Dashboard() {
         onAzione={() => void vai("/impostazioni/siti")}
       />
     )
-    const notte = sito && <DashboardNotte stanotte={s} notte={m?.nights[0]} formato={formato} />
-    const luna = sito && <DashboardLuna stanotte={s} meteo={m} formato={formato} />
-    const tempo = sito && m && <MeteoDellaNotte meteo={m} formato={formato} />
+    const notte =
+      sito &&
+      (tel ? (
+        <DashboardNotteTelefono stanotte={s} notte={m?.nights[0]} />
+      ) : (
+        <DashboardNotte stanotte={s} notte={m?.nights[0]} />
+      ))
+    const luna =
+      sito &&
+      (tel ? (
+        <DashboardLunaTelefono stanotte={s} meteo={m} />
+      ) : (
+        <DashboardLuna stanotte={s} meteo={m} />
+      ))
+    const tempo = sito && m && (tel ? <MeteoTelefono meteo={m} /> : <MeteoDellaNotte meteo={m} />)
     // [T] Dashboard.dc.html:306: the card only with running projects, the next nights beside it
     const inCorso = senzaArchivio
       ? []
       : (progetti?.projects ?? []).filter((p) => p.group === "running")
-    const lavori = inCorso.length > 0 && <DashboardProgetti righe={inCorso} formato={formato} />
+    const lavori =
+      inCorso.length > 0 &&
+      (tel ? <ProgettiTelefono righe={inCorso} /> : <DashboardProgetti righe={inCorso} />)
     // [T] Dashboard.dc.html 21-24: la domanda della prima scansione, una volta, in testa
     const domanda = progetti?.offers
     // "18 430 file letti, 212 notti": i file dalla ricevuta della prima lettura, finche' e' l'ultima
@@ -523,57 +490,55 @@ export function Dashboard() {
     const finiti = !senzaArchivio && domanda && domanda.asked > 0 && !domanda.later && (
       <CartaPrimaLettura dove="dashboard" asked={domanda.asked} totali={letti} formato={formato} />
     )
-    const prossime = sito && m && (
-      <ProssimeNotti
-        meteo={m}
-        colonne={senzaArchivio || inCorso.length > 0 ? 4 : 12}
-        formato={formato}
-      />
-    )
-    const inizio = passi.length > 0 && <PerCominciare passi={passi} formato={formato} />
+    const prossime =
+      sito &&
+      m &&
+      (tel ? (
+        <ProssimeTelefono meteo={m} />
+      ) : (
+        <ProssimeNotti meteo={m} colonne={senzaArchivio || inCorso.length > 0 ? 4 : 12} />
+      ))
     // a zero on an archive that did not answer would be a reassuring lie: it is said
     const errore = senzaArchivio ? null : (revisione.error?.message ?? null)
-    const riprendi = (righe.length > 0 || errore) && (
-      <DaRiprendere righe={righe} errore={errore} formato={formato} />
-    )
+    const daRiprendere = righe.length > 0 || errore !== null
+    const annoFatto = !senzaArchivio && <AnnoDellaDashboard formato={formato} anno={anno} />
     if (tel) {
       corpo = (
-        <div className="al-dash__colonna-17">
+        <ColonnaTelefono>
           {avviso}
           {finiti}
-          {riprendi}
+          {daRiprendere && <DaRiprendereTelefono righe={righe} errore={errore} />}
           {notte}
           {luna}
           {tempo}
           {lavori}
-          {inizio}
+          {passi.length > 0 && <PerCominciareTelefono passi={passi} />}
           {prossime}
-          {!senzaArchivio && <AnnoDellaDashboard formato={formato} anno={anno} />}
-        </div>
+          {annoFatto}
+        </ColonnaTelefono>
       )
     } else {
+      // [T] Dashboard.dc.html 18-145
       corpo = (
-        <div className="al-dash__griglia-1">
-          {avviso}
-          {finiti}
-          {riprendi}
-          {notte}
-          {luna}
-          {tempo}
-          {lavori}
-          {(inizio || senzaArchivio) && (
-            <div
-              className="al-dash__colonna-13"
-              data-anim="1"
-              style={{ gridColumn: sito ? "span 8" : "span 12", animationPlayState: "running" }}
-            >
-              {inizio}
-              {senzaArchivio && <AnnoVuoto anno={anno} />}
-            </div>
-          )}
-          {prossime}
-          {!senzaArchivio && <AnnoDellaDashboard formato={formato} anno={anno} />}
-        </div>
+        <Tema foglio="nuovo">
+          <div className="al-comune__griglia-3">
+            {avviso && <div className="al-dash__blocco-14">{avviso}</div>}
+            {finiti}
+            {daRiprendere && <DaRiprendere righe={righe} errore={errore} />}
+            {notte}
+            {luna}
+            {tempo}
+            {lavori}
+            {(passi.length > 0 || senzaArchivio) && (
+              <div className="al-dash__colonna-13" data-piena={String(!sito)}>
+                {passi.length > 0 && <PerCominciare passi={passi} />}
+                {senzaArchivio && <AnnoVuoto anno={anno} />}
+              </div>
+            )}
+            {prossime}
+            {annoFatto}
+          </div>
+        </Tema>
       )
     }
   }

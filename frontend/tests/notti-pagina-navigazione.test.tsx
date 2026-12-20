@@ -211,7 +211,7 @@ describe("i criteri sul desktop", () => {
   it("chiusi: dodici colonne, nessuno attivo, Apri", async () => {
     await apri(rotte(TRE))
     const carta = await screen.findByRole("region", { name: "Criteri delle notti" })
-    expect(carta.style.gridColumn).toBe("span 12")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 12")
     expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("Criteri")
     expect(carta.querySelector(".al-riga--base .al-testo--piccolo")?.textContent).toBe(
       "nessuno attivo",
@@ -220,18 +220,22 @@ describe("i criteri sul desktop", () => {
     expect(apriTasto.getAttribute("aria-expanded")).toBe("false")
     expect(apriTasto.querySelector(".al-testo--nota")?.textContent).toBe("▾")
     expect(screen.queryByPlaceholderText("per esempio M 31 o Velo")).toBeNull()
-    expect(screen.getByRole("region", { name: "A confronto" }).style.gridColumn).toBe("span 12")
+    expect(
+      screen.getByRole("region", { name: "A confronto" }).style.getPropertyValue("--carta-colonna"),
+    ).toBe("span 12")
   })
 
   it("aperti: tre colonne, Chiudi, il campo e i gruppi coi loro nomi", async () => {
     await apri(rotte(TRE))
     const carta = await apriCriteri()
-    expect(carta.style.gridColumn).toBe("span 3")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 3")
     const chiudi = within(carta).getByRole("link", { name: "Chiudi" })
     expect(chiudi.getAttribute("aria-expanded")).toBe("true")
     expect(chiudi.querySelector(".al-testo--nota")?.textContent).toBe("▴")
     expect(screen.getByPlaceholderText("per esempio M 31 o Velo")).toBeTruthy()
-    expect(screen.getByRole("region", { name: "A confronto" }).style.gridColumn).toBe("span 9")
+    expect(
+      screen.getByRole("region", { name: "A confronto" }).style.getPropertyValue("--carta-colonna"),
+    ).toBe("span 9")
     expect(
       within(carta)
         .getAllByRole("group")

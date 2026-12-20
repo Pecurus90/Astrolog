@@ -71,7 +71,7 @@ describe("l'elenco sul telefono", () => {
     progetti([])
     await apri()
     const vuoto = await screen.findByRole("region", { name: "Nessun progetto" })
-    expect(vuoto.style.padding).toBe("28px 20px")
+    expect(vuoto.style.getPropertyValue("--carta-pad")).toBe("28px 20px")
   })
 
   it("linguette coi conti al posto delle teste, e niente scheda finche' non si sceglie", async () => {
@@ -84,7 +84,7 @@ describe("l'elenco sul telefono", () => {
     ])
     await apri()
     const l = await screen.findByRole("region", { name: "Elenco dei progetti" })
-    expect(l.style.padding).toBe("16px")
+    expect(l.style.getPropertyValue("--carta-pad")).toBe("16px")
     expect(screen.queryByRole("region", { name: "M 42" })).toBeNull()
     expect(document.querySelector(".al-prog__riga-1")?.textContent).toBe("5 progetti, 1 in corso")
     expect(
@@ -136,7 +136,7 @@ describe("l'elenco sul telefono", () => {
     expect(document.querySelector(".al-prog__riga-1")).toBeNull()
     const indietro = screen.getByRole("link", { name: "← Progetti" })
     expect(indietro.className).toBe("al-prog__riga-5")
-    expect(carta.style.padding).toBe("20px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px")
     fireEvent.click(indietro)
     expect(await screen.findByRole("region", { name: "Elenco dei progetti" })).toBeDefined()
     await waitFor(() => expect(window.location.search).toBe(""))
@@ -154,7 +154,8 @@ describe("la scheda sul telefono", () => {
     const carta = await apriScheda(riga({ goal_reached: true, done_pct: 100 }))
     expect((carta.querySelector(".al-prog__testo-12") as HTMLElement).style.fontSize).toBe("30px")
     expect(carta.querySelector(".al-prog__riga-6 .al-prog__riga-18")).toBeNull()
-    const azioni = carta.lastElementChild as HTMLElement
+    // inside the card, the old sheet's region (Carta on a page not yet moved)
+    const azioni = (carta.querySelector(".foglio-vecchio") ?? carta).lastElementChild as HTMLElement
     expect(azioni.className).toBe("al-prog__riga-18")
     expect(azioni.style.flexWrap).toBe("")
     expect(within(azioni).getByRole("link", { name: "Reinquadra ↗" }).className).toBe(
@@ -212,15 +213,15 @@ describe("la scheda sul telefono", () => {
       },
     )
     const mosaico = await screen.findByRole("region", { name: "Mosaico" })
-    expect(mosaico.style.padding).toBe("20px")
+    expect(mosaico.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(
       (mosaico.querySelector(".al-prog__centro-5") as HTMLElement).style.gridTemplateColumns,
     ).toBe("repeat(2, minmax(0px, 1fr))")
     const misure = screen.getByRole("region", { name: "Le misure" })
-    expect(misure.style.padding).toBe("20px")
+    expect(misure.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(within(misure).getByRole("link").style.minHeight).toBe("44px")
     const notti = screen.getByRole("region", { name: "Le notti" })
-    expect(notti.style.padding).toBe("20px")
+    expect(notti.style.getPropertyValue("--carta-pad")).toBe("20px")
     fireEvent.click(within(notti).getByRole("button", { name: "venerdì 20 novembre, 1 h 40" }))
     expect(within(notti).getByRole("link", { name: "Apri in Notti ↗" }).style.minHeight).toBe(
       "44px",

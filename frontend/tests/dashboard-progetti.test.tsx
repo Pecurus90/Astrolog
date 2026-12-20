@@ -97,8 +97,12 @@ describe("la carta Progetti in corso", () => {
   it("dice per ogni progetto tipo, ore, finestra, filtri e stanotte come li scrive l'API", async () => {
     await montaDashboard({ altre: progetti([IC, NGC, ATTESA]) })
     const c = await carta()
-    expect(c.getByText(/banda stretta · 14 h 20 di 20 h · finestra fino a novembre/)).toBeDefined()
-    expect(c.getByText(/mosaico, 2 pannelli · 11 h 45 di 15 h/)).toBeDefined()
+    // board v139 RigaProgetto: the kind beside the name, the hours in a pill, the window apart
+    expect(c.getByText("banda stretta")).toBeDefined()
+    expect(c.getByText("14 h 20 di 20 h")).toBeDefined()
+    expect(c.getByText("finestra fino a novembre")).toBeDefined()
+    expect(c.getByText("mosaico, 2 pannelli")).toBeDefined()
+    expect(c.getByText("11 h 45 di 15 h")).toBeDefined()
     expect(c.getAllByText("Hα 6 h 10")).toHaveLength(2)
     expect(c.getByText("pannello 1: 6 h · pannello 2: 5 h 45")).toBeDefined()
     expect(c.getByText("4 h 06")).toBeDefined()

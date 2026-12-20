@@ -2,12 +2,12 @@ import { type KeyboardEvent, type ReactNode, useState } from "react"
 import { Link } from "react-router"
 
 import {
-  CardMeteo,
   type CellaMeteo,
   type ParoleDellAvviso,
   type StatoMeteo,
   tintaDellaBarretta,
 } from "./componenti/CardMeteo"
+import { CardMeteoDelMeteo as CardMeteo } from "./componenti/CardMeteoDelMeteo"
 import { Carta } from "./componenti/Carta"
 import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"

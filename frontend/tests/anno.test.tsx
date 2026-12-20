@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * L'**anno** della Dashboard (tavola v79): «Il 2026, fino a oggi» con una barra per mese e il 2025
+ * L'**anno** della Dashboard (tavola v139, 121-145; telefono v76): «Il 2026, fino a oggi» con una barra per mese e il 2025
  * tratteggiato, e «Filtri del 2026» con l'anello. I conti arrivano da `/year`, gia' fatti.
  */
 import { screen, within } from "@testing-library/react"
@@ -65,6 +65,10 @@ const MOLTI = {
   ],
 }
 
+const alta = (e: HTMLElement | null | undefined) => e?.style.getPropertyValue("--mesi-height")
+const sfondo = (c: HTMLElement) =>
+  c.querySelector<HTMLElement>(".al-anello")?.style.getPropertyValue("--anello-background") ?? ""
+
 async function apri(corpo: unknown = anno(), larga?: number) {
   await montaDashboard({ altre: { "/api/v1/year": { stato: 200, corpo } }, larga })
 }
@@ -85,16 +89,17 @@ describe("l'anno della Dashboard, desktop", () => {
     await apri()
     const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
 
-    const barre = [...carta.querySelectorAll<HTMLElement>(".al-dash__pillola-9")]
+    const barre = [...carta.querySelectorAll<HTMLElement>(".al-mesi__barra")]
     expect(barre).toHaveLength(12)
-    expect(barre[2]?.style.height).toBe("86%")
-    expect(barre[8]?.style.height).toBe("50%")
-    expect(barre[8]?.style.background).toBe("var(--giorno-su)")
-    expect(barre[11]?.style.height).toBe("40%")
-    expect(within(carta).getByText("14 h 40")).toBeTruthy()
-    const prima = [...carta.querySelectorAll<HTMLElement>(".al-dash__strato-2")]
+    expect(alta(barre[2])).toBe("86%")
+    expect(alta(barre[8])).toBe("50%")
+    expect(barre[8]?.dataset.st).toBe("corrente")
+    expect(alta(barre[11])).toBe("40%")
+    expect(barre[11]?.dataset.st).toBe("futuro")
+    expect(within(carta).getByText("14 h 40").className).toContain("al-mesi__cartellino")
+    const prima = [...carta.querySelectorAll<HTMLElement>(".al-mesi__prima")]
     expect(prima).toHaveLength(12)
-    expect(prima[3]?.style.height).toBe("32%")
+    expect(alta(prima[3])).toBe("32%")
   })
 
   it("il confronto con lo stesso periodo dell'anno prima, col segno", async () => {
@@ -109,30 +114,28 @@ describe("l'anno della Dashboard, desktop", () => {
     await apri(anno({ previous_known: false, previous_same_period_s: 0, vs_previous_s: 463200 }))
     const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
 
-    expect(carta.querySelectorAll(".al-dash__strato-2")).toHaveLength(0)
+    expect(carta.querySelectorAll(".al-mesi__prima")).toHaveLength(0)
     expect(within(carta).queryByText("2025")).toBeNull()
     expect(within(carta).queryByText(/contro/)).toBeNull()
     // tavola v80, stato I: senza il 2025 la legenda non c'e', nemmeno la voce del 2026
-    expect(carta.querySelector(".al-dash__riga-27")).toBeNull()
+    expect(carta.querySelector(".al-mesi__legenda")).toBeNull()
   })
 
   it("un mese senza ore non ha barra: la barra piu' bassa direbbe che qualcosa c'e' (stato J)", async () => {
     await apri()
     const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
 
-    const barre = [...carta.querySelectorAll<HTMLElement>(".al-dash__pillola-9")]
-    expect(barre[0]?.style.height).toBe("0%")
-    const prima = [...carta.querySelectorAll<HTMLElement>(".al-dash__strato-2")]
-    expect(prima[0]?.style.height).toBe("0%")
+    expect(alta(carta.querySelector<HTMLElement>(".al-mesi__barra"))).toBe("0%")
+    expect(alta(carta.querySelector<HTMLElement>(".al-mesi__prima"))).toBe("0%")
   })
 
   it("sotto ogni mese il nome e l'iniziale: il foglio mostra l'iniziale quando il grafico e' stretto", async () => {
     await apri()
     const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
 
-    const corti = [...carta.querySelectorAll(".al-dash__mese-corto")].map((m) => m.textContent)
+    const corti = [...carta.querySelectorAll(".al-mesi__corto")].map((m) => m.textContent)
     expect(corti.join("")).toBe("GFMAMGLASOND")
-    expect(carta.querySelectorAll(".al-dash__mese-lungo")).toHaveLength(12)
+    expect(carta.querySelectorAll(".al-mesi__lungo")).toHaveLength(12)
   })
 
   it("oltre cinque filtri i primi quattro, «altri 3 filtri» con ore e quota e una torta dei loro colori", async () => {
@@ -143,8 +146,8 @@ describe("l'anno della Dashboard, desktop", () => {
     expect(righe).toHaveLength(6)
     expect(righe[4]).toBe("altri 3 filtri 16 h 2013%")
     expect(righe[5]).toBe("Filtro non indicato 2 h 403%")
-    const pallino = carta.querySelectorAll<HTMLElement>(".al-dash__tondo-12")[4]
-    expect(pallino?.style.background).toContain("conic-gradient(var(--filtro-r) 0%")
+    const pallino = carta.querySelectorAll<HTMLElement>(".al-legenda__pallino")[4]
+    expect(pallino?.style.getPropertyValue("--legenda-colore")).toContain("conic-gradient(var(--filtro-r) 0%")
   })
 
   it("i filtri con ore e quota, i frame senza filtro per ultimi e a parole, l'anello dall'API", async () => {
@@ -153,11 +156,11 @@ describe("l'anno della Dashboard, desktop", () => {
 
     const righe = [...carta.querySelectorAll(".al-dash__griglia-15")].map((r) => r.textContent)
     expect(righe).toEqual(["Hα 46 h 2036%", "OIII 38 h 1030%", "Filtro non indicato 44 h 1034%"])
-    expect(carta.querySelector(".al-dash__tondo-11")?.textContent).toBe("36%in Hα")
+    expect(carta.querySelector(".al-anello__dentro")?.textContent).toBe("36%in Hα")
     expect(within(carta).getByText("Quota delle 128 h 40 per filtro, da gennaio a oggi.")).toBeTruthy()
-    const anello = carta.querySelector<HTMLElement>(".al-dash__tondo-10")
-    expect(anello?.style.background).toContain("36.01%")
-    expect(anello?.style.background).toContain("var(--ignoto-tratteggio) 65.67%")
+    const anello = sfondo(carta)
+    expect(anello).toContain("36.01%")
+    expect(anello).toContain("var(--ignoto-tratteggio) 65.67%")
   })
 
   it("un anno senza ore: zeri, la media col trattino, e una riga al posto dell'anello", async () => {
@@ -167,12 +170,12 @@ describe("l'anno della Dashboard, desktop", () => {
     expect(within(carta).getByText("in 0 notti")).toBeTruthy()
     expect(within(carta).getByText("—")).toBeTruthy()
     // tavola v80, stato J: «0 h» sopra il mese in corso non c'e'
-    expect(carta.querySelector(".al-dash__strato-1")).toBeNull()
+    expect(carta.querySelector(".al-mesi__cartellino")).toBeNull()
     const filtri = screen.getByRole("region", { name: "Filtri del 2026" })
     expect(within(filtri).getByText("Nessuna posa ancora nel 2026.")).toBeTruthy()
-    expect(filtri.querySelector(".al-dash__tondo-10")).toBeNull()
+    expect(filtri.querySelector(".al-anello")).toBeNull()
     // tavola 153: la carta dei filtri e' space-between anche vuota
-    expect(filtri.style.justifyContent).toBe("space-between")
+    expect(filtri.dataset.giustifica).toBe("space-between")
   })
 
   it("un anno di soli frame senza tempo dice «senza durata», non zero ore (#141)", async () => {
@@ -180,14 +183,14 @@ describe("l'anno della Dashboard, desktop", () => {
     const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
 
     expect(within(carta).getByText("senza durata")).toBeTruthy()
-    expect(carta.querySelector(".al-dash__testo-22")?.textContent).toBe("senza durata")
+    expect(carta.querySelector(".al-testo--numero-enorme")?.textContent).toBe("senza durata")
   })
 
   it("un filtro a colori e' tre fette R, G, B: un gradiente dentro l'anello lo cancellerebbe (collaudo 11/11)", async () => {
     await apri(anno({ filters: [{ name: "RGB", passband: "OSC", integration_s: 463200, share_pct: 100, ring_from: 0, ring_to: 100 }] }))
     const carta = await screen.findByRole("region", { name: "Filtri del 2026" })
 
-    const anello = carta.querySelector<HTMLElement>(".al-dash__tondo-10")?.style.background ?? ""
+    const anello = sfondo(carta)
     expect(anello).not.toContain("--filtro-a-colori")
     expect(anello).toContain("var(--filtro-r) 0%")
     expect(anello).toContain("var(--filtro-b)")

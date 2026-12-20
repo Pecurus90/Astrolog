@@ -73,3 +73,20 @@ frontend/src/Archivio.tsx
 frontend/src/ArchivioAnteprime.tsx
 frontend/src/ArchivioProgetto.tsx
 frontend/src/ArchivioRighe.tsx
+# Dashboard, with Carta for all pages and the common Anello, Mesi, RigaProgetto, CardMeteo; the
+# phone's (DashboardTelefono, DashboardNotteTelefono, DashboardLunaTelefono, AnnoTelefono,
+# CardMeteoTelefono) waits for step 48; CartaPrimaLettura moves with Progetti, and the Weather
+# page's own card (CardMeteoDelMeteo) goes with the Weather page.
+frontend/src/Dashboard.tsx
+frontend/src/DashboardMeteo.tsx
+frontend/src/DashboardProgetti.tsx
+frontend/src/Anno.tsx
+frontend/src/componenti/Anello.tsx
+frontend/src/componenti/Mesi.tsx
+frontend/src/componenti/RigaProgetto.tsx
+frontend/src/componenti/CardMeteo.tsx
+frontend/src/DashboardNotte.tsx
+frontend/src/DashboardLuna.tsx
+frontend/src/componenti/CalendarioLuna.tsx
+frontend/src/componenti/Carta.tsx
+frontend/src/componenti/Grafico.tsx

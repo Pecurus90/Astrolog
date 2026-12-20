@@ -9,7 +9,9 @@ import { CalendarioLuna, type GiornoLuna } from "./componenti/CalendarioLuna"
 import { Carta } from "./componenti/Carta"
 import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
+import { Icona } from "./componenti/Icona"
 import { Luna } from "./componenti/Luna"
+import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
@@ -32,6 +34,13 @@ import {
   numeroDelGiorno,
   numeroDelMese,
 } from "./i18n"
+
+/**
+ * The Moon card of the Dashboard (board v139, `Dashboard.dc.html` 40-54): tonight's phase and
+ * pills, the shooting sides, the details, the month's Moon with the nights shot. The Sun waits
+ * for the Solar System (step 46): the choice has the Moon only, as the board without the Sun.
+ * The phone keeps its v76 card (`DashboardLunaTelefono`) until step 48.
+ */
 
 // Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
 type Calendario = components["schemas"]["MoonCalendarOut"]
@@ -73,147 +82,143 @@ function cosaRipreso(g: GiornoDetto): string {
     .join(" \u00b7 ")
 }
 
-// Moon card of the Dashboard: tonight's phase and pills, details, month calendar with shot nights.
-export function DashboardLuna({
-  stanotte: s,
-  meteo,
-  formato,
-}: {
-  stanotte: Stanotte
-  meteo: Meteo | undefined
-  formato: Formato
-}) {
-  const tel = formato === "telefono"
-  const calendario = useCalendario()
+// tonight's Moon, as `/tonight` writes it
+type LunaStanotte = NonNullable<Stanotte["moon"]>
+
+/** A calendar day as the calendar draws it: step, hours without Moon, event, star, words. */
+function giornoDi(n: GiornoDetto, sel: boolean, scegli: (d: string) => void): GiornoLuna {
+  const ore = oreEMinuti(n.moonless_dark_s)
+  const ripreso = n.shots.length > 0
+  return {
+    d: numeroDelGiorno(n.date),
+    g: ESITO[n.level],
+    ore,
+    ...(n.event ? { evento: n.event === "new" ? ("nuova" as const) : ("piena" as const) } : {}),
+    stella: ripreso,
+    sel,
+    ...(ripreso ? { on: () => scegli(n.date) } : {}),
+    aria:
+      t("dashboard.moon.day.aria", {
+        giorno: giornoEMese(n.date),
+        gradino: t(`weather.word.moon.${n.level}`),
+        ore,
+      }) + (ripreso ? t("dashboard.moon.day.shot") : ""),
+  }
+}
+
+/** The pills under the phase: highest in the chart, distance, age, where it rises. */
+function pilloleDi(luna: LunaStanotte): string[] {
+  const alta = luna.highest_in_chart ?? luna.highest
+  return [
+    t("dashboard.moon.pill.highest", {
+      gradi: numero(Math.round(alta.altitude_deg)),
+      ora: oraDelSito(alta.at),
+    }),
+    t("dashboard.moon.pill.distance", { km: numero(luna.distance_km) }),
+    t(luna.age_days === 1 ? "dashboard.moon.pill.age.one" : "dashboard.moon.pill.age", {
+      n: numero(luna.age_days),
+    }),
+    ...(luna.rise_compass
+      ? [t("dashboard.moon.pill.rises", { dove: t(`unit.compass.${luna.rise_compass}`) })]
+      : []),
+  ]
+}
+
+/** The detail's three values: age with the next full Moon, distance, where and when it rises. */
+function dettagliDi(s: Stanotte, luna: LunaStanotte) {
+  return [
+    {
+      l: t("dashboard.moon.age"),
+      v: t(luna.age_days === 1 ? "dashboard.moon.age.value.one" : "dashboard.moon.age.value", {
+        n: numero(luna.age_days),
+      }),
+      s: luna.next_full
+        ? t("dashboard.moon.fullDate", { giorno: giornoDelMese(luna.next_full) })
+        : "",
+    },
+    {
+      l: t("dashboard.moon.distance"),
+      v: t("dashboard.moon.distance.value", { km: numero(luna.distance_km) }),
+      s: "",
+    },
+    {
+      l: t("dashboard.moon.rises"),
+      v: luna.rise_compass ? t(`unit.compass.${luna.rise_compass}`) : t("dashboard.moon.noRise"),
+      s: luna.rise ? quandoDellEvento(s, "at", luna.rise) : "",
+    },
+  ]
+}
+
+/** The chosen night shot: title with the hours, its page in Notti, what was shot. */
+function notteRipresa(sel: GiornoDetto) {
+  // as the board: the day's first night gives the hours, the others go in words
+  const primo = sel.shots[0]
+  return {
+    titolo: t("dashboard.moon.shot.title", {
+      giorno: maiuscola(giornoEMese(sel.date)),
+      ore: primo ? oreOSenzaDurata(primo.integration_s, primo.untimed) : "",
+    }),
+    a: `/notti?notte=${primo?.night_id ?? ""}`,
+    cosa: cosaRipreso(sel),
+  }
+}
+
+/**
+ * The Moon card worked out once for both forms: the pills, the details, the calendar's days
+ * and its navigation, the night shot that was chosen. Only wording: the API judged it all.
+ */
+export function useLunaDellaDashboard(s: Stanotte, meteo: Meteo | undefined, formato: Formato) {
   const [dettaglio, setDettaglio] = useState(false)
-  const [mese, setMese] = useState<string | null>(null)
   const [scelto, setScelto] = useState<string | null>(null)
   const luna = s.moon
   const soglie = soglieDellaLuna(meteo)
-  const notti = calendario.data?.nights ?? []
-  const mesi = [...new Set(notti.map((n) => meseIso(n.date)))]
-  const visto = mese && mesi.includes(mese) ? mese : (mesi[0] ?? null)
-  const iMese = visto ? mesi.indexOf(visto) : -1
-  const delMese = notti.filter((n) => visto && n.date.startsWith(visto))
-  const oggi = calendario.data?.today ?? null
-  const evento = (k: "new" | "full") => delMese.find((n) => n.event === k)
-  const giorni: GiornoLuna[] = delMese.map((n) => {
-    const ore = oreEMinuti(n.moonless_dark_s)
-    return {
-      d: numeroDelGiorno(n.date),
-      g: ESITO[n.level],
-      ore,
-      ...(n.event ? { evento: n.event === "new" ? ("nuova" as const) : ("piena" as const) } : {}),
-      stella: n.shots.length > 0,
-      sel: scelto === n.date,
-      ...(n.shots.length ? { on: () => setScelto(scelto === n.date ? null : n.date) } : {}),
-      aria:
-        t("dashboard.moon.day.aria", {
-          giorno: giornoEMese(n.date),
-          gradino: t(`weather.word.moon.${n.level}`),
-          ore,
-        }) + (n.shots.length ? t("dashboard.moon.day.shot") : ""),
-    }
-  })
+  const { cal, sel } = useMeseDellaLuna(formato, soglie, scelto, setScelto)
+  return {
+    luna,
+    pillole: luna ? pilloleDi(luna) : [],
+    dettagli: luna ? dettagliDi(s, luna) : [],
+    legenda: soglie ? t("dashboard.moon.detail.legend", soglie) : "",
+    dettaglio: dettaglio && luna !== null && luna !== undefined,
+    apri: gesto(() => setDettaglio(!dettaglio)),
+    chiudi: gesto(() => setDettaglio(false)),
+    aperto: dettaglio,
+    lati: s.shooting?.length ? latiDellaRipresa(s) : [],
+    cal,
+    notte: sel ? { ...notteRipresa(sel), chiudi: gesto(() => setScelto(null)) } : null,
+    pct: luna ? t("dashboard.moon.pct", { pct: numero(luna.illumination_pct) }) : "",
+    quando: quandoDellaLuna(s),
+    scelta: [{ l: t("dashboard.moon.choice.moon"), sel: true }],
+  }
+}
+
+/**
+ * The month's Moon in the card: the calendar or why it is missing, its months back and forth,
+ * and the night shot chosen in it (forgotten on a month change).
+ */
+function useMeseDellaLuna(
+  formato: Formato,
+  soglie: { buona: string; limite: string } | null,
+  scelto: string | null,
+  setScelto: (d: string | null) => void,
+) {
+  const calendario = useCalendario()
+  const [mese, setMese] = useState<string | null>(null)
+  const { mesi, visto, iMese, delMese, oggi } = meseVisto(calendario.data, mese)
+  const scegli = (d: string) => setScelto(scelto === d ? null : d)
+  const giorni = delMese.map((n) => giornoDi(n, scelto === n.date, scegli))
   const sel = delMese.find((n) => n.date === scelto && n.shots.length)
-  // as the board: the day's first night gives the hours, the others go in words
-  const primo = sel?.shots[0]
-  const selOre = primo ? oreOSenzaDurata(primo.integration_s, primo.untimed) : ""
-  const nuova = evento("new")
-  const piena = evento("full")
-  const lati = latiDellaRipresa(s)
-  const pillole = luna
-    ? [
-        t("dashboard.moon.pill.highest", {
-          gradi: numero(Math.round((luna.highest_in_chart ?? luna.highest).altitude_deg)),
-          ora: oraDelSito((luna.highest_in_chart ?? luna.highest).at),
-        }),
-        t("dashboard.moon.pill.distance", { km: numero(luna.distance_km) }),
-        t(luna.age_days === 1 ? "dashboard.moon.pill.age.one" : "dashboard.moon.pill.age", {
-          n: numero(luna.age_days),
-        }),
-        ...(luna.rise_compass
-          ? [t("dashboard.moon.pill.rises", { dove: t(`unit.compass.${luna.rise_compass}`) })]
-          : []),
-      ]
-    : []
-  const apri = (
-    <a
-      className="al-dash__tondo-3"
-      href="#"
-      onClick={gesto(() => setDettaglio(!dettaglio))}
-      aria-expanded={dettaglio}
-      aria-label={t("dashboard.moon.detail.open")}
-    >
-      {"\u2197"}
-    </a>
-  )
-  const det = dettaglio && luna && (
-    <div className="al-dash__colonna-8" role="region" aria-label={t("dashboard.moon.detail")}>
-      <span className="al-dash__riga-13">
-        <b className="al-dash__testo-14">{t("dashboard.moon.detail")}</b>
-        <a
-          className="al-dash__tondo-4"
-          href="#"
-          onClick={gesto(() => setDettaglio(false))}
-          aria-label={t("dashboard.moon.detail.close")}
-          style={{ width: tel ? "44px" : "28px", height: tel ? "44px" : "28px" }}
-        >
-          {"\u00d7"}
-        </a>
-      </span>
-      <div className="al-dash__griglia-4">
-        {[
-          {
-            l: t("dashboard.moon.age"),
-            v: t(
-              luna.age_days === 1 ? "dashboard.moon.age.value.one" : "dashboard.moon.age.value",
-              { n: numero(luna.age_days) },
-            ),
-            s: luna.next_full
-              ? t("dashboard.moon.fullDate", { giorno: giornoDelMese(luna.next_full) })
-              : "",
-          },
-          {
-            l: t("dashboard.moon.distance"),
-            v: t("dashboard.moon.distance.value", { km: numero(luna.distance_km) }),
-            s: "",
-          },
-          {
-            l: t("dashboard.moon.rises"),
-            v: luna.rise_compass
-              ? t(`unit.compass.${luna.rise_compass}`)
-              : t("dashboard.moon.noRise"),
-            s: luna.rise ? quandoDellEvento(s, "at", luna.rise) : "",
-          },
-        ].map((v) => (
-          <span key={v.l} className="al-dash__colonna-1">
-            <span className="al-dash__testo-13">{v.l}</span>
-            <b className="al-dash__testo-15">{v.v}</b>
-            <span className="al-dash__testo-13">{v.s}</span>
-          </span>
-        ))}
-      </div>
-      {soglie && (
-        <span className="al-dash__testo-16">{t("dashboard.moon.detail.legend", soglie)}</span>
-      )}
-    </div>
-  )
-  const cal = calendario.isError ? (
-    <Avviso tipo="riga" formato={formato} segno="!" titolo={t("dashboard.moon.calendar.failed")} />
-  ) : calendario.data && !notti.length ? (
-    <Avviso tipo="riga" formato={formato} segno="?" titolo={t("dashboard.moon.calendar.none")} />
-  ) : (
-    visto && (
+  const avviso = avvisoDelCalendario(calendario.isError, calendario.data, formato)
+  const cal =
+    avviso ??
+    (visto && (
       <CalendarioLuna
         anno={Number(annoIso(visto))}
         mese={numeroDelMese(visto) - 1}
         giorni={giorni}
-        {...(oggi?.startsWith(visto) ? { oggi: numeroDelGiorno(oggi) } : {})}
-        buona={soglie?.buona ?? ""}
-        limite={soglie?.limite ?? ""}
-        nuova={nuova ? t("dashboard.moon.newOn", { giorno: giornoENumero(nuova.date) }) : ""}
-        piena={piena ? t("dashboard.moon.fullOn", { giorno: giornoENumero(piena.date) }) : ""}
+        {...oggi}
+        {...(soglie ?? SENZA_SOGLIE)}
+        nuova={eventoDetto(delMese, "new")}
+        piena={eventoDetto(delMese, "full")}
         onPrima={() => {
           setMese(mesi[iMese - 1] ?? null)
           setScelto(null)
@@ -226,157 +231,192 @@ export function DashboardLuna({
         dopoNo={iMese >= mesi.length - 1}
         formato={formato}
       />
-    )
-  )
-  const notte = sel && (
-    <div
-      className={tel ? "al-dash__colonna-23" : "al-dash__griglia-5"}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(0,1fr) auto auto",
-        alignItems: "center",
-        gap: "4px 8px",
-      }}
-    >
-      <b className="al-dash__testo-7">
-        {t("dashboard.moon.shot.title", {
-          giorno: maiuscola(giornoEMese(sel.date)),
-          ore: selOre,
-        })}
-      </b>
-      <Link
-        className="al-dash__tondo-3"
-        to={`/notti?notte=${sel.shots[0]?.night_id ?? ""}`}
-        aria-label={t("dashboard.moon.shot.open")}
-        title={t("nav.nights")}
-      >
-        {"\u2197"}
-      </Link>
-      <a
-        className="al-dash__tondo-5"
-        href="#"
-        onClick={gesto(() => setScelto(null))}
-        aria-label={t("action.close")}
-      >
-        {"\u00d7"}
-      </a>
-      <span className="al-dash__testo-2" style={{ gridColumn: "1 / -1" }}>
-        {cosaRipreso(sel)}
-      </span>
-    </div>
-  )
-  const scelta = (
-    <PillolaScelta
-      forma="segmentato"
-      classe="al-scelta--sottili"
-      misura="piccola"
-      opzioni={[{ l: t("dashboard.moon.choice.moon"), sel: true }]}
-      etichetta={t("dashboard.moon.choice")}
-      formato={formato}
-    />
-  )
-  const disco = luna && (
-    <Luna
-      percento={luna.illumination_pct}
-      lato={luna.lit_side === "right" ? "destra" : "sinistra"}
-      misura={tel ? 60 : 76}
-      piena
-    />
-  )
-  const pct = luna ? t("dashboard.moon.pct", { pct: numero(luna.illumination_pct) }) : ""
-  const tessere = (
-    <div className={tel ? "al-dash__griglia-17" : "al-dash__griglia-3"}>
-      {lati.map((r) => (
-        <span key={r.tipo} className={tel ? "al-dash__colonna-21" : "al-dash__colonna-7"}>
-          <Ripresa tipo={r.tipo} testo={r.nome} />
-          <b className={tel ? "al-dash__testo-34" : "al-dash__testo-12"}>{r.v}</b>
-          <span className={tel ? "al-dash__testo-17" : "al-dash__testo-13"}>{r.sotto}</span>
-        </span>
-      ))}
-    </div>
-  )
-  const senzaLuna = !luna && (
-    <Avviso tipo="riga" formato={formato} segno="?" titolo={t("dashboard.moon.noZone")} />
-  )
-  // between the head and the calendar, the same on both forms
-  const mezzo = (
-    <>
-      {senzaLuna}
-      <div className="al-dash__riga-12">
-        {pillole.map((p) => (
-          <span key={p} className="al-dash__pillola-3">
-            {p}
-          </span>
-        ))}
-      </div>
-      {s.shooting?.length ? tessere : null}
-      {det}
-    </>
-  )
-  if (tel) {
-    return (
-      <Carta
-        formato="telefono"
-        etichetta={t("dashboard.moon.card")}
-        ritardo={60}
-        padding="20px"
-        gap="14"
-      >
-        <span className="al-dash__riga-34">{scelta}</span>
-        <div className="al-dash__centro-2">
-          <div className="al-dash__colonna-19">
-            {luna && (
-              <div className="al-dash__riga-35">
-                <span className="al-dash__blocco-12">{disco}</span>
-                <div className="al-dash__colonna-20">
-                  <span className="al-dash__testo-29">{t(`moon.${luna.phase_key}`)}</span>
-                  <span className="al-dash__testo-19">{quandoDellaLuna(s)}</span>
-                </div>
-                <span
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "flex-end",
-                    gap: 4,
-                  }}
-                >
-                  {apri}
-                  <span className="al-dash__testo-33">{pct}</span>
-                </span>
-              </div>
-            )}
-            {mezzo}
-            <div className="al-dash__colonna-22">
-              {cal}
-              {notte}
-            </div>
-          </div>
-        </div>
-      </Carta>
-    )
+    ))
+  return { cal, sel }
+}
+
+// the legend's bounds when the forecast has no Moon scale: the steps without percent
+const SENZA_SOGLIE = { buona: "", limite: "" }
+
+/** Today's number when today is in the shown month, as the calendar's prop; else nothing. */
+function oggiNelMese(oggi: string | null | undefined, visto: string | null): { oggi?: number } {
+  return visto && oggi?.startsWith(visto) ? { oggi: numeroDelGiorno(oggi) } : {}
+}
+
+/** The months the calendar has, the one shown (the chosen one, else the first) and its days. */
+function meseVisto(cal: Calendario | undefined, mese: string | null) {
+  const notti = cal?.nights ?? []
+  const mesi = [...new Set(notti.map((n) => meseIso(n.date)))]
+  const visto = mese && mesi.includes(mese) ? mese : (mesi[0] ?? null)
+  return {
+    mesi,
+    visto,
+    oggi: oggiNelMese(cal?.today, visto),
+    iMese: visto ? mesi.indexOf(visto) : -1,
+    delMese: visto ? notti.filter((n) => n.date.startsWith(visto)) : [],
   }
+}
+
+/** Why the calendar is missing: the API did not answer, or the round has not written it yet. */
+function avvisoDelCalendario(errore: boolean, dati: Calendario | undefined, formato: Formato) {
+  if (errore)
+    return (
+      <Avviso
+        tipo="riga"
+        formato={formato}
+        segno="!"
+        titolo={t("dashboard.moon.calendar.failed")}
+      />
+    )
+  if (dati && !dati.nights.length)
+    return (
+      <Avviso tipo="riga" formato={formato} segno="?" titolo={t("dashboard.moon.calendar.none")} />
+    )
+  return null
+}
+
+/** The legend's new or full Moon of the month with its day, or nothing. */
+function eventoDetto(delMese: GiornoDetto[], k: "new" | "full"): string {
+  const g = delMese.find((n) => n.event === k)
+  if (!g) return ""
+  return t(k === "new" ? "dashboard.moon.newOn" : "dashboard.moon.fullOn", {
+    giorno: giornoENumero(g.date),
+  })
+}
+
+/** The Moon card on desktop, as the board draws it. */
+export function DashboardLuna({
+  stanotte: s,
+  meteo,
+}: {
+  stanotte: Stanotte
+  meteo: Meteo | undefined
+  formato?: Formato
+}) {
+  const m = useLunaDellaDashboard(s, meteo, "desktop")
+  const luna = m.luna
   return (
     <Carta colonne={5} ritardo={60}>
-      <div className="al-dash__riga-10">{scelta}</div>
+      <div className="al-dash__riga-10">
+        <PillolaScelta
+          forma="segmentato"
+          classe="al-scelta--sottili"
+          misura="piccola"
+          opzioni={m.scelta}
+          etichetta={t("dashboard.moon.choice")}
+        />
+      </div>
       <div className="al-dash__centro-1">
-        <div className="al-dash__colonna-4">
-          {luna && (
-            <div className="al-dash__riga-11">
-              <span className="al-dash__blocco-4">{disco}</span>
-              <div className="al-dash__colonna-5">
-                <span className="al-dash__testo-9">{t("dashboard.moon.tonight")}</span>
-                <span className="al-dash__testo-10">{t(`moon.${luna.phase_key}`)}</span>
-                <span className="al-dash__testo-9">{quandoDellaLuna(s)}</span>
+        <div className="al-dash__colonna-4" data-mostra="true">
+          {luna ? (
+            <div className="al-riga al-spazio-5">
+              <span className="al-dash__blocco-4">
+                <Luna
+                  percento={luna.illumination_pct}
+                  lato={luna.lit_side === "right" ? "destra" : "sinistra"}
+                  misura={64}
+                  piena
+                />
+              </span>
+              <div className="al-colonna al-spazio-1 al-flessibile">
+                <span className="al-testo al-testo--testo al-testo--tenue">
+                  {t("dashboard.moon.tonight")}
+                </span>
+                <span className="al-testo al-testo--titolo al-testo--forte">
+                  {t(`moon.${luna.phase_key}`)}
+                </span>
+                <span className="al-testo al-testo--testo al-testo--tenue">{m.quando}</span>
               </div>
-              <div className="al-dash__colonna-6">
-                {apri}
-                <span className="al-dash__testo-11">{pct}</span>
+              <div className="al-colonna al-colonna--a-destra al-spazio-3">
+                <a
+                  className="al-bottone al-bottone--tenue al-bottone--icona"
+                  href="#"
+                  onClick={m.apri}
+                  aria-expanded={m.aperto}
+                  aria-label={t("dashboard.moon.detail.open")}
+                >
+                  {"\u2197"}
+                </a>
+                <span className="al-testo al-testo--numero">{m.pct}</span>
               </div>
             </div>
+          ) : (
+            <Avviso tipo="riga" segno="?" titolo={t("dashboard.moon.noZone")} />
           )}
-          {mezzo}
-          {cal}
-          {notte}
+          <div className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+            {m.pillole.map((p) => (
+              <Pillola key={p} esito="neutra" dimensione="piccola" testo={p} />
+            ))}
+          </div>
+          {m.lati.length > 0 && (
+            <div className="al-dash__griglia-3">
+              {m.lati.map((r) => (
+                <span key={r.tipo} className="al-dash__colonna-7 al-interno">
+                  <Ripresa tipo={r.tipo} testo={r.nome} forma="segno" />
+                  <b className="al-testo al-testo--grande">{r.v}</b>
+                  <span className="al-testo al-testo--nota al-testo--tenue">{r.sotto}</span>
+                </span>
+              ))}
+            </div>
+          )}
+          {m.dettaglio && (
+            <div
+              className="al-dash__colonna-8 al-interno"
+              role="region"
+              aria-label={t("dashboard.moon.detail")}
+            >
+              <span className="al-riga al-tra al-spazio-3">
+                <b className="al-testo al-testo--testo al-testo--forte">
+                  {t("dashboard.moon.detail")}
+                </b>
+                <a
+                  className="al-bottone al-bottone--tenue al-bottone--icona"
+                  href="#"
+                  onClick={m.chiudi}
+                  aria-label={t("dashboard.moon.detail.close")}
+                >
+                  <Icona nome="croce" />
+                </a>
+              </span>
+              <div className="al-comune__griglia-4">
+                {m.dettagli.map((v) => (
+                  <span key={v.l} className="al-colonna al-spazio-1 al-riducibile">
+                    <span className="al-testo al-testo--nota al-testo--tenue">{v.l}</span>
+                    <b className="al-testo al-testo--medio al-testo--forte">{v.v}</b>
+                    <span className="al-testo al-testo--nota al-testo--tenue">{v.s}</span>
+                  </span>
+                ))}
+              </div>
+              {m.legenda && (
+                <span className="al-testo al-testo--nota al-testo--tenue">{m.legenda}</span>
+              )}
+            </div>
+          )}
+          {m.cal}
+          {m.notte && (
+            <div className="al-comune__griglia-5 al-interno al-dash__blocco-15">
+              <b className="al-testo al-testo--forte">{m.notte.titolo}</b>
+              <Link
+                className="al-bottone al-bottone--tenue al-bottone--icona"
+                to={m.notte.a}
+                aria-label={t("dashboard.moon.shot.open")}
+                title={t("nav.nights")}
+              >
+                {"\u2197"}
+              </Link>
+              <a
+                className="al-bottone al-bottone--tenue al-bottone--icona al-comune__chiudi"
+                href="#"
+                onClick={m.notte.chiudi}
+                aria-label={t("action.close")}
+              >
+                <Icona nome="croce" />
+              </a>
+              <span className="al-testo al-testo--piccolo al-testo--tenue al-dash__blocco-14">
+                {m.notte.cosa}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </Carta>

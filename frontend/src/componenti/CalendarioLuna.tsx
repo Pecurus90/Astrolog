@@ -1,12 +1,20 @@
 import type { ReactNode } from "react"
 
-import { t } from "../i18n"
-import { CorniceCalendario, type NavigaMese, cellaDi, giorniNelMese } from "./CalendarioNotti"
-import { tratteggio } from "./disegno"
+import { dueCifre, meseEAnno, t } from "../i18n"
+import {
+  GIORNO,
+  giorniNelMese,
+  MeseDelCalendario,
+  type NavigaMese,
+  type VoceDelCalendario,
+  vuotiPrima,
+} from "./CalendarioNotti"
 import { gesto } from "./gesto"
+import { Luna } from "./Luna"
+import { Ripresa } from "./Ripresa"
 
 /** The Moon's step on a day: 0 broadband good, 1 broadband marginal, 2 narrowband only. */
-export type GradinoLuna = 0 | 1 | 2
+type GradinoLuna = 0 | 1 | 2
 
 /** A day of the Moon calendar, as the page writes it from the API. */
 export interface GiornoLuna {
@@ -24,29 +32,34 @@ export interface GiornoLuna {
   aria: string
 }
 
-// Sign of a Moon calendar day by step: broadband good, marginal, narrowband only.
-const SEGNI_GRADINO = ["\u2713", "!", "\u25d0"] as const
-// Sign of a new or full Moon day in the Moon calendar.
-const SEGNI_EVENTO = { nuova: "\u25cf", piena: "\u25cb" } as const
-// Hatch of a marginal day in the Moon calendar.
-const TRATTEGGIO = tratteggio("var(--giorno-su)")
-// Background of a Moon calendar day by step: full, hatched, plain.
-const FONDO: Record<GradinoLuna, string> = {
-  0: "var(--giorno-su)",
-  1: TRATTEGGIO,
-  2: "var(--carta-2)",
-}
-// Text colour of a Moon calendar day by step.
-const TESTO: Record<GradinoLuna, string> = {
-  0: "var(--giorno-su-testo)",
-  1: "var(--testo)",
-  2: "var(--testo)",
+// The day's tint by step (board `CalendarioNotti`, luna): good, at the limit, narrowband plain.
+const TINTA: Record<GradinoLuna, string> = { 0: "su", 1: "limite", 2: "" }
+// The step's sign; narrowband only is the Ripresa sign, drawn, not written.
+const SEGNO: Record<0 | 1, string> = { 0: "\u2713", 1: "!" }
+
+/** New and full Moon as the disc in the line (board `FASE`: 0 and 100 percent). */
+const fase = (evento: "nuova" | "piena") => (
+  <Luna percento={evento === "nuova" ? 0 : 100} lato="destra" misura="riga" />
+)
+// narrowband only: the Ripresa sign inside the line
+const STRETTA = <Ripresa tipo="stretta" testo="" forma="in-riga" />
+
+/** The signs of a day: the event's disc or the step's sign, then the dark hours without Moon. */
+function segniDi(g: GiornoLuna): ReactNode {
+  const disegno = g.evento ? fase(g.evento) : g.g === 2 ? STRETTA : null
+  const scritto = !g.evento && g.g !== 2 ? `${SEGNO[g.g]} ` : " "
+  return (
+    <>
+      {disegno}
+      {`${scritto}${g.ore}`}
+    </>
+  )
 }
 
 /**
- * The month's Moon (v79 `CalendarioNotti`, `tipo="luna"`): each day its step on the Moon scale and
- * the dark hours without the Moon, a star where a night was shot, the two events. The whole
- * month: the Moon looks ahead too.
+ * The month's Moon (board v139 `CalendarioNotti`, `tipo="luna"`): each day its step on the Moon
+ * scale and the dark hours without the Moon, a star where a night was shot, the two events. The
+ * whole month: the Moon looks ahead too.
  */
 export function CalendarioLuna({
   anno,
@@ -57,11 +70,7 @@ export function CalendarioLuna({
   limite,
   nuova,
   piena,
-  onPrima,
-  onDopo,
-  primaNo = false,
-  dopoNo = false,
-  formato = "desktop",
+  ...nav
 }: {
   anno: number
   /** Month, 0-11. */
@@ -76,82 +85,69 @@ export function CalendarioLuna({
   piena: string
 } & NavigaMese) {
   const perGiorno = new Map(giorni.map((g) => [g.d, g]))
-  const nelMese = giorniNelMese(anno, mese)
-  const cella = cellaDi(formato)
-  const celle: ReactNode[] = []
-  for (let d = 1; d <= nelMese; d++) {
+  const celle = vuotiPrima(anno, mese)
+  for (let d = 1; d <= giorniNelMese(anno, mese); d++) {
     const g = perGiorno.get(d)
-    const stile = {
-      ...cella,
-      background: g?.sel ? "var(--testo)" : g ? FONDO[g.g] : "var(--carta-2)",
-      color: g?.sel ? "var(--carta)" : g ? TESTO[g.g] : "var(--testo)",
-      boxShadow: `inset 0 0 0 ${d === oggi ? "1.5px" : "0"} var(--testo)`,
-      fontWeight: d === oggi ? 600 : 500,
-      cursor: g?.on ? "pointer" : "default",
-    }
+    const adesso = d === oggi ? " al-calendario__giorno--oggi" : ""
     const dentro = (
       <>
         <span>{d}</span>
-        {g && (
-          <span className="al-c-calendario-notti__blocco-2 app-luna-ore">
-            {`${g.evento ? SEGNI_EVENTO[g.evento] : SEGNI_GRADINO[g.g]} ${g.ore}`}
-          </span>
-        )}
+        <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
+          {g && segniDi(g)}
+        </span>
         {g?.stella && (
-          <span className="al-c-calendario-notti__strato-1" aria-hidden="true">
+          <span
+            className="al-calendario__stella al-testo al-testo--nota al-testo--compatto"
+            aria-hidden="true"
+          >
             {"\u2605"}
           </span>
         )}
       </>
     )
+    const tinta = g?.sel ? "scelto-luna" : g ? TINTA[g.g] : ""
     celle.push(
       g?.on ? (
         <a
           key={d}
-          className="al-c-calendario-notti__colonna-4"
+          className={`${GIORNO}${adesso}`}
+          data-tinta={tinta}
           href="#"
           role="button"
           onClick={gesto(g.on)}
           aria-pressed={g.sel ? "true" : "false"}
           aria-label={g.aria}
-          style={stile}
         >
           {dentro}
         </a>
       ) : (
-        <span
-          key={d}
-          className="al-c-calendario-notti__colonna-4"
-          aria-label={g?.aria}
-          style={stile}
-        >
+        <span key={d} className={`${GIORNO}${adesso}`} data-tinta={tinta} aria-label={g?.aria}>
           {dentro}
         </span>
       ),
     )
   }
-
-  const legenda = [
-    { s: "\u2713", l: t("ui.moonCalendar.good", { pct: buona }), bg: FONDO[0], fg: TESTO[0] },
-    { s: "!", l: t("ui.moonCalendar.marginal", { pct: limite }), bg: FONDO[1], fg: TESTO[1] },
-    { s: "\u25d0", l: t("weather.word.moon.nogo"), bg: FONDO[2], fg: TESTO[2] },
-    { s: "h", l: t("ui.moonCalendar.hours"), bg: FONDO[2], fg: TESTO[2] },
-    { s: "\u2605", l: t("ui.moonCalendar.shot"), bg: FONDO[2], fg: TESTO[2] },
-    { s: SEGNI_EVENTO.nuova, l: nuova, bg: FONDO[2], fg: TESTO[2] },
-    { s: SEGNI_EVENTO.piena, l: piena, bg: FONDO[2], fg: TESTO[2] },
+  const legenda: VoceDelCalendario[] = [
+    { k: "su", segno: SEGNO[0], tinta: "su", l: t("ui.moonCalendar.good", { pct: buona }) },
+    {
+      k: "limite",
+      segno: SEGNO[1],
+      tinta: "limite",
+      l: t("ui.moonCalendar.marginal", { pct: limite }),
+    },
+    { k: "stretta", segno: STRETTA, tinta: "", l: t("weather.word.moon.nogo") },
+    { k: "ore", segno: "h", tinta: "", l: t("ui.moonCalendar.hours") },
+    { k: "stella", segno: "\u2605", tinta: "", l: t("ui.moonCalendar.shot") },
+    { k: "nuova", segno: fase("nuova"), tinta: "", l: nuova },
+    { k: "piena", segno: fase("piena"), tinta: "", l: piena },
   ].filter((v) => v.l)
-
+  const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
   return (
-    <CorniceCalendario
-      anno={anno}
-      mese={mese}
+    <MeseDelCalendario
+      titolo={scritto.charAt(0).toUpperCase() + scritto.slice(1)}
       celle={celle}
       legenda={legenda}
-      onPrima={onPrima}
-      onDopo={onDopo}
-      primaNo={primaNo}
-      dopoNo={dopoNo}
-      formato={formato}
+      {...nav}
     />
   )
 }

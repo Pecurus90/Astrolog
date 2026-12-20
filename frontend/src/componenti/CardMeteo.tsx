@@ -1,11 +1,13 @@
-import type { KeyboardEvent, MouseEvent } from "react"
-import { Link } from "react-router"
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react"
+import { Link, useNavigate } from "react-router"
 
 import { type Chiave, t } from "../i18n"
 import { TRATTEGGIO } from "./disegno"
 import { TINTA } from "./esito"
+import { Avviso } from "./Avviso"
+import { CardMeteoTelefono } from "./CardMeteoTelefono"
 import { type Esito, Pillola } from "./Pillola"
-import type { Formato } from "./Tema"
+import { type Formato, Tema } from "./Tema"
 
 /** An hour's bar: its height in percent and its outcome; `null` outside the dark or unknown. The
  *  Weather's cards also dim it (`op`), point it (`on`) and fix the card to it (`click`). */
@@ -49,10 +51,119 @@ const chiaveDi = (stato: keyof typeof AVVISI): string => stato.replaceAll(" ", "
 /** The words of a missing state the page writes itself (the Weather's jet estimate). */
 export type ParoleDellAvviso = { titolo?: string; testo?: string; pillola?: string }
 
+/** A phone bar: its key, height, fill and dimming. */
+export type BarraMeteo = { key: number; height: string; background: string; op: number }
+/** The card's pill: its outcome and words. */
+export type PillolaMeteo = { esito: Esito; testo: string }
+
+// [T] CardMeteo v139 `KC`: an hour's bar by its outcome, spent outside the dark, hatched unknown
+const ORA = {
+  0: "al-barrette__ora al-barrette__ora--buona",
+  1: "al-barrette__ora al-barrette__ora--incerta",
+  2: "al-barrette__ora al-barrette__ora--non-adatta",
+  mancante: "al-barrette__ora al-barrette__ora--mancante",
+  spenta: "al-barrette__ora",
+} as const
+
+// [T] CardMeteo v139 `esK`: the number takes the outcome's ink, else the quiet one
+const ESITO_DEL_VALORE: Record<string, string> = {
+  0: "ok",
+  1: "inc",
+  2: "no",
+  buona: "ok",
+  incerta: "inc",
+  "non adatta": "no",
+}
+
 // Stops a click inside the card from following the link and from reaching the card.
-const ferma = (e: MouseEvent) => {
+export const ferma = (e: MouseEvent) => {
   e.preventDefault()
   e.stopPropagation()
+}
+
+/** The card's props, shared with the Weather page's own card until that page moves. */
+export type PropsDellaCarta = {
+  formato?: Formato
+  /** Phone only: the small tile that opens its detail below. */
+  compatta?: boolean
+  stato?: StatoMeteo
+  nome: string
+  valore?: string
+  unita?: string
+  celle?: CellaMeteo[]
+  nota?: string
+  picco?: string | undefined
+  esito?: Esito
+  giudizio?: string
+  /** Where the arrow opens the measure. */
+  link?: string
+  /** Where the key states send. */
+  impostazioni?: string
+  dette?: ParoleDellAvviso | undefined
+  /** The colour of the measure on the chart. */
+  anello?: string | undefined
+  /** "sul grafico". */
+  etichetta?: string | undefined
+  /** The seeing kept from before, and why. */
+  aggiornamento?: string | undefined
+  onAggiorna?: () => void
+  onClick?: () => void
+  /** Back to the night: the card was fixed to an hour. */
+  onTorna?: () => void
+  onTasto?: (e: KeyboardEvent<HTMLDivElement>) => void
+  onLeave?: () => void
+  aperto?: boolean
+}
+
+/** The card's pill: the notice's words, or the night's outcome. */
+function pillolaDellaCarta(
+  av: { segno: string; k: string } | null,
+  dette: ParoleDellAvviso | undefined,
+  esito: Esito,
+  giudizio: string | undefined,
+): PillolaMeteo {
+  if (!av) return { esito, testo: giudizio ?? t("ui.outcome.good") }
+  return {
+    esito: av.segno === "!" ? 2 : "mancante",
+    testo: dette?.pillola ?? t(`ui.weather.${av.k}.pill` as Chiave),
+  }
+}
+
+/** What both cards derive from the state: the notice, the pill, the hour bars, the ring. */
+export function vesteDellaCarta({
+  stato,
+  dette,
+  celle = [],
+  esito = 0,
+  giudizio,
+  anello,
+}: {
+  stato: Exclude<StatoMeteo, "mancante">
+  dette?: ParoleDellAvviso | undefined
+  celle?: CellaMeteo[]
+  esito?: Esito
+  giudizio?: string | undefined
+  anello?: string | undefined
+}) {
+  const av = stato === "normale" ? null : { ...AVVISI[stato], k: chiaveDi(stato) }
+  const pillola = pillolaDellaCarta(av, dette, esito, giudizio)
+  const barre = av
+    ? Array.from({ length: 14 }, (_, i) => ({
+        key: i,
+        height: "100%",
+        background: TRATTEGGIO,
+        op: 1,
+        c: undefined as CellaMeteo | undefined,
+      }))
+    : celle.map((c, i) => ({
+        key: i,
+        height: `${c.h}%`,
+        background: tintaDellaBarretta(c),
+        op: c.op ?? 1,
+        c,
+      }))
+  const bordo = anello ? { boxShadow: `inset 0 0 0 2px ${anello}` } : {}
+  return { av, pillola, barre, bordo }
 }
 
 /**
@@ -85,287 +196,173 @@ export function CardMeteo({
   onTasto,
   onLeave,
   aperto = false,
-}: {
-  formato?: Formato
-  /** Phone only: the small tile that opens its detail below. */
-  compatta?: boolean
-  stato?: StatoMeteo
-  nome: string
-  valore?: string
-  unita?: string
-  celle?: CellaMeteo[]
-  nota?: string
-  picco?: string | undefined
-  esito?: Esito
-  giudizio?: string
-  /** Where the arrow opens the measure. */
-  link?: string
-  /** Where the key states send. */
-  impostazioni?: string
-  dette?: ParoleDellAvviso | undefined
-  /** The colour of the measure on the chart. */
-  anello?: string | undefined
-  /** "sul grafico". */
-  etichetta?: string | undefined
-  /** The seeing kept from before, and why. */
-  aggiornamento?: string | undefined
-  onAggiorna?: () => void
-  onClick?: () => void
-  /** Back to the night: the card was fixed to an hour. */
-  onTorna?: () => void
-  onTasto?: (e: KeyboardEvent<HTMLDivElement>) => void
-  onLeave?: () => void
-  aperto?: boolean
-}) {
+}: PropsDellaCarta) {
   const tel = formato === "telefono"
+  const vai = useNavigate()
   if (stato === "mancante") {
+    // [T] CardMeteo v139 `mancante`: the forecast that did not come, in both formats
     return (
-      <div
-        className="al-c-card-meteo__colonna-8"
-        style={{
-          borderRadius: tel ? "20px" : "22px",
-          padding: tel ? "12px 14px" : "16px 18px",
-          gap: tel ? "4px" : "6px",
-        }}
-      >
-        <span className="al-c-card-meteo__testo-3" style={{ fontSize: tel ? "13px" : "14px" }}>
-          {nome}
-        </span>
-        <span style={{ fontSize: tel ? "12px" : "13px" }}>{t("ui.weather.missing")}</span>
-      </div>
-    )
-  }
-  const av = stato === "normale" ? null : { ...AVVISI[stato], k: chiaveDi(stato) }
-  const pillola = av
-    ? {
-        esito: (av.segno === "!" ? 2 : "mancante") as Esito,
-        testo: dette?.pillola ?? t(`ui.weather.${av.k}.pill` as Chiave),
-      }
-    : { esito, testo: giudizio ?? t("ui.outcome.good") }
-  const barre = av
-    ? Array.from({ length: 14 }, (_, i) => ({
-        key: i,
-        height: "100%",
-        background: TRATTEGGIO,
-        op: 1,
-        c: undefined as CellaMeteo | undefined,
-      }))
-    : celle.map((c, i) => ({
-        key: i,
-        height: `${c.h}%`,
-        background: tintaDellaBarretta(c),
-        op: c.op ?? 1,
-        c,
-      }))
-  const bordo = anello ? { boxShadow: `inset 0 0 0 2px ${anello}` } : {}
-  if (tel && compatta) {
-    return (
-      <a
-        className="al-c-card-meteo__colonna-7"
-        href="#"
-        role="button"
-        aria-expanded={aperto}
-        onClick={(e) => {
-          e.preventDefault()
-          onClick?.()
-        }}
-        style={bordo}
-      >
-        <span className="al-c-card-meteo__riga-8">
-          <span>{nome}</span>
-          <span aria-hidden="true">{aperto ? "\u25b4" : "\u25be"}</span>
-        </span>
-        <span className="al-c-card-meteo__riga-9">
-          <span className="al-c-card-meteo__testo-9">{av ? "?" : valore}</span>
-          {!av && <span className="al-c-card-meteo__testo-10">{unita}</span>}
-        </span>
-        <span className="al-c-card-meteo__riga-10" aria-hidden="true">
-          {barre.map((b) => (
-            <span
-              key={b.key}
-              className="al-c-card-meteo__pillola-3"
-              style={{ height: b.height, background: b.background, opacity: b.op }}
-            />
-          ))}
-        </span>
-        <Pillola
-          esito={pillola.esito}
-          testo={pillola.testo}
-          fondo="carta"
-          dimensione="micro"
-          allinea="flex-start"
-        />
-      </a>
-    )
-  }
-  if (tel) {
-    return (
-      <div className="al-c-card-meteo__colonna-6">
-        <span className="al-c-card-meteo__testo-6">{nome}</span>
-        <span className="al-c-card-meteo__riga-2">
-          <span className="al-c-card-meteo__testo-7">{av ? "?" : valore}</span>
-          {!av && <span className="al-c-card-meteo__testo-8">{unita}</span>}
-        </span>
-        <div className="al-c-card-meteo__riga-7" aria-hidden="true">
-          {barre.map((b) => (
-            <span
-              key={b.key}
-              className="al-c-card-meteo__pillola-3"
-              style={{ height: b.height, background: b.background }}
-            />
-          ))}
-        </div>
-        <Pillola
-          esito={pillola.esito}
-          testo={pillola.testo}
-          fondo="carta"
-          dimensione="minima"
-          allinea="flex-start"
-        />
-      </div>
-    )
-  }
-  const segnaOre = celle.some((c) => c.on || c.click)
-  return (
-    <div
-      className="al-c-card-meteo__colonna-1"
-      onClick={onClick}
-      style={{ ...bordo, cursor: onClick ? "pointer" : "default" }}
-    >
-      <div className="al-c-card-meteo__riga-1">
-        <span className="al-c-card-meteo__testo-1">{nome}</span>
-        {etichetta && <span className="al-c-card-meteo__pillola-1">{etichetta}</span>}
-        {onTorna && (
-          <a
-            className="al-c-card-meteo__tondo-1"
-            href="#"
-            onClick={(e) => {
-              ferma(e)
-              onTorna()
-            }}
-            aria-label={t("ui.weather.back")}
-            title={t("ui.weather.back")}
-          >
-            {"\u00d7"}
-          </a>
-        )}
-        {link && (
-          <Link
-            className="al-c-card-meteo__tondo-2"
-            to={link}
-            aria-label={t("ui.weather.open", { nome })}
-          >
-            {"\u2197"}
-          </Link>
-        )}
-      </div>
-      {av ? (
-        <div className="al-c-card-meteo__colonna-4">
-          <span className="al-c-card-meteo__riga-6">
-            <span
-              className="al-c-card-meteo__tondo-4"
-              aria-hidden="true"
-              style={{
-                background: av.segno === "!" ? "var(--avviso)" : "var(--carta)",
-                color: av.segno === "!" ? "var(--avviso-testo)" : "var(--testo)",
-              }}
-            >
-              {av.segno}
-            </span>
-            <span className="al-c-card-meteo__colonna-5">
-              <b className="al-c-card-meteo__testo-4">
-                {dette?.titolo ?? t(`ui.weather.${av.k}.title` as Chiave)}
-              </b>
-              {(dette?.testo ?? (av.testo ? t(`ui.weather.${av.k}.text` as Chiave) : "")) && (
-                <span className="al-c-card-meteo__testo-5">
-                  {dette?.testo ?? t(`ui.weather.${av.k}.text` as Chiave)}
-                </span>
-              )}
-            </span>
+      <Tema foglio="nuovo">
+        <div className="al-tessera al-tessera--piccola al-tessera--fissa">
+          <span className="al-tessera__nome">{nome}</span>
+          <span className="al-testo al-testo--piccolo al-testo--pieno">
+            {t("ui.weather.missing")}
           </span>
-          {av.azione && (
-            <Link
-              className="al-bottone al-bottone--testo al-bottone--piccolo al-c-card-meteo__blocco-4"
-              to={impostazioni}
+        </div>
+      </Tema>
+    )
+  }
+  const { av, pillola, barre, bordo } = vesteDellaCarta({
+    stato,
+    dette,
+    celle,
+    esito,
+    giudizio,
+    anello,
+  })
+  if (tel)
+    return (
+      <CardMeteoTelefono
+        compatta={compatta}
+        nome={nome}
+        valore={valore}
+        unita={unita}
+        barre={barre}
+        pillola={pillola}
+        manca={av !== null}
+        bordo={bordo}
+        aperto={aperto}
+        onClick={onClick}
+      />
+    )
+  const segnaOre = celle.some((c) => c.on || c.click)
+  // [T] CardMeteo v139: the Tessera with its hours' Barrette; the measure on the chart is lit
+  return (
+    <Tema foglio="nuovo">
+      <div
+        className={
+          anello
+            ? onClick
+              ? "al-tessera al-c-card-meteo al-tessera--prima"
+              : "al-tessera al-c-card-meteo al-tessera--prima al-tessera--fissa"
+            : onClick
+              ? "al-tessera al-c-card-meteo"
+              : "al-tessera al-c-card-meteo al-tessera--fissa"
+        }
+        onClick={onClick}
+      >
+        <span className="al-tessera__nome al-c-card-meteo__testa">
+          <span className="al-flessibile">{nome}</span>
+          {onTorna && (
+            <a
+              className="al-bottone al-bottone--tenue al-bottone--icona"
+              href="#"
+              onClick={(e) => {
+                ferma(e)
+                onTorna()
+              }}
+              aria-label={t("ui.weather.back")}
+              title={t("ui.weather.back")}
             >
-              {t("action.openSettings")}
+              {"\u00d7"}
+            </a>
+          )}
+          {link && (
+            <Link
+              className="al-bottone al-bottone--tenue al-bottone--icona"
+              to={link}
+              aria-label={t("ui.weather.open", { nome })}
+            >
+              {"\u2197"}
             </Link>
           )}
-        </div>
-      ) : (
-        <div className="al-c-card-meteo__colonna-2">
-          <span className="al-c-card-meteo__riga-2">
-            <span className="al-c-card-meteo__testo-2">{valore}</span>
-            <span className="al-c-card-meteo__testo-3">{unita}</span>
-          </span>
-          <div
-            className="al-c-card-meteo__riga-3"
-            aria-hidden={segnaOre ? undefined : "true"}
-            aria-label={segnaOre ? t("ui.weather.bars", { nome }) : undefined}
-            role={segnaOre ? "group" : undefined}
-            tabIndex={onTasto ? 0 : undefined}
-            onKeyDown={onTasto}
-            onMouseLeave={onLeave}
-            style={{ cursor: segnaOre ? "crosshair" : undefined }}
-          >
-            {barre.map((b) => (
-              <span
-                key={b.key}
-                className="al-c-card-meteo__riga-4"
-                title={b.c?.title}
-                onMouseEnter={b.c?.on}
-                onClick={
-                  b.c?.click
-                    ? (e) => {
-                        ferma(e)
-                        b.c?.click?.()
-                      }
-                    : undefined
-                }
-              >
-                <span
-                  className="al-c-card-meteo__pillola-2"
-                  style={{ height: b.height, background: b.background, opacity: b.op }}
-                />
-              </span>
-            ))}
-          </div>
-          <span
-            className="al-c-card-meteo__colonna-3"
-            style={{ minHeight: picco !== undefined ? "34px" : "32px" }}
-          >
-            <span className="al-c-card-meteo__testo-3">{nota}</span>
-            {picco !== undefined && picco !== "" && <span>{picco}</span>}
-          </span>
-          <Pillola
-            esito={pillola.esito}
-            testo={pillola.testo}
-            fondo="carta"
-            dimensione="media"
-            allinea="flex-start"
+        </span>
+        {av ? (
+          <Avviso
+            tipo="riga"
+            formato="telefono"
+            segno={av.segno}
+            titolo={dette?.titolo ?? t(`ui.weather.${av.k}.title` as Chiave)}
+            testo={dette?.testo ?? (av.testo ? t(`ui.weather.${av.k}.text` as Chiave) : "")}
+            {...(av.azione
+              ? { azione: t("action.openSettings"), onAzione: () => void vai(impostazioni) }
+              : {})}
           />
-          {aggiornamento && (
-            <span className="al-c-card-meteo__riga-5">
-              <span className="al-c-card-meteo__tondo-3" aria-hidden="true">
-                !
-              </span>
-              <span className="al-c-card-meteo__blocco-3">{aggiornamento}</span>
-              {onAggiorna && (
-                <a
-                  href="#"
-                  className="al-bottone al-bottone--testo"
-                  onClick={(e) => {
-                    ferma(e)
-                    onAggiorna()
-                  }}
-                >
-                  {t("weather.refresh")}
-                </a>
-              )}
+        ) : (
+          <>
+            <span
+              className="al-tessera__valore"
+              data-esito={ESITO_DEL_VALORE[String(esito)] ?? "ten"}
+            >
+              {`${valore} ${unita}`.trim()}
             </span>
-          )}
-        </div>
-      )}
-    </div>
+            <span className="al-tessera__sotto">
+              {[nota, picco].filter(Boolean).join(" \u00b7 ")}
+            </span>
+            {etichetta && <span className="al-tessera__etichetta">{etichetta}</span>}
+            <span className="al-tessera__pillola">
+              <Pillola esito={pillola.esito} testo={pillola.testo} dimensione="piccola" />
+            </span>
+            <span
+              className="al-barrette al-barrette--piena al-c-card-meteo__barrette"
+              data-scegli={segnaOre ? "true" : undefined}
+              onMouseLeave={onLeave}
+              tabIndex={onTasto ? 0 : -1}
+              onKeyDown={onTasto}
+              role={segnaOre ? "group" : undefined}
+              aria-hidden={segnaOre ? undefined : "true"}
+              aria-label={segnaOre ? t("ui.weather.bars", { nome }) : undefined}
+            >
+              {celle.map((c, i) => (
+                <span
+                  key={i}
+                  className="al-c-card-meteo__ora"
+                  title={c.title}
+                  onMouseEnter={c.on}
+                  onClick={
+                    c.click
+                      ? (e) => {
+                          ferma(e)
+                          c.click?.()
+                        }
+                      : undefined
+                  }
+                >
+                  <span
+                    className={ORA[c.manca ? "mancante" : c.esito === null ? "spenta" : c.esito]}
+                    style={
+                      {
+                        "--ora-altezza": `${c.h}%`,
+                        "--ora-trasparenza": c.op ?? 1,
+                      } as CSSProperties
+                    }
+                  />
+                </span>
+              ))}
+            </span>
+            {aggiornamento && (
+              <span className="al-riga al-spazio-3 al-separato al-testo al-testo--nota">
+                <span className="al-segno al-segno--avviso" aria-hidden="true">
+                  !
+                </span>
+                <span className="al-flessibile">{aggiornamento}</span>
+                {onAggiorna && (
+                  <a
+                    href="#"
+                    className="al-bottone al-bottone--testo"
+                    onClick={(e) => {
+                      ferma(e)
+                      onAggiorna()
+                    }}
+                  >
+                    {t("weather.refresh")}
+                  </a>
+                )}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+    </Tema>
   )
 }

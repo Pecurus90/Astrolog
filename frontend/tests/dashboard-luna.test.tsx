@@ -13,8 +13,16 @@ import { STANOTTE_PIENA, calendario, montaDashboard } from "./dashboard-banco"
 
 afterEach(pulisci)
 
+// the desktop's pills are the sheet's Pillola, the phone's still its v76 ones
 const pillole = () =>
-  [...document.querySelectorAll(".al-dash__pillola-3")].map((p) => p.textContent)
+  [...document.querySelectorAll(".al-dash__colonna-4 .al-pillola, .al-dash__pillola-3")].map(
+    (p) => p.textContent,
+  )
+// the detail's three values: the desktop's grid, the phone's columns
+const vociDi = (det: HTMLElement) =>
+  [...det.querySelectorAll(".al-comune__griglia-4 > span, .al-dash__colonna-1")].map((v) =>
+    [...v.children].map((c) => c.textContent),
+  )
 const luna = (campi: Record<string, unknown>) => ({
   stanotte: { moon: { ...STANOTTE_PIENA.moon, ...campi } },
 })
@@ -53,10 +61,7 @@ describe("la Luna stanotte", () => {
     await montaDashboard()
     fireEvent.click(await screen.findByRole("link", { name: "La Luna in dettaglio" }))
     const det = await screen.findByRole("region", { name: "La Luna, in dettaglio" })
-    const voci = [...det.querySelectorAll(".al-dash__colonna-1")].map((v) =>
-      [...v.children].map((c) => c.textContent),
-    )
-    expect(voci).toEqual([
+    expect(vociDi(det)).toEqual([
       ["età", "21 giorni", "piena il 24 ottobre"],
       ["distanza", `${numero(371200)} km`, ""],
       ["sorge", "est-nord-est", "alle 23:40"],
@@ -65,7 +70,8 @@ describe("la Luna stanotte", () => {
       "banda larga buona con la Luna fino al 25%, al limite fino al 65%",
     )
     const chiudi = within(det).getByRole("link", { name: "Chiudi il dettaglio" })
-    expect(chiudi.style.width).toBe("28px")
+    expect(chiudi.className).toBe("al-bottone al-bottone--tenue al-bottone--icona")
+    expect(chiudi.querySelector("use")?.getAttribute("href")).toBe("#ico-croce")
     expect(
       screen.getByRole("link", { name: "La Luna in dettaglio" }).getAttribute("aria-expanded"),
     ).toBe("true")
@@ -77,7 +83,7 @@ describe("la Luna stanotte", () => {
     await montaDashboard()
     fireEvent.click(await screen.findByRole("link", { name: "La Luna in dettaglio" }))
     const det = await screen.findByRole("region", { name: "La Luna, in dettaglio" })
-    expect(det.querySelector(".al-dash__testo-16")?.textContent).toBe(
+    expect(det.lastElementChild?.textContent).toBe(
       "Tre gradini: banda larga buona con la Luna fino al 25%, al limite fino al 65%, poi consigliata banda" +
         " stretta. Accanto, le ore di buio con la Luna sotto l'orizzonte (le soglie vengono dalla" +
         " scala della Luna del Meteo).",
@@ -91,10 +97,7 @@ describe("la Luna stanotte", () => {
     })
     fireEvent.click(await screen.findByRole("link", { name: "La Luna in dettaglio" }))
     const det = await screen.findByRole("region", { name: "La Luna, in dettaglio" })
-    const voci = [...det.querySelectorAll(".al-dash__colonna-1")].map((v) =>
-      [...v.children].map((c) => c.textContent),
-    )
-    expect(voci).toEqual([
+    expect(vociDi(det)).toEqual([
       ["età", "1 giorno", ""],
       ["distanza", `${numero(371200)} km`, ""],
       ["sorge", "non stanotte", ""],
@@ -131,22 +134,24 @@ describe("il calendario della Luna", () => {
       screen.getByLabelText("giovedì 3 settembre: banda larga buona, 4 h di buio senza Luna")
         .textContent,
     ).toBe("3✓ 4 h")
-    expect(
-      screen.getByLabelText("mercoledì 9 settembre: banda larga buona, 4 h di buio senza Luna")
-        .textContent,
-    ).toBe("9● 4 h")
-    expect(
-      screen.getByLabelText(
-        "giovedì 24 settembre: consigliata banda stretta, 4 h di buio senza Luna",
-      ).textContent,
-    ).toBe("24○ 4 h")
-    expect(
-      (
-        screen.getByLabelText(
-          "mercoledì 30 settembre: consigliata banda stretta, 4 h di buio senza Luna",
-        ) as HTMLElement
-      ).style.fontWeight,
-    ).toBe("600")
+    // new and full Moon are the disc in the line (board `FASE`), narrowband the Ripresa sign
+    const nuova = screen.getByLabelText(
+      "mercoledì 9 settembre: banda larga buona, 4 h di buio senza Luna",
+    )
+    expect(nuova.textContent).toBe("9 4 h")
+    expect(nuova.querySelector("svg.al-luna--in-riga")).not.toBeNull()
+    const piena = screen.getByLabelText(
+      "giovedì 24 settembre: consigliata banda stretta, 4 h di buio senza Luna",
+    )
+    expect(piena.textContent).toBe("24 4 h")
+    expect(piena.querySelector("svg.al-luna--in-riga")).not.toBeNull()
+    const oggi = screen.getByLabelText(
+      "mercoledì 30 settembre: consigliata banda stretta, 4 h di buio senza Luna",
+    )
+    expect(oggi.className).toContain("al-calendario__giorno--oggi")
+    expect(oggi.querySelector("svg.al-ripresa--in-riga")).not.toBeNull()
+    expect(oggi.getAttribute("data-tinta")).toBe("")
+    expect(giorno.getAttribute("data-tinta")).toBe("limite")
     expect(document.body.textContent).toContain("Luna nuova mercoledì 9")
     expect(document.body.textContent).toContain("Luna piena giovedì 24")
   })
@@ -163,6 +168,15 @@ describe("il calendario della Luna", () => {
     expect(await screen.findByText("Casa: M 31 · M 33 · 180 frame")).toBeDefined()
     fireEvent.click(giorno)
     expect(screen.queryByText("Casa: M 31 · M 33 · 180 frame")).toBeNull()
+  })
+
+  it("sul telefono la notte scelta tiene la sua griglia: titolo, apri, chiudi, poi cosa (v76)", async () => {
+    await montaDashboard({ larga: 390 })
+    fireEvent.click(await screen.findByRole("button", { name: /19 settembre/ }))
+    const riga = (await screen.findByText("Casa: M 31 · M 33 · 180 frame"))
+      .parentElement as HTMLElement
+    expect(riga.style.display).toBe("grid")
+    expect(riga.style.gridTemplateColumns).toBe("minmax(0px, 1fr) auto auto")
   })
 
   it("una notte senza durata lo dice", async () => {
@@ -239,12 +253,9 @@ describe("il calendario della Luna", () => {
       screen.getByRole("link", { name: "Mese prima" }).getAttribute("aria-disabled"),
     ).toBeNull()
     expect(
-      (
-        screen.getByLabelText(
-          "giovedì 1 ottobre: consigliata banda stretta, 4 h di buio senza Luna",
-        ) as HTMLElement
-      ).style.fontWeight,
-    ).toBe("500")
+      screen.getByLabelText("giovedì 1 ottobre: consigliata banda stretta, 4 h di buio senza Luna")
+        .className,
+    ).not.toContain("al-calendario__giorno--oggi")
     fireEvent.click(screen.getByRole("link", { name: "Mese prima" }))
     expect(await screen.findByText("Settembre 2026")).toBeDefined()
   })

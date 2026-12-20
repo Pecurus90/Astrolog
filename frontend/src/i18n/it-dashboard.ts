@@ -147,7 +147,7 @@ export const itDashboard = {
   "dashboard.noZone.text":
     "{sito} non ha un fuso orario valido. La Luna e il suo calendario restano; buio, ore di posa e meteo tornano col fuso.",
   "dashboard.redo.title": "Da riprendere",
-  "dashboard.redo.sub": "risposte rimaste a met\u00e0: finch\u00e9 mancano, quei frame non entrano nelle notti",
+  "dashboard.redo.sub": "risposte a met\u00e0: quei frame non entrano nelle notti",
   "dashboard.redo.toConfirm": "Da confermare, {n}",
   "dashboard.redo.outside.text": "frame che non stanno in nessuna notte: da confermare, senza sito o senza data",
   "dashboard.redo.outside.how": "Vedi in Notti",
@@ -158,7 +158,7 @@ export const itDashboard = {
   "dashboard.start.site.text": "Il sito di osservazione: buio, Luna, meteo e pianeti si calcolano da l\u00ec.",
   "dashboard.start.site.how": "Seleziona il sito",
   "dashboard.start.folder.title": "Seleziona la cartella delle riprese",
-  "dashboard.start.folder.text": "AstroLog legge notti, frame e filtri dai file che hai gi\u00e0. I file restano dove sono.",
+  "dashboard.start.folder.text": "Notti, frame e filtri dai tuoi file.",
   "dashboard.start.scan.title": "Prima scansione in corso",
   "dashboard.start.scan.text": "Si pu\u00f2 usare AstroLog intanto; si ferma dall'ingranaggio.",
   "dashboard.start.scan.textFolder":
@@ -170,13 +170,12 @@ export const itDashboard = {
   "dashboard.scan.bar": "Prima scansione",
   "dashboard.start.project.title": "Crea un progetto",
   "dashboard.start.project.text":
-    "Dopo la scansione: un oggetto, i filtri e le ore da raggiungere. Qui compaiono quanto manca e quando riprenderlo.",
+    "Un oggetto, i filtri, le ore da raggiungere.",
   "dashboard.start.project.sofar": "Finora la scansione ha trovato {n} oggetti.",
   "dashboard.start.project.sofar.one": "Finora la scansione ha trovato 1 oggetto.",
   "dashboard.start.project.how": "Crea un progetto",
   "dashboard.year.empty.title": "Il {anno}",
   "dashboard.year.empty.sub": "si riempie dopo la prima scansione",
-  "dashboard.year.empty.text": "Ore, notti e filtri dell'anno, mese per mese.",
   "dashboard.year.title": "Il {anno}, fino a oggi",
   "dashboard.year.short": "Il {anno}",
   "dashboard.year.failed":
@@ -215,6 +214,10 @@ export const itDashboard = {
   "dashboard.projects.kind.mosaic": "mosaico, {n} pannelli",
   "dashboard.projects.window": "finestra fino a {mese}",
   "dashboard.projects.panel": "pannello {n}: {ore}",
+  "dashboard.projects.few.one": "Un solo progetto in corso.",
+  "dashboard.projects.few.two": "Due progetti in corso.",
+  "dashboard.projects.few.text": "Nel Planner trovi cosa sale bene.",
+  "dashboard.projects.few.how": "Apri il Planner \u2197",
   "dashboard.projects.phone":
     "{fatte} {obiettivo} \u00b7 transito {transito} \u00b7 {luna} dalla Luna \u00b7 ore {sotto}",
 }

@@ -4,6 +4,25 @@ import type { CSSProperties } from "react"
 export const puntoDellaLinea = (segue: boolean, x: number, y: number): string =>
   `${segue ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`
 
+/** An SVG path through the points, broken where a value is missing or `buco` says so. */
+export function lineaSpezzata(
+  punti: readonly { x: number; v: number | null }[],
+  y: (v: number) => number,
+  buco: (v: number) => boolean = () => false,
+): string {
+  let d = ""
+  let su = false
+  for (const p of punti) {
+    if (p.v === null || buco(p.v)) {
+      su = false
+      continue
+    }
+    d += `${puntoDellaLinea(su, p.x, y(p.v))} `
+    su = true
+  }
+  return d
+}
+
 /** Dove sta x sul disegno, in % della larghezza. */
 export const pc = (v: number, d: number): string => `${((v / d) * 100).toFixed(2)}%`
 

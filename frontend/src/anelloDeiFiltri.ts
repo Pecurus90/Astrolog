@@ -1,3 +1,4 @@
+import type { Spicchio } from "./componenti/Anello"
 import { pallinoDi } from "./MisureDati"
 
 /** A slice of a filter ring as the API sends it: where it starts and ends, in percent. */
@@ -31,4 +32,17 @@ export function anello(fette: readonly Fetta[], filo: number): string {
     return `${strisce.join(", ")}, var(--carta) ${fine}% ${f.ring_to}%`
   })
   return `conic-gradient(${pezzi.join(", ")})`
+}
+
+/** The filter ring as the common Anello's slices (board v139 `anelloF`): each filter's colours
+ *  share its piece, then a paper thread `filo` percent wide. */
+export function spicchi(fette: readonly Fetta[], filo: number): Spicchio[] {
+  return fette.flatMap((f) => {
+    const colori = tinte(f.passband)
+    const resto = Math.max(0, f.ring_to - f.ring_from - filo)
+    return [
+      ...colori.map((c) => ({ v: resto / colori.length, c })),
+      { v: f.ring_to - f.ring_from - resto, c: "var(--carta)" },
+    ]
+  })
 }

@@ -67,7 +67,7 @@ describe("cosa la pagina chiede", () => {
     expect(screen.queryByRole("region", { name: "A confronto" })).toBeNull()
     expect(screen.queryByRole("region", { name: "Tutto l’archivio" })).toBeNull()
     expect(screen.queryByText("3 frame da confermare")).toBeNull()
-    expect((await notte()).style.gridColumn).toBe("span 12")
+    expect((await notte()).style.getPropertyValue("--carta-colonna")).toBe("span 12")
   })
 
   it("un ?notte= storto non chiede niente e dice che la notte non c'e'", async () => {

@@ -27,8 +27,33 @@ const meteo = (campi: Record<string, unknown>) =>
     ...campi,
   }) as unknown as Meteo
 
-/** La carta del meteo col suo nome: numero, unita', barre, nota e pillola. */
+// [T] CardMeteo v139: an hour's class back to the ink the board gives it
+const TINTA_DELL_ORA: Record<string, string> = {
+  "al-barrette__ora al-barrette__ora--buona": "var(--buono-testo)",
+  "al-barrette__ora al-barrette__ora--incerta": "var(--incerto-testo)",
+  "al-barrette__ora al-barrette__ora--non-adatta": "var(--non-adatto-testo)",
+  "al-barrette__ora": "var(--barretta-spenta)",
+}
+
+/** La carta del meteo col suo nome: numero, unita', barre, nota e pillola (desktop v139, telefono v76). */
 function carta(nome: string) {
+  const desk = [...document.querySelectorAll(".al-c-card-meteo")].find(
+    (x) => x.querySelector(".al-tessera__nome > .al-flessibile")?.textContent === nome,
+  )
+  if (desk) {
+    const [valore = "", unita = ""] = (
+      desk.querySelector(".al-tessera__valore")?.textContent ?? ""
+    ).split(" ")
+    const ore = [...desk.querySelectorAll<HTMLElement>(".al-c-card-meteo__ora > span")]
+    return {
+      valore,
+      unita,
+      altezze: ore.map((b) => b.style.getPropertyValue("--ora-altezza")),
+      colori: ore.map((b) => TINTA_DELL_ORA[b.className] ?? b.className),
+      nota: desk.querySelector(".al-tessera__sotto")?.textContent ?? "",
+      testo: desk.textContent ?? "",
+    }
+  }
   const c = [
     ...document.querySelectorAll(".al-c-card-meteo__colonna-1, .al-c-card-meteo__colonna-6"),
   ].find(
@@ -92,7 +117,7 @@ describe("quando la previsione manca", () => {
     await montaDashboard({ previsione: { fetched_at: null, nights: [] } })
     expect(await screen.findByText("Prima previsione in arrivo")).toBeDefined()
     expect(screen.getByText("Nessuna previsione ancora")).toBeDefined()
-    const vuote = [...document.querySelectorAll(".al-c-card-meteo__colonna-8")].map(
+    const vuote = [...document.querySelectorAll(".al-tessera--piccola.al-tessera--fissa")].map(
       (c) => c.firstElementChild?.textContent,
     )
     expect(vuote).toEqual(["Nuvole", "Seeing", "Jet stream", "Vento", "Condensa", "Aerosol"])
@@ -266,7 +291,15 @@ describe("la curva delle prossime notti", () => {
   const curve = () => [...document.querySelectorAll("svg[viewBox='0 0 1000 48']")]
 
   it("la trasparenza ora per ora al centro della sua ora, le fasce del cielo e i confini del buio", async () => {
-    await montaDashboard()
+    // the sky's bands on the night's own hours, as the backend writes them
+    const bande = [
+      { starts_at: H("19:00"), ends_at: H("20:00"), kind: "astronomical", judged: false },
+      { starts_at: H("20:00"), ends_at: H("22:00"), kind: "dark", judged: true },
+    ]
+    const [prossima, ...altre] = PROSSIME
+    await montaDashboard({
+      previsione: { nights: [NOTTE, { ...prossima, sky_bands: bande }, ...altre] },
+    })
     await screen.findByText("Le prossime 3 notti")
     const [prima] = curve()
     const tracce = [...(prima?.querySelectorAll("path") ?? [])]
@@ -276,11 +309,7 @@ describe("la curva delle prossime notti", () => {
     )
     expect(tracce[0]?.getAttribute("fill")).toBe("url(#dash-mq-2026-10-01)")
     const rett = [...(prima?.querySelectorAll("rect") ?? [])] as SVGElement[]
-    expect(rett.map((r) => r.style.fillOpacity)).toEqual([
-      "var(--banda-1)",
-      "var(--banda-4)",
-      "var(--banda-4)",
-    ])
+    expect(rett.map((r) => r.dataset.livello)).toEqual(["1", "4", "4"])
     expect(rett.map((r) => Number(r.getAttribute("x")).toFixed(1))).toEqual([
       "0.0",
       "333.3",
@@ -289,11 +318,15 @@ describe("la curva delle prossime notti", () => {
     const confini = [...(prima?.querySelectorAll("line") ?? [])].map((l) =>
       Number(l.getAttribute("x1")).toFixed(1),
     )
+    // the dark's edges from the sky's bands: 20:00 of three hours from 19, the end on the last unsaid
     expect(confini).toEqual(["333.3", "1000.0"])
     const ore = [...(prima?.parentElement?.nextElementSibling?.children ?? [])] as HTMLElement[]
-    expect(ore.map((o) => [o.textContent, o.style.left, o.style.transform])).toEqual([
-      ["19", "0%", "none"],
-      ["23", "100%", "translateX(-100%)"],
+    expect(
+      ore.map((o) => [o.textContent, o.style.getPropertyValue("--scala-x"), o.dataset.al]),
+    ).toEqual([
+      ["19", "0%", "l"],
+      ["20:00", "33.33333333333333%", "c"],
+      ["23", "100%", "r"],
     ])
     expect(document.body.textContent).toContain("trasparenza media nel buio 78/100")
     expect(document.body.textContent).toContain("3 h di buio senza Luna")
@@ -308,18 +341,37 @@ describe("la curva delle prossime notti", () => {
     expect(document.body.textContent).toContain("3 h 42 di buio senza Luna")
   })
 
-  it("la mezzanotte sta al suo posto; un'ora sola non fa curva", async () => {
+  it("la voce della Luna sta sola a destra come nella tavola; le ore senza Luna vanno sotto", async () => {
+    const [prima, ...altre] = PROSSIME
+    const lunare = { ...prima, moon_event: "set" as const, moon_event_at: "2026-03-11T03:50:00Z" }
+    await montaDashboard({ previsione: { nights: [NOTTE, lunare, ...altre] } })
+    await screen.findByText("Le prossime 3 notti")
+    const voce = document.querySelector(".al-dash__mini-voce") as HTMLElement
+    expect(voce.textContent).toMatch(/^Luna /)
+    const testa = voce.parentElement as HTMLElement
+    expect(testa.children).toHaveLength(2)
+    expect(testa.nextElementSibling?.textContent).toContain("di buio senza Luna")
+  })
+
+  it("la mezzanotte e i confini del buio al minuto stanno al loro posto; un'ora sola non fa curva", async () => {
     const ore = [
       ora(H("22:00"), "nautical", { transparency: 40 }),
-      ora(D("00:00"), "dark", { transparency: null }),
-      ora(D("02:00"), "dark", { transparency: 70 }),
-      ora(D("04:00"), "astronomical"),
+      ora(H("23:00"), "dark", { transparency: null }),
+      ora(D("00:00"), "dark", { transparency: 70 }),
+      ora(D("01:00"), "astronomical"),
     ]
+    const bande = [{ starts_at: H("22:48"), ends_at: D("00:48"), kind: "dark", judged: true }]
     await montaDashboard({
       previsione: {
         nights: [
           NOTTE,
-          { ...PROSSIME[0], hours: ore, transparency: null, moonless_dark_s: null },
+          {
+            ...PROSSIME[0],
+            hours: ore,
+            sky_bands: bande,
+            transparency: null,
+            moonless_dark_s: null,
+          },
           { ...PROSSIME[1], hours: [ora(D("23:00"), "dark", { transparency: 50 })] },
           PROSSIME[2],
         ],
@@ -330,17 +382,21 @@ describe("la curva delle prossime notti", () => {
     const etichette = [
       ...(prima?.parentElement?.nextElementSibling?.children ?? []),
     ] as HTMLElement[]
-    expect(etichette.map((o) => [o.textContent, o.style.left, o.style.transform])).toEqual([
-      ["22", "0%", "none"],
-      ["00", "25%", "translateX(-50%)"],
-      ["04", "100%", "translateX(-100%)"],
+    expect(
+      etichette.map((o) => [o.textContent, o.style.getPropertyValue("--scala-x"), o.dataset.al]),
+    ).toEqual([
+      ["22", "0%", "l"],
+      ["22:48", "20%", "c"],
+      ["00", "50%", "c"],
+      ["00:48", "70%", "c"],
+      ["01", "100%", "r"],
     ])
     expect(prima?.querySelectorAll("path")[1]?.getAttribute("d")).toBe("M125.0 29.2 L625.0 16.6")
     expect(
       [...(prima?.querySelectorAll("line") ?? [])].map((l) =>
         Number(l.getAttribute("x1")).toFixed(1),
       ),
-    ).toEqual(["250.0", "750.0"])
+    ).toEqual(["200.0", "700.0"])
     expect(seconda?.querySelectorAll("path")).toHaveLength(0)
     expect(curve()).toHaveLength(2)
   })

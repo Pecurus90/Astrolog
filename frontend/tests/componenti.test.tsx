@@ -19,6 +19,7 @@ import { Finestra } from "../src/componenti/Finestra"
 import { Pillola } from "../src/componenti/Pillola"
 import { PillolaScelta } from "../src/componenti/PillolaScelta"
 import { RigaElenco } from "../src/componenti/RigaElenco"
+import { Ripresa } from "../src/componenti/Ripresa"
 import { Scheletro } from "../src/componenti/Scheletro"
 import { Tema, VesteSalvata } from "../src/componenti/Tema"
 import { t } from "../src/i18n"
@@ -99,7 +100,7 @@ describe("Avviso", () => {
   it("the page notice is a card of the page grid, named by its title", () => {
     render(<Avviso tipo="pagina" colonne={8} titolo="Notte sparita" />)
     const carta = screen.getByRole("region", { name: "Notte sparita" })
-    expect(carta.style.gridColumn).toBe("span 8")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 8")
   })
 
   it("the sign is hidden from who listens, and never comes alone", () => {
@@ -167,11 +168,25 @@ describe("Pillola", () => {
   it("the sign shape is the round alone, hidden from who listens", () => {
     const { container } = render(<Pillola forma="segno" esito={1} fondo="carta2" />)
     const segno = container.querySelector(".al-segno") as HTMLElement
-    expect(segno.className).toBe(
-      "al-segno al-segno--avviso al-segno--carta-2 al-riquadro__blocco-1",
-    )
+    expect(segno.className).toBe("al-segno al-segno--avviso al-segno--neutra al-riquadro__blocco-1")
     expect(segno.getAttribute("aria-hidden")).toBe("true")
     expect(segno.textContent).toBe("!")
+  })
+})
+
+describe("Ripresa", () => {
+  // board v139 Ripresa `in-riga`: the Moon calendar's sign alone, one drawing, no words
+  it("in riga e' il segno solo, un disegno, nascosto ai lettori", () => {
+    const { container } = render(<Ripresa tipo="mista" testo="3 h" forma="in-riga" />)
+    const svg = container.querySelectorAll("svg")
+    expect(svg).toHaveLength(1)
+    expect(svg[0]?.getAttribute("class")).toBe("al-ripresa al-ripresa--in-riga")
+    expect(svg[0]?.getAttribute("aria-hidden")).toBe("true")
+    expect(svg[0]?.querySelectorAll("rect")).toHaveLength(3)
+    expect(container.textContent).toBe("")
+    const stretta = render(<Ripresa tipo="stretta" testo="" forma="in-riga" />).container
+    expect(stretta.querySelectorAll(".al-ripresa__contorno")).toHaveLength(1)
+    expect(stretta.querySelectorAll("rect")).toHaveLength(2)
   })
 })
 
@@ -184,11 +199,11 @@ describe("Carta", () => {
     )
     const carta = screen.getByRole("region", { name: "Stanotte" })
     expect(carta.className).toBe("al-c-carta__blocco-1")
-    expect(carta.style.background).toBe("var(--prot-fondo)")
-    expect(carta.style.gridColumn).toBe("span 6")
+    expect(carta.dataset.tono).toBe("protagonista")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("span 6")
     // v78: the sheet puts a card under 1000 px on the whole row
     expect(carta.dataset.col).toBe("6")
-    expect(carta.style.display).toBe("flex")
+    expect(carta.dataset.disp).toBe("flex")
   })
 
   it("on the phone the columns are not the card's to choose", () => {
@@ -198,10 +213,10 @@ describe("Carta", () => {
       </Carta>,
     )
     const carta = screen.getByRole("region", { name: "x" })
-    expect(carta.style.gridColumn).toBe("")
+    expect(carta.style.getPropertyValue("--carta-colonna")).toBe("")
     expect(carta.dataset.col).toBeUndefined()
-    expect(carta.style.display).toBe("grid")
-    expect(carta.style.background).toBe("var(--carta)")
+    expect(carta.dataset.disp).toBe("grid")
+    expect(carta.dataset.formato).toBe("telefono")
   })
 })
 

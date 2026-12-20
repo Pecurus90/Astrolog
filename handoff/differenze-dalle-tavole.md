@@ -339,8 +339,9 @@ Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
   letta.». In piu' della tavola: una cartella non ancora letta senza numero di frame (0 sarebbe
   falso).
 - **Segno del riquadro delle cartelle sovrapposte**: `Pillola forma="segno"` col `fondo="carta"`,
-  perche' la Pillola dell'app mette `al-segno--carta-2` di suo e il tondo perderebbe il fondo
-  dell'avviso; la Pillola della tavola non lo mette.
+  perche' col fondo di serie la Pillola mette `al-segno--neutra` (come la tavola, 20/12: prima
+  `al-segno--carta-2`, un tondo invisibile su `al-interno`) e il tondo perderebbe il fondo
+  dell'avviso.
 - **Elenco del NAS che cade sotto la cartella dei dati**: l'avviso porta «Cartella dei dati» per
   tornare su; la tavola disegna solo l'elenco che non arriva affatto, senza gesto.
 - **Seleziona la cartella spento** mentre arriva l'elenco della cartella appena aperta: si
@@ -596,8 +597,9 @@ Diverse dalla tavola:
   in fondo non si vedeva. La causa in testa («coperto dalle 17») resta fuori: la riga dice gia'
   l'accordo dei modelli e le carte la causa. Sul telefono la riga mostra solo il primo pezzo, che
   a notte non adatta e' questa frase.
-- **La Luna sopra le curvette delle prossime notti.** Tavola: «Luna 00:10» (523). App: «5 h di
-  buio senza Luna · Luna sorge 00:10», o «tramonta», «tutta la notte», «non sorge»; la linea
+- **La Luna sopra le curvette delle prossime notti.** Tavola: «Luna 00:10» (523). App: «Luna sorge
+  00:10», o «tramonta», «tutta la notte», «non sorge», e «5 h di buio senza Luna» sulla riga sotto
+  (44.3.2.5, sotto); la linea
   tratteggiata come la tavola, ogni 15 minuti. Perche': l'ora sola non dice se sorge o tramonta, e le
   ore senza Luna contano per la banda larga (Marco, 13/11, #65).
 - **La Ripresa delle prossime notti.** Tavola: dalla Luna ora per ora (509). App: dalle ore di
@@ -633,6 +635,49 @@ Diverse dalla tavola:
   delle ore, il riquadro dice il valore dell'ora intera; fuori dalle :30 i due differiscono (a
   mezzanotte 55 contro 50). Perche': la previsione e' oraria e il cursore va a 15 minuti; un
   valore interpolato nel riquadro sarebbe un testo nuovo, da decidere (21/11).
+
+## Dashboard -- Sul foglio nuovo (44.3.2.5, 20/12)
+
+Dalla tavola `Dashboard.dc.html` (v139 a 18cc36c8), tutta la pagina desktop: la griglia, la
+carta grande (Notte e Sistema solare, testa, grafico coi pezzi di `grafico.js`, striscia della
+ripresa, ore, chiave delle fasce, legenda), la Luna col suo calendario (`CalendarioNotti`
+`tipo="luna"`), Prima scansione finita, Da riprendere, Per cominciare, il 2026 vuoto, Meteo
+della notte (`CardMeteo`), Progetti in corso (`RigaProgetto`, `Anello`, `Avviso` vuoto per uno
+o due progetti), Le prossime 3 notti (curve coi pezzi del `Grafico`), Il 2026 (`Mesi`), Filtri
+del 2026 (`Anello` grande a segmenti), l'anno che non risponde e lo Scheletro della tavola. La
+Carta comune e' quella della tavola su tutte le pagine. Restano diversi:
+- **«Seleziona il sito», «Seleziona la cartella delle riprese».** Tavola: «Scegli» davanti a
+  sito e cartella. App: «Seleziona». Perche': il glossario di Marco (#141) vieta quel verbo per
+  sito e cartella.
+- **Le prossime notti, la voce della Luna.** Tavola: «Luna 00:10». App: «Luna sorge 00:10» o
+  «Luna tramonta 00:10» a destra, come la tavola; le ore di buio senza Luna su una riga loro sotto
+  la testa. Perche': l'ora sola non dice se la Luna arriva o se ne va; le ore senza Luna sono la
+  risposta della carta (#141). Sotto e non accanto: a 1440 px le tre voci in una riga andavano a
+  capo in tre colonne, col «·» appeso.
+- **Il fuoco del cursore.** Tavola: lo disegna il foglio. App: lo stesso; il contorno in linea di
+  prima (2 px `--prot-testo`) e' tolto.
+- **Prima scansione finita** sta in `CartaPrimaLettura`, che serve anche Progetti: la forma della
+  Dashboard e' quella della tavola, il file entra nella purezza con la pagina Progetti.
+- **Il Meteo tiene la sua carta e due pezzi suoi** fino alla sua pagina (la prossima del
+  44.3.2.5): `CardMeteoDelMeteo` (la v82, col bordo colorato della misura accesa), il fondo e le
+  linee del grafico in `MeteoCielo` e la chiave delle fasce in `MeteoNotte`. Perche': il Meteo
+  e' sul foglio vecchio e i pezzi nuovi non vi si vedono; si unificano portando il Meteo. Il passo
+  sotto il dito e' gia' quello comune (`passoSottoIlDito`).
+- **Il telefono resta quello della v76** (`DashboardTelefono`, `DashboardNotteTelefono`,
+  `DashboardLunaTelefono`, `AnnoTelefono`, `CardMeteoTelefono`): la tavola non apre il
+  telefono (difetto di `tema.js`, vedi Archivio); il calendario della Luna e' gia' quello nuovo,
+  a 390 px non si rompe, ma le ore lunghe («✓ 11 h 36») vanno su due righe: la regola a 9 px del
+  #141 (`.app-luna-ore`) e' tolta col calendario vecchio. La riga della notte scelta tiene la sua
+  griglia in linea della v76. Fino al passo 48.
+- **Le schede Notte e Luna sul telefono** sono alte 44 px ma larghe 35 e 31 px, sotto i 44 px
+  del bersaglio al tocco. Si rifanno al passo 48 col telefono.
+- **Il segno della Pillola col fondo di serie** copre il colore dell'esito, come nella tavola: il
+  fondo di serie mette `al-segno--neutra`, che nel foglio viene dopo le regole d'esito. Un segno
+  con esito vuole `fondo="carta"`: da guardare portando le pagine che lo usano.
+- **Carta su una pagina vecchia.** La carta e' del foglio nuovo, il suo dentro del vecchio
+  (`useFoglio`): l'`argine` del foglio vecchio annulla le regole nuove, quindi senza i due buchi
+  le pagine non portate perdevano fondo e spazi.
+- **Il Sole e il Kp** restano fuori come sopra (passi 46.10-46.12).
 
 ## Dashboard -- Il 2026 e Filtri del 2026 (passo 33, commit D, 11/11)
 
@@ -1679,12 +1724,13 @@ Luna; niente misure in linea, solo le `--props` della tavola. Restano diversi:
 
 Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)
 col modo e l'accento del `Tema` piu' vicino. Restano diversi:
-- **Le pagine non ancora portate perdono le loro misure.** Dashboard e Meteo: la Ripresa sul fondo della protagonista
-  (`fondo="protagonista"`) e la misura del telefono. Ora disegna il foglio nuovo, uguale ovunque;
-  la pagina si allinea quando si porta.
+- **Le pagine non ancora portate perdono le loro misure.** Meteo: la Ripresa sul fondo della
+  protagonista (`fondo="protagonista"`) e la misura del telefono. Ora disegna il foglio nuovo,
+  uguale ovunque; la pagina si allinea quando si porta. La Dashboard e' portata (20/12): la
+  carta grande usa la Ripresa come la tavola, senza fondo suo.
 - **Il telefono della Striscia** resta quello della v76, come il telefono delle Notti.
-- **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per Luna, Progetti e Selezione:
-  si porta con quelle pagine.
+- **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per Progetti e Selezione: si
+  porta con quelle pagine. La Luna della Dashboard e' sul calendario della tavola dal 20/12.
 - **Pillola `base`** (la pillola senza esito della tavola) e **le colonne libere di RigaElenco**
   (la riga a sei colonne di *A confronto*) sono nuove; le altre pagine non le usano.
 - **Un filtro sconosciuto nella barra** e' un pezzo vuoto e tratteggiato; «senza filtro» e' tenue.

@@ -104,8 +104,8 @@ describe("la testa della scheda", () => {
     expect(testoDi(carta.querySelector(".al-prog__colonna-3 .al-prog__testo-7"))).toBe(
       "rotazione 12°",
     )
-    expect(carta.style.padding).toBe("24px 28px")
-    expect(carta.style.gap).toBe("16px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
+    expect(carta.style.getPropertyValue("--carta-gap")).toBe("16px")
   })
 
   it("senza nome dato: il nome comune sotto; senza nome comune ne' setup, niente", async () => {

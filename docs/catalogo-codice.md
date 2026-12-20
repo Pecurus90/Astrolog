@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 178, tipi 411, regole 7103).
+Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 178, tipi 424, regole 7101).
 
 ## backend/astrolog/__main__.py
 
@@ -5946,24 +5946,30 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 
 ## frontend/src/Anno.tsx
 
+- `AnnoDellaDashboard` componente: The Dashboard's year (board v139): "Il 2026, fino a oggi" with a bar per month beside last year's, and "Filtri del 2026" with the ring; one card on the phone (`AnnoTelefono`). All from the API.
+- `Desktop` componente: The year on desktop (board v139, 121-145): "Il 2026, fino a oggi" and "Filtri del 2026".
+- `mesiDi` funzione: The months as the common chart takes them: heights from the API, last year when known.
+- `pallino` funzione: A row's dot: its filter's ink; "altri N filtri" a pie of each one's first colour (v81).
+
+## frontend/src/AnnoTelefono.tsx
+
 - `Anello` componente: Ring of the year's filter shares, the leading filter's percentage in its middle.
 - `Anno` tipo: The year's totals from /api/v1/year, already counted, that the Dashboard's year section draws.
-- `AnnoCheNonRisponde` componente: Tavola v80, stato K e R: l'anno non arriva, l'avviso sta nella sua carta e il resto c'e'.
-- `AnnoDellaDashboard` componente: L'anno della Dashboard (tavola v79): "Il 2026, fino a oggi", una barra per mese col 2025 tratteggiato, e "Filtri del 2026" con l'anello; sul telefono in una carta sola. Tutto dall'API.
+- `AnnoCheNonRispondeTelefono` componente: The year that did not come, on the phone: the notice inside the card.
+- `AnnoTelefono` componente: Year card on phone: total integration, nights and averages, month bars, filter shares.
 - `CartaTelefono` componente: La carta "Il 2026" del telefono: titolo, riga sotto se c'e', e Statistiche (tavola 249-250).
-- `Desktop` componente: Year cards on desktop: total integration, averages, month bars vs last year, filter ring.
 - `FILO` costante: Dashboard `filterRing`: the paper thread between two slices, in percent
 - `Mese` tipo: One month's bar: its hours, the same month a year before, both bar heights.
 - `Mesi` componente: Bars of integration month by month, with last year's bar behind when it is known.
 - `Riga` tipo: One filter row beside the ring: at most six, `others` and `no_filter` last.
 - `Statistiche` componente: Round arrow link from the year card to the Statistics page.
-- `Telefono` componente: Year card on phone: total integration, nights and averages, month bars, filter shares.
 - `VUOTO_TELEFONO` costante: board inline style of the phone's "Nessuna posa"
 - `altezza` funzione: L'altezza di una barra fra il 14 e l'86% della colonna; un mese senza ore non ha barra (tavola v80, stato J "zeri").
 - `barra` funzione: Una barra del mese (tavola `months`): altezza dall'API.
 - `nomeDellaRiga` funzione: Label of a filter-share row: the filter's name, or "others" with how many they are.
 - `pallinoDellaRiga` funzione: Il pallino di una riga; "altri N filtri" e' una torta del primo colore di ognuno (tavola v81).
 - `scarto` funzione: La differenza col segno della tavola, meno tipografico o piu': "+4 h".
+- `tortaDegliAltri` funzione: "Altri N filtri": a pie of each one's first colour, equal slices (board v81).
 - `useAnno` funzione: Query of this year's totals (/api/v1/year): integration, months, filter shares.
 
 ## frontend/src/App.tsx
@@ -6139,6 +6145,7 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `LIVELLO` costante: The band's step of darkness, as the sheet's `--banda-N`.
 - `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
 - `ScalaDelCielo` componente: The left scale: top, middle and floor.
+- `bandeDi` funzione: The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness.
 - `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends.
 
 ## frontend/src/CieloLista.tsx
@@ -6192,15 +6199,12 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 
 ## frontend/src/Dashboard.tsx
 
-- `AnnoVuoto` componente: The year before the first scan: twelve empty months (board `monthsEmpty`).
-- `DaRiprendere` componente: What is left half answered: the cases to confirm and the frames outside every night.
+- `AnnoVuoto` componente: The year before the first scan: twelve empty months (board v139 `monthsEmpty`).
+- `DaRiprendere` componente: What is left half answered (board v139): the cases to confirm, the frames outside every night.
 - `Dashboard` componente: Dashboard page: tonight, Moon, weather, running work, first steps, next nights, the year.
-- `Passo` tipo: A step of Per cominciare (site, folder, project): title, text, link, scan progress bar.
-- `PassoDelVia` componente: A step of Per cominciare: the first one full, the second in outline (board v55.4).
-- `PerCominciare` componente: "To get started" card of the Dashboard: the numbered first steps still to do.
-- `Riga` tipo: A Da riprendere row: cases to confirm or frames outside every night, with where to go.
-- `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v79, `SK`)
-- `SCHELETRO_TEL` costante: Loading skeleton of the Dashboard on phone: its cards stacked in one column.
+- `PassoDelVia` componente: A step of Per cominciare (board v139 `passi`): the first ringed and current, the next plain.
+- `PerCominciare` componente: "Per cominciare" (board v139): the numbered first steps still to do.
+- `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
 - `useArchivio` funzione: The archive in one line: the latest night and the totals. While the spine reads, it rereads.
 - `useCartelle` funzione: The archive folders chosen: the same query as the Settings.
 
@@ -6224,56 +6228,114 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 ## frontend/src/DashboardLuna.tsx
 
 - `Calendario` tipo: Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
-- `DashboardLuna` componente: Moon card of the Dashboard: tonight's phase and pills, details, month calendar with shot nights.
+- `DashboardLuna` componente: The Moon card on desktop, as the board draws it.
 - `GiornoDetto` tipo: A calendar day: phase, lit fraction, dark with and without Moon, verdict, nights shot.
+- `LunaStanotte` tipo: tonight's Moon, as `/tonight` writes it
+- `SENZA_SOGLIE` costante: the legend's bounds when the forecast has no Moon scale: the steps without percent
+- `avvisoDelCalendario` funzione: Why the calendar is missing: the API did not answer, or the round has not written it yet.
 - `cosaRipreso` funzione: "Casa: M 31, M 33, 180 frame", for each night shot that day.
+- `dettagliDi` funzione: The detail's three values: age with the next full Moon, distance, where and when it rises.
+- `eventoDetto` funzione: The legend's new or full Moon of the month with its day, or nothing.
+- `giornoDi` funzione: A calendar day as the calendar draws it: step, hours without Moon, event, star, words.
+- `meseVisto` funzione: The months the calendar has, the one shown (the chosen one, else the first) and its days.
+- `notteRipresa` funzione: The chosen night shot: title with the hours, its page in Notti, what was shot.
+- `oggiNelMese` funzione: Today's number when today is in the shown month, as the calendar's prop; else nothing.
+- `pilloleDi` funzione: The pills under the phase: highest in the chart, distance, age, where it rises.
 - `soglieDellaLuna` funzione: The Moon scale's two bounds from the forecast's scales (Meteo, ING 25/65).
 - `useCalendario` funzione: This month and the next as the background round wrote them; empty until it has run.
+- `useLunaDellaDashboard` funzione: The Moon card worked out once for both forms: the pills, the details, the calendar's days and its navigation, the night shot that was chosen. Only wording: the API judged it all.
+- `useMeseDellaLuna` funzione: The month's Moon in the card: the calendar or why it is missing, its months back and forth, and the night shot chosen in it (forgotten on a month change).
+
+## frontend/src/DashboardLunaTelefono.tsx
+
+- `DashboardLunaTelefono` componente: The Dashboard's Moon card on the phone (board v76): the same worked-out Moon as the desktop's, drawn on the v58 sheet until step 48 redraws the phone.
+- `RIGA_SCELTA` costante: board v76 inline grid of the chosen night: title, open, close, then what was shot
 
 ## frontend/src/DashboardMeteo.tsx
 
 - `Carta6` tipo: One of the Dashboard's six weather cards, worded: value, unit, hour bars, note, verdict.
-- `Codice` tipo: Which weather measure: picks the card and its scale.
-- `Curva` componente: A next night's line: its Transparency, dark without the Moon and the Moon's rise or set, then, where the forecast has hours, the small chart with the sky and the Moon by hour, the dark's edges and midnight.
+- `Curva` componente: A next night's small chart (board v139 \`curve\`, 384-393): the Transparency in the dark and the Moon's rise or set over the sky's bands, the dark's edges, the Moon dashed, the hours under it.
 - `Mancanza` tipo: What the weather card says when there is no forecast to show, and why.
-- `MeteoDellaNotte` componente: Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
+- `MeteoDellaNotte` componente: Tonight's weather card of the Dashboard (board v139, 76-83): the six measure cards, or why the forecast is missing with the six names waiting.
 - `Misura` tipo: One weather measure of a forecast night (cloud, seeing, wind, ...) as the backend judged it.
-- `ProssimeNotti` componente: Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
+- `ProssimeNotti` componente: Next three nights card of the Dashboard (board v139, 109-119): each night's verdict, hours, sky and small chart; without a forecast only their dark hours.
 - `SEI` costante: The six cards of the night, always in their place (board v79, `defs`).
+- `Voce` tipo: A label under the small chart: its words, its place in percent, its anchor.
 - `cartaDi` funzione: A card's numbers from the measure the backend wrote; the bars are the shown hours.
 - `giudizioDi` funzione: The pill, as the Weather words it; the Dashboard's missing word starts upper case.
 - `mancanzaDelMeteo` funzione: Why there is no forecast to show (no time zone, first fetch, service down), or null if there is.
 - `sottotitolo` funzione: "Previsione del 30 settembre, 18:05 (2 ore fa)" and the other heads of the card.
+- `useProssimeNotti` funzione: The next nights to show: with a forecast its three, without one the dark the Moon round wrote.
 
 ## frontend/src/DashboardNotte.tsx
 
+- `Asse` tipo: The chart's time axis: place of an instant, inside or not, the forecast's hours, half an hour.
 - `COLORE_PIANETA` costante: Line colour of each planet on the tonight chart.
-- `DashboardNotte` componente: Tonight card of the Dashboard: verdict head, Night or Solar System chart, shooting windows.
+- `DashboardNotte` componente: The Dashboard's tonight card on desktop: the view, the head, the chart and its legends.
+- `Grafico` componente: The chart itself on the board's pieces: edges' times, scale, drawing, cursor, points, tip.
+- `GraficoDellaNotte` tipo: What `useGraficoDellaNotte` works out, for the two forms of the card.
 - `LUNA` costante: Line colour of the Moon on the tonight chart.
-- `NEUTRA` costante: Pill colours of the night head when there is no verdict.
 - `PIANETI` costante: Planets drawn on the tonight chart's Sun view.
 - `Serie` tipo: One line on the tonight chart: name, points, colour, dashed or not, hover text per point.
-- `TRATTEGGIO` costante: Hatch of a narrowband shooting window under the tonight chart.
-- `Testa` tipo: The chart's head for the shown tab: label, big value, coloured pill, subline.
+- `Testa` tipo: The chart's head for the shown tab: label, big value, pill and its outcome, the line under.
 - `Vista` tipo: The tonight chart's tab: Night (transparency and Moon) or Solar System (planets and Moon).
 - `W` costante: Width of the tonight chart in its own units: the night from start to end.
+- `areaDi` funzione: The area under the first curve, down to the floor; none without the forecast's hours.
+- `asseDi` funzione: The time axis of the chart's span, from its start and end instants.
+- `chiaveDi` funzione: The key of the sky's bands: day with the sunset, the twilights, the dark, the sunrise.
+- `inizioDi` funzione: The cursor's first step: where astronomical dark starts, else the first.
+- `legendaDi` funzione: The legend under the chart: each curve with its colour and when it rises or sets.
+- `momentoDi` funzione: The chosen step: its time, its place in percent, a point on each curve that passes there.
 - `notaDelBuio` funzione: The legend's dark: "20:48-05:48, senza Luna 20:48-23:40".
+- `passoDaiTasti` funzione: The step a key moves to, inside the N steps; null for a key that does not move.
 - `quandoDelPianeta` funzione: "Giove sorge alle 22:10" in the head, "sorge 22:10" in the legend.
 - `quandoDellEvento` funzione: "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow.
 - `quandoDellaLuna` funzione: "sorge 23:40, tramonta domani 15:17" in time order, or the Moon that does not rise or set.
+- `serieDi` funzione: The curves of the shown view, on the chart's 1000 units: the Night's or the Solar System's.
 - `sottoOrizzonte` funzione: An altitude as rounded degrees, or "below the horizon" when negative.
+- `sullaLinea` funzione: Where the drawn line passes at `xx`: outside its stretches, null.
+- `tacchiDi` funzione: Every two whole hours, read in the site's zone from the curve's steps.
 - `testaDelSole` funzione: The head of the Solar System view: the highest planet tonight and the others' rise or set.
 - `testaDellaNotte` funzione: The head of the Night view: exposure hours, or what is known without the forecast.
+- `trattiDi` funzione: The shooting band's stretches, in percent of the chart: from, length, broad or narrow.
+- `useCursore` funzione: The chart's cursor: the step the pointer, the finger or the keys chose, else `inizio`; arrows by one, with Shift by four, Home and End, never out of the night.
+- `useGraficoDellaNotte` funzione: Tonight's chart, worked out once for both forms: the head, the curves, the bands, the moment the pointer chose and its values, the legends. Only placing: nothing here judges.
+- `vistaDi` funzione: The shown view and its head: the Solar System only with a highest planet to say.
+
+## frontend/src/DashboardNotteTelefono.tsx
+
+- `CH` costante: height of the phone's chart
+- `DashboardNotteTelefono` componente: The Dashboard's tonight card on the phone: the view, the head, the chart, the legend.
+- `GraficoTelefono` componente: The phone's chart: the v76 drawing, from the same worked-out night.
+- `NEUTRA` costante: Pill colours of the night head when there is no verdict.
+- `PADL` costante: left margin of the phone's chart, room for the scale
+- `TRATTEGGIO` costante: Hatch of a narrowband shooting window under the tonight chart.
+- `tintaDi` funzione: The head's pill colours from its outcome.
 
 ## frontend/src/DashboardProgetti.tsx
 
-- `Anello` componente: Progress ring of a running project, filled by its done hours, its figure in the middle.
-- `Barra` componente: Bar of a project's hours by filter in band colours, the missing hours left empty.
-- `DashboardProgetti` componente: **Progetti in corso** (Dashboard.dc.html:85-98, phone :218-226): each running project with its ring, its filters, and tonight's exposure, transit and Moon distance as the backend wrote them. Without a forecast only "Per ore" is offered; the rows open the project in Progetti.
-- `RigaDesktop` componente: Desktop row of a running project: ring, name, filter bar and hours, tonight's exposure, transit and Moon distance; opens the project in Projects.
-- `RigaTelefono` componente: Phone row of a running project: ring, name, tonight's exposure, bar, one line of the rest.
-- `sottoTitolo` funzione: "banda stretta, 14 h 20 di 20 h, finestra fino a marzo": the pieces it knows.
+- `DashboardProgetti` componente: **Progetti in corso** on desktop (board v139, Dashboard.dc.html 85-91): each running project as the common row; with one or two the rows keep their height and the Planner is offered under them. The phone's card is `ProgettiTelefono`.
+- `RigaDesktop` componente: A running project as the common row: ring, words, filters, tonight's three cells.
+- `filtriDi` funzione: The row's filters: words, colour and share of the goal (board v139 `segs`); the API's done past the goal widens it so the bar stays within 100%.
 - `stanotteDi` funzione: Tonight's three cells as words ("4 h 06", "22:10", "74 deg"), or what is missing.
+- `tipoDi` funzione: The project's kind: "banda stretta", "mosaico, 2 pannelli", or nothing.
+- `useOrdineDeiProgetti` funzione: The order of the running projects and its choice: by hours, or best tonight with a forecast.
+
+## frontend/src/DashboardTelefono.tsx
+
+- `AnelloTelefono` componente: Progress ring of a running project, filled by its done hours, its figure in the middle.
+- `Barra` componente: Bar of a project's hours by filter in band colours, the missing hours left empty.
+- `ColonnaTelefono` componente: The phone's column of cards.
+- `DaRiprendereTelefono` componente: "Da riprendere" on the phone: the cases to confirm and the frames outside every night.
+- `MeteoTelefono` componente: "Meteo della notte" on the phone (board v76): six small cards, or why the forecast is missing.
+- `Passo` tipo: A step of Per cominciare (site, folder, project): title, text, link, scan progress bar.
+- `PassoTelefono` componente: A step of Per cominciare on the phone: the first one full, the second in outline (v55.4).
+- `PerCominciareTelefono` componente: "Per cominciare" on the phone: the numbered first steps still to do.
+- `ProgettiTelefono` componente: "Progetti in corso" on the phone: ring, name, tonight's exposure, bar, one line of the rest.
+- `ProssimeTelefono` componente: "Le prossime 3 notti" on the phone (board v76): the first night, the others on request.
+- `Riga` tipo: A Da riprendere row: cases to confirm or frames outside every night, with where to go.
+- `RigaTelefono` componente: Phone row of a running project: ring, name, tonight's exposure, bar, one line of the rest.
+- `SCHELETRO_TEL` costante: Loading skeleton of the Dashboard on phone: its cards stacked in one column.
 
 ## frontend/src/DettaglioSetup.tsx
 
@@ -6652,7 +6714,6 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `UMIDITA` costante: Colour of humidity on the sky chart and its legend.
 - `W` costante: Width of the night's sky chart in its own units, from shown_from to shown_until (night plus one daylight hour each side).
 - `area` funzione: SVG path of the filled area under a percentage curve, one piece per unbroken stretch.
-- `linea` funzione: SVG path through the hourly points, broken where a value is missing.
 - `oreSotto` funzione: The hours under the chart: every two hours, every four on the phone.
 - `y` funzione: Vertical position on the sky chart of a percentage, 0 at the bottom.
 
@@ -7820,6 +7881,7 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `A_COLORI` costante: a gradient is not a colour inside conic-gradient: the colour stripes become three slices
 - `Fetta` tipo: A slice of a filter ring as the API sends it: where it starts and ends, in percent.
 - `anello` funzione: L'anello dei filtri (Dashboard `filterRing`, Attrezzatura `anello`): i pezzi dall'API, separati da un filo di carta largo `filo` percento.
+- `spicchi` funzione: The filter ring as the common Anello's slices (board v139 `anelloF`): each filter's colours share its piece, then a paper thread `filo` percent wide.
 - `tinte` funzione: I colori del pezzo d'anello: senza filtro un grigio (nel pallino e' un filo), a colori R, G, B.
 
 ## frontend/src/api/client.ts
@@ -7968,6 +8030,13 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `Misura` tipo: The callback ref that starts watching an element's width and returns the stop.
 - `useLarghezza` funzione: La larghezza misurata di un contenitore, e il `ref` da dargli. Sotto `tolleranza` px di scarto resta la misura di prima (una barra che compare non ridisegna).
 
+## frontend/src/componenti/Anello.tsx
+
+- `Anello` componente: The ring (board v139 `Anello`): progress from `valore` (0-100), or slices in order. `piccola` is the project row's 42 px ring, `grande` the 150 px one with its text and the line under it.
+- `Dentro` componente: The ring's words: the text sized by the ring, the line under it.
+- `Spicchio` tipo: A slice of the ring: its share in percent and its colour.
+- `spicchiDellAnello` funzione: The slices one after the other as a conic gradient; what they leave is the track.
+
 ## frontend/src/componenti/Avanzamento.tsx
 
 - `Avanzamento` componente: A project's progress (v82 `Avanzamento`): the ring of hours done over the goal, and a bar per filter. Two sibling blocks (the wrapper is `display: contents`): the page lays them in its grid.
@@ -7979,7 +8048,7 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `ContenutoAvviso` tipo: A notice as a page keeps it before drawing it with `Avviso`.
 - `NonDisponibile` componente: A load that failed (Marco 11/12/2026): "X non disponibile", under it why, and Riprova.
 - `SegnoAvviso` tipo: "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes).
-- `TipoAvviso` tipo: How much a notice takes: the whole page, a block in it, or one row.
+- `TipoAvviso` tipo: How much a notice takes: the whole page, a block in it, one row, or an empty list (no sign).
 
 ## frontend/src/componenti/BarraFiltri.tsx
 
@@ -7994,14 +8063,14 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 
 ## frontend/src/componenti/CalendarioLuna.tsx
 
-- `CalendarioLuna` componente: The month's Moon (v79 `CalendarioNotti`, `tipo="luna"`): each day its step on the Moon scale and the dark hours without the Moon, a star where a night was shot, the two events. The whole month: the Moon looks ahead too.
-- `FONDO` costante: Background of a Moon calendar day by step: full, hatched, plain.
+- `CalendarioLuna` componente: The month's Moon (board v139 `CalendarioNotti`, `tipo="luna"`): each day its step on the Moon scale and the dark hours without the Moon, a star where a night was shot, the two events. The whole month: the Moon looks ahead too.
 - `GiornoLuna` tipo: A day of the Moon calendar, as the page writes it from the API.
 - `GradinoLuna` tipo: The Moon's step on a day: 0 broadband good, 1 broadband marginal, 2 narrowband only.
-- `SEGNI_EVENTO` costante: Sign of a new or full Moon day in the Moon calendar.
-- `SEGNI_GRADINO` costante: Sign of a Moon calendar day by step: broadband good, marginal, narrowband only.
-- `TESTO` costante: Text colour of a Moon calendar day by step.
-- `TRATTEGGIO` costante: Hatch of a marginal day in the Moon calendar.
+- `SEGNO` costante: The step's sign; narrowband only is the Ripresa sign, drawn, not written.
+- `STRETTA` costante: narrowband only: the Ripresa sign inside the line
+- `TINTA` costante: The day's tint by step (board `CalendarioNotti`, luna): good, at the limit, narrowband plain.
+- `fase` funzione: New and full Moon as the disc in the line (board `FASE`: 0 and 100 percent).
+- `segniDi` funzione: The signs of a day: the event's disc or the step's sign, then the dark hours without Moon.
 
 ## frontend/src/componenti/CalendarioNotti.tsx
 
@@ -8011,13 +8080,16 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `GiornoNotti` tipo: A day with nights, as the app sends it.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
 - `MISURE` costante: Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
+- `MeseDelCalendario` componente: The month on the sheet's calendar (board v139 `CalendarioNotti`), the same for nights and Moon: arrows and title, what goes above the grid, the weekdays, the day cells, the legend.
 - `NavigaMese` tipo: The month arrows and the form, the same for both calendars.
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
 - `TINTA_GIORNO` costante: An outcome's tint on the sheet's calendar; no weather is the plain paper.
+- `VoceDelCalendario` tipo: A legend entry of the sheet's calendar: its sign (a text or a drawing) on its tint, the words.
 - `VoceLegenda` tipo: A legend entry: sign on its ground, then the words.
 - `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
 - `giorniNelMese` funzione: Days in a month (0-11): calendar geometry.
+- `vuotiPrima` funzione: The blank cells before day one, Monday first.
 
 ## frontend/src/componenti/CampoIntero.tsx
 
@@ -8031,17 +8103,35 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 ## frontend/src/componenti/CardMeteo.tsx
 
 - `AVVISI` costante: Each missing state of a weather card: its sign, whether it shows a text, whether an action.
+- `BarraMeteo` tipo: A phone bar: its key, height, fill and dimming.
 - `CardMeteo` componente: A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
 - `CellaMeteo` tipo: An hour's bar: its height in percent and its outcome; `null` outside the dark or unknown. The Weather's cards also dim it (`op`), point it (`on`) and fix the card to it (`click`).
+- `ESITO_DEL_VALORE` costante: CardMeteo v139 `esK`: the number takes the outcome's ink, else the quiet one
+- `ORA` costante: CardMeteo v139 `KC`: an hour's bar by its outcome, spent outside the dark, hatched unknown
 - `ParoleDellAvviso` tipo: The words of a missing state the page writes itself (the Weather's jet estimate).
+- `PillolaMeteo` tipo: The card's pill: its outcome and words.
+- `PropsDellaCarta` tipo: The card's props, shared with the Weather page's own card until that page moves.
 - `StatoMeteo` tipo: Where the measure is not there, and why (v79 `CardMeteo`, `stato`).
 - `chiaveDi` funzione: Text key stem of a missing state: its words joined by hyphens.
 - `ferma` funzione: Stops a click inside the card from following the link and from reaching the card.
+- `pillolaDellaCarta` funzione: The card's pill: the notice's words, or the night's outcome.
 - `tintaDellaBarretta` funzione: A bar's fill: hatched when the hour is unknown, off without a verdict, else the verdict's ink.
+- `vesteDellaCarta` funzione: What both cards derive from the state: the notice, the pill, the hour bars, the ring.
+
+## frontend/src/componenti/CardMeteoDelMeteo.tsx
+
+- `CardMeteoDelMeteo` componente: The Weather page's own card, board v82, until the Weather page moves to board v139 (the next page of 44.3.2.5): then it goes, and the page takes `CardMeteo`. A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
+- `Desktop` componente: The desktop card of the Weather page (v82).
+- `Mancante` componente: The dashed box of a forecast that did not come (v82).
+
+## frontend/src/componenti/CardMeteoTelefono.tsx
+
+- `CardMeteoTelefono` componente: The weather card on the phone (board v76) until step 48 redraws it: the plain card and the compact tile that opens its detail below. The desktop is `CardMeteo`, on board v139.
 
 ## frontend/src/componenti/Carta.tsx
 
-- `Carta` componente: The bento card (v58 `Carta`): ground, corners, grid columns, and an entrance that starts when the card reaches the screen, once. Without `ritardo` there is no entrance.
+- `Carta` componente: The bento card (board v139 `Carta`): ground, corners, grid columns, and an entrance that starts when the card reaches the screen, once. Without `ritardo` there is no entrance. It carries no sheet of its own: its classes are in both, so it dresses pages old and new alike.
+- `passi` funzione: A spacing as the sheet's steps (`s-6 s-7`, `0`): `[step]`, else `["var", value]` for the card's variable; nothing is the sheet's base (board v139 `Carta`, `passi`).
 
 ## frontend/src/componenti/Filtri.tsx
 
@@ -8057,6 +8147,20 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `trattieni` funzione: Tab turns among the window's controls and never slips behind the veil.
 - `useApertura` funzione: A window's panel: the focus goes in on opening and back on closing; Esc closes it.
 
+## frontend/src/componenti/Grafico.tsx
+
+- `AreaDelGrafico` componente: The area under the main curve: its colour fading to the ground.
+- `Banda` tipo: A stretch of the night's background: from, to, and its darkness 0-4 (day to dark).
+- `CursoreDelGrafico` componente: Over the drawing: the line of the chosen moment, at `x` percent.
+- `FondoDelGrafico` componente: The background: the dark's bands, the twilight lines at `crepuscoli`, the grid unless left out.
+- `GRIGLIA` costante: the grid's three heights on a 200-high box (board `GRIGLIA`)
+- `LineaDelGrafico` componente: A curve: the main one 1.75 thick, the others 1.25; `alone` a wide faint trace below it, `tratteggio` the dashed comparison.
+- `Moto` tipo: How a curve comes in: drawn along, faded in, or still.
+- `PuntoDelGrafico` componente: The point on a curve's value, at `x` and `y` percent; the main curve's is on top.
+- `SvgDelGrafico` componente: The drawing's box: 1000 wide, 200 high on the big chart, stretched to its place.
+- `moto` funzione: The entrance's attributes: the sheet animates `data-moto` after `--grafico-ritardo`.
+- `passoSottoIlDito` funzione: The step nearest the pointer or the finger over the chart: `posto(i)` is step i's place, 0 at the left edge and 1 at the right.
+
 ## frontend/src/componenti/Icona.tsx
 
 - `Icona` componente: A line icon of the delivery's sprite (`componenti/icone.js`, mounted by main.tsx), by name.
@@ -8068,6 +8172,13 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 ## frontend/src/componenti/Luna.tsx
 
 - `Luna` componente: The Moon (v139 `Luna`): phase disc, and beside it title and line when given. The lit side comes from the app (`lit_side`), so the southern hemisphere draws right too.
+- `LunaInRiga` componente: The phase as a sign inside a line (board `FASE`), sized by the sheet, silent: the line says it.
+
+## frontend/src/componenti/Mesi.tsx
+
+- `LegendaDeiMesi` tipo: The legend under the bars: this year and last year, and the comparison in words.
+- `MeseDelGrafico` tipo: A month's bar: its names, heights, state and the tag over the current one.
+- `Mesi` componente: The months' chart (board v139 `Mesi`): a bar per month, the current one lit, the future ones hatched, last year's as a dashed outline; heights arrive written by the caller.
 
 ## frontend/src/componenti/Modulo.tsx
 
@@ -8130,12 +8241,18 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `Ruolo` tipo: The row's role: a menu entry, an option of a listbox (Cerca), or a plain link.
 - `attributi` funzione: The row's classes and state attributes, shared by the link and the gesture. An option says it is chosen with `aria-selected`, every other row with `aria-current` (board v119).
 
+## frontend/src/componenti/RigaProgetto.tsx
+
+- `PezzoDelProgetto` tipo: A filter's piece of the bar: its words, its colour and its share of the goal.
+- `RigaProgetto` componente: The project row (board v139 `RigaProgetto`, Dashboard and Progetti): ring, name, kind, done hours, window, the filters' bar and legend, then tonight's exposure, transit and Moon distance. Every word arrives written by the caller.
+
 ## frontend/src/componenti/Ripresa.tsx
 
-- `Ripresa` componente: The night's shooting with the Moon (board v139 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. Sign and words take the colour of their place: shape and word say the kind.
+- `Ripresa` componente: The night's shooting with the Moon (board v139 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number; `in-riga` the sign alone inside a line (the Moon calendar). Sign and words take the colour of their place: shape and word say the kind.
 - `Segni` componente: The sign's two drawings, as the board's `Ripresa.dc.html` draws them.
 - `TIPO_RIPRESA` costante: The kind the backend writes (`vocab.filters.shooting`) as the sign's type.
 - `TipoRipresa` tipo: What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband.
+- `Tratto` componente: The broadband pill, full, or the narrowband one, outlined with its middle (board `Ripresa`).
 
 ## frontend/src/componenti/SceltaTema.tsx
 
@@ -8172,6 +8289,8 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `ACCENTI` costante: The five accent colours of the theme.
 - `Accento` tipo: The five accents of the v58 sheet (`data-accento`); the sheet's default is amber.
 - `Contesto` costante: The theme in force where a component sits, as the nearest Tema set it; null outside any Tema.
+- `Foglio` costante: the sheet that dresses this place: the old copy's `argine` reverts the new sheet's rules
+- `FoglioVecchio` componente: Says the old sheet dresses `children`, for a region whose class the page writes itself.
 - `Formato` tipo: Desktop or phone: the delivery's components take it as a parameter, never guess it.
 - `Modo` tipo: The two modes of the v58 sheet (`data-modo`).
 - `ModoScelto` tipo: What the user picks: a mode, or Automatico, which wears the one the API says is in force.
@@ -8183,6 +8302,7 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `Veste` tipo: The theme actually worn: a resolved mode (never Automatico) and an accent.
 - `VesteSalvata` componente: The saved mode and accent, for an outermost `Tema` below that does not name its own.
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
+- `useFoglio` funzione: The sheet of the nearest region (piano 44.3.2.5); the new one outside any.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
 - `vesteDa` funzione: The saved values as the `Veste` worn. Automatico wears `ora`, the mode in force from the API (`theme_now`), and scuro while it is not known (board v82).
 
@@ -8190,6 +8310,7 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 
 - `TRATTEGGIO` costante: The hatch of a bar that is off (board `hatch(t.sparkOff)`).
 - `VIA` costante: Starts the grow-in the sheet keeps paused, once the card is on screen.
+- `lineaSpezzata` funzione: An SVG path through the points, broken where a value is missing or `buco` says so.
 - `pc` funzione: Dove sta x sul disegno, in % della larghezza.
 - `puntoDellaLinea` funzione: One step of an SVG line: on from the last point, or a new start where the line breaks.
 - `tratteggio` funzione: The board's hatch (`hatch()`) in one tint: what is missing or still to come.
@@ -8669,7 +8790,6 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `.al-tessera[role="status"] .al-colonna` regola: Avviso v139 has short texts only: a path or a name without spaces wraps in its column instead of pushing the action out of the tile (to Design for the sheet).
 - `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
 - `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
-- `.app-luna-ore` regola: Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38» not; one line everywhere, 9 px with no tracking is 37 px at most.
 - `.app-ora-x` regola: An hour under the Planner's night curve sits at its share of the width, given as --ora-x (the v139 sheet does it with --plan-left, not yet delivered here).
 - `.app-orizzonte` regola: The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles.
 - `.app-orizzonte__sagoma` regola: The horizon's shape over the sky, dark mode.
@@ -8697,7 +8817,6 @@ Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 17
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
 - `[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide; WCAG 2.5.5 target 44 x 44.
 - `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
-- `[data-formato="telefono"] .app-luna-ore` regola: On the phone the Moon hours shrink to 9 px with no tracking.
 - `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).

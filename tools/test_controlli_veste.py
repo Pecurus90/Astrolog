@@ -399,6 +399,16 @@ def test_other_roles_are_not_alerts(tmp_path):
     assert controlli_veste.avvisi_a_mano(str(tmp_path)) == []
 
 
+def test_a_prop_ending_in_role_is_not_a_role(tmp_path):
+    """`parole={{...}}` finisce in `role=` ma non e' un ruolo: il nome intero, non la sua coda."""
+    fatto = tmp_path / "frontend" / "src"
+    fatto.mkdir(parents=True)
+    (fatto / "Pagina.tsx").write_text(
+        'export const x = <Riga parole={{ a: t("x") }} data-role={y} />\n', encoding="utf-8"
+    )
+    assert controlli_veste.avvisi_a_mano(str(tmp_path)) == []
+
+
 def test_the_sheets_are_the_ones_delivered():
     """L'impronta: il foglio e' quello della consegna, non una sua modifica."""
     assert controlli_veste.fogli_cambiati(ROOT) == []

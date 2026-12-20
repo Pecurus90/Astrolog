@@ -18,13 +18,15 @@ export function Luna({
   percento: number
   /** The lit limb, as the app sends it. */
   lato: "destra" | "sinistra"
-  /** Side of the disc in px: 20, 22, 30, 34, 60, 76 in the delivery. */
-  misura?: number
+  /** Side of the disc in px (20, 22, 30, 34, 60, 76 in the delivery), or `riga`: the sign inside
+   *  a line, sized by the sheet. */
+  misura?: number | "riga"
   /** The disc fills its box (Dashboard). */
   piena?: boolean
   titolo?: string
   testo?: string
 }) {
+  if (misura === "riga") return <LunaInRiga percento={percento} lato={lato} />
   const m = piena ? 10.2 : 12
   const illuminata = tracciatoDellaLuna(percento, lato === "destra")
   const detto = t("ui.moon.lit", { pct: numero(percento) })
@@ -55,6 +57,19 @@ export function Luna({
       ) : (
         disco
       )}
+    </Tema>
+  )
+}
+
+/** The phase as a sign inside a line (board `FASE`), sized by the sheet, silent: the line says it. */
+function LunaInRiga({ percento, lato }: { percento: number; lato: "destra" | "sinistra" }) {
+  const illuminata = tracciatoDellaLuna(percento, lato === "destra")
+  return (
+    <Tema foglio="nuovo">
+      <svg className="al-luna al-luna--in-riga" viewBox="-11 -11 22 22" aria-hidden="true">
+        <circle className="al-luna__disco" r="10" />
+        {illuminata && <path className="al-luna__luce" d={illuminata} />}
+      </svg>
     </Tema>
   )
 }

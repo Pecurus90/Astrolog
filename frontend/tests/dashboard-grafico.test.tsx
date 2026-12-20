@@ -36,11 +36,21 @@ const conOre = (o: unknown[] = ORE) => ({ previsione: { nights: [{ ...NOTTE, hou
 const cursore = () => screen.findByRole("slider")
 const riquadro = () => screen.queryByRole("tooltip")
 const tracciati = () => [...document.querySelectorAll("svg[viewBox='0 0 1000 200'] path")]
-const linee = () => tracciati().filter((p) => p.getAttribute("fill") === "none")
+const curve = () => tracciati().filter((p) => p.getAttribute("fill") === "none")
+// the curves themselves, without the wide faint trace under each (board `grafico.js` alone)
+const linee = () => curve().filter((p) => !p.hasAttribute("stroke-opacity"))
+const aloni = () => curve().filter((p) => p.hasAttribute("stroke-opacity"))
 const stile = (el: Element | null | undefined) =>
   (el as HTMLElement | null)?.getAttribute("style") ?? ""
 // una percentuale di posto, a due decimali
 const posto = (v: string | undefined) => Number.parseFloat(v ?? "").toFixed(2)
+// a custom property of the element's style
+const prop = (el: Element | null | undefined, k: string) =>
+  (el as HTMLElement | null)?.style.getPropertyValue(k) ?? ""
+const tutti = (sel: string) => [...document.querySelectorAll(sel)]
+// the big card's pieces only: the next nights' small charts share the chart's classes
+const grande = (sel: string) => [...document.querySelectorAll(`[data-tono="protagonista"] ${sel}`)]
+const testi = (sel: string) => tutti(sel).map((e) => e.textContent)
 
 describe("la Luna in parole", () => {
   it("dopo la data della notte e' domani, nello stesso giorno no", () => {
@@ -77,9 +87,7 @@ describe("il grafico della Notte", () => {
   it("i confini delle fasce: l'ora al suo posto, a righe alterne, il buio in grassetto", async () => {
     await montaDashboard()
     await cursore()
-    const testa = [...document.querySelectorAll("span")].filter(
-      (s) => /^\d\d:\d\d$/.test(s.textContent ?? "") && stile(s).includes("translateX(-50%)"),
-    )
+    const testa = tutti(".al-grafico-ore__luce")
     expect(testa.map((s) => s.textContent)).toEqual([
       "19:11",
       "19:41",
@@ -90,7 +98,7 @@ describe("il grafico della Notte", () => {
       "06:55",
       "07:25",
     ])
-    expect(testa.map((s) => posto((s as HTMLElement).style.left))).toEqual([
+    expect(testa.map((s) => posto(prop(s, "--ora-x")))).toEqual([
       "5.26",
       "9.10",
       "13.46",
@@ -100,57 +108,54 @@ describe("il grafico della Notte", () => {
       "95.51",
       "99.36",
     ])
-    expect(testa.map((s) => (s as HTMLElement).style.top)).toEqual([
-      "0px",
-      "17px",
-      "0px",
-      "17px",
-      "0px",
-      "17px",
-      "0px",
-      "17px",
+    expect(testa.map((s) => (s as HTMLElement).dataset.riga)).toEqual([
+      "una",
+      "due",
+      "una",
+      "due",
+      "una",
+      "due",
+      "una",
+      "due",
     ])
-    expect(testa.map((s) => (s as HTMLElement).style.fontWeight)).toEqual([
-      "400",
-      "400",
-      "400",
-      "600",
-      "600",
-      "400",
-      "400",
-      "400",
+    expect(testa.map((s) => (s as HTMLElement).dataset.forte)).toEqual([
+      "no",
+      "no",
+      "no",
+      "si",
+      "si",
+      "no",
+      "no",
+      "no",
     ])
   })
 
   it("le fasce del cielo coprono il grafico, ognuna col suo grado di buio", async () => {
     await montaDashboard()
     await cursore()
-    const rett = [...document.querySelectorAll("svg[viewBox='0 0 1000 200'] rect")]
-    expect(rett.map((r) => (r as SVGElement).style.fillOpacity)).toEqual([
-      "var(--banda-0)",
-      "var(--banda-1)",
-      "var(--banda-2)",
-      "var(--banda-3)",
-      "var(--banda-4)",
-      "var(--banda-3)",
-      "var(--banda-2)",
-      "var(--banda-1)",
-      "var(--banda-0)",
+    const rett = grande(".al-grafico-notte__banda")
+    expect(rett.map((r) => r.getAttribute("data-livello"))).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "3",
+      "2",
+      "1",
+      "0",
     ])
     expect(Number(rett[4]?.getAttribute("x"))).toBeCloseTo(176.92, 1)
     expect(Number(rett[4]?.getAttribute("width"))).toBeCloseTo(692.31, 1)
     expect(Number(rett[8]?.getAttribute("width"))).toBeCloseTo(6.41, 1)
-    const righe = [...document.querySelectorAll("svg[viewBox='0 0 1000 200'] line")]
     expect(
-      righe
-        .filter((l) => l.getAttribute("stroke-dasharray") === "1 3")
-        .map((l) => Number(l.getAttribute("x1")).toFixed(1)),
+      grande(".al-grafico-notte__crepuscolo").map((l) => Number(l.getAttribute("x1")).toFixed(1)),
     ).toEqual(["52.6", "91.0", "134.6", "176.9", "869.2", "911.5", "955.1", "993.6"])
-    expect(
-      righe
-        .filter((l) => l.getAttribute("stroke-dasharray") === "2 4")
-        .map((l) => l.getAttribute("y1")),
-    ).toEqual(["10", "102.5", "195"])
+    expect(grande(".al-grafico-notte__griglia").map((l) => l.getAttribute("y1"))).toEqual([
+      "10",
+      "102.5",
+      "195",
+    ])
   })
 
   it("la Trasparenza sta a mezz'ora, la Luna sotto l'orizzonte spezza la sua curva", async () => {
@@ -170,7 +175,8 @@ describe("il grafico della Notte", () => {
       },
     })
     await cursore()
-    const [alone, aloneLuna, tr, lu] = linee()
+    const [tr, lu] = linee()
+    const [alone, aloneLuna] = aloni()
     expect(tr?.getAttribute("d")).toBe("M307.7 64.8 L461.5 102.5 ")
     expect(lu?.getAttribute("d")).toBe("M115.4 176.5 M423.1 158.0 L576.9 121.0 ")
     expect(alone?.getAttribute("d")).toBe(tr?.getAttribute("d"))
@@ -187,9 +193,10 @@ describe("il grafico della Notte", () => {
       "var(--prot-barra)",
       "var(--luna-linea)",
     ])
-    expect(tr?.getAttribute("stroke-dasharray")).toBeNull()
+    // the main curve draws itself along, the Moon's dashed one fades in (board `grafico.js`)
+    expect(tr?.getAttribute("data-moto")).toBe("disegna")
     expect(lu?.getAttribute("stroke-dasharray")).toBe("4 4")
-    const area = tracciati().find((p) => p.getAttribute("fill") === "url(#dash-area)")
+    const area = tracciati().find((p) => p.getAttribute("fill") === "url(#dash-notte)")
     expect(area?.getAttribute("d")).toMatch(
       /^M307\.69\d* 195 L307\.7 64\.8 L461\.5 102\.5 L461\.53\d* 195 Z$/,
     )
@@ -198,9 +205,9 @@ describe("il grafico della Notte", () => {
   it("senza le ore della previsione niente area, e la legenda dice che serve", async () => {
     await montaDashboard(conOre([]))
     await cursore()
-    expect(tracciati().find((p) => p.getAttribute("fill") === "url(#dash-area)")).toBeUndefined()
-    expect(linee()).toHaveLength(2)
-    expect(document.querySelector(".al-dash__riga-8")?.textContent).toContain(
+    expect(tracciati().find((p) => p.getAttribute("fill") === "url(#dash-notte)")).toBeUndefined()
+    expect(curve()).toHaveLength(2)
+    expect(document.querySelector(".al-legenda")?.textContent).toContain(
       "Trasparenza della notteserve la previsione",
     )
   })
@@ -219,28 +226,25 @@ describe("il grafico della Notte", () => {
     )
     const r = riquadro()
     expect(r?.textContent).toBe("alle 22:00Trasparenza70Lunasotto l'orizzonte \u00b7 banda larga")
-    expect(posto((r as HTMLElement).style.left)).toBe("26.92")
-    expect(stile(r)).toContain("translateX(14px)")
-    expect(stile(r)).toContain("top: 4px")
-    const tratto = [...c.querySelectorAll("span")].find((s) => stile(s).includes("dashed"))
-    expect(posto((tratto as HTMLElement).style.left)).toBe("26.92")
+    expect(posto(prop(r, "--nuvoletta-x"))).toBe("26.92")
+    expect(r?.getAttribute("data-lato")).toBe("destra")
+    expect(posto(prop(c.querySelector(".al-grafico-notte__cursore"), "--grafico-x"))).toBe("26.92")
   })
 
   it("sul cursore un punto luminoso per ogni curva sopra l'orizzonte, alla sua altezza", async () => {
     await montaDashboard(conOre())
     const c = await cursore()
     // il punto chiaro col bagliore del colore della curva (tavola, Dashboard.dc.html 456)
-    const punti = () =>
-      [...c.querySelectorAll("span")].filter((s) => stile(s).includes("var(--punto-chiaro)"))
-    const contenitore = (p: Element) => p.parentElement as HTMLElement
+    const punti = () => [...c.querySelectorAll(".al-grafico-notte__punto")]
     // alle 22:00 la Luna e' sotto e la linea della Trasparenza parte alle 22:30: nessun punto
     expect(punti()).toHaveLength(0)
     fireEvent.keyDown(c, { key: "ArrowRight" })
     // a mezzanotte la Trasparenza sulla sua linea, 70,4 verso 50 a tre quarti (55,1), e la
     // Luna, 15 gradi su 90
-    expect(punti().map((p) => posto(contenitore(p).style.top))).toEqual(["46.53", "82.08"])
-    expect(posto(contenitore(punti()[0]!).style.left)).toBe("42.31")
-    expect(stile(punti()[0])).toContain("0 0 10px var(--prot-barra)")
+    expect(punti().map((p) => posto(prop(p, "--grafico-y")))).toEqual(["46.53", "82.08"])
+    expect(posto(prop(punti()[0], "--grafico-x"))).toBe("42.31")
+    expect(prop(punti()[0], "--grafico-colore")).toBe("var(--prot-barra)")
+    expect(punti()[0]?.className).toContain("al-grafico-notte__punto--primo")
   })
 
   it("le frecce, Maiuscolo, Inizio e Fine spostano il cursore senza uscire dalla notte", async () => {
@@ -258,7 +262,7 @@ describe("il grafico della Notte", () => {
     expect(c.getAttribute("aria-valuetext")).toBe(
       "alle 07:30: Trasparenza non disponibile, Luna 48\u00b0 \u00b7 illuminata al 62%",
     )
-    expect(stile(riquadro())).toContain("translateX(calc(-100% - 14px))")
+    expect(riquadro()?.getAttribute("data-lato")).toBe("sinistra")
     premi("ArrowRight")
     expect(ora()).toBe("7")
     premi("Home")
@@ -299,14 +303,12 @@ describe("il grafico della Notte", () => {
     expect(c.getAttribute("aria-valuenow")).toBe("0")
   })
 
-  it("il fuoco si vede", async () => {
+  it("il cursore si raggiunge col tasto Tab, e il suo fuoco e' quello del foglio", async () => {
     await montaDashboard()
     const c = await cursore()
-    expect(c.style.outlineStyle).toBe("none")
-    fireEvent.focus(c)
-    expect(c.style.outline).toBe("2px solid var(--prot-testo)")
-    fireEvent.blur(c)
-    expect(c.style.outlineStyle).toBe("none")
+    expect(c.getAttribute("tabindex")).toBe("0")
+    expect(c.className).toBe("al-grafico-ore__area al-grafico-ore__area--pieno")
+    expect(c.style.outline).toBe("")
   })
 
   it("la striscia della ripresa: ogni tratto al suo posto, il nome corto se non ci sta", async () => {
@@ -319,34 +321,30 @@ describe("il grafico della Notte", () => {
       },
     })
     await cursore()
-    const tratti = [...document.querySelectorAll("div[aria-hidden='true'] > span")].filter((s) =>
-      stile(s).includes("border-radius: 6px"),
-    )
+    const tratti = tutti(".al-dash__ripresa-tratto")
     expect(tratti.map((s) => s.textContent)).toEqual(["larga", "consigliata banda stretta"])
-    expect((tratti[0] as HTMLElement).style.left).toBe("calc(17.6923% + 0px)")
-    expect((tratti[0] as HTMLElement).style.width).toBe("calc(5.38462% + 0px)")
-    expect((tratti[1] as HTMLElement).style.left).toBe("calc(23.0769% + 2px)")
-    expect((tratti[0] as HTMLElement).style.background).toBe("var(--prot-traccia)")
-    expect((tratti[1] as HTMLElement).style.background).toContain("repeating-linear-gradient")
-    expect(stile(tratti[1]?.firstElementChild)).toContain("background: var(--prot-fondo)")
-    expect((tratti[0]?.firstElementChild as HTMLElement).style.backgroundColor).toBe("transparent")
+    expect(posto(prop(tratti[0], "--tratto-x"))).toBe("17.69")
+    expect(posto(prop(tratti[0], "--tratto-l"))).toBe("5.38")
+    expect(posto(prop(tratti[1], "--tratto-x"))).toBe("23.08")
+    // the second stretch steps off the first, as the board's `stacco`
+    expect(prop(tratti[0], "--tratto-stacco")).toBe("0px")
+    expect(prop(tratti[1], "--tratto-stacco")).toBe("var(--s-1)")
+    expect(tratti.map((s) => s.getAttribute("data-tipo"))).toEqual(["larga", "stretta"])
+    expect(tratti[0]?.firstElementChild?.className).toBe("al-dash__ripresa-nome")
   })
 
   it("senza tratti di ripresa la striscia non c'e'", async () => {
     await montaDashboard({ stanotte: { shooting: [] } })
     await cursore()
-    expect(
-      [...document.querySelectorAll("span")].filter((s) => stile(s).includes("border-radius: 6px")),
-    ).toHaveLength(0)
+    expect(document.querySelector(".al-dash__ripresa")).toBeNull()
   })
 
   it("sotto il grafico le ore pari intere, e la chiave delle fasce col tramonto e l'alba", async () => {
     await montaDashboard()
     await cursore()
-    const asse = document.querySelector(".al-dash__riga-5 span")
-    const tacchi = [...(asse?.children ?? [])] as HTMLElement[]
+    const tacchi = grande(".al-dash__scala-voce")
     expect(tacchi.map((h) => h.textContent)).toEqual(["20", "22", "00", "02", "04", "06"])
-    expect(tacchi.map((h) => posto(h.style.left))).toEqual([
+    expect(tacchi.map((h) => posto(prop(h, "--scala-x")))).toEqual([
       "11.54",
       "26.92",
       "42.31",
@@ -354,7 +352,7 @@ describe("il grafico della Notte", () => {
       "73.08",
       "88.46",
     ])
-    const chiave = [...document.querySelectorAll(".al-dash__riga-7")]
+    const chiave = tutti(".al-comune__riga-37 > span")
     expect(chiave.map((k) => k.textContent)).toEqual([
       "giorno \u00b7 tramonto 19:11",
       "crepuscolo civile",
@@ -363,16 +361,10 @@ describe("il grafico della Notte", () => {
       "buio 20:48\u201305:48",
       "alba 07:25",
     ])
-    expect(chiave.map((k) => stile(k.firstElementChild).match(/--banda-(\d)/)?.[1])).toEqual([
-      "0",
-      "1",
-      "2",
-      "3",
-      "4",
-      "0",
-    ])
-    const legenda = [...document.querySelectorAll(".al-dash__riga-9")].map((l) => l.textContent)
-    expect(legenda).toEqual([
+    expect(
+      chiave.map((k) => prop(k.firstElementChild, "--sfondo").match(/--banda-(\d)/)?.[1]),
+    ).toEqual(["0", "1", "2", "3", "4", "0"])
+    expect(testi(".al-legenda__voce")).toEqual([
       "Trasparenza della notte",
       "Lunasorge 23:40 \u00b7 tramonta domani 15:17",
       "Buio20:48\u201305:48 \u00b7 senza Luna 20:48\u201323:40",
@@ -394,10 +386,8 @@ describe("il grafico della Notte", () => {
       },
     })
     await cursore()
-    expect([...document.querySelectorAll(".al-dash__riga-7")].map((k) => k.textContent)).toContain(
-      "buio tutta la notte",
-    )
-    expect(document.querySelectorAll(".al-dash__riga-9")[2]?.textContent).toBe("Buiotutta la notte")
+    expect(testi(".al-comune__riga-37 > span")).toContain("buio tutta la notte")
+    expect(testi(".al-legenda__voce")[2]).toBe("Buiotutta la notte")
   })
 
   it("senza il buio nel grafico la chiave dice giorno e buio senza ore", async () => {
@@ -409,14 +399,14 @@ describe("il grafico della Notte", () => {
       },
     })
     await cursore()
-    expect([...document.querySelectorAll(".al-dash__riga-7")].map((k) => k.textContent)).toEqual([
+    expect(testi(".al-comune__riga-37 > span")).toEqual([
       "giorno",
       "crepuscolo civile",
       "nautico",
       "astronomico",
       "buio",
     ])
-    expect(document.querySelectorAll(".al-dash__riga-9")[2]?.textContent).toBe("Buio")
+    expect(testi(".al-legenda__voce")[2]).toBe("Buio")
   })
 })
 
@@ -425,9 +415,7 @@ describe("la vista del Sistema solare", () => {
     await montaDashboard()
     fireEvent.click(await screen.findByRole("tab", { name: "Sistema solare" }))
     await screen.findByText("Più alto stanotte, nel Sistema solare")
-    const d = linee()
-      .slice(5)
-      .map((p) => p.getAttribute("d"))
+    const d = linee().map((p) => p.getAttribute("d"))
     expect(d).toEqual([
       "M115.4 153.9 L346.2 110.7 L653.8 174.4 ",
       "M653.8 133.3 ",
@@ -435,23 +423,17 @@ describe("la vista del Sistema solare", () => {
       "M38.5 184.7 ",
       "M423.1 164.2 L576.9 123.1 L730.8 92.2 L884.6 88.1 L1000.0 96.3 ",
     ])
-    expect(
-      linee()
-        .slice(5)
-        .map((p) => p.getAttribute("stroke")),
-    ).toEqual([
+    expect(linee().map((p) => p.getAttribute("stroke"))).toEqual([
       "var(--pianeta-0)",
       "var(--pianeta-1)",
       "var(--pianeta-2)",
       "var(--pianeta-3)",
       "var(--luna-linea)",
     ])
-    const scala = [...document.querySelectorAll("span")]
-      .filter((s) => stile(s).includes("translateY(-50%)"))
-      .map((s) => s.textContent)
-    expect(scala).toEqual(["90\u00b0", "45\u00b0", "0\u00b0"])
-    expect(document.querySelector(".al-dash__riga-6")).toBeNull()
-    expect([...document.querySelectorAll(".al-dash__riga-9")].map((l) => l.textContent)).toEqual([
+    expect(testi(".al-grafico-ore__asse")).toEqual(["90\u00b0", "45\u00b0", "0\u00b0"])
+    // the Solar System has no shooting band and no sky key's darkness words
+    expect(document.querySelector(".al-dash__ripresa")).toBeNull()
+    expect(testi(".al-legenda__voce")).toEqual([
       "Saturnotramonta 04:10",
       "Giovesorge 23:05",
       "Martesorge 01:10",
@@ -487,9 +469,11 @@ describe("la vista del Sistema solare", () => {
     expect(document.querySelector(".al-dash__blocco-2")?.textContent).toBe(
       "Giove al massimo a 34\u00b0",
     )
-    expect(
-      [...document.querySelectorAll(".al-dash__riga-9")].map((l) => l.textContent).slice(0, 3),
-    ).toEqual(["Saturnotramonta 04:10", "Giovemassimo 34\u00b0", "Marte"])
+    expect(testi(".al-legenda__voce").slice(0, 3)).toEqual([
+      "Saturnotramonta 04:10",
+      "Giovemassimo 34\u00b0",
+      "Marte",
+    ])
   })
 
   it("il cursore legge ogni pianeta alla sua ora, non al passo della Luna (Issue #58)", async () => {
@@ -519,8 +503,8 @@ describe("la testa della carta senza previsione", () => {
     await montaDashboard({ stanotte: { weather: null } })
     expect(await screen.findByText("Buio stanotte, calcolato")).toBeDefined()
     expect(screen.getByText("9 h")).toBeDefined()
-    const p = screen.getByText("? senza meteo")
-    expect(p.getAttribute("style")).toContain("background: var(--carta-2)")
+    const p = screen.getByText("? senza meteo").closest(".al-pillola")
+    expect(p?.className).toContain("al-pillola--neutra")
     expect(document.querySelector(".al-dash__blocco-2")?.textContent).toBe(
       "buio 20:48\u201305:48 \u00b7 senza Luna 20:48\u201323:40 \u00b7 nuvole e seeing non disponibili",
     )
@@ -529,8 +513,8 @@ describe("la testa della carta senza previsione", () => {
   it("una notte da non aprire porta il colore del no", async () => {
     await montaDashboard({ stanotte: { weather: { ...STANOTTE_PIENA.weather, verdict: "nogo" } } })
     await cursore()
-    expect(document.querySelector(".al-dash__pillola-2")?.getAttribute("style")).toContain(
-      "var(--non-adatto-fondo)",
+    expect(document.querySelector(".al-dash__riga-3 .al-pillola")?.className).toContain(
+      "al-pillola--non-adatta",
     )
   })
 
@@ -539,8 +523,8 @@ describe("la testa della carta senza previsione", () => {
       stanotte: { weather: { ...STANOTTE_PIENA.weather, verdict: "marginal" } },
     })
     await cursore()
-    expect(document.querySelector(".al-dash__pillola-2")?.getAttribute("style")).toContain(
-      "var(--incerto-fondo)",
+    expect(document.querySelector(".al-dash__riga-3 .al-pillola")?.className).toContain(
+      "al-pillola--incerta",
     )
   })
 })

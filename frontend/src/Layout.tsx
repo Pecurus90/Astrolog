@@ -23,7 +23,7 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
-import { Tema, useTema } from "./componenti/Tema"
+import { FoglioVecchio, Tema, useTema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
@@ -164,8 +164,10 @@ export function Layout({ children }: { children: ReactNode }) {
                 tabIndex={-1}
               >
                 <h1 className="as-solo-lettori">{titoloDi(dove.pathname, tel)}</h1>
-                <AvvisiDellaScansione />
-                {children}
+                <FoglioVecchio>
+                  <AvvisiDellaScansione />
+                  {children}
+                </FoglioVecchio>
               </main>
               {tel && <CodaTelefono comandi={comandi} />}
             </div>

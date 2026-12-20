@@ -59,6 +59,19 @@ export function VesteSalvata({ veste, children }: { veste: Veste; children: Reac
   return <Salvata.Provider value={veste}>{children}</Salvata.Provider>
 }
 
+// the sheet that dresses this place: the old copy's `argine` reverts the new sheet's rules
+const Foglio = createContext<"vecchio" | "nuovo">("nuovo")
+
+/** The sheet of the nearest region (piano 44.3.2.5); the new one outside any. */
+export function useFoglio(): "vecchio" | "nuovo" {
+  return useContext(Foglio)
+}
+
+/** Says the old sheet dresses `children`, for a region whose class the page writes itself. */
+export function FoglioVecchio({ children }: { children: ReactNode }) {
+  return <Foglio.Provider value="vecchio">{children}</Foglio.Provider>
+}
+
 /** Mode and accent of the nearest `Tema`; dark and amber without one. */
 export function useTema(): Veste {
   return useContext(Contesto) ?? PARTENZA
@@ -91,7 +104,13 @@ export function Tema({
   return (
     <Contesto.Provider value={veste}>
       <div className="al-riquadro__riga" data-modo={veste.modo} data-accento={veste.accento}>
-        {foglio ? <div className={`foglio-${foglio} al-riquadro__riga`}>{children}</div> : children}
+        {foglio ? (
+          <Foglio.Provider value={foglio}>
+            <div className={`foglio-${foglio} al-riquadro__riga`}>{children}</div>
+          </Foglio.Provider>
+        ) : (
+          children
+        )}
       </div>
     </Contesto.Provider>
   )

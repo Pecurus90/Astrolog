@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router"
 
 import { t } from "../i18n"
 import { Carta } from "./Carta"
@@ -6,8 +7,8 @@ import { type Formato, Tema } from "./Tema"
 
 /** "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes). */
 export type SegnoAvviso = "!" | "?" | "\u2713"
-/** How much a notice takes: the whole page, a block in it, or one row. */
-export type TipoAvviso = "pagina" | "blocco" | "riga"
+/** How much a notice takes: the whole page, a block in it, one row, or an empty list (no sign). */
+export type TipoAvviso = "pagina" | "blocco" | "riga" | "vuoto"
 
 /** A notice as a page keeps it before drawing it with `Avviso`. */
 export interface ContenutoAvviso {
@@ -30,6 +31,7 @@ export function Avviso({
   testo,
   azione,
   onAzione,
+  a,
   colonne,
 }: {
   tipo?: TipoAvviso
@@ -39,6 +41,8 @@ export function Avviso({
   testo?: string
   azione?: string
   onAzione?: () => void
+  /** Where the action leads, as a link (the empty state's `href`). */
+  a?: string
   /** Grid columns of the page notice on desktop: a number is a span, a string goes as it is. */
   colonne?: number | string
 }) {
@@ -68,7 +72,26 @@ export function Avviso({
     ) : null
 
   let corpo: ReactNode
-  if (tipo === "pagina") {
+  if (tipo === "vuoto") {
+    // [T] Avviso v139 `vuoto`: title, text, an optional action, no sign
+    corpo = (
+      <div className="al-vuoto" role="status">
+        <b className="al-testo al-testo--testo al-testo--forte">{titolo}</b>
+        {testo && <span className="al-testo al-testo--piccolo al-testo--tenue">{testo}</span>}
+        {azione && (
+          <span className="al-vuoto__azioni">
+            {a ? (
+              <Link className="al-bottone al-bottone--pieno" to={a}>
+                {azione}
+              </Link>
+            ) : (
+              gesto("al-bottone al-bottone--pieno")
+            )}
+          </span>
+        )}
+      </div>
+    )
+  } else if (tipo === "pagina") {
     corpo = (
       <Carta formato={formato} colonne={colonne ?? 12} etichetta={titolo}>
         {telefono ? (

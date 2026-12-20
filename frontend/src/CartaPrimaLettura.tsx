@@ -2,7 +2,8 @@ import { Link } from "react-router"
 
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
-import type { Formato } from "./componenti/Tema"
+import { Pillola } from "./componenti/Pillola"
+import { type Formato, Tema } from "./componenti/Tema"
 import { useDomandaDeiFiniti } from "./api/progetti"
 import { numero, t } from "./i18n"
 
@@ -125,23 +126,55 @@ export function CartaPrimaLettura({
       </Carta>
     )
   }
+  // [T] Dashboard.dc.html 21-24, board v139
   return (
-    <Carta colonne={12} ritardo={0} padding="20px 24px" gap="10" etichetta={titolo}>
-      <div className="al-dash__riga-1">
-        <span className="al-dash__testo-1">{titolo}</span>
-        {totali && (
-          <span className="al-dash__testo-2">
-            {t("projects.offers.dash.sub", {
-              file: numero(totali.file),
-              notti: numero(totali.notti),
-            })}
+    <Tema foglio="nuovo">
+      <Carta colonne={12} ritardo={0} padding="s-6" gap="s-4" etichetta={titolo}>
+        <div className="al-riga al-riga--base al-a-capo al-tra al-spazio-4">
+          <span className="al-testo al-testo--titolo al-testo--forte">{titolo}</span>
+          {totali && (
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
+              {t("projects.offers.dash.sub", {
+                file: numero(totali.file),
+                notti: numero(totali.notti),
+              })}
+            </span>
+          )}
+        </div>
+        <div className="al-dash__griglia-2 al-interno">
+          <Pillola forma="segno" esito="mancante" segno="?" />
+          <span className="al-colonna al-spazio-1 al-riducibile">
+            <b className="al-testo al-testo--testo al-testo--forte">
+              {t("projects.offers.question")}
+            </b>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{testo}</span>
+            {errore && <span className="al-testo al-testo--piccolo al-testo--tenue">{errore}</span>}
           </span>
-        )}
-      </div>
-      <div className="al-dash__griglia-2">
-        {domanda}
-        {bottoni()}
-      </div>
-    </Carta>
+          <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
+            <a
+              className="al-bottone al-bottone--pieno"
+              href="#"
+              role="button"
+              aria-disabled={ferma ? "true" : undefined}
+              onClick={gesto(() => tutti.mutate())}
+            >
+              {t("projects.offers.all")}
+            </a>
+            <Link className="al-bottone al-bottone--contorno" to={SCELGO}>
+              {t("projects.offers.choose")}
+            </Link>
+            <a
+              className="al-bottone al-bottone--contorno"
+              href="#"
+              role="button"
+              aria-disabled={ferma ? "true" : undefined}
+              onClick={gesto(() => rimanda.mutate())}
+            >
+              {t("action.decideLater")}
+            </a>
+          </span>
+        </div>
+      </Carta>
+    </Tema>
   )
 }

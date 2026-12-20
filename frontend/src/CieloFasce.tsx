@@ -15,6 +15,14 @@ export type Confine = { x: number; l: string; forte: boolean }
 /** The band's step of darkness, as the sheet's `--banda-N`. */
 export const LIVELLO = { day: 0, civil: 1, nautical: 2, astronomical: 3, dark: 4 } as const
 
+/** The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness. */
+export function bandeDi(
+  fasce: readonly Fascia[],
+  x: (iso: string) => number,
+): { x0: number; x1: number; livello: number }[] {
+  return fasce.map((b) => ({ x0: x(b.starts_at), x1: x(b.ends_at), livello: LIVELLO[b.kind] }))
+}
+
 /** Every edge between two bands, strong where the dark begins or ends. */
 export function confiniDi(fasce: readonly Fascia[], x: (iso: string) => number): Confine[] {
   return fasce.slice(1).map((b, k) => ({

@@ -168,7 +168,7 @@ export function Pillola({
       <Tema foglio="nuovo">
         <span
           aria-hidden="true"
-          className={`${veste.tondo}${fondo === "carta2" ? " al-segno--carta-2" : ""}${piu} al-riquadro__blocco-1`}
+          className={`${veste.tondo}${fondo === "carta2" ? " al-segno--neutra" : ""}${piu} al-riquadro__blocco-1`}
           data-allinea={allinea ? ALLINEA[allinea] : undefined}
         >
           {scritto || "?"}

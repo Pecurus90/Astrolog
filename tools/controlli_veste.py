@@ -206,8 +206,9 @@ def avvisi_a_mano(root):
             continue
         with open(percorso, encoding="utf-8") as h:
             testo = h.read()
-        detti = re.findall(r"""role\s*=\s*["'](\w+)["']""", testo)
-        graffe = re.findall(r"role\s*=\s*\{([^}]*)\}", testo)
+        # whole attribute name: parole=, data-role= are not roles
+        detti = re.findall(r"""(?<![\w-])role\s*=\s*["'](\w+)["']""", testo)
+        graffe = re.findall(r"(?<![\w-])role\s*=\s*\{([^}]*)\}", testo)
         detti += [r for pezzo in graffe for r in re.findall(r"""["'](\w+)["']""", pezzo)]
         if {"alert", "status"} & set(detti):
             fuori.append(f"{detto}: un avviso a mano (usa Avviso)")

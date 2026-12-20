@@ -1,7 +1,8 @@
 import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "react"
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
-import { puntoDellaLinea } from "./componenti/disegno"
+import { lineaSpezzata } from "./componenti/disegno"
+import { passoSottoIlDito } from "./componenti/Grafico"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import {
@@ -39,21 +40,6 @@ export const UMIDITA = "var(--umidita)"
 
 // Vertical position on the sky chart of a percentage, 0 at the bottom.
 const y = (v: number) => 195 - (v / 100) * 185
-
-// SVG path through the hourly points, broken where a value is missing.
-function linea(punti: { x: number; v: number | null }[], yf: (v: number) => number): string {
-  let d = ""
-  let su = false
-  for (const p of punti) {
-    if (p.v === null) {
-      su = false
-      continue
-    }
-    d += `${puntoDellaLinea(su, p.x, yf(p.v))} `
-    su = true
-  }
-  return d
-}
 
 // SVG path of the filled area under a percentage curve, one piece per unbroken stretch.
 function area(punti: { x: number; v: number | null }[]): string {
@@ -118,13 +104,7 @@ export function MeteoCielo({
   const sinistra = qui ? x(qui.at) / 10 : 0
 
   const muovi = (ev: MouseEvent<HTMLDivElement> | TouchEvent<HTMLDivElement>) => {
-    const r = ev.currentTarget.getBoundingClientRect()
-    const cx = "touches" in ev ? (ev.touches[0]?.clientX ?? 0) : ev.clientX
-    const fr = ((cx - r.left) / r.width) * W
-    let migliore = 0
-    ore.forEach((o, i) => {
-      if (Math.abs(x(o.at) - fr) < Math.abs(x(ore[migliore]?.at ?? o.at) - fr)) migliore = i
-    })
+    const migliore = passoSottoIlDito(ev, ore.length, (i) => x(ore[i]?.at ?? "") / W)
     if (migliore !== ora) scegliOra(migliore)
   }
   const tasto = (ev: KeyboardEvent<HTMLDivElement>) => {
@@ -303,7 +283,7 @@ export function MeteoCielo({
                   <g key={s.campo}>
                     <path d={area(p)} fill="var(--prot-testo)" fillOpacity={s.o} />
                     <path
-                      d={linea(p, y)}
+                      d={lineaSpezzata(p, y)}
                       fill="none"
                       stroke="var(--prot-testo)"
                       strokeOpacity={s.so}
@@ -326,7 +306,7 @@ export function MeteoCielo({
             {!n.trend && (
               <>
                 <path
-                  d={linea(
+                  d={lineaSpezzata(
                     punti((o) => o.transparency ?? null),
                     y,
                   )}
@@ -338,7 +318,7 @@ export function MeteoCielo({
                   strokeLinecap="round"
                 />
                 <path
-                  d={linea(
+                  d={lineaSpezzata(
                     punti((o) => o.transparency ?? null),
                     y,
                   )}
@@ -353,7 +333,7 @@ export function MeteoCielo({
             )}
             {umidita && (
               <path
-                d={linea(
+                d={lineaSpezzata(
                   punti((o) => o.humidity_pct),
                   y,
                 )}
@@ -366,7 +346,7 @@ export function MeteoCielo({
             )}
             {destra === "condensation" && (
               <path
-                d={linea(
+                d={lineaSpezzata(
                   punti((o) => o.dew_threshold_c ?? null),
                   yd,
                 )}

@@ -145,7 +145,7 @@ export const enDashboard = {
   "dashboard.noZone.text":
     "{sito} has no valid time zone. The Moon and its calendar stay; dark, hours of exposure and weather return with the time zone.",
   "dashboard.redo.title": "To pick up",
-  "dashboard.redo.sub": "answers left half-way: until they are given, those frames do not enter the nights",
+  "dashboard.redo.sub": "answers left half-way: those frames do not enter the nights",
   "dashboard.redo.toConfirm": "To confirm, {n}",
   "dashboard.redo.outside.text": "frames that fit in no night: to confirm, no site or no date",
   "dashboard.redo.outside.how": "See in Nights",
@@ -156,7 +156,7 @@ export const enDashboard = {
   "dashboard.start.site.text": "The observing site: dark, Moon, weather and planets are computed from there.",
   "dashboard.start.site.how": "Select the site",
   "dashboard.start.folder.title": "Select the imaging folder",
-  "dashboard.start.folder.text": "AstroLog reads nights, frames and filters from the files you already have. The files stay where they are.",
+  "dashboard.start.folder.text": "Nights, frames and filters from your files.",
   "dashboard.start.scan.title": "First scan in progress",
   "dashboard.start.scan.text": "You can use AstroLog meanwhile; stop it from the gear.",
   "dashboard.start.scan.textFolder": "Folder {cartella}. You can use AstroLog meanwhile; stop it from the gear.",
@@ -167,13 +167,12 @@ export const enDashboard = {
   "dashboard.scan.bar": "First scan",
   "dashboard.start.project.title": "Create a project",
   "dashboard.start.project.text":
-    "After the scan: an object, the filters and the hours to reach. Here you see how much is missing and when to shoot it.",
+    "An object, the filters, the hours to reach.",
   "dashboard.start.project.sofar": "So far the scan has found {n} objects.",
   "dashboard.start.project.sofar.one": "So far the scan has found 1 object.",
   "dashboard.start.project.how": "Create a project",
   "dashboard.year.empty.title": "{anno}",
   "dashboard.year.empty.sub": "fills up after the first scan",
-  "dashboard.year.empty.text": "Hours, nights and filters of the year, month by month.",
   "dashboard.year.title": "{anno}, to date",
   "dashboard.year.short": "{anno}",
   "dashboard.year.failed":
@@ -212,6 +211,10 @@ export const enDashboard = {
   "dashboard.projects.kind.mosaic": "mosaic, {n} panels",
   "dashboard.projects.window": "window until {mese}",
   "dashboard.projects.panel": "panel {n}: {ore}",
+  "dashboard.projects.few.one": "Only one project in progress.",
+  "dashboard.projects.few.two": "Two projects in progress.",
+  "dashboard.projects.few.text": "The Planner shows what rises well.",
+  "dashboard.projects.few.how": "Open the Planner \u2197",
   "dashboard.projects.phone":
     "{fatte} {obiettivo} \u00b7 transit {transito} \u00b7 {luna} from the Moon \u00b7 hours {sotto}",
 }

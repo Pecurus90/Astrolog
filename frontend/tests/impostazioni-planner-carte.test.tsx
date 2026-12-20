@@ -55,7 +55,7 @@ const aspetta = () => new Promise((r) => setTimeout(r, 20))
 describe("le soglie", () => {
   it("ogni riga: etichetta, valore nella sua unita', partenza e fonte", async () => {
     const carta = await planner()
-    expect(carta.style.padding).toBe("24px 28px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
     expect(carta.querySelector(".al-imp__riga-9 .al-imp__testo-3")?.textContent).toBe("Planner")
     expect(carta.querySelector(".al-imp__riga-9 .al-imp__testo-5")?.textContent).toBe(
       "soglie, con la partenza e la fonte",
@@ -194,7 +194,7 @@ describe("la Luna per oggetto", () => {
   it("ogni banda: etichetta, gradi e giorni, partenza e fonte; la nota dell'altezza", async () => {
     await planner()
     const c = await luna()
-    expect(c.style.padding).toBe("24px 28px")
+    expect(c.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
     expect(c.querySelector(".al-imp__riga-22 .al-imp__testo-3")?.textContent).toBe(
       "Luna per oggetto",
     )
@@ -333,7 +333,7 @@ describe("sul telefono", () => {
     window.innerWidth = 500
     const carta = await planner(preferenze({ planner_alt_deg: 40 }))
     expect(document.querySelector(".al-imp__colonna-18")).not.toBeNull()
-    expect(carta.style.padding).toBe("20px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(carta.querySelector(".al-imp__testo-28")?.textContent).toBe("Planner")
     expect(carta.querySelector(".al-imp__riga-9")).toBeNull()
     const righe = [...carta.querySelectorAll(".al-imp__riga-41")]
@@ -354,7 +354,7 @@ describe("sul telefono", () => {
     )
     expect(carta.querySelector(".al-imp__riga-21")).toBeNull()
     const luna = screen.getByRole("region", { name: "Luna per oggetto" })
-    expect(luna.style.padding).toBe("20px")
+    expect(luna.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(luna.querySelector(".al-imp__testo-27")?.textContent).toBe("Luna per oggetto")
     expect(campo(luna, "Luna, OIII, gradi a Luna piena").className).toBe(
       "al-campo al-imp__blocco-19",

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * La carta **Progetti in corso** della Dashboard riga per riga (tavola v82, :85-98 e :218-226):
+ * La carta **Progetti in corso** della Dashboard riga per riga (tavola v139, 85-91; telefono v76):
  * il sottotitolo coi soli pezzi che l'API conosce, la barra dei filtri, le tre celle di stanotte,
  * l'ordine che si offre solo con la previsione, e la forma del telefono.
  */
@@ -67,16 +67,30 @@ const progetti = (righe: unknown[]) => ({
   },
 })
 const carta = () => screen.findByRole("region", { name: "Progetti in corso" })
-const righe = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".al-dash__griglia-7")]
+const righe = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".al-riga-progetto")]
 const nomi = (c: HTMLElement) =>
-  righe(c).map((r) => r.querySelector(".al-dash__testo-20")?.textContent)
+  righe(c).map((r) => r.querySelector(".al-riga-progetto__testa > b")?.textContent)
+const testa = (r: HTMLElement) =>
+  [...(r.querySelector(".al-riga-progetto__testa")?.children ?? [])].map((x) => x.textContent)
+const legenda = (r: HTMLElement) =>
+  [...r.querySelectorAll(".al-riga-progetto__legenda > *")].map((x) => x.textContent)
+const pezzi = (r: HTMLElement) =>
+  [...r.querySelectorAll<HTMLElement>(".al-barra--a-pezzi > .al-barra__pieno")].map((p) => [
+    p.style.getPropertyValue("--barra-parte"),
+    p.style.getPropertyValue("--barra-colore"),
+  ])
+const celle = (r: HTMLElement) =>
+  [...r.querySelectorAll(".al-riga-progetto__cifra")].map((x) =>
+    [...x.children].map((y) => y.textContent),
+  )
 
+// board v139 Dashboard 85-91 and its RigaProgetto
 describe("una riga della Dashboard", () => {
-  it("anello, nome, sottotitolo, barra, filtri e le tre celle di stanotte", async () => {
+  it("anello, nome, ore, barra, filtri e le tre celle di stanotte", async () => {
     await montaDashboard({ altre: progetti([riga()]) })
     const c = await carta()
-    expect(c.style.padding).toBe("24px 28px")
-    expect(c.querySelector(".al-dash__riga-18 > .al-dash__testo-1")?.textContent).toBe(
+    expect(c.dataset.pad).toBe("s-6 s-7")
+    expect(c.querySelector(".al-dash__riga-18 .al-testo--titolo")?.textContent).toBe(
       "Progetti in corso",
     )
     const apri = within(c).getByRole("link", { name: "Apri Progetti" })
@@ -85,34 +99,53 @@ describe("una riga della Dashboard", () => {
     expect(apri.textContent).toBe("↗")
     const r = righe(c)[0] as HTMLElement
     expect(r.getAttribute("href")).toBe("/progetti?p=1")
-    const anello = r.querySelector(".al-dash__tondo-6") as HTMLElement
-    expect(anello.style.animationPlayState).toBe("running")
-    expect(anello.style.background).toBe(
-      "conic-gradient(var(--anello) 0 65%, var(--traccia) 65% 100%)",
-    )
+    const anello = r.querySelector(".al-anello") as HTMLElement
+    expect(anello.style.getPropertyValue("--anello-parte")).toBe("65")
     expect(anello.textContent).toBe("65%")
     // no kind, no window: only the hours
-    expect(r.querySelector(".al-dash__testo-19")?.textContent).toBe(" · 5 h 10 di 8 h")
-    const barra = r.querySelector(".al-dash__colonna-11 > [aria-hidden]") as HTMLElement
-    expect(barra.className).toBe("al-dash__riga-20")
-    expect([...barra.children].map((p) => p.getAttribute("style"))).toEqual([
-      "flex: 12600 1 0%; background: var(--filtro-ha);",
-      "flex: 10200 1 0%; background: none;",
-    ])
-    const filtri = r.querySelector(".al-dash__riga-21") as HTMLElement
-    expect([...filtri.children].map((x) => x.textContent)).toEqual(["Hα 3 h 30"])
-    expect((filtri.querySelector(".al-dash__tondo-8") as HTMLElement).style.background).toBe(
-      "var(--filtro-ha)",
-    )
+    expect(testa(r)).toEqual(["IC 1396", "5 h 10 di 8 h"])
+    expect(pezzi(r)).toEqual([["43.75%", "var(--filtro-ha)"]])
+    expect(legenda(r)).toEqual(["Hα 3 h 30"])
     expect(
-      [...r.querySelectorAll(".al-dash__colonna-12")].map((x) =>
-        [...x.children].map((y) => y.textContent),
+      (r.querySelector(".al-legenda__pallino") as HTMLElement).style.getPropertyValue(
+        "--legenda-colore",
       ),
-    ).toEqual([
+    ).toBe("var(--filtro-ha)")
+    expect(celle(r)).toEqual([
       ["4 h 06", "di posa stanotte"],
       ["22:10", "transito"],
       ["74°", "dalla Luna"],
     ])
+  })
+
+  it("la barra e' quota dell'obiettivo; oltre l'obiettivo la base sono le fatte", async () => {
+    const ha = { filter_key: "ha", filter_name: "Hα", passband: "HA", goal_s: 36000 }
+    const oiii = { filter_key: "oiii", filter_name: "OIII", passband: "OIII", goal_s: 36000 }
+    await montaDashboard({
+      altre: progetti([
+        riga({
+          id: 1,
+          done_s: 54000,
+          goal_s: 72000,
+          missing_s: 36000,
+          bar: [
+            { ...ha, done_s: 54000, done_pct: 100 },
+            { ...oiii, done_s: 0, done_pct: 0 },
+          ],
+        }),
+        riga({
+          id: 2,
+          done_s: 54000,
+          goal_s: 36000,
+          missing_s: 0,
+          over_s: 18000,
+          bar: [{ ...ha, done_s: 54000, done_pct: 100 }],
+        }),
+      ]),
+    })
+    const [a, b] = righe(await carta()) as HTMLElement[]
+    expect(pezzi(a as HTMLElement)[0]).toEqual(["75.00%", "var(--filtro-ha)"])
+    expect(pezzi(b as HTMLElement)[0]).toEqual(["100.00%", "var(--filtro-ha)"])
   })
 
   it("un filtro coi frame tutti senza tempo dice «senza durata», non «0 h» (#141)", async () => {
@@ -123,11 +156,10 @@ describe("una riga della Dashboard", () => {
       ]),
     })
     const r = righe(await carta())[0] as HTMLElement
-    const filtri = r.querySelector(".al-dash__riga-21") as HTMLElement
-    expect([...filtri.children].map((x) => x.textContent)).toEqual(["Lum senza durata"])
+    expect(legenda(r)).toEqual(["Lum senza durata"])
   })
 
-  it("il tipo, la finestra e i filtri senza nome si dicono; senza ore mancanti niente pezzo vuoto", async () => {
+  it("il tipo, la finestra e i filtri senza nome si dicono; la barra e' solo cio' che c'e'", async () => {
     await montaDashboard({
       altre: progetti([
         riga({
@@ -148,35 +180,15 @@ describe("una riga della Dashboard", () => {
       ]),
     })
     const r = righe(await carta())[0] as HTMLElement
-    expect(r.querySelector(".al-dash__testo-19")?.textContent).toBe(
-      " · banda larga · 5 h 10 di 8 h · finestra fino a marzo",
-    )
-    const barra = r.querySelector(".al-dash__riga-20") as HTMLElement
-    expect([...barra.children].map((p) => p.getAttribute("style"))).toEqual([
-      "flex: 3600 1 0%; background: none;",
-    ])
-    expect(r.querySelector(".al-dash__riga-21")?.textContent).toBe("nessun filtro 1 h")
+    expect(testa(r)).toEqual(["IC 1396", "banda larga", "5 h 10 di 8 h", "finestra fino a marzo"])
+    expect(pezzi(r)).toHaveLength(1)
+    expect(legenda(r)).toEqual(["nessun filtro 1 h"])
   })
 
-  it("senza filtri o senza ore la barra resta vuota", async () => {
-    await montaDashboard({
-      altre: progetti([
-        riga({ bar: [] }),
-        riga({
-          id: 2,
-          object_name: "M 1",
-          done_s: 0,
-          done_pct: 0,
-          tonight: { ...STANOTTE, exposure_s: 3600 },
-        }),
-      ]),
-    })
-    const c = await carta()
-    for (const r of righe(c)) {
-      const barra = r.querySelector(".al-dash__colonna-11 > [aria-hidden]") as HTMLElement
-      expect(barra.className).toBe("al-dash__riga-20")
-      expect(barra.children).toHaveLength(0)
-    }
+  it("senza filtri la barra resta vuota", async () => {
+    await montaDashboard({ altre: progetti([riga({ bar: [] })]) })
+    const r = righe(await carta())[0] as HTMLElement
+    expect(pezzi(r)).toHaveLength(0)
   })
 
   it("stanotte senza posa nota: un trattino e serve la previsione, il resto c'e'", async () => {
@@ -184,12 +196,11 @@ describe("una riga della Dashboard", () => {
       altre: progetti([riga({ tonight: { ...STANOTTE, exposure_s: null } })]),
     })
     const r = righe(await carta())[0] as HTMLElement
-    expect(
-      [...r.querySelectorAll(".al-dash__colonna-12")].map((x) => x.firstChild?.textContent),
-    ).toEqual(["\u2014", "22:10", "74°"])
-    expect(r.querySelector(".al-dash__colonna-12 .al-dash__testo-17")?.textContent).toBe(
-      "serve la previsione",
-    )
+    expect(celle(r)).toEqual([
+      ["—", "serve la previsione"],
+      ["22:10", "transito"],
+      ["74°", "dalla Luna"],
+    ])
   })
 
   it("senza cielo per stanotte: trattini, e la posa di stanotte resta il sottotitolo", async () => {
@@ -204,10 +215,6 @@ describe("una riga della Dashboard", () => {
       ]),
     })
     const c = await carta()
-    const celle = (r: HTMLElement) =>
-      [...r.querySelectorAll(".al-dash__colonna-12")].map((x) =>
-        [...x.children].map((y) => y.textContent),
-      )
     // same hours: the order stays the one the API wrote
     const [senzaCielo, conPosa] = righe(c)
     expect(celle(conPosa as HTMLElement)).toEqual([
@@ -220,6 +227,29 @@ describe("una riga della Dashboard", () => {
       ["—", "transito"],
       ["—", "dalla Luna"],
     ])
+  })
+
+  it("con uno o due progetti si offre il Planner sotto le righe", async () => {
+    await montaDashboard({ altre: progetti([riga()]) })
+    const c = await carta()
+    const pochi = c.querySelector(".al-dash__pochi") as HTMLElement
+    expect(pochi.textContent).toContain("Un solo progetto in corso.")
+    // board: with one or two the rows keep their height, flex none
+    expect((c.querySelector(".al-riga-progetto") as HTMLElement).dataset.flex).toBe("none")
+    expect(
+      within(pochi)
+        .getByRole("link", { name: /Apri il Planner/ })
+        .getAttribute("href"),
+    ).toBe("/planner")
+  })
+
+  it("con tre progetti le righe riempiono la carta, senza invito", async () => {
+    await montaDashboard({ altre: progetti([riga({ id: 1 }), riga({ id: 2 }), riga({ id: 3 })]) })
+    const c = await carta()
+    const righe = [...c.querySelectorAll<HTMLElement>(".al-riga-progetto")]
+    expect(righe).toHaveLength(3)
+    expect(righe.map((r) => r.dataset.flex)).toEqual([undefined, undefined, undefined])
+    expect(c.querySelector(".al-dash__pochi")).toBeNull()
   })
 })
 
@@ -270,7 +300,7 @@ describe("sul telefono", () => {
   it("la carta del telefono: titolo, riga col collegamento e la barra stretta", async () => {
     await montaDashboard({ altre: progetti([riga({ id: 4 })]), larga: 390 })
     const c = await carta()
-    expect(c.style.padding).toBe("20px")
+    expect(c.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(c.querySelector(".al-dash__colonna-26 > .al-dash__testo-29")?.textContent).toBe(
       "Progetti in corso",
     )

@@ -336,8 +336,9 @@ describe("Impostazioni, Generale", () => {
       visti.push(impronta(container.querySelector(classe)?.outerHTML ?? ""))
       pulisci()
     }
-    // 44.3.2.5: SceltaTema on the board v139; its PillolaScelta on its own board (Da confermare)
-    expect(visti).toEqual(["b99608b2", "95d4c308"])
+    // 44.3.2.5: SceltaTema on the board v139; its PillolaScelta on its own board (Da confermare);
+    // Carta on its board (Dashboard)
+    expect(visti).toEqual(["5ed70a90", "d3519"])
   })
 
   it("un salvataggio non riuscito lo dice in testa, e Riprova riscrive", async () => {

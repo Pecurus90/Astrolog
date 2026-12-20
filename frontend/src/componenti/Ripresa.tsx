@@ -11,6 +11,18 @@ export const TIPO_RIPRESA: Record<"broadband" | "narrowband" | "mixed", TipoRipr
   mixed: "mista",
 }
 
+/** The broadband pill, full, or the narrowband one, outlined with its middle (board `Ripresa`). */
+function Tratto({ banda }: { banda: "larga" | "stretta" }) {
+  if (banda === "larga")
+    return <rect className="al-ripresa__pieno" x="1" y="1" width="18" height="8" rx="4" />
+  return (
+    <>
+      <rect className="al-ripresa__contorno" x="1.6" y="1.6" width="16.8" height="6.8" rx="3.4" />
+      <rect className="al-ripresa__pieno" x="7.5" y="1" width="5" height="8" rx="2.5" />
+    </>
+  )
+}
+
 /** The sign's two drawings, as the board's `Ripresa.dc.html` draws them. */
 function Segni({ tipo, w, h }: { tipo: TipoRipresa; w: number; h: number }) {
   const misura = { width: w, height: h }
@@ -18,20 +30,12 @@ function Segni({ tipo, w, h }: { tipo: TipoRipresa; w: number; h: number }) {
     <>
       {tipo !== "stretta" && (
         <svg className="al-ripresa" viewBox="0 0 20 10" {...misura}>
-          <rect className="al-ripresa__pieno" x="1" y="1" width="18" height="8" rx="4" />
+          <Tratto banda="larga" />
         </svg>
       )}
       {tipo !== "larga" && (
         <svg className="al-ripresa" viewBox="0 0 20 10" {...misura}>
-          <rect
-            className="al-ripresa__contorno"
-            x="1.6"
-            y="1.6"
-            width="16.8"
-            height="6.8"
-            rx="3.4"
-          />
-          <rect className="al-ripresa__pieno" x="7.5" y="1" width="5" height="8" rx="2.5" />
+          <Tratto banda="stretta" />
         </svg>
       )}
     </>
@@ -40,7 +44,7 @@ function Segni({ tipo, w, h }: { tipo: TipoRipresa; w: number; h: number }) {
 
 /**
  * The night's shooting with the Moon (board v139 `Ripresa`): sign and words. `segno` is the small
- * form beside a pill; `riga` the line under a big number.
+ * form beside a pill; `riga` the line under a big number; `in-riga` the sign alone inside a line (the Moon calendar).
  * Sign and words take the colour of their place: shape and word say the kind.
  */
 export function Ripresa({
@@ -51,8 +55,17 @@ export function Ripresa({
   tipo?: TipoRipresa
   /** The words, written by the app (hours of broadband, then narrowband). */
   testo: string
-  forma?: "segno" | "riga"
+  forma?: "segno" | "riga" | "in-riga"
 }) {
+  if (forma === "in-riga")
+    return (
+      <Tema foglio="nuovo">
+        <svg className="al-ripresa al-ripresa--in-riga" viewBox="0 0 20 10" aria-hidden="true">
+          {tipo !== "stretta" && <Tratto banda="larga" />}
+          {tipo !== "larga" && <Tratto banda="stretta" />}
+        </svg>
+      </Tema>
+    )
   const riga = forma === "riga"
   return (
     <Tema foglio="nuovo">

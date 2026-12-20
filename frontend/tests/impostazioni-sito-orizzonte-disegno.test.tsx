@@ -305,7 +305,7 @@ describe("leggere una direzione", () => {
 describe("la carta, sul desktop e sul telefono", () => {
   it("sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce", async () => {
     const carta = await apri(con(MURO))
-    expect(carta.style.padding).toBe("24px 28px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
     expect(carta.querySelector(".al-imp__testo-12")?.textContent).toBe("L'orizzonte a 360°")
     expect(carta.querySelector(".al-imp__testo-5")?.textContent).toBe(
       "visto dall'alto · N in alto, E a destra",
@@ -326,7 +326,7 @@ describe("la carta, sul desktop e sul telefono", () => {
   it("sul telefono: la carta stretta e il suggerimento del tocco", async () => {
     window.innerWidth = 500
     const carta = await apri(con(MURO))
-    expect(carta.style.padding).toBe("20px 12px")
+    expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px 12px")
     expect(carta.querySelector(".al-imp__blocco-27")?.textContent).toBe("L'orizzonte a 360°")
     expect(carta.querySelector(".al-imp__blocco-29")?.textContent).toBe(
       "Est 90°: ostacolo fino a 45°",

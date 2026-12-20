@@ -1,4 +1,4 @@
-import { useState } from "react"
+import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
 import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
@@ -6,11 +6,24 @@ import { CardMeteo, type CellaMeteo, type StatoMeteo } from "./componenti/CardMe
 import { Carta } from "./componenti/Carta"
 import { puntoDellaLinea } from "./componenti/disegno"
 import { ESITO } from "./componenti/esito"
-import { gesto } from "./componenti/gesto"
+import {
+  AreaDelGrafico,
+  FondoDelGrafico,
+  LineaDelGrafico,
+  SvgDelGrafico,
+} from "./componenti/Grafico"
 import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
-import type { Formato } from "./componenti/Tema"
-import { cifre, FORME, giudizioDi as giudizioDellaMisura, picco, quota, sotto } from "./MeteoDati"
+import { Tema } from "./componenti/Tema"
+import {
+  type Codice,
+  cifre,
+  FORME,
+  giudizioDi as giudizioDellaMisura,
+  picco,
+  quota,
+  sotto,
+} from "./MeteoDati"
 import {
   type NotteMeteo,
   cieloDellaNotte,
@@ -38,11 +51,9 @@ import { useAggiorna } from "./api/previsione"
 
 // One weather measure of a forecast night (cloud, seeing, wind, ...) as the backend judged it.
 type Misura = NotteMeteo["measures"][number]
-// Which weather measure: picks the card and its scale.
-type Codice = Misura["code"]
 
 /** The six cards of the night, always in their place (board v79, `defs`). */
-const SEI: readonly Codice[] = ["cloud", "seeing", "jet", "wind", "condensation", "aerosol"]
+export const SEI: readonly Codice[] = ["cloud", "seeing", "jet", "wind", "condensation", "aerosol"]
 
 /** What the weather card says when there is no forecast to show, and why. */
 export type Mancanza = {
@@ -87,7 +98,7 @@ export function mancanzaDelMeteo(m: Meteo): Mancanza {
 }
 
 /** "Previsione del 30 settembre, 18:05 (2 ore fa)" and the other heads of the card. */
-function sottotitolo(m: Meteo, manca: Mancanza): string {
+export function sottotitolo(m: Meteo, manca: Mancanza): string {
   if (m.missing === "no_timezone") return t("dashboard.weather.sub.noZone")
   if (m.fetched_at === null) return t("dashboard.weather.sub.none")
   const quando = {
@@ -99,7 +110,7 @@ function sottotitolo(m: Meteo, manca: Mancanza): string {
 }
 
 // One of the Dashboard's six weather cards, worded: value, unit, hour bars, note, verdict.
-type Carta6 = {
+export type Carta6 = {
   codice: Codice
   stato: StatoMeteo
   valore: string
@@ -111,7 +122,7 @@ type Carta6 = {
 }
 
 /** A card's numbers from the measure the backend wrote; the bars are the shown hours. */
-function cartaDi(codice: Codice, n: NotteMeteo, meteo: Meteo): Carta6 {
+export function cartaDi(codice: Codice, n: NotteMeteo, meteo: Meteo): Carta6 {
   const m = n.measures.find((x) => x.code === codice)
   const forma = FORME[codice]
   const ore = n.hours.filter((o) => o.shown)
@@ -180,98 +191,67 @@ function giudizioDi(
   return { esito: g.esito, giudizio: g.esito === "mancante" ? t("state.unavailable") : g.parola }
 }
 
-// Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
-export function MeteoDellaNotte({ meteo, formato }: { meteo: Meteo; formato: Formato }) {
-  const tel = formato === "telefono"
+// Tonight's weather card of the Dashboard (board v139, 76-83): the six measure cards, or why the
+// forecast is missing with the six names waiting.
+export function MeteoDellaNotte({ meteo }: { meteo: Meteo }) {
   const riprova = useAggiorna()
   const manca = mancanzaDelMeteo(meteo)
   const notte = manca ? undefined : meteo.nights[0]
   const titolo = t("dashboard.weather.title")
-  const sub = sottotitolo(meteo, manca)
-  const freccia = (
-    <Link
-      className="al-dash__tondo-3"
-      to="/meteo"
-      aria-label={t("dashboard.weather.open")}
-      title={t("nav.weather")}
-    >
-      {"\u2197"}
-    </Link>
-  )
-  const avviso = manca && (
-    <Avviso
-      tipo="blocco"
-      formato={formato}
-      segno={manca.segno}
-      titolo={manca.titolo}
-      testo={manca.testo}
-      {...(tel ? { rientro: 20 } : {})}
-      {...(manca.riprova
-        ? { azione: t("dashboard.weather.down.how"), onAzione: () => riprova.mutate() }
-        : {})}
-    />
-  )
-  const carte = notte ? SEI.map((c) => cartaDi(c, notte, meteo)) : []
   const nome = (c: Codice) => t(`weather.measure.${c}` as Chiave)
-  if (tel) {
-    return (
-      <Carta formato="telefono" etichetta={titolo} ritardo={120} padding="20px 0" gap="14">
-        <div className="al-dash__riga-37">
-          <span className="al-dash__testo-29">{titolo}</span>
-          {freccia}
+  return (
+    <Carta colonne={12} ritardo={120} padding="s-6 s-7 s-7" etichetta={titolo}>
+      <div className="al-pannello__testa">
+        <div className="al-riga al-riga--base al-spazio-4">
+          <span className="al-testo al-testo--titolo al-testo--forte">{titolo}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {sottotitolo(meteo, manca)}
+          </span>
         </div>
-        <span className="al-dash__blocco-13">{sub}</span>
-        {notte ? (
-          <div className="al-dash__riga-38">
-            {carte.map((c) => (
+        <span className="al-riga al-riga--estesa al-spazio-3">
+          <Link
+            className="al-bottone al-bottone--tenue al-bottone--icona"
+            to="/meteo"
+            aria-label={t("dashboard.weather.open")}
+            title={t("nav.weather")}
+          >
+            {"\u2197"}
+          </Link>
+        </span>
+      </div>
+      {notte ? (
+        <div className="al-dash__griglia-6">
+          {SEI.map((codice) => {
+            const c = cartaDi(codice, notte, meteo)
+            return (
               <CardMeteo
                 key={c.codice}
-                formato="telefono"
                 stato={c.stato}
                 nome={nome(c.codice)}
                 valore={c.valore}
                 unita={c.unita}
                 celle={c.celle}
+                nota={c.nota}
                 esito={c.esito}
                 giudizio={c.giudizio}
+                link="/meteo"
               />
-            ))}
-          </div>
-        ) : (
-          avviso
-        )}
-      </Carta>
-    )
-  }
-  return (
-    <Carta colonne={12} ritardo={120} padding="24px 28px 28px">
-      <div className="al-dash__riga-15">
-        <div className="al-dash__riga-17">
-          <span className="al-dash__testo-1">{titolo}</span>
-          <span className="al-dash__testo-19">{sub}</span>
-        </div>
-        <span className="al-dash__riga-16">{freccia}</span>
-      </div>
-      {notte ? (
-        <div className="al-dash__griglia-6">
-          {carte.map((c) => (
-            <CardMeteo
-              key={c.codice}
-              stato={c.stato}
-              nome={nome(c.codice)}
-              valore={c.valore}
-              unita={c.unita}
-              celle={c.celle}
-              nota={c.nota}
-              esito={c.esito}
-              giudizio={c.giudizio}
-              link="/meteo"
-            />
-          ))}
+            )
+          })}
         </div>
       ) : (
         <>
-          {avviso}
+          {manca && (
+            <Avviso
+              tipo="blocco"
+              segno={manca.segno}
+              titolo={manca.titolo}
+              testo={manca.testo}
+              {...(manca.riprova
+                ? { azione: t("dashboard.weather.down.how"), onAzione: () => riprova.mutate() }
+                : {})}
+            />
+          )}
           <div className="al-dash__griglia-6">
             {SEI.map((c) => (
               <CardMeteo key={c} stato="mancante" nome={nome(c)} />
@@ -283,10 +263,14 @@ export function MeteoDellaNotte({ meteo, formato }: { meteo: Meteo; formato: For
   )
 }
 
-/** A next night's line: its Transparency, dark without the Moon and the Moon's rise or set, then,
- *  where the forecast has hours, the small chart with the sky and the Moon by hour, the dark's
- *  edges and midnight. */
-function Curva({ notte: n }: { notte: NotteMeteo }) {
+/** A label under the small chart: its words, its place in percent, its anchor. */
+type Voce = { l: string; p: number; al: "l" | "c" | "r" }
+
+/**
+ * A next night's small chart (board v139 \`curve\`, 384-393): the Transparency in the dark and the
+ * Moon's rise or set over the sky's bands, the dark's edges, the Moon dashed, the hours under it.
+ */
+export function Curva({ notte: n }: { notte: NotteMeteo }) {
   const ore = n.hours.filter((o) => o.shown)
   const passo = 1000 / (ore.length || 1)
   const y = (v: number) => 46 - (v / 100) * 42
@@ -299,291 +283,180 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
   const luna = (n.moon_track ?? [])
     .map((p, i) => {
       const x = ((Date.parse(p.at) - t0) / 3_600_000 + 0.5) * passo
-      const v = quotaSulloZenit(p.altitude_deg)
-      return puntoDellaLinea(i > 0, x, y(v))
+      return puntoDellaLinea(i > 0, x, y(quotaSulloZenit(p.altitude_deg)))
     })
     .join(" ")
-  const id = `dash-mq-${n.night}`
-  const buio = ore.findIndex((o) => o.sky === "dark")
-  const fine = ore.length - [...ore].reverse().findIndex((o) => o.sky === "dark")
+  // the dark's edges to the minute, as the board's lines and hours (20:48, 05:48)
+  const quota100 = (iso: string) => ((Date.parse(iso) - t0) / (ore.length * 3_600_000)) * 100
+  const scuri = (n.sky_bands ?? []).filter((b) => b.kind === "dark")
+  const buio = scuri[0]?.starts_at
+  const fine = scuri[scuri.length - 1]?.ends_at
   const mezzanotte = ore.findIndex((o) => oraDelSito(o.at) === "00:00")
-  const etichette = [
+  // an edge of the dark on the scale's ends is already said by the first or last hour
+  const bordo = (iso: string | undefined): Voce[] =>
+    iso && quota100(iso) > 0 && quota100(iso) < 100
+      ? [{ l: oraDelSito(iso), p: quota100(iso), al: "c" }]
+      : []
+  const etichette: Voce[] = [
     { l: oraDelSito(ore[0]?.at ?? "").slice(0, 2), p: 0, al: "l" },
-    ...(mezzanotte > 0 ? [{ l: "00", p: (mezzanotte / ore.length) * 100, al: "c" }] : []),
+    ...bordo(buio),
+    ...(mezzanotte > 0 ? [{ l: "00", p: (mezzanotte / ore.length) * 100, al: "c" as const }] : []),
+    ...bordo(fine),
     { l: oraDelSito(ore[ore.length - 1]?.at ?? "").slice(0, 2), p: 100, al: "r" },
   ]
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 12,
-          color: "var(--tenue)",
-        }}
-      >
-        <span>
-          {n.transparency != null && (
-            <>
-              {t("dashboard.next.transparency")}{" "}
-              <b style={{ color: "var(--testo)", fontWeight: 600 }}>
-                {t("unit.outOf100", { v: numero(Math.round(n.transparency)) })}
-              </b>
-            </>
-          )}
-        </span>
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            columnGap: 5,
-            flexWrap: "wrap",
-          }}
-        >
-          {n.moonless_dark_s != null && (
-            <span>
-              {t("dashboard.next.moonless", { n: oreEMinuti(n.moonless_dark_s) })}
-              {n.moon_event != null && " \u00b7"}
-            </span>
-          )}
+    <Tema foglio="nuovo">
+      <div className="al-colonna al-spazio-2">
+        <div className="al-dash__mini-testa al-tinta--tenue">
+          <span>
+            {n.transparency != null && (
+              <>
+                {t("dashboard.next.transparency")}{" "}
+                <b className="al-peso-600 al-tinta--testo">
+                  {t("unit.outOf100", { v: numero(Math.round(n.transparency)) })}
+                </b>
+              </>
+            )}
+          </span>
           {n.moon_event != null && (
-            <span
-              style={{ display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}
-            >
-              <i style={{ width: 12, borderTop: "2px dashed var(--luna-linea)" }} />
-              {t(`dashboard.next.moon.${n.moon_event}`, {
-                ora: oraDelSito(n.moon_event_at ?? ""),
-              })}
+            <span className="al-dash__mini-voce">
+              <i
+                className="al-legenda__linea"
+                data-tratto="dashed"
+                style={{ "--legenda-colore": "var(--luna-linea)" } as CSSProperties}
+              />
+              <span className="al-testo--di-fila">
+                {t(`dashboard.next.moon.${n.moon_event}`, {
+                  ora: oraDelSito(n.moon_event_at ?? ""),
+                })}
+              </span>
             </span>
           )}
-        </span>
-      </div>
-      {ore.length > 0 && (
-        <>
-          <div style={{ position: "relative", height: 48 }}>
-            <svg
-              viewBox="0 0 1000 48"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                overflow: "visible",
-              }}
-            >
-              <defs>
-                <linearGradient id={id} x1={0} y1={0} x2={0} y2={1}>
-                  <stop offset="0%" stopColor="var(--barretta)" stopOpacity={0.32} />
-                  <stop offset="100%" stopColor="var(--barretta)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              {ore.map((o, i) => (
-                <rect
-                  key={o.at}
-                  x={i * passo}
-                  y={0}
-                  width={passo + 0.5}
-                  height={48}
-                  style={{
-                    fill: "var(--banda-colore)",
-                    fillOpacity: `var(--banda-${LIVELLO[o.sky]})`,
-                  }}
+        </div>
+        {/* the board's head is one line: the moonless dark (#141) has its own line under it */}
+        {n.moonless_dark_s != null && (
+          <div className="al-dash__mini-testa al-tinta--tenue">
+            <span>{t("dashboard.next.moonless", { n: oreEMinuti(n.moonless_dark_s) })}</span>
+          </div>
+        )}
+        {ore.length > 0 && (
+          <>
+            <div className="al-dash__mini-disegno">
+              <SvgDelGrafico h={48}>
+                <FondoDelGrafico
+                  h={48}
+                  griglia={false}
+                  bande={ore.map((o, i) => ({
+                    x0: i * passo,
+                    x1: (i + 1) * passo,
+                    livello: LIVELLO[o.sky],
+                  }))}
+                  crepuscoli={
+                    buio && fine && quota100(fine) > quota100(buio)
+                      ? [quota100(buio) * 10, quota100(fine) * 10]
+                      : []
+                  }
                 />
-              ))}
-              {buio >= 0 &&
-                [buio * passo, fine * passo].map((xx) => (
-                  <line
-                    key={xx}
-                    x1={xx}
-                    x2={xx}
-                    y1={0}
-                    y2={48}
-                    stroke="var(--tenue)"
-                    strokeOpacity={0.5}
-                    strokeDasharray="1 3"
-                    vectorEffect="non-scaling-stroke"
+                {noti.length > 1 && (
+                  <AreaDelGrafico
+                    id={`dash-mq-${n.night}`}
+                    d={`M${noti[0]?.x ?? 0} 46 ${linea.replace(/^M/, "L")} L${noti[noti.length - 1]?.x ?? 0} 46 Z`}
+                    c="var(--barretta)"
                   />
-                ))}
-              {noti.length > 1 && (
-                <path
-                  d={`M${noti[0]?.x ?? 0} 46 ${linea.replace(/^M/, "L")} L${noti[noti.length - 1]?.x ?? 0} 46 Z`}
-                  fill={`url(#${id})`}
-                />
-              )}
-              {luna.includes("L") && (
-                <path
-                  d={luna}
-                  fill="none"
-                  stroke="var(--luna-linea)"
-                  strokeWidth={1.5}
-                  strokeDasharray="5 4"
-                  vectorEffect="non-scaling-stroke"
-                />
-              )}
-              {noti.length > 1 && (
-                <path
-                  d={linea}
-                  fill="none"
-                  stroke="var(--barretta)"
-                  strokeWidth={2.5}
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              )}
-            </svg>
-          </div>
-          <div style={{ position: "relative", height: 14, fontSize: 10, color: "var(--tenue)" }}>
-            {etichette.map((e) => (
-              <span
-                key={`${e.l}${e.p}`}
-                style={{
-                  position: "absolute",
-                  left: `${e.p}%`,
-                  transform:
-                    e.al === "l" ? "none" : e.al === "r" ? "translateX(-100%)" : "translateX(-50%)",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {e.l}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+                )}
+                {luna.includes("L") && (
+                  <LineaDelGrafico d={luna} c="var(--luna-linea)" principale={false} tratteggio />
+                )}
+                {noti.length > 1 && <LineaDelGrafico d={linea} c="var(--barretta)" />}
+              </SvgDelGrafico>
+            </div>
+            <div className="al-dash__scala al-tinta--tenue">
+              {etichette.map((e) => (
+                <span
+                  key={`${e.l}${e.p}`}
+                  className="al-dash__scala-voce"
+                  data-al={e.al}
+                  style={{ "--scala-x": `${e.p}%` } as CSSProperties}
+                >
+                  {e.l}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </Tema>
   )
 }
 
-// Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
-export function ProssimeNotti({
-  meteo,
-  colonne,
-  formato,
-}: {
-  meteo: Meteo
-  colonne: number
-  formato: Formato
-}) {
-  const tel = formato === "telefono"
-  const [aperte, setAperte] = useState(false)
+/** The next nights to show: with a forecast its three, without one the dark the Moon round wrote. */
+export function useProssimeNotti(meteo: Meteo) {
   const calendario = useCalendario().data
   const manca = mancanzaDelMeteo(meteo)
   const notti = manca ? [] : meteo.nights.slice(1, 4)
   // without a forecast the nights stay with the dark the Moon round wrote (board 526)
   const oggi = calendario?.today
   const buie = manca && oggi ? calendario.nights.filter((g) => g.date > oggi).slice(0, 3) : []
-  const tante = notti.length || buie.length
-  if (!tante) return null
+  return { notti, buie }
+}
+
+// Next three nights card of the Dashboard (board v139, 109-119): each night's verdict, hours, sky
+// and small chart; without a forecast only their dark hours.
+export function ProssimeNotti({ meteo, colonne }: { meteo: Meteo; colonne: number }) {
+  const { notti, buie } = useProssimeNotti(meteo)
+  if (!notti.length && !buie.length) return null
   const titolo = t("dashboard.next.title")
-  const senzaMeteo = (g: { date: string; dark_s: number }) => {
-    const giorno = maiuscola(giornoENumero(g.date))
-    const ore = t("dashboard.next.dark", { ore: oreEMinuti(g.dark_s) })
-    const pillola = (
-      <Pillola
-        esito="mancante"
-        testo={t("state.noWeather")}
-        fondo="carta"
-        dimensione={tel ? "minima" : "media"}
-      />
-    )
-    const cielo = t("dashboard.next.needsForecast")
-    if (tel) {
-      return (
-        <div key={g.date} className="al-dash__colonna-29">
-          <span className="al-dash__riga-15">
-            <b className="al-dash__testo-7">{giorno}</b>
-            {pillola}
-          </span>
-          <span className="al-dash__testo-41">{ore}</span>
-          <span className="al-dash__testo-13">{cielo}</span>
-        </div>
-      )
-    }
-    return (
-      <div key={g.date} className="al-dash__griglia-11">
-        <b className="al-dash__testo-20">{giorno}</b>
-        <span className="al-dash__riga-26">{pillola}</span>
-        <span className="al-dash__blocco-8">{ore}</span>
-        <span className="al-dash__blocco-9">{cielo}</span>
-      </div>
-    )
-  }
-  const voce = (n: NotteMeteo) => {
-    const rip = ripresaDellaNotte(n)
-    const es = esitoDellaNotte(n)
-    const giorno = maiuscola(giornoENumero(n.night))
-    if (tel) {
-      return (
-        <div key={n.night} className="al-dash__colonna-29">
-          <span className="al-dash__riga-15">
-            <b className="al-dash__testo-7">{giorno}</b>
-            <Pillola esito={es.esito} testo={es.testo} fondo="carta" dimensione="minima" />
-          </span>
-          {rip && (
-            <span className="al-dash__riga-43">
-              <Ripresa tipo={rip.tipo} testo={rip.testo} />
-            </span>
-          )}
-          <span className="al-dash__testo-41">{oreDellaNotte(n)}</span>
-          <span className="al-dash__testo-13">{cieloDellaNotte(n)}</span>
-          <span className="al-dash__blocco-14">
-            <Curva notte={n} />
-          </span>
-        </div>
-      )
-    }
-    return (
-      <div key={n.night} className="al-dash__griglia-11">
-        <b className="al-dash__testo-20">{giorno}</b>
-        <span className="al-dash__riga-26">
-          {rip && <Ripresa tipo={rip.tipo} testo={rip.testo} />}
-          <Pillola esito={es.esito} testo={es.testo} fondo="carta" dimensione="media" />
-        </span>
-        <span className="al-dash__blocco-8">{oreDellaNotte(n)}</span>
-        <span className="al-dash__blocco-9">{cieloDellaNotte(n)}</span>
-        <span className="al-dash__blocco-10">
-          <Curva notte={n} />
-        </span>
-      </div>
-    )
-  }
-  const righe = notti.length ? notti.map(voce) : buie.map(senzaMeteo)
-  if (tel) {
-    const altre = righe.length - 1
-    return (
-      <Carta formato="telefono" etichetta={titolo} ritardo={300} padding="20px" gap="14">
-        <span className="al-dash__testo-29">{titolo}</span>
-        {aperte ? righe : righe.slice(0, 1)}
-        {altre > 0 && (
-          <a
-            className="al-bottone al-bottone--testo al-bottone--a-filo"
-            style={{ alignSelf: "flex-start" }}
-            href="#"
-            role="button"
-            aria-expanded={aperte}
-            onClick={gesto(() => setAperte(!aperte))}
-          >
-            {aperte
-              ? t("action.showLess")
-              : t(altre === 1 ? "dashboard.next.more.one" : "dashboard.next.more", {
-                  n: numero(altre),
-                })}
-            <span aria-hidden="true">{aperte ? "\u25b4" : "\u25be"}</span>
-          </a>
-        )}
-      </Carta>
-    )
-  }
   return (
-    <Carta colonne={colonne} ritardo={300} padding="24px" gap="12">
-      <div className="al-dash__riga-15">
-        <span className="al-dash__testo-1">{titolo}</span>
+    <Carta colonne={colonne} ritardo={300} padding="s-6" gap="s-4" etichetta={titolo}>
+      <div className="al-pannello__testa">
+        <span className="al-testo al-testo--titolo al-testo--forte">{titolo}</span>
       </div>
-      {righe}
+      {notti.length
+        ? notti.map((n) => {
+            const rip = ripresaDellaNotte(n)
+            const es = esitoDellaNotte(n)
+            return (
+              <div key={n.night} className="al-dash__griglia-11 al-interno">
+                <b className="al-testo al-testo--medio al-testo--forte">
+                  {maiuscola(giornoENumero(n.night))}
+                </b>
+                <span className="al-riga al-a-capo al-in-fondo al-spazio-3">
+                  {rip && <Ripresa tipo={rip.tipo} testo={rip.testo} forma="segno" />}
+                  <Pillola esito={es.esito} testo={es.testo} fondo="carta" dimensione="media" />
+                </span>
+                <span className="al-dash__blocco-8 al-testo al-testo--titolo al-testo--leggero">
+                  {oreDellaNotte(n)}
+                </span>
+                <span className="al-dash__blocco-9 al-testo al-testo--piccolo al-testo--tenue">
+                  {cieloDellaNotte(n)}
+                </span>
+                <span className="al-dash__blocco-10">
+                  <Curva notte={n} />
+                </span>
+              </div>
+            )
+          })
+        : buie.map((g) => (
+            <div key={g.date} className="al-dash__griglia-11 al-interno">
+              <b className="al-testo al-testo--medio al-testo--forte">
+                {maiuscola(giornoENumero(g.date))}
+              </b>
+              <span className="al-riga al-a-capo al-in-fondo al-spazio-3">
+                <Pillola
+                  esito="mancante"
+                  testo={t("state.noWeather")}
+                  fondo="carta"
+                  dimensione="media"
+                />
+              </span>
+              <span className="al-dash__blocco-8 al-testo al-testo--titolo al-testo--leggero">
+                {t("dashboard.next.dark", { ore: oreEMinuti(g.dark_s) })}
+              </span>
+              <span className="al-dash__blocco-9 al-testo al-testo--piccolo al-testo--tenue">
+                {t("dashboard.next.needsForecast")}
+              </span>
+            </div>
+          ))}
     </Carta>
   )
 }

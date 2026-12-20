@@ -143,23 +143,25 @@ describe("la domanda sulla Dashboard", () => {
   it("sul desktop: la carta larga, il titolo e i gesti piccoli", async () => {
     await montaDashboard({ altre: conDomanda(1) })
     const d = await domanda()
-    expect(d.style.padding).toBe("20px 24px")
-    expect(d.querySelector(".al-dash__riga-1 > .al-dash__testo-1")?.textContent).toBe(
-      "Prima scansione finita",
+    // board v139 (Dashboard 101-110): the card on the new sheet, the sign, the question, plain gestures
+    expect(d.dataset.pad).toBe("s-6")
+    expect(d.querySelector(".al-testo--titolo")?.textContent).toBe("Prima scansione finita")
+    expect(d.querySelector(".al-dash__griglia-2 .al-segno")?.textContent).toBe("?")
+    expect(d.querySelector(".al-dash__griglia-2 b")?.textContent).toBe(
+      "Quali progetti sono finiti?",
     )
-    expect(d.querySelector(".al-dash__testo-3")?.textContent).toBe("Quali progetti sono finiti?")
-    expect(d.querySelector(".al-dash__colonna-1 > .al-dash__testo-4")?.textContent).toBe(
+    expect(d.querySelector(".al-dash__griglia-2 b + .al-testo--piccolo")?.textContent).toBe(
       "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
     )
     expect(within(d).getByRole("button", { name: "Tutti finiti" }).className).toBe(
-      "al-bottone al-bottone--pieno al-bottone--piccolo",
+      "al-bottone al-bottone--pieno",
     )
   })
 
   it("sul telefono: la carta del telefono, gesti grandi su tutta la riga", async () => {
     await montaDashboard({ altre: conDomanda(4), larga: 390 })
     const d = await domanda()
-    expect(d.style.padding).toBe("20px")
+    expect(d.style.getPropertyValue("--carta-pad")).toBe("20px")
     expect(d.querySelector(".al-dash__testo-29")?.textContent).toBe("Prima scansione finita")
     const tondo = d.querySelector(".al-dash__tondo-1") as HTMLElement
     expect(tondo.textContent).toBe("?")

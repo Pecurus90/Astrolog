@@ -91,7 +91,10 @@ async function sezione(
   await disegna()
   vai(`/impostazioni/${chiave}${telefono ? "?formato=telefono" : ""}`)
   const regione = await screen.findByRole("region", { name: carta })
-  return regione.parentElement as HTMLElement
+  // out of the card's sheet wrappers (Carta on an old page), to the column that holds it
+  let fuori = regione.parentElement as HTMLElement
+  while (fuori.classList.contains("al-riquadro__riga")) fuori = fuori.parentElement as HTMLElement
+  return fuori
 }
 
 async function impronte(
@@ -143,16 +146,16 @@ describe("Impostazioni, le impronte della consegna", () => {
       BLOCCATA,
     )
     expect([...piene, ...vuote, ...corre, ...ferma, ...rotta]).toEqual([
-      "15fb888a",
-      "56218632",
-      "f63f1a72",
-      "cf14204",
-      "62160445",
-      "4b7a0b0f",
-      "b9868b86",
-      "4a794b52",
-      "743736ed",
-      "f58a820f",
+      "b9f16c9c",
+      "b0f22422",
+      "71cea46e",
+      "1eafa92c",
+      "52f0a49f",
+      "c056a5df",
+      "817f12ac",
+      "ee5c1742",
+      "d4f2cab3",
+      "6975045f",
     ])
   })
 
@@ -170,7 +173,7 @@ describe("Impostazioni, le impronte della consegna", () => {
       expect(riga).toBeTruthy()
       pulisci()
     }
-    expect(visti).toEqual(["479fbb3c", "7c708fb5", "6b531264", "a9685083"])
+    expect(visti).toEqual(["cb29a37a", "9dccb", "e18e2728", "23eafae3"])
   })
 
   it("togliere una cartella rilegge anche il conto di Da confermare (Issue #20)", async () => {
@@ -188,8 +191,8 @@ describe("Impostazioni, le impronte della consegna", () => {
 
   it("Meteo", async () => {
     expect(await impronte("meteo", "Previsione", () => Promise.resolve())).toEqual([
-      "8750305a",
-      "19bcc529",
+      "7f714a49",
+      "710cf58d",
     ])
   })
 
@@ -203,8 +206,8 @@ describe("Impostazioni, le impronte della consegna", () => {
       declared: null,
       databases: [],
     })
-    // 44.3.2.5: Avviso on the board v139
-    expect([...trovato, ...assente]).toEqual(["c2c09023", "f9caa3ab", "ac8d62bb", "1ef7a163"])
+    // 44.3.2.5: Avviso on the board v139; Carta on its board (Dashboard)
+    expect([...trovato, ...assente]).toEqual(["3efc588", "78c79d8f", "dee67846", "630630af"])
   })
 
   it("Luna", async () => {
@@ -212,6 +215,6 @@ describe("Impostazioni, le impronte della consegna", () => {
       await impronte("luna", "Luna", () =>
         screen.findByLabelText("Banda larga buona fino a, in percento"),
       ),
-    ).toEqual(["493c6419", "dd04a167"])
+    ).toEqual(["fc23d99e", "e025f195"])
   })
 })
