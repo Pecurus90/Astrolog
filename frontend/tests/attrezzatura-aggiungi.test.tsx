@@ -119,7 +119,7 @@ describe("aggiungo alla mia attrezzatura", () => {
     scrivi(/^banda 1/i, "OIII")
     scrivi(/^banda 2/i, "HA")
 
-    expect(disco().style.getPropertyValue("--sfondo")).toBe("var(--filtro-ha-oiii)")
+    expect(disco().style.getPropertyValue("--sfondo")).toMatch(/^repeating-linear-gradient\(135deg, var\(--filtro-0\) .*var\(--filtro-1\)/)
   })
 
   it("il nome scritto per uno strumento non parte dopo un giro su filtro o setup", async () => {

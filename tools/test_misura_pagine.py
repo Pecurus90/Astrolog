@@ -1,8 +1,9 @@
 """Una pagina portata misura come la sua tavola: la stessa riga, in Chrome, sotto il solo foglio
-della consegna (la tavola) e sotto i tre fogli dell'app nell'ordine di `main.tsx`."""
+della consegna (la tavola) e sotto i fogli dell'app nell'ordine di `main.tsx`."""
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -11,15 +12,16 @@ import cattura
 
 ROOT = Path(__file__).resolve().parent.parent
 STILI = ROOT / "frontend" / "src" / "stili"
-NUOVO, VECCHIO, APP = STILI / "consegna" / "astrolog.css", STILI / "astrolog.css", STILI / "app.css"
-V58 = STILI / "vecchio" / "consegna.css"  # the old copy, scoped (44.3.2.5); Planner is out of it
+NUOVO, TELEFONO_CSS = STILI / "consegna" / "astrolog.css", STILI / "vecchio" / "telefono.css"
+V58 = STILI / "vecchio" / "consegna.css"  # the phone's old copy until step 48 (Marco 20/12)
 CARATTERI = STILI / "consegna" / "caratteri.css"  # imported by the delivery, no more by V58
+APP = [NUOVO, CARATTERI, V58, TELEFONO_CSS]  # main.tsx
 
 # La riga dell'elenco dell'Archivio (min-height 56, padding 10 12), un testo da 12 px e il bottone
 # della vista (44 px, border-box del browser come ogni button), sotto il
 # data-modo e col carattere che il Tema dell'app e la radice di ogni tavola portano.
 CORPO = """<div data-modo="scuro" style="font-family: var(--carattere)">
-<div class="app-cornice app-pagina" data-formato="desktop">
+<div class="al-riquadro__riga" data-formato="desktop">
 <div class="al-arch__centro-3 al-arch__elenco-righe al-arch__riga" id="riga">
 <span class="al-arch__testo-7" id="testo">1 frame</span></div>
 <button type="button" class="al-arch__vista" id="vista"><svg width="18" height="18"></svg></button>
@@ -37,7 +39,7 @@ needs_chrome = pytest.mark.skipif(cattura.find_chrome() is None, reason="Chrome 
 # Planner, carta Pose (Issue #133) come la rende l'app sul foglio nuovo (v139 Planner 199-212):
 # l'aside alto 400; sopra e sotto carte fisse, la riga a griglia di un filtro col suo
 # gain/offset/binning (53 px) sotto i comandi.
-APP_CORPO = f'<body class="as-app">{CORPO}</body>'
+APP_CORPO = f"<body>{CORPO}</body>"
 POSE = """<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra">
 <div class="foglio-nuovo al-riquadro__riga" style="font-family: var(--carattere)">
 <div style="position: relative; height: 400px; width: 436px">
@@ -94,15 +96,15 @@ def _pagina(tmp_path: Path, nome: str, fogli: list[Path], testa: str, corpo: str
     return pagina.as_uri()
 
 
-def _misura(url: str, js: str = MISURA) -> list[float]:
+def _misura(url: str, js: str = MISURA) -> list[Any]:
     piano = {"url": url, "carica": 1.0, "passi": [{"js": js, "attesa": 0}]}
     return cattura.run(piano)["values"][0]
 
 
 @needs_chrome
 def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_path):
-    corpo = f'<body class="as-app">{POSE}</body>'
-    pagina = _pagina(tmp_path, "pose", [NUOVO, V58, VECCHIO, APP], "", corpo)
+    corpo = f"<body>{POSE}</body>"
+    pagina = _pagina(tmp_path, "pose", APP, "", corpo)
     riga, contenuto, crea = _misura(pagina, POSE_MISURA)
 
     assert riga >= contenuto, (riga, contenuto)  # il gain di una riga non copre la successiva
@@ -111,8 +113,8 @@ def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_pat
 
 @needs_chrome
 def test_planner_phone_moon_choice_fits_and_thin_tabs_keep_44(tmp_path):
-    corpo = f'<body class="as-app">{TELEFONO}</body>'
-    pagina = _pagina(tmp_path, "telefono", [NUOVO, V58, VECCHIO, APP], "", corpo)
+    corpo = f"<body>{TELEFONO}</body>"
+    pagina = _pagina(tmp_path, "telefono", APP, "", corpo)
     luna, contenuto, voce = _misura(pagina, TELEFONO_MISURA)
 
     assert contenuto <= luna, (luna, contenuto)  # «Non conta» intera, niente scorrere di lato
@@ -122,7 +124,29 @@ def test_planner_phone_moon_choice_fits_and_thin_tabs_keep_44(tmp_path):
 @needs_chrome
 def test_a_ported_row_measures_as_on_its_board(tmp_path):
     tavola = _misura(_pagina(tmp_path, "tavola", [CARATTERI, V58], TAVOLA, f"<body>{CORPO}</body>"))
-    app = _misura(_pagina(tmp_path, "app", [NUOVO, V58, VECCHIO, APP], "", APP_CORPO))
+    app = _misura(_pagina(tmp_path, "app", APP, "", APP_CORPO))
 
     assert tavola[0] == 77, tavola  # content-box: 56 di altezza minima, 20 di padding, 1 di bordo
     assert app == tavola, (app, tavola)
+
+
+# Telefono (fino al passo 48): il link del telaio vecchio (testa v76) prende il colore del testo,
+# il link della consegna in una pagina (Misure, MisureSezioni) resta sottolineato come a HEAD.
+LINK = """<div class="al-riquadro__riga" data-modo="scuro" data-accento="ambra">
+<div data-formato="telefono" style="color: rgb(1, 2, 3)">
+<header class="al-c-telaio__riga-11 app-telaio"><a href="#" id="telaio">Notti</a></header>
+<div class="foglio-nuovo al-riquadro__riga">
+<a href="#" id="pagina" class="al-c-misure-frame__riga-33 al-sottolinea">Apri</a>
+</div></div></div>"""
+LINK_MISURA = (
+    "[telaio, pagina].map(e => [getComputedStyle(e).textDecorationLine, getComputedStyle(e).color])"
+)
+
+
+@needs_chrome
+def test_phone_frame_links_take_the_text_and_delivery_links_keep_their_underline(tmp_path):
+    pagina = _pagina(tmp_path, "link", APP, "", f"<body>{LINK}</body>")
+    telaio, consegna = _misura(pagina, LINK_MISURA)
+
+    assert telaio == ["none", "rgb(1, 2, 3)"], telaio
+    assert consegna[0] == "underline", consegna

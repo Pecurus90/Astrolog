@@ -59,7 +59,7 @@ export function BottoniSiNo({
   onAnnulla: () => void
 }) {
   return (
-    <span className={telefono ? "al-prog__riga-14" : "al-riga al-riga--estesa al-spazio-3"}>
+    <span className={telefono ? "al-riga al-spazio-3" : "al-riga al-riga--estesa al-spazio-3"}>
       <a
         href="#"
         onClick={gesto(onSalva)}

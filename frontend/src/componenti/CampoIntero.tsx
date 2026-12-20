@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react"
+import { useState } from "react"
 
 /** What a field holds: empty is null, "as N.I.N.A.'s profile" for gain, offset and binning. */
 export const intero = (s: string): number | null => (s === "" ? null : Number(s))
@@ -50,12 +50,10 @@ export function SceltaBinning({
   valore,
   aria,
   onBinning,
-  stile,
 }: {
   valore: number | null
   aria: string
   onBinning: (b: number | null) => void
-  stile?: CSSProperties
 }) {
   return (
     <select
@@ -63,7 +61,6 @@ export function SceltaBinning({
       aria-label={aria}
       value={valore ?? ""}
       onChange={(e) => onBinning(intero(e.target.value))}
-      style={stile}
     >
       <option value="">{NIENTE}</option>
       {BINNING.map((b) => (

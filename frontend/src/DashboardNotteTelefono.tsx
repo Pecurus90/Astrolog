@@ -1,4 +1,4 @@
-import { OreDeiConfini, FasceDelCielo, ScalaDelCielo } from "./CieloFasce"
+import { OreDeiConfini, FasceDelCielo, ScalaDelCielo } from "./CieloFasceTelefono"
 import { Carta } from "./componenti/Carta"
 import { tratteggio } from "./componenti/disegno"
 import { TINTA } from "./componenti/esito"

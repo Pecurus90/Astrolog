@@ -25,7 +25,12 @@ import { RigaDellaRotazioneTelefono, RotazioneMini } from "./PlannerInquadraTele
 import { IconaSalva, type Salva, useSalva } from "./PlannerInquadraSalva"
 import { AvvisoDelSalva, BarraInCorso } from "./PlannerInquadraTelefonoSalva"
 import { passoDellaGriglia } from "./PlannerInquadraSchema"
-import { AiutoDeiGesti, AltroSulCielo, PillolaDellePagine, useAiuto } from "./PlannerInquadraPagine"
+import {
+  AiutoDeiGesti,
+  AltroSulCielo,
+  PillolaDellePagine,
+  useAiuto,
+} from "./PlannerInquadraTelefonoPagine"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte } from "./PlannerInquadraStanotte"

@@ -46,14 +46,14 @@ export interface Treno {
 }
 
 /** One SVG path of a piece: filled (hides what is behind) or a line, with its opacity. */
-export interface Tratto {
+interface Tratto {
   d: string
   pieno: boolean
   opacita: number
 }
 
 /** One drawn piece: its paths, depth for the drawing order, and bounding box. */
-export interface Gruppo {
+interface Gruppo {
   pezzo: Pezzo
   tratti: Tratto[]
   profondita: number

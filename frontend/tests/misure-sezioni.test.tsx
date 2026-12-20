@@ -349,8 +349,8 @@ describe("a confronto", () => {
     expect(posto(b?.querySelector<HTMLElement>(".al-quartili__mediana"))[0]).toBe("-10%")
     const tinte = [...(b?.querySelectorAll<HTMLElement>(".al-legenda__pallino") ?? [])]
     expect(tinte.map((x) => x.style.getPropertyValue("--legenda-colore"))).toEqual([
-      "var(--filtro-ha)",
-      "var(--filtro-oiii)",
+      "var(--filtro-0)",
+      "var(--filtro-1)",
     ])
     expect(sezione.querySelector(".al-tra")?.textContent).toBe(`2,0″${t("compare.scale")}4,0″`)
   })

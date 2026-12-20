@@ -1,5 +1,5 @@
 import type { Spicchio } from "./componenti/Anello"
-import { pallinoDi } from "./MisureDati"
+import { inchiostriDi, inchiostro } from "./FiltriUsati"
 
 /** A slice of a filter ring as the API sends it: where it starts and ends, in percent. */
 export interface Fetta {
@@ -8,14 +8,11 @@ export interface Fetta {
   passband: string
 }
 
-// a gradient is not a colour inside conic-gradient: the colour stripes become three slices
-const A_COLORI = ["var(--filtro-r)", "var(--filtro-g)", "var(--filtro-b)"]
-
-/** I colori del pezzo d'anello: senza filtro un grigio (nel pallino e' un filo), a colori R, G, B. */
+/** I colori del pezzo d'anello (Dashboard v139 `fette`): piu' righe sono una fetta ciascuna,
+ *  ignoto e senza filtro il grigio tenue. */
 export function tinte(banda: string): string[] {
-  const p = pallinoDi(banda)
-  if (p.border) return ["var(--ignoto-tratteggio)"]
-  return p.background === "var(--filtro-a-colori)" ? A_COLORI : [p.background]
+  const indici = inchiostriDi(banda)
+  return indici.length ? indici.map(inchiostro) : ["var(--tenue)"]
 }
 
 /** L'anello dei filtri (Dashboard `filterRing`, Attrezzatura `anello`): i pezzi dall'API,

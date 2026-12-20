@@ -98,7 +98,7 @@ function NonCaricata({
         formato={formato}
         onChiudi={onChiudi}
       >
-        <p className="al-finestra__testo">{t("lazy.failed.why")}</p>
+        <span className="al-testo al-testo--testo al-testo--tenue">{t("lazy.failed.why")}</span>
         <div className="al-finestra__gesti">
           <button type="button" className="al-bottone al-bottone--contorno" onClick={riprova}>
             {t("action.retry")}

@@ -4,10 +4,10 @@
    Nelle pagine .dc.html ogni componente mette i due attributi sul suo involucro (display:contents), dagli stessi valori dei suoi token.
    Senza data-accento vale "ambra". I colori con un significato (esiti, filtri, pianeti, Luna, Sole, cielo) non cambiano con l'accento.
    Il foglio e' la fonte unica dei token: componenti/tema.js rimanda qui con var(--…) (v32, 22/10/2026); accanto, il contrasto misurato (WCAG 2.1). */
-/* Piano 44.3.2.5: the v58 copy, scoped to pages not yet moved to the delivery. Unlayered, it
-   beats the delivery's layers; app.css sits in the same scope, so it still wins ties after it.
+/* Piano 44.3.2.5, Marco 20/12: the v58 copy, scoped to the phone's frame until step 48. Unlayered,
+   it beats the delivery's layers; vecchio/telefono.css sits in the same scope and wins ties after it.
    The delivery's few unlayered rules (reduced motion, leaflet, the boards' own) touch nothing
-   the app writes. It goes with the last page moved. */
+   the app writes. It goes with the phone's pages at step 48. */
 /* the only motion the delivery no longer has; the others come from its sheet */
 @keyframes alHalo { 0% { box-shadow: 0 0 0 0 var(--h); } 100% { box-shadow: 0 0 0 10px transparent; } }
 /* the delivery shares class names with this copy: back to the browser's own, under this copy;

@@ -90,7 +90,7 @@ describe("BarraFiltri", () => {
     expect(barra.closest(".foglio-nuovo")).not.toBeNull()
     expect(barra.getAttribute("aria-label")).toBe("Filtri: Ha 3nm 2 h 18, Boh senza durata")
     const pezzi = barra.querySelectorAll<HTMLElement>(".al-barra__pieno")
-    expect(pezzi[0]?.style.getPropertyValue("--barra-colore")).toBe("var(--filtro-ha)")
+    expect(pezzi[0]?.style.getPropertyValue("--barra-colore")).toBe("var(--filtro-0)")
     expect(pezzi[0]?.dataset["vuoto"]).toBe("false")
     expect(pezzi[1]?.dataset["vuoto"]).toBe("true")
     expect(pezzi[0]?.style.getPropertyValue("--barra-parte")).toBe("99.99%")

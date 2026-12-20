@@ -20,6 +20,40 @@ from voce import ROOT, Entry
 SRC = ROOT / "frontend" / "src"
 DELIVERY_SHEET = SRC / "stili" / "consegna" / "astrolog.css"
 MOVED = ROOT / "tools" / "purezza_rifatti.txt"
+# Marco 20/12: the phone keeps the v58 copy and its rules until step 48, so its files stay out
+# of the count until then; a finding that touches any other file counts.
+TELEFONO = tuple(
+    f"frontend/src/{name}"
+    for name in (
+        "AnnoTelefono.tsx",
+        "CartaPrimaLetturaTelefono.tsx",
+        "CieloFasceTelefono.tsx",
+        "DashboardLunaTelefono.tsx",
+        "DashboardNotteTelefono.tsx",
+        "DashboardTelefono.tsx",
+        "MeteoCieloTelefono.tsx",
+        "MeteoEventiTelefono.tsx",
+        "MeteoMisureTelefono.tsx",
+        "MeteoNotteTelefono.tsx",
+        "MeteoTelefono.tsx",
+        "NottiTelefono.tsx",
+        "PlannerInquadraTelefono.tsx",
+        "PlannerInquadraTelefonoPagine.tsx",
+        "PlannerInquadraTelefonoRighello.tsx",
+        "PlannerInquadraTelefonoSalva.tsx",
+        "ProgettiModificaTelefono.tsx",
+        "ProgettiNottiTelefono.tsx",
+        "ProgettiSchedaTelefono.tsx",
+        "ProgettiTelefono.tsx",
+        "TelaioTelefono.tsx",
+        "componenti/AvanzamentoTelefono.tsx",
+        "componenti/CalendarioDelProgettoTelefono.tsx",
+        "componenti/CardMeteoTelefono.tsx",
+        "componenti/StrisciaTelefono.tsx",
+        "stili/vecchio/consegna.css",
+        "stili/vecchio/telefono.css",
+    )
+)
 # Near texts: character trigrams, nine in ten shared, on texts long enough to have them.
 NEAR_TEXT = 0.9
 NEAR_TEXT_CHARACTERS = 12
@@ -27,6 +61,11 @@ NEAR_TEXT_CHARACTERS = 12
 
 def sheets() -> list[Path]:
     return sorted(SRC.rglob("*.css"))
+
+
+def own_sheets() -> list[Path]:
+    """Our sheets: the delivery's are stylelint's references, checked by purezza consegna."""
+    return [p for p in sheets() if "consegna" not in p.parts]
 
 
 def rule_checks() -> list[Entry]:
@@ -138,9 +177,19 @@ def on_moved(
     return [e for e in found if set(e.files) & files] + moved_classes(files, root, sheet)
 
 
+def outside_phone(found: list[Entry]) -> list[Entry]:
+    """The findings that touch a file outside `TELEFONO`."""
+    return [e for e in found if not set(e.files) <= set(TELEFONO)]
+
+
 def frontend() -> list[Entry]:
-    """Every check on the frontend."""
-    found = rule_checks() + purezza.stylelint(sheets(), ordine.FRONTEND, [DELIVERY_SHEET])
+    """Every check on the frontend, outside the phone's files."""
+    return outside_phone(_frontend())
+
+
+def _frontend() -> list[Entry]:
+    """Every check on every frontend file."""
+    found = rule_checks() + purezza.stylelint(own_sheets(), ordine.FRONTEND, [DELIVERY_SHEET])
     found += classes() + controls()
     found += [Entry("stile-in-linea", e.files, e.text) for e in ordine.style()]
     code = [

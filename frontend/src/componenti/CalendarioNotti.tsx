@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { type Chiave, dueCifre, giornoDelMese, meseEAnno, t } from "../i18n"
 import { type EsitoNotte, PAROLA, SEGNO } from "./esito"
 import { gesto } from "./gesto"
-import { type Formato, Tema, useTema } from "./Tema"
+import { type Formato, Tema } from "./Tema"
 
 /** A day with nights, as the app sends it. */
 export interface GiornoNotti {
@@ -26,7 +26,7 @@ const LEGENDA: [EsitoNotte, Chiave][] = [
   [-1, "state.noWeather"],
 ]
 // Weekday heads of the nights calendar, Monday first.
-const SETTIMANA: Chiave[] = [
+export const SETTIMANA: Chiave[] = [
   "ui.calendar.mon",
   "ui.calendar.tue",
   "ui.calendar.wed",
@@ -36,49 +36,13 @@ const SETTIMANA: Chiave[] = [
   "ui.calendar.sun",
 ]
 
-// Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
-const MISURE = {
-  telefono: {
-    gap: "12px",
-    nav: "44px",
-    navFs: "18px",
-    tfs: "17px",
-    gg: "3px",
-    dpb: "0",
-    ch: "46px",
-    cg: "2px",
-    cfs: "14px",
-    lmt: "0",
-    lpad: "0 4px",
-  },
-  desktop: {
-    gap: "14px",
-    nav: "36px",
-    navFs: "17px",
-    tfs: "18px",
-    gg: "6px",
-    dpb: "2px",
-    ch: "42px",
-    cg: "1px",
-    cfs: "13px",
-    lmt: "auto",
-    lpad: "0",
-  },
-} as const
-
 /** Monday-first column of a date: grid geometry, not a judgement. */
-const colonna = (anno: number, mese: number, giorno: number): number =>
+export const colonna = (anno: number, mese: number, giorno: number): number =>
   (new Date(Date.UTC(anno, mese, giorno)).getUTCDay() + 6) % 7
 
 /** Days in a month (0-11): calendar geometry. */
 export const giorniNelMese = (anno: number, mese: number): number =>
   new Date(Date.UTC(anno, mese + 1, 0)).getUTCDate()
-
-/** A day cell's size on each form. */
-export function cellaDi(formato: Formato): { height: string; gap: string; fontSize: string } {
-  const L = MISURE[formato]
-  return { height: L.ch, gap: L.cg, fontSize: L.cfs }
-}
 
 // An outcome's tint on the sheet's calendar; no weather is the plain paper.
 const TINTA_GIORNO: Record<EsitoNotte, string> = {
@@ -303,116 +267,4 @@ export interface NavigaMese {
   primaNo?: boolean
   dopoNo?: boolean
   formato?: Formato
-}
-
-/** A legend entry: sign on its ground, then the words. */
-export interface VoceLegenda {
-  s: string
-  l: string
-  bg: string
-  fg: string
-}
-
-/**
- * The month frame of the calendars not yet on the new sheet (v79 `CalendarioNotti`): Moon,
- * project and frame selection, until their pages are ported: arrows and title, what goes above
- * the grid, the weekdays with the blanks before day one, the day cells, the legend.
- */
-export function CorniceCalendario({
-  anno,
-  mese,
-  titolo,
-  sub,
-  sopra,
-  celle,
-  legenda,
-  onPrima,
-  onDopo,
-  primaNo = false,
-  dopoNo = false,
-  formato = "desktop",
-}: {
-  anno: number
-  mese: number
-  titolo?: string | undefined
-  sub?: string | undefined
-  sopra?: ReactNode
-  /** The day cells, from day one. */
-  celle: ReactNode[]
-  legenda: VoceLegenda[]
-  onPrima?: (() => void) | undefined
-  onDopo?: (() => void) | undefined
-  primaNo?: boolean
-  dopoNo?: boolean
-  formato?: Formato
-}) {
-  const { modo, accento } = useTema()
-  const L = MISURE[formato]
-  const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
-  const vuote = Array.from({ length: colonna(anno, mese, 1) }, (_, i) => (
-    <span
-      key={`v${i}`}
-      className="al-c-calendario-notti__colonna-4"
-      aria-hidden="true"
-      style={{ ...cellaDi(formato), visibility: "hidden" }}
-    />
-  ))
-  const freccia = (no: boolean, f: (() => void) | undefined, chiave: Chiave, segno: string) => (
-    <a
-      className="al-c-calendario-notti__tondo-1"
-      href="#"
-      onClick={gesto(no ? undefined : f)}
-      aria-label={t(chiave)}
-      aria-disabled={no ? "true" : undefined}
-      style={{ width: L.nav, height: L.nav, fontSize: L.navFs, opacity: no ? 0.35 : 1 }}
-    >
-      {segno}
-    </a>
-  )
-  return (
-    <div className="al-c-calendario-notti__blocco-1" data-modo={modo} data-accento={accento}>
-      <div className="al-c-calendario-notti__colonna-1" style={{ gap: L.gap }}>
-        <div className="al-c-calendario-notti__riga-1">
-          {freccia(primaNo, onPrima, "ui.calendar.prev", "\u2039")}
-          <span className="al-c-calendario-notti__colonna-2">
-            <b className="al-c-calendario-notti__testo-1" style={{ fontSize: L.tfs }}>
-              {titolo || scritto.charAt(0).toUpperCase() + scritto.slice(1)}
-            </b>
-            {sub && <span className="al-c-calendario-notti__testo-2">{sub}</span>}
-          </span>
-          {freccia(dopoNo, onDopo, "ui.calendar.next", "\u203a")}
-        </div>
-        {sopra}
-        <div className="al-c-calendario-notti__griglia-1" style={{ gap: L.gg }}>
-          {SETTIMANA.map((k) => (
-            <span
-              key={k}
-              className="al-c-calendario-notti__testo-6"
-              style={{ paddingBottom: L.dpb }}
-            >
-              {t(k)}
-            </span>
-          ))}
-          {vuote}
-          {celle}
-        </div>
-        <div
-          className="al-c-calendario-notti__riga-3"
-          style={{ marginTop: L.lmt, padding: L.lpad }}
-        >
-          {legenda.map((v) => (
-            <span key={v.s} className="al-c-calendario-notti__riga-4">
-              <i
-                className="al-c-calendario-notti__centro-1"
-                style={{ background: v.bg, color: v.fg }}
-              >
-                {v.s}
-              </i>
-              {v.l}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
 }

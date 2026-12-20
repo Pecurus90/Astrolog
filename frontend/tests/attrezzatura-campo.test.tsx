@@ -232,9 +232,9 @@ describe("l'anello dei filtri", () => {
   })
 
   it("il filtro a colori in tre strisce, e una fetta piu' stretta del filo non va all'indietro", () => {
-    expect(tinte("OSC")).toEqual(["var(--filtro-r)", "var(--filtro-g)", "var(--filtro-b)"])
+    expect(tinte("OSC")).toEqual(["var(--filtro-5)", "var(--filtro-6)", "var(--filtro-4)"])
     expect(anello([{ ring_from: 0, ring_to: 30.8, passband: "OSC" }], 0.8)).toBe(
-      "conic-gradient(var(--filtro-r) 0% 10%, var(--filtro-g) 10% 20%, var(--filtro-b) 20% 30%," +
+      "conic-gradient(var(--filtro-5) 0% 10%, var(--filtro-6) 10% 20%, var(--filtro-4) 20% 30%," +
         " var(--carta) 30% 30.8%)",
     )
     const [ha] = tinte("HA")

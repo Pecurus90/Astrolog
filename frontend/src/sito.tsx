@@ -26,7 +26,6 @@ export const TETTO: Record<Asse, number> = { lat: 90, lon: 180 }
  * - **A sky not declared stays not declared**: class 1 as a default would land in the database
  *   as an answer.
  */
-export type CampiDelSito = ReturnType<typeof useCampiDelSito>
 
 // state of the site form: name, latitude, longitude, sky class, range errors
 export function useCampiDelSito() {

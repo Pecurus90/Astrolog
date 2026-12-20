@@ -41,7 +41,7 @@ export function rigaDellaLista(r: Partial<ListRow> = {}): ListRow {
 export const M31 = rigaDellaLista({
   shot: { frames: 120, integration_s: 7200, untimed: 0, productions: 3 },
 })
-export const NGC7000 = rigaDellaLista({
+const NGC7000 = rigaDellaLista({
   key: "ngc-7000",
   name: "NGC 7000",
   common_name: null,
@@ -52,7 +52,7 @@ export const NGC7000 = rigaDellaLista({
   highest_at: null,
   moon_deg: null,
 })
-export const IC1396 = rigaDellaLista({
+const IC1396 = rigaDellaLista({
   key: "ic-1396",
   name: "IC 1396",
   common_name: "Proboscide d'elefante",
@@ -76,7 +76,7 @@ export function lista(righe: ListRow[], p: Partial<PlannerList> = {}): PlannerLi
   }
 }
 
-export const PROGETTI = lista([
+const PROGETTI = lista([
   rigaDellaLista({
     project: rigaDelProgetto({
       catalog_slug: "m-31",
@@ -100,7 +100,7 @@ export const PROGETTI = lista([
   }),
 ])
 
-export const RIPRESE = lista([
+const RIPRESE = lista([
   M31,
   rigaDellaLista({
     key: "m-45",
@@ -177,7 +177,7 @@ const FOGLIO = readFileSync(resolve(process.cwd(), "src/stili/vecchio/consegna.c
 const PLANNER_V94 = FOGLIO.slice(FOGLIO.indexOf("/* v94 (coda 9/12)"))
 
 /** The sheet's v94 Planner block in the document, once, as the browser has it. */
-export function conFoglioDelPlanner(): void {
+function conFoglioDelPlanner(): void {
   if (document.getElementById("foglio-planner-v94")) return
   const s = document.createElement("style")
   s.id = "foglio-planner-v94"

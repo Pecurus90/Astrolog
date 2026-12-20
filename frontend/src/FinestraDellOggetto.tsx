@@ -3,7 +3,6 @@ import { useLocation } from "react-router"
 
 import { ApriOggettoContesto } from "./apriOggetto"
 import { useFormato } from "./componenti/formato"
-import { Tema } from "./componenti/Tema"
 import { Pigre } from "./Pigre"
 import { pigra } from "./pigra"
 
@@ -30,18 +29,16 @@ export function FinestraDellOggetto({ children }: { children: ReactNode }) {
     <ApriOggettoContesto.Provider value={apri}>
       {children}
       {aperto && (
-        // the file not arriving is a window too, above the page and closable; old sheet until moved
-        <Tema foglio="vecchio">
-          <Pigre onChiudi={chiudi}>
-            <TuttoDellOggetto
-              key={aperto.chiave}
-              chiave={aperto.chiave}
-              nome={aperto.nome}
-              formato={formato}
-              onChiudi={chiudi}
-            />
-          </Pigre>
-        </Tema>
+        // the file not arriving is a window too, above the page and closable
+        <Pigre onChiudi={chiudi}>
+          <TuttoDellOggetto
+            key={aperto.chiave}
+            chiave={aperto.chiave}
+            nome={aperto.nome}
+            formato={formato}
+            onChiudi={chiudi}
+          />
+        </Pigre>
       )}
     </ApriOggettoContesto.Provider>
   )

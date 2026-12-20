@@ -9,6 +9,7 @@ import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { mesiBrevi, mesiIniziali, numero, oreEMinuti, oreOSenzaDurata, t, unDecimale } from "./i18n"
 import { spicchi, tinte } from "./anelloDeiFiltri"
+import { tintaDi } from "./MisureDati"
 import {
   altezza,
   type Anno,
@@ -41,8 +42,8 @@ function mesiDi(anno: Anno): MeseDelGrafico[] {
 /** A row's dot: its filter's ink; "altri N filtri" a pie of each one's first colour (v81). */
 function pallino(r: Riga): { colore: string; vuoto: boolean } {
   if (r.kind !== "others") {
-    const [c = "var(--ignoto-tratteggio)"] = tinte(r.passbands[0] ?? "UNKNOWN")
-    return { colore: c, vuoto: c === "var(--ignoto-tratteggio)" }
+    const banda = r.passbands[0] ?? "UNKNOWN"
+    return { colore: tinte(banda)[0] ?? "var(--tenue)", vuoto: tintaDi(banda).vuoto === true }
   }
   return { colore: tortaDegliAltri(r), vuoto: false }
 }

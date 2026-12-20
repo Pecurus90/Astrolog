@@ -41,7 +41,7 @@ export function Avviso({
   testo?: string
   azione?: string
   onAzione?: () => void
-  /** Where the action leads, as a link (the empty state's `href`). */
+  /** Where the action leads, as a link dressed as its button (the empty state's `href`). */
   a?: string
   /** Grid columns of the page notice on desktop: a number is a span, a string goes as it is. */
   colonne?: number | string
@@ -64,12 +64,17 @@ export function Avviso({
     </span>
   )
   const gesto = (classe: string): ReactNode =>
-    azione ? (
+    !azione ? null : a ? (
+      // an action that leads elsewhere is a link, dressed as the button
+      <Link className={`${classe}`} to={a}>
+        {azione}
+      </Link>
+    ) : (
       // classes literal at each call: the template only keeps the sheet guard able to read this one
       <button type="button" className={`${classe}`} onClick={onAzione}>
         {azione}
       </button>
-    ) : null
+    )
 
   let corpo: ReactNode
   if (tipo === "vuoto") {
@@ -79,15 +84,7 @@ export function Avviso({
         <b className="al-testo al-testo--testo al-testo--forte">{titolo}</b>
         {testo && <span className="al-testo al-testo--piccolo al-testo--tenue">{testo}</span>}
         {azione && (
-          <span className="al-vuoto__azioni">
-            {a ? (
-              <Link className="al-bottone al-bottone--pieno" to={a}>
-                {azione}
-              </Link>
-            ) : (
-              gesto("al-bottone al-bottone--pieno")
-            )}
-          </span>
+          <span className="al-vuoto__azioni">{gesto("al-bottone al-bottone--pieno")}</span>
         )}
       </div>
     )
@@ -126,7 +123,7 @@ export function Avviso({
         role="status"
       >
         {tondo}
-        <span className="al-colonna al-spazio-2 al-flessibile">
+        <span className="al-colonna al-spazio-2 al-flessibile al-riducibile">
           <b className="al-testo al-testo--medio al-testo--forte">{titolo}</b>
           {testo && <span className="al-testo al-testo--testo al-testo--tenue">{testo}</span>}
         </span>

@@ -481,6 +481,39 @@ def test_only_findings_on_moved_files_count_and_a_class_outside_the_delivery_is_
     assert kept[-1].text.startswith("al-vecchia:")
 
 
+def test_the_phone_files_are_out_of_the_count_and_every_other_file_is_in():
+    # Marco 20/12: the phone keeps the v58 copy until step 48; a finding on any other file counts
+    found = [
+        Entry("nudi", ("frontend/src/NottiTelefono.tsx",), "riga 1"),
+        Entry("stylelint", ("frontend/src/stili/vecchio/telefono.css",), "riga 1"),
+        Entry("nudi", ("frontend/src/Notti.tsx",), "riga 1"),
+        Entry("copie", ("frontend/src/NottiTelefono.tsx", "frontend/src/Notti.tsx"), "righe 1-9"),
+    ]
+    kept = purezza_frontend.outside_phone(found)
+    assert [e.files for e in kept] == [
+        ("frontend/src/Notti.tsx",),
+        ("frontend/src/NottiTelefono.tsx", "frontend/src/Notti.tsx"),
+    ]
+
+
+def test_the_delivery_sheets_are_stylelint_references_not_sheets_to_lint():
+    # byte for byte from Design: a finding there has no local remedy (purezza consegna checks it)
+    own = purezza_frontend.own_sheets()
+    assert own, "no sheet of ours: the check looks at nothing"
+    assert all("consegna" not in p.parts for p in own)
+
+
+def test_the_phone_list_names_every_phone_file_and_only_files_that_exist():
+    # the list is explicit: a new phone file goes in by hand, a removed one comes out
+    src = purezza_frontend.SRC
+    on_disk = {
+        p.relative_to(purezza_frontend.ROOT).as_posix()
+        for p in src.rglob("*")
+        if "Telefono" in p.name or p.parent.name == "vecchio"
+    }
+    assert set(purezza_frontend.TELEFONO) == on_disk
+
+
 def test_a_failing_run_prints_where_its_findings_sit(monkeypatch, capsys):
     # the CI keeps no report: a red hook must say what it found, not only how many
     clone = Entry("copie", ("Notti.dc.html:12", "Archivio.dc.html:40"), "markup, 9 righe")

@@ -1,136 +1,154 @@
-"""Il contrasto si **misura** sui valori veri del foglio, mai letto in una dichiarazione.
-
-Axe, dentro jsdom, non ha layout e non carica CSS: un contrasto li' dentro non lo puo' misurare
-nessuno, e senza queste prove la guardia di accessibilita' resterebbe verde per sempre senza aver
-guardato un colore. La soglia viene da WCAG 2.2 (1.4.3 testo 4,5:1, 1.4.11 forme 3:1), non da noi,
-e le coppie sono quelle che nell'app finiscono davvero una sull'altra.
-"""
+"""The contrast of the delivery's colours, measured on the real sheet and seen red on a fake one."""
 
 import os
 import sys
 
-import pytest
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import controlli_contrasto
+import controlli_contrasto as cc
+import controlli_veste
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOGLIO = os.path.join(ROOT, *controlli_contrasto.STILI, controlli_contrasto.FOGLIO)
+
+SHEET = (
+    ":root { --s-1: 4px; }\n"
+    '[data-modo="scuro"], :root { --carta: #18181c; --testo: #f4f4f6; /* 16.1:1 su carta */'
+    " --velo: rgba(244,244,246,.5); /* 4.9:1 su carta */ }\n"
+    '[data-modo="chiaro"] { --carta: #ffffff; --testo: #17181c; /* 17.7:1 su carta */ }\n'
+    '[data-modo="chiaro"][data-accento="corallo"] { --testo: #8f3a22; /* 7.5:1 su carta */ }\n'
+)
+
+
+def _root(tmp_path, text):
+    path = tmp_path / "frontend" / "src" / "stili" / "consegna"
+    path.mkdir(parents=True)
+    (path / "astrolog.css").write_text(text, encoding="utf-8")
+    return str(tmp_path)
 
 
 def test_black_on_white_is_the_highest_contrast_there_is():
-    """Il conto, provato sui due estremi: 21:1 e' il massimo che esista."""
-    assert round(controlli_contrasto.contrasto("#000000", "#ffffff"), 1) == 21.0
-    assert controlli_contrasto.contrasto("#777777", "#777777") == 1.0
+    assert round(cc.contrast("#000000", "#ffffff"), 2) == 21.0
 
 
 def test_a_colour_with_transparency_is_composed_on_its_background():
-    """Un `rgba()` non ha un contrasto suo: si compone sul fondo su cui sta. Senza questo, una
-    linea al 34% si leggerebbe come bianca piena e la misura direbbe una cosa falsa."""
-    # il conto a mano: 255*.34 + 20*.66 = 100 (0x64), poi 21 -> 101 (0x65), 28 -> 105 (0x69)
-    assert controlli_contrasto.colore("rgba(255,255,255,.34)", su="#14151c") == (0x64, 0x65, 0x69)
-    # senza trasparenza il fondo non conta
-    assert controlli_contrasto.colore("#14151c", su="#ffffff") == (0x14, 0x15, 0x1C)
+    # half white on black is a grey, not white: measured as white it would always pass
+    assert cc.colour("rgba(255,255,255,.5)", on="#000000") == (128, 128, 128)
+    assert cc.contrast("rgba(255,255,255,.5)", "#000000") < 21 / 2
 
 
 def test_every_declared_pair_is_above_its_threshold():
-    """La prova vera: ogni coppia dell'elenco, nei due temi, letta dal foglio."""
-    assert controlli_contrasto.sotto_soglia(ROOT) == []
+    assert cc.below(ROOT) == []
+
+
+def test_the_real_sheet_declares_pairs_in_both_modes_and_every_accent():
+    # a guard that finds no pair is green for the wrong reason
+    every = cc.themes(cc.read_sheet(ROOT))
+    assert {m for m, _ in every} == {"scuro", "chiaro"}
+    assert len(every) == 10, sorted(every)
+    for mode in cc.MODES:
+        assert cc.DECLARED.findall(every[(mode, "ambra")][1]), mode
 
 
 def test_the_two_themes_are_really_two():
-    """**Che il tema chiaro sia stato letto davvero.** Senza questa riga la misura poteva girare
-    due volte sullo scuro -- se il foglio scrivesse quel selettore in un altro modo la regex non
-    lo troverebbe -- e tornare OK avendo guardato meta' del lavoro."""
-    with open(FOGLIO, encoding="utf-8") as h:
-        testo = h.read()
-    scuro = controlli_contrasto._valori(testo, "scuro")
-    chiaro = controlli_contrasto._valori(testo, "chiaro")
-    assert scuro["--fondo-app"] != chiaro["--fondo-app"], "i due temi danno lo stesso fondo"
-    assert scuro["--inchiostro"] != chiaro["--inchiostro"]
+    every = cc.themes(cc.read_sheet(ROOT))
+    assert every[("scuro", "ambra")][0]["--carta"] != every[("chiaro", "ambra")][0]["--carta"]
 
 
-def test_a_sheet_whose_light_block_cannot_be_found_is_refused():
-    """**La guardia vista rossa.** Il selettore del tema chiaro scritto altrimenti -- e' il foglio
-    a deciderlo, e il foglio arriva da fuori -- deve fermare la misura, non farla passare."""
-    with open(FOGLIO, encoding="utf-8") as h:
-        rotto = h.read().replace(':root[data-tema="atlante"] {', ":root[data-tema='atlante'] {")
-    with pytest.raises(ValueError, match="tema chiaro"):
-        controlli_contrasto._valori(rotto, "chiaro")
+def test_an_accent_inherits_its_mode_and_overrides_only_what_it_writes(tmp_path):
+    every = cc.themes(SHEET)
+    tokens = every[("chiaro", "corallo")][0]
+    assert tokens["--carta"] == "#ffffff"
+    assert tokens["--testo"] == "#8f3a22"
+
+
+def test_a_sheet_whose_light_block_cannot_be_found_is_refused(tmp_path):
+    root = _root(tmp_path, SHEET.replace('[data-modo="chiaro"] {', ".chiaro {"))
+    assert cc.below(root) == [
+        "il blocco del modo chiaro non si trova: il foglio ha cambiato selettore"
+    ]
 
 
 def test_that_refusal_reaches_the_gate_as_a_line_not_a_traceback(tmp_path):
-    """E arriva al cancello come **una riga di FAIL**: un traceback dice che la macchina si e'
-    rotta, non che c'e' qualcosa da fare."""
-    stili = tmp_path / "frontend" / "src" / "stili"
-    stili.mkdir(parents=True)
-    with open(FOGLIO, encoding="utf-8") as h:
-        rotto = h.read().replace(':root[data-tema="atlante"] {', ":root[data-tema='atlante'] {")
-    (stili / controlli_contrasto.FOGLIO).write_text(rotto, encoding="utf-8")
-    colpe = controlli_contrasto.sotto_soglia(str(tmp_path))
-    assert any("tema chiaro" in c for c in colpe), colpe
-
-
-def test_the_whole_bortle_ramp_is_measured_not_just_its_ends():
-    """**Tutte e nove le fasce**, non i due estremi.
-
-    Una rampa la si legge insieme, e il centro e' dove due tinte vicine si somigliano di piu': se
-    qualcuno misurasse solo `--bortle-1` e `--bortle-9` lascerebbe scoperto proprio quello. La
-    regola sta scritta accanto a `FORME`, e senza questa prova nessun rosso cadrebbe togliendole
-    da li' -- il commento resterebbe vero solo finche' qualcuno lo rilegge."""
-    dentro = {sopra for sopra, _, _, _ in controlli_contrasto._coppie()}
-    mancanti = [f"--bortle-{n}" for n in range(1, 10) if f"--bortle-{n}" not in dentro]
-    assert not mancanti, f"fasce della scala non misurate: {mancanti}"
-
-
-def test_the_glass_bar_is_measured_on_what_is_under_it():
-    """Un velo non ha un colore suo. La barra in alto e' l'unico fondo non opaco che questa fetta
-    monta: misurarlo come se fosse pieno vorrebbe dire leggere un contrasto che nessuno vede."""
-    dentro = {(sopra, sotto) for sopra, sotto, _, _ in controlli_contrasto._coppie()}
-    assert ("--inchiostro", "--velo-vetro") in dentro
-    sul_nero = controlli_contrasto.colore("rgba(20,21,28,.86)")
-    sulla_carta = controlli_contrasto.colore("rgba(20,21,28,.86)", su="#f4f5f8")
-    assert sul_nero != sulla_carta, "il fondo velato non cambia con cio' che ha sotto"
+    root = _root(tmp_path, "body { color: red; }\n")
+    assert all(isinstance(f, str) for f in cc.below(root))
 
 
 def test_a_colour_pushed_below_the_threshold_is_caught(tmp_path):
-    """**La guardia vista rossa.** Un inchiostro schiarito fino a sparire sul suo fondo deve
-    diventare un rosso, o questa macchina non ha dimostrato niente."""
-    foglio = FOGLIO
-    with open(foglio, encoding="utf-8") as h:
-        testo = h.read()
-    rotto = testo.replace("--inchiostro-tenue:     #b4bcdb;", "--inchiostro-tenue:     #2a2c33;")
-    assert rotto != testo, "il token da rompere non e' piu' scritto cosi'"
-    finto = tmp_path / "frontend" / "src" / "stili"
-    finto.mkdir(parents=True)
-    (finto / controlli_contrasto.FOGLIO).write_text(rotto, encoding="utf-8")
-    colpe = controlli_contrasto.sotto_soglia(str(tmp_path))
-    assert any("inchiostro-tenue" in c for c in colpe), colpe
+    # **the guard seen red**: the text pushed to grey on the dark card
+    root = _root(
+        tmp_path, SHEET.replace("--testo: #f4f4f6; /* 16.1:1", "--testo: #44444a; /* 1.8:1")
+    )
+    faults = cc.below(root)
+    assert len(faults) == 1, faults
+    assert faults[0].startswith("scuro/ambra: --testo su --carta = ")
+    assert faults[0].endswith("serve 4.5:1")
 
 
-def test_a_colour_written_on_a_tint_in_channels_is_read():
-    """Il v27 scrive i colori come `rgb(var(--tinta-velo) / .34)`, con la tinta in canali "R G B".
-    Senza sostituire il `var()` dentro il colore quei token non si leggono, e sono proprio le
-    linee e i veli che portano significato."""
-    valori = {"--tinta-velo": "255 255 255", "--linea": "rgb(var(--tinta-velo) / .34)"}
-    risolto = controlli_contrasto._risolvi("--linea", valori)
-    assert risolto == "rgb(255 255 255 / .34)"
-    # lo stesso conto a mano della prova sui colori a virgole: le due grafie danno lo stesso colore
-    assert controlli_contrasto.colore(risolto, su="#14151c") == (0x64, 0x65, 0x69)
-    assert controlli_contrasto.colore("rgb(20 21 28)") == (0x14, 0x15, 0x1C)
+def test_a_comment_that_no_longer_says_the_truth_is_caught(tmp_path):
+    # the token changed, its comment did not: the sheet promises a contrast it no longer has
+    root = _root(
+        tmp_path, SHEET.replace("--testo: #17181c; /* 17.7:1", "--testo: #3a3b40; /* 17.7:1")
+    )
+    faults = cc.below(root)
+    assert len(faults) == 1, faults
+    assert faults[0].endswith("il foglio dice 17.7:1")
 
 
-def test_a_tint_darkened_below_the_threshold_is_caught(tmp_path):
-    """**La guardia vista rossa, attraverso la tinta.** Un token che legge la sua tinta in canali
-    deve seguirla: spenta la tinta del velo, la linea che distingue uno stato sparisce, e la
-    misura lo deve dire. Se la guardia leggesse il colore senza la tinta, resterebbe zitta."""
-    with open(FOGLIO, encoding="utf-8") as h:
-        testo = h.read()
-    rotto = testo.replace("--tinta-velo:      205 220 255;", "--tinta-velo:      13 17 34;", 1)
-    assert rotto != testo, "la tinta da spegnere non e' piu' scritta cosi'"
-    finto = tmp_path / "frontend" / "src" / "stili"
-    finto.mkdir(parents=True)
-    (finto / controlli_contrasto.FOGLIO).write_text(rotto, encoding="utf-8")
-    colpe = controlli_contrasto.sotto_soglia(str(tmp_path))
-    assert any(c.startswith("scuro: --linea-significato su --fondo-carta = 1.00:1") for c in colpe)
+def test_a_shape_needs_three_and_text_four_and_a_half(tmp_path):
+    bar = SHEET.replace("/* 4.9:1 su carta */", "/* barra selezionata: 3.1:1 su carta */")
+    bar = bar.replace("rgba(244,244,246,.5)", "rgba(244,244,246,.36)")
+    faults = cc.below(_root(tmp_path, bar))
+    assert faults == [], faults
+
+
+def test_a_comment_with_two_grounds_measures_both(tmp_path):
+    # the real sheet writes `--x: ...; /* 5.2:1 su carta, 4.7:1 su carta-2 */`
+    two = SHEET.replace("/* 7.5:1 su carta */", "/* 9.9:1 su carta, 7.5:1 su carta */")
+    faults = cc.below(_root(tmp_path, two))
+    assert any("il foglio dice 9.9:1" in fault for fault in faults), faults
+
+
+def test_a_ratio_written_in_a_form_not_read_is_said_not_skipped(tmp_path):
+    odd = SHEET.replace("/* 7.5:1 su carta */", "/* 7.5:1 su carta (WCAG 1.4.3) */")
+    faults = cc.below(_root(tmp_path, odd))
+    assert any("non si legge" in fault for fault in faults), faults
+
+
+def test_a_ratio_with_another_verb_is_said_not_skipped(tmp_path):
+    # the old guard read only `su`: any other verb left the pair out in silence
+    odd = SHEET.replace("/* 7.5:1 su carta */", "/* 7.5:1 sopra carta */")
+    faults = cc.below(_root(tmp_path, odd))
+    assert any("non si legge" in fault for fault in faults), faults
+
+
+def test_a_ground_declared_with_the_text_is_measured_under_the_text(tmp_path):
+    # the real sheet writes `--accento-14: rgba(..); /* riga accesa: ..., 12.6:1 col testo */`
+    row = SHEET.replace(
+        ' }\n[data-modo="chiaro"] {',
+        " --riga: rgba(233,162,59,.14); /* riga accesa: fondo del testo, 9.9:1 col testo */"
+        ' }\n[data-modo="chiaro"] {',
+        1,
+    )
+    assert row != SHEET
+    faults = cc.below(_root(tmp_path, row))
+    assert faults == ["scuro/ambra: --riga col --testo = 12.60:1, il foglio dice 9.9:1"], faults
+
+
+def test_the_selected_bar_is_measured_like_every_pair(tmp_path):
+    with open(os.path.join(ROOT, *cc.STILI, cc.FOGLIO), encoding="utf-8") as f:
+        real = f.read()
+    # the delivery's own value (v139), 2.4:1 in light mode with the green accent
+    faded = real.replace("rgba(31,92,61,.65)", "rgba(31,92,61,.5)")
+    assert faded != real
+    faults = cc.below(_root(tmp_path, faded))
+    assert any("--accento-50" in fault for fault in faults), faults
+
+
+def test_a_missing_sheet_is_said_not_ignored(tmp_path):
+    assert cc.below(str(tmp_path)) == [
+        "frontend/src/stili/consegna/astrolog.css: non c'e', e allora non si e' misurato niente"
+    ]
+
+
+def test_the_contrast_is_one_of_the_sheet_guards():
+    assert any("contrasto" in what for what, _ in controlli_veste.tutti(ROOT))

@@ -8,7 +8,7 @@ import { fireEvent, screen } from "@testing-library/react"
 
 import { SALUTE, SPINA, STANOTTE, type Voce, disegna, impostazioni, rispondi } from "./banco"
 
-export const MODELLI = ["best_match", "ecmwf_ifs025", "icon_seamless", "gfs_seamless"]
+const MODELLI = ["best_match", "ecmwf_ifs025", "icon_seamless", "gfs_seamless"]
 
 export const GIUDIZI = {
   cloud: "go", cloud_low: "go", rain: "go", gust: "go", wind: "go", condensation: "go",

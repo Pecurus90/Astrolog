@@ -115,6 +115,5 @@ export const enNotti = {
   "nights.out.date": "without a date",
   "nights.out.date.why": "enter the date or the night of the folder",
   "nights.out.label": "Open To confirm: {n} {voce}, {perche}",
-  "filters.legend.timed": "{n} \u00B7 {h}",
   "filters.none": "Filter not stated",
 }

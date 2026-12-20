@@ -125,6 +125,5 @@ export const itNotti = {
   "nights.out.date.why": "scrivi la data o la notte della cartella",
   "nights.out.label": "Apri Da confermare: {n} {voce}, {perche}",
   // La barra dei filtri vecchia (FiltriUsati), ancora di altre pagine.
-  "filters.legend.timed": "{n} \u00B7 {h}",
   "filters.none": "Filtro non indicato",
 }

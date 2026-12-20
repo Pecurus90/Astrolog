@@ -82,7 +82,7 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
 }
 
 // [T] Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top
-// bar, Mosaico above the ruler (the phone moves them in app.css until step 48)
+// bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 const POSTI = {
   setup: "al-pannello al-pannello--sopra al-plan__strato-43 al-entra",
   prova: "al-pannello al-pannello--sopra al-plan__strato-44 al-entra",

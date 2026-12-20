@@ -4,7 +4,6 @@ export const itComponenti = {
   "ui.outcome.good": "buona",
   "ui.outcome.uncertain": "incerta",
   "ui.outcome.unsuitable": "non adatta",
-  "ui.close.sign": "\u00d7",
   "ui.choice": "Scelta",
   "ui.less": "Meno",
   "ui.more": "Pi\u00f9",

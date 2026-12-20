@@ -55,7 +55,7 @@ async function alPassoDelSolver() {
 
 describe("la forma dei passi Seeing e ASTAP", () => {
   const pieni = () =>
-    [...document.querySelectorAll(".as-bottone--primario, .al-bottone--pieno")].map((b) => b.textContent)
+    [...document.querySelectorAll(".al-bottone--pieno")].map((b) => b.textContent)
 
   it("al Seeing lo stato della chiave e' un avviso, e il comando pieno e' uno solo", async () => {
     primoAvvio(["no_active_site"])

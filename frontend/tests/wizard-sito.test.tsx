@@ -412,7 +412,7 @@ describe("il posto da cui osservi", () => {
     vaiAlPasso(1)
     const gesti = document.querySelector(".al-avvio__riga-16") as HTMLElement
     expect([...gesti.children].map((g) => g.textContent)).toEqual(["Salta", "", "Indietro", "Avanti"])
-    const pieni = document.querySelectorAll(".as-bottone--primario, .al-bottone--pieno")
+    const pieni = document.querySelectorAll(".al-bottone--pieno")
     expect([...pieni].map((b) => b.textContent)).toEqual(["Salva sito"])
     expect(pieni[0]?.parentElement?.className).toBe("al-riga al-riga--estesa")
     expect(gesti.lastElementChild?.className).toContain("al-bottone--tenue")

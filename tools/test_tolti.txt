@@ -1171,3 +1171,53 @@ dalle notti, sole per ora: i progetti non ancora - 44.3.2.5 Selezione on board v
 col fuoco il disegno ha il contorno - 44.3.2.5 Impostazioni on board v139: the sheet's al-imp__orizzonte draws the focus ring, no inline style; renamed il disegno si raggiunge col tasto, e il contorno del fuoco viene dal foglio
 una riga sceglie l'oggetto: la lista si chiude, l'indirizzo lo porta, la scheda si apre - 44.3.2.5 Planner on board v139: the list stays open on desktop beside the card; renamed una riga sceglie l'oggetto: l'indirizzo lo porta, la scheda si apre accanto alla lista
 al telefono la scheda sta sulla carta, coi bottoni grandi - 44.3.2.5 Planner on board v139: buttons at full size on both formats, the phone keeps its 18 px margin; renamed al telefono la scheda sta sulla carta, a 18 dal bordo
+al lavoro porta il segno dell'attesa e chi ascolta lo sente occupato - 44.3.2.5 last commit (Marco 20/12): Bottone.tsx removed with mattoni.test.tsx, no caller left; buttons are the sheet's al-bottone
+chi governa un pannello dice se e' aperto; un'aggiunta si somma alla veste - 44.3.2.5 last commit: Bottone.tsx removed, no caller left
+con un indirizzo e' un collegamento, non un bottone - 44.3.2.5 last commit: Bottone.tsx removed, no caller left
+di base e' tenue, a misura piena, premibile, e non governa niente - 44.3.2.5 last commit: Bottone.tsx removed, no caller left
+due campi rotti nella stessa pagina non si scambiano il motivo - 44.3.2.5 last commit: Campo.tsx removed, no caller left; fields are the v58 Modulo and al-campo
+il campo di testo sta nel suo pozzo, e l'aiuto resta fuori - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+il campo rotto si VEDE, non solo si sente - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+il suo titolo sta un livello sotto quello che gli sta sopra - 44.3.2.5 last commit: Vuoto.tsx removed, no caller left; empty states are Avviso
+il verso errore porta la parola, non il solo bordo rosso - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+l'attesa anima il campo, e l'errore la copre - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+l'errore si annuncia da se', non solo quando il fuoco e' sul campo - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+l'errore sta sotto il campo, e chi ascolta lo sente col campo - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+lega il controllo anche quando e' scritto dietro una condizione - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+lega il controllo e NIENT'ALTRO - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+mentre aspetta, il campo lo dice anche a chi ascolta - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+senza errore non dichiara niente, e l'involucro resta pulito - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+una tendina sta nel pozzo del campo, e il campo dice che e' una tendina - 44.3.2.5 last commit: Campo.tsx removed, no caller left
+app.css resets the frame's links without beating any al- class, and loads last - 44.3.2.5 last commit: app.css removed (Marco 20/12); renamed the phone's rules reset the frame's links without beating any al- class
+main imports the new sheet first, so the old one's :root wins for the as- pages - 44.3.2.5 last commit: astrolog.css v37.3 removed; renamed main loads the delivery, then the phone's v58 copy and its rules, and nothing else
+il corpo e' il contenitore che le pagine col foglio vecchio misurano - 44.3.2.5 last commit: app.css removed; renamed il corpo del telefono e' il contenitore che la copia vecchia misura
+le pagine col foglio vecchio, sotto il tema, riprendono i loro quattro token - 44.3.2.5 last commit: the as- pages and app.css are gone, no old token left to take back
+narrow, on card ground, inside the page, with its sign - 44.3.2.5 last commit: Finestra on board v139, no fondo="carta"; renamed narrow, inside the page, with its sign
+il colore del filtro dal token della sua banda, ignoto senza banda - 44.3.2.5 last commit: filter colours from the board's tema.js FD (--filtro-N); replaced by the tintaDi tests on the board's inks
+ogni colore che promette esiste nel foglio - 44.3.2.5 last commit: replaced by the FiltriUsati test that our inks are the board's and every --filtro-N is in the delivery
+una palette sola: ogni banda dipinge coi token del foglio, come la barra delle Notti - 44.3.2.5 last commit: renamed una palette sola: ogni banda dipinge coi token del foglio nuovo
+test_a_block_whose_elements_the_sheet_dresses_is_in_the_sheet - 44.3.2.5 last commit: the as- guard (classi_inventate) went with the v37.3 sheet; the al- guard keeps the same case in test_an_al_class_that_does_not_exist_is_caught
+test_a_class_built_in_pieces_is_said_not_skipped - 44.3.2.5 last commit: as- guard removed; replaced by test_an_al_class_built_in_pieces_is_said_not_skipped
+test_a_class_only_named_in_a_comment_of_the_sheet_is_not_in_the_sheet - 44.3.2.5 last commit: as- guard removed; same case for al- in test_an_al_class_that_does_not_exist_is_caught
+test_a_class_that_does_not_exist_is_caught - 44.3.2.5 last commit: as- guard removed; same case for al- in test_an_al_class_that_does_not_exist_is_caught
+test_a_class_written_in_the_page_is_caught - 44.3.2.5 last commit: as- guard removed, index.html has no class left
+test_no_class_in_the_code_is_missing_from_the_sheet - 44.3.2.5 last commit: as- guard removed; test_no_al_class_in_the_code_is_missing_from_the_new_sheet stays
+test_the_class_the_whole_sheet_hangs_from_is_watched - 44.3.2.5 last commit: .as-app went with the v37.3 sheet
+test_a_waiting_class_passes_and_a_new_missing_one_does_not - 44.3.2.5 last commit: tools/classi_in_attesa.txt (as- waiting list) removed with the v37.3 sheet
+test_the_waiting_list_only_shrinks - 44.3.2.5 last commit: tools/classi_in_attesa.txt removed
+test_a_class_named_in_prose_is_not_a_copy - 44.3.2.5 last commit: classi_fuori_casa (as- bricks) removed, its bricks are gone; copies are purezza's jscpd
+test_a_copy_of_a_brick_is_caught_however_it_is_written - 44.3.2.5 last commit: classi_fuori_casa removed
+test_a_house_is_exempt_from_its_own_class_only - 44.3.2.5 last commit: classi_fuori_casa removed
+test_no_class_is_written_outside_its_brick - 44.3.2.5 last commit: classi_fuori_casa removed
+test_the_brick_itself_is_not_its_own_copy - 44.3.2.5 last commit: classi_fuori_casa removed
+test_the_class_the_audit_named_is_covered - 44.3.2.5 last commit: classi_fuori_casa removed
+test_the_control_class_stays_with_the_control - 44.3.2.5 last commit: classi_fuori_casa removed
+test_the_filter_variants_in_the_table_are_the_ones_the_brick_writes - 44.3.2.5 last commit: the as-filtro variants are gone, FiltriUsati maps bands to the board's inks
+test_a_colour_written_on_a_tint_in_channels_is_read - 44.3.2.5 last commit: contrast moved to the delivery, which writes no tint in channels (rgb(var(--x) / a)); its declared pairs are measured instead
+test_a_tint_darkened_below_the_threshold_is_caught - 44.3.2.5 last commit: the v37.3 tints are gone; on the delivery the same case is test_a_colour_pushed_below_the_threshold_is_caught
+test_the_glass_bar_is_measured_on_what_is_under_it - 44.3.2.5 last commit: the v37.3 glass bar (--velo-vetro) is gone; transparency is test_a_colour_with_transparency_is_composed_on_its_background
+test_the_whole_bortle_ramp_is_measured_not_just_its_ends - 44.3.2.5 last commit: the --bortle-N ramp was only in the v37.3 sheet; the delivery has no Bortle tokens
+test_a_sky_floor_quoted_in_the_sheet_that_drifted_is_blocked - 44.3.2.5 last commit: controlli_foglio read the Bortle floors quoted only in the v37.3 sheet; the delivery quotes none (0 matches)
+test_a_sheet_that_stopped_quoting_the_floors_is_said - 44.3.2.5 last commit: controlli_foglio removed with the v37.3 sheet
+test_one_missing_sky_floor_is_said_not_only_all_of_them - 44.3.2.5 last commit: controlli_foglio removed with the v37.3 sheet
+test_a_floors_literal_that_became_computed_says_what_to_do - 44.3.2.5 last commit: controlli_foglio removed with the v37.3 sheet

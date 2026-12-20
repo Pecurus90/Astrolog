@@ -147,7 +147,7 @@ describe("l'anno della Dashboard, desktop", () => {
     expect(righe[4]).toBe("altri 3 filtri 16 h 2013%")
     expect(righe[5]).toBe("Filtro non indicato 2 h 403%")
     const pallino = carta.querySelectorAll<HTMLElement>(".al-legenda__pallino")[4]
-    expect(pallino?.style.getPropertyValue("--legenda-colore")).toContain("conic-gradient(var(--filtro-r) 0%")
+    expect(pallino?.style.getPropertyValue("--legenda-colore")).toContain("conic-gradient(var(--filtro-5) 0%")
   })
 
   it("i filtri con ore e quota, i frame senza filtro per ultimi e a parole, l'anello dall'API", async () => {
@@ -160,7 +160,7 @@ describe("l'anno della Dashboard, desktop", () => {
     expect(within(carta).getByText("Quota delle 128 h 40 per filtro, da gennaio a oggi.")).toBeTruthy()
     const anello = sfondo(carta)
     expect(anello).toContain("36.01%")
-    expect(anello).toContain("var(--ignoto-tratteggio) 65.67%")
+    expect(anello).toContain("var(--tenue) 65.67%")
   })
 
   it("un anno senza ore: zeri, la media col trattino, e una riga al posto dell'anello", async () => {
@@ -192,8 +192,8 @@ describe("l'anno della Dashboard, desktop", () => {
 
     const anello = sfondo(carta)
     expect(anello).not.toContain("--filtro-a-colori")
-    expect(anello).toContain("var(--filtro-r) 0%")
-    expect(anello).toContain("var(--filtro-b)")
+    expect(anello).toContain("var(--filtro-5) 0%")
+    expect(anello).toContain("var(--filtro-4)")
   })
 
   it("le notti al mese a un decimale, come la tavola: 2,0 e non 2", async () => {

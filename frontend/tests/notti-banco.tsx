@@ -13,7 +13,7 @@ import { nuoviDati } from "../src/dati"
 import { chiamate, rispondi, type Voce } from "./banco"
 import { pagineArrivate } from "./pagine-pronte"
 
-export const CIELO = {
+const CIELO = {
   state: "ok",
   arrives_on: null,
   verdict: "go",
@@ -61,7 +61,7 @@ export const DICIASSETTE = {
   weather: { ...CIELO, state: "unknown", verdict: null, exposure_s: null, sky_word: null },
 }
 
-export const APRILE = {
+const APRILE = {
   ...DICIASSETTE,
   id: 3,
   night_date: "2024-04-02",
@@ -71,9 +71,9 @@ export const APRILE = {
 }
 
 // Una notte che la pagina non ha caricato: arriva sola, dal calendario.
-export const VENTI = { ...DICIOTTO, id: 99, night_date: "2024-05-20", site: "Asiago" }
+const VENTI = { ...DICIOTTO, id: 99, night_date: "2024-05-20", site: "Asiago" }
 
-export const CRITERI = [
+const CRITERI = [
   { key: "year", options: [{ value: "2024", nights: 3, chosen: false }] },
   {
     key: "site",
@@ -120,7 +120,7 @@ export const CRITERI = [
   },
 ]
 
-export const MAGGIO = {
+const MAGGIO = {
   month: "2024-05",
   days: [
     { day: 17, verdict: null, nights: [{ id: 6, site: "Casa", verdict: null }] },
@@ -146,7 +146,7 @@ export const MAGGIO = {
   tonight: "2026-11-07",
 }
 
-export const APRILE_MESE = {
+const APRILE_MESE = {
   ...MAGGIO,
   month: "2024-04",
   days: [
@@ -158,7 +158,7 @@ export const APRILE_MESE = {
   integration_s: 0,
 }
 
-export const GIUGNO = {
+const GIUGNO = {
   ...MAGGIO,
   month: "2024-06",
   days: [],
@@ -209,7 +209,7 @@ export function rotte(corpo: unknown, prima: Record<string, Voce> = {}): Record<
   }
 }
 
-export function Altrove() {
+function Altrove() {
   const dove = useLocation()
   return <p data-testid="altrove">{dove.pathname + dove.search}</p>
 }

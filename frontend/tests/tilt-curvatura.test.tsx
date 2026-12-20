@@ -170,7 +170,7 @@ describe("i sensori per filtro", () => {
       ha
         ?.querySelector<HTMLElement>(".al-legenda__pallino")
         ?.style.getPropertyValue("--legenda-colore"),
-    ).toBe("var(--filtro-ha)")
+    ).toBe("var(--filtro-0)")
     expect(sezione.querySelectorAll(".al-c-misure-frame__strato-4")).toHaveLength(5)
   })
 

@@ -255,8 +255,8 @@ describe("i gruppi e le righe", () => {
         p.style.getPropertyValue("--sfondo"),
       ]),
     ).toEqual([
-      ["43.75%", "var(--filtro-ha)"],
-      ["20.83%", "none"],
+      ["43.75%", "var(--filtro-0)"],
+      ["20.83%", "transparent"],
     ])
     const stato = r1.querySelector(".al-prog__blocco-7") as HTMLElement
     expect(stato.textContent).toBe("prossima: sab 5 · 4 h 45 visibili")

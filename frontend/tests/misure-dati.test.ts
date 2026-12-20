@@ -227,26 +227,31 @@ describe("nomi, chiavi e insiemi", () => {
     expect(nomeDelGruppo({ ...g, name: null })).toBe("m-51")
   })
 
-  it("il colore del filtro dal token della sua banda, ignoto senza banda", () => {
-    expect(tintaDi("HA").fondo).toBe("var(--filtro-ha)")
-    // l'ignoto e' il tratteggio della barra, vuoto dentro: un token che non c'e' non dipinge
+  it("il colore del filtro come la tavola (tema.js `tinta`), ignoto senza banda", () => {
+    expect(tintaDi("HA").fondo).toBe("var(--filtro-0)")
+    // [T] tema.js `strisce`: a colori sono tre strisce oblique da 3 px
+    expect(tintaDi("OSC").fondo).toBe(
+      "repeating-linear-gradient(135deg, var(--filtro-5) calc(0 * var(--z-3)) calc(1 * var(--z-3)), " +
+        "var(--filtro-6) calc(1 * var(--z-3)) calc(2 * var(--z-3)), " +
+        "var(--filtro-4) calc(2 * var(--z-3)) calc(3 * var(--z-3)))",
+    )
+    // l'ignoto e' il tratteggio tenue, vuoto dentro
     expect(tintaDi(undefined)).toEqual({
-      fondo: "none",
-      bordo: "var(--segno-filo) dashed var(--ignoto-tratteggio)",
+      fondo: "transparent",
+      bordo: "var(--z-1-5) dashed var(--tenue)",
       vuoto: true,
     })
-    // senza filtro e' l'anello pieno, come il pallino della tavola
-    expect(tintaDi("NONE").anello).toBe(true)
+    // senza filtro e' il tenue pieno, come il pallino della tavola
+    expect(tintaDi("NONE")).toEqual({ fondo: "var(--tenue)", anello: true })
   })
 
-  it("una palette sola: ogni banda dipinge coi token del foglio, come la barra delle Notti", () => {
-    const foglio = readFileSync(resolve(process.cwd(), "src", "stili", "astrolog.css"), "utf-8")
-    for (const [banda, classe] of Object.entries(VARIANTE)) {
-      const regola = new RegExp(`\\.${classe}\\s*\\{([^}]*)\\}`).exec(foglio)?.[1] ?? ""
+  it("una palette sola: ogni banda dipinge coi token del foglio nuovo", () => {
+    const foglio = readFileSync(
+      resolve(process.cwd(), "src", "stili", "consegna", "astrolog.css"),
+      "utf-8",
+    )
+    for (const banda of Object.keys(VARIANTE)) {
       const t = tintaDi(banda)
-      // la classe della barra e il pallino delle misure dicono lo stesso colore
-      expect(regola, banda).toContain(`background: ${t.fondo}`)
-      if (t.bordo) expect(regola, banda).toContain(`border: ${t.bordo}`)
       for (const token of `${t.fondo} ${t.bordo ?? ""}`.matchAll(/var\((--[\w-]+)\)/g)) {
         expect(foglio, `${banda}: ${token[1]}`).toContain(`${token[1]}:`)
       }

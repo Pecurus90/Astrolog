@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 178, tipi 440, regole 7115).
+Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 178, tipi 432, regole 5560).
 
 ## backend/astrolog/__main__.py
 
@@ -6117,18 +6117,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `quando` funzione: Day and time the answers file was written, or "" when it never was.
 - `useBackup` funzione: Lo stato del file delle risposte, letto una volta per tutta l'app (ADR 0017).
 
-## frontend/src/Bottone.tsx
-
-- `Bottone` componente: Button of the app in one of its strengths, or a link styled as one when given an address.
-- `Comune` tipo: The props every button takes, pressed or link: strength, size, spoken name, content.
-- `Portato` tipo: A button that goes to an address (`a`): drawn as a link, never disabled nor a toggle.
-- `Premuto` tipo: Un gesto che si preme, oppure uno che porta a un indirizzo: mai tutti e due, e lo dice il tipo. **`disabled` e l'interruttore stanno solo da una parte**: un collegamento spento non esiste -- l'attributo su un `<a>` non fa niente, e il gesto resterebbe premibile mentre sembra spento -- e un collegamento non apre un pannello, ci porta.
-- `VERSI` costante: Un bottone: cosa si puo' fare, e con quanta forza lo si propone. Stessa ragione di `Campo`: `as-bottone*` era scritta a mano in **dodici file**. Qui la classe sta in un posto solo, e chi la usa sceglie il **verso** -- non il nome della classe. - **primario**: l'azione che la riga propone (unisci, applica). Uno per riga, o non e' primario. - **tenue**: l'alternativa, o cio' che apre un pannello. - **nudo**: cio' che si fa raramente e non deve tirare l'occhio ("non e' in elenco"). - **errore**: l'azione che **non e' andata**, e che si puo' riprovare. Porta il `!` e il bordo d'allarme, ma la parola dice da se' cos'e' successo ("Non salvato -- riprova"): il colore da solo non dice niente (WCAG 2.2, 1.4.1), e qui non deve, perche' un bottone rosso somiglia a un bottone che cancella. - **distruttivo**: il gesto che toglie qualcosa. Non si preme per sbaglio, perche' sta in un dialogo che ha gia' detto cosa succede -- e la parola e' il gesto, non "Conferma". Il tipo e' sempre `button`: dentro una pagina che non ha `<form>`, un bottone senza tipo e' un `submit` che ricarica la pagina. **Con `a` diventa un collegamento** e non un bottone: un gesto che porta altrove e' un indirizzo -- si apre in una scheda nuova, si copia, il tasto indietro funziona -- e il foglio lo prevede (`.as-bottone` dichiara `text-decoration: none` apposta). `a` e `onClick` si escludono a vicenda, e lo dice il tipo: scriverli insieme non compila.
-
-## frontend/src/Campo.tsx
-
-- `Campo` componente: Un campo: la sua parola e cio' in cui si scrive. Nasce dal difetto che questa fetta stava riparando, ricreato mentre la si riparava: le classi `as-campo*` erano finite scritte a mano in **sette file, quarantasette righe**, esattamente come `as-riga__conteggio` prima che diventasse `Dettaglio`. Il giorno che il design rinomina una di quelle classi sono settanta correzioni, e nessuna macchina che segnali le dimenticate. - **L'etichetta e il controllo stanno insieme**, in una griglia: separati finiscono affiancati dentro `.as-riga__risposte`, che e' un flex allineato a destra, e lo stesso campo si dispone in due modi nella stessa pagina. - **L'etichetta nomina la riga, non solo il campo**: due cartelle aperte sono due campi "Nome", e due campi che si chiamano uguale non si distinguono -- ne' per chi ascolta, ne' per chi ci scrive dentro. Per questo `etichetta` e' un testo che chi la usa compone col nome del gruppo. - **L'errore si annuncia da se'** (`role="alert"`): legarlo al controllo basta a chi ha il fuoco li' dentro, ma un motivo che compare dopo un clic -- il fuoco e' sul bottone -- non lo sentirebbe nessuno. - **L'errore sta sotto il campo che lo riguarda, non in un avviso staccato.** Un motivo scritto altrove lo legge chi guarda la pagina intera; chi arriva col tabulatore sente l'etichetta e basta. Per questo il testo si **lega** al controllo (`aria-describedby`) e il controllo dichiara di essere quello rotto (`aria-invalid`): due cose che il CSS non puo' fare.
-
 ## frontend/src/CampoDelSetup.tsx
 
 - `ALTO_PX` costante: the frame's height: the sheet's `al-attr__riquadro-2` is 3/2
@@ -6144,11 +6132,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `RIQUADRO_PX` costante: Attrezzatura.dc.html `stretto` (330): the comparison frame's width, about, in px
 - `Riquadro` tipo: One rig's box in the comparison, in percent of the frame, from the API.
 - `accavallate` funzione: Two names on the same side (the board alternates top and bottom) that fall on each other.
-
-## frontend/src/CampoDiRicerca.tsx
-
-- `CampoDiRicerca` componente: Il campo di ricerca del foglio (v32, `53-campo-cerca`): un pozzo con la lente, e in coda cio' che lo accompagna (il tasto, o il segno dell'attesa). E' un mattone perche' lo usano la ricerca nella barra in alto e la barra dell'Archivio: la sua classe si scrive qui e basta (`tools/controlli_veste.py`, `MATTONI`). Non e' `Campo`, che e' il campo dei moduli: quello ha un'etichetta a vista e un errore sotto. - **Il nome lo porta l'input** (`aria-label`): la tavola non ha un'etichetta a vista, e la lente da sola non dice niente a chi ascolta. - `nellaBarra` e' il posto del campo nella barra dell'Archivio, che lo fa crescere.
-- `Cerco` componente: Il segno dell'attesa con la parola: cio' che hai scritto e' partito e la risposta non c'e'.
 
 ## frontend/src/CartaPrimaLettura.tsx
 
@@ -6181,14 +6164,17 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/CieloFasce.tsx
 
 - `Confine` tipo: An edge between two bands: its x on the chart, its time, strong at the dark's ends.
-- `FasceDelCielo` componente: Inside the chart's svg (1000 x 200): the bands, their edges and the grid.
 - `Fascia` tipo: A stretch of night with one sky (day, twilights, dark), from `/tonight` or the forecast.
 - `LIVELLO` costante: The band's step of darkness, as the sheet's `--banda-N`.
-- `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
-- `ScalaDelCielo` componente: The left scale: top, middle and floor.
 - `bandeDi` funzione: The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness.
 - `chiaveDelleFasce` funzione: The bands' key under a night chart: day with the sunset, each twilight the night has, the dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139 `bandKey`, Dashboard and Weather, `senzaBuio`).
 - `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends.
+
+## frontend/src/CieloFasceTelefono.tsx
+
+- `FasceDelCielo` componente: Inside the chart's svg (1000 x 200): the bands, their edges and the grid.
+- `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
+- `ScalaDelCielo` componente: The left scale: top, middle and floor.
 
 ## frontend/src/CieloLista.tsx
 
@@ -6411,7 +6397,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 
 ## frontend/src/Elenco.tsx
 
-- `Altre` componente: Il bottone che allunga l'elenco. Compare solo se c'e' dell'altro, e si spegne mentre chiede: due clic di fila chiederebbero due volte la stessa pagina.
 - `Pagina` tipo: La forma che una pagina qualunque ha: cio' che serve per sapere se ce n'e' un'altra.
 - `paginaDopo` funzione: L'inizio della pagina dopo, o `undefined` quando si e' arrivati in fondo.
 
@@ -6425,13 +6410,14 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 
 ## frontend/src/FiltriUsati.tsx
 
-- `BarraDeiFiltri` componente: La barra dei filtri di una notte (v29): ogni pezzo pesa le sue ore, e la legenda sotto ne dice nome, frame e ore. In una notte senza tempo pesano i frame (`perFrame`): e' la sola misura che c'e', e il foglio lo prevede.
-- `Filtro` tipo: A filter used in a night or archive row: its time and untimed frames, one bar segment.
+- `INCHIOSTRI` costante: tema.js `FD`: a band's ink as an index in `FC`, several are oblique stripes; null is the unknown (dashed), "tenue" no filter
 - `SENZA_FILTRO` costante: La chiave dell'API per i frame che non nominano un filtro (Notti e misure della notte).
-- `VARIANTE` costante: Dalla banda canonica alla variante che il foglio disegna (v30, `65-filtri`): **una per banda**, e le bande con piu' righe sono le strisce delle loro righe. Accorparne due darebbe a un filtro il colore di un altro, e due pezzi affiancati della barra si confonderebbero. Scritte per esteso perche' una classe composta a pezzi nessuna guardia la vede; che qui ci sia ogni banda del vocabolario **e che ogni classe esista nel foglio** lo prova `frontend/tests/filtri-usati.test.ts`.
+- `VARIANTE` costante: Dalla banda canonica alla chiave dei filtri della tavola (`tema.js`, `FD`): **una per banda**, accorparne due darebbe a un filtro il colore di un altro. Che ci sia ogni banda del vocabolario e che ogni chiave sia della tavola lo prova `frontend/tests/filtri-usati.test.ts`.
+- `inchiostriDi` funzione: The inks of a band: one, the stripes' several, none for the unknown and no filter.
+- `inchiostro` funzione: tema.js `FC`: the sheet's filter token of an index.
 - `nomeDelFiltro` funzione: Il nome di un filtro a schermo: la chiave dei frame senza filtro diventa parole.
-- `quanto` funzione: Cosa dice un filtro nella legenda: frame, e ore se i frame le dicono.
-- `varianteDi` funzione: La classe del colore di una banda; una banda che non conosciamo e' tratteggiata.
+- `strisce` funzione: tema.js `strisce`: a band of several lines as 3 px oblique stripes.
+- `varianteDi` funzione: The board's key of a band; a band we do not know is the unknown one.
 
 ## frontend/src/FinestraDellOggetto.tsx
 
@@ -6496,15 +6482,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `VoceConPallino` tipo: A filter card entry, with the band's colour dot when the entry is a band.
 - `sottotitolo` funzione: Brand and model under a piece's name, the model left out when it is the name itself.
 - `vociDelFiltro` funzione: The filter's card in one row: the bands with their colour, then its sheet (board `voce`).
-
-## frontend/src/Icons.tsx
-
-- `Icon` componente: One shell icon by name, drawn from the page's sprite.
-- `IconName` tipo: The name of one shell icon (navigation, pages) in the sprite.
-- `IconSprite` componente: Lo sprite, una volta per pagina.
-- `MISURE` costante: I segni delle misure (`i-m-*`, tavole del Meteo): portano il loro tratto, come il segno del sito.
-- `PATHS` costante: Shapes of the app shell's icons (navigation, pages), by name.
-- `SegnoDellaMisura` tipo: Il nome di un segno nello sprite, da dare a `<use href="#i-...">`.
 
 ## frontend/src/Impostazioni.tsx
 
@@ -6724,6 +6701,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `PIENO` costante: Telaio 104-110, Planner 969 `pienoD`: the Inquadratura fills the window, no margins
 - `Pastiglia` componente: La pastiglia di Stanotte (Telaio v139 25): il sito, che apre il pannello; senza sito porta ad aggiungerlo.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
+- `SaltaAlContenuto` componente: "Vai al contenuto" (WCAG 2.4.1): hidden until focused, then a full button (2.4.7). The sheet has no focus-revealed class: the focus swaps the delivery's classes. Desktop only.
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
 - `TondoDelModo` componente: Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo.
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
@@ -6949,7 +6927,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `quartiliDellaCurvatura` funzione: I quartili della curvatura, in px e in \u2033 come la mediana.
 - `scritto` funzione: Il valore di una misura per lo schermo, o la lineetta.
 - `statistica` funzione: the statistics (median, quartiles, trend, verdict) of one measure in a frame set
-- `tintaDi` funzione: Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo.
+- `tintaDi` funzione: Il colore del filtro (tema.js `tinta`): l'ignoto e' un filo tratteggiato, senza filtro il tenue, piu' righe sono strisce oblique.
 - `vuotoDi` funzione: A filter's dot is dashed for unknown and none (board `blocco-2`, `data-vuoto`).
 
 ## frontend/src/MisureDeiFrame.tsx
@@ -7237,14 +7215,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `TASTI` costante: Planner v139 `P.righello.tasti`: arrows a degree, page keys ten
 - `useRighello` funzione: The ruler's gestures, drag and keys, and where its ticks sit; `onFine` when a drag ends.
 
-## frontend/src/PlannerInquadraPagine.tsx
-
-- `AiutoDeiGesti` componente: "Come si inquadra" (tavola v84 458-462), the first time on the phone: only gestures the app has.
-- `AltroSulCielo` componente: The Altro menu over the sky (tavola v84 456): over the bubble, with the veil; Esc closes it.
-- `GESTI_VISTI` costante: first framing on this browser: the help shows once (tavola v84 577 `astrolog-planner-gesti`)
-- `PillolaDellePagine` componente: The app's pages over the sky (tavola v84 385-387, 1142-1145): the bubble is the Planner, a tap opens the tabs of the phone's bubble (`schedeDelTelefono`), Altro opens its menu over the sky.
-- `useAiuto` funzione: Whether the help is still due and how to dismiss it for good on this browser.
-
 ## frontend/src/PlannerInquadraPose.tsx
 
 - `AGGIUNTO_S` costante: tavola v84 939: a filter added by hand starts at one hour
@@ -7299,7 +7269,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `FATTORI` costante: Planner v84 952: the reducers and Barlows offered
 - `FIT` costante: pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 - `Fit` tipo: How the object fits a setup's field: fits, fits rotated, out, or unknown.
-- `POSTI` costante: Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top bar, Mosaico above the ruler (the phone moves them in app.css until step 48)
+- `POSTI` costante: Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 - `PillolaDelCampo` componente: The fit as a pill: word and sign, never the colour alone.
 - `Prova` tipo: The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour.
 - `RigaSetup` tipo: A rig in the Setup popover: its field on the object, its project and frames, if chosen.
@@ -7371,6 +7341,14 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `TOCCO_PX` costante: Planner v84 1147-1148: a tap on the handle (under 8 px) toggles; a pull of 10 px opens the sheet from the access bar, past 140 px all of it; the tap after a pull waits 400 ms
 - `accessoDi` funzione: Words of the access bar (tavola v84 1066 `accT`): the season in short and where it stands.
 - `useRighello` funzione: The ruler full or folded: full at the start and while Mosaico is open, folded later.
+
+## frontend/src/PlannerInquadraTelefonoPagine.tsx
+
+- `AiutoDeiGesti` componente: "Come si inquadra" (tavola v84 458-462), the first time on the phone: only gestures the app has.
+- `AltroSulCielo` componente: The Altro menu over the sky (tavola v84 456): over the bubble, with the veil; Esc closes it.
+- `GESTI_VISTI` costante: first framing on this browser: the help shows once (tavola v84 577 `astrolog-planner-gesti`)
+- `PillolaDellePagine` componente: The app's pages over the sky (tavola v84 385-387, 1142-1145): the bubble is the Planner, a tap opens the tabs of the phone's bubble (`schedeDelTelefono`), Altro opens its menu over the sky.
+- `useAiuto` funzione: Whether the help is still due and how to dismiss it for good on this browser.
 
 ## frontend/src/PlannerInquadraTelefonoRighello.tsx
 
@@ -7564,7 +7542,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `Freccia` componente: round previous/next arrow button of a summary window, disabled without a handler
 - `Gesti` tipo: Prima, dopo e chiudi di una finestra di riepilogo; senza prima o dopo la freccia e' spenta.
 - `MISURE` costante: Riepilogo.dc.html:84 the Scheletro gap per format, steps of the sheet
-- `MisureNelRiepilogo` componente: Le misure dei frame nel riepilogo; un errore dice di riprovare. Restano sul foglio vecchio finche' non tocca alla loro pagina (44.3.2.5).
+- `MisureNelRiepilogo` componente: Le misure dei frame nel riepilogo; un errore dice di riprovare.
 - `NumeriInTesta` componente: head numbers: hours or frames, medians, the night sky if any, filters; grid on the phone
 - `PEZZI` costante: L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
 - `Parte` tipo: The kind of a setup's extra piece: reducer, wheel, spacer, mount, focuser, guide, software.
@@ -7580,13 +7558,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `inCatalogo` funzione: Il catalogo sa dire qualcosa dell'oggetto: per la notte e per l'oggetto, una regola.
 - `righe` funzione: a setup's rows in train order: optics, parts, camera, then field of view and scale
 - `useMisure` funzione: Le misure dei frame di una notte o di un oggetto, rilette finche' se ne misurano.
-
-## frontend/src/Riga.tsx
-
-- `Dettaglio` componente: Il dettaglio secondario di una riga: quanti frame, che fuso ci si aspettava, cosa si e' gia' risposto. Scritto piccolo e tenue, accanto al nome. Sta qui e non in dodici file perche' la classe e' una sola: scriverla a mano ogni volta voleva dire dodici posti da correggere il giorno che il foglio la rinomina.
-- `Prova` componente: La **prova che viene dai file**: la sigla dell'header da cui la domanda nasce (`TELESCOP = "80/480"`, `DATE-OBS` contro l'ora locale). E' cio' che rende una domanda verificabile invece che un'imposizione, e per questo si scrive col carattere delle cifre su un fondo incavato: si vede che e' un pezzo di file, non una frase dell'app.
-- `Riga` componente: Una riga di elenco: un nome, cio' che si sa di lui, e cosa si puo' farci. Esiste perche' le dodici sezioni di *Da confermare* la scrivevano dodici volte -- e' li' che serve tutta, con le risposte e il perche'. Una riga con il solo nome resta una riga valida, ma chi elenca dentro il corpo di una carta non la usa: il padding sarebbe doppio. - **Il nome viene per primo, e nient'altro prima di lui.** Le prove trovano una riga dal testo con cui comincia (`tests/banco.tsx`), e chi usa un lettore di schermo la riconosce allo stesso modo: un conteggio o un'icona messi davanti la renderebbero irriconoscibile a tutti e due. - **Fra il nome e il primo dettaglio c'e' uno spazio scritto**, non solo il `gap` della griglia: a vedersi sarebbero uguali, ma nel testo della riga -- che e' cio' che leggono le prove e chi ascolta -- senza quello spazio il nome e il conteggio si attaccano (`46.10,12.00391 frame`). - **Lo stato non e' solo un colore** (WCAG 2.2, 1.4.1): *risposta* e' una **barra piena** a sinistra, una forma, non una tinta. Gli altri due stati che il foglio conosce -- l'errore a righe oblique e il caricamento velato -- nascono quando una sezione ne avra' bisogno: scriverli adesso vorrebbe dire tre rami che nessuno percorre. - **Le risposte stanno nella loro colonna**: `.as-riga` e' una griglia, e cio' che si puo' fare va dentro `.as-riga__risposte` o finisce in mezzo alla prosa. - **Il perche' e' un contenitore, non un paragrafo**: ci sta della prosa, ma anche un elenco di esempi presi dai file -- e un `<ul>` dentro un `<p>` il browser lo butta fuori dal paragrafo.
-- `Stato` tipo: "errore" nasce con la sezione Cartelle: una riga che dice **non si raggiunge** porta il filo d'allarme a sinistra, e il colore non e' l'unico segno -- accanto al nome c'e' la parola.
 
 ## frontend/src/RigaDellArchivio.tsx
 
@@ -7944,12 +7915,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 
 - `Aperto` tipo: Cio' che il telaio apre, uno alla volta.
 - `Comandi` tipo: Il telaio condiviso fra desktop e telefono: cosa e' aperto, come si apre, a chi torna il fuoco.
-- `Conto` componente: Il conto di Da confermare del telefono, col battito e l'alone (`alPulse`, `alHalo`).
-- `ICONE` costante: the phone menu's icons (Menu.dc.html v76 `IC`), by address
-- `LENTE` costante: SVG path of the search magnifier icon
-- `MenuTelefono` componente: Il menu Altro del telefono (tavola `Menu` v76): la scansione in testa quando c'e', poi le pagine fuori dalla bolla; `posto` dice dove sta (app.css): sopra la bolla o sopra il cielo.
-- `SegnoDellaScheda` componente: Il segno della scansione sulla scheda Altro del telefono: l'anello che gira, o "!" ambra.
-- `Tratto` componente: Un'icona a tratto del telefono o del suo menu (`menu`).
 - `titoloDi` funzione: Il titolo della pagina aperta; sul telefono i nomi lunghi si accorciano come nella tavola.
 
 ## frontend/src/TelaioTelefono.tsx
@@ -7958,9 +7923,15 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `COLONNA_TELEFONO` costante: The phone's column, on the old sheet until step 48; Layout writes the desktop's beside it in one tree, so crossing 700 px keeps the page.
 - `CORPO_TELEFONO` costante: The phone's body: the old sheet's third row of the frame, and the app's `telaio` container.
 - `CodaTelefono` componente: Il telefono sotto il corpo: menu Altro e bolla di vetro.
+- `Conto` componente: Il conto di Da confermare del telefono, col battito e l'alone (`alPulse`, `alHalo`).
 - `ICONE` costante: Telaio.dc.html `NV`: the tab icons, by address
+- `ICONE_MENU` costante: the phone menu's icons (Menu.dc.html v76 `IC`), by address
+- `LENTE` costante: SVG path of the search magnifier icon
+- `MenuTelefono` componente: Il menu Altro del telefono (tavola `Menu` v76): la scansione in testa quando c'e', poi le pagine fuori dalla bolla; `posto` dice dove sta (vecchio/telefono.css): sopra la bolla o sopra il cielo.
 - `POSTO_BOLLA` costante: Telaio.dc.html: the bubble sits 28 px over the bottom, 64 px tall, glass over the page
+- `SegnoDellaScheda` componente: Il segno della scansione sulla scheda Altro del telefono: l'anello che gira, o "!" ambra.
 - `TestaTelefono` componente: Il telefono sopra il corpo: testa, Cerca e Stanotte sotto la testa. Il corpo e' del telaio (`Layout`), nello stesso posto del desktop: cambiare forma non rimonta la pagina (Issue #61).
+- `Tratto` componente: Un'icona a tratto del telefono o del suo menu (`menu`).
 - `VETRO` costante: frosted-glass backdrop filter of the phone's tab bubble
 - `nomeDellaScheda` funzione: A tab's name: the page's, or Altro.
 - `schedeDelTelefono` funzione: The bubble's tabs for a page: the five, and a page outside them first (the sixth). The Planner's framing on the phone draws the same tabs over the sky.
@@ -8014,12 +7985,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `estensione` funzione: an object's real size in light years, or "unknown"
 - `misure` funzione: fetches a night's frame measures from the API
 
-## frontend/src/Vuoto.tsx
-
-- `AzioniDelVuoto` componente: I gesti di uno stato vuoto, nella loro riga.
-- `NotaDelVuoto` componente: La riga tenue sotto lo stato vuoto: quella che toglie la paura invece di chiedere qualcosa ("non cancella niente", "l'app funziona lo stesso").
-- `Vuoto` componente: Uno **stato vuoto**: non un elenco senza righe, ma cosa fare perche' una riga nasca. Stessa ragione di `Bottone` e `Campo`: le classi `as-vuoto*` erano scritte a mano in tre sezioni, quattro righe identiche ognuna, e il giorno che il design ne rinomina una sarebbero state tre correzioni di cui nessuna macchina avrebbe segnalato le dimenticate. Il **titolo** e il **perche'** sono chiavi, non testo: un letterale qui non passerebbe dal dizionario e resterebbe italiano in ogni lingua. Cio' che cambia da una sezione all'altra -- un gesto da proporre, una nota che rassicura -- si passa come figli, e va **dopo** il perche', che e' l'ordine che il foglio disegna.
-
 ## frontend/src/Wizard.tsx
 
 - `Cartelle` tipo: The registered folders (`GET /folders`), read from the cache to tell the folders step is done.
@@ -8070,11 +8035,10 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 
 ## frontend/src/anelloDeiFiltri.ts
 
-- `A_COLORI` costante: a gradient is not a colour inside conic-gradient: the colour stripes become three slices
 - `Fetta` tipo: A slice of a filter ring as the API sends it: where it starts and ends, in percent.
 - `anello` funzione: L'anello dei filtri (Dashboard `filterRing`, Attrezzatura `anello`): i pezzi dall'API, separati da un filo di carta largo `filo` percento.
 - `spicchi` funzione: The filter ring as the common Anello's slices (board v139 `anelloF`): each filter's colours share its piece, then a paper thread `filo` percent wide.
-- `tinte` funzione: I colori del pezzo d'anello: senza filtro un grigio (nel pallino e' un filo), a colori R, G, B.
+- `tinte` funzione: I colori del pezzo d'anello (Dashboard v139 `fette`): piu' righe sono una fetta ciascuna, ignoto e senza filtro il grigio tenue.
 
 ## frontend/src/api/client.ts
 
@@ -8262,6 +8226,10 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/componenti/CalendarioDelProgettoTelefono.tsx
 
 - `CalendarioDelProgettoTelefono` componente: A project's nights in a month (v82 `CalendarioNotti` on the phone until step 48, `tipo="luna"` with `buone`): the days a night was shot are lit and can be chosen, the others plain; one legend line.
+- `CorniceCalendario` componente: The v79 month frame on the old copy until step 48: arrows and title, the weekdays with the blanks before day one, the day cells, the legend.
+- `MISURE` costante: Sizes of the v79 month frame on phone and desktop: gaps, buttons, cells, fonts.
+- `VoceLegenda` tipo: A legend entry: sign on its ground, then the words.
+- `cellaDi` funzione: A day cell's size on each form.
 
 ## frontend/src/componenti/CalendarioLuna.tsx
 
@@ -8277,18 +8245,14 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/componenti/CalendarioNotti.tsx
 
 - `CalendarioNotti` componente: The month's nights (board v139 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs, tinted by the outcome the app chose. In the current month the grid stops at today's week.
-- `CorniceCalendario` componente: The month frame of the calendars not yet on the new sheet (v79 `CalendarioNotti`): Moon, project and frame selection, until their pages are ported: arrows and title, what goes above the grid, the weekdays with the blanks before day one, the day cells, the legend.
 - `GIORNO` costante: the sheet's day cell, the base of every day's classes
 - `GiornoNotti` tipo: A day with nights, as the app sends it.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
-- `MISURE` costante: Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
 - `MeseDelCalendario` componente: The month on the sheet's calendar (board v139 `CalendarioNotti`), the same for nights and Moon: arrows and title, what goes above the grid, the weekdays, the day cells, the legend.
 - `NavigaMese` tipo: The month arrows and the form, the same for both calendars.
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
 - `TINTA_GIORNO` costante: An outcome's tint on the sheet's calendar; no weather is the plain paper.
 - `VoceDelCalendario` tipo: A legend entry of the sheet's calendar: its sign (a text or a drawing) on its tint, the words.
-- `VoceLegenda` tipo: A legend entry: sign on its ground, then the words.
-- `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
 - `giorniNelMese` funzione: Days in a month (0-11): calendar geometry.
 - `vuotiPrima` funzione: The blank cells before day one, Monday first.
@@ -8347,9 +8311,10 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/componenti/Finestra.tsx
 
 - `DENTRO` costante: CSS selector of the controls a keyboard can reach inside a window.
-- `Finestra` componente: A window above the page (v58 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc, the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes back where it was on closing. On the phone it is a sheet from the bottom, by the sheet alone.
+- `Finestra` componente: A window above the page (v139 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc, the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes back where it was on closing. On the phone it is a sheet from the bottom, by the sheet alone.
 - `Larghezza` tipo: A dialog panel's width: narrow, medium, wide, or the whole screen.
-- `PANNELLI` costante: The sheet dresses only narrow and full screen; medium and wide keep the panel's own measure.
+- `PANNELLI` costante: Finestra v139 `pcls`: a raised panel, the full screen bare
+- `VELI` costante: Finestra v139 `vcls`: the veil of each width
 - `trattieni` funzione: Tab turns among the window's controls and never slips behind the veil.
 - `useApertura` funzione: A window's panel: the focus goes in on opening and back on closing; Esc closes it.
 
@@ -8414,7 +8379,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 
 ## frontend/src/componenti/Pagina.tsx
 
-- `Pagina` componente: A ported page inside the v76 frame: the sheet's tokens (`Tema`) and the format for its `[data-formato]` rules. The column is the frame's (desktop `colonna-1`, phone `colonna-3`): no box of its own, the cards sit in the frame's gap.
+- `Pagina` componente: A ported page inside the frame: the sheet's tokens (`Tema`) and the format for its `[data-formato]` rules. No box of its own: the cards sit in the frame's column.
 
 ## frontend/src/componenti/PallinoDelFiltro.tsx
 
@@ -8508,13 +8473,17 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `ORA` costante: An hour's outcome as the sheet names its bar (board v139 `Striscia` `ORA`), classes whole.
 - `Striscia` componente: The strip of nights (board v139 `Striscia`): one tab per night, the chosen one ringed and brought into view when it changes. The phone keeps its v76 tiles on the old sheet (step 48).
 
+## frontend/src/componenti/StrisciaTelefono.tsx
+
+- `StrisciaTelefono` componente: The strip's v76 tiles on the phone, on the old copy until step 48.
+- `TesseraStriscia` tipo: A night's tile as the strip draws it: the night, its click, its v76 look.
+
 ## frontend/src/componenti/Tema.tsx
 
 - `ACCENTI` costante: The five accent colours of the theme.
 - `Accento` tipo: The five accents of the v58 sheet (`data-accento`); the sheet's default is amber.
 - `Contesto` costante: The theme in force where a component sits, as the nearest Tema set it; null outside any Tema.
 - `Foglio` costante: the sheet that dresses this place: the old copy's `argine` reverts the new sheet's rules
-- `FoglioVecchio` componente: Says the old sheet dresses `children`, for a region whose class the page writes itself.
 - `Formato` tipo: Desktop or phone: the delivery's components take it as a parameter, never guess it.
 - `Modo` tipo: The two modes of the v58 sheet (`data-modo`).
 - `ModoScelto` tipo: What the user picks: a mode, or Automatico, which wears the one the API says is in force.
@@ -8522,7 +8491,7 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `SCELTE` costante: The theme modes a user can save: dark, light, automatic.
 - `Salvata` costante: The user's saved choice (Impostazioni, Tema): what an outermost `Tema` without props wears.
 - `Scelta` tipo: What the user saved: Automatico stays itself, unlike the `Veste` worn.
-- `Tema` componente: The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its own. `foglio` says which sheet dresses what is inside (piano 44.3.2.5): `vecchio` the v58 copy, for pages not yet moved; `nuovo` the delivery's, a hole for a moved piece inside an old page. The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
+- `Tema` componente: The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its own. `foglio` says which sheet dresses what is inside: `vecchio` the v58 copy, for the phone until step 48; `nuovo` the delivery's, a hole for a moved piece inside the phone's frame. The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
 - `Veste` tipo: The theme actually worn: a resolved mode (never Automatico) and an accent.
 - `VesteSalvata` componente: The saved mode and accent, for an outermost `Tema` below that does not name its own.
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
@@ -8998,7 +8967,6 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/riconoscitore.tsx
 
 - `DOVE_SI_SCARICA` costante: Dove si prende il solver. Sta qui e non nel dizionario: e' un indirizzo, non un testo da tradurre, e cambiarlo in una lingua sola vorrebbe dire mandare due utenti in due posti. Lo stesso indirizzo e' in `README.md`, dove dice a chi installa da sorgente cosa gli serve.
-- `DoveStaASTAP` tipo: The ASTAP path field's state: typed path, its save, and what the check found there.
 - `useDoveStaASTAP` funzione: ASTAP path field state: writes the path to settings and says if solver and star database exist
 - `useSolver` funzione: Dove l'app prende ASTAP e da quale canale (`GET /solver`): la sezione e il primo avvio.
 
@@ -9016,1626 +8984,11 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 ## frontend/src/sito.tsx
 
 - `CLASSI` costante: The nine Bortle classes, in reading order: the scale, not a computed range.
-- `CampiDelSito` tipo: A site being written at the first run: name, point, sky. - **The manual road is always open**, not only when the search fails: a dark site may have no network. So the **name is a field of its own**. - **A coordinate is read back by `coordinataDa`**, not `Number`: the field takes the comma, and an empty field is no coordinate (`Number("")` is zero, a point in the Gulf of Guinea). - **A sky not declared stays not declared**: class 1 as a default would land in the database as an answer.
 - `ClasseDiCielo` tipo: A site's sky as one Bortle class, 1 darkest to 9 inner city.
 - `TETTO` costante: latitude up to 90 degrees from the equator, longitude up to 180 from Greenwich.
 - `casaDi` funzione: The home site of a list: the default one, else the first.
 - `useCampiDelSito` funzione: state of the site form: name, latitude, longitude, sky class, range errors
 - `useCercaPosto` funzione: Search by name, first run and Impostazioni: without network `GET /places` answers an empty list (sito.md); a fault, answered or not, is "rotto", not "no place".
-
-## frontend/src/stili/app.css
-
-- `*, *::before, *::after` regola: Piano 44.3.2.5: the v37.3 sheet sizes every box by its border; every box gets the browser's sizing back, as the boards have and as the old pages had under the argine. Goes with v37.3.
-- `.al-avvio__riga-14 .al-colonna` regola: First run's added folders (v139 `al-avvio__riga-14`): a long path wraps instead of widening the page, as before the port (to Design for the sheet).
-- `.al-c-menu__colonna-1[data-posto="bolla"]` regola: The phone's Altro menu (Menu v76 `P`): stuck over the bubble, its shadow upwards.
-- `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
-- `.al-c-telaio__colonna-1 > .app-corpo` regola: On the desktop the body stacks the page's cards with the column's gap.
-- `.al-c-telaio__colonna-1 > .foglio-vecchio` regola: Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's line height, proportional digits); the new column gives the moved pages the delivery's.
-- `.al-tessera[role="status"] .al-colonna` regola: Avviso v139 has short texts only: a path or a name without spaces wraps in its column instead of pushing the action out of the tile (to Design for the sheet).
-- `.app-cornice` regola: A page's frame takes the column's full width, padding inside, and may shrink.
-- `.app-corpo` regola: Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope: on the desktop the body is the scope's root, which bare scoped selectors do not reach.
-- `.app-pagina` regola: A ported page (`componenti/Pagina`) lays its cards straight in the frame's column.
-- `.app-sprite` regola: Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto.
-- `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: the argine's revert would make it a block.
-- `:where(.app-telaio)` regola: The board's head keeps the browser's line height, not the old sheet's body 1.45.
-- `:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a` regola: Board heads reset links; here frame, pages and window do (the window's measures are an old root under it: `:scope`); zero specificity, so every al- class still wins.
-- `:where([class*="al-conf__"], [class*="al-imp__"]) input::placeholder` regola: Five boards' heads grey a field's example text to the text colour at half; only pages whose board says so (Da confermare, Impostazioni): the others keep the browser's grey.
-- `:where([data-modo], .app-telaio)` regola: Ported code gets the browser's line height back from the old sheet's 1.45.
-- `:where([data-modo], .app-telaio), :where([data-modo], .app-telaio) *, :where([data-modo], .app-telaio) *::before, :where([data-modo], .app-telaio) *::after` regola: The boards have no box-sizing reset and the browser's line height; the old sheet sets both for the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back.
-- `:where([data-pagina="planner"]) :where(button, input)` regola: The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and colour, the example text at half; zero specificity, the sheet's classes still win.
-- `:where([data-pagina="planner"]) input::placeholder` regola: The Planner's example text: the field's colour at half.
-- `[data-formato="telefono"] .al-arch__centro-1` regola: Archive cards on the phone (44.3.2.5): the sheet is desktop only, five columns; the board's phone has two (`L.grid`) until step 48 redraws it.
-- `[data-formato="telefono"] .al-arch__elenco-ore` regola: The archive list on the phone puts the hours to the right (board `oreAl`).
-- `[data-formato="telefono"] .al-arch__elenco-righe` regola: The archive list on the phone: name and hours only (board `L.lc`).
-- `[data-formato="telefono"] .al-arch__solo-desk` regola: The archive list on the phone hides kind, filters and productions (board `lD`).
-- `[data-formato="telefono"] .al-c-misure-frame__centro-1--tessere, [data-formato="telefono"] .al-c-misure-frame__centro-1--filtri, [data-formato="telefono"] .al-c-misure-frame__colonna-1 .al-tessere` regola: Misure dei frame v139 has no phone rule: tiles and sensors two by two, as v76, till step 48.
-- `[data-formato="telefono"] .al-c-misure-frame__centro-2` regola: A confronto on the phone: quartiles and value on one line under the name (v76).
-- `[data-formato="telefono"] .al-c-misure-frame__centro-4` regola: Misure dei frame on the phone: the big sensor over the small ones, one column (v76).
-- `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
-- `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
-- `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
-- `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
-- `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
-- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138), on the new sheet until step 48: four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.
-- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) > *` regola: Each of the four segments centres its label in its cell.
-- `[data-formato="telefono"] .al-plan__strato-44` regola: The phone's Setup virtuale (v84 438) takes the whole width between the margins.
-- `[data-formato="telefono"] .al-plan__strato-45` regola: The phone's Mosaico (v84 449) sits above the ruler and the bottom sheet, full width.
-- `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
-- `[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce` regola: Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and «Le mie riprese» is cut; a narrower inner margin keeps all three in view.
-- `[data-formato="telefono"] .al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138), outside the old copy's scope so the new sheet's choices get it too: the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44.
-- `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
-- `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
-- `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.
-- `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
-- `[data-formato="telefono"] .app-in-corso-tel` regola: The phone's running project bar (v84 394) under the sheet's head.
-- `[data-formato="telefono"] .app-in-corso-tel .al-plan__testo-69` regola: Its filled part, as wide as the share done (--plan-width).
-- `[data-formato="telefono"] .app-mini-tel` regola: The folded ruler's two pills (v84 369-372) over the field.
-- `[data-formato="telefono"] .app-mini-tel[data-visibile="false"]` regola: The folded ruler hides while the full one shows.
-- `[data-formato="telefono"] .app-righello-tel` regola: The phone's ruler (Planner v84 373): above the access bar, 126 px from the bottom.
-- `[data-formato="telefono"] .app-righello-tel .al-plan__testo-27` regola: The ruler's «Rotazione» word, 10 px on the phone.
-- `[data-formato="telefono"] .app-righello-tel .al-righello` regola: The ruler's ticks as the sheet's al-righello draws them, slid by the angle: the old copy resets them under the phone's glass, and its blocco-28 is another box.
-- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-17` regola: The ruler's angle column and its small label (v84 373).
-- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-18` regola: The ruler's mosaic tile keeps its 64 px.
-- `[data-formato="telefono"] .app-righello-tel[data-visibile="false"]` regola: The ruler withdraws while the sheet is open (v84 373).
-- `[data-formato="telefono"] .app-toast-tel` regola: The phone's save toast (v84 457): above the folded ruler, or low with the sheet open.
-- `[data-formato="telefono"] .app-toast-tel[data-alto="true"]` regola: With the sheet folded the toast sits above the ruler's pills.
-- `[data-formato="telefono"] :is(.al-plan__strato-43, .al-plan__strato-44)` regola: Inquadratura popovers on the phone (Planner v84 433, 438): Setup and Setup virtuale under the two top bars, not under the desktop's one.
-- `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
-- `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
-- `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
-- `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it; out of the old scope, the window is on the new sheet.
-- `[data-modo] :scope :is(.as-pagina, .app-vecchio), [data-modo] :is(.as-pagina, .app-vecchio)` regola: Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values; data-modo above the scope's root or inside it (a bare selector looks only inside).
-- `[data-segno-scheda="avviso"]` regola: The phone tab's amber «!» when the scan stopped on an error, ringed by the card.
-- `[data-segno-scheda="giro"]` regola: The phone tab's ring while the scan works: accent border, one side open, turning.
-- `[data-segno-scheda]` regola: The scan's mark on the phone's Altro tab: the turning ring, or the amber «!».
-- `html, body` regola: The app's node fills the window with no browser margin.
-
-## frontend/src/stili/astrolog.css
-
-- `*, *::before, *::after` regola: ========================================================================== BASE — reset e valori di partenza Nomi: prefisso as-, italiano, blocco__elemento--modificatore. Gli stati sono modificatori del loro blocco (as-bottone--caricamento), non classi is-* globali. Ambito: le regole di base e il contorno di fuoco valgono dentro .as-app (sul body, o sul contenitore radice dell'app). Un mattone usato fuori da .as-app ha i suoi colori ma non i reset ne' il fuoco. HTML semplice e semantico: nav, header, main, section, ul/li, button, table. ==========================================================================
-- `.as-andamento` regola: ========================================================================== ANDAMENTO DI UNA MISURA — .as-andamento (dato, v24 dalla Dashboard) La misura ora per ora dal crepuscolo all'alba, col cielo della volta: scuro in ogni tema, i colori della notte fissi, la cornice dei dati. Le cifre nel carattere del testo, senza alone. Le ore usano .as-volta__ora. ==========================================================================
-- `.as-andamento__area` regola: (di Design, senza commento)
-- `.as-andamento__asse` regola: (di Design, senza commento)
-- `.as-andamento__griglia` regola: (di Design, senza commento)
-- `.as-andamento__linea` regola: (di Design, senza commento)
-- `.as-andamento__punto` regola: (di Design, senza commento)
-- `.as-andamento__valore` regola: (di Design, senza commento)
-- `.as-app :focus-visible` regola: fuoco da tastiera: sempre visibile, uguale su ogni mattone
-- `.as-archivio` regola: ========================================================================== PAGINA — l'Archivio (v31, forma A «la barra in fila»; v32 la carta) Il blocco e' .as-archivio. Le sole regole che valgono qui. In testa la barra che restringe (.as-restringi): sopra la vista, il campo (53), in coda l'ordine e la conta; sotto le tendine (54). Sul telefono il campo prende la riga e le tendine stanno dietro «Filtri», nel flusso. Poi le carte (.as-carta-oggetto, «Di lato») o la tabella, e «Mostra altri» (__carico). Un oggetto con piu' produzioni apre il menu di scelta (.as-produzioni sotto la carta; sul telefono .as-produzioni-foglio sale dal basso come Altro). Una produzione sola non apre niente finche' il modale della produzione non c'e': niente collegamento, niente segno. ==========================================================================
-- `.as-archivio .as-bottone` regola: (di Design, senza commento)
-- `.as-archivio ol, .as-archivio ul` regola: (di Design, senza commento)
-- `.as-archivio p, .as-archivio h3, .as-archivio ol, .as-archivio ul` regola: (di Design, senza commento)
-- `.as-archivio__carico` regola: (di Design, senza commento)
-- `.as-archivio__carte` regola: la carta «Di lato»: una anteprima per produzione ---------------------- Le anteprime in una colonna a sinistra, due per riga (oltre quattro, tre per riga: --molte); con una produzione sola la colonna e' piu' stretta (--una), e i dati hanno piu' posto. A destra i dati: il nome, il tipo e la costellazione su due righe, ore, frame e frame senza tempo (ogni pezzo non si spezza e il punto sta col pezzo prima), le pastiglie. Sotto la barra dei filtri, poi i pannelli di un mosaico. v32: ogni carta prende tre righe della griglia e le condivide con le carte della sua riga (subgrid): in alto anteprime e dati, poi i filtri, poi i pannelli. Cosi' la barra dei filtri sta alla stessa altezza in tutte le carte della riga, e lo spazio che avanza resta in fondo. Il posto e' un incavo col filo, 3:2; con l'immagine la foto lo riempie, sulla cornice delle foto. Solo con piu' produzioni il nome e' il collegamento, e copre la carta.
-- `.as-archivio__carte > li` regola: (di Design, senza commento)
-- `.as-archivio__chi` regola: (di Design, senza commento)
-- `.as-archivio__col-ore` regola: (di Design, senza commento)
-- `.as-archivio__col-ore .as-archivio__senza` regola: (di Design, senza commento)
-- `.as-archivio__conta` regola: (di Design, senza commento)
-- `.as-archivio__conta b` regola: (di Design, senza commento)
-- `.as-archivio__frame` regola: (di Design, senza commento)
-- `.as-archivio__guscio` regola: l'elenco: la tabella; sotto 720 ogni riga si impila
-- `.as-archivio__mosaico` regola: (di Design, senza commento)
-- `.as-archivio__mosaico svg` regola: (di Design, senza commento)
-- `.as-archivio__nota` regola: (di Design, senza commento)
-- `.as-archivio__ore` regola: (di Design, senza commento)
-- `.as-archivio__ore--parole` regola: (di Design, senza commento)
-- `.as-archivio__produzioni` regola: (di Design, senza commento)
-- `.as-archivio__ristretto` regola: (di Design, senza commento)
-- `.as-archivio__ristretto .as-segmentato` regola: (di Design, senza commento)
-- `.as-archivio__ristretto .as-segmentato @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-archivio__ristretto b` regola: (di Design, senza commento)
-- `.as-archivio__ristretto p` regola: (di Design, senza commento)
-- `.as-archivio__scheletro-barra` regola: gli scheletri
-- `.as-archivio__scheletro-campo` regola: (di Design, senza commento)
-- `.as-archivio__scheletro-carta` regola: (di Design, senza commento)
-- `.as-archivio__scheletro-riga` regola: (di Design, senza commento)
-- `.as-archivio__senza` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-filtri @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-filtri, .as-archivio__tabella .as-archivio__col-mosaico @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-frame @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-frame::after @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-mosaico:empty @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-ore @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__col-tipo, .as-archivio__tabella .as-archivio__col-cost @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-archivio__produzioni` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-filtri` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-filtri @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-filtri__legenda` regola: (di Design, senza commento)
-- `.as-archivio__tabella .as-tabella__num @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella tbody tr:hover td @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella tbody tr[aria-haspopup]` regola: (di Design, senza commento)
-- `.as-archivio__tabella td @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella td:first-child @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella th[aria-sort]` regola: (di Design, senza commento)
-- `.as-archivio__tabella thead @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella tr @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-archivio__tabella, .as-archivio__tabella tbody @container colonna (max-width: 719px)` regola: (di Design, senza commento)
-- `.as-attesa` regola: il segno dell'attesa (v31): il tondo tratteggiato che respira, dove una risposta non e' ancora arrivata (sul campo, sulla tendina che ha chiesto). E' lo stesso del valore parziale.
-- `.as-attesa @media (prefers-reduced-motion: no-preference)` regola: (di Design, senza commento)
-- `.as-avanza` regola: ========================================================================== BARRA DI AVANZAMENTO ==========================================================================
-- `.as-avanza__pista` regola: (di Design, senza commento)
-- `.as-avanza__riempi` regola: (di Design, senza commento)
-- `.as-avviso` regola: ========================================================================== AVVISO — una riga di stato: segno, parola, frase, al piu' un'azione v18: niente riquadro colorato. Un segno tondo che cambia forma con l'esito, la parola che lo dice, la frase sotto. v21: assorbe la riga di stato di pagina degli stati della Dashboard (pr-stato). Erano lo stesso mattone con due superfici; in due blocchi i segni (l'attesa, l'allarme) prima o poi divergono. I segni sono uno solo, la superficie e' una variante (--pagina). Struttura: __segno, __corpo (__titolo, __testo, e sotto a volte una .as-avanza), __azioni. Segni, la forma prima del colore: --attesa tondo tratteggiato --allarme tondo pieno col «!» --buono tondo velato con la spunta --lavoro anello aperto; sotto la frase la pista (.as-avanza) --ora il numero del passo, pieno --dopo il numero del passo, spento --neutro anello pieno, vuoto: un fatto, ne' buono ne' cattivo (v33) --ignoto tondo punteggiato: il dato non c'e' (v33) Caratteri nel segno: solo «!» (allarme), «✓» (buono) e il numero del passo (ora, dopo). Gli altri toni si distinguono per la forma, e la parola li dice: niente «⚠» (diventa un'emoji a colori), «…», «i» (14/10). __dato: un percorso o un codice nella frase, in cifre (v33). UN SOLO PRIMARIO PER STATO. Se piu' parti mancano insieme, il primario (.as-bottone--primario) va alla prima in quest'ordine: sito, archivio, meteo, progetto, casi; le altre azioni della pagina scendono a tenue. Quando non c'e' niente da fare (una lettura al lavoro) nessun primario, e la frase lo dice. Dove: in testa alla parte che manca, non in cima alla pagina. ==========================================================================
-- `.as-avviso--allarme .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--allarme .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--attesa .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--attesa .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--buono .as-avviso__segno` regola: v33 · dal primo avvio: il buono aveva il commento e non la regola
-- `.as-avviso--buono .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--dopo .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--dopo .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--ignoto .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--ignoto .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--lavoro .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--lavoro .as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-avviso--neutro .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--ora .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--pagina` regola: pagina: lo stato di una parte della pagina. Sta su carta perche' si stacchi dai dati che ha intorno; il passo «dopo» perde la carta e tiene il filo, perche' non si fa adesso. Sopra 900 di colonna l'azione sta a destra, sotto scende sotto la frase.
-- `.as-avviso--pagina .as-avviso__azioni` regola: (di Design, senza commento)
-- `.as-avviso--pagina .as-avviso__azioni @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-avviso--pagina .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso--pagina .as-avviso__testo` regola: (di Design, senza commento)
-- `.as-avviso--pagina @container colonna (max-width: 899px)` regola: soglia = telefono
-- `.as-avviso--pagina.as-avviso--dopo` regola: (di Design, senza commento)
-- `.as-avviso__azioni` regola: (di Design, senza commento)
-- `.as-avviso__corpo` regola: (di Design, senza commento)
-- `.as-avviso__corpo .as-avanza` regola: (di Design, senza commento)
-- `.as-avviso__dato` regola: (di Design, senza commento)
-- `.as-avviso__dato code, .as-avviso__titolo code` regola: (di Design, senza commento)
-- `.as-avviso__segno` regola: (di Design, senza commento)
-- `.as-avviso__testo` regola: (di Design, senza commento)
-- `.as-avviso__titolo` regola: (di Design, senza commento)
-- `.as-bortle-letta` regola: ========================================================================== BORTLE — la classe del cielo, letta (.as-bortle-letta) Una riga sola: la fascia del colore, la parola «Bortle», la classe e la misura. Il colore non dice mai da solo che classe e': la cifra e' sempre scritta, e la misura sta sempre accanto («Bortle 4 (21,4)»), perche' la scala non ha confini ufficiali in magnitudini. Pavimenti di ASTAP in mag/arcsec², una classe da sopra il suo (Issue #28, 14/11/2026): 1 = 21,99 · 2 = 21,89 · 3 = 21,69 · 4 = 21,25 · 5 = 19,50 · 6 = 18,94 · 7 = 18,38 · 8 = 17,80 · 9 = sotto. (v24: la scala estesa e la scala intera sono uscite; tornano quando una schermata le chiede.) ==========================================================================
-- `.as-bortle-letta__classe` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--1` regola: la tinta di ogni fascia (dati)
-- `.as-bortle-letta__fascia--2` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--3` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--4` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--5` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--6` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--7` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--8` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--9` regola: (di Design, senza commento)
-- `.as-bortle-letta__fascia--ignota` regola: non impostata: la terza forma del dato, tratteggio e niente tinta
-- `.as-bortle-letta__misura` regola: (di Design, senza commento)
-- `.as-bortle-scegli` regola: ========================================================================== v33 · il Bortle da scegliere (.as-bortle-scegli): primo avvio e Impostazioni, il sito. Un gruppo di nove radio (fieldset, legenda per chi legge); nessuna classe scelta in partenza. Largo: nove voci in fila con la cifra sulla tinta; la scelta si alza, ha l'anello d'inchiostro e il trattino sotto; gli estremi a parole; sotto, __letta: nome e frase della classe scelta (aria-live). Telefono (sotto 900 di colonna): in fila sarebbero bersagli da 36. Una colonna di nove righe alte una riga: la tinta e' una striscia sola, dal freddo in alto al caldo in basso, il nome sempre scritto, la frase solo sulla scelta. Estremi e __letta spariscono: lo dicono le righe. ==========================================================================
-- `.as-bortle-scegli__cifra` regola: (di Design, senza commento)
-- `.as-bortle-scegli__cifra @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__estremi` regola: (di Design, senza commento)
-- `.as-bortle-scegli__estremi, .as-bortle-scegli__letta @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__letta` regola: (di Design, senza commento)
-- `.as-bortle-scegli__letta b` regola: (di Design, senza commento)
-- `.as-bortle-scegli__letta span` regola: (di Design, senza commento)
-- `.as-bortle-scegli__letta--niente` regola: (di Design, senza commento)
-- `.as-bortle-scegli__nome @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__nome, .as-bortle-scegli__frase` regola: (di Design, senza commento)
-- `.as-bortle-scegli__scala` regola: (di Design, senza commento)
-- `.as-bortle-scegli__scala @container colonna (max-width: 899px)` regola: soglia = telefono
-- `.as-bortle-scegli__voce` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce input` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--1` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--2` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--3` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--4` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--5` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--6` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--7` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--8` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce--9` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:first-child .as-bortle-scegli__cifra @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked) .as-bortle-scegli__cifra @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked) .as-bortle-scegli__frase @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked) .as-bortle-scegli__nome @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked) @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked)::after` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:checked)::after @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:has(input:focus-visible)` regola: (di Design, senza commento)
-- `.as-bortle-scegli__voce:last-child .as-bortle-scegli__cifra @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-bottone` regola: ========================================================================== BOTTONE — .as-bottone ==========================================================================
-- `.as-bottone--nudo` regola: sulla carta chiara il vetro ha bisogno del suo filo pieno
-- `.as-bottone--nudo:hover` regola: (di Design, senza commento)
-- `.as-bottone--nudo[aria-disabled="true"]` regola: (di Design, senza commento)
-- `.as-bottone--piccolo` regola: LA ZONA DI TOCCO ------------------------------------------------------ Cio' che si tocca ha bisogno di --bersaglio-minimo (44 px sul telefono, 0 sul desktop), ma non deve SEMBRARE grande: un bottone piccolo resta piccolo, e il bottone normale resta piu' grande di lui. La misura in piu' e' un ::after invisibile, centrato sul mattone e largo quanto serve: il dito lo prende, l'occhio no. I bottoni normali sono gia' alti --riga-alta e non ne hanno bisogno; la scelta segmentata ha la sua (36-segmentato.css). Due bersagli piccoli affiancati vogliono almeno --spazio-2 fra loro, o le zone si sovrappongono: .as-fila lo mette gia'.
-- `.as-bottone--piccolo` regola: (di Design, senza commento)
-- `.as-bottone--piccolo::after` regola: (di Design, senza commento)
-- `.as-bottone--primario` regola: il primario si illumina: sfumatura dell'accento e un bagliore sotto, come la voce scelta del telaio. Uno solo per stato (DECISIONI, v21).
-- `.as-bottone--primario:active` regola: (di Design, senza commento)
-- `.as-bottone--primario:hover` regola: (di Design, senza commento)
-- `.as-bottone--primario[aria-busy="true"]` regola: (di Design, senza commento)
-- `.as-bottone--primario[aria-busy="true"] .as-attesa` regola: (di Design, senza commento)
-- `.as-bottone--tenue` regola: il tenue e' di vetro: una superficie appena accesa col suo filo
-- `.as-bottone--tenue:hover` regola: (di Design, senza commento)
-- `.as-bottone:active` regola: (di Design, senza commento)
-- `.as-bottone:hover` regola: sopra e premuto
-- `.as-bottone[aria-busy="true"]` regola: al lavoro: il segno dell'attesa (.as-attesa) prima della parola, che dice cosa fa («Salvo…»). Il bottone tiene la sua variante e non risponde.
-- `.as-bottone[aria-disabled="true"], .as-bottone[aria-disabled="true"]:hover, .as-bottone[aria-disabled="true"]:active` regola: v33 · spento: aria-disabled e non disabled, cosi' resta nel giro del Tab e il lettore lo annuncia. Perde la luce e l'accento in ogni variante; la parola resta leggibile (inchiostro debole, 4,5:1). Chi lo spegne dice accanto perche' (l'aiuto del campo).
-- `.as-calendario` regola: ========================================================================== CALENDARIO DELLA LUNA — .as-calendario (v24, dal dettaglio della Luna) Il mese giorno per giorno: la fase in un disco piccolo, oggi segnato col filo, il velo sulle notti buone per la banda larga, Luna nuova e piena a parole sotto il giorno. Si passa al mese dopo con le frecce. ==========================================================================
-- `.as-calendario__campione` regola: (di Design, senza commento)
-- `.as-calendario__capo` regola: (di Design, senza commento)
-- `.as-calendario__capo p` regola: (di Design, senza commento)
-- `.as-calendario__giorni` regola: (di Design, senza commento)
-- `.as-calendario__giorno` regola: (di Design, senza commento)
-- `.as-calendario__giorno b` regola: (di Design, senza commento)
-- `.as-calendario__giorno i` regola: (di Design, senza commento)
-- `.as-calendario__giorno--buio` regola: (di Design, senza commento)
-- `.as-calendario__giorno--oggi` regola: (di Design, senza commento)
-- `.as-calendario__giorno--oggi b` regola: (di Design, senza commento)
-- `.as-calendario__legenda` regola: (di Design, senza commento)
-- `.as-calendario__mese[hidden]` regola: (di Design, senza commento)
-- `.as-calendario__settimana` regola: (di Design, senza commento)
-- `.as-calendario__vai` regola: (di Design, senza commento)
-- `.as-calendario__vai::after` regola: (di Design, senza commento)
-- `.as-calendario__vai:disabled` regola: (di Design, senza commento)
-- `.as-calendario__vai:focus-visible` regola: (di Design, senza commento)
-- `.as-calendario__vai:hover` regola: la zona di tocco: 44
-- `.as-campo-cerca` regola: ========================================================================== IL CAMPO DI RICERCA — .as-campo-cerca (v31, dall'Archivio; v32 il nome: .as-campo nell'app e' il campo dei moduli) Un pozzo con la lente; al fuoco il filo d'accento e l'alone (--fuoco lo mostra fermo nelle tavole). __attesa: il segno dell'attesa con la parola, finche' la risposta non arriva. Il tasto (Esc) e' quello del telaio. I mattoni 30-50 sono pieni: il campo, la tendina e il menu della ricerca prendono 53-55, dopo il telaio. ==========================================================================
-- `.as-campo-cerca .as-telaio__tasto` regola: (di Design, senza commento)
-- `.as-campo-cerca input` regola: (di Design, senza commento)
-- `.as-campo-cerca input::-webkit-search-cancel-button, .as-campo-cerca input::-webkit-search-decoration` regola: (di Design, senza commento)
-- `.as-campo-cerca input::placeholder` regola: (di Design, senza commento)
-- `.as-campo-cerca input:focus, .as-campo-cerca input:focus-visible` regola: v32: l'anello e' uno, quello del pozzo; l'input dentro non ha il suo, e la × del browser non c'e' (si svuota con Esc, il tasto che il campo mostra)
-- `.as-campo-cerca:focus-within, .as-campo-cerca--fuoco` regola: (di Design, senza commento)
-- `.as-campo-cerca__attesa` regola: (di Design, senza commento)
-- `.as-campo-cerca__icona` regola: (di Design, senza commento)
-- `.as-campo-coppia` regola: due dati corti affiancati: la misura e' quella del dato, non del testo
-- `.as-campo-coppia @container colonna (max-width: 899px)` regola: soglia = telefono
-- `.as-campo-modulo` regola: ========================================================================== IL CAMPO DEI MODULI — .as-campo-modulo (v33) Il campo dove si scrive un dato da salvare: primo avvio, Impostazioni, Da confermare. Il campo di ricerca e' un altro mattone (53, la pillola). Qui 56 e non nella famiglia 30–50, che e' piena. Struttura: __etichetta (con __facoltativo), __pozzo (l'__input e, mentre lavora, __attesa: il segno e la parola), __errore, __aiuto. L'errore ha il filo d'allarme sul pozzo, il segno «!» e la frase: mai il colore da solo. L'input dice aria-invalid e aria-describedby verso la frase. Accanto: .as-campo-riga (il campo e il suo bottone, Cerca/Guarda/Prova), .as-campo-coppia (due campi corti affiancati, come le coordinate), e .as-modulo (campi uno sotto l'altro). Nessuna larghezza sui testi: l'etichetta va a capo, il pozzo prende la riga; solo .as-campo-coppia ha una misura, quella del dato. ==========================================================================
-- `.as-campo-modulo--attesa .as-campo-modulo__input` regola: (di Design, senza commento)
-- `.as-campo-modulo--errore .as-campo-modulo__pozzo` regola: (di Design, senza commento)
-- `.as-campo-modulo--errore .as-campo-modulo__pozzo:focus-within` regola: (di Design, senza commento)
-- `.as-campo-modulo--sola .as-campo-modulo__pozzo` regola: (di Design, senza commento)
-- `.as-campo-modulo--tendina .as-campo-modulo__input` regola: (di Design, senza commento)
-- `.as-campo-modulo--tendina .as-campo-modulo__pozzo` regola: v34 · la tendina dei moduli (--tendina): il pozzo del campo con dentro una <select> senza la veste del sistema, e la freccia; il menu che apre e' quello del sistema. Da Da confermare; serve anche ad Attrezzatura e Impostazioni. --sola: il campo che si legge e non si scrive (readonly): niente incavo, resta il filo.
-- `.as-campo-modulo--tendina .as-campo-modulo__pozzo::after` regola: (di Design, senza commento)
-- `.as-campo-modulo--tendina option` regola: (di Design, senza commento)
-- `.as-campo-modulo__aiuto` regola: (di Design, senza commento)
-- `.as-campo-modulo__attesa` regola: (di Design, senza commento)
-- `.as-campo-modulo__errore` regola: (di Design, senza commento)
-- `.as-campo-modulo__errore::before` regola: (di Design, senza commento)
-- `.as-campo-modulo__etichetta` regola: (di Design, senza commento)
-- `.as-campo-modulo__facoltativo` regola: (di Design, senza commento)
-- `.as-campo-modulo__input` regola: (di Design, senza commento)
-- `.as-campo-modulo__input--cifre` regola: (di Design, senza commento)
-- `.as-campo-modulo__input::placeholder` regola: (di Design, senza commento)
-- `.as-campo-modulo__pozzo` regola: (di Design, senza commento)
-- `.as-campo-modulo__pozzo:focus-within` regola: (di Design, senza commento)
-- `.as-campo-riga` regola: il campo e il suo bottone, in fondo al pozzo; sotto 420 di colonna il bottone scende
-- `.as-campo-riga > .as-bottone` regola: (di Design, senza commento)
-- `.as-campo-riga > .as-bottone @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-campo-riga > .as-campo-modulo` regola: (di Design, senza commento)
-- `.as-campo-riga > .as-campo-modulo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-carta` regola: v18: un piano solo. La carta non ha contorno: si stacca dal fondo per la tinta e l'ombra. Una carta dentro una carta si spegne e diventa una parte.
-- `.as-carta .as-carta` regola: sulla carta chiara l'ombra da sola non stacca
-- `.as-carta-oggetto` regola: (di Design, senza commento)
-- `.as-carta-oggetto > .as-carta-oggetto__filtri` regola: (di Design, senza commento)
-- `.as-carta-oggetto > .as-pannelli` regola: (di Design, senza commento)
-- `.as-carta-oggetto--molte .as-carta-oggetto__anteprime` regola: (di Design, senza commento)
-- `.as-carta-oggetto--una` regola: (di Design, senza commento)
-- `.as-carta-oggetto--una .as-carta-oggetto__anteprime` regola: (di Design, senza commento)
-- `.as-carta-oggetto:has(.as-carta-oggetto__apri:focus-visible)` regola: (di Design, senza commento)
-- `.as-carta-oggetto:has(.as-carta-oggetto__apri:hover)` regola: (di Design, senza commento)
-- `.as-carta-oggetto:has(.as-carta-oggetto__apri[aria-expanded="true"])` regola: (di Design, senza commento)
-- `.as-carta-oggetto__anteprima` regola: (di Design, senza commento)
-- `.as-carta-oggetto__anteprime` regola: (di Design, senza commento)
-- `.as-carta-oggetto__apri` regola: (di Design, senza commento)
-- `.as-carta-oggetto__apri::after` regola: (di Design, senza commento)
-- `.as-carta-oggetto__apri:focus-visible` regola: (di Design, senza commento)
-- `.as-carta-oggetto__chi` regola: (di Design, senza commento)
-- `.as-carta-oggetto__dati` regola: (di Design, senza commento)
-- `.as-carta-oggetto__dati .as-nonsisa` regola: (di Design, senza commento)
-- `.as-carta-oggetto__filtri .as-filtri__barra > i` regola: (di Design, senza commento)
-- `.as-carta-oggetto__filtri .as-filtri__legenda` regola: (di Design, senza commento)
-- `.as-carta-oggetto__immagine` regola: (di Design, senza commento)
-- `.as-carta-oggetto__immagine img` regola: (di Design, senza commento)
-- `.as-carta-oggetto__immagine:has(img)` regola: (di Design, senza commento)
-- `.as-carta-oggetto__nome` regola: (di Design, senza commento)
-- `.as-carta-oggetto__ore` regola: (di Design, senza commento)
-- `.as-carta-oggetto__ore b` regola: (di Design, senza commento)
-- `.as-carta-oggetto__pezzo` regola: (di Design, senza commento)
-- `.as-carta-oggetto__quante` regola: (di Design, senza commento)
-- `.as-carta-oggetto__segni` regola: (di Design, senza commento)
-- `.as-carta__anteprima` regola: l'anteprima non c'e' ancora: il pozzo la aspetta e tiene il suo posto
-- `.as-carta__anteprima > img` regola: (di Design, senza commento)
-- `.as-carta__capo` regola: il blocco di testo dentro l'intestazione: si accorcia invece di spingere fuori il resto
-- `.as-carta__intestazione` regola: l'intestazione non si separa dal corpo con un filo: la separa il respiro
-- `.as-cartelle` regola: le cartelle indicate
-- `.as-cartelle__frame` regola: (di Design, senza commento)
-- `.as-cartelle__percorso` regola: (di Design, senza commento)
-- `.as-cartelle__voce` regola: (di Design, senza commento)
-- `.as-cerca` regola: ========================================================================== LA RICERCA NELLA BARRA — .as-cerca, .as-trova (v31) Da ogni pagina, nella barra in alto. Toccata, la ricerca diventa un campo (.as-cerca, col campo di 53); alla prima lettera si apre sotto il menu (.as-trova), diviso per gruppo (oggetti, notti, attrezzatura, siti): il capo dice il gruppo, perche' e quante; cinque voci per gruppo. La voce scelta col velo e il filo. --fermo: il menu fuori dal campo, nelle tavole. Sul telefono il campo aperto prende la prima riga della barra (.as-telaio__alto--cerca), la seconda si ritira, il menu prende la larghezza, e «Annulla» chiude. ==========================================================================
-- `.as-cerca .as-campo-cerca` regola: (di Design, senza commento)
-- `.as-cerca @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-cerca__annulla` regola: (di Design, senza commento)
-- `.as-cielo` regola: ========================================================================== IL CIELO DELLE NUBI — .as-cielo (dato, v27 dal Meteo) La volta della Dashboard con un altro dato: le tappe del crepuscolo sfumate (.as-volta__tappa--*), le ore, la griglia, l'orizzonte e il lettore sotto il puntatore (.as-volta__lettore*, 60-volta.css). Sopra, le nubi basse, medie e alte, ognuna dal suo zero, mai sommate; l'umidita' sulla stessa scala in %, a tratteggio; il tratto sereno sull'orizzonte. Sotto, la legenda (__legenda, __campione--*). Il lettore ha una riga per strato e una per la metrica di destra (__riga--*, col giudizio). E' un dato come la volta: resta scuro in ogni tema, con la sua cornice; i colori e i tratti qui sotto sono fissi per questo. Il cielo e' un cursore (frecce, Inizio, Fine; Esc torna alla notte). ==========================================================================
-- `.as-cielo svg` regola: (di Design, senza commento)
-- `.as-cielo__alte` regola: (di Design, senza commento)
-- `.as-cielo__alte-filo` regola: (di Design, senza commento)
-- `.as-cielo__basse` regola: (di Design, senza commento)
-- `.as-cielo__basse-filo` regola: (di Design, senza commento)
-- `.as-cielo__campione--alte` regola: (di Design, senza commento)
-- `.as-cielo__campione--basse` regola: (di Design, senza commento)
-- `.as-cielo__campione--destra` regola: (di Design, senza commento)
-- `.as-cielo__campione--medie` regola: (di Design, senza commento)
-- `.as-cielo__campione--umidita` regola: (di Design, senza commento)
-- `.as-cielo__legenda` regola: la legenda sta sul fondo della pagina, i campioni hanno le tinte del cielo
-- `.as-cielo__legenda > [hidden]` regola: la legenda dice solo cio' che c'e' sul grafico: l'umidita' spenta e la scala di destra su «Nessuna» escono
-- `.as-cielo__legenda @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-cielo__legenda i` regola: (di Design, senza commento)
-- `.as-cielo__legenda span` regola: (di Design, senza commento)
-- `.as-cielo__lettore-misure` regola: sul desktop il lettore aggiunge le misure col verdetto, sotto un filo: si apre dall'alto della tela e si allarga per la parola
-- `.as-cielo__medie` regola: (di Design, senza commento)
-- `.as-cielo__medie-filo` regola: (di Design, senza commento)
-- `.as-cielo__riga--alte` regola: (di Design, senza commento)
-- `.as-cielo__riga--basse` regola: le righe del lettore: gli strati e il giudizio della metrica di destra
-- `.as-cielo__riga--buona` regola: (di Design, senza commento)
-- `.as-cielo__riga--incerta` regola: (di Design, senza commento)
-- `.as-cielo__riga--medie` regola: (di Design, senza commento)
-- `.as-cielo__riga--niente` regola: (di Design, senza commento)
-- `.as-cielo__riga--sotto` regola: (di Design, senza commento)
-- `.as-cielo__riga--umidita` regola: (di Design, senza commento)
-- `.as-cielo__sereno` regola: (di Design, senza commento)
-- `.as-cielo__tela` regola: (di Design, senza commento)
-- `.as-cielo__tela .as-volta__lettore` regola: (di Design, senza commento)
-- `.as-cielo__tela .as-volta__lettore:has(.as-cielo__lettore-misure)` regola: (di Design, senza commento)
-- `.as-cielo__tela [hidden]` regola: (di Design, senza commento)
-- `.as-cielo__tela:focus-visible` regola: (di Design, senza commento)
-- `.as-cielo__umidita` regola: (di Design, senza commento)
-- `.as-comparsa` regola: ========================================================================== LA COMPARSA — .as-comparsa (v34, da Da confermare) L'elenco che compare scrivendo in un campo dei moduli (i modelli di filtro): sotto il campo, nel flusso, non galleggia. Prima della prima lettera non c'e'. Scorre oltre --comparsa-alto. La voce scelta con le frecce ha il velo e il filo, come in tutta l'app. Ogni voce e' alta --riga-alta. __marca in inchiostro tenue, il nome in pieno. --niente: la ricerca non trova; la frase dice cosa manca e dove andare. <ul class="as-comparsa" role="listbox"><li class="as-comparsa__voce" role="option" aria-selected="true"> <span class="as-comparsa__marca">Antlia</span>3nm Narrowband OIII Pro</li></ul> ==========================================================================
-- `.as-comparsa--niente` regola: (di Design, senza commento)
-- `.as-comparsa__marca` regola: (di Design, senza commento)
-- `.as-comparsa__voce` regola: (di Design, senza commento)
-- `.as-comparsa__voce:hover, .as-comparsa__voce[aria-selected="true"]` regola: (di Design, senza commento)
-- `.as-conferma` regola: ========================================================================== LA PAGINA DA CONFERMARE — .as-conferma (v34) Le sole regole di questa pagina. I mattoni che usa stanno altrove: la scelta fissa (57), la comparsa (58), il campo dei moduli con la tendina (56), l'avviso (40), lo scheletro (30). La forma (DECISIONI, 9 ottobre): una cosa aperta alla volta. .as-conferma--indice sopra 900 di colonna l'indice a sinistra (.as-conferma-indice, un elenco solo, nell'ordine delle sezioni), le sezioni a destra .as-conferma--ferma Applica al lavoro: indice e sezioni spenti (e inert nel markup), cosi' non si risponde mentre scrive .as-conferma__testa il conto delle domande senza risposta, la regola, sotto l'esito dell'ultimo Applica .as-conferma-sezione una carta per tipo: nome, quante, il perche' (solo nella sezione su cui si lavora) .as-conferma-chiusa una sezione con tutte le risposte, in una riga, al suo posto .as-domanda la domanda aperta, una in tutta la pagina: a sinistra di cosa si parla e la prova, a destra la scelta; --prima senza il filo sopra .as-domanda-riga una domanda chiusa: chi, la risposta in breve, lo stato, il gesto .as-risposta lo stato della risposta, segno e parola: --dare (anello vuoto), --ora (pieno), --salvata (spunta), --cambiata (mezzo pieno, e __era) .as-conferma-avverte cio' che non si annulla: anello d'attesa col «!» .as-conferma-aposto gli oggetti gia' a posto, in coda alla sezione; --aperto con le righe a pagine e .as-conferma-pagine .as-conferma-tutto il piede: barra di vetro in fondo al corpo, sempre in vista, il conto delle modifiche e «Applica» .as-conferma-tipi, .as-conferma-caso il telefono: prima i tipi, poi un caso alla volta ==========================================================================
-- `.as-conferma .as-bottone` regola: (di Design, senza commento)
-- `.as-conferma--ferma .as-conferma__colonna, .as-conferma--ferma .as-conferma-indice` regola: (di Design, senza commento)
-- `.as-conferma--indice > .as-conferma-tutto @container colonna (min-width: 900px)` regola: (di Design, senza commento)
-- `.as-conferma--indice @container colonna (min-width: 900px)` regola: soglia = telefono
-- `.as-conferma-aposto` regola: gli oggetti gia' a posto
-- `.as-conferma-aposto b` regola: (di Design, senza commento)
-- `.as-conferma-aposto p` regola: (di Design, senza commento)
-- `.as-conferma-aposto--aperto` regola: (di Design, senza commento)
-- `.as-conferma-avverte` regola: cio' che non si annulla
-- `.as-conferma-avverte b` regola: (di Design, senza commento)
-- `.as-conferma-avverte::before` regola: (di Design, senza commento)
-- `.as-conferma-caso` regola: (di Design, senza commento)
-- `.as-conferma-caso__dove` regola: (di Design, senza commento)
-- `.as-conferma-caso__nome` regola: (di Design, senza commento)
-- `.as-conferma-caso__quale` regola: (di Design, senza commento)
-- `.as-conferma-caso__vai` regola: (di Design, senza commento)
-- `.as-conferma-caso__vai > .as-bottone` regola: (di Design, senza commento)
-- `.as-conferma-chiusa` regola: (di Design, senza commento)
-- `.as-conferma-chiusa > .as-bottone` regola: (di Design, senza commento)
-- `.as-conferma-chiusa__nome` regola: (di Design, senza commento)
-- `.as-conferma-indice` regola: l'indice: le sezioni, quante senza risposta, la spunta
-- `.as-conferma-indice a` regola: (di Design, senza commento)
-- `.as-conferma-indice a:hover` regola: (di Design, senza commento)
-- `.as-conferma-indice a[aria-current]` regola: (di Design, senza commento)
-- `.as-conferma-indice ol` regola: (di Design, senza commento)
-- `.as-conferma-indice__fatto` regola: (di Design, senza commento)
-- `.as-conferma-indice__n` regola: (di Design, senza commento)
-- `.as-conferma-pagine` regola: (di Design, senza commento)
-- `.as-conferma-pagine__dove` regola: (di Design, senza commento)
-- `.as-conferma-sezione__nome` regola: (di Design, senza commento)
-- `.as-conferma-sezione__perche` regola: (di Design, senza commento)
-- `.as-conferma-sezione__quante` regola: (di Design, senza commento)
-- `.as-conferma-sezione__testa` regola: la sezione e la sezione chiusa
-- `.as-conferma-tipi` regola: il telefono: i tipi, poi un caso alla volta
-- `.as-conferma-tipi li + li` regola: (di Design, senza commento)
-- `.as-conferma-tipo` regola: (di Design, senza commento)
-- `.as-conferma-tipo::after` regola: (di Design, senza commento)
-- `.as-conferma-tipo:focus-visible` regola: (di Design, senza commento)
-- `.as-conferma-tipo__nome` regola: (di Design, senza commento)
-- `.as-conferma-tipo__stati` regola: (di Design, senza commento)
-- `.as-conferma-tutto` regola: il piede
-- `.as-conferma-tutto .as-conferma-avverte` regola: (di Design, senza commento)
-- `.as-conferma-tutto > .as-bottone` regola: (di Design, senza commento)
-- `.as-conferma-tutto > .as-bottone @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-conferma-tutto @container colonna (max-width: 899px)` regola: soglia = telefono
-- `.as-conferma-tutto__conta` regola: (di Design, senza commento)
-- `.as-conferma-tutto__conta b` regola: (di Design, senza commento)
-- `.as-conferma__cifre` regola: (di Design, senza commento)
-- `.as-conferma__colonna` regola: un bottone corto non va a capo dentro la pillola
-- `.as-conferma__conta` regola: (di Design, senza commento)
-- `.as-conferma__conta b` regola: (di Design, senza commento)
-- `.as-conferma__regola` regola: (di Design, senza commento)
-- `.as-conferma__sk-carta` regola: (di Design, senza commento)
-- `.as-conferma__sk-chiusa` regola: (di Design, senza commento)
-- `.as-conferma__sk-conto` regola: (di Design, senza commento)
-- `.as-conferma__sk-frase` regola: (di Design, senza commento)
-- `.as-conferma__sk-voce` regola: lo scheletro: le misure del contenuto vero (larghezze in %, sono dato)
-- `.as-conferma__testa` regola: (di Design, senza commento)
-- `.as-conti` regola: i conti: la parola a sinistra, il dato a destra; vanno a capo, nessuna colonna fissa
-- `.as-conti__dato` regola: (di Design, senza commento)
-- `.as-conti__nome` regola: (di Design, senza commento)
-- `.as-conti__voce` regola: (di Design, senza commento)
-- `.as-dal-al` regola: (di Design, senza commento)
-- `.as-dal-al--scelta .as-dal-al__pillola` regola: (di Design, senza commento)
-- `.as-dal-al--scelta .as-dal-al__pillola .as-tendina__togli` regola: (di Design, senza commento)
-- `.as-dal-al__campo` regola: (di Design, senza commento)
-- `.as-dal-al__campo input` regola: (di Design, senza commento)
-- `.as-dal-al__campo input:focus` regola: (di Design, senza commento)
-- `.as-dal-al__campo input:focus-visible, .as-dal-al__campo--fuoco input` regola: (di Design, senza commento)
-- `.as-dal-al__campo input[aria-invalid="true"]` regola: (di Design, senza commento)
-- `.as-dal-al__errore` regola: (di Design, senza commento)
-- `.as-dal-al__pillola` regola: (di Design, senza commento)
-- `.as-dal-al__pillola .as-tendina__togli` regola: (di Design, senza commento)
-- `.as-dal-al__segno` regola: (di Design, senza commento)
-- `.as-dashboard` regola: ========================================================================== PAGINA — la Dashboard (v24) Le sole regole che valgono qui: come stanno insieme i mattoni nella pagina. In testa quanto buio sereno c'e' e il semaforo; accanto la Luna, che apre il suo pannello sotto la testa. Poi la volta, il meteo della serata e delle prossime serate, progetti e lavoro in coppia, l'anno. Negli stati: il primo avvio (__inizio, __passi) e il seguito. ==========================================================================
-- `.as-dashboard .as-soprattitolo` regola: (di Design, senza commento)
-- `.as-dashboard .as-soprattitolo, .as-dashboard .as-dashboard__meteo-titolo` regola: (di Design, senza commento)
-- `.as-dashboard @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard a` regola: (di Design, senza commento)
-- `.as-dashboard a.as-riga` regola: (di Design, senza commento)
-- `.as-dashboard a:hover` regola: (di Design, senza commento)
-- `.as-dashboard__aggiornato` regola: (di Design, senza commento)
-- `.as-dashboard__aggiornato @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__anno` regola: (di Design, senza commento)
-- `.as-dashboard__capo` regola: (di Design, senza commento)
-- `.as-dashboard__coppia` regola: (di Design, senza commento)
-- `.as-dashboard__coppia @container colonna (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-dashboard__coppia @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__dice` regola: (di Design, senza commento)
-- `.as-dashboard__dopo` regola: (di Design, senza commento)
-- `.as-dashboard__grande` regola: (di Design, senza commento)
-- `.as-dashboard__grande @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__grande b` regola: (di Design, senza commento)
-- `.as-dashboard__grande b @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__inizio` regola: (di Design, senza commento)
-- `.as-dashboard__inizio-titolo` regola: (di Design, senza commento)
-- `.as-dashboard__inizio-titolo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__luna` regola: (di Design, senza commento)
-- `.as-dashboard__luna @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__medie` regola: (di Design, senza commento)
-- `.as-dashboard__medie @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__medie dd` regola: (di Design, senza commento)
-- `.as-dashboard__medie div` regola: (di Design, senza commento)
-- `.as-dashboard__medie dt` regola: (di Design, senza commento)
-- `.as-dashboard__meteo` regola: (di Design, senza commento)
-- `.as-dashboard__meteo-capo` regola: (di Design, senza commento)
-- `.as-dashboard__meteo-capo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__ordina` regola: v36: l'ordine della tabella accanto al titolo, «Tutti» in fondo
-- `.as-dashboard__passi` regola: (di Design, senza commento)
-- `.as-dashboard__progetti, .as-dashboard__lavoro` regola: (di Design, senza commento)
-- `.as-dashboard__prossime` regola: (di Design, senza commento)
-- `.as-dashboard__rimando` regola: (di Design, senza commento)
-- `.as-dashboard__rimando @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__rimando a, .as-dashboard__capo a @container colonna (max-width: 899px)` regola: i 44 px sono una zona di tocco invisibile: il testo non cresce
-- `.as-dashboard__rimando a::after, .as-dashboard__capo a::after @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__rimando span` regola: (di Design, senza commento)
-- `.as-dashboard__rimando span @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__seguito` regola: (di Design, senza commento)
-- `.as-dashboard__sopra-meteo` regola: (di Design, senza commento)
-- `.as-dashboard__stanotte` regola: (di Design, senza commento)
-- `.as-dashboard__testa` regola: (di Design, senza commento)
-- `.as-dashboard__testa @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-dashboard__verdetto` regola: (di Design, senza commento)
-- `.as-dashboard__verdetto .as-semaforo` regola: (di Design, senza commento)
-- `.as-dato--vuoto` regola: ========================================================================== LE FORME DEL DATO vuota (e' una misura vera che vale zero) e parziale (non ancora finita). ==========================================================================
-- `.as-domanda` regola: la domanda aperta
-- `.as-domanda @container colonna (min-width: 900px)` regola: (di Design, senza commento)
-- `.as-domanda--prima` regola: (di Design, senza commento)
-- `.as-domanda-coppia` regola: due strumenti a confronto: il nome una volta, i frame sotto
-- `.as-domanda-coppia__e` regola: (di Design, senza commento)
-- `.as-domanda-coppia__frame` regola: (di Design, senza commento)
-- `.as-domanda-coppia__uno` regola: (di Design, senza commento)
-- `.as-domanda-mesi` regola: le notti a mesi: il mese, poi i giorni
-- `.as-domanda-mesi b` regola: (di Design, senza commento)
-- `.as-domanda-modo` regola: i modi dei filtri e cio' che la scelta apre
-- `.as-domanda-modo__fila` regola: (di Design, senza commento)
-- `.as-domanda-modo__fila > .as-bottone` regola: (di Design, senza commento)
-- `.as-domanda-modo__fila > .as-campo-modulo` regola: (di Design, senza commento)
-- `.as-domanda-parte` regola: (di Design, senza commento)
-- `.as-domanda-parte + .as-domanda-parte` regola: (di Design, senza commento)
-- `.as-domanda-parte__capo` regola: (di Design, senza commento)
-- `.as-domanda-parti` regola: l'attrezzatura: una parte per cio' che manca
-- `.as-domanda-prova` regola: la prova: cio' che aiuta a rispondere, voce per voce
-- `.as-domanda-prova .as-nonsisa` regola: (di Design, senza commento)
-- `.as-domanda-prova .as-nonsisa::before` regola: (di Design, senza commento)
-- `.as-domanda-prova > div` regola: (di Design, senza commento)
-- `.as-domanda-prova dd` regola: (di Design, senza commento)
-- `.as-domanda-prova dt` regola: (di Design, senza commento)
-- `.as-domanda-riga` regola: la domanda chiusa
-- `.as-domanda-riga > .as-bottone` regola: (di Design, senza commento)
-- `.as-domanda-riga > .as-risposta` regola: (di Design, senza commento)
-- `.as-domanda-riga @container colonna (max-width: 719px)` regola: soglia = --soglia-stretta
-- `.as-domanda-riga__breve` regola: (di Design, senza commento)
-- `.as-domanda-riga__breve b` regola: (di Design, senza commento)
-- `.as-domanda-riga__chi` regola: (di Design, senza commento)
-- `.as-domanda-riga__frame` regola: (di Design, senza commento)
-- `.as-domanda-riga__nome` regola: (di Design, senza commento)
-- `.as-domanda-riga__nome .as-nome-oggetto` regola: (di Design, senza commento)
-- `.as-domanda__capo` regola: (di Design, senza commento)
-- `.as-domanda__corpo` regola: (di Design, senza commento)
-- `.as-domanda__frame` regola: (di Design, senza commento)
-- `.as-domanda__nome` regola: (di Design, senza commento)
-- `.as-domanda__nome .as-nome-oggetto` regola: (di Design, senza commento)
-- `.as-domanda__testa` regola: (di Design, senza commento)
-- `.as-entra` regola: ========================================================================== IL PRIMO AVVIO — .as-entra (v33) Non e' una pagina del telaio: niente binario, barra, Stanotte. Lo schermo (.as-entra) e' il contenitore «colonna»; dentro, __colonna. Largo (da 900): il lato coi passi, fermo, e la carta del passo. Telefono: i passi in una fila di segni, la carta da bordo a bordo fino in fondo, i gesti in una barra di vetro sempre in vista. Un solo primario per passo: quello che salva, se c'e' qualcosa da salvare (Usa questo sito, Aggiungi la cartella, Prova e salva, Usa questo); se no «Avanti». Chi scrive la pagina sceglie quale, il foglio non lo indovina. Nessuna larghezza sui testi: titoli, nomi dei passi e bottoni vanno a capo. ==========================================================================
-- `.as-entra__attesa` regola: (di Design, senza commento)
-- `.as-entra__colonna` regola: (di Design, senza commento)
-- `.as-entra__colonna @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-entra__colonna--sola` regola: (di Design, senza commento)
-- `.as-entra__colonna--sola @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-entra__lato` regola: (di Design, senza commento)
-- `.as-entra__lato @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-entra__sotto` regola: (di Design, senza commento)
-- `.as-entra__sotto @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-entra__testata` regola: (di Design, senza commento)
-- `.as-entra__testata @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-entra__titolo` regola: (di Design, senza commento)
-- `.as-entra__titolo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-esito` regola: un esito con un'azione: su vetro, perche' si stacchi dai campi
-- `.as-esito .as-avviso` regola: (di Design, senza commento)
-- `.as-esito @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-fila` regola: ========================================================================== DISPOSIZIONE — file, pile, griglia di carte Come stanno le cose fra loro, nessun colore e nessun bordo. Il passo e' sempre uno --spazio-*; il nome dice quanto, non quanti px. Un mattone non le usa al suo interno: le usano le pagine per mettere insieme i mattoni. ==========================================================================
-- `.as-fila--ampia` regola: (di Design, senza commento)
-- `.as-fila--in-cima` regola: (di Design, senza commento)
-- `.as-filtri` regola: ========================================================================== FILTRI — quanto tempo per filtro, in una barra e nella sua legenda (v29, dalle Notti; dal v30 una classe per banda, diciassette). L'ordine e' quello di tutta l'app, non quello della notte: L, R, G, B, Ha, Hβ, OIII, SII, Ha/OIII, SII/OIII, tri-band, quad-band, a colori, a colori LP, a colori UV/IR, non si sa, senza filtro; lo mette in fila chi scrive la pagina. Ogni pezzo della barra pesa le sue ore (style="--peso: 2.4"; se la notte e' senza tempo, i frame). Le bande con piu' righe sono le strisce delle loro righe. Il colore non e' mai solo: la legenda scrive sempre il nome, i frame e le ore. ==========================================================================
-- `.as-filtri__barra` regola: (di Design, senza commento)
-- `.as-filtri__barra > i` regola: (di Design, senza commento)
-- `.as-filtri__barra > i:first-child` regola: (di Design, senza commento)
-- `.as-filtri__barra > i:last-child` regola: (di Design, senza commento)
-- `.as-filtri__barra > i:only-child` regola: (di Design, senza commento)
-- `.as-filtri__legenda` regola: (di Design, senza commento)
-- `.as-filtri__pallino` regola: (di Design, senza commento)
-- `.as-filtri__voce` regola: (di Design, senza commento)
-- `.as-filtri__voce b` regola: (di Design, senza commento)
-- `.as-filtri__voce span` regola: (di Design, senza commento)
-- `.as-filtro--b` regola: (di Design, senza commento)
-- `.as-filtro--colori` regola: (di Design, senza commento)
-- `.as-filtro--colori-lp` regola: (di Design, senza commento)
-- `.as-filtro--colori-uvir` regola: (di Design, senza commento)
-- `.as-filtro--g` regola: (di Design, senza commento)
-- `.as-filtro--ha` regola: (di Design, senza commento)
-- `.as-filtro--ha-oiii` regola: (di Design, senza commento)
-- `.as-filtro--hb` regola: (di Design, senza commento)
-- `.as-filtro--ignoto` regola: il filtro che non si sa: il tratteggio dell'ignoto, vuoto dentro
-- `.as-filtro--l` regola: (di Design, senza commento)
-- `.as-filtro--oiii` regola: (di Design, senza commento)
-- `.as-filtro--quad` regola: (di Design, senza commento)
-- `.as-filtro--r` regola: (di Design, senza commento)
-- `.as-filtro--senza` regola: senza filtro: vuoto, col filo pieno (non si confonde con L, che e' grigio pieno)
-- `.as-filtro--sii` regola: (di Design, senza commento)
-- `.as-filtro--sii-oiii` regola: (di Design, senza commento)
-- `.as-filtro--tri` regola: (di Design, senza commento)
-- `.as-foglio` regola: (di Design, senza commento)
-- `.as-foglio__lavoro` regola: (di Design, senza commento)
-- `.as-foglio__lavoro-riga` regola: (di Design, senza commento)
-- `.as-foglio__maniglia` regola: (di Design, senza commento)
-- `.as-foglio__piede` regola: in fondo al foglio: il nome dell'app e la sua versione, dove si cercano
-- `.as-foglio__testa` regola: (di Design, senza commento)
-- `.as-foglio__titolo` regola: (di Design, senza commento)
-- `.as-foglio__voce` regola: (di Design, senza commento)
-- `.as-foglio__voce .as-telaio__conta` regola: (di Design, senza commento)
-- `.as-foglio__voce .as-telaio__icona` regola: (di Design, senza commento)
-- `.as-foglio__voce:focus-visible` regola: (di Design, senza commento)
-- `.as-foglio__voci` regola: (di Design, senza commento)
-- `.as-gesti` regola: i gesti: a sinistra si salta, a destra si va. Il primario e' l'ultimo.
-- `.as-gesti .as-bottone @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-gesti > :first-child` regola: (di Design, senza commento)
-- `.as-gesti @container colonna (max-width: 899px)` regola: i gesti restano in vista; con due modi di andare avanti il primario prende una riga sua, sopra
-- `.as-gesti--due .as-bottone--primario @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-griglia` regola: GRIGLIA DI CARTE — .as-griglia --------------------------------------- Colonne quante ne stanno, larghe uguali, mai piu' strette di --carta-minima; il min() la fa scendere a una colonna quando il contenitore e' piu' stretto di una carta sola. Le carte di una fila sono alte uguali. min-width: 0 perche' un elemento di griglia nasce con min-width: auto, e una parola lunga allargherebbe la carta oltre la colonna.
-- `.as-griglia > li` regola: (di Design, senza commento)
-- `.as-griglia > li > .as-carta` regola: (di Design, senza commento)
-- `.as-heat` regola: ========================================================================== HEATMAP DELL'ANNO — .as-heat (dato, v24 dalla Dashboard) Un quadretto per giorno, il livello delle ore in quattro passi d'accento (--heat-*). Due disegni per due misure: sul desktop l'anno a settimane (.as-heat__anno, sette righe), sul telefono un mese per riga (.as-heat__mesi, 31 colonne). Le celle sono le stesse. ==========================================================================
-- `.as-heat__anno` regola: (di Design, senza commento)
-- `.as-heat__campione` regola: (di Design, senza commento)
-- `.as-heat__campione.as-heat__cella--zero` regola: (di Design, senza commento)
-- `.as-heat__cella` regola: (di Design, senza commento)
-- `.as-heat__cella--fuori` regola: (di Design, senza commento)
-- `.as-heat__cella--l1` regola: (di Design, senza commento)
-- `.as-heat__cella--l2` regola: (di Design, senza commento)
-- `.as-heat__cella--l3` regola: (di Design, senza commento)
-- `.as-heat__cella--l4` regola: (di Design, senza commento)
-- `.as-heat__cella--vuoto` regola: (di Design, senza commento)
-- `.as-heat__cella--zero` regola: (di Design, senza commento)
-- `.as-heat__intestazione` regola: (di Design, senza commento)
-- `.as-heat__legenda` regola: (di Design, senza commento)
-- `.as-heat__legenda span` regola: (di Design, senza commento)
-- `.as-heat__mese` regola: (di Design, senza commento)
-- `.as-heat__mesi` regola: (di Design, senza commento)
-- `.as-icona-meteo` regola: ========================================================================== METEO — le box della serata e le carte delle prossime serate (v24, forma a) .as-letture: le box in fila, la prima (il seeing) piu' larga; ogni box (.as-lettura) e' un bottone: la cifra, sotto la parola che la legge, e apre l'andamento sotto la fila (.as-pannello). Sul telefono due colonne, la frase sotto la cifra solo nelle prime due. .as-serate: tre carte basse, l'icona del meteo, giorno e frase, il semaforo; ognuna e' un rimando alla pagina Meteo su quella notte (a.as-serata; button.as-serata resta per chi apre ancora .as-pannello--serata). La voce aperta e' quella del resto dell'app: velo e filo d'accento. v27, dal Meteo: .as-notti: le sette notti in fila, in due gruppi (le tre intere, la tendenza); ogni .as-voce-notte e' una scheda: il giorno, il semaforo, le ore serene; la tendenza senza fondo, col filo, e sul telefono senza ore. La scelta col velo e il filo sotto, come ogni voce in fila. .as-pesano: le misure che pesano sulla notte senza cambiare il semaforo, una per riga fra due fili: il nome, il semaforo con la parola e da che ora. ==========================================================================
-- `.as-in-fondo` regola: spinge l'elemento in fondo alla sua fila
-- `.as-legenda @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__gruppo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__gruppo--sistema .as-legenda__voce @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__luna @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__voce @container colonna (max-width: 899px)` regola: 36 px di pastiglia, la zona di tocco arriva a 44 col ::after
-- `.as-legenda__voce::after @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__voce:focus-visible @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-legenda__voce[aria-pressed="true"] @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-lettura` regola: (di Design, senza commento)
-- `.as-lettura .as-icona-meteo` regola: (di Design, senza commento)
-- `.as-lettura @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-lettura b` regola: (di Design, senza commento)
-- `.as-lettura b @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-lettura--prima b` regola: (di Design, senza commento)
-- `.as-lettura--prima b @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-lettura:focus-visible` regola: (di Design, senza commento)
-- `.as-lettura:hover` regola: (di Design, senza commento)
-- `.as-lettura:nth-child(n+3) .as-lettura__dato > span @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-lettura[aria-expanded="true"]` regola: (di Design, senza commento)
-- `.as-lettura__dato` regola: (di Design, senza commento)
-- `.as-lettura__dato > span` regola: (di Design, senza commento)
-- `.as-lettura__dato i` regola: (di Design, senza commento)
-- `.as-lettura__nome` regola: (di Design, senza commento)
-- `.as-lettura__nome @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-letture` regola: (di Design, senza commento)
-- `.as-letture @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-luna` regola: (di Design, senza commento)
-- `.as-luna @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-luna b` regola: (di Design, senza commento)
-- `.as-luna span` regola: (di Design, senza commento)
-- `.as-luna:focus-visible` regola: (di Design, senza commento)
-- `.as-luna:hover b` regola: (di Design, senza commento)
-- `.as-luna[aria-expanded="true"] .as-luna__apri` regola: (di Design, senza commento)
-- `.as-luna__apri` regola: (di Design, senza commento)
-- `.as-luna__apri @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-luna__dice` regola: la fase e la percentuale sono una frase sola: vanno a capo insieme
-- `.as-luna__disco` regola: (di Design, senza commento)
-- `.as-luna__faccia` regola: ========================================================================== LUNA — il disco, la fase, il bottone che apre .as-luna__faccia: il disco, in tutte le misure (la pastiglia e Stanotte 28, la testa della Dashboard 56, il pannello 72, il calendario 18). Il cerchio e' il disco spento, il tracciato la parte illuminata. .as-luna: il bottone in testa alla Dashboard, senza fondo ne' alone: lo dicono la freccia e la sottolineatura al passaggio. Apre .as-pannello--luna. ==========================================================================
-- `.as-luna__faccia--giorno` regola: (di Design, senza commento)
-- `.as-luna__faccia--pannello` regola: (di Design, senza commento)
-- `.as-luna__faccia--testa` regola: (di Design, senza commento)
-- `.as-luna__faccia--testa @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-luna__fase` regola: (di Design, senza commento)
-- `.as-luna__illuminata` regola: (di Design, senza commento)
-- `.as-luna__nome` regola: (di Design, senza commento)
-- `.as-luna__quanto` regola: (di Design, senza commento)
-- `.as-menu` regola: (di Design, senza commento)
-- `.as-menu--telefono` regola: (di Design, senza commento)
-- `.as-menu--telefono @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-menu__apri` regola: (di Design, senza commento)
-- `.as-menu__apri b` regola: (di Design, senza commento)
-- `.as-menu__apri i` regola: (di Design, senza commento)
-- `.as-menu__apri:focus-visible` regola: (di Design, senza commento)
-- `.as-menu__dove` regola: (di Design, senza commento)
-- `.as-menu__nome` regola: (di Design, senza commento)
-- `.as-menu__voce` regola: (di Design, senza commento)
-- `.as-menu__voce:focus-visible` regola: (di Design, senza commento)
-- `.as-menu__voce:hover` regola: (di Design, senza commento)
-- `.as-menu__voce[aria-checked="true"]` regola: (di Design, senza commento)
-- `.as-menu__voce[aria-checked="true"]::before` regola: (di Design, senza commento)
-- `.as-menu__voce[aria-disabled="true"]` regola: (di Design, senza commento)
-- `.as-menu__voce[aria-disabled="true"] .as-menu__nome` regola: (di Design, senza commento)
-- `.as-menu__voce[aria-disabled="true"]:hover` regola: (di Design, senza commento)
-- `.as-menu__voci` regola: ========================================================================== LA SCELTA DEL SITO — .as-menu__voci (v25: dentro Stanotte) I siti di ripresa, uno per riga alta 44, nel primo blocco di Stanotte: la pastiglia apre Stanotte, e li' il sito si cambia. Dal v25 non galleggia piu' niente: il contenitore che si apriva sotto la pastiglia (.as-menu) e' uscito, restano le voci. La scelta col velo e il filo a sinistra, come la voce scelta del binario; il colore non e' da solo: c'e' aria-checked, che il lettore dice. v27, dal Meteo: l'elenco che si apre sotto il suo bottone, nel flusso (.as-menu, .as-menu__apri, .as-menu__voci--elenco): sul telefono sceglie il modello e la scala di destra, dove sul desktop stanno i pulsanti (.as-menu--telefono, nascosto sopra 900). Una voce che non si sceglie ha aria-disabled e dice perche' nella sua riga. ==========================================================================
-- `.as-menu__voci--elenco` regola: (di Design, senza commento)
-- `.as-menu__voci--elenco .as-menu__voce` regola: (di Design, senza commento)
-- `.as-menu__voci--elenco[hidden]` regola: (di Design, senza commento)
-- `.as-meteo` regola: ========================================================================== PAGINA — il Meteo (v27, forma C, terza prova) Le sole regole che valgono qui: come stanno insieme i mattoni nella pagina. In testa il sito, l'arrivo della previsione, il modello e «Aggiorna»; poi la fila delle notti (.as-notti) e la scheda della notte scelta: il verdetto a sinistra e cosa pesa a destra (.as-pesano), il cielo delle nubi con la scala di destra (63, 64) e i suoi strati (50), le carte dei parametri (47). Le notti di tendenza hanno la scheda corta. In fondo le fonti. Sul telefono il modello e la scala di destra si scelgono dagli elenchi (.as-menu--telefono): cio' che e' solo del desktop porta __solo-largo. ==========================================================================
-- `.as-meteo .as-parametri @container colonna (min-width: 900px)` regola: (di Design, senza commento)
-- `.as-meteo .as-soprattitolo` regola: (di Design, senza commento)
-- `.as-meteo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo a` regola: (di Design, senza commento)
-- `.as-meteo a:hover` regola: (di Design, senza commento)
-- `.as-meteo h2, .as-meteo h3, .as-meteo p, .as-meteo dl, .as-meteo dd, .as-meteo ul` regola: (di Design, senza commento)
-- `.as-meteo ul` regola: (di Design, senza commento)
-- `.as-meteo.as-tel-meteo` regola: Meteo: verdetto e modello, i giorni che scorrono, il cielo, le carte delle misure
-- `.as-meteo__arrivo` regola: (di Design, senza commento)
-- `.as-meteo__arrivo b` regola: (di Design, senza commento)
-- `.as-meteo__azione` regola: (di Design, senza commento)
-- `.as-meteo__capo` regola: (di Design, senza commento)
-- `.as-meteo__capo > span` regola: (di Design, senza commento)
-- `.as-meteo__capo-notte` regola: (di Design, senza commento)
-- `.as-meteo__capo-notte @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__dice` regola: (di Design, senza commento)
-- `.as-meteo__fonti` regola: (di Design, senza commento)
-- `.as-meteo__grande` regola: (di Design, senza commento)
-- `.as-meteo__grande b` regola: (di Design, senza commento)
-- `.as-meteo__grande b @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__grande, .as-meteo__parola @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__modello` regola: (di Design, senza commento)
-- `.as-meteo__modello .as-menu @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__modello .as-segmentato` regola: (di Design, senza commento)
-- `.as-meteo__modello > span` regola: (di Design, senza commento)
-- `.as-meteo__notte` regola: (di Design, senza commento)
-- `.as-meteo__notte-nome` regola: (di Design, senza commento)
-- `.as-meteo__parola` regola: la parola sola al posto del semaforo: «Sole sempre su», «non si sa»
-- `.as-meteo__parte` regola: (di Design, senza commento)
-- `.as-meteo__quando` regola: (di Design, senza commento)
-- `.as-meteo__quando b` regola: (di Design, senza commento)
-- `.as-meteo__scheda` regola: (di Design, senza commento)
-- `.as-meteo__scheda[hidden]` regola: (di Design, senza commento)
-- `.as-meteo__solo-largo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__tendenza` regola: (di Design, senza commento)
-- `.as-meteo__tendenza-nota` regola: (di Design, senza commento)
-- `.as-meteo__testa` regola: (di Design, senza commento)
-- `.as-meteo__testa + .as-notti` regola: v35: la fila delle notti sta sotto la testa senza la fascia vuota. v36: nove carte grandi in tre file da tre, e sotto le tre piccole sulle stesse colonne
-- `.as-meteo__testa .as-bottone @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__testa @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-meteo__verdetto` regola: (di Design, senza commento)
-- `.as-meteo__verdetto .as-semaforo` regola: (di Design, senza commento)
-- `.as-modulo` regola: (di Design, senza commento)
-- `.as-nome-oggetto` regola: il nome dell'oggetto (v31): in cifre e in freddo se e' di catalogo, nel testo se l'ha dato l'utente (--utente); --riga piu' piccolo.
-- `.as-nome-oggetto--riga` regola: (di Design, senza commento)
-- `.as-nome-oggetto--utente` regola: (di Design, senza commento)
-- `.as-nonsisa` regola: non si sa (v31, dall'Archivio): il tondo tratteggiato dell'ignoto e la parola. Una cella, una riga, una carta che il dato non lo hanno.
-- `.as-nonsisa::before` regola: (di Design, senza commento)
-- `.as-notte` regola: ========================================================================== NOTTE — una notte passata in una carta (v29, dalle Notti, forma A «il registro»). Si scrive <article class="as-carta as-notte">: la pelle e' della carta (32), qui solo come stanno i pezzi. Cinque colonne che si confrontano dall'alto in basso fra una notte e l'altra: quando e dove, ore e frame, oggetti (ognuno con la barra delle sue ore, style="--quanto: 72%"), filtri (.as-filtri, 65), Luna e meteo (.as-luna__fase, 49; .as-semaforo, 46). --capi e' la riga delle intestazioni, una volta sola in cima, senza carta. Sotto 1180 la Luna e il meteo prendono una colonna a destra; sotto 900 la carta si impila, senza togliere dati. La famiglia dei mattoni (30-50) e' piena: la notte sta coi dati. ==========================================================================
-- `.as-notte @container colonna (max-width: 1179px)` regola: soglia = compatta
-- `.as-notte @container colonna (max-width: 899px)` regola: soglia = telefono
-- `.as-notte p, .as-notte h3, .as-notte ul` regola: (di Design, senza commento)
-- `.as-notte ul` regola: (di Design, senza commento)
-- `.as-notte--capi` regola: (di Design, senza commento)
-- `.as-notte--capi .as-soprattitolo` regola: (di Design, senza commento)
-- `.as-notte--capi @container colonna (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-notte__altri` regola: (di Design, senza commento)
-- `.as-notte__attesa` regola: il meteo che non e' ancora arrivato: il tondo tratteggiato dell'attesa, con la data se la notte e' giovane, senza se il servizio non ha risposto
-- `.as-notte__attesa::before` regola: (di Design, senza commento)
-- `.as-notte__barra-ore` regola: (di Design, senza commento)
-- `.as-notte__cielo` regola: (di Design, senza commento)
-- `.as-notte__cielo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-notte__cifra` regola: (di Design, senza commento)
-- `.as-notte__data` regola: quando e dove
-- `.as-notte__fatto` regola: (di Design, senza commento)
-- `.as-notte__fatto @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-notte__filtri` regola: (di Design, senza commento)
-- `.as-notte__filtri @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-notte__frame` regola: (di Design, senza commento)
-- `.as-notte__frame--senza` regola: (di Design, senza commento)
-- `.as-notte__giorno` regola: (di Design, senza commento)
-- `.as-notte__lista` regola: cosa: i primi tre oggetti, la barra lunga quanto le sue ore in quella notte
-- `.as-notte__luna .as-luna__quanto` regola: il cielo di quella notte: la Luna e il meteo vero
-- `.as-notte__meteo` regola: (di Design, senza commento)
-- `.as-notte__nome` regola: (di Design, senza commento)
-- `.as-notte__nuvole` regola: (di Design, senza commento)
-- `.as-notte__oggetti` regola: (di Design, senza commento)
-- `.as-notte__oggetto` regola: (di Design, senza commento)
-- `.as-notte__ore` regola: quanto: le ore in grande; senza tempo, le parole
-- `.as-notte__ore--parole` regola: (di Design, senza commento)
-- `.as-notte__quando` regola: (di Design, senza commento)
-- `.as-notte__segno` regola: (di Design, senza commento)
-- `.as-notte__sito` regola: (di Design, senza commento)
-- `.as-notte__utili` regola: (di Design, senza commento)
-- `.as-notte__utili b` regola: (di Design, senza commento)
-- `.as-notti` regola: (di Design, senza commento)
-- `.as-notti @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-notti__gruppo` regola: (di Design, senza commento)
-- `.as-notti__gruppo > p` regola: (di Design, senza commento)
-- `.as-notti__voci` regola: (di Design, senza commento)
-- `.as-pagina` regola: ========================================================================== LA PAGINA — .as-pagina, il contenuto dentro il telaio. Dentro il telaio sta in .as-telaio__corpo, larga al massimo --telaio-contenuto-max e centrata (la regola sta in 51-telaio.css). v19: esce .as-pagina--schermo (la pagina alta quanto la finestra, con l'area dei risultati che scorre da sola): la chiedeva l'Archivio del guscio v14. Se la chiedera' l'Archivio nuovo, si rifa' da li'. ==========================================================================
-- `.as-pagina @container telaio (max-width: 899px)` regola: soglia = --soglia-guscio
-- `.as-pannelli` regola: i pannelli di un mosaico
-- `.as-pannelli li` regola: (di Design, senza commento)
-- `.as-pannelli__cifre` regola: (di Design, senza commento)
-- `.as-pannelli__n` regola: (di Design, senza commento)
-- `.as-pannelli__nessuno` regola: (di Design, senza commento)
-- `.as-pannelli__ogg` regola: (di Design, senza commento)
-- `.as-pannello` regola: ========================================================================== PANNELLO CHE SI APRE — .as-pannello (v24: forma b) Una regola sola: il dettaglio si apre nel flusso, sotto chi l'ha aperto, largo quanto la colonna. Niente galleggia, niente copre. Uno aperto alla volta. La base e' la misura del meteo (il grafico ora per ora sotto le box); --luna e --serata sono le due varianti. --luna: sotto la testa della Dashboard; i dati a sinistra, il calendario del mese a destra (col calendario solo se c'e'). --serata: sotto le tre carte delle prossime serate; i dati in fila. Sul telefono tutti in colonna. La scelta del sito non e' un pannello: e' un menu (44-menu.css). ==========================================================================
-- `.as-pannello @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-pannello--luna .as-calendario` regola: (di Design, senza commento)
-- `.as-pannello--luna .as-calendario @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-pannello--luna .as-pannello__dettagli` regola: (di Design, senza commento)
-- `.as-pannello--luna, .as-pannello--luna:has(.as-calendario) @container colonna (max-width: 899px)` regola: la Luna sta subito sotto il suo bottone: --spazio-3 dal bottone, non il gap della pagina
-- `.as-pannello--luna, .as-pannello--serata` regola: (di Design, senza commento)
-- `.as-pannello--luna:has(.as-calendario)` regola: (di Design, senza commento)
-- `.as-pannello--serata .as-pannello__dati` regola: (di Design, senza commento)
-- `.as-pannello--serata .as-pannello__dati @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-pannello--serata @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-pannello[hidden]` regola: (di Design, senza commento)
-- `.as-pannello__capo` regola: (di Design, senza commento)
-- `.as-pannello__capo .as-bottone` regola: (di Design, senza commento)
-- `.as-pannello__dati @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-pannello__dettagli dd, .as-pannello__dati dd` regola: (di Design, senza commento)
-- `.as-pannello__dettagli div, .as-pannello__dati div` regola: (di Design, senza commento)
-- `.as-pannello__dettagli dt, .as-pannello__dati dt` regola: (di Design, senza commento)
-- `.as-pannello__dettagli, .as-pannello__dati` regola: le coppie nome e valore: il nome piccolo sopra, il valore sotto
-- `.as-pannello__nome` regola: (di Design, senza commento)
-- `.as-pannello__testa` regola: (di Design, senza commento)
-- `.as-pannello__titolo` regola: (di Design, senza commento)
-- `.as-parametri` regola: ========================================================================== CARTA DEL PARAMETRO — .as-parametro (v27, dal Meteo) Una misura della notte in una carta, come le box della Dashboard: il nome, il valore della notte, la parola che lo legge, il semaforo dove la misura ha un giudizio, le barrette ora per ora, il picco con le ore. Le barrette hanno il colore del giudizio (__tinta--buona, --incerta, --niente; --neutro dove la misura non ha soglia), chiare fuori dal buio; il dato mancante e' un tratteggio (motivo). Toccata una barretta, la carta va a quell'ora e ci resta (data-a-ora, il filo d'accento, «× notte»). .as-parametri: la griglia delle carte; --piccole per temperatura e rugiada, polvere e vento a 700 hPa (v36: escono umidita' e vento a 200 hPa); --fila, le sei della Dashboard. --avviso: la carta senza dato, con la riga di stato. Come bottone (button.as-parametro, sulla Dashboard) la carta apre il suo grafico: aperta, il velo d'accento. I tratti dentro il grafico (spessori, tratteggi) sono il disegno del grafico, come nella volta; i colori sono i token degli esiti. ==========================================================================
-- `.as-parametri @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-parametri--fila` regola: la fila da sei della Dashboard: sempre le stesse sei carte, nello stesso posto; tre per riga sotto la soglia compatta
-- `.as-parametri--piccole` regola: (di Design, senza commento)
-- `.as-parametri--piccole @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-parametri.as-parametri--fila @container colonna (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-parametri.as-parametri--fila @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-parametro` regola: (di Design, senza commento)
-- `.as-parametro @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-parametro h3, .as-parametro p` regola: (di Design, senza commento)
-- `.as-parametro--avviso .as-avviso` regola: (di Design, senza commento)
-- `.as-parametro--piccolo .as-parametro__sotto @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-parametro--piccolo .as-parametro__tela` regola: (di Design, senza commento)
-- `.as-parametro--piccolo .as-parametro__valore b` regola: (di Design, senza commento)
-- `.as-parametro[data-a-ora]` regola: (di Design, senza commento)
-- `.as-parametro__asse` regola: (di Design, senza commento)
-- `.as-parametro__asse span` regola: (di Design, senza commento)
-- `.as-parametro__asse span:first-child` regola: (di Design, senza commento)
-- `.as-parametro__asse span:last-child` regola: (di Design, senza commento)
-- `.as-parametro__barra` regola: (di Design, senza commento)
-- `.as-parametro__barra--chiaro` regola: (di Design, senza commento)
-- `.as-parametro__barra[data-spento]` regola: (di Design, senza commento)
-- `.as-parametro__giorno` regola: (di Design, senza commento)
-- `.as-parametro__grafico` regola: (di Design, senza commento)
-- `.as-parametro__grafico[data-meteo-carta-piano]` regola: il grafico si tocca: e' un cursore (frecce, Inizio, Fine; Esc torna alla notte)
-- `.as-parametro__grafico[data-meteo-carta-piano]:focus-visible` regola: (di Design, senza commento)
-- `.as-parametro__linea` regola: (di Design, senza commento)
-- `.as-parametro__linea--due` regola: (di Design, senza commento)
-- `.as-parametro__mira` regola: (di Design, senza commento)
-- `.as-parametro__nome` regola: (di Design, senza commento)
-- `.as-parametro__picco` regola: (di Design, senza commento)
-- `.as-parametro__raffica` regola: (di Design, senza commento)
-- `.as-parametro__raffica.as-parametro__tinta--buona` regola: (di Design, senza commento)
-- `.as-parametro__sem` regola: (di Design, senza commento)
-- `.as-parametro__sem:empty` regola: (di Design, senza commento)
-- `.as-parametro__soglia` regola: (di Design, senza commento)
-- `.as-parametro__sotto` regola: (di Design, senza commento)
-- `.as-parametro__tela` regola: (di Design, senza commento)
-- `.as-parametro__tinta--buona` regola: (di Design, senza commento)
-- `.as-parametro__tinta--incerta` regola: (di Design, senza commento)
-- `.as-parametro__tinta--neutro` regola: (di Design, senza commento)
-- `.as-parametro__tinta--niente` regola: (di Design, senza commento)
-- `.as-parametro__tocca` regola: (di Design, senza commento)
-- `.as-parametro__torna` regola: (di Design, senza commento)
-- `.as-parametro__torna:focus-visible` regola: (di Design, senza commento)
-- `.as-parametro__torna:hover` regola: (di Design, senza commento)
-- `.as-parametro__torna[hidden]` regola: (di Design, senza commento)
-- `.as-parametro__tratto` regola: (di Design, senza commento)
-- `.as-parametro__valore` regola: (di Design, senza commento)
-- `.as-parametro__valore .as-parametro__segno` regola: v35: il segno dei secondi d'arco nel carattere delle cifre e a misura di lettura: nel testo era un puntino
-- `.as-parametro__valore b` regola: (di Design, senza commento)
-- `.as-parziale` regola: valore parziale (v21): un numero vero ma non ancora finito --------- Finche' una lettura e' al lavoro. --finora: accanto alla cifra la parola e il tondo tratteggiato dell'attesa, lo stesso dell'avviso in attesa. --a-lettura-finita: il valore non si da' (una lineetta, .as-dato--vuoto); accanto quando arriva, col tondo punteggiato del «non si sa ancora». Conteggi finora; medie e casi a lettura finita.
-- `.as-parziale--a-lettura-finita` regola: (di Design, senza commento)
-- `.as-parziale--a-lettura-finita::before` regola: (di Design, senza commento)
-- `.as-parziale--finora` regola: (di Design, senza commento)
-- `.as-parziale::before` regola: (di Design, senza commento)
-- `.as-passi` regola: i passi: un elenco, non una navigazione; le tappe non si toccano
-- `.as-passi @container colonna (max-width: 899px)` regola: i passi in fila: segni legati da un filo, il nome solo per chi legge
-- `.as-passi__elenco` regola: (di Design, senza commento)
-- `.as-passi__elenco @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__nome` regola: (di Design, senza commento)
-- `.as-passi__nome @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__nota` regola: (di Design, senza commento)
-- `.as-passi__nota @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__quanti` regola: (di Design, senza commento)
-- `.as-passi__quanti @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__segno` regola: (di Design, senza commento)
-- `.as-passi__tappa` regola: (di Design, senza commento)
-- `.as-passi__tappa @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__tappa--fatto .as-passi__segno` regola: (di Design, senza commento)
-- `.as-passi__tappa:last-child @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__tappa:not(:last-child)::after` regola: (di Design, senza commento)
-- `.as-passi__tappa:not(:last-child)::after @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"]` regola: dove sei: la voce scelta dell'app, velo e filo a sinistra
-- `.as-passi__tappa[aria-current="step"] .as-passi__nome` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"] .as-passi__segno` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"] .as-passi__segno @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"] @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"]::before` regola: (di Design, senza commento)
-- `.as-passi__tappa[aria-current="step"]::before @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passo` regola: la carta del passo
-- `.as-passo .as-avviso` regola: (di Design, senza commento)
-- `.as-passo @container colonna (max-width: 899px)` regola: la carta da bordo a bordo, fino in fondo
-- `.as-passo__capo` regola: (di Design, senza commento)
-- `.as-passo__corpo` regola: (di Design, senza commento)
-- `.as-passo__corpo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passo__nota` regola: (di Design, senza commento)
-- `.as-passo__nota a` regola: (di Design, senza commento)
-- `.as-passo__parte` regola: (di Design, senza commento)
-- `.as-passo__parte:first-child` regola: (di Design, senza commento)
-- `.as-passo__parti` regola: le parti del passo: soprattitolo e filo, come in Stanotte
-- `.as-passo__pastiglia` regola: accanto al titolo: una cosa da fare, non un guasto (segno dell'attesa)
-- `.as-passo__pastiglia::before` regola: (di Design, senza commento)
-- `.as-passo__perche` regola: (di Design, senza commento)
-- `.as-passo__perche @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-passo__titolo` regola: (di Design, senza commento)
-- `.as-percorso` regola: il percorso a briciole: dice dove sei, non si tocca; va a capo
-- `.as-percorso__qui` regola: (di Design, senza commento)
-- `.as-percorso__separa` regola: (di Design, senza commento)
-- `.as-pesano` regola: (di Design, senza commento)
-- `.as-pesano > p` regola: (di Design, senza commento)
-- `.as-pesano li` regola: (di Design, senza commento)
-- `.as-pesano li .as-semaforo` regola: (di Design, senza commento)
-- `.as-pesano li > span:last-child` regola: (di Design, senza commento)
-- `.as-pesano li b` regola: (di Design, senza commento)
-- `.as-pesano li:last-child` regola: (di Design, senza commento)
-- `.as-pesano ul` regola: una misura per riga: la parola nella pillola, sotto la frase; nessuna colonna da reggere
-- `.as-pesano__altri` regola: oltre i primi due, gli altri si aprono sotto: il bottone dice quanti sono, la freccia se e' aperto
-- `.as-pesano__altri::after` regola: (di Design, senza commento)
-- `.as-pesano__altri[aria-expanded="true"]::after` regola: (di Design, senza commento)
-- `.as-pesano__resto` regola: (di Design, senza commento)
-- `.as-pesano__resto li:first-child` regola: (di Design, senza commento)
-- `.as-pesano__resto[hidden]` regola: (di Design, senza commento)
-- `.as-pila` regola: (di Design, senza commento)
-- `.as-pila--stretta` regola: (di Design, senza commento)
-- `.as-posti` regola: i posti trovati
-- `.as-posti__cifre` regola: (di Design, senza commento)
-- `.as-posti__dove` regola: (di Design, senza commento)
-- `.as-posti__nome` regola: (di Design, senza commento)
-- `.as-posti__scelto` regola: (di Design, senza commento)
-- `.as-posti__voce` regola: (di Design, senza commento)
-- `.as-posti__voce[aria-current="true"]` regola: (di Design, senza commento)
-- `.as-posti__voce[aria-current="true"]::before` regola: (di Design, senza commento)
-- `.as-produzioni` regola: il menu di scelta delle produzioni ------------------------------------ Sul desktop sotto la carta, sopra le altre; una riga per produzione. Le righe si scorrono con le frecce (il velo e il filo); non aprono ancora niente, e non ne hanno il segno: il modale e' rimandato.
-- `.as-produzioni @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-produzioni-foglio` regola: (di Design, senza commento)
-- `.as-produzioni-foglio .as-produzioni__capo` regola: (di Design, senza commento)
-- `.as-produzioni-foglio .as-produzioni__voce` regola: (di Design, senza commento)
-- `.as-produzioni-foglio__quante` regola: (di Design, senza commento)
-- `.as-produzioni-foglio__titolo` regola: (di Design, senza commento)
-- `.as-produzioni__capo` regola: (di Design, senza commento)
-- `.as-produzioni__cifre` regola: (di Design, senza commento)
-- `.as-produzioni__cifre b` regola: (di Design, senza commento)
-- `.as-produzioni__corredo` regola: (di Design, senza commento)
-- `.as-produzioni__corredo b` regola: (di Design, senza commento)
-- `.as-produzioni__corredo span` regola: (di Design, senza commento)
-- `.as-produzioni__filtri` regola: (di Design, senza commento)
-- `.as-produzioni__filtri .as-filtri__legenda` regola: (di Design, senza commento)
-- `.as-produzioni__voce` regola: (di Design, senza commento)
-- `.as-produzioni__voce:focus-visible` regola: (di Design, senza commento)
-- `.as-produzioni__voce[data-fuoco]` regola: (di Design, senza commento)
-- `.as-produzioni__voce[data-fuoco]::before` regola: (di Design, senza commento)
-- `.as-produzioni__voci` regola: (di Design, senza commento)
-- `.as-produzioni__voci > li + li` regola: (di Design, senza commento)
-- `.as-registro` regola: ========================================================================== PAGINA — le Notti (v29, forma A «il registro») Il blocco e' .as-registro: .as-notti e' la fila delle notti del Meteo. Le sole regole che valgono qui. In testa i totali dell'archivio intero (__totali), sotto una riga di stato per motivo (__stati, .as-avviso con l'azione a destra sopra 900), poi l'elenco delle notti (.as-notte, 66) con le intestazioni in cima, e «Mostra altre» (__carico). Una notte sola dall'indirizzo: __ritorno e la sua carta, senza totali. ==========================================================================
-- `.as-registro a:not(.as-bottone)` regola: (di Design, senza commento)
-- `.as-registro a:not(.as-bottone):hover` regola: (di Design, senza commento)
-- `.as-registro p, .as-registro h2` regola: (di Design, senza commento)
-- `.as-registro__carico` regola: (di Design, senza commento)
-- `.as-registro__elenco` regola: (di Design, senza commento)
-- `.as-registro__nota` regola: (di Design, senza commento)
-- `.as-registro__ritorno` regola: (di Design, senza commento)
-- `.as-registro__scheletro` regola: (di Design, senza commento)
-- `.as-registro__scheletro-cifre` regola: (di Design, senza commento)
-- `.as-registro__stati` regola: le righe di stato: una per motivo, divise da un filo; sopra 900 l'azione sta a destra della frase, cosi' la riga resta bassa
-- `.as-registro__stati .as-avviso__azioni` regola: (di Design, senza commento)
-- `.as-registro__stati .as-avviso__azioni @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-registro__stati .as-avviso__segno` regola: (di Design, senza commento)
-- `.as-registro__stati > .as-avviso` regola: (di Design, senza commento)
-- `.as-registro__stati > .as-avviso + .as-avviso` regola: (di Design, senza commento)
-- `.as-registro__stati > .as-avviso @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-registro__testa` regola: (di Design, senza commento)
-- `.as-registro__testa .as-soprattitolo` regola: (di Design, senza commento)
-- `.as-registro__totale` regola: (di Design, senza commento)
-- `.as-registro__totale b` regola: (di Design, senza commento)
-- `.as-registro__totali` regola: (di Design, senza commento)
-- `.as-restringi` regola: la barra che restringe
-- `.as-restringi[data-aperta] .as-dal-al @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__campo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__campo input @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__campo:first-of-type @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__campo:last-of-type @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__errore @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__eti @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__pillola .as-tendina__togli @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-dal-al__pillola @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__chiudi @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__tendine .as-tendina @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__tendine .as-tendina b @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__tendine .as-tendina--scelta, .as-restringi[data-aperta] .as-restringi__tendine .as-tendina[aria-pressed="true"] @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__tendine .as-tendina-coppia > .as-tendina @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-restringi__tendine @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi[data-aperta] .as-tendina-coppia @container colonna (max-width: 899px)` regola: la tendina scelta e la sua ×, una riga; dal… al… su due righe, i campi alti 44
-- `.as-restringi[data-aperta] .as-tendina__togli @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__apri` regola: (di Design, senza commento)
-- `.as-restringi__apri @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__cerca` regola: (di Design, senza commento)
-- `.as-restringi__cerca @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__chiudi` regola: v32: «Togli i filtri» anche sul desktop, in coda alle tendine; la nota «Si applicano subito» e' solo del telefono
-- `.as-restringi__chiudi > .as-archivio__nota` regola: (di Design, senza commento)
-- `.as-restringi__chiudi > .as-archivio__nota @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__chiudi @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__fine` regola: (di Design, senza commento)
-- `.as-restringi__fine @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__riga` regola: (di Design, senza commento)
-- `.as-restringi__riga @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-restringi__tendine` regola: (di Design, senza commento)
-- `.as-restringi__tendine @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-riga` regola: ========================================================================== RIGA DEL LAVORO — .as-riga (v24, dalla Dashboard) Una cosa da fare o da riprendere: carta bassa, segno, due righe di testo, la freccia. Le righe si mettono in colonna; non si confrontano (per quello c'e' la tabella, 34-tabella.css). Si usa su <a>. <a class="as-riga" href="#"><span class="as-riga__segno as-riga__segno--attesa"></span> <span><b>32 casi da confermare</b>…</span><span class="as-riga__freccia">→</span></a> ==========================================================================
-- `.as-riga > span:nth-child(2)` regola: (di Design, senza commento)
-- `.as-riga b` regola: (di Design, senza commento)
-- `.as-riga__freccia` regola: (di Design, senza commento)
-- `.as-riga__segno` regola: il segno: anello spento; --attesa e' il rombo pieno dell'attesa
-- `.as-riga__segno--attesa` regola: (di Design, senza commento)
-- `.as-risposta` regola: lo stato della risposta: segno, parola, e cio' che era
-- `.as-risposta--cambiata::before` regola: (di Design, senza commento)
-- `.as-risposta--dare` regola: (di Design, senza commento)
-- `.as-risposta--dare::before` regola: (di Design, senza commento)
-- `.as-risposta--ora, .as-risposta--cambiata` regola: (di Design, senza commento)
-- `.as-risposta--ora::before` regola: (di Design, senza commento)
-- `.as-risposta--salvata` regola: (di Design, senza commento)
-- `.as-risposta--salvata::before` regola: (di Design, senza commento)
-- `.as-risposta::before` regola: (di Design, senza commento)
-- `.as-risposta__era` regola: (di Design, senza commento)
-- `.as-ritrovate` regola: le risposte ritrovate (e la chiusura, se resta)
-- `.as-ritrovate @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-ritrovate__azioni` regola: (di Design, senza commento)
-- `.as-ritrovate__azioni @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-ritrovate__quando` regola: (di Design, senza commento)
-- `.as-ritrovate__titolo` regola: (di Design, senza commento)
-- `.as-scala__barra` regola: (di Design, senza commento)
-- `.as-scala__eti` regola: ========================================================================== LA SCALA DI DESTRA — .as-scala (dato, v27 dal Meteo) Sul cielo delle nubi (63), una metrica alla volta: pioggia a barre, vento con le raffiche a puntini, condensa come aria e rugiada (dove si toccano, __tocca), seeing, corrente a getto, aerosol. In testa l'unita' (__unita; --sx e' il % della scala di sinistra), le soglie come tacche tratteggiate (__soglia, __eti--soglia). Il tratto cambia colore e spessore dove passa una soglia (__tinta--buona, --incerta, --niente; --neutro senza giudizio) e porta la parola dove cambia (__parola--*). Il dato mancante e' un tratteggio (__tratteggio, motivo) con «non fornito». Con una metrica a destra (data-dx-acceso sul disegno) le nubi passano in secondo piano. Colori e tratti fissi: e' il cielo, come la volta. ==========================================================================
-- `.as-scala__eti--soglia` regola: (di Design, senza commento)
-- `.as-scala__parola` regola: (di Design, senza commento)
-- `.as-scala__parola--buona` regola: (di Design, senza commento)
-- `.as-scala__parola--incerta` regola: (di Design, senza commento)
-- `.as-scala__parola--niente` regola: (di Design, senza commento)
-- `.as-scala__rugiada` regola: (di Design, senza commento)
-- `.as-scala__soglia` regola: (di Design, senza commento)
-- `.as-scala__tinta--buona` regola: (di Design, senza commento)
-- `.as-scala__tinta--incerta` regola: (di Design, senza commento)
-- `.as-scala__tinta--neutro` regola: (di Design, senza commento)
-- `.as-scala__tinta--niente` regola: (di Design, senza commento)
-- `.as-scala__tocca` regola: (di Design, senza commento)
-- `.as-scala__tratteggio` regola: (di Design, senza commento)
-- `.as-scala__tratto` regola: (di Design, senza commento)
-- `.as-scala__tratto--raffiche` regola: (di Design, senza commento)
-- `.as-scala__tratto--raffiche.as-scala__tinta--neutro` regola: (di Design, senza commento)
-- `.as-scala__tratto--raffiche.as-scala__tinta--niente` regola: (di Design, senza commento)
-- `.as-scala__unita` regola: (di Design, senza commento)
-- `.as-scala__valore` regola: il valore di ogni ora, sul tratto della metrica (texture del cielo: tinta scritta qui come le etichette)
-- `.as-scelta-fissa` regola: ========================================================================== LA SCELTA FISSA — .as-scelta-fissa (v34, da Da confermare) Due, tre o qualche voce fissa, se ne sceglie una: radio vestiti da pillole, alti --riga-alta (44 anche sul desktop: e' la stessa scelta in cinque sezioni). La scelta ha il velo d'accento, il filo tutt'intorno e la spunta: non il colore da solo. Una voce con la sua riga sotto (__sub, «dentro l'inquadratura») prende l'angolo grande. La voce spenta resta leggibile, in inchiostro debole, e chi la spegne dice accanto perche'. La domanda e' la legend del fieldset; quando la scheda la dice gia', la legend resta per chi legge con la voce (.as-solo-lettori). __dopo: cio' che la scelta apre (un campo, una tendina), sotto le voci. Qui 57 e non nella famiglia 30–50, che e' piena. <fieldset class="as-scelta-fissa"><legend class="as-scelta-fissa__domanda">Tipo dei frame</legend> <div class="as-scelta-fissa__voci"><label class="as-scelta-fissa__voce"><input type="radio" name="t"> <span class="as-scelta-fissa__testo"><span class="as-scelta-fissa__nome">Light</span></span></label>…</div> <div class="as-scelta-fissa__dopo">…</div></fieldset> ==========================================================================
-- `.as-scelta-fissa__domanda` regola: (di Design, senza commento)
-- `.as-scelta-fissa__dopo` regola: (di Design, senza commento)
-- `.as-scelta-fissa__nome` regola: (di Design, senza commento)
-- `.as-scelta-fissa__sub` regola: (di Design, senza commento)
-- `.as-scelta-fissa__sub .as-nonsisa::before` regola: (di Design, senza commento)
-- `.as-scelta-fissa__testo` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce input` regola: il radio vero copre la voce, invisibile: il tocco, la tastiera e il lettore restano suoi
-- `.as-scelta-fissa__voce:has(.as-scelta-fissa__sub)` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:checked)` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:checked) .as-scelta-fissa__nome` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:checked)::before` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:disabled)` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:disabled) .as-scelta-fissa__nome` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:has(:focus-visible)` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voce:hover` regola: (di Design, senza commento)
-- `.as-scelta-fissa__voci` regola: (di Design, senza commento)
-- `.as-scheletro` regola: ========================================================================== SCHELETRO DI CARICAMENTO — .as-scheletro Della misura del contenuto vero, cosi' il layout non salta. ==========================================================================
-- `.as-scheletro--corta` regola: (di Design, senza commento)
-- `.as-scheletro--riga` regola: (di Design, senza commento)
-- `.as-segmentato` regola: ========================================================================== SCELTA SEGMENTATA — .as-segmentato (v24: forma a3) Due o tre parole in fila, senza scatola. La scelta e' in inchiostro pieno col filo d'accento sotto, come la voce scelta del resto dell'app; le altre sono deboli. Una forma sola su desktop e telefono. La zona di tocco e' il ::before, invisibile: la voce resta alta --segmentato-alto e il dito prende --bersaglio-minimo. Il filo e' l'::after. --solo (v21): una voce sola, gia' scelta: la parola col filo. La voce e' uno <span>: fuori dalla tabulazione, nessun passaggio, nessuna mano. <div class="as-segmentato" role="tablist"><button class="as-segmentato__voce" role="tab" aria-selected="true">Progetti</button>…</div> <p class="as-segmentato as-segmentato--solo"><span class="as-segmentato__voce">Sistema solare</span></p> ==========================================================================
-- `.as-segmentato--solo .as-segmentato__voce` regola: (di Design, senza commento)
-- `.as-segmentato__voce` regola: (di Design, senza commento)
-- `.as-segmentato__voce .as-solo-stretto @container colonna (max-width: 899px)` regola: la parola corta del telefono sta in linea nella voce
-- `.as-segmentato__voce::after` regola: (di Design, senza commento)
-- `.as-segmentato__voce::before` regola: (di Design, senza commento)
-- `.as-segmentato__voce:focus-visible` regola: (di Design, senza commento)
-- `.as-segmentato__voce:hover` regola: (di Design, senza commento)
-- `.as-segmentato__voce[aria-selected="true"], .as-segmentato__voce[aria-pressed="true"], .as-segmentato--solo .as-segmentato__voce` regola: (di Design, senza commento)
-- `.as-segmentato__voce[aria-selected="true"]::after, .as-segmentato__voce[aria-pressed="true"]::after, .as-segmentato--solo .as-segmentato__voce::after` regola: (di Design, senza commento)
-- `.as-semaforo` regola: ========================================================================== SEMAFORO DELLA NOTTE — tre lampade e la parola (v21) Da niente a buona, una accesa: la posizione dice l'esito anche senza colore, la parola lo dice anche senza vista. Le spente sono un segno: --linea-significato, 3:1. Senza meteo nessuna e' accesa: tre anelli vuoti del «non si sa», e la parola «senza meteo». <span class="as-semaforo as-semaforo--buona"><span class="as-semaforo__lampade" aria-hidden="true"><i></i><i></i><i></i></span>buona</span> ==========================================================================
-- `.as-semaforo--buona` regola: (di Design, senza commento)
-- `.as-semaforo--grande` regola: (di Design, senza commento)
-- `.as-semaforo--ignoto` regola: (di Design, senza commento)
-- `.as-semaforo--ignoto i` regola: (di Design, senza commento)
-- `.as-semaforo--incerta` regola: (di Design, senza commento)
-- `.as-semaforo--niente` regola: (di Design, senza commento)
-- `.as-semaforo--niente i:nth-child(1), .as-semaforo--incerta i:nth-child(2), .as-semaforo--buona i:nth-child(3)` regola: (di Design, senza commento)
-- `.as-semaforo__lampade` regola: (di Design, senza commento)
-- `.as-semaforo__lampade i` regola: (di Design, senza commento)
-- `.as-serata` regola: (di Design, senza commento)
-- `.as-serata > .as-icona-meteo` regola: (di Design, senza commento)
-- `.as-serata p` regola: (di Design, senza commento)
-- `.as-serata p span` regola: (di Design, senza commento)
-- `.as-serate` regola: (di Design, senza commento)
-- `.as-serate @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-sfoglia` regola: le cartelle da sfogliare (NAS): l'elenco scorre in un pozzo
-- `.as-sfoglia__azioni` regola: (di Design, senza commento)
-- `.as-sfoglia__elenco` regola: (di Design, senza commento)
-- `.as-sfoglia__niente` regola: (di Design, senza commento)
-- `.as-sfoglia__nome` regola: (di Design, senza commento)
-- `.as-sfoglia__voce` regola: (di Design, senza commento)
-- `.as-sfoglia__voce svg` regola: (di Design, senza commento)
-- `.as-sfoglia__voce:hover` regola: (di Design, senza commento)
-- `.as-solo-largo @container colonna (max-width: 899px)` regola: soglia = --soglia-telefono
-- `.as-solo-lettori` regola: (di Design, senza commento)
-- `.as-solo-stretto` regola: una parte che c'e' solo sopra o solo sotto i 900 px della colonna: la volta e la heatmap hanno due disegni, uno per misura
-- `.as-solo-stretto @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-soprattitolo` regola: v18: il soprattitolo e' il maiuscoletto in cifre di Stanotte («SITO», «LUNA»), l'unico segno di sezione dell'app. --nudo: senza il margine sotto, quando lo spazio lo da' gia' il gap del contenitore.
-- `.as-soprattitolo--nudo` regola: (di Design, senza commento)
-- `.as-stanotte` regola: (di Design, senza commento)
-- `.as-stanotte__blocco` regola: (di Design, senza commento)
-- `.as-stanotte__blocco:last-child` regola: (di Design, senza commento)
-- `.as-stanotte__etichetta` regola: (di Design, senza commento)
-- `.as-stanotte__pista` regola: (di Design, senza commento)
-- `.as-stanotte__rimando` regola: v25: in fondo al blocco del sito, il rimando alla gestione dei siti; sul telefono alto 44
-- `.as-stanotte__rimando:hover` regola: (di Design, senza commento)
-- `.as-stanotte__testa` regola: (di Design, senza commento)
-- `.as-stanotte__titolo` regola: (di Design, senza commento)
-- `.as-stato` regola: ========================================================================== ETICHETTA DI STATO — parola obbligatoria, forma diversa per esito ==========================================================================
-- `.as-stato--allarme` regola: (di Design, senza commento)
-- `.as-stato--allarme::before` regola: «!» come nel segno dell'avviso: «⚠» diventa un'emoji a colori (DECISIONI 14/10)
-- `.as-stato::before` regola: (di Design, senza commento)
-- `.as-strati` regola: (di Design, senza commento)
-- `.as-strati .as-strato` regola: (di Design, senza commento)
-- `.as-strati .as-strato[aria-pressed="true"]` regola: (di Design, senza commento)
-- `.as-strati @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-strati__eti` regola: (di Design, senza commento)
-- `.as-strati__eti:first-child` regola: (di Design, senza commento)
-- `.as-strato` regola: ========================================================================== STRATI — .as-strato, l'interruttore di cio' che si vede (v27, dal Meteo) Un bottone con aria-pressed: il quadretto col segno di spunta e la parola; acceso, il velo d'accento. Il colore non e' da solo: c'e' la spunta. .as-strati: la fila degli interruttori sopra un grafico, con le etichette dei gruppi (__eti); sul desktop ogni interruttore ha il filo, sul telefono la fila diventa due colonne (l'etichetta, poi l'elenco). Uno strato che non si sceglie ha aria-disabled e dice perche'. Il file prende il 50: la famiglia dei mattoni (30-49) e' piena. ==========================================================================
-- `.as-strato @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-strato i` regola: (di Design, senza commento)
-- `.as-strato:focus-visible` regola: (di Design, senza commento)
-- `.as-strato:hover` regola: (di Design, senza commento)
-- `.as-strato[aria-disabled="true"]` regola: (di Design, senza commento)
-- `.as-strato[aria-disabled="true"] i` regola: (di Design, senza commento)
-- `.as-strato[aria-disabled="true"]:hover` regola: (di Design, senza commento)
-- `.as-strato[aria-pressed="true"]` regola: (di Design, senza commento)
-- `.as-strato[aria-pressed="true"] i` regola: (di Design, senza commento)
-- `.as-strato[aria-pressed="true"] i::after` regola: (di Design, senza commento)
-- `.as-suggerimento` regola: ========================================================================== SUGGERIMENTO AL PASSAGGIO — .as-suggerimento (v24, dalla Dashboard) Cio' che a schermo non c'e' si legge al passaggio o al tocco: le ore per filtro di un progetto, la notte di un quadretto della heatmap. Un titolo e righe di tre colonne (pallino, nome, valore). Il pallino del filtro porta il colore del dato, accanto c'e' sempre il nome. ==========================================================================
-- `.as-suggerimento__pallino` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--b` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--g` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--ha` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--l` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--oiii` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--r` regola: (di Design, senza commento)
-- `.as-suggerimento__pallino--sii` regola: (di Design, senza commento)
-- `.as-suggerimento__riga` regola: (di Design, senza commento)
-- `.as-suggerimento__riga b` regola: (di Design, senza commento)
-- `.as-suggerimento__titolo` regola: (di Design, senza commento)
-- `.as-tabella` regola: ========================================================================== TABELLA — .as-tabella (v24, la tabella dei progetti) Filo sotto l'intestazione e fra le righe, nessun riquadro. Il nome in cifre (e' un oggetto di catalogo), il tipo sotto; le ore in colonna a destra; la barra delle ore nella sua colonna. Il tratto della curva (.as-tratto, 38-legenda.css) lega la riga alla sua curva nella volta. Sul telefono la colonna di stanotte esce. v36: la barra sta sotto le ore (__col-ore); «per filtro» e' una riga per filtro, la barretta nella tinta della banda (65-filtri) pesata sul filtro piu' lungo della tabella (style="--quanto: 95%"), il nome, le ore. Le colonne __col-largo (per filtro, transito, dalla Luna, finestra) escono sul telefono. ==========================================================================
-- `.as-tabella .as-tabella__num` regola: (di Design, senza commento)
-- `.as-tabella tbody tr` regola: (di Design, senza commento)
-- `.as-tabella tbody tr:focus-visible` regola: (di Design, senza commento)
-- `.as-tabella tbody tr:hover td, .as-tabella tbody tr:focus-visible td` regola: (di Design, senza commento)
-- `.as-tabella td` regola: (di Design, senza commento)
-- `.as-tabella td, .as-tabella th @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-tabella th` regola: (di Design, senza commento)
-- `.as-tabella__barra` regola: quanto: la parte fatta, dai dati (style="--quanto: 72%")
-- `.as-tabella__col-barra` regola: (di Design, senza commento)
-- `.as-tabella__col-barra @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-tabella__col-finestra` regola: (di Design, senza commento)
-- `.as-tabella__col-ore` regola: (di Design, senza commento)
-- `.as-tabella__col-ore .as-tabella__barra` regola: (di Design, senza commento)
-- `.as-tabella__col-ore @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-tabella__col-segno` regola: (di Design, senza commento)
-- `.as-tabella__col-segno @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-tabella__col-stanotte, .as-tabella__col-largo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-tabella__filtri` regola: (di Design, senza commento)
-- `.as-tabella__filtri b` regola: (di Design, senza commento)
-- `.as-tabella__filtri li` regola: (di Design, senza commento)
-- `.as-tabella__filtro` regola: (di Design, senza commento)
-- `.as-tabella__filtro > i` regola: (di Design, senza commento)
-- `.as-tabella__oggetto` regola: (di Design, senza commento)
-- `.as-tabella__pannelli` regola: (di Design, senza commento)
-- `.as-tabella__tipo` regola: (di Design, senza commento)
-- `.as-tel-adesso` regola: (di Design, senza commento)
-- `.as-tel-apri` regola: (di Design, senza commento)
-- `.as-tel-apri .as-semaforo` regola: (di Design, senza commento)
-- `.as-tel-apri--fermo` regola: la testa della sezione aperta e' un titolo: niente freccia, niente sottolineatura
-- `.as-tel-apri--fermo::after` regola: (di Design, senza commento)
-- `.as-tel-apri--fermo:hover .as-tel-apri__nome` regola: (di Design, senza commento)
-- `.as-tel-apri::after` regola: (di Design, senza commento)
-- `.as-tel-apri:focus-visible` regola: (di Design, senza commento)
-- `.as-tel-apri:hover .as-tel-apri__nome` regola: (di Design, senza commento)
-- `.as-tel-apri[aria-expanded="true"]::after` regola: (di Design, senza commento)
-- `.as-tel-apri__dato` regola: (di Design, senza commento)
-- `.as-tel-apri__dato b` regola: (di Design, senza commento)
-- `.as-tel-apri__nome` regola: (di Design, senza commento)
-- `.as-tel-apri__sub` regola: (di Design, senza commento)
-- `.as-tel-apri__sub:empty` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__carte` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__carte > li` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-cost` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-cost::before` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-filtri` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-frame` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-mosaico` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-ore` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-archivio__col-tipo` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-filtri, .as-tel-arch .as-carta-oggetto__filtri.as-filtri` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella .as-filtri__legenda, .as-tel-arch .as-carta-oggetto__filtri .as-filtri__legenda` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella td:first-child` regola: (di Design, senza commento)
-- `.as-tel-arch .as-archivio__tabella tr` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto > .as-carta-oggetto__filtri` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto--una .as-carta-oggetto__anteprime` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto__anteprime, .as-tel-arch .as-carta-oggetto--molte .as-carta-oggetto__anteprime` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto__chi` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto__chi > span + span::before` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto__immagine` regola: (di Design, senza commento)
-- `.as-tel-arch .as-carta-oggetto__ore` regola: (di Design, senza commento)
-- `.as-tel-arch .as-restringi` regola: Archivio: piu' oggetti per schermo
-- `.as-tel-arch .as-restringi__riga` regola: (di Design, senza commento)
-- `.as-tel-arrivo` regola: (di Design, senza commento)
-- `.as-tel-arrivo .as-meteo__arrivo` regola: (di Design, senza commento)
-- `.as-tel-arrivo > .as-bottone` regola: (di Design, senza commento)
-- `.as-tel-attesa` regola: il segno dell'attesa nella riga: il tondo tratteggiato
-- `.as-tel-attesa::before` regola: (di Design, senza commento)
-- `.as-tel-capo` regola: (di Design, senza commento)
-- `.as-tel-carta` regola: (di Design, senza commento)
-- `.as-tel-carta` regola: le carte tutte uguali: ogni pezzo ha la sua riga, qualunque dato mostrino
-- `.as-tel-carta` regola: (di Design, senza commento)
-- `.as-tel-carta > .as-semaforo` regola: (di Design, senza commento)
-- `.as-tel-carta > .as-semaforo` regola: (di Design, senza commento)
-- `.as-tel-carta > .as-semaforo` regola: una parola piu' larga della colonna («disponibile» a 360 px) si spezza in sillabe (lang="it"); se il browser non sillaba, si spezza dove serve
-- `.as-tel-carta:focus-visible` regola: (di Design, senza commento)
-- `.as-tel-carta[aria-expanded="true"]` regola: (di Design, senza commento)
-- `.as-tel-carta__barre` regola: (di Design, senza commento)
-- `.as-tel-carta__barre` regola: (di Design, senza commento)
-- `.as-tel-carta__barre svg` regola: (di Design, senza commento)
-- `.as-tel-carta__capo` regola: (di Design, senza commento)
-- `.as-tel-carta__capo` regola: (di Design, senza commento)
-- `.as-tel-carta__capo > .as-tel-carta__segno` regola: (di Design, senza commento)
-- `.as-tel-carta__capo > .as-tel-carta__segno` regola: (di Design, senza commento)
-- `.as-tel-carta__nome` regola: (di Design, senza commento)
-- `.as-tel-carta__nome` regola: (di Design, senza commento)
-- `.as-tel-carta__segno` regola: (di Design, senza commento)
-- `.as-tel-carta__valore` regola: (di Design, senza commento)
-- `.as-tel-carta__valore` regola: (di Design, senza commento)
-- `.as-tel-carta__valore b` regola: (di Design, senza commento)
-- `.as-tel-carte` regola: le carte delle misure: quattro per riga; aperta, il dettaglio prende la riga sotto (dense riempie i buchi)
-- `.as-tel-corpo` regola: (di Design, senza commento)
-- `.as-tel-corpo .as-parametro > .as-parametro__nome` regola: (di Design, senza commento)
-- `.as-tel-corpo .as-parametro, .as-tel-corpo .as-carta` regola: dentro la riga aperta niente seconda superficie: un piano solo
-- `.as-tel-corpo > .as-meteo__capo > .as-soprattitolo` regola: (di Design, senza commento)
-- `.as-tel-corpo--fisso > .as-dashboard__progetti .as-dashboard__capo :is(.as-segmentato__voce, a)` regola: la sezione dei progetti entra intera (cosi' l'ordine trova la sua tabella); sul telefono si tocca a 44 px
-- `.as-tel-corpo[hidden]` regola: (di Design, senza commento)
-- `.as-tel-dash .as-tel-carte` regola: le sei carte della Dashboard: tre per riga, due file piene
-- `.as-tel-dash > .as-tel-righe` regola: Dashboard: stanotte e la cosa da fare; il resto porta alla sua pagina
-- `.as-tel-dettaglio` regola: (di Design, senza commento)
-- `.as-tel-dettaglio[hidden]` regola: (di Design, senza commento)
-- `.as-tel-mese + .as-tel-mese` regola: (di Design, senza commento)
-- `.as-tel-mese > .as-tel-corpo` regola: (di Design, senza commento)
-- `.as-tel-mese > .as-tel-sez__h .as-tel-apri__nome` regola: (di Design, senza commento)
-- `.as-tel-mese > .as-tel-sez__h > .as-tel-apri` regola: (di Design, senza commento)
-- `.as-tel-mese:has(> .as-tel-sez__h [aria-expanded="true"])` regola: (di Design, senza commento)
-- `.as-tel-mesi` regola: Notti: i mesi, poi una notte per riga
-- `.as-tel-meteo .as-meteo__scheda` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-meteo__scheda[hidden]` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti` regola: i giorni: tre in vista, la tendenza di lato; il quarto si affaccia sul bordo
-- `.as-tel-meteo .as-notti__gruppo` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti__gruppo > p` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti__gruppo:first-child` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti__gruppo:last-child` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti__voci` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-notti__voci .as-voce-notte` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-voce-notte b` regola: (di Design, senza commento)
-- `.as-tel-meteo .as-voce-notte__ore` regola: (di Design, senza commento)
-- `.as-tel-nascosto` regola: (di Design, senza commento)
-- `.as-tel-notte .as-tel-apri__nome b` regola: (di Design, senza commento)
-- `.as-tel-notte .as-tel-apri__nome span` regola: (di Design, senza commento)
-- `.as-tel-notte .as-tel-corpo > .as-notte` regola: (di Design, senza commento)
-- `.as-tel-notte .as-tel-corpo > .as-notte > .as-notte__quando` regola: (di Design, senza commento)
-- `.as-tel-pesa` regola: (di Design, senza commento)
-- `.as-tel-pesa .tv-provvisorio` regola: (di Design, senza commento)
-- `.as-tel-pesa > .as-semaforo` regola: (di Design, senza commento)
-- `.as-tel-pesa b` regola: (di Design, senza commento)
-- `.as-tel-pesa-segno` regola: (di Design, senza commento)
-- `.as-tel-pesa-segno::after` regola: (di Design, senza commento)
-- `.as-tel-pesano` regola: «pesano»: pastiglie sotto il verdetto
-- `.as-tel-pesano > li:first-child` regola: (di Design, senza commento)
-- `.as-tel-pesano > li:only-child` regola: (di Design, senza commento)
-- `.as-tel-pesano[hidden]` regola: (di Design, senza commento)
-- `.as-tel-pesanti .as-tel-pesano` regola: (di Design, senza commento)
-- `.as-tel-pesanti .as-tel-pesano > li + li` regola: (di Design, senza commento)
-- `.as-tel-righe` regola: la riga di riepilogo: si apre (bottone) o porta alla sua pagina (collegamento)
-- `.as-tel-righe > li + li` regola: (di Design, senza commento)
-- `.as-tel-sez` regola: (di Design, senza commento)
-- `.as-tel-sez--aperta > .as-tel-corpo--fisso > .as-dashboard__meteo-capo > .as-soprattitolo, .as-tel-sez--aperta > .as-tel-corpo--fisso > .as-soprattitolo, .as-tel-corpo--fisso > .as-dashboard__progetti > .as-dashboard__capo > .as-soprattitolo` regola: 13/10: prossime notti e progetti sempre aperti; il titolo lo dice gia' la testa
-- `.as-tel-sez:has(> .as-tel-sez__h [aria-expanded="true"])` regola: (di Design, senza commento)
-- `.as-tel-sez__h` regola: (di Design, senza commento)
-- `.as-tel-taglia` regola: (di Design, senza commento)
-- `.as-tel-testa` regola: (di Design, senza commento)
-- `.as-tel-testa .as-menu__apri` regola: (di Design, senza commento)
-- `.as-tel-testa .as-menu__apri > b` regola: (di Design, senza commento)
-- `.as-tel-testa .as-menu__apri > i` regola: (di Design, senza commento)
-- `.as-tel-testa .as-menu__apri > span` regola: (di Design, senza commento)
-- `.as-tel-testa .as-menu__voci` regola: (di Design, senza commento)
-- `.as-tel-testa > .as-menu` regola: (di Design, senza commento)
-- `.as-tel-testa > .as-tel-pesanti` regola: (di Design, senza commento)
-- `.as-tel-testa > .as-tel-pesanti[hidden]` regola: (di Design, senza commento)
-- `.as-tel-testa > .as-tel-verdetti` regola: (di Design, senza commento)
-- `.as-tel-verdetti` regola: «pesano»: si apre toccando il verdetto, in un riquadro sopra la pagina (proposta: contraddice «niente galleggia»)
-- `.as-tel-verdetti` regola: (di Design, senza commento)
-- `.as-tel-verdetti:focus-visible` regola: (di Design, senza commento)
-- `.as-tel-verdetto` regola: (di Design, senza commento)
-- `.as-tel-verdetto .as-meteo__notte-nome` regola: (di Design, senza commento)
-- `.as-tel-verdetto .as-meteo__quando` regola: (di Design, senza commento)
-- `.as-tel-verdetto .as-meteo__verdetto` regola: (di Design, senza commento)
-- `.as-tel-verdetto .as-meteo__verdetto .as-meteo__grande` regola: (di Design, senza commento)
-- `.as-tel-verdetto .as-meteo__verdetto .as-meteo__grande b` regola: (di Design, senza commento)
-- `.as-tel-verdetto[hidden]` regola: (di Design, senza commento)
-- `.as-tel-voce-sola` regola: (di Design, senza commento)
-- `.as-telaio` regola: u: il pixel del telaio. Vale 1px fino a 1440 px di telaio, poi cresce in modo continuo fino a 1,2px a 2560 px, e li' si ferma (0,2 / 1120 = 0,0001786 px in piu' per ogni px di telaio). I token di misura sono scritti come calc(N * var(--u, 1px)), quindi dentro il telaio crescono e fuori valgono N px. Il corpo lo rimette a 1px: il contenuto delle pagine non si ingrandisce, sono le griglie a prendere colonne. Sul telefono vale 1px. (Un numero puro da 100cqi / 1440px non si ottiene in modo sicuro: le unita' del contenitore dentro le funzioni trigonometriche non si risolvono bene in tutti i browser.)
-- `.as-telaio @container telaio (max-width: 1179px)` regola: soglia = --soglia-compatta
-- `.as-telaio @container telaio (max-width: 899px)` regola: soglia = --soglia-guscio
-- `.as-telaio @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio @container telaio (min-width: 1440px)` regola: tre colonne sempre, la terza a zero da chiusa: aprendo si allarga
-- `.as-telaio, .as-telaio__corpo` regola: ── generato da foglio/unisci.js: le misure ricalcolate nel telaio ────
-- `.as-telaio-misura` regola: il contenitore misura larghezza E altezza (size): serve per il telefono in orizzontale. Per questo deve avere un'altezza sua: di partenza e' alta quanto la finestra (100dvh), che e' cio' che il guscio di un'app fa comunque.
-- `.as-telaio[data-altro="aperto"] .as-telaio__altro @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio[data-altro="aperto"] .as-telaio__altro @container telaio (max-width: 899px) @starting-style` regola: (di Design, senza commento)
-- `.as-telaio[data-altro="aperto"] .as-telaio__velo @container telaio (max-width: 899px)` regola: la maniglia, come in Altro
-- `.as-telaio[data-produzioni] .as-telaio__velo` regola: sul telefono: il foglio dal basso, come Altro, sopra il velo
-- `.as-telaio[data-ritirata] .as-telaio__alto @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__stanotte` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__stanotte @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__stanotte @container telaio (max-width: 899px) @starting-style` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__stanotte @starting-style` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__velo` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__velo @container telaio (max-width: 899px)` regola: v20: Stanotte c'e' anche sul telefono, e sale dal basso come Altro
-- `.as-telaio[data-stanotte="aperta"] .as-telaio__velo @container telaio (min-width: 1440px)` regola: (di Design, senza commento)
-- `.as-telaio[data-stanotte="aperta"] @container telaio (min-width: 1440px)` regola: (di Design, senza commento)
-- `.as-telaio__alto` regola: la barra e' di vetro: il contenuto le scorre dietro (il corpo occupa anche la sua riga), e il filo sotto compare solo quando la pagina e' scorsa, legato allo scorrere del corpo. Dove l'animazione legata allo scorrere non c'e', il filo resta sempre.
-- `.as-telaio__alto @container telaio (max-width: 899px)` regola: v20: due righe. In alto il segno, il titolo e la ricerca; sotto, come sul desktop, la scansione a parole e la pastiglia di Stanotte, divise da un filo. I comandi della scansione (Ferma, Riprendi, Vedi) stanno nel foglio Altro: qui si legge. Scorrendo in giu' la seconda riga si ritira sotto la prima e torna appena si risale: il verso dello scorrere lo sa solo l'app, che mette data-ritirata sul telaio. Il corpo non si sposta, perche' la barra e' di vetro e il contenuto le scorre dietro comunque.
-- `.as-telaio__alto @container telaio (max-width: 899px) and (max-height: 480px)` regola: una riga sola: la scansione e la pastiglia tornano accanto al titolo. v25: il titolo prende quanto gli serve (max-content), il lavoro il resto, e taglia la sua frase
-- `.as-telaio__alto @supports not (animation-timeline: scroll())` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-cerca .as-campo-cerca @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-cerca @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-cerca__annulla @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-telaio__tasto @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-telaio__titolo, .as-telaio__alto--cerca .as-telaio__lavoro, .as-telaio__alto--cerca .as-telaio__pastiglia @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-trova @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca .as-trova__piede @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__alto--cerca @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__altro` regola: Altro, il foglio del telefono ----------------------------------------- Sale dal basso sopra il corpo, fin sopra la barra delle schede. Dentro: la scansione (e' l'unico posto del telefono dove si avvia) e le pagine che nella barra non ci stanno, con Da confermare e il suo conteggio. Esiste solo sotto 900: sul desktop quelle voci sono nel binario.
-- `.as-telaio__binario` regola: il binario
-- `.as-telaio__binario @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__binario @container telaio (max-width: 899px)` regola: il tablet in verticale: la barra non si stira, le voci restano a misura di pollice
-- `.as-telaio__binario @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__cerca` regola: (di Design, senza commento)
-- `.as-telaio__cerca @container telaio (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-telaio__cerca @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__cerca-testo` regola: (di Design, senza commento)
-- `.as-telaio__cerca-testo, .as-telaio__tasto, .as-telaio__fase, .as-telaio__ultima, .as-telaio__motivo @container telaio (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-telaio__cerca:hover` regola: (di Design, senza commento)
-- `.as-telaio__conta` regola: (di Design, senza commento)
-- `.as-telaio__conta @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__conta-lavoro` regola: (di Design, senza commento)
-- `.as-telaio__corpo` regola: il corpo
-- `.as-telaio__corpo > .as-pagina` regola: la pagina (.as-pagina, 52-pagina.css) sta nel corpo, centrata
-- `.as-telaio__fase, .as-telaio__ultima, .as-telaio__motivo` regola: (di Design, senza commento)
-- `.as-telaio__fase, .as-telaio__ultima, .as-telaio__motivo @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__firma` regola: il segno dell'app, sul telefono prima del titolo (sul desktop sta in cima al binario)
-- `.as-telaio__firma .as-telaio__segno @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__firma @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__icona` regola: (di Design, senza commento)
-- `.as-telaio__lavoro` regola: (di Design, senza commento)
-- `.as-telaio__lavoro .as-telaio__pista @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__lavoro .as-telaio__pista @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__lavoro > *` regola: (di Design, senza commento)
-- `.as-telaio__lavoro > .as-bottone @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__lavoro @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__lavoro @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__marchio` regola: (di Design, senza commento)
-- `.as-telaio__marchio, .as-telaio__stacco @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__motivo` regola: (di Design, senza commento)
-- `.as-telaio__parola` regola: la parola prende anche l'aria ai lati della voce (una --spazio-1 per parte): «Impostazioni» sta in 72 px a 76 di binario, in 84 a 88
-- `.as-telaio__parola @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia .as-luna__faccia` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia b` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia-luna` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia-segno` regola: v25: la pastiglia apre Stanotte e dice il sito: prima il segno del luogo e il nome, poi il disco della Luna (.as-luna__faccia, con le sue fasi). Il sito si sceglie in Stanotte, nel primo blocco (le voci di 44-menu.css).
-- `.as-telaio__pastiglia::after @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia:hover` regola: (di Design, senza commento)
-- `.as-telaio__pastiglia[aria-expanded="true"]` regola: (di Design, senza commento)
-- `.as-telaio__pista` regola: (di Design, senza commento)
-- `.as-telaio__pista--ferma .as-telaio__riempi` regola: (di Design, senza commento)
-- `.as-telaio__pista:not(.as-telaio__pista--ferma) .as-telaio__riempi @media (prefers-reduced-motion: no-preference)` regola: (di Design, senza commento)
-- `.as-telaio__posto @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__posto--basso @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__posto--basso @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__posto--telefono` regola: le voci che esistono solo sul telefono (Stanotte, Altro)
-- `.as-telaio__riempi` regola: (di Design, senza commento)
-- `.as-telaio__salta` regola: «Vai al contenuto»: il primo elemento del telaio, invisibile finche' non ha il fuoco, poi compare sopra la barra
-- `.as-telaio__salta:focus-visible` regola: (di Design, senza commento)
-- `.as-telaio__segno` regola: (di Design, senza commento)
-- `.as-telaio__stacco` regola: (di Design, senza commento)
-- `.as-telaio__stanotte` regola: chiusa non c'e' (display: none); aperta entra da destra sopra il contenuto. La posizione vale sempre, cosi' chiudendo esce dallo stesso lato invece di saltare: display passa per ultimo (allow-discrete). Sotto il movimento ridotto le durate sono a 1 ms, quindi appare e basta.
-- `.as-telaio__stanotte @container telaio (min-width: 1440px)` regola: (di Design, senza commento)
-- `.as-telaio__stanotte::before @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__tasto` regola: (di Design, senza commento)
-- `.as-telaio__titolo` regola: v25: il titolo non cede (flex: none, niente puntini); cedono la ricerca, fino al suo segno, e il lavoro, che taglia la sua frase
-- `.as-telaio__titolo @container telaio (max-width: 899px)` regola: sul telefono in verticale la prima riga ha solo segno, titolo e ricerca: da 360 in su ogni titolo del glossario sta; i puntini restano solo come riparo sotto 360, fuori dalle misure dell'app
-- `.as-telaio__titolo @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__titolo @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__ultima` regola: la scansione ha quattro stati, e l'app scrive il markup di quello in cui e': a riposo quando e' stata l'ultima lettura + «Scansiona» al lavoro la fase, la pista, il conto + «Ferma» fermata dove si e' fermata + «Riprendi» bloccata l'etichetta «bloccata» + il motivo breve + «Vedi» Il colore non basta mai: ogni stato ha la sua parola.
-- `.as-telaio__velo` regola: il velo: sotto un pannello che copre, un clic fuori lo chiude -------- Un <button> che copre il corpo mentre Stanotte (sotto 1440) o il foglio Altro (telefono) sono aperti. E' un bottone vero, col suo nome («Chiudi»), cosi' si chiude anche senza mouse; non entra nel giro del tabulatore (tabindex="-1"): da tastiera si chiude con Esc. Il comportamento, che scrive l'app: aprendo il fuoco va al titolo del pannello (tabindex="-1") Esc chiude, e il fuoco torna al bottone che l'aveva aperto il velo chiude allo stesso modo Il foglio Altro e' modale (role="dialog" aria-modal="true"): il fuoco resta dentro finche' e' aperto. Stanotte no: e' un pannello, il resto della pagina resta raggiungibile.
-- `.as-telaio__voce` regola: (di Design, senza commento)
-- `.as-telaio__voce .as-telaio__icona` regola: (di Design, senza commento)
-- `.as-telaio__voce .as-telaio__icona @container telaio (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-telaio__voce .as-telaio__icona @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voce @container telaio (max-width: 1179px)` regola: (di Design, senza commento)
-- `.as-telaio__voce @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voce @container telaio (max-width: 899px) and (max-height: 480px)` regola: (di Design, senza commento)
-- `.as-telaio__voce:focus-visible` regola: il contorno di fuoco dentro la voce: il binario scorre, e un contorno fuori verrebbe tagliato dal suo bordo
-- `.as-telaio__voce:hover` regola: (di Design, senza commento)
-- `.as-telaio__voce[aria-current="page"]` regola: (di Design, senza commento)
-- `.as-telaio__voce[aria-current="page"] .as-telaio__icona @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voce[aria-current="page"] @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voce[aria-current="page"]::before` regola: la scelta non e' solo un fondo: un filo a sinistra (in basso sul telefono)
-- `.as-telaio__voce[aria-current="page"]::before @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voce[aria-expanded="true"]` regola: Altro aperto: la scheda resta accesa finche' il foglio e' su
-- `.as-telaio__voce[aria-expanded="true"] .as-telaio__icona` regola: (di Design, senza commento)
-- `.as-telaio__voci` regola: (di Design, senza commento)
-- `.as-telaio__voci, .as-telaio__voci--coda @container telaio (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-telaio__voci--coda` regola: (di Design, senza commento)
-- `.as-tendina` regola: ========================================================================== LA TENDINA — .as-tendina (v31, dall'Archivio) Un bottone a pillola: l'etichetta debole, il valore in inchiostro, la freccia. --scelta: il velo e il filo d'accento. v32: la × che la toglie non sta piu' dentro il bottone: .as-tendina-coppia tiene insieme la tendina scelta e il suo .as-tendina__togli, due bottoni, due fermate di Tab, una pillola sola a vedersi. Con aria-pressed e __spunta e' un interruttore («Solo i mosaici»). Il bersaglio e' 44 anche quando la pillola e' piu' bassa. .as-tendina-elenco: l'elenco che si apre sotto una tendina, con le voci del menu (44) e __stacco prima della voce che apre altro (v32 il nome: .as-elenco nell'app e' la lista). .as-dal-al (v32): il periodo scelto a giorni, al posto della tendina Periodo: «dal» e «al», due campi data, e la × che torna a «sempre». --scelta coi giorni messi; __errore sotto, col segno e la frase, se «al» viene prima di «dal» (il campo ha aria-invalid e il filo d'allarme). ==========================================================================
-- `.as-tendina b` regola: (di Design, senza commento)
-- `.as-tendina--scelta` regola: (di Design, senza commento)
-- `.as-tendina-coppia` regola: (di Design, senza commento)
-- `.as-tendina-coppia > .as-tendina--scelta` regola: (di Design, senza commento)
-- `.as-tendina-elenco` regola: (di Design, senza commento)
-- `.as-tendina-elenco__stacco` regola: (di Design, senza commento)
-- `.as-tendina-elenco__voci` regola: (di Design, senza commento)
-- `.as-tendina-elenco__voci .as-menu__voce` regola: (di Design, senza commento)
-- `.as-tendina::before` regola: (di Design, senza commento)
-- `.as-tendina:focus-visible` regola: (di Design, senza commento)
-- `.as-tendina:hover` regola: (di Design, senza commento)
-- `.as-tendina[aria-expanded="true"] .as-tendina__freccia` regola: (di Design, senza commento)
-- `.as-tendina[aria-pressed="true"]` regola: (di Design, senza commento)
-- `.as-tendina[aria-pressed="true"] .as-tendina__spunta` regola: (di Design, senza commento)
-- `.as-tendina__freccia` regola: (di Design, senza commento)
-- `.as-tendina__spunta` regola: (di Design, senza commento)
-- `.as-tendina__togli` regola: (di Design, senza commento)
-- `.as-tendina__togli::before` regola: (di Design, senza commento)
-- `.as-tendina__togli:focus-visible` regola: (di Design, senza commento)
-- `.as-tendina__togli:hover` regola: (di Design, senza commento)
-- `.as-tratto` regola: ========================================================================== TRATTO E LEGENDA DA TOCCARE (v24, dalla Dashboard) .as-tratto: il tratto corto di una curva della volta, fuori dalla volta (la tabella dei progetti, la legenda). Il colore viene da --tratto-*: in Nebulosa e' quello della curva, in Atlante piu' scuro, perche' sulla carta chiara i tratti chiari non si vedono. .as-legenda: sul telefono la volta non porta i nomi; li dice la legenda sotto, a pastiglie col tratto; un tocco evidenzia una curva (la regola che spegne le altre sta in 60-volta.css). Sul desktop non c'e'. ==========================================================================
-- `.as-tratto__linea` regola: (di Design, senza commento)
-- `.as-tratto__linea--cinque` regola: (di Design, senza commento)
-- `.as-tratto__linea--due` regola: (di Design, senza commento)
-- `.as-tratto__linea--giove` regola: (di Design, senza commento)
-- `.as-tratto__linea--luna` regola: (di Design, senza commento)
-- `.as-tratto__linea--marte` regola: (di Design, senza commento)
-- `.as-tratto__linea--quattro` regola: (di Design, senza commento)
-- `.as-tratto__linea--saturno` regola: (di Design, senza commento)
-- `.as-tratto__linea--tre` regola: (di Design, senza commento)
-- `.as-tratto__linea--uno` regola: (di Design, senza commento)
-- `.as-tratto__linea--venere` regola: (di Design, senza commento)
-- `.as-trova` regola: (di Design, senza commento)
-- `.as-trova p, .as-trova ul` regola: (di Design, senza commento)
-- `.as-trova--fermo` regola: (di Design, senza commento)
-- `.as-trova__capo` regola: (di Design, senza commento)
-- `.as-trova__comune` regola: (di Design, senza commento)
-- `.as-trova__dice` regola: (di Design, senza commento)
-- `.as-trova__dice--non` regola: (di Design, senza commento)
-- `.as-trova__gruppo` regola: (di Design, senza commento)
-- `.as-trova__gruppo + .as-trova__gruppo` regola: (di Design, senza commento)
-- `.as-trova__niente` regola: (di Design, senza commento)
-- `.as-trova__nome` regola: (di Design, senza commento)
-- `.as-trova__nome .as-nome-oggetto` regola: (di Design, senza commento)
-- `.as-trova__nome b` regola: (di Design, senza commento)
-- `.as-trova__nota` regola: (di Design, senza commento)
-- `.as-trova__perche` regola: (di Design, senza commento)
-- `.as-trova__piede` regola: (di Design, senza commento)
-- `.as-trova__piede span` regola: (di Design, senza commento)
-- `.as-trova__quante` regola: (di Design, senza commento)
-- `.as-trova__voce` regola: (di Design, senza commento)
-- `.as-trova__voce:hover` regola: (di Design, senza commento)
-- `.as-trova__voce[aria-selected="true"]` regola: (di Design, senza commento)
-- `.as-trova__voce[aria-selected="true"]::before` regola: (di Design, senza commento)
-- `.as-trova__voci` regola: (di Design, senza commento)
-- `.as-voce-notte` regola: (di Design, senza commento)
-- `.as-voce-notte .as-semaforo @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-voce-notte @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-voce-notte b` regola: (di Design, senza commento)
-- `.as-voce-notte--tendenza` regola: (di Design, senza commento)
-- `.as-voce-notte--tendenza .as-voce-notte__ore @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-voce-notte:focus-visible` regola: (di Design, senza commento)
-- `.as-voce-notte:hover` regola: (di Design, senza commento)
-- `.as-voce-notte[aria-selected="true"]` regola: (di Design, senza commento)
-- `.as-voce-notte__ore` regola: (di Design, senza commento)
-- `.as-volta` regola: ========================================================================== LA VOLTA — .as-volta (dato, v24 dalla Dashboard) Il grafico degli oggetti di stanotte: i colori veri del crepuscolo, la Luna e le velature, la griglia a 30° e 60°, le ore e gli istanti, le curve d'altezza. E' un dato come le foto: resta scuro in ogni tema, con la sua cornice (--cornice-dato). I colori qui sotto sono fissi per questo: sono il cielo, non il tema. Stelle, nubi e coltre sono motivi. Sopra, a destra, la scelta di cosa mostra (.as-segmentato, 36): sta fuori dal disegno (a3). Sul telefono a sinistra, e sotto la volta la legenda (38-legenda.css) al posto dei nomi. Si legge col puntatore: il lettore (filo, punti, riquadro) lo mette l'app. ==========================================================================
-- `.as-volta[data-evidenzia="uno"] .as-volta__posto .as-volta__curva--uno:not(.as-volta__curva--alone), .as-volta[data-evidenzia="due"] .as-volta__posto .as-volta__curva--due:not(.as-volta__curva--alone), .as-volta[data-evidenzia="tre"] .as-volta__posto .as-volta__curva--tre:not(.as-volta__curva--alone), .as-volta[data-evidenzia="quattro"] .as-volta__posto .as-volta__curva--quattro:not(.as-volta__curva--alone), .as-volta[data-evidenzia="cinque"] .as-volta__posto .as-volta__curva--cinque:not(.as-volta__curva--alone), .as-volta[data-evidenzia="saturno"] .as-volta__posto .as-volta__curva--saturno:not(.as-volta__curva--alone), .as-volta[data-evidenzia="giove"] .as-volta__posto .as-volta__curva--giove:not(.as-volta__curva--alone), .as-volta[data-evidenzia="marte"] .as-volta__posto .as-volta__curva--marte:not(.as-volta__curva--alone), .as-volta[data-evidenzia="venere"] .as-volta__posto .as-volta__curva--venere:not(.as-volta__curva--alone) @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-volta[data-evidenzia] .as-volta__posto .as-volta__curva:not(.as-volta__curva--luna) @container colonna (max-width: 899px)` regola: un tocco nella legenda evidenzia una curva e spegne le altre
-- `.as-volta[data-mostra="progetti"] .as-legenda__gruppo--sistema, .as-volta[data-mostra="sistema"] .as-legenda__gruppo--progetti @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-volta[data-mostra="progetti"] .as-volta__gruppo--sistema, .as-volta[data-mostra="sistema"] .as-volta__gruppo--progetti` regola: (di Design, senza commento)
-- `.as-volta[data-mostra="sistema"] .as-tratto__linea--luna` regola: (di Design, senza commento)
-- `.as-volta[data-mostra="sistema"] .as-volta__curva--luna` regola: (di Design, senza commento)
-- `.as-volta__alone-0` regola: (di Design, senza commento)
-- `.as-volta__alone-1` regola: (di Design, senza commento)
-- `.as-volta__coltre` regola: la notte coperta: una coltre sulla volta, le curve spente sotto (motivo). Le nubi sfumano con un gradiente: la sfocatura non si lascia catturare
-- `.as-volta__coltre-0` regola: (di Design, senza commento)
-- `.as-volta__coltre-1` regola: (di Design, senza commento)
-- `.as-volta__curva` regola: le curve: una per oggetto (uno…cinque) o per astro; la Luna a puntini, piena col sistema solare
-- `.as-volta__curva--alone` regola: (di Design, senza commento)
-- `.as-volta__curva--cinque` regola: (di Design, senza commento)
-- `.as-volta__curva--due` regola: (di Design, senza commento)
-- `.as-volta__curva--giove` regola: (di Design, senza commento)
-- `.as-volta__curva--luna` regola: (di Design, senza commento)
-- `.as-volta__curva--marte` regola: (di Design, senza commento)
-- `.as-volta__curva--quattro` regola: (di Design, senza commento)
-- `.as-volta__curva--saturno` regola: (di Design, senza commento)
-- `.as-volta__curva--tre` regola: (di Design, senza commento)
-- `.as-volta__curva--uno` regola: (di Design, senza commento)
-- `.as-volta__curva--venere` regola: (di Design, senza commento)
-- `.as-volta__finestra` regola: (di Design, senza commento)
-- `.as-volta__gradi` regola: (di Design, senza commento)
-- `.as-volta__griglia` regola: (di Design, senza commento)
-- `.as-volta__istante` regola: (di Design, senza commento)
-- `.as-volta__lettore` regola: (di Design, senza commento)
-- `.as-volta__lettore @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-volta__lettore-buio` regola: (di Design, senza commento)
-- `.as-volta__lettore-buio b` regola: (di Design, senza commento)
-- `.as-volta__lettore-filo` regola: il lettore sotto il puntatore: l'ora, quanto buio senza Luna resta, ogni curva in vista dalla piu' alta
-- `.as-volta__lettore-ora` regola: (di Design, senza commento)
-- `.as-volta__lettore-punto` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga b` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga i` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga span` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--cinque` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--due` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--giove` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--luna` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--marte` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--quattro` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--saturno` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--sotto` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--sotto b` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--sotto span` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--tre` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--uno` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--uno span, .as-volta__lettore-riga--due span, .as-volta__lettore-riga--tre span, .as-volta__lettore-riga--quattro span, .as-volta__lettore-riga--cinque span` regola: (di Design, senza commento)
-- `.as-volta__lettore-riga--venere` regola: (di Design, senza commento)
-- `.as-volta__nube` regola: (di Design, senza commento)
-- `.as-volta__ora` regola: (di Design, senza commento)
-- `.as-volta__orizzonte` regola: (di Design, senza commento)
-- `.as-volta__posto` regola: (di Design, senza commento)
-- `.as-volta__scelta` regola: (di Design, senza commento)
-- `.as-volta__scelta @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-volta__scritta` regola: i nomi: gli oggetti in cifre, come nella tabella; pianeti e Luna nel carattere del testo. L'alone scuro e' sottile: largo ingrossava le lettere
-- `.as-volta__scritta--istante` regola: (di Design, senza commento)
-- `.as-volta__scritta--luna` regola: (di Design, senza commento)
-- `.as-volta__scritta--luna, .as-volta__scritta--saturno, .as-volta__scritta--giove, .as-volta__scritta--marte, .as-volta__scritta--venere` regola: (di Design, senza commento)
-- `.as-volta__scritta--oggetto` regola: (di Design, senza commento)
-- `.as-volta__stella` regola: (di Design, senza commento)
-- `.as-volta__stella--lume` regola: (di Design, senza commento)
-- `.as-volta__tappa--astro` regola: (di Design, senza commento)
-- `.as-volta__tappa--civile` regola: (di Design, senza commento)
-- `.as-volta__tappa--giorno` regola: le tappe del crepuscolo, dal giorno alla notte (stop del gradiente)
-- `.as-volta__tappa--nautico` regola: (di Design, senza commento)
-- `.as-volta__tappa--notte` regola: (di Design, senza commento)
-- `.as-volta__tela` regola: (di Design, senza commento)
-- `.as-volta__tela @container colonna (max-width: 899px)` regola: (di Design, senza commento)
-- `.as-volta__tela--coperta .as-volta__curva` regola: (di Design, senza commento)
-- `.as-volta__tela--coperta .as-volta__curva--alone` regola: (di Design, senza commento)
-- `.as-volta__tela--coperta .as-volta__scritta--oggetto` regola: (di Design, senza commento)
-- `.as-volta__terra` regola: (di Design, senza commento)
-- `.as-vuoto` regola: ========================================================================== STATO VUOTO — una frase e un'azione v18: senza disegno. Il vuoto dice cosa e' successo e cosa succede adesso, e offre una strada. ==========================================================================
-- `.as-vuoto--sezione` regola: sezione (v21): il vuoto di una parte della pagina, non della pagina. Niente centratura: la parte ha gia' il suo soprattitolo, e il vuoto sta allineato come i dati che sostituisce. Niente carta: la carta e' dell'avviso; qui non c'e' ancora niente, e basta il filo. Frase a sinistra, azione a destra; quando non c'e' posto l'azione va sotto.
-- `.as-vuoto--sezione .as-vuoto__azioni` regola: (di Design, senza commento)
-- `.as-vuoto--sezione .as-vuoto__testo` regola: 30ch: sotto questa misura la frase andrebbe a capo a ogni parola, e l'azione scende sotto
-- `.as-vuoto__azioni` regola: (di Design, senza commento)
-- `.as-vuoto__testo` regola: (di Design, senza commento)
-- `:root` regola: ========================================================================== TOKEN — la base di tutti i temi, su :root Due livelli qui: i primitivi (le tinte) e i token di ruolo, che hanno nomi per RUOLO e restano veri se la veste cambia. Il terzo livello, i token di componente, sta in 12-token-componenti.css. I colori qui sono quelli di NEBULOSA, il tema di partenza (v21: Indaco e Grafite sono usciti, Nebulosa e' entrata qui). Lo spazio profondo: un nero con dentro il blu, l'accento viola, i nomi di catalogo nel ciano delle stelle giovani. L'altro tema, Atlante (15), ridichiara sopra. Densita': [data-densita="compatta"|"comoda"]. Le misure scritte come calc(N * var(--u, 1px)) valgono N px dappertutto, tranne nelle parti del telaio (51-telaio.css), che definiscono --u come un pixel che cresce da 1 a 1,2 fra 1440 e 2560 px di telaio: cosi' il guscio si proporziona allo schermo e le pagine no. Regola: nessun valore scritto a mano nei mattoni. Se un mattone ha bisogno di un numero che qui non c'e', quel numero e' un token che manca. ==========================================================================
-- `:root` regola: ========================================================================== TOKEN DI COMPONENTE Il terzo livello: le misure che appartengono a un mattone solo. Leggono i token di ruolo quando possono, e scrivono un numero solo quando la misura e' del disegno del mattone e di nessun altro. Un mattone che ha bisogno di un numero nuovo lo dichiara qui, col suo prefisso. Restano scritti nel mattone, e sono annotati li', solo i motivi (le righe oblique, i tratteggi, i puntini del cielo) e i colori fissi della volta, che sono un dato come le foto. ==========================================================================
-- `:root @media (prefers-reduced-motion: reduce)` regola: (di Design, senza commento)
-- `:root[data-densita="comoda"]` regola: (di Design, senza commento)
-- `:root[data-densita="compatta"]` regola: densita': cambia la misura, non la struttura
-- `:root[data-tema="atlante"]` regola: ========================================================================== TEMA ATLANTE — il tema chiaro, per pianificare di giorno Carta avorio e inchiostro blu, come un atlante stellare stampato; l'accento e' il viola di Nebulosa, scurito. Prende il posto del tema chiaro del v14: stessi nomi, stessi mattoni, e a differenza dei temi scuri ridichiara anche linee, veli, esiti e dati, perche' sulla carta chiara servono le loro varianti scure. ==========================================================================
-- `:root[data-tema="atlante"] .as-bottone:not(.as-bottone--primario):not(.as-bottone--nudo)` regola: (di Design, senza commento)
-- `:root[data-tema="atlante"] .as-carta` regola: (di Design, senza commento)
-- `:root[data-tema="atlante"] .as-pesano li .as-semaforo` regola: (di Design, senza commento)
-- `:root[data-tema="atlante"] .as-scelta-fissa__voce` regola: (di Design, senza commento)
-- `:root[data-tema="atlante"] .as-tel-carta` regola: (di Design, senza commento)
-- `:root[data-tema="atlante"] .as-tel-pesa > .as-semaforo` regola: (di Design, senza commento)
-- `:where(button.as-parametro)` regola: la carta che apre: sulla Dashboard e' un bottone e apre il suo grafico sotto la fila
-- `:where(button.as-serata)` regola: (di Design, senza commento)
-- `[aria-expanded="true"] .as-tel-pesa-segno::after` regola: (di Design, senza commento)
-- `[data-dx-acceso] .as-cielo__alte, [data-dx-acceso] .as-cielo__medie, [data-dx-acceso] .as-cielo__basse` regola: (di Design, senza commento)
-- `[data-dx-acceso] .as-cielo__alte-filo, [data-dx-acceso] .as-cielo__medie-filo, [data-dx-acceso] .as-cielo__basse-filo, [data-dx-acceso] .as-cielo__umidita` regola: (di Design, senza commento)
-- `[data-info].as-heat__cella:hover` regola: (di Design, senza commento)
-- `a.as-serata.as-serata, a.as-serata.as-serata:hover` regola: (classe doppia: vince su .as-dashboard a e .as-meteo a, che vengono dopo nella cascata)
-- `a.as-serata.as-serata:hover` regola: (di Design, senza commento)
-- `a.as-serata:focus-visible` regola: (di Design, senza commento)
-- `a.as-tel-apri::after` regola: (di Design, senza commento)
-- `body.as-app, .as-app` regola: (di Design, senza commento)
-- `button.as-parametro .as-parametro__sotto` regola: (di Design, senza commento)
-- `button.as-parametro:focus-visible` regola: (di Design, senza commento)
-- `button.as-parametro:hover` regola: (di Design, senza commento)
-- `button.as-parametro[aria-expanded="true"]` regola: (di Design, senza commento)
-- `button.as-serata:focus-visible` regola: (di Design, senza commento)
-- `button.as-serata:hover` regola: (di Design, senza commento)
-- `button.as-serata[aria-expanded="true"]` regola: (di Design, senza commento)
-- `button.as-tel-pesa` regola: (di Design, senza commento)
-- `button.as-tel-pesa:focus-visible` regola: (di Design, senza commento)
-- `button.as-tel-pesa:hover > .as-semaforo` regola: (di Design, senza commento)
-- `p.as-carta-oggetto__filtri` regola: (di Design, senza commento)
 
 ## frontend/src/stili/consegna/astrolog.css
 
@@ -16149,6 +14502,62 @@ Voci: 14284 (funzioni 3187, componenti 508, costanti 2065, classi 791, metodi 17
 - `button.al-bottone` regola: Bottone vero (v32, seconda passata): <button class="al-bottone"> come il vecchio <a href="#">; il bottone del sistema non porta i suoi caratteri e margini
 - `button.al-scelta__voce` regola: (di Design, senza commento)
 - `select.al-tendina` regola: v54.1: le tendine sono pillole anche sul desktop (le stesse del telefono), 44 px
+
+## frontend/src/stili/vecchio/telefono.css
+
+- `.al-c-menu__colonna-1[data-posto="bolla"]` regola: The phone's Altro menu (Menu v76 `P`): stuck over the bubble, its shadow upwards.
+- `.al-c-menu__colonna-1[data-posto="cielo"]` regola: The phone's Altro menu over the Planner's sky: a deep shadow, it floats on the picture.
+- `.al-riquadro__riga` regola: Tema's and Pagina's root has no box of its own: the argine's revert would make it a block.
+- `.app-corpo` regola: Frame body of the phone: the old copy's `telaio` container, so its pages narrow.
+- `.foglio-vecchio` regola: The phone's type as the v37.3 body gave it (14 px), which the v76 frame was drawn on.
+- `.foglio-vecchio.al-riquadro__riga` regola: Tema's sheet root has no box of its own: inside a card it would break the card's gap.
+- `:where(.app-telaio)` regola: The phone's head keeps the browser's line height.
+- `:where([data-pagina="planner"]) :where(button, input)` regola: The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and colour, the example text at half.
+- `:where([data-pagina="planner"]) input::placeholder` regola: The Planner's example text: the field's colour at half.
+- `[data-formato="telefono"] .al-arch__centro-1` regola: Archive cards on the phone (44.3.2.5): the sheet is desktop only, five columns; the board's phone has two (`L.grid`) until step 48 redraws it.
+- `[data-formato="telefono"] .al-arch__elenco-ore` regola: The archive list on the phone puts the hours to the right (board `oreAl`).
+- `[data-formato="telefono"] .al-arch__elenco-righe` regola: The archive list on the phone: name and hours only (board `L.lc`).
+- `[data-formato="telefono"] .al-arch__solo-desk` regola: The archive list on the phone hides kind, filters and productions (board `lD`).
+- `[data-formato="telefono"] .al-c-misure-frame__centro-1--tessere, [data-formato="telefono"] .al-c-misure-frame__centro-1--filtri, [data-formato="telefono"] .al-c-misure-frame__colonna-1 .al-tessere` regola: Misure dei frame v139 has no phone rule: tiles and sensors two by two, as v76, till step 48.
+- `[data-formato="telefono"] .al-c-misure-frame__centro-2` regola: A confronto on the phone: quartiles and value on one line under the name (v76).
+- `[data-formato="telefono"] .al-c-misure-frame__centro-4` regola: Misure dei frame on the phone: the big sensor over the small ones, one column (v76).
+- `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
+- `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
+- `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone keeps tonight's panel under its head, not dropped from a button.
+- `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
+- `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
+- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.
+- `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) > *` regola: Each of the four segments centres its label in its cell.
+- `[data-formato="telefono"] .al-plan__strato-44` regola: The phone's Setup virtuale (v84 438) takes the whole width between the margins.
+- `[data-formato="telefono"] .al-plan__strato-45` regola: The phone's Mosaico (v84 449) sits above the ruler and the bottom sheet, full width.
+- `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
+- `[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce` regola: Planner list tabs on the phone: at 390 the three segments overflow 326 px and «Le mie riprese» is cut; a narrower inner margin keeps all three in view.
+- `[data-formato="telefono"] .al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44.
+- `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
+- `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
+- `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.
+- `[data-formato="telefono"] .app-corpo` regola: The old copy's 44 px phone targets hung from its frame, which is gone.
+- `[data-formato="telefono"] .app-in-corso-tel` regola: The phone's running project bar (v84 394) under the sheet's head.
+- `[data-formato="telefono"] .app-in-corso-tel .al-plan__testo-69` regola: Its filled part, as wide as the share done (--plan-width).
+- `[data-formato="telefono"] .app-mini-tel` regola: The folded ruler's two pills (v84 369-372) over the field.
+- `[data-formato="telefono"] .app-mini-tel[data-visibile="false"]` regola: The folded ruler hides while the full one shows.
+- `[data-formato="telefono"] .app-righello-tel` regola: The phone's ruler (Planner v84 373): above the access bar, 126 px from the bottom.
+- `[data-formato="telefono"] .app-righello-tel .al-plan__testo-27` regola: The ruler's «Rotazione» word, 10 px on the phone.
+- `[data-formato="telefono"] .app-righello-tel .al-righello` regola: The ruler's ticks as the sheet's al-righello draws them, slid by the angle: the old copy resets them under the phone's glass, and its blocco-28 is another box.
+- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-17` regola: The ruler's angle column and its small label (v84 373).
+- `[data-formato="telefono"] .app-righello-tel > .al-plan__colonna-18` regola: The ruler's mosaic tile keeps its 64 px.
+- `[data-formato="telefono"] .app-righello-tel[data-visibile="false"]` regola: The ruler withdraws while the sheet is open (v84 373).
+- `[data-formato="telefono"] .app-toast-tel` regola: The phone's save toast (v84 457): above the folded ruler, or low with the sheet open.
+- `[data-formato="telefono"] .app-toast-tel[data-alto="true"]` regola: With the sheet folded the toast sits above the ruler's pills.
+- `[data-formato="telefono"] :is(.al-plan__strato-43, .al-plan__strato-44)` regola: Inquadratura popovers on the phone (Planner v84 433, 438): Setup and Setup virtuale under the two top bars, not under the desktop's one.
+- `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
+- `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
+- `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window.
+- `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid: one column, as the board shows it.
+- `[data-segno-scheda="avviso"]` regola: The phone tab's amber «!» when the scan stopped on an error, ringed by the card.
+- `[data-segno-scheda="giro"]` regola: The phone tab's ring while the scan works: accent border, one side open, turning.
+- `[data-segno-scheda]` regola: The scan's mark on the phone's Altro tab: the turning ring, or the amber «!».
+- `a` regola: Old-copy links take the text's colour (the argine reverts them to the browser's); the scope ends at .foglio-nuovo, so a delivery link keeps its own underline and colour.
 
 ## frontend/src/vociDellaScheda.ts
 

@@ -406,7 +406,7 @@ describe("l'anello e le barre", () => {
     expect(testoDi(barra.querySelector("b"))).toBe("Hα 7nm")
     const pieno = barra.querySelector(".al-barra__pieno") as HTMLElement
     expect(pieno.style.getPropertyValue("--barra-parte")).toBe("70%")
-    expect(pieno.style.getPropertyValue("--barra-colore")).toBe("var(--filtro-ha)")
+    expect(pieno.style.getPropertyValue("--barra-colore")).toBe("var(--filtro-0)")
     expect(testoDi(barra.querySelector(".al-c-avanzamento__ore"))).toBe("3 h 30 di 5 h")
     expect(barra.dataset.frame).toBe("true")
     expect(testoDi(barra.querySelector(".al-c-avanzamento__frame"))).toBe("42 di 60 frame")
@@ -466,8 +466,8 @@ describe("l'anello e le barre", () => {
     expect(barre.map((b) => testoDi(b.querySelector("b")))).toEqual(["nessun filtro", "L"])
     const strati = barre.map((b) => b.querySelector(".al-barra__pieno") as HTMLElement)
     expect(strati.map((s) => s.style.getPropertyValue("--barra-parte"))).toEqual(["0%", "100%"])
-    expect(strati[0]?.style.getPropertyValue("--barra-colore")).toBe("none")
-    expect(strati[1]?.style.getPropertyValue("--barra-colore")).not.toBe("none")
+    expect(strati[0]?.style.getPropertyValue("--barra-colore")).toBe("transparent")
+    expect(strati[1]?.style.getPropertyValue("--barra-colore")).not.toBe("transparent")
     expect(barre.map((b) => testoDi(b.querySelector(".al-c-avanzamento__ore")))).toEqual([
       "1 h",
       "2 h 30 di 2 h",

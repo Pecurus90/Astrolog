@@ -104,13 +104,13 @@ describe("una riga della Dashboard", () => {
     expect(anello.textContent).toBe("65%")
     // no kind, no window: only the hours
     expect(testa(r)).toEqual(["IC 1396", "5 h 10 di 8 h"])
-    expect(pezzi(r)).toEqual([["43.75%", "var(--filtro-ha)"]])
+    expect(pezzi(r)).toEqual([["43.75%", "var(--filtro-0)"]])
     expect(legenda(r)).toEqual(["Hα 3 h 30"])
     expect(
       (r.querySelector(".al-legenda__pallino") as HTMLElement).style.getPropertyValue(
         "--legenda-colore",
       ),
-    ).toBe("var(--filtro-ha)")
+    ).toBe("var(--filtro-0)")
     expect(celle(r)).toEqual([
       ["4 h 06", "di posa stanotte"],
       ["22:10", "transito"],
@@ -144,8 +144,8 @@ describe("una riga della Dashboard", () => {
       ]),
     })
     const [a, b] = righe(await carta()) as HTMLElement[]
-    expect(pezzi(a as HTMLElement)[0]).toEqual(["75.00%", "var(--filtro-ha)"])
-    expect(pezzi(b as HTMLElement)[0]).toEqual(["100.00%", "var(--filtro-ha)"])
+    expect(pezzi(a as HTMLElement)[0]).toEqual(["75.00%", "var(--filtro-0)"])
+    expect(pezzi(b as HTMLElement)[0]).toEqual(["100.00%", "var(--filtro-0)"])
   })
 
   it("un filtro coi frame tutti senza tempo dice «senza durata», non «0 h» (#141)", async () => {

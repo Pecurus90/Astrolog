@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
+import { FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasceTelefono"
 import { lineaSpezzata } from "./componenti/disegno"
 import { CH, PADL } from "./DashboardNotteTelefono"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"

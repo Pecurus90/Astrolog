@@ -3,7 +3,8 @@ import { type CSSProperties, type MouseEvent, useEffect, useRef } from "react"
 import { t } from "../i18n"
 import { type Esito, Pillola } from "./Pillola"
 import { Ripresa, type TipoRipresa } from "./Ripresa"
-import { type Formato, Tema, useTema } from "./Tema"
+import { StrisciaTelefono, type TesseraStriscia } from "./StrisciaTelefono"
+import { type Formato, Tema } from "./Tema"
 
 /** An hour's outcome as the sheet names its bar (board v139 `Striscia` `ORA`), classes whole. */
 const ORA = [
@@ -13,7 +14,7 @@ const ORA = [
 ] as const
 
 /** One hour of the night's spark line: height in %, and the outcome; null outside the dark. */
-export interface CellaStriscia {
+interface CellaStriscia {
   h: number
   esito: 0 | 1 | 2 | null
 }
@@ -61,7 +62,6 @@ export function Striscia({
   rientro?: number
   formato?: Formato
 }) {
-  const { modo, accento } = useTema()
   const fila = useRef<HTMLDivElement>(null)
   const ultima = useRef(-1)
   const scelta = notti.findIndex((n) => n.sel)
@@ -80,7 +80,7 @@ export function Striscia({
   const scorre = !telefono && notti.length > 8
   const nome = etichetta || t("ui.strip.label")
   const piene = notti.filter((n) => !n.tend).length
-  const tessere = notti.map((n) => {
+  const tessere: TesseraStriscia[] = notti.map((n) => {
     const vuota = n.tend && !n.sel
     return {
       n,
@@ -97,49 +97,9 @@ export function Striscia({
     }
   })
 
-  const corpo = telefono ? (
-    <div
-      ref={fila}
-      className="al-c-striscia__riga-3"
-      role="tablist"
-      aria-label={nome}
-      style={{ padding: `0 ${rientro}px 2px`, scrollPadding: `0 ${rientro}px` }}
-    >
-      {tessere.map(({ n, clic, stile }, i) => (
-        <a
-          key={i}
-          className="al-c-striscia__colonna-3"
-          href="#"
-          role="tab"
-          aria-selected={n.sel ? "true" : "false"}
-          onClick={clic}
-          style={stile}
-        >
-          <span className="al-c-striscia__riga-4">
-            <b className="al-c-striscia__testo-5">{n.day}</b>
-            <span className="al-c-striscia__testo-6" style={{ color: "var(--tenue)" }}>
-              {n.tagS}
-            </span>
-          </span>
-          <Pillola
-            esito={n.esito}
-            {...(n.pillT === undefined ? {} : { testo: n.pillT })}
-            dimensione="micro"
-            allinea="flex-start"
-          />
-          {n.rip && (
-            <span className="al-c-striscia__blocco-4">
-              <Ripresa tipo={n.rip.tipo} testo={n.rip.testo} />
-            </span>
-          )}
-          <span className="al-c-striscia__testo-7">{n.hours}</span>
-          <span className="al-c-striscia__testo-8" style={{ color: "var(--tenue)" }}>
-            {n.range}
-          </span>
-        </a>
-      ))}
-    </div>
-  ) : (
+  if (telefono)
+    return <StrisciaTelefono tessere={tessere} fila={fila} nome={nome} rientro={rientro} />
+  return (
     <Tema foglio="nuovo">
       <div
         ref={fila}
@@ -219,12 +179,5 @@ export function Striscia({
         ))}
       </div>
     </Tema>
-  )
-
-  if (!telefono) return corpo
-  return (
-    <div className="al-c-striscia__blocco-1" data-modo={modo} data-accento={accento}>
-      {corpo}
-    </div>
   )
 }

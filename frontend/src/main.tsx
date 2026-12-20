@@ -4,27 +4,14 @@ import { createRoot } from "react-dom/client"
 
 import { App } from "./App"
 import { nuoviDati } from "./dati"
-// Il carattere del foglio, dentro l'app e mai scaricato (ADR 0018): i pesi che il foglio chiede,
-// 300-700 per il testo, 400-700 per le cifre. Prima del foglio, che lo nomina.
-import "@fontsource/atkinson-hyperlegible-next/300.css"
-import "@fontsource/atkinson-hyperlegible-next/400.css"
-import "@fontsource/atkinson-hyperlegible-next/500.css"
-import "@fontsource/atkinson-hyperlegible-next/600.css"
-import "@fontsource/atkinson-hyperlegible-next/700.css"
-import "@fontsource/atkinson-hyperlegible-mono/400.css"
-import "@fontsource/atkinson-hyperlegible-mono/500.css"
-import "@fontsource/atkinson-hyperlegible-mono/600.css"
-import "@fontsource/atkinson-hyperlegible-mono/700.css"
-// delivery's sheet, all in layers; the v58 copy after, unlayered and scoped to unmoved pages
+// delivery's sheet, all in layers
 import "./stili/consegna/astrolog.css"
 import "./stili/consegna/caratteri.css"
 // delivery's icons sprite (`<use href="#ico-...">`), mounted once in the body
 import "./stili/consegna/icone.js"
+// the phone until step 48: the v58 copy, unlayered and scoped to the phone's frame, and its rules
 import "./stili/vecchio/consegna.css"
-// Il foglio della consegna: dentro, prima i token e poi i mattoni che li leggono.
-import "./stili/astrolog.css"
-// e in coda il poco che e' nostro: la catena delle altezze fino al nodo radice.
-import "./stili/app.css"
+import "./stili/vecchio/telefono.css"
 
 // La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza,
 // ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della

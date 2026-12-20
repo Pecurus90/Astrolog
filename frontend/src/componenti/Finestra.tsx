@@ -8,16 +8,24 @@ import {
 } from "react"
 
 import { t } from "../i18n"
+import { Icona } from "./Icona"
 import { type Formato, useTema } from "./Tema"
 
 // A dialog panel's width: narrow, medium, wide, or the whole screen.
 export type Larghezza = "stretta" | "media" | "larga" | "schermo"
 
-// The sheet dresses only narrow and full screen; medium and wide keep the panel's own measure.
+// [T] Finestra v139 `vcls`: the veil of each width
+const VELI: Record<Larghezza, string> = {
+  stretta: "al-finestra",
+  media: "al-finestra",
+  larga: "al-finestra al-finestra--larga",
+  schermo: "al-finestra al-finestra--schermo",
+}
+// [T] Finestra v139 `pcls`: a raised panel, the full screen bare
 const PANNELLI: Record<Larghezza, string> = {
-  stretta: "al-finestra__pannello al-finestra__pannello--stretta",
-  media: "al-finestra__pannello",
-  larga: "al-finestra__pannello",
+  stretta: "al-pannello al-pannello--sopra al-finestra__pannello al-finestra__pannello--stretta",
+  media: "al-pannello al-pannello--sopra al-finestra__pannello",
+  larga: "al-pannello al-pannello--sopra al-finestra__pannello al-finestra__pannello--larga",
   schermo: "al-finestra__pannello al-finestra__pannello--schermo",
 }
 
@@ -73,7 +81,7 @@ export function useApertura(onChiudi: () => void): RefObject<HTMLDivElement | nu
 }
 
 /**
- * A window above the page (v58 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc,
+ * A window above the page (v139 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc,
  * the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes
  * back where it was on closing. On the phone it is a sheet from the bottom, by the sheet alone.
  */
@@ -82,7 +90,6 @@ export function Finestra({
   segno,
   sottotitolo,
   larghezza = "media",
-  fondo = "telaio",
   posizione = "fissa",
   testa = true,
   formato = "desktop",
@@ -91,10 +98,9 @@ export function Finestra({
 }: {
   /** The window's name; without a head it is still the dialog's name for who listens. */
   titolo: string
-  segno?: "!" | "?"
+  segno?: "!"
   sottotitolo?: string
   larghezza?: Larghezza
-  fondo?: "telaio" | "carta"
   posizione?: "fissa" | "dentro"
   /** False: no title nor x, the page brings its own head. */
   testa?: boolean
@@ -112,16 +118,17 @@ export function Finestra({
   const fuori = (e: MouseEvent) => {
     if (e.target === e.currentTarget) onChiudi()
   }
-  const velo = `al-finestra${posizione === "dentro" ? " al-finestra--dentro" : ""}${larghezza === "schermo" ? " al-finestra--schermo" : ""}`
-
   return (
     <div
-      className="al-c-finestra__blocco-1"
+      className="al-riquadro__riga"
       data-modo={modo}
       data-accento={accento}
       data-formato={formato}
     >
-      <div className={`${velo}`} onClick={fuori}>
+      <div
+        className={`${VELI[larghezza]}${posizione === "dentro" ? " al-finestra--dentro" : ""}`}
+        onClick={fuori}
+      >
         <div
           ref={pannello}
           role="dialog"
@@ -129,28 +136,32 @@ export function Finestra({
           aria-label={titolo}
           tabIndex={-1}
           onKeyDown={trattieni}
-          className={`${PANNELLI[larghezza]}${fondo === "carta" ? " al-finestra__pannello--carta" : ""}`}
+          className={`${PANNELLI[larghezza]}`}
         >
           {testa && (
             <>
               <span aria-hidden="true" className="al-finestra__maniglia" />
               <div className="al-finestra__testa">
                 {segno && (
-                  <span aria-hidden="true" className="al-finestra__segno">
+                  <span aria-hidden="true" className="al-segno al-segno--avviso">
                     {segno}
                   </span>
                 )}
-                <span className="al-finestra__titoli">
-                  <span className="al-finestra__titolo">{titolo}</span>
-                  {sottotitolo && <span className="al-finestra__sottotitolo">{sottotitolo}</span>}
+                <span className="al-colonna al-spazio-1 al-riducibile al-flessibile">
+                  <span className="al-testo al-testo--titolo al-testo--forte">{titolo}</span>
+                  {sottotitolo && (
+                    <span className="al-testo al-testo--piccolo al-testo--tenue">
+                      {sottotitolo}
+                    </span>
+                  )}
                 </span>
                 <a
                   href="#"
                   onClick={chiudi}
                   aria-label={t("action.close")}
-                  className="al-finestra__chiudi"
+                  className="al-bottone al-bottone--tenue al-bottone--icona al-fisso"
                 >
-                  {t("ui.close.sign")}
+                  <Icona nome="croce" />
                 </a>
               </div>
             </>

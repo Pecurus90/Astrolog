@@ -9,6 +9,40 @@ dopo. Quando la tavola si allinea o l'app la raggiunge, la voce esce.
 Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nelle voci di
 `per-design.md`; da qui in poi stanno qui.
 
+## Un foglio solo sul desktop (passo 44.3.2.5, ultimo commit, Marco 20/12)
+
+Tavola: `handoff/desktop/pagine/componenti/` a 18cc36c8. Tolti `stili/astrolog.css` (v37.3) e
+`stili/app.css`; il desktop veste solo la consegna.
+- **Il telefono, fino al passo 48.** Tavola v139: solo desktop. App: il telefono v76 tiene la
+  copia vecchia (`stili/vecchio/consegna.css`) e le sue regole in `stili/vecchio/telefono.css`,
+  fuori dal conto di purezza perche' file del telefono (`TELEFONO` in
+  `tools/purezza_frontend.py`). Perche': Marco 20/12, scelta B; vanno via al passo 48.
+- **Il corpo della pagina come la tavola.** Prima: le pagine portate stavano ancora nel corpo
+  del vecchio telaio (15 px, interlinea del browser, schede impilate da `app.css`). Ora: dentro
+  la colonna del telaio come nella tavola (`al-testo--testo`, 14 px e 1,45; schede impilate da
+  `al-spazio-5`); il testo su piu' righe e' un po' piu' alto. Cattura prima/dopo: stesse
+  posizioni, interlinea della tavola. La finestra del riepilogo sul telefono fa lo stesso.
+- **I colori dei filtri.** Tavola: `tema.js` `FD` e `FC` (`--filtro-0` .. `--filtro-9`, strisce
+  oblique da 3 px, l'ignoto trasparente col bordo tratteggiato, senza filtro `--tenue`). App: la
+  stessa tabella in `FiltriUsati.tsx`; prima i colori nominati del v37.3. Nell'anello l'ignoto e'
+  `--tenue`, come la tavola.
+- **Finestra.** Come la tavola v139 (`al-finestra`, `al-pannello--sopra`, la croce del foglio);
+  esce il fondo carta (`fondo="carta"`), che la tavola non ha.
+- **Pagina che non c'e' e Presto.** Tavola: niente. App: un `Avviso` di tipo pagina col segno
+  «?» e, nella prima, il ritorno alla Dashboard.
+- **Contrasto.** Il foglio dichiara accanto ai token le sue coppie: `tools/controlli_contrasto.py`
+  le misura in ogni modo e accento, anche un commento con due fondi e un fondo `col testo`
+  (composto su carta, come la riga accesa), e dice un rapporto scritto in una forma che non legge.
+  **Difetto della tavola corretto, a parole:** in chiaro/originale `--accento-14` diceva 14,2:1
+  col testo e `--accento-tessera` 15,7:1; misurati col `--testo` dell'accento sono 13,3:1 e
+  14,7:1 (ben sopra 4,5:1, a schermo non cambia niente). **Difetto della tavola corretto:** `--accento-50` (barra
+  selezionata, e il bordo del mosaico in Progetti) stava sotto 3:1 su carta nel modo chiaro e in
+  scuro/ambra (2,41-2,97:1; WCAG 2.2, 1.4.11 chiede 3:1 a un oggetto grafico). Nel foglio
+  nuovo la trasparenza sale quanto basta: scuro/ambra .55 (3,3:1), chiaro ambra .55 (3,1:1),
+  chiaro originale .65 (3,3:1), turchese .6 (3,3:1), corallo .65 (3,4:1), ghiaccio .6 (3,4:1);
+  gli altri accenti scuri gia' a 3:1 restano .5. Commenti del foglio e impronta aggiornati;
+  la stessa correzione nella copia della tavola (`handoff/desktop/pagine/astrolog.css`).
+
 ## Telaio -- il desktop sul foglio v139 (passo 44.3.2.5 C2, tavola a 18cc36c8, 19/12)
 
 Tavola: `handoff/desktop/pagine/componenti/telaio.js`, `menu.js`, `da-confermare.js`. Il telefono
@@ -46,8 +80,9 @@ resta v76 col foglio vecchio fino al passo 48 (solo cio' che si rompe).
   (prima non c'era).
 - **Il conto di Da confermare a zero.** Tavola: sempre la pillola (`nDom`, 4 di prova). App:
   niente pillola a zero. Perche': una pillola «0» color «incerta» segnala cio' che non c'e'.
-- **Il link "Vai al contenuto".** Tavola: non c'e'. App: resta, con la classe del foglio v37.3
-  (`as-telaio__salta`) fino all'ultimo commit del passo, che lo compone coi pezzi del foglio.
+- **Il link "Vai al contenuto".** Tavola: non c'e'. App: resta sul desktop (WCAG 2.4.1), primo
+  tasto del telaio verso `main#contenuto`; nascosto con `al-solo-voce`, col fuoco diventa
+  `al-bottone al-bottone--pieno` (il foglio non ha una classe che si mostra col fuoco).
 - **Le pagine non ancora portate** («Pagina non trovata» compresa). Restano sul foglio vecchio,
   carattere da 15 px e cifre proporzionali come prima; la testa nuova e' alta 48 px (prima 54).
 
@@ -351,7 +386,7 @@ campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Res
 - **Telefono.** La tavola v139 e' solo desktop: l'indice e' una `Carta` con `RigaElenco`, il
   ritorno un bottone a testo allineato a sinistra (`al-bottone--a-sinistra` del foglio: nella
   colonna il bottone si stende e centrava la freccia), il resto le stesse carte coi testi di v82 (le note e le intro qui
-  sopra restano sul telefono); si ridisegna col passo 48. In `app.css`, fino al 48: una riga dei
+  sopra restano sul telefono); si ridisegna col passo 48. In `vecchio/telefono.css`, fino al 48: una riga dei
   criteri di Selezione in una colonna, e il percorso di una cartella che va a capo dove capita.
 - **Scheletro a tutta riga.** La regola in `app.css` e' tolta: lo scheletro sta in
   `al-imp__tutta`, che il foglio stende su tutte le colonne.
@@ -481,7 +516,7 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
   finche' non tocca alla loro pagina.
 - **Telefono, una colonna.** Tavola: le carte impilate a tutta larghezza, ma il foglio v139 non ha
   regola del telefono per `al-c-riepilogo__centro-1` (12 colonne). App: una colonna sotto
-  `data-formato="telefono"` (`app.css`), come la tavola la mostra.
+  `data-formato="telefono"` (`vecchio/telefono.css`), come la tavola la mostra.
 - **Frame scelto all'apertura.** Tavola: il sesto misurato (368). App: il primo misurato.
   Perche': il sesto e' una scelta della dimostrazione.
 
@@ -561,11 +596,11 @@ La pagina, le carte, l'elenco e la pillola del progetto finito vengono dalla tav
 - **Testa sul telefono.** Tavola: il telefono non ha la testa (numero, ordine e vista stanno nel
   «⋯»). App: la stessa testa del desktop, che va a capo. Perche': il telefono si ridisegna col
   passo 48; fino ad allora non si perde l'ordine.
-- **Regole del telefono in app.css.** Tavola: il telefono dell'Archivio sta nella tabella `L`
+- **Regole del telefono in vecchio/telefono.css.** Tavola: il telefono dell'Archivio sta nella tabella `L`
   del suo codice (`L.grid` due colonne di carte, `L.lc` e `lD` l'elenco a nome e ore, `oreAl`
   le ore a destra); il foglio v139 e' solo desktop. App: quattro regole
-  `[data-formato="telefono"]` in `stili/app.css` con quei valori, piu' l'a-capo di ordine e
-  vista. Restano fino al passo 48; vanno spostate prima di togliere `app.css`.
+  `[data-formato="telefono"]` in `stili/vecchio/telefono.css` con quei valori, piu' l'a-capo di ordine e
+  vista. Restano fino al passo 48 (Marco 20/12: `app.css` tolto).
 - **Carte/Elenco sul telefono.** Tavola v58: bottoni alti 44 px. App: la scelta segmentata del
   foglio, 32 px, anche sul telefono, fino al passo 48.
 - **Difetto della tavola: telefono e stati non si aprono.** In `componenti/tema.js` v139
@@ -1527,7 +1562,7 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
   frame che manca si fa.
 - **Righe e altezza della carta (Issue #133, difetto della tavola).** Tavola: le righe dei filtri
   (`min-height` 46) si schiacciano sotto gain/offset/binning e coprono la riga dopo; con l'avviso
-  lungo dei due setup la carta scende a 53 px. App (`app.css`): le righe tengono il loro contenuto,
+  lungo dei due setup la carta scende a 53 px. App: le righe tengono il loro contenuto,
   la carta non scende sotto 190 px (la sua altezza nella tavola a 1440x900) e scorre la colonna.
 
 ## Planner -- Cielo profondo, l'Inquadratura sul telefono (passo 44.3 C6c3b, tavola v84, 8/12)
@@ -1699,7 +1734,7 @@ il foglio nuovo (l'avviso dei file trovati tutto attaccato in una riga).
   solo nel fallimento. Diversi: l'azione e' un bottone (tavola: un link «#»); non ci sono i tipi
   `vuoto`, `dentro` e `neutro`, che nessuna pagina portata chiede ancora; un percorso o un nome
   senza spazi va a capo nella sua colonna invece di spingere l'azione fuori dalla tessera (la
-  tavola ha solo testi corti: regola in `app.css`, a Design per il foglio). Il margine di lato
+  tavola ha solo testi corti: un percorso usa `al-imp-percorso` del foglio; un altro testo lungo senza spazi esce dalla sua colonna senza spingere l'azione (`al-riducibile`), da quando `app.css` e' tolto (Marco 20/12)). Il margine di lato
   sul telefono (`rientro`) esce: la tavola non lo ha e nessuno lo passava.
 - **Scheletro.** Come la tavola: ogni misura va al passo piu' vicino della scala del foglio
   (`data-h`, `data-w`, `data-gap`...), con la stessa regola della tavola (a pari distanza il
@@ -1840,7 +1875,7 @@ in due posti). Restano valide le voci di «Archivio -- La finestra dell'oggetto�
   fuori asse di ASTAP (anello esterno meno centro, `inspection.py`), non i quattro angoli.
 - **Il telefono prende le colonne della v76** (tessere e sensori a due, la carta del sensore in
   una colonna, il nome sopra la riga di A confronto): la v139 non ha regole del telefono per
-  questi pezzi; stanno in `app.css` fino al passo 48, come quelle dell'Archivio.
+  questi pezzi; stanno in `vecchio/telefono.css` fino al passo 48, come quelle dell'Archivio.
 
 ## Selezione dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
 
@@ -1860,7 +1895,7 @@ o Tieni, anche nel Frame per frame delle Misure) e PallinoDelFiltro. Restano val
 - **Nella tendina dei progetti anche il setup**, accanto al nome e piu' chiaro (`nome` di
   RigaElenco). Tavola: solo il nome (`vociDD`). Difetto della tavola: un progetto e' oggetto e
   setup, e due progetti dello stesso oggetto su due setup avevano due righe uguali.
-- **Telefono: l'anello sopra le barre** (regola in `app.css` fino al passo 48): accanto, le ore
+- **Telefono: l'anello sopra le barre** (regola in `vecchio/telefono.css` fino al passo 48): accanto, le ore
   della barra uscivano dallo schermo di 390.
 - **Il riquadro della foto e' 3:2** come la tavola, con la foto intera dentro (prima seguiva il
   lato della foto). Centro e angoli sono le celle del foglio di nove ritagli, ognuna nel suo 3:2.
@@ -1874,7 +1909,7 @@ o Tieni, anche nel Frame per frame delle Misure) e PallinoDelFiltro. Restano val
   croce e spunta, come la tavola; lo stato vero del frame resta nella riga sotto la foto.
 - **Grafico e soglie solo sul desktop**: il telefono mostra i frame da rivedere uno alla volta e
   le soglie applicate, come la v76, fino al passo 48; le righe del resoconto sul telefono vanno
-  su due righe come la v76 (`app.css`), perche' le tre colonne della v139 spezzano «3 di 3 frame
+  su due righe come la v76 (`vecchio/telefono.css`), perche' le tre colonne della v139 spezzano «3 di 3 frame
   tenuti» una parola per riga.
 - **Testi della tavola**: «★ notte con frame» nella legenda del calendario, «← → · S scarta · T
   tiene · Esc» nello schermo intero, il titolo senza sottotitolo sul desktop (il telefono tiene la sua riga della v76).
@@ -1912,7 +1947,7 @@ salvo quelle che questa cambia. In piu':
   - **Telefono** (passo 48): v139 non ha l'Inquadratura del telefono; i pezzi comuni passano al
     foglio nuovo dentro la v84 del telefono (Tema nuovo), il righello, il toast e la barra in
     corso del telefono restano v84 (`PlannerInquadraTelefonoRighello`, `...TelefonoSalva`); i
-    popover sotto le due barre del telefono con regole di `app.css`.
+    popover sotto le due barre del telefono con regole di `vecchio/telefono.css`.
   - **Il nome del setup si taglia coi puntini** (`al-testo--una-riga`, tavola `al-testo--di-fila`):
     sul telefono a 390 px un setup lungo spingeva «Adatta» fuori dallo schermo. Difetto della
     tavola, corretto; a nome corto non cambia niente.
@@ -1923,7 +1958,7 @@ salvo quelle che questa cambia. In piu':
     telefono; la v139 non ha il telefono.
 - **Telefono, ricerca aperta**: il campo prende il posto della lente, che sparisce finche' la
   ricerca e' aperta (prima restava mezza sotto il campo). Le tre linguette della lista stanno a
-  390 px col margine interno stretto (`app.css`, passo 48).
+  390 px col margine interno stretto (`vecchio/telefono.css`, passo 48).
 - **La lista che non c'e' ancora non dice «0 oggetti»**: senza risposta, e col cielo di stanotte
   ancora da scrivere (`state: pending`), niente conto; al posto
   delle righe «Caricamento…» con sei righe finte (tavola, «lista in preparazione»), o «AstroLog non
@@ -1954,7 +1989,7 @@ salvo quelle che questa cambia. In piu':
   ed Eventi (`PlannerSolare2`, `PlannerEventi2`): passo 45.1. Il piano della notte coi progetti:
   44.4.2. Il setup scelto nel plugin: 44.5.
 - **Telefono non rotto** (passo 48): stessa pagina, la lente in alto a sinistra apre la ricerca,
-  la lista sotto il cielo in una Carta; la Luna dei Criteri resta due per riga (`app.css`).
+  la lista sotto il cielo in una Carta; la Luna dei Criteri resta due per riga (`vecchio/telefono.css`).
 
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 

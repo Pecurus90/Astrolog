@@ -70,7 +70,7 @@ WHOLE_RUN = re.compile(
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
 # backend/tests: only test_pipeline_*.py (jscpd takes no glob as a path)
 JSCPD_IGNORE = (
-    "**/schema.d.ts,**/__pycache__/**,**/stili/astrolog.css,**/stili/consegna/**,**/stili/vecchio/**,**/tools/*.txt,"
+    "**/schema.d.ts,**/__pycache__/**,**/stili/consegna/**,**/stili/vecchio/**,**/tools/*.txt,"
     "**/backend/tests/[!t]*,**/backend/tests/*/**,**/backend/tests/test_[!p]*,"
     "**/backend/tests/test_p[!i]*"
 )

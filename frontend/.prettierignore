@@ -13,15 +13,12 @@ src/App.tsx
 src/Archivio.tsx
 src/Attrezzatura.tsx
 src/Backup.tsx
-src/Campo.tsx
 src/FiltriUsati.tsx
 src/GestiDelPezzo.tsx
-src/Icons.tsx
 src/ImpostazioniCartelle.tsx
 src/ImpostazioniLuna.tsx
 src/Notti.tsx
 src/Ricerca.tsx
-src/Vuoto.tsx
 src/Wizard.tsx
 src/WizardFolders.tsx
 src/api/client.ts
@@ -85,7 +82,6 @@ tests/impostazioni-riconoscitore.test.tsx
 tests/impostazioni-servizi.test.tsx
 tests/impostazioni-sito.test.tsx
 tests/impostazioni.test.tsx
-tests/mattoni.test.tsx
 tests/meteo-banco.tsx
 tests/meteo-stati.test.tsx
 tests/meteo-telefono.test.tsx

@@ -145,8 +145,7 @@ export function useMisure<M extends { pending: number }>(
   })
 }
 
-/** Le misure dei frame nel riepilogo; un errore dice di riprovare. Restano sul foglio vecchio
- *  finche' non tocca alla loro pagina (44.3.2.5). */
+/** Le misure dei frame nel riepilogo; un errore dice di riprovare. */
 export function MisureNelRiepilogo<M>({
   formato,
   misure,
@@ -159,19 +158,17 @@ export function MisureNelRiepilogo<M>({
   const m = misure.data
   return (
     <div className="al-c-riepilogo__blocco-4">
-      {m !== undefined ? (
-        <Tema foglio="vecchio">{children(m)}</Tema>
-      ) : (
-        misure.isError && (
-          <Avviso
-            formato={formato}
-            segno="!"
-            titolo={t("state.unreachable")}
-            azione={t("action.retry")}
-            onAzione={() => void misure.refetch()}
-          />
-        )
-      )}
+      {m !== undefined
+        ? children(m)
+        : misure.isError && (
+            <Avviso
+              formato={formato}
+              segno="!"
+              titolo={t("state.unreachable")}
+              azione={t("action.retry")}
+              onAzione={() => void misure.refetch()}
+            />
+          )}
     </div>
   )
 }

@@ -145,7 +145,7 @@ export function chiamate() {
 }
 
 /** Cosa il cielo ha trovato in un gruppo, quando al test non interessa: niente, e niente da guardare. */
-export const SENZA_SOGGETTI = { found: [], not_found: 0, not_yet: 0 }
+const SENZA_SOGGETTI = { found: [], not_found: 0, not_yet: 0 }
 
 /** Quali campi chiede la scheda di ogni genere: nell'app li manda il backend con la pagina
  *  dell'attrezzatura. Ci sono **tutti e otto** i generi, anche quelli che nessuna prova possiede:
@@ -439,7 +439,7 @@ export function prove(domanda: HTMLElement): string[] {
 }
 
 /** La parola di una pillola di stato, senza il segno che la apre (tavola v139 `PL`). */
-export const parolaDi = (pillola: Element | null): string | null =>
+const parolaDi = (pillola: Element | null): string | null =>
   pillola?.textContent?.replace(/^[\u25CB\u25CF\u2713\u25D0] /, "") ?? null
 
 /** Le parti di una domanda aperta: `capo: stato`, o il capo solo se la parte non ha stato. */
@@ -597,66 +597,22 @@ export const mosaicoProposto = fatta<Schema["MosaicCandidate"]>({
   rig: null,
 })
 
-/** Cio' che a schermo **non passa dal suo mattone**: i controlli scritti a mano e i pezzi di un
- * campo lasciati senza involucro.
+/** Cio' che a schermo **non passa dal suo mattone**: un controllo senza nessuna classe `al-*` del
+ * foglio non ha ne' l'altezza dei mattoni ne' gli stati, e nessuna prova cadrebbe.
  *
- * Sta nel banco perche' lo guardano due superfici -- il primo avvio e *Da confermare* -- e scritto
- * due volte sarebbe il doppione che i mattoni esistono per togliere.
- *
- * **Si parte dagli elementi, non dalle classi.** Cercare gli orfani fra chi porta gia'
- * `.as-campo-modulo__input` vedrebbe solo chi il mattone lo usa a meta': un `<label>` con un `<input>`
- * nudi -- che e' esattamente cio' che questa fetta ha tolto da sette campi -- non ha nessuna di
- * quelle classi, non sarebbe fra i trovati, e la prova tornerebbe verde sulla regressione che
- * deve impedire.
- *
- * - **Un controllo senza la sua classe** (`.as-campo-modulo__input`,
- *   `.as-bottone`) non ha ne' l'altezza dei mattoni ne' gli stati: si vede subito a schermo, ma
- *   nessuna prova cadrebbe.
- * - **Un campo senza `.as-campo-modulo`** non e' una griglia: l'etichetta e il controllo diventano due
- *   elementi affiancati, e lo stesso campo si dispone in due modi nella stessa pagina.
- *
- * Torna i **nomi** di cio' che ha trovato, non quanti sono: un elenco vuoto atteso si legge, un
- * numero no. */
+ * **Si parte dagli elementi, non dalle classi**: cercare fra chi porta gia' una classe vedrebbe
+ * solo chi il mattone lo usa a meta'. Una scelta (radio, spunta, la sua parola) la veste chi la
+ * contiene. Torna i **nomi** di cio' che ha trovato: un elenco vuoto atteso si legge, un numero no. */
 export function fuoriDaiMattoni() {
-  // Un gruppo di scelte e' ancora `input[type=radio]` dentro un `fieldset`, e nel foglio **non
-  // esiste** una classe per un radio: il design lo vuole segmentato, che e' un cambio di
-  // controllo e arriva col porting della pagina. Finche' e' cosi', un radio e la parola che lo
-  // accompagna non sono qualcosa che qualcuno ha dimenticato di vestire.
   const spunta = (e: Element | null) =>
     e instanceof HTMLInputElement && (e.type === "radio" || e.type === "checkbox")
   const daScelta = (e: Element) =>
     spunta(e) ||
-    // la parola della scelta, che la contenga o che la nomini: `<label>` con dentro il controllo,
-    // oppure accanto a lui con `htmlFor`
     e.querySelector("input[type=radio], input[type=checkbox]") !== null ||
     (e instanceof HTMLLabelElement && spunta(document.getElementById(e.htmlFor)))
-  const nudi = [...document.querySelectorAll("input, textarea, select, button, label")].filter(
-    (e) =>
-      !daScelta(e) &&
-      ![
-        "as-campo-modulo__input",
-        "as-bottone",
-        "as-campo-modulo__etichetta",
-        // Le voci di un segmentato -- le due viste dell'Archivio, i tre ordini: sono **una** scelta
-        // fra poche, non tre azioni, e il foglio le veste da se' (bordo condiviso, quella accesa
-        // piena). Vestirle da `as-bottone` darebbe tre pulsanti attaccati.
-        "as-segmentato__voce",
-        // La tendina del foglio v31 (`Tendina`): una pillola che apre un menu, col suo mattone.
-        "as-tendina",
-        // La x accanto a una tendina scelta, e quella del periodo a giorni: stesso mattone (`Togli`).
-        "as-tendina__togli",
-      ].some((c) => e.classList.contains(c)) &&
-      // a ported page wears the v58 sheet: its classes (`al-campo`, `al-avvio__testo-11`) dress it
-      ![...e.classList].some((c) => c.startsWith("al-")) &&
-      // Il campo di ricerca del foglio (`CampoDiRicerca`): il pozzo e' il `<label>`, e l'input
-      // dentro non ha classe sua -- lo veste il pozzo.
-      e.closest("label.as-campo-cerca") === null &&
-      // Le due date del periodo a giorni (`.as-dal-al`): stessa forma, le veste la loro etichetta.
-      e.closest("label.as-dal-al__campo") === null,
-  )
-  const pezzi = document.querySelectorAll(".as-campo-modulo__etichetta, .as-campo-modulo__input")
-  const orfani = [...pezzi].filter((e) => e.closest(".as-campo-modulo") === null)
-  return [...nudi, ...orfani].map((e) => e.getAttribute("id") ?? e.textContent)
+  return [...document.querySelectorAll("input, textarea, select, button, label")]
+    .filter((e) => !daScelta(e) && ![...e.classList].some((c) => c.startsWith("al-")))
+    .map((e) => e.getAttribute("id") ?? e.textContent)
 }
 
 /** Quanti controlli ci sono da guardare. `fuoriDaiMattoni` torna vuoto anche su una pagina che di

@@ -263,12 +263,12 @@ describe("i criteri sul desktop", () => {
       opzione("Filtri", "Ha")
         .querySelector<HTMLElement>(".al-scelta__tinta")
         ?.style.getPropertyValue("--scelta-background"),
-    ).toBe("var(--filtro-ha)")
+    ).toBe("var(--filtro-0)")
     expect(
       opzione("Filtri", "OIII")
         .querySelector<HTMLElement>(".al-scelta__tinta")
         ?.style.getPropertyValue("--scelta-background"),
-    ).toBe("var(--filtro-oiii)")
+    ).toBe("var(--filtro-1)")
     // la tavola da' un pallino a ogni filtro: l'ignoto e' vuoto, tratteggiato dal foglio (v139 `sw`)
     for (const nome of ["Strano", "Filtro non indicato"]) {
       const tinta = opzione("Filtri", nome).querySelector<HTMLElement>(".al-scelta__tinta")

@@ -4,7 +4,6 @@ import { Link } from "react-router"
 import { api } from "./api/client"
 import { PREVISIONE } from "./api/previsione"
 import { Avviso } from "./componenti/Avviso"
-import { Tema } from "./componenti/Tema"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
 import type { TonightOut as Notte } from "./api/tipi"
@@ -213,12 +212,7 @@ export function PannelloStanotte() {
       {stanotte.isPending && (
         <span className="al-testo al-testo--nota al-testo--tenue">{t("state.loading")}</span>
       )}
-      {stanotte.isError && (
-        // the row notice wears the old sheet until Avviso moves (piano 44.3.2.5)
-        <Tema foglio="vecchio">
-          <Avviso tipo="riga" titolo={t("tonight.failed")} />
-        </Tema>
-      )}
+      {stanotte.isError && <Avviso tipo="riga" titolo={t("tonight.failed")} />}
       {notte &&
         sito &&
         righeDi(notte, sito).map((r) => (

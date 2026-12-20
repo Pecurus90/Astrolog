@@ -7,7 +7,7 @@ import type { components } from "./schema"
 import type { ProjectDetail as Dettaglio, GoalIn as Obiettivo } from "./tipi"
 
 /** Body of `POST /projects` from Planner's Salva: object, rig, name, framing, goal, star rows. */
-export type ProgettoNuovo = components["schemas"]["ProjectCreate"]
+type ProgettoNuovo = components["schemas"]["ProjectCreate"]
 /** Body of `PATCH /projects/{id}`: sent fields win, missing ones stay; also Annulla's undo. */
 export type ProgettoCambiato = components["schemas"]["ProjectEdit"]
 

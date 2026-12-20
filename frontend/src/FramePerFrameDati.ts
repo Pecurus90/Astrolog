@@ -112,7 +112,7 @@ export function sullAsse(chiave: string, v: number): string {
 }
 
 /** One bar as SVG rect attributes, already written as strings with one decimal. */
-export interface Rettangolo {
+interface Rettangolo {
   x: string
   y: string
   w: string

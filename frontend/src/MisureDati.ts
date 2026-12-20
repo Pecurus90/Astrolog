@@ -9,7 +9,7 @@ import { ESITO, type Livello } from "./componenti/esito"
 import type { PillolaMeteo } from "./componenti/CardMeteo"
 import type { Esito } from "./componenti/Pillola"
 import type { TintaDelFiltro } from "./componenti/PillolaScelta"
-import { varianteDi } from "./FiltriUsati"
+import { inchiostriDi, inchiostro, strisce, varianteDi } from "./FiltriUsati"
 import { type Chiave, decimali, giornoEMese, gradi, maiuscola, numero, t } from "./i18n"
 
 // Frame measures of a night or an object: `/nights/{id}/measures`, `/objects/{key}/measures`.
@@ -332,25 +332,16 @@ export function filtriDi(m: Misure, gruppo: string | null): Misure["filters"] {
 /** A filter's dot is dashed for unknown and none (board `blocco-2`, `data-vuoto`). */
 export const vuotoDi = (x: TintaDelFiltro) => (x.vuoto || x.anello ? "true" : "false")
 
-/** Il colore del filtro, dai token della barra delle Notti: ignoto e senza filtro sono un filo. */
+/** Il colore del filtro (tema.js `tinta`): l'ignoto e' un filo tratteggiato, senza filtro il
+ *  tenue, piu' righe sono strisce oblique. */
 export function tintaDi(passband: string | undefined): TintaDelFiltro {
-  const variante = varianteDi(passband).split("--")[1] ?? "ignoto"
+  const variante = varianteDi(passband)
   if (variante === "ignoto") {
-    return {
-      fondo: "none",
-      bordo: "var(--segno-filo) dashed var(--ignoto-tratteggio)",
-      vuoto: true,
-    }
+    return { fondo: "transparent", bordo: "var(--z-1-5) dashed var(--tenue)", vuoto: true }
   }
-  if (variante === "senza") {
-    return {
-      fondo: "none",
-      bordo: "var(--segno-filo) solid var(--linea-significato)",
-      anello: true,
-    }
-  }
-  // the delivered sheet names the OSC stripes `a-colori`; it is not ours to rename
-  return { fondo: `var(--filtro-${variante === "colori" ? "a-colori" : variante})` }
+  if (variante === "senza") return { fondo: "var(--tenue)", anello: true }
+  const indici = inchiostriDi(passband)
+  return { fondo: indici.length > 1 ? strisce(indici) : inchiostro(indici[0] ?? 0) }
 }
 
 /** Lo stile di un pallino di filtro: fondo e, per ignoto e senza, il filo. */

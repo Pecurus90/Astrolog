@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 
-import { MenuTelefono, SegnoDellaScheda, Tratto } from "./TelaioComune"
+import { MenuTelefono, SegnoDellaScheda, Tratto } from "./TelaioTelefono"
 import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
 import { nomeConScansione, statoDi, useStato } from "./Scansiona"
 import { ICONE, nomeDellaScheda, schedeDelTelefono } from "./TelaioTelefono"

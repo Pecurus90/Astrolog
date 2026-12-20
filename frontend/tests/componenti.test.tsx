@@ -415,7 +415,7 @@ describe("PillolaScelta", () => {
     render(
       <PillolaScelta
         opzioni={[
-          { l: "Ha", tinta: { fondo: "var(--filtro-ha)" } },
+          { l: "Ha", tinta: { fondo: "var(--filtro-0)" } },
           { l: "?", tinta: { fondo: "none", vuoto: true } },
         ]}
         allinea="inizio"
@@ -423,7 +423,7 @@ describe("PillolaScelta", () => {
       />,
     )
     const [ha, ignoto] = [...document.querySelectorAll<HTMLElement>(".al-scelta__tinta")]
-    expect(ha?.style.getPropertyValue("--scelta-background")).toBe("var(--filtro-ha)")
+    expect(ha?.style.getPropertyValue("--scelta-background")).toBe("var(--filtro-0)")
     expect(ha?.hasAttribute("data-vuoto")).toBe(false)
     expect(ignoto?.dataset.vuoto).toBe("true")
     expect(screen.getByRole("radiogroup").dataset.allinea).toBe("inizio")
@@ -466,7 +466,7 @@ describe("Finestra", () => {
     aperta()
     const finestra = screen.getByRole("dialog", { name: "Aggiungi oggetto" })
     expect(finestra.getAttribute("aria-modal")).toBe("true")
-    expect(finestra.className).toBe("al-finestra__pannello")
+    expect(finestra.className).toBe("al-pannello al-pannello--sopra al-finestra__pannello")
     expect(document.activeElement).toBe(finestra)
   })
 
@@ -476,9 +476,10 @@ describe("Finestra", () => {
     fireEvent.click(screen.getByRole("link", { name: t("action.close") }))
     fireEvent.click(container.querySelector(".al-finestra") as HTMLElement)
     expect(onChiudi).toHaveBeenCalledTimes(3)
-    expect(screen.getByRole("link", { name: t("action.close") }).textContent).toBe(
-      t("ui.close.sign"),
-    )
+    // [T] Finestra v139: the x is the sprite's cross on a quiet round button
+    const x = screen.getByRole("link", { name: t("action.close") })
+    expect(x.className).toBe("al-bottone al-bottone--tenue al-bottone--icona al-fisso")
+    expect(x.querySelector("use")?.getAttribute("href")).toBe("#ico-croce")
   })
 
   it("a click inside the panel does not close", () => {
@@ -500,13 +501,12 @@ describe("Finestra", () => {
     fuori.remove()
   })
 
-  it("narrow, on card ground, inside the page, with its sign", () => {
+  it("narrow, inside the page, with its sign", () => {
     const { container } = render(
       <Finestra
         titolo="x"
         segno="!"
         larghezza="stretta"
-        fondo="carta"
         posizione="dentro"
         formato="telefono"
         onChiudi={vi.fn()}
@@ -518,10 +518,22 @@ describe("Finestra", () => {
       "al-finestra al-finestra--dentro",
     )
     expect(screen.getByRole("dialog").className).toBe(
-      "al-finestra__pannello al-finestra__pannello--stretta al-finestra__pannello--carta",
+      "al-pannello al-pannello--sopra al-finestra__pannello al-finestra__pannello--stretta",
     )
-    expect(container.querySelector(".al-finestra__segno")?.textContent).toBe("!")
+    expect(container.querySelector(".al-finestra__testa .al-segno--avviso")?.textContent).toBe("!")
     expect((container.firstElementChild as HTMLElement).dataset["formato"]).toBe("telefono")
+  })
+
+  it("wide on the wide veil", () => {
+    const { container } = render(
+      <Finestra titolo="x" larghezza="larga" onChiudi={vi.fn()}>
+        corpo
+      </Finestra>,
+    )
+    expect(container.querySelector(".al-finestra")?.className).toBe(
+      "al-finestra al-finestra--larga",
+    )
+    expect(screen.getByRole("dialog").className).toContain("al-finestra__pannello--larga")
   })
 
   it("without a head keeps the title as the dialog's name only", () => {
@@ -549,25 +561,30 @@ describe("the two sheets", () => {
     expect(foglio).toContain(".al-pillola--buona")
   })
 
-  it("main imports the new sheet first, so the old one's :root wins for the as- pages", () => {
+  it("main loads the delivery, then the phone's v58 copy and its rules, and nothing else", () => {
+    // Marco 20/12: the old sheets are gone outside the phone; the copy goes at step 48
     const main = readFileSync(resolve(radice, "src", "main.tsx"), "utf-8")
-    const nuovo = main.indexOf('import "./stili/consegna/astrolog.css"')
-    const vecchio = main.indexOf('import "./stili/astrolog.css"')
-    expect(nuovo).toBeGreaterThan(-1)
-    expect(vecchio).toBeGreaterThan(nuovo)
-    const primoFoglio = main.match(/import "(\.\/stili\/[^"]+)"/)?.[1]
-    expect(primoFoglio).toBe("./stili/consegna/astrolog.css")
+    const fogli = [...main.matchAll(/import "(\.\/stili\/[^"]+\.css)"/g)].map((m) => m[1])
+    expect(fogli).toEqual([
+      "./stili/consegna/astrolog.css",
+      "./stili/consegna/caratteri.css",
+      "./stili/vecchio/consegna.css",
+      "./stili/vecchio/telefono.css",
+    ])
   })
 
-  it("app.css resets the frame's links without beating any al- class, and loads last", () => {
-    // the board's head rule `a{color:inherit}` weighs one element: `:where` keeps it there
-    const app = readFileSync(resolve(radice, "src", "stili", "app.css"), "utf-8")
-    expect(app).toContain(
-      ":where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a {\n  color: inherit;\n  text-decoration: none;\n}",
+  it("the phone's link reset stays in the old copy's scope, which ends at the delivery", () => {
+    // unlayered, it beats every delivery layer: only the scope keeps it off a delivery link
+    // (the computed values are measured in Chrome: tools/test_misura_pagine.py)
+    const telefono = readFileSync(
+      resolve(radice, "src", "stili", "vecchio", "telefono.css"),
+      "utf-8",
     )
-    const main = readFileSync(resolve(radice, "src", "main.tsx"), "utf-8")
-    const fogli = [...main.matchAll(/import "(\.\/stili\/[^"]+)"/g)].map((m) => m[1])
-    expect(fogli.at(-1)).toBe("./stili/app.css")
+    const scope = telefono.indexOf("@scope (.foglio-vecchio) to (.foglio-nuovo) {")
+    const regola = telefono.search(/\na \{\s*color: inherit;\s*text-decoration: none;/)
+    expect(scope).toBeGreaterThan(-1)
+    expect(regola).toBeGreaterThan(scope)
+    expect(telefono).not.toMatch(/\[data-formato="telefono"\]\) a \{/)
   })
 })
 

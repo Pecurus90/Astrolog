@@ -94,7 +94,7 @@ export const STANOTTE_PIENA = {
   },
 }
 
-export const NOTTE_ARCHIVIO = {
+const NOTTE_ARCHIVIO = {
   id: 7, night_date: "2026-09-19", site: "Casa", site_source: "header", frames: 180, integration_s: 15120, untimed: 0,
   objects: [
     { key: "m31", name: "M 31", frames: 120, integration_s: 9000, untimed: 0, bar_pct: 100 },

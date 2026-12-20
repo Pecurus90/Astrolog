@@ -207,7 +207,7 @@ describe("Impostazioni, le impronte della consegna", () => {
       databases: [],
     })
     // 44.3.2.5: Avviso on the board v139; Carta on its board (Dashboard)
-    expect([...trovato, ...assente]).toEqual(["cfcf0427", "4f16e591", "f6838b6a", "fd49a1c8"])
+    expect([...trovato, ...assente]).toEqual(["20c9ce83", "4f16e591", "d7a8bfa6", "fd49a1c8"])
   })
 
   it("Luna", async () => {

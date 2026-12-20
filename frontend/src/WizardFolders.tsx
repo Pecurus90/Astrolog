@@ -314,7 +314,7 @@ export function WizardFolders({
                 <li key={c.id} className="al-avvio__riga-14 al-interno">
                   <Segno tappa="fatto" />
                   <span className="al-colonna al-spazio-1 al-riducibile">
-                    <span className="al-testo al-testo--testo">{c.root_path}</span>
+                    <span className="al-testo al-testo--testo al-imp-percorso">{c.root_path}</span>
                     {n && <span className="al-testo al-testo--piccolo al-testo--tenue">{n}</span>}
                   </span>
                 </li>

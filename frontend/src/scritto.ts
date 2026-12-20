@@ -13,7 +13,7 @@ export function testo(scritto: string, cheCera?: string | null) {
 }
 
 /** Una misura vale solo positiva -- uno zero e' un vuoto scritto male -- e un conto solo intero. */
-export function misura(scritto: string, intero: boolean) {
+function misura(scritto: string, intero: boolean) {
   const n = Number(scritto)
   return scritto !== "" && n > 0 && (!intero || Number.isInteger(n)) ? n : undefined
 }

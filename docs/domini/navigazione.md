@@ -28,7 +28,7 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 | In Stanotte vedo il sito, la Luna con la sua frase per la banda larga e il meteo, con l'ora del sito | *dice la notte, il sito col suo cielo, la Luna e il meteo, con l'ora del sito*, *la Luna nel buio ... si dice*, *una Luna che non sorge lo dice a parole*, *un cielo mai dichiarato si legge, non sparisce*, *senza la previsione lo dice; una notte incerta e una senza ore di posa pure*, *un sito col fuso irriconoscibile si legge lo stesso, e dice cosa manca* |
 | Sul telefono la bolla e' la pagina; toccata mi da' le cinque schede, Altro le altre | *la bolla chiusa mostra la pagina; toccata apre le cinque schede*, *una pagina fuori dalle cinque e' la sesta scheda*, *Altro apre le sette pagine e la scansione se c'e'; niente modo chiaro* |
 | Cio' che apro si chiude con Esc o toccando fuori, e il fuoco torna dov'era | *Esc chiude il menu e riporta il fuoco su Altro; un clic fuori lo chiude*, *Esc chiude Stanotte e il fuoco torna alla pastiglia; un clic fuori la chiude* |
-| Il corpo resta il contenitore delle pagine col foglio vecchio | *la testa e il corpo stanno nella colonna del telaio v76*, *il corpo e' il contenitore che le pagine col foglio vecchio misurano* (`veste.test.tsx`) |
+| Il corpo sta nella colonna del telaio; sul telefono resta il contenitore della copia vecchia | *la testa e il corpo stanno nella colonna del telaio v76*, *il corpo del telefono e' il contenitore che la copia vecchia misura* (`veste.test.tsx`) |
 | Se fermo e poi riprendo, riprende davvero | `test_resume_after_a_stop_reads_the_files_that_were_left` (`backend/tests/test_api_scan_all.py`) |
 | Cerco un oggetto per ogni suo nome, anche quello comune, e vedo quanto ci ho ripreso | `test_an_object_is_found_by_any_of_its_names`, `test_the_search_reads_a_name_as_the_planner_does` (`backend/tests/test_search.py`, come le tre sotto) |
 | Cerco una notte per data, come la scrivo, o per l'oggetto ripreso | `test_a_night_is_found_by_date_in_the_common_forms`, `test_what_is_not_one_of_your_dates_finds_no_night`, `test_a_night_is_found_by_the_object_shot_in_it` |
@@ -63,14 +63,15 @@ funziona e il collegamento si manda. **Tutto cio' che il primo avvio chiede sta 
 Impostazioni** (Marco, 21/10/2026). **Servizi** tiene le chiavi in un posto solo. **Luna**: la
 regola della Luna di tutta l'app, ING 25/65% dall'orizzonte, modificabile (`meteo.md`).
 
-**Due fogli per tutto il passo 33** (Marco, 7/11/2026): il nuovo (`al-`, consegna v76) e il
-vecchio (`as-`) finche' l'ultima pagina non e' portata. `main.tsx` importa prima il nuovo e poi il
-vecchio, cosi' sul `:root` vincono i token del vecchio. Il telaio porta i token nuovi **solo dove
-li usa** (la testa, i menu, Stanotte, la bolla, sotto `Tema`): il corpo resta fuori, perche' le
-pagine col foglio vecchio sotto `data-modo` prenderebbero il suo `--inchiostro` e il suo `--linea`.
-Il corpo (`.app-corpo`) e' il contenitore `telaio` che il foglio vecchio misura, e sul telefono
-rimette i suoi bersagli da 44 px. Una pagina portata sta sotto `componenti/Pagina` (il suo `Tema`
-e il formato) e mette le carte direttamente nella colonna del telaio.
+**Un foglio solo sul desktop** (Marco, 20/12/2026): portata l'ultima pagina, il foglio vecchio
+(`as-`, il v37.3) e le regole dell'app che gli stavano accanto sono tolti; `main.tsx` importa la consegna
+(`consegna/astrolog.css`). Il tema salvato veste tutto il telaio, corpo compreso (`Tema`): sul
+desktop il corpo e' un `main` nella colonna del telaio, `al-colonna al-spazio-5` come la tavola.
+**Il telefono fino al passo 48** tiene la copia vecchia v58 (`stili/vecchio/consegna.css`, ristretta
+al suo telaio) e le sue regole (`stili/vecchio/telefono.css`): li' il corpo (`.app-corpo`) e' il
+contenitore `telaio` che la copia misura, e rimette i suoi bersagli da 44 px. Una pagina portata
+sta sotto `componenti/Pagina` (il suo `Tema` e il formato) e mette le carte direttamente nella
+colonna del telaio.
 
 **La testa del desktop** (Telaio v76): il logo, le pillole e Altro; a destra la pastiglia di
 Stanotte, Da confermare, Cerca e l'ingranaggio. La pagina non ripete il suo titolo a schermo; per
@@ -149,8 +150,8 @@ e in Impostazioni. Sul desktop il tondo del modo nella testa passa al modo oppos
 indossato (con Automatico, smette di seguire il sito) e "Modo automatico" nell'ingranaggio lo
 rimette, spento senza sito con la stessa nota (Marco, 19/12/2026: subito, non a pagine finite);
 un salvataggio fallito lo dice il nome del tondo. Il telefono li avra' al passo 48. Chiaro, Scuro, Automatico e
-gli accenti si salvano da Impostazioni, Generale, e vestono subito tutto il telaio; le pagine
-ancora col foglio vecchio stanno in un riquadro scuro. La lingua scelta li' cambia le parole subito.
+gli accenti si salvano da Impostazioni, Generale, e vestono subito tutto il telaio, corpo
+compreso (il foglio vecchio e' tolto, Marco 20/12/2026). La lingua scelta li' cambia le parole subito.
 **Automatico** (passo 33.5, tavola v82): scuro dal tramonto all'alba del sito predefinito, chiaro di
 giorno; tramonto e alba col Sole a -0,833 gradi (USNO), scritti dal giro del calendario della Luna
 (`moon_nights.sun_down_from/until`). `GET /settings` dice il modo in vigore (`theme_now`) e

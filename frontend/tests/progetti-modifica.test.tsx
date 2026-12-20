@@ -67,7 +67,7 @@ describe("il modulo", () => {
     ])
     expect(setup.className).toBe("al-tendina al-tendina--tondo al-prog__setup")
     expect(obiettivi(modulo)).toEqual([["Hα 7nm", "3 h 30 fatte", "5 h"]])
-    expect(tinta(modulo)).toBe("var(--filtro-ha)")
+    expect(tinta(modulo)).toBe("var(--filtro-0)")
     const meno = within(modulo).getByRole("button", { name: "Hα 7nm, 30 minuti in meno" })
     const piu = within(modulo).getByRole("button", { name: "Hα 7nm, 30 minuti in più" })
     expect(meno.textContent).toBe("−")
@@ -105,7 +105,7 @@ describe("il modulo", () => {
       ["L", "1 h 30 fatte", "0 h"],
       ["nessun filtro", "niente ancora", "0 h"],
     ])
-    expect(tinta(modulo, 1)).toBe("none")
+    expect(tinta(modulo, 1)).toBe("transparent")
     fireEvent.click(within(modulo).getByRole("button", { name: "L, 30 minuti in meno" }))
     expect(obiettivi(modulo)[0]?.[2]).toBe("0 h")
     fireEvent.click(within(modulo).getByRole("button", { name: "L, 30 minuti in più" }))

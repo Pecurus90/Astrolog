@@ -1,57 +1,27 @@
 /* ==========================================================================
-   Quello che e' NOSTRO, e che il design system non puo' conoscere.
-
-   Qui dentro non entra veste: nessun colore, nessuno spazio, nessun mattone.
-   Solo cio' che riguarda il nodo in cui l'app vive, che e' un fatto della
-   nostra pagina (`frontend/index.html`) e non della consegna. Un'eccezione
-   di passaggio, in fondo: il riquadro delle pagine col foglio vecchio.
-
-   Col telaio v76 a scorrere e' il documento: la testa del telefono e la
-   bolla di vetro restano attaccate ai bordi con `position: sticky`.
+   Il telefono fino al passo 48 (Marco 20/12): le regole che il telefono v76 e le pagine portate
+   chiedono sul telefono, dove la consegna v139 (solo desktop) non arriva. Se ne va al passo 48
+   con la copia vecchia accanto; fuori dal conto di purezza solo perche' file del telefono
+   (`tools/purezza_frontend.py`, `TELEFONO`).
    ========================================================================== */
 
-/* The app's node fills the window with no browser margin. */
-html,
-body {
-  margin: 0;
-  height: 100%;
+/* The phone's type as the v37.3 body gave it (14 px), which the v76 frame was drawn on. */
+.foglio-vecchio {
+  font-size: var(--z-14);
 }
 
-/* Piano 44.3.2.5: the v37.3 sheet sizes every box by its border; every box gets the browser's
-   sizing back, as the boards have and as the old pages had under the argine. Goes with v37.3. */
-*,
-*::before,
-*::after {
-  box-sizing: revert-layer;
-}
-
-/* Frame body: the old `telaio` container, so pages narrow on a phone. Outside the scope:
-   on the desktop the body is the scope's root, which bare scoped selectors do not reach. */
-.app-corpo {
-  container: telaio / inline-size;
-  min-width: 0;
-}
-/* On the desktop the body stacks the page's cards with the column's gap. */
-.al-c-telaio__colonna-1 > .app-corpo {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-}
-/* Pages not yet moved keep the type the old column gave them (v58 copy: 15 px, the browser's
-   line height, proportional digits); the new column gives the moved pages the delivery's. */
-.al-c-telaio__colonna-1 > .foglio-vecchio {
-  font-size: var(--z-15);
-  line-height: normal;
-  font-variant-numeric: normal;
-}
-
-/* Tema's sheet root has no box of its own: the argine's revert would make it a block. */
+/* Tema's sheet root has no box of its own: inside a card it would break the card's gap. */
 .foglio-vecchio.al-riquadro__riga {
   display: contents;
 }
 
-/* The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button:
-   the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet. */
+/* Frame body of the phone: the old copy's `telaio` container, so its pages narrow. */
+.app-corpo {
+  container: telaio / inline-size;
+  min-width: 0;
+}
+
+/* The phone keeps tonight's panel under its head, not dropped from a button. */
 [data-formato="telefono"] .al-c-telaio__notte {
   position: relative;
   right: auto;
@@ -60,27 +30,13 @@ body {
   margin: 0 var(--s-5) var(--s-4);
 }
 
-/* Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone):
-   one column, as the board shows it; out of the old scope, the window is on the new sheet. */
+/* Riepilogo v139 has no phone rule for its 12-column grid: one column, as the board shows it. */
 [data-formato^="telefono"] .al-c-riepilogo__centro-1 {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* First run's added folders (v139 `al-avvio__riga-14`): a long path wraps instead of widening
-   the page, as before the port (to Design for the sheet). */
-.al-avvio__riga-14 .al-colonna {
-  overflow-wrap: anywhere;
-}
-
-/* Avviso v139 has short texts only: a path or a name without spaces wraps in its column
-   instead of pushing the action out of the tile (to Design for the sheet). */
-.al-tessera[role="status"] .al-colonna {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* Planner Criteri on the phone (Issue #138), on the new sheet until step 48: four segments
-   overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell. */
+/* Planner Criteri on the phone (Issue #138): four segments overflow 298 px and «Non conta» is
+   cut; they go in two by two, each centred in its cell. */
 [data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -91,15 +47,15 @@ body {
   justify-content: center;
 }
 
-/* Thin tabs on the phone (Issue #138), outside the old copy's scope so the new sheet's choices
-   get it too: the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44. */
+/* Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only; WCAG 2.5.5 target
+   44 x 44. */
 [data-formato="telefono"] .al-scelta--sottili .al-scelta__voce {
   min-width: var(--z-44);
   justify-content: center;
 }
 
-/* Planner list tabs on the phone, until step 48: at 390 the three segments overflow 326 px and
-   «Le mie riprese» is cut; a narrower inner margin keeps all three in view. */
+/* Planner list tabs on the phone: at 390 the three segments overflow 326 px and «Le mie riprese»
+   is cut; a narrower inner margin keeps all three in view. */
 [data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce {
   padding-inline: var(--s-3);
 }
@@ -215,17 +171,39 @@ body {
   width: var(--plan-width);
 }
 
-/* Piano 44.3.2.5: in the v58 copy's scope, so it still wins its ties after it. */
-@scope (.foglio-vecchio) to (.foglio-nuovo) {
-/* Lo sprite delle icone: c'e' per essere letto da `<use>`, non per occupare posto. */
-.app-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+/* A Projects row on the phone (#141): the state line wraps instead of being cut by the right
+   column («di 10 h · 1 senza durata»). */
+[data-formato="telefono"] .al-prog__blocco-7 {
+  white-space: normal;
 }
 
-/* The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2). */
+/* A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column,
+   it ran over the padding to the border; it wraps instead. */
+[data-formato="telefono"] .al-c-striscia__testo-8 {
+  white-space: normal;
+}
+
+/* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
+   (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
+[data-formato="telefono"] [data-pagina="planner"] > section {
+  scroll-margin-top: 76px;
+}
+
+/* In the old copy's scope, so they still win its ties after it. */
+@scope (.foglio-vecchio) to (.foglio-nuovo) {
+/* Old-copy links take the text's colour (the argine reverts them to the browser's); the scope
+   ends at .foglio-nuovo, so a delivery link keeps its own underline and colour. */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Tema's and Pagina's root has no box of its own: the argine's revert would make it a block. */
+.al-riquadro__riga {
+  display: contents;
+}
+
+/* The phone's column fills the window. */
 [data-formato="telefono"].al-c-telaio__colonna-2 {
   min-height: var(--z-100vh);
 }
@@ -272,49 +250,18 @@ body {
   box-shadow: 0 0 0 var(--s-1) var(--carta);
 }
 
-/* The old sheet's 44 px phone targets hung from its frame, which is gone. */
+/* The old copy's 44 px phone targets hung from its frame, which is gone. */
 [data-formato="telefono"] .app-corpo {
   --bersaglio-minimo: 44px;
 }
 
-/* A ported page (`componenti/Pagina`) lays its cards straight in the frame's column. */
-.app-pagina {
-  display: contents;
-}
-/* A page's frame takes the column's full width, padding inside, and may shrink. */
-.app-cornice {
-  width: 100%;
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-/* The board's head keeps the browser's line height, not the old sheet's body 1.45. */
+/* The phone's head keeps the browser's line height. */
 :where(.app-telaio) {
   line-height: normal;
 }
 
-/* The boards have no box-sizing reset and the browser's line height; the old sheet sets both for
-   the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back. */
-:where([data-modo], .app-telaio),
-:where([data-modo], .app-telaio) *,
-:where([data-modo], .app-telaio) *::before,
-:where([data-modo], .app-telaio) *::after {
-  box-sizing: revert;
-}
-/* Ported code gets the browser's line height back from the old sheet's 1.45. */
-:where([data-modo], .app-telaio) {
-  line-height: normal;
-}
-
-/* Board heads reset links; here frame, pages and window do (the window's measures are an old
-   root under it: `:scope`); zero specificity, so every al- class still wins. */
-:where(.app-telaio, .app-cornice, .al-c-riepilogo__blocco-1 :scope) a {
-  color: inherit;
-  text-decoration: none;
-}
-
 /* The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and
-   colour, the example text at half; zero specificity, the sheet's classes still win. */
+   colour, the example text at half. */
 :where([data-pagina="planner"]) :where(button, input) {
   font: inherit;
   color: inherit;
@@ -323,45 +270,6 @@ body {
 :where([data-pagina="planner"]) input::placeholder {
   color: currentColor;
   opacity: 0.5;
-}
-
-
-/* A Projects row on the phone (#141): the state line wraps instead of being cut by the right
-   column («di 10 h · 1 senza durata»). */
-[data-formato="telefono"] .al-prog__blocco-7 {
-  white-space: normal;
-}
-
-/* A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column,
-   it ran over the padding to the border; it wraps instead. */
-[data-formato="telefono"] .al-c-striscia__testo-8 {
-  white-space: normal;
-}
-
-/* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
-   (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
-[data-formato="telefono"] [data-pagina="planner"] > section {
-  scroll-margin-top: 76px;
-}
-
-/* Five boards' heads grey a field's example text to the text colour at half; only pages whose
-   board says so (Da confermare, Impostazioni): the others keep the browser's grey. */
-:where([class*="al-conf__"], [class*="al-imp__"]) input::placeholder {
-  color: inherit;
-  opacity: 0.5;
-}
-
-/* Old pages stay dark until ported: the four shared tokens back to astrolog.css :root values;
-   data-modo above the scope's root or inside it (a bare selector looks only inside). */
-[data-modo] :scope :is(.as-pagina, .app-vecchio),
-[data-modo] :is(.as-pagina, .app-vecchio) {
-  --inchiostro: #eef1ff;
-  --linea: rgb(var(--tinta-velo) / 0.075);
-  --accento: #7a5ce0;
-  --raggio-pillola: 999px;
-  background: var(--fondo-app);
-  color: var(--inchiostro);
-  border-radius: 28px;
 }
 }
 

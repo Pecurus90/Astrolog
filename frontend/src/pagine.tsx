@@ -47,7 +47,7 @@ export type Sezione = {
 
 /** Dove sta la voce sul desktop: fra le pillole, nel menu Altro, o in un posto suo (la pillola
  *  Da confermare, l'ingranaggio). */
-export type Posto = "pillole" | "altro" | "suo"
+type Posto = "pillole" | "altro" | "suo"
 
 /** A page of the app's menu: address, name, place on desktop and phone, element, sections. */
 export type Pagina = {

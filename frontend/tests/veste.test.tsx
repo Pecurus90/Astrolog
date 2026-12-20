@@ -2,16 +2,13 @@
 /**
  * La veste: il telaio che tiene lo scheletro (ADR 0018), e la colonna misurata di ogni pagina.
  *
- * Qui non si prova che un colore sia bello -- quello e' il foglio, e il contrasto lo misura
- * `tools/controlli_veste.py` sui valori veri. Si prova cio' che **la pagina deve avere perche' il
- * foglio possa funzionare**, e che nessuna pagina nuova se lo dimentichi:
+ * Qui non si prova che un colore sia bello -- quello e' il foglio della consegna, portato alla
+ * lettera. Si prova cio' che **la pagina deve avere perche' il foglio possa funzionare**:
  *
- * - **il telaio esiste ed e' uno**: la testa e il corpo stanno nella colonna del telaio v76, e
- *   il tema salvato veste tutto, e le pagine col foglio vecchio riprendono i loro token;
- * - **il corpo e' il contenitore `telaio`** che le pagine col foglio vecchio misurano;
- * - **ogni pagina apre la sua colonna**: `.as-pagina` e' il contenitore `colonna` da cui le righe
- *   e le tabelle sanno di essere strette. Una pagina che nasce senza non si accorge di niente
- *   finche' qualcuno non stringe la finestra.
+ * - **il telaio esiste ed e' uno**: la testa e il corpo stanno nella colonna del telaio, e il
+ *   tema salvato veste tutto;
+ * - **il corpo del telefono e' il contenitore `telaio`** che la copia vecchia misura (passo 48);
+ * - **ogni pagina apre la sua `Pagina`** (`data-formato`), figlia diretta del corpo.
  */
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -146,12 +143,13 @@ describe("una riga di Da confermare", () => {
   })
 
   it("ogni sezione e' una carta, nella colonna delle sezioni della pagina portata", async () => {
-    // La pagina sta nella colonna del telaio (`app-pagina`), sul foglio nuovo della tavola v139.
+    // La pagina sta nel corpo del telaio (`Pagina`), sul foglio nuovo della tavola v139.
     conUnaDomanda()
     const sezione = await vaiASezione(/frame senza tipo/i)
     expect(sezione.className).toBe("al-conf__colonna-12 al-fondo--carta")
     expect(sezione.parentElement?.className).toBe("al-conf__colonna-11 al-dissolvenza")
-    expect(sezione.closest(".foglio-nuovo")?.closest(".app-pagina")).not.toBeNull()
+    expect(sezione.closest(".foglio-nuovo")).not.toBeNull()
+    expect(sezione.closest("[data-formato]")?.closest("main")).not.toBeNull()
   })
 })
 
@@ -165,15 +163,15 @@ describe("la veste", () => {
     document.body.innerHTML = `
       <label for="nudo">Latitudine</label><input id="nudo" />
       <button>Cerca</button>
-      <div class="as-campo-modulo">
-        <label class="as-campo-modulo__etichetta" for="vestito">Nome</label>
-        <input class="as-campo-modulo__input" id="vestito" />
+      <div>
+        <label class="al-testo" for="vestito">Nome</label>
+        <input class="al-campo" id="vestito" />
       </div>
-      <button class="as-bottone" id="vestito-2">Avanti</button>
+      <button class="al-bottone" id="vestito-2">Avanti</button>
       <fieldset><input type="radio" id="scelta" /><label for="scelta">Non e' un oggetto</label></fieldset>
     `
-    // i nudi e il grezzo si', il campo avvolto e il bottone vestito no, e la scelta -- che il
-    // foglio non veste finche' non diventa segmentato -- nemmeno
+    // i nudi si', il campo e il bottone vestiti no, e la scelta -- che la veste chi la
+    // contiene -- nemmeno
     expect(fuoriDaiMattoni().sort()).toEqual(["Cerca", "Latitudine", "nudo"])
     document.body.innerHTML = ""
   })
@@ -193,41 +191,17 @@ describe("la veste", () => {
     expect(corpo.closest("[data-modo]")).not.toBeNull()
   })
 
-  it("le pagine col foglio vecchio, sotto il tema, riprendono i loro quattro token", () => {
-    // sotto data-modo il foglio nuovo darebbe il suo --inchiostro (scuro) al testo vecchio
-    const vecchio = readFileSync(resolve(process.cwd(), "src", "stili", "app.css"), "utf-8")
-    const regola = vecchio.slice(vecchio.indexOf("[data-modo] :is(.as-pagina, .app-vecchio) {"))
-    expect(regola.length).toBeLessThan(vecchio.length)
-    for (const token of ["--inchiostro:", "--linea:", "--accento:", "--raggio-pillola:", "background:"])
-      expect(regola.slice(0, regola.indexOf("}"))).toContain(token)
-  })
-
   it("il testo d'esempio dei campi e' il colore del testo a meta', come l'helmet delle tavole", () => {
-    // ogni tavola v82 porta `input::placeholder{color:inherit;opacity:.5}`: senza, il grigio di
-    // Chrome rgb(117,117,117) (collaudo del Primo avvio, 18/11)
-    const fogli = ["app.css", "consegna/astrolog.css"].map((f) =>
-      readFileSync(resolve(process.cwd(), "src", "stili", f), "utf-8"),
-    )
-    const regola = /^(.*)input::placeholder\s*\{\s*color:\s*inherit;\s*opacity:\s*0?\.5;?\s*\}/m
-    const trovata = fogli.map((f) => regola.exec(f)).find(Boolean)
-    expect(trovata).toBeDefined()
-    // solo le pagine la cui tavola la porta: Archivio e Cerca tengono il grigio del browser
-    const portata = trovata?.[1] ?? ""
-    for (const pagina of ["al-conf__", "al-imp__"]) expect(portata).toContain(pagina)
-    for (const altra of ["al-arch__", "al-c-cerca"]) expect(portata).not.toContain(altra)
-    expect(portata.trim()).not.toBe("")
-    // the first run is on the delivery's sheet (44.3.2.5): its head greys every example text
-    expect(fogli[1]).toContain("input::placeholder { opacity: .5; }")
+    // senza, il grigio di Chrome rgb(117,117,117) (collaudo del Primo avvio, 18/11)
+    const foglio = readFileSync(resolve(process.cwd(), "src", "stili", "consegna", "astrolog.css"), "utf-8")
+    expect(foglio).toContain("a, button, input, select, input::placeholder { color: inherit; }")
+    expect(foglio).toContain("input::placeholder { opacity: .5; }")
   })
 
-  it("il corpo e' il contenitore che le pagine col foglio vecchio misurano", async () => {
-    // Il foglio vecchio si stringe con `@container telaio`: senza un contenitore con quel nome le
-    // sue pagine non saprebbero di stare in un telefono.
-    aperta()
-    await disegna()
-    expect((await screen.findByRole("main")).classList.contains("app-corpo")).toBe(true)
-    const app = readFileSync(resolve(process.cwd(), "src", "stili", "app.css"), "utf-8")
-    expect(app).toContain(".app-corpo {\n  container: telaio / inline-size;")
+  it("il corpo del telefono e' il contenitore che la copia vecchia misura", () => {
+    // La copia v58 si stringe con `@container telaio`, fino al passo 48 (Marco 20/12).
+    const telefono = readFileSync(resolve(process.cwd(), "src", "stili", "vecchio", "telefono.css"), "utf-8")
+    expect(telefono).toMatch(/\.app-corpo \{\s*container: telaio \/ inline-size;/)
   })
 
   it("ogni pagina che esiste apre la sua colonna misurata", async () => {
@@ -247,7 +221,7 @@ describe("la veste", () => {
       await waitFor(() =>
         expect(
           corpo.querySelector(
-            ":scope > .as-pagina, :scope > [data-modo] > .app-pagina, :scope > .app-pagina",
+            ":scope > [data-formato], :scope > [data-modo] > [data-formato]",
           ),
           `${p.a} senza colonna`,
         ).not.toBeNull(),

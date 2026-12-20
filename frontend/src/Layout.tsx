@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router"
 
 import { CornicePiena } from "./cornicePiena"
 import { FinestraDellOggetto } from "./FinestraDellOggetto"
-import { IconSprite } from "./Icons"
 import { useScriviModo } from "./ImpostazioniGenerale"
 import { Menu } from "./Menu"
 import { PannelloDaConfermare } from "./PannelloDaConfermare"
@@ -24,7 +23,7 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
-import { FoglioVecchio, Tema, useTema } from "./componenti/Tema"
+import { Tema, useTema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
@@ -38,9 +37,26 @@ import { PAGINE, paginaDi } from "./pagine"
  *   la scansione da `GET /pipeline/status`, Stanotte da `GET /tonight`.
  * - **Un menu aperto alla volta** (`aperto`), come nella tavola: Esc lo chiude e riporta il
  *   fuoco a chi l'ha aperto, il clic fuori lo chiude, le frecce girano fra le voci, Ctrl K apre Cerca.
- * - **Il tema salvato veste tutto il telaio** (`Tema`); il corpo porta `foglio-vecchio`, finche'
- *   ogni pagina passa al foglio della consegna (piano 44.3.2.5).
+ * - **Il tema salvato veste tutto il telaio** (`Tema`); il corpo del telefono porta la copia
+ *   vecchia fino al passo 48.
  */
+
+/** "Vai al contenuto" (WCAG 2.4.1): hidden until focused, then a full button (2.4.7). The
+ *  sheet has no focus-revealed class: the focus swaps the delivery's classes. Desktop only. */
+function SaltaAlContenuto({ tel }: { tel: boolean }) {
+  const [fuoco, setFuoco] = useState(false)
+  if (tel) return null
+  return (
+    <a
+      className={fuoco ? "al-bottone al-bottone--pieno" : "al-solo-voce"}
+      href="#contenuto"
+      onFocus={() => setFuoco(true)}
+      onBlur={() => setFuoco(false)}
+    >
+      {t("frame.skip")}
+    </a>
+  )
+}
 
 // [T] Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 const SUL_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -136,50 +152,41 @@ export function Layout({ children }: { children: ReactNode }) {
   const [piena, setPiena] = useState(false)
   // one tree for both forms, main in the same place: crossing 700 px keeps the page (Issue #61)
   return (
-    <>
-      {/* the old pages' sprite: its hiding rule sits in the old sheet's scope (app.css) */}
-      <Tema foglio="vecchio">
-        <IconSprite />
-      </Tema>
-      {/* object window outside the frame: its Esc closes it alone */}
-      <FinestraDellOggetto>
-        <a className="al-bottone al-bottone--pieno as-telaio__salta" href="#contenuto">
-          {t("frame.skip")}
-        </a>
-        {/* v78: no min-width (with the scrollbar it scrolled 15 px), side margins in the sheet */}
-        {/* phone frame on the old sheet (step 48), desktop on the delivery's; a sheet on both,
-            so crossing 700 px keeps one tree and main does not remount (Issue #61) */}
-        <Tema foglio={tel ? "vecchio" : "nuovo"}>
+    // object window outside the frame: its Esc closes it alone
+    <FinestraDellOggetto>
+      {/* v78: no min-width (with the scrollbar it scrolled 15 px), side margins in the sheet */}
+      {/* phone frame on the old copy (step 48), desktop on the delivery's; a sheet on both,
+          so crossing 700 px keeps one tree and main does not remount (Issue #61) */}
+      <Tema foglio={tel ? "vecchio" : "nuovo"}>
+        <div
+          className={tel ? "al-riquadro__riga" : "al-c-telaio__blocco-2"}
+          {...(tel ? {} : piena ? PIENO : CORNICE)}
+        >
           <div
-            className={tel ? "al-riquadro__riga" : "al-c-telaio__blocco-2"}
-            {...(tel ? {} : piena ? PIENO : CORNICE)}
+            className={
+              tel
+                ? COLONNA_TELEFONO
+                : "al-c-telaio__colonna-1 al-carattere al-testo al-testo--testo al-testo--pieno"
+            }
+            data-formato={tel ? "telefono" : undefined}
           >
-            <div
-              className={
-                tel
-                  ? COLONNA_TELEFONO
-                  : "al-c-telaio__colonna-1 al-carattere al-testo al-testo--testo al-testo--pieno"
-              }
-              data-formato={tel ? "telefono" : undefined}
+            <SaltaAlContenuto tel={tel} />
+            {tel ? <TestaTelefono comandi={comandi} /> : <TestaDesktop comandi={comandi} />}
+            {/* desktop: the page's cards stack in the frame's column, as on the board */}
+            <main
+              className={tel ? CORPO_TELEFONO : "al-colonna al-spazio-5 al-riducibile"}
+              id="contenuto"
+              tabIndex={-1}
             >
-              {tel ? <TestaTelefono comandi={comandi} /> : <TestaDesktop comandi={comandi} />}
-              <main
-                className={tel ? CORPO_TELEFONO : "app-corpo foglio-vecchio"}
-                id="contenuto"
-                tabIndex={-1}
-              >
-                <h1 className="as-solo-lettori">{titoloDi(dove.pathname, tel)}</h1>
-                <FoglioVecchio>
-                  <AvvisiDellaScansione />
-                  <CornicePiena.Provider value={setPiena}>{children}</CornicePiena.Provider>
-                </FoglioVecchio>
-              </main>
-              {tel && <CodaTelefono comandi={comandi} />}
-            </div>
+              <h1 className="al-solo-voce">{titoloDi(dove.pathname, tel)}</h1>
+              <AvvisiDellaScansione />
+              <CornicePiena.Provider value={setPiena}>{children}</CornicePiena.Provider>
+            </main>
+            {tel && <CodaTelefono comandi={comandi} />}
           </div>
-        </Tema>
-      </FinestraDellOggetto>
-    </>
+        </div>
+      </Tema>
+    </FinestraDellOggetto>
   )
 }
 

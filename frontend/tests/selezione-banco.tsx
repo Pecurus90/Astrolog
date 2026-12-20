@@ -7,8 +7,8 @@ import { screen } from "@testing-library/react"
 import { SALUTE, SPINA, STANOTTE, type Voce, disegna, impostazioni, rispondi } from "./banco"
 
 export const NOTTE = "2025-04-28"
-export const GRUPPO = '["Askar|ATR|560", "l", "catalog:m-97|180000|100|400|1"]'
-export const LINGUETTA = '["l", 180000, 100, 400, 1]'
+const GRUPPO = '["Askar|ATR|560", "l", "catalog:m-97|180000|100|400|1"]'
+const LINGUETTA = '["l", 180000, 100, 400, 1]'
 
 const MISURE = [
   "fwhm",

@@ -44,20 +44,18 @@ mattoni del design system, cosi' due pagine sorelle si somigliano perche' condiv
 mattoni e non perche' sono state copiate dallo stesso mock.
 
 **Il design system e' arrivato, e si usa cosi'.** Il foglio sta in
-`frontend/src/stili/astrolog.css` -- prima i valori, poi i componenti (classi `as-*`) -- ed e'
-la consegna di Claude Design **portata alla lettera**: non si toccano, e
-una correzione torna alla fonte, perche' la versione dopo cancellerebbe la nostra. Si
-vestono le pagine **una fetta per volta**, e una pagina nuova entra vestita solo quando la
-sua fetta la veste. Le guardie che lo fanno rispettare le elenca
-`controlli_veste.tutti()`, che e' anche l'unico posto dove contarle: il contrasto si **misura** sui
-valori veri (axe, in jsdom, i colori non li vede), una classe `as-*` che il foglio non ha e' un
-rosso, cosi' come una classe scritta fuori dal suo mattone e un avviso che non passa da
-`Avviso`; e l'impronta del foglio dice se qualcuno ci ha messo le mani.
+`frontend/src/stili/consegna/astrolog.css` -- token e componenti (classi `al-*`), tutto in
+`@layer` -- ed e' la consegna di Claude Design **portata alla lettera**: non si tocca, e
+una correzione torna alla fonte, perche' la versione dopo cancellerebbe la nostra. Le guardie
+che lo fanno rispettare le elenca `controlli_veste.tutti()`: una classe `al-*` che i fogli non
+hanno e' un rosso, cosi' come un avviso che non passa da `Avviso`; e l'impronta del foglio dice
+se qualcuno ci ha messo le mani. `tools/purezza.py frontend` dice ogni classe nuda, stile in
+linea, copia e testo fuori dalla tavola.
 
-**Il CSS ha una casa sola.** I token e i mattoni sono quelli della consegna; `app.css`
-porta **solo** ciò che e' nostro e che il design system non puo' conoscere (il nodo in cui
-l'app vive), e non ridichiara nessun mattone. Quando si porta una pagina da `old/`, si
-porta **il comportamento**, non il CSS.
+**Il CSS ha una casa sola.** Il desktop veste solo la consegna. Il telefono, fino al passo 48,
+porta anche la copia v58 (`stili/vecchio/consegna.css`) e le sue regole
+(`stili/vecchio/telefono.css`), fuori dalla purezza (Marco 20/12). Quando si porta una pagina
+da `old/`, si porta **il comportamento**, non il CSS.
 
 **Le macchine dell'ordine** (`tools/ordine.py`, elenco che solo si accorcia, 44.3.2.2.1):
 `style=` porta solo proprieta' `--x` (ogni altro stile e' una classe del foglio); nessun

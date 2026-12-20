@@ -39,7 +39,7 @@ export type Codice = Misura["code"]
 // A judged measure's verdict: go, marginal or no-go.
 type Livello = NonNullable<Misura["level"]>
 // The hourly forecast field a card reads its numbers from.
-export type Campo =
+type Campo =
   | "cloud_total_pct"
   | "cloud_low_pct"
   | "precip_mm"

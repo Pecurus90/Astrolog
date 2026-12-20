@@ -89,7 +89,7 @@ export const scheda = (r: Campi, campi: Campi = {}): Campi => ({
   ...campi,
 })
 
-export const RIGS = [
+const RIGS = [
   { id: 7, title: "Rifrattore 80 · Mono 26" },
   { id: 8, title: "Astrografo 51 · Colori 29" },
 ]

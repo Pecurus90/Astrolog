@@ -4,7 +4,6 @@ export const enComponenti = {
   "ui.outcome.good": "good",
   "ui.outcome.uncertain": "uncertain",
   "ui.outcome.unsuitable": "unsuitable",
-  "ui.close.sign": "\u00d7",
   "ui.choice": "Choice",
   "ui.less": "Less",
   "ui.more": "More",

@@ -186,7 +186,6 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
         titolo={t("planner.save.ask.title")}
         segno="!"
         larghezza="stretta"
-        fondo="carta"
         onChiudi={() => setChiedi(null)}
       >
         <span className="al-testo al-testo--testo">

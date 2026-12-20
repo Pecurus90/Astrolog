@@ -21,7 +21,8 @@ toglie l'aspetto a quasi tutte le pagine che il disegno non ha ancora rifatto.
 - **Il Meteo e' la prima pagina rifatta**: il suo disegno e' chiuso, coi suoi stati. La Dashboard
   aspetta i progetti. (superata: la Dashboard e' costruita)
 - **Il carattere Atkinson Hyperlegible (Next e Mono) si include nell'app**, file woff2 con
-  licenza SIL OFL, mai scaricato da una rete esterna.
+  licenza SIL OFL, mai scaricato da una rete esterna. (superata 20/12/2026: Atkinson tolto, la
+  consegna usa Outfit e Plus Jakarta Sans, inclusi da `stili/consegna/caratteri.css`)
 
 ## Conseguenze
 

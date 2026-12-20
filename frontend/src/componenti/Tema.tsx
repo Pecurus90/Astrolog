@@ -67,11 +67,6 @@ export function useFoglio(): "vecchio" | "nuovo" {
   return useContext(Foglio)
 }
 
-/** Says the old sheet dresses `children`, for a region whose class the page writes itself. */
-export function FoglioVecchio({ children }: { children: ReactNode }) {
-  return <Foglio.Provider value="vecchio">{children}</Foglio.Provider>
-}
-
 /** Mode and accent of the nearest `Tema`; dark and amber without one. */
 export function useTema(): Veste {
   return useContext(Contesto) ?? PARTENZA
@@ -79,8 +74,8 @@ export function useTema(): Veste {
 
 /**
  * The theme's wrapper: the sheet's tokens hang from `data-modo` / `data-accento`. No box of its
- * own. `foglio` says which sheet dresses what is inside (piano 44.3.2.5): `vecchio` the v58 copy,
- * for pages not yet moved; `nuovo` the delivery's, a hole for a moved piece inside an old page.
+ * own. `foglio` says which sheet dresses what is inside: `vecchio` the v58 copy, for the phone
+ * until step 48; `nuovo` the delivery's, a hole for a moved piece inside the phone's frame.
  * The sheet's root sits inside the attributes: the old copy reads its tokens from an ancestor.
  */
 export function Tema({

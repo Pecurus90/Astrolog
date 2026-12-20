@@ -292,6 +292,6 @@ repos:
         entry: npm --prefix frontend test --silent -- --coverage
         language: system
         pass_filenames: false
-        # frontend tests also read the catalogue, the filter vocabulary and the waiting classes
-        files: ^(frontend/|backend/astrolog/(catalog/data|vocab)/|tools/classi_in_attesa\.txt$|\.pre-commit-config\.yaml$)
+        # frontend tests also read the catalogue and the filter vocabulary
+        files: ^(frontend/|backend/astrolog/(catalog/data|vocab)/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
