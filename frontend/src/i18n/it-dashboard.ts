@@ -40,6 +40,7 @@ export const itDashboard = {
   "dashboard.band.nautical": "nautico",
   "dashboard.band.astronomical": "astronomico",
   "dashboard.band.dark": "buio",
+  "dashboard.band.neverDark": "{fascia}, mai buio",
   "dashboard.band.sunrise": "alba {ora}",
   "dashboard.legend.transparency": "Trasparenza della notte",
   "dashboard.legend.needsForecast": "serve la previsione",

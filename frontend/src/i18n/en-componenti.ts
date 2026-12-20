@@ -8,7 +8,7 @@ export const enComponenti = {
   "ui.choice": "Choice",
   "ui.strip.label": "the seven nights",
   "ui.strip.hourly": "hour by hour",
-  "ui.strip.trend": "trend, less reliable",
+  "ui.strip.trend": "trend",
   "ui.shooting.label": "Imaging: {testo}",
   "ui.weather.missing": "? Not available",
   "ui.weather.open": "{nome} in Weather",

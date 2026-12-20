@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router"
 
 import { api } from "./api/client"
@@ -8,19 +8,24 @@ import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { useMenuAperto } from "./componenti/menuAperto"
+import { Icona } from "./componenti/Icona"
 import { Pagina } from "./componenti/Pagina"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { Striscia } from "./componenti/Striscia"
-import type { Formato } from "./componenti/Tema"
+import { type Formato, Tema } from "./componenti/Tema"
 import { type Chiave, t, annoIso } from "./i18n"
 import type { Accesa } from "./MeteoCielo"
 import { arrivo, avvisoDellaPagina, rigaDelServizio, tessera } from "./MeteoDati"
 import type { WeatherOut as Previsione } from "./api/tipi"
 import { ComeVa, LeMisure } from "./MeteoMisure"
 import { LaNotte, type Obiettivo } from "./MeteoNotte"
+import { ColonnaTelefono } from "./DashboardTelefono"
+import { LeNottiTelefono, PiedeTelefono, SCHELETRO_TEL } from "./MeteoTelefono"
 
 /**
- * The **Weather** on board v82: the next nights of the home site, one at a time. On top the
+ * The **Weather** on board v139: the next nights of the home site, one at a time. On top the
  * strip of seven nights with the model and Aggiorna; then the night with its Ore di posa and the
  * sky, what weighs beside the verdict, the measures always in their place, the other measures.
  * Nothing is computed here: verdict, judgements, Ore di posa, order and scales arrive written for
@@ -29,54 +34,48 @@ import { LaNotte, type Obiettivo } from "./MeteoNotte"
  * - **Out until its step**: the Sun's weather (46.11).
  */
 
-// the skeleton's cards at the real ones' sizes (board v82, `SK`)
+// the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
 const SCHELETRO_DESK: CartaScheletro[] = [
   {
     col: "span 12",
-    h: "262px",
+    h: "var(--z-262)",
     blocchi: [
-      { riga: [{ h: "34px", w: "320px" }, t("state.loading")], tra: true },
+      { riga: [{ h: "var(--z-34)", w: "var(--z-320)" }, t("state.loading")], tra: true },
       {
         griglia: "repeat(7,minmax(0,1fr))",
-        gap: "10px",
+        gap: "var(--s-3)",
         flex: "1",
-        figli: [1, 2, 3, 4, 5, 6, 7].map(() => ({ r: "22px" })),
+        figli: [1, 2, 3, 4, 5, 6, 7].map(() => ({})),
       },
     ],
   },
   {
     col: "span 8",
-    h: "640px",
+    h: "var(--z-640)",
     blocchi: [
-      { h: "16px", w: "240px" },
-      { h: "64px", w: "280px" },
+      { h: "var(--s-5)", w: "var(--z-240)" },
+      { h: "var(--s-9)", w: "var(--z-280)" },
       { flex: "1" },
-      { h: "36px", w: "70%" },
+      { h: "var(--z-36)", w: "70%" },
     ],
   },
   {
     col: "span 4",
-    h: "640px",
-    gap: "14px",
-    blocchi: [{ h: "28px", w: "60%" }, { h: "70px" }, { h: "70px" }, { flex: "1" }],
+    h: "var(--z-640)",
+    gap: "var(--s-4)",
+    blocchi: [
+      { h: "var(--s-6)", w: "60%" },
+      { h: "var(--z-70)" },
+      { h: "var(--z-70)" },
+      { flex: "1" },
+    ],
   },
   {
     col: "span 12",
-    h: "560px",
-    gap: "12px",
+    h: "var(--z-560)",
+    gap: "var(--s-4)",
     griglia: "repeat(4,minmax(0,1fr))",
-    blocchi: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ r: "22px" })),
-  },
-]
-// Loading skeleton of the Weather page on phone: its cards stacked in one column.
-const SCHELETRO_TEL: CartaScheletro[] = [
-  { h: "230px", blocchi: [{ h: "30px", w: "70%" }, t("state.loading"), { flex: "1" }] },
-  { h: "440px", blocchi: [{ h: "48px", w: "55%" }, { flex: "1" }] },
-  {
-    h: "300px",
-    gap: "10px",
-    griglia: "1fr 1fr",
-    blocchi: [1, 2, 3, 4].map(() => ({ r: "18px" })),
+    blocchi: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({})),
   },
 ]
 
@@ -249,34 +248,32 @@ export function Meteo() {
     )
     corpo = (
       <>
-        <div className={tel ? "al-meteo__colonna-14" : "al-meteo__griglia-1"}>
-          {testa}
-          {avviso}
-          {pezzi}
-        </div>
+        {tel ? (
+          <ColonnaTelefono>
+            {testa}
+            {avviso}
+            {pezzi}
+          </ColonnaTelefono>
+        ) : (
+          <div className="al-comune__griglia-3">
+            {testa}
+            {avviso}
+            {pezzi}
+          </div>
+        )}
         {detto.fetched_at !== null && <Piede detto={detto} formato={formato} />}
       </>
     )
   }
-  return <Pagina formato={formato}>{corpo}</Pagina>
+  return <Pagina formato={formato}>{tel ? corpo : <Tema foglio="nuovo">{corpo}</Tema>}</Pagina>
 }
 
-/** The head card: title, when the forecast arrived, the model, Aggiorna, the service's row and
- *  the strip of the seven nights (board v82, `Le notti`). */
-function LeNotti({
-  detto,
-  formato,
-  scelta,
-  scegli,
-  striscia,
-  aggiorna,
-  occupato,
-  modello,
-  fallito,
-  scegliModello,
-}: {
+/** What the head card says, worked out once for both forms. */
+export type TestaDelMeteo = ReturnType<typeof testaDelMeteo>
+
+// the head card's words, pills and actions from the forecast and the chosen night
+function testaDelMeteo(p: {
   detto: Previsione
-  formato: Formato
   scelta: Previsione["nights"][number] | undefined
   scegli: (i: number) => void
   striscia: boolean
@@ -286,197 +283,120 @@ function LeNotti({
   fallito: boolean
   scegliModello: (m: string) => void
 }) {
-  const tel = formato === "telefono"
-  const [lungo, setLungo] = useState(false)
-  const quando = arrivo(detto)
+  const { detto, modello, fallito, scegliModello, aggiorna } = p
   const servizio = rigaDelServizio(detto)
-  // a model that would not change stays the one there: the row says which
-  const stato = fallito
-    ? {
-        t: t("meteo.model.failed", { m: t(`weather.model.${detto.model}` as Chiave) }),
-        a: t("action.retry"),
-        on: () => modello && scegliModello(modello),
-      }
-    : servizio
-      ? { t: servizio, a: t("weather.refresh"), on: aggiorna }
-      : null
   const conModello = detto.site !== null
-  // Aggiorna lives in the row when the service is silent, nowhere without a site or a zone
-  const conAggiorna =
-    conModello &&
-    detto.missing === null &&
-    !servizio &&
-    !(detto.last_request && detto.last_request.status !== "ok")
-  const tessere = detto.nights.map((n, i) => tessera(n, i === 0, n === scelta, () => scegli(i)))
-  const comandi = (
-    <span
-      className="al-meteo__riga-18"
-      style={tel ? undefined : { display: "flex", gap: 8, alignItems: "center" }}
-    >
-      {conModello && <MenuDelModello detto={detto} scegli={scegliModello} />}
-      {conAggiorna && (
-        <a
-          className="al-meteo__centro-1"
-          href="#"
-          role="button"
-          aria-label={t("meteo.refresh.label")}
-          title={t("weather.refresh")}
-          aria-disabled={occupato || undefined}
-          onClick={gesto(() => !occupato && aggiorna())}
-        >
-          <span className="al-meteo__tondo-2" aria-hidden="true">
-            {"\u21bb"}
+  return {
+    ...p,
+    quando: arrivo(detto),
+    // a model that would not change stays the one there: the row says which
+    stato: fallito
+      ? {
+          t: t("meteo.model.failed", { m: t(`weather.model.${detto.model}` as Chiave) }),
+          a: t("action.retry"),
+          on: () => modello && scegliModello(modello),
+        }
+      : servizio
+        ? { t: servizio, a: t("weather.refresh"), on: aggiorna }
+        : null,
+    conModello,
+    // Aggiorna lives in the row when the service is silent, nowhere without a site or a zone
+    conAggiorna:
+      conModello &&
+      detto.missing === null &&
+      !servizio &&
+      !(detto.last_request && detto.last_request.status !== "ok"),
+    tessere: detto.nights.map((n, i) => tessera(n, i === 0, n === p.scelta, () => p.scegli(i))),
+    striscia: p.striscia && detto.nights.length > 0,
+  }
+}
+
+/** The head card: title, when the forecast arrived, the model, Aggiorna, the service's row and
+ *  the strip of the seven nights (board v139, `Le notti`). */
+function LeNotti(props: Omit<Parameters<typeof testaDelMeteo>[0], never> & { formato: Formato }) {
+  const d = testaDelMeteo(props)
+  if (props.formato === "telefono") return <LeNottiTelefono d={d} detto={props.detto} />
+  const { detto, quando, stato } = d
+  // [T] Meteo.dc.html 21-32
+  return (
+    <Carta etichetta={t("meteo.title")} colonne={12} ritardo={0} padding="s-6 s-7 s-7" gap="s-5">
+      <div className="al-riga al-riga--in-basso al-tra al-spazio-6">
+        <div className="al-colonna al-spazio-2 al-riducibile">
+          <span className="al-testo al-testo--titolo-grande al-testo--forte">
+            {t("meteo.title")}
           </span>
-        </a>
-      )}
-    </span>
-  )
-  const riga = stato && (
-    <Avviso
-      tipo="riga"
-      formato={formato}
-      segno="!"
-      titolo={stato.t}
-      azione={stato.a}
-      onAzione={stato.on}
-      {...(tel ? { rientro: 20 } : {})}
-    />
-  )
-  const fila = striscia && detto.nights.length > 0 && (
-    <Striscia
-      formato={formato}
-      notti={tessere}
-      etichetta={t("ui.strip.label")}
-      intestazione={!tel}
-    />
-  )
-  if (tel) {
-    return (
-      <Carta formato="telefono" etichetta={t("meteo.title")} ritardo={0} padding="20px 0" gap="14">
-        <div className="al-meteo__colonna-15">
-          <div className="al-meteo__riga-17">
-            <span className="al-meteo__blocco-11">{t("meteo.title")}</span>
-            {comandi}
-          </div>
           {quando.lungo && (
-            <a
-              className="al-meteo__riga-23"
-              href="#"
-              role="button"
-              aria-expanded={lungo}
-              aria-label={quando.lungo}
-              onClick={gesto(() => setLungo(!lungo))}
-            >
-              <span className="al-meteo__blocco-12">{lungo ? quando.lungo : quando.corto}</span>
-              <svg
-                className="al-meteo__grafico-1"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d={lungo ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
-              </svg>
-            </a>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{quando.lungo}</span>
           )}
         </div>
-        {riga}
-        {fila}
-      </Carta>
-    )
-  }
-  return (
-    <Carta etichetta={t("meteo.title")} colonne={12} ritardo={0} padding="24px 28px 28px" gap="18">
-      <div className="al-meteo__riga-1">
-        <div className="al-meteo__colonna-1">
-          <span className="al-meteo__testo-1">{t("meteo.title")}</span>
-          {quando.lungo && <span className="al-meteo__testo-2">{quando.lungo}</span>}
+        <div className="al-riga al-spazio-3 al-fisso">
+          <span className="al-meteo__riga-18 al-riga al-spazio-3">
+            {d.conModello && <MenuDelModello detto={detto} scegli={d.scegliModello} />}
+            {d.conAggiorna && (
+              <a
+                className="al-bottone al-bottone--tenue al-bottone--icona"
+                href="#"
+                role="button"
+                aria-label={t("meteo.refresh.label")}
+                title={t("weather.refresh")}
+                aria-disabled={d.occupato || undefined}
+                onClick={gesto(() => !d.occupato && d.aggiorna())}
+              >
+                <Icona nome="rotatore" />
+              </a>
+            )}
+          </span>
         </div>
-        <div className="al-meteo__riga-2">{comandi}</div>
       </div>
-      {riga}
-      {fila}
+      {stato && (
+        <Avviso tipo="riga" segno="!" titolo={stato.t} azione={stato.a} onAzione={stato.on} />
+      )}
+      {d.striscia && <Striscia notti={d.tessere} etichetta={t("ui.strip.label")} intestazione />}
     </Carta>
   )
 }
 
-/** The model, chosen from a list where each entry says what it is (board v82 `models`). */
+/** The model, chosen from answers that say what each is (board v139 `models`). */
 function MenuDelModello({ detto, scegli }: { detto: Previsione; scegli: (m: string) => void }) {
-  const [aperto, setAperto] = useState(false)
-  const qui = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (!aperto) return
-    const fuori = (ev: MouseEvent) => {
-      if (!qui.current?.contains(ev.target as Node)) setAperto(false)
-    }
-    const esc = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") setAperto(false)
-    }
-    document.addEventListener("mousedown", fuori)
-    document.addEventListener("keydown", esc)
-    return () => {
-      document.removeEventListener("mousedown", fuori)
-      document.removeEventListener("keydown", esc)
-    }
-  }, [aperto])
+  const { aperto, setAperto, qui } = useMenuAperto<HTMLSpanElement>()
   const nome = t(`weather.model.${detto.model}` as Chiave)
   return (
-    <span className="al-meteo__riga-19" ref={qui}>
+    <span className="al-comune__riga-34" data-menu="1" ref={qui}>
       <a
-        className="al-meteo__riga-20"
+        className="al-bottone al-bottone--tenue"
         href="#"
         role="button"
-        aria-haspopup="menu"
+        aria-haspopup="true"
         aria-expanded={aperto}
         aria-label={t("meteo.model.label", { m: nome })}
         onClick={gesto(() => setAperto(!aperto))}
       >
-        <span className="al-meteo__riga-21">
-          {nome}
-          <span className="al-meteo__testo-12" aria-hidden="true">
-            {"\u25be"}
-          </span>
-        </span>
+        {nome}
+        <Icona nome="giu" piccola />
       </a>
       {aperto && (
-        <div className="al-meteo__strato-3" role="menu">
-          {detto.models.map((m) => {
-            const sel = m === detto.model
-            return (
-              <a
-                key={m}
-                className="al-meteo__riga-22"
-                href="#"
-                role="menuitemradio"
-                aria-checked={sel}
-                style={{ background: sel ? "var(--carta-2)" : "transparent" }}
-                onClick={gesto(() => {
-                  setAperto(false)
-                  if (!sel) scegli(m)
-                })}
-              >
-                <span className="al-meteo__colonna-5">
-                  <span className="al-meteo__testo-23">{t(`weather.model.${m}` as Chiave)}</span>
-                  <span className="al-meteo__testo-14">
-                    {t(`weather.model.${m}.what` as Chiave)}
-                  </span>
-                </span>
-                <span aria-hidden="true">{sel ? "\u2713" : ""}</span>
-              </a>
-            )
-          })}
+        <div className="al-meteo__strato-3 al-ombra-2 al-fondo--carta">
+          <PillolaScelta
+            forma="risposta"
+            etichetta={t("meteo.model")}
+            opzioni={detto.models.map((m) => ({
+              l: t(`weather.model.${m}` as Chiave),
+              sub: t(`weather.model.${m}.what` as Chiave),
+              sel: m === detto.model,
+              on: () => {
+                setAperto(false)
+                if (m !== detto.model) scegli(m)
+              },
+            }))}
+          />
         </div>
       )}
     </span>
   )
 }
 
-/** The sources, with the words the services ask for (board v82 footer). */
+/** The sources, with the words the services ask for: the board has no footer, the licences
+ *  want it (Open-Meteo CC BY 4.0, Meteoblue, Copernicus). */
 function Piede({ detto, formato }: { detto: Previsione; formato: Formato }) {
   const cams = detto.sources.find((f) => f.source === "cams")
   const seeing = detto.sources.some((f) => f.source === "meteoblue")
@@ -487,26 +407,35 @@ function Piede({ detto, formato }: { detto: Previsione; formato: Formato }) {
       ...(seeing ? [t("weather.attribution.meteoblue")] : []),
       t("meteo.sources.siteTime"),
     ]
-    return (
-      <footer className="al-meteo__colonna-29">
-        <span>{righe.join(" \u00b7 ")}</span>
-        {copernicus && <span>{copernicus}</span>}
-      </footer>
-    )
+    return <PiedeTelefono righe={righe} {...(copernicus ? { copernicus } : {})} />
   }
   return (
-    <footer className="al-meteo__riga-16">
+    <footer className="al-riga al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue">
       <span>
         {t("weather.sources.forecast")}{" "}
-        <a href="https://open-meteo.com/">{t("weather.attribution")}</a>
+        <a
+          className="al-bottone al-bottone--testo"
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener"
+        >
+          {t("weather.attribution")}
+        </a>
       </span>
       {seeing && (
         <span>
-          <a href="https://www.meteoblue.com/">{t("weather.attribution.meteoblue")}</a>
+          <a
+            className="al-bottone al-bottone--testo"
+            href="https://www.meteoblue.com/"
+            target="_blank"
+            rel="noopener"
+          >
+            {t("weather.attribution.meteoblue")}
+          </a>
         </span>
       )}
       <span>{t("meteo.sources.siteTime")}</span>
-      {copernicus && <span className="al-meteo__testo-22">{copernicus}</span>}
+      {copernicus && <span>{copernicus}</span>}
     </footer>
   )
 }

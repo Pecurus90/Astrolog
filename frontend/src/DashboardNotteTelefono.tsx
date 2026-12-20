@@ -20,9 +20,9 @@ const TRATTEGGIO = tratteggio("var(--prot-tenue)")
 // Pill colours of the night head when there is no verdict.
 const NEUTRA = { bg: "var(--carta-2)", fg: "var(--testo)" }
 // left margin of the phone's chart, room for the scale
-const PADL = 28
+export const PADL = 28
 // height of the phone's chart
-const CH = 180
+export const CH = 180
 
 /** The head's pill colours from its outcome. */
 function tintaDi(testa: Testa): { bg: string; fg: string } {

@@ -6,14 +6,17 @@ import {
   useState,
 } from "react"
 
-import { bandeDi, confiniDi, type Fascia } from "./CieloFasce"
+import { bandeDi, chiaveDelleFasce, confiniDi } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
 import { lineaSpezzata } from "./componenti/disegno"
 import {
   AreaDelGrafico,
+  AsseDelGrafico,
   CursoreDelGrafico,
   FondoDelGrafico,
   LineaDelGrafico,
+  OreDelGrafico,
+  passoDaiTasti,
   passoSottoIlDito,
   PuntoDelGrafico,
   SvgDelGrafico,
@@ -360,26 +363,6 @@ function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
 }
 
 /** The key of the sky's bands: day with the sunset, the twilights, the dark, the sunrise. */
-function chiaveDi(s: Stanotte, fasce: readonly Fascia[]): { n: string; o: number }[] {
-  const tramonto = fasce[0]?.kind === "day" ? fasce[0].ends_at : null
-  const ultima = fasce[fasce.length - 1]
-  const alba = ultima?.kind === "day" ? ultima.starts_at : null
-  const buio = trattiDelBuio(s)
-  return [
-    {
-      n: tramonto
-        ? t("dashboard.band.day.sunset", { ora: oraDelSito(tramonto) })
-        : t("dashboard.band.day"),
-      o: 0,
-    },
-    { n: t("dashboard.band.civil"), o: 1 },
-    { n: t("dashboard.band.nautical"), o: 2 },
-    { n: t("dashboard.band.astronomical"), o: 3 },
-    { n: buio ? t("frame.tonight.dark", { tratti: buio }) : t("dashboard.band.dark"), o: 4 },
-    ...(alba ? [{ n: t("dashboard.band.sunrise", { ora: oraDelSito(alba) }), o: 0 }] : []),
-  ]
-}
-
 /**
  * Tonight's chart, worked out once for both forms: the head, the curves, the bands, the moment
  * the pointer chose and its values, the legends. Only placing: nothing here judges.
@@ -402,6 +385,7 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
     setVista(k)
     c.scorda()
   }
+  const buio = trattiDelBuio(s)
   const viste = [
     { l: t("dashboard.view.night"), sel: notturna, on: scegli("notte") },
     ...(sole ? [{ l: t("dashboard.view.solar"), sel: !notturna, on: scegli("sole") }] : []),
@@ -438,7 +422,10 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
     },
     viste,
     legenda: legendaDi(s, v, asse.ore.length > 0),
-    chiave: chiaveDi(s, fasce),
+    chiave: chiaveDelleFasce(
+      fasce,
+      buio ? t("frame.tonight.dark", { tratti: buio }) : t("dashboard.band.dark"),
+    ),
     tacchi: tacchiDi(passi, x),
     tratti: notturna ? trattiDi(s, x) : [],
     punti: m.punti,
@@ -504,21 +491,6 @@ function useCursore(passi: { at: string }[], x: (iso: string) => number, inizio:
   }
 }
 
-/** The step a key moves to, inside the N steps; null for a key that does not move. */
-function passoDaiTasti(key: string, maiuscolo: boolean, da: number, N: number) {
-  const passo = maiuscolo ? 4 : 1
-  const verso: Record<string, number> = {
-    ArrowRight: da + passo,
-    ArrowUp: da + passo,
-    ArrowLeft: da - passo,
-    ArrowDown: da - passo,
-    Home: 0,
-    End: N - 1,
-  }
-  const i = verso[key]
-  return i === undefined ? null : Math.max(0, Math.min(N - 1, i))
-}
-
 /** What `useGraficoDellaNotte` works out, for the two forms of the card. */
 export type GraficoDellaNotte = ReturnType<typeof useGraficoDellaNotte>
 
@@ -528,29 +500,9 @@ function Grafico({ g }: { g: GraficoDellaNotte }) {
     g.v === "notte" ? ["100", "50", "0"] : [ZENIT_DEG, ZENIT_DEG / 2, 0].map((d) => `${d}\u00b0`)
   return (
     <div className="al-grafico-ore">
-      <div className="al-grafico-ore__luci al-grafico-ore__luci--pieno">
-        {g.confini.map((b, k) => (
-          <span
-            key={b.x}
-            className="al-grafico-ore__luce al-testo--normale"
-            data-riga={k % 2 ? "due" : "una"}
-            data-forte={b.forte ? "si" : "no"}
-            style={{ "--ora-x": `${b.x / 10}%` } as CSSProperties}
-          >
-            {b.l}
-          </span>
-        ))}
-      </div>
+      <OreDelGrafico confini={g.confini} pieno />
       <div className="al-grafico-ore__cielo al-grafico-ore__cielo--basso">
-        {vmaxL.map((l, k) => (
-          <span
-            key={l}
-            className="al-grafico-ore__asse"
-            style={{ "--asse-y": `${[5, 51.25, 97.5][k]}%` } as CSSProperties}
-          >
-            {l}
-          </span>
-        ))}
+        <AsseDelGrafico etichette={vmaxL} />
         <div
           {...g.cursore}
           className="al-grafico-ore__area al-grafico-ore__area--pieno"
@@ -709,7 +661,7 @@ export function DashboardNotte({
               style={{ "--legenda-colore": l.c } as CSSProperties}
             />
             <b className="al-testo al-testo--forte">{l.n}</b>
-            <span className="al-comune__testo-41">{l.note}</span>
+            {l.note && <span className="al-comune__testo-41">{l.note}</span>}
           </span>
         ))}
       </div>

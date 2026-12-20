@@ -1,13 +1,11 @@
-import { type KeyboardEvent, type ReactNode, useState } from "react"
-import { Link } from "react-router"
+import { type KeyboardEvent, useState } from "react"
 
 import {
+  CardMeteo,
   type CellaMeteo,
   type ParoleDellAvviso,
   type StatoMeteo,
-  tintaDellaBarretta,
 } from "./componenti/CardMeteo"
-import { CardMeteoDelMeteo as CardMeteo } from "./componenti/CardMeteoDelMeteo"
 import { Carta } from "./componenti/Carta"
 import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
@@ -15,7 +13,7 @@ import { type Esito, Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
-import { Campionamento, CampionamentoTel } from "./MeteoCampionamento"
+import { Campionamento } from "./MeteoCampionamento"
 import { RaccontoDellaNotte } from "./MeteoEventi"
 import {
   ALTRE,
@@ -37,11 +35,12 @@ import {
   quota,
   sotto,
 } from "./MeteoDati"
+import { ComeVaTelefono, LeMisureTelefono } from "./MeteoMisureTelefono"
 import type { WeatherOut as Meteo } from "./api/tipi"
 import { nomeDellaMisura } from "./MeteoNotte"
 
 /** A card that cannot show its measure, and the words it says instead. */
-type Stato = { stato: StatoMeteo; parole?: ParoleDellAvviso }
+export type Stato = { stato: StatoMeteo; parole?: ParoleDellAvviso }
 
 /** Why a card has no number: no key, a refused key, the seeing not asked yet, under the clouds,
  *  or the service did not send it (board v82 `avc`). */
@@ -108,7 +107,7 @@ function quandoLaLuna(m: Misura): string {
 }
 
 // A row of "what weighs" beside the verdict: measure, pill word, sentence, plottable on the chart.
-type Fattore = {
+export type Fattore = {
   code: Codice
   n: string
   esito: Esito
@@ -176,218 +175,176 @@ function fattori(n: Notte, detto: Meteo): Fattore[] {
   return [...giudicati, ...mancano]
 }
 
-/** The card beside the night (board v82 `Come va`): the other factors, two in view, the facts. */
-export function ComeVa({
-  detto,
-  notte: n,
-  prima,
-  formato,
-  sguardo: g,
-}: {
+/** The night's facts below the factors: its dark, and its Transparency outside a trend. */
+function fattiDellaNotte(n: Notte): { k: string; v: string; s: string }[] {
+  const buio = capiDellaFinestra(n)
+  return [
+    ...(buio && n.window
+      ? [
+          {
+            k: t(`meteo.facts.window.${n.window}`),
+            v: buio,
+            s:
+              n.window === "dark" ? oreEMinuti(n.dark_s) : t(`meteo.facts.window.${n.window}.note`),
+          },
+        ]
+      : []),
+    ...(!n.trend && n.transparency != null
+      ? [
+          {
+            k: t("dashboard.legend.transparency"),
+            v: t("unit.outOf100", { v: numero(Math.round(n.transparency)) }),
+            s: t("meteo.facts.transparency.note"),
+          },
+        ]
+      : []),
+  ]
+}
+
+/** What the card beside the night shows: the factors, two in view, the facts, its words. */
+export function datiDiComeVa(n: Notte, detto: Meteo, prima: boolean) {
+  const righe = n.trend ? fattoriDellaTendenza(n) : fattori(n, detto)
+  // with the story the facts step aside (board :428); the trend keeps the dark only
+  const racconto = !n.trend && n.events.length > 0
+  return {
+    vista: righe.slice(0, 2),
+    resto: righe.slice(2),
+    fatti: racconto ? [] : fattiDellaNotte(n),
+    racconto,
+    giorno: giornoDellaNotte(n, prima),
+    ...paroleDiComeVa(n.trend, righe.length, n.window === "sun_down"),
+  }
+}
+
+/** A trend night weighs only the Moon, when it has a level. */
+function fattoriDellaTendenza(n: Notte): Fattore[] {
+  const luna = n.measures.find((m) => m.code === "moon")
+  if (!luna?.level) return []
+  return [
+    {
+      code: "moon",
+      n: nomeDellaMisura("moon"),
+      esito: Math.min(1, ESITO[luna.level]) as 0 | 1,
+      parola: parola("moon", luna.level),
+      testo: quandoLaLuna(luna),
+      mette: false,
+    },
+  ]
+}
+
+/** The card's label over the factors, and its words when none weighs (board :368, :422). */
+function paroleDiComeVa(tendenza: boolean, quanti: number, senzaBuio: boolean) {
+  if (tendenza) return { etichetta: "", vuoto: t("meteo.weighs.trend") }
+  return {
+    etichetta: t(quanti === 1 ? "meteo.weighs.lab.one" : "meteo.weighs.lab", {
+      n: numero(quanti),
+    }),
+    vuoto: quanti > 0 ? "" : t(senzaBuio ? "meteo.weighs.noDark" : "weather.weighs.none"),
+  }
+}
+
+/** "Altri 3 fattori", "Altro fattore". */
+export const altriFattori = (resto: number): string =>
+  t(resto === 1 ? "weather.weighs.more.one" : "weather.weighs.more", { n: numero(resto) })
+
+/** The card beside the night (board v139 `Come va`): the other factors, two in view, the facts.
+ *  The phone keeps its v76 card (`ComeVaTelefono`) until step 48. */
+export function ComeVa(props: {
   detto: Meteo
   notte: Notte
   prima: boolean
   formato: Formato
   sguardo: Sguardo
 }) {
-  const tel = formato === "telefono"
   const [altri, setAltri] = useState(false)
-  const tutti = n.trend ? [] : fattori(n, detto)
-  const luna = n.trend ? n.measures.find((m) => m.code === "moon") : undefined
-  const righe: Fattore[] = n.trend
-    ? luna && luna.level
-      ? [
-          {
-            code: "moon",
-            n: nomeDellaMisura("moon"),
-            esito: Math.min(1, ESITO[luna.level]) as 0 | 1,
-            parola: parola("moon", luna.level),
-            testo: quandoLaLuna(luna),
-            mette: false,
-          },
-        ]
-      : []
-    : tutti
-  const vista = righe.slice(0, 2)
-  const resto = righe.slice(2)
-  const buio = capiDellaFinestra(n)
-  // with the story the facts step aside (board :510); the trend keeps the dark only (board :511)
-  const racconto = !n.trend && n.events.length > 0
-  const fatti = racconto
-    ? []
-    : [
-        ...(buio && n.window
-          ? [
-              {
-                k: t(`meteo.facts.window.${n.window}`),
-                v: buio,
-                s:
-                  n.window === "dark"
-                    ? oreEMinuti(n.dark_s)
-                    : t(`meteo.facts.window.${n.window}.note`),
-              },
-            ]
-          : []),
-        ...(!n.trend && n.transparency != null
-          ? [
-              {
-                k: t("dashboard.legend.transparency"),
-                v: t("unit.outOf100", { v: numero(Math.round(n.transparency)) }),
-                s: t("meteo.facts.transparency.note"),
-              },
-            ]
-          : []),
-      ]
-  const riga = (f: Fattore, aperta: boolean) => {
-    const dentro = (
-      <>
-        <span className="al-meteo__riga-12">
-          <b className={tel ? "al-meteo__testo-29" : "al-meteo__testo-7"}>{f.n}</b>
-          <Pillola esito={f.esito} testo={f.parola} dimensione={tel ? "minima" : "piccola"} />
-        </span>
-        <span className={tel ? "al-meteo__testo-14" : "al-meteo__testo-2"}>{f.testo}</span>
-      </>
-    )
-    return f.mette ? (
-      <a
-        key={f.code}
-        className={
-          tel
-            ? aperta
-              ? "al-meteo__colonna-19"
-              : "al-meteo__colonna-20"
-            : aperta
-              ? "al-meteo__colonna-7"
-              : "al-meteo__colonna-8"
-        }
-        href="#"
-        role="button"
-        title={t("meteo.card.plot")}
-        style={{ cursor: "pointer" }}
-        onClick={gesto(() => {
-          if (!g.accese.includes(f.code)) g.accendi(f.code)
-        })}
-      >
-        {dentro}
-      </a>
-    ) : (
-      <span
-        key={f.code}
-        className={
-          tel
-            ? aperta
-              ? "al-meteo__colonna-19"
-              : "al-meteo__colonna-20"
-            : aperta
-              ? "al-meteo__colonna-7"
-              : "al-meteo__colonna-8"
-        }
-      >
-        {dentro}
-      </span>
-    )
-  }
-  const titolo = (
-    <div className={tel ? "al-meteo__riga-30" : "al-meteo__riga-11"}>
-      <span className={tel ? "al-meteo__testo-28" : "al-meteo__testo-11"}>
-        {t("meteo.weighs.title")}
-      </span>
-      <span className={tel ? "al-meteo__testo-14" : "al-meteo__testo-2"}>
-        {giornoDellaNotte(n, prima)}
-      </span>
-    </div>
+  if (props.formato === "telefono") return <ComeVaTelefono {...props} />
+  const { detto, notte: n, prima, formato, sguardo: g } = props
+  const d = datiDiComeVa(n, detto, prima)
+  const dentro = (f: Fattore) => (
+    <span className="al-riga al-tra al-spazio-3">
+      <b className="al-testo al-testo--forte">{f.n}</b>
+      <Pillola esito={f.esito} testo={f.parola} dimensione="piccola" />
+    </span>
   )
-  const etichetta = n.trend
-    ? ""
-    : t(righe.length === 1 ? "meteo.weighs.lab.one" : "meteo.weighs.lab", {
-        n: numero(righe.length),
-      })
-  const vuoto = n.trend
-    ? t("meteo.weighs.trend")
-    : righe.length === 0
-      ? t("weather.weighs.none")
-      : ""
-  const bottone = resto.length > 0 && (
-    <a
-      href="#"
-      role="button"
-      aria-expanded={altri}
-      onClick={gesto(() => setAltri(!altri))}
-      className={
-        tel
-          ? "al-bottone al-bottone--tenue al-bottone--blocco al-bottone--a-sinistra al-meteo__blocco-7"
-          : "al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra al-meteo__blocco-7"
-      }
-    >
-      {t(resto.length === 1 ? "weather.weighs.more.one" : "weather.weighs.more", {
-        n: numero(resto.length),
-      })}
-      <span className="al-meteo__testo-12" aria-hidden="true">
-        {altri ? "\u25b4" : "\u25be"}
-      </span>
-    </a>
+  const sotto = (f: Fattore) => (
+    <span className="al-testo al-testo--piccolo al-testo--tenue">{f.testo}</span>
   )
-  const elenco = (
-    <>
-      {vista.map((f) => riga(f, true))}
-      {vuoto && <span className={tel ? "al-meteo__blocco-14" : "al-meteo__blocco-6"}>{vuoto}</span>}
-    </>
-  )
-  const fattiEl = (
-    <div className={tel ? "al-meteo__griglia-6" : "al-meteo__griglia-3"}>
-      {fatti.map((f) => (
-        <span key={f.k} className={tel ? "al-meteo__colonna-22" : "al-meteo__colonna-10"}>
-          <span className={tel ? "al-meteo__testo-32" : "al-meteo__testo-14"}>{f.k}</span>
-          <b className={tel ? "al-meteo__testo-33" : "al-meteo__testo-15"}>{f.v}</b>
-          <span className={tel ? "al-meteo__testo-32" : "al-meteo__testo-14"}>{f.s}</span>
-        </span>
-      ))}
-    </div>
-  )
-  if (tel) {
-    return (
-      <Carta
-        formato="telefono"
-        etichetta={t("meteo.weighs.card")}
-        ritardo={120}
-        padding="20px"
-        gap="10"
-      >
-        {titolo}
-        {etichetta && <span className="al-meteo__testo-14">{etichetta}</span>}
-        {elenco}
-        {altri && resto.map((f) => riga(f, false))}
-        {bottone}
-        {racconto && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
-        {fattiEl}
-      </Carta>
-    )
-  }
+  // [T] Meteo.dc.html 51-61
   return (
-    <Carta
-      etichetta={t("meteo.weighs.card")}
-      colonne={4}
-      ritardo={120}
-      padding="28px 24px"
-      gap="14"
-    >
-      {titolo}
-      <div className="al-meteo__colonna-5">
-        {etichetta && <span className="al-meteo__blocco-5">{etichetta}</span>}
-        {elenco}
+    <Carta etichetta={t("meteo.weighs.card")} colonne={4} ritardo={120} padding="s-7 s-6" gap="s-5">
+      <div className="al-riga al-riga--base al-tra al-spazio-3">
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("meteo.weighs.title")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{d.giorno}</span>
       </div>
-      {altri && resto.length > 0 && (
-        <div className="al-meteo__colonna-5">{resto.map((f) => riga(f, false))}</div>
+      <div className="al-colonna">
+        {d.etichetta && (
+          <span className="al-meteo__blocco-5 al-testo al-testo--nota al-testo--tenue">
+            {d.etichetta}
+          </span>
+        )}
+        {d.vista.map((f) => (
+          <a
+            key={f.code}
+            className="al-meteo__colonna-7 al-separato al-separato--riga al-meteo__blocco-2"
+            href="#"
+            role={f.mette ? "button" : undefined}
+            tabIndex={f.mette ? undefined : -1}
+            data-grafico={f.mette ? "true" : "false"}
+            title={f.mette ? t("meteo.card.plot") : undefined}
+            onClick={gesto(() => {
+              if (f.mette && !g.accese.includes(f.code)) g.accendi(f.code)
+            })}
+          >
+            {dentro(f)}
+            {sotto(f)}
+          </a>
+        ))}
+        {d.vuoto && (
+          <span className="al-meteo__blocco-6 al-separato al-separato--riga al-testo al-testo--piccolo al-testo--tenue">
+            {d.vuoto}
+          </span>
+        )}
+      </div>
+      {altri && d.resto.length > 0 && (
+        <div className="al-colonna">
+          {d.resto.map((f) => (
+            <span key={f.code} className="al-meteo__colonna-8 al-separato al-separato--riga">
+              {dentro(f)}
+              {sotto(f)}
+            </span>
+          ))}
+        </div>
       )}
-      {bottone}
-      {racconto && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
-      {fattiEl}
+      {d.resto.length > 0 && (
+        <a
+          href="#"
+          role="button"
+          aria-expanded={altri}
+          onClick={gesto(() => setAltri(!altri))}
+          className="al-bottone al-bottone--tenue al-bottone--blocco al-bottone--a-sinistra al-meteo__blocco-7"
+        >
+          {altriFattori(d.resto.length)}
+          <span className="al-testo al-testo--nota" aria-hidden="true">
+            {altri ? "\u25b4" : "\u25be"}
+          </span>
+        </a>
+      )}
+      {d.racconto && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
+      <div className="al-meteo__griglia-3">
+        {d.fatti.map((f) => (
+          <span key={f.k} className="al-meteo__colonna-10 al-interno">
+            <span className="al-testo al-testo--nota al-testo--tenue">{f.k}</span>
+            <b className="al-testo al-testo--grande al-testo--forte al-testo--di-fila">{f.v}</b>
+            <span className="al-testo al-testo--nota al-testo--tenue">{f.s}</span>
+          </span>
+        ))}
+      </div>
     </Carta>
   )
 }
 
 // One Weather page measure card, worded for the night or the pointed hour: value, bars, verdict.
-type Carta9 = {
+export type Carta9 = {
   code: Codice
   nome: string
   stato: Stato
@@ -473,32 +430,10 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
   }
 }
 
-/** The measures of the night, always in their place, then the other measures (board v82). */
-export function LeMisure({
-  detto,
-  notte: n,
-  formato,
-  sguardo: g,
-  aggiorna,
-}: {
-  detto: Meteo
-  notte: Notte
-  formato: Formato
-  sguardo: Sguardo
-  aggiorna: () => void
-}) {
-  const tel = formato === "telefono"
-  const carte = CARTE.flatMap((c) => {
-    const k = cartaDi(c, n, detto, g)
-    return k ? [k] : []
-  })
+/** The measures' cards and the other measures, worded for the night or the thread's hour. */
+export function datiDelleMisure(n: Notte, detto: Meteo, g: Sguardo) {
   const ore = disegnate(n)
   const qui = g.ora == null ? undefined : ore[g.ora]
-  const sottotitolo = qui
-    ? tel
-      ? t("unit.at", { ora: oraDelSito(qui.at) })
-      : t("meteo.cards.at", { ora: oraDelSito(qui.at) })
-    : t(tel ? "meteo.cards.sub.tel" : "meteo.cards.sub")
   const tasto = (code: Codice) => (ev: KeyboardEvent<HTMLDivElement>) => {
     let h = g.fisse[code] ?? g.ora ?? 0
     if (ev.key === "ArrowRight") h += 1
@@ -510,113 +445,70 @@ export function LeMisure({
     ev.preventDefault()
     g.fissa(code, Math.max(0, Math.min(ore.length - 1, h)))
   }
-  const altre = ALTRE.flatMap((c) => {
-    const m = n.measures.find((x) => x.code === c)
-    return m
-      ? [
-          {
-            code: c,
-            k: nomeDellaMisura(c),
-            v: m.value === null ? "?" : numero(m.value),
-            u: FORME[c]?.unita ? t(FORME[c].unita) : "",
-            n: sotto(m, n),
-          },
-        ]
-      : []
-  })
-  // the sampling's subtitle says the seeing card's number
-  const visto = n.measures.find((m) => m.code === "seeing")?.value
+  return {
+    carte: CARTE.flatMap((c) => {
+      const k = cartaDi(c, n, detto, g)
+      return k ? [k] : []
+    }),
+    qui,
+    tasto,
+    altre: ALTRE.flatMap((c) => {
+      const m = n.measures.find((x) => x.code === c)
+      return m
+        ? [
+            {
+              code: c,
+              k: nomeDellaMisura(c),
+              v: m.value === null ? "?" : numero(m.value),
+              u: FORME[c]?.unita ? t(FORME[c].unita) : "",
+              n: sotto(m, n),
+            },
+          ]
+        : []
+    }),
+    // the sampling's subtitle says the seeing card's number
+    visto: n.measures.find((m) => m.code === "seeing")?.value,
+  }
+}
+
+/** The measures of the night, always in their place, then the other measures (board v139). The
+ *  phone keeps its v76 card (`LeMisureTelefono`) until step 48. */
+export function LeMisure(props: {
+  detto: Meteo
+  notte: Notte
+  formato: Formato
+  sguardo: Sguardo
+  aggiorna: () => void
+}) {
+  if (props.formato === "telefono") return <LeMisureTelefono {...props} />
+  const { detto, notte: n, sguardo: g, aggiorna } = props
+  const d = datiDelleMisure(n, detto, g)
   const etichetta = (k: Carta9) =>
     k.code === "cloud" || k.code === "cloud_low"
       ? t("meteo.card.tag.pct")
       : k.sulGrafico
         ? t("meteo.card.tag")
         : undefined
-  const titolo = (
-    <div className={tel ? "al-meteo__colonna-23" : "al-meteo__riga-14"}>
-      <span className={tel ? "al-meteo__testo-28" : "al-meteo__testo-11"}>
-        {t("meteo.cards.title")}
-      </span>
-      <span className={tel ? "al-meteo__testo-14" : "al-meteo__testo-2"}>{sottotitolo}</span>
-    </div>
-  )
-  if (tel) {
-    const pezzi: ReactNode[] = []
-    carte.forEach((k, i) => {
-      pezzi.push(
-        <CardMeteo
-          key={k.code}
-          formato="telefono"
-          compatta
-          stato={k.stato.stato}
-          dette={k.stato.parole}
-          nome={k.nome}
-          valore={k.valore}
-          unita={k.unita}
-          celle={k.celle}
-          esito={k.esito}
-          giudizio={k.breve}
-          anello={k.sulGrafico ? "var(--barretta)" : undefined}
-          aperto={g.aperta === k.code}
-          onClick={() => {
-            g.fissa(k.code, null)
-            g.apri(g.aperta === k.code ? null : k.code)
-          }}
-        />,
-      )
-      const aperta = carte.findIndex((x) => x.code === g.aperta)
-      if (
-        (i % 2 === 1 || i === carte.length - 1) &&
-        aperta >= 0 &&
-        Math.floor(aperta / 2) === Math.floor(i / 2)
-      ) {
-        const a = carte[aperta]
-        if (a)
-          pezzi.push(
-            <Dettaglio key={`d${a.code}`} carta={a} notte={n} sguardo={g} aggiorna={aggiorna} />,
-          )
-      }
-    })
-    return (
-      <Carta
-        formato="telefono"
-        etichetta={t("meteo.cards.card")}
-        ritardo={180}
-        padding="20px 16px"
-        gap="12"
-      >
-        {titolo}
-        <div className="al-meteo__griglia-7">{pezzi}</div>
-        <div className="al-meteo__colonna-26">
-          {altre.map((e) => (
-            <span key={e.code} className="al-meteo__riga-37">
-              <span className="al-meteo__colonna-5">
-                <span className="al-meteo__testo-13">{e.k}</span>
-                <span className="al-meteo__testo-32">{e.n}</span>
-              </span>
-              <span className="al-meteo__testo-37">
-                <span className="al-meteo__testo-38">{e.v}</span>{" "}
-                <span className="al-meteo__testo-14">{e.u}</span>
-              </span>
-            </span>
-          ))}
-        </div>
-        {visto != null && <CampionamentoTel notte={n} seeing={visto} />}
-      </Carta>
-    )
-  }
+  // [T] Meteo.dc.html 63-76
   return (
     <>
       <Carta
         etichetta={t("meteo.cards.card")}
         colonne={12}
         ritardo={180}
-        padding="24px 28px 28px"
-        gap="18"
+        padding="s-6 s-7 s-7"
+        gap="s-5"
       >
-        {titolo}
+        <div className="al-riga al-riga--base al-tra al-spazio-5">
+          <span className="al-testo al-testo--titolo al-testo--forte">
+            {t("meteo.cards.title")}
+          </span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {d.qui ? t("meteo.cards.at", { ora: oraDelSito(d.qui.at) }) : t("meteo.cards.sub")}
+          </span>
+        </div>
         <div className="al-meteo__griglia-4">
-          {carte.map((k) => (
+          {d.carte.map((k) => (
             <CardMeteo
               key={k.code}
               stato={k.stato.stato}
@@ -635,7 +527,7 @@ export function LeMisure({
               onAggiorna={aggiorna}
               {...(k.mette ? { onClick: () => g.accendi(k.code) } : {})}
               {...(k.fissa ? { onTorna: () => g.fissa(k.code, null) } : {})}
-              onTasto={tasto(k.code)}
+              onTasto={d.tasto(k.code)}
               onLeave={() => g.scegliOra(null)}
             />
           ))}
@@ -645,171 +537,28 @@ export function LeMisure({
         etichetta={t("meteo.other.title")}
         colonne={12}
         ritardo={240}
-        padding="24px 28px"
-        gap="12"
-        griglia="220px repeat(3,minmax(0,1fr))"
+        padding="s-6 s-7"
+        gap="s-4"
+        griglia="var(--z-220) repeat(3,minmax(0,1fr))"
         allinea="center"
       >
         <span className="al-meteo__colonna-11">
-          <span className="al-meteo__testo-11">{t("meteo.other.title")}</span>
-          <span className="al-meteo__testo-2">{t("meteo.other.sub")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">
+            {t("meteo.other.title")}
+          </span>
         </span>
-        {altre.map((e) => (
-          <span key={e.code} className="al-meteo__colonna-12">
-            <span className="al-meteo__testo-16">{e.k}</span>
-            <span className="al-meteo__riga-15">
-              <span className="al-meteo__testo-17">{e.v}</span>
-              <span className="al-meteo__testo-18">{e.u}</span>
+        {d.altre.map((e) => (
+          <span key={e.code} className="al-meteo__colonna-12 al-interno">
+            <span className="al-testo al-testo--testo al-testo--tenue">{e.k}</span>
+            <span className="al-riga al-riga--base al-spazio-2">
+              <span className="al-testo al-testo--titolo-grande">{e.v}</span>
+              <span className="al-testo al-testo--testo al-testo--tenue">{e.u}</span>
             </span>
-            <span className="al-meteo__testo-14">{e.n}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">{e.n}</span>
           </span>
         ))}
       </Carta>
-      {visto != null && <Campionamento notte={n} seeing={visto} />}
+      {d.visto != null && <Campionamento notte={n} seeing={d.visto} />}
     </>
-  )
-}
-
-/** The phone's open card, below its pair: bars to tap for an hour, the pill, and the chart. */
-function Dettaglio({
-  carta: k,
-  notte: n,
-  sguardo: g,
-  aggiorna,
-}: {
-  carta: Carta9
-  notte: Notte
-  sguardo: Sguardo
-  aggiorna: () => void
-}) {
-  const ore = disegnate(n)
-  const tacche = [0, 0.25, 0.5, 0.75, 1].map((f) => {
-    const i = Math.round(f * (ore.length - 1))
-    return { i, l: ore[i] ? oraDelSito(ore[i].at).slice(0, 2) : "" }
-  })
-  const ok = k.stato.stato === "normale"
-  const sk = k.stato.stato.replaceAll(" ", "-")
-  return (
-    <div className="al-meteo__colonna-24">
-      <span className="al-meteo__riga-33">
-        <b className="al-meteo__testo-7">{k.nome}</b>
-        <a
-          className="al-meteo__tondo-3"
-          href="#"
-          role="button"
-          aria-label={t("action.close")}
-          onClick={gesto(() => g.apri(null))}
-        >
-          {"\u00d7"}
-        </a>
-      </span>
-      {ok ? (
-        <div className="al-meteo__colonna-17">
-          <span className="al-meteo__testo-34">
-            {[k.nota, k.picco].filter(Boolean).join(" \u00b7 ")}
-          </span>
-          <div
-            className="al-meteo__riga-34"
-            role="group"
-            aria-label={t("ui.weather.bars", { nome: k.nome })}
-          >
-            {k.celle.map((c, i) => (
-              <span
-                key={ore[i]?.at ?? i}
-                className="al-meteo__riga-35"
-                title={c.title}
-                onClick={() => g.fissa(k.code, i)}
-              >
-                <span
-                  className="al-meteo__pillola-5"
-                  style={{
-                    height: `${c.h}%`,
-                    background: tintaDellaBarretta(c),
-                    opacity: c.op,
-                  }}
-                />
-              </span>
-            ))}
-          </div>
-          <div className="al-meteo__blocco-16">
-            {tacche.map((x) => (
-              <span
-                key={x.i}
-                style={{
-                  position: "absolute",
-                  left: `${(x.i / Math.max(1, ore.length - 1)) * 100}%`,
-                  transform: "translateX(-50%)",
-                }}
-              >
-                {x.l}
-              </span>
-            ))}
-          </div>
-          <Pillola
-            esito={k.esito}
-            testo={k.giudizio}
-            fondo="carta"
-            dimensione="piccola"
-            allinea="flex-start"
-          />
-          {k.aggiornamento && (
-            <span className="al-meteo__testo-35">
-              ! {k.aggiornamento}{" "}
-              <a href="#" className="al-bottone al-bottone--testo" onClick={gesto(aggiorna)}>
-                {t("weather.refresh")}
-              </a>
-            </span>
-          )}
-          {k.mette && (
-            <a
-              href="#"
-              role="button"
-              className="al-bottone al-bottone--pieno al-bottone--blocco"
-              onClick={gesto(() => g.accendi(k.code))}
-            >
-              {t(k.sulGrafico ? "meteo.card.unplot" : "meteo.card.plot")}
-            </a>
-          )}
-        </div>
-      ) : (
-        <div className="al-meteo__colonna-17">
-          <span className="al-meteo__riga-36">
-            <span
-              className="al-meteo__tondo-4"
-              aria-hidden="true"
-              style={{
-                background:
-                  k.stato.stato === "chiave non valida" ? "var(--avviso)" : "var(--carta-2)",
-                color:
-                  k.stato.stato === "chiave non valida" ? "var(--avviso-testo)" : "var(--testo)",
-              }}
-            >
-              {k.stato.stato === "chiave non valida" ? "!" : "?"}
-            </span>
-            <span className="al-meteo__colonna-25">
-              <b className="al-meteo__testo-36">
-                {k.stato.parole?.titolo ?? t(`ui.weather.${sk}.title` as Chiave)}
-              </b>
-              {k.stato.parole?.testo !== "" && (
-                <span className="al-meteo__testo-14">
-                  {k.stato.parole?.testo ??
-                    (sk === "non-si-misura" || sk === "in-arrivo"
-                      ? t(`ui.weather.${sk}.text` as Chiave)
-                      : "")}
-                </span>
-              )}
-            </span>
-          </span>
-          {(k.stato.stato === "chiave" || k.stato.stato === "chiave non valida") && (
-            <Link
-              to="/impostazioni/servizi"
-              className="al-bottone al-bottone--testo al-bottone--blocco"
-            >
-              {t("action.openSettings")}
-            </Link>
-          )}
-        </div>
-      )}
-    </div>
   )
 }

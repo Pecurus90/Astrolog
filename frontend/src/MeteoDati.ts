@@ -310,7 +310,7 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
       valore: oreEMinuti(n.dark_s),
       pillola,
       ripresa: ripresaLuna(n),
-      sotto: `${nubi} \u00b7 ${accordo(n)}. ${t("weather.trend.note")}`,
+      sotto: `${nubi} \u00b7 ${accordo(n)}`,
       grande: true,
       grafico: true,
     }
@@ -508,7 +508,7 @@ export function avvisoDellaPagina(m: Meteo): AvvisoDiPagina | null {
     return { segno: "?", titolo: t("weather.never"), testo: t("weather.never.how") }
   }
   if (m.nights.length === 0) {
-    return { segno: "?", titolo: t("weather.noNights"), testo: t("meteo.noNights.how") }
+    return { segno: "?", titolo: t("weather.noNights") }
   }
   return null
 }

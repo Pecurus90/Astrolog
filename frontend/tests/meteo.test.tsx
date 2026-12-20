@@ -26,6 +26,12 @@ import {
   misure,
   nomeDi,
   scheda,
+  altezzaDi,
+  barreDi,
+  sottoDi,
+  tintaDi,
+  titoloDi,
+  valoreDi,
 } from "./meteo-banco"
 
 afterEach(pulisci)
@@ -42,12 +48,12 @@ function conFattori(codici: string[], altre: unknown[] = []) {
 
 /** Le righe degli altri fattori, aperte e dietro «Altri N fattori». */
 const righe = () => [...comeVa().querySelectorAll<HTMLElement>(".al-meteo__colonna-7, .al-meteo__colonna-8")]
-const nomeRiga = (r: HTMLElement) => r.querySelector(".al-meteo__testo-7")?.textContent
+const nomeRiga = (r: HTMLElement) => r.querySelector("b.al-testo--forte")?.textContent
 
 const grafico = () => within(document.body).getByRole("slider", { name: /^Il cielo/ })
 const lettore = () => screen.queryByRole("tooltip")
 const sulGrafico = (nome: string | RegExp) => within(screen.getByRole("group", { name: "Sul grafico" })).getByRole("checkbox", { name: nome })
-const barre = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".al-c-card-meteo__pillola-2")]
+const barre = barreDi
 const umidita = () => grafico().querySelector('path[stroke="var(--umidita)"]')
 // le parole della misura a destra, scritte dove cambiano
 const parole = () => [...grafico().querySelectorAll("span")].filter((s) => /^[✓!✕] /.test(s.textContent ?? ""))
@@ -151,7 +157,7 @@ describe("il Meteo, la notte", () => {
     const riga = righe()[0] as HTMLElement
     expect(nomeRiga(riga)).toBe("Luna")
     expect(riga.textContent).toContain(parola)
-    expect(riga.querySelector(".al-meteo__testo-2")?.textContent).toBe(frase)
+    expect(riga.querySelector("span.al-testo--piccolo")?.textContent).toBe(frase)
   })
 
   it("la fila dice il giorno, il semaforo e le Ore di posa di ogni notte, e ne apre una alla volta", async () => {
@@ -177,8 +183,8 @@ describe("il Meteo, la notte", () => {
     expect(tendenza.textContent).toContain("8 h")
     expect(tendenza.textContent).toContain("Nuvole sparse nel buio, 40%")
     expect(tendenza.textContent).toContain("2 modelli d'accordo su 4")
-    expect(tendenza.textContent).toContain("Dalla quarta notte la previsione è una tendenza")
-    expect(comeVa().textContent).toContain("Per le notti di tendenza non ci sono le misure ora per ora")
+    expect(tendenza.textContent).not.toContain("Dalla quarta notte")
+    expect(comeVa().textContent).toContain("Tendenza: senza dettaglio orario.")
     expect(screen.queryByRole("region", { name: "Le misure" })).toBeNull()
   })
 
@@ -196,9 +202,9 @@ describe("il Meteo, la notte", () => {
     conNotti({ ...NOTTE, verdict: null, usable_hours: null, usable_since: null, usable_until: null, window: null, window_hours: 0 })
     await apriMeteo()
     const polo = await scheda()
-    expect(polo.querySelector(".al-meteo__testo-4")?.textContent).toBe("Nessun buio")
+    expect(polo.querySelector(".al-valore-entra")?.textContent).toBe("Nessun buio")
     expect(polo.textContent).toContain("Il Sole non tramonta: nessuna ora di buio.")
-    expect(polo.querySelector(".al-meteo__pillola-1")).toBeNull()
+    expect(polo.querySelector(".al-meteo__riga-3 .al-pillola")).toBeNull()
     expect(screen.queryByRole("region", { name: "Le misure" })).toBeNull()
   })
 
@@ -207,8 +213,8 @@ describe("il Meteo, la notte", () => {
     await apriMeteo()
 
     const notte = await scheda()
-    expect(notte.querySelector(".al-meteo__testo-4")?.textContent).toBe("Non disponibile")
-    expect(notte.querySelector(".al-meteo__pillola-1")).toBeNull()
+    expect(notte.querySelector(".al-valore-entra")?.textContent).toBe("Non disponibile")
+    expect(notte.querySelector(".al-meteo__riga-3 .al-pillola")).toBeNull()
   })
 })
 
@@ -219,7 +225,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     expect(carte().map(nomeDi)).toEqual(["Nuvole", "Nuvole basse", "Pioggia", "Visibilità", "Vento", "Seeing", "Aerosol"])
-    const altre = [...altreMisure().querySelectorAll(".al-meteo__testo-16")].map((e) => e.textContent)
+    const altre = [...altreMisure().querySelectorAll(".al-meteo__colonna-12 > span:first-child")].map((e) => e.textContent)
     expect(altre).toEqual(["Temperatura e punto di rugiada", "Polveri", "Vento a 700 hPa"])
   })
 
@@ -229,7 +235,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     const vento = carta(/^Vento$/)
-    expect(vento.querySelector(".al-c-card-meteo__testo-2")?.textContent).toBe("20")
+    expect(valoreDi(vento)[0]).toBe("20")
     expect(vento.textContent).toContain("media nel buio · a 10 m")
     expect(vento.textContent).toContain("non adatta dalle 21:00 alle 23:00, 2 ore")
     expect(vento.textContent).toContain("raffiche fino a 35 km/h tra le 22:00 e le 23:00")
@@ -240,9 +246,9 @@ describe("il Meteo, le carte", () => {
     await apriMeteo()
     await scheda()
 
-    const tratteggiate = barre(carta(/^Vento$/)).filter((b) => b.style.background.startsWith("repeating-linear-gradient"))
+    const tratteggiate = barre(carta(/^Vento$/)).filter((b) => tintaDi(b) === "mancante")
     expect(tratteggiate).toHaveLength(1)
-    expect(tratteggiate[0]?.style.height).toBe("100%")
+    expect(altezzaDi(tratteggiate[0] as HTMLElement)).toBe(100)
   })
 
   it("le barre prendono il colore del giudizio di ogni ora, e le ore non disegnate restano fuori", async () => {
@@ -251,7 +257,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     // l'ora di mezzogiorno non e' fra quelle da disegnare; quella delle 19 e' fuori dal buio
-    expect(barre(carta(/^Nuvole$/)).map((b) => b.style.background)).toEqual([
+    expect(barre(carta(/^Nuvole$/)).map(tintaDi)).toEqual([
       "var(--barretta-spenta)", "var(--buono-testo)", "var(--buono-testo)",
     ])
   })
@@ -292,7 +298,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     const visibilita = carta(/^Visibilit/)
-    expect(visibilita.textContent).toContain("12km")
+    expect(visibilita.textContent).toContain("12 km")
     expect(visibilita.textContent).toContain("minima nel buio")
     expect(visibilita.textContent).toContain("buona tutta la notte")
     expect(visibilita.textContent).toContain("nessuna ora di nebbia")
@@ -309,7 +315,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     const visibilita = carta(/^Visibilit/)
-    expect(visibilita.textContent).toContain("0,8km")
+    expect(visibilita.textContent).toContain("0,8 km")
     expect(visibilita.textContent).toContain("non adatta dalle 22:00")
     expect(visibilita.textContent).toContain("nebbia dalle 22:00")
     fireEvent.click(within(comeVa()).getByRole("button", { name: /^Altri/ }))
@@ -342,7 +348,7 @@ describe("il Meteo, le carte", () => {
     })
     await apriMeteo()
     await scheda()
-    const soglia = () => grafico().querySelectorAll("path[stroke-dasharray='5 4']")
+    const soglia = () => grafico().querySelectorAll("path[stroke-dasharray='6 4']")
     expect(soglia()).toHaveLength(0)
     fireEvent.click(sulGrafico(/^condensa/i))
 
@@ -361,7 +367,7 @@ describe("il Meteo, le carte", () => {
     await scheda()
 
     // a bar is 25% at zero and 100% at the top: sqrt(5/20) is half of the 75 above the floor
-    expect(barre(carta(/^Visibilit/)).map((b) => parseFloat(b.style.height))).toEqual([100, 62.5, 100])
+    expect(barre(carta(/^Visibilit/)).map(altezzaDi)).toEqual([100, 62.5, 100])
   })
 
   it("la visibilit\u00e0 si sceglie sulla scala di destra del cielo", async () => {
@@ -406,8 +412,8 @@ describe("il Meteo, le carte", () => {
 })
 
 describe("il Meteo, il seeing", () => {
-  const titolo = () => carta(/^Seeing$/).querySelector(".al-c-card-meteo__testo-4")?.textContent
-  const sotto = () => carta(/^Seeing$/).querySelector(".al-c-card-meteo__testo-5")?.textContent ?? null
+  const titolo = () => titoloDi(carta(/^Seeing$/))
+  const sotto = () => sottoDi(carta(/^Seeing$/))
   const stimata = {
     ...NOTTE,
     measures: NOTTE.measures.map((m) => (m.code === "seeing" ? misura("seeing", { level: "nogo", known_hours: 0, estimated_from: "jet" }) : m)),
@@ -419,8 +425,8 @@ describe("il Meteo, il seeing", () => {
     await scheda()
 
     expect(titolo()).toBe("Il seeing richiede una chiave Meteoblue.")
-    const porta = within(carta(/^Seeing$/)).getByRole("link", { name: /apri le impostazioni/i })
-    expect(porta.getAttribute("href")).toBe("/impostazioni/servizi")
+    fireEvent.click(within(carta(/^Seeing$/)).getByRole("button", { name: /apri le impostazioni/i }))
+    await waitFor(() => expect(window.location.pathname).toBe("/impostazioni/servizi"))
   })
 
   it("senza il numero, un jet forte fa dire alla carta seeing scarso, come stima, e la chiave resta", async () => {
@@ -429,9 +435,9 @@ describe("il Meteo, il seeing", () => {
     await scheda()
 
     expect(titolo()).toBe("Seeing scarso · stima dal vento in quota")
-    expect(sotto()).toBe("Con una chiave Meteoblue, il numero in secondi d'arco.")
+    expect(sotto()).toBe("Serve la chiave Meteoblue.")
     expect(carta(/^Seeing$/).textContent).toContain("scarso · stima dal vento in quota")
-    expect(within(carta(/^Seeing$/)).getByRole("link", { name: /apri le impostazioni/i })).toBeTruthy()
+    expect(within(carta(/^Seeing$/)).getByRole("button", { name: /apri le impostazioni/i })).toBeTruthy()
   })
 
   it("con la chiave buona ma senza il numero, la stima dal jet resta e non chiede una chiave", async () => {
@@ -441,7 +447,7 @@ describe("il Meteo, il seeing", () => {
 
     expect(titolo()).toBe("Seeing scarso · stima dal vento in quota")
     expect(sotto()).toBeNull()
-    expect(within(carta(/^Seeing$/)).queryByRole("link")).toBeNull()
+    expect(within(carta(/^Seeing$/)).queryByRole("button", { name: /apri le impostazioni/i })).toBeNull()
   })
 
   it("se Meteoblue non accetta la chiave la carta lo dice con un allarme", async () => {
@@ -450,7 +456,7 @@ describe("il Meteo, il seeing", () => {
     await scheda()
 
     expect(titolo()).toBe("Chiave Meteoblue non valida o scaduta.")
-    expect(carta(/^Seeing$/).querySelector(".al-c-card-meteo__tondo-4")?.textContent).toBe("!")
+    expect(carta(/^Seeing$/).querySelector('[role="status"] .al-segno')?.textContent).toBe("!")
   })
 
   it("una misura che il modello non da' ha la carta dell'ignoto, senza numeri ne' grafico", async () => {
@@ -460,10 +466,10 @@ describe("il Meteo, il seeing", () => {
     await scheda()
 
     const visibilita = carta(/^Visibilit/)
-    expect(visibilita.querySelector(".al-c-card-meteo__testo-4")?.textContent).toBe("Non disponibile")
-    expect(visibilita.querySelector(".al-c-card-meteo__testo-2")).toBeNull()
+    expect(titoloDi(visibilita)).toBe("Non disponibile")
+    expect(visibilita.querySelector(".al-tessera__valore")).toBeNull()
     // al posto del grafico un tratteggio fermo: nessuna barretta dice un'ora
-    expect(barre(visibilita).every((b) => b.style.background.startsWith("repeating-linear-gradient"))).toBe(true)
+    expect(barre(visibilita).every((b) => tintaDi(b) === "mancante")).toBe(true)
     expect(barre(visibilita).some((b) => b.parentElement?.hasAttribute("title"))).toBe(false)
   })
 
@@ -504,7 +510,7 @@ describe("il Meteo, il seeing", () => {
     expect(testo).toContain("media fino alle 02:00 · Meteoblue")
     expect(testo).toContain("dalle 02:00 non disponibile")
     // il segno dei secondi d'arco sta accanto al numero, come un'unita'
-    expect(carta(/^Seeing$/).querySelector(".al-c-card-meteo__riga-2 .al-c-card-meteo__testo-3")?.textContent).toBe("″")
+    expect(valoreDi(carta(/^Seeing$/))[1]).toBe("″")
   })
 })
 
@@ -528,7 +534,7 @@ describe("il Meteo, la testa", () => {
     await apriMeteo()
 
     fireEvent.click(await screen.findByRole("button", { name: "Modello: Automatico" }))
-    fireEvent.click(screen.getByRole("menuitemradio", { name: /^ICON/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /^ICON/ }))
     await waitFor(() =>
       expect(scritture()).toContainEqual({
         url: expect.stringContaining("/api/v1/settings"),
@@ -669,7 +675,7 @@ describe("il Meteo, le fonti citate", () => {
 
 describe("il Meteo, il cielo", () => {
   const laNotte = () => screen.getByRole("region", { name: "La notte" })
-  const legenda = () => [...laNotte().querySelectorAll(".al-meteo__testo-7")].map((e) => e.textContent)
+  const legenda = () => [...laNotte().querySelectorAll(".al-legenda__voce > b")].map((e) => e.textContent)
 
   it("all'apertura disegna solo le nubi, ognuna dal suo zero; l'umidita' si accende", async () => {
     conNotti(NOTTE)
@@ -729,7 +735,7 @@ describe("il Meteo, il cielo", () => {
 
     fireEvent.click(sulGrafico("vento"))
     expect(parole()).toHaveLength(1)
-    expect(parole()[0]?.style.left).toBe("0%")
+    expect(parole()[0]?.style.getPropertyValue("--parola-x")).toBe("0%")
   })
 
   it("il seeing senza chiave c'e' fra le metriche ma non si sceglie, e dice perche'", async () => {
@@ -770,7 +776,7 @@ describe("il Meteo, il cielo", () => {
     await scheda()
 
     fireEvent.click(sulGrafico("condensa"))
-    const capi = [...grafico().querySelectorAll<HTMLElement>("span")].filter((s) => s.style.right === "0px")
+    const capi = [...grafico().querySelectorAll<HTMLElement>(".al-meteo__asse-misura")]
     expect(capi.map((s) => s.textContent?.replace(/\s/g, " "))).toEqual([expect.stringMatching(/^15,0 ?°C$/), expect.stringMatching(/^[-−]5,0 ?°C$/)])
   })
 
@@ -828,7 +834,7 @@ describe("il Meteo, una carta a un'ora", () => {
     fireEvent.keyDown(ore, { key: "ArrowRight" })
     fireEvent.keyDown(ore, { key: "ArrowRight" })
     expect(vento.textContent).toContain("alle 23:00 · solo questa carta")
-    expect(barre(vento).filter((b) => b.style.opacity === "0.35")).toHaveLength(2)
+    expect(barre(vento).filter((b) => b.style.getPropertyValue("--ora-trasparenza") === "0.35")).toHaveLength(2)
     // le altre carte restano sulla notte
     expect(carta(/^Nuvole$/).textContent).toContain("media nel buio")
     fireEvent.click(within(vento).getByRole("link", { name: "Torna alla notte" }))
@@ -843,7 +849,7 @@ describe("il Meteo, una carta a un'ora", () => {
 
     const vento = carta(/^Vento$/)
     fireEvent.keyDown(within(vento).getByRole("group"), { key: "ArrowLeft" })
-    expect(vento.querySelector(".al-c-card-meteo__testo-2")?.textContent).toBe("5")
+    expect(valoreDi(vento)[0]).toBe("5")
     expect(vento.textContent).toContain("buona alle 19:00")
   })
 })
@@ -887,7 +893,8 @@ describe("il Meteo, la striscia e la Luna", () => {
 
     const fila = screen.getByRole("tablist", { name: "le sette notti" })
     expect(fila.textContent).toContain("ora per ora")
-    expect(fila.textContent).toContain("tendenza, meno affidabile")
+    expect(fila.textContent).toContain("tendenza")
+    expect(fila.textContent).not.toContain("meno affidabile")
   })
 
   it("una notte di tendenza dice la sua Luna, nella striscia e negli altri fattori", async () => {

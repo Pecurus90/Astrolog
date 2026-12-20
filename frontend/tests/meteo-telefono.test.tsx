@@ -34,7 +34,7 @@ describe("il Meteo sul telefono", () => {
     await scheda()
 
     expect(piccole(container)).toHaveLength(0)
-    expect(container.querySelectorAll(".al-c-card-meteo__colonna-1").length).toBeGreaterThan(0)
+    expect(container.querySelectorAll(".al-c-card-meteo").length).toBeGreaterThan(0)
   })
 
   it("le misure sono carte piccole, ognuna al suo posto, col nome, il valore e la parola sola", async () => {
@@ -168,7 +168,7 @@ describe("il Meteo sul telefono", () => {
     const notte = await scheda()
     expect(notte.textContent).toMatch(/Buio · notte di \S+ 29 · tendenza/)
     expect(notte.querySelector(".al-meteo__testo-25")?.textContent).toBe("8 h")
-    expect(notte.textContent).toContain("Dalla quarta notte")
+    expect(notte.textContent).not.toContain("Dalla quarta notte")
     expect(screen.queryByRole("region", { name: "Le misure" })).toBeNull()
   })
 

@@ -208,9 +208,31 @@ export const misure = () => screen.getByRole("region", { name: "Le misure" })
 export const altreMisure = () => screen.getByRole("region", { name: "Altre misure" })
 
 /** Le carte delle misure della pagina larga, per nome. */
-export const carte = () => [...misure().querySelectorAll<HTMLElement>(".al-c-card-meteo__colonna-1")]
-export const nomeDi = (c: HTMLElement) => c.querySelector(".al-c-card-meteo__testo-1")?.textContent ?? ""
+export const carte = () => [...misure().querySelectorAll<HTMLElement>(".al-c-card-meteo")]
+export const nomeDi = (c: HTMLElement) => c.querySelector(".al-tessera__nome > .al-flessibile")?.textContent ?? ""
 
 export function carta(nome: RegExp) {
   return carte().find((c) => nome.test(nomeDi(c))) as HTMLElement
 }
+
+// [T] CardMeteo v139: the parts of a desktop card, read back from the sheet's classes
+/** Il numero e l'unita' della carta, separati. */
+export const valoreDi = (c: HTMLElement) => (c.querySelector(".al-tessera__valore")?.textContent ?? "").split(" ")
+/** Le barrette delle ore. */
+export const barreDi = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".al-c-card-meteo__ora > span")]
+const TINTA_DELL_ORA: Record<string, string> = {
+  "al-barrette__ora al-barrette__ora--buona": "var(--buono-testo)",
+  "al-barrette__ora al-barrette__ora--incerta": "var(--incerto-testo)",
+  "al-barrette__ora al-barrette__ora--non-adatta": "var(--non-adatto-testo)",
+  "al-barrette__ora al-barrette__ora--mancante": "mancante",
+  "al-barrette__ora": "var(--barretta-spenta)",
+}
+/** L'inchiostro di una barretta, dalla sua classe. */
+export const tintaDi = (b: HTMLElement) => TINTA_DELL_ORA[b.className] ?? b.className
+/** L'altezza di una barretta, in % dell'altezza della carta. */
+export const altezzaDi = (b: HTMLElement) => parseFloat(b.style.getPropertyValue("--ora-altezza"))
+/** Il titolo e il perche' dell'avviso dentro una carta senza misura. */
+const rigaDellAvviso = (c: HTMLElement) => c.querySelector('[role="status"] .al-riga .al-testo--testo')
+export const titoloDi = (c: HTMLElement) => rigaDellAvviso(c)?.firstChild?.textContent
+export const sottoDi = (c: HTMLElement) => rigaDellAvviso(c)?.querySelector(".al-testo--tenue")?.textContent ?? null
+

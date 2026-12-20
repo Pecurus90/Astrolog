@@ -53,7 +53,7 @@ export function Striscia({
   intestazione = false,
 }: {
   notti: NotteStriscia[]
-  /** Desktop: "ora per ora" over the full nights, "tendenza, meno affidabile" over the trend. */
+  /** Desktop: "ora per ora" over the full nights, "tendenza" over the trend. */
   intestazione?: boolean
   /** The tab list's name; without it, the dictionary's. */
   etichetta?: string

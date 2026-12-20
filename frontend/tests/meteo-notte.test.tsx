@@ -106,9 +106,9 @@ function disegnaLaNotte(p: Prove = {}) {
 const testi = (c: HTMLElement, sel: string) =>
   [...c.querySelectorAll<HTMLElement>(sel)].map((e) => e.textContent)
 const pillola = (c: HTMLElement) =>
-  c.querySelector<HTMLElement>(".al-meteo__pillola-1, .al-meteo__pillola-3")
+  c.querySelector<HTMLElement>(".al-meteo__riga-3 .al-pillola, .al-meteo__pillola-3")
 const grande = (c: HTMLElement) =>
-  c.querySelector<HTMLElement>(".al-meteo__testo-4, .al-meteo__testo-25")
+  c.querySelector<HTMLElement>(".al-valore-entra, .al-meteo__testo-25")
 
 describe("La notte: l'obiettivo e il numero grande", () => {
   it("Deep sky: le Ore di posa col semaforo incerto, la Luna e il grafico", () => {
@@ -116,38 +116,33 @@ describe("La notte: l'obiettivo e il numero grande", () => {
     expect(carta.querySelector(".al-meteo__testo-3")?.textContent).toBe(
       "Ore di posa · notte di sabato 26 · stanotte",
     )
-    expect(grande(carta)?.style.fontSize).toBe("64px")
+    expect(grande(carta)?.closest(".al-testo--numero-enorme")).not.toBeNull()
     expect(pillola(carta)?.textContent).toMatch(/^! /)
-    expect(pillola(carta)?.style.background).toBe("var(--incerto-fondo)")
-    expect(pillola(carta)?.style.color).toBe("var(--incerto-testo)")
+    expect(pillola(carta)?.className).toContain("al-pillola--incerta")
     expect(carta.querySelector("svg")).not.toBeNull()
     expect(within(carta).getByRole("group", { name: "Sul grafico" })).toBeTruthy()
   })
   it("il semaforo buono e quello rosso hanno i loro colori e il loro segno", () => {
     const buona = disegnaLaNotte({ notte: notte({ verdict: "go" }) }).carta
     expect(pillola(buona)?.textContent).toMatch(/^✓ /)
-    expect(pillola(buona)?.style.background).toBe("var(--buono-fondo)")
-    expect(pillola(buona)?.style.color).toBe("var(--buono-testo)")
+    expect(pillola(buona)?.className).toContain("al-pillola--buona")
     cleanup()
     const no = disegnaLaNotte({ notte: notte({ verdict: "nogo" }) }).carta
     expect(pillola(no)?.textContent).toMatch(/^✕ /)
-    expect(pillola(no)?.style.background).toBe("var(--non-adatto-fondo)")
-    expect(pillola(no)?.style.color).toBe("var(--non-adatto-testo)")
+    expect(pillola(no)?.className).toContain("al-pillola--non-adatta")
   })
   it("il Sole: la parola sola, la pillola col punto di domanda, niente grafico ne' scala", () => {
     const { carta } = disegnaLaNotte({ obiettivo: "sole" })
     expect(carta.querySelector(".al-meteo__testo-3")?.textContent).toBe("Il Sole")
     expect(grande(carta)?.textContent).toBe("Non disponibile")
-    expect(grande(carta)?.style.fontSize).toBe("44px")
     expect(pillola(carta)?.textContent).toBe("? Sole non disponibile")
-    expect(pillola(carta)?.style.background).toBe("var(--carta-2)")
-    expect(pillola(carta)?.style.color).toBe("var(--testo)")
+    expect(pillola(carta)?.className).toContain("al-pillola--mancante")
     expect(carta.querySelector(".al-meteo__testo-5")?.textContent).toBe(
       "Il meteo del Sole arriva col Sistema solare. Fino ad allora qui non c'è un verdetto.",
     )
     expect(carta.querySelector("svg")).toBeNull()
     expect(within(carta).queryByRole("group", { name: "Sul grafico" })).toBeNull()
-    expect(carta.querySelector(".al-meteo__riga-4")).toBeNull()
+    expect(carta.querySelector(".al-comune__riga-36")).toBeNull()
   })
   it("la Luna della notte sta sotto il numero solo in Deep sky", () => {
     const luna = misura("moon", {
@@ -158,10 +153,10 @@ describe("La notte: l'obiettivo e il numero grande", () => {
       known_until: "2026-09-26T23:00:00+02:00",
     })
     const n = notte({ shooting: "mixed", measures: [...NOTTE.measures, luna] })
-    expect(disegnaLaNotte({ notte: n }).carta.querySelector(".al-meteo__riga-4")).not.toBeNull()
+    expect(disegnaLaNotte({ notte: n }).carta.querySelector(".al-comune__riga-36")).not.toBeNull()
     cleanup()
     expect(
-      disegnaLaNotte({ notte: n, obiettivo: "sole" }).carta.querySelector(".al-meteo__riga-4"),
+      disegnaLaNotte({ notte: n, obiettivo: "sole" }).carta.querySelector(".al-comune__riga-36"),
     ).toBeNull()
   })
   it("l'obiettivo scelto e' acceso, l'altro si sceglie; a riga intera non c'e'", () => {
@@ -207,7 +202,7 @@ describe("La notte: l'obiettivo e il numero grande", () => {
 })
 
 describe("La notte: la chiave delle fasce", () => {
-  const chiave = (c: HTMLElement) => testi(c, ".al-meteo__riga-7")
+  const chiave = (c: HTMLElement) => testi(c, ".al-comune__riga-37 > span")
   it("dal tramonto al buio, con le ore del buio", () => {
     expect(chiave(disegnaLaNotte().carta)).toEqual([
       "giorno · tramonto 19:20",
@@ -218,14 +213,15 @@ describe("La notte: la chiave delle fasce", () => {
     ])
   })
   it("ogni voce col suo colore di fascia", () => {
-    const blocchi = [...disegnaLaNotte().carta.querySelectorAll<HTMLElement>(".al-meteo__blocco-2")]
-    expect(blocchi.map((b) => b.style.background)).toEqual(
+    const blocchi = [
+      ...disegnaLaNotte().carta.querySelectorAll<HTMLElement>(".al-comune__blocco-9"),
+    ]
+    expect(blocchi.map((b) => b.style.getPropertyValue("--sfondo"))).toEqual(
       [0, 1, 2, 3, 4].map(
         (o) =>
           `color-mix(in srgb, var(--banda-colore) calc(var(--banda-${o}) * 100%), transparent)`,
       ),
     )
-    expect(blocchi[0]?.style.boxShadow).toBe("inset 0 0 0 1px var(--prot-tenue)")
   })
   it("con l'alba in fondo la dice; senza giorno in testa niente tramonto", () => {
     expect(chiave(disegnaLaNotte({ notte: TENDENZA as unknown as Notte }).carta)).toEqual([
@@ -240,7 +236,7 @@ describe("La notte: la chiave delle fasce", () => {
     ]
     expect(chiave(disegnaLaNotte({ notte: notte({ sky_bands: fasce }) }).carta)).toEqual([
       "giorno",
-      "nautico",
+      "nautico, mai buio",
       "alba 06:00",
     ])
   })
@@ -254,28 +250,28 @@ describe("La notte: la chiave delle fasce", () => {
 describe("La notte: la scala Sul grafico", () => {
   const voci = (c: HTMLElement) =>
     within(within(c).getByRole("group", { name: "Sul grafico" })).getAllByRole("checkbox")
-  const conto = (c: HTMLElement) => c.querySelector(".al-meteo__testo-10")?.textContent
+  const conto = (c: HTMLElement) =>
+    c.querySelector(".al-meteo__testo-9 .al-testo--nota, .al-meteo__testo-10")?.textContent
   it("la legenda: le nubi coi loro toni, la Trasparenza, e cio' che e' acceso", () => {
     const { carta } = disegnaLaNotte({ accese: ["humidity", "rain"] })
     const blocchi = [...carta.querySelectorAll<HTMLElement>(".al-meteo__blocco-3")]
-    const mix = (p: number) => `color-mix(in srgb, var(--prot-testo) ${p}%, transparent)`
-    expect(blocchi.map((b) => b.style.background)).toEqual([
-      mix(28),
-      mix(17),
-      mix(10),
+    expect(blocchi.map((b) => b.dataset.segno)).toEqual([
+      "basse",
+      "medie",
+      "alte",
+      "pieno",
+      "pieno",
+      "giudizio",
+    ])
+    expect(blocchi.map((b) => b.style.getPropertyValue("--legenda-colore"))).toEqual([
+      "",
+      "",
+      "",
       "var(--prot-barra)",
       "var(--umidita)",
-      "var(--buono-testo)",
+      "",
     ])
-    expect(blocchi.map((b) => b.style.boxShadow)).toEqual([
-      `inset 0 0 0 1px ${mix(90)}`,
-      `inset 0 0 0 1px ${mix(60)}`,
-      `inset 0 0 0 1px ${mix(45)}`,
-      "inset 0 0 0 1px var(--prot-barra)",
-      "inset 0 0 0 1px var(--umidita)",
-      "inset 0 0 0 1px var(--prot-tenue)",
-    ])
-    expect(testi(carta, ".al-meteo__testo-8")).toEqual(["a destra, col colore del giudizio"])
+    expect(testi(carta, ".al-comune__testo-41")).toEqual(["a destra, col colore del giudizio"])
   })
   it("le voci: le misure della notte, accese col loro colore, e perche' una non si sceglie", () => {
     const { carta, sguardo } = disegnaLaNotte({ accese: ["humidity", "wind"] })
@@ -330,7 +326,7 @@ describe("La notte: la scala Sul grafico", () => {
   })
   it("sul telefono la legenda e' senza note, e la scala scorre", () => {
     const { carta } = disegnaLaNotte({ telefono: true, accese: ["rain"] })
-    expect(testi(carta, ".al-meteo__testo-8")).toEqual([])
+    expect(testi(carta, ".al-comune__testo-41")).toEqual([])
     expect(carta.querySelector(".al-meteo__blocco-13")).not.toBeNull()
     expect(carta.querySelector(".al-meteo__testo-27")?.textContent).toBe("Sul grafico · 1 accesa")
     expect(carta.querySelector(".al-scelta--scorre")).not.toBeNull()

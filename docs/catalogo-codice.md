@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 178, tipi 424, regole 7101).
+Voci: 14145 (funzioni 3118, componenti 483, costanti 2052, classi 786, metodi 178, tipi 427, regole 7101).
 
 ## backend/astrolog/__main__.py
 
@@ -6146,6 +6146,7 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 - `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
 - `ScalaDelCielo` componente: The left scale: top, middle and floor.
 - `bandeDi` funzione: The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness.
+- `chiaveDelleFasce` funzione: The bands' key under a night chart: day with the sunset, each twilight the night has, the dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139 `bandKey`, Dashboard and Weather, `senzaBuio`).
 - `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends.
 
 ## frontend/src/CieloLista.tsx
@@ -6282,12 +6283,10 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 - `W` costante: Width of the tonight chart in its own units: the night from start to end.
 - `areaDi` funzione: The area under the first curve, down to the floor; none without the forecast's hours.
 - `asseDi` funzione: The time axis of the chart's span, from its start and end instants.
-- `chiaveDi` funzione: The key of the sky's bands: day with the sunset, the twilights, the dark, the sunrise.
 - `inizioDi` funzione: The cursor's first step: where astronomical dark starts, else the first.
 - `legendaDi` funzione: The legend under the chart: each curve with its colour and when it rises or sets.
 - `momentoDi` funzione: The chosen step: its time, its place in percent, a point on each curve that passes there.
 - `notaDelBuio` funzione: The legend's dark: "20:48-05:48, senza Luna 20:48-23:40".
-- `passoDaiTasti` funzione: The step a key moves to, inside the N steps; null for a key that does not move.
 - `quandoDelPianeta` funzione: "Giove sorge alle 22:10" in the head, "sorge 22:10" in the legend.
 - `quandoDellEvento` funzione: "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow.
 - `quandoDellaLuna` funzione: "sorge 23:40, tramonta domani 15:17" in time order, or the Moon that does not rise or set.
@@ -6299,7 +6298,7 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 - `testaDellaNotte` funzione: The head of the Night view: exposure hours, or what is known without the forecast.
 - `trattiDi` funzione: The shooting band's stretches, in percent of the chart: from, length, broad or narrow.
 - `useCursore` funzione: The chart's cursor: the step the pointer, the finger or the keys chose, else `inizio`; arrows by one, with Shift by four, Home and End, never out of the night.
-- `useGraficoDellaNotte` funzione: Tonight's chart, worked out once for both forms: the head, the curves, the bands, the moment the pointer chose and its values, the legends. Only placing: nothing here judges.
+- `useGraficoDellaNotte` funzione: The key of the sky's bands: day with the sunset, the twilights, the dark, the sunrise. Tonight's chart, worked out once for both forms: the head, the curves, the bands, the moment the pointer chose and its values, the legends. Only placing: nothing here judges.
 - `vistaDi` funzione: The shown view and its head: the Solar System only with a highest planet to say.
 
 ## frontend/src/DashboardNotteTelefono.tsx
@@ -6685,37 +6684,56 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 
 ## frontend/src/Meteo.tsx
 
-- `LeNotti` componente: The head card: title, when the forecast arrived, the model, Aggiorna, the service's row and the strip of the seven nights (board v82, `Le notti`).
-- `MenuDelModello` componente: The model, chosen from a list where each entry says what it is (board v82 `models`).
+- `LeNotti` componente: The head card: title, when the forecast arrived, the model, Aggiorna, the service's row and the strip of the seven nights (board v139, `Le notti`).
+- `MenuDelModello` componente: The model, chosen from answers that say what each is (board v139 `models`).
 - `Meteo` componente: Weather page: the chosen night's sky chart, its verdict, the measure cards, model and source.
-- `Piede` componente: The sources, with the words the services ask for (board v82 footer).
-- `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v82, `SK`)
-- `SCHELETRO_TEL` costante: Loading skeleton of the Weather page on phone: its cards stacked in one column.
+- `Piede` componente: The sources, with the words the services ask for: the board has no footer, the licences want it (Open-Meteo CC BY 4.0, Meteoblue, Copernicus).
+- `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
 - `Sguardo` tipo: What the page keeps while it is open: the chosen night and how its parts are looked at.
+- `TestaDelMeteo` tipo: What the head card says, worked out once for both forms.
+- `testaDelMeteo` funzione: the head card's words, pills and actions from the forecast and the chosen night
 
 ## frontend/src/MeteoCampionamento.tsx
 
 - `CAMPIONE` costante: the sampling's pill (board v82, DECISIONI v16): ideal is good, under and over uncertain
 - `Campionamento` componente: **Campionamento** (board v82, after Altre misure): each setup's scale against the night's forecast seeing, and the seeing against the setup's floor. Absent when the night has no setups: the backend sends none without a number of seeing, for a trend night, or without a setup.
-- `CampionamentoTel` componente: The phone's: at the bottom of the card of the other measures (board v82, line 152).
 - `Pillole` componente: Pills of a setup's sampling verdict and, when known, the chosen night's seeing verdict.
 - `SEEING` costante: Text key of the seeing pill beside a setup's sampling: good, marginal, poor.
 - `Setup` tipo: A setup against the night's forecast seeing: its sampling, and the worst hour against its floor.
 - `limite` funzione: Beside the sampling (Marco, 24/11/2026): the seeing against the setup's floor, or what it lacks.
 - `nome` funzione: Name of a setup, or its optics and camera when it has none.
 - `ottimo` funzione: "Optimal with seeing between A and B" for a setup's sampling.
-- `scala` funzione: Image scale of a setup, in arcseconds per pixel.
 
 ## frontend/src/MeteoCielo.tsx
 
 - `Accesa` tipo: A measure on the chart: humidity in % on the left scale, one judged measure on the right.
-- `MeteoCielo` componente: Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
+- `CieloDesktop` componente: Meteo.dc.html 459-545, `chart`: the sheet's hours chart on the pieces of `grafico.js`
+- `FiloDelCielo` componente: Meteo.dc.html 530-545: the thread, its point on the Transparency and the hour's tooltip
+- `LineeDelCielo` componente: The chart's lines over the clouds: Transparency, humidity, dew threshold, the right-hand measure judged hour by hour, and the trend's mean.
+- `MancanteDelCielo` componente: The hatched stretch from `x` to the chart's end: the hours without clouds.
+- `MeteoCielo` componente: Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread. The phone keeps its v76 drawing (`MeteoCieloTelefono`) until step 48.
+- `MotivoDelMancante` componente: The hatch the chart wears from the first hour without clouds.
+- `PAROLA` costante: Meteo v139 `LVC`: a judged stretch in the outcome's fixed ink, the rest quiet
 - `STRATI` costante: Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
+- `ScritteDelCielo` componente: The words on the chart: where the clouds stop, the trend's sky, the measure's judgements and its scale on the right.
+- `StratiDelCielo` componente: The three cloud layers, each an area and its edge; `anima`: they come in one after another.
 - `UMIDITA` costante: Colour of humidity on the sky chart and its legend.
-- `W` costante: Width of the night's sky chart in its own units, from shown_from to shown_until (night plus one daylight hour each side).
+- `W` costante: Width of the night's sky chart in its own units, from shown_from to shown_until.
 - `area` funzione: SVG path of the filled area under a percentage curve, one piece per unbroken stretch.
+- `datiDelCielo` funzione: Everything the sky chart draws for a night: scale, layers, bands, measure, the hour read.
+- `dettoDellOra` funzione: What the thread says at its hour: the rows, the same as one line, and the hour.
+- `gestiDelCielo` funzione: The chart's area as a slider over the hours: finger, mouse and keys; a picture on a trend. `lascia`: the mouse leaving goes back to the night (not on the phone, where a tap stays).
+- `misuraADestra` funzione: The right measure's word where it changes inside the window, and its coloured stretches.
 - `oreSotto` funzione: The hours under the chart: every two hours, every four on the phone.
+- `righeDellOra` funzione: The tooltip's rows at the chosen hour: Transparency, the layers, the measures on, the sky.
+- `righeDellaMisura` funzione: The tooltip's rows of the measure on the right, and the dew threshold beside condensation.
+- `scalaDelCielo` funzione: The chart worked out once for both forms: hours, places, the right measure, the thread's hour. The drawn hours and the place of an instant on the chart, from shown_from to shown_until.
+- `tastoDelCielo` funzione: The thread moved by keys: arrows an hour, Home and End the ends, Esc back to the night.
 - `y` funzione: Vertical position on the sky chart of a percentage, 0 at the bottom.
+
+## frontend/src/MeteoCieloTelefono.tsx
+
+- `MeteoCieloTelefono` componente: The phone's sky chart (v76, until step 48): the same data as the desktop, its own drawing.
 
 ## frontend/src/MeteoDati.ts
 
@@ -6760,9 +6778,8 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 
 ## frontend/src/MeteoEventi.tsx
 
-- `RaccontoDellaNotte` componente: The night's story under the other factors (board v82 `pesa.ev`): every event on the desktop; on the phone the moments that matter, the whole night a tap away. A tap moves the chart.
-- `SEGNI` costante: sign inside a verdict event's dot; the unknown one is a question mark
-- `stileDelPunto` funzione: The dot's look by kind (board `dBg`, `dFg`, `dSh`): a verdict's strong ink with the card's sign, the unknown neutral, the Sun and the Moon their colour, the rest a grey ring.
+- `RaccontoDellaNotte` componente: The night's story under the other factors (board v139 `pesa.ev`): every event on the desktop; on the phone the moments that matter (`RaccontoTelefono`). A tap moves the chart.
+- `SEGNO_DEL_PUNTO` costante: Meteo v139 `pesa.ev`: a verdict is the Sign, Sun and Moon a full dot, the rest a ring
 
 ## frontend/src/MeteoEventiDati.ts
 
@@ -6777,30 +6794,67 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 - `rigaDellEvento` funzione: one row of the night's event list: time, name, subline, dot and spoken label
 - `sotto` funzione: the line under a night event's name: until when, how much, or empty
 
+## frontend/src/MeteoEventiTelefono.tsx
+
+- `RaccontoTelefono` componente: The night's story on the phone (v76, until step 48): the moments that matter, the whole night a tap away. A tap moves the chart.
+- `SEGNI` costante: sign inside a verdict event's dot; the unknown one is a question mark
+- `stileDelPunto` funzione: The dot's look by kind (board `dBg`, `dFg`, `dSh`): a verdict's strong ink with the card's sign, the unknown neutral, the Sun and the Moon their colour, the rest a grey ring.
+
 ## frontend/src/MeteoMisure.tsx
 
 - `Carta9` tipo: One Weather page measure card, worded for the night or the pointed hour: value, bars, verdict.
-- `ComeVa` componente: The card beside the night (board v82 `Come va`): the other factors, two in view, the facts.
-- `Dettaglio` componente: The phone's open card, below its pair: bars to tap for an hour, the pill, and the chart.
+- `ComeVa` componente: The card beside the night (board v139 `Come va`): the other factors, two in view, the facts. The phone keeps its v76 card (`ComeVaTelefono`) until step 48.
 - `Fattore` tipo: A row of "what weighs" beside the verdict: measure, pill word, sentence, plottable on the chart.
-- `LeMisure` componente: The measures of the night, always in their place, then the other measures (board v82).
+- `LeMisure` componente: The measures of the night, always in their place, then the other measures (board v139). The phone keeps its v76 card (`LeMisureTelefono`) until step 48.
 - `PLOTTABILI` costante: weather measures that can be switched onto the night chart
 - `Stato` tipo: A card that cannot show its measure, and the words it says instead.
+- `altriFattori` funzione: "Altri 3 fattori", "Altro fattore".
 - `cartaDi` funzione: A card's numbers at the night, or at the hour the thread or its own bars point to.
+- `datiDelleMisure` funzione: The measures' cards and the other measures, worded for the night or the thread's hour.
+- `datiDiComeVa` funzione: What the card beside the night shows: the factors, two in view, the facts, its words.
+- `fattiDellaNotte` funzione: The night's facts below the factors: its dark, and its Transparency outside a trend.
 - `fattori` funzione: What weighs beside the verdict, worst first as the backend sorts them (board v82 `pesa`).
+- `fattoriDellaTendenza` funzione: A trend night weighs only the Moon, when it has a level.
+- `paroleDiComeVa` funzione: The card's label over the factors, and its words when none weighs (board :368, :422).
 - `quandoLaLuna` funzione: "Luna al 55% dalle 23:00 \u00b7 banda larga fino alle 23:00": the hours it is up, what is left.
 - `statoDellaCarta` funzione: Why a card has no number: no key, a refused key, the seeing not asked yet, under the clouds, or the service did not send it (board v82 `avc`).
 
+## frontend/src/MeteoMisureTelefono.tsx
+
+- `CampionamentoTel` componente: The phone's: at the bottom of the card of the other measures (board v82, line 152).
+- `ComeVaTelefono` componente: The card beside the night on the phone (v76, until step 48): the same data as the desktop.
+- `Dettaglio` componente: The phone's open card, below its pair: bars to tap for an hour, the pill, and the chart.
+- `LeMisureTelefono` componente: The measures on the phone (v76, until step 48): small tiles that open below their pair.
+
 ## frontend/src/MeteoNotte.tsx
 
-- `ChiaveDelleFasce` componente: The bands' key under the chart: "giorno \u00b7 tramonto 19:11", civil, nautical, astronomical, "buio 20:48\u201305:48", "alba 07:25" (board v82 `bandKey`).
-- `LaNotte` componente: The night's card (board v82 `La notte`): the objective, the big number, the sky and its scale.
+- `LaNotte` componente: The night's card (board v139 `La notte`): the objective, the big number, the sky and its scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48.
 - `Obiettivo` tipo: The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
 - `SCALA` costante: The measures the scale switches on, in the board's order (`SC`).
-- `Scala` componente: The legend of what is on the chart, and the ticks that switch measures on (board `legend`, `scaleP`).
+- `VoceDellaLegenda` tipo: A legend's entry: its name, the sheet's sign (`data-segno`), its colour and the note.
+- `contoDelleAccese` funzione: "2 accese" beside the scale's title.
+- `legendaDi` funzione: What is on the chart (board `legend`): the three layers, the Transparency, the measures on, the dew threshold's dashed line.
 - `nomeDellaMisura` funzione: translated name of a weather measure
+- `obiettiviDi` funzione: The two targets, as the switch's options.
+- `opzioniDellaScala` funzione: The ticks that switch measures on, a measure never sent left out (board `X.na`).
 - `spenta` funzione: Why a measure cannot go on the chart, or `null`: the reasons the board gives.
+- `testaDellaNotte` funzione: The card's head: the Sun's "not available", else the night's big number.
+
+## frontend/src/MeteoNotteTelefono.tsx
+
+- `CAMPIONE` costante: the v76 swatch of each legend sign: its fill and its ring
+- `LaNotteTelefono` componente: The night's card on the phone (v76, until step 48): the same data as the desktop's.
+- `ScalaTelefono` componente: The phone's legend and the measures to switch on over the chart.
+- `TestaTelefono` componente: The phone's head: what is said, the big value with its pill, the shooting, the line under.
+- `pillolaTelefono` funzione: the v76 pill of the verdict: its ground, ink and sign
 - `strato` funzione: the cloud layers' swatch: the protagonist's ink at the chart's opacity
+
+## frontend/src/MeteoTelefono.tsx
+
+- `LeNottiTelefono` componente: The head card on the phone (v76, until step 48): the same data as the desktop's.
+- `MenuDelModelloTelefono` componente: The model on the phone, chosen from a list where each entry says what it is (v76).
+- `PiedeTelefono` componente: The sources on the phone, in one line (v76).
+- `SCHELETRO_TEL` costante: Loading skeleton of the Weather page on phone (board `SK.tel`): its cards stacked in one column.
 
 ## frontend/src/MisureDati.ts
 
@@ -8118,12 +8172,6 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 - `tintaDellaBarretta` funzione: A bar's fill: hatched when the hour is unknown, off without a verdict, else the verdict's ink.
 - `vesteDellaCarta` funzione: What both cards derive from the state: the notice, the pill, the hour bars, the ring.
 
-## frontend/src/componenti/CardMeteoDelMeteo.tsx
-
-- `CardMeteoDelMeteo` componente: The Weather page's own card, board v82, until the Weather page moves to board v139 (the next page of 44.3.2.5): then it goes, and the page takes `CardMeteo`. A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
-- `Desktop` componente: The desktop card of the Weather page (v82).
-- `Mancante` componente: The dashed box of a forecast that did not come (v82).
-
 ## frontend/src/componenti/CardMeteoTelefono.tsx
 
 - `CardMeteoTelefono` componente: The weather card on the phone (board v76) until step 48 redraws it: the plain card and the compact tile that opens its detail below. The desktop is `CardMeteo`, on board v139.
@@ -8132,6 +8180,13 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 
 - `Carta` componente: The bento card (board v139 `Carta`): ground, corners, grid columns, and an entrance that starts when the card reaches the screen, once. Without `ritardo` there is no entrance. It carries no sheet of its own: its classes are in both, so it dresses pages old and new alike.
 - `passi` funzione: A spacing as the sheet's steps (`s-6 s-7`, `0`): `[step]`, else `["var", value]` for the card's variable; nothing is the sheet's base (board v139 `Carta`, `passi`).
+
+## frontend/src/componenti/Eventi.tsx
+
+- `Eventi` componente: The night's events (board v139 `Eventi`): a list on a line with a mark per row; `scorre` the list scrolls inside its card. A row that can be pressed points the chart.
+- `RigaEvento` tipo: One row of the night's events (board v139 `Eventi`): time, name, line under, and its mark.
+- `SEGNI` costante: Eventi v139 `SG`: the sign of each outcome
+- `SEGNO_DI` costante: the Sign's class of each outcome
 
 ## frontend/src/componenti/Filtri.tsx
 
@@ -8150,15 +8205,18 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 ## frontend/src/componenti/Grafico.tsx
 
 - `AreaDelGrafico` componente: The area under the main curve: its colour fading to the ground.
+- `AsseDelGrafico` componente: The left scale's three words, top, middle and bottom (board `al-grafico-ore__asse`).
 - `Banda` tipo: A stretch of the night's background: from, to, and its darkness 0-4 (day to dark).
 - `CursoreDelGrafico` componente: Over the drawing: the line of the chosen moment, at `x` percent.
 - `FondoDelGrafico` componente: The background: the dark's bands, the twilight lines at `crepuscoli`, the grid unless left out.
 - `GRIGLIA` costante: the grid's three heights on a 200-high box (board `GRIGLIA`)
 - `LineaDelGrafico` componente: A curve: the main one 1.75 thick, the others 1.25; `alone` a wide faint trace below it, `tratteggio` the dashed comparison.
 - `Moto` tipo: How a curve comes in: drawn along, faded in, or still.
+- `OreDelGrafico` componente: The hours of the band edges over the chart (board `al-grafico-ore__luci`), two rows staggered.
 - `PuntoDelGrafico` componente: The point on a curve's value, at `x` and `y` percent; the main curve's is on top.
 - `SvgDelGrafico` componente: The drawing's box: 1000 wide, 200 high on the big chart, stretched to its place.
 - `moto` funzione: The entrance's attributes: the sheet animates `data-moto` after `--grafico-ritardo`.
+- `passoDaiTasti` funzione: The step a key moves to, inside the N steps; null for a key that does not move.
 - `passoSottoIlDito` funzione: The step nearest the pointer or the finger over the chart: `posto(i)` is step i's place, 0 at the left edge and 1 at the right.
 
 ## frontend/src/componenti/Icona.tsx
@@ -8343,6 +8401,10 @@ Voci: 14101 (funzioni 3097, componenti 468, costanti 2047, classi 786, metodi 17
 ## frontend/src/componenti/gesto.ts
 
 - `gesto` funzione: A click on a delivery `<a href="#">`: no navigation, then the action if there is one.
+
+## frontend/src/componenti/menuAperto.ts
+
+- `useMenuAperto` funzione: A small menu's open state: a press outside its element or Esc closes it.
 
 ## frontend/src/componenti/testoInAttesa.ts
 

@@ -76,7 +76,7 @@ const ESITO_DEL_VALORE: Record<string, string> = {
 }
 
 // Stops a click inside the card from following the link and from reaching the card.
-export const ferma = (e: MouseEvent) => {
+const ferma = (e: MouseEvent) => {
   e.preventDefault()
   e.stopPropagation()
 }
@@ -130,7 +130,7 @@ function pillolaDellaCarta(
 }
 
 /** What both cards derive from the state: the notice, the pill, the hour bars, the ring. */
-export function vesteDellaCarta({
+function vesteDellaCarta({
   stato,
   dette,
   celle = [],

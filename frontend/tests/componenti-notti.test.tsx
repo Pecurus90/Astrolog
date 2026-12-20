@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { BarraFiltri } from "../src/componenti/BarraFiltri"
 import { CalendarioNotti } from "../src/componenti/CalendarioNotti"
+import { Eventi } from "../src/componenti/Eventi"
 import { Filtri } from "../src/componenti/Filtri"
 import { Luna } from "../src/componenti/Luna"
 import { Ripresa } from "../src/componenti/Ripresa"
@@ -341,5 +342,32 @@ describe("Striscia", () => {
     const lista = screen.getByRole("tablist")
     expect(lista.dataset["scorre"]).toBe("true")
     expect(lista.style.getPropertyValue("--striscia-sotto")).toBe("var(--s-2)")
+  })
+})
+
+describe("Eventi", () => {
+  it("a row that can be pressed is reached by keyboard and pressed with Enter or Space", () => {
+    const premi = vi.fn()
+    render(
+      <Eventi
+        righe={[
+          {
+            chiave: "a",
+            ora: "21:00",
+            nome: "Buio",
+            tipo: "punto",
+            aria: "Buio 21:00",
+            onPremi: premi,
+          },
+          { chiave: "b", ora: "22:00", nome: "Luna", tipo: "punto", aria: "Luna 22:00" },
+        ]}
+      />,
+    )
+    const [premibile, ferma] = screen.getAllByRole("listitem")
+    expect(premibile?.getAttribute("tabindex")).toBe("0")
+    expect(ferma?.getAttribute("tabindex")).toBe("-1")
+    fireEvent.keyDown(premibile as HTMLElement, { key: "Enter" })
+    fireEvent.keyDown(premibile as HTMLElement, { key: " " })
+    expect(premi).toHaveBeenCalledTimes(2)
   })
 })

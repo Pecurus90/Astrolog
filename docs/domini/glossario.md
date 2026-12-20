@@ -208,7 +208,7 @@ backfocus, setup, Deep sky.
 | su quali ore si giudica una notte: il buio; dove non arriva, il Sole sotto -12 (non e' il crepuscolo nautico della convenzione, -6..-12: Issue #141); senza nemmeno quello l'arco col Sole sotto l'orizzonte | `window` (`dark`, `nautical`, `sun_down`) | le ore di buio / col Sole sotto −12° / col Sole sotto l'orizzonte | finestra osservativa | -- |
 | il modello numerico da cui viene la previsione, che l'utente sceglie | `weather_model`, `model` (`best_match`, `ecmwf_ifs025`, `icon_seamless`, `gfs_seamless`) | modello della previsione | fonte, servizio (il servizio e' Open-Meteo) | -- |
 | quando e' arrivata la previsione che si legge | `fetched_at` | Previsione del..., ... | arrivata il... alle..., aggiornata, scaricata | -- |
-| una notte oltre la terza: il verdetto, le nuvole, le ore di buio e l'accordo, detti meno affidabili | `trend` | tendenza | previsione lunga | -- |
+| una notte oltre la terza: il verdetto, le nuvole, le ore di buio e l'accordo, senza il dettaglio orario | `trend` | tendenza | previsione lunga | -- |
 | quanti modelli dicono buona, incerta, non adatta | `agreement` | modelli d'accordo | consenso, affidabilita' | -- |
 | cio' che conta per la planetaria, ora per ora: vento in quota, seeing, aerosol (campi dell'ora) | `wind_*hpa_kmh`, `seeing_arcsec`, `aerosol_optical_depth`, `dust_ugm3` | il cielo in quota | alta quota, atmosfera | -- |
 | il vento a 250 hPa | `wind_250hpa_kmh` | jet stream | corrente a getto | -- |

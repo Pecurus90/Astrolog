@@ -1,19 +1,21 @@
+import type { CSSProperties } from "react"
+
+import { chiaveDelleFasce } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
-import { SEGNO, TINTA } from "./componenti/esito"
+import type { Esito } from "./componenti/Pillola"
+import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, numero, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
 import { type Codice, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
+import { LaNotteTelefono } from "./MeteoNotteTelefono"
 import type { WeatherOut as Meteo } from "./api/tipi"
 
 // The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
 export type Obiettivo = "deep" | "sole"
-
-// the cloud layers' swatch: the protagonist's ink at the chart's opacity
-const strato = (pct: number) => `color-mix(in srgb, var(--prot-testo) ${pct}%, transparent)`
 
 /** The measures the scale switches on, in the board's order (`SC`). */
 const SCALA: { a: Accesa; l: Chiave }[] = [
@@ -45,17 +47,78 @@ export function spenta(a: Accesa, n: Notte, detto: Meteo): string | null {
   return null
 }
 
-/** The night's card (board v82 `La notte`): the objective, the big number, the sky and its scale. */
-export function LaNotte({
-  detto,
-  notte: n,
-  prima,
-  formato,
-  sguardo: g,
-  obiettivo,
-  scegliObiettivo,
-  intera,
-}: {
+/** The card's head: the Sun's "not available", else the night's big number. */
+export function testaDellaNotte(n: Notte, prima: boolean, obiettivo: Obiettivo) {
+  return obiettivo === "sole"
+    ? {
+        top: t("meteo.sun.name"),
+        valore: t("state.unavailable"),
+        pillola: { esito: "mancante" as Esito, testo: t("meteo.sun.pill") },
+        ripresa: null,
+        sotto: t("meteo.sun.text"),
+        grande: false,
+        grafico: false,
+      }
+    : protagonista(n, prima)
+}
+
+/** The two targets, as the switch's options. */
+export const obiettiviDi = (obiettivo: Obiettivo, scegli: (o: Obiettivo) => void) =>
+  (["deep", "sole"] as const).map((o) => ({
+    l: t(`meteo.objective.${o}`),
+    sel: o === obiettivo,
+    on: () => scegli(o),
+  }))
+
+/** The ticks that switch measures on, a measure never sent left out (board `X.na`). */
+export function opzioniDellaScala(n: Notte, detto: Meteo, g: Sguardo, accese: Accesa[]) {
+  return SCALA.filter((s) => spenta(s.a, n, detto) !== t("meteo.scale.missing")).map((s) => {
+    const perche = spenta(s.a, n, detto)
+    const sel = accese.includes(s.a)
+    return {
+      l: t(s.l),
+      sel,
+      no: perche !== null,
+      titolo: perche ?? t(s.a === "humidity" ? "meteo.scale.left" : "meteo.scale.right"),
+      ...(sel ? { colore: s.a === "humidity" ? UMIDITA : "var(--barretta)" } : {}),
+      on: () => g.accendi(s.a),
+    }
+  })
+}
+
+/** "2 accese" beside the scale's title. */
+export const contoDelleAccese = (accese: Accesa[]): string =>
+  accese.length
+    ? t(accese.length === 1 ? "meteo.scale.on.one" : "meteo.scale.on", {
+        n: numero(accese.length),
+      })
+    : ""
+
+/** A legend's entry: its name, the sheet's sign (`data-segno`), its colour and the note. */
+export type VoceDellaLegenda = { n: string; s: string; k?: string; note: string }
+
+/** What is on the chart (board `legend`): the three layers, the Transparency, the measures on,
+ *  the dew threshold's dashed line. */
+export function legendaDi(accese: Accesa[]): VoceDellaLegenda[] {
+  return [
+    { n: t("weather.measure.cloud_low"), s: "basse", note: "" },
+    { n: t("meteo.chart.mid"), s: "medie", note: "" },
+    { n: t("meteo.chart.high"), s: "alte", note: "" },
+    { n: t("dashboard.chart.transparency"), s: "pieno", k: "var(--prot-barra)", note: "" },
+    ...accese.map((a) =>
+      a === "humidity"
+        ? { n: t("meteo.scale.humidity"), s: "pieno", k: UMIDITA, note: "" }
+        : { n: t(`weather.measure.${a}` as Chiave), s: "giudizio", note: t("meteo.legend.right") },
+    ),
+    ...(accese.includes("condensation")
+      ? [{ n: t("meteo.chart.dewThreshold"), s: "soglia", note: t("meteo.legend.dew") }]
+      : []),
+  ]
+}
+
+/** The night's card (board v139 `La notte`): the objective, the big number, the sky and its
+ *  scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48. */
+export function LaNotte(props: {
   detto: Meteo
   notte: Notte
   prima: boolean
@@ -66,264 +129,128 @@ export function LaNotte({
   /** The Sun never sets: the card takes the whole row. */
   intera: boolean
 }) {
-  const tel = formato === "telefono"
+  if (props.formato === "telefono") return <LaNotteTelefono {...props} />
+  const { detto, notte: n, prima, sguardo: g, obiettivo, scegliObiettivo, intera } = props
   const sole = obiettivo === "sole"
-  const p = sole
-    ? {
-        top: t("meteo.sun.name"),
-        valore: t("state.unavailable"),
-        pillola: { esito: "mancante" as const, testo: t("meteo.sun.pill") },
-        ripresa: null,
-        sotto: t("meteo.sun.text"),
-        grande: false,
-        grafico: false,
-      }
-    : protagonista(n, prima)
-  const pill =
-    p.pillola && typeof p.pillola.esito === "number"
-      ? {
-          bg: TINTA[p.pillola.esito as 0 | 1 | 2].fondo,
-          fg: TINTA[p.pillola.esito as 0 | 1 | 2].testo,
-          testo: `${SEGNO[p.pillola.esito as 0 | 1 | 2]} ${p.pillola.testo}`,
-        }
-      : p.pillola
-        ? { bg: "var(--carta-2)", fg: "var(--testo)", testo: `? ${p.pillola.testo}` }
-        : null
-  const fs = p.grande ? (tel ? "48px" : "64px") : tel ? "32px" : "44px"
-  const obiettivi = (
-    <PillolaScelta
-      forma="segmentato"
-      classe="al-scelta--sottili"
-      fondo="protagonista"
-      allinea="inizio"
-      etichetta={t("meteo.objective")}
-      formato={formato}
-      {...(tel ? { misura: "piccola" as const } : {})}
-      opzioni={(["deep", "sole"] as const).map((o) => ({
-        l: t(`meteo.objective.${o}`),
-        sel: o === obiettivo,
-        on: () => scegliObiettivo(o),
-      }))}
-    />
-  )
+  const p = testaDellaNotte(n, prima, obiettivo)
   const senzaMouse =
-    tel || (typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches)
+    typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches
   const interattivo = !n.trend && !sole && p.grafico
   const accese = g.accese.filter((a) => spenta(a, n, detto) === null)
-  const grafico = !sole && p.grafico && (
-    <div className={tel ? "al-meteo__colonna-16" : "al-meteo__colonna-3"}>
-      {interattivo && (
-        <span className="al-meteo__testo-6">
-          {t(senzaMouse ? "meteo.chart.hint.touch" : "meteo.chart.hint")}
-        </span>
-      )}
-      <MeteoCielo
-        notte={n}
-        accese={accese}
-        ora={g.ora}
-        scegliOra={g.scegliOra}
-        telefono={tel}
-        aria={t("meteo.chart.aria", { valore: p.valore, top: p.top })}
-      />
-      <div className={tel ? "al-meteo__riga-26" : "al-meteo__riga-5"}>
-        {oreSotto(n, tel).map((h, k) => (
-          <span key={`${h}${k}`}>{h}</span>
-        ))}
-      </div>
-      {!tel && <ChiaveDelleFasce notte={n} />}
-    </div>
-  )
-  const scala = !sole && interattivo && (
-    <Scala detto={detto} notte={n} formato={formato} sguardo={g} accese={accese} />
-  )
-  const numeroGrande = (
-    <div className={tel ? "al-meteo__colonna-11" : "al-meteo__colonna-2"}>
-      <span className={tel ? "al-meteo__testo-24" : "al-meteo__testo-3"}>{p.top}</span>
-      <span className={tel ? "al-meteo__riga-24" : "al-meteo__riga-3"}>
-        <span className={tel ? "al-meteo__testo-25" : "al-meteo__testo-4"} style={{ fontSize: fs }}>
-          {p.valore}
-        </span>
-        {pill && (
-          <span
-            className={tel ? "al-meteo__pillola-3" : "al-meteo__pillola-1"}
-            style={{ background: pill.bg, color: pill.fg }}
-          >
-            {pill.testo}
-          </span>
-        )}
-      </span>
-      {p.ripresa && !sole && (
-        <span className={tel ? "al-meteo__riga-25" : "al-meteo__riga-4"}>
-          <Ripresa tipo={p.ripresa.tipo} testo={p.ripresa.testo} forma="riga" />
-        </span>
-      )}
-      <span className={tel ? "al-meteo__testo-26" : "al-meteo__testo-5"}>{p.sotto}</span>
-    </div>
-  )
+  const buio = capiDellaFinestra(n, true)
+  // [T] Meteo.dc.html 36-49
   return (
     <Carta
-      formato={formato}
       etichetta={t("meteo.night.card")}
       tono="protagonista"
-      {...(tel ? {} : { colonne: intera ? 12 : 8 })}
+      colonne={intera ? 12 : 8}
       ritardo={60}
-      padding={tel ? "20px 16px" : "28px"}
-      gap={tel ? "14" : "18"}
+      padding="s-7"
+      gap="s-5"
     >
-      {!intera && obiettivi}
-      {numeroGrande}
-      {grafico}
-      {scala}
-    </Carta>
-  )
-}
-
-/** The bands' key under the chart: "giorno \u00b7 tramonto 19:11", civil, nautical, astronomical,
- *  "buio 20:48\u201305:48", "alba 07:25" (board v82 `bandKey`). */
-function ChiaveDelleFasce({ notte: n }: { notte: Notte }) {
-  const fasce = n.sky_bands ?? []
-  const tramonto = fasce[0]?.kind === "day" ? fasce[0].ends_at : null
-  const ultima = fasce[fasce.length - 1]
-  const alba = ultima?.kind === "day" ? ultima.starts_at : null
-  const tipi = new Set(fasce.map((f) => f.kind))
-  const buio = capiDellaFinestra(n, true)
-  const voci: { n: string; o: number }[] = [
-    {
-      n: tramonto
-        ? t("dashboard.band.day.sunset", { ora: oraDelSito(tramonto) })
-        : t("dashboard.band.day"),
-      o: 0,
-    },
-    ...(tipi.has("civil") ? [{ n: t("dashboard.band.civil"), o: 1 }] : []),
-    ...(tipi.has("nautical") ? [{ n: t("dashboard.band.nautical"), o: 2 }] : []),
-    ...(tipi.has("astronomical") ? [{ n: t("dashboard.band.astronomical"), o: 3 }] : []),
-    ...(tipi.has("dark")
-      ? [{ n: buio ? t("meteo.band.dark", { buio }) : t("dashboard.band.dark"), o: 4 }]
-      : []),
-    ...(alba ? [{ n: t("dashboard.band.sunrise", { ora: oraDelSito(alba) }), o: 0 }] : []),
-  ]
-  return (
-    <div className="al-meteo__riga-6">
-      {voci.map((v) => (
-        <span key={v.n} className="al-meteo__riga-7">
-          <i
-            className="al-meteo__blocco-2"
-            style={{
-              background: `color-mix(in srgb, var(--banda-colore) calc(var(--banda-${v.o}) * 100%), transparent)`,
-              boxShadow: "inset 0 0 0 1px var(--prot-tenue)",
-            }}
-          />
-          {v.n}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-/** The legend of what is on the chart, and the ticks that switch measures on (board `legend`,
- *  `scaleP`). */
-function Scala({
-  detto,
-  notte: n,
-  formato,
-  sguardo: g,
-  accese,
-}: {
-  detto: Meteo
-  notte: Notte
-  formato: Formato
-  sguardo: Sguardo
-  accese: Accesa[]
-}) {
-  const tel = formato === "telefono"
-  const legenda = [
-    { n: t("weather.measure.cloud_low"), c: strato(28), b: strato(90), note: "" },
-    { n: t("meteo.chart.mid"), c: strato(17), b: strato(60), note: "" },
-    { n: t("meteo.chart.high"), c: strato(10), b: strato(45), note: "" },
-    {
-      n: t("dashboard.chart.transparency"),
-      c: "var(--prot-barra)",
-      b: "var(--prot-barra)",
-      note: "",
-    },
-    ...accese.map((a) =>
-      a === "humidity"
-        ? { n: t("meteo.scale.humidity"), c: UMIDITA, b: UMIDITA, note: "" }
-        : {
-            n: t(`weather.measure.${a}` as Chiave),
-            c: "var(--buono-testo)",
-            b: "var(--prot-tenue)",
-            note: t("meteo.legend.right"),
-          },
-    ),
-    // the condensation's dashed line: the hour's threshold (Beysens)
-    ...(accese.includes("condensation")
-      ? [{ n: t("meteo.chart.dewThreshold"), c: "transparent", b: "var(--prot-tenue)", note: "" }]
-      : []),
-  ]
-  // a measure the service never sent this night is not offered (board `X.na`)
-  const opzioni = SCALA.filter((s) => spenta(s.a, n, detto) !== t("meteo.scale.missing")).map(
-    (s) => {
-      const perche = spenta(s.a, n, detto)
-      const sel = accese.includes(s.a)
-      return {
-        l: t(s.l),
-        sel,
-        no: perche !== null,
-        titolo: perche ?? t(s.a === "humidity" ? "meteo.scale.left" : "meteo.scale.right"),
-        ...(sel ? { colore: s.a === "humidity" ? UMIDITA : "var(--barretta)" } : {}),
-        on: () => g.accendi(s.a),
-      }
-    },
-  )
-  const conto = accese.length
-    ? t(accese.length === 1 ? "meteo.scale.on.one" : "meteo.scale.on", { n: numero(accese.length) })
-    : ""
-  return (
-    <div className={tel ? "al-meteo__colonna-17" : "al-meteo__colonna-4"}>
-      <div className={tel ? "al-meteo__riga-27" : "al-meteo__riga-8"}>
-        {legenda.map((l) => (
-          <span key={l.n} className={tel ? "al-meteo__riga-28" : "al-meteo__riga-9"}>
-            <i
-              className={tel ? "al-meteo__blocco-13" : "al-meteo__blocco-3"}
-              style={{ background: l.c, boxShadow: `inset 0 0 0 1px ${l.b}` }}
+      {!intera && (
+        <PillolaScelta
+          forma="segmentato"
+          classe="al-scelta--sottili"
+          fondo="protagonista"
+          allinea="inizio"
+          etichetta={t("meteo.objective")}
+          opzioni={obiettiviDi(obiettivo, scegliObiettivo)}
+        />
+      )}
+      <div className="al-colonna al-spazio-2 al-riducibile">
+        <span className="al-meteo__testo-3 al-tinta--prot-tenue">{p.top}</span>
+        <span className="al-meteo__riga-3">
+          <span className="al-testo al-testo--leggero al-testo--compatto al-testo--numero-enorme">
+            <span key={`${n.night}${obiettivo}`} className="al-valore-entra">
+              {p.valore}
+            </span>
+          </span>
+          {p.pillola && (
+            <Pillola
+              esito={p.pillola.esito}
+              testo={p.pillola.testo}
+              classe="al-testo al-testo--testo al-testo--forte"
             />
-            <b className="al-meteo__testo-7">{l.n}</b>
-            {!tel && l.note && <span className="al-meteo__testo-8">{l.note}</span>}
+          )}
+        </span>
+        {p.ripresa && !sole && (
+          <span className="al-comune__riga-36">
+            <Ripresa tipo={p.ripresa.tipo} testo={p.ripresa.testo} forma="riga" />
           </span>
-        ))}
+        )}
+        <span className="al-meteo__testo-5 al-tinta--prot-tenue">{p.sotto}</span>
       </div>
-      {tel ? (
-        <>
-          <span className="al-meteo__testo-27">
-            {t("meteo.scale.title")} <span className="al-meteo__testo-10">{conto}</span>
-          </span>
-          <span className="al-meteo__riga-29">
+      {!sole && p.grafico && (
+        <div className="al-colonna al-spazio-3">
+          {interattivo && (
+            <span className="al-meteo__testo-6 al-tinta--prot-tenue">
+              {t(senzaMouse ? "meteo.chart.hint.touch" : "meteo.chart.hint")}
+            </span>
+          )}
+          <MeteoCielo
+            notte={n}
+            accese={accese}
+            ora={g.ora}
+            scegliOra={g.scegliOra}
+            telefono={false}
+            aria={t("meteo.chart.aria", { valore: p.valore, top: p.top })}
+          />
+          <div className="al-meteo__riga-5 al-tinta--prot-tenue">
+            {oreSotto(n, false).map((h, k) => (
+              <span key={`${h}${k}`}>{h}</span>
+            ))}
+          </div>
+          <div className="al-comune__riga-37">
+            {chiaveDelleFasce(
+              n.sky_bands ?? [],
+              buio ? t("meteo.band.dark", { buio }) : t("dashboard.band.dark"),
+            ).map((k) => (
+              <span key={k.n} className="al-riga al-spazio-2">
+                <i
+                  className="al-comune__blocco-9 al-sfondo"
+                  style={
+                    {
+                      "--sfondo": `color-mix(in srgb, var(--banda-colore) calc(var(--banda-${k.o}) * 100%), transparent)`,
+                    } as CSSProperties
+                  }
+                />
+                {k.n}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {interattivo && (
+        <div className="al-meteo__colonna-4">
+          <div className="al-legenda">
+            {legendaDi(accese).map((l) => (
+              <span key={l.n} className="al-legenda__voce">
+                <i
+                  className="al-meteo__blocco-3"
+                  data-segno={l.s}
+                  style={{ "--legenda-colore": l.k } as CSSProperties}
+                />
+                <b className="al-testo al-testo--forte">{l.n}</b>
+                {l.note && <span className="al-comune__testo-41">{l.note}</span>}
+              </span>
+            ))}
+          </div>
+          <div className="al-riga al-a-capo al-spazio-4">
+            <span className="al-meteo__testo-9 al-tinta--prot-tenue">
+              {t("meteo.scale.title")}{" "}
+              <span className="al-testo al-testo--nota">{contoDelleAccese(accese)}</span>
+            </span>
             <PillolaScelta
               forma="spunta"
               fondo="protagonista"
-              scorre
               etichetta={t("meteo.scale.title")}
-              formato={formato}
-              opzioni={opzioni}
+              opzioni={opzioniDellaScala(n, detto, g, accese)}
             />
-          </span>
-        </>
-      ) : (
-        <div className="al-meteo__riga-10">
-          <span className="al-meteo__testo-9">
-            {t("meteo.scale.title")} <span className="al-meteo__testo-10">{conto}</span>
-          </span>
-          <PillolaScelta
-            forma="spunta"
-            fondo="protagonista"
-            etichetta={t("meteo.scale.title")}
-            formato={formato}
-            opzioni={opzioni}
-          />
+          </div>
         </div>
       )}
-    </div>
+    </Carta>
   )
 }
 

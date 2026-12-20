@@ -28,7 +28,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
 | Un sito predefinito senza fuso orario lo dice, invece di aspettare una previsione che non arrivera' | `test_a_home_site_without_a_timezone_is_said`, *un sito predefinito senza fuso orario lo dice, e porta a sistemarlo* |
 | Una risposta senza notti intere non cancella la previsione di prima, e una nuova non tocca gli altri siti ne' il meteo osservato | `test_an_answer_that_brings_no_whole_night_leaves_the_last_forecast_alone`, `test_a_new_forecast_leaves_other_sites_and_the_observed_weather_alone` |
 | D'estate al nord, dove il buio astronomico non arriva, il verdetto guarda le ore col Sole sotto -12° (ADR 0035) e dice i gradi, non «nautico», che per convenzione e' la fascia -6..-12 (Marco, Issue #141); dove manca anche quello, le ore col Sole sotto l'orizzonte, detto; dove il Sole non tramonta non c'e' verdetto (tre gradini: Marco, 19/11/2026) | `test_without_astronomical_dark_the_night_is_the_nautical_dark`, `test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes`, `test_the_nautical_dark_shares_of_a_june_night_at_fifty_degrees`, `test_without_dark_the_night_is_the_hours_with_the_sun_down`, `test_where_the_sun_never_sets_there_is_no_verdict`, *dove il buio non arriva conta le ore col Sole sotto l'orizzonte, e dove il Sole non tramonta non da' un verdetto finto* |
-| Le prime tre notti hanno le ore; dalla quarta alla settima vedo solo la tendenza, detta meno affidabile | `test_three_nights_are_full_and_the_following_are_a_trend`, `test_a_trend_night_keeps_the_moon_as_written`, *dalla quarta notte mostra la tendenza, senza ore* |
+| Le prime tre notti hanno le ore; dalla quarta alla settima vedo solo la tendenza, detta «tendenza» col bordo tratteggiato (tavola v139) | `test_three_nights_are_full_and_the_following_are_a_trend`, `test_a_trend_night_keeps_the_moon_as_written`, *dalla quarta notte mostra la tendenza, senza ore* |
 | Accanto al verdetto leggo quanti modelli sono d'accordo | `test_each_night_says_how_many_models_agree`, *in testa le Ore di posa col semaforo, le bande e l'accordo, e nella fila da che ora a che ora* |
 | Per la planetaria vedo il jet stream, l'aerosol e, con la chiave Meteoblue, il seeing; nessun dato a fasce o ogni tre ore | `test_the_sky_aloft_joins_the_wind_of_the_model_and_the_seeing_of_its_hour`, `test_without_a_key_the_sky_is_asked_only_to_cams`, *un seeing che copre solo parte della notte lo dice nella media e nel picco* |
 | Col seeing in secondi d'arco vedo, per ogni mio setup, se e' ben campionato e se quel seeing gli basta rispetto al suo limite (ADR 0021, 0039; Marco, 24/11/2026); un setup cambiato si vede al giro dopo | `test_the_sampling_is_ideal_from_a_third_to_a_half_of_the_seeing_edges_included`, `test_the_seeing_is_marginal_from_the_floor_and_nogo_from_root_three_floors`, `test_the_seeing_word_comes_from_the_worst_hour_and_the_sampling_from_the_mean`, `test_without_a_number_of_seeing_no_setup_is_judged`, `test_a_changed_setup_reaches_the_written_nights_at_the_next_step`, `test_the_seeing_floor_joins_diffraction_and_pixel_in_quadrature`, *dice il seeing previsto e per ogni setup scala, campionamento, seeing e limite*, *un setup senza nome si chiama ottica e camera, e senza apertura dice cosa manca*, *senza setup giudicati la carta non c'e'* |
@@ -228,8 +228,8 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
     che contano» (buio, verdetto, Luna, Luna sulla banda larga): `key_moment`, scritto qui.
   `test_weather_events.py`, `test_each_night_carries_its_events_from_sunset_to_sunrise_with_the_moon_and_the_planets`.
 - **Tre notti piene, poi tendenza fino alla settima** (Marco, 26/9/2026): le ore e le misure delle
-  prime tre notti, dalla quarta il verdetto, le nuvole, le ore di buio, l'accordo e la Luna (effemeride, non previsione; tavola v82), detti meno
-  affidabili. Nessuna fonte trovata
+  prime tre notti, dalla quarta il verdetto, le nuvole, le ore di buio, l'accordo e la Luna (effemeride, non previsione; tavola v82), detti
+  «tendenza» col bordo tratteggiato (tavola v139: la frase «meno affidabile» e' tolta). Nessuna fonte trovata
   dice un giorno preciso in cui la previsione ora per ora smette di valere: e' una scelta di
   prodotto, non una soglia.
 - **Il vento in quota non ha giudizio: si confronta col solito del sito.** Il progetto di prima
@@ -264,10 +264,15 @@ non si mostra mai intera e si prova sul conto prima di salvarla. Sotto i dati, l
 servizi chiedono: "Weather data by Open-Meteo.com", e per CAMS la frase della licenza
 Copernicus con l'anno dei dati; meteoblue quando il seeing viene da li'.
 
-**La pagina nel disegno** (tavola v82, passo 13, 23/11/2026): una notte alla volta; la striscia
-delle sette notti col modello e Aggiorna; la notte con le **Ore di posa** come numero grande, il
-verdetto, la Luna e il cielo; *Gli altri fattori* accanto; le carte delle misure sempre al loro
-posto; le altre misure senza giudizio. Le differenze dalla tavola stanno in
+**La pagina nel disegno** (tavola v82, passo 13, 23/11/2026; sul foglio nuovo dalla tavola v139,
+44.3.2.5, 20/12/2026): una notte alla volta; la striscia delle sette notti col modello e
+Aggiorna; la notte con le **Ore di posa** come numero grande, il verdetto, la Luna e il cielo;
+*Come va* accanto; le carte delle misure sempre al loro posto, la stessa `CardMeteo` della
+Dashboard; le altre misure senza giudizio. Il grafico usa i pezzi comuni della Dashboard e la
+stessa chiave delle fasce, che dice solo le fasce della notte. Senza nuvole complete il verdetto
+dice «Non valutabile: nuvole incomplete.»; in una notte di tendenza *Come va* dice «Tendenza:
+senza dettaglio orario.», in una notte senza buio «Niente buio: ore col Sole sotto
+l'orizzonte.». Il telefono resta quello della v76 fino al passo 48. Le differenze dalla tavola stanno in
 `handoff/differenze-dalle-tavole.md`, sezione Meteo. I grafici
 disegnano solo cio' che il backend manda: le ore da disegnare (`shown`), la scala di ogni carta
 (`axis_*`), il giudizio di ogni ora (`levels`) e le fasce del Sole al minuto per il crepuscolo

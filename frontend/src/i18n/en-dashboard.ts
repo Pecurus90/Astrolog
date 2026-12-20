@@ -38,6 +38,7 @@ export const enDashboard = {
   "dashboard.band.nautical": "nautical",
   "dashboard.band.astronomical": "astronomical",
   "dashboard.band.dark": "dark",
+  "dashboard.band.neverDark": "{fascia}, never dark",
   "dashboard.band.sunrise": "sunrise {ora}",
   "dashboard.legend.transparency": "Transparency of the night",
   "dashboard.legend.needsForecast": "needs the forecast",

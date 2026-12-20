@@ -90,3 +90,10 @@ frontend/src/DashboardLuna.tsx
 frontend/src/componenti/CalendarioLuna.tsx
 frontend/src/componenti/Carta.tsx
 frontend/src/componenti/Grafico.tsx
+frontend/src/Meteo.tsx
+frontend/src/MeteoCampionamento.tsx
+frontend/src/MeteoCielo.tsx
+frontend/src/MeteoEventi.tsx
+frontend/src/MeteoMisure.tsx
+frontend/src/MeteoNotte.tsx
+frontend/src/componenti/Eventi.tsx

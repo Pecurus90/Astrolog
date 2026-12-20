@@ -1,49 +1,26 @@
-import { type CSSProperties, useState } from "react"
+import { useState } from "react"
 
-import { ESITO, SEGNO, TINTA } from "./componenti/esito"
-import { gesto } from "./componenti/gesto"
+import { Eventi, type RigaEvento } from "./componenti/Eventi"
 import type { Formato } from "./componenti/Tema"
 import { numero, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import type { Notte } from "./MeteoDati"
-import { oraDellEvento, type Punto, type RigaDellEvento, rigaDellEvento } from "./MeteoEventiDati"
+import { oraDellEvento, type Punto, rigaDellEvento } from "./MeteoEventiDati"
+import { RaccontoTelefono } from "./MeteoEventiTelefono"
 
-// sign inside a verdict event's dot; the unknown one is a question mark
-const SEGNI: Partial<Record<Punto, string>> = {
-  go: SEGNO[ESITO.go],
-  marginal: SEGNO[ESITO.marginal],
-  nogo: SEGNO[ESITO.nogo],
-  ignoto: "?",
+// [T] Meteo v139 `pesa.ev`: a verdict is the Sign, Sun and Moon a full dot, the rest a ring
+const SEGNO_DEL_PUNTO: Record<Punto, Pick<RigaEvento, "tipo" | "esito" | "colore">> = {
+  go: { tipo: "esito", esito: "ok" },
+  marginal: { tipo: "esito", esito: "inc" },
+  nogo: { tipo: "esito", esito: "no" },
+  ignoto: { tipo: "esito", esito: "ignoto" },
+  sole: { tipo: "punto", colore: "var(--sole)" },
+  luna: { tipo: "punto", colore: "var(--luna-linea)" },
+  anello: { tipo: "anello" },
 }
 
-/** The dot's look by kind (board `dBg`, `dFg`, `dSh`): a verdict's strong ink with the card's
- *  sign, the unknown neutral, the Sun and the Moon their colour, the rest a grey ring. */
-function stileDelPunto(r: RigaDellEvento, tel: boolean): CSSProperties {
-  const d = r.esito ? "18px" : "10px"
-  const base = { width: d, height: d, ...(tel || r.esito ? {} : { marginTop: "4px" }) }
-  switch (r.punto) {
-    case "go":
-    case "marginal":
-    case "nogo":
-      return { ...base, background: TINTA[ESITO[r.punto]].testo, color: "var(--carta)" }
-    case "ignoto":
-      return {
-        ...base,
-        background: "var(--carta-2)",
-        color: "var(--testo)",
-        boxShadow: "inset 0 0 0 1.5px var(--linea)",
-      }
-    case "sole":
-      return { ...base, background: "var(--sole)" }
-    case "luna":
-      return { ...base, background: "var(--luna-linea)" }
-    default:
-      return { ...base, background: "var(--carta)", boxShadow: "inset 0 0 0 1.5px var(--tenue)" }
-  }
-}
-
-/** The night's story under the other factors (board v82 `pesa.ev`): every event on the desktop;
- *  on the phone the moments that matter, the whole night a tap away. A tap moves the chart. */
+/** The night's story under the other factors (board v139 `pesa.ev`): every event on the desktop;
+ *  on the phone the moments that matter (`RaccontoTelefono`). A tap moves the chart. */
 export function RaccontoDellaNotte({
   notte: n,
   formato,
@@ -53,77 +30,31 @@ export function RaccontoDellaNotte({
   formato: Formato
   sguardo: Sguardo
 }) {
-  const tel = formato === "telefono"
-  const [tutta, setTutta] = useState(false)
   // the touched event, not its hour: three events at 22:00 light one row (board `hover === e.at`)
   const [toccato, setToccato] = useState<string | null>(null)
-  const righe = n.events.map((e) => ({ r: rigaDellEvento(e), i: oraDellEvento(n, e.at) }))
-  const contano = righe.filter((x) => x.r.contano)
-  const mostrate = tel && !tutta ? contano : righe
-  const tot = numero(righe.length)
-  const etichetta =
-    tel && !tutta
-      ? t("meteo.events.lab.key", { n: numero(contano.length), tot })
-      : t("meteo.events.lab", { n: tot })
-  const elenco = mostrate.map(({ r, i }) => (
-    <a
-      key={r.chiave}
-      className={tel ? "al-meteo__griglia-5" : "al-meteo__griglia-2"}
-      role="listitem"
-      aria-label={r.aria}
-      style={{
-        background: toccato === r.chiave && g.ora === i ? "var(--carta-2)" : "transparent",
-      }}
-      onClick={() => {
+  if (formato === "telefono") return <RaccontoTelefono notte={n} sguardo={g} />
+  const righe = n.events.map((e): RigaEvento => {
+    const r = rigaDellEvento(e)
+    const i = oraDellEvento(n, e.at)
+    return {
+      chiave: r.chiave,
+      ora: r.ora,
+      nome: r.nome,
+      sotto: r.sotto,
+      ...SEGNO_DEL_PUNTO[r.punto],
+      forte: r.esito,
+      su: toccato === r.chiave && g.ora === i,
+      aria: r.aria,
+      onPremi: () => {
         setToccato(r.chiave)
         g.scegliOra(i)
-      }}
-    >
-      <b className={tel ? "al-meteo__testo-30" : "al-meteo__blocco-10"}>{r.ora}</b>
-      <span className={tel ? "al-meteo__riga-31" : "al-meteo__riga-13"}>
-        <span className={tel ? "al-meteo__strato-4" : "al-meteo__strato-2"} />
-        <span className="al-meteo__tondo-1" aria-hidden="true" style={stileDelPunto(r, tel)}>
-          {SEGNI[r.punto] ?? ""}
-        </span>
-      </span>
-      <span className="al-meteo__colonna-9">
-        <span className="al-meteo__testo-13" style={{ fontWeight: r.esito ? 600 : 500 }}>
-          {r.nome}
-        </span>
-        <span className="al-meteo__testo-14">{r.sotto}</span>
-      </span>
-    </a>
-  ))
-  if (!tel) {
-    return (
-      <>
-        <span className="al-meteo__blocco-8">{etichetta}</span>
-        <div className="al-meteo__blocco-9">
-          <div className="al-meteo__strato-1" role="list">
-            {elenco}
-          </div>
-        </div>
-      </>
-    )
-  }
+      },
+    }
+  })
+  // [T] Meteo.dc.html 59
   return (
-    <>
-      <span className="al-meteo__blocco-15">{etichetta}</span>
-      <div className="al-meteo__colonna-21" role="list">
-        {elenco}
-      </div>
-      <a
-        className="al-meteo__riga-32"
-        href="#"
-        role="button"
-        aria-expanded={tutta}
-        onClick={gesto(() => setTutta(!tutta))}
-      >
-        {tutta ? t("meteo.events.key") : t("meteo.events.all", { tot })}
-        <span className="al-meteo__testo-31" aria-hidden="true">
-          {tutta ? "\u25b4" : "\u25be"}
-        </span>
-      </a>
-    </>
+    <div className="al-meteo__eventi al-separato">
+      <Eventi titolo={t("meteo.events.lab", { n: numero(righe.length) })} righe={righe} scorre />
+    </div>
   )
 }

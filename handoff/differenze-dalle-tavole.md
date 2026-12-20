@@ -658,11 +658,10 @@ Carta comune e' quella della tavola su tutte le pagine. Restano diversi:
   prima (2 px `--prot-testo`) e' tolto.
 - **Prima scansione finita** sta in `CartaPrimaLettura`, che serve anche Progetti: la forma della
   Dashboard e' quella della tavola, il file entra nella purezza con la pagina Progetti.
-- **Il Meteo tiene la sua carta e due pezzi suoi** fino alla sua pagina (la prossima del
-  44.3.2.5): `CardMeteoDelMeteo` (la v82, col bordo colorato della misura accesa), il fondo e le
-  linee del grafico in `MeteoCielo` e la chiave delle fasce in `MeteoNotte`. Perche': il Meteo
-  e' sul foglio vecchio e i pezzi nuovi non vi si vedono; si unificano portando il Meteo. Il passo
-  sotto il dito e' gia' quello comune (`passoSottoIlDito`).
+- **La chiave delle fasce** e' una sola con il Meteo (`chiaveDelleFasce`, 20/12) e mostra solo
+  le fasce che la notte ha, come la tavola Meteo: senza buio dice «giorno, crepuscolo civile» e
+  non piu' tutte e cinque le voci. Carta delle misure, fondo, linee, ore e scala del grafico sono
+  gli stessi pezzi del Meteo (`CardMeteo`, `componenti/Grafico`).
 - **Il telefono resta quello della v76** (`DashboardTelefono`, `DashboardNotteTelefono`,
   `DashboardLunaTelefono`, `AnnoTelefono`, `CardMeteoTelefono`): la tavola non apre il
   telefono (difetto di `tema.js`, vedi Archivio); il calendario della Luna e' gia' quello nuovo,
@@ -980,6 +979,42 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
   «Riprova», sopra la pagina; si chiude con la x, Esc o fuori. Prima: non succedeva nulla.
 - **Il primo avvio** (il file del Wizard): senza telaio, lo stesso `Avviso` sta nella colonna del
   primo avvio, come «non risponde» (`appErr`, Primo avvio.dc.html). Prima: pagina bianca.
+
+## Meteo -- Sul foglio nuovo (44.3.2.5, 20/12)
+
+Dalla tavola `Meteo.dc.html` (v139 a 18cc36c8), tutta la pagina desktop: testa, menu del
+modello, Aggiorna, La notte (grafico coi pezzi di `grafico.js`, legenda, scala), Come va, Le
+misure con la `CardMeteo` della tavola, Altre misure, Campionamento, il racconto della notte con
+`Eventi`, lo Scheletro. Testi come la tavola, al posto di quelli della v82: «Non valutabile:
+nuvole incomplete.», «Tendenza: senza dettaglio orario.», «Niente buio: ore col Sole sotto
+l'orizzonte.», «9 fattori, i più gravi prima», «16 eventi», «nel buio» sotto Le misure della
+notte, «tendenza» sopra le notti di tendenza (anche nella `Striscia` delle altre pagine), la riga
+della tendenza senza «Dalla quarta notte… meno affidabile». Restano diversi:
+- **«ora locale del sito» nella riga della previsione.** Tavola: solo il modello e l'ora. App: in
+  piu' «ora locale del sito». Perche': ogni ora della pagina e' nel fuso del sito, non in quello
+  del computer (CLAUDE.md, «le date portano il fuso»): chi guarda un sito lontano lo deve sapere.
+- **Le righe del racconto non sono link.** Tavola (`componenti/Eventi.dc.html` 15): ogni riga e'
+  `<a href="#" role="listitem">`, un link che dice di essere una voce d'elenco. App: la riga e'
+  una voce d'elenco senza `href`, premibile col suo gesto; con l'`href` la prova di
+  accessibilita' fallisce (ruolo in conflitto). Una riga premibile si raggiunge col tasto Tab e si
+  preme con Invio o Spazio, come farebbe il link. Difetto della tavola corretto.
+- **Il piede con le fonti resta.** Tavola: nessun piede. App: le fonti col testo che i servizi
+  chiedono (Open-Meteo CC BY 4.0, Meteoblue, Copernicus). Perche': la licenza CC BY obbliga a
+  citare la fonte.
+- **La riga sopra il grafico senza mouse.** Tavola: sempre «Passa sul grafico…». App: su uno
+  schermo senza mouse, anche desktop, «Tocca il grafico o le barrette per vedere un'ora». Perche':
+  senza mouse il passaggio non c'e'.
+- **Il numero grande** ha sempre la misura della tavola (`al-testo--numero-enorme`): la
+  differenza 64 / 44 px fra verdetto e parola sola e' tolta.
+- **La chiave delle fasce** e' una sola con la Dashboard e mostra solo le fasce della notte, come
+  la tavola Meteo.
+- **La legenda** non disegna il riquadro della nota quando la voce non ne ha; la tavola lo lascia
+  vuoto.
+- **Il menu del modello** dice `aria-haspopup="true"`: le voci sono risposte (`radio`) della
+  `PillolaScelta`, non un `menu` con `menuitem`.
+- **Il telefono resta quello della v76** (`MeteoTelefono`, `MeteoNotteTelefono`,
+  `MeteoMisureTelefono`, `MeteoCieloTelefono`, `MeteoEventiTelefono`, `CardMeteoTelefono`):
+  stessi dati del desktop, fino al passo 48.
 
 ## Meteo -- La pagina (passo 13, tavola v82, 23/11)
 
@@ -1724,10 +1759,9 @@ Luna; niente misure in linea, solo le `--props` della tavola. Restano diversi:
 
 Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)
 col modo e l'accento del `Tema` piu' vicino. Restano diversi:
-- **Le pagine non ancora portate perdono le loro misure.** Meteo: la Ripresa sul fondo della
-  protagonista (`fondo="protagonista"`) e la misura del telefono. Ora disegna il foglio nuovo,
-  uguale ovunque; la pagina si allinea quando si porta. La Dashboard e' portata (20/12): la
-  carta grande usa la Ripresa come la tavola, senza fondo suo.
+- **Le pagine non ancora portate perdono le loro misure.** Dashboard e Meteo sono portate
+  (20/12): la Ripresa e' quella della tavola, senza fondo suo, anche sulla protagonista del
+  Meteo.
 - **Il telefono della Striscia** resta quello della v76, come il telefono delle Notti.
 - **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per Progetti e Selezione: si
   porta con quelle pagine. La Luna della Dashboard e' sul calendario della tavola dal 20/12.

@@ -51,7 +51,7 @@ describe("statoDellaCarta: perche' una carta non ha il suo numero", () => {
     const jet = m("seeing", { known_hours: 0, estimated_from: "jet" })
     expect(statoDellaCarta(jet, "seeing", n, detto())).toEqual({
       stato: "chiave",
-      parole: { ...stima, testo: "Con una chiave Meteoblue, il numero in secondi d'arco." },
+      parole: { ...stima, testo: "Serve la chiave Meteoblue." },
     })
   })
   it("il seeing con la chiave: rifiutata, non ancora chiesto, crediti finiti, stima dal jet", () => {
@@ -116,9 +116,11 @@ function disegnaComeVa(
   return { sguardo, carta: screen.getByRole("region", { name: "Come va" }) }
 }
 
+// the factor's first line: v139 on the desktop, v76 on the phone
+const RIGA = ".al-meteo__colonna-7 > .al-riga, .al-meteo__colonna-8 > .al-riga, .al-meteo__riga-12"
 /** Le righe dei fattori: nome, pillola e testo. */
 const righe = (c: HTMLElement) =>
-  [...c.querySelectorAll<HTMLElement>(".al-meteo__riga-12")].map((r) => {
+  [...c.querySelectorAll<HTMLElement>(RIGA)].map((r) => {
     const fila = r.parentElement as HTMLElement
     return [
       r.querySelector("b")?.textContent,
@@ -127,7 +129,9 @@ const righe = (c: HTMLElement) =>
     ]
   })
 const pillole = (c: HTMLElement) =>
-  [...c.querySelectorAll<HTMLElement>(".al-meteo__riga-12 .al-pillola")].map((p) => p.className)
+  [...c.querySelectorAll<HTMLElement>(RIGA)]
+    .map((r) => r.querySelector(".al-pillola") as HTMLElement)
+    .map((p) => p.className)
 
 // una notte con solo cio' che serve: le carte senza misura vanno in fondo
 const misureDi = (...ms: Misura[]) => notte({ measures: ms })
@@ -178,9 +182,7 @@ describe("Come va: gli altri fattori", () => {
       ["Seeing", "? serve una chiave", "Il seeing richiede una chiave Meteoblue."],
       ["Aerosol", "? non si misura", "Sotto le nuvole non si misura."],
     ])
-    expect(carta.textContent).toContain(
-      "pesano accanto al verdetto, senza cambiarlo · 9 fattori, i più gravi prima",
-    )
+    expect(carta.textContent).toContain("9 fattori, i più gravi prima")
   })
   it("la chiave rifiutata e' rossa; i crediti finiti dicono le loro parole", () => {
     const rifiutata = disegnaComeVa(misureDi(), {
@@ -236,7 +238,7 @@ describe("Come va: gli altri fattori", () => {
     ]
     const n = misureDi(...tutte.map((c) => m(c, { level: c === "rain" ? "go" : null, value: 1 })))
     const { carta } = disegnaComeVa(n)
-    expect(carta.textContent).toContain("pesa accanto al verdetto, senza cambiarlo · 1 fattore")
+    expect(carta.textContent).toContain("1 fattore")
     expect(within(carta).queryByRole("button", { name: /Altr/ })).toBeNull()
   })
   it("tre fattori: il bottone dice Altro fattore", () => {
@@ -274,6 +276,11 @@ describe("Come va: gli altri fattori", () => {
     const { carta } = disegnaComeVa(n)
     expect(carta.querySelector(".al-meteo__blocco-6")?.textContent).toBe("Nessun altro fattore.")
     expect(righe(carta)).toEqual([])
+    cleanup()
+    const senzaBuio = { ...n, window: "sun_down" } as Notte
+    expect(disegnaComeVa(senzaBuio).carta.querySelector(".al-meteo__blocco-6")?.textContent).toBe(
+      "Niente buio: ore col Sole sotto l'orizzonte.",
+    )
   })
 })
 
@@ -321,9 +328,7 @@ describe("Come va: la Luna", () => {
     expect(righe(carta)).toEqual([
       ["Luna", "! consigliata banda stretta", "al 55% dalle 23:00 · banda larga fino alle 23:00"],
     ])
-    expect(carta.textContent).toContain(
-      "Per le notti di tendenza non ci sono le misure ora per ora",
-    )
+    expect(carta.textContent).toContain("Tendenza: senza dettaglio orario.")
     expect(carta.textContent).not.toContain("pesa")
     cleanup()
     const senza = disegnaComeVa(TENDENZA as unknown as Notte).carta

@@ -1,5 +1,5 @@
 import type { components } from "./api/schema"
-import { oraDelSito } from "./i18n"
+import { oraDelSito, t } from "./i18n"
 
 /**
  * The sky's background shared by the Dashboard's and the Weather's charts (boards v79 and v82):
@@ -21,6 +21,38 @@ export function bandeDi(
   x: (iso: string) => number,
 ): { x0: number; x1: number; livello: number }[] {
   return fasce.map((b) => ({ x0: x(b.starts_at), x1: x(b.ends_at), livello: LIVELLO[b.kind] }))
+}
+
+/** The bands' key under a night chart: day with the sunset, each twilight the night has, the
+ *  dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139
+ *  `bandKey`, Dashboard and Weather, `senzaBuio`). */
+export function chiaveDelleFasce(
+  fasce: readonly Fascia[],
+  buio: string,
+): { n: string; o: number }[] {
+  const tramonto = fasce[0]?.kind === "day" ? fasce[0].ends_at : null
+  const ultima = fasce[fasce.length - 1]
+  const alba = ultima?.kind === "day" ? ultima.starts_at : null
+  const tipi = new Set<string>(fasce.map((f) => f.kind))
+  const mezzo = [
+    { k: "civil", n: t("dashboard.band.civil"), o: 1 },
+    { k: "nautical", n: t("dashboard.band.nautical"), o: 2 },
+    { k: "astronomical", n: t("dashboard.band.astronomical"), o: 3 },
+    { k: "dark", n: buio, o: 4 },
+  ]
+  const giorno = tramonto
+    ? t("dashboard.band.day.sunset", { ora: oraDelSito(tramonto) })
+    : t("dashboard.band.day")
+  const presenti = mezzo.filter((m) => tipi.has(m.k))
+  const scura = tipi.has("dark") ? null : presenti[presenti.length - 1]
+  return [
+    { n: giorno, o: 0 },
+    ...presenti.map(({ n, o }) => ({
+      n: o === scura?.o ? t("dashboard.band.neverDark", { fascia: n }) : n,
+      o,
+    })),
+    ...(alba ? [{ n: t("dashboard.band.sunrise", { ora: oraDelSito(alba) }), o: 0 }] : []),
+  ]
 }
 
 /** Every edge between two bands, strong where the dark begins or ends. */

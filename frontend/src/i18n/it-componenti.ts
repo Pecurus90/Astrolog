@@ -8,7 +8,7 @@ export const itComponenti = {
   "ui.choice": "Scelta",
   "ui.strip.label": "le sette notti",
   "ui.strip.hourly": "ora per ora",
-  "ui.strip.trend": "tendenza, meno affidabile",
+  "ui.strip.trend": "tendenza",
   "ui.shooting.label": "Ripresa: {testo}",
   "ui.weather.missing": "? Non disponibile",
   "ui.weather.open": "{nome} in Meteo",

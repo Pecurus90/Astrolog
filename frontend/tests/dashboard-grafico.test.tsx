@@ -390,7 +390,7 @@ describe("il grafico della Notte", () => {
     expect(testi(".al-legenda__voce")[2]).toBe("Buiotutta la notte")
   })
 
-  it("senza il buio nel grafico la chiave dice giorno e buio senza ore", async () => {
+  it("senza il buio nel grafico la chiave dice solo le fasce che ci sono, la piu' scura mai buio", async () => {
     await montaDashboard({
       stanotte: {
         sky_bands: [{ starts_at: H("18:00"), ends_at: D("08:00"), kind: "civil" }],
@@ -399,13 +399,7 @@ describe("il grafico della Notte", () => {
       },
     })
     await cursore()
-    expect(testi(".al-comune__riga-37 > span")).toEqual([
-      "giorno",
-      "crepuscolo civile",
-      "nautico",
-      "astronomico",
-      "buio",
-    ])
+    expect(testi(".al-comune__riga-37 > span")).toEqual(["giorno", "crepuscolo civile, mai buio"])
     expect(testi(".al-legenda__voce")[2]).toBe("Buio")
   })
 })

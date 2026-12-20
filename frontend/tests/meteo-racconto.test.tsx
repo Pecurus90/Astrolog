@@ -53,9 +53,7 @@ describe("il racconto della notte", () => {
     await scheda()
     const carta = await comeVa()
 
-    expect(carta.textContent).toContain(
-      "10 eventi, in ordine d'ora · toccane uno per portarci il grafico",
-    )
+    expect(carta.textContent).toContain("10 eventi")
     expect(righe(carta)).toEqual([
       "19:20, Tramonto",
       "21:00, Inizia il buio, buio astronomico fino alle 05:40",
@@ -81,9 +79,9 @@ describe("il racconto della notte", () => {
     conNotti(CON_RACCONTO)
     await apriMeteo()
     await scheda()
-    const tondi = [...(await comeVa()).querySelectorAll(".al-meteo__tondo-1")].map(
-      (t) => t.textContent,
-    )
+    const tondi = [
+      ...(await comeVa()).querySelectorAll(".al-eventi__asse > :not(.al-eventi__linea)"),
+    ].map((t) => t.textContent)
     expect(tondi).toEqual(["", "", "✓", "!", "", "", "", "", "", ""])
   })
 
@@ -94,11 +92,9 @@ describe("il racconto della notte", () => {
     const carta = await comeVa()
     const riga = within(carta).getByRole("listitem", { name: /Diventa incerta/ })
     fireEvent.click(riga)
-    expect(riga.style.background).toBe("var(--carta-2)")
+    expect(riga.dataset.su).toBe("true")
     // alla stessa ora ci sono altri eventi: si accende solo quello toccato
-    expect(within(carta).getByRole("listitem", { name: /Nuvole oltre/ }).style.background).not.toBe(
-      "var(--carta-2)",
-    )
+    expect(within(carta).getByRole("listitem", { name: /Nuvole oltre/ }).dataset.su).toBe("false")
   })
 
   it("sul telefono parte dai momenti che contano, e un tocco apre la notte intera", async () => {

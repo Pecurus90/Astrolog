@@ -41,7 +41,7 @@ export function mancanza(m: Manca): string {
 }
 
 // a sampling in arcseconds per pixel, two decimals
-const PX = (n: number) => t("gear.n.arcsecPx", { n: decimali(n, 2) })
+export const PX = (n: number) => t("gear.n.arcsecPx", { n: decimali(n, 2) })
 // a field of view as width by height in degrees
 const GRADI = (w: number, h: number) =>
   t("gear.field.sides", { larghezza: alPiu(w, 2), altezza: alPiu(h, 2) })

@@ -115,13 +115,13 @@ describe("il Meteo, gli stati della pagina", () => {
     expect(aggiorna()).toHaveLength(1)
   })
 
-  it("un modello senza notti: un avviso d'attesa che manda agli altri modelli", async () => {
+  it("un modello senza notti: un avviso d'attesa, solo il titolo come la tavola", async () => {
     meteo({ fetched_at: "2026-09-25T15:00:00.000Z", nights: [] })
     await apriMeteo()
 
     const a = await avviso(/^Nessuna notte disponibile per questo modello\.$/)
     expect(a.segno).toBe("?")
-    expect(a.testo).toBe("Gli altri modelli si scelgono qui sopra.")
+    expect(a.testo).toBeNull()
     expect(a.azione).toBeNull()
   })
 
@@ -148,7 +148,7 @@ describe("il Meteo, gli stati della pagina", () => {
 })
 
 describe("il Meteo, gli stati della notte", () => {
-  const valore = (n: HTMLElement) => n.querySelector(".al-meteo__testo-4")?.textContent
+  const valore = (n: HTMLElement) => n.querySelector(".al-valore-entra")?.textContent
   const sotto = (n: HTMLElement) => n.querySelector(".al-meteo__testo-5")?.textContent
 
   it("Sole sempre su: la parola sola e, sotto, perche'", async () => {
@@ -157,7 +157,7 @@ describe("il Meteo, gli stati della notte", () => {
 
     const notte = await scheda()
     expect(valore(notte)).toBe("Nessun buio")
-    expect(notte.querySelector(".al-meteo__pillola-1")).toBeNull()
+    expect(notte.querySelector(".al-meteo__riga-3 .al-pillola")).toBeNull()
     expect(sotto(notte)).toBe("Il Sole non tramonta: nessuna ora di buio.")
   })
 
@@ -167,8 +167,8 @@ describe("il Meteo, gli stati della notte", () => {
 
     const notte = await scheda()
     expect(valore(notte)).toBe("Non disponibile")
-    expect(notte.querySelector(".al-meteo__pillola-1")).toBeNull()
-    expect(sotto(notte)).toBe("Non valutabile: copertura nuvolosa incompleta per le ore di buio.")
+    expect(notte.querySelector(".al-meteo__riga-3 .al-pillola")).toBeNull()
+    expect(sotto(notte)).toBe("Non valutabile: nuvole incomplete.")
   })
 })
 

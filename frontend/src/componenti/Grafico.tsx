@@ -46,6 +46,21 @@ export function passoSottoIlDito(
   return migliore
 }
 
+/** The step a key moves to, inside the N steps; null for a key that does not move. */
+export function passoDaiTasti(key: string, maiuscolo: boolean, da: number, N: number) {
+  const passo = maiuscolo ? 4 : 1
+  const verso: Record<string, number> = {
+    ArrowRight: da + passo,
+    ArrowUp: da + passo,
+    ArrowLeft: da - passo,
+    ArrowDown: da - passo,
+    Home: 0,
+    End: N - 1,
+  }
+  const i = verso[key]
+  return i === undefined ? null : Math.max(0, Math.min(N - 1, i))
+}
+
 /** The drawing's box: 1000 wide, 200 high on the big chart, stretched to its place. */
 export function SvgDelGrafico({ h = 200, children }: { h?: number; children: ReactNode }) {
   return (
@@ -205,4 +220,47 @@ export function PuntoDelGrafico({
       <span className="al-grafico-notte__centro" />
     </span>
   )
+}
+
+/** The hours of the band edges over the chart (board `al-grafico-ore__luci`), two rows staggered. */
+export function OreDelGrafico({
+  confini,
+  pieno = false,
+}: {
+  confini: readonly { x: number; l: string; forte: boolean }[]
+  /** The full-width chart of the Dashboard's big card. */
+  pieno?: boolean
+}) {
+  return (
+    <div
+      className={
+        pieno ? "al-grafico-ore__luci al-grafico-ore__luci--pieno" : "al-grafico-ore__luci"
+      }
+    >
+      {confini.map((b, k) => (
+        <span
+          key={b.x}
+          className="al-grafico-ore__luce al-testo--normale"
+          data-riga={k % 2 ? "due" : "una"}
+          data-forte={b.forte ? "si" : "no"}
+          style={{ "--ora-x": `${b.x / 10}%` } as CSSProperties}
+        >
+          {b.l}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** The left scale's three words, top, middle and bottom (board `al-grafico-ore__asse`). */
+export function AsseDelGrafico({ etichette }: { etichette: readonly string[] }) {
+  return etichette.map((l, k) => (
+    <span
+      key={l}
+      className="al-grafico-ore__asse"
+      style={{ "--asse-y": `${[5, 51.25, 97.5][k]}%` } as CSSProperties}
+    >
+      {l}
+    </span>
+  ))
 }

@@ -362,7 +362,7 @@ describe("protagonista: il numero grande della notte", () => {
       valore: "Non disponibile",
       pillola: null,
       ripresa: null,
-      sotto: "Non valutabile: copertura nuvolosa incompleta per le ore di buio.",
+      sotto: "Non valutabile: nuvole incomplete.",
       grande: false,
       grafico: true,
     })
@@ -374,8 +374,7 @@ describe("protagonista: il numero grande della notte", () => {
       valore: "9 h 36",
       pillola: { esito: 0, testo: "buona" },
       ripresa: null,
-      sotto:
-        "Nuvole sparse nel buio, 33% · 2 modelli d'accordo su 4. Dalla quarta notte la previsione è una tendenza, meno affidabile e senza dettaglio orario.",
+      sotto: "Nuvole sparse nel buio, 33% · 2 modelli d'accordo su 4",
       grande: true,
       grafico: true,
     })
@@ -626,7 +625,6 @@ describe("la testa: arrivo, avviso, riga del servizio", () => {
     ).toEqual({
       segno: "?",
       titolo: "Nessuna notte disponibile per questo modello.",
-      testo: "Gli altri modelli si scelgono qui sopra.",
     })
     expect(avvisoDellaPagina(meteo({ fetched_at: null }))).toEqual({
       segno: "?",

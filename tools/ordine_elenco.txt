@@ -25,9 +25,7 @@ conti	frontend/src/DashboardMeteo.tsx	Math.max(0, Math.min(1, quota(m, v)))
 conti	frontend/src/DashboardMeteo.tsx	Math.min(1, quota(m, v))
 conti	frontend/src/DashboardMeteo.tsx	mezzanotte / ore.length
 conti	frontend/src/DashboardNotte.tsx	Math.max(0, ((Date.parse(iso) - t0) / (t1 - t0)) * W)
-conti	frontend/src/DashboardNotte.tsx	Math.max(0, Math.min(N - 1, i))
 conti	frontend/src/DashboardNotte.tsx	Math.max(0, N - 1)
-conti	frontend/src/DashboardNotte.tsx	Math.min(N - 1, i)
 conti	frontend/src/DashboardNotte.tsx	Math.min(W, Math.max(0, ((Date.parse(iso) - t0) / (t1 - t0)) * W))
 conti	frontend/src/DashboardNotte.tsx	[ ...(l.rise ? [{ k: "rise" as const, at: l.rise }] : []), ...(l.set ? [{ k: "se
 conti	frontend/src/FramePerFrame.tsx	Math.max(0, Math.min(d.vis.length - 1, i))
@@ -40,17 +38,15 @@ conti	frontend/src/ImpostazioniSitiOrizzonte.tsx	Math.max(minimo ?? 0, h)
 conti	frontend/src/ImpostazioniSitiOrizzonte.tsx	Math.min(ZENIT_DEG, alt)
 conti	frontend/src/MeteoCielo.tsx	Math.max(0, ((Date.parse(iso) - t0) / (t1 - t0 || 1)) * W)
 conti	frontend/src/MeteoCielo.tsx	Math.max(0, Math.min(1, quota(misura, v)))
-conti	frontend/src/MeteoCielo.tsx	Math.max(0, Math.min(ultima, i))
 conti	frontend/src/MeteoCielo.tsx	Math.min(1, quota(misura, v))
 conti	frontend/src/MeteoCielo.tsx	Math.min(W, Math.max(0, ((Date.parse(iso) - t0) / (t1 - t0 || 1)) * W))
-conti	frontend/src/MeteoCielo.tsx	Math.min(ultima, i)
 conti	frontend/src/MeteoMisure.tsx	Math.max(0, Math.min(1, quota(m, x)))
 conti	frontend/src/MeteoMisure.tsx	Math.max(0, Math.min(ore.length - 1, h))
-conti	frontend/src/MeteoMisure.tsx	Math.max(1, ore.length - 1)
 conti	frontend/src/MeteoMisure.tsx	Math.min(1, ESITO[luna.level])
 conti	frontend/src/MeteoMisure.tsx	Math.min(1, ESITO[m.level])
 conti	frontend/src/MeteoMisure.tsx	Math.min(1, quota(m, x))
 conti	frontend/src/MeteoMisure.tsx	Math.min(ore.length - 1, h)
+conti	frontend/src/MeteoMisureTelefono.tsx	Math.max(1, ore.length - 1)
 conti	frontend/src/ModuloDelFiltro.tsx	[...new Set(bande(b).map((x) => x.band))].sort()
 conti	frontend/src/Notti.tsx	Object.values(scelte).reduce((a, v) => a + (v?.length ?? 0), 0)
 conti	frontend/src/Notti.tsx	pagina.waiting.reduce((a, w) => a + w.frames, 0)
@@ -115,6 +111,8 @@ conti	frontend/src/Stanotte.tsx	Math.min(previsione, mezzogiorno)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(...v)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(2, grande ? 9 + (x / centro - 1) * 70 : 4 + (x / centro - 1) * 34)
 conti	frontend/src/TuttoDellOggetto.tsx	Math.min(scelta, lingue.length - 1)
+conti	frontend/src/componenti/Grafico.tsx	Math.max(0, Math.min(N - 1, i))
+conti	frontend/src/componenti/Grafico.tsx	Math.min(N - 1, i)
 contratti	docs/domini/glossario.md	`weather.state`: nessun nome
 contratti	docs/domini/meteo.md	`rig_numbers.seeing_floor`: nessun nome
 contratti	docs/domini/spina-identify.md	`solve.solver_path`: nessun nome
@@ -6521,10 +6519,8 @@ limiti	frontend/src/ImpostazioniSitiOrizzonte.tsx	complexity Function 'Orizzonte
 limiti	frontend/src/ImpostazioniSitiSito.tsx	complexity Function 'IlSito' has a complexity of N
 limiti	frontend/src/Layout.tsx	complexity Function 'TestaDesktop' has a complexity of N
 limiti	frontend/src/Layout.tsx	complexity Function 'tasto' has a complexity of N
-limiti	frontend/src/Meteo.tsx	complexity Function 'LeNotti' has a complexity of N
 limiti	frontend/src/Meteo.tsx	complexity Function 'Meteo' has a complexity of N
-limiti	frontend/src/MeteoCielo.tsx	complexity Function 'MeteoCielo' has a complexity of N
-limiti	frontend/src/MeteoCielo.tsx	max-statements Function 'MeteoCielo' has too many statements (N)
+limiti	frontend/src/MeteoCieloTelefono.tsx	complexity Function 'MeteoCieloTelefono' has a complexity of N
 limiti	frontend/src/MeteoDati.ts	complexity Function 'lunaDellaNotte' has a complexity of N
 limiti	frontend/src/MeteoDati.ts	complexity Function 'picco' has a complexity of N
 limiti	frontend/src/MeteoDati.ts	complexity Function 'protagonista' has a complexity of N
@@ -6533,13 +6529,9 @@ limiti	frontend/src/MeteoDati.ts	complexity Function 'tessera' has a complexity 
 limiti	frontend/src/MeteoEventiDati.ts	complexity Function 'nome' has a complexity of N
 limiti	frontend/src/MeteoEventiDati.ts	complexity Function 'sotto' has a complexity of N
 limiti	frontend/src/MeteoMisure.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/MeteoMisure.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/MeteoMisure.tsx	complexity Function 'ComeVa' has a complexity of N
-limiti	frontend/src/MeteoMisure.tsx	complexity Function 'Dettaglio' has a complexity of N
-limiti	frontend/src/MeteoMisure.tsx	complexity Function 'LeMisure' has a complexity of N
 limiti	frontend/src/MeteoMisure.tsx	complexity Function 'cartaDi' has a complexity of N
 limiti	frontend/src/MeteoMisure.tsx	complexity Function 'statoDellaCarta' has a complexity of N
-limiti	frontend/src/MeteoNotte.tsx	complexity Function 'ChiaveDelleFasce' has a complexity of N
+limiti	frontend/src/MeteoMisureTelefono.tsx	complexity Function 'Dettaglio' has a complexity of N
 limiti	frontend/src/MeteoNotte.tsx	complexity Function 'LaNotte' has a complexity of N
 limiti	frontend/src/MeteoNotte.tsx	complexity Function 'spenta' has a complexity of N
 limiti	frontend/src/MisureDati.ts	complexity Function 'latoDelPilastro' has a complexity of N
@@ -6634,7 +6626,6 @@ limiti	frontend/src/componenti/Avviso.tsx	complexity Function 'Avviso' has a com
 limiti	frontend/src/componenti/CalendarioLuna.tsx	complexity Function 'CalendarioLuna' has a complexity of N
 limiti	frontend/src/componenti/CalendarioNotti.tsx	complexity Function 'CalendarioNotti' has a complexity of N
 limiti	frontend/src/componenti/CardMeteo.tsx	complexity Function 'CardMeteo' has a complexity of N
-limiti	frontend/src/componenti/CardMeteoDelMeteo.tsx	complexity Function 'Desktop' has a complexity of N
 limiti	frontend/src/componenti/Carta.tsx	complexity Function 'Carta' has a complexity of N
 limiti	frontend/src/componenti/Filtri.tsx	complexity Function 'Filtri' has a complexity of N
 limiti	frontend/src/componenti/Finestra.tsx	complexity Function 'Finestra' has a complexity of N
@@ -6731,35 +6722,33 @@ stile	frontend/src/ImpostazioniSitiCielo.tsx	anello(via === k, 1.5)
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	a.stile
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
 stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ outline: fuoco ? "2px solid var(--testo)" : "none" }
-stile	frontend/src/Meteo.tsx	tel ? undefined : { display: "flex", gap: 8, alignItems: "center" }
-stile	frontend/src/Meteo.tsx	{ background: sel ? "var(--carta-2)" : "transparent" }
-stile	frontend/src/MeteoCielo.tsx	{ display: "flex", alignItems: "center", gap: 8 }
-stile	frontend/src/MeteoCielo.tsx	{ flex: 1 }
-stile	frontend/src/MeteoCielo.tsx	{ fontWeight: 600, fontSize: 13 }
-stile	frontend/src/MeteoCielo.tsx	{ fontWeight: 600, marginLeft: 12 }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: "21%", top: `calc(${y(media) / 2}% - 24px)`, fontSize: 12, color: "var(--prot-testo)", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: PADL, right: PADR, top: 0, bottom: 0, cursor: interattivo ? "crosshair" : "default", touchAction: "pan-y", outline: fuoco && interattivo ? "2px solid var(--prot-testo)" : "none", outlineOffset: 6, borderRadius: 8, }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: `${p.x / 10}%`, top: `${yd(p.v) / 2}%`, transform: "translate(-10%,-140%)", background: TINTA[ESITO[p.lv]].fondo, color: TINTA[ESITO[p.lv]].testo, borderRadius: 999, padding: "1px 7px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap", pointerEvents: "none", boxShadow: "0 0 0 2px var(--prot-fondo)", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: `${sinistra}%`, top: 0, bottom: 0, borderLeft: "1.5px dashed var(--prot-tenue)", pointerEvents: "none", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: `${sinistra}%`, top: `${y(qui.transparency) / 2}%`, width: 11, height: 11, marginLeft: -5.5, marginTop: -5.5, borderRadius: "50%", background: "var(--punto-chiaro)", boxShadow: "0 0 0 2px var(--prot-barra)", pointerEvents: "none", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", left: `${x(ore[manca]?.at ?? "") / 10 + 1}%`, top: 8, fontSize: 11, color: "var(--prot-testo)", background: "var(--prot-fondo)", borderRadius: 8, padding: "2px 6px", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", right: 0, top: `${top}%`, transform: "translate(calc(100% + 4px),-50%)", fontSize: 11, color: "var(--prot-tenue)", whiteSpace: "nowrap", pointerEvents: "none", }
-stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", top: telefono ? -10 : 4, left: telefono ? 0 : `${sinistra}%`, transform: telefono ? "translateY(-100%)" : sinistra > 60 ? "translateX(calc(-100% - 14px))" : "translateX(14px)", zIndex: 3, }
-stile	frontend/src/MeteoCielo.tsx	{ position: "relative", height: CH }
-stile	frontend/src/MeteoCielo.tsx	{ position: "relative", paddingTop: 34 }
-stile	frontend/src/MeteoCielo.tsx	{ width: 8, height: 8, borderRadius: "50%", background: r.c }
-stile	frontend/src/MeteoEventi.tsx	stileDelPunto(r, tel)
-stile	frontend/src/MeteoEventi.tsx	{ background: toccato === r.chiave && g.ora === i ? "var(--carta-2)" : "transparent", }
-stile	frontend/src/MeteoEventi.tsx	{ fontWeight: r.esito ? 600 : 500 }
-stile	frontend/src/MeteoMisure.tsx	{ background: k.stato.stato === "chiave non valida" ? "var(--avviso)" : "var(--carta-2)", color: k.stato.stato === "chiave non valida" ? "var(--avviso-testo)" : "var(--testo)", }
-stile	frontend/src/MeteoMisure.tsx	{ cursor: "pointer" }
-stile	frontend/src/MeteoMisure.tsx	{ height: `${c.h}%`, background: tintaDellaBarretta(c), opacity: c.op, }
-stile	frontend/src/MeteoMisure.tsx	{ position: "absolute", left: `${(x.i / Math.max(1, ore.length - 1)) * 100}%`, transform: "translateX(-50%)", }
-stile	frontend/src/MeteoNotte.tsx	{ background: `color-mix(in srgb, var(--banda-colore) calc(var(--banda-${v.o}) * 100%), transparent)`, boxShadow: "inset 0 0 0 1px var(--prot-tenue)", }
-stile	frontend/src/MeteoNotte.tsx	{ background: l.c, boxShadow: `inset 0 0 0 1px ${l.b}` }
-stile	frontend/src/MeteoNotte.tsx	{ background: pill.bg, color: pill.fg }
-stile	frontend/src/MeteoNotte.tsx	{ fontSize: fs }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ display: "flex", alignItems: "center", gap: 8 }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ flex: 1 }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ fontWeight: 600, fontSize: 13 }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ fontWeight: 600, marginLeft: 12 }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: "21%", top: `calc(${y(media) / 2}% - 24px)`, fontSize: 12, color: "var(--prot-testo)", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: PADL, right: PADR, top: 0, bottom: 0, cursor: interattivo ? "crosshair" : "default", touchAction: "pan-y", outline: fuoco && interattivo ? "2px solid var(--prot-testo)" : "none", outlineOffset: 6, borderRadius: 8, }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: `${p.x / 10}%`, top: `${yd(p.v) / 2}%`, transform: "translate(-10%,-140%)", background: TINTA[ESITO[p.lv]].fondo, color: TINTA[ESITO[p.lv]].testo, borderRadius: 999, padding: "1px 7px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap", pointerEvents: "none", boxShadow: "0 0 0 2px var(--prot-fondo)", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: `${sinistra}%`, top: 0, bottom: 0, borderLeft: "1.5px dashed var(--prot-tenue)", pointerEvents: "none", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: `${sinistra}%`, top: `${y(qui.transparency) / 2}%`, width: 11, height: 11, marginLeft: -5.5, marginTop: -5.5, borderRadius: "50%", background: "var(--punto-chiaro)", boxShadow: "0 0 0 2px var(--prot-barra)", pointerEvents: "none", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", left: `${x(ore[manca]?.at ?? "") / 10 + 1}%`, top: 8, fontSize: 11, color: "var(--prot-testo)", background: "var(--prot-fondo)", borderRadius: 8, padding: "2px 6px", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", right: 0, top: `${top}%`, transform: "translate(calc(100% + 4px),-50%)", fontSize: 11, color: "var(--prot-tenue)", whiteSpace: "nowrap", pointerEvents: "none", }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "absolute", top: telefono ? -10 : 4, left: telefono ? 0 : `${sinistra}%`, transform: telefono ? "translateY(-100%)" : sinistra > 60 ? "translateX(calc(-100% - 14px))" : "translateX(14px)", zIndex: 3, }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "relative", height: CH }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ position: "relative", paddingTop: 34 }
+stile	frontend/src/MeteoCieloTelefono.tsx	{ width: 8, height: 8, borderRadius: "50%", background: r.c }
+stile	frontend/src/MeteoEventiTelefono.tsx	stileDelPunto(r)
+stile	frontend/src/MeteoEventiTelefono.tsx	{ background: toccato === r.chiave && g.ora === i ? "var(--carta-2)" : "transparent", }
+stile	frontend/src/MeteoEventiTelefono.tsx	{ fontWeight: r.esito ? 600 : 500 }
+stile	frontend/src/MeteoMisureTelefono.tsx	{ background: k.stato.stato === "chiave non valida" ? "var(--avviso)" : "var(--carta-2)", color: k.stato.stato === "chiave non valida" ? "var(--avviso-testo)" : "var(--testo)", }
+stile	frontend/src/MeteoMisureTelefono.tsx	{ cursor: "pointer" }
+stile	frontend/src/MeteoMisureTelefono.tsx	{ height: `${c.h}%`, background: tintaDellaBarretta(c), opacity: c.op, }
+stile	frontend/src/MeteoMisureTelefono.tsx	{ position: "absolute", left: `${(x.i / Math.max(1, ore.length - 1)) * 100}%`, transform: "translateX(-50%)", }
+stile	frontend/src/MeteoNotteTelefono.tsx	{ background: k.c, boxShadow: `inset 0 0 0 1px ${k.b}` }
+stile	frontend/src/MeteoNotteTelefono.tsx	{ background: pill.bg, color: pill.fg }
+stile	frontend/src/MeteoNotteTelefono.tsx	{ fontSize: fs }
+stile	frontend/src/MeteoTelefono.tsx	{ background: sel ? "var(--carta-2)" : "transparent" }
 stile	frontend/src/MisureDeiFrame.tsx	{ alignItems: "center" }
 stile	frontend/src/MisureSezioni.tsx	pallinoDi(f.passband)
 stile	frontend/src/MisureSezioni.tsx	pallinoDi(passband.get(f.name))
@@ -6943,14 +6932,6 @@ stile	frontend/src/componenti/CalendarioNotti.tsx	{ marginTop: L.lmt, padding: L
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ paddingBottom: L.dpb }
 stile	frontend/src/componenti/CalendarioNotti.tsx	{ width: L.nav, height: L.nav, fontSize: L.navFs, opacity: no ? 0.35 : 1 }
 stile	frontend/src/componenti/CampoIntero.tsx	stile
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ ...bordo, cursor: onClick ? "pointer" : "default" }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ background: av.segno === "!" ? "var(--avviso)" : "var(--carta)", color: av.segno === "!" ? "var(--avviso-testo)" : "var(--testo)", }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ borderRadius: tel ? "20px" : "22px", padding: tel ? "12px 14px" : "16px 18px", gap: tel ? "4px" : "6px", }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ cursor: segnaOre ? "crosshair" : undefined }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ fontSize: tel ? "12px" : "13px" }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ fontSize: tel ? "13px" : "14px" }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ height: b.height, background: b.background, opacity: b.op }
-stile	frontend/src/componenti/CardMeteoDelMeteo.tsx	{ minHeight: picco !== undefined ? "34px" : "32px" }
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	bordo
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	{ height: b.height, background: b.background }
 stile	frontend/src/componenti/CardMeteoTelefono.tsx	{ height: b.height, background: b.background, opacity: b.op }
