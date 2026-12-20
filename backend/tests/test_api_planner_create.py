@@ -152,6 +152,29 @@ def test_the_star_rows_and_the_rig_key_are_read_from_the_saved_project(banco, db
         c.close()
 
 
+def test_the_star_rows_proposed_start_from_impostazioni_and_keep_the_saved_ones(
+    banco, db_path_col_catalogo
+):
+    """Come Crea (planner.md, «Frame per le stelle»): gain, offset e binning della partenza larga
+    della camera; un progetto con le sue righe delle stelle se le vede riproporre."""
+    client, rig, camera = banco
+    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    client.put("/api/v1/settings/nina/cameras", json=body)
+    nuovo = {"catalog_slug": "m-31", "rig_id": rig, "goals": [{"filter": "L", "goal_s": 3600}]}
+    pid = client.post("/api/v1/projects", json=nuovo).json()["id"]
+    c = connect(db_path_col_catalogo)
+    try:
+        righe = proposed_stars(c, pid)
+        assert [(g.gain, g.offset, g.binning) for g in righe] == [(100, 50, 1)] * 3
+        stelle = [{"filter": "R", "goal_s": 600, "exposure_s": 20}]
+        client.patch(f"/api/v1/projects/{pid}", json={"stars": stelle})
+        assert [(g.filter, g.goal_s, g.exposure_s) for g in proposed_stars(c, pid)] == [
+            ("R", 600, 20)
+        ]
+    finally:
+        c.close()
+
+
 def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_catalogo):
     """Tavola v93 SezioneServizi:51: «Una camera a colori ha una riga sola»; il duo e' stretto."""
     client, _, _ = banco

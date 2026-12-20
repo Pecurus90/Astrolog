@@ -138,3 +138,19 @@ def test_the_bar_sums_the_panels_of_a_filter_most_done_first():
     ]  # fmt: skip
     assert [b["done_pct"] for b in barra] == [19, 25]
     assert barra[0]["filter_name"] == "Ha" and barra[0]["passband"] == "HA"
+
+
+def test_the_bar_adds_the_frames_and_the_untimed_of_every_panel():
+    slots = [_slot("ha", 300, panel=1, frames=3, untimed=1), _slot("ha", 0, panel=2, untimed=2)]
+    (ha,) = project_read._bar(slots, 2)
+    assert (ha["frames"], ha["untimed"]) == (4, 3)
+
+
+def test_the_plan_is_read_from_the_rows_with_a_goal_or_an_exposure():
+    """Una riga con le sole ore fatte non e' del piano: non smentisce le altre."""
+    posa = {"exposure_s": 300, "goal_s": None, "gain": 100}
+    obiettivo = {"exposure_s": None, "goal_s": 3600, "gain": 100}
+    fatte = {"exposure_s": None, "goal_s": None, "gain": None}
+    assert project_read._agreed([posa, fatte], "gain") == 100
+    assert project_read._agreed([obiettivo, fatte], "gain") == 100
+    assert project_read._agreed([posa, {**obiettivo, "gain": 120}], "gain") is None

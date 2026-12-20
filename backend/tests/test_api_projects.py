@@ -4,13 +4,16 @@ risposte pronte per lo schermo, ogni gesto riscrive subito frame, ore e misure d
 import io
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from astrolog.api import projects
 from astrolog.api.app import create_app
+from astrolog.api.models_projects import ProjectEdit
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.spine import archive_rows, backup, gear_usage
+from astrolog.spine import archive_rows, backup, gear_usage, project_read
 from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
 
@@ -246,8 +249,6 @@ def test_the_bar_goal_follows_the_project_goal(banco, pannelli, atteso):
 def test_a_panel_says_its_untimed_frames_beside_its_hours():
     """#141 senza durata: un pannello coi soli frame senza tempo non ha zero ore, ha frame che non
     dicono quanto; li conta come le righe per filtro della barra."""
-    from astrolog.spine import project_read
-
     righe = [
         {"panel": 1, "filter_key": "ha", "done_s": 600.0, "frames": 3, "untimed": 1},
         {"panel": 1, "filter_key": "oiii", "done_s": 0.0, "frames": 2, "untimed": 2},
@@ -408,8 +409,6 @@ def test_a_raised_goal_reopens_when_a_filter_misses_hours_though_the_total_is_do
     """Ha 15 h su 10, OIII da 10 a 15 h: il totale fatto pareggia, ma l'OIII manca (#141)."""
     from unittest.mock import MagicMock
 
-    from astrolog.api import projects
-
     riga = {"goal_s": 90000, "finished_at": "2026-12-01", "done_s": 90000, "goal_reached": False}
     monkeypatch.setattr(projects.project_read, "rows", lambda *_: [riga])
     monkeypatch.setattr(projects, "_follow", lambda *_: None)
@@ -437,6 +436,55 @@ def test_a_deleted_project_leaves_its_frames(banco):
     assert client.delete(f"{URL}/{p}").json() == {"project_id": p, "deleted": True}
     assert client.get(f"{URL}/{p}").status_code == 404
     assert client.get(URL).json()["projects"] == []
+
+
+def test_an_unknown_project_is_refused_with_its_code(banco, db_path_col_catalogo):
+    """404 `project_not_found`, dalla rotta e chiamato diretto (la rotta gira in un altro filo e
+    mutmut non la lega a `_detail`)."""
+    client, _ = banco
+    r = client.get(f"{URL}/9999")
+    assert (r.status_code, r.json()["detail"]) == (404, {"code": "project_not_found"})
+    c = connect(db_path_col_catalogo)
+    try:
+        with pytest.raises(HTTPException) as no:
+            projects._detail(c, 9999)
+        assert (no.value.status_code, no.value.detail) == (404, {"code": "project_not_found"})
+    finally:
+        c.close()
+
+
+def _modifica(c, pid, **campi):
+    """Modifica chiamata diretta, come la rotta dentro la transazione: la scheda dopo."""
+    body = ProjectEdit.model_validate(campi)
+    projects._edit(c, pid, body, body.model_fields_set)
+    return project_read.detail(c, pid)
+
+
+def test_modifica_called_directly_saves_priority_finished_and_star_rows(
+    banco, db_path_col_catalogo
+):
+    """planner.md, Modifica: priorita', «Finito» e la sua revoca, le righe delle stelle mandate;
+    `rig_id` null non tocca il setup; «Stelle» acceso con righe gia' scritte le lascia com'erano."""
+    client, rig = banco
+    pid = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}]).json()["id"]
+    c = connect(db_path_col_catalogo)
+    try:
+        assert _modifica(c, pid, priority="high")["priority"] == "high"
+        assert _modifica(c, pid, finished=True)["finished_at"] is not None
+        assert _modifica(c, pid, finished=False)["finished_at"] is None
+        assert _modifica(c, pid, rig_id=None)["rig_id"] == rig
+
+        def righe(scheda):
+            return [
+                (g["role"], g["filter_key"], g["goal_s"], g["exposure_s"]) for g in scheda["plan"]
+            ]
+
+        stelle = _modifica(c, pid, stars=[{"filter": "Ha", "goal_s": 600}])
+        assert righe(stelle) == [("light", "ha", 3600, None), ("stars", "ha", 600, None)]
+        # rows already there stay as written: no exposure filled in from the starts
+        assert righe(_modifica(c, pid, stars_on=True)) == righe(stelle)
+    finally:
+        c.close()
 
 
 def test_the_list_says_when_there_is_no_home_site(banco):
@@ -506,7 +554,7 @@ def test_the_card_read_directly_carries_its_nights_filters_and_offers(banco, db_
     """Letta qui, non dalla rotta: la scheda giusta fra due, la notte col suo tipo di ripresa
     e i nomi dei filtri di Attrezzatura."""
     from astrolog.db import config
-    from astrolog.spine import nights, project_read
+    from astrolog.spine import nights
 
     client, rig = banco
     c = connect(db_path_col_catalogo)

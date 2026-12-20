@@ -71,6 +71,22 @@ def test_a_mosaic_row_shows_its_one_photo(archivio, db_path_col_catalogo):
     assert chiave in mosaico.previews[0].url
 
 
+def test_an_object_row_has_one_photo_place_per_production(archivio, db_path_col_catalogo):
+    """Un posto per produzione, nel loro ordine: l'indirizzo dice oggetto e produzione per id,
+    e la data e' quella della foto messa per oggetto, ottica e camera."""
+    ottica, camera = _banco(archivio)
+    chiave = _righe(archivio, Scope())["ic-405"].key
+    slot = previews.Slot("object", chiave, "RedCat 51", "ASI")
+    previews.put(archivio, db_path_col_catalogo, slot, _jpeg())
+    riga = _righe(archivio, Scope())["ic-405"]
+    indirizzo = f"/api/v1/archive/preview?key={chiave}&production="
+    assert [(p.url, p.at) for p in riga.previews] == [
+        (f"{indirizzo}{ottica}%3A{camera}", previews.updated_at(archivio, slot)),
+        (f"{indirizzo}none%3Anone", None),
+    ]
+    assert riga.previews[0].at is not None
+
+
 def _jpeg():
     import io
 
