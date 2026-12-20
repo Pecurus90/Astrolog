@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
-from astrolog.selection import files, gestures, rewrite
+from astrolog.selection import files, gestures, rewrite, view
 from conftest import add_folder, put_file
 from test_selection_rewrite import _object, _rig, _Shots
 
@@ -56,20 +56,28 @@ def api(db_path):
         yield client
 
 
-def _view(api, *nights):
-    answer = api.get("/api/v1/selection/view", params={"night": list(nights)})
-    assert answer.status_code == 200
-    return answer.json()
+def _view(conn, *nights):
+    """La pagina chiamata diretta: la rotta gira in un altro filo, che mutmut non lega."""
+    body = view.view(conn, list(nights))
+    assert body is not None
+    return body
 
 
-def test_the_calendar_has_every_night_with_frames_and_the_last_is_chosen(api, world):
-    body = _view(api)
+def _chart(conn, tab, *nights):
+    """I frame di una linguetta, chiamati diretti come `_view`."""
+    body = view.chart(conn, list(nights), tab)
+    assert body is not None
+    return body
+
+
+def test_the_calendar_has_every_night_with_frames_and_the_last_is_chosen(conn, world):
+    body = _view(conn)
     assert body["nights"] == [{"date": N1, "frames": 11}, {"date": N2, "frames": 4}]
     assert body["chosen"] == [N2]
 
 
-def test_the_summary_counts_kept_frames_and_hours_per_object_and_setup(api, world):
-    body = _view(api, N1, N2)
+def test_the_summary_counts_kept_frames_and_hours_per_object_and_setup(conn, world):
+    body = _view(conn, N1, N2)
     assert body["chosen"] == [N1, N2]
     m31 = next(b for b in body["blocks"] if b["object_key"] == "m31")
     (row,) = m31["rows"]
@@ -79,7 +87,7 @@ def test_the_summary_counts_kept_frames_and_hours_per_object_and_setup(api, worl
     assert (m42["rows"][0]["kept"], m42["rows"][0]["frames"]) == (3, 3)
 
 
-def test_two_setups_with_the_same_title_are_two_blocks(api, world, conn):
+def test_two_setups_with_the_same_title_are_two_blocks(world, conn):
     """Stessa ottica, focale col riduttore: stesso titolo a schermo, due setup."""
     optics = conn.execute("SELECT optics_id FROM rigs").fetchone()[0]
     conn.execute(
@@ -94,12 +102,12 @@ def test_two_setups_with_the_same_title_are_two_blocks(api, world, conn):
     conn.execute("UPDATE frames SET night_id = 1 WHERE id = ?", (frame,))
     rewrite.rewrite(conn)
     conn.commit()
-    blocks = [b for b in _view(api, N1)["blocks"] if b["object_key"] == "m31"]
+    blocks = [b for b in _view(conn, N1)["blocks"] if b["object_key"] == "m31"]
     assert sorted(b["rows"][0]["frames"] for b in blocks) == [1, 11]
 
 
-def test_discard_and_what_remains_for_stacking(api, world):
-    body = _view(api, N1, N2)
+def test_discard_and_what_remains_for_stacking(conn, world):
+    body = _view(conn, N1, N2)
     discard = body["discard"]
     assert (discard["frames"], discard["seconds"], discard["size_bytes"]) == (1, 300.0, 100)
     assert (discard["by_hand"], discard["frame_ids"]) == (0, [world["soft"]])
@@ -113,17 +121,17 @@ def test_discard_and_what_remains_for_stacking(api, world):
     assert remain["not_measured"] == 0
 
 
-def test_a_hand_choice_counts_by_hand(api, world, conn):
+def test_a_hand_choice_counts_by_hand(world, conn):
     gestures.set_choice(conn, world["other"][0], gestures.Choice.DISCARD, "ora")
     conn.commit()
-    discard = _view(api, N2)["discard"]
+    discard = _view(conn, N2)["discard"]
     assert (discard["frames"], discard["by_hand"]) == (2, 1)
 
 
-def test_a_frame_in_scartate_is_neither_kept_nor_to_discard(api, world, conn):
+def test_a_frame_in_scartate_is_neither_kept_nor_to_discard(world, conn):
     files.move_out(conn, [world["soft"]], "ora")
     conn.commit()
-    body = _view(api, N2)
+    body = _view(conn, N2)
     assert body["discard"]["frames"] == 0
     aside = body["aside"]
     assert (aside["frames"], aside["size_bytes"], aside["frame_ids"]) == (1, 100, [world["soft"]])
@@ -135,17 +143,15 @@ def test_a_frame_in_scartate_is_neither_kept_nor_to_discard(api, world, conn):
     assert (m31["rows"][0]["kept"], m31["rows"][0]["frames"]) == (0, 1)
 
 
-def test_one_tab_per_filter_and_exposure_with_both_objects(api, world):
-    (tab,) = _view(api, N1, N2)["tabs"]
+def test_one_tab_per_filter_and_exposure_with_both_objects(conn, world):
+    (tab,) = _view(conn, N1, N2)["tabs"]
     assert (tab["filter_name"], tab["exposure_s"], tab["frames"]) == (None, 300.0, 15)
     assert len(tab["groups"]) == 2
 
 
-def test_the_chart_has_the_frames_of_the_chosen_nights_with_their_group(api, world):
-    tab = _view(api, N2)["tabs"][0]["key"]
-    answer = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab})
-    assert answer.status_code == 200
-    body = answer.json()
+def test_the_chart_has_the_frames_of_the_chosen_nights_with_their_group(conn, world):
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    body = _chart(conn, tab, N2)
     assert {f["id"] for f in body["frames"]} == {world["soft"], *world["other"]}
     assert len(body["groups"]) == 2
     soft = next(f for f in body["frames"] if f["id"] == world["soft"])
@@ -161,30 +167,49 @@ def test_an_unknown_tab_is_a_404(api, world):
     assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "tab_not_found")
 
 
-def test_the_frames_start_is_in_the_sites_zone(api, world, conn):
+def test_the_frames_start_is_in_the_sites_zone(world, conn):
     conn.execute(
         "UPDATE frames SET date_obs = '2026-10-12T21:00:00' WHERE id = ?", (world["soft"],)
     )
     conn.commit()
-    tab = _view(api, N2)["tabs"][0]["key"]
-    body = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab}).json()
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    body = _chart(conn, tab, N2)
     soft = next(f for f in body["frames"] if f["id"] == world["soft"])
     assert soft["start"] == "2026-10-12T23:00:00+02:00"
 
 
-def test_the_chart_keeps_the_true_order_across_the_clock_change(api, world, conn):
-    """25/10/2026 a Roma: 00:30Z e' 02:30+02:00, 01:10Z e' 02:10+01:00; l'ora locale mente."""
-    first, later = world["other"][0], world["other"][1]
+def test_the_chart_keeps_the_true_order_across_the_clock_change(world, conn):
+    """25/10/2026 a Roma: 00:30Z e' 02:30+02:00, 01:10Z e' 02:10+01:00; l'ora locale mente. Il
+    primo scatto ha l'id piu' alto: conta l'ora, non l'ordine d'inserimento."""
+    later, first = world["other"][0], world["other"][1]
     conn.execute("UPDATE frames SET date_obs = '2026-10-25T00:30:00' WHERE id = ?", (first,))
     conn.execute("UPDATE frames SET date_obs = '2026-10-25T01:10:00' WHERE id = ?", (later,))
     conn.commit()
-    tab = _view(api, N2)["tabs"][0]["key"]
-    body = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab}).json()
-    ids = [f["id"] for f in body["frames"]]
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    ids = [f["id"] for f in _chart(conn, tab, N2)["frames"]]
     assert ids.index(first) < ids.index(later)
 
 
-def test_the_chart_has_the_airmass_of_the_sky(api, world, conn):
+def test_a_frame_without_a_start_comes_first_in_the_chart(world, conn):
+    """Senza DATE-OBS l'ora e' vuota: il frame va in testa, poi gli altri per ora."""
+    soft, (late, early, bare) = world["soft"], world["other"]
+    for frame_id, at in ((soft, "21:00"), (late, "22:00"), (early, "21:30"), (bare, None)):
+        stamp = None if at is None else f"2026-10-12T{at}:00"
+        conn.execute("UPDATE frames SET date_obs = ? WHERE id = ?", (stamp, frame_id))
+    conn.commit()
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    assert [f["id"] for f in _chart(conn, tab, N2)["frames"]] == [bare, soft, early, late]
+
+
+def test_the_chart_of_a_tab_holds_every_group_of_it_in_the_nights(world, conn):
+    """Due gruppi nella linguetta di N2 (M31 sfocato, M42): i frame di entrambi, non dell'ultimo."""
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    body = _chart(conn, tab, N2)
+    assert sorted(len([f for f in body["frames"] if f["group"] == g["key"]])
+                  for g in body["groups"]) == [1, 3]  # fmt: skip
+
+
+def test_the_chart_has_the_airmass_of_the_sky(world, conn):
     conn.execute(
         "INSERT INTO pipeline_sky (frame_id, solved, mid_utc, altitude_deg, airmass, azimuth_deg,"
         " hour_angle_h, computed_at) VALUES (?, 0, '2026-10-12T21:00:00.000000+00:00', 30, 1.99,"
@@ -192,7 +217,6 @@ def test_the_chart_has_the_airmass_of_the_sky(api, world, conn):
         (world["soft"],),
     )
     conn.commit()
-    tab = _view(api, N2)["tabs"][0]["key"]
-    body = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab}).json()
-    soft = next(f for f in body["frames"] if f["id"] == world["soft"])
+    tab = _view(conn, N2)["tabs"][0]["key"]
+    soft = next(f for f in _chart(conn, tab, N2)["frames"] if f["id"] == world["soft"])
     assert soft["values"]["airmass"] == 1.99

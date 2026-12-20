@@ -3,21 +3,13 @@ filtri per banda, nome ed esposizione, la banda accanto, cosa distingue due ling
 filtro, gli scarti per filtro, i non misurati, la cartella alla radice, la notte scelta."""
 
 import pytest
-from fastapi.testclient import TestClient
 
-from astrolog.api.app import create_app
-from astrolog.selection import gestures, rewrite
+from astrolog.selection import gestures, rewrite, view
 from conftest import add_folder, put_file
 from test_selection_rewrite import _object, _rig, _Shots
 from test_selection_view import N1, N2, _night
 
 N3 = "2026-10-19"
-
-
-@pytest.fixture
-def api(db_path):
-    with TestClient(create_app(db_path), base_url="http://localhost") as client:
-        yield client
 
 
 def _filter(conn, name, passband):
@@ -55,36 +47,39 @@ def world(conn):
     return made
 
 
-def _view(api, *nights):
-    return api.get("/api/v1/selection/view", params={"night": list(nights)}).json()
+def _view(conn, *nights):
+    """La pagina chiamata diretta: la rotta gira in un altro filo, che mutmut non lega."""
+    body = view.view(conn, list(nights))
+    assert body is not None
+    return body
 
 
-def test_tabs_by_band_then_name_then_the_longer_exposure(api, world):
-    tabs = _view(api, N1)["tabs"]
+def test_tabs_by_band_then_name_then_the_longer_exposure(conn, world):
+    tabs = _view(conn, N1)["tabs"]
     assert [(t["filter_name"], t["exposure_s"], t["passband"]) for t in tabs] == [
         ("Lum", 600.0, "L"), ("Lum", 300.0, "L"), ("Ha", 300.0, "HA"), (None, 300.0, None),
         ("Ab", 300.0, "XYZ"),
     ]  # fmt: skip
 
 
-def test_the_summary_rows_say_the_band_and_what_tells_two_tabs_apart(api, world):
-    (block,) = _view(api, N1)["blocks"]
+def test_the_summary_rows_say_the_band_and_what_tells_two_tabs_apart(conn, world):
+    (block,) = _view(conn, N1)["blocks"]
     rows = {(r["filter_name"], r["exposure_s"]): r for r in block["rows"]}
     assert rows["Lum", 600.0]["passband"] == "L"
     assert rows["Lum", 600.0]["shows_exposure"] is True
     assert rows["Ha", 300.0]["shows_exposure"] is False
 
 
-def test_discards_count_per_filter_and_the_unmeasured_stay(api, world, conn):
+def test_discards_count_per_filter_and_the_unmeasured_stay(world, conn):
     for frame_id in world["lum300"][:2]:
         gestures.set_choice(conn, frame_id, gestures.Choice.DISCARD, "ora")
     conn.commit()
-    body = _view(api, N1)
+    body = _view(conn, N1)
     assert [(f["filter_name"], f["frames"]) for f in body["discard"]["by_filter"]] == [("Lum", 2)]
     assert body["remain"]["not_measured"] == 1
 
 
-def test_a_file_at_the_top_of_its_folder_and_a_frame_without_file(api, world, conn, tmp_path):
+def test_a_file_at_the_top_of_its_folder_and_a_frame_without_file(world, conn, tmp_path):
     root = tmp_path / "archivio"
     top, bare = world["ha"][0], world["ha"][1]
     put_file(conn, top, add_folder(conn, root), "L_00.fits")
@@ -93,31 +88,31 @@ def test_a_file_at_the_top_of_its_folder_and_a_frame_without_file(api, world, co
     conn.commit()
     folders = {
         (f["path"] or "").replace("\\", "/"): (f["to"] or "").replace("\\", "/")
-        for f in _view(api, N1)["discard"]["folders"]
+        for f in _view(conn, N1)["discard"]["folders"]
     }
     assert folders == {root.as_posix(): f"{root.as_posix()}/scartate", "": ""}
 
 
-def test_no_night_before_the_first_light(api):
-    assert _view(api)["chosen"] == []
+def test_no_night_before_the_first_light(conn):
+    assert _view(conn)["chosen"] == []
 
 
-def test_a_frame_without_exposure_adds_no_time(api, world, conn):
+def test_a_frame_without_exposure_adds_no_time(world, conn):
     conn.execute("UPDATE frames SET exposure_s = NULL WHERE id = ?", (world["unmeasured"][0],))
     rewrite.rewrite(conn)
     conn.commit()
-    remain = _view(api, N1)["remain"]
+    remain = _view(conn, N1)["remain"]
     assert (remain["total_frames"], remain["total_s"]) == (16, 5400.0)
 
 
-def test_the_last_night_is_chosen_and_the_chart_follows_the_nights_asked(api, world, conn):
+def test_the_last_night_is_chosen_and_the_chart_follows_the_nights_asked(world, conn):
     second, third = _night(conn, N2), _night(conn, N3)
     conn.execute("UPDATE frames SET night_id = ? WHERE id = ?", (second, world["ha"][0]))
     conn.execute("UPDATE frames SET night_id = ? WHERE id = ?", (third, world["ha"][1]))
     conn.commit()
-    assert _view(api)["chosen"] == [N3]
-    tab = next(t["key"] for t in _view(api, N1)["tabs"] if t["filter_name"] == "Ha")
-    last = api.get("/api/v1/selection/frames", params={"tab": tab}).json()
+    assert _view(conn)["chosen"] == [N3]
+    tab = next(t["key"] for t in _view(conn, N1)["tabs"] if t["filter_name"] == "Ha")
+    last = view.chart(conn, [], tab) or {}
     assert [f["id"] for f in last["frames"]] == [world["ha"][1]]
-    first = api.get("/api/v1/selection/frames", params={"night": [N1], "tab": tab}).json()
+    first = view.chart(conn, [N1], tab) or {}
     assert [f["id"] for f in first["frames"]] == [world["ha"][2]]

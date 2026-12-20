@@ -68,6 +68,36 @@ def test_past_the_goal_the_project_is_reached_and_without_a_goal_no_percentage(c
     assert (q["goal_s"], q["done_pct"], q["goal_reached"], q["filters"]) == (None, None, False, [])
 
 
+def test_a_filter_without_kept_hours_is_at_zero_and_the_others_extra_does_not_cover_it(
+    conn,
+    world,  # noqa: F811
+):
+    """Senza filtro 600 s di obiettivo e 3300 tenuti, Ha 100 s e nessun frame: Ha a zero, e il
+    progetto conta 600 su 700, non 3300 (come Progetti, #141)."""
+    pid = _project(conn, world["steady"], goal_s=600.0)
+    conn.execute(
+        "INSERT INTO project_goals (project_id, panel, filter_key, goal_s) VALUES (?, 0, 'ha', ?)",
+        (pid, 100.0),
+    )
+    conn.commit()
+    p = view.view(conn, [], pid)["project"]
+    ha = next(f for f in p["filters"] if f["goal_s"] == 100.0)
+    assert (ha["kept_s"], ha["done_pct"]) == (0.0, 0)
+    assert (p["kept_s"], p["goal_s"]) == (3300.0, 700.0)
+    assert (p["done_pct"], p["goal_reached"]) == (86, False)
+
+
+def test_the_chart_of_a_project_leaves_out_a_group_of_the_tab_without_its_frames(
+    conn,
+    world,  # noqa: F811
+):
+    """Il solo M31 sfocato di N2: la linguetta di N2 ha anche M42, che non e' del progetto."""
+    pid = _project(conn, [world["soft"]])
+    tab = view.view(conn, [], pid)["tabs"][0]["key"]
+    found = view.chart(conn, [], tab, pid) or {}
+    assert ([f["id"] for f in found["frames"]], len(found["groups"])) == ([world["soft"]], 1)
+
+
 def test_from_the_nights_there_is_no_project_but_the_dropdown_s_list(conn, world):  # noqa: F811
     pid = _project(conn, world["steady"])
     body = view.view(conn, [N1])

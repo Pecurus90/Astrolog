@@ -27,3 +27,4 @@ astrolog.spine.project_read.x__hours__mutmut_40 cd1ec23f04 a slot's gain is read
 astrolog.spine.project_read.x__hours__mutmut_41 cd1ec23f04 a slot's gain is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get gain from the goals query
 astrolog.spine.project_read.x__hours__mutmut_42 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
 astrolog.spine.project_read.x__hours__mutmut_43 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
+astrolog.selection.view.x_view__mutmut_113 645888a1fd _folders reads aside only by truth: None is falsy like False, same folder and same "to" key
