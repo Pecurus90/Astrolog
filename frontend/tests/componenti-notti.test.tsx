@@ -74,6 +74,14 @@ describe("BarraFiltri", () => {
     { banda: "MISTERO", nome: "Boh", frame: 1, secondi: null, peso: 1 },
   ]
 
+  it("an empty bar says nothing to who listens: the line under it speaks", () => {
+    const { container } = render(<BarraFiltri filtri={[]} testo="Filtri non disponibili" />)
+    const barra = container.querySelector(".al-barra") as HTMLElement
+    expect(barra.getAttribute("aria-hidden")).toBe("true")
+    expect(barra.getAttribute("role")).toBeNull()
+    expect(barra.getAttribute("aria-label")).toBeNull()
+  })
+
   it("colours by passband, an unknown one dashed, and says it all to who listens", () => {
     render(<BarraFiltri filtri={filtri} />)
     const barra = screen.getByRole("img")

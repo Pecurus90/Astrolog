@@ -1,8 +1,11 @@
-import { type Anteprima, FotoParti, FotoTasti } from "./ArchivioAnteprime"
+import type { CSSProperties } from "react"
+
+import { type Anteprima, FotoParti, FotoTasti, colonneFoto } from "./ArchivioAnteprime"
 import { PillolaFinito } from "./ArchivioProgetto"
 import { Carta } from "./componenti/Carta"
 import { BarraFiltri } from "./componenti/BarraFiltri"
 import { gesto } from "./componenti/gesto"
+import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { type Fuori, type Pezzi, type Riga, pezzi, pezziFuori } from "./ArchivioDati"
 import { t } from "./i18n"
@@ -38,7 +41,53 @@ function mostrate(righe: Riga[], fuori: Fuori | null, onApri: (k: string) => voi
   )
 }
 
-/** La vista a carte (tavola, 52-65): anteprima 3:2 col nome finche' non c'e' una foto, il segno
+/** The card's inside under its link: the 3:2 photo (or the name until a photo), its tag, then
+ *  name, kind, hours, frames and filters (board v139, `carte`). */
+function Dentro({ m, colonne }: { m: Mostrata; colonne: number }) {
+  const senzaFoto = m.anteprime.every((a) => a.at === null)
+  return (
+    <>
+      <span className="al-arch__riga-7">
+        <span
+          aria-hidden="true"
+          className="al-arch__foto-griglia al-arch__blocco-1"
+          style={{ "--arch-grid-template-columns": colonneFoto(colonne) } as CSSProperties}
+        >
+          {m.anteprime.length ? (
+            <FotoParti anteprime={m.anteprime} />
+          ) : (
+            <span className="al-arch__foto-parte al-arch__blocco-2" />
+          )}
+        </span>
+        {senzaFoto && (
+          <span className="al-arch__blocco-7 al-testo al-testo--titolo al-testo--leggero al-testo--tenue">
+            {m.p.nome}
+          </span>
+        )}
+        {m.p.tag && <Pillola esito="neutra" classe="al-arch__strato-2" testo={m.p.tag} />}
+      </span>
+      <span className="al-colonna al-spazio-3 al-arch__carta-testo">
+        <span className="al-comune__colonna-1">
+          <b className="al-arch__blocco-8 al-testo al-testo--medio al-testo--forte">{m.p.nome}</b>
+          <span className="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">
+            {m.p.sub || m.p.comune}
+          </span>
+        </span>
+        <span className="al-riga al-riga--base al-a-capo al-spazio-3">
+          <span className="al-testo al-testo--titolo al-testo--leggero al-testo--compatto">
+            {m.p.ore}
+          </span>
+          <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
+            {m.p.fr}
+          </span>
+        </span>
+        <BarraFiltri filtri={m.barra} testo={m.p.filT} />
+      </span>
+    </>
+  )
+}
+
+/** La vista a carte (tavola v139): anteprima 3:2 col nome finche' non c'e' una foto, il segno
  *  delle produzioni o del mosaico, ore, frame e la barra dei filtri. */
 export function CarteArchivio({
   righe,
@@ -57,38 +106,6 @@ export function CarteArchivio({
         // fino a tre per riga, oltre su due righe (tavola, `pCols`)
         const parti = Math.max(1, m.anteprime.length)
         const colonne = parti <= 3 ? parti : Math.ceil(parti / 2)
-        const senzaFoto = m.anteprime.every((a) => a.at === null)
-        const corpo = (
-          <>
-            <span className="al-arch__riga-7">
-              <span
-                aria-hidden="true"
-                className="al-arch__foto-griglia"
-                style={{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }}
-              >
-                {m.anteprime.length ? (
-                  <FotoParti anteprime={m.anteprime} />
-                ) : (
-                  <span className="al-arch__foto-parte" />
-                )}
-              </span>
-              {senzaFoto && <span className="al-arch__blocco-7">{m.p.nome}</span>}
-              {m.p.tag && <span className="al-arch__strato-2">{m.p.tag}</span>}
-            </span>
-            <span className="al-arch__colonna-2 al-arch__carta-testo">
-              <span className="al-arch__colonna-6">
-                <b className="al-arch__blocco-8">{m.p.nome}</b>
-                <span className="al-arch__blocco-9">{m.p.sub || m.p.comune}</span>
-              </span>
-              <span className="al-arch__riga-8">
-                <span className="al-arch__testo-6">{m.p.ore}</span>
-                <span className="al-arch__testo-7">{m.p.fr}</span>
-              </span>
-              {m.barra.length > 0 && <BarraFiltri filtri={m.barra} />}
-              <span className="al-arch__blocco-9">{m.p.filT}</span>
-            </span>
-          </>
-        )
         return (
           <Carta
             key={m.chiave}
@@ -102,17 +119,17 @@ export function CarteArchivio({
             <div className="al-arch__carta-corpo">
               {m.onApri ? (
                 <a
-                  className="al-arch__colonna-5"
+                  className="al-colonna al-riducibile"
                   href="#"
                   onClick={gesto(m.onApri)}
                   aria-haspopup="dialog"
                   aria-label={m.p.aria}
                 >
-                  {corpo}
+                  <Dentro m={m} colonne={colonne} />
                 </a>
               ) : (
-                <div className="al-arch__colonna-5" role="group" aria-label={m.p.aria}>
-                  {corpo}
+                <div className="al-colonna al-riducibile" role="group" aria-label={m.p.aria}>
+                  <Dentro m={m} colonne={colonne} />
                 </div>
               )}
               {m.fine && <PillolaFinito fine={m.fine} nome={m.p.nome} formato={formato} />}
@@ -132,7 +149,7 @@ export function CarteArchivio({
   )
 }
 
-/** La vista a elenco (tavola, 67-77): il nome apre la finestra e si stende su tutta la riga. */
+/** La vista a elenco (tavola v139): il nome apre la finestra e si stende su tutta la riga. */
 export function ElencoArchivio({
   righe,
   fuori,
@@ -151,11 +168,14 @@ export function ElencoArchivio({
       etichetta={t("archive.view.list")}
       colonne={12}
       ritardo={60}
-      padding={desk ? "16px 16px 8px" : "8px 4px"}
-      gap={2}
+      padding={desk ? "var(--s-5) var(--s-5) var(--s-3)" : "var(--s-3) var(--s-2)"}
+      gap="var(--s-1)"
     >
       {desk && (
-        <div className="al-arch__centro-2 al-arch__elenco-righe" aria-hidden="true">
+        <div
+          className="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-arch__elenco-righe"
+          aria-hidden="true"
+        >
           <span>{t("archive.list.object")}</span>
           <span>{t("archive.list.kind")}</span>
           <span>{t("archive.list.time")}</span>
@@ -165,35 +185,52 @@ export function ElencoArchivio({
         </div>
       )}
       {mostrate(righe, fuori, onApri).map((m) => (
-        <div key={m.chiave} className="al-arch__centro-3 al-arch__elenco-righe al-arch__riga">
-          <span className="al-arch__colonna-6">
+        <div
+          key={m.chiave}
+          className="al-arch__centro-3 al-separato al-separato--riga al-arch__elenco-righe al-arch__riga"
+        >
+          <span className="al-comune__colonna-1">
             {m.onApri ? (
               <a
-                className="al-arch__riga-apri"
+                className="al-esteso"
                 href="#"
                 onClick={gesto(m.onApri)}
                 aria-haspopup="dialog"
                 aria-label={m.p.aria}
               >
-                <b className="al-arch__blocco-10">{m.p.nome}</b>
+                <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">
+                  {m.p.nome}
+                </b>
               </a>
             ) : (
-              <b className="al-arch__blocco-10">{m.p.nome}</b>
+              <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">
+                {m.p.nome}
+              </b>
             )}
-            <span className="al-arch__blocco-9">{m.p.comune}</span>
+            <span className="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">
+              {m.p.comune}
+            </span>
             {m.fine && <PillolaFinito fine={m.fine} nome={m.p.nome} formato={formato} elenco />}
           </span>
-          <span className="al-arch__blocco-11 al-arch__solo-desk">{m.p.sub}</span>
-          <span className="al-arch__colonna-1 al-arch__elenco-ore">
-            <span className="al-arch__testo-8">{m.p.ore}</span>
-            <span className="al-arch__testo-7">{m.p.fr}</span>
+          <span className="al-arch__blocco-11 al-puntini al-testo al-testo--piccolo al-testo--tenue al-arch__solo-desk">
+            {m.p.sub}
+          </span>
+          <span className="al-colonna al-arch__elenco-ore">
+            <span className="al-testo al-testo--medio al-testo--di-fila">{m.p.ore}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
+              {m.p.fr}
+            </span>
           </span>
           <span className="al-arch__blocco-12 al-arch__solo-desk">
-            {m.barra.length > 0 && <BarraFiltri filtri={m.barra} />}
-            <span className="al-arch__blocco-9">{m.p.filT}</span>
+            <BarraFiltri filtri={m.barra} testo={m.p.filT} />
           </span>
-          <span className="al-arch__testo-9 al-arch__solo-desk">{m.p.prod}</span>
-          <span className="al-arch__blocco-13 al-arch__solo-desk" aria-hidden="true">
+          <span className="al-testo al-testo--piccolo al-testo--di-fila al-arch__solo-desk">
+            {m.p.prod}
+          </span>
+          <span
+            className="al-arch__blocco-13 al-testo al-testo--piccolo al-arch__solo-desk"
+            aria-hidden="true"
+          >
             {m.onApri ? String.fromCharCode(0x2197) : ""}
           </span>
         </div>

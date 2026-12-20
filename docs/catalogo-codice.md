@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 178, tipi 411, regole 7098).
+Voci: 14012 (funzioni 3054, componenti 439, costanti 2041, classi 786, metodi 178, tipi 411, regole 7103).
 
 ## backend/astrolog/__main__.py
 
@@ -5973,11 +5973,11 @@ Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 17
 
 ## frontend/src/Archivio.tsx
 
-- `Archivio` componente: L'**Archivio** (tavola v78, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco, con la testa di tutto l'archivio, la ricerca e i nove criteri. Qui non si calcola: righe, conte di ogni voce, ordine, totali e frame senza oggetto arrivano dal backend. Cio' che stai guardando sta nell'indirizzo: un archivio ristretto si manda a qualcuno, e il tasto indietro torna alla scelta di prima.
+- `Archivio` componente: L'**Archivio** (tavola v139, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco, con la testa di tutto l'archivio, la ricerca e i nove criteri. Qui non si calcola: righe, conte di ogni voce, ordine, totali e frame senza oggetto arrivano dal backend. Cio' che stai guardando sta nell'indirizzo: un archivio ristretto si manda a qualcuno, e il tasto indietro torna alla scelta di prima.
 - `CHIAVE` costante: Le forme che la rotta accetta; un valore storto nell'indirizzo non stringe.
-- `ICONA` costante: Le icone delle due viste (tavola, `visT`).
+- `ICONA` costante: The sprite icons of the two views (board `visS`).
 - `ID` costante: A numeric id, the only form the criteria chosen by id accept.
-- `OrdineEVista` componente: Ordine in tendina e vista a due icone (tavola v56.11, 29 e 35), desktop e telefono.
+- `OrdineEVista` componente: Ordine in tendina e vista a due icone (tavola v139, `ordT` e `visS`), desktop e telefono.
 - `PER_ID` costante: Archive criteria whose address values are ids: site, optics, camera.
 - `Scelte` tipo: The values chosen for each archive criterion, read from the address.
 - `VISTE` costante: The archive's two views: cards or list.
@@ -5989,13 +5989,12 @@ Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 17
 ## frontend/src/ArchivioAnteprime.tsx
 
 - `Anteprima` tipo: A place for the user's photo on an archive card: one per production, one for a mosaic.
-- `CAMERA` costante: Icons of the board (Archivio.dc.html, `CAM` and `MAT`): camera to add, pencil to change.
 - `ERRORI` costante: Text key for each preview upload refusal: unreadable image, or too big.
 - `FotoParte` componente: One photo part of an archive card, its preview image as background once loaded.
 - `FotoParti` componente: The photo parts of the card: one per production, one for a mosaic (board v56.13).
 - `FotoTasti` componente: The round buttons over the photo, outside the card's link: add or change, with the reason of a refusal in a row notice under the card.
-- `MATITA` costante: Pencil icon path, on a preview that already has a photo: change it.
 - `PATH` costante: API path of an archive preview photo: read it, or upload a new one.
+- `colonneFoto` funzione: The photo's columns, up to three in a row, then on two rows (board `pCols`).
 - `domanda` funzione: The query of the address the API gave: the page reads it, never builds it.
 - `useFoto` funzione: The photo read with the page's key and shown from memory: an `<img>` sends no header.
 
@@ -6029,19 +6028,18 @@ Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 17
 - `FRECCIA` costante: glifo-ok: segno della tavola
 - `Fine` tipo: A finished project: closed with Segna come finito, or a Finito of the first reading.
 - `FineDellaRiga` tipo: A row's finished label: the latest finished production and how many are finished.
-- `PILLOLA` costante: Archivio.dc.html 60 e 68, misure 113-114: desktop 30 e 28 px, telefono 44.
-- `PillolaFinito` componente: "Progetto finito 12 feb 2026" sulla carta (sotto i filtri) e nell'elenco (sotto il nome comune): un link suo a Progetti; il Finito della prima scansione non ha dove portare.
+- `PillolaFinito` componente: "Progetto finito 12 feb 2026" sulla carta (sotto la foto) e nell'elenco (sotto il nome comune), tavola v139 `pj`: un link suo a Progetti; il Finito della prima scansione non ha dove portare, quindi niente freccia.
 - `ProgettoDelSetup` componente: In fondo a un setup della finestra: finito (con "Apri in Progetti") o il gesto "E un progetto in corso", che apre il Planner su oggetto e setup (passo 44.3).
 - `SPUNTA` costante: glifo-ok: segno della tavola
 - `SetupDellOggetto` tipo: A setup of the object's row, with whether its project is finished; ProgettoDelSetup's input.
-- `TAGLIO` costante: Text that does not fit is cut with an ellipsis.
 - `progetto` funzione: Address of the finished project in Projects, or null when it has none.
 - `quando` funzione: Quando: il giorno del gesto, o il mese della prima scansione (tavola v83).
 
 ## frontend/src/ArchivioRighe.tsx
 
-- `CarteArchivio` componente: La vista a carte (tavola, 52-65): anteprima 3:2 col nome finche' non c'e' una foto, il segno delle produzioni o del mosaico, ore, frame e la barra dei filtri.
-- `ElencoArchivio` componente: La vista a elenco (tavola, 67-77): il nome apre la finestra e si stende su tutta la riga.
+- `CarteArchivio` componente: La vista a carte (tavola v139): anteprima 3:2 col nome finche' non c'e' una foto, il segno delle produzioni o del mosaico, ore, frame e la barra dei filtri.
+- `Dentro` componente: The card's inside under its link: the 3:2 photo (or the name until a photo), its tag, then name, kind, hours, frames and filters (board v139, `carte`).
+- `ElencoArchivio` componente: La vista a elenco (tavola v139): il nome apre la finestra e si stende su tutta la riga.
 - `Mostrata` tipo: One archive card or list row as drawn: its texts, filter bar, photo places, finished label.
 - `mostrate` funzione: Archive cards to show: the frames without object first when any, then one per row.
 
@@ -8688,6 +8686,10 @@ Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 17
 - `:where([data-modo], .app-telaio), :where([data-modo], .app-telaio) *, :where([data-modo], .app-telaio) *::before, :where([data-modo], .app-telaio) *::after` regola: The boards have no box-sizing reset and the browser's line height; the old sheet sets both for the whole app. Ported code (under Tema's data-modo, or the frame) gets the browser's back.
 - `:where([data-pagina="planner"]) :where(button, input)` regola: The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and colour, the example text at half; zero specificity, the sheet's classes still win.
 - `:where([data-pagina="planner"]) input::placeholder` regola: The Planner's example text: the field's colour at half.
+- `[data-formato="telefono"] .al-arch__centro-1` regola: Archive cards on the phone (44.3.2.5): the sheet is desktop only, five columns; the board's phone has two (`L.grid`) until step 48 redraws it.
+- `[data-formato="telefono"] .al-arch__elenco-ore` regola: The archive list on the phone puts the hours to the right (board `oreAl`).
+- `[data-formato="telefono"] .al-arch__elenco-righe` regola: The archive list on the phone: name and hours only (board `L.lc`).
+- `[data-formato="telefono"] .al-arch__solo-desk` regola: The archive list on the phone hides kind, filters and productions (board `lD`).
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone (v76, step 48) keeps tonight's panel under its head, not dropped from a button: the v58 copy's al-c-telaio__notte--tel, here because the panel is on the new sheet.
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways, «Non conta» cut; they go in two by two.
@@ -8696,6 +8698,7 @@ Voci: 14009 (funzioni 3053, componenti 438, costanti 2045, classi 786, metodi 17
 - `[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide; WCAG 2.5.5 target 44 x 44.
 - `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
 - `[data-formato="telefono"] .app-luna-ore` regola: On the phone the Moon hours shrink to 9 px with no tracking.
+- `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.
 - `[data-formato="telefono"].al-c-telaio__colonna-2` regola: The phone's column fills the window (the frame wrote it in line before 44.3.2.5 C2).
 - `[data-formato^="telefono"] .al-c-riepilogo__centro-1` regola: Riepilogo v139 has no phone rule for its 12-column grid (Carta drops its span on the phone): one column, as the board shows it; out of the old scope, the window is on the new sheet.

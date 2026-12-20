@@ -8,7 +8,6 @@ import {
   type Criterio,
   type Elenco,
   ORDINI,
-  PUNTO,
   type Ordine,
   mostra,
   nomeCriterio,
@@ -24,7 +23,9 @@ import { Filtri, type GruppoFiltri } from "./componenti/Filtri"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Pagina } from "./componenti/Pagina"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
+import { Tema } from "./componenti/Tema"
 import { paginaDopo } from "./Elenco"
 import { tintaDi } from "./MisureDati"
 import { TuttoDellOggetto } from "./TuttoDellOggetto"
@@ -33,21 +34,27 @@ import { ATTESA_DELLA_PAROLA_MS } from "./api/rilettura"
 import { numero, t } from "./i18n"
 import { PER_VOLTA } from "./dati"
 
-
 // The archive's two views: cards or list.
 const VISTE = ["carte", "elenco"] as const
 // The view shown, kept in the address: cards or list.
 type Vista = (typeof VISTE)[number]
-// Le icone delle due viste (tavola, `visT`).
-const ICONA: Record<Vista, string> = {
-  carte: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-  elenco: "M4 6h16M4 12h16M4 18h16",
-}
+// The sprite icons of the two views (board `visS`).
+const ICONA: Record<Vista, string> = { carte: "griglia", elenco: "elenco" }
 
 // Lo scheletro della tavola (`SK`): la testa, poi le carte.
 const scheletro = (tel: boolean): CartaScheletro[] => [
-  { col: "1 / -1", h: "150px", pad: "24px", gap: "14px", blocchi: [t("state.loading"), { flex: "1", w: "40%" }] },
-  ...Array.from({ length: tel ? 4 : 10 }, () => ({ h: tel ? "300px" : "320px", pad: "12px", blocchi: [{ h: "100%", r: "20px" }] })),
+  {
+    col: "1 / -1",
+    h: "150px",
+    pad: "24px",
+    gap: "14px",
+    blocchi: [t("state.loading"), { flex: "1", w: "40%" }],
+  },
+  ...Array.from({ length: tel ? 4 : 10 }, () => ({
+    h: tel ? "300px" : "320px",
+    pad: "12px",
+    blocchi: [{ h: "100%", r: "20px" }],
+  })),
 ]
 
 // Le forme che la rotta accetta; un valore storto nell'indirizzo non stringe.
@@ -63,7 +70,10 @@ type Scelte = Record<ChiaveCriterio, string[]>
 // The archive criteria chosen in the address; ids must be numeric, empty values dropped.
 function scelteDa(indirizzo: URLSearchParams): Scelte {
   return Object.fromEntries(
-    CRITERI.map((k) => [k, indirizzo.getAll(k).filter((v) => (PER_ID.has(k) ? ID.test(v) : v !== ""))]),
+    CRITERI.map((k) => [
+      k,
+      indirizzo.getAll(k).filter((v) => (PER_ID.has(k) ? ID.test(v) : v !== "")),
+    ]),
   ) as Scelte
 }
 
@@ -75,7 +85,7 @@ async function chiedi(query: Record<string, unknown>): Promise<Elenco> {
 }
 
 /**
- * L'**Archivio** (tavola v78, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco,
+ * L'**Archivio** (tavola v139, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco,
  * con la testa di tutto l'archivio, la ricerca e i nove criteri. Qui non si calcola: righe,
  * conte di ogni voce, ordine, totali e frame senza oggetto arrivano dal backend. Cio' che stai
  * guardando sta nell'indirizzo: un archivio ristretto si manda a qualcuno, e il tasto indietro
@@ -115,7 +125,10 @@ export function Archivio() {
   }, [q])
   useEffect(() => {
     if (scrive === q) return
-    const via = setTimeout(() => cambia((p) => (scrive.trim() ? p.set("q", scrive) : p.delete("q")), true), ATTESA_DELLA_PAROLA_MS)
+    const via = setTimeout(
+      () => cambia((p) => (scrive.trim() ? p.set("q", scrive) : p.delete("q")), true),
+      ATTESA_DELLA_PAROLA_MS,
+    )
     return () => clearTimeout(via)
   }, [scrive, q, cambia])
 
@@ -160,11 +173,35 @@ export function Archivio() {
 
   let corpo: ReactNode
   if (elenco.isPending && !prima) {
-    corpo = <Scheletro formato={formato} carte={scheletro(tel)} testo={t("state.loading")} griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"} gap={tel ? "10px" : "16px"} />
+    corpo = (
+      <Scheletro
+        formato={formato}
+        carte={scheletro(tel)}
+        testo={t("state.loading")}
+        griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"}
+        gap={tel ? "10px" : "16px"}
+      />
+    )
   } else if (!prima) {
-    corpo = <NonDisponibile formato={formato} titolo={t("archive.failed")} riprova={() => void elenco.refetch()} />
+    corpo = (
+      <NonDisponibile
+        formato={formato}
+        titolo={t("archive.failed")}
+        riprova={() => void elenco.refetch()}
+      />
+    )
   } else if (prima.whole.rows === 0 && !prima.unresolved) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("archive.empty")} testo={t("archive.empty.why")} azione={t("action.addFolders")} onAzione={() => void vai("/impostazioni/cartelle")} />
+    corpo = (
+      <Avviso
+        tipo="pagina"
+        formato={formato}
+        segno="?"
+        titolo={t("archive.empty")}
+        testo={t("archive.empty.why")}
+        azione={t("action.addFolders")}
+        onAzione={() => void vai("/impostazioni/cartelle")}
+      />
+    )
   } else {
     const togli = () => {
       setScrive("")
@@ -184,7 +221,9 @@ export function Archivio() {
           cambia((p) => {
             const ora = p.getAll(c.key)
             p.delete(c.key)
-            const dopo = ora.includes(o.value) ? ora.filter((v) => v !== o.value) : [...ora, o.value]
+            const dopo = ora.includes(o.value)
+              ? ora.filter((v) => v !== o.value)
+              : [...ora, o.value]
             for (const v of dopo) p.append(c.key, v)
           }),
       })),
@@ -203,63 +242,109 @@ export function Archivio() {
       />
     )
     corpo = (
-      <div className="al-arch__colonna-1 al-arch__pagina">
-        <Carta formato={formato} etichetta={t("archive.head")} colonne={12} ritardo={0} padding={tel ? "20px" : "28px"} gap={16}>
-          {tel ? (
-            <div className="al-arch__colonna-2">
-              <span className="al-arch__blocco-4">
-                <b className="al-arch__testo-1">{intero.n} {intero.parola}</b>{PUNTO}{intero.sotto}
-              </span>
-              <div className="al-arch__riga-fine">{ordineVista}</div>
-            </div>
-          ) : (
-            <div className="al-arch__colonna-3">
-              <div className="al-arch__riga-3">
-                <span className="al-arch__riga-4">
-                  <span className="al-arch__testo-2">{intero.n}</span>
-                  <span className="al-arch__colonna-4">
-                    <span className="al-arch__testo-3">{intero.parola}</span>
-                    <span className="al-arch__testo-4">{intero.sotto}</span>
-                  </span>
+      <div className="al-colonna al-arch__pagina">
+        <Carta
+          formato={formato}
+          etichetta={t("archive.head")}
+          colonne={12}
+          ritardo={0}
+          padding={tel ? "var(--s-6)" : "var(--s-7)"}
+          gap="var(--s-5)"
+        >
+          <div className="al-colonna al-spazio-5">
+            <div className="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
+              <span className="al-riga al-riga--in-basso al-a-capo al-spazio-4">
+                <span className="al-testo al-testo--numero-enorme">{intero.n}</span>
+                <span className="al-arch__colonna-4">
+                  <span className="al-testo al-testo--medio">{intero.parola}</span>
+                  <span className="al-testo al-testo--piccolo al-testo--tenue">{intero.sotto}</span>
                 </span>
-                <span className="al-arch__riga-5">{ordineVista}</span>
-              </div>
+              </span>
+              <span className="al-riga al-a-capo al-spazio-3">{ordineVista}</span>
             </div>
-          )}
+          </div>
           {chiave ? (
             // sulle righe di prima direbbe ristretto a un oggetto non chiesto: si aspetta la risposta
             !elenco.isPlaceholderData && (
-              <div className="al-arch__riga-6">
+              <div className="al-arch__riga-6 al-separato">
                 <Link to="/archivio" className="al-bottone al-bottone--tenue al-bottone--rovescio">
                   {t("archive.all")}
                 </Link>
-                <span className="al-arch__testo-5">{t("archive.only", { nome: righe[0]?.name ?? chiave })}</span>
+                <span className="al-testo al-testo--piccolo al-testo--tenue">
+                  {t("archive.only", { nome: righe[0]?.name ?? chiave })}
+                </span>
               </div>
             )
           ) : (
-            <div className="al-arch__riga-6">
-              <input value={scrive} onChange={(e) => setScrive(e.target.value)} aria-label={t("archive.search")} placeholder={t("archive.search.placeholder")} className="al-campo al-campo--tondo al-campo--piccolo al-arch__blocco-5" aria-busy={elenco.isPlaceholderData ? "true" : "false"} />
-              <Filtri parte="bottone" attivi={attivi} aperto={criteriAperti} onApri={() => setCriteriAperti(!criteriAperti)} formato={formato} />
+            <div className="al-arch__riga-6 al-separato">
+              <input
+                value={scrive}
+                onChange={(e) => setScrive(e.target.value)}
+                aria-label={t("archive.search")}
+                placeholder={t("archive.search.placeholder")}
+                className="al-campo al-campo--tondo al-arch__blocco-5"
+                aria-busy={elenco.isPlaceholderData ? "true" : "false"}
+              />
+              <Filtri
+                parte="bottone"
+                attivi={attivi}
+                aperto={criteriAperti}
+                onApri={() => setCriteriAperti(!criteriAperti)}
+                formato={formato}
+              />
               {!tel && <Filtri parte="togli" attivi={attivi} onTogli={togli} formato="desktop" />}
-              <span className="al-arch__testo-5" aria-live="polite">{sintesi(prima, righe.length, attivi, ordine)}</span>
+              <span
+                className="al-a-destra al-testo al-testo--piccolo al-testo--tenue"
+                aria-live="polite"
+              >
+                {sintesi(prima, righe.length, attivi, ordine)}
+              </span>
             </div>
           )}
           {criteriAperti && !chiave && (
-            <Filtri gruppi={gruppi} colonne={5} attivi={attivi} onTogli={togli} mostra={mostra(prima.total)} onMostra={() => setCriteriAperti(false)} formato={formato} />
+            <Filtri
+              gruppi={gruppi}
+              colonne={5}
+              attivi={attivi}
+              onTogli={togli}
+              mostra={mostra(prima.total)}
+              onMostra={() => setCriteriAperti(false)}
+              formato={formato}
+            />
           )}
         </Carta>
 
         {prima.unresolved?.solver_missing && (
-          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.solver.missing", { n: numero(prima.unresolved.frames) })} azione={t("action.openSettings")} onAzione={() => void vai("/impostazioni/astap")} />
+          <Avviso
+            tipo="riga"
+            formato={formato}
+            segno="!"
+            titolo={t("archive.solver.missing", { n: numero(prima.unresolved.frames) })}
+            azione={t("action.openSettings")}
+            onAzione={() => void vai("/impostazioni/astap")}
+          />
         )}
 
         {caduto && (
-          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
+          <Avviso
+            tipo="riga"
+            formato={formato}
+            segno="!"
+            titolo={t("archive.failed")}
+            azione={t("action.retry")}
+            onAzione={() => void elenco.refetch()}
+          />
         )}
 
         {nessuno && !caduto && (
-          <div className="al-arch__blocco-6">
-            <Avviso tipo="blocco" formato={formato} segno="?" titolo={chiave ? t("object.gone") : t("archive.nothing")} testo={chiave ? t("archive.gone.why") : t("archive.nothing.why")} />
+          <div className="al-foglio__carta--larga">
+            <Avviso
+              tipo="blocco"
+              formato={formato}
+              segno="?"
+              titolo={chiave ? t("object.gone") : t("archive.nothing")}
+              testo={chiave ? t("archive.gone.why") : t("archive.nothing.why")}
+            />
           </div>
         )}
 
@@ -272,10 +357,17 @@ export function Archivio() {
 
         {elenco.hasNextPage && (
           <div className="al-arch__riga-9">
-            <a href="#" onClick={gesto(() => void elenco.fetchNextPage())} className="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-bottone--a-sinistra" aria-busy={elenco.isFetchingNextPage ? "true" : "false"}>
+            <a
+              href="#"
+              onClick={gesto(() => void elenco.fetchNextPage())}
+              className="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-bottone--a-sinistra"
+              aria-busy={elenco.isFetchingNextPage ? "true" : "false"}
+            >
               {t("archive.more", { n: numero(Math.min(PER_VOLTA, prima.total - righe.length)) })}
             </a>
-            <span className="al-arch__testo-4">{t("unit.ofTotal", { n: numero(righe.length), tot: numero(prima.total) })}</span>
+            <span className="al-testo al-testo--piccolo al-testo--tenue">
+              {t("unit.ofTotal", { n: numero(righe.length), tot: numero(prima.total) })}
+            </span>
           </div>
         )}
       </div>
@@ -285,12 +377,14 @@ export function Archivio() {
   return (
     <>
       {finestra}
-      <Pagina formato={formato}>{corpo}</Pagina>
+      <Pagina formato={formato}>
+        <Tema foglio="nuovo">{corpo}</Tema>
+      </Pagina>
     </>
   )
 }
 
-/** Ordine in tendina e vista a due icone (tavola v56.11, 29 e 35), desktop e telefono. */
+/** Ordine in tendina e vista a due icone (tavola v139, `ordT` e `visS`), desktop e telefono. */
 function OrdineEVista({
   ordine,
   vista,
@@ -303,30 +397,30 @@ function OrdineEVista({
   onVista: (v: Vista) => void
 }) {
   return (
-    <div role="group" aria-label={t("archive.order.view")} className="al-arch__ordine-vista">
-      <select value={ordine} onChange={(e) => onOrdine(e.target.value as Ordine)} aria-label={t("archive.order")} className="al-tendina al-tendina--tondo al-arch__ordine">
+    <div role="group" aria-label={t("archive.order.view")} className="al-riga al-spazio-3 al-fisso">
+      <select
+        value={ordine}
+        onChange={(e) => onOrdine(e.target.value as Ordine)}
+        aria-label={t("archive.order")}
+        className="al-tendina al-tendina--tondo al-arch__ordine"
+      >
         {ORDINI.map((o) => (
           <option key={o} value={o}>
             {parolaOrdine(o)}
           </option>
         ))}
       </select>
-      <div role="radiogroup" aria-label={t("archive.view")} className="al-arch__viste">
-        {VISTE.map((v) => {
-          const parola = t(v === "carte" ? "archive.view.cards" : "archive.view.list")
-          return (
-            <button key={v} type="button" role="radio" aria-checked={vista === v} aria-label={parola} title={parola} onClick={() => onVista(v)} className="al-arch__vista">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={ICONA[v]} />
-              </svg>
-              <span className="al-arch__vista-parola" aria-hidden="true">
-                {parola}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <PillolaScelta
+        forma="segmentato"
+        ruolo="radio"
+        etichetta={t("archive.view")}
+        opzioni={VISTE.map((v) => ({
+          l: t(v === "carte" ? "archive.view.cards" : "archive.view.list"),
+          icona: ICONA[v],
+          sel: vista === v,
+          on: () => onVista(v),
+        }))}
+      />
     </div>
   )
 }
-

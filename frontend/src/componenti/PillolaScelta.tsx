@@ -235,13 +235,16 @@ export function PillolaScelta({
             role="radio"
             aria-checked={sel}
             aria-disabled={no}
+            aria-label={o.icona ? o.l : undefined}
             title={o.titolo}
             onClick={clic}
             onKeyDown={tasto}
             className="al-scelta__voce"
           >
             {forma === "pillole" && <Tinta o={o} linea={false} />}
-            {o.l}
+            {/* v112: the segmented radio holds its icon and its word in a span */}
+            {o.icona && <Icona nome={o.icona} classe="al-scelta__icona" />}
+            {forma === "pillole" ? o.l : <span>{o.l}</span>}
             {forma === "pillole" && o.c && <span className="al-scelta__conto">{o.c}</span>}
           </a>
         ))}

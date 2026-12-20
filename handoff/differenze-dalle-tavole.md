@@ -503,6 +503,33 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 - **Carta dei frame senza oggetto, aperto dalla Ricerca (`?key=`).** Tavola: lo stato non c'e'.
   App: la carta manca, la pagina e' l'oggetto cercato; coi criteri resta in testa come in tavola.
 
+## Archivio -- La pagina sul foglio nuovo (44.3.2.5, 20/12)
+
+La pagina, le carte, l'elenco e la pillola del progetto finito vengono dalla tavola v139
+(`Tema foglio="nuovo"`); BarraFiltri e Filtri hanno le misure della tavola. Restano diversi:
+- **Linguette «Deep sky · Ricerca».** Tavola: in testa, la seconda porta ad Archivio Ricerca.
+  App: assenti, come le linguette della v78 qui sopra: la pagina Ricerca (curve, misure,
+  citazioni) nell'app non c'e'.
+- **Testa sul telefono.** Tavola: il telefono non ha la testa (numero, ordine e vista stanno nel
+  «⋯»). App: la stessa testa del desktop, che va a capo. Perche': il telefono si ridisegna col
+  passo 48; fino ad allora non si perde l'ordine.
+- **Regole del telefono in app.css.** Tavola: il telefono dell'Archivio sta nella tabella `L`
+  del suo codice (`L.grid` due colonne di carte, `L.lc` e `lD` l'elenco a nome e ore, `oreAl`
+  le ore a destra); il foglio v139 e' solo desktop. App: quattro regole
+  `[data-formato="telefono"]` in `stili/app.css` con quei valori, piu' l'a-capo di ordine e
+  vista. Restano fino al passo 48; vanno spostate prima di togliere `app.css`.
+- **Carte/Elenco sul telefono.** Tavola v58: bottoni alti 44 px. App: la scelta segmentata del
+  foglio, 32 px, anche sul telefono, fino al passo 48.
+- **Difetto della tavola: telefono e stati non si aprono.** In `componenti/tema.js` v139
+  `formatoScelto` torna sempre `'desktop'`, e `Archivio.dc.html` legge `p.stato` invece di
+  `ALstato`: `?formato=telefono` disegna il desktop a 390 px e `?stato=` non cambia niente. Il
+  confronto del telefono e degli stati si fa sul codice della tavola, non sulla sua cattura.
+- **Sotto il nome della carta.** Tavola: tipo e costellazione. App: anche il nome comune o i
+  pannelli del mosaico quando tipo e costellazione non ci sono (frame senza oggetto).
+- **Barra dei filtri vuota.** Tavola: la barra vuota si presenta ai lettori di schermo come
+  «Filtri: » e niente dopo. App: la barra vuota resta nascosta ai lettori di schermo e parla la
+  riga sotto, «Filtri non disponibili». Difetto della tavola corretto, vale in ogni pagina.
+
 ## Archivio -- La finestra dell'oggetto (passo 33, commit B, 9/11)
 
 - **Misure dei frame (commit C, 9/11).** Portate: MisureFrame tipo oggetto, gruppi le notti
@@ -1652,8 +1679,7 @@ Luna; niente misure in linea, solo le `--props` della tavola. Restano diversi:
 
 Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)
 col modo e l'accento del `Tema` piu' vicino. Restano diversi:
-- **Le pagine non ancora portate perdono le loro misure.** Archivio: la BarraFiltri alta 8 e
-  l'altezza di Filtri; Dashboard e Meteo: la Ripresa sul fondo della protagonista
+- **Le pagine non ancora portate perdono le loro misure.** Dashboard e Meteo: la Ripresa sul fondo della protagonista
   (`fondo="protagonista"`) e la misura del telefono. Ora disegna il foglio nuovo, uguale ovunque;
   la pagina si allinea quando si porta.
 - **Il telefono della Striscia** resta quello della v76, come il telefono delle Notti.

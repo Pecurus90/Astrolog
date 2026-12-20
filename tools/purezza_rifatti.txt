@@ -68,3 +68,8 @@ frontend/src/NottiCarte.tsx
 frontend/src/componenti/BarraFiltri.tsx
 frontend/src/componenti/Filtri.tsx
 frontend/src/componenti/Ripresa.tsx
+# Archivio, with the project chip of the object window.
+frontend/src/Archivio.tsx
+frontend/src/ArchivioAnteprime.tsx
+frontend/src/ArchivioProgetto.tsx
+frontend/src/ArchivioRighe.tsx

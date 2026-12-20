@@ -59,8 +59,7 @@ export function BarraFiltri({
         <span
           className="al-barra al-barra--spessa al-barra--a-pezzi"
           data-an={anima ? "barra" : undefined}
-          role="img"
-          aria-label={detto}
+          {...(pezzi.length > 0 ? { role: "img", "aria-label": detto } : { "aria-hidden": true })}
         >
           {pezzi.map((f, i) => (
             <span

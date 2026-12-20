@@ -130,12 +130,13 @@ describe("l'Archivio", () => {
     expect(within(carta as HTMLElement).getByText("Lum · Ha")).toBeDefined()
   })
 
-  it("un oggetto senza filtri riconosciuti non mostra pastiglie finte", async () => {
+  it("un oggetto senza filtri riconosciuti ha la barra vuota della tavola, senza pezzi finti", async () => {
     archivio([{ ...IGNOTO, untimed: 0, frames: 0, integration_s: 0 }])
     await apriArchivio()
 
     const [carta] = await carte()
-    expect(carta?.querySelector(".al-c-barra-filtri__riga-1")).toBeNull()
+    expect(carta?.querySelector(".al-barra--a-pezzi")).not.toBeNull()
+    expect(carta?.querySelectorAll(".al-barra__pieno")).toHaveLength(0)
     expect(within(carta as HTMLElement).getByText(/^filtri non disponibili$/i)).toBeDefined()
   })
 
@@ -290,7 +291,7 @@ describe("l'Archivio, produzioni, mosaici e frame senza oggetto", () => {
     const [carta] = await carte()
     const griglia = carta?.querySelector<HTMLElement>(".al-arch__foto-griglia")
     expect(griglia?.querySelectorAll(".al-arch__foto-parte")).toHaveLength(5)
-    expect(griglia?.style.gridTemplateColumns).toBe("repeat(3, minmax(0px, 1fr))")
+    expect(griglia?.style.getPropertyValue("--arch-grid-template-columns")).toBe("repeat(3,minmax(0,1fr))")
   })
 
   it("la carta di un mosaico dice mosaico e quanti pannelli, e si sente", async () => {
@@ -307,8 +308,8 @@ describe("l'Archivio, produzioni, mosaici e frame senza oggetto", () => {
     await apriArchivioSu("/archivio?vista=elenco")
 
     await screen.findByRole("region", { name: /^elenco$/i })
-    await waitFor(() => expect(document.querySelectorAll(".al-arch__testo-9")).toHaveLength(3))
-    const colonna = [...document.querySelectorAll(".al-arch__testo-9")].map((c) => c.textContent)
+    await waitFor(() => expect(document.querySelectorAll(".al-arch__riga > .al-testo--di-fila")).toHaveLength(3))
+    const colonna = [...document.querySelectorAll(".al-arch__riga > .al-testo--di-fila")].map((c) => c.textContent)
     expect(colonna).toEqual(["una", "2 produzioni", "mosaico · 4"])
   })
 

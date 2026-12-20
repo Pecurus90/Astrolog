@@ -321,6 +321,24 @@ describe("PillolaScelta", () => {
     expect(screen.getByRole("radio", { name: "Notti" }).getAttribute("aria-checked")).toBe("true")
   })
 
+  it("a segmented radio with icons: the icon, the word in a span, the word as its name", () => {
+    render(
+      <PillolaScelta
+        opzioni={[
+          { l: "Carte", icona: "griglia", sel: true },
+          { l: "Elenco", icona: "elenco" },
+        ]}
+        ruolo="radio"
+        forma="segmentato"
+        etichetta="Vista"
+      />,
+    )
+    const carte = screen.getByRole("radio", { name: "Carte" })
+    expect(carte.getAttribute("aria-label")).toBe("Carte")
+    expect(carte.querySelector("use")?.getAttribute("href")).toBe("#ico-griglia")
+    expect(carte.querySelector(":scope > span")?.textContent).toBe("Carte")
+  })
+
   it("segmented without radio is a tab list", () => {
     render(<PillolaScelta opzioni={opzioni} forma="linguette" misura="piccola" />)
     expect(screen.getByRole("tablist").className).toBe(

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { components } from "./api/schema"
 import type { Formato } from "./componenti/Tema"
@@ -22,31 +21,9 @@ const quando = (f: Fine, breve: boolean): string =>
 const progetto = (f: Fine): string | null =>
   f.project_id === null ? null : `/progetti?p=${f.project_id}`
 
-// Archivio.dc.html 60 e 68, misure 113-114: desktop 30 e 28 px, telefono 44.
-const PILLOLA: CSSProperties = {
-  position: "relative",
-  zIndex: 3,
-  display: "flex",
-  alignItems: "center",
-  gap: 6,
-  boxSizing: "border-box",
-  padding: "4px 12px",
-  borderRadius: 999,
-  background: "var(--carta-2)",
-  color: "var(--testo)",
-  fontSize: 12,
-  fontWeight: 600,
-  alignSelf: "flex-start",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  textDecoration: "none",
-}
-// Text that does not fit is cut with an ellipsis.
-const TAGLIO: CSSProperties = { overflow: "hidden", textOverflow: "ellipsis" }
-
-/** "Progetto finito 12 feb 2026" sulla carta (sotto i filtri) e nell'elenco (sotto il nome
- *  comune): un link suo a Progetti; il Finito della prima scansione non ha dove portare. */
+/** "Progetto finito 12 feb 2026" sulla carta (sotto la foto) e nell'elenco (sotto il nome
+ *  comune), tavola v139 `pj`: un link suo a Progetti; il Finito della prima scansione non ha dove
+ *  portare, quindi niente freccia. */
 export function PillolaFinito({
   fine,
   nome,
@@ -58,13 +35,6 @@ export function PillolaFinito({
   formato: Formato
   elenco?: boolean
 }) {
-  const tel = formato === "telefono"
-  const stile: CSSProperties = {
-    ...PILLOLA,
-    minHeight: tel ? 44 : elenco ? 28 : 30,
-    margin: elenco ? "2px 0 0" : tel ? "-4px 12px 14px" : "-6px 16px 16px",
-    maxWidth: elenco ? "100%" : "calc(100% - 24px)",
-  }
   const dopo =
     fine.productions > 1
       ? t("archive.finished.of", { k: numero(fine.finished), n: numero(fine.productions) })
@@ -72,18 +42,31 @@ export function PillolaFinito({
   const dentro = (
     <>
       <span aria-hidden="true">{SPUNTA}</span>
-      <span style={TAGLIO}>{t("archive.finished")}</span>
-      <span style={{ ...TAGLIO, fontWeight: 500, color: "var(--tenue)" }}>{dopo}</span>
+      <span className="al-arch__progetto-nome al-puntini al-fisso">{t("archive.finished")}</span>
+      <span className="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{dopo}</span>
     </>
   )
   const via = progetto(fine)
   if (via === null) {
-    return <span style={stile}>{dentro}</span>
+    return (
+      <span
+        className={`al-bottone al-bottone--tenue al-arch__progetto ${formato === "telefono" ? "al-arch__progetto--tel" : ""} ${elenco ? "al-arch__progetto--elenco" : "al-arch__progetto--foto"} al-testo al-testo--nota`}
+      >
+        {dentro}
+      </span>
+    )
   }
   return (
-    <Link to={via} aria-label={t("archive.finished.aria", { nome })} style={stile}>
+    <Link
+      to={via}
+      aria-label={t("archive.finished.aria", { nome })}
+      className={`al-bottone al-bottone--tenue al-arch__progetto ${formato === "telefono" ? "al-arch__progetto--tel" : ""} ${elenco ? "al-arch__progetto--elenco" : "al-arch__progetto--foto"} al-testo al-testo--nota`}
+    >
       {dentro}
-      <span aria-hidden="true" style={{ color: "var(--tenue)" }}>
+      <span
+        aria-hidden="true"
+        className="al-testo al-testo--forte al-testo--tenue al-testo--una-riga"
+      >
         {FRECCIA}
       </span>
     </Link>

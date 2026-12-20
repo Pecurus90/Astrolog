@@ -1,20 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { type ChangeEvent, useEffect, useState } from "react"
+import { type CSSProperties, type ChangeEvent, useEffect, useState } from "react"
 
 import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { Riga } from "./ArchivioDati"
 import { Avviso } from "./componenti/Avviso"
+import { Icona } from "./componenti/Icona"
 import type { Formato } from "./componenti/Tema"
 import { t } from "./i18n"
 
 // A place for the user's photo on an archive card: one per production, one for a mosaic.
 export type Anteprima = Riga["previews"][number]
 
-// Icons of the board (Archivio.dc.html, `CAM` and `MAT`): camera to add, pencil to change.
-const CAMERA = "M4 8h3l2-2h6l2 2h3v11H4zM12 11v5M9.5 13.5h5"
-// Pencil icon path, on a preview that already has a photo: change it.
-const MATITA = "M4 20h4L19 9l-4-4L4 16zM14 6l4 4"
 // API path of an archive preview photo: read it, or upload a new one.
 const PATH = "/api/v1/archive/preview"
 
@@ -61,6 +58,9 @@ const ERRORI: Record<string, string> = {
   too_many_pixels: "archive.preview.tooBig",
 }
 
+/** The photo's columns, up to three in a row, then on two rows (board `pCols`). */
+export const colonneFoto = (colonne: number): string => `repeat(${colonne},minmax(0,1fr))`
+
 /** The photo parts of the card: one per production, one for a mosaic (board v56.13). */
 export function FotoParti({ anteprime }: { anteprime: Anteprima[] }) {
   return (
@@ -77,8 +77,8 @@ function FotoParte({ a }: { a: Anteprima }) {
   const src = useFoto(a)
   return (
     <span
-      className="al-arch__foto-parte"
-      style={src ? { backgroundImage: `url(${src})` } : undefined}
+      className="al-arch__foto-parte al-arch__blocco-2"
+      style={{ "--arch-background-image": src ? `url(${src})` : undefined } as CSSProperties}
     />
   )
 }
@@ -122,8 +122,8 @@ export function FotoTasti({
   return (
     <>
       <div
-        className="al-arch__foto-tasti"
-        style={{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }}
+        className="al-arch__foto-tasti al-arch__blocco-1"
+        style={{ "--arch-grid-template-columns": colonneFoto(colonne) } as CSSProperties}
       >
         {anteprime.map((a, i) => {
           const c = a.at !== null
@@ -134,29 +134,20 @@ export function FotoTasti({
           const chi = molte ? t("archive.preview.nth", { n, nome }) : nome
           return (
             <span key={a.url} className="al-arch__foto-cella">
-              <label title={titolo} className="al-arch__foto-tasto">
+              <label
+                title={titolo}
+                className="al-bottone al-bottone--tenue al-bottone--icona al-arch__foto-tasto"
+              >
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  className="al-arch__foto-file"
+                  className="al-solo-voce"
                   aria-label={t(c ? "archive.preview.aria.change" : "archive.preview.aria.add", {
                     nome: chi,
                   })}
                   onChange={(e) => void metti(a, e)}
                 />
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d={c ? MATITA : CAMERA} />
-                </svg>
+                <Icona nome={c ? "matita" : "aggiungi-foto"} />
               </label>
             </span>
           )

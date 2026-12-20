@@ -6669,14 +6669,6 @@ stile	frontend/src/Anno.tsx	{ ...VIA, height: b.h, background: b.bg, boxShadow: 
 stile	frontend/src/Anno.tsx	{ alignItems: "center" }
 stile	frontend/src/Anno.tsx	{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }
 stile	frontend/src/Anno.tsx	{ height: b.gh }
-stile	frontend/src/ArchivioAnteprime.tsx	src ? { backgroundImage: `url(${src})` } : undefined
-stile	frontend/src/ArchivioAnteprime.tsx	{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }
-stile	frontend/src/ArchivioProgetto.tsx	TAGLIO
-stile	frontend/src/ArchivioProgetto.tsx	stile
-stile	frontend/src/ArchivioProgetto.tsx	stile
-stile	frontend/src/ArchivioProgetto.tsx	{ ...TAGLIO, fontWeight: 500, color: "var(--tenue)" }
-stile	frontend/src/ArchivioProgetto.tsx	{ color: "var(--tenue)" }
-stile	frontend/src/ArchivioRighe.tsx	{ gridTemplateColumns: `repeat(${colonne},minmax(0,1fr))` }
 stile	frontend/src/CartaPrimaLettura.tsx	TONDO
 stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px 16px", borderRadius: "20px", background: "var(--carta-2)", }
 stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }

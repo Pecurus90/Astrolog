@@ -317,3 +317,31 @@ body {
   border-top: 3.5px solid var(--testo);
 }
 }
+
+/* Archive cards on the phone (44.3.2.5): the sheet is desktop only, five columns; the board's
+   phone has two (`L.grid`) until step 48 redraws it. */
+[data-formato="telefono"] .al-arch__centro-1 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+/* The archive list on the phone: name and hours only (board `L.lc`). */
+[data-formato="telefono"] .al-arch__elenco-righe {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* The archive list on the phone hides kind, filters and productions (board `lD`). */
+[data-formato="telefono"] .al-arch__solo-desk {
+  display: none;
+}
+
+/* The archive list on the phone puts the hours to the right (board `oreAl`). */
+[data-formato="telefono"] .al-arch__elenco-ore {
+  align-items: flex-end;
+}
+
+/* Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut. */
+[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+}

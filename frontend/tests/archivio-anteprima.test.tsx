@@ -61,7 +61,9 @@ describe("l'anteprima della carta", () => {
     await screen.findByLabelText("Cambia l'anteprima: M 31")
     await waitFor(() =>
       expect(
-        (document.querySelector(".al-arch__foto-parte") as HTMLElement).style.backgroundImage,
+        (document.querySelector(".al-arch__foto-parte") as HTMLElement).style.getPropertyValue(
+          "--arch-background-image",
+        ),
       ).toContain("blob:foto"),
     )
     expect(document.querySelector(".al-arch__blocco-7")).toBeNull()
@@ -169,7 +171,9 @@ describe("l'anteprima della carta", () => {
     await apriArchivio()
     await waitFor(() =>
       expect(
-        (document.querySelector(".al-arch__foto-parte") as HTMLElement).style.backgroundImage,
+        (document.querySelector(".al-arch__foto-parte") as HTMLElement).style.getPropertyValue(
+          "--arch-background-image",
+        ),
       ).toContain("blob:foto"),
     )
     expect(liberate).toEqual([])
@@ -197,8 +201,10 @@ describe("l'anteprima della carta", () => {
     )
     expect(screen.getByTitle("Aggiungi l'anteprima della 2ª produzione")).toBeDefined()
     expect(
-      (document.querySelector(".al-arch__foto-tasti") as HTMLElement).style.gridTemplateColumns,
-    ).toBe("repeat(2, minmax(0px, 1fr))")
+      (document.querySelector(".al-arch__foto-tasti") as HTMLElement).style.getPropertyValue(
+        "--arch-grid-template-columns",
+      ),
+    ).toBe("repeat(2,minmax(0,1fr))")
   })
 
   it("un rifiuto senza codice dice che AstroLog non risponde; la prova dopo lo toglie", async () => {
