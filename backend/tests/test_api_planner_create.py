@@ -8,6 +8,8 @@ from fastapi.testclient import TestClient
 from astrolog.api import planner
 from astrolog.api.app import create_app
 from astrolog.api.models_planner_create import CreateIn
+from astrolog.api.planner_stars import proposed_stars
+from astrolog.api.rig_key import rig_key_by_id
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage, rigs
@@ -121,6 +123,33 @@ def test_modifica_turns_the_stars_on_with_the_planners_rule_and_off(banco):
     assert sorted(stelle(altro)) == sorted(stelle(acceso))  # senza stars_on non si toccano
     spento = client.patch(f"/api/v1/projects/{pid}", json={"stars_on": False})
     assert stelle(spento) == []
+
+
+def test_the_star_rows_and_the_rig_key_are_read_from_the_saved_project(banco, db_path_col_catalogo):
+    """proposed_stars legge oggetto e chiave del setup salvati nel progetto e chiede le righe al
+    Planner; rig_key_by_id da' la chiave stabile, 404 rig_not_found per un id che non c'e'."""
+    client, rig, _ = banco
+    nuovo = {"catalog_slug": "m-31", "rig_id": rig, "goals": [{"filter": "L", "goal_s": 3600}]}
+    pid = client.post("/api/v1/projects", json=nuovo).json()["id"]
+    c = connect(db_path_col_catalogo)
+    try:
+        chiave = rig_key_by_id(c, rig)
+        assert (
+            chiave == c.execute("SELECT rig_key FROM projects WHERE id = ?", (pid,)).fetchone()[0]
+        )
+        with pytest.raises(HTTPException) as no:
+            rig_key_by_id(c, rig + 999)
+        assert no.value.status_code == 404
+        righe = proposed_stars(c, pid)
+        assert sorted((g.filter, g.goal_s, g.exposure_s) for g in righe) == [
+            ("B", 600, 30),
+            ("G", 600, 30),
+            ("R", 600, 30),
+        ]
+        c.execute("UPDATE projects SET rig_key = 'altro' WHERE id = ?", (pid,))
+        assert proposed_stars(c, pid) == []  # setup sparito: nessuna riga
+    finally:
+        c.close()
 
 
 def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_catalogo):
