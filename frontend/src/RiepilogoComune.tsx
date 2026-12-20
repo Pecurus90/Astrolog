@@ -84,7 +84,6 @@ export function FinestraRiepilogo({
             carte={SCHELETRO}
             griglia="minmax(0,1fr)"
             gap={MISURE[formato].gap}
-            testo={t("state.loading")}
           />
         ) : stato === "assente" ? (
           <Avviso tipo="pagina" formato={formato} segno="?" {...assente} />
@@ -346,7 +345,7 @@ function righe(s: Setup): RigaSetup[] {
   if (s.width_deg != null && s.height_deg != null && s.scale_arcsec_px != null) {
     r.push({
       k: "campo",
-      l: t("window.rig.field"),
+      l: t("gear.field.word"),
       v: t("window.rig.field.value", {
         w: decimali(s.width_deg, 1),
         h: decimali(s.height_deg, 1),
@@ -394,7 +393,7 @@ export function Setups<S extends Setup>({
           className="al-bottone al-bottone--tenue al-bottone--icona al-a-destra"
           to="/attrezzatura"
           aria-label={t("window.rig.gear")}
-          title={t("window.rig.gear.title")}
+          title={t("nav.gear")}
         >
           {"↗" /* glifo-ok: freccia della tavola */}
         </Link>
@@ -501,7 +500,7 @@ function NumeriInTesta({
         </div>
         <div className="al-riga al-a-capo al-spazio-2">
           {esito && (
-            <span className="al-testo al-testo--nota al-testo--tenue">{t("window.sky.phone")}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">{t("nights.sky")}</span>
           )}
           {esito}
           {filtri}
@@ -512,7 +511,7 @@ function NumeriInTesta({
     <div className="al-riga al-riga--in-basso al-a-capo al-spazio-5">
       <span className="al-testo al-testo--numero-enorme">{grande}</span>
       <span className="al-comune__colonna-15">
-        <span className="al-testo al-testo--medio">{conOre ? t("window.integration") : ""}</span>
+        <span className="al-testo al-testo--medio">{conOre ? t("nights.integration") : ""}</span>
         <span className="al-testo al-testo--piccolo al-testo--tenue">{sotto}</span>
       </span>
       {kpi.map((k) => (

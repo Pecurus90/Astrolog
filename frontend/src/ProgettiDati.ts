@@ -36,7 +36,7 @@ export const GRUPPI: readonly Gruppo[] = ["running", "waiting", "stalled", "fini
 
 // title of each project group: running, waiting, stalled, finished
 export const NOME_GRUPPO: Record<Gruppo, Chiave> = {
-  running: "projects.group.running",
+  running: "projects.card.running",
   waiting: "projects.group.waiting",
   stalled: "projects.group.stalled",
   finished: "projects.group.finished",
@@ -52,7 +52,7 @@ export const VUOTO_GRUPPO: Record<Gruppo, Chiave> = {
 export const ORDINI: [Ordine, Chiave][] = [
   ["data", "projects.order.date"],
   ["manca", "projects.order.missing"],
-  ["nome", "projects.order.name"],
+  ["nome", "sites.new.name"],
 ]
 
 /** The page's line under its title: how many projects, how many running. */
@@ -338,6 +338,16 @@ export function vociDelleMisure(x: Scheda["measures"]): Voce[] {
       s: "",
     },
   ]
+}
+
+/** The measures card's words: the sampling under the title, the way to the Archive, or why none. */
+export function misureDette(s: Scheda) {
+  const x = s.measures
+  return {
+    sotto: x ? t("projects.measures.sub", { n: numero(x.frames) }) : null,
+    archivio: `/archivio?q=${encodeURIComponent(s.object_name)}`,
+    vuoto: t(s.done_s > 0 ? "projects.measures.notYet" : "projects.measures.none"),
+  }
 }
 
 /** A percent the API wrote, as a bar's or a ring's part: past the goal it stays full. */

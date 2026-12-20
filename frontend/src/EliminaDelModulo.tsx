@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { gesto } from "./componenti/gesto"
-import { rifiutoDetto } from "./ModuloDelGesto"
+import { rifiutoDetto, useRiletturaDellAttrezzatura } from "./ModuloDelGesto"
 import type { components } from "./api/schema"
 import type { GearList as Pagina } from "./api/tipi"
 import { numero, t } from "./i18n"
@@ -62,7 +62,7 @@ export function EliminaDelModulo({
   /** A refusal at the gesture: the form shows it as its own error (board `delErr`). */
   onErrore: (testo: string | null) => void
 }) {
-  const coda = useQueryClient()
+  const rileggi = useRiletturaDellAttrezzatura()
   const [chiede, setChiede] = useState(false)
   const via = useMutation({
     mutationFn: async () => {
@@ -70,10 +70,7 @@ export function EliminaDelModulo({
       if (error) throw error
     },
     onSuccess: async () => {
-      await Promise.all([
-        coda.invalidateQueries({ queryKey: ["gear"] }),
-        coda.invalidateQueries({ queryKey: ["review"] }),
-      ])
+      await rileggi()
       onFatto()
     },
     onError: (e) => {

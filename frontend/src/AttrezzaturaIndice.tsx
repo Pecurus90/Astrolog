@@ -61,7 +61,25 @@ export function esiste(pagina: Pagina, scelta: Scelta): boolean {
   return gruppiDi(pagina).some((g) => g.kind === scelta.gruppo)
 }
 
-const DA_INDICARE = "○" // glifo-ok: the board's "to say" sign (riga-11)
+export const DA_INDICARE = "○" // glifo-ok: the board's "to say" sign (riga-11, riga-21, riga-23)
+
+/** A setup's parts still to say, in the index and in the setup's own card. */
+export function PartiDaIndicare({
+  n,
+  classe,
+  dimensione,
+}: {
+  n: number
+  classe: string
+  dimensione?: "micro"
+}) {
+  return (
+    <Pillola esito="contorno" classe={classe} {...(dimensione ? { dimensione } : {})}>
+      <span aria-hidden="true">{DA_INDICARE}</span>
+      {t("gear.slotsMissing", { n: numero(n) })}
+    </Pillola>
+  )
+}
 
 /**
  * The index of the Gear page (board v139): *Setup* as cards, with hours, focal, bar and the ten
@@ -210,10 +228,7 @@ function CartaSetup({
           ))}
         </span>
         {r.slots_missing > 0 && (
-          <Pillola esito="contorno" dimensione="micro" classe="al-attr__riga-11">
-            <span aria-hidden="true">{DA_INDICARE}</span>
-            {t("gear.slotsMissing", { n: numero(r.slots_missing) })}
-          </Pillola>
+          <PartiDaIndicare n={r.slots_missing} classe="al-attr__riga-11" dimensione="micro" />
         )}
       </span>
     </a>

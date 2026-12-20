@@ -71,7 +71,7 @@ export const SEZIONI: readonly Sezione[] = [
   },
   {
     a: "/impostazioni/meteo",
-    chiave: "settings.weather",
+    chiave: "nav.weather",
     sotto: "settings.weather.sub",
     elemento: <Meteo />,
   },
@@ -83,19 +83,19 @@ export const SEZIONI: readonly Sezione[] = [
   },
   {
     a: "/impostazioni/luna",
-    chiave: "settings.moon",
+    chiave: "chart.moon",
     sotto: "settings.moon.sub",
     elemento: <Luna />,
   },
   {
     a: "/impostazioni/planner",
-    chiave: "settings.planner",
+    chiave: "nav.planner",
     sotto: "settings.planner.index",
     elemento: <Planner />,
   },
   {
     a: "/impostazioni/selezione",
-    chiave: "settings.selection",
+    chiave: "nav.selection",
     sotto: "settings.selection.sub",
     elemento: <SelezioneDeiFrame />,
   },
@@ -198,7 +198,7 @@ export function Impostazioni() {
               </div>
               <div
                 role="tablist"
-                aria-label={t("settings.sections")}
+                aria-label={t("review.index")}
                 className="al-scelta al-scelta--sottili al-imp__blocco-3"
               >
                 {aperte.map((s) => (
@@ -227,7 +227,7 @@ export function Impostazioni() {
 function Indice({ sezioni, search }: { sezioni: readonly Sezione[]; search: string }) {
   const riassunti = useRiassunti()
   return (
-    <Carta formato="telefono" etichetta={t("settings.sections")}>
+    <Carta formato="telefono" etichetta={t("review.index")}>
       <div className="al-colonna" role="list">
         {sezioni.map((s) => (
           <div key={s.a} role="listitem">

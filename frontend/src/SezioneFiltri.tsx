@@ -216,7 +216,7 @@ function RigaFiltri({
               campi={[
                 {
                   id: `nome-${filtro.id}`,
-                  etichetta: t("review.filters.name"),
+                  etichetta: t("sites.new.name"),
                   valore: nuovo.nome,
                   onValore: (nome) => scriviNuovo({ ...nuovo, nome }),
                 },

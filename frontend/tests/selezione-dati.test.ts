@@ -171,7 +171,7 @@ describe("i motivi", () => {
   })
 
   it("la formula si dice col suo nome", () => {
-    expect(motivo({ ...v, rule: "formula" } as never, true)).toBe(t("selection.reason.formula"))
+    expect(motivo({ ...v, rule: "formula" } as never, true)).toBe(t("selection.formula.switch"))
   })
 
   it("scartano solo i motivi non al limite", () => {
@@ -226,7 +226,7 @@ describe("i nomi", () => {
       "Ha",
       t("selection.combo.exposure", { s: "300" }),
       t("selection.combo.gain", { g: "100" }),
-      t("selection.combo.offset", { o: "50" }),
+      t("projects.bar.offset", { o: "50" }),
       t("selection.combo.binning", { b: "2" }),
     ]
     expect(nomeLinguetta(l)).toBe(parti.join(" · "))

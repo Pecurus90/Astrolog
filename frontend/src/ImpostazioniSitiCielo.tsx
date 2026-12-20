@@ -232,7 +232,7 @@ function CampoSqm({ sito }: { sito: Sito }) {
       {v && !ok && range && (
         <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
           {
-            `✕ ${t("sites.sky.sqm.range", { min: numero(range.min), max: numero(range.max) })}` /* glifo-ok: segno della tavola */
+            `✕ ${t("settings.moon.range", { min: numero(range.min), max: numero(range.max) })}` /* glifo-ok: segno della tavola */
           }
         </span>
       )}

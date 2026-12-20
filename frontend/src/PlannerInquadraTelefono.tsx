@@ -10,6 +10,7 @@ import {
   BottoneAdatta,
   BottoneSetup,
   CartaPose,
+  type DaInquadrare,
   Disegno,
   PillolaDeiFrame,
   PillolaOggetto,
@@ -79,14 +80,7 @@ export function PlannerInquadraTelefono({
   sito,
   oreMese,
   onTorna,
-}: {
-  oggetto: PlannerObject
-  setupIniziale: number | null
-  notte: Notte | undefined
-  sito: string
-  oreMese: number
-  onTorna: () => void
-}) {
+}: DaInquadrare) {
   const [altezza, setAltezza] = useState<Altezza>("chiuso")
   const [pagine, setPagine] = useState(false)
   const [altro, setAltro] = useState(false)

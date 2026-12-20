@@ -288,7 +288,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
               cerca: t("search.open"),
               tasto: t(SUL_MAC ? "search.key.shortcut.mac" : "search.key.shortcut"),
             })}
-            aria-label={t("frame.search.aria")}
+            aria-label={t("search.label")}
           >
             <Icona nome="lente" />
             <span className="al-c-telaio__cerca-t">{t("search.open")}</span>

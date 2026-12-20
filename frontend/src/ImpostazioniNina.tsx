@@ -82,7 +82,7 @@ function CartaSequenze() {
       </div>
       <p className="al-testo al-testo--piccolo al-testo--tenue" aria-live="polite">
         {fuori
-          ? t("settings.planner.range", { min: numero(m.min), max: numero(m.max) })
+          ? t("settings.moon.range", { min: numero(m.min), max: numero(m.max) })
           : t("settings.nina.dither.note")}
       </p>
     </Carta>
@@ -113,7 +113,6 @@ function CartaCamere() {
       {camere.isPending && (
         <Scheletro
           formato={formato}
-          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           carte={[
             {
@@ -184,7 +183,7 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
             <span className="al-imp-valore al-imp-valore--colonna">
               {(c.colour ? (["broad"] as const) : (["broad", "narrow"] as const)).map((b) => {
                 const p = c[b]
-                const banda = c.colour ? t("settings.nina.band.colour") : t(BANDE[b])
+                const banda = c.colour ? t("gear.form.color") : t(BANDE[b])
                 const manda = (nuova: Partenza) =>
                   scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
                 const nomi = { c: c.camera_name, b: banda }

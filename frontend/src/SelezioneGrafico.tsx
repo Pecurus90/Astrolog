@@ -13,6 +13,7 @@ import {
 } from "react"
 
 import { pc, puntoDellaLinea } from "./componenti/disegno"
+import { BaseDelGrafico } from "./componenti/GraficoMisura"
 import { Pillola } from "./componenti/Pillola"
 import { type Chiave, giornoDelMese, oraDelSito, t } from "./i18n"
 import { type FrameG, type Stato, daScartare, nomeMisura, statoDi, valore } from "./SelezioneDati"
@@ -176,11 +177,20 @@ export function Grafico({
   )
   let da = 0
   let vf = frames
+  // a window start inside the frames
+  const entro = (da: number) => Math.max(0, Math.min(frames.length - maxN, da))
   if (frames.length > maxN) {
     da = win ?? iCur - Math.floor(maxN / 2)
     if (iCur < da || iCur >= da + maxN) da = iCur - Math.floor(maxN / 2)
-    da = Math.max(0, Math.min(frames.length - maxN, da))
+    da = entro(da)
     vf = frames.slice(da, da + maxN)
+  }
+  // the window moves by four fifths of itself, and the current frame is its first
+  const scorri = (verso: -1 | 1) => {
+    const s = entro(da + verso * Math.floor(maxN * 0.8))
+    setWin(s)
+    const f = frames[s]
+    if (f) setCur(f.id)
   }
   const n = vf.length
   const slot = (g.x1 - g.x0) / Math.max(1, n)
@@ -512,26 +522,7 @@ export function Grafico({
               strokeWidth="1"
             />
           ))}
-          <line
-            className="al-grafico-misura__griglia"
-            x1={g.x0}
-            x2={g.x1}
-            y1={g.bot}
-            y2={g.bot}
-            strokeWidth="1"
-          />
-          {sep.map((x) => (
-            <line
-              key={x}
-              className="al-grafico-misura__separa"
-              x1={x}
-              x2={x}
-              y1={g.top}
-              y2={g.bot}
-              strokeWidth="1"
-              strokeDasharray="3 4"
-            />
-          ))}
+          <BaseDelGrafico x0={g.x0} x1={g.x1} cima={g.top} base={g.bot} separa={sep} />
           {br && (
             <rect
               className="al-c-misure-frame__barra--accesa"
@@ -704,12 +695,7 @@ export function Grafico({
         <div className="al-riga al-spazio-3 al-grafico-misura__sotto">
           <button
             type="button"
-            onClick={() => {
-              const s = Math.max(0, da - Math.floor(maxN * 0.8))
-              setWin(s)
-              const f = frames[s]
-              if (f) setCur(f.id)
-            }}
+            onClick={() => scorri(-1)}
             aria-label={t("shot.prev")}
             className="al-bottone al-bottone--tenue al-bottone--icona"
           >
@@ -735,12 +721,7 @@ export function Grafico({
           </div>
           <button
             type="button"
-            onClick={() => {
-              const s = Math.min(frames.length - maxN, da + Math.floor(maxN * 0.8))
-              setWin(s)
-              const f = frames[s]
-              if (f) setCur(f.id)
-            }}
+            onClick={() => scorri(1)}
             aria-label={t("shot.next")}
             className="al-bottone al-bottone--tenue al-bottone--icona"
           >

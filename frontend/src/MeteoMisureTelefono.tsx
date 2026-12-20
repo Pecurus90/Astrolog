@@ -11,7 +11,7 @@ import type { Sguardo } from "./Meteo"
 import { PX } from "./contiDelSetup"
 import { limite, nome, ottimo, Pillole } from "./MeteoCampionamento"
 import { RaccontoDellaNotte } from "./MeteoEventi"
-import { disegnate, type Notte } from "./MeteoDati"
+import { type CartaDellaNotte, disegnate, type Notte } from "./MeteoDati"
 import {
   altriFattori,
   type Carta9,
@@ -22,19 +22,7 @@ import {
 import type { WeatherOut as Meteo } from "./api/tipi"
 
 /** The card beside the night on the phone (v76, until step 48): the same data as the desktop. */
-export function ComeVaTelefono({
-  detto,
-  notte: n,
-  prima,
-  formato,
-  sguardo: g,
-}: {
-  detto: Meteo
-  notte: Notte
-  prima: boolean
-  formato: Formato
-  sguardo: Sguardo
-}) {
+export function ComeVaTelefono({ detto, notte: n, prima, formato, sguardo: g }: CartaDellaNotte) {
   const [altri, setAltri] = useState(false)
   const { vista, resto, fatti, racconto, etichetta, vuoto, giorno } = datiDiComeVa(n, detto, prima)
   const riga = (f: Fattore, aperta: boolean) => {

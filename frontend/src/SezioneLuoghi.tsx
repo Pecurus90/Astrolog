@@ -4,7 +4,7 @@ import { useNavigate } from "react-router"
 import { Avviso } from "./componenti/Avviso"
 import { FormatoConf, statoDi } from "./ConfermareGuscio"
 import { Domanda, Parte, Risposte, righeDelleNotti, rigaDeiFrame, voce } from "./Domanda"
-import { Sezione } from "./Sezione"
+import { type RisposteInMano, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
 import { coordinate, numero, t } from "./i18n"
 import { provaDeiSoggetti } from "./Soggetti"
@@ -30,9 +30,7 @@ export function SezioneLuoghi({
   onRisposta,
 }: {
   posti: Posto[]
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   return (
     <Sezione
       quale="unclear"
@@ -81,11 +79,11 @@ function RigaLuoghi({
         // Un elenco vuoto non e' una riga vuota: l'app non sa in che notte cadano, e lo dice.
         posto.nights.length === 0
           ? {
-              nome: t("review.proof.nights"),
+              nome: t("nav.nights"),
               righe: [t("review.unclear.nights.later")],
               tenue: true,
             }
-          : { nome: t("review.proof.nights"), righe: righeDelleNotti(posto.nights) },
+          : { nome: t("nav.nights"), righe: righeDelleNotti(posto.nights) },
       ]}
       stato={statoDi(data !== undefined, risposta !== undefined)}
       era={data?.name}

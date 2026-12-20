@@ -9,6 +9,7 @@ import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { type Chiave, maiuscola, numero, t } from "./i18n"
+import { DA_INDICARE, PartiDaIndicare } from "./AttrezzaturaIndice"
 import { type Icona as NomeIcona, SPRITE } from "./iconeDeiPezzi"
 import { type Scritto, rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 
@@ -31,7 +32,6 @@ type Scelta = Schema["RigPart"]["kind"]
 type Sceglibile =
   "filter_wheel" | "focuser" | "guide_camera" | "mount" | "reducer" | "guide_scope" | "oag"
 
-const DA_INDICARE = "○" // glifo-ok: the board's "to say" sign (riga-23)
 const APRI = "↗" // glifo-ok: the board's arrow to a detail
 
 // [T] Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws
@@ -108,12 +108,7 @@ export function PartiDelSetup({
         <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-parti">
           {t("gear.parts")}
         </h3>
-        {r.slots_missing > 0 && (
-          <Pillola esito="contorno" classe="al-attr__riga-21">
-            <span aria-hidden="true">{DA_INDICARE}</span>
-            {t("gear.slotsMissing", { n: numero(r.slots_missing) })}
-          </Pillola>
-        )}
+        {r.slots_missing > 0 && <PartiDaIndicare n={r.slots_missing} classe="al-attr__riga-21" />}
       </header>
       <ul className="al-attr__centro-4 al-attr__parti">
         {r.slots.map(({ kind: parte, filled }) => {

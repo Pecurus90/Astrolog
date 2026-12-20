@@ -4,7 +4,6 @@
  * soglia che tace coi valori uguali, archivio vuoto).
  */
 export const itSelezione = {
-  "selection.title": "Selezione dei frame",
   "selection.lead.phone":
     "Qui guardi i frame e cosa segnano le soglie. Scartare, tenere e spostare si fa dal computer.",
   "selection.settings": "Apri le partenze delle soglie in Impostazioni",
@@ -42,12 +41,10 @@ export const itSelezione = {
   "selection.summary.perExposure": "Per filtro e posa",
   "selection.combo.exposure": "{s} s",
   "selection.combo.gain": "guadagno {g}",
-  "selection.combo.offset": "offset {o}",
   "selection.combo.binning": "bin {b}",
 
   // Da scartare
   "selection.discard": "Da scartare",
-  "selection.discard.none": "nessuno",
   "selection.discard.byHand": "{n} a mano",
   "selection.remain": "restano per lo stacking",
   "selection.remain.value": "{n} frame \u00b7 {ore} di {tot}",
@@ -61,14 +58,9 @@ export const itSelezione = {
   "selection.chart.which": "Quali frame",
   "selection.chart.doubtful": "Da scartare o al limite",
   "selection.chart.all": "Tutti",
-  "selection.measure": "Misura",
   "selection.measure.more": "Altre misure",
   "selection.measure.compare": "Confronta con",
-  "selection.measure.none": "nessuna",
-  "selection.filter": "Filtro",
   "selection.filter.note": "un filtro alla volta: le misure di filtri diversi non si confrontano",
-  "selection.view": "Vista",
-  "selection.order": "Ordine",
   "selection.order.time": "Per ora",
   "selection.order.value": "Per valore",
   "selection.order.to": "al pi\u00f9 alto, per {misura}",
@@ -149,7 +141,6 @@ export const itSelezione = {
   "selection.state.trailOff": "scia di satellite \u00b7 la soglia Scie \u00e8 spenta",
   "selection.state.wouldDiscard": "le soglie lo scarterebbero: {motivi}",
   "selection.state.measuring": "misura in corso: le soglie non lo toccano",
-  "selection.reason.formula": "la formula",
   "selection.verdict.in": "dentro",
   "selection.verdict.limit": "al limite",
   "selection.verdict.out": "fuori",
@@ -164,7 +155,6 @@ export const itSelezione = {
   "selection.rules": "Le soglie",
   "selection.rules.title": "Scarta i frame con\u2026",
   "selection.rules.total": "{filtro} \u00b7 {n} da scartare per le soglie applicate",
-  "selection.rules.setup": "Setup",
   "selection.rules.apply.one": "Applica \u00b7 {n} soglia cambiata",
   "selection.rules.apply.many": "Applica \u00b7 {n} soglie cambiate",
   "selection.rules.switchOn": "Accendi {misura}",
@@ -174,13 +164,11 @@ export const itSelezione = {
   "selection.rules.cmp.under": "minore di",
   "selection.rules.cmp.upTo": "fino a",
   "selection.rules.changed": "cambiata per questo gruppo",
-  "selection.rules.restore": "Ripristina",
   "selection.rules.restore.aria": "Ripristina {misura} come in Impostazioni",
   "selection.rules.notNumber": "Serve un numero, per esempio 2 o 1,5.",
   "selection.rules.belowFloor": "sotto il limite del setup ({f}): scarterebbe tutto",
   "selection.rules.silent.few": "tace: {n} frame nel gruppo, ne servono 10",
   "selection.rules.silent.equal": "tace: i frame del gruppo hanno tutti lo stesso valore",
-  "selection.rules.count.off": "spenta",
   "selection.rules.count.silent": "tace",
   "selection.rules.count": "scarta {n}",
   "selection.rules.group":

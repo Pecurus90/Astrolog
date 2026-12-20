@@ -32,13 +32,13 @@ const AIUTO: readonly {
   segno: string
   dato?: "gear" | "site" | "project"
 }[] = [
-  { nome: "search.help.objects", esempio: "search.help.objects.e", segno: SEGNI.oggetti },
-  { nome: "search.help.nights", esempio: "search.help.nights.e", segno: SEGNI.notti },
-  { nome: "search.help.projects", segno: SEGNI.progetti, dato: "project" },
-  { nome: "search.help.gear", segno: SEGNI.attrezzatura, dato: "gear" },
-  { nome: "search.help.sites", segno: SEGNI.siti, dato: "site" },
-  { nome: "search.help.settings", esempio: "search.help.settings.e", segno: SEGNI.impostazioni },
-  { nome: "search.help.pages", esempio: "search.help.pages.e", segno: SEGNI.pagine },
+  { nome: "review.objects", esempio: "search.help.objects.e", segno: SEGNI.oggetti },
+  { nome: "nav.nights", esempio: "search.help.nights.e", segno: SEGNI.notti },
+  { nome: "nav.projects", segno: SEGNI.progetti, dato: "project" },
+  { nome: "nav.gear", segno: SEGNI.attrezzatura, dato: "gear" },
+  { nome: "sites.list", segno: SEGNI.siti, dato: "site" },
+  { nome: "nav.settings", esempio: "search.help.settings.e", segno: SEGNI.impostazioni },
+  { nome: "search.help.pages", esempio: "nav.weather", segno: SEGNI.pagine },
 ]
 
 /** Muove un elemento come la tavola (`an`): niente col movimento ridotto o senza `animate`. */
@@ -178,7 +178,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
         ref={pannello}
         role="dialog"
         aria-modal="true"
-        aria-label={t("search.dialog")}
+        aria-label={t("search.open")}
         onKeyDown={giro}
       >
         <div className="al-pannello__testa al-c-cerca__testa">
@@ -195,7 +195,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
             aria-activedescendant={voci.length > 0 && !tel ? `${MENU}-${sel}` : undefined}
             aria-autocomplete="list"
             aria-label={t("search.label")}
-            placeholder={t(tel ? "search.placeholder.phone" : "search.placeholder")}
+            placeholder={t(tel ? "search.open" : "search.label")}
           />
           {tel ? (
             <a

@@ -8,7 +8,7 @@ import {
   useAnnullaSalvataggio,
   useSalvaProgetto,
 } from "./api/salvataggio"
-import { Finestra } from "./componenti/Finestra"
+import { Finestra, GestiDellaFinestra } from "./componenti/Finestra"
 import { IconaATratto } from "./componenti/IconaATratto"
 import { oreEMinuti, t } from "./i18n"
 import type { Stagione } from "./PlannerInquadraColonna"
@@ -79,13 +79,13 @@ function bottoneDi(p: PlannerCreate | undefined, salvato: Salvato | null): Botto
     return salvato.aggiornato
       ? {
           l: t("planner.save.updated"),
-          breve: t("planner.save.updated.short"),
+          breve: t("planner.save.updated"),
           aria: t("planner.save.saved.aria"),
           no: false,
         }
       : {
           l: t("planner.save.saved"),
-          breve: t("planner.save.saved.short"),
+          breve: t("planner.save.saved"),
           aria: t("planner.save.saved.aria"),
           no: false,
         }
@@ -194,22 +194,12 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
             ore: oreEMinuti(chiedi),
           })}
         </span>
-        <div className="al-finestra__gesti">
-          <button
-            type="button"
-            className="al-bottone al-bottone--contorno"
-            onClick={() => setChiedi(null)}
-          >
-            {t("planner.save.undo")}
-          </button>
-          <button
-            type="button"
-            className="al-bottone al-bottone--pieno"
-            onClick={() => manda(true)}
-          >
-            {t("action.saveAnyway")}
-          </button>
-        </div>
+        <GestiDellaFinestra
+          indietro={t("planner.save.undo")}
+          onIndietro={() => setChiedi(null)}
+          conferma={t("action.saveAnyway")}
+          onConferma={() => manda(true)}
+        />
       </Finestra>
     )
 

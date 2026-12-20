@@ -6,7 +6,7 @@ import { CH, PADL } from "./DashboardNotteTelefono"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { numero, oraDelSito, t } from "./i18n"
 import {
-  type Accesa,
+  type CieloDaDisegnare,
   datiDelCielo,
   gestiDelCielo,
   MancanteDelCielo,
@@ -15,23 +15,10 @@ import {
   UMIDITA,
   y,
 } from "./MeteoCielo"
-import { conUnita, type Notte, parola } from "./MeteoDati"
+import { conUnita, parola } from "./MeteoDati"
 
 /** The phone's sky chart (v76, until step 48): the same data as the desktop, its own drawing. */
-export function MeteoCieloTelefono({
-  notte: n,
-  accese,
-  ora,
-  scegliOra,
-  aria,
-}: {
-  notte: Notte
-  accese: Accesa[]
-  ora: number | null
-  scegliOra: (i: number | null) => void
-  telefono: boolean
-  aria: string
-}) {
+export function MeteoCieloTelefono({ notte: n, accese, ora, scegliOra, aria }: CieloDaDisegnare) {
   const [fuoco, setFuoco] = useState(false)
   const c = datiDelCielo(n, accese, ora)
   const { ore, x, punti, interattivo, fasce, confini, manca, destra, misura, yd, umidita, qui } = c

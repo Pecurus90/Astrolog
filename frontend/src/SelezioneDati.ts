@@ -87,18 +87,24 @@ export function useVista(fonte: Fonte, attiva = true) {
   })
 }
 
+// a selection read's data, or the page's failure when the API says no
+async function letta<T>(risposta: Promise<{ data?: T; error?: unknown }>): Promise<T> {
+  const { data, error } = await risposta
+  if (error || data === undefined) throw new Error(t("selection.failed"))
+  return data
+}
+
 // reads the frames of one selection tab, with their measures, for the chart
 export function useGrafico(fonte: Fonte, linguetta: string | null) {
   return useQuery({
     queryKey: [...CHIAVE, "frames", fonte.notti, fonte.progetto, linguetta],
     enabled: linguetta !== null,
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/selection/frames", {
-        params: { query: { ...domanda(fonte), tab: linguetta ?? "" } },
-      })
-      if (error) throw new Error(t("selection.failed"))
-      return data
-    },
+    queryFn: () =>
+      letta(
+        api.GET("/api/v1/selection/frames", {
+          params: { query: { ...domanda(fonte), tab: linguetta ?? "" } },
+        }),
+      ),
     placeholderData: (prima) => prima,
   })
 }
@@ -108,13 +114,8 @@ export function useDettaglio(chiave: string | null) {
   return useQuery({
     queryKey: [...CHIAVE, "group", chiave],
     enabled: chiave !== null,
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/selection/group", {
-        params: { query: { key: chiave ?? "" } },
-      })
-      if (error) throw new Error(t("selection.failed"))
-      return data
-    },
+    queryFn: () =>
+      letta(api.GET("/api/v1/selection/group", { params: { query: { key: chiave ?? "" } } })),
     placeholderData: (prima) => prima,
   })
 }
@@ -227,7 +228,7 @@ export const SEGNO: Record<string, string> = { ">": ">", ">=": "\u2265", "<": "<
 
 /** Un motivo: "FWHM > 4,29"" (tavola v56.31, solo il valore); la formula col suo nome. */
 export function motivo(v: Motivo, arcsec: boolean): string {
-  if (v.rule === "formula") return t("selection.reason.formula")
+  if (v.rule === "formula") return t("selection.formula.switch")
   const soglia = v.bound === null ? "" : ` ${valore(v.rule, v.bound, arcsec)}`
   return `${nomeMisura(v.rule)} ${SEGNO[v.comparison ?? ">"] ?? ""}${soglia}`
 }
@@ -283,7 +284,7 @@ export function nomeLinguetta(l: Linguetta): string {
     parti.push(t("selection.combo.exposure", { s: numero(l.exposure_s) }))
   if (l.shows_gain && l.gain !== null) parti.push(t("selection.combo.gain", { g: String(l.gain) }))
   if (l.shows_offset && l.offset !== null)
-    parti.push(t("selection.combo.offset", { o: String(l.offset) }))
+    parti.push(t("projects.bar.offset", { o: String(l.offset) }))
   if (l.shows_binning && l.binning !== null)
     parti.push(t("selection.combo.binning", { b: String(l.binning) }))
   return parti.join(" \u00b7 ")

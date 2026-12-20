@@ -124,7 +124,7 @@ describe("Impostazioni", () => {
     // si prova sul meccanismo, non su quali sezioni esistono oggi
     const nate = sezioniAperte([
       { a: "/impostazioni/c", chiave: "settings.folders", elemento: <p /> },
-      { a: "/impostazioni/x", chiave: "settings.site" },
+      { a: "/impostazioni/x", chiave: "sites.list" },
     ])
     expect(nate.map((s) => s.a)).toEqual(["/impostazioni/c"])
   })

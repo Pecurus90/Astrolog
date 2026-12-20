@@ -18,6 +18,13 @@ function misura(scritto: string, intero: boolean) {
   return scritto !== "" && n > 0 && (!intero || Number.isInteger(n)) ? n : undefined
 }
 
+/** Un numero scritto in un campo, la virgola come il punto: niente se il campo e' vuoto o non e' un
+ *  numero (`Number("")` fa zero). */
+export function numeroScritto(scritto: string): number | undefined {
+  const n = Number(scritto.replace(",", "."))
+  return scritto.trim() === "" || Number.isNaN(n) ? undefined : n
+}
+
 /** La stessa misura scritta all'italiana: la virgola e' il punto decimale. */
 export function misuraConVirgola(scritto: string, intero = false) {
   return misura(scritto.trim().replace(",", "."), intero)

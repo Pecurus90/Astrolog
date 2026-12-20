@@ -1,24 +1,14 @@
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
-import { useModificaDelProgetto } from "./ProgettiAzioni"
+import { type DaModificare, useModificaDelProgetto } from "./ProgettiAzioni"
 import { BottoniSiNo } from "./ProgettiPezzi"
-import type { Riga, Scheda } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { oreEMinuti, t } from "./i18n"
 
 /** Modifica on the phone (`ed`, 280-289, board v82 until step 48): name, rig, goal per filter. */
-export function ProgettiModificaTelefono({
-  riga,
-  scheda,
-  tutti,
-  onChiudi,
-}: {
-  riga: Riga
-  scheda: Scheda
-  tutti: Riga[]
-  onChiudi: () => void
-}) {
-  const m = useModificaDelProgetto(riga, scheda, tutti, onChiudi)
+export function ProgettiModificaTelefono(props: DaModificare) {
+  const { onChiudi } = props
+  const m = useModificaDelProgetto(props)
   return (
     <div className="al-prog__colonna-7" role="form" aria-label={t("projects.edit.aria")}>
       <span className="al-prog__riga-16">
@@ -26,7 +16,7 @@ export function ProgettiModificaTelefono({
         <span className="al-prog__testo-7">{t("projects.edit.note")}</span>
       </span>
       <label className="al-prog__colonna-8">
-        <span className="al-prog__testo-16">{t("projects.edit.name")}</span>
+        <span className="al-prog__testo-16">{t("sites.new.name")}</span>
         <input
           value={m.nome}
           onChange={(e) => m.setNome(e.target.value)}
@@ -59,9 +49,7 @@ export function ProgettiModificaTelefono({
       </div>
       <div className="al-prog__colonna-8">
         <span className="al-prog__testo-16">{t("projects.edit.goals")}</span>
-        {riga.bar.map((b) => {
-          const nomeF = b.filter_name ?? t("projects.noFilter")
-          const v = m.ob[b.filter_key] ?? 0
+        {m.obiettivi.map(({ b, nome: nomeF, v, fatto, meno, piu }) => {
           return (
             <span key={b.filter_key} className="al-prog__riga-17">
               <span
@@ -71,20 +59,14 @@ export function ProgettiModificaTelefono({
               />
               <span className="al-prog__colonna-9">
                 <b className="al-prog__testo-17">{nomeF}</b>
-                <span className="al-prog__testo-18">
-                  {b.done_s > 0
-                    ? t("projects.edit.done", { ore: oreEMinuti(b.done_s) })
-                    : t("projects.edit.nothing")}
-                </span>
+                <span className="al-prog__testo-18">{fatto}</span>
               </span>
               <span className="al-prog__blocco-12">{oreEMinuti(v)}</span>
               <a
                 className="al-prog__tondo-9"
                 style={{ width: "44px", height: "44px" }}
                 href="#"
-                onClick={gesto(() => {
-                  if (v > 0) m.metti(b.filter_key, v - m.passo)
-                })}
+                onClick={gesto(meno)}
                 aria-label={t("projects.edit.less", { filtro: nomeF })}
               >
                 {"−" /* glifo-ok: meno della tavola */}
@@ -93,7 +75,7 @@ export function ProgettiModificaTelefono({
                 className="al-prog__tondo-9"
                 style={{ width: "44px", height: "44px" }}
                 href="#"
-                onClick={gesto(() => m.metti(b.filter_key, v + m.passo))}
+                onClick={gesto(piu)}
                 aria-label={t("projects.edit.more", { filtro: nomeF })}
               >
                 +

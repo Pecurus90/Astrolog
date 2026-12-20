@@ -3,9 +3,8 @@ import { useCallback, useRef, useState } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
-import { SceltaTema } from "./componenti/SceltaTema"
 import { sceltaDa } from "./componenti/Tema"
-import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
+import { SalvataggioFallito, SceltaTemaScritta } from "./ImpostazioniGenerale"
 import { CampoAvvio, Comando, CorniceAvvio, type Passo as Voce, type Tappa } from "./PrimoAvvioCornice"
 import { ChiusuraAvvio, type Chiuso } from "./WizardChiusura"
 import { WizardFolders } from "./WizardFolders"
@@ -34,7 +33,7 @@ const NOMI: Record<Passo, Chiave> = {
   nome: "settings.general.name",
   sito: "wizard.step.site",
   tema: "theme.label",
-  cartelle: "wizard.step.folders",
+  cartelle: "search.set.folders",
   seeing: "wizard.step.services",
   astap: "settings.solver",
 }
@@ -118,7 +117,6 @@ export function Wizard({
   const registraPrima = useCallback((f: (() => Promise<boolean>) | null) => {
     primaDiAvanti.current = f
   }, [])
-  const scrivi = useScriviImpostazioni()
 
   const [chiuso, setChiuso] = useState<Chiuso>()
   const stamp = useMutation({
@@ -290,22 +288,21 @@ export function Wizard({
           <div className="al-finestra__pannello--stretta">
             <CampoAvvio
               id="pa-nome"
-              etichetta={t("wizard.name.label")}
+              etichetta={t("sites.new.name")}
               valore={name}
               onScrivi={setName}
-              segnaposto={t("wizard.name.placeholder")}
+              segnaposto={t("sites.new.name")}
               aiuto={t("wizard.name.hint")}
             />
           </div>
         )}
         {qui === "sito" && <WizardSite sito={sito} formato={formato} />}
         {qui === "tema" && preferenze.data && (
-          <SceltaTema
-            {...sceltaDa(preferenze.data.values["theme_mode"], preferenze.data.values["theme_accent"])}
+          <SceltaTemaScritta
+            modo={preferenze.data.values["theme_mode"]}
+            accento={preferenze.data.values["theme_accent"]}
             sito={preferenze.data.theme_site}
             formato={formato}
-            onModo={(m) => scrivi.mutate({ theme_mode: m })}
-            onAccento={(a) => scrivi.mutate({ theme_accent: a })}
           />
         )}
         {qui === "cartelle" && <WizardFolders formato={formato} onOffre={setPienoDelPasso} />}

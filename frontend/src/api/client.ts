@@ -45,3 +45,12 @@ api.use({
     return rifiuto(503, "unreachable")
   },
 })
+
+/** I dati di una risposta, o il suo rifiuto lanciato com'e' (chi lo prende ne legge il codice). */
+export async function datiOppureRifiuto<T>(
+  risposta: Promise<{ data?: T; error?: unknown }>,
+): Promise<T | undefined> {
+  const { data, error } = await risposta
+  if (error) throw error
+  return data
+}

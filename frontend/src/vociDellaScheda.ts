@@ -34,7 +34,7 @@ export function vociDellaScheda(p: Pezzo): Voce[] {
   if (p.width_px !== null && p.height_px !== null) {
     sp(t("gear.spec.pixels", { larghezza: numero(p.width_px), altezza: numero(p.height_px) }))
   }
-  if (p.camera_type) sp(t(p.camera_type === "mono" ? "gear.camera.mono" : "gear.camera.color"))
+  if (p.camera_type) sp(t(p.camera_type === "mono" ? "gear.camera.mono" : "gear.form.color"))
   if (p.pixel_size_um !== null) sp(t("gear.pixel", { um: n(p.pixel_size_um) }))
   else if (p.pixel_from_sky_um !== null) {
     sp(t("gear.pixel", { um: n(p.pixel_from_sky_um) }), true)

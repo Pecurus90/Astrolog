@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { type ReactNode, useEffect, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router"
 
 import { Indice, type Scelta, esiste, primaScelta } from "./AttrezzaturaIndice"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
-import { useFormato } from "./componenti/formato"
+import { usePaginaNellIndirizzo } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pagina as Cornice } from "./componenti/Pagina"
@@ -59,10 +58,7 @@ function sceltaDa(pagina: Pagina, cercato: string | null): Scelta | null {
  * - **A piece opens from the address** (`?pezzo=`, used by search): its group, its row marked.
  */
 export function Attrezzatura() {
-  const formato = useFormato()
-  const tel = formato === "telefono"
-  const vai = useNavigate()
-  const [indirizzo, setIndirizzo] = useSearchParams()
+  const { formato, tel, vai, indirizzo, setIndirizzo } = usePaginaNellIndirizzo()
   const cercato = indirizzo.get("pezzo")
   const elenco = useQuery({
     queryKey: ["gear"],
@@ -123,7 +119,7 @@ export function Attrezzatura() {
 
   let corpo: ReactNode = null
   if (elenco.isPending) {
-    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("state.loading")} griglia={GRIGLIA[formato]} />
+    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} griglia={GRIGLIA[formato]} />
   } else if (!pagina) {
     corpo = <NonDisponibile formato={formato} titolo={t("gear.failed")} riprova={() => void elenco.refetch()} />
   } else if (vuota && !aggiungo) {
@@ -139,13 +135,13 @@ export function Attrezzatura() {
           <div className="al-comune__riga-9 al-attr__barra">
             {tel && aperto && pieno && (
               <a href="#" role="button" onClick={gesto(() => { setDettaglio(false); setAggiungo(false) })} className="al-bottone al-bottone--testo al-bottone--a-filo">
-                <span aria-hidden="true">←</span> {t("gear.title")}{/* glifo-ok: freccia della tavola */}
+                <span aria-hidden="true">←</span> {t("nav.gear")}{/* glifo-ok: freccia della tavola */}
               </a>
             )}
             {/* the frame's h1 already names the page for who listens: this one is only seen */}
             {!tel && (
               <span className="al-titolo-pagina" aria-hidden="true">
-                {t("gear.title")}
+                {t("nav.gear")}
               </span>
             )}
             <span className="al-flessibile" />

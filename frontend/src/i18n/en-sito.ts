@@ -17,8 +17,6 @@ export const enSito = {
   "site.searchLabel": "Search for a place",
   "site.name": "Site name",
   "site.nameNeeded": "Name required",
-  "site.searchFailed": "The service did not respond.",
-  "site.search": "Search",
   "site.lat": "Latitude",
   "site.lon": "Longitude",
   "site.writeByHand": "Enter the coordinates",

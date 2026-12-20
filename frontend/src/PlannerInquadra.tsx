@@ -21,6 +21,17 @@ import {
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte } from "./PlannerInquadraStanotte"
 
+/** What the Inquadratura reads, on desktop and phone. */
+export interface DaInquadrare {
+  oggetto: PlannerObject
+  /** The rig the entry asks (`?setup=`, Progetti, Archivio); null: the project's, the frames'. */
+  setupIniziale: number | null
+  notte: Notte | undefined
+  sito: string
+  oreMese: number
+  onTorna: () => void
+}
+
 /**
  * **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup
  * without the sky map (planner.md, "Schema senza carta"). State and names: `useInquadra`.
@@ -32,15 +43,7 @@ export function PlannerInquadra({
   sito,
   oreMese,
   onTorna,
-}: {
-  oggetto: PlannerObject
-  /** The rig the entry asks (`?setup=`, Progetti, Archivio); null: the project's, the frames'. */
-  setupIniziale: number | null
-  notte: Notte | undefined
-  sito: string
-  oreMese: number
-  onTorna: () => void
-}) {
+}: DaInquadrare) {
   const q = useInquadra({ oggetto, setupIniziale, sito, onTorna })
   const { r, s0, pop, setPop } = q
 

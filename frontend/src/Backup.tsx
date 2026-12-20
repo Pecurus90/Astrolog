@@ -174,7 +174,6 @@ export function ImpostazioniBackup() {
       {stato.isPending && (
         <Scheletro
           formato={formato}
-          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           carte={[{ h: "200px", blocchi: [{ h: "20px", w: "220px" }, { flex: "1" }] }]}
         />

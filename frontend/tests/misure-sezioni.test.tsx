@@ -466,7 +466,7 @@ describe("per filtro", () => {
         .getAllByRole("columnheader")
         .map((c) => c.textContent),
     ).toEqual([
-      t("perfilter.head.filter"),
+      t("measures.filter"),
       "FWHM",
       "HFD",
       "Eccentricity",

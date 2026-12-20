@@ -154,7 +154,7 @@ export function AnelloDelProgetto({ p, formato }: { p: ProgettoScelto; formato: 
             ? t("projects.ring.aria.noGoal", { fatte })
             : t("projects.ring.aria", { fatte, ob, pct: numero(p.done_pct ?? 0) })
         }
-        titolo={t("projects.perFilter")}
+        titolo={t("perfilter.title")}
         filtri={p.filters.map((f) => ({
           l: f.filter_name ?? t("projects.noFilter"),
           c: tintaDi(f.passband ?? undefined).fondo,

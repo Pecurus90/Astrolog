@@ -1,12 +1,10 @@
-import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { Avviso, type ContenutoAvviso, NonDisponibile } from "./componenti/Avviso"
-import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
+import { AttesaImpostazioni, CartaImpostazioni, GrigliaImpostazioni } from "./ImpostazioniComune"
 import { gesto } from "./componenti/gesto"
-import { Scheletro } from "./componenti/Scheletro"
-import { Tema, type Formato } from "./componenti/Tema"
+import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import { motivo } from "./api/motivo"
 import type { components } from "./api/schema"
@@ -17,6 +15,7 @@ import {
   RIFIUTI_SPOSTA,
   sposta,
   useCartelle,
+  useSfoglia,
 } from "./cartelle"
 import { CartaScansione } from "./ImpostazioniScansione"
 import { numero, t } from "./i18n"
@@ -35,23 +34,17 @@ type Cartella = components["schemas"]["FolderOut"]
  */
 export function Cartelle() {
   const formato = useFormato()
-  const tel = formato === "telefono"
   const cartelle = useCartelle("settings.folders.failed")
   let corpo
   if (cartelle.elenco.isPending) {
     corpo = (
-      <div className="al-imp__tutta">
-      <Scheletro
+      <AttesaImpostazioni
         formato={formato}
-        testo={t("state.loading")}
-        griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
         carte={[
-          { ...(tel ? {} : { col: "span 8" }), h: "420px", blocchi: [{ h: "24px", w: "160px" }, { flex: "1" }] },
-          { ...(tel ? {} : { col: "span 4" }), h: "220px", blocchi: [{ h: "20px", w: "120px" }, { flex: "1" }] },
+          { col: 8, h: "420px", blocchi: [{ h: "24px", w: "160px" }, { flex: "1" }] },
+          { col: 4, h: "220px", blocchi: [{ h: "20px", w: "120px" }, { flex: "1" }] },
         ]}
-        gap={tel ? "12px" : "16px"}
       />
-      </div>
     )
   } else if (cartelle.elenco.isError) {
     corpo = (
@@ -69,11 +62,7 @@ export function Cartelle() {
       </>
     )
   }
-  return (
-    <Tema>
-      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
-    </Tema>
-  )
+  return <GrigliaImpostazioni formato={formato}>{corpo}</GrigliaImpostazioni>
 }
 
 // The folder hook shared with the Wizard: probe, chosen path, add and move gestures.
@@ -86,17 +75,15 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
   // one row open at a time: its confirmation or its new path
   const [aperta, setAperta] = useState<{ id: number; cosa: "togli" | "sposta" } | null>(null)
   return (
-    <Carta
+    <CartaImpostazioni
       formato={formato}
       colonne={8}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
       gap={0}
-      etichetta={t("settings.folders.title")}
+      etichetta={t("search.set.folders")}
     >
       <span className="al-imp__riga-9">
         <span className="al-testo al-testo--titolo al-testo--forte">
-          {t("settings.folders.title")}
+          {t("search.set.folders")}
         </span>
         <span className={tel ? "al-testo al-testo--nota al-testo--tenue" : "al-testo al-testo--piccolo al-testo--tenue"}>
           {t("unit.folders", { n: numero(elenco.length) })}
@@ -119,7 +106,7 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
       ))}
       {elenco.length === 0 && <span className="al-imp__blocco-8">{t("settings.folders.empty")}</span>}
       <Aggiungi formato={formato} cartelle={cartelle} />
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 
@@ -435,19 +422,9 @@ function esitoDellaSonda(
 /** The NAS's folders under the data root: where you are, up, the subfolders, Seleziona. */
 function Sfoglia({ radice, onScegli }: { radice: string; onScegli: (dove: string) => void }) {
   const [qui, setQui] = useState<string | undefined>(undefined)
-  const sfoglia = useQuery({
-    queryKey: ["browse", qui ?? radice],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/folders/browse", {
-        params: { query: qui === undefined ? {} : { path: qui } },
-      })
-      if (error) throw new Error(t("settings.folders.lookFailed"))
-      return data
-    },
-    retry: false,
-  })
   // where you are is what was clicked, not the answer still on its way
   const dove = qui ?? radice
+  const sfoglia = useSfoglia(qui, dove, "settings.folders.lookFailed")
   const su = sfoglia.data?.path === dove ? sfoglia.data.parent : null
   const sotto = sfoglia.data?.path === dove ? sfoglia.data.folders : []
   return (

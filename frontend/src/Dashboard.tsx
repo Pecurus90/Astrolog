@@ -224,7 +224,7 @@ function AnnoVuoto({ anno }: { anno: string }) {
     <Carta padding="s-6 s-7" gap="s-5" flex="1">
       <div className="al-comune__riga-27">
         <span className="al-testo al-testo--titolo al-testo--forte">
-          {t("dashboard.year.empty.title", { anno })}
+          {t("dashboard.year.short", { anno })}
         </span>
         <span className="al-testo al-testo--piccolo al-testo--tenue">
           {t("dashboard.year.empty.sub")}
@@ -340,13 +340,7 @@ export function Dashboard() {
 
   let corpo
   if (stanotte.isPending || (meteo.isPending && !meteo.isError)) {
-    corpo = (
-      <Scheletro
-        formato={formato}
-        carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK}
-        testo={t("state.loading")}
-      />
-    )
+    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} />
   } else if (!s) {
     corpo = (
       <NonDisponibile
@@ -369,7 +363,7 @@ export function Dashboard() {
     const passi: Passo[] = !sito
       ? [
           {
-            titolo: t("dashboard.start.site.title"),
+            titolo: t("dashboard.start.site.how"),
             testo: t("dashboard.start.site.text"),
             azione: { l: t("dashboard.start.site.how"), a: "/impostazioni/siti" },
           },
@@ -406,7 +400,7 @@ export function Dashboard() {
                 },
               },
               {
-                titolo: t("dashboard.start.project.title"),
+                titolo: t("dashboard.start.project.how"),
                 testo: t("dashboard.start.project.sofar", {
                   n: numero(archivio?.totals?.objects ?? 0),
                 }),
@@ -416,7 +410,7 @@ export function Dashboard() {
           : [
               cartella,
               {
-                titolo: t("dashboard.start.project.title"),
+                titolo: t("dashboard.start.project.how"),
                 testo: t("dashboard.start.project.text"),
               },
             ]

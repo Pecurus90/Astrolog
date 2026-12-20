@@ -26,6 +26,7 @@ import {
   FORME,
   giornoDellaNotte,
   giudizioDi,
+  type CartaDellaNotte,
   livelloDellOra,
   type Misura,
   type Notte,
@@ -249,13 +250,7 @@ export const altriFattori = (resto: number): string =>
 
 /** The card beside the night (board v139 `Come va`): the other factors, two in view, the facts.
  *  The phone keeps its v76 card (`ComeVaTelefono`) until step 48. */
-export function ComeVa(props: {
-  detto: Meteo
-  notte: Notte
-  prima: boolean
-  formato: Formato
-  sguardo: Sguardo
-}) {
+export function ComeVa(props: CartaDellaNotte) {
   const [altri, setAltri] = useState(false)
   if (props.formato === "telefono") return <ComeVaTelefono {...props} />
   const { detto, notte: n, prima, formato, sguardo: g } = props
@@ -534,7 +529,7 @@ export function LeMisure(props: {
         </div>
       </Carta>
       <Carta
-        etichetta={t("meteo.other.title")}
+        etichetta={t("measures.other")}
         colonne={12}
         ritardo={240}
         padding="s-6 s-7"
@@ -543,9 +538,7 @@ export function LeMisure(props: {
         allinea="center"
       >
         <span className="al-meteo__colonna-11">
-          <span className="al-testo al-testo--titolo al-testo--forte">
-            {t("meteo.other.title")}
-          </span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("measures.other")}</span>
         </span>
         {d.altre.map((e) => (
           <span key={e.code} className="al-meteo__colonna-12 al-interno">

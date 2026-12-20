@@ -3,7 +3,6 @@
  * \u00abscartate\u00bb e' il nome di una cartella su disco: resta cosi' anche in inglese.
  */
 export const enSelezione = {
-  "selection.title": "Frame selection",
   "selection.lead.phone":
     "Here you look at the frames and what the thresholds flag. Discarding, keeping and moving are done from the computer.",
   "selection.settings": "Open the threshold defaults in Settings",
@@ -41,12 +40,10 @@ export const enSelezione = {
   "selection.summary.perExposure": "Per filter and exposure",
   "selection.combo.exposure": "{s} s",
   "selection.combo.gain": "gain {g}",
-  "selection.combo.offset": "offset {o}",
   "selection.combo.binning": "bin {b}",
 
   // Da scartare
   "selection.discard": "To discard",
-  "selection.discard.none": "none",
   "selection.discard.byHand": "{n} by hand",
   "selection.remain": "remain for stacking",
   "selection.remain.value": "{n} frames \u00b7 {ore} of {tot}",
@@ -60,15 +57,10 @@ export const enSelezione = {
   "selection.chart.which": "Which frames",
   "selection.chart.doubtful": "To discard or marginal",
   "selection.chart.all": "All",
-  "selection.measure": "Measure",
   "selection.measure.more": "More measures",
   "selection.measure.compare": "Compare with",
-  "selection.measure.none": "none",
-  "selection.filter": "Filter",
   "selection.filter.note":
     "one filter at a time: measures from different filters cannot be compared",
-  "selection.view": "View",
-  "selection.order": "Order",
   "selection.order.time": "By time",
   "selection.order.value": "By value",
   "selection.order.to": "to the highest, by {misura}",
@@ -148,7 +140,6 @@ export const enSelezione = {
   "selection.state.trailOff": "satellite trail \u00b7 the Trails threshold is off",
   "selection.state.wouldDiscard": "the thresholds would discard it: {motivi}",
   "selection.state.measuring": "measuring: the thresholds do not touch it",
-  "selection.reason.formula": "the formula",
   "selection.verdict.in": "within",
   "selection.verdict.limit": "marginal",
   "selection.verdict.out": "outside",
@@ -163,7 +154,6 @@ export const enSelezione = {
   "selection.rules": "The thresholds",
   "selection.rules.title": "Discard frames with\u2026",
   "selection.rules.total": "{filtro} \u00b7 {n} to discard by the applied thresholds",
-  "selection.rules.setup": "Setup",
   "selection.rules.apply.one": "Apply \u00b7 {n} threshold changed",
   "selection.rules.apply.many": "Apply \u00b7 {n} thresholds changed",
   "selection.rules.switchOn": "Turn on {misura}",
@@ -173,13 +163,11 @@ export const enSelezione = {
   "selection.rules.cmp.under": "less than",
   "selection.rules.cmp.upTo": "up to",
   "selection.rules.changed": "changed for this group",
-  "selection.rules.restore": "Restore",
   "selection.rules.restore.aria": "Restore {misura} as in Settings",
   "selection.rules.notNumber": "A number is needed, for example 2 or 1.5.",
   "selection.rules.belowFloor": "below the setup limit ({f}): it would discard everything",
   "selection.rules.silent.few": "silent: {n} frames in the group, 10 are needed",
   "selection.rules.silent.equal": "silent: the frames in the group all have the same value",
-  "selection.rules.count.off": "off",
   "selection.rules.count.silent": "silent",
   "selection.rules.count": "discards {n}",
   "selection.rules.group":

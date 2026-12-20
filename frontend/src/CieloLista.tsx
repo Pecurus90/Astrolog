@@ -143,7 +143,7 @@ export function CieloLista({
   const totale = pronta?.total ?? 0
   const unita =
     quale === "best"
-      ? t(totale === 1 ? "planner.list.unit.best.one" : "planner.list.unit.best")
+      ? t(totale === 1 ? "ui.filters.object" : "planner.list.unit.best")
       : t(quale === "projects" ? "planner.list.unit.projects" : "planner.list.unit.shots")
   return (
     <div className="al-colonna al-spazio-4 al-riducibile">

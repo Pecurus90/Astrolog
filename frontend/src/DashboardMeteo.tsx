@@ -191,14 +191,30 @@ function giudizioDi(
   return { esito: g.esito, giudizio: g.esito === "mancante" ? t("state.unavailable") : g.parola }
 }
 
+// What both forms of the weather card read: the missing forecast and its notice, tonight, names.
+export function useMeteoDellaNotte(meteo: Meteo) {
+  const riprova = useAggiorna()
+  const manca = mancanzaDelMeteo(meteo)
+  return {
+    manca,
+    avviso: manca && {
+      segno: manca.segno,
+      titolo: manca.titolo,
+      testo: manca.testo,
+      ...(manca.riprova
+        ? { azione: t("dashboard.weather.down.how"), onAzione: () => riprova.mutate() }
+        : {}),
+    },
+    notte: manca ? undefined : meteo.nights[0],
+    titolo: t("dashboard.weather.title"),
+    nome: (c: Codice) => t(`weather.measure.${c}` as Chiave),
+  }
+}
+
 // Tonight's weather card of the Dashboard (board v139, 76-83): the six measure cards, or why the
 // forecast is missing with the six names waiting.
 export function MeteoDellaNotte({ meteo }: { meteo: Meteo }) {
-  const riprova = useAggiorna()
-  const manca = mancanzaDelMeteo(meteo)
-  const notte = manca ? undefined : meteo.nights[0]
-  const titolo = t("dashboard.weather.title")
-  const nome = (c: Codice) => t(`weather.measure.${c}` as Chiave)
+  const { manca, avviso, notte, titolo, nome } = useMeteoDellaNotte(meteo)
   return (
     <Carta colonne={12} ritardo={120} padding="s-6 s-7 s-7" etichetta={titolo}>
       <div className="al-pannello__testa">
@@ -241,17 +257,7 @@ export function MeteoDellaNotte({ meteo }: { meteo: Meteo }) {
         </div>
       ) : (
         <>
-          {manca && (
-            <Avviso
-              tipo="blocco"
-              segno={manca.segno}
-              titolo={manca.titolo}
-              testo={manca.testo}
-              {...(manca.riprova
-                ? { azione: t("dashboard.weather.down.how"), onAzione: () => riprova.mutate() }
-                : {})}
-            />
-          )}
+          {avviso && <Avviso tipo="blocco" {...avviso} />}
           <div className="al-dash__griglia-6">
             {SEI.map((c) => (
               <CardMeteo key={c} stato="mancante" nome={nome(c)} />

@@ -21,6 +21,30 @@ import { numero, t } from "./i18n"
 export const ALTRA = "__altra__"
 const RIELABORA = "↻" // glifo-ok: board glyph
 
+/** What the page gives the form of one of its rows (an instrument, a filter). */
+export interface DaPagina {
+  pagina: Pagina
+  formato: Formato
+  scansione: boolean
+  onChiudi: () => void
+}
+
+/** "Unisci a" of a row's form: choosing or dropping the merge starts the draft over, since an edit
+ *  hidden by the merge would be saved unseen. */
+export function useUnione<B, U>(prima: B, setB: (b: B) => void, unibili: U[]) {
+  const [unione, setUnione] = useState("")
+  const campi = {
+    unibili,
+    etichettaUnione: t("gear.write.sameAs"),
+    unione,
+    onUnione: (v: string) => {
+      setUnione(v)
+      setB(prima)
+    },
+  }
+  return { unione, campi }
+}
+
 /** A block's count, "{n} di {m} scritti". */
 export interface Conto {
   scritti: number
@@ -156,7 +180,7 @@ export function ModuloDellaRiga({
     >
       {!verso && (
         <BloccoDelModulo titolo={t("gear.form.who")} {...blocco("chi", chi)}>
-          <CampoDelModulo id={`${base}-name`} etichetta={t("gear.write.name")} largo>
+          <CampoDelModulo id={`${base}-name`} etichetta={t("sites.new.name")} largo>
             <TestoDelModulo id={`${base}-name`} valore={nome} onValore={onNome} />
           </CampoDelModulo>
           <CampoDelModulo id={`${base}-brand`} etichetta={t("gear.f.brand")} origine={origineMarca}>

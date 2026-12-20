@@ -9,7 +9,14 @@ import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { PlaceOut as Posto } from "./api/tipi"
 import { type Chiave, coordinate, t } from "./i18n"
-import { CLASSI, type ClasseDiCielo, casaDi, useCampiDelSito, useCercaPosto } from "./sito"
+import {
+  CLASSI,
+  type ClasseDiCielo,
+  CercaRotta,
+  casaDi,
+  useCampiDelSito,
+  useCercaPosto,
+} from "./sito"
 
 /** Two places are the same place by name and point: by name alone "Verona" would light both. */
 const chiave = (p: Posto) => `${p.name}-${p.latitude}-${p.longitude}`
@@ -113,7 +120,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
           onScrivi={setQ}
           dopo={
             <Comando
-              testo={t("site.search")}
+              testo={t("search.open")}
               verso="tenue"
               spento={!q.trim()}
               occupato={stato === "cerco" ? t("state.searching") : undefined}
@@ -172,14 +179,12 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
         />
       )}
       {stato === "rotto" && (
-        <Avviso
-          tipo="riga"
+        <CercaRotta
           formato={formato}
-          segno="!"
-          titolo={t("state.searchFailed")}
-          testo={t("site.searchFailed")}
-          azione={t("site.writeByHand")}
-          onAzione={() => document.getElementById("pa-lat")?.focus()}
+          azione={{
+            testo: t("site.writeByHand"),
+            fai: () => document.getElementById("pa-lat")?.focus(),
+          }}
         />
       )}
     </Gruppo>

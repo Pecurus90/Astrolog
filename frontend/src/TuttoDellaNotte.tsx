@@ -261,7 +261,7 @@ function Oggetti({
                       className="al-bottone al-bottone--tenue al-bottone--icona"
                       to={`/progetti?p=${f.project_id}`}
                       aria-label={t("window.objects.project", { nome: o.name ?? o.key })}
-                      title={t("window.objects.project.title")}
+                      title={t("nav.projects")}
                     >
                       {"↗" /* glifo-ok: freccia della tavola */}
                     </Link>

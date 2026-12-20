@@ -33,23 +33,28 @@ const RIFIUTI: Record<string, Chiave> = {
 /** Manda la scrittura, rilegge la pagina e chiude. La pagina si rilegge **dall'API**: cio' che si
  *  vede dopo e' cio' che il backend ha scritto davvero, non cio' che abbiamo mandato. */
 export function useScrittura(manda: () => Promise<Scritto | undefined>, onFatto: () => void) {
-  const coda = useQueryClient()
+  const rileggi = useRiletturaDellAttrezzatura()
   const rielabora = useContext(Rielaborati)
   return useMutation({
     mutationFn: manda,
     onSuccess: async (scritto) => {
       // frames whose sky changed: the page says how many (board v82 `rielab`)
       if (scritto?.requeued) rielabora(scritto.requeued)
-      // Anche `review`: una camera scritta senza pixel **alza** il conto delle domande aperte, e
-      // quel numero sta nella barra di sinistra. Senza questa riga resterebbe fermo finche' non
-      // si cambia pagina.
-      await Promise.all([
-        coda.invalidateQueries({ queryKey: ["gear"] }),
-        coda.invalidateQueries({ queryKey: ["review"] }),
-      ])
+      await rileggi()
       onFatto()
     },
   })
+}
+
+/** Rilegge l'Attrezzatura dopo un gesto. Anche `review`: una camera scritta senza pixel **alza** il
+ *  conto delle domande aperte, che sta nella barra di sinistra e resterebbe fermo. */
+export function useRiletturaDellAttrezzatura() {
+  const coda = useQueryClient()
+  return () =>
+    Promise.all([
+      coda.invalidateQueries({ queryKey: ["gear"] }),
+      coda.invalidateQueries({ queryKey: ["review"] }),
+    ])
 }
 
 /** The refusal in words, for the delivery's Modulo; null without one. */

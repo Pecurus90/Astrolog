@@ -189,7 +189,7 @@ export function CartaDeiMesi({
             .map((m, i) =>
               t("planner.season.aria.month", {
                 mese: brevi[i] ?? "",
-                ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("planner.season.aria.nothing"),
+                ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("sites.nights.none"),
               }),
             )
             .join(", "),

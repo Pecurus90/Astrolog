@@ -162,7 +162,7 @@ export function DashboardNotteTelefono({
   return (
     <Carta
       formato="telefono"
-      etichetta={t("dashboard.tonight.label")}
+      etichetta={t("frame.tonight")}
       tono="protagonista"
       ritardo={0}
       padding="20px 16px"

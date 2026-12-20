@@ -7,7 +7,6 @@
 export const itAttrezzatura = {
   "gear.failed": "Attrezzatura non disponibile",
   // Il guscio della tavola v82: indice a carte, poi il dettaglio di cio' che scegli.
-  "gear.title": "Attrezzatura",
   "gear.index": "Indice dell'attrezzatura",
   "gear.components": "Strumenti",
   "gear.slotsMissing": "{n} da indicare",
@@ -30,11 +29,7 @@ export const itAttrezzatura = {
   // Dove le ore non esistono. Non e' uno zero: e' un legame che i file non portano, e finche'
   // non sei tu a dirlo l'app non lo sa.
   "gear.noHours": "non indicato nei file",
-  "gear.noHours.mount": "non associata a un setup",
-  "gear.noHours.reducer": "non associato a un setup",
-  "gear.noHours.guide_scope": "non associata a un setup",
   "gear.noHours.oag": "non associata a un setup",
-  "gear.noHours.spacer": "non associato a un setup",
   "gear.counting": "conteggio in corso",
   // Il setup: com'e' fatto e quanto cielo inquadra davvero.
   "gear.rig.noOptics": "ottica non disponibile",
@@ -48,7 +43,6 @@ export const itAttrezzatura = {
   "gear.pixel": "pixel {um} \u00b5m",
   "gear.pixelFromSky": "pixel {um} \u00b5m (calcolato)",
   "gear.camera.mono": "monocromatica",
-  "gear.camera.color": "a colori",
   "gear.payload": "carico {kg} kg",
   "gear.weight": "peso {kg} kg",
   "gear.slots": "{n} posizioni",
@@ -65,14 +59,10 @@ export const itAttrezzatura = {
   "gear.write.add": "Aggiungi strumento",
   "gear.write.add.title": "Nuovo strumento",
   "gear.write.edit.title": "{nome}",
-  "gear.write.kind": "Tipo",
-  "gear.write.kind.filter": "Filtro",
-  "gear.write.kind.rig": "Setup",
   "gear.write.optics": "Ottica",
   "gear.write.camera": "Camera",
   // la focale che dicono i file: col riduttore e' quella col riduttore
   "gear.write.focal": "Focale effettiva (mm)",
-  "gear.write.name": "Nome",
   "gear.write.sameAs": "Unisci a",
   "gear.write.rig.title": "Nome di {nome}",
   "gear.write.rigExists": "Setup gi\u00e0 presente (stessa ottica, stessa camera, focale entro il 5%).",

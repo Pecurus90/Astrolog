@@ -125,7 +125,7 @@ function Testa({ tel }: { tel: boolean }) {
   return (
     <div className="al-sel__riga-1">
       <div className="al-colonna al-spazio-2 al-riducibile">
-        <h1 className="al-titolo-pagina">{t("selection.title")}</h1>
+        <h1 className="al-titolo-pagina">{t("nav.selection")}</h1>
       </div>
       <Link
         to="/impostazioni/selezione"
@@ -179,7 +179,6 @@ export function Selezione() {
       <Scheletro
         formato={formato}
         carte={[{ h: "420px" }, { h: "96px" }, { h: "520px" }]}
-        testo={t("state.loading")}
         griglia="repeat(1,minmax(0,1fr))"
       />
     )
@@ -487,7 +486,7 @@ function Piena({
               forma="segmentato"
               ruolo="radio"
               misura="piccola"
-              etichetta={t("selection.measure")}
+              etichetta={t("compare.measure")}
               formato={formato}
               opzioni={MISURE.map((m) => ({
                 l: t(m.nome),
@@ -517,7 +516,7 @@ function Piena({
                 value={misuraB ?? ""}
                 onChange={(e) => setMisuraB(e.target.value || null)}
               >
-                <option value="">{t("selection.measure.none")}</option>
+                <option value="">{t("sites.nights.none")}</option>
                 {[...MISURE, ...ALTRE_MISURE]
                   .filter((m) => m.k !== misura)
                   .map((m) => (
@@ -530,13 +529,11 @@ function Piena({
           </div>
         )}
         <div className="al-sel__riga-11">
-          <span className="al-testo al-testo--piccolo al-testo--tenue">
-            {t("selection.filter")}
-          </span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("measures.filter")}</span>
           <PillolaScelta
             ruolo="radio"
             classe="al-sel__filtri al-scelta--sottili"
-            etichetta={t("selection.filter")}
+            etichetta={t("measures.filter")}
             formato={formato}
             opzioni={vista.tabs.map((x) => ({
               l: nomeLinguetta(x),
@@ -558,7 +555,7 @@ function Piena({
           {!tel && (
             <div className="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
               <SceltaIcone
-                etichetta={t("selection.view")}
+                etichetta={t("chart.view")}
                 voci={[
                   {
                     l: t("chart.view.barre"),
@@ -577,7 +574,7 @@ function Piena({
               <select
                 value={perValore ? "val" : "ora"}
                 onChange={(e) => setPerValore(e.target.value === "val")}
-                aria-label={t("selection.order")}
+                aria-label={t("chart.order")}
                 className="al-tendina al-tendina--tondo al-sel__tendina"
               >
                 <option value="ora">{t("selection.order.time")}</option>

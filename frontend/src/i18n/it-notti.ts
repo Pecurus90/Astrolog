@@ -79,7 +79,6 @@ export const itNotti = {
   "nights.day.nights": "{n} notti",
   "nights.day.nights.one": "una notte",
   // I criteri.
-  "nights.criteria": "Criteri",
   "nights.criteria.label": "Criteri delle notti",
   "nights.criteria.none": "nessuno attivo",
   "nights.criteria.on": "{n} attivi",
@@ -102,9 +101,6 @@ export const itNotti = {
   "nights.list.day": "giorno",
   "nights.list.where": "sito e oggetti",
   "nights.list.time": "integrazione",
-  "nights.list.filters": "filtri",
-  "nights.list.sky": "cielo",
-  "nights.list.moon": "Luna",
   "nights.list.empty": "Nessuna notte con questi criteri",
   "nights.list.empty.phone": "Togline uno, o tutti.",
   "nights.list.recent": "dalla pi\u00F9 recente",
@@ -115,9 +111,7 @@ export const itNotti = {
   // Tutto l'archivio, in fondo.
   "nights.archive": "Tutto l\u2019archivio",
   "nights.archive.small": "tutto l\u2019archivio",
-  "nights.archive.nights": "notti",
   "nights.out": "fuori da ogni notte",
-  "nights.out.review": "da confermare",
   "nights.out.review.why": "aspettano una risposta",
   "nights.out.site": "senza sito",
   "nights.out.site.why": "seleziona il sito: entrano nelle notti",

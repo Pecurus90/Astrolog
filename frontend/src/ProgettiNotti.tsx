@@ -26,10 +26,10 @@ export function ProgettiNotti({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean 
       ritardo={120}
       padding="var(--s-6) var(--s-7)"
       gap="0"
-      etichetta={t("projects.nights")}
+      etichetta={t("nights.strip")}
     >
       <span className="al-prog__testo-29 al-testo al-testo--grande al-testo--forte">
-        {t("projects.nights")}
+        {t("nights.strip")}
       </span>
       {vociDelleNotti(s, c.meseBuono, senzaCasa).map((r) => (
         <div key={r.l} className="al-prog__colonna-17 al-separato al-separato--riga">

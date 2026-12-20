@@ -20,11 +20,11 @@ import { type Chiave, alPiu, numero, oreEMinuti, t } from "./i18n"
 
 /** "Nessun setup lo porta", per genere: l'aggettivo segue lo strumento. */
 const SENZA_SETUP: Partial<Record<Pezzo["kind"], Chiave>> = {
-  mount: "gear.noHours.mount",
-  reducer: "gear.noHours.reducer",
-  guide_scope: "gear.noHours.guide_scope",
+  mount: "gear.noHours.oag",
+  reducer: "search.noRig",
+  guide_scope: "gear.noHours.oag",
   oag: "gear.noHours.oag",
-  spacer: "gear.noHours.spacer",
+  spacer: "search.noRig",
 }
 
 // only a real band is shown as one: UNKNOWN, OSC, DUO_HAOIII are codes, not words
@@ -242,6 +242,7 @@ export function GruppoDellAttrezzatura({
   const chiudi = () => onApri(null)
   const apri = (k: string) => () => onApri(aperto === k ? null : k)
   const comune = (k: string) => ({ chiave: k, aperto: aperto === k, cercato, onApri: apri(k) })
+  const delModulo = { pagina, formato, scansione, onChiudi: chiudi }
   const righe =
     gruppo === "filter"
       ? pagina.filters.map((f) => {
@@ -264,17 +265,7 @@ export function GruppoDellAttrezzatura({
               }
               voci={vociDelFiltro(f)}
               uso={<Uso cosa={f} />}
-              modulo={
-                aperto === k && (
-                  <ModuloDelFiltro
-                    filtro={f}
-                    pagina={pagina}
-                    formato={formato}
-                    scansione={scansione}
-                    onChiudi={chiudi}
-                  />
-                )
-              }
+              modulo={aperto === k && <ModuloDelFiltro filtro={f} {...delModulo} />}
             />
           )
         })
@@ -302,17 +293,7 @@ export function GruppoDellAttrezzatura({
                     {...(setup !== null ? { onMontatura: () => onMontatura(setup, p.id) } : {})}
                   />
                 }
-                modulo={
-                  aperto === k && (
-                    <ModuloDelPezzo
-                      pezzo={p}
-                      pagina={pagina}
-                      formato={formato}
-                      scansione={scansione}
-                      onChiudi={chiudi}
-                    />
-                  )
-                }
+                modulo={aperto === k && <ModuloDelPezzo pezzo={p} {...delModulo} />}
               />
             )
           })

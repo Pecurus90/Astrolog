@@ -44,7 +44,7 @@ export function stanotteDi(p: Riga): {
   const luna = s.moon_deg === null ? nulla : gradi(s.moon_deg)
   if (s.exposure_s === null)
     return {
-      posa: t("dashboard.projects.exposure.unknown"),
+      posa: t("dashboard.projects.none"),
       sotto: t("dashboard.legend.needsForecast"),
       transito,
       luna,
@@ -126,7 +126,7 @@ export function useOrdineDeiProgetti(righe: Riga[], formato: Formato) {
  */
 export function DashboardProgetti({ righe }: { righe: Riga[] }) {
   const { scelta, ordinate } = useOrdineDeiProgetti(righe, "desktop")
-  const titolo = t("dashboard.projects.title")
+  const titolo = t("planner.list.projects")
   return (
     <Carta colonne={8} ritardo={180} padding="s-6 s-7" gap="0" etichetta={titolo}>
       <div className="al-dash__riga-18">

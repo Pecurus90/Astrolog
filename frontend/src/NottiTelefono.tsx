@@ -10,22 +10,21 @@ import { Carta } from "./componenti/Carta"
 import { TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { Luna } from "./componenti/Luna"
-import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
 import { maiuscola, meseEAnno, numero, oreOSenzaDurata, t } from "./i18n"
-import { FUORI, partiDellArchivio, voceDetta, type VoceFuori } from "./NottiCarte"
 import {
-  type Elenco,
+  type ArchivioDelleNotti,
+  FUORI,
+  PillolaDelCielo,
+  partiDellArchivio,
+  voceDetta,
+} from "./NottiCarte"
+import {
   type Notte,
-  cielo,
   filtri,
   fonteDelSito,
   giornoBreve,
-  luna,
-  numeri,
-  oggetti,
-  ripresa,
-  segnoDi,
+  letturaDellaNotte,
   titoloDi,
 } from "./NottiDati"
 
@@ -91,11 +90,7 @@ export function ProtagonistaTelefono({
   onDopo?: (() => void) | undefined
   onApri: () => void
 }) {
-  const c = cielo(notte)
-  const r = ripresa(notte)
-  const l = luna(notte)
-  const o = oggetti(notte)
-  const num = numeri(notte)
+  const { c, r, l, o, num } = letturaDellaNotte(notte)
   const freccia = (
     f: (() => void) | undefined,
     chiave: "nights.prev" | "nights.next",
@@ -155,13 +150,7 @@ export function ProtagonistaTelefono({
       <div className="al-notti__colonna-16">
         <span className="al-notti__riga-30">
           <span className="al-notti__testo-11">{t("nights.sky")}</span>
-          <Pillola
-            esito={c.esito === -1 ? "mancante" : c.esito}
-            testo={c.pillola}
-            segno={segnoDi(c.esito)}
-            fondo="carta"
-            dimensione="piccola"
-          />
+          <PillolaDelCielo c={c} fondo="carta" dimensione="piccola" />
         </span>
         <b className="al-notti__testo-23">{c.titolo}</b>
         <span className="al-notti__testo-27">{c.sotto}</span>
@@ -212,20 +201,14 @@ export function ProtagonistaTelefono({
 }
 
 /** *Tutto l'archivio* sul telefono: i totali e le voci fuori da ogni notte. */
-export function TuttoLArchivioTelefono({
-  tot,
-  fuori,
-}: {
-  tot: NonNullable<Elenco["totals"]>
-  fuori: VoceFuori[]
-}) {
+export function TuttoLArchivioTelefono({ tot, fuori }: ArchivioDelleNotti) {
   const parti = partiDellArchivio(tot)
   return (
     <Carta formato="telefono" etichetta={t("nights.archive")} ritardo={180} padding="20px" gap={10}>
       <span className="al-notti__testo-11">{t("nights.archive.small")}</span>
       <span className="al-notti__riga-33">
         <span className="al-notti__testo-30">{numero(tot.nights)}</span>
-        <span className="al-notti__testo-26">{t("nights.archive.nights")}</span>
+        <span className="al-notti__testo-26">{t("search.group.nights")}</span>
       </span>
       <span className="al-notti__testo-18">{parti}</span>
       {fuori.length > 0 && (

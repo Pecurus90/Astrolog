@@ -7,11 +7,9 @@ export const enMisure = {
   "window.summary": "Summary",
   "window.above": "the night",
   "window.span.untimed": "the files have no time",
-  "window.integration": "Integration",
   "window.fwhm": "Median FWHM",
   "window.snr": "Median SNR",
   "window.sky": "night sky",
-  "window.sky.phone": "sky",
   "window.failed.text": "No data has changed.",
   "window.gone": "Night not found",
   "window.gone.text":
@@ -28,10 +26,8 @@ export const enMisure = {
   "window.rigs.nine": "Nine rigs",
   "window.rigs": "{n} rigs",
   "window.rig.gear": "Open in Equipment",
-  "window.rig.gear.title": "Equipment",
   "window.rig.all": "All instruments",
   "window.rig.fewer": "Fewer instruments",
-  "window.rig.field": "field",
   "window.rig.field.value": "{w}\u00B0 \u00D7 {h}\u00B0 \u00B7 {s}\u2033/px",
   "window.rig.optics.focal": "{ottica}, {mm} mm",
 
@@ -39,7 +35,6 @@ export const enMisure = {
   "window.objects.sub": "from the catalog",
   "window.objects.outside": "not in the catalog",
   "window.objects.project": "Open {nome} in Projects",
-  "window.objects.project.title": "Projects",
   "window.fact.type": "type",
   "window.fact.constellation": "constellation",
   "window.fact.distance": "distance",
@@ -171,7 +166,6 @@ export const enMisure = {
   "compare.scale": "same scale for all rows",
   "perfilter.title": "Per filter",
   "perfilter.table": "Medians per filter",
-  "perfilter.head.filter": "Filter",
   "perfilter.frames": "{m} of {n} frames",
   "perfilter.noise": "\u00B1 {n}",
 }

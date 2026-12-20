@@ -10,7 +10,7 @@ import type { Notte } from "./MeteoDati"
 import {
   contoDelleAccese,
   legendaDi,
-  type Obiettivo,
+  type NotteDaDire,
   obiettiviDi,
   opzioniDellaScala,
   spenta,
@@ -49,16 +49,7 @@ export function LaNotteTelefono({
   obiettivo,
   scegliObiettivo,
   intera,
-}: {
-  detto: Meteo
-  notte: Notte
-  prima: boolean
-  formato: Formato
-  sguardo: Sguardo
-  obiettivo: Obiettivo
-  scegliObiettivo: (o: Obiettivo) => void
-  intera: boolean
-}) {
+}: NotteDaDire) {
   const sole = obiettivo === "sole"
   const p = testaDellaNotte(n, prima, obiettivo)
   const interattivo = !n.trend && !sole && p.grafico
@@ -66,7 +57,7 @@ export function LaNotteTelefono({
   return (
     <Carta
       formato={formato}
-      etichetta={t("meteo.night.card")}
+      etichetta={t("nights.night")}
       tono="protagonista"
       ritardo={60}
       padding="20px 16px"

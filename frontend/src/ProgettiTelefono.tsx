@@ -1,14 +1,12 @@
 import { type ReactNode, useState } from "react"
-import { useNavigate } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { Pagina as Cornice } from "./componenti/Pagina"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { usePaginaDeiProgetti } from "./ProgettiAzioni"
-import { ApriIlPlanner, ErroreDeiProgetti } from "./ProgettiPezzi"
+import { ApriIlPlanner, ErroreDeiProgetti, ProgettiSenzaSito } from "./ProgettiPezzi"
 import { ProgettiSchedaTelefono } from "./ProgettiSchedaTelefono"
 import {
   GRUPPI,
@@ -50,7 +48,6 @@ const SCHELETRO: CartaScheletro[] = [
  * the chosen one in its place with the arrow back.
  */
 export function ProgettiTelefono() {
-  const vai = useNavigate()
   const pg = usePaginaDeiProgetti(true)
   const { elenco, progetti, scelto } = pg
   const [linguetta, setLinguetta] = useState<Gruppo | null>(null)
@@ -61,15 +58,7 @@ export function ProgettiTelefono() {
 
   let corpo: ReactNode = null
   if (elenco.isPending) {
-    corpo = (
-      <Scheletro
-        formato="telefono"
-        carte={SCHELETRO}
-        testo={t("state.loading")}
-        griglia="minmax(0,1fr)"
-        gap={GAP}
-      />
-    )
+    corpo = <Scheletro formato="telefono" carte={SCHELETRO} griglia="minmax(0,1fr)" gap={GAP} />
   } else if (!elenco.data) {
     corpo = <ErroreDeiProgetti formato="telefono" onRiprova={() => void elenco.refetch()} />
   } else if (progetti.length === 0) {
@@ -131,17 +120,7 @@ export function ProgettiTelefono() {
         </div>
       </div>
       {domanda}
-      {pg.senzaCasa && (
-        <Avviso
-          tipo="riga"
-          formato="telefono"
-          segno="!"
-          titolo={t("state.noSite")}
-          testo={t("projects.noSite.why")}
-          azione={t("action.addSite")}
-          onAzione={() => void vai("/impostazioni/siti")}
-        />
-      )}
+      {pg.senzaCasa && <ProgettiSenzaSito formato="telefono" />}
       {pg.nessuno && (
         <span className="al-prog__blocco-5">{t("search.nothing", { q: pg.cerca.trim() })}</span>
       )}

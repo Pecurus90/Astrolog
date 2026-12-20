@@ -4,7 +4,6 @@
  */
 export const itOggetto = {
   "object.window": "Riepilogo: {nome}",
-  "object.above": "oggetto",
   "object.outside": "fuori catalogo",
   "object.prev": "L\u2019oggetto prima",
   "object.next": "L\u2019oggetto dopo",
@@ -31,7 +30,6 @@ export const itOggetto = {
   "object.moon.like": "come la Luna piena",
   "object.moon.less": "meno della Luna piena",
   "object.type.none.sub": "fuori catalogo: per esempio una cometa",
-  "object.nights": "Le notti",
   "object.nights.sub": "le notti con {nome}",
   "object.night.open": "Apri la notte di {data}",
   "object.project.finished": "Progetto finito il {data}",

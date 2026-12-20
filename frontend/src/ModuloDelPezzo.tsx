@@ -9,10 +9,10 @@ import {
 } from "./componenti/Modulo"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { ALTRA, ModuloDellaRiga } from "./ModuloDellaRiga"
+import { ALTRA, type DaPagina, ModuloDellaRiga, useUnione } from "./ModuloDellaRiga"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import type { CampoScheda } from "./SchedaDelPezzo"
-import { api } from "./api/client"
+import { api, datiOppureRifiuto } from "./api/client"
 import type { components } from "./api/schema"
 import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
 import { type Chiave, alPiu, numero, numeroNelCampo, t } from "./i18n"
@@ -147,6 +147,21 @@ function scritta(campi: CampoScheda[], prima: Bozza, b: Bozza): Scritta {
   return out as Scritta
 }
 
+// an instrument's who-fields: name, maker (or a new one) with where it comes from, and the count
+function chiDelPezzo(b: Bozza, metti: (c: string, v: string) => void, origineMarca?: string) {
+  const marca = b.brand === ALTRA ? b.newBrand : b.brand
+  return {
+    nome: b.name ?? "",
+    onNome: (v: string) => metti("name", v),
+    marca: b.brand ?? "",
+    nuovaMarca: b.newBrand ?? "",
+    origineMarca,
+    onMarca: (v: string) => metti("brand", v),
+    onNuovaMarca: (v: string) => metti("newBrand", v),
+    chi: { scritti: [b.name, marca, b.model, b.notes].filter((x) => x?.trim()).length, di: 4 },
+  }
+}
+
 /**
  * Il **modulo di uno strumento** (tavola v82 `modulo`, k `mod`): nome e modello, dati tecnici coi campi
  * che l'API chiede per il suo tipo, "dai file" o "inserito" accanto, i valori calcolati dal backend
@@ -158,20 +173,14 @@ export function ModuloDelPezzo({
   formato,
   scansione,
   onChiudi,
-}: {
-  pezzo: Pezzo
-  pagina: Pagina
-  formato: Formato
-  scansione: boolean
-  onChiudi: () => void
-}) {
+}: { pezzo: Pezzo } & DaPagina) {
   const [prima] = useState(() => iniziale(p))
   const [b, setB] = useState<Bozza>(prima)
-  const [unione, setUnione] = useState("")
   const metti = (c: string, v: string) => setB((x) => ({ ...x, [c]: v }))
   const campi = (pagina.cards[p.kind] ?? []) as CampoScheda[]
   const tecnici = tecniciDi(campi, b)
   const unibili = pagina.instruments.filter((o) => p.mergeable_into.includes(o.id))
+  const { unione, campi: unisci } = useUnione(prima, setB, unibili)
   const base = `pezzo-${p.id}`
   const scrivi = useScrittura(async () => {
     if (unione) {
@@ -281,7 +290,6 @@ export function ModuloDelPezzo({
     return []
   }
 
-  const marca = b.brand === ALTRA ? b.newBrand : b.brand
   const bias = p.biases.map((x) => `bias:${x.offset}`)
   return (
     <ModuloDellaRiga
@@ -290,27 +298,13 @@ export function ModuloDelPezzo({
       formato={formato}
       pagina={pagina}
       scansione={scansione}
-      nome={b.name ?? ""}
-      onNome={(v) => metti("name", v)}
-      marca={b.brand ?? ""}
-      nuovaMarca={b.newBrand ?? ""}
-      origineMarca={origine("brand")}
-      onMarca={(v) => metti("brand", v)}
-      onNuovaMarca={(v) => metti("newBrand", v)}
-      chi={{ scritti: [b.name, marca, b.model, b.notes].filter((x) => x?.trim()).length, di: 4 }}
+      {...chiDelPezzo(b, metti, origine("brand"))}
       tecnici={{
         scritti: [...tecnici, ...bias].filter((c) => b[c]?.trim()).length,
         di: tecnici.length + bias.length,
       }}
       manca=""
-      unibili={unibili}
-      etichettaUnione={t("gear.write.sameAs")}
-      unione={unione}
-      onUnione={(v) => {
-        // choosing or dropping the merge starts over: a hidden edit would leave unseen
-        setUnione(v)
-        setB(prima)
-      }}
+      {...unisci}
       frame={p.frames}
       scrittura={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending }}
       rifiuto={rifiutoDetto(scrivi.error)}
@@ -373,16 +367,21 @@ export function NuovoPezzo({
   const campi = (pagina.cards[kind] ?? []) as CampoScheda[]
   const tecnici = tecniciDi(campi, b)
   const base = "aggiungi"
-  const scrivi = useScrittura(async () => {
-    const { data, error } = await api.POST("/api/v1/gear/instruments", {
-      // only the fields on screen: one the form hid since (cooling, cooled "no") stays home
-      body: { ...scritta([...CHI, ...tecnici], { name: "" }, b), kind, name: b.name?.trim() ?? "" },
-    })
-    if (error) throw error
-    return data
-  }, onChiudi)
+  const scrivi = useScrittura(
+    () =>
+      datiOppureRifiuto(
+        api.POST("/api/v1/gear/instruments", {
+          // only the fields on screen: one the form hid since (cooling, cooled "no") stays home
+          body: {
+            ...scritta([...CHI, ...tecnici], { name: "" }, b),
+            kind,
+            name: b.name?.trim() ?? "",
+          },
+        }),
+      ),
+    onChiudi,
+  )
   const inserito = (c: string) => (b[c] ? t("gear.form.declared") : undefined)
-  const marca = b.brand === ALTRA ? b.newBrand : b.brand
   return (
     <ModuloDellaRiga
       base={base}
@@ -391,14 +390,7 @@ export function NuovoPezzo({
       pagina={pagina}
       scansione={scansione}
       tipo={tipo}
-      nome={b.name ?? ""}
-      onNome={(v) => metti("name", v)}
-      marca={b.brand ?? ""}
-      nuovaMarca={b.newBrand ?? ""}
-      origineMarca={inserito("brand")}
-      onMarca={(v) => metti("brand", v)}
-      onNuovaMarca={(v) => metti("newBrand", v)}
-      chi={{ scritti: [b.name, marca, b.model, b.notes].filter((x) => x?.trim()).length, di: 4 }}
+      {...chiDelPezzo(b, metti, inserito("brand"))}
       tecnici={{ scritti: tecnici.filter((c) => b[c]?.trim()).length, di: tecnici.length }}
       manca=""
       scrittura={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending }}

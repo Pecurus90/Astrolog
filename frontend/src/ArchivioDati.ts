@@ -42,7 +42,7 @@ export type Ordine = (typeof ORDINI)[number]
 
 // Text key of each archive sort order's name.
 const ORDINE: Record<Ordine, Chiave> = {
-  name: "archive.sort.name",
+  name: "sites.new.byName",
   hours: "archive.sort.hours",
   recent: "archive.sort.recent",
 }
@@ -88,7 +88,7 @@ export function testa(i: Intero): { n: string; parola: string; sotto: string } {
   ]
   return {
     n: numero(i.rows),
-    parola: t(i.rows === 1 ? "archive.head.object" : "archive.head.objects") + mosaici,
+    parola: t(i.rows === 1 ? "ui.filters.object" : "nights.objects") + mosaici,
     sotto: parti.filter(Boolean).join(PUNTO),
   }
 }

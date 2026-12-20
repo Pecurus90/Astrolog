@@ -20,7 +20,7 @@ type Cartella = components["schemas"]["ScanTallyOut"]
 
 // [T] Menu.dc.html `tot`: the receipt's rows in order; the strong ones are the board's
 const TOTALI: readonly [Chiave, keyof Ultima, boolean][] = [
-  ["frame.scan.receipt.found", "found", false],
+  ["settings.folders.foundTitle", "found", false],
   ["frame.scan.receipt.new", "new", true],
   ["frame.scan.receipt.unchanged", "unchanged", false],
   ["frame.scan.receipt.duplicates", "duplicates", false],

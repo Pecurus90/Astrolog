@@ -2,9 +2,8 @@ import type { CSSProperties } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { Pillola } from "./componenti/Pillola"
-import { useModificaDelProgetto } from "./ProgettiAzioni"
+import { type DaModificare, useModificaDelProgetto } from "./ProgettiAzioni"
 import { BottoniSiNo } from "./ProgettiPezzi"
-import type { Riga, Scheda } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { oreEMinuti, t } from "./i18n"
 
@@ -12,18 +11,9 @@ import { oreEMinuti, t } from "./i18n"
  * Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks
  * first with the hours the backend counted; one project per object and rig.
  */
-export function ProgettiModifica({
-  riga,
-  scheda,
-  tutti,
-  onChiudi,
-}: {
-  riga: Riga
-  scheda: Scheda
-  tutti: Riga[]
-  onChiudi: () => void
-}) {
-  const m = useModificaDelProgetto(riga, scheda, tutti, onChiudi)
+export function ProgettiModifica(props: DaModificare) {
+  const { onChiudi } = props
+  const m = useModificaDelProgetto(props)
   return (
     <div
       className="al-prog__colonna-7 al-entra al-interno"
@@ -33,9 +23,7 @@ export function ProgettiModifica({
       <b className="al-testo al-testo--medio al-testo--forte">{t("action.edit")}</b>
       <span className="al-testo al-testo--nota al-testo--tenue">{t("projects.edit.note")}</span>
       <label className="al-colonna al-spazio-2">
-        <span className="al-testo al-testo--piccolo al-testo--tenue">
-          {t("projects.edit.name")}
-        </span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("sites.new.name")}</span>
         <input value={m.nome} onChange={(e) => m.setNome(e.target.value)} className="al-campo" />
       </label>
       <div className="al-colonna al-spazio-2">
@@ -58,9 +46,7 @@ export function ProgettiModifica({
         <span className="al-testo al-testo--piccolo al-testo--tenue">
           {t("projects.edit.goals")}
         </span>
-        {riga.bar.map((b) => {
-          const nomeF = b.filter_name ?? t("projects.noFilter")
-          const v = m.ob[b.filter_key] ?? 0
+        {m.obiettivi.map(({ b, nome: nomeF, v, fatto, meno, piu }) => {
           return (
             <Pillola key={b.filter_key} esito="neutra" classe="al-prog__riga-17">
               <i
@@ -73,18 +59,14 @@ export function ProgettiModifica({
               <span className="al-prog__colonna-9">
                 <b className="al-testo al-testo--testo al-testo--forte">{nomeF}</b>
                 <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
-                  {b.done_s > 0
-                    ? t("projects.edit.done", { ore: oreEMinuti(b.done_s) })
-                    : t("projects.edit.nothing")}
+                  {fatto}
                 </span>
               </span>
               <span className="al-contatore">
                 <button
                   type="button"
                   className="al-bottone al-bottone--tenue al-bottone--icona"
-                  onClick={() => {
-                    if (v > 0) m.metti(b.filter_key, v - m.passo)
-                  }}
+                  onClick={meno}
                   aria-label={t("projects.edit.less", { filtro: nomeF })}
                 >
                   {"−" /* glifo-ok: meno della tavola */}
@@ -95,7 +77,7 @@ export function ProgettiModifica({
                 <button
                   type="button"
                   className="al-bottone al-bottone--tenue al-bottone--icona"
-                  onClick={() => m.metti(b.filter_key, v + m.passo)}
+                  onClick={piu}
                   aria-label={t("projects.edit.more", { filtro: nomeF })}
                 >
                   +
@@ -113,7 +95,7 @@ export function ProgettiModifica({
         onClick={m.cambiaStelle}
       >
         <span className="al-prog__stelle-testo">
-          <b className="al-testo al-testo--testo al-testo--forte">{t("projects.edit.stars")}</b>
+          <b className="al-testo al-testo--testo al-testo--forte">{t("planner.crea.stars")}</b>
           <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
             {t("projects.edit.stars.note")}
           </span>

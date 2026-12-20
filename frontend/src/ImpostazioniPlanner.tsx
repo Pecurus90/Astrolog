@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useState, type ReactNode } from "react"
 
-import { Carta } from "./componenti/Carta"
+import { CartaImpostazioni } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { PillolaScelta } from "./componenti/PillolaScelta"
@@ -112,7 +112,7 @@ const nelCampo = (v: Valore, scala: number) => (v == null ? "" : numeroNelCampo(
 
 /** "Un numero da 0,25 a 12." in the field's unit. */
 const fuori = (m: Range, scala: number) =>
-  t("settings.planner.range", { min: numero(m.min / scala), max: numero(m.max / scala) })
+  t("settings.moon.range", { min: numero(m.min / scala), max: numero(m.max / scala) })
 
 /**
  * **Planner** (tavola Impostazioni v82, 191-203 and 400-412): the thresholds of good months and
@@ -237,15 +237,8 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
     </a>
   )
   return (
-    <Carta
-      formato={formato}
-      colonne={12}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={0}
-      etichetta={t("settings.planner")}
-    >
-      <Testa tel={tel} tit={t("settings.planner")} sub={t("settings.planner.sub")} />
+    <CartaImpostazioni formato={formato} colonne={12} gap={0} etichetta={t("nav.planner")}>
+      <Testa tel={tel} tit={t("nav.planner")} sub={t("settings.planner.sub")} />
       {righe.map(({ s, n, err, p0, cambiato }) => {
         const unita = t(s.u, { n: "" }).trim()
         const fonte = t("settings.planner.start", {
@@ -312,7 +305,7 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
           {bottone}
         </span>
       )}
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 
@@ -330,23 +323,15 @@ function CartaRighe({
   nota?: string
   children: ReactNode
 }) {
-  const tel = formato === "telefono"
   return (
-    <Carta
-      formato={formato}
-      colonne={12}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={0}
-      etichetta={tit}
-    >
+    <CartaImpostazioni formato={formato} colonne={12} gap={0} etichetta={tit}>
       <span className="al-imp__riga-22">
         <span className="al-testo al-testo--titolo al-testo--forte">{tit}</span>
         <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>
       </span>
       {children}
       {nota && <span className="al-testo al-testo--testo al-separato">{nota}</span>}
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 

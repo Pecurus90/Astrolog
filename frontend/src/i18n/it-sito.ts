@@ -17,8 +17,6 @@ export const itSito = {
   "site.searchLabel": "Cerca un luogo",
   "site.name": "Nome del sito",
   "site.nameNeeded": "Nome obbligatorio",
-  "site.searchFailed": "Il servizio non ha risposto.",
-  "site.search": "Cerca",
   "site.lat": "Latitudine",
   "site.lon": "Longitudine",
   "site.writeByHand": "Inserisci le coordinate",

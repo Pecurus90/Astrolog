@@ -293,10 +293,10 @@ type Posto = "fatto" | "ora" | "ferma" | "dopo"
 
 // [T] Menu.dc.html `fasi`: the sign and the word of each place in the chain
 const SEGNI: Record<Posto, { segno: string; parola: Chiave }> = {
-  fatto: { segno: "✓", parola: "frame.scan.stage.done" }, // glifo-ok: segno della tavola
+  fatto: { segno: "✓", parola: "wizard.mark.done" }, // glifo-ok: segno della tavola
   ora: { segno: "", parola: "frame.scan.stage.now" },
   ferma: { segno: "!", parola: "frame.scan.stage.stopped" },
-  dopo: { segno: "", parola: "frame.scan.stage.next" },
+  dopo: { segno: "", parola: "wizard.mark.later" },
 }
 
 // A stage record's state as its place in the chain.

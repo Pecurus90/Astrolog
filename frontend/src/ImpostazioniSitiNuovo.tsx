@@ -10,7 +10,7 @@ import type { PlaceOut as Posto } from "./api/tipi"
 import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
 import { fuso, Riga } from "./ImpostazioniSitiSito"
 import { coordinataDa, coordinate, numero, t } from "./i18n"
-import { TETTO, useCercaPosto } from "./sito"
+import { CercaRotta, TETTO, useCercaPosto } from "./sito"
 
 // How a new site is found: by searching a place name, or by typing coordinates.
 type Per = "nome" | "coord"
@@ -290,7 +290,7 @@ function PerNome({
           className="al-campo al-imp__blocco-9"
         />
         <a href="#" onClick={gesto(() => void cerca())} className="al-bottone al-bottone--pieno">
-          {t(stato === "cerco" ? "state.searching" : "site.search")}
+          {t(stato === "cerco" ? "state.searching" : "search.open")}
         </a>
       </span>
       {trovati && trovati.length > 0 && (
@@ -320,15 +320,7 @@ function PerNome({
           titolo={t("sites.new.none", { q: q.trim() })}
         />
       )}
-      {stato === "rotto" && (
-        <Avviso
-          tipo="riga"
-          formato={formato}
-          segno="!"
-          titolo={t("state.searchFailed")}
-          testo={t("site.searchFailed")}
-        />
-      )}
+      {stato === "rotto" && <CercaRotta formato={formato} />}
     </>
   )
 }

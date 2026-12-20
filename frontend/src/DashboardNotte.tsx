@@ -269,7 +269,7 @@ function serieDi(
 ): { serie: Serie[]; passi: NonNullable<Stanotte["moon"]>["track"] } {
   const passi = (s.moon?.track ?? []).filter((p) => dentro(p.at))
   const luna: Serie = {
-    n: t("dashboard.chart.moon.name"),
+    n: t("chart.moon"),
     punti: passi.map((p) => ({
       x: x(p.at),
       v: v === "notte" ? quotaSulloZenit(p.altitude_deg) : p.altitude_deg < 0 ? -1 : p.altitude_deg,
@@ -342,7 +342,7 @@ function serieDi(
 
 /** The legend under the chart: each curve with its colour and when it rises or sets. */
 function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
-  const luna = { n: t("dashboard.chart.moon.name"), c: LUNA, note: quandoDellaLuna(s) }
+  const luna = { n: t("chart.moon"), c: LUNA, note: quandoDellaLuna(s) }
   if (v === "notte")
     return [
       {
@@ -387,7 +387,7 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
   }
   const buio = trattiDelBuio(s)
   const viste = [
-    { l: t("dashboard.view.night"), sel: notturna, on: scegli("notte") },
+    { l: t("review.proof.night"), sel: notturna, on: scegli("notte") },
     ...(sole ? [{ l: t("dashboard.view.solar"), sel: !notturna, on: scegli("sole") }] : []),
   ]
   return {

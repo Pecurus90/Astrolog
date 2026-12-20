@@ -1,6 +1,5 @@
 /** Settings texts. */
 export const enImpostazioni = {
-  "settings.sections": "Sections",
   "settings.general": "General",
   "settings.general.sub": "name, language and theme",
   "settings.site.sub": "coordinates, sky and horizon, one per site",
@@ -25,7 +24,6 @@ export const enImpostazioni = {
   "settings.general.language.why": "The app's words. Names read from the files stay as they are.",
   "settings.folders": "Folders and scan",
   // Impostazioni.dc.html, Weather (v82)
-  "settings.weather": "Weather",
   "settings.weather.sub": "the forecast",
   "settings.weather.card": "Forecast",
   "settings.weather.opens": "Weather opens on",
@@ -39,7 +37,6 @@ export const enImpostazioni = {
   "settings.solver": "ASTAP",
   "settings.solver.sub.card": "plate solving",
   "settings.solver.what": "The program that identifies the field from the stars (plate solving).",
-  "settings.solver.from": "Where it comes from",
   "settings.solver.channel": "installed separately, from hnsky.org",
   "settings.solver.channel.sub":
     "ASTAP is not in the AstroLog package: it is installed and updated on its own.",
@@ -77,7 +74,6 @@ export const enImpostazioni = {
   "settings.solver.site": "hnsky.org ↗", // glifo-ok: board text
   "settings.site": "Sites",
   // Impostazioni.dc.html, Moon (v82); sources in the registry (config.py KEYS and MOON_FLOORS)
-  "settings.moon": "Moon",
   "settings.moon.good": "Broadband good up to",
   "settings.moon.limit": "Broadband marginal up to",
   "settings.moon.aria": "{riga}, in percent",
@@ -86,14 +82,12 @@ export const enImpostazioni = {
   "settings.moon.above": "The Moon counts above",
   "settings.moon.above.tess": "TESS network: below \u22125\u00b0 the sky does not feel the Moon",
   "settings.moon.above.horizon": "from the horizon, when it rises",
-  "settings.moon.above.none": "no convention: you choose",
   "settings.moon.horizon": "the horizon",
   "settings.moon.range": "A number from {min} to {max}.",
   "settings.moon.atLeast": "It must be at least {n}%.",
   "settings.moon.dark": "Under a dark sky the Moon interferes sooner: lower the percentages.",
   "settings.moon.now": "Now: good up to {buona}%, marginal up to {limite}%, counts above {sopra}.",
   // Impostazioni.dc.html, Planner (v82, 191-203 and 400-412): SG, lbR, notteR
-  "settings.planner": "Planner",
   "settings.planner.sub": "thresholds, with the default and the source",
   "settings.planner.alt": "Minimum altitude, deep sky",
   "settings.planner.alt.source": "airmass 2",
@@ -112,7 +106,6 @@ export const enImpostazioni = {
   "settings.planner.changed": "· changed", // glifo-ok: testo della tavola
   "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
   "settings.planner.reset": "Restore the default values",
-  "settings.planner.range": "A number from {min} to {max}.",
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
   "settings.planner.seconds": "{n} s",
@@ -164,7 +157,6 @@ export const enImpostazioni = {
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
-  "settings.nina.band.colour": "colour",
   "settings.nina.gain.aria": "Gain, {c}, {b}",
   "settings.nina.offset.aria": "Offset, {c}, {b}",
   "settings.nina.binning.aria": "Binning, {c}, {b}",
@@ -208,7 +200,6 @@ export const enImpostazioni = {
   "settings.orbits.sendFailed": "Download not requested: AstroLog is not responding, try again.",
 
   // Impostazioni.dc.html, Folders and scan (v82)
-  "settings.folders.title": "Folders",
   "settings.folders.frames": "{n} frames in the archive",
   "settings.folders.frames.one": "1 frame in the archive",
   "settings.folders.frames.kept": "{n} frames stay in the archive",
@@ -288,7 +279,6 @@ export const enImpostazioni = {
   "sites.zone.value": "{fuso} \u00b7 {scarto}",
   "sites.zone.from": "from the coordinates",
   "sites.zone.none": "not recognised",
-  "sites.nights": "Nights",
   "sites.nights.none": "none",
   "sites.nights.sub": "shot at this site",
   "sites.default": "Default",
@@ -341,7 +331,6 @@ export const enImpostazioni = {
   "sites.sky.sqm": "Site SQM, in magnitudes per square arcsecond",
   "sites.sky.sqm.example": "21.4",
   "sites.sky.sqm.unit": "mag/\u2033\u00b2",
-  "sites.sky.sqm.range": "A number from {min} to {max}.",
   "sites.sky.note.frames": "It follows the measurements: when the measured class changes, it says so.",
   "sites.sky.note.frames.few": "Until the measurements are enough, the site has no sky.",
   "sites.sky.note.scale": "From 1, dark sky, to 9, city centre.",
@@ -428,13 +417,10 @@ export const enImpostazioni = {
   "backup.found.question": "Restore the saved data? The folders will be read again.",
   "backup.found.restore": "Restore",
   "backup.found.decline": "Start from scratch",
-  "settings.selection": "Frame selection",
   "settings.selection.sub": "the threshold defaults, per setup and filter",
   "settings.selection.failed": "Defaults not available",
   "settings.selection.empty":
     "No setup with measured frames: the defaults are chosen per setup and filter. Scan the folders, then come back here.",
-  "settings.selection.setup": "Setup",
-  "settings.selection.filter": "Filter",
   "settings.selection.under":
     "{setup} \u00b7 {filtro} \u00b7 they apply to every group of this setup and filter (object, exposure, gain, offset and binning), until you change them for a group in Selection.",
   "settings.selection.cmp": "Comparison for {misura}",

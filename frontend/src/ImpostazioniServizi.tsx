@@ -9,7 +9,7 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { Scheletro } from "./componenti/Scheletro"
+import { DueCarteInAttesa } from "./ImpostazioniComune"
 import { type Chiave, giorno, numero, orario, t } from "./i18n"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
@@ -91,17 +91,7 @@ export function Servizi() {
       {formato === "telefono" && (
         <p className="al-testo al-testo--testo al-testo--tenue">{t("settings.services.intro")}</p>
       )}
-      {preferenze.isPending && (
-        <Scheletro
-          formato={formato}
-          testo={t("state.loading")}
-          griglia="minmax(0,1fr)"
-          carte={[0, 1].map(() => ({
-            h: "180px",
-            blocchi: [{ h: "24px", w: "180px" }, { flex: "1" }],
-          }))}
-        />
-      )}
+      {preferenze.isPending && <DueCarteInAttesa formato={formato} h="180px" />}
       {preferenze.isError && (
         <NonDisponibile
           tipo="blocco"

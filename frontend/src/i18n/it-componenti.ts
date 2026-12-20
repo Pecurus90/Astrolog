@@ -65,5 +65,4 @@ export const itComponenti = {
   "theme.accent.teal": "turchese \u00b7 petrolio", // glifo-ok: testo della tavola
   "theme.accent.coral": "corallo \u00b7 terracotta", // glifo-ok: testo della tavola
   "theme.accent.ice": "ghiaccio \u00b7 indaco", // glifo-ok: testo della tavola
-  "theme.swatch": "Avanti",
 }

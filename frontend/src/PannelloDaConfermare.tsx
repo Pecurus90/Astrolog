@@ -31,7 +31,7 @@ export function PannelloDaConfermare({
         <span className="al-testo al-testo--numero">{numero(quante)}</span>
         <span className="al-testo al-testo--testo">{t("frame.todo.word")}</span>
       </span>
-      <ul className="al-elenco al-colonna al-spazio-1" aria-label={t("frame.todo.sections")}>
+      <ul className="al-elenco al-colonna al-spazio-1" aria-label={t("review.index")}>
         {sezioni.map((s) => {
           const nome = t(SEZIONI[s.key].titolo)
           return (

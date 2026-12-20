@@ -1,7 +1,7 @@
 import { useContext, useState } from "react"
 
 import { FormatoConf } from "./ConfermareGuscio"
-import { Sezione } from "./Sezione"
+import { type RisposteInMano, Sezione } from "./Sezione"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
@@ -47,9 +47,7 @@ export function SezioneProgettiFiniti({
   onRisposta,
 }: {
   offerte: Offerta[]
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   const tel = useContext(FormatoConf) === "telefono"
   const [ordine, setOrdine] = useState<Ordine>("notte")
   const [quante, setQuante] = useState(PRIME)
@@ -87,7 +85,7 @@ export function SezioneProgettiFiniti({
             <select
               value={ordine}
               onChange={(e) => setOrdine(e.target.value as Ordine)}
-              aria-label={t("review.projects.order")}
+              aria-label={t("chart.order")}
               className="al-tendina al-tendina--vuoto al-tendina--freccia"
             >
               {(["notte", "nome", "ore"] as const).map((k) => (
@@ -96,7 +94,7 @@ export function SezioneProgettiFiniti({
                     k === "notte"
                       ? "review.projects.order.night"
                       : k === "nome"
-                        ? "review.projects.order.name"
+                        ? "sites.new.byName"
                         : "dashboard.projects.order.hours",
                   )}
                 </option>
@@ -154,7 +152,7 @@ export function SezioneProgettiFiniti({
                     on: () => metti(o, "finished"),
                   },
                   {
-                    l: t("review.projects.inCorso"),
+                    l: t("projects.card.running"),
                     sel: detta(o) === "running",
                     on: () => metti(o, "running"),
                   },

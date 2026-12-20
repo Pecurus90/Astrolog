@@ -163,7 +163,7 @@ export function CartaDelConto({
         >
           {numero(conto)}
         </span>
-        <span className="al-testo al-testo--grande">{t("review.count.word")}</span>
+        <span className="al-testo al-testo--grande">{t("frame.todo.word")}</span>
       </span>
       {tacche.length > 0 && (
         <span

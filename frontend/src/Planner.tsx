@@ -1,5 +1,4 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router"
 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
 import { useCornicePiena } from "./cornicePiena"
@@ -15,7 +14,7 @@ import {
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Filtri } from "./componenti/Filtri"
-import { useFormato } from "./componenti/formato"
+import { usePaginaNellIndirizzo } from "./componenti/formato"
 import { Icona } from "./componenti/Icona"
 import { Pagina } from "./componenti/Pagina"
 import { PillolaScelta } from "./componenti/PillolaScelta"
@@ -26,6 +25,7 @@ import { PlannerInquadra } from "./PlannerInquadra"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
+import { ErroreDeiProgetti } from "./ProgettiPezzi"
 import { usePreferenze } from "./preferenze"
 import { useStanotte } from "./Stanotte"
 
@@ -66,10 +66,7 @@ function impostazione(
  * - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
  */
 export function Planner() {
-  const formato = useFormato()
-  const tel = formato === "telefono"
-  const vai = useNavigate()
-  const [indirizzo, setIndirizzo] = useSearchParams()
+  const { formato, tel, vai, indirizzo, setIndirizzo } = usePaginaNellIndirizzo()
   const preferenze = usePreferenze().data
   const stanotte = useStanotte().data
   const [criteri, setCriteri] = useState<Criteri>(CRITERI_DI_PARTENZA)
@@ -252,18 +249,18 @@ export function Planner() {
   )
 
   let dentro: ReactNode
-  if (inquadra && oggetto.data) {
-    dentro = (
-      <PlannerInquadra
-        key={piano}
-        oggetto={oggetto.data}
-        setupIniziale={setupIniziale}
-        notte={stanotte}
-        sito={sito}
-        oreMese={oreMese}
-        onTorna={() => segna(scelto, null)}
-      />
-    )
+  // the Inquadratura's inputs, the same on desktop and phone
+  const daInquadrare = inquadra &&
+    oggetto.data && {
+      oggetto: oggetto.data,
+      setupIniziale,
+      notte: stanotte,
+      sito,
+      oreMese,
+      onTorna: () => segna(scelto, null),
+    }
+  if (daInquadrare) {
+    dentro = <PlannerInquadra key={piano} {...daInquadrare} />
   } else if (tel) {
     dentro = (
       <>
@@ -359,15 +356,11 @@ export function Planner() {
 
   const avvisi = [
     errore && (
-      <Avviso
+      <ErroreDeiProgetti
         key="errore"
         tipo="blocco"
         formato={formato}
-        segno="!"
-        titolo={t("state.unreachable")}
-        testo={t("planner.failed.why")}
-        azione={t("action.retry")}
-        onAzione={() => void migliori.refetch()}
+        onRiprova={() => void migliori.refetch()}
       />
     ),
     erroreScheda !== null && !errore && (
@@ -404,19 +397,11 @@ export function Planner() {
     ),
   ].filter(Boolean)
 
-  if (inquadra && oggetto.data && tel)
+  if (daInquadrare && tel)
     // tavola v84 348: on the phone the Inquadratura takes the whole screen, still on v84
     return (
       <Pagina formato={formato}>
-        <PlannerInquadraTelefono
-          key={piano}
-          oggetto={oggetto.data}
-          setupIniziale={setupIniziale}
-          notte={stanotte}
-          sito={sito}
-          oreMese={oreMese}
-          onTorna={() => segna(scelto, null)}
-        />
+        <PlannerInquadraTelefono key={piano} {...daInquadrare} />
       </Pagina>
     )
 

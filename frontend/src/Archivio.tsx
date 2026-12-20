@@ -177,7 +177,6 @@ export function Archivio() {
       <Scheletro
         formato={formato}
         carte={scheletro(tel)}
-        testo={t("state.loading")}
         griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"}
         gap={tel ? "10px" : "16px"}
       />
@@ -401,7 +400,7 @@ function OrdineEVista({
       <select
         value={ordine}
         onChange={(e) => onOrdine(e.target.value as Ordine)}
-        aria-label={t("archive.order")}
+        aria-label={t("chart.order")}
         className="al-tendina al-tendina--tondo al-arch__ordine"
       >
         {ORDINI.map((o) => (
@@ -413,7 +412,7 @@ function OrdineEVista({
       <PillolaScelta
         forma="segmentato"
         ruolo="radio"
-        etichetta={t("archive.view")}
+        etichetta={t("chart.view")}
         opzioni={VISTE.map((v) => ({
           l: t(v === "carte" ? "archive.view.cards" : "archive.view.list"),
           icona: ICONA[v],

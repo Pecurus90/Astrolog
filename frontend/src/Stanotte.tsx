@@ -129,7 +129,7 @@ const tratto = (s: Tratto) =>
 /** I tratti del buio, uniti come la lingua unisce; `null` senza buio. Il crepuscolo puo' romperlo. */
 export function trattiDelBuio(notte: Pick<Notte, "chart">): string | null {
   const c = notte.chart
-  if (c?.dark_all_night) return t("frame.tonight.stretch.all")
+  if (c?.dark_all_night) return t("frame.moon.all")
   if (c?.dark && c.dark.length > 1) return unite(c.dark.map(tratto))
   return c?.dark_from && c.dark_until
     ? tratto({ starts_at: c.dark_from, ends_at: c.dark_until })
@@ -138,7 +138,7 @@ export function trattiDelBuio(notte: Pick<Notte, "chart">): string | null {
 
 /** I tratti senza Luna: "20:48-23:40", o tutta la notte se la Luna non sale mai nel buio. */
 export function trattiSenzaLuna(notte: Pick<Notte, "moonless_dark" | "moonless_all_night">) {
-  if (notte.moonless_all_night) return t("frame.tonight.stretch.all")
+  if (notte.moonless_all_night) return t("frame.moon.all")
   const tratti = (notte.moonless_dark ?? []).map(tratto)
   return tratti.length > 0 ? tratti.join(", ") : null
 }
@@ -162,13 +162,13 @@ function righeDi(notte: Notte, sito: components["schemas"]["SiteSkyOut"]): Riga[
   const luna = notte.moon
   return [
     {
-      l: t("frame.tonight.row.site"),
+      l: t("planner.season.site"),
       v: sito.name,
       s: t("frame.tonight.default", { cielo }),
       a: { l: t("frame.tonight.change"), a: "/impostazioni/siti" },
     },
     {
-      l: t("frame.tonight.row.moon"),
+      l: t("chart.moon"),
       v:
         luna === null
           ? t("tonight.notimezone")
@@ -182,7 +182,7 @@ function righeDi(notte: Notte, sito: components["schemas"]["SiteSkyOut"]): Riga[
       a: null,
     },
     {
-      l: t("frame.tonight.row.weather"),
+      l: t("nav.weather"),
       v: verdettoDelMeteo(notte),
       s: buioDellaNotte(notte),
       a: { l: t("frame.tonight.weather"), a: "/meteo" },

@@ -163,7 +163,7 @@ export function cielo(n: Notte): Cielo {
 /** Sky column head: says no-aerosol when a listed night has none. */
 export function testaDelCielo(notti: Notte[]): string {
   const senza = notti.some((n) => n.weather.without_aerosol)
-  return conAerosol(t("nights.list.sky"), senza)
+  return conAerosol(t("nights.sky"), senza)
 }
 
 /** Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABconsigliata banda stretta\u00BB. */
@@ -196,6 +196,15 @@ export function luna(n: Notte): LunaDellaNotte | null {
     testo: t("nights.moon.lit", { pct: l.illumination_pct }),
   }
 }
+
+// what every night card says first: sky, shooting, Moon, objects, numbers
+export const letturaDellaNotte = (n: Notte) => ({
+  c: cielo(n),
+  r: ripresa(n),
+  l: luna(n),
+  o: oggetti(n),
+  num: numeri(n),
+})
 
 // One of a night's first objects: name, hours, and its bar's width.
 export interface OggettoDellaNotte {

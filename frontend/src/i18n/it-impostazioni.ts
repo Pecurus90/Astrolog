@@ -1,6 +1,5 @@
 /** I testi di **Impostazioni**. File suo: `it.ts` e' al tetto di righe, e si spezza per area. */
 export const itImpostazioni = {
-  "settings.sections": "Sezioni",
   // Impostazioni.dc.html `SEZ`: nome e riga di ogni sezione
   "settings.general": "Generale",
   "settings.general.sub": "nome, lingua e tema",
@@ -27,7 +26,6 @@ export const itImpostazioni = {
   "settings.general.language.why": "Le parole dell'app. I nomi letti dai file restano come sono.",
   "settings.folders": "Cartelle e scansione",
   // Impostazioni.dc.html, Meteo (v82)
-  "settings.weather": "Meteo",
   "settings.weather.sub": "la previsione",
   "settings.weather.card": "Previsione",
   "settings.weather.opens": "Meteo apre su",
@@ -41,7 +39,6 @@ export const itImpostazioni = {
   "settings.solver": "ASTAP",
   "settings.solver.sub.card": "plate solving",
   "settings.solver.what": "Il programma che identifica il campo dalle stelle (plate solving).",
-  "settings.solver.from": "Da dove viene",
   "settings.solver.channel": "installato a parte, da hnsky.org",
   "settings.solver.channel.sub":
     "ASTAP non \u00e8 nel pacchetto di AstroLog: si installa e si aggiorna da solo.",
@@ -80,7 +77,6 @@ export const itImpostazioni = {
   "settings.solver.site": "hnsky.org \u2197", // glifo-ok: testo della tavola
   "settings.site": "Siti",
   // Impostazioni.dc.html, Luna (v82); fonti nel registro (config.py KEYS e MOON_FLOORS)
-  "settings.moon": "Luna",
   "settings.moon.good": "Banda larga buona fino a",
   "settings.moon.limit": "Banda larga al limite fino a",
   "settings.moon.aria": "{riga}, in percento",
@@ -89,14 +85,12 @@ export const itImpostazioni = {
   "settings.moon.above": "La Luna conta sopra",
   "settings.moon.above.tess": "rete TESS: sotto \u22125\u00b0 il cielo non sente la Luna",
   "settings.moon.above.horizon": "dall'orizzonte, quando sorge",
-  "settings.moon.above.none": "nessuna convenzione: scegli tu",
   "settings.moon.horizon": "l'orizzonte",
   "settings.moon.range": "Un numero da {min} a {max}.",
   "settings.moon.atLeast": "Deve essere almeno {n}%.",
   "settings.moon.dark": "Sotto un cielo buio la Luna disturba prima: abbassa le percentuali.",
   "settings.moon.now": "Ora: buona fino al {buona}%, al limite fino al {limite}%, conta sopra {sopra}.",
   // Impostazioni.dc.html, Planner (v82, 191-203 and 400-412): SG, lbR, notteR
-  "settings.planner": "Planner",
   "settings.planner.sub": "soglie, con la partenza e la fonte",
   "settings.planner.alt": "Altezza minima, deep sky",
   "settings.planner.alt.source": "massa d'aria 2",
@@ -115,7 +109,6 @@ export const itImpostazioni = {
   "settings.planner.changed": "· cambiato", // glifo-ok: testo della tavola
   "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
   "settings.planner.reset": "Rimetti i valori di partenza",
-  "settings.planner.range": "Un numero da {min} a {max}.",
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
   "settings.planner.seconds": "{n} s",
@@ -167,7 +160,6 @@ export const itImpostazioni = {
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
-  "settings.nina.band.colour": "a colori",
   "settings.nina.gain.aria": "Gain, {c}, {b}",
   "settings.nina.offset.aria": "Offset, {c}, {b}",
   "settings.nina.binning.aria": "Binning, {c}, {b}",
@@ -213,7 +205,6 @@ export const itImpostazioni = {
   "settings.orbits.sendFailed": "Scaricamento non chiesto: AstroLog non risponde, riprova.",
 
   // Impostazioni.dc.html, Cartelle e scansione (v82)
-  "settings.folders.title": "Cartelle",
   "settings.folders.frames": "{n} frame in archivio",
   "settings.folders.frames.one": "1 frame in archivio",
   "settings.folders.frames.kept": "{n} frame restano in archivio",
@@ -296,7 +287,6 @@ export const itImpostazioni = {
   "sites.zone.value": "{fuso} \u00b7 {scarto}",
   "sites.zone.from": "dalle coordinate",
   "sites.zone.none": "non riconosciuto",
-  "sites.nights": "Notti",
   "sites.nights.none": "nessuna",
   "sites.nights.sub": "riprese su questo sito",
   "sites.default": "Predefinito",
@@ -350,7 +340,6 @@ export const itImpostazioni = {
   "sites.sky.sqm": "SQM del sito, in magnitudini per secondo d'arco quadrato",
   "sites.sky.sqm.example": "21,4",
   "sites.sky.sqm.unit": "mag/\u2033\u00b2",
-  "sites.sky.sqm.range": "Un numero da {min} a {max}.",
   "sites.sky.note.frames": "Segue le misure: quando la classe misurata cambia, lo dice.",
   "sites.sky.note.frames.few": "Finch\u00e9 le misure non bastano il sito resta senza cielo.",
   "sites.sky.note.scale": "Da 1, cielo buio, a 9, centro citt\u00e0.",
@@ -439,13 +428,10 @@ export const itImpostazioni = {
   "backup.found.restore": "Ripristina",
   "backup.found.decline": "Inizia da zero",
   // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
-  "settings.selection": "Selezione dei frame",
   "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
   "settings.selection.failed": "Partenze non disponibili",
   "settings.selection.empty":
     "Nessun setup con frame misurati: le partenze si scelgono per setup e filtro. Scansiona le cartelle, poi torna qui.",
-  "settings.selection.setup": "Setup",
-  "settings.selection.filter": "Filtro",
   "settings.selection.under":
     "{setup} \u00b7 {filtro} \u00b7 valgono per ogni gruppo di questo setup e filtro (oggetto, posa, guadagno, offset e binning), finch\u00e9 nella Selezione non le cambi per un gruppo.",
   "settings.selection.cmp": "Confronto per {misura}",

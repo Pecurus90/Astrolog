@@ -6,6 +6,7 @@ bare controls through ESLint; copies, dead code and texts said twice.
 
 import json
 import os
+import re
 from itertools import combinations
 from pathlib import Path
 
@@ -54,6 +55,9 @@ TELEFONO = tuple(
         "stili/vecchio/telefono.css",
     )
 )
+# A language's table repeats the Italian keys by rule (tests/traduzioni.test.ts), and a symbol
+# like "km/h" is the same in both: its texts said twice are the `testi` check's job.
+TRANSLATION = re.compile(r"[a-z]{2}(-\w+)?\.ts$")
 # Near texts: character trigrams, nine in ten shared, on texts long enough to have them.
 NEAR_TEXT = 0.9
 NEAR_TEXT_CHARACTERS = 12
@@ -66,6 +70,18 @@ def sheets() -> list[Path]:
 def own_sheets() -> list[Path]:
     """Our sheets: the delivery's are stylelint's references, checked by purezza consegna."""
     return [p for p in sheets() if "consegna" not in p.parts]
+
+
+def own_code() -> list[Path]:
+    """Code and sheets copies are looked for in: no delivery sheet, no generated or i18n table."""
+    return sorted(
+        p
+        for p in SRC.rglob("*")
+        if p.suffix in {".ts", ".tsx", ".css"}
+        and p.name != "schema.d.ts"
+        and "consegna" not in p.parts
+        and not (p.parent.name == "i18n" and TRANSLATION.match(p.name))
+    )
 
 
 def rule_checks() -> list[Entry]:
@@ -178,8 +194,8 @@ def on_moved(
 
 
 def outside_phone(found: list[Entry]) -> list[Entry]:
-    """The findings that touch a file outside `TELEFONO`."""
-    return [e for e in found if not set(e.files) <= set(TELEFONO)]
+    """The findings that touch a file outside `TELEFONO`; a copy names each side `file:line`."""
+    return [e for e in found if not {re.sub(r":\d+$", "", f) for f in e.files} <= set(TELEFONO)]
 
 
 def frontend() -> list[Entry]:
@@ -192,9 +208,6 @@ def _frontend() -> list[Entry]:
     found = rule_checks() + purezza.stylelint(own_sheets(), ordine.FRONTEND, [DELIVERY_SHEET])
     found += classes() + controls()
     found += [Entry("stile-in-linea", e.files, e.text) for e in ordine.style()]
-    code = [
-        p for p in SRC.rglob("*") if p.suffix in {".ts", ".tsx", ".css"} and p.name != "schema.d.ts"
-    ]
-    found += purezza.copies(sorted(code), ROOT)
+    found += purezza.copies(own_code(), ROOT)
     found += [Entry("knip", e.files, e.text) for e in ordine.knip()]
     return found + texts(_italian())

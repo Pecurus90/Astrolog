@@ -292,7 +292,7 @@ export function SetupVirtuale({
         </span>
       </div>
       <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
-        {t("planner.trial.sensor")}
+        {t("review.proof.sensor")}
         <select
           className="al-tendina al-tendina--piena"
           value={prova.sensore ?? ""}
@@ -317,7 +317,7 @@ export function SetupVirtuale({
       <span className="al-riga al-riga--estesa al-spazio-2">
         <PillolaScelta
           ruolo="radio"
-          etichetta={t("planner.trial.camera")}
+          etichetta={t("gear.write.camera")}
           opzioni={(["mono", "color"] as const).map((k) => ({
             l: t(k === "mono" ? "planner.trial.mono" : "planner.trial.color"),
             sel: prova.camera === k,

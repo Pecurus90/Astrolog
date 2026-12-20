@@ -518,7 +518,7 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
 
   it("le notti dell'oggetto col suo nome", async () => {
     const f = await apriM31(scheda(M31))
-    const notti = await within(f).findByRole("region", { name: t("object.nights") })
+    const notti = await within(f).findByRole("region", { name: t("nights.strip") })
     expect(within(notti).getByText(t("object.nights.sub", { nome: "M 31" }))).toBeDefined()
   })
 })

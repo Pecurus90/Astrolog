@@ -202,7 +202,6 @@ function LaPagina({ formato }: { formato: Formato }) {
         <Scheletro
           carte={SCHELETRO[formato]}
           griglia={GRIGLIA_SCHELETRO[formato]}
-          testo={t("state.loading")}
           formato={formato}
         />
       </Guscio>

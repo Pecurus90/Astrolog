@@ -5,8 +5,10 @@ import { numero, t } from "./i18n"
 import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
 
 /** Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive. */
-export type PerGruppo<G, R> = {
-  gruppi: G[]
+export type PerGruppo<G, R> = { gruppi: G[] } & RisposteInMano<R>
+
+/** Le risposte in mano a una sezione, e chi le scrive (null: la risposta si toglie). */
+export type RisposteInMano<R> = {
   risposte: Record<string, R>
   onRisposta: (chiave: string, r: R | null) => void
 }

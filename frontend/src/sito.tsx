@@ -1,6 +1,8 @@
 import { useState } from "react"
 
 import { api } from "./api/client"
+import { Avviso } from "./componenti/Avviso"
+import type { Formato } from "./componenti/Tema"
 import type { PlaceOut as Posto, SiteOut as Sito } from "./api/tipi"
 import { type Asse, coordinataDa, numero, numeroNelCampo, t } from "./i18n"
 
@@ -92,6 +94,27 @@ export function useCampiDelSito() {
       setCielo(s.sky_source === "scale" && s.bortle ? (s.bortle as ClasseDiCielo) : undefined)
     },
   }
+}
+
+/** The search by name that broke: one line, with its way out when the page has one. */
+export function CercaRotta({
+  formato,
+  azione,
+}: {
+  formato: Formato
+  azione?: { testo: string; fai: () => void }
+}) {
+  const uscita = azione ? { azione: azione.testo, onAzione: azione.fai } : {}
+  return (
+    <Avviso
+      tipo="riga"
+      formato={formato}
+      segno="!"
+      titolo={t("state.searchFailed")}
+      testo={t("settings.failed")}
+      {...uscita}
+    />
+  )
 }
 
 /** Search by name, first run and Impostazioni: without network `GET /places` answers an empty

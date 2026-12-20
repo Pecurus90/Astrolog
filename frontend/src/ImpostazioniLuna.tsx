@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
-import { Carta } from "./componenti/Carta"
+import { CartaImpostazioni } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
@@ -129,21 +129,19 @@ function CartaLuna({
       />
     </span>
   )
-  const fonteSopra = t(FONTI[salvati.sopra] ?? "settings.moon.above.none")
+  const fonteSopra = t(FONTI[salvati.sopra] ?? "settings.planner.none")
   return (
-    <Carta
+    <CartaImpostazioni
       formato={formato}
       colonne={12}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
       gap={0}
-      etichetta={t("settings.moon")}
+      etichetta={t("chart.moon")}
     >
       {tel ? (
-        <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.moon")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("chart.moon")}</span>
       ) : (
         <span className="al-imp__riga-9">
-          <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.moon")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("chart.moon")}</span>
           <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.sub")}</span>
         </span>
       )}
@@ -216,6 +214,6 @@ function CartaLuna({
           </span>
         </span>
       )}
-    </Carta>
+    </CartaImpostazioni>
   )
 }

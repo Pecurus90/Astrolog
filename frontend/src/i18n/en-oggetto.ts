@@ -4,7 +4,6 @@
  */
 export const enOggetto = {
   "object.window": "Summary: {nome}",
-  "object.above": "object",
   "object.outside": "not in the catalog",
   "object.prev": "Previous object",
   "object.next": "Next object",
@@ -31,7 +30,6 @@ export const enOggetto = {
   "object.moon.like": "like the Full Moon",
   "object.moon.less": "less than the Full Moon",
   "object.type.none.sub": "not in the catalog: a comet, for example",
-  "object.nights": "The nights",
   "object.nights.sub": "the nights with {nome}",
   "object.night.open": "Open the night of {data}",
   "object.project.finished": "Project finished on {data}",

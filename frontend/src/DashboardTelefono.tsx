@@ -10,7 +10,6 @@ import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
 import type { CartaScheletro } from "./componenti/Scheletro"
 import type { WeatherOut as Meteo } from "./api/tipi"
-import { useAggiorna } from "./api/previsione"
 import {
   type NotteMeteo,
   cieloDellaNotte,
@@ -18,25 +17,16 @@ import {
   oreDellaNotte,
   ripresaDellaNotte,
 } from "./DashboardDati"
-import type { Codice } from "./MeteoDati"
 import {
   cartaDi,
   Curva,
-  mancanzaDelMeteo,
+  useMeteoDellaNotte,
   SEI,
   sottotitolo,
   useProssimeNotti,
 } from "./DashboardMeteo"
 import { stanotteDi, useOrdineDeiProgetti } from "./DashboardProgetti"
-import {
-  type Chiave,
-  giornoENumero,
-  maiuscola,
-  numero,
-  oreEMinuti,
-  oreOSenzaDurata,
-  t,
-} from "./i18n"
+import { giornoENumero, maiuscola, numero, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import {
   type Riga as RigaDelProgetto,
@@ -279,13 +269,13 @@ export function ProgettiTelefono({ righe }: { righe: RigaDelProgetto[] }) {
   return (
     <Carta
       formato="telefono"
-      etichetta={t("dashboard.projects.title")}
+      etichetta={t("planner.list.projects")}
       ritardo={180}
       padding="20px"
       gap={14}
     >
       <div className="al-dash__colonna-26">
-        <span className="al-dash__testo-29">{t("dashboard.projects.title")}</span>
+        <span className="al-dash__testo-29">{t("planner.list.projects")}</span>
         {scelta}
       </div>
       {ordinate.map((p) => (
@@ -297,10 +287,7 @@ export function ProgettiTelefono({ righe }: { righe: RigaDelProgetto[] }) {
 
 /** "Meteo della notte" on the phone (board v76): six small cards, or why the forecast is missing. */
 export function MeteoTelefono({ meteo }: { meteo: Meteo }) {
-  const riprova = useAggiorna()
-  const manca = mancanzaDelMeteo(meteo)
-  const notte = manca ? undefined : meteo.nights[0]
-  const titolo = t("dashboard.weather.title")
+  const { manca, avviso: detto, notte, titolo, nome } = useMeteoDellaNotte(meteo)
   const sub = sottotitolo(meteo, manca)
   const freccia = (
     <Link
@@ -312,20 +299,8 @@ export function MeteoTelefono({ meteo }: { meteo: Meteo }) {
       {"\u2197"}
     </Link>
   )
-  const avviso = manca && (
-    <Avviso
-      tipo="blocco"
-      formato="telefono"
-      segno={manca.segno}
-      titolo={manca.titolo}
-      testo={manca.testo}
-      {...(manca.riprova
-        ? { azione: t("dashboard.weather.down.how"), onAzione: () => riprova.mutate() }
-        : {})}
-    />
-  )
+  const avviso = detto && <Avviso tipo="blocco" formato="telefono" {...detto} />
   const carte = notte ? SEI.map((c) => cartaDi(c, notte, meteo)) : []
-  const nome = (c: Codice) => t(`weather.measure.${c}` as Chiave)
   return (
     <Carta formato="telefono" etichetta={titolo} ritardo={120} padding="20px 0" gap="14">
       <div className="al-dash__riga-37">

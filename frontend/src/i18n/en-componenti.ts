@@ -63,5 +63,4 @@ export const enComponenti = {
   "theme.accent.teal": "teal · petrol", // glifo-ok: testo della tavola
   "theme.accent.coral": "coral · terracotta", // glifo-ok: testo della tavola
   "theme.accent.ice": "ice · indigo", // glifo-ok: testo della tavola
-  "theme.swatch": "Next",
 }

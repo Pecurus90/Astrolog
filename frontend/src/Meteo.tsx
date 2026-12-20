@@ -152,13 +152,7 @@ export function Meteo() {
 
   let corpo
   if (meteo.isPending) {
-    corpo = (
-      <Scheletro
-        formato={formato}
-        carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK}
-        testo={t("state.loading")}
-      />
-    )
+    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} />
   } else if (!detto) {
     corpo = (
       <NonDisponibile

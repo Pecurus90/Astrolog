@@ -8,12 +8,14 @@ import {
   Fragment,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   type TouchEvent,
   useState,
 } from "react"
 import { Link } from "react-router"
 
 import { Carta } from "./componenti/Carta"
+import { BaseDelGrafico } from "./componenti/GraficoMisura"
 import { Icona } from "./componenti/Icona"
 import { SceltaIcone } from "./componenti/SceltaIcone"
 import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
@@ -477,6 +479,44 @@ function nota(set: ReturnType<typeof insieme>, chiavi: string[]): string {
   return parti.join(" \u00B7 ")
 }
 
+// a bar's box as SVG attributes: corner, size and its rounding
+const scatola = (r: { x: string; y: string; w: string; h: string; r: string }) => ({
+  x: r.x,
+  y: r.y,
+  width: r.w,
+  height: r.h,
+  rx: r.r,
+})
+
+// a row under the chart, its sides lined up with the drawing: the groups' names or the window
+function SottoIlGrafico({
+  g,
+  gruppi,
+  children,
+}: {
+  g: Geometria
+  gruppi: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={
+        gruppi
+          ? "al-grafico-misura__gruppi al-grafico-misura__sotto"
+          : "al-comune__riga-12 al-grafico-misura__sotto"
+      }
+      style={
+        {
+          "--grafico-ml": pc(g.x0, g.W),
+          "--grafico-mr": pc(g.W - g.x1, g.W),
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
+  )
+}
+
 // SVG drawing of a measures chart: axis, object separators, bars or lines, Moon, highlight.
 function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean; label: string }) {
   return (
@@ -487,35 +527,12 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
       role="img"
       aria-label={label}
     >
-      <line
-        className="al-grafico-misura__griglia"
-        x1={g.x0}
-        x2={g.x1}
-        y1={g.bot}
-        y2={g.bot}
-        strokeWidth="1"
-      />
-      {d.sep.map((x) => (
-        <line
-          key={x}
-          className="al-grafico-misura__separa"
-          x1={x}
-          x2={x}
-          y1="0"
-          y2={g.bot}
-          strokeWidth="1"
-          strokeDasharray="3 4"
-        />
-      ))}
+      <BaseDelGrafico x0={g.x0} x1={g.x1} cima={0} base={g.bot} separa={d.sep} />
       {d.B.filter((r) => !r.sol).map((r) => (
         <rect
           key={`t${r.x}`}
           className="al-c-misure-frame__spark"
-          x={r.x}
-          y={r.y}
-          width={r.w}
-          height={r.h}
-          rx={r.r}
+          {...scatola(r)}
           fill="none"
           strokeOpacity=".55"
           strokeWidth="1"
@@ -532,11 +549,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
                 ? "al-c-misure-frame__barra al-c-misure-frame__barra--accesa"
                 : "al-c-misure-frame__barra"
           }
-          x={r.x}
-          y={r.y}
-          width={r.w}
-          height={r.h}
-          rx={r.r}
+          {...scatola(r)}
           strokeWidth="1.25"
         />
       ))}
@@ -709,15 +722,7 @@ function Oggetti({ misure, d, g }: { misure: Misure; d: Disegno; g: Geometria })
   })
   const ml = pc(g.x0, g.W)
   return (
-    <div
-      className="al-grafico-misura__gruppi al-grafico-misura__sotto"
-      style={
-        {
-          "--grafico-ml": pc(g.x0, g.W),
-          "--grafico-mr": pc(g.W - g.x1, g.W),
-        } as CSSProperties
-      }
-    >
+    <SottoIlGrafico g={g} gruppi>
       {gl.map((o) => (
         <span
           key={`${o.x}`}
@@ -727,7 +732,7 @@ function Oggetti({ misure, d, g }: { misure: Misure; d: Disegno; g: Geometria })
           {o.l}
         </span>
       ))}
-    </div>
+    </SottoIlGrafico>
   )
 }
 
@@ -767,15 +772,7 @@ function Finestra({
   const nomi = new Map(misure.groups.map((o) => [o.key, nomeDelGruppo(o)]))
   return (
     <>
-      <div
-        className="al-comune__riga-12 al-grafico-misura__sotto"
-        style={
-          {
-            "--grafico-ml": pc(g.x0, g.W),
-            "--grafico-mr": pc(g.W - g.x1, g.W),
-          } as CSSProperties
-        }
-      >
+      <SottoIlGrafico g={g} gruppi={false}>
         <button
           type="button"
           className="al-bottone al-bottone--tenue al-bottone--icona"
@@ -828,7 +825,7 @@ function Finestra({
         >
           <Icona nome="destra" />
         </button>
-      </div>
+      </SottoIlGrafico>
       <div
         className="al-riga al-a-capo al-spazio-2 al-grafico-misura__sotto-sinistra"
         style={{ "--grafico-ml": pc(g.x0, g.W) } as CSSProperties}

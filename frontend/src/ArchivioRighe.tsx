@@ -87,19 +87,17 @@ function Dentro({ m, colonne }: { m: Mostrata; colonne: number }) {
   )
 }
 
-/** La vista a carte (tavola v139): anteprima 3:2 col nome finche' non c'e' una foto, il segno
- *  delle produzioni o del mosaico, ore, frame e la barra dei filtri. */
-export function CarteArchivio({
-  righe,
-  fuori,
-  formato,
-  onApri,
-}: {
+// what both archive views read: the rows, what is left out, the format, the way to open a row
+interface VistaDellArchivio {
   righe: Riga[]
   fuori: Fuori | null
   formato: Formato
   onApri: (chiave: string) => void
-}) {
+}
+
+/** La vista a carte (tavola v139): anteprima 3:2 col nome finche' non c'e' una foto, il segno
+ *  delle produzioni o del mosaico, ore, frame e la barra dei filtri. */
+export function CarteArchivio({ righe, fuori, formato, onApri }: VistaDellArchivio) {
   return (
     <div className="al-arch__centro-1">
       {mostrate(righe, fuori, onApri).map((m, j) => {
@@ -150,17 +148,7 @@ export function CarteArchivio({
 }
 
 /** La vista a elenco (tavola v139): il nome apre la finestra e si stende su tutta la riga. */
-export function ElencoArchivio({
-  righe,
-  fuori,
-  formato,
-  onApri,
-}: {
-  righe: Riga[]
-  fuori: Fuori | null
-  formato: Formato
-  onApri: (chiave: string) => void
-}) {
+export function ElencoArchivio({ righe, fuori, formato, onApri }: VistaDellArchivio) {
   const desk = formato !== "telefono"
   return (
     <Carta
@@ -176,11 +164,11 @@ export function ElencoArchivio({
           className="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-arch__elenco-righe"
           aria-hidden="true"
         >
-          <span>{t("archive.list.object")}</span>
+          <span>{t("ui.filters.object")}</span>
           <span>{t("archive.list.kind")}</span>
-          <span>{t("archive.list.time")}</span>
-          <span>{t("archive.list.filters")}</span>
-          <span>{t("archive.list.productions")}</span>
+          <span>{t("nights.list.time")}</span>
+          <span>{t("nights.filters")}</span>
+          <span>{t("object.productions")}</span>
           <span />
         </div>
       )}

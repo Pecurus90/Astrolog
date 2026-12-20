@@ -9,11 +9,9 @@ export const itMisure = {
   "window.summary": "Riepilogo",
   "window.above": "la notte",
   "window.span.untimed": "i file non hanno l\u2019ora",
-  "window.integration": "Integrazione",
   "window.fwhm": "FWHM mediana",
   "window.snr": "SNR mediano",
   "window.sky": "cielo della notte",
-  "window.sky.phone": "cielo",
   "window.failed.text": "Nessun dato \u00E8 cambiato.",
   "window.gone": "Notte non trovata",
   "window.gone.text":
@@ -31,10 +29,8 @@ export const itMisure = {
   "window.rigs.nine": "Nove setup",
   "window.rigs": "{n} setup",
   "window.rig.gear": "Apri in Attrezzatura",
-  "window.rig.gear.title": "Attrezzatura",
   "window.rig.all": "Tutti gli strumenti",
   "window.rig.fewer": "Meno strumenti",
-  "window.rig.field": "campo",
   "window.rig.field.value": "{w}\u00B0 \u00D7 {h}\u00B0 \u00B7 {s}\u2033/px",
   "window.rig.optics.focal": "{ottica}, {mm} mm",
 
@@ -43,7 +39,6 @@ export const itMisure = {
   "window.objects.sub": "dal catalogo",
   "window.objects.outside": "non \u00E8 nel catalogo",
   "window.objects.project": "Apri {nome} in Progetti",
-  "window.objects.project.title": "Progetti",
   "window.fact.type": "tipo",
   "window.fact.constellation": "costellazione",
   "window.fact.distance": "distanza",
@@ -185,7 +180,6 @@ export const itMisure = {
   "compare.scale": "stessa scala per tutte le righe",
   "perfilter.title": "Per filtro",
   "perfilter.table": "Mediane per filtro",
-  "perfilter.head.filter": "Filtro",
   "perfilter.frames": "{m} di {n} frame",
   "perfilter.noise": "\u00B1 {n}",
 }

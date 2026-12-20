@@ -1,27 +1,45 @@
 import { useNavigate } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, type TipoAvviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { t } from "./i18n"
 
-/** The page that cannot read the projects: it says so, and Riprova reads again. */
+/** The plan cannot be read (projects or the Planner's list): it says so, and Riprova reads again. */
 export function ErroreDeiProgetti({
   formato,
+  tipo = "pagina",
   onRiprova,
 }: {
   formato: Formato
+  tipo?: TipoAvviso
   onRiprova: () => void
 }) {
   return (
     <Avviso
-      tipo="pagina"
+      tipo={tipo}
       formato={formato}
       segno="!"
       titolo={t("state.unreachable")}
       testo={t("planner.failed.why")}
       azione={t("action.retry")}
       onAzione={onRiprova}
+    />
+  )
+}
+
+/** No home site: the projects' nights cannot be counted, the way to add one. */
+export function ProgettiSenzaSito({ formato }: { formato: Formato }) {
+  const vai = useNavigate()
+  return (
+    <Avviso
+      tipo="riga"
+      formato={formato}
+      segno="!"
+      titolo={t("state.noSite")}
+      testo={t("projects.noSite.why")}
+      azione={t("action.addSite")}
+      onAzione={() => void vai("/impostazioni/siti")}
     />
   )
 }

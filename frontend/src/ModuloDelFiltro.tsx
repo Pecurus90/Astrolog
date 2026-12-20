@@ -8,11 +8,11 @@ import {
 } from "./componenti/Modulo"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { ALTRA, ModuloDellaRiga } from "./ModuloDellaRiga"
+import { ALTRA, type DaPagina, ModuloDellaRiga, useUnione } from "./ModuloDellaRiga"
 import { tintaDi } from "./MisureDati"
 import { BANDE, MISURE_DEL_FILTRO } from "./bande"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
-import { api } from "./api/client"
+import { api, datiOppureRifiuto } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { components } from "./api/schema"
 import type { Band as Banda, FilterOnPage as Filtro, GearList as Pagina } from "./api/tipi"
@@ -253,6 +253,13 @@ function gusciDelFiltro(
   }
 }
 
+// a filter's draft, and the gesture that writes some of its fields
+function useBozza(prima: Bozza) {
+  const [b, setB] = useState<Bozza>(prima)
+  const metti = (o: Partial<Bozza>) => setB((x) => ({ ...x, ...o }))
+  return { b, setB, metti }
+}
+
 /**
  * Il **modulo di un filtro** (tavola v82 `modulo`, k `mod` su un filtro): il disco del suo colore,
  * nome e modello, le bande con la larghezza, misura, montato, per ottiche veloci, spessore;
@@ -264,28 +271,23 @@ export function ModuloDelFiltro({
   formato,
   scansione,
   onChiudi,
-}: {
-  filtro: Filtro
-  pagina: Pagina
-  formato: Formato
-  scansione: boolean
-  onChiudi: () => void
-}) {
+}: { filtro: Filtro } & DaPagina) {
   const [prima] = useState(() => iniziale(f))
-  const [b, setB] = useState<Bozza>(prima)
-  const [unione, setUnione] = useState("")
+  const { b, setB, metti } = useBozza(prima)
   const unibili = pagina.filters.filter((o) => f.mergeable_into.includes(o.id))
+  const { unione, campi: unisci } = useUnione(prima, setB, unibili)
   const verso = unibili.find((o) => String(o.id) === unione)
   const base = `filtro-${f.id}`
-  const scrivi = useScrittura(async () => {
-    const { data, error } = await api.PATCH("/api/v1/gear/filters/{filter_id}", {
-      params: { path: { filter_id: f.id } },
-      body: verso ? { merge_into: verso.id } : scritta(prima, b),
-    })
-    if (error) throw error
-    return data
-  }, onChiudi)
-  const metti = (o: Partial<Bozza>) => setB((x) => ({ ...x, ...o }))
+  const scrivi = useScrittura(
+    () =>
+      datiOppureRifiuto(
+        api.PATCH("/api/v1/gear/filters/{filter_id}", {
+          params: { path: { filter_id: f.id } },
+          body: verso ? { merge_into: verso.id } : scritta(prima, b),
+        }),
+      ),
+    onChiudi,
+  )
   return (
     <ModuloDellaRiga
       {...gusciDelFiltro(base, b, metti, formato)}
@@ -293,14 +295,7 @@ export function ModuloDelFiltro({
       disco={tintaDi(f.passband ?? undefined)}
       pagina={pagina}
       scansione={scansione}
-      unibili={unibili}
-      etichettaUnione={t("gear.write.sameAs")}
-      unione={unione}
-      onUnione={(v) => {
-        // choosing or dropping the merge starts over: a hidden edit would leave unseen
-        setUnione(v)
-        setB(prima)
-      }}
+      {...unisci}
       frame={f.frames}
       scrittura={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending }}
       rifiuto={rifiutoDelFiltro(scrivi.error)}
@@ -333,15 +328,16 @@ export function NuovoFiltro({
   tipo: TipoDelModulo & { onCambia: () => void }
   onChiudi: () => void
 }) {
-  const [b, setB] = useState<Bozza>(VUOTO)
-  const scrivi = useScrittura(async () => {
-    const { data, error } = await api.POST("/api/v1/gear/filters", {
-      body: { ...scritta(VUOTO, b), name: b.name.trim(), bands: bande(b) },
-    })
-    if (error) throw error
-    return data
-  }, onChiudi)
-  const metti = (o: Partial<Bozza>) => setB((x) => ({ ...x, ...o }))
+  const { b, metti } = useBozza(VUOTO)
+  const scrivi = useScrittura(
+    () =>
+      datiOppureRifiuto(
+        api.POST("/api/v1/gear/filters", {
+          body: { ...scritta(VUOTO, b), name: b.name.trim(), bands: bande(b) },
+        }),
+      ),
+    onChiudi,
+  )
   // the bands' passband from the API's table, the rule the write takes; none written: unknown
   const chiave = [...new Set(bande(b).map((x) => x.band))].sort().join("+")
   return (

@@ -1,7 +1,5 @@
 import { type CSSProperties, type ReactNode, useState } from "react"
-import { useNavigate } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -11,7 +9,7 @@ import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
 import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { usePaginaDeiProgetti } from "./ProgettiAzioni"
-import { ApriIlPlanner, ErroreDeiProgetti } from "./ProgettiPezzi"
+import { ApriIlPlanner, ErroreDeiProgetti, ProgettiSenzaSito } from "./ProgettiPezzi"
 import { ProgettiScheda } from "./ProgettiScheda"
 import { ProgettiTelefono } from "./ProgettiTelefono"
 import {
@@ -74,7 +72,6 @@ export function Progetti() {
 
 // Desktop page on board v139: list card left, chosen project right
 function ProgettiDesktop() {
-  const vai = useNavigate()
   const pg = usePaginaDeiProgetti(false)
   const { elenco, progetti, scelto } = pg
   const [aperti, setAperti] = useState<Partial<Record<Gruppo, boolean>>>({})
@@ -115,17 +112,7 @@ function ProgettiDesktop() {
         </select>
       </div>
       {domanda}
-      {pg.senzaCasa && (
-        <Avviso
-          tipo="riga"
-          formato="desktop"
-          segno="!"
-          titolo={t("state.noSite")}
-          testo={t("projects.noSite.why")}
-          azione={t("action.addSite")}
-          onAzione={() => void vai("/impostazioni/siti")}
-        />
-      )}
+      {pg.senzaCasa && <ProgettiSenzaSito formato="desktop" />}
       {pg.nessuno && (
         <span className="al-prog__blocco-5 al-testo al-testo--testo">
           {t("search.nothing", { q: pg.cerca.trim() })}
@@ -228,7 +215,6 @@ function corpoDeiProgetti(x: {
       <Scheletro
         formato="desktop"
         carte={SCHELETRO}
-        testo={t("state.loading")}
         griglia="minmax(0,5fr) minmax(0,7fr)"
         gap="16px"
       />

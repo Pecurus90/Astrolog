@@ -21,6 +21,7 @@ import {
   pannelliDelMosaico,
   parte,
   sottoDelMosaico,
+  misureDette,
   vociDelleMisure,
 } from "./ProgettiDati"
 import { numero, t } from "./i18n"
@@ -94,7 +95,7 @@ export function ProgettiScheda({
               aria-haspopup="menu"
               aria-expanded={menu ? "true" : "false"}
               aria-label={t("projects.action.more")}
-              title={t("projects.action.more.title")}
+              title={t("frame.more")}
             >
               {"⋯" /* glifo-ok: segno della tavola */}
             </button>
@@ -306,7 +307,7 @@ function Sotto({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean }) {
 function Misure({ s }: { s: Scheda }) {
   const vai = useNavigate()
   const x = s.measures
-  const archivio = `/archivio?q=${encodeURIComponent(s.object_name)}`
+  const { sotto, archivio, vuoto } = misureDette(s)
   return (
     <Carta
       formato="desktop"
@@ -317,11 +318,7 @@ function Misure({ s }: { s: Scheda }) {
     >
       <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-3">
         <span className="al-testo al-testo--grande al-testo--forte">{t("projects.measures")}</span>
-        {x && (
-          <span className="al-testo al-testo--nota al-testo--tenue">
-            {t("projects.measures.sub", { n: numero(x.frames) })}
-          </span>
-        )}
+        {sotto && <span className="al-testo al-testo--nota al-testo--tenue">{sotto}</span>}
       </span>
       {x ? (
         <>
@@ -343,9 +340,7 @@ function Misure({ s }: { s: Scheda }) {
           </a>
         </>
       ) : (
-        <span className="al-testo al-testo--testo al-testo--tenue">
-          {t(s.done_s > 0 ? "projects.measures.notYet" : "projects.measures.none")}
-        </span>
+        <span className="al-testo al-testo--testo al-testo--tenue">{vuoto}</span>
       )}
     </Carta>
   )

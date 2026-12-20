@@ -17,6 +17,7 @@ import {
   pannelliDelMosaico,
   riempimento,
   sottoDelMosaico,
+  misureDette,
   vociDelleMisure,
 } from "./ProgettiDati"
 import { numero, t } from "./i18n"
@@ -66,7 +67,7 @@ export function ProgettiSchedaTelefono({
         aria-haspopup="menu"
         aria-expanded={menu ? "true" : "false"}
         aria-label={t("projects.action.more")}
-        title={t("projects.action.more.title")}
+        title={t("frame.more")}
         style={{ borderRadius: "50%", width: "44px", fontSize: "18px" }}
       >
         {"⋯" /* glifo-ok: segno della tavola */}
@@ -122,7 +123,7 @@ export function ProgettiSchedaTelefono({
   return (
     <div className="al-prog__colonna-6">
       <a className="al-prog__riga-5" href="#" onClick={gesto(onIndietro)}>
-        {`← ${t("projects.back")}` /* glifo-ok: freccia della tavola */}
+        {`← ${t("nav.projects")}` /* glifo-ok: freccia della tavola */}
       </a>
       <Carta formato="telefono" padding={PAD} gap={16} etichetta={nomeDi(riga)}>
         <div className="al-prog__riga-6">
@@ -283,16 +284,12 @@ function Sotto({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean }) {
 function Misure({ s }: { s: Scheda }) {
   const vai = useNavigate()
   const x = s.measures
-  const archivio = `/archivio?q=${encodeURIComponent(s.object_name)}`
+  const { sotto, archivio, vuoto } = misureDette(s)
   return (
     <Carta formato="telefono" padding={PAD} gap={12} etichetta={t("projects.measures")}>
       <span className="al-prog__riga-16">
         <span className="al-prog__testo-26">{t("projects.measures")}</span>
-        {x && (
-          <span className="al-prog__testo-7">
-            {t("projects.measures.sub", { n: numero(x.frames) })}
-          </span>
-        )}
+        {sotto && <span className="al-prog__testo-7">{sotto}</span>}
       </span>
       {x ? (
         <>
@@ -318,9 +315,7 @@ function Misure({ s }: { s: Scheda }) {
           </a>
         </>
       ) : (
-        <span className="al-prog__testo-2">
-          {t(s.done_s > 0 ? "projects.measures.notYet" : "projects.measures.none")}
-        </span>
+        <span className="al-prog__testo-2">{vuoto}</span>
       )}
     </Carta>
   )

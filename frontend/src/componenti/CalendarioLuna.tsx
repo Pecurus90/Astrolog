@@ -1,15 +1,17 @@
 import type { ReactNode } from "react"
 
-import { dueCifre, meseEAnno, t } from "../i18n"
+import { t } from "../i18n"
 import {
   GIORNO,
+  GiornoCliccabile,
+  SegniDelGiorno,
+  titoloDelMese,
   giorniNelMese,
   MeseDelCalendario,
   type NavigaMese,
   type VoceDelCalendario,
   vuotiPrima,
 } from "./CalendarioNotti"
-import { gesto } from "./gesto"
 import { Luna } from "./Luna"
 import { Ripresa } from "./Ripresa"
 
@@ -92,9 +94,7 @@ export function CalendarioLuna({
     const dentro = (
       <>
         <span>{d}</span>
-        <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
-          {g && segniDi(g)}
-        </span>
+        <SegniDelGiorno>{g && segniDi(g)}</SegniDelGiorno>
         {g?.stella && (
           <span
             className="al-calendario__stella al-testo al-testo--nota al-testo--compatto"
@@ -108,18 +108,9 @@ export function CalendarioLuna({
     const tinta = g?.sel ? "scelto-luna" : g ? TINTA[g.g] : ""
     celle.push(
       g?.on ? (
-        <a
-          key={d}
-          className={`${GIORNO}${adesso}`}
-          data-tinta={tinta}
-          href="#"
-          role="button"
-          onClick={gesto(g.on)}
-          aria-pressed={g.sel ? "true" : "false"}
-          aria-label={g.aria}
-        >
+        <GiornoCliccabile key={d} piu={adesso} tinta={tinta} giorno={g}>
           {dentro}
-        </a>
+        </GiornoCliccabile>
       ) : (
         <span key={d} className={`${GIORNO}${adesso}`} data-tinta={tinta} aria-label={g?.aria}>
           {dentro}
@@ -141,10 +132,9 @@ export function CalendarioLuna({
     { k: "nuova", segno: fase("nuova"), tinta: "", l: nuova },
     { k: "piena", segno: fase("piena"), tinta: "", l: piena },
   ].filter((v) => v.l)
-  const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
   return (
     <MeseDelCalendario
-      titolo={scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+      titolo={titoloDelMese(anno, mese)}
       celle={celle}
       legenda={legenda}
       {...nav}

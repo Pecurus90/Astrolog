@@ -8,9 +8,7 @@
 export const itWizard = {
   "wizard.passo": "Passo {n} di {tot}",
   "wizard.name.why": "Usato per intestare le statistiche.",
-  "wizard.name.placeholder": "Nome",
   "wizard.closed.title": "Primo avvio completato",
-  "wizard.closed.folders": "Cartelle",
   "wizard.closed.noFolders": "Nessuna",
   "wizard.closed.scanStarted": "scansione avviata",
   "wizard.closed.seeing": "Seeing",
@@ -56,7 +54,6 @@ export const itWizard = {
   "wizard.closed.why": "Tutto si cambia dalle Impostazioni.",
   "wizard.closed.notStarted": "La scansione non è partita: si avvia da Scansiona, nel menu dell'ingranaggio.", // glifo-ok: testo della tavola
   "wizard.step.site": "Sito di osservazione",
-  "wizard.step.folders": "Cartelle",
   "wizard.step.services": "Seeing (Meteoblue)",
   "wizard.services.why": "Seeing ora per ora, sette notti. Facoltativa.",
   "wizard.skip": "Salta",
@@ -64,7 +61,6 @@ export const itWizard = {
   "wizard.back": "Indietro",
   "wizard.reassure": "Tutti i passi sono facoltativi.",
   "wizard.done": "Fine",
-  "wizard.name.label": "Nome",
   "wizard.name.hint": "Facoltativo.",
   "wizard.site.why": "Per le notti e l'altezza degli oggetti.",
   "wizard.site.coordsExample": "es. 45,55 N",

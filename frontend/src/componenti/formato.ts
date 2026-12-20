@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 
 import { pc } from "./disegno"
 import type { Formato } from "./Tema"
@@ -37,6 +37,13 @@ export function useFormato(): Formato {
   }, [])
   if (scelto === "telefono" || scelto === "desktop") return scelto
   return largo < SOTTO_PX ? "telefono" : "desktop"
+}
+
+/** A page that keeps its state in the address: its format, the way to move, the address. */
+export function usePaginaNellIndirizzo() {
+  const formato = useFormato()
+  const [indirizzo, setIndirizzo] = useSearchParams()
+  return { formato, tel: formato === "telefono", vai: useNavigate(), indirizzo, setIndirizzo }
 }
 
 // [T] Scheletro v139: the scale steps the sheet draws, by their pixels

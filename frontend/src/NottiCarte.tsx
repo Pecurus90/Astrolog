@@ -11,7 +11,7 @@ import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Luna } from "./componenti/Luna"
-import { Pillola } from "./componenti/Pillola"
+import { type Dimensione, Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
 import { RigaElenco } from "./componenti/RigaElenco"
 import {
@@ -27,21 +27,39 @@ import {
 } from "./i18n"
 import {
   type Elenco,
+  type Cielo,
   type Notte,
-  cielo,
+  letturaDellaNotte,
   filtri,
   fonteDelSito,
   giornoBreve,
-  luna,
-  numeri,
-  oggetti,
   oggettiInFila,
-  ripresa,
   segnoDi,
   sommaDelMese,
   testaDelCielo,
   titoloDi,
 } from "./NottiDati"
+
+/** La pillola del cielo di una notte, la stessa su ogni carta e riga. */
+export function PillolaDelCielo({
+  c,
+  fondo,
+  dimensione,
+}: {
+  c: Cielo
+  fondo: "carta2" | "carta"
+  dimensione: Dimensione
+}) {
+  return (
+    <Pillola
+      esito={c.esito === -1 ? "mancante" : c.esito}
+      testo={c.pillola}
+      segno={segnoDi(c.esito)}
+      fondo={fondo}
+      dimensione={dimensione}
+    />
+  )
+}
 
 /** La notte protagonista: titolo, sito, ore, cielo, Luna, oggetti e filtri. */
 export function Protagonista({
@@ -54,11 +72,7 @@ export function Protagonista({
   /** La freccia di Tutto della notte: la finestra col riepilogo. */
   onApri: () => void
 }) {
-  const c = cielo(notte)
-  const r = ripresa(notte)
-  const l = luna(notte)
-  const o = oggetti(notte)
-  const num = numeri(notte)
+  const { c, r, l, o, num } = letturaDellaNotte(notte)
   const fonte = fonteDelSito(notte)
   const piene = c.tacche?.piene ?? 0
   return (
@@ -110,13 +124,7 @@ export function Protagonista({
         </span>
       </div>
       <div className="al-notti__riga-7 al-interno">
-        <Pillola
-          esito={c.esito === -1 ? "mancante" : c.esito}
-          testo={c.pillola}
-          segno={segnoDi(c.esito)}
-          fondo="carta"
-          dimensione="piccola"
-        />
+        <PillolaDelCielo c={c} fondo="carta" dimensione="piccola" />
         <span className="al-notti__colonna-2">
           <b className="al-testo al-testo--testo al-testo--forte">{c.titolo}</b>
           <span className="al-testo al-testo--piccolo al-testo--tenue">{c.sotto}</span>
@@ -196,9 +204,7 @@ function Riga({
   scelta: boolean
   onScegli: () => void
 }) {
-  const c = cielo(notte)
-  const r = ripresa(notte)
-  const l = luna(notte)
+  const { c, r, l } = letturaDellaNotte(notte)
   const tempo = oreOSenzaDurata(notte.integration_s, notte.untimed)
   const [dow = "", giorno = ""] = giornoBreve(notte).split(" ")
   return (
@@ -240,13 +246,7 @@ function Riga({
         />
       </span>
       <span className="al-colonna al-colonna--a-sinistra al-spazio-2 al-riducibile">
-        <Pillola
-          esito={c.esito === -1 ? "mancante" : c.esito}
-          testo={c.pillola}
-          segno={segnoDi(c.esito)}
-          fondo={scelta ? "carta" : "carta2"}
-          dimensione="minima"
-        />
+        <PillolaDelCielo c={c} fondo={scelta ? "carta" : "carta2"} dimensione="minima" />
         <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{c.corto}</span>
         {r && <Ripresa tipo={r.tipo} testo={r.testo} />}
       </span>
@@ -263,9 +263,9 @@ const COLONNE: Chiave[] = [
   "nights.list.day",
   "nights.list.where",
   "nights.list.time",
-  "nights.list.filters",
-  "nights.list.sky",
-  "nights.list.moon",
+  "nights.filters",
+  "nights.sky",
+  "chart.moon",
 ]
 
 /** *A confronto*: le notti per mese, 20 alla volta. */
@@ -312,7 +312,7 @@ export function AConfronto({
         aria-hidden="true"
       >
         {COLONNE.map((k) => (
-          <span key={k}>{k === "nights.list.sky" ? testaDelCielo(notti) : t(k)}</span>
+          <span key={k}>{k === "nights.sky" ? testaDelCielo(notti) : t(k)}</span>
         ))}
       </div>
       {[...perMese].map(([mese, righe]) => {
@@ -391,7 +391,7 @@ export interface VoceFuori {
 
 /** Label and explanation of each kind of frames outside any night. */
 export const FUORI: Record<VoceFuori["chiave"], { l: Chiave; sub: Chiave }> = {
-  review: { l: "nights.out.review", sub: "nights.out.review.why" },
+  review: { l: "frame.todo.word", sub: "nights.out.review.why" },
   site: { l: "nights.out.site", sub: "nights.out.site.why" },
   date: { l: "nights.out.date", sub: "nights.out.date.why" },
 }
@@ -415,14 +415,14 @@ export function voceDetta(f: VoceFuori): string {
   return t("nights.out.label", { n: numero(f.n), voce: t(testi.l), perche: t(testi.sub) })
 }
 
-/** *Tutto l'archivio*: i totali e le voci fuori da ogni notte. */
-export function TuttoLArchivio({
-  tot,
-  fuori,
-}: {
+/** What the whole archive's card reads: the totals, the frames left out. */
+export interface ArchivioDelleNotti {
   tot: NonNullable<Elenco["totals"]>
   fuori: VoceFuori[]
-}) {
+}
+
+/** *Tutto l'archivio*: i totali e le voci fuori da ogni notte. */
+export function TuttoLArchivio({ tot, fuori }: ArchivioDelleNotti) {
   const parti = partiDellArchivio(tot)
   return (
     <Carta
@@ -441,7 +441,7 @@ export function TuttoLArchivio({
         </span>
         <span className="al-riga al-riga--base al-spazio-3">
           <span className="al-testo al-testo--numero-enorme">{numero(tot.nights)}</span>
-          <span className="al-testo al-testo--medio">{t("nights.archive.nights")}</span>
+          <span className="al-testo al-testo--medio">{t("search.group.nights")}</span>
         </span>
       </span>
       <span className="al-notti__blocco-8 al-testo al-testo--testo">{parti}</span>

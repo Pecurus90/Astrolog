@@ -10,7 +10,7 @@ import { PER_VOLTA } from "./dati"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
-import { Scheletro } from "./componenti/Scheletro"
+import { DueCarteInAttesa } from "./ImpostazioniComune"
 import { durata, numero, orario, t } from "./i18n"
 import { giornoDetto, useGesto, useStato } from "./Scansiona"
 
@@ -83,16 +83,7 @@ export function Scansioni() {
   return (
     <Sezione>
       <p className="al-testo al-testo--testo al-testo--tenue">{t("settings.scans.intro")}</p>
-      {scansioni.isPending && (
-        <Scheletro
-          formato={formato}
-          griglia="minmax(0,1fr)"
-          carte={[0, 1].map(() => ({
-            h: "220px",
-            blocchi: [{ h: "24px", w: "180px" }, { flex: "1" }],
-          }))}
-        />
-      )}
+      {scansioni.isPending && <DueCarteInAttesa formato={formato} h="220px" />}
       {scansioni.isError && (
         <NonDisponibile
           tipo="blocco"

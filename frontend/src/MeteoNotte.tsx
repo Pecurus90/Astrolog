@@ -6,11 +6,16 @@ import type { Esito } from "./componenti/Pillola"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
-import type { Formato } from "./componenti/Tema"
 import { type Chiave, numero, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
-import { type Codice, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
+import {
+  type CartaDellaNotte,
+  type Codice,
+  type Notte,
+  capiDellaFinestra,
+  protagonista,
+} from "./MeteoDati"
 import { LaNotteTelefono } from "./MeteoNotteTelefono"
 import type { WeatherOut as Meteo } from "./api/tipi"
 
@@ -116,19 +121,17 @@ export function legendaDi(accese: Accesa[]): VoceDellaLegenda[] {
   ]
 }
 
-/** The night's card (board v139 `La notte`): the objective, the big number, the sky and its
- *  scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48. */
-export function LaNotte(props: {
-  detto: Meteo
-  notte: Notte
-  prima: boolean
-  formato: Formato
-  sguardo: Sguardo
+/** The night's card reads also the objective, and whether it takes the whole row. */
+export interface NotteDaDire extends CartaDellaNotte {
   obiettivo: Obiettivo
   scegliObiettivo: (o: Obiettivo) => void
   /** The Sun never sets: the card takes the whole row. */
   intera: boolean
-}) {
+}
+
+/** The night's card (board v139 `La notte`): the objective, the big number, the sky and its
+ *  scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48. */
+export function LaNotte(props: NotteDaDire) {
   if (props.formato === "telefono") return <LaNotteTelefono {...props} />
   const { detto, notte: n, prima, sguardo: g, obiettivo, scegliObiettivo, intera } = props
   const sole = obiettivo === "sole"
@@ -141,7 +144,7 @@ export function LaNotte(props: {
   // [T] Meteo.dc.html 36-49
   return (
     <Carta
-      etichetta={t("meteo.night.card")}
+      etichetta={t("nights.night")}
       tono="protagonista"
       colonne={intera ? 12 : 8}
       ritardo={60}

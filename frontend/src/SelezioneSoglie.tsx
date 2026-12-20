@@ -9,6 +9,7 @@ import { Link } from "react-router"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
+import { numeroScritto } from "./scritto"
 import type { Formato } from "./componenti/Tema"
 import type { components } from "./api/schema"
 import type { RuleIn as RigaIn } from "./api/tipi"
@@ -38,7 +39,7 @@ function nelCampo(r: Regola): string {
 }
 
 // a threshold rule as the API takes it back, with the given changes applied
-const riga = (r: Regola, cambia: Partial<RigaIn> = {}): RigaIn => ({
+export const rigaIn = (r: RigaIn, cambia: Partial<RigaIn> = {}): RigaIn => ({
   measure: r.measure,
   enabled: r.enabled,
   kind: r.kind,
@@ -98,6 +99,51 @@ export function Accensione({
   )
 }
 
+/** Il campo della formula: il testo in attesa, segnato quando l'API non la sa leggere. */
+export function CampoDellaFormula({
+  testo,
+  cambia,
+  sbagliata,
+  dove,
+}: {
+  testo: string
+  cambia: (s: string) => void
+  sbagliata: boolean
+  /** The page that holds it: its own width on each. */
+  dove: "selezione" | "impostazioni"
+}) {
+  return (
+    <input
+      type="text"
+      value={testo}
+      onChange={(e) => cambia(e.target.value)}
+      aria-label={t("selection.formula")}
+      aria-invalid={sbagliata ? "true" : "false"}
+      placeholder={t("selection.formula.placeholder")}
+      spellCheck={false}
+      className={
+        dove === "selezione" ? "al-campo al-sel__blocco-19" : "al-campo al-imp__sel-formula"
+      }
+    />
+  )
+}
+
+/** L'interruttore di una riga di soglia: manda la riga accesa o spenta. */
+export function AccensioneDellaRegola({
+  nome,
+  r,
+  manda,
+  formato,
+}: {
+  nome: string
+  r: RigaIn
+  manda: (cambia: Partial<RigaIn>) => void
+  formato: Formato
+}) {
+  const cambia = () => manda({ enabled: !r.enabled })
+  return <Accensione nome={nome} acceso={r.enabled} cambia={cambia} formato={formato} />
+}
+
 // one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
 function RigaSoglia({
   r,
@@ -134,18 +180,13 @@ function RigaSoglia({
         ? t("selection.rules.silent.equal")
         : ""
   const conta = !r.enabled
-    ? t("selection.rules.count.off")
+    ? t("selection.verdict.off")
     : r.silent
       ? t("selection.rules.count.silent")
       : t("selection.rules.count", { n: numero(r.discards) })
   return (
     <div className="al-sel__centro-5 al-separato al-separato--riga">
-      <Accensione
-        nome={nome}
-        acceso={r.enabled}
-        cambia={() => manda({ enabled: !r.enabled })}
-        formato={formato}
-      />
+      <AccensioneDellaRegola nome={nome} r={r} manda={manda} formato={formato} />
       <span
         className={r.enabled ? "al-comune__riga-12" : "al-comune__riga-12 al-sel__riga-26--spenta"}
       >
@@ -156,9 +197,8 @@ function RigaSoglia({
           value={testo}
           onChange={(e) => setScritto(e.target.value)}
           onBlur={() => {
-            if (scritto === undefined) return
-            const v = Number(scritto.replace(",", "."))
-            if (scritto.trim() === "" || Number.isNaN(v)) return
+            const v = scritto === undefined ? undefined : numeroScritto(scritto)
+            if (v === undefined) return
             setScritto(undefined)
             manda({ kind: "value", amount: v })
           }}
@@ -179,7 +219,7 @@ function RigaSoglia({
               onClick={() => manda({ ...r.setup })}
               aria-label={t("selection.rules.restore.aria", { misura: nome })}
             >
-              {t("selection.rules.restore")}
+              {t("backup.found.restore")}
             </button>
           </span>
         )}
@@ -270,7 +310,7 @@ function Formula({
         : t("selection.formula.ready")
   const segno = errore ? "\u2715" : bozza ? "!" : "\u2713"
   const conta = !acceso
-    ? t("selection.rules.count.off")
+    ? t("selection.verdict.off")
     : errore
       ? "\u2014"
       : t("selection.rules.count", { n: numero(dettaglio.expression_discards) })
@@ -285,15 +325,11 @@ function Formula({
           formato={formato}
         />
         <span className="al-comune__riga-12">
-          <input
-            type="text"
-            value={testo}
-            onChange={(e) => cambia(e.target.value)}
-            aria-label={t("selection.formula")}
-            aria-invalid={errore ? "true" : "false"}
-            placeholder={t("selection.formula.placeholder")}
-            spellCheck={false}
-            className="al-campo al-sel__blocco-19"
+          <CampoDellaFormula
+            testo={testo}
+            cambia={cambia}
+            sbagliata={errore !== null}
+            dove="selezione"
           />
           <select
             className="al-tendina al-sel__blocco-20"
@@ -383,13 +419,13 @@ export function Soglie({
   const mandaRiga = (r: Regola) => (cambia: Partial<RigaIn>) =>
     manda({
       rules: [
-        ...inBozza.filter((x) => x.measure !== r.measure).map((x) => riga(x)),
-        riga(r, cambia),
+        ...inBozza.filter((x) => x.measure !== r.measure).map((x) => rigaIn(x)),
+        rigaIn(r, cambia),
       ],
       expression: null,
     })
   const mandaFormula = (text: string, enabled: boolean) =>
-    manda({ rules: inBozza.map((x) => riga(x)), expression: { text, enabled } })
+    manda({ rules: inBozza.map((x) => rigaIn(x)), expression: { text, enabled } })
   return (
     <div className="al-sel__colonna-16" role="group" aria-label={t("selection.rules")}>
       <div className="al-sel__riga-22">
@@ -402,7 +438,7 @@ export function Soglie({
             <select
               value={setup.scelto}
               onChange={(e) => setup.scegli(e.target.value)}
-              aria-label={t("selection.rules.setup")}
+              aria-label={t("projects.edit.rig")}
               className="al-tendina al-tendina--tondo al-sel__tendina"
             >
               {setup.voci.map((v) => (

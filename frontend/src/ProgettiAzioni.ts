@@ -17,6 +17,7 @@ import {
   trova,
 } from "./ProgettiDati"
 import { api } from "./api/client"
+import { useSetupDellAttrezzatura } from "./api/planner"
 import { useProgetti } from "./api/progetti"
 import type { GoalIn as Obiettivo } from "./api/tipi"
 import {
@@ -157,7 +158,7 @@ export function useAzioniDellaScheda(riga: Riga, onVia: () => void) {
       fatte,
       obiettivo: t("projects.row.of", { ore: obiettivoDellAnello(riga) }),
       aria: ariaDellAnello(riga, fatte),
-      titolo: t(mosaico ? "projects.perFilter.mosaic" : "projects.perFilter"),
+      titolo: t(mosaico ? "projects.perFilter.mosaic" : "perfilter.title"),
       filtri: barreDelProgetto(riga),
     },
   }
@@ -273,27 +274,23 @@ function corpoDellaModifica(
 // How Modifica's save went: done, or the 409's code and the seconds it would lose.
 type Esito = { ok: true } | { ok: false; codice: string; perse?: number }
 
+/** The project being edited, its card, every project (one per object and rig), the way out. */
+export interface DaModificare {
+  riga: Riga
+  scheda: Scheda
+  tutti: Riga[]
+  onChiudi: () => void
+}
+
 /**
  * Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks
  * first with the hours the backend counted on the real frames; one project per object and rig.
  */
-export function useModificaDelProgetto(
-  riga: Riga,
-  scheda: Scheda,
-  tutti: Riga[],
-  onChiudi: () => void,
-) {
+export function useModificaDelProgetto({ riga, scheda, tutti, onChiudi }: DaModificare) {
   // [T] Progetti.dc.html:288: the goal moves by a step, never under it; none starts at zero (#141)
   const passo = riga.goal_step_s
   const cache = useQueryClient()
-  const setup = useQuery({
-    queryKey: ["gear"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/gear")
-      if (error) throw new Error(t("state.unreachable"))
-      return data
-    },
-  })
+  const setup = useSetupDellAttrezzatura()
   const [nome, setNome] = useState(riga.name ?? riga.object_name)
   const [rig, setRig] = useState(riga.rig_id)
   const [ob, setOb] = useState<Record<string, number>>(() =>
@@ -332,8 +329,26 @@ export function useModificaDelProgetto(
   })
   const doppio = !!doppione || (salva.data?.ok === false && salva.data.codice === "project_exists")
   const spento = doppio || salva.isPending
+  const metti = (chiave: string, x: number) => setOb({ ...ob, [chiave]: Math.max(passo, x) })
   return {
     setup: setup.data?.rigs ?? [],
+    // a goal per filter: its name, the goal, what is done, a step down and up
+    obiettivi: riga.bar.map((b) => {
+      const v = ob[b.filter_key] ?? 0
+      return {
+        b,
+        nome: b.filter_name ?? t("projects.noFilter"),
+        v,
+        fatto:
+          b.done_s > 0
+            ? t("projects.edit.done", { ore: oreEMinuti(b.done_s) })
+            : t("projects.edit.nothing"),
+        meno: () => {
+          if (v > 0) metti(b.filter_key, v - passo)
+        },
+        piu: () => metti(b.filter_key, v + passo),
+      }
+    }),
     nome,
     setNome,
     rig,
@@ -342,9 +357,6 @@ export function useModificaDelProgetto(
       setChiedi(null)
       salva.reset()
     },
-    ob,
-    metti: (chiave: string, x: number) => setOb({ ...ob, [chiave]: Math.max(passo, x) }),
-    passo,
     stelle,
     cambiaStelle: () => setStelle(!stelle),
     ...scrittiDelModulo(riga.object_name, titoloDi(rig), chiedi, doppio, salva.isError),

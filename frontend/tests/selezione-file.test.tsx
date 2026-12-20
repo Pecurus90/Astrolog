@@ -388,7 +388,7 @@ describe("la carta Da scartare", () => {
   it("niente da scartare: nessuno, e Sposta non fa niente", () => {
     const v = vista({ discard: { ...vista().discard, frames: 0 } }) as Vista
     const p = carta(v)
-    expect(dettaglio()).toBe(t("selection.discard.none"))
+    expect(dettaglio()).toBe(t("sites.sky.none"))
     const b = screen.getByRole("button", { name: t("selection.move", { n: "0" }) })
     expect(b.getAttribute("aria-disabled")).toBe("true")
     fireEvent.click(b)

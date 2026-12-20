@@ -381,6 +381,14 @@ def test_jscpd_finds_a_block_copied_twice(tmp_path):
     assert [e.tool for e in found] == ["copie"]
 
 
+def test_two_modules_importing_the_same_names_are_no_copy(tmp_path):
+    imports = "".join(f'import {{ uno{n}, due{n} }} from "./modulo{n}"\n' for n in range(8))
+    for name in ("a.ts", "b.ts"):
+        body = f"export const {name[0]} = {name[0]!r}\n"
+        (tmp_path / name).write_text(imports + body, encoding="utf-8")
+    assert purezza.copies(sorted(tmp_path.iterdir()), tmp_path) == []
+
+
 def test_the_runtime_helmet_of_two_boards_is_never_a_copy():
     helmet = "<html><body>\n<helmet>\n" + "".join(
         f'<link href="f{n}.css" rel="stylesheet">\n' for n in range(9)
@@ -496,11 +504,32 @@ def test_the_phone_files_are_out_of_the_count_and_every_other_file_is_in():
     ]
 
 
+def test_a_copy_between_two_phone_files_is_out_of_the_count_like_any_phone_finding():
+    # jscpd names each side with its line: the file is what is on the phone, not the line
+    found = [
+        Entry(
+            "copie", ("frontend/src/NottiTelefono.tsx:3", "frontend/src/TelaioTelefono.tsx:9"), ""
+        ),
+        Entry("copie", ("frontend/src/NottiTelefono.tsx:3", "frontend/src/Notti.tsx:9"), ""),
+    ]
+    kept = purezza_frontend.outside_phone(found)
+    assert [e.files for e in kept] == [found[1].files]
+
+
 def test_the_delivery_sheets_are_stylelint_references_not_sheets_to_lint():
     # byte for byte from Design: a finding there has no local remedy (purezza consegna checks it)
     own = purezza_frontend.own_sheets()
     assert own, "no sheet of ours: the check looks at nothing"
     assert all("consegna" not in p.parts for p in own)
+
+
+def test_copies_are_looked_for_in_our_code_not_in_the_delivery_or_a_translation():
+    # the delivery's sheets are Design's bytes; a translation repeats its source's keys by rule
+    scope = {p.relative_to(purezza_frontend.SRC).as_posix() for p in purezza_frontend.own_code()}
+    assert "Notti.tsx" in scope and "stili/vecchio/telefono.css" in scope
+    assert "i18n/index.ts" in scope
+    assert not {"stili/consegna/astrolog.css", "stili/consegna/caratteri.css"} & scope
+    assert not {"i18n/it-meteo.ts", "i18n/en-meteo.ts", "api/schema.d.ts"} & scope
 
 
 def test_the_phone_list_names_every_phone_file_and_only_files_that_exist():

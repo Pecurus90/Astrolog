@@ -67,7 +67,7 @@ export function ChiusuraAvvio({
       ? []
       : [
           {
-            voce: t("wizard.closed.folders"),
+            voce: t("search.set.folders"),
             valore: !cartelle
               ? t("wizard.closed.noFolders")
               : [numero(cartelle), chiuso.letta && t("wizard.closed.scanStarted")]

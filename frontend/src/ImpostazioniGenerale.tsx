@@ -1,7 +1,7 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query"
 import { createContext, useContext, useEffect, useState } from "react"
 
-import { Carta } from "./componenti/Carta"
+import { CartaImpostazioni } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { SceltaTema } from "./componenti/SceltaTema"
@@ -113,13 +113,7 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
     setFatto(false)
   }
   return (
-    <Carta
-      formato={formato}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={tel ? 12 : 14}
-      etichetta={t("settings.general.name")}
-    >
+    <CartaImpostazioni formato={formato} etichetta={t("settings.general.name")}>
       <span className="al-testo al-testo--titolo al-testo--forte">
         {t("settings.general.name")}
       </span>
@@ -150,7 +144,7 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
       {tel && (
         <span className="al-testo al-testo--nota al-testo--tenue">{t("wizard.name.why")}</span>
       )}
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 
@@ -159,13 +153,7 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
   const tel = formato === "telefono"
   const scrivi = useScriviImpostazioni()
   return (
-    <Carta
-      formato={formato}
-      ritardo={30}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={tel ? 12 : 14}
-      etichetta={t("settings.general.language")}
-    >
+    <CartaImpostazioni formato={formato} ritardo={30} etichetta={t("settings.general.language")}>
       <span className="al-testo al-testo--titolo al-testo--forte">
         {t("settings.general.language")}
       </span>
@@ -194,7 +182,7 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
           {t("settings.general.language.why")}
         </span>
       )}
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 
@@ -211,17 +199,8 @@ function Tema({
   sito: string | null
 }) {
   const tel = formato === "telefono"
-  const scrivi = useScriviImpostazioni()
-  const scelta = sceltaDa(modo, accento)
   return (
-    <Carta
-      formato={formato}
-      colonne={8}
-      ritardo={60}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={tel ? 12 : 14}
-      etichetta={t("theme.label")}
-    >
+    <CartaImpostazioni formato={formato} colonne={8} ritardo={60} etichetta={t("theme.label")}>
       {tel ? (
         <span className="al-testo al-testo--titolo al-testo--forte">{t("theme.label")}</span>
       ) : (
@@ -229,13 +208,32 @@ function Tema({
           <span className="al-testo al-testo--titolo al-testo--forte">{t("theme.label")}</span>
         </span>
       )}
-      <SceltaTema
-        {...scelta}
-        sito={sito}
-        formato={formato}
-        onModo={(m) => scrivi.mutate({ theme_mode: m })}
-        onAccento={(a) => scrivi.mutate({ theme_accent: a })}
-      />
-    </Carta>
+      <SceltaTemaScritta modo={modo} accento={accento} sito={sito} formato={formato} />
+    </CartaImpostazioni>
+  )
+}
+
+/** The theme choice that writes itself: mode and accent saved as they are chosen (Generale, first
+ *  start). */
+export function SceltaTemaScritta({
+  modo,
+  accento,
+  sito,
+  formato,
+}: {
+  modo: unknown
+  accento: unknown
+  sito: string | null
+  formato: Formato
+}) {
+  const scrivi = useScriviImpostazioni()
+  return (
+    <SceltaTema
+      {...sceltaDa(modo, accento)}
+      sito={sito}
+      formato={formato}
+      onModo={(m) => scrivi.mutate({ theme_mode: m })}
+      onAccento={(a) => scrivi.mutate({ theme_accent: a })}
+    />
   )
 }

@@ -1,11 +1,9 @@
-import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 
 import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { CampoAvvio, Comando, Gruppo, Segno } from "./PrimoAvvioCornice"
-import { api } from "./api/client"
 import type { ProbeOut as Probe } from "./api/tipi"
 import {
   esitoDelloSpostamento,
@@ -13,6 +11,7 @@ import {
   type Sovrapposizione,
   sovrapposizioneDi,
   useCartelle,
+  useSfoglia,
 } from "./cartelle"
 import { numero, t } from "./i18n"
 import { usePienoDelPasso } from "./pienoDelPasso"
@@ -96,17 +95,7 @@ function Sfoglia({
   onCaduto: (caduto: boolean) => void
 }) {
   const dove = qui ?? radice
-  const sfoglia = useQuery({
-    queryKey: ["browse", dove],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/folders/browse", {
-        params: { query: qui === undefined ? {} : { path: qui } },
-      })
-      if (error) throw new Error(t("wizard.folders.browseFailedTitle"))
-      return data
-    },
-    retry: false,
-  })
+  const sfoglia = useSfoglia(qui, dove, "wizard.folders.browseFailedTitle")
   const caduto = sfoglia.isError
   useEffect(() => onCaduto(caduto), [caduto, onCaduto])
   if (caduto) return null

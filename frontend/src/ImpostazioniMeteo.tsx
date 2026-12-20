@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router"
 
-import { Carta } from "./componenti/Carta"
+import { CartaImpostazioni } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Tema } from "./componenti/Tema"
@@ -57,14 +57,7 @@ export function Meteo() {
   return (
     <Tema>
       <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
-        <Carta
-          formato={formato}
-          colonne={6}
-          ritardo={0}
-          padding={tel ? "20px" : "24px 28px"}
-          gap={tel ? 12 : 14}
-          etichetta={t("settings.weather.card")}
-        >
+        <CartaImpostazioni formato={formato} colonne={6} etichetta={t("settings.weather.card")}>
           <span className="al-testo al-testo--titolo al-testo--forte">
             {t("settings.weather.card")}
           </span>
@@ -101,7 +94,7 @@ export function Meteo() {
               </span>
             </>
           )}
-        </Carta>
+        </CartaImpostazioni>
       </div>
     </Tema>
   )

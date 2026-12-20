@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 178, tipi 432, regole 5560).
+Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 178, tipi 442, regole 5560).
 
 ## backend/astrolog/__main__.py
 
@@ -6080,6 +6080,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Dentro` componente: The card's inside under its link: the 3:2 photo (or the name until a photo), its tag, then name, kind, hours, frames and filters (board v139, `carte`).
 - `ElencoArchivio` componente: La vista a elenco (tavola v139): il nome apre la finestra e si stende su tutta la riga.
 - `Mostrata` tipo: One archive card or list row as drawn: its texts, filter bar, photo places, finished label.
+- `VistaDellArchivio` tipo: what both archive views read: the rows, what is left out, the format, the way to open a row
 - `mostrate` funzione: Archive cards to show: the frames without object first when any, then one per row.
 
 ## frontend/src/Attrezzatura.tsx
@@ -6094,11 +6095,12 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/AttrezzaturaIndice.tsx
 
 - `CartaSetup` componente: Card of a setup in the Gear index: title, optics and camera, integration, focal length, bar.
-- `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-11)
+- `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-11, riga-21, riga-23)
 - `GRUPPI` costante: Attrezzatura.dc.html `GRUPPI` (426) and `ICT` (423): order, title and icon of each group
 - `Gruppo` tipo: A group of the gear index: one per piece kind, plus the filters.
 - `Indice` componente: The index of the Gear page (board v139): *Setup* as cards, with hours, focal, bar and the ten parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen: the detail opens full page.
 - `Pagina` tipo: Answer of `GET /gear` that the index counts its groups and rigs from.
+- `PartiDaIndicare` componente: A setup's parts still to say, in the index and in the setup's own card.
 - `Pezzo` tipo: A piece of gear, counted into its kind's group in the index.
 - `Scelta` tipo: What the detail shows: a rig by id, or a group by kind (`filter` for the filters).
 - `Schema` tipo: Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
@@ -6298,6 +6300,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `giudizioDi` funzione: The pill, as the Weather words it; the Dashboard's missing word starts upper case.
 - `mancanzaDelMeteo` funzione: Why there is no forecast to show (no time zone, first fetch, service down), or null if there is.
 - `sottotitolo` funzione: "Previsione del 30 settembre, 18:05 (2 ore fa)" and the other heads of the card.
+- `useMeteoDellaNotte` funzione: What both forms of the weather card read: the missing forecast and its notice, tonight, names.
 - `useProssimeNotti` funzione: The next nights to show: with a forecast its three, without one the dark the Moon round wrote.
 
 ## frontend/src/DashboardNotte.tsx
@@ -6435,11 +6438,13 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Oggetti` componente: I nomi degli oggetti sotto l'asse, dove ne comincia uno; uno che non ci sta salta.
 - `Riquadro` componente: Tooltip of the frame under the pointer: its number, object, time and measured values.
 - `SQM_TACE` costante: MisureFrame.dc.html 311: perche' manca la luminosita' del cielo
+- `SottoIlGrafico` componente: a row under the chart, its sides lined up with the drawing: the groups' names or the window
 - `Svg` componente: SVG drawing of a measures chart: axis, object separators, bars or lines, Moon, highlight.
 - `UnGrafico` componente: Measures chart of one filter: legend and medians, bars or lines per frame, hover box, window.
 - `Vista` tipo: The chart's view switches: lines or bars, by value or by time, at zenith, Moon altitude.
 - `framesDi` funzione: I frame di un filtro nella scelta: in ordine di ripresa, o misurati dal valore piu' basso.
 - `nota` funzione: La nota accanto al filtro: la luminosita' del cielo, fondo e rumore non confrontabili.
+- `scatola` funzione: a bar's box as SVG attributes: corner, size and its rounding
 
 ## frontend/src/FramePerFrameDati.ts
 
@@ -6511,6 +6516,14 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Stato` tipo: The folder hook shared with the Wizard: probe, chosen path, add and move gestures.
 - `esitoDellaSonda` funzione: What the probe saw, as the board's outcome: found, partial count, unreachable, or the files of a registered folder that moved here. A refused registration says why.
 
+## frontend/src/ImpostazioniComune.tsx
+
+- `AttesaImpostazioni` componente: A settings section while its data comes: its cards' skeleton across the page's whole width.
+- `CartaImpostazioni` componente: A settings card: the board's padding, entering at `ritardo`, its gap close on the phone.
+- `CartaInAttesa` tipo: A waiting card of a settings section: `col` is its desktop span of twelve, one column on phone.
+- `DueCarteInAttesa` componente: A settings list while it comes: two cards `h` tall, a title on top of each.
+- `GrigliaImpostazioni` componente: A settings section's cards: two columns on desktop (`al-imp__griglia-2`), one pile on phone.
+
 ## frontend/src/ImpostazioniGenerale.tsx
 
 - `Generale` componente: **Generale** (tavola Impostazioni v82): the user's name, the language, the theme. The name lives here too, because the first start does not reopen (Marco 21/10/2026, Issue #19).
@@ -6518,6 +6531,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Nome` componente: Card of the user's name in General settings, saved when changed and not empty.
 - `SCRITTURA` costante: Key of every settings write, so a gesture can see one already in flight
 - `SalvataggioFallito` funzione: "Impostazione non salvata": a failed write hands its retry to the page's notice (tavola `salvaErr`).
+- `SceltaTemaScritta` componente: The theme choice that writes itself: mode and accent saved as they are chosen (Generale, first start).
 - `Tema` componente: Card of the theme in General settings: mode and accent colour, saved at once.
 - `useScriviImpostazioni` funzione: One write of the settings, shared by every card of Generale: the answer replaces the cache, a failure goes to the page's notice with its retry.
 - `useScriviModo` funzione: The frame's mode gestures (tondo, Modo automatico): one write at a time; a failure stays until the saved mode changes, from here or from anywhere else.
@@ -6738,6 +6752,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/MeteoCielo.tsx
 
 - `Accesa` tipo: A measure on the chart: humidity in % on the left scale, one judged measure on the right.
+- `CieloDaDisegnare` tipo: What the sky chart draws, the same on desktop and phone.
 - `CieloDesktop` componente: Meteo.dc.html 459-545, `chart`: the sheet's hours chart on the pieces of `grafico.js`
 - `FiloDelCielo` componente: Meteo.dc.html 530-545: the thread, its point on the Transparency and the hour's tooltip
 - `LineeDelCielo` componente: The chart's lines over the clouds: Transparency, humidity, dew threshold, the right-hand measure judged hour by hour, and the trend's mean.
@@ -6772,6 +6787,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `AvvisoDiPagina` tipo: The page notice where there is nothing to show (board `av`).
 - `CARTE` costante: The cards, always in their place (contract, Marco 13/10/2026; board v82 `ORDER`).
 - `Campo` tipo: The hourly forecast field a card reads its numbers from.
+- `CartaDellaNotte` tipo: What a card of the chosen night reads, on desktop and phone.
 - `Codice` tipo: Which weather measure: cloud, seeing, jet, wind, condensation, aerosol, Moon, ...
 - `FORME` costante: hourly field, unit and subline of each weather measure card
 - `Forma` tipo: How each card shows a measure: the hour's field, the unit and the line under the value.
@@ -6860,6 +6876,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/MeteoNotte.tsx
 
 - `LaNotte` componente: The night's card (board v139 `La notte`): the objective, the big number, the sky and its scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48.
+- `NotteDaDire` tipo: The night's card reads also the objective, and whether it takes the whole row.
 - `Obiettivo` tipo: The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
 - `SCALA` costante: The measures the scale switches on, in the board's order (`SC`).
 - `VoceDellaLegenda` tipo: A legend's entry: its name, the sheet's sign (`data-segno`), its colour and the note.
@@ -6972,6 +6989,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `rifiutoDelFiltro` funzione: the error code in an API refusal's detail, undefined when there is none the message for a refused filter write; a taken name is said as a filter's (board ERR, name taken by a filter)
 - `scritta` funzione: Only what changed leaves, as for a piece.
 - `siNo` funzione: a stored yes/no as the pill's value, empty when unknown
+- `useBozza` funzione: a filter's draft, and the gesture that writes some of its fields
 
 ## frontend/src/ModuloDelGesto.tsx
 
@@ -6979,6 +6997,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Rielaborati` funzione: Who shows "{n} frame da rielaborare": the Gear page; elsewhere nobody.
 - `Scritto` tipo: What a gear write answers: how many frames went back to be read again.
 - `rifiutoDetto` funzione: The refusal in words, for the delivery's Modulo; null without one.
+- `useRiletturaDellAttrezzatura` funzione: Rilegge l'Attrezzatura dopo un gesto. Anche `review`: una camera scritta senza pixel **alza** il conto delle domande aperte, che sta nella barra di sinistra e resterebbe fermo.
 - `useScrittura` funzione: Manda la scrittura, rilegge la pagina e chiude. La pagina si rilegge **dall'API**: cio' che si vede dopo e' cio' che il backend ha scritto davvero, non cio' che abbiamo mandato.
 
 ## frontend/src/ModuloDelPezzo.tsx
@@ -6994,6 +7013,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `SCHEMI` costante: Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order
 - `Scritta` tipo: Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
 - `TESTI` costante: gear-form fields sent as free text, not numbers
+- `chiDelPezzo` funzione: an instrument's who-fields: name, maker (or a new one) with where it comes from, and the count
 - `etichetta` funzione: a gear-form field's label, worded for the piece's kind where it differs
 - `iniziale` funzione: What the card holds now, as the fields write it: the comma, yes/no, "W x H".
 - `scritta` funzione: Only what changed leaves: sending back what the files said would make it yours.
@@ -7004,8 +7024,10 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `ALTRA` costante: The "altra" value of the Marca drop-down: a maker not written yet.
 - `Conto` tipo: A block's count, "{n} di {m} scritti".
+- `DaPagina` tipo: What the page gives the form of one of its rows (an instrument, a filter).
 - `ModuloDellaRiga` componente: Il **guscio del modulo di una riga** dell'Attrezzatura (tavola v82 `modulo`, k `mod`), comune a uno strumento e a un filtro: nome e marca in testa a "nome e modello", i due blocchi (sul telefono uno aperto alla volta, `passo`), "Unisci a" con le sue righe, i rifiuti prima di Salva, ed Elimina in fondo. I campi propri del tipo li porta chi lo usa.
 - `RIELABORA` costante: glifo-ok: board glyph
+- `useUnione` funzione: "Unisci a" of a row's form: choosing or dropping the merge starts the draft over, since an edit hidden by the merge would be saved unseen.
 
 ## frontend/src/Notti.tsx
 
@@ -7033,9 +7055,11 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `AConfronto` componente: *A confronto*: le notti per mese, 20 alla volta.
 - `Altre` tipo: What *A confronto* asks to load more: words, state and the gesture.
+- `ArchivioDelleNotti` tipo: What the whole archive's card reads: the totals, the frames left out.
 - `COLONNE` costante: column headers of the nights comparison list
 - `FUORI` costante: Label and explanation of each kind of frames outside any night.
 - `Piede` componente: the foot of the comparison: load more, how many shown, and a load that failed
+- `PillolaDelCielo` componente: La pillola del cielo di una notte, la stessa su ogni carta e riga.
 - `Protagonista` componente: La notte protagonista: titolo, sito, ore, cielo, Luna, oggetti e filtri.
 - `Riga` componente: Una riga di *A confronto*.
 - `TuttoLArchivio` componente: *Tutto l'archivio*: i totali e le voci fuori da ogni notte.
@@ -7061,6 +7085,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `filtri` funzione: I pezzi della barra dei filtri di una notte o di una riga dell'Archivio: stessa forma, stessa barra.
 - `fonteDelSito` funzione: how a night's site was known, in words
 - `giornoBreve` funzione: \u00ABmer 30\u00BB: il giorno breve della striscia.
+- `letturaDellaNotte` funzione: what every night card says first: sky, shooting, Moon, objects, numbers
 - `luna` funzione: the night's Moon: illumination, lit side, phase name and lit text
 - `numeri` funzione: Il numero grande della protagonista e la riga sotto.
 - `oggetti` funzione: the night's first objects with hours and bar width, and "and n more" for the rest
@@ -7109,7 +7134,6 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/PartiDelSetup.tsx
 
 - `APRI` costante: glifo-ok: the board's arrow to a detail
-- `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-23)
 - `Genere` tipo: The kind of piece "Aggiungi" creates from a part; null for the guide, which has two.
 - `Nome` tipo: A name a part holds: the piece's name, its frames or "chosen by hand", the piece to open.
 - `PARTI` costante: Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws a part named as its kind reads the kind's word; guide, spacers and software have their own
@@ -7192,6 +7216,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `BottoneAdatta` componente: "Adatta": the whole field back in the middle.
 - `BottoneSetup` componente: "Setup {nome}" with its caret, the Setup popover's opener; lit by a trial setup.
 - `CartaPose` componente: The `Pose` card, its skeleton or its error.
+- `DaInquadrare` tipo: What the Inquadratura reads, on desktop and phone.
 - `Disegno` componente: The schema with its note, inside the gesture area; the same on the phone.
 - `PillolaDeiFrame` componente: "Inquadratura dai tuoi frame", confirmed or moved (44.3 c), as the board's row notice.
 - `PillolaOggetto` componente: The object's pill: id, common name, altitude now (tavola v139 Planner 141).
@@ -7399,6 +7424,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 ## frontend/src/ProgettiAzioni.ts
 
+- `DaModificare` tipo: The project being edited, its card, every project (one per object and rig), the way out.
 - `Esito` tipo: How Modifica's save went: done, or the 409's code and the seconds it would lose.
 - `conStelle` funzione: Whether the project has star rows: Modifica's "Stelle" starts from them.
 - `corpoDellaModifica` funzione: What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, every goal.
@@ -7441,6 +7467,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `inquadratura` funzione: A project's framing in words: mosaic panels or single frame, with rotation; or none.
 - `mesiBuoni` funzione: A waiting project's good months: when it comes back, and the rule of a good month.
 - `mesiDelleNotti` funzione: The months with shot nights, oldest first (YYYY-MM).
+- `misureDette` funzione: The measures card's words: the sampling under the title, the way to the Archive, or why none.
 - `nomeDi` funzione: The project's name: the user's, or its object.
 - `obiettivoDellAnello` funzione: The goal under the ring: the hours, past it with the hours over, a dash without one.
 - `ordina` funzione: Order inside a group: last night first, most missing first, or by name.
@@ -7483,7 +7510,8 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `ApriIlPlanner` componente: No project yet: the way to make one, the Planner (board 23).
 - `BottoniSiNo` componente: The yes and the Annulla of Modifica (board 61) and of Elimina (board 54).
-- `ErroreDeiProgetti` componente: The page that cannot read the projects: it says so, and Riprova reads again.
+- `ErroreDeiProgetti` componente: The plan cannot be read (projects or the Planner's list): it says so, and Riprova reads again.
+- `ProgettiSenzaSito` componente: No home site: the projects' nights cannot be counted, the way to add one.
 
 ## frontend/src/ProgettiScheda.tsx
 
@@ -7676,6 +7704,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `daScartare` funzione: whether a frame state means it goes to discard, by thresholds or by hand
 - `domanda` funzione: the query of a source: a project's id, else the nights
 - `giudizioDi` funzione: Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame non misurato, misura che manca, soglia che tace).
+- `letta` funzione: a selection read's data, or the page's failure when the API says no
 - `m` funzione: a selection measure from its key, number format and unit; the name key follows the key
 - `misuraDi` funzione: a selection measure by key; an unknown one gets two decimals and no unit
 - `motiviCheScartano` funzione: I motivi che scartano, senza quelli al limite.
@@ -7761,7 +7790,9 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `AGGIUNGI` costante: words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
 - `Accensione` componente: L'interruttore di una riga: il nome della misura, "Accendi ..." / "Spegni ..." per chi ascolta.
+- `AccensioneDellaRegola` componente: L'interruttore di una riga di soglia: manda la riga accesa o spenta.
 - `Bozza` tipo: A group's draft as sent when a threshold changes: its rows and, if sent, its formula.
+- `CampoDellaFormula` componente: Il campo della formula: il testo in attesa, segnato quando l'API non la sa leggere.
 - `Confronto` componente: a threshold rule's comparison: the sign and its word, among the comparisons the row allows
 - `ErroreFormula` tipo: a formula that does not read: the check's answer with its problem
 - `Formula` componente: the selection formula row: switch, text field, insert menu, frames it discards and its error
@@ -7769,11 +7800,12 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `RigaSoglia` componente: one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
 - `Soglie` componente: thresholds card of a selection group: setup choice, rule rows, formula, apply
 - `nelCampo` funzione: Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore scritto per una a valore.
-- `riga` funzione: a threshold rule as the API takes it back, with the given changes applied
+- `rigaIn` funzione: a threshold rule as the API takes it back, with the given changes applied
 
 ## frontend/src/Sezione.tsx
 
 - `PerGruppo` tipo: Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive.
+- `RisposteInMano` tipo: Le risposte in mano a una sezione, e chi le scrive (null: la risposta si toglie).
 - `Sezione` componente: Una sezione aperta di *Da confermare* (tavola v139, 47-48): titolo, quante domande, il perche' e le domande in fila. - **Il titolo nomina la sezione** (`aria-labelledby`); nome e ancora vengono da `sezioniDaConfermare`, dove li legge anche l'indice. - **Il perche' si legge dove si lavora**: la sezione con la domanda aperta, e sul telefono il caso. - **Sul telefono una voce sola**, quella del caso: dove si e' e come si va avanti li disegna la pagina, sopra e sotto la colonna delle sezioni.
 
 ## frontend/src/SezioneAttrezzatura.tsx
@@ -7842,6 +7874,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `proveDi` funzione: Le prove di una scheda: perche' l'app dubita di un nome, o cosa si sa dei frame senza nome.
 - `salvataDi` funzione: Cosa dice una risposta salvata, nella forma di una scelta: una sigla, o una delle due.
 - `stessoNome` funzione: "m31" and "M 31" are one name to whoever types it: not a correction to send.
+- `vociInFondo` funzione: the two answers every object question ends with: another name, or not an object at all
 
 ## frontend/src/SezioneProgettiFiniti.tsx
 
@@ -8045,6 +8078,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `CHIAVE_HEADER` costante: Il client dell'API, tipizzato sullo schema **generato** dal backend. `paths` viene da `schema.d.ts`, che nessuno scrive a mano: lo produce `tools/tipi.py` dallo schema OpenAPI, e il cancello si accorge se ha smesso di corrispondere. Chiedere una rotta che non esiste, o leggere un campo che l'API non manda, non compila. Vincolo non ovvio: il nome dell'intestazione e' scritto **anche** nel backend (`astrolog/api/app.py`, `TOKEN_HEADER`) e nessuna macchina tiene insieme le due case -- non viaggia nello schema, quindi non si puo' generare. Se una cambia, l'altra tace.
 - `api` costante: Typed API client: every request of the app goes through it, with the token when there is one.
 - `chiave` costante: The access token the page carries, or null when it carries none (as on the NAS).
+- `datiOppureRifiuto` funzione: I dati di una risposta, o il suo rifiuto lanciato com'e' (chi lo prende ne legge il codice).
 - `rifiuto` funzione: Un rifiuto con un corpo che dice perche', come quelli del backend.
 
 ## frontend/src/api/motivo.ts
@@ -8180,6 +8214,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `sovrapposta` funzione: The overlap decision, one home for both pages: inside a listed folder (nothing to replace), or holding listed folders that one gesture replaces; `fatto` hears whether it was added.
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
+- `useSfoglia` funzione: The NAS's folders under `dove` (the data root when `qui` is not given), one try: a failure is the page's to say, with its own words.
 
 ## frontend/src/colonna.ts
 
@@ -8246,15 +8281,18 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `CalendarioNotti` componente: The month's nights (board v139 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs, tinted by the outcome the app chose. In the current month the grid stops at today's week.
 - `GIORNO` costante: the sheet's day cell, the base of every day's classes
+- `GiornoCliccabile` componente: A day that answers a click: pressed when chosen, its name for who listens.
 - `GiornoNotti` tipo: A day with nights, as the app sends it.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
 - `MeseDelCalendario` componente: The month on the sheet's calendar (board v139 `CalendarioNotti`), the same for nights and Moon: arrows and title, what goes above the grid, the weekdays, the day cells, the legend.
 - `NavigaMese` tipo: The month arrows and the form, the same for both calendars.
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
+- `SegniDelGiorno` componente: The signs under a day's number.
 - `TINTA_GIORNO` costante: An outcome's tint on the sheet's calendar; no weather is the plain paper.
 - `VoceDelCalendario` tipo: A legend entry of the sheet's calendar: its sign (a text or a drawing) on its tint, the words.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
 - `giorniNelMese` funzione: Days in a month (0-11): calendar geometry.
+- `titoloDelMese` funzione: A month's name as a calendar's title: "Marzo 2026".
 - `vuotiPrima` funzione: The blank cells before day one, Monday first.
 
 ## frontend/src/componenti/CampoIntero.tsx
@@ -8312,6 +8350,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `DENTRO` costante: CSS selector of the controls a keyboard can reach inside a window.
 - `Finestra` componente: A window above the page (v139 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc, the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes back where it was on closing. On the phone it is a sheet from the bottom, by the sheet alone.
+- `GestiDellaFinestra` componente: A window's two gestures: go back (outlined) and the confirmation, filled or red if it destroys.
 - `Larghezza` tipo: A dialog panel's width: narrow, medium, wide, or the whole screen.
 - `PANNELLI` costante: Finestra v139 `pcls`: a raised panel, the full screen bare
 - `VELI` costante: Finestra v139 `vcls`: the veil of each width
@@ -8334,6 +8373,10 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `moto` funzione: The entrance's attributes: the sheet animates `data-moto` after `--grafico-ritardo`.
 - `passoDaiTasti` funzione: The step a key moves to, inside the N steps; null for a key that does not move.
 - `passoSottoIlDito` funzione: The step nearest the pointer or the finger over the chart: `posto(i)` is step i's place, 0 at the left edge and 1 at the right.
+
+## frontend/src/componenti/GraficoMisura.tsx
+
+- `BaseDelGrafico` componente: A measures chart's floor (`al-grafico-misura`): the base line, and a dashed line between objects.
 
 ## frontend/src/componenti/Icona.tsx
 
@@ -8380,6 +8423,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/componenti/Pagina.tsx
 
 - `Pagina` componente: A ported page inside the frame: the sheet's tokens (`Tema`) and the format for its `[data-formato]` rules. No box of its own: the cards sit in the frame's column.
+- `PaginaDAvviso` componente: A whole page that is only a notice ("?"): an address with no page, or one still to come.
 
 ## frontend/src/componenti/PallinoDelFiltro.tsx
 
@@ -8408,6 +8452,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `Tinta` componente: PillolaScelta v139 `sw` and `ln`: the option's colour dot, and its line sample when asked.
 - `TintaDelFiltro` tipo: A filter's colour: its ground, the thread of unknown and no filter, and which thread it is (`vuoto` dashed, `anello` solid: the choice dot draws them).
 - `Voce` tipo: An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
+- `daVoce` funzione: What every option link said as a control carries: no way out, disabled, click and Space.
 - `voce` funzione: An option ready to draw: chosen and disabled as ARIA strings, and its click (none if disabled).
 
 ## frontend/src/componenti/Quartili.tsx
@@ -8545,6 +8590,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 - `passo` funzione: A measure as the sheet reads it: a scale step kept, pixels and percents to the nearest step (Scheletro v139).
 - `quote` funzione: Each weight's share of the whole, as the width a bar of pieces takes (`--barra-parte`).
 - `useFormato` funzione: Desktop or phone, as the delivery picks it: `?formato=` first, else the window's width.
+- `usePaginaNellIndirizzo` funzione: A page that keeps its state in the address: its format, the way to move, the address.
 - `vicino` funzione: The nearest of a list to a number, the first one on a tie (the board's `vicino`).
 
 ## frontend/src/componenti/gesto.ts
@@ -8974,6 +9020,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 
 - `misura` funzione: Una misura vale solo positiva -- uno zero e' un vuoto scritto male -- e un conto solo intero.
 - `misuraConVirgola` funzione: La stessa misura scritta all'italiana: la virgola e' il punto decimale.
+- `numeroScritto` funzione: Un numero scritto in un campo, la virgola come il punto: niente se il campo e' vuoto o non e' un numero (`Number("")` fa zero).
 - `testo` funzione: Un testo che dice qualcosa, o niente: vuoto, o uguale a cio' che c'era, non e' una risposta.
 
 ## frontend/src/sezioniDaConfermare.ts
@@ -8984,6 +9031,7 @@ Voci: 12708 (funzioni 3189, componenti 495, costanti 2063, classi 791, metodi 17
 ## frontend/src/sito.tsx
 
 - `CLASSI` costante: The nine Bortle classes, in reading order: the scale, not a computed range.
+- `CercaRotta` componente: The search by name that broke: one line, with its way out when the page has one.
 - `ClasseDiCielo` tipo: A site's sky as one Bortle class, 1 darkest to 9 inner city.
 - `TETTO` costante: latitude up to 90 degrees from the equator, longitude up to 180 from Greenwich.
 - `casaDi` funzione: The home site of a list: the default one, else the first.

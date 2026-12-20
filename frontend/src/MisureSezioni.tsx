@@ -486,7 +486,7 @@ export function PerFiltro({
               role="columnheader"
               data-lato="inizio"
             >
-              {t("perfilter.head.filter")}
+              {t("measures.filter")}
             </span>
             {colonne.map((c) => (
               <span

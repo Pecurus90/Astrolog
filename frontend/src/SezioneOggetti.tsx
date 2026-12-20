@@ -17,7 +17,7 @@ import {
   voce,
 } from "./Domanda"
 import { OggettoOnline, nomeTrovato, proponeCoordinate } from "./OggettoOnline"
-import { Sezione } from "./Sezione"
+import { type RisposteInMano, Sezione } from "./Sezione"
 import { provaDegliStrumenti } from "./Soggetti"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
@@ -32,6 +32,17 @@ const ALTRO_NOME = "nome"
 // choice value of the "not an object" answer
 const NON_OGGETTO = "nessuno"
 const ONLINE = "online" // "Usa queste coordinate": la risposta di Sesame diventa un oggetto aggiunto
+
+// the two answers every object question ends with: another name, or not an object at all
+const vociInFondo = (scelta: string | null, manda: (quale: string) => void) => [
+  voce(scelta === ALTRO_NOME, t("review.objects.other"), () => manda(ALTRO_NOME)),
+  voce(
+    scelta === NON_OGGETTO,
+    t("review.objects.none"),
+    () => manda(NON_OGGETTO),
+    t("review.objects.none.why"),
+  ),
+]
 
 /** "m31" and "M 31" are one name to whoever types it: not a correction to send. */
 const stessoNome = (a: string, b: string) =>
@@ -56,9 +67,7 @@ export function SezioneOggetti({
   schede: Scheda[]
   /** Quanti oggetti l'app riconosce da sola: non sono domande. */
   aPosto: number
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   return (
     <Sezione
       quale="objects"
@@ -94,9 +103,7 @@ function Identificati({
   onRisposta,
 }: {
   quanti: number
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   const formato = useContext(FormatoConf)
   const { aperta, apri } = useContext(DomandaAperta)
   const [chiesti, setChiesti] = useState(false)
@@ -237,15 +244,7 @@ function Identificato({
                 () => manda(null, scritto),
                 t("review.settled.stays.why"),
               ),
-              voce(scelta === ALTRO_NOME, t("review.objects.other"), () =>
-                manda(ALTRO_NOME, scritto),
-              ),
-              voce(
-                scelta === NON_OGGETTO,
-                t("review.objects.none"),
-                () => manda(NON_OGGETTO, scritto),
-                t("review.objects.none.why"),
-              ),
+              ...vociInFondo(scelta, (quale) => manda(quale, scritto)),
             ]}
           />
           {scelta === ALTRO_NOME && (
@@ -462,15 +461,7 @@ function RigaOggetti({
                   ),
                 ]
               : []),
-            voce(scelta === ALTRO_NOME, t("review.objects.other"), () =>
-              manda(ALTRO_NOME, scritto),
-            ),
-            voce(
-              scelta === NON_OGGETTO,
-              t("review.objects.none"),
-              () => manda(NON_OGGETTO, scritto),
-              t("review.objects.none.why"),
-            ),
+            ...vociInFondo(scelta, (quale) => manda(quale, scritto)),
           ]}
         />
         {scelta === ALTRO_NOME && (

@@ -94,7 +94,6 @@ export function CalendarioNotti({
   const chiusa = oggi === undefined ? nelMese : oggi + 6 - colonna(anno, mese, oggi)
   const fine = chiusa < nelMese ? chiusa : nelMese
   const mese2 = `${anno}-${dueCifre(mese + 1)}`
-  const scritto = meseEAnno(mese2)
   const celle = vuotiPrima(anno, mese)
 
   for (let d = 1; d <= fine; d++) {
@@ -109,7 +108,7 @@ export function CalendarioNotti({
           aria-hidden={dopo ? "true" : undefined}
         >
           <span aria-hidden={adesso ? "true" : undefined}>{dopo ? "" : d}</span>
-          <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto" />
+          <SegniDelGiorno />
           {adesso && (
             <span className="al-solo-voce">
               {t("ui.calendar.today", { giorno: giornoDelMese(`${mese2}-${dueCifre(d)}`) })}
@@ -120,27 +119,21 @@ export function CalendarioNotti({
       continue
     }
     celle.push(
-      <a
+      <GiornoCliccabile
         key={d}
-        className={`${GIORNO}${adesso} al-calendario__giorno--esito`}
-        data-tinta={g.sel ? "scelta" : TINTA_GIORNO[g.esito]}
-        href="#"
-        onClick={gesto(g.on)}
-        role="button"
-        aria-pressed={g.sel ? "true" : "false"}
-        aria-label={g.aria}
+        piu={`${adesso} al-calendario__giorno--esito`}
+        tinta={g.sel ? "scelta" : TINTA_GIORNO[g.esito]}
+        giorno={g}
       >
         <span>{d}</span>
-        <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
-          {g.esiti.map((e) => SEGNO[e]).join("")}
-        </span>
-      </a>,
+        <SegniDelGiorno>{g.esiti.map((e) => SEGNO[e]).join("")}</SegniDelGiorno>
+      </GiornoCliccabile>,
     )
   }
 
   return (
     <MeseDelCalendario
-      titolo={titolo || scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+      titolo={titolo || titoloDelMese(anno, mese)}
       sub={sub}
       sopra={
         numero && (
@@ -175,6 +168,49 @@ export interface VoceDelCalendario {
   segno: ReactNode
   tinta: string
   l: string
+}
+
+/** A month's name as a calendar's title: "Marzo 2026". */
+export function titoloDelMese(anno: number, mese: number): string {
+  const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
+  return scritto.charAt(0).toUpperCase() + scritto.slice(1)
+}
+
+/** A day that answers a click: pressed when chosen, its name for who listens. */
+export function GiornoCliccabile({
+  piu,
+  tinta,
+  giorno,
+  children,
+}: {
+  /** Classes past the day cell's: today, the outcome's colour. */
+  piu?: string
+  tinta: string
+  giorno: { on?: (() => void) | undefined; sel?: boolean | undefined; aria?: string | undefined }
+  children: ReactNode
+}) {
+  return (
+    <a
+      className={piu ? `${GIORNO}${piu}` : "al-calendario__giorno"}
+      data-tinta={tinta}
+      href="#"
+      role="button"
+      onClick={gesto(giorno.on)}
+      aria-pressed={giorno.sel ? "true" : "false"}
+      aria-label={giorno.aria}
+    >
+      {children}
+    </a>
+  )
+}
+
+/** The signs under a day's number. */
+export function SegniDelGiorno({ children }: { children?: ReactNode }) {
+  return (
+    <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
+      {children}
+    </span>
+  )
 }
 
 /**

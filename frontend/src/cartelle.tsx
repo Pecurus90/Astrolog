@@ -7,6 +7,26 @@ import { codiceDi, motivo } from "./api/motivo"
 import type { ProbeOut as Probe } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
 
+/** The NAS's folders under `dove` (the data root when `qui` is not given), one try: a failure is
+ *  the page's to say, with its own words. */
+export function useSfoglia(
+  qui: string | undefined,
+  dove: string,
+  fallito: "settings.folders.lookFailed" | "wizard.folders.browseFailedTitle",
+) {
+  return useQuery({
+    queryKey: ["browse", dove],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/folders/browse", {
+        params: { query: qui === undefined ? {} : { path: qui } },
+      })
+      if (error) throw new Error(t(fallito))
+      return data
+    },
+    retry: false,
+  })
+}
+
 // text key for each reason the backend refuses moving a registered folder
 export const RIFIUTI_SPOSTA: Record<string, Chiave> = {
   not_the_same_folder: "folders.move.notSame",

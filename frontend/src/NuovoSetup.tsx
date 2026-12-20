@@ -4,7 +4,7 @@ import { CampoDelModulo, Modulo, TestoDelModulo, type TipoDelModulo } from "./co
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
-import { api } from "./api/client"
+import { api, datiOppureRifiuto } from "./api/client"
 import type { InstrumentOnPage as Pezzo } from "./api/tipi"
 import { t } from "./i18n"
 import { misuraConVirgola } from "./scritto"
@@ -35,11 +35,11 @@ export function NuovoSetup({
     if (ottica === undefined || camera === undefined || mm === undefined) {
       throw new Error("il setup vuole ottica, camera e focale")
     }
-    const { data, error } = await api.POST("/api/v1/gear/rigs", {
-      body: { optics_id: ottica, camera_id: camera, focal_mm: mm },
-    })
-    if (error) throw error
-    return data
+    return datiOppureRifiuto(
+      api.POST("/api/v1/gear/rigs", {
+        body: { optics_id: ottica, camera_id: camera, focal_mm: mm },
+      }),
+    )
   }, onChiudi)
   const perche = scansione
     ? t("gear.write.scanning")

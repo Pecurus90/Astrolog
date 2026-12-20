@@ -39,7 +39,7 @@ const CATALOGHI = ["messier", "ngc", "ic", "sh2", "other"] as const
 const ORDINI: readonly [Order, Chiave][] = [
   ["hours", "planner.criteria.order.hours"],
   ["altitude", "planner.criteria.order.altitude"],
-  ["catalogue", "planner.criteria.order.catalogue"],
+  ["catalogue", "planner.criteria.catalogue"],
   ["size", "planner.criteria.order.size"],
   ["magnitude", "planner.criteria.order.magnitude"],
   ["surface_brightness", "planner.criteria.order.surface"],
@@ -132,7 +132,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       })),
     },
     {
-      l: t("planner.criteria.kind"),
+      l: t("ui.form.kind"),
       forma: "spunta",
       opz: TIPI.map(([k, colore]) => ({
         l: t(`planner.kind.${k}` as Chiave),
@@ -151,9 +151,9 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       })),
     },
     d.archivioVuoto
-      ? { l: t("planner.criteria.archive"), nota: t("planner.criteria.archive.empty") }
+      ? { l: t("nav.archive"), nota: t("planner.criteria.archive.empty") }
       : {
-          l: t("planner.criteria.archive"),
+          l: t("nav.archive"),
           forma: "segmentato",
           ruolo: "radio",
           misura: "piccola",

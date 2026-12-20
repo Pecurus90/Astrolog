@@ -13,7 +13,7 @@ import {
   sensore,
   voce,
 } from "./Domanda"
-import { Sezione } from "./Sezione"
+import { type RisposteInMano, Sezione } from "./Sezione"
 import { provaDeiSoggetti } from "./Soggetti"
 import type { components } from "./api/schema"
 import type { FilterCandidate as Mio } from "./api/tipi"
@@ -77,9 +77,7 @@ export function SezioneAttrezzatura({
   setups: Setup[]
   ottiche: string[]
   filtri: Mio[]
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   return (
     <Sezione
       quale="gear"
@@ -300,7 +298,7 @@ function RigaAttrezzatura({
       const campi: CampoConf[] = [
         {
           id: id("nome"),
-          etichetta: t("review.gear.camera"),
+          etichetta: t("gear.write.camera"),
           valore: mano.nome,
           onValore: (nome) => cambia("camera", { nome }),
         },
@@ -320,7 +318,7 @@ function RigaAttrezzatura({
           : [
               {
                 id: id("con-ottica"),
-                etichetta: t("review.gear.optics"),
+                etichetta: t("gear.write.optics"),
                 valore: mano.conOttica,
                 onValore: (conOttica: string) => cambia("camera", { conOttica }),
                 aiuto: t("review.gear.optics.optional"),
@@ -463,6 +461,6 @@ function RigaAttrezzatura({
 /** Cosa c'era davanti, sul tipo generato: una risposta nuova non compila finche' non ha un nome. */
 const FILTRI: Record<NonNullable<Risposta["filter"]>, Chiave> = {
   color: "review.gear.filter.color",
-  no_filter: "review.gear.filter.none",
+  no_filter: "planner.crea.none",
   filter: "review.filters.way.mine",
 }

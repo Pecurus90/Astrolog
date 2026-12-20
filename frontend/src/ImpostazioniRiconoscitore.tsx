@@ -2,12 +2,11 @@ import { useMutation } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 
 import { Avviso, NonDisponibile, type SegnoAvviso } from "./componenti/Avviso"
-import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
+import { AttesaImpostazioni, CartaImpostazioni, GrigliaImpostazioni } from "./ImpostazioniComune"
 import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
-import { Scheletro } from "./componenti/Scheletro"
-import { Tema, type Formato } from "./componenti/Tema"
+import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { type Chiave, t } from "./i18n"
@@ -33,20 +32,14 @@ const CATALOGHI: Record<string, Chiave> = {
  */
 export function Riconoscitore() {
   const formato = useFormato()
-  const tel = formato === "telefono"
   const solver = useSolver()
   let corpo
   if (solver.isPending) {
     corpo = (
-      <div className="al-imp__tutta">
-        <Scheletro
-          formato={formato}
-          testo={t("state.loading")}
-          griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
-          carte={[{ h: "420px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] }]}
-          gap={tel ? "12px" : "16px"}
-        />
-      </div>
+      <AttesaImpostazioni
+        formato={formato}
+        carte={[{ h: "420px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] }]}
+      />
     )
   } else if (solver.isError) {
     corpo = (
@@ -60,11 +53,7 @@ export function Riconoscitore() {
     // mounted once the declared path is here: the field reads it once, at birth
     corpo = <CartaASTAP formato={formato} solver={solver.data} />
   }
-  return (
-    <Tema>
-      <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
-    </Tema>
-  )
+  return <GrigliaImpostazioni formato={formato}>{corpo}</GrigliaImpostazioni>
 }
 
 // ASTAP plate solver card in Settings: where it is found, its path field, search and adopt.
@@ -156,15 +145,18 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
   const canale = t(admin ? "settings.solver.channel.admin" : "settings.solver.channel")
   const canaleSotto = t(admin ? "settings.solver.channel.admin.sub" : "settings.solver.channel.sub")
   const cataloghi = solver.path !== null && <Cataloghi formato={formato} quali={solver.databases} />
-  return (
-    <Carta
-      formato={formato}
-      colonne={12}
-      ritardo={0}
-      padding={tel ? "20px" : "24px 28px"}
-      gap={tel ? 12 : 14}
-      etichetta={t("settings.solver")}
+  const sito = (
+    <a
+      className="al-imp__blocco-14 al-testo al-testo--testo al-testo--forte"
+      href={DOVE_SI_SCARICA}
+      target="_blank"
+      rel="noopener"
     >
+      {t("settings.solver.site")}
+    </a>
+  )
+  return (
+    <CartaImpostazioni formato={formato} colonne={12} etichetta={t("settings.solver")}>
       {tel ? (
         <>
           <span className="al-testo al-testo--titolo al-testo--forte">{t("settings.solver")}</span>
@@ -173,7 +165,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
           </span>
           <span className="al-colonna al-spazio-1">
             <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t("settings.solver.from")}
+              {t("sites.sky.from")}
             </span>
             <b className="al-testo--forte">{canale}</b>
             <span className="al-testo al-testo--nota al-testo--tenue">{canaleSotto}</span>
@@ -196,14 +188,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
           <span className="al-testo al-testo--nota al-testo--tenue">
             {t("settings.solver.advice")}
           </span>
-          <a
-            className="al-imp__blocco-14 al-testo al-testo--testo al-testo--forte"
-            href={DOVE_SI_SCARICA}
-            target="_blank"
-            rel="noopener"
-          >
-            {t("settings.solver.site")}
-          </a>
+          {sito}
         </>
       ) : (
         <>
@@ -215,7 +200,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
               {t("settings.solver.sub.card")}
             </span>
           </span>
-          <Voce etichetta={t("settings.solver.from")}>
+          <Voce etichetta={t("sites.sky.from")}>
             <span className="al-colonna al-spazio-1">
               <b className="al-testo--forte">{canale}</b>
               {admin && (
@@ -247,17 +232,10 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
           <span className="al-testo al-testo--piccolo al-testo--tenue">
             {t("settings.solver.advice")}
           </span>
-          <a
-            className="al-imp__blocco-14 al-testo al-testo--testo al-testo--forte"
-            href={DOVE_SI_SCARICA}
-            target="_blank"
-            rel="noopener"
-          >
-            {t("settings.solver.site")}
-          </a>
+          {sito}
         </>
       )}
-    </Carta>
+    </CartaImpostazioni>
   )
 }
 

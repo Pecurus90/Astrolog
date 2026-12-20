@@ -4,9 +4,9 @@ import { useContext, useState } from "react"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
+import { AttesaImpostazioni, GrigliaImpostazioni } from "./ImpostazioniComune"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { Scheletro } from "./componenti/Scheletro"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import { api } from "./api/client"
@@ -17,7 +17,8 @@ import { SalvataggioFallito } from "./ImpostazioniGenerale"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import { CHIAVE, CONFRONTI, SEGNO, confrontiDi, nomeMisura, unitaDi, valore } from "./SelezioneDati"
-import { Accensione } from "./SelezioneSoglie"
+import { Accensione, AccensioneDellaRegola, CampoDellaFormula, rigaIn } from "./SelezioneSoglie"
+import { numeroScritto } from "./scritto"
 
 // A setup in `GET /selection/starts`: key, name, filters, whether a start was saved.
 type Setup = components["schemas"]["StartSetupOut"]
@@ -88,31 +89,17 @@ function useRighe(rig: string, filtro: string) {
  */
 export function SelezioneDeiFrame() {
   const formato = useFormato()
-  const tel = formato === "telefono"
   const partenze = usePartenze()
   let corpo
   if (partenze.isPending) {
     corpo = (
-      <div className="al-imp__tutta">
-        <Scheletro
-          formato={formato}
-          testo={t("state.loading")}
-          griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
-          carte={[
-            {
-              ...(tel ? {} : { col: "span 8" }),
-              h: "760px",
-              blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }],
-            },
-            {
-              ...(tel ? {} : { col: "span 4" }),
-              h: "420px",
-              blocchi: [{ h: "20px", w: "140px" }, { flex: "1" }],
-            },
-          ]}
-          gap={tel ? "12px" : "16px"}
-        />
-      </div>
+      <AttesaImpostazioni
+        formato={formato}
+        carte={[
+          { col: 8, h: "760px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] },
+          { col: 4, h: "420px", blocchi: [{ h: "20px", w: "140px" }, { flex: "1" }] },
+        ]}
+      />
     )
   } else if (partenze.isError) {
     corpo = (
@@ -130,14 +117,10 @@ export function SelezioneDeiFrame() {
     corpo = <Partenze setups={partenze.data.setups} formato={formato} />
   }
   // the skeleton draws its own grid: inside the page's it would sit in one column
-  return (
-    <Tema>
-      {partenze.isPending ? (
-        corpo
-      ) : (
-        <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>{corpo}</div>
-      )}
-    </Tema>
+  return partenze.isPending ? (
+    <Tema>{corpo}</Tema>
+  ) : (
+    <GrigliaImpostazioni formato={formato}>{corpo}</GrigliaImpostazioni>
   )
 }
 
@@ -232,11 +215,9 @@ function Scheda({
   const cartaCome = tel ? { padding: "20px" } : { colonne: 4, padding: "24px 28px" }
   return (
     <>
-      <Carta formato={formato} ritardo={0} gap={0} etichetta={t("settings.selection")} {...carta}>
+      <Carta formato={formato} ritardo={0} gap={0} etichetta={t("nav.selection")} {...carta}>
         <span className="al-imp__riga-9">
-          <span className="al-testo al-testo--titolo al-testo--forte">
-            {t("settings.selection")}
-          </span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("nav.selection")}</span>
           <span className="al-testo al-testo--piccolo al-testo--tenue">
             {t("settings.selection.sub")}
           </span>
@@ -245,7 +226,7 @@ function Scheda({
           <select
             value={setup.key}
             onChange={(e) => scegliSetup(e.target.value)}
-            aria-label={t("settings.selection.setup")}
+            aria-label={t("projects.edit.rig")}
             className="al-tendina al-tendina--tondo al-imp__sel-tendina"
           >
             {setups.map((s) => (
@@ -257,7 +238,7 @@ function Scheda({
           <PillolaScelta
             ruolo="radio"
             classe="al-scelta--sottili"
-            etichetta={t("settings.selection.filter")}
+            etichetta={t("measures.filter")}
             formato={formato}
             opzioni={setup.filters.map((f) => ({
               l: f.name === null ? t("filters.none") : nomeDelFiltro(f.name),
@@ -359,31 +340,18 @@ function RigaPartenza({
   const [scritto, setScritto] = useState<string | undefined>(undefined)
   const [rifiutata, setRifiutata] = useState(false)
   const nome = nomeMisura(r.measure)
-  const ora: RigaIn = {
-    measure: r.measure,
-    enabled: r.enabled,
-    kind: r.kind,
-    comparison: r.comparison,
-    amount: r.amount,
-  }
+  const ora = rigaIn(r)
   const manda = (cambia: Partial<RigaIn>) => void salva({ ...ora, ...cambia })
   const testo = scritto ?? numeroNelCampo(r.amount)
   const cattivo =
     rifiutata ||
-    (scritto !== undefined &&
-      scritto.trim() !== "" &&
-      Number.isNaN(Number(scritto.replace(",", "."))))
+    (scritto !== undefined && scritto.trim() !== "" && numeroScritto(scritto) === undefined)
   const u = unitaDi(r.measure, arcsec)
   // the board's four in every row (same width, same column); the ones the row refuses are off
   const ammessi = new Set(confrontiDi(r.measure).map(([c]) => c))
   return (
     <div className={r.enabled ? "al-imp__sel-riga" : "al-imp__sel-riga al-imp__sel-riga--spenta"}>
-      <Accensione
-        nome={nome}
-        acceso={r.enabled}
-        cambia={() => manda({ enabled: !r.enabled })}
-        formato={formato}
-      />
+      <AccensioneDellaRegola nome={nome} r={r} manda={manda} formato={formato} />
       <span className="al-imp__sel-campi">
         <select
           value={r.comparison}
@@ -406,9 +374,8 @@ function RigaPartenza({
             setScritto(e.target.value)
           }}
           onBlur={() => {
-            if (scritto === undefined) return
-            const v = Number(scritto.replace(",", "."))
-            if (scritto.trim() === "" || Number.isNaN(v)) return
+            const v = scritto === undefined ? undefined : numeroScritto(scritto)
+            if (v === undefined) return
             void salva({ ...ora, amount: v }).then((ok) => {
               if (ok) setScritto(undefined)
               else setRifiutata(true)
@@ -492,15 +459,11 @@ function Formula({
         formato={formato}
       />
       <span className="al-imp__sel-campi">
-        <input
-          type="text"
-          value={testo}
-          onChange={(e) => cambia(e.target.value)}
-          aria-label={t("selection.formula")}
-          aria-invalid={errore ? "true" : "false"}
-          spellCheck={false}
-          placeholder={t("selection.formula.placeholder")}
-          className="al-campo al-imp__sel-formula"
+        <CampoDellaFormula
+          testo={testo}
+          cambia={cambia}
+          sbagliata={errore !== null}
+          dove="impostazioni"
         />
       </span>
       <span className="al-colonna al-spazio-2 al-testo al-testo--piccolo al-testo--tenue al-riducibile">

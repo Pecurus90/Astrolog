@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { statoDi } from "./ConfermareGuscio"
 import { Campi, Domanda, Parte, Risposte, righeDelleNotti, rigaDeiFrame, voce } from "./Domanda"
-import { Sezione } from "./Sezione"
+import { type RisposteInMano, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
 import { type Chiave, cielo, t } from "./i18n"
 import { testo } from "./scritto"
@@ -28,9 +28,7 @@ export function SezioneMosaici({
   onRisposta,
 }: {
   mosaici: Mosaico[]
-  risposte: Record<string, Risposta>
-  onRisposta: (chiave: string, r: Risposta | null) => void
-}) {
+} & RisposteInMano<Risposta>) {
   return (
     <Sezione
       quale="mosaics"
@@ -148,7 +146,7 @@ function RigaMosaici({
 
 /** Il si' e il no, sul tipo generato (`MosaicAnswer` nel backend). */
 const PAROLE: Record<Parola, Chiave> = {
-  yes: "review.mosaics.yes",
+  yes: "projects.mosaic",
   no: "review.mosaics.no",
 }
 // the mosaic question's yes and no as answer pairs

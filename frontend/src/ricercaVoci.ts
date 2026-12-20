@@ -62,7 +62,7 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
   { nome: "settings.weather.opens", sezione: "/impostazioni/meteo" },
   {
     nome: "meteoblue.label",
-    parole: "search.set.meteoblue.w",
+    parole: "weather.right.seeing",
     sezione: "/impostazioni/servizi",
   },
   {
@@ -147,7 +147,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
   const { objects, nights, gear, sites, projects } = trovati
   return [
     gruppo(
-      "search.group.objects",
+      "nights.objects",
       SEGNI.oggetti,
       objects.items.map((o) => ({
         // outside the frame, no window: the Archive narrowed to it
@@ -198,7 +198,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
       projects.total,
     ),
     gruppo(
-      "search.group.sites",
+      "backup.count.sites",
       SEGNI.siti,
       sites.items.map((s) => ({
         a: `/impostazioni/siti?sito=${s.id}`,

@@ -20,8 +20,8 @@ const TIPI: { kind: DaScrivere; l: Chiave }[] = [
   ...(["optics", "camera", "mount", "reducer", "filter_wheel", "guide_scope", "oag", "guide_camera", "focuser", "spacer"] as const).map(
     (kind) => ({ kind, l: GENERE[kind] }),
   ),
-  { kind: "filter", l: "gear.write.kind.filter" },
-  { kind: "rig", l: "gear.write.kind.rig" },
+  { kind: "filter", l: "measures.filter" },
+  { kind: "rig", l: "window.rig" },
 ]
 // Icon of a kind of gear to add: its group's icon, the setup icon for a setup.
 const icona = (kind: DaScrivere) =>
@@ -78,7 +78,7 @@ export function AggiungiUnPezzo({
     )
   }
   const detto = {
-    l: t(TIPI.find((x) => x.kind === tipo)?.l ?? "gear.write.kind"),
+    l: t(TIPI.find((x) => x.kind === tipo)?.l ?? "ui.form.kind"),
     icona: icona(tipo),
     onCambia: () => setTipo(null),
   }

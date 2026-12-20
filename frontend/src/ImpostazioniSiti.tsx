@@ -4,9 +4,9 @@ import { useSearchParams } from "react-router"
 
 import { NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
+import { AttesaImpostazioni } from "./ImpostazioniComune"
 import { gesto } from "./componenti/gesto"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
 import { useSiti } from "./api/siti"
 import { CieloDelSito } from "./ImpostazioniSitiCielo"
@@ -114,29 +114,20 @@ export function Siti() {
   let corpo
   if (siti.isPending) {
     corpo = (
-      <div className="al-imp__tutta">
-        <Scheletro
-          formato={formato}
-          testo={t("state.loading")}
-          griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
-          carte={[
-            {
-              ...(tel ? {} : { col: "span 5" }),
-              h: "480px",
-              blocchi: [
-                { riga: [{ h: "30px", w: "200px" }, t("state.loading")], tra: true },
-                { flex: "1" },
-              ],
-            },
-            {
-              ...(tel ? {} : { col: "span 7" }),
-              h: "480px",
-              blocchi: [{ h: "20px", w: "160px" }, { flex: "1" }],
-            },
-          ]}
-          gap={tel ? "12px" : "16px"}
-        />
-      </div>
+      <AttesaImpostazioni
+        formato={formato}
+        carte={[
+          {
+            col: 5,
+            h: "480px",
+            blocchi: [
+              { riga: [{ h: "30px", w: "200px" }, t("state.loading")], tra: true },
+              { flex: "1" },
+            ],
+          },
+          { col: 7, h: "480px", blocchi: [{ h: "20px", w: "160px" }, { flex: "1" }] },
+        ]}
+      />
     )
   } else if (siti.isError) {
     corpo = (

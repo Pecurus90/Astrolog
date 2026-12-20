@@ -118,7 +118,7 @@ describe("una riga", () => {
     expect(
       within(riga("fwhm")).getByText(t("selection.rules.count", { n: numero(3) })).tagName,
     ).toBe("B")
-    expect(within(riga("eccentricity")).getByText(t("selection.rules.count.off"))).toBeDefined()
+    expect(within(riga("eccentricity")).getByText(t("selection.verdict.off"))).toBeDefined()
     expect(campo("fwhm").parentElement?.className).toBe("al-comune__riga-12")
     expect(campo("eccentricity").parentElement?.className).toBe(
       "al-comune__riga-12 al-sel__riga-26--spenta",
@@ -249,7 +249,7 @@ describe("cosa va in bozza", () => {
     const ripristina = screen.getByRole("button", {
       name: t("selection.rules.restore.aria", { misura: "FWHM" }),
     })
-    expect(ripristina.textContent).toBe(t("selection.rules.restore"))
+    expect(ripristina.textContent).toBe(t("backup.found.restore"))
     expect(ripristina.className).toBe("al-bottone al-bottone--testo")
     fireEvent.click(ripristina)
     expect(mandate(p)[0].rules).toEqual([
@@ -280,7 +280,7 @@ describe("la formula", () => {
       name: t("selection.rules.switchOn", { misura: t("selection.formula.switch") }),
     })
     expect(sw.getAttribute("aria-checked")).toBe("false")
-    expect(conta(container).textContent).toBe(t("selection.rules.count.off"))
+    expect(conta(container).textContent).toBe(t("selection.verdict.off"))
     expect(segno(container).textContent).toBe("✓")
     expect(segno(container).className).toBe("al-segno al-sel__blocco-21 al-segno--buona")
     expect(screen.getByText(t("selection.formula.ready")).parentElement?.className).toBe(
@@ -549,7 +549,7 @@ describe("la testa e Applica", () => {
 
   it("la tendina dei setup c'e' solo quando ce n'e' piu' d'uno, e sceglie", () => {
     const { unmount } = disegna()
-    expect(screen.queryByLabelText(t("selection.rules.setup"))).toBeNull()
+    expect(screen.queryByLabelText(t("projects.edit.rig"))).toBeNull()
     unmount()
     const scegli = vi.fn()
     disegna({
@@ -562,7 +562,7 @@ describe("la testa e Applica", () => {
         scegli,
       },
     })
-    const tendina = screen.getByLabelText(t("selection.rules.setup")) as HTMLSelectElement
+    const tendina = screen.getByLabelText(t("projects.edit.rig")) as HTMLSelectElement
     expect(tendina.value).toBe("a")
     expect([...tendina.options].map((o) => [o.value, o.textContent])).toEqual([
       ["a", "Askar 103"],

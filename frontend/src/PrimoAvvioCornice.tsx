@@ -197,7 +197,6 @@ export function AvvioInAttesa() {
       <div className="al-avvio__contenitore">
         <Scheletro
           formato={formato}
-          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           // [T] Primo avvio.dc.html `appSk` (186), one column as the board's line 16
           carte={[

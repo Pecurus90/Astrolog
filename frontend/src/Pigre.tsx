@@ -80,15 +80,13 @@ function NonCaricata({
 }) {
   const formato = useFormato()
   const riprova = () => window.location.reload()
-  if (fuoriDalTelaio)
-    return (
-      <AvvisoDiAvvio
-        titolo={t("lazy.failed")}
-        testo={t("lazy.failed.why")}
-        azione={t("action.retry")}
-        onAzione={riprova}
-      />
-    )
+  const detto = {
+    titolo: t("lazy.failed"),
+    testo: t("lazy.failed.why"),
+    azione: t("action.retry"),
+    onAzione: riprova,
+  }
+  if (fuoriDalTelaio) return <AvvisoDiAvvio {...detto} />
   if (onChiudi)
     return (
       <Finestra
@@ -108,15 +106,7 @@ function NonCaricata({
     )
   return (
     <Pagina formato={formato}>
-      <Avviso
-        tipo="pagina"
-        formato={formato}
-        segno="!"
-        titolo={t("lazy.failed")}
-        testo={t("lazy.failed.why")}
-        azione={t("action.retry")}
-        onAzione={riprova}
-      />
+      <Avviso tipo="pagina" formato={formato} segno="!" {...detto} />
     </Pagina>
   )
 }

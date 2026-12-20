@@ -92,7 +92,7 @@ function righeDellOra(
   if (umidita) righe.push({ n: t("meteo.chart.humidity"), c: UMIDITA, v: pct(qui.humidity_pct) })
   righe.push(...righeDellaMisura(qui, destra))
   righe.push({
-    n: t("meteo.chart.sky"),
+    n: t("measure.group.sky"),
     c: "var(--prot-barra)",
     v:
       qui.exposure_s != null
@@ -332,9 +332,8 @@ const PAROLA = {
   2: "al-pillola--non-adatta",
 } as const
 
-/** Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
- *  The phone keeps its v76 drawing (`MeteoCieloTelefono`) until step 48. */
-export function MeteoCielo(props: {
+/** What the sky chart draws, the same on desktop and phone. */
+export interface CieloDaDisegnare {
   notte: Notte
   accese: Accesa[]
   /** The hour the thread is on, as an index of the drawn hours; `null`: the night. */
@@ -342,7 +341,11 @@ export function MeteoCielo(props: {
   scegliOra: (i: number | null) => void
   telefono: boolean
   aria: string
-}) {
+}
+
+/** Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
+ *  The phone keeps its v76 drawing (`MeteoCieloTelefono`) until step 48. */
+export function MeteoCielo(props: CieloDaDisegnare) {
   if (props.telefono) return <MeteoCieloTelefono {...props} />
   return <CieloDesktop {...props} />
 }
@@ -354,13 +357,7 @@ function CieloDesktop({
   ora,
   scegliOra,
   aria,
-}: {
-  notte: Notte
-  accese: Accesa[]
-  ora: number | null
-  scegliOra: (i: number | null) => void
-  aria: string
-}) {
+}: Omit<CieloDaDisegnare, "telefono">) {
   const c = datiDelCielo(n, accese, ora)
   const { x, interattivo, qui } = c
   const mancaDa = c.ore[c.manca]

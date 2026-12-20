@@ -80,6 +80,36 @@ export function useApertura(onChiudi: () => void): RefObject<HTMLDivElement | nu
   return pannello
 }
 
+/** A window's two gestures: go back (outlined) and the confirmation, filled or red if it destroys. */
+export function GestiDellaFinestra({
+  indietro = t("action.cancel"),
+  onIndietro,
+  conferma,
+  onConferma,
+  pericolo = false,
+}: {
+  indietro?: string
+  onIndietro: () => void
+  conferma: string
+  onConferma: () => void
+  pericolo?: boolean
+}) {
+  return (
+    <div className="al-finestra__gesti">
+      <button type="button" onClick={onIndietro} className="al-bottone al-bottone--contorno">
+        {indietro}
+      </button>
+      <button
+        type="button"
+        onClick={onConferma}
+        className={pericolo ? "al-bottone al-bottone--pericolo" : "al-bottone al-bottone--pieno"}
+      >
+        {conferma}
+      </button>
+    </div>
+  )
+}
+
 /**
  * A window above the page (v139 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc,
  * the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes

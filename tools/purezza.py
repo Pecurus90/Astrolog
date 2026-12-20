@@ -24,6 +24,9 @@ COPY = ROOT / "frontend" / "src" / "stili" / "consegna"
 STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 # Low on purpose: jscpd's default is 50 tokens, a repeated control is shorter.
 COPY_TOKENS = "30"
+# An import names what a module uses, the language wants it in each module: no copy to take out
+# (jscpd's own --ignore-pattern, the documented way to skip such blocks).
+IMPORT = r'import [^;]*?from "[^"]*"'
 # Findings printed by a run: enough to start fixing, few enough for a CI log.
 SHOWN = 40
 # The closings that end a line: nesting, they join one block's end to the next one's start.
@@ -89,7 +92,7 @@ def copies(files: list[Path], cwd: Path) -> list[Entry]:
     """Blocks of at least COPY_TOKENS tokens found twice."""
     with tempfile.TemporaryDirectory() as out:
         command = node("jscpd/run-jscpd.js", "--min-tokens", COPY_TOKENS, "--silent", "--absolute")
-        command += ["--max-size", "10mb", "--max-lines", "1000000"]
+        command += ["--max-size", "10mb", "--max-lines", "1000000", "--ignore-pattern", IMPORT]
         command += ["--reporters", "json", "--output", out, *map(str, files)]
         run(command, cwd=cwd, ok_codes=(0,))
         report = json.loads((Path(out) / "jscpd-report.json").read_text(encoding="utf-8"))

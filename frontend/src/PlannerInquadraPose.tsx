@@ -23,7 +23,7 @@ export const SCHEMI = {
   hoo: "planner.scheme.hoo",
   lrgb: "planner.scheme.lrgb",
   multiband: "planner.scheme.multiband",
-  no_filter: "planner.scheme.noFilter",
+  no_filter: "planner.crea.none",
 } as const satisfies Record<Schema, string>
 // project priorities offered when creating one, highest first
 const PRIORITA: Priorita[] = ["high", "medium", "low"]
@@ -147,7 +147,7 @@ export function CartaDellePose({
     p.sky === "unknown"
       ? t("planner.crea.total.noSite")
       : p.sky === "not_rising"
-        ? t("planner.crea.total.notRising", { sito })
+        ? t("planner.save.state.never", { sito })
         : daFare <= 0 || p.nights === null
           ? ""
           : p.nights <= 1

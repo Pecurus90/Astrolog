@@ -126,7 +126,7 @@ export function SceltaTema({
                     >
                       <span className="al-c-scelta-tema__riga-5 al-fondo--carta">
                         <span className="al-comune__tondo-7 al-c-scelta-tema__blocco-3" />
-                        <Pillola esito="scelta" dimensione="piccola" testo={t("theme.swatch")} />
+                        <Pillola esito="scelta" dimensione="piccola" testo={t("wizard.next")} />
                       </span>
                     </span>
                   </Tema>

@@ -1,3 +1,5 @@
+import type { Sguardo } from "./Meteo"
+import type { Formato } from "./componenti/Tema"
 import type { WeatherOut as Meteo } from "./api/tipi"
 import type { CellaMeteo } from "./componenti/CardMeteo"
 import { ESITO, PAROLA } from "./componenti/esito"
@@ -28,6 +30,15 @@ import {
 
 // One forecast night of the Weather page: verdict, measures, hours, events, setups.
 export type Notte = Meteo["nights"][number]
+
+/** What a card of the chosen night reads, on desktop and phone. */
+export interface CartaDellaNotte {
+  detto: Meteo
+  notte: Notte
+  prima: boolean
+  formato: Formato
+  sguardo: Sguardo
+}
 // One judged or neutral measure of a night: level, value, peak, bad spans, chart axis.
 export type Misura = Notte["measures"][number]
 // One forecast hour of a night, with every hourly field the cards and charts read.
@@ -207,7 +218,7 @@ export function intervalli(
 ): string {
   const ore = tratti.reduce((k, s) => k + s.hours, 0)
   if (!tratti.length) return ""
-  if (tutta) return t("meteo.when.all")
+  if (tutta) return t("frame.moon.all")
   const pezzi = tratti.map((s) =>
     t("unit.span", { da: oraDelSito(s.since), a: oraDelSito(s.until) }),
   )
@@ -224,7 +235,7 @@ export function quandoDellaMisura(m: Misura): string {
   if (suoi.length) return intervalli(suoi, m.all_night)
   if (m.since && m.until)
     return intervalli([{ since: m.since, until: m.until, hours: m.hours }], m.all_night)
-  return t("meteo.when.all")
+  return t("frame.moon.all")
 }
 
 /** The pill of a measure: its word, or the bounds a value with no word sits between. */
@@ -251,7 +262,7 @@ export function giudizioDi(
 export function nomeDellaNotte(n: Notte, prima: boolean): string {
   const nome = t("weather.night.name", { giorno: giornoENumero(n.night) })
   if (prima) return `${nome} \u00b7 ${t("weather.night.tonight")}`
-  return n.trend ? `${nome} \u00b7 ${t("weather.night.trend")}` : nome
+  return n.trend ? `${nome} \u00b7 ${t("ui.strip.trend")}` : nome
 }
 
 /** The day the "Come va" card names: "stanotte", or "domenica 4". */
@@ -359,7 +370,7 @@ export function lunaDellaNotte(
   const a = oraDelSito(m.known_until)
   const tutta = m.known_all_night
   const quando = tutta
-    ? t("meteo.when.all")
+    ? t("frame.moon.all")
     : m.known_from_start
       ? t("unit.until", { a })
       : m.known_to_end
@@ -436,7 +447,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
   return {
     day: giornoENumero(n.night, true),
     tag,
-    tagS: n.trend ? t("weather.night.trend") : tag,
+    tagS: n.trend ? t("ui.strip.trend") : tag,
     tend: n.trend,
     sel,
     esito: es,

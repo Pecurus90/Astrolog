@@ -33,8 +33,8 @@ export function ProgettiNottiTelefono({ s, senzaCasa }: { s: Scheda; senzaCasa: 
   const righe = vociDelleNotti(s, c.meseBuono, senzaCasa)
   const scelta = c.scelta
   return (
-    <Carta formato="telefono" padding="20px" gap={0} etichetta={t("projects.nights")}>
-      <span className="al-prog__testo-29">{t("projects.nights")}</span>
+    <Carta formato="telefono" padding="20px" gap={0} etichetta={t("nights.strip")}>
+      <span className="al-prog__testo-29">{t("nights.strip")}</span>
       {righe.map((r) => (
         <div
           key={r.l}

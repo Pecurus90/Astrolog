@@ -10,7 +10,7 @@ import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
-import { Finestra } from "./componenti/Finestra"
+import { Finestra, GestiDellaFinestra } from "./componenti/Finestra"
 import type { Formato } from "./componenti/Tema"
 import { type Chiave, numero, oreEMinuti, peso, t } from "./i18n"
 import { CHIAVE, type Esito, type Piano, type Vista } from "./SelezioneDati"
@@ -233,7 +233,7 @@ export function DaScartare({
         ...d.by_filter.map((x) => `${x.filter_name ?? t("filters.none")} ${numero(x.frames)}`),
         t("selection.discard.byHand", { n: numero(d.by_hand) }),
       ].join(" \u00b7 ")
-    : t("selection.discard.none")
+    : t("sites.sky.none")
   const resta = [
     t("selection.remain.value", {
       n: numero(r.frames),
@@ -434,14 +434,11 @@ export function ChiediSposta({
           </div>
         ))}
       </div>
-      <div className="al-finestra__gesti">
-        <button type="button" onClick={chiudi} className="al-bottone al-bottone--contorno">
-          {t("action.cancel")}
-        </button>
-        <button type="button" onClick={ok} className="al-bottone al-bottone--pieno">
-          {t("selection.moveAsk.ok", { n: numero(d.frames) })}
-        </button>
-      </div>
+      <GestiDellaFinestra
+        onIndietro={chiudi}
+        conferma={t("selection.moveAsk.ok", { n: numero(d.frames) })}
+        onConferma={ok}
+      />
     </Finestra>
   )
 }
@@ -508,20 +505,12 @@ export function ChiediElimina({
         ))}
       </div>
       <p className="al-testo al-testo--testo">{t("selection.deleteAsk.only")}</p>
-      <div className="al-finestra__gesti">
-        <button type="button" onClick={chiudi} className="al-bottone al-bottone--contorno">
-          {t("action.cancel")}
-        </button>
-        <button
-          type="button"
-          onClick={ok}
-          className={
-            tutti || senza ? "al-bottone al-bottone--pericolo" : "al-bottone al-bottone--pieno"
-          }
-        >
-          {okL}
-        </button>
-      </div>
+      <GestiDellaFinestra
+        onIndietro={chiudi}
+        conferma={okL}
+        onConferma={ok}
+        pericolo={Boolean(tutti || senza)}
+      />
     </Finestra>
   )
 }

@@ -196,7 +196,7 @@ export function Notti() {
       <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("window.gone")} testo={t("nights.gone.why")} azione={t("nights.gone.how")} onAzione={() => void vai("/notti")} />
     )
   } else if (lista.isPending) {
-    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} testo={t("state.loading")} />
+    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} />
   } else if (!prima) {
     // solo senza nessuna pagina: un giro di rinnovo o \u00ABCarica altre\u00BB che falliscono tengono i dati
     corpo = (
@@ -329,7 +329,7 @@ export function Notti() {
             <Carta formato="desktop" etichetta={t("nights.criteria.label")} colonne={criteriAperti ? 3 : 12} ritardo={160} padding="var(--s-6) var(--s-6)" gap="var(--s-5)">
               <div className="al-riga al-a-capo al-tra al-spazio-4">
                 <span className="al-riga al-riga--base al-a-capo al-spazio-4">
-                  <span className="al-testo al-testo--titolo al-testo--forte">{t("nights.criteria")}</span>
+                  <span className="al-testo al-testo--titolo al-testo--forte">{t("ui.filters.criteria")}</span>
                   <span className="al-testo al-testo--piccolo al-testo--tenue">{sintesi}</span>
                 </span>
                 <span className="al-riga al-spazio-4">

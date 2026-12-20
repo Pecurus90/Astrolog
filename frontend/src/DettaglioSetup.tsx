@@ -7,7 +7,7 @@ import { CampoDelModulo, Modulo, TestoDelModulo } from "./componenti/Modulo"
 import type { Formato } from "./componenti/Tema"
 import { PartiDelSetup, type Parte } from "./PartiDelSetup"
 import { TrenoOttico, trenoDelSetup } from "./TrenoOttico"
-import { api } from "./api/client"
+import { api, datiOppureRifiuto } from "./api/client"
 import type { GearList as Pagina, InstrumentKind as Genere, RigOnPage as Setup } from "./api/tipi"
 import { alPiu, numero, oreEMinuti, t } from "./i18n"
 import { SPRITE } from "./iconeDeiPezzi"
@@ -215,14 +215,16 @@ function Rinomina({
 }) {
   const [scritto, setScritto] = useState(setup.name ?? "")
   const pulito = scritto.trim()
-  const scrivi = useScrittura(async () => {
-    const { data, error } = await api.PATCH("/api/v1/gear/rigs/{rig_id}", {
-      params: { path: { rig_id: setup.id } },
-      body: { name: pulito },
-    })
-    if (error) throw error
-    return data
-  }, onChiudi)
+  const scrivi = useScrittura(
+    () =>
+      datiOppureRifiuto(
+        api.PATCH("/api/v1/gear/rigs/{rig_id}", {
+          params: { path: { rig_id: setup.id } },
+          body: { name: pulito },
+        }),
+      ),
+    onChiudi,
+  )
   const id = `setup-${setup.id}-nome`
   return (
     <Modulo
@@ -234,7 +236,7 @@ function Rinomina({
       onAnnulla={onChiudi}
       {...(pulito === "" ? { perche: t("gear.write.needName") } : {})}
     >
-      <CampoDelModulo id={id} etichetta={t("gear.write.name")} largo>
+      <CampoDelModulo id={id} etichetta={t("sites.new.name")} largo>
         <TestoDelModulo id={id} valore={scritto} onValore={setScritto} />
       </CampoDelModulo>
     </Modulo>

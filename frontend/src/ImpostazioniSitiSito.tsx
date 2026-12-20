@@ -79,7 +79,7 @@ function righe(sito: Sito) {
       sotto: sito.timezone ? t("sites.zone.from") : "",
     },
     {
-      etichetta: t("sites.nights"),
+      etichetta: t("nav.nights"),
       valore: notti,
       sotto: sito.nights ? t("sites.nights.sub") : "",
     },

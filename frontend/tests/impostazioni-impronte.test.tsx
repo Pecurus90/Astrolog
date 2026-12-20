@@ -215,6 +215,6 @@ describe("Impostazioni, le impronte della consegna", () => {
       await impronte("luna", "Luna", () =>
         screen.findByLabelText("Banda larga buona fino a, in percento"),
       ),
-    ).toEqual(["aba4201c", "539bf892"])
+    ).toEqual(["a7b57594", "fb227f42"])
   })
 })

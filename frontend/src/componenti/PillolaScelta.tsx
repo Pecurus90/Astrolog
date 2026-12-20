@@ -100,6 +100,15 @@ const voce = (o: OpzioneScelta): Voce => {
   }
 }
 
+// What every option link said as a control carries: no way out, disabled, click and Space.
+const daVoce = ({ no, clic, tasto }: Voce) => ({
+  href: "#",
+  "aria-disabled": no,
+  onClick: clic,
+  onKeyDown: tasto,
+  className: "al-scelta__voce",
+})
+
 // [T] PillolaScelta v139 `sw` and `ln`: the option's colour dot, and its line sample when asked.
 function Tinta({ o, linea = true }: { o: OpzioneScelta; linea?: boolean }) {
   return (
@@ -216,46 +225,15 @@ export function PillolaScelta({
         <span className="al-interruttore__nome">{o.l}</span>
       </button>
     ))
-  } else if (forma === "spunta") {
-    corpo = (
-      <span role="group" aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic, tasto }, i) => (
-          <a
-            key={i}
-            href="#"
-            role="checkbox"
-            aria-checked={sel}
-            aria-disabled={no}
-            title={o.titolo}
-            onClick={clic}
-            onKeyDown={tasto}
-            className="al-scelta__voce"
-            style={{ "--voce-colore": o.colore } as CSSProperties}
-          >
-            <i className="al-scelta__pallino" />
-            {o.l}
-          </a>
-        ))}
-      </span>
-    )
   } else if (forma === "risposta") {
     corpo = (
       <div role={multipla ? "group" : "radiogroup"} aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic, tasto }, i) => (
-          <a
-            key={i}
-            href="#"
-            role={multipla ? "checkbox" : "radio"}
-            aria-checked={sel}
-            aria-disabled={no}
-            onClick={clic}
-            onKeyDown={tasto}
-            className="al-scelta__voce"
-          >
+        {voci.map((v, i) => (
+          <a key={i} role={multipla ? "checkbox" : "radio"} aria-checked={v.sel} {...daVoce(v)}>
             <span aria-hidden="true" className="al-scelta__tondo" />
             <span className="al-scelta__testi">
-              <span>{o.l}</span>
-              {o.sub && <span className="al-scelta__riga">{o.sub}</span>}
+              <span>{v.o.l}</span>
+              {v.o.sub && <span className="al-scelta__riga">{v.o.sub}</span>}
             </span>
           </a>
         ))}
@@ -270,24 +248,20 @@ export function PillolaScelta({
         className={`${gruppo} al-scelta__blocco-1`}
         data-allinea={allinea}
       >
-        {voci.map(({ o, sel, no, clic, tasto }, i) => (
+        {voci.map((v, i) => (
           <a
             key={i}
-            href="#"
             role="radio"
-            aria-checked={sel}
-            aria-disabled={no}
-            aria-label={o.icona ? o.l : undefined}
-            title={o.titolo}
-            onClick={clic}
-            onKeyDown={tasto}
-            className="al-scelta__voce"
+            aria-checked={v.sel}
+            aria-label={v.o.icona ? v.o.l : undefined}
+            title={v.o.titolo}
+            {...daVoce(v)}
           >
-            {forma === "pillole" && <Tinta o={o} linea={false} />}
+            {forma === "pillole" && <Tinta o={v.o} linea={false} />}
             {/* v112: the segmented radio holds its icon and its word in a span */}
-            {o.icona && <Icona nome={o.icona} classe="al-scelta__icona" />}
-            {forma === "pillole" ? o.l : <span>{o.l}</span>}
-            {forma === "pillole" && o.c && <span className="al-scelta__conto">{o.c}</span>}
+            {v.o.icona && <Icona nome={v.o.icona} classe="al-scelta__icona" />}
+            {forma === "pillole" ? v.o.l : <span>{v.o.l}</span>}
+            {forma === "pillole" && v.o.c && <span className="al-scelta__conto">{v.o.c}</span>}
           </a>
         ))}
       </div>
@@ -318,24 +292,29 @@ export function PillolaScelta({
   } else {
     corpo = (
       <span role="group" aria-label={nome} className={`${gruppo}`}>
-        {voci.map(({ o, sel, no, clic, tasto }, i) => (
-          // a toggle, not a way out: aria-pressed belongs to a button (axe `aria-allowed-attr`)
-          <a
-            key={i}
-            href="#"
-            role="button"
-            onClick={clic}
-            onKeyDown={tasto}
-            aria-pressed={sel}
-            aria-disabled={no}
-            className="al-scelta__voce"
-          >
-            <Tinta o={o} />
-            {o.icona && <Icona nome={o.icona} classe="al-scelta__icona" />}
-            {o.l}
-            {o.c && <span className="al-scelta__conto">{o.c}</span>}
-          </a>
-        ))}
+        {voci.map((v, i) =>
+          forma === "spunta" ? (
+            <a
+              key={i}
+              role="checkbox"
+              aria-checked={v.sel}
+              title={v.o.titolo}
+              {...daVoce(v)}
+              style={{ "--voce-colore": v.o.colore } as CSSProperties}
+            >
+              <i className="al-scelta__pallino" />
+              {v.o.l}
+            </a>
+          ) : (
+            // a toggle, not a way out: aria-pressed belongs to a button (axe `aria-allowed-attr`)
+            <a key={i} role="button" aria-pressed={v.sel} {...daVoce(v)}>
+              <Tinta o={v.o} />
+              {v.o.icona && <Icona nome={v.o.icona} classe="al-scelta__icona" />}
+              {v.o.l}
+              {v.o.c && <span className="al-scelta__conto">{v.o.c}</span>}
+            </a>
+          ),
+        )}
       </span>
     )
   }

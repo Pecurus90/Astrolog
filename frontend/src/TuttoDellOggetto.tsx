@@ -309,7 +309,7 @@ function Testa({
       gesti={gesti}
       siti={d.sites}
       frecce={["object.prev", "object.next"]}
-      titolo={{ sopra: t("object.above"), titolo: r.name ?? r.key, nome, periodo: periodo(d) }}
+      titolo={{ sopra: t("ui.filters.object"), titolo: r.name ?? r.key, nome, periodo: periodo(d) }}
       numeri={{ grande, sotto, conOre, filtri }}
       misure={m}
       schede={
@@ -410,13 +410,13 @@ function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
   return (
     <Carta
       formato={formato}
-      etichetta={t("object.nights")}
+      etichetta={t("nights.strip")}
       colonne={12}
       ritardo={300}
       gap="var(--s-2)"
     >
       <span className="al-c-riepilogo__riga-12">
-        <span className="al-testo al-testo--titolo al-testo--forte">{t("object.nights")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("nights.strip")}</span>
         <span className="al-testo al-testo--nota al-testo--tenue">
           {t("object.nights.sub", { nome: d.row.name ?? d.row.key })}
         </span>

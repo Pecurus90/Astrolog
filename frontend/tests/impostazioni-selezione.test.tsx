@@ -244,7 +244,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
     })
     await disegna()
     await apriImpostazioni()
-    fireEvent.click(await screen.findByRole("tab", { name: t("settings.selection") }))
+    fireEvent.click(await screen.findByRole("tab", { name: t("nav.selection") }))
     const sezione = await regione()
     await within(sezione).findByLabelText(t("selection.formula"))
     return sezione
@@ -432,9 +432,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
       "/api/v1/selection/starts": { stato: 200, corpo: { setups: [SETUP, altro] } },
     })
     fireEvent.click(within(sezione).getByRole("radio", { name: "Ha" }))
-    const tendina = within(sezione).getByLabelText(
-      t("settings.selection.setup"),
-    ) as HTMLSelectElement
+    const tendina = within(sezione).getByLabelText(t("projects.edit.rig")) as HTMLSelectElement
     expect([...tendina.options].map((o) => o.textContent)).toEqual([SETUP.name, "rc|294|300"])
     fireEvent.change(tendina, { target: { value: "rc|294|300" } })
     const nessuno = await within(sezione).findByRole("radio", { name: t("filters.none") })
