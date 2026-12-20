@@ -386,6 +386,51 @@ def test_the_setup_of_crea_called_directly(banco, db_path_col_catalogo):
         conn.close()
 
 
+@pytest.mark.usefixtures("banco")
+def test_a_rig_without_a_camera_takes_no_cameras_start(db_path_col_catalogo):
+    """La partenza di N.I.N.A. e' della camera del setup (planner.md, «Crea»): senza camera nessuna,
+    qualunque nome abbia la camera che ne ha una."""
+    conn = connect(db_path_col_catalogo)
+    try:
+        o = conn.execute("SELECT id FROM instruments WHERE name = 'Askar 103Apo'").fetchone()[0]
+        nuda = conn.execute(
+            "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+            " VALUES(?, NULL, 560.0, 0, ?)",
+            (o, now_iso()),
+        ).lastrowid
+        conn.executemany(
+            'INSERT INTO nina_camera_start (camera, band, gain, "offset", binning)'
+            " VALUES(?, ?, 100, 50, 1)",
+            [(nome, banda) for nome in ("XXXX", "ASI2600MM") for banda in ("broad", "narrow")],
+        )
+        conn.commit()
+        setup, *_ = planner.create_setup(conn, corpo(rig_id=nuda), "m-31")
+        assert setup.starts == {}
+    finally:
+        conn.close()
+
+
+def test_a_saved_project_brings_its_own_hours_done_not_the_archives(banco, db_path_col_catalogo):
+    """Crea con un progetto salvato: le ore fatte sono quelle del progetto, non quelle dei frame
+    d'archivio senza progetto (planner.md, «Crea»)."""
+    client, rig, _ = banco
+    conn = connect(db_path_col_catalogo)
+    try:
+        ha = conn.execute("SELECT id FROM filters WHERE name = 'Ha'").fetchone()[0]
+        for n in range(3):
+            insert_frame(conn, f"s{n}", object_id=1, rig_id=rig, filter_id=ha, exposure_s=600.0)
+        gear_usage.write(conn)
+        conn.commit()
+        goals = [{"filter": "Ha", "goal_s": 7200}]
+        nuovo = {"catalog_slug": "m-31", "rig_id": rig, "goals": goals}
+        assert client.post("/api/v1/projects", json=nuovo).status_code == 201
+        setup, project, *_ = planner.create_setup(conn, corpo(rig_id=rig), "m-31")
+        assert project is not None and setup.done == project.done
+        assert sum(setup.done.values()) == 1800.0
+    finally:
+        conn.close()
+
+
 def test_panels_sent_on_one_side_count_the_other_as_one():
     assert planner._panels(corpo(rig_id=1, rows=2), 5) == 2
     assert planner._panels(corpo(rig_id=1, cols=3), 5) == 3

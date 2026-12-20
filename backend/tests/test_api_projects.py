@@ -430,6 +430,25 @@ def test_a_finished_project_stays_finished_unless_the_goal_rises(banco):
     assert r["group"] == "finished"
 
 
+def test_a_goal_without_frames_shows_with_nothing_done(banco, db_path_col_catalogo):
+    """Un obiettivo senza frame si vede (planner.md, «La pagina Progetti»): zero fatto, zero
+    frame, nessuno senza durata; letto diretto, la rotta gira in un altro filo."""
+    client, rig = banco
+    goals = [{"filter": "Ha", "goal_s": 3600}, {"filter": "OIII", "goal_s": 1800}]
+    pid = _crea(client, rig, goals=goals).json()["id"]
+    c = connect(db_path_col_catalogo)
+    try:
+        scheda = project_read.detail(c, pid)
+        assert scheda is not None
+        oiii = next(s for s in scheda["filters"] if s["goal_s"] == 1800)
+        assert (oiii["done_s"], oiii["frames"], oiii["untimed"]) == (0.0, 0, 0)
+        assert (scheda["done_s"], scheda["untimed"]) == (900.0, 0)
+        slots = project_read.slots_by_project(c)[pid]
+        assert [(s["done_s"], s["untimed"]) for s in slots if s["goal_s"] == 1800] == [(0.0, 0)]
+    finally:
+        c.close()
+
+
 def test_a_deleted_project_leaves_its_frames(banco):
     client, rig = banco
     p = _crea(client, rig).json()["id"]

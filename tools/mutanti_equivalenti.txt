@@ -23,3 +23,7 @@ astrolog.api.projects.x__picture__mutmut_2 9aba1e17fa a rig id NULL queries r.id
 astrolog.api.projects.x__picture__mutmut_20 9aba1e17fa only whether the page has a row is read: at offset 0 a limit of 2 has one exactly when a limit of 1 has
 astrolog.api.projects.x__picture__mutmut_22 9aba1e17fa the page's count of the rows of that key is above 0 exactly when its first page at offset 0 has a row
 astrolog.api.planner_stars.x_proposed_stars__mutmut_36 e0c673502b panels enter only frames_left and the totals; a star row's filter, goal, exposure and N.I.N.A. numbers do not read them
+astrolog.spine.project_read.x__hours__mutmut_40 cd1ec23f04 a slot's gain is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get gain from the goals query
+astrolog.spine.project_read.x__hours__mutmut_41 cd1ec23f04 a slot's gain is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get gain from the goals query
+astrolog.spine.project_read.x__hours__mutmut_42 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
+astrolog.spine.project_read.x__hours__mutmut_43 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
