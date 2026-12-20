@@ -172,8 +172,7 @@ export function ProgettiScheda({
               <Avviso tipo="riga" segno="!" titolo={t("projects.delete.failed")} />
             )}
             <BottoniSiNo
-              classe="al-riga al-riga--estesa al-spazio-3"
-              si="al-bottone al-bottone--pericolo"
+              pericolo
               salvaL={elimina.isError ? t("action.retry") : t("action.delete")}
               spento={elimina.isPending}
               onSalva={() => elimina.mutate()}

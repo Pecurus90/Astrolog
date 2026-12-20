@@ -121,7 +121,7 @@ export function ProgettiModificaTelefono({
       )}
       {m.errore && <Avviso tipo="riga" formato="telefono" titolo={t("projects.edit.failed")} />}
       <BottoniSiNo
-        classe="al-prog__riga-14"
+        telefono
         salvaL={m.salvaL}
         spento={m.spento}
         onSalva={m.salva}

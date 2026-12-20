@@ -42,28 +42,33 @@ export function ApriIlPlanner() {
 
 /** The yes and the Annulla of Modifica (board 61) and of Elimina (board 54). */
 export function BottoniSiNo({
-  classe,
-  si = "al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra",
+  telefono = false,
+  pericolo = false,
   salvaL,
   spento,
   onSalva,
   onAnnulla,
 }: {
-  classe: string
-  /** The yes button's classes: full, or the danger one. */
-  si?: string
+  /** The phone's row (v76) instead of the board's. */
+  telefono?: boolean
+  /** Elimina's yes: the danger button. */
+  pericolo?: boolean
   salvaL: string
   spento: boolean
   onSalva: () => void
   onAnnulla: () => void
 }) {
   return (
-    <span className={classe}>
+    <span className={telefono ? "al-prog__riga-14" : "al-riga al-riga--estesa al-spazio-3"}>
       <a
         href="#"
         onClick={gesto(onSalva)}
         aria-disabled={spento ? "true" : undefined}
-        className={si}
+        className={
+          pericolo
+            ? "al-bottone al-bottone--pericolo"
+            : "al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra"
+        }
       >
         {salvaL}
       </a>

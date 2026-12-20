@@ -126,13 +126,7 @@ export function ProgettiModifica({
         <Avviso tipo="blocco" segno="!" titolo={t("planner.save.ask.title")} testo={m.chiediL} />
       )}
       {m.errore && <Avviso tipo="riga" segno="!" titolo={t("projects.edit.failed")} />}
-      <BottoniSiNo
-        classe="al-riga al-riga--estesa al-spazio-3"
-        salvaL={m.salvaL}
-        spento={m.spento}
-        onSalva={m.salva}
-        onAnnulla={onChiudi}
-      />
+      <BottoniSiNo salvaL={m.salvaL} spento={m.spento} onSalva={m.salva} onAnnulla={onChiudi} />
     </div>
   )
 }

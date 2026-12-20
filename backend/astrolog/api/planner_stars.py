@@ -20,7 +20,7 @@ def proposed_stars(conn: sqlite3.Connection, project_id: int) -> list[GoalIn]:
     rig = next((r["id"] for k, r in rigs.rigs_with_keys(conn) if k == key), None)
     if rig is None:
         return []
-    setup, _, _, panels = create_setup(conn, CreateIn(rig_id=rig), slug)
+    setup, _, _, panels = create_setup(conn, CreateIn.model_validate({"rig_id": rig}), slug)
     p = pc.propose(setup, None, pc.Ask(stars=True, panels=panels), config.read(conn))
     return [
         GoalIn(
