@@ -1,5 +1,5 @@
 /**
- * **Le soglie** della Selezione per il gruppo che guardi (tavola v82, righe 158-188): una riga per
+ * **Le soglie** della Selezione per il gruppo che guardi (tavola v139, `al-sel__colonna-16`): una riga per
  * misura con interruttore, confronto e valore, la formula, Applica. Ogni modifica e' una bozza
  * scritta dall'API (`PUT /group/draft`), che risponde coi conti; i frame cambiano dopo Applica.
  */
@@ -8,7 +8,6 @@ import { Link } from "react-router"
 
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { gesto } from "./componenti/gesto"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import type { Formato } from "./componenti/Tema"
 import type { components } from "./api/schema"
@@ -48,54 +47,22 @@ const riga = (r: Regola, cambia: Partial<RigaIn> = {}): RigaIn => ({
   ...cambia,
 })
 
-// a threshold rule's comparison sign, opening a list of the comparisons it allows
-function Confronto({
-  r,
-  aperto,
-  apri,
-  scegli,
-}: {
-  r: Regola
-  aperto: boolean
-  apri: (si: boolean) => void
-  scegli: (c: string) => void
-}) {
-  const aria = t("settings.selection.cmp", { misura: nomeMisura(r.measure) })
+// a threshold rule's comparison: the sign and its word, among the comparisons the row allows
+function Confronto({ r, scegli }: { r: Regola; scegli: (c: string) => void }) {
   return (
-    <div className="al-sel__blocco-15">
-      <a
-        href="#"
-        onClick={gesto(() => apri(!aperto))}
-        aria-haspopup="listbox"
-        aria-expanded={aperto ? "true" : "false"}
-        aria-label={aria}
-        className="al-tendina al-tendina--piccolo al-sel__riga-27"
+    <div className="al-comune__blocco-8">
+      <select
+        className="al-tendina"
+        aria-label={t("settings.selection.cmp", { misura: nomeMisura(r.measure) })}
+        value={r.comparison}
+        onChange={(e) => scegli(e.target.value)}
       >
-        {SEGNO[r.comparison]}
-        <span className="al-sel__testo-28" aria-hidden="true">
-          {"\u25be"}
-        </span>
-      </a>
-      {aperto && (
-        <>
-          <div className="al-sel__strato-1" onClick={() => apri(false)} />
-          <div className="al-sel__strato-11" role="listbox" aria-label={aria}>
-            {confrontiDi(r.measure).map(([c, w]) => (
-              <a
-                key={c}
-                className="al-sel__riga-28"
-                href="#"
-                role="option"
-                aria-selected={c === r.comparison ? "true" : "false"}
-                onClick={gesto(() => scegli(c))}
-              >
-                <b className="al-sel__blocco-16">{SEGNO[c]}</b>
-                <span className="al-sel__testo-29">{t(w)}</span>
-              </a>
-            ))}
-          </div>
-        </>
-      )}
+        {confrontiDi(r.measure).map(([c, w]) => (
+          <option key={c} value={c}>
+            {`${SEGNO[c] ?? c} ${t(w)}`}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }
@@ -139,8 +106,6 @@ function RigaSoglia({
   n,
   scritto,
   setScritto,
-  aperto,
-  apri,
   manda,
   formato,
 }: {
@@ -151,8 +116,6 @@ function RigaSoglia({
   n: number
   scritto: string | undefined
   setScritto: (s: string | undefined) => void
-  aperto: boolean
-  apri: (si: boolean) => void
   manda: (cambia: Partial<RigaIn>) => void
   formato: Formato
 }) {
@@ -176,23 +139,17 @@ function RigaSoglia({
       ? t("selection.rules.count.silent")
       : t("selection.rules.count", { n: numero(r.discards) })
   return (
-    <div className="al-sel__centro-5">
+    <div className="al-sel__centro-5 al-separato al-separato--riga">
       <Accensione
         nome={nome}
         acceso={r.enabled}
         cambia={() => manda({ enabled: !r.enabled })}
         formato={formato}
       />
-      <span className={r.enabled ? "al-sel__riga-26" : "al-sel__riga-26 al-sel__riga-26--spenta"}>
-        <Confronto
-          r={r}
-          aperto={aperto}
-          apri={apri}
-          scegli={(c) => {
-            apri(false)
-            manda({ comparison: c as RigaIn["comparison"] })
-          }}
-        />
+      <span
+        className={r.enabled ? "al-comune__riga-12" : "al-comune__riga-12 al-sel__riga-26--spenta"}
+      >
+        <Confronto r={r} scegli={(c) => manda({ comparison: c as RigaIn["comparison"] })} />
         <input
           type="text"
           inputMode="decimal"
@@ -207,41 +164,33 @@ function RigaSoglia({
           }}
           aria-label={t("settings.selection.value", { misura: nome })}
           aria-invalid={cattivo ? "true" : "false"}
-          className="al-campo al-campo--piccolo al-campo--numero al-sel__blocco-17"
+          className="al-campo al-campo--numero al-sel__blocco-17"
         />
-        <span className="al-sel__testo-30">{unitaDi(r.measure, arcsec)}</span>
+        <span className="al-testo al-testo--piccolo al-testo--di-fila">
+          {unitaDi(r.measure, arcsec)}
+        </span>
         {r.changed && (
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 12,
-              color: "var(--tenue)",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <span className="al-sel__cambiata al-testo al-testo--nota al-testo--tenue">
             <span aria-hidden="true">{"\u270e"}</span>
             {t("selection.rules.changed")}
             <button
               type="button"
-              className="al-bottone al-bottone--testo al-bottone--piccolo"
+              className="al-bottone al-bottone--testo"
               onClick={() => manda({ ...r.setup })}
               aria-label={t("selection.rules.restore.aria", { misura: nome })}
-              style={{ minHeight: 44 }}
             >
               {t("selection.rules.restore")}
             </button>
           </span>
         )}
         {errore && (
-          <span className="al-sel__testo-31" aria-live="assertive">
+          <span className="al-sel__testo-31 al-tinta--male" aria-live="assertive">
             {`\u2715 ${errore}`}
           </span>
         )}
-        {tace && <span className="al-sel__testo-8">{`? ${tace}`}</span>}
+        {tace && <span className="al-testo al-testo--nota al-testo--tenue">{`? ${tace}`}</span>}
       </span>
-      <b className="al-sel__testo-32">{conta}</b>
+      <b className="al-sel__testo-32 al-testo al-testo--testo al-testo--forte">{conta}</b>
     </div>
   )
 }
@@ -326,7 +275,7 @@ function Formula({
       ? "\u2014"
       : t("selection.rules.count", { n: numero(dettaglio.expression_discards) })
   return (
-    <div className="al-sel__colonna-17">
+    <div className="al-sel__colonna-17 al-separato">
       <div className="al-sel__centro-6">
         <Accensione
           nome={t("selection.formula")}
@@ -335,7 +284,7 @@ function Formula({
           cambia={() => scrivi(testo, !acceso)}
           formato={formato}
         />
-        <span className="al-sel__riga-26">
+        <span className="al-comune__riga-12">
           <input
             type="text"
             value={testo}
@@ -344,10 +293,10 @@ function Formula({
             aria-invalid={errore ? "true" : "false"}
             placeholder={t("selection.formula.placeholder")}
             spellCheck={false}
-            className="al-campo al-campo--piccolo al-sel__blocco-19"
+            className="al-campo al-sel__blocco-19"
           />
           <select
-            className="al-tendina al-tendina--piccolo al-sel__blocco-20"
+            className="al-tendina al-sel__blocco-20"
             aria-label={t("selection.formula.add.aria")}
             value=""
             onChange={(e) => {
@@ -369,11 +318,15 @@ function Formula({
             ))}
           </select>
         </span>
-        <b className="al-sel__testo-32">{conta}</b>
+        <b className="al-sel__testo-32 al-testo al-testo--testo al-testo--forte">{conta}</b>
       </div>
       <div className="al-sel__riga-29">
         <span
-          className={errore ? "al-sel__riga-30 al-sel__riga-30--errore" : "al-sel__riga-30"}
+          className={
+            errore
+              ? "al-sel__riga-30 al-tinta--testo al-tinta--male"
+              : "al-sel__riga-30 al-tinta--testo"
+          }
           aria-live="polite"
         >
           <span
@@ -416,7 +369,6 @@ export function Soglie({
   formato: Formato
 }) {
   const [scritti, setScritti] = useState<Record<string, string | undefined>>({})
-  const [aperto, setAperto] = useState<string | null>(null)
   const g = dettaglio.group
   const n = new Map(dettaglio.stats.map((s) => [s.measure, s.n]))
   const cambiate = dettaglio.rules.filter((r) => r.changed).length
@@ -441,25 +393,17 @@ export function Soglie({
   return (
     <div className="al-sel__colonna-16" role="group" aria-label={t("selection.rules")}>
       <div className="al-sel__riga-22">
-        <span className="al-sel__riga-23">
-          <b className="al-sel__testo-26">{t("selection.rules.title")}</b>
-          <span className="al-sel__testo-4">{totale}</span>
+        <span className="al-comune__riga-61">
+          <b className="al-testo al-testo--medio al-testo--forte">{t("selection.rules.title")}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{totale}</span>
         </span>
-        <span className="al-sel__riga-24">
+        <span className="al-riga al-a-capo al-spazio-3">
           {setup && (
             <select
               value={setup.scelto}
               onChange={(e) => setup.scegli(e.target.value)}
               aria-label={t("selection.rules.setup")}
-              className="al-tendina al-tendina--tondo"
-              style={{
-                flex: "none",
-                alignSelf: "flex-start",
-                maxWidth: "100%",
-                minHeight: 44,
-                boxSizing: "border-box",
-                fontFamily: "var(--carattere)",
-              }}
+              className="al-tendina al-tendina--tondo al-sel__tendina"
             >
               {setup.voci.map((v) => (
                 <option key={v.k} value={v.k}>
@@ -468,19 +412,12 @@ export function Soglie({
               ))}
             </select>
           )}
-          {g.has_draft && (
-            <Pillola
-              esito="avviso"
-              segno="!"
-              testo={t("review.inHand.word")}
-              classe="al-sel__pillola-3"
-            />
-          )}
+          {g.has_draft && <Pillola esito="avviso" segno="!" testo={t("review.inHand.word")} />}
           <button
             type="button"
             onClick={() => pronta && applica()}
             aria-disabled={pronta ? "false" : "true"}
-            className="al-bottone al-bottone--pieno al-bottone--piccolo"
+            className="al-bottone al-bottone--pieno"
           >
             {appL}
           </button>
@@ -495,8 +432,6 @@ export function Soglie({
           n={n.get(r.measure) ?? 0}
           scritto={scritti[r.measure]}
           setScritto={(s) => setScritti({ ...scritti, [r.measure]: s })}
-          aperto={aperto === r.measure}
-          apri={(si) => setAperto(si ? r.measure : null)}
           manda={mandaRiga(r)}
           formato={formato}
         />
@@ -508,12 +443,9 @@ export function Soglie({
         scrivi={mandaFormula}
         formato={formato}
       />
-      <span className="al-sel__testo-25">
+      <span className="al-testo al-testo--nota al-testo--tenue">
         {`${t("selection.rules.group", { gruppo: nomeGruppo(g) })} `}
-        <Link to="/impostazioni/selezione" className="al-sel__collega">
-          {t("selection.rules.settingsLink")}
-        </Link>
-        .
+        <Link to="/impostazioni/selezione">{t("selection.rules.settingsLink")}</Link>.
       </span>
     </div>
   )

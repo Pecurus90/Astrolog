@@ -1089,8 +1089,6 @@ della tendenza senza «Dalla quarta notte… meno affidabile». Restano diversi:
 
 ## Selezione dei frame -- La pagina senza anteprima (passo 40.1 C4, tavola v82, 1/12)
 
-- **Solo dalle notti.** Tavola: «Un progetto in corso» o «Delle notti». App: lo stato della tavola
-  «progetti non ancora» (v63 2.8), finche' il passo 44 non porta i progetti; niente Avanzamento.
 - **Anteprima del frame**: portata nel C5b, differenze nella sezione sotto.
 - **Il calendario** va di mese in mese fra i mesi con frame (la tavola mostra un mese solo,
   frecce spente) e parte dall'ultima notte con frame.
@@ -1129,7 +1127,7 @@ intero e logica `PV`); ADR 0051.
 - **L'immagine** e' il frame vero (WebP scritto da chi misura), non il cielo simulato: via
   l'etichetta «frame simulato» e il fondo calcolato dalla luminosita'. L'etichetta per chi ascolta
   e' «Anteprima di <file>» (la tavola contava stelle e fondo simulati).
-- **La forma del riquadro** segue la foto (lato su lato del frame); la tavola la tiene a 3:2.
+- **La forma del riquadro** e' 3:2 come la tavola dal 20/12 (sezione «sul foglio nuovo»).
 - **Centro e angoli** vengono da un foglio solo di nove ritagli al 100 % (ADR 0051): il centro e'
   la cella di mezzo. Esistono solo con lo stretch per frame (Marco 1/12): sceglierli passa a «Per
   frame», e «Stretch uguale per tutti» torna a «Intero».
@@ -1229,8 +1227,6 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
   «{c} × {r} · rotazione {rot}°». Perche': l'app non scarica immagini del cielo (nessuna rotta
   verso hips2fits nel backend) e la scheda non porta il campo del setup in gradi, che servirebbe
   al rettangolo.
-- **«Seleziona i frame ↗».** Tavola: tondo verso Selezione col progetto (238). App: niente.
-  Perche': Selezione non sa ancora scegliere per progetto.
 - **Prima scansione.** Tavola: Finiti «dalla prima scansione · {mese anno}», «Finito · dalla prima
   scansione», nota dei Finiti «… o dalla prima scansione» (189, 191, 230). App: nota «segnati come
   finiti», nessun finito dalla prima scansione. Perche': Finito resta in Archivio e non diventa un
@@ -1762,7 +1758,7 @@ Desktop dalla tavola `Progetti.dc.html`: testa, elenco a gruppi con RigaElenco, 
 Pillola del gruppo, azioni e menu «⋯», proposta, Elimina, Modifica, l'anello grande coi filtri
 (Avanzamento comune), Mosaico, Le notti col calendario comune, Le misure; la domanda della prima
 scansione nella regione `al-prog__fine`. Restano valide le voci della sezione «Progetti -- La
-pagina» (Sistema solare, Piano della notte, Seleziona i frame, miniatura, ordine, misure senza
+pagina» (Sistema solare, Piano della notte, miniatura, ordine, misure senza
 giudizio). In piu':
 - **Il telefono resta quello della v76** (`ProgettiTelefono.tsx`, `ProgettiSchedaTelefono.tsx`,
   `ProgettiNottiTelefono.tsx`, `ProgettiModificaTelefono.tsx`, `AvanzamentoTelefono.tsx`,
@@ -1799,6 +1795,43 @@ in due posti). Restano valide le voci di «Archivio -- La finestra dell'oggetto�
   una colonna, il nome sopra la riga di A confronto): la v139 non ha regole del telefono per
   questi pezzi; stanno in `app.css` fino al passo 48, come quelle dell'Archivio.
 
+## Selezione dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+
+Desktop dalla tavola `Selezione dei frame.dc.html`: testa, Le notti col calendario comune
+(MeseDelCalendario), il resoconto, Da scartare, Frame per frame con riquadro, grafico, soglie e
+formula, «scartate», le finestre di Sposta ed Elimina; il nuovo componente VistaFrame (le nove
+celle, i tondi del centro e degli angoli, lo schermo intero), SceltaIcone (barre o linee, Scarta
+o Tieni, anche nel Frame per frame delle Misure) e PallinoDelFiltro. Restano valide le voci delle due sezioni «Selezione dei frame» del passo 40.1. In piu':
+- **Nessun progetto in corso: la carta «La scelta» sola.** Tavola: sotto restano Da scartare a
+  zero e Frame per frame vuoto («Nessun frame in questa scelta.»). App: solo «La scelta» con
+  «Nessun progetto in corso» e «Parti dalle notti». Perche': senza progetto la pagina non ha frame,
+  e tre carte vuote ripetono la stessa cosa; il bottone e' la sola strada.
+- **Si parte dal progetto anche dal menu**, come la tavola (`parti` vale «progetto» se non si
+  sceglie); il rimando di Tutto della notte (`?notte=`) parte dalle notti, quello dei Progetti
+  (`?progetto=`) dal suo progetto. La tendina elenca i progetti del gruppo «In corso» dei
+  Progetti, non quelli in attesa o fermi, come la tavola.
+- **Nella tendina dei progetti anche il setup**, accanto al nome e piu' chiaro (`nome` di
+  RigaElenco). Tavola: solo il nome (`vociDD`). Difetto della tavola: un progetto e' oggetto e
+  setup, e due progetti dello stesso oggetto su due setup avevano due righe uguali.
+- **Telefono: l'anello sopra le barre** (regola in `app.css` fino al passo 48): accanto, le ore
+  della barra uscivano dallo schermo di 390.
+- **Il riquadro della foto e' 3:2** come la tavola, con la foto intera dentro (prima seguiva il
+  lato della foto). Centro e angoli sono le celle del foglio di nove ritagli, ognuna nel suo 3:2.
+- **Tre campioni della legenda erano invisibili** nella tavola («tenuto a mano», «quello nel
+  riquadro», «non misurato»: `data-serie="legenda"` senza stato, senza riempimento ne' tratto).
+  App: ognuno e' disegnato come il pezzo che nomina (il segno tondo, la barra accesa, il
+  quadratino tenue). Difetto della tavola, corretto.
+- **Il confronto di una soglia e' una tendina** (`al-tendina`, «> maggiore di», «≥ da», «< minore
+  di», «≤ fino a»), come la tavola; l'eccentricita' offre solo «>» e «≥», come prima.
+- **Scarta e Tieni sono una scelta a due** («Esito del frame», `role="radio"`), con le icone
+  croce e spunta, come la tavola; lo stato vero del frame resta nella riga sotto la foto.
+- **Grafico e soglie solo sul desktop**: il telefono mostra i frame da rivedere uno alla volta e
+  le soglie applicate, come la v76, fino al passo 48; le righe del resoconto sul telefono vanno
+  su due righe come la v76 (`app.css`), perche' le tre colonne della v139 spezzano «3 di 3 frame
+  tenuti» una parola per riga.
+- **Testi della tavola**: «★ notte con frame» nella legenda del calendario, «← → · S scarta · T
+  tiene · Esc» nello schermo intero, il titolo senza sottotitolo sul desktop (il telefono tiene la sua riga della v76).
+
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 
 Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)
@@ -1807,8 +1840,8 @@ col modo e l'accento del `Tema` piu' vicino. Restano diversi:
   (20/12): la Ripresa e' quella della tavola, senza fondo suo, anche sulla protagonista del
   Meteo.
 - **Il telefono della Striscia** resta quello della v76, come il telefono delle Notti.
-- **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per Progetti e Selezione: si
-  porta con quelle pagine. La Luna della Dashboard e' sul calendario della tavola dal 20/12.
+- **La cornice dei calendari** (`CorniceCalendario`) resta la v58 per il telefono dei Progetti;
+  la Selezione e' sul calendario della tavola dal 20/12. La Luna della Dashboard e' sul calendario della tavola dal 20/12.
 - **Pillola `base`** (la pillola senza esito della tavola) e **le colonne libere di RigaElenco**
   (la riga a sei colonne di *A confronto*) sono nuove; le altre pagine non le usano.
 - **Un filtro sconosciuto nella barra** e' un pezzo vuoto e tratteggiato; «senza filtro» e' tenue.

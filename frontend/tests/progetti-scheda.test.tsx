@@ -184,6 +184,18 @@ describe("le azioni", () => {
     )
   })
 
+  it("in corso: il tondo Seleziona i frame porta alla Selezione col progetto (tavola 230)", async () => {
+    const carta = await apriScheda(riga())
+    const azioni = carta.querySelector(".al-prog__azioni") as HTMLElement
+    const tondo = within(azioni).getByRole("link", {
+      name: "Apri Selezione dei frame: Seleziona i frame",
+    })
+    expect(tondo.textContent).toBe("↗")
+    expect(tondo.getAttribute("title")).toBe("Seleziona i frame")
+    expect(tondo.getAttribute("href")).toBe("/selezione-dei-frame?progetto=1")
+    expect(tondo.className).toBe("al-bottone al-bottone--tenue al-bottone--icona")
+  })
+
   it("un progetto finito: Reinquadra resta l'azione piena, nessun tondo, Riapri nel menu", async () => {
     const carta = await apriScheda(
       riga({ group: "finished", finished_at: "2026-02-12T20:00:00+00:00" }),

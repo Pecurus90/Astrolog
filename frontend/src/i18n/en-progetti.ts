@@ -72,6 +72,8 @@ export const enProgetti = {
   "projects.action.reframe": "Reframe \u2197",
   "projects.action.reframe.title": "Reframe",
   "projects.action.reframe.aria": "Open the Planner: Reframe",
+  "projects.action.select.title": "Select the frames",
+  "projects.action.select.aria": "Open Frame selection: Select the frames",
   "projects.action.writeGoal": "Write the goal",
   "projects.action.finish": "Mark as finished",
   "projects.action.more": "More actions on the project",

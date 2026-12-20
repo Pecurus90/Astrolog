@@ -7,13 +7,16 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { cambia, adesso, chiamate, pulisci, scritture } from "./banco"
+import { t } from "../src/i18n"
+import { cambia, adesso, chiamate, disegna, pulisci, scritture } from "./banco"
 import {
   DETTAGLIO,
   ESITO,
   FRAMES,
+  NOTTE,
   PIANO,
   REGOLE,
+  TAB,
   TESTA,
   apriSelezione,
   regola,
@@ -26,6 +29,131 @@ afterEach(() => vi.unstubAllGlobals())
 
 const grafico = () => screen.getByRole("group", { name: /di \d+ frame/ })
 const scritte = (pezzo: string) => scritture().filter((s) => s.url.includes(pezzo))
+
+const IN_CORSO = (id: number, object_name: string) => ({
+  id,
+  name: null,
+  object_name,
+  common_name: null,
+  rig_title: null,
+  frames: 5,
+  goals: [{ filter_name: "L", passband: "L", goal_s: 3600 }],
+})
+const PROGETTI = [IN_CORSO(7, "M 97"), IN_CORSO(9, "M 31")]
+const ANELLO = (id: number) => ({
+  ...IN_CORSO(id, "M 97"),
+  goal_s: 3600,
+  kept_s: 540,
+  total_s: 900,
+  not_kept: 2,
+  done_pct: 15,
+  goal_reached: false,
+  filters: [{ filter_name: "L", passband: "L", goal_s: 3600, kept_s: 540, done_pct: 15 }],
+})
+// the page from the address, the projects in progress given, and `id`'s view
+async function apriProgetto(indirizzo: string, id: number) {
+  selezione({
+    "GET /api/v1/selection/view?project=": {
+      stato: 200,
+      corpo: vista({
+        projects: PROGETTI,
+        project: ANELLO(id),
+        blocks: [],
+        tabs: [{ ...TAB, key: "P" }],
+      }),
+    },
+    "/api/v1/selection/view": { stato: 200, corpo: vista({ projects: PROGETTI }) },
+  })
+  window.history.pushState({}, "", indirizzo)
+  await disegna()
+  await screen.findByText(t("selection.summary.project"))
+}
+
+describe("da un progetto in corso", () => {
+  it("senza indirizzo si parte dal primo progetto in corso, tutte le sue notti", async () => {
+    await apriProgetto("/selezione-dei-frame", 7)
+    expect(screen.getByText("15%")).toBeDefined()
+    expect(chiamate().some((u) => u.includes("/selection/view?project=7"))).toBe(true)
+    await waitFor(() =>
+      expect(chiamate().some((u) => u.includes("/selection/frames?project=7&tab=P"))).toBe(true),
+    )
+    // the nights' view does not stand in for the project's while it loads: no tab of the nights
+    const delProgetto = chiamate().filter((u) => u.includes("/selection/frames?project="))
+    expect(delProgetto.every((u) => u.endsWith("tab=P"))).toBe(true)
+    expect(document.querySelector(".al-calendario__giorno")).toBeNull()
+  })
+
+  it("il rimando dei Progetti porta il suo progetto", async () => {
+    await apriProgetto("/selezione-dei-frame?progetto=9", 9)
+    expect(chiamate().some((u) => u.includes("/selection/view?project=9"))).toBe(true)
+    expect(chiamate().some((u) => u.includes("/selection/view?project=7"))).toBe(false)
+  })
+
+  it("dalla tendina si cambia progetto, e Delle notti torna al calendario", async () => {
+    await apriProgetto("/selezione-dei-frame", 7)
+    fireEvent.click(document.querySelector("[aria-haspopup=listbox]") as HTMLElement)
+    fireEvent.click(screen.getByRole("option", { name: /M 31/ }))
+    await waitFor(() =>
+      expect(chiamate().some((u) => u.includes("/selection/view?project=9"))).toBe(true),
+    )
+    fireEvent.click(await screen.findByRole("radio", { name: t("selection.from.nights") }))
+    expect(await screen.findByText("Notte del 28 aprile")).toBeDefined()
+    expect(document.querySelector(".al-calendario__giorno")).not.toBeNull()
+  })
+
+  it("un progetto che non c'e' piu' ripiega sul primo in corso, come la tavola", async () => {
+    const assente = { stato: 404, corpo: { detail: { code: "project_not_found" } } }
+    selezione({
+      "GET /api/v1/selection/view?project=5": assente,
+      "GET /api/v1/selection/view?project=7": {
+        stato: 200,
+        corpo: vista({ projects: PROGETTI, project: ANELLO(7), blocks: [] }),
+      },
+      "/api/v1/selection/view": { stato: 200, corpo: vista({ projects: PROGETTI }) },
+    })
+    window.history.pushState({}, "", "/selezione-dei-frame?progetto=5")
+    await disegna()
+    expect(await screen.findByText(t("selection.summary.project"))).toBeDefined()
+    expect(screen.queryByText("Selezione non disponibile")).toBeNull()
+  })
+
+  it("un progetto che non c'e' piu', senza progetti in corso: dalle notti", async () => {
+    selezione({
+      "GET /api/v1/selection/view?project=5": {
+        stato: 404,
+        corpo: { detail: { code: "project_not_found" } },
+      },
+    })
+    window.history.pushState({}, "", "/selezione-dei-frame?progetto=5")
+    await disegna()
+    expect(await screen.findByText("Notte del 28 aprile")).toBeDefined()
+    expect(document.querySelector(".al-calendario__giorno")).not.toBeNull()
+  })
+
+  it("nessun progetto in corso: lo dice, e Parti dalle notti apre il calendario", async () => {
+    selezione()
+    window.history.pushState({}, "", "/selezione-dei-frame")
+    await disegna()
+    expect(await screen.findByText(t("selection.noProject"))).toBeDefined()
+    expect(screen.queryByRole("group", { name: /di \d+ frame/ })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: t("selection.noProject.action") }))
+    expect(await screen.findByText("Notte del 28 aprile")).toBeDefined()
+  })
+})
+
+describe("il caricamento", () => {
+  it("lo scheletro mette le tre carte una sotto l'altra, come la pagina", async () => {
+    selezione({
+      "/api/v1/selection/view": { stato: 200, corpo: vista(), attesa: new Promise(() => {}) },
+    })
+    window.history.pushState({}, "", "/selezione-dei-frame")
+    await disegna()
+    // the lazy page has its own skeleton first; the page's has three cards
+    await waitFor(() => expect(document.querySelectorAll(".al-c-scheletro__carta")).toHaveLength(3))
+    const scheletro = document.querySelector(".al-c-scheletro__carta")?.parentElement
+    expect(scheletro?.dataset.griglia).toBe("colonne-1")
+  })
+})
 
 describe("la pagina piena", () => {
   it("scrive il resoconto, da scartare, cosa resta e la carta in scartate", async () => {
@@ -245,14 +373,13 @@ describe("i gesti", () => {
     )
   })
 
-  it("il confronto si sceglie dal suo elenco", async () => {
+  it("il confronto si sceglie dalla sua tendina", async () => {
     selezione()
     await apriSelezione()
     const soglie = await screen.findByRole("group", { name: "Le soglie" })
-    fireEvent.click(within(soglie).getAllByLabelText("Confronto per FWHM")[0] as HTMLElement)
-    fireEvent.click(
-      within(within(soglie).getByRole("listbox")).getByRole("option", { name: /fino a/ }),
-    )
+    fireEvent.change(within(soglie).getByLabelText("Confronto per FWHM"), {
+      target: { value: "<=" },
+    })
     await waitFor(() =>
       expect(
         (scritte("/group/draft")[0]?.corpo as { rules: { comparison: string }[] }).rules[0]
@@ -400,7 +527,7 @@ describe("gli altri stati", () => {
 
   it("sul telefono si guarda e basta: da rivedere e le soglie applicate", async () => {
     selezione()
-    await apriSelezione("/selezione-dei-frame?formato=telefono")
+    await apriSelezione(`/selezione-dei-frame?formato=telefono&notte=${NOTTE}`)
     expect(await screen.findByText("Da rivedere")).toBeDefined()
     expect(screen.getByText("Le soglie applicate")).toBeDefined()
     expect(screen.queryByRole("button", { name: /Sposta in/ })).toBeNull()

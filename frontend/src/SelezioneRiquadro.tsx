@@ -1,5 +1,5 @@
 /**
- * **Il frame** della Selezione (tavola v82, righe 102-131): quale frame, i suoi passi avanti e
+ * **Il frame** della Selezione (tavola v139, `al-conf__fin`): quale frame, i suoi passi avanti e
  * indietro, Scarta e Tieni, il suo stato col perche' e le misure col giudizio di ogni riga. Senza
  * l'anteprima del frame (ADR 0051, `SelezioneAnteprima`) o il perche' non c'e'.
  */
@@ -8,8 +8,9 @@ import { useEffect, useRef, useState } from "react"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
+import type { Ingrandimento } from "./componenti/VistaFrame"
 import {
-  type Ingrandimento,
+  EsitoDelFrame,
   Nota,
   Quadro,
   SchermoIntero,
@@ -75,7 +76,7 @@ function Gioca({ avanti }: { avanti: () => boolean }) {
     <>
       <button
         type="button"
-        className="al-bottone al-sel__tondo-6"
+        className="al-bottone al-sel__tondo-6 al-testo al-testo--medio al-testo--pieno"
         onClick={() => setVa(!va)}
         aria-pressed={va ? "true" : "false"}
         aria-label={t(va ? "selection.frame.stop" : "selection.frame.play")}
@@ -93,10 +94,10 @@ function Gioca({ avanti }: { avanti: () => boolean }) {
         )}
         aria-label={aria}
         title={aria}
-        className="al-tendina al-tendina--piccolo al-sel2__riga-1"
+        className="al-tendina al-sel2__riga-1"
       >
         {scritta}
-        <span className="al-sel2__testo-1" aria-hidden="true">
+        <span className="al-testo al-testo--nota al-testo--tenue" aria-hidden="true">
           {"\u21bb"}
         </span>
       </a>
@@ -198,24 +199,24 @@ export function IlFrame({
           ? t("selection.frame.sameLater")
           : null
   return (
-    <div className="al-sel__colonna-13" role="region" aria-label={t("shot.section")}>
-      <div className="al-sel__riga-13">
+    <div className="al-conf__fin" role="region" aria-label={t("shot.section")}>
+      <div className="al-riga al-tra al-spazio-3">
         <button
           type="button"
           onClick={() => vai(-1)}
           aria-label={t("shot.prev")}
-          className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona al-sel__blocco-8"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
         >
           {"\u2039"}
         </button>
-        <span className="al-sel__testo-18">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
           {t("selection.frame.position", { i: numero(i + 1), n: numero(n), filtro })}
         </span>
         <button
           type="button"
           onClick={() => vai(1)}
           aria-label={t("shot.next")}
-          className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona al-sel__blocco-8"
+          className="al-bottone al-bottone--tenue al-bottone--icona"
         >
           {"\u203a"}
         </button>
@@ -235,38 +236,20 @@ export function IlFrame({
           schermo={() => setSchermo(true)}
         />
       )}
-      <div className="al-sel__riga-15">
+      <div className="al-riga al-centra al-spazio-4">
         {!tel && (
-          <button
-            type="button"
-            className="al-bottone al-sel__tondo-5 al-sel__tondo-5--pericolo"
-            onClick={() => k !== "aside" && k !== "discardByHand" && scarta()}
-            aria-pressed={giu ? "true" : "false"}
-            aria-label={t(ko)}
-            title={`${t(ko)} (S)`}
-          >
-            {"\u2715"}
-          </button>
+          <EsitoDelFrame
+            ko={{ p: giu, l: t(ko), on: () => k !== "aside" && k !== "discardByHand" && scarta() }}
+            ok={{ p: su, l: t(ok), on: () => k !== "aside" && k !== "kept" && tieni() }}
+          />
         )}
         <Gioca avanti={() => vai(1)} />
-        {!tel && (
-          <button
-            type="button"
-            className="al-bottone al-sel__tondo-5 al-sel__tondo-5--tieni"
-            onClick={() => k !== "aside" && k !== "kept" && tieni()}
-            aria-pressed={su ? "true" : "false"}
-            aria-label={t(ok)}
-            title={`${t(ok)} (T)`}
-          >
-            {"\u2713"}
-          </button>
-        )}
       </div>
       {extra && (
         <button
           type="button"
           onClick={extra.on}
-          className="al-bottone al-bottone--testo al-bottone--piccolo al-sel__blocco-10"
+          className="al-bottone al-bottone--testo al-sel__blocco-10"
         >
           {t(extra.l)}
         </button>
@@ -286,7 +269,7 @@ export function IlFrame({
               { l: t("selection.stretch.own"), sel: !uguale, on: () => scegliUguale(false) },
             ]}
           />
-          <span className="al-sel__testo-19">
+          <span className="al-sel__testo-19 al-testo al-testo--nota al-testo--tenue">
             {t(uguale ? "selection.stretch.same.note" : "selection.stretch.own.note")}
           </span>
         </>
@@ -313,20 +296,20 @@ export function IlFrame({
           chiudi={() => setSchermo(false)}
         />
       )}
-      <div className="al-sel__colonna-12">
-        <b className="al-sel__testo-20">{f.name ?? ""}</b>
-        <span className="al-sel__testo-8">{sub.join(" \u00b7 ")}</span>
+      <div className="al-colonna al-spazio-1 al-riducibile">
+        <b className="al-testo al-testo--testo al-testo--forte">{f.name ?? ""}</b>
+        <span className="al-testo al-testo--nota al-testo--tenue">{sub.join(" \u00b7 ")}</span>
       </div>
-      <span className="al-sel__riga-16">
-        <span aria-hidden="true" className={CLASSE_STATO[k] ?? "al-segno"}>
+      <span className="al-riga al-riga--in-alto al-spazio-3 al-testo al-testo--testo al-testo--forte">
+        <span aria-hidden="true" className={`al-segno ${CLASSE_STATO[k]}`}>
           {SEGNO_STATO[k]}
         </span>
         <span className="al-sel__colonna-14">
           <span>{t(`selection.state.${k}` as Chiave)}</span>
-          {parola && <span className="al-sel__testo-21">{parola}</span>}
+          {parola && <span className="al-testo al-testo--nota al-testo--tenue">{parola}</span>}
         </span>
       </span>
-      <div className="al-sel__griglia-2">
+      <div className="al-sel__griglia-2 al-testo al-testo--piccolo">
         {regole.map((r) => {
           const v = f.values[r.measure]
           const g = giudizioDi(f, r)
@@ -381,7 +364,7 @@ function Riga({
   return (
     <>
       <span>{nome}</span>
-      <b className="al-sel__testo-22">{v}</b>
+      <b className="al-sel__testo-22 al-testo al-testo--forte">{v}</b>
       <Pillola esito={es} segno={s} testo={testo} classe="al-sel__pillola-1" />
     </>
   )
@@ -390,21 +373,23 @@ function Riga({
 /** Sul telefono, al posto dei gesti: le righe accese e quanti scartano (tavola, `TS`). */
 export function SoglieApplicate({ regole, arcsec }: { regole: Regola[]; arcsec: boolean }) {
   return (
-    <div className="al-sel__colonna-15">
-      <b className="al-sel__blocco-6">{t("selection.applied")}</b>
+    <div className="al-colonna al-spazio-2 al-separato">
+      <b className="al-testo al-testo--testo al-testo--forte">{t("selection.applied")}</b>
       {regole
         .filter((r) => r.enabled)
         .map((r) => (
-          <span key={r.measure} className="al-sel__riga-17">
+          <span key={r.measure} className="al-riga al-tra al-spazio-3 al-testo al-testo--piccolo">
             <span>{`${nomeMisura(r.measure)} ${r.comparison.replace(">=", "\u2265").replace("<=", "\u2264")} ${r.bound === null ? "" : valore(r.measure, r.bound, arcsec)}`}</span>
-            <b className="al-sel__testo-23">
+            <b className="al-testo al-testo--forte">
               {r.silent
                 ? t("selection.rules.count.silent")
                 : t("selection.rules.count", { n: numero(r.discards) })}
             </b>
           </span>
         ))}
-      <span className="al-sel__testo-8">{t("selection.applied.fromComputer")}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">
+        {t("selection.applied.fromComputer")}
+      </span>
     </div>
   )
 }

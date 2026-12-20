@@ -1294,9 +1294,12 @@ export interface paths {
         };
         /**
          * Selection View
-         * @description The page for the `night` evenings chosen (none: the last with frames): the calendar, the
-         *     summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter
-         *     tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone.
+         * @description The page for the `night` evenings chosen (none: the last with frames), or for a `project`'s
+         *     frames in every night it was shot in (board v139, "Un progetto in corso"; `night` is then not
+         *     read): the calendar, the summary per object and setup (from a project only "per filtro e
+         *     posa", the first block telling two exposures apart), Da scartare, what remains, In "scartate"
+         *     per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen
+         *     frames; no bound redone. 404 `project_not_found`.
          */
         get: operations["selection_view"];
         put?: never;
@@ -1316,9 +1319,9 @@ export interface paths {
         };
         /**
          * Selection Chart
-         * @description The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and
-         *     every frame with its group, by start time. Not paged, like the group (ADR 0011). 404
-         *     `tab_not_found`.
+         * @description The chart of one filter tab (`tab` from `GET /view`) in the chosen nights or of a
+         *     `project`: its groups and every frame with its group, by start time. Not paged, like the
+         *     group (ADR 0011). 404 `project_not_found`, `tab_not_found`.
          */
         get: operations["selection_chart"];
         put?: never;
@@ -8312,6 +8315,32 @@ export interface components {
          */
         Problem: "empty" | "unknown_measure" | "bad_suffix" | "bad_sign" | "ends_early" | "missing_operand" | "missing_parenthesis" | "one_comparison" | "logic_needs_comparisons" | "trailing" | "missing_comparison" | "too_deep";
         /**
+         * ProjectChoiceOut
+         * @description A project in progress for the board's dropdown: names, goals per filter, frames held.
+         */
+        ProjectChoiceOut: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The user's name for it; null: the object's.
+             */
+            name: string | null;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Rig Title
+             * @description Its setup, as Progetti writes it; null: gone.
+             */
+            rig_title: string | null;
+            /** Frames */
+            frames: number;
+            /** Goals */
+            goals: components["schemas"]["ProjectGoalOut"][];
+        };
+        /**
          * ProjectCreate
          * @description Request to create a project: object, rig, optional name and framing, goal and star rows.
          */
@@ -8527,6 +8556,37 @@ export interface components {
             confirm: boolean;
         };
         /**
+         * ProjectFilterOut
+         * @description A filter's bar under the ring: kept seconds against its goal.
+         */
+        ProjectFilterOut: {
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Goal S */
+            goal_s: number;
+            /** Kept S */
+            kept_s: number;
+            /**
+             * Done Pct
+             * @description Rounded, never 100 before the goal.
+             */
+            done_pct: number | null;
+        };
+        /**
+         * ProjectGoalOut
+         * @description A filter's goal of a project, every panel together.
+         */
+        ProjectGoalOut: {
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Goal S */
+            goal_s: number;
+        };
+        /**
          * ProjectList
          * @description Answer of `GET /projects`: every project, the home site, the first reading's question.
          */
@@ -8638,6 +8698,49 @@ export interface components {
              * @enum {string}
              */
             answer: "finished" | "running";
+        };
+        /**
+         * ProjectProgressOut
+         * @description The ring of the project chosen (board `PC`): kept hours against the goal, per filter.
+         */
+        ProjectProgressOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string | null;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Goal S
+             * @description Null: the project has no goal written.
+             */
+            goal_s: number | null;
+            /** Kept S */
+            kept_s: number;
+            /**
+             * Total S
+             * @description Every frame of the project, the ones to discard too.
+             */
+            total_s: number;
+            /**
+             * Not Kept
+             * @description Frames to discard or already in 'scartate'.
+             */
+            not_kept: number;
+            /**
+             * Done Pct
+             * @description As Progetti counts it; null without a goal.
+             */
+            done_pct: number | null;
+            /** Goal Reached */
+            goal_reached: boolean;
+            /**
+             * Filters
+             * @description Only the filters with a goal.
+             */
+            filters: components["schemas"]["ProjectFilterOut"][];
         };
         /**
          * ProjectRow
@@ -9892,9 +9995,16 @@ export interface components {
             nights: components["schemas"]["NightOut"][];
             /**
              * Chosen
-             * @description The nights shown; none asked: the last one.
+             * @description The nights shown; none asked: the last one; from a project, all of its.
              */
             chosen: string[];
+            /**
+             * Projects
+             * @description The projects in progress.
+             */
+            projects: components["schemas"]["ProjectChoiceOut"][];
+            /** @description The project asked; null: nights. */
+            project: components["schemas"]["ProjectProgressOut"] | null;
             /** Blocks */
             blocks: components["schemas"]["BlockOut"][];
             discard: components["schemas"]["DiscardOut"];
@@ -14067,6 +14177,7 @@ export interface operations {
         parameters: {
             query?: {
                 night?: string[];
+                project?: number | null;
             };
             header?: never;
             path?: never;
@@ -14099,6 +14210,7 @@ export interface operations {
             query: {
                 tab: string;
                 night?: string[];
+                project?: number | null;
             };
             header?: never;
             path?: never;

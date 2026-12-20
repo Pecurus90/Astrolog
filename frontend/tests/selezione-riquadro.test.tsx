@@ -83,7 +83,9 @@ function disegna(campi: Partial<Props> = {}) {
 
 const stato = (c: HTMLElement) =>
   c.querySelector(".al-sel__colonna-14")?.firstElementChild?.textContent
-const perche = (c: HTMLElement) => c.querySelector(".al-sel__testo-21")?.textContent ?? null
+const perche = (c: HTMLElement) =>
+  c.querySelector(".al-sel__colonna-14 .al-testo--nota")?.textContent ?? null
+const segno = (c: HTMLElement) => c.querySelector(".al-sel__colonna-14")?.previousElementSibling
 
 afterEach(() => {
   cleanup()
@@ -123,10 +125,8 @@ describe("lo stato e il suo perche'", () => {
     const { c } = disegna({ f })
     expect(stato(c)).toBe(t("selection.state.discard"))
     expect(perche(c)).toBe(`FWHM > ${decimali(2.9, 2)}${SEC}`)
-    expect(c.querySelector(".al-sel__riga-16 [aria-hidden]")?.className).toBe(
-      "al-segno al-sel__segno--scartare",
-    )
-    expect(c.querySelector(".al-sel__riga-16 [aria-hidden]")?.textContent).toBe("\u2715")
+    expect(segno(c)?.className).toBe("al-segno al-segno--non-adatta")
+    expect(segno(c)?.textContent).toBe("\u2715")
   })
 
   it("da scartare con due motivi li separa col punto", () => {
@@ -190,8 +190,8 @@ describe("lo stato e il suo perche'", () => {
 describe("il nome e la riga sotto", () => {
   it("nome, notte, ora, oggetto e filtro, posa, guadagno e setup", () => {
     const { c } = disegna()
-    expect(c.querySelector(".al-sel__testo-20")?.textContent).toBe("M97_L_7.fits")
-    expect(c.querySelector(".al-sel__colonna-12 .al-sel__testo-8")?.textContent).toBe(
+    expect(c.querySelector("[role=region] > .al-colonna > b")?.textContent).toBe("M97_L_7.fits")
+    expect(c.querySelector("[role=region] > .al-colonna > .al-testo--nota")?.textContent).toBe(
       [
         giornoDelMese("2025-04-28"),
         oraDelSito("2025-04-28T23:07:00+02:00"),
@@ -201,7 +201,7 @@ describe("il nome e la riga sotto", () => {
         "Askar 103",
       ].join(" \u00b7 "),
     )
-    expect(c.querySelector(".al-sel__testo-18")?.textContent).toBe(
+    expect(c.querySelector("[role=region] > .al-riga > .al-testo--piccolo")?.textContent).toBe(
       t("selection.frame.position", { i: "3", n: "5", filtro: "L" }),
     )
   })
@@ -210,8 +210,8 @@ describe("il nome e la riga sotto", () => {
     const g = { ...GRUPPO, filter_name: null, exposure_s: null, gain: null, setup_name: null }
     const f = fr({ night: null, start: null, name: null } as never)
     const { c } = disegna({ f, gruppo: g as Gruppo })
-    expect(c.querySelector(".al-sel__testo-20")?.textContent).toBe("")
-    expect(c.querySelector(".al-sel__colonna-12 .al-sel__testo-8")?.textContent).toBe(
+    expect(c.querySelector("[role=region] > .al-colonna > b")?.textContent).toBe("")
+    expect(c.querySelector("[role=region] > .al-colonna > .al-testo--nota")?.textContent).toBe(
       `M 97 ${t("filters.none")}`,
     )
   })
@@ -270,10 +270,10 @@ describe("Scarta e Tieni", () => {
 
   it.each(casi)("%o", (campi, koP, ko, koVale, okP, ok, okVale) => {
     const { p } = disegna({ f: fr(campi as Partial<FrameG>) })
-    const s = screen.getByRole("button", { name: t(ko) })
-    const k = screen.getByRole("button", { name: t(ok) })
-    expect(s.getAttribute("aria-pressed")).toBe(koP)
-    expect(k.getAttribute("aria-pressed")).toBe(okP)
+    const s = screen.getByRole("radio", { name: t(ko) })
+    const k = screen.getByRole("radio", { name: t(ok) })
+    expect(s.getAttribute("aria-checked")).toBe(koP)
+    expect(k.getAttribute("aria-checked")).toBe(okP)
     expect(s.getAttribute("title")).toBe(`${t(ko)} (S)`)
     expect(k.getAttribute("title")).toBe(`${t(ok)} (T)`)
     fireEvent.click(s)
@@ -284,8 +284,8 @@ describe("Scarta e Tieni", () => {
 
   it("sul telefono non ci sono", () => {
     disegna({ tel: true })
-    expect(screen.queryByRole("button", { name: t("selection.frame.discard") })).toBeNull()
-    expect(screen.queryByRole("button", { name: t("selection.frame.kept") })).toBeNull()
+    expect(screen.queryByRole("radio", { name: t("selection.frame.discard") })).toBeNull()
+    expect(screen.queryByRole("radio", { name: t("selection.frame.kept") })).toBeNull()
   })
 
   it("le frecce chiedono il frame prima e dopo", () => {
@@ -458,7 +458,8 @@ describe("la foto che non c'e'", () => {
   ])("%o lo dice", (preview, testo) => {
     disegna({ f: fr({ preview } as never) })
     expect(screen.getByText(testo())).toBeTruthy()
-    expect(screen.queryByRole("radiogroup")).toBeNull()
+    expect(screen.queryByRole("radiogroup", { name: t("selection.frame.zoom") })).toBeNull()
+    expect(screen.queryByRole("radiogroup", { name: t("selection.stretch") })).toBeNull()
   })
 })
 
@@ -471,17 +472,17 @@ describe("le soglie applicate, sul telefono", () => {
       riga("eccentricity", { enabled: false }),
     ]
     const { container } = render(<SoglieApplicate regole={regole} arcsec={false} />)
-    expect(container.querySelector(".al-sel__blocco-6")?.textContent).toBe(t("selection.applied"))
-    const righe = [...container.querySelectorAll(".al-sel__riga-17")].map((r) => [
+    expect(container.querySelector("b")?.textContent).toBe(t("selection.applied"))
+    const righe = [...container.querySelectorAll(".al-tra")].map((r) => [
       r.firstElementChild?.textContent,
-      r.querySelector(".al-sel__testo-23")?.textContent,
+      r.querySelector("b")?.textContent,
     ])
     expect(righe).toEqual([
       [`FWHM \u2265 ${decimali(2.9, 2)} px`, t("selection.rules.count", { n: "3" })],
       [`${t("measure.name.stars")} \u2264 ${decimali(100, 0)}`, t("selection.rules.count.silent")],
       ["SNR < ", t("selection.rules.count", { n: "2" })],
     ])
-    expect(container.querySelector(".al-sel__testo-8")?.textContent).toBe(
+    expect(container.querySelector(".al-testo--nota")?.textContent).toBe(
       t("selection.applied.fromComputer"),
     )
   })

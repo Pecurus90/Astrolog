@@ -336,6 +336,20 @@ body {
   flex-shrink: 1;
 }
 
+/* The project's ring over its bars on the phone, till step 48: side by side the hours of a bar
+   leave the 390 screen (v139 puts them in two columns everywhere). */
+[data-formato="telefono"] .al-sel__centro-2 { grid-template-columns: minmax(0, 1fr); }
+/* Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the
+   frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line). */
+[data-formato="telefono"] .al-sel__griglia-1 {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* The frames kept go under the filter and its hours, the whole width. */
+[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 /* Misure dei frame v139 has no phone rule: tiles and sensors two by two, as v76, till step 48. */
 [data-formato="telefono"] .al-c-misure-frame__centro-1--tessere,
 [data-formato="telefono"] .al-c-misure-frame__centro-1--filtri,

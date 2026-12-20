@@ -352,6 +352,9 @@ describe("la carta Da scartare", () => {
     return p
   }
   const testo = (cls: string) => document.querySelector(`.${cls}`)?.textContent
+  const dettaglio = () =>
+    document.querySelector(".al-sel__riga-5 .al-comune__testo-30")?.textContent
+  const resta = () => document.querySelector(".al-testo--grande")?.textContent
 
   it("quanti, il tempo, il peso, per filtro e a mano; cosa resta", () => {
     const v = vista({
@@ -367,8 +370,8 @@ describe("la carta Da scartare", () => {
       },
     }) as Vista
     carta(v)
-    expect(testo("al-sel__testo-13")).toBe("3")
-    expect(document.querySelector(".al-sel__colonna-11 .al-sel__testo-15")?.textContent).toBe(
+    expect(testo("al-testo--numero-enorme")).toBe("3")
+    expect(dettaglio()).toBe(
       [
         oreEMinuti(540),
         peso(MB),
@@ -377,7 +380,7 @@ describe("la carta Da scartare", () => {
         t("selection.discard.byHand", { n: "1" }),
       ].join(" \u00b7 "),
     )
-    expect(testo("al-sel__testo-16")).toBe(
+    expect(resta()).toBe(
       t("selection.remain.value", { n: "3", ore: oreEMinuti(540), tot: oreEMinuti(900) }),
     )
   })
@@ -385,9 +388,7 @@ describe("la carta Da scartare", () => {
   it("niente da scartare: nessuno, e Sposta non fa niente", () => {
     const v = vista({ discard: { ...vista().discard, frames: 0 } }) as Vista
     const p = carta(v)
-    expect(document.querySelector(".al-sel__colonna-11 .al-sel__testo-15")?.textContent).toBe(
-      t("selection.discard.none"),
-    )
+    expect(dettaglio()).toBe(t("selection.discard.none"))
     const b = screen.getByRole("button", { name: t("selection.move", { n: "0" }) })
     expect(b.getAttribute("aria-disabled")).toBe("true")
     fireEvent.click(b)
@@ -397,7 +398,7 @@ describe("la carta Da scartare", () => {
   it("i frame da misurare si contano in cosa resta", () => {
     const v = vista({ remain: { ...vista().remain, not_measured: 2 } }) as Vista
     carta(v)
-    expect(testo("al-sel__testo-16")).toBe(
+    expect(resta()).toBe(
       [
         t("selection.remain.value", { n: "3", ore: oreEMinuti(540), tot: oreEMinuti(900) }),
         t("selection.remain.unmeasured", { n: "2" }),
@@ -442,7 +443,7 @@ describe("la barra dello spostamento", () => {
       b.getAttribute("aria-valuemax"),
       b.getAttribute("aria-valuenow"),
     ]).toEqual(["0", "30", "10"])
-    expect((b.firstElementChild as HTMLElement).style.width).toBe("33.3%")
+    expect((b.firstElementChild as HTMLElement).style.getPropertyValue("--sel-width")).toBe("33.3%")
     expect(screen.getByText(t("selection.progress.note"))).toBeTruthy()
   })
 })

@@ -121,7 +121,7 @@ export const fatteDi = (secondi: number, senza: number): string =>
   nessunaDurata(secondi, senza) ? t("state.untimed") : conSenzaDurata(oreEMinuti(secondi), senza)
 
 /** The ring's text: the percentage, a tick from the goal on, a dash without one. */
-export const anelloDi = (p: Riga): string =>
+export const anelloDi = (p: Pick<Riga, "done_pct" | "goal_reached">): string =>
   p.done_pct === null ? "—" : p.goal_reached ? "✓" : `${numero(p.done_pct)}%` // glifo-ok: segni della tavola
 
 /** The ring's colour per group (`RC`, 199). */

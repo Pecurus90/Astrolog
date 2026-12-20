@@ -1162,3 +1162,9 @@ un modello senza notti: un avviso d'attesa che manda agli altri modelli - 44.3.2
 ogni gruppo ha la sua testa, la sua nota e le sue parole quando e' vuoto - 44.3.2.5 Progetti on board v139: the board's group head has no note line; renamed ogni gruppo ha la sua testa e le sue parole quando e' vuoto
 una barra senza ore che mancano non ha il pezzo vuoto - 44.3.2.5 Progetti on board v139: the bar has only the filters' pieces, the missing part is the track, as the Dashboard
 senza obiettivo: Scrivi l'obiettivo apre il Planner, e Modifica va nel menu - 44.3.2.5 Progetti on board v139: without a goal Scrivi l'obiettivo opens Modifica and Reinquadra is the round arrow (board 229-236); renamed senza obiettivo: Scrivi l'obiettivo apre Modifica, Reinquadra e' il tondo ↗ (tavola 229-236)
+il confronto si sceglie dal suo elenco - 44.3.2.5 Selezione on board v139: the comparison is the board's native select; renamed il confronto si sceglie dalla sua tendina
+il velo dietro l'elenco lo chiude senza scegliere - 44.3.2.5 Selezione on board v139: the comparison is a native select, it has no list of its own nor a veil to close
+scegliere chiude l'elenco e manda il confronto - 44.3.2.5 Selezione on board v139: the comparison is a native select; renamed scegliere manda il confronto
+si apre e si chiude, col segno scelto segnato e la freccia - 44.3.2.5 Selezione on board v139: the comparison is a native select; renamed una tendina della tavola col segno scelto e la parola di ogni confronto
+sul desktop il gesto e' del grafico - 44.3.2.5 Selezione on board v139: the sheet gives the chart touch-action, no inline style; renamed il riquadro del gesto e' quello della tavola
+dalle notti, sole per ora: i progetti non ancora - 44.3.2.5 Selezione on board v139: Parti da now starts from a project in progress too; renamed dalle notti: le due strade, il calendario, e un tocco porta al progetto

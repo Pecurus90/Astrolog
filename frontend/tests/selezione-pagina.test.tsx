@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { decimali, t } from "../src/i18n"
+import { tintaDi } from "../src/MisureDati"
 import { pulisci, scritture } from "./banco"
 import {
   FRAMES,
@@ -23,10 +24,13 @@ import {
 const SEC = "″"
 const grafico = () => screen.getByRole("group", { name: /di \d+ frame/ })
 const scritte = (pezzo: string) => scritture().filter((s) => s.url.includes(pezzo))
-const aiuto = () => grafico().parentElement?.querySelector(".al-sel__testo-25")?.textContent ?? ""
+const aiuto = () =>
+  grafico().parentElement?.querySelector(":scope > span.al-testo--nota:not(.al-riga)")
+    ?.textContent ?? ""
 // the line after the pill: the pill says "?" to the eye only
 const vuoto = () => document.querySelector(".al-sel__riga-12")?.lastChild?.textContent ?? null
-const posizione = () => document.querySelector(".al-sel__testo-18")?.textContent ?? ""
+const posizione = () =>
+  document.querySelector("[role=region] > .al-riga > .al-testo--piccolo")?.textContent ?? ""
 
 /** I frame (e i gruppi) che la rotta del grafico risponde. */
 function conFrame(frames: unknown[], gruppi: unknown[] = [{ ...TESTA, rules: REGOLE }]) {
@@ -79,7 +83,7 @@ describe("il grafico vuoto dice perche'", () => {
 
   it("una scelta senza linguette", async () => {
     selezione({ "/api/v1/selection/view": { stato: 200, corpo: vista({ tabs: [] }) } })
-    window.history.pushState({}, "", "/selezione-dei-frame")
+    window.history.pushState({}, "", "/selezione-dei-frame?notte=2025-04-28")
     const { disegna } = await import("./banco")
     await disegna()
     await waitFor(() => expect(vuoto()).toBe(t("selection.summary.none")))
@@ -419,6 +423,14 @@ describe("la selezione", () => {
 })
 
 describe("le tendine e la vista", () => {
+  it("ogni filtro ha il pallino del suo colore, come la tavola", async () => {
+    selezione()
+    await apriSelezione()
+    const filtri = await screen.findByRole("radiogroup", { name: t("selection.filter") })
+    const pallino = filtri.querySelector("[role=radio] .al-scelta__tinta") as HTMLElement
+    expect(pallino.style.getPropertyValue("--scelta-background")).toBe(tintaDi("L").fondo)
+  })
+
   it("il confronto non offre la misura gia' scelta, e le altre misure tornano alla FWHM", async () => {
     selezione()
     await apriSelezione()
@@ -465,8 +477,8 @@ describe("le tendine e la vista", () => {
     fireEvent.click(linee)
     await waitFor(() => expect(linee.getAttribute("aria-checked")).toBe("true"))
     expect(barre.getAttribute("aria-checked")).toBe("false")
-    expect(document.querySelector("path.al-sel__linea")).toBeTruthy()
+    expect(document.querySelector("path[data-serie=linea]")).toBeTruthy()
     fireEvent.click(barre)
-    await waitFor(() => expect(document.querySelector("path.al-sel__linea")).toBeNull())
+    await waitFor(() => expect(document.querySelector("path[data-serie=linea]")).toBeNull())
   })
 })

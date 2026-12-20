@@ -73,46 +73,41 @@ describe("il valore nel campo", () => {
 
   it("porta l'unita' della misura", () => {
     conRegole(regola("fwhm"))
-    expect(within(riga("fwhm")).getByText("″").className).toBe("al-sel__testo-30")
+    expect(within(riga("fwhm")).getByText("″").className).toBe(
+      "al-testo al-testo--piccolo al-testo--di-fila",
+    )
   })
 })
 
 describe("il confronto", () => {
-  const tendina = () =>
-    screen.getAllByLabelText(t("settings.selection.cmp", { misura: "FWHM" }))[0] as HTMLElement
+  const tendina = (misura = "FWHM") =>
+    screen.getByLabelText(t("settings.selection.cmp", { misura })) as HTMLSelectElement
 
-  it("si apre e si chiude, col segno scelto segnato e la freccia", () => {
+  it("una tendina della tavola col segno scelto e la parola di ogni confronto", () => {
     conRegole(regola("fwhm"))
-    expect(tendina().getAttribute("aria-expanded")).toBe("false")
-    expect(tendina().textContent).toBe(">▾")
-    expect(screen.queryByRole("listbox")).toBeNull()
-    fireEvent.click(tendina())
-    expect(tendina().getAttribute("aria-expanded")).toBe("true")
-    const scelte = within(screen.getByRole("listbox")).getAllByRole("option")
-    expect(scelte.map((o) => o.getAttribute("aria-selected"))).toEqual(
-      scelte.map((o) =>
-        o.textContent?.startsWith(">") && !o.textContent.startsWith(">=") ? "true" : "false",
-      ),
-    )
-    expect(scelte.filter((o) => o.getAttribute("aria-selected") === "true")).toHaveLength(1)
-    fireEvent.click(tendina())
-    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(tendina().tagName).toBe("SELECT")
+    expect(tendina().className).toBe("al-tendina")
+    expect(tendina().parentElement?.className).toBe("al-comune__blocco-8")
+    expect(tendina().value).toBe(">")
+    expect([...tendina().options].map((o) => o.textContent)).toEqual([
+      `> ${t("selection.rules.cmp.over")}`,
+      `≥ ${t("selection.rules.cmp.from")}`,
+      `< ${t("selection.rules.cmp.under")}`,
+      `≤ ${t("selection.rules.cmp.upTo")}`,
+    ])
   })
 
-  it("il velo dietro l'elenco lo chiude senza scegliere", () => {
-    const { container, p } = conRegole(regola("fwhm"))
-    fireEvent.click(tendina())
-    fireEvent.click(container.querySelector(".al-sel__strato-1") as HTMLElement)
-    expect(screen.queryByRole("listbox")).toBeNull()
-    expect(p.manda).not.toHaveBeenCalled()
+  it("l'eccentricita' ammette solo i confronti verso l'alto", () => {
+    conRegole(regola("eccentricity"))
+    expect([...tendina(nomeMisura("eccentricity")).options].map((o) => o.value)).toEqual([
+      ">",
+      ">=",
+    ])
   })
 
-  it("scegliere chiude l'elenco e manda il confronto", () => {
+  it("scegliere manda il confronto", () => {
     const { p } = conRegole(regola("fwhm"))
-    fireEvent.click(tendina())
-    const scelte = within(screen.getByRole("listbox")).getAllByRole("option")
-    fireEvent.click(scelte.find((o) => o.textContent?.startsWith("≤")) as HTMLElement)
-    expect(screen.queryByRole("listbox")).toBeNull()
+    fireEvent.change(tendina(), { target: { value: "<=" } })
     expect(mandate(p)[0].rules[0].comparison).toBe("<=")
   })
 })
@@ -124,20 +119,18 @@ describe("una riga", () => {
       within(riga("fwhm")).getByText(t("selection.rules.count", { n: numero(3) })).tagName,
     ).toBe("B")
     expect(within(riga("eccentricity")).getByText(t("selection.rules.count.off"))).toBeDefined()
-    expect(campo("fwhm").parentElement?.className).toBe("al-sel__riga-26")
+    expect(campo("fwhm").parentElement?.className).toBe("al-comune__riga-12")
     expect(campo("eccentricity").parentElement?.className).toBe(
-      "al-sel__riga-26 al-sel__riga-26--spenta",
+      "al-comune__riga-12 al-sel__riga-26--spenta",
     )
-    expect(campo("fwhm").className).toBe(
-      "al-campo al-campo--piccolo al-campo--numero al-sel__blocco-17",
-    )
+    expect(campo("fwhm").className).toBe("al-campo al-campo--numero al-sel__blocco-17")
   })
 
   it("una riga pulita non ha errore ne' silenzio", () => {
     const { container } = conRegole(regola("fwhm"))
     expect(campo("fwhm").getAttribute("aria-invalid")).toBe("false")
     expect(container.querySelector(".al-sel__testo-31")).toBeNull()
-    expect(container.querySelector(".al-sel__testo-8")).toBeNull()
+    expect(container.querySelector(".al-sel__centro-5 .al-testo--nota")).toBeNull()
   })
 
   it("sotto il limite del setup lo dice, solo se il limite c'e'", () => {
@@ -146,7 +139,7 @@ describe("una riga", () => {
     const errore = screen.getByText(
       `✕ ${t("selection.rules.belowFloor", { f: valore("fwhm", 1.2, true) })}`,
     )
-    expect(errore.className).toBe("al-sel__testo-31")
+    expect(errore.className).toBe("al-sel__testo-31 al-tinta--male")
     expect(errore.getAttribute("aria-live")).toBe("assertive")
     unmount()
     const senza = disegna({
@@ -166,7 +159,7 @@ describe("una riga", () => {
     expect(
       within(riga("fwhm")).getByText(`? ${t("selection.rules.silent.few", { n: numero(5) })}`)
         .className,
-    ).toBe("al-sel__testo-8")
+    ).toBe("al-testo al-testo--nota al-testo--tenue")
     expect(within(riga("snr")).getByText(`? ${t("selection.rules.silent.equal")}`)).toBeDefined()
     expect(within(riga("snr")).getByText(t("selection.rules.count.silent")).tagName).toBe("B")
     unmount()
@@ -174,7 +167,7 @@ describe("una riga", () => {
       regola("eccentricity", { silent: "few_frames" }),
       regola("background", { silent: "no_dispersion" }),
     )
-    expect(container.querySelector(".al-sel__testo-8")).toBeNull()
+    expect(container.querySelector(".al-sel__centro-5 .al-testo--nota")).toBeNull()
   })
 
   it("i frame del silenzio vengono dalle statistiche della misura, zero se non ci sono", () => {
@@ -251,15 +244,13 @@ describe("cosa va in bozza", () => {
       }),
     )
     const cambiata = screen.getByText(t("selection.rules.changed"))
-    expect(cambiata.getAttribute("style")).toBe(
-      "display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tenue); white-space: nowrap;",
-    )
+    expect(cambiata.className).toBe("al-sel__cambiata al-testo al-testo--nota al-testo--tenue")
     expect(within(cambiata).getByText("✎").getAttribute("aria-hidden")).toBe("true")
     const ripristina = screen.getByRole("button", {
       name: t("selection.rules.restore.aria", { misura: "FWHM" }),
     })
     expect(ripristina.textContent).toBe(t("selection.rules.restore"))
-    expect(ripristina.style.minHeight).toBe("44px")
+    expect(ripristina.className).toBe("al-bottone al-bottone--testo")
     fireEvent.click(ripristina)
     expect(mandate(p)[0].rules).toEqual([
       { measure: "fwhm", enabled: true, kind: "relative", comparison: ">=", amount: 2 },
@@ -284,7 +275,7 @@ describe("la formula", () => {
     expect(formula().getAttribute("aria-invalid")).toBe("false")
     expect(formula().getAttribute("placeholder")).toBe(t("selection.formula.placeholder"))
     expect(formula().getAttribute("spellcheck")).toBe("false")
-    expect(formula().className).toBe("al-campo al-campo--piccolo al-sel__blocco-19")
+    expect(formula().className).toBe("al-campo al-sel__blocco-19")
     const sw = screen.getByRole("switch", {
       name: t("selection.rules.switchOn", { misura: t("selection.formula.switch") }),
     })
@@ -293,7 +284,7 @@ describe("la formula", () => {
     expect(segno(container).textContent).toBe("✓")
     expect(segno(container).className).toBe("al-segno al-sel__blocco-21 al-segno--buona")
     expect(screen.getByText(t("selection.formula.ready")).parentElement?.className).toBe(
-      "al-sel__riga-30",
+      "al-sel__riga-30 al-tinta--testo",
     )
   })
 
@@ -369,7 +360,7 @@ describe("la formula", () => {
     const perche = screen.getByText(
       t("selection.formula.err.missing_operand" as Chiave, { parola: ">" }),
     )
-    expect(perche.parentElement?.className).toBe("al-sel__riga-30 al-sel__riga-30--errore")
+    expect(perche.parentElement?.className).toBe("al-sel__riga-30 al-tinta--testo al-tinta--male")
     expect(formula().getAttribute("aria-invalid")).toBe("true")
     expect(segno(container).textContent).toBe("✕")
     expect(segno(container).className).toBe("al-segno al-sel__blocco-21 al-segno--non-adatta")
@@ -506,7 +497,7 @@ describe("la testa e Applica", () => {
     const { container } = disegna()
     expect(screen.getByText(t("selection.rules.title")).tagName).toBe("B")
     expect(screen.getByText("L · 1 da scartare")).toBeDefined()
-    const piede = container.querySelector(".al-sel__testo-25") as HTMLElement
+    const piede = container.querySelector(":scope > div > .al-testo--nota") as HTMLElement
     expect(piede.textContent).toBe(
       `${t("selection.rules.group", { gruppo: nomeGruppo(TESTA as never) })} ${t("selection.rules.settingsLink")}.`,
     )
@@ -577,9 +568,7 @@ describe("la testa e Applica", () => {
       ["a", "Askar 103"],
       ["b", "RedCat 51"],
     ])
-    expect(tendina.getAttribute("style")).toBe(
-      "flex: 0 0 auto; align-self: flex-start; max-width: 100%; min-height: 44px; box-sizing: border-box; font-family: var(--carattere);",
-    )
+    expect(tendina.className).toBe("al-tendina al-tendina--tondo al-sel__tendina")
     fireEvent.change(tendina, { target: { value: "b" } })
     expect(scegli).toHaveBeenCalledWith("b")
   })

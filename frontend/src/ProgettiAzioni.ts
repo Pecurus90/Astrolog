@@ -165,19 +165,24 @@ export function useAzioniDellaScheda(riga: Riga, onVia: () => void) {
 
 /**
  * [T] Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes
- * the round arrow beside it, and the desktop menu leaves Modifica out.
+ * the round arrow beside it, and the desktop menu leaves Modifica out. A project in progress has
+ * Seleziona i frame as a round arrow too (230).
  */
 function senzaObiettivo<V>(riga: Riga, voci: V[]) {
   const scrivi = riga.goal_s === null
+  const reinquadra = {
+    href: `/planner?p=${riga.id}`,
+    tit: t("projects.action.reframe.title"),
+    aria: t("projects.action.reframe.aria"),
+  }
+  const seleziona = {
+    href: `/selezione-dei-frame?progetto=${riga.id}`,
+    tit: t("projects.action.select.title"),
+    aria: t("projects.action.select.aria"),
+  }
   return {
     scrivi,
-    tondo: scrivi
-      ? {
-          href: `/planner?p=${riga.id}`,
-          tit: t("projects.action.reframe.title"),
-          aria: t("projects.action.reframe.aria"),
-        }
-      : null,
+    tondi: [...(scrivi ? [reinquadra] : []), ...(riga.group === "running" ? [seleziona] : [])],
     vociDellaScheda: scrivi ? voci.slice(1) : voci,
   }
 }

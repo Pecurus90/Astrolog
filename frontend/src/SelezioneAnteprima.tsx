@@ -1,20 +1,19 @@
 /**
- * **L'anteprima del frame** nella Selezione (tavola v82, righe 108-115 e 560-586; ADR 0051): la
+ * **L'anteprima del frame** nella Selezione (tavola v139, `VistaFrame` e `PVF`; ADR 0051): la
  * foto scritta da chi misura, Intero, Centro ingrandito, Angoli e bordi 3 x 3, lo stretch per
  * frame o uguale per tutti, lo schermo intero. Formatta e basta: le foto le fa il backend.
  */
-import { type TouchEvent, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type TouchEvent, useEffect, useRef, useState } from "react"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Finestra } from "./componenti/Finestra"
-import { IconaATratto } from "./componenti/IconaATratto"
+import { SceltaIcone, type VoceIcona } from "./componenti/SceltaIcone"
 import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, t } from "./i18n"
+import { type FotoDelFrame, type Ingrandimento, VistaFrame } from "./componenti/VistaFrame"
+import { t } from "./i18n"
 
-// The preview's zoom: the whole frame, its centre, or its four corners.
-export type Ingrandimento = "intero" | "centro" | "angoli"
 // Which preview picture to fetch: the frame's own stretch, the group's shared one, or the tiles.
 type View = components["schemas"]["View"]
 // Whether a frame's previews are ready, coming later or never, and why.
@@ -26,35 +25,28 @@ const TENUTE = 24 // [T] foto in memoria: il blink a 0,1 s e il frame dopo, senz
 // px of horizontal swipe that moves to the next or previous frame
 const SWIPE_PX = 50 // [D tavola v82: PV.te, 50 px]
 
-// A fetched preview ready to show: its object URL and aspect ratio.
-interface Foto {
-  src: string
-  /** Lato largo su lato alto: il riquadro prende la forma della foto. */
-  forma: string
-}
-
 // preview loads by frame, view and signature, oldest first, for the in-memory cache
-const memoria = new Map<string, Promise<Foto | null>>()
+const memoria = new Map<string, Promise<FotoDelFrame | null>>()
 // previews already decoded, by the same key, for showing them at once
-const fatte = new Map<string, Foto>()
+const fatte = new Map<string, FotoDelFrame>()
 
-// downloads a frame preview, decodes it once and returns its object URL and aspect ratio
-async function leggi(id: number, view: View): Promise<Foto | null> {
+// downloads a frame preview, decodes it once and returns its object URL and size
+async function leggi(id: number, view: View): Promise<FotoDelFrame | null> {
   const { data } = await api.GET(PATH, {
     params: { path: { frame_id: id, view } },
     parseAs: "blob",
   })
   if (!(data instanceof Blob)) return null
-  // decoded once here, so the blink shows it at once; a browser without it gets a 3:2 box
+  // decoded once here, so the blink shows it at once; a browser without it gets a 3:2 photo
   const bm =
     typeof createImageBitmap === "function" ? await createImageBitmap(data).catch(() => null) : null
-  const forma = bm ? `${bm.width} / ${bm.height}` : "3 / 2"
+  const misura = bm ? { w: bm.width, h: bm.height } : { w: 3, h: 2 }
   bm?.close()
-  return { src: URL.createObjectURL(data), forma }
+  return { src: URL.createObjectURL(data), ...misura }
 }
 
 /** Una foto per chiave, letta una volta; le piu' vecchie oltre TENUTE si lasciano. */
-function prendi(id: number, view: View, firma: string): Promise<Foto | null> {
+function prendi(id: number, view: View, firma: string): Promise<FotoDelFrame | null> {
   const k = `${id}/${view}/${firma}`
   const c = memoria.get(k)
   if (c) {
@@ -96,7 +88,7 @@ const firmaDi = (p: PreviewOut, giro: number) => `${p.state}-${p.same}-${giro}`
 
 /** La foto chiesta, e `manca` quando la rotta non l'ha data (cartella svuotata, errore). */
 function useFoto(id: number, view: View, p: PreviewOut, giro: number, pronta: boolean) {
-  const [foto, setFoto] = useState<{ k: string; view: View; f: Foto | null } | null>(null)
+  const [foto, setFoto] = useState<{ k: string; view: View; f: FotoDelFrame | null } | null>(null)
   const k = `${id}/${view}/${firmaDi(p, giro)}`
   useEffect(() => {
     if (!pronta) return undefined
@@ -119,7 +111,7 @@ function useFoto(id: number, view: View, p: PreviewOut, giro: number, pronta: bo
 /** Il perche' al posto della foto (tavola, `.provvisorio`). */
 export function Nota({ testo }: { testo: string }) {
   return (
-    <div className="al-sel__provvisorio" role="note">
+    <div className="al-sel__provvisorio al-interno al-testo al-testo--testo" role="note">
       <Pillola forma="segno" esito="mancante" fondo="carta2" />
       <span>{testo}</span>
     </div>
@@ -135,100 +127,27 @@ export function usePrecarica(id: number | null, view: View, p: PreviewOut | null
   }, [id, view, firma, pronta])
 }
 
-// preview zoom choices with their icons: whole frame, centre, corners
-const ZOOM: { k: Ingrandimento; l: Chiave; d: string }[] = [
-  { k: "intero", l: "selection.frame.zoom.whole", d: "M2.5 4.5h13v9h-13z" },
-  { k: "centro", l: "selection.frame.zoom.centre", d: "M2.5 4.5h13v9h-13zM7 7.5h4v3h-4z" },
-  {
-    k: "angoli",
-    l: "selection.frame.zoom.corners",
-    d: "M2.5 3.5h13v11h-13zM6.8 3.5v11M11.2 3.5v11M2.5 7.2h13M2.5 10.8h13",
-  },
-]
-// SVG path of the full-screen icon
-const FULL = "M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"
-// the 3 x 3 sheet's cells, top row first (ADR 0051): where each sits in the sheet
-const CELLE = [
-  "0% 0%",
-  "50% 0%",
-  "100% 0%",
-  "0% 50%",
-  "50% 50%",
-  "100% 50%",
-  "0% 100%",
-  "50% 100%",
-  "100% 100%",
-]
-
-/** I tondi sull'immagine: le tre viste e lo schermo intero. */
-function Strato({
-  zoom,
-  setZoom,
-  schermo,
-}: {
-  zoom: Ingrandimento
-  setZoom: (z: Ingrandimento) => void
-  schermo: () => void
-}) {
-  return (
-    <div className="al-sel__strato-4">
-      <div className="al-sel__riga-14" role="radiogroup" aria-label={t("selection.frame.zoom")}>
-        {ZOOM.map((o) => (
-          <button
-            key={o.k}
-            type="button"
-            className="al-bottone al-sel__tondo-3"
-            role="radio"
-            aria-checked={o.k === zoom ? "true" : "false"}
-            aria-label={t(o.l)}
-            title={t(o.l)}
-            onClick={() => setZoom(o.k)}
-          >
-            <IconaATratto d={o.d} lato={18} quadro={18} />
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="al-bottone al-sel__tondo-4"
-        onClick={schermo}
-        aria-label={t("selection.frame.fullscreen")}
-        title={t("selection.frame.fullscreen")}
-      >
-        <IconaATratto d={FULL} lato={18} quadro={18} />
-      </button>
-    </div>
-  )
+/** A frame's outcome as given: pressed, its words, what a press does. */
+export interface Gesto {
+  p: boolean
+  l: string
+  on: () => void
 }
 
-/** La foto nelle sue celle: una per Intero e Centro, nove per gli angoli. */
-function Celle({ foto, zoom, nome }: { foto: Foto | null; zoom: Ingrandimento; nome: string }) {
-  const celle = zoom === "angoli" ? CELLE : zoom === "centro" ? ["50% 50%"] : [null]
+/** Scarta e Tieni (tavola v139, "Esito del frame"): le due voci con la croce e la spunta. */
+export function EsitoDelFrame({ ko, ok, tasti = true }: { ko: Gesto; ok: Gesto; tasti?: boolean }) {
+  const voce = (g: Gesto, icona: string, tasto: string): VoceIcona => ({
+    l: g.l,
+    icona,
+    sel: g.p,
+    on: g.on,
+    titolo: tasti ? `${g.l} (${tasto})` : g.l,
+  })
   return (
-    <div
-      className={
-        zoom === "angoli" ? "al-sel__centro-4 al-sel__centro-4--angoli" : "al-sel__centro-4"
-      }
-      role="img"
-      aria-label={t("selection.frame.image", { file: nome })}
-    >
-      {celle.map((c, i) => (
-        <div
-          key={c ?? i}
-          className="al-sel__grafico-1"
-          style={
-            foto
-              ? {
-                  aspectRatio: foto.forma,
-                  backgroundImage: `url(${foto.src})`,
-                  backgroundSize: c === null ? "100% 100%" : "300% 300%",
-                  backgroundPosition: c ?? "0 0",
-                }
-              : undefined
-          }
-        />
-      ))}
-    </div>
+    <SceltaIcone
+      etichetta={t("selection.frame.outcome")}
+      voci={[voce(ko, "croce", "S"), voce(ok, "spunta", "T")]}
+    />
   )
 }
 
@@ -270,9 +189,20 @@ export function Quadro({
   // the row said ready but the route gave none: the next round writes it again
   if (manca) return <Nota testo={t("selection.frame.noImage")} />
   return (
-    <div className="al-sel__blocco-9" onTouchStart={inizio} onTouchEnd={fine}>
-      <Celle foto={foto} zoom={zoom} nome={nome} />
-      <Strato zoom={zoom} setZoom={setZoom} schermo={schermo} />
+    <div
+      className="al-sel__blocco-9 al-angolo-4 al-sfondo"
+      style={{ "--sfondo": "var(--frame-fondo)" } as CSSProperties}
+      onTouchStart={inizio}
+      onTouchEnd={fine}
+    >
+      <VistaFrame
+        foto={foto}
+        zoom={zoom}
+        setZoom={setZoom}
+        schermo={schermo}
+        nome={nome}
+        schermoL={t("selection.frame.fullscreen")}
+      />
     </div>
   )
 }
@@ -351,16 +281,16 @@ export function SchermoIntero({
       formato={formato}
       onChiudi={chiudi}
     >
-      <div className="al-sel__riga-38">
-        <span className="al-sel__colonna-12">
-          <b className="al-sel__testo-40">{nome}</b>
-          <span className="al-sel__testo-29">{sotto}</span>
+      <div className="al-riga al-a-capo al-tra al-spazio-4">
+        <span className="al-colonna al-spazio-1 al-riducibile">
+          <b className="al-testo al-testo--testo al-testo--forte">{nome}</b>
+          <span className="al-testo al-testo--piccolo">{sotto}</span>
         </span>
-        <span className="al-sel__riga-39">
+        <span className="al-riga al-spazio-3 al-testo al-testo--piccolo">
           {t("selection.frame.fullscreen.keys")}
           <button
             type="button"
-            className="al-bottone al-sel__tondo-7"
+            className="al-bottone al-sel__tondo-7 al-tondo"
             onClick={chiudi}
             aria-label={t("selection.frame.fullscreen.back")}
           >
@@ -370,51 +300,39 @@ export function SchermoIntero({
       </div>
       <div className="al-sel__riga-40">
         {testo ? (
-          <p className="al-sel__testo-29" role="note">
-            {testo}
-          </p>
+          <Nota testo={testo} />
         ) : (
-          <div className="al-sel__blocco-23">
-            <Celle foto={foto} zoom={zoom} nome={nome} />
-            <Strato zoom={zoom} setZoom={setZoom} schermo={chiudi} />
+          <div
+            className="al-sel__blocco-23 al-sfondo"
+            style={{ "--sfondo": "var(--frame-fondo)" } as CSSProperties}
+          >
+            <VistaFrame
+              foto={foto}
+              zoom={zoom}
+              setZoom={setZoom}
+              schermo={chiudi}
+              nome={nome}
+              schermoL={t("selection.frame.fullscreen")}
+            />
           </div>
         )}
       </div>
-      <div className="al-sel__riga-15">
+      <div className="al-riga al-centra al-spazio-4">
         <button
           type="button"
-          className="al-bottone al-sel__tondo-8"
+          className="al-bottone al-sel__tondo-8 al-tondo"
           onClick={() => vai(-1)}
           aria-label={t("shot.prev")}
         >
           {"\u2039"}
         </button>
         {!tel && (
-          <button
-            type="button"
-            className="al-bottone al-sel__tondo-5 al-sel__tondo-5--pericolo al-sel__tondo-5--su-immagine"
-            onClick={scarta}
-            aria-pressed={ko.p ? "true" : "false"}
-            aria-label={ko.l}
-          >
-            {"\u2715"}
-          </button>
+          <EsitoDelFrame ko={{ ...ko, on: scarta }} ok={{ ...ok, on: tieni }} tasti={false} />
         )}
-        <span className="al-sel__blocco-24">{pos}</span>
-        {!tel && (
-          <button
-            type="button"
-            className="al-bottone al-sel__tondo-5 al-sel__tondo-5--tieni al-sel__tondo-5--su-immagine"
-            onClick={tieni}
-            aria-pressed={ok.p ? "true" : "false"}
-            aria-label={ok.l}
-          >
-            {"\u2713"}
-          </button>
-        )}
+        <span className="al-sel__blocco-24 al-testo--centro al-testo al-testo--piccolo">{pos}</span>
         <button
           type="button"
-          className="al-bottone al-sel__tondo-8"
+          className="al-bottone al-sel__tondo-8 al-tondo"
           onClick={() => vai(1)}
           aria-label={t("shot.next")}
         >

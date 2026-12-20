@@ -5,8 +5,6 @@
  */
 export const itSelezione = {
   "selection.title": "Selezione dei frame",
-  "selection.lead":
-    "Prima dello stacking: togli i frame che non servono. Le soglie segnano, tu decidi, poi li sposti in \u00abscartate\u00bb.",
   "selection.lead.phone":
     "Qui guardi i frame e cosa segnano le soglie. Scartare, tenere e spostare si fa dal computer.",
   "selection.settings": "Apri le partenze delle soglie in Impostazioni",
@@ -19,10 +17,18 @@ export const itSelezione = {
   "selection.choice": "La scelta",
   "selection.from": "Parti da",
   "selection.from.nights": "Delle notti",
-  "selection.from.noProjects":
-    "I progetti arrivano dopo: per ora si parte dalle notti, tutti gli oggetti delle notti scelte.",
-  "selection.calendar.legend":
-    "notte con frame \u2605 \u00b7 tocca per sceglierla, anche pi\u00f9 di una",
+  "selection.from.project": "Un progetto in corso",
+  "selection.from.project.sub": "frame del progetto per notte",
+  "selection.from.nights.sub": "tutti gli oggetti delle notti scelte nel calendario",
+  "selection.project": "Progetto",
+  "selection.project.none": "Nessun progetto in corso con \u00ab{q}\u00bb.",
+  "selection.project.goals": "{ob} di obiettivo \u00b7 {fr}",
+  "selection.project.without.one": "senza 1 frame da scartare \u00b7 con tutti {ore}",
+  "selection.project.without.many": "senza {n} frame da scartare \u00b7 con tutti {ore}",
+  "selection.noProject": "Nessun progetto in corso",
+  "selection.noProject.sub": "Nessun progetto. Si crea dal Planner.",
+  "selection.noProject.action": "Parti dalle notti",
+  "selection.calendar.legend": "\u2605 notte con frame",
   "selection.calendar.some": "{n} di {tot} notti scelte",
   "selection.calendar.one": "{n} di {tot} notte scelta",
   "selection.calendar.day": "{giorno}, {n} frame",
@@ -32,6 +38,8 @@ export const itSelezione = {
   "selection.summary.kept": "{tenuti} di {tot} frame tenuti",
   "selection.summary.integration": "di integrazione",
   "selection.summary.none": "Nessun frame in questa scelta.",
+  "selection.summary.project": "progetto in corso \u00b7 tutte le notti",
+  "selection.summary.perExposure": "Per filtro e posa",
   "selection.combo.exposure": "{s} s",
   "selection.combo.gain": "guadagno {g}",
   "selection.combo.offset": "offset {o}",
@@ -105,14 +113,14 @@ export const itSelezione = {
   "selection.frame.sameLater":
     "L\u2019anteprima con lo stretch uguale per tutti arriva a fine giro.",
   "selection.frame.image": "Anteprima di {file}",
+  "selection.frame.outcome": "Esito del frame",
   "selection.frame.zoom": "Ingrandimento",
   "selection.frame.zoom.whole": "Intero",
   "selection.frame.zoom.centre": "Centro ingrandito",
   "selection.frame.zoom.corners": "Angoli e bordi, 3 \u00d7 3",
   "selection.frame.fullscreen": "Schermo intero",
   "selection.frame.fullscreen.title": "Il frame a schermo intero",
-  "selection.frame.fullscreen.keys":
-    "frecce per scorrere \u00b7 S scarta \u00b7 T tiene \u00b7 Esc per tornare",
+  "selection.frame.fullscreen.keys": "\u2190 \u2192 \u00b7 S scarta \u00b7 T tiene \u00b7 Esc",
   "selection.frame.fullscreen.back": "Torna alla pagina",
   "selection.stretch": "Stretch",
   "selection.stretch.same": "Stretch uguale per tutti",

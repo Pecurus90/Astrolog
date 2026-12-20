@@ -59,7 +59,7 @@ export function ProgettiScheda({
     proposta,
     anello,
     scrivi,
-    tondo,
+    tondi,
     vociDellaScheda,
   } = useAzioniDellaScheda(riga, onVia)
   return (
@@ -75,8 +75,9 @@ export function ProgettiScheda({
             >
               {prima.l}
             </a>
-            {tondo && (
+            {tondi.map((tondo) => (
               <a
+                key={tondo.href}
                 className="al-bottone al-bottone--tenue al-bottone--icona"
                 href={tondo.href}
                 onClick={gesto(() => void vai(tondo.href))}
@@ -85,7 +86,7 @@ export function ProgettiScheda({
               >
                 {"↗" /* glifo-ok: segno della tavola */}
               </a>
-            )}
+            ))}
             <button
               type="button"
               className="al-bottone al-bottone--tenue al-bottone--icona al-testo al-testo--grande"

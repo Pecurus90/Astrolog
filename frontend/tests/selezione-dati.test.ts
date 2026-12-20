@@ -187,29 +187,13 @@ describe("i motivi", () => {
 
 describe("lo stato del frame", () => {
   it.each([
-    ["kept", false, "kept", "✓", "al-segno al-sel__segno--tenuto", false, null],
-    [
-      "kept_by_hand",
-      false,
-      "keptByHand",
-      "✓",
-      "al-segno al-sel__segno--tenuto-mano",
-      false,
-      "keep",
-    ],
-    ["discard", false, "discard", "✕", "al-segno al-sel__segno--scartare", true, null],
-    [
-      "discard_by_hand",
-      false,
-      "discardByHand",
-      "✕",
-      "al-segno al-sel__segno--scartare",
-      true,
-      "discard",
-    ],
-    ["not_measured", false, "notMeasured", "?", "al-segno al-sel__segno--tenuto", false, null],
-    ["discard", true, "aside", "→", "al-segno al-sel__segno--scartata", false, null],
-    ["kept", true, "aside", "→", "al-segno al-sel__segno--scartata", false, null],
+    ["kept", false, "kept", "✓", "al-segno--carta-2", false, null],
+    ["kept_by_hand", false, "keptByHand", "✓", "al-segno--buona", false, "keep"],
+    ["discard", false, "discard", "✕", "al-segno--non-adatta", true, null],
+    ["discard_by_hand", false, "discardByHand", "✕", "al-segno--non-adatta", true, "discard"],
+    ["not_measured", false, "notMeasured", "?", "al-segno--carta-2", false, null],
+    ["discard", true, "aside", "→", "al-segno--carta-2 al-sel__segno--scartata", false, null],
+    ["kept", true, "aside", "→", "al-segno--carta-2 al-sel__segno--scartata", false, null],
   ] as const)(
     "%s (in scartate %s) e' %s, segno %s, classe %s",
     (state, aside, stato, segno, classe, scartare, scelta) => {

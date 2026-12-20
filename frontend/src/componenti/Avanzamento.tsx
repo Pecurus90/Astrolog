@@ -33,6 +33,7 @@ export function Avanzamento({
   titolo,
   filtri,
   intera = false,
+  nota = "",
   formato = "desktop",
 }: {
   /** The ring's filled part, 0-100. */
@@ -47,6 +48,8 @@ export function Avanzamento({
   aria: string
   titolo: string
   filtri: BarraAvanzamento[]
+  /** The line under the bars (board `nota`); empty: none. */
+  nota?: string
   /** The bars take the whole row of the page's grid. */
   intera?: boolean
   formato?: Formato
@@ -101,6 +104,7 @@ export function Avanzamento({
             )}
           </div>
         ))}
+        {nota && <span className="al-testo al-testo--piccolo al-testo--tenue">{nota}</span>}
       </div>
     </div>
   )

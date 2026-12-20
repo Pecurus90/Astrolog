@@ -1,9 +1,16 @@
 /**
- * Il grafico **Frame per frame** della Selezione (tavola v82, righe 134-157): una barra o un punto
- * per frame, la seconda misura in tratti, la soglia tratteggiata, i segni dello stato sotto, la
+ * Il grafico **Frame per frame** della Selezione (tavola v139, `G`): una barra o un punto per
+ * frame, la seconda misura in tratti, la soglia tratteggiata, i segni dello stato sotto, la
  * finestra quando i frame non ci stanno. Disegna e basta: valori, stati e soglia arrivano fatti.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react"
 
 import { pc, puntoDellaLinea } from "./componenti/disegno"
 import { Pillola } from "./componenti/Pillola"
@@ -26,33 +33,21 @@ export interface Usa {
   on: () => void
 }
 
-// the board's "Usa ..." pill is inline there (riga 134): no class in the sheet
-const PILLOLA: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: 6,
-  minHeight: 36,
-  padding: "0 14px",
-  borderRadius: 999,
-  fontSize: 13,
-  fontWeight: 600,
-  whiteSpace: "nowrap",
-}
-// style of the chart's "Use as threshold" pill
-const USA: CSSProperties = {
-  ...PILLOLA,
-  border: 0,
-  background: "var(--testo)",
-  color: "var(--carta)",
-  cursor: "pointer",
-  boxShadow: "0 6px 18px rgba(0,0,0,.35)",
-}
-// style of the threshold pill when that value is already in use
-const IN_USO: CSSProperties = {
-  ...PILLOLA,
-  background: "var(--carta)",
-  color: "var(--testo)",
-  boxShadow: "inset 0 0 0 1.5px var(--accento), 0 6px 18px rgba(0,0,0,.35)",
+// the board's stroke classes, by the name a piece carries
+const TRATTO = {
+  nessuno: "",
+  accento: "al-tratto--accento",
+  tenue: "al-tratto--tenue",
+  testo: "al-tratto--testo",
+} as const
+
+/** A drawn piece of the chart (board v139): its series and state for the sheet, its stroke. */
+interface Pezzo {
+  d: string
+  serie: "barra" | "punto" | "segno" | "linea" | "legenda"
+  stato: string
+  /** The stroke of the board: accent, muted or text; none when absent. */
+  tratto?: "accento" | "tenue" | "testo"
 }
 
 // SVG path of a circle centred on x, y
@@ -60,37 +55,34 @@ const circ = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
 
 // the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
-function segnetto(k: Stato, x: number, bot: number): { d: string; cls: string } | null {
-  if (k === "keptByHand")
-    return { d: circ(x, bot + 7, 2.2), cls: "al-sel__segnetto al-sel__segnetto--tenuto" }
+function segnetto(k: Stato, x: number, bot: number): Pezzo | null {
+  if (k === "keptByHand") return { d: circ(x, bot + 7, 2.2), serie: "segno", stato: "tenuto" }
   if (daScartare(k))
     return {
       d: `M${(x - 2.6).toFixed(1)} ${bot + 4.4}l5.2 5.2m0 -5.2l-5.2 5.2`,
-      cls: "al-sel__segnetto al-sel__segnetto--scartare",
+      serie: "segno",
+      stato: "",
     }
   if (k === "aside")
     return {
       d: `M${(x - 3).toFixed(1)} ${bot + 7}h6`,
-      cls: "al-sel__segnetto al-sel__segnetto--scartata",
+      serie: "segno",
+      stato: "scartata",
+      tratto: "tenue",
     }
   return null
 }
 
-// CSS classes of a frame's bar in the chart: state, current frame, selected
-function classeBarra(k: Stato, acceso: boolean, scelto: boolean): string {
-  let c = "al-sel__barra"
-  if (acceso) c += " al-sel__barra--accesa"
-  else if (scelto) c += " al-sel__barra--selezionata"
-  else if (daScartare(k)) c += " al-sel__barra--scartare"
-  if (k === "aside" && !acceso) c += " al-sel__barra--scartata"
-  return c
+// state of a frame's bar (board `b.st`): current, selected, to discard, and set aside
+function statoBarra(k: Stato, acceso: boolean, scelto: boolean): string {
+  const base = acceso ? "accesa" : scelto ? "scelta" : daScartare(k) ? "da-scartare" : ""
+  return k === "aside" && !acceso ? `${base} scartata`.trim() : base
 }
 
-// CSS classes of a frame's point in the line chart: state, current frame
-function classePunto(k: Stato, acceso: boolean): string {
-  if (acceso) return "al-sel__punto al-sel__punto--acceso"
-  if (daScartare(k)) return "al-sel__punto al-sel__punto--scartare"
-  return k === "aside" ? "al-sel__punto al-sel__punto--scartata" : "al-sel__punto"
+// state of a frame's point in the line chart (board `p.st`)
+function statoPunto(k: Stato, acceso: boolean): string {
+  if (acceso) return "accesa"
+  return daScartare(k) ? "da-scartare" : k === "aside" ? "scartata" : ""
 }
 
 // The selection chart's size in its own units: width, chart height, plot edges, top and axis.
@@ -143,6 +135,7 @@ export function Grafico({
   scelto,
   giudizio,
   aiuto,
+  children,
 }: {
   /** I frame nell'ordine a schermo (per ora o per valore). */
   frames: FrameG[]
@@ -165,6 +158,8 @@ export function Grafico({
   aiuto: string
   /** Il frame nel riquadro l'ha scelto l'utente: solo allora "Usa ..." (tavola v56.29). */
   scelto: boolean
+  /** What follows the chart in its column: the thresholds (board v139, `al-sel__colonna-16`). */
+  children?: ReactNode
 }) {
   const g = geometria(tel, misuraB !== null)
   const [hov, setHov] = useState<number | null>(null)
@@ -202,18 +197,11 @@ export function Grafico({
   const Y = (v: number) => g.bot - ((v - lo) / (hi - lo)) * (g.bot - g.top)
   const YB = (v: number) => g.bot - ((v - loB) / (hiB - loB)) * (g.bot - g.top)
 
-  const barre: {
-    x: string
-    y: string
-    w: string
-    h: string
-    r: string
-    cls: string
-    id: number
-  }[] = []
-  const punti: { d: string; cls: string; id: number }[] = []
+  const barre: (Pezzo & { x: string; y: string; w: string; h: string; r: string; id: number })[] =
+    []
+  const punti: (Pezzo & { id: number })[] = []
   const tratti: string[] = []
-  const segni: { d: string; cls: string }[] = []
+  const segni: Pezzo[] = []
   const sep: number[] = []
   const notti: { x: number; l: string }[] = []
   let dA = ""
@@ -235,12 +223,15 @@ export function Grafico({
     if (v === null) {
       segni.push({
         d: `M${(x - 2.5).toFixed(1)} ${g.bot - 6}h5v5h-5z`,
-        cls: "al-sel__segnetto al-sel__segnetto--non-misurato",
+        serie: "segno",
+        stato: "non-misurato",
+        tratto: "tenue",
       })
       return
     }
     const y = Y(v)
     const acceso = f.id === hov || f.id === cur
+    const scelta = sel.has(f.id)
     if (!linee) {
       const h = Math.max(bw, g.bot - y)
       barre.push({
@@ -249,14 +240,18 @@ export function Grafico({
         w: bw.toFixed(1),
         h: h.toFixed(1),
         r: Math.min(bw / 2, 4).toFixed(1),
-        cls: classeBarra(k, acceso, sel.has(f.id)),
+        d: "",
+        serie: "barra",
+        stato: statoBarra(k, acceso, scelta),
+        ...(acceso || scelta ? { tratto: "accento" as const } : {}),
         id: f.id,
       })
     } else {
       dA += puntoDellaLinea(dA !== "" && !nuova, x, y)
       punti.push({
-        d: circ(x, y, acceso ? 5 : sel.has(f.id) ? 4 : 2.6),
-        cls: classePunto(k, acceso || sel.has(f.id)),
+        d: circ(x, y, acceso ? 5 : scelta ? 4 : 2.6),
+        serie: "punto",
+        stato: statoPunto(k, acceso || scelta),
         id: f.id,
       })
     }
@@ -353,45 +348,55 @@ export function Grafico({
   const etichette = [0.1, 0.5, 0.9]
   const scrivi = (m: string, v: number, f?: FrameG) =>
     valore(m, v, f ? arcsec(f) : arcsec(vf[0] as FrameG))
-  const legenda = [
+  // a legend swatch draws as the piece it names: the board's own series where its legend has none
+  const legenda: (Pezzo & { l: string })[] = [
     {
       l: t("selection.state.kept"),
       d: "M4 3h6v10h-6z",
-      cls: "al-sel__legenda al-sel__legenda--tenuto",
+      serie: "legenda",
+      stato: "tenuto",
     },
     {
       l: t("selection.state.keptByHand"),
       d: circ(7, 7, 2.6),
-      cls: "al-sel__legenda al-sel__legenda--tenuto-mano",
+      serie: "segno",
+      stato: "tenuto",
     },
     {
       l: t("selection.state.discard"),
       d: "M3.5 3.5l7 7m0 -7l-7 7",
-      cls: "al-sel__legenda al-sel__legenda--scartare",
+      serie: "legenda",
+      stato: "da-scartare",
     },
     {
       l: t("selection.state.aside"),
       d: "M3 7h8",
-      cls: "al-sel__legenda al-sel__legenda--scartata",
+      serie: "legenda",
+      stato: "scartata",
+      tratto: "tenue",
     },
     {
       l: t("selection.legend.current"),
       d: "M4 3h6v10h-6z",
-      cls: "al-sel__legenda al-sel__legenda--accesa",
+      serie: "barra",
+      stato: "accesa",
+      tratto: "accento",
     },
     {
       l: t("selection.legend.selected"),
       d: "M4 3h6v10h-6z",
-      cls: "al-sel__legenda al-sel__legenda--selezionata",
+      serie: "legenda",
+      stato: "scelta",
+      tratto: "accento",
     },
     ...(misuraB
       ? [
           {
             l: t("selection.legend.second", { misura: nomeMisura(misuraB) }),
             d: linee ? "M0 7h14" : "M2 7h10",
-            cls: linee
-              ? "al-sel__legenda al-sel__legenda--seconda al-sel__legenda--seconda-linee"
-              : "al-sel__legenda al-sel__legenda--seconda",
+            serie: "legenda" as const,
+            stato: linee ? "seconda seconda-linee" : "seconda",
+            tratto: "testo" as const,
           },
         ]
       : []),
@@ -400,7 +405,9 @@ export function Grafico({
           {
             l: t("selection.legend.bound"),
             d: "M0 7h14",
-            cls: "al-sel__legenda al-sel__legenda--soglia",
+            serie: "legenda" as const,
+            stato: "soglia",
+            tratto: "testo" as const,
           },
         ]
       : []),
@@ -409,7 +416,9 @@ export function Grafico({
           {
             l: t("selection.state.notMeasured"),
             d: "M4.5 4.5h5v5h-5z",
-            cls: "al-sel__legenda al-sel__legenda--non-misurato",
+            serie: "segno" as const,
+            stato: "non-misurato",
+            tratto: "tenue" as const,
           },
         ]
       : []),
@@ -425,11 +434,21 @@ export function Grafico({
     : t("selection.chart.aria", { misura: nomeA, n: String(n), filtro: "" })
   const z = fh ? giudizio(fh, misura) : null
   const vh = fh ? val(fh, misura) : null
+  const ml = pc(g.x0, g.W)
+  const mr = pc(g.W - g.x1, g.W)
+  const vista = t("selection.chart.window.text", {
+    da: String(da + 1),
+    a: String(da + n),
+    n: String(frames.length),
+  })
 
   return (
-    <div className="al-sel__colonna-2">
+    <div
+      className="al-colonna al-spazio-2 al-riducibile"
+      style={{ "--grafico-ml": ml, "--grafico-mr": mr } as CSSProperties}
+    >
       <div
-        className="al-sel__blocco-11"
+        className="al-sel__blocco-11 al-angolo-2"
         tabIndex={0}
         role="group"
         aria-label={aria}
@@ -438,34 +457,35 @@ export function Grafico({
         onPointerMove={muovi}
         onPointerUp={su}
         onPointerLeave={() => !trascina.current && setHov(null)}
-        style={{ touchAction: tel ? "pan-y" : "none" }}
       >
         {pill && (
           <div
-            style={{
-              position: "absolute",
-              left: `${(px * 100).toFixed(2)}%`,
-              top: `calc(${((Math.max(g.top, Math.min(g.bot, Y(vc as number))) / g.Hc) * 100).toFixed(2)}% - 8px)`,
-              transform:
-                px > 0.7
-                  ? "translate(-100%,-100%)"
-                  : px < 0.3
-                    ? "translate(0,-100%)"
-                    : "translate(-50%,-100%)",
-              zIndex: 4,
-              pointerEvents: "auto",
-            }}
+            className="al-sel__sugg al-sel__blocco-14"
+            style={
+              {
+                "--sel-left": `${(px * 100).toFixed(2)}%`,
+                "--sel-top": `calc(${((Math.max(g.top, Math.min(g.bot, Y(vc as number))) / g.Hc) * 100).toFixed(2)}% - var(--s-3))`,
+                "--sel-transform":
+                  px > 0.7
+                    ? "translate(-100%,-100%)"
+                    : px < 0.3
+                      ? "translate(0,-100%)"
+                      : "translate(-50%,-100%)",
+              } as CSSProperties
+            }
             onPointerDown={(e) => e.stopPropagation()}
           >
             {pill.inUso ? (
-              <span aria-live="polite" style={IN_USO}>
-                <span aria-hidden="true">{"\u2713"}</span>
-                {t("selection.use.done", { soglia: pill.l })}
+              <span aria-live="polite">
+                <Pillola esito="buona" segno="" classe="al-sel__usa">
+                  <span aria-hidden="true">{"\u2713"}</span>
+                  {t("selection.use.done", { soglia: pill.l })}
+                </Pillola>
               </span>
             ) : (
               <button
                 type="button"
-                style={USA}
+                className="al-bottone al-bottone--pieno"
                 onClick={pill.on}
                 aria-label={pill.aria}
                 title={pill.dove}
@@ -476,7 +496,7 @@ export function Grafico({
           </div>
         )}
         <svg
-          className="al-sel__grafico-2"
+          className="al-grafico-misura__svg"
           viewBox={`0 0 ${g.W} ${g.Hc}`}
           width="100%"
           aria-hidden="true"
@@ -484,16 +504,16 @@ export function Grafico({
           {etichette.map((q) => (
             <line
               key={q}
-              className="al-sel__tratto-1"
+              className="al-grafico-misura__griglia"
               x1={g.x0}
               x2={g.x1}
-              y1={g.bot - q * (g.bot - g.top)}
-              y2={g.bot - q * (g.bot - g.top)}
+              y1={(g.bot - q * (g.bot - g.top)).toFixed(1)}
+              y2={(g.bot - q * (g.bot - g.top)).toFixed(1)}
               strokeWidth="1"
             />
           ))}
           <line
-            className="al-sel__tratto-1"
+            className="al-grafico-misura__griglia"
             x1={g.x0}
             x2={g.x1}
             y1={g.bot}
@@ -503,7 +523,7 @@ export function Grafico({
           {sep.map((x) => (
             <line
               key={x}
-              className="al-sel__tratto-1"
+              className="al-grafico-misura__separa"
               x1={x}
               x2={x}
               y1={g.top}
@@ -514,7 +534,7 @@ export function Grafico({
           ))}
           {br && (
             <rect
-              className="al-sel__tratto-2"
+              className="al-c-misure-frame__barra--accesa"
               x={g.x0 + slot * br.a}
               y={g.top}
               width={slot * (br.b - br.a + 1)}
@@ -528,7 +548,9 @@ export function Grafico({
           {barre.map((b) => (
             <rect
               key={b.id}
-              className={b.cls ?? "al-sel__barra"}
+              className={TRATTO[b.tratto ?? "nessuno"]}
+              data-serie={b.serie}
+              data-stato={b.stato}
               x={b.x}
               y={b.y}
               width={b.w}
@@ -538,13 +560,25 @@ export function Grafico({
           ))}
           {tratti.map((d) => (
             <g key={d}>
-              <path className="al-sel__tratto-3" d={d} strokeWidth="3.5" strokeLinecap="round" />
-              <path className="al-sel__tratto-4" d={d} strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                className="al-grafico-misura__segno-alone"
+                d={d}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+              <path
+                className="al-grafico-misura__segno"
+                d={d}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </g>
           ))}
           {linee && dA && (
             <path
-              className="al-sel__tratto-5 al-sel__linea"
+              className="al-riempi--nessuno al-tratto--testo"
+              data-serie="linea"
+              data-stato=""
               d={dA}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -552,18 +586,20 @@ export function Grafico({
           )}
           {linee && dB && (
             <path
-              className="al-sel__tratto-5 al-sel__linea al-sel__linea--seconda"
+              className="al-riempi--nessuno al-tratto--testo"
+              data-serie="linea"
+              data-stato="seconda"
               d={dB}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
           )}
           {punti.map((p) => (
-            <path key={p.id} className={p.cls ?? "al-sel__punto"} d={p.d} />
+            <path key={p.id} data-serie={p.serie} data-stato={p.stato} d={p.d} />
           ))}
           {soglia !== null && (
             <line
-              className="al-sel__tratto-4"
+              className="al-grafico-misura__soglia"
               x1={g.x0}
               x2={g.x1}
               y1={Y(soglia)}
@@ -575,28 +611,30 @@ export function Grafico({
           {segni.map((s, i) => (
             <path
               key={`${s.d}${i}`}
-              className={s.cls ?? "al-sel__segnetto"}
+              className={TRATTO[s.tratto ?? "nessuno"]}
+              data-serie={s.serie}
+              data-stato={s.stato}
               d={s.d}
               strokeLinecap="round"
             />
           ))}
           {fh && (
             <line
-              className="al-sel__tratto-6"
+              className="al-grafico-misura__cursore"
               x1={cx(hI)}
               x2={cx(hI)}
               y1={g.top}
               y2={g.bot}
-              strokeWidth="1.25"
+              strokeWidth="1"
             />
           )}
         </svg>
         {etichette.map((q) => (
           <span
             key={q}
-            className="al-sel__strato-5"
+            className="al-grafico-misura__etichetta al-testo al-testo--nota al-testo--tenue"
             aria-hidden="true"
-            style={{ top: pc(g.bot - q * (g.bot - g.top), g.Hc) }}
+            style={{ "--etichetta-y": pc(g.bot - q * (g.bot - g.top), g.Hc) } as CSSProperties}
           >
             {vf.length ? scrivi(misura, lo + q * (hi - lo)) : ""}
           </span>
@@ -605,18 +643,18 @@ export function Grafico({
           etichette.map((q) => (
             <span
               key={q}
-              className="al-sel__strato-6"
+              className="al-sel__strato-6 al-testo al-testo--nota al-testo--tenue al-sel__blocco-15"
               aria-hidden="true"
-              style={{ top: pc(g.bot - q * (g.bot - g.top), g.Hc) }}
+              style={{ "--sel-top": pc(g.bot - q * (g.bot - g.top), g.Hc) } as CSSProperties}
             >
               {vf.length ? scrivi(misuraB, loB + q * (hiB - loB)) : ""}
             </span>
           ))}
         {soglia !== null && (
           <span
-            className="al-sel__strato-7"
+            className="al-sel__strato-7 al-fondo--carta al-angolo-1 al-testo al-testo--nota al-testo--forte al-sel__blocco-18"
             aria-hidden="true"
-            style={{ right: pc(g.W - g.x1, g.W), top: pc(Y(soglia), g.Hc) }}
+            style={{ "--sel-right": mr, "--sel-top": pc(Y(soglia), g.Hc) } as CSSProperties}
           >
             {t("selection.chart.bound", { v: scrivi(misura, soglia) })}
           </span>
@@ -624,11 +662,16 @@ export function Grafico({
         {fh && (
           <div
             role="tooltip"
-            className="al-riquadro al-sel__blocco-12"
-            style={{
-              left: pc(cx(hI), g.W),
-              transform: cx(hI) > g.W * 0.6 ? "translateX(calc(-100% - 14px))" : "translateX(14px)",
-            }}
+            className="al-riquadro al-grafico-misura__suggerimento"
+            style={
+              {
+                "--suggerimento-x": pc(cx(hI), g.W),
+                "--suggerimento-tr":
+                  cx(hI) > g.W * 0.6
+                    ? "translateX(calc(-100% - var(--z-14)))"
+                    : "translateX(var(--z-14))",
+              } as CSSProperties
+            }
           >
             <b className="al-riquadro__titolo">{fh.name ?? ""}</b>
             <span className="al-riquadro__sotto">
@@ -646,25 +689,19 @@ export function Grafico({
           </div>
         )}
       </div>
-      <div
-        className="al-sel__blocco-13"
-        style={{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }}
-      >
+      <div className="al-grafico-misura__gruppi al-grafico-misura__sotto">
         {notti.map((x) => (
           <span
             key={x.x}
-            className="al-sel__strato-8"
-            style={{ left: `calc(${pc(x.x, g.W)} - ${pc(g.x0, g.W)})` }}
+            className="al-grafico-misura__gruppo al-testo al-testo--nota al-testo--tenue"
+            style={{ "--gruppo-x": `calc(${pc(x.x, g.W)} - ${ml})` } as CSSProperties}
           >
             {x.l}
           </span>
         ))}
       </div>
       {frames.length > maxN && (
-        <div
-          className="al-sel__riga-18"
-          style={{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }}
-        >
+        <div className="al-riga al-spazio-3 al-grafico-misura__sotto">
           <button
             type="button"
             onClick={() => {
@@ -674,25 +711,26 @@ export function Grafico({
               if (f) setCur(f.id)
             }}
             aria-label={t("shot.prev")}
-            className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
           >
             {"\u2039"}
           </button>
           <div
-            className="al-sel__riquadro-1"
+            className="al-sel__riquadro-1 al-fondo--carta-2 al-angolo-2"
             role="slider"
             aria-label={t("chart.window.label")}
-            aria-valuetext={t("selection.chart.window.text", {
-              da: String(da + 1),
-              a: String(da + n),
-              n: String(frames.length),
-            })}
+            aria-valuetext={vista}
             aria-valuenow={da + 1}
             tabIndex={-1}
           >
             <span
-              className="al-sel__strato-9"
-              style={{ left: pc(da, frames.length), width: pc(n, frames.length) }}
+              className="al-sel__strato-9 al-fondo--accento al-angolo-2 al-sel__blocco-27"
+              style={
+                {
+                  "--sel-left": pc(da, frames.length),
+                  "--sel-width": pc(n, frames.length),
+                } as CSSProperties
+              }
             />
           </div>
           <button
@@ -704,39 +742,37 @@ export function Grafico({
               if (f) setCur(f.id)
             }}
             aria-label={t("shot.next")}
-            className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona"
+            className="al-bottone al-bottone--tenue al-bottone--icona"
           >
             {"\u203a"}
           </button>
-          <span className="al-sel__testo-24">
-            {t("selection.chart.window.text", {
-              da: String(da + 1),
-              a: String(da + n),
-              n: String(frames.length),
-            })}
-          </span>
+          <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{vista}</span>
         </div>
       )}
       {perValore && (
-        <span
-          className="al-sel__riga-19"
-          style={{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }}
-        >
+        <span className="al-riga al-riga--estesa al-tra al-testo al-testo--nota al-testo--tenue al-grafico-misura__sotto">
           <span>{t("chart.low")}</span>
           <span>{t("selection.order.to", { misura: nomeA })}</span>
         </span>
       )}
-      <div className="al-sel__riga-20">
+      <div className="al-sel__riga-20 al-testo al-testo--nota al-testo--tenue">
         {legenda.map((l) => (
-          <span key={l.l} className="al-sel__riga-21">
+          <span key={l.l} className="al-comune__riga-65">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
-              <path className={l.cls ?? "al-sel__legenda"} d={l.d} strokeLinecap="round" />
+              <path
+                className={TRATTO[l.tratto ?? "nessuno"]}
+                data-serie={l.serie}
+                data-stato={l.stato}
+                d={l.d}
+                strokeLinecap="round"
+              />
             </svg>
             {l.l}
           </span>
         ))}
       </div>
-      <span className="al-sel__testo-25">{aiuto}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{aiuto}</span>
+      {children}
     </div>
   )
 }

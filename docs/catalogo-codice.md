@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 178, tipi 429, regole 7105).
+Voci: 14256 (funzioni 3177, componenti 504, costanti 2062, classi 791, metodi 178, tipi 436, regole 7108).
 
 ## backend/astrolog/__main__.py
 
@@ -508,6 +508,10 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `DiscardOut` classe: The frames to discard and not moved yet: count, time, size, by hand, per filter, folders.
 - `FilterCountOut` classe: How many frames to discard in one filter.
 - `NightOut` classe: A night of the Selection's calendar with how many frames it has.
+- `ProjectChoiceOut` classe: A project in progress for the board's dropdown: names, goals per filter, frames held.
+- `ProjectFilterOut` classe: A filter's bar under the ring: kept seconds against its goal.
+- `ProjectGoalOut` classe: A filter's goal of a project, every panel together.
+- `ProjectProgressOut` classe: The ring of the project chosen (board `PC`): kept hours against the goal, per filter.
 - `RemainOut` classe: What stays after the discard: frames kept and their time, against every frame chosen.
 - `SelectionChartOut` classe: Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights.
 - `SelectionFolderOut` classe: A folder holding frames of the Selection: its path, frames, size and the frames' ids.
@@ -880,11 +884,12 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 ## backend/astrolog/api/selection.py
 
 - `_found` funzione: The selection group of a page key; 404 `group_not_found`.
+- `_no_project` funzione: 404 `project_not_found` when a project is asked and is not there.
 - `_outcome` funzione: A file gesture's outcome for the API (move, return or delete): frames done, failures, bytes, folders, trash or gone.
 - `_plan` funzione: What Elimina would delete, for the confirmation: frames, bytes, full folder paths, trash.
 - `_summary` funzione: A group's summary read again after a write; the one before if the group is gone.
 - `selection_apply` funzione: Applica: the draft becomes the group's rows. 404 `group_not_found`; 409 `worker_busy`.
-- `selection_chart` funzione: The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and every frame with its group, by start time. Not paged, like the group (ADR 0011). 404 `tab_not_found`.
+- `selection_chart` funzione: The chart of one filter tab (`tab` from `GET /view`) in the chosen nights or of a `project`: its groups and every frame with its group, by start time. Not paged, like the group (ADR 0011). 404 `project_not_found`, `tab_not_found`.
 - `selection_choice` funzione: Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans. 409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
 - `selection_delete` funzione: Elimina dal disco the frames in "scartate": to the trash where the confirmation said so, else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash is not the confirmed one: nothing is deleted, ask again with the new plan.
 - `selection_deletion_plan` funzione: What Elimina would delete, for the confirmation: only frames in "scartate", their size, folders, and whether each root has the computer's trash (asked to its disk now; in doubt, none). Writes nothing.
@@ -893,7 +898,7 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `selection_group` funzione: One group: its rows (the draft's when there is one) with their written bound or why they are silent, the formula, the stats, every frame with its state, the draft's beside and why. Not paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
 - `selection_move` funzione: Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`, `detached`, `missing`, `not_in_selection`).
 - `selection_return` funzione: Riporta indietro: each file back where it was; a vanished folder is made again, a taken place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate".
-- `selection_view` funzione: The page for the `night` evenings chosen (none: the last with frames): the calendar, the summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone.
+- `selection_view` funzione: The page for the `night` evenings chosen (none: the last with frames), or for a `project`'s frames in every night it was shot in (board v139, "Un progetto in corso"; `night` is then not read): the calendar, the summary per object and setup (from a project only "per filtro e posa", the first block telling two exposures apart), Da scartare, what remains, In "scartate" per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone. 404 `project_not_found`.
 
 ## backend/astrolog/api/selection_preview.py
 
@@ -3148,6 +3153,18 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `_never` funzione: A preview that will never come: state and "same for all" none, with the reason.
 - `of` funzione: {state, reason, same}: `same` is ready only when the "same for all" picture is on the curve rewrite chose for the frame's group. A dict, not a sqlite3.Row: exact key names.
 
+## backend/astrolog/selection/project.py
+
+- `_EXISTS` costante: Whether the project is there.
+- `_FRAMES` costante: A project's frames.
+- `_NIGHTS` costante: The evenings of the given frames, in date order.
+- `_goals` funzione: A Progetti row's filters with a goal, as its bar sums them over the panels.
+- `blocks` funzione: The board's "Per filtro e posa" (`RS.blocchi`): the first block whose rows tell two exposures apart, alone; none when the project has one exposure per filter.
+- `frame_ids` funzione: The project's frames; None when the project is not there.
+- `nights` funzione: Every evening the frames were shot in: the project's whole span.
+- `progress` funzione: The board's ring (`PC`): the kept hours against the goal, per filter with a goal; as Progetti counts it, one filter's extra does not cover another's missing hours.
+- `running` funzione: The projects in progress (Progetti's "In corso"), for the board's dropdown: names, the goal per filter, the frames the project holds.
+
 ## backend/astrolog/selection/read.py
 
 - `AIRMASS` costante: chart only, beside the rows' measures
@@ -3316,15 +3333,17 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `_flags` funzione: Per tab: which of exposure, gain, offset, binning tell it from a tab of the same filter.
 - `_folders` funzione: Discard: the folder and where it goes; aside: the folder in "scartate" and where it was.
 - `_order` funzione: Sort key of a tab: passband order, then filter name, then longest exposure first.
+- `_progress` funzione: A project's ring: its kept seconds per filter key, against every frame of it.
 - `_rows` funzione: The applied selection frames of the given nights, in shooting order.
+- `_scope` funzione: The nights and, from a project, its frames (every night it was shot in); None: no such project. From the nights the frames are all of theirs (None).
 - `_tab_out` funzione: A tab for the page: filter, passband, exposure s, gain, offset, binning, frames, groups.
 - `_tabs` funzione: Groups with frames in the nights, gathered into filter tabs, in tab order.
 - `_target` funzione: Where Sposta takes a frame's folder: the same path under "scartate" on its root.
-- `chart` funzione: The frames of one tab in the chosen nights, each with its group; None: no such tab.
+- `chart` funzione: The frames of one tab in the chosen nights or of a project, each with its group; None: no such tab or project.
 - `chosen` funzione: The nights asked, in order; none asked: the last one with frames (the board's start).
 - `nights` funzione: Every evening with a frame of the selection, for the calendar.
 - `tab_key` funzione: One tab: filter, exposure, gain, offset, binning (ADR 0050 without the object and setup).
-- `view` funzione: The selection page for the chosen nights: blocks per object and setup, what goes and what remains, what is set aside, and the filter tabs.
+- `view` funzione: Selection page for the chosen nights or a project's frames in all its nights: blocks, what goes and remains, what is set aside, filter tabs; None: no such project.
 
 ## backend/astrolog/site_of.py
 
@@ -7391,7 +7410,7 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `primaAzione` funzione: The full action's words and the Planner's address: the phone opens it for both (v76).
 - `sceltoDi` funzione: The project in the address; else the first on the desktop, none on the phone (the list).
 - `scrittiDelModulo` funzione: Modifica's words: the duplicate rig, the hours a rig change drops, the save button.
-- `senzaObiettivo` funzione: Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes the round arrow beside it, and the desktop menu leaves Modifica out.
+- `senzaObiettivo` funzione: Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes the round arrow beside it, and the desktop menu leaves Modifica out. A project in progress has Seleziona i frame as a round arrow too (230).
 - `useAzioniDellaScheda` funzione: The card's state and words, one home for the desktop and the phone: the detail and its gestures, the menu, the delete question, Modifica, the proposal to finish, the ring's words.
 - `useModificaDelProgetto` funzione: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
 - `useNottiDelProgetto` funzione: The calendar of "Le notti": the month shown, its shot nights, the night chosen.
@@ -7604,33 +7623,29 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `REGOLE` costante: measures a selection threshold can be set on from the chart
 - `STORIA` costante: how many manual keep/discard steps Undo remembers
 - `Scelta` tipo: A frame chosen by hand: discard, keep, or null to give it back to the rows.
-- `SceltaVista` componente: switch between bar and line view of the selection chart
-- `Selezione` componente: frame selection page: the chosen nights' frames, loading, failure or empty notice
-- `Testa` componente: frame selection page head: title, lead line and link to its settings
+- `Selezione` componente: frame selection page: the chosen nights' or project's frames, loading, failure or empty notice
+- `Testa` componente: frame selection page head (board v139): title and settings link; the phone keeps its v76 line
 - `Vuoto` componente: page notice when there are no nights to select frames from, linking to folder settings
+- `idDi` funzione: a project's id from the address, null when it is not one
 - `perTenere` funzione: Tieni (tavola, `tieni`): a mano se le soglie lo scarterebbero, se no torna alle soglie.
 - `scrivi` funzione: Scelte a mano, una richiesta per frame; ritorna lo stato di prima per Annulla.
+- `useFonte` funzione: where the frames come from and their view: board v139 starts from a project in progress; a night or a project asked by link starts there. The nights' view lists the projects too.
 
 ## frontend/src/SelezioneAnteprima.tsx
 
-- `CELLE` costante: the 3 x 3 sheet's cells, top row first (ADR 0051): where each sits in the sheet
-- `Celle` componente: La foto nelle sue celle: una per Intero e Centro, nove per gli angoli.
-- `FULL` costante: SVG path of the full-screen icon
-- `Foto` tipo: A fetched preview ready to show: its object URL and aspect ratio.
-- `Ingrandimento` tipo: The preview's zoom: the whole frame, its centre, or its four corners.
+- `EsitoDelFrame` componente: Scarta e Tieni (tavola v139, "Esito del frame"): le due voci con la croce e la spunta.
+- `Gesto` tipo: A frame's outcome as given: pressed, its words, what a press does.
 - `Nota` componente: Il perche' al posto della foto (tavola, `.provvisorio`).
 - `PATH` costante: API route of a frame's preview image in one view
 - `PreviewOut` tipo: Whether a frame's previews are ready, coming later or never, and why.
 - `Quadro` componente: Il riquadro della foto, nella pagina: tocca e scorri di lato per il frame dopo.
 - `SWIPE_PX` costante: px of horizontal swipe that moves to the next or previous frame
 - `SchermoIntero` componente: Il frame a schermo intero (tavola, `PVF`): frecce, S, T, Esc per tornare.
-- `Strato` componente: I tondi sull'immagine: le tre viste e lo schermo intero.
 - `TENUTE` costante: foto in memoria: il blink a 0,1 s e il frame dopo, senza rileggere
 - `View` tipo: Which preview picture to fetch: the frame's own stretch, the group's shared one, or the tiles.
-- `ZOOM` costante: preview zoom choices with their icons: whole frame, centre, corners
 - `fatte` costante: previews already decoded, by the same key, for showing them at once
 - `firmaDi` funzione: Ogni lettura dei frame (`giro`) richiede la foto: ready resta ready anche se la curva cambia, e l'ETag del backend risponde 304 quando e' la stessa.
-- `leggi` funzione: downloads a frame preview, decodes it once and returns its object URL and aspect ratio
+- `leggi` funzione: downloads a frame preview, decodes it once and returns its object URL and size
 - `memoria` costante: preview loads by frame, view and signature, oldest first, for the in-memory cache
 - `prendi` funzione: Una foto per chiave, letta una volta; le piu' vecchie oltre TENUTE si lasciano.
 - `useFoto` funzione: La foto chiesta, e `manca` quando la rotta non l'ha data (cartella svuotata, errore).
@@ -7641,14 +7656,14 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 
 - `ALTRE_MISURE` costante: Le altre, in tendina (tavola, `MKN`).
 - `CHIAVE` costante: query key prefix of every frame selection read, to reread them together
-- `CLASSE_STATO` costante: La classe del segno (tavola, `SG`).
+- `CLASSE_STATO` costante: La tinta del segno, dopo `al-segno` (tavola v139, `SG`).
 - `CONFRONTI` costante: I confronti di una riga, con la parola della tavola.
 - `Dettaglio` tipo: Answer of `GET /selection/group`: one group's rows, formula, statistics and all its frames.
 - `Esito` tipo: How moving, returning or deleting frames' files went: done, failed, size, folders.
+- `Fonte` tipo: Where the frames come from (tavola v139 "Parti da"): the nights, or a project in all of its.
 - `Forma` tipo: Come si scrive un valore: intero, a due decimali, in gradi, in percento (tavola, `fmtS`).
 - `FrameG` tipo: A frame on a tab's chart: values, state, verdicts, and the key of its group.
 - `Giudizio` tipo: What one row says of a frame: out, at the limit, in, or the row is switched off.
-- `Grafico` tipo: Answer of `GET /selection/frames`: a tab's groups and frames in the chosen nights.
 - `Gruppo` tipo: A selection group (object, setup, filter, exposure, camera settings) with discard counts.
 - `Linguetta` tipo: A filter tab: filter, exposure, gain, offset, binning; flags say which tell it apart.
 - `MISURE` costante: Le misure in linguette (tavola, `MK0`).
@@ -7656,6 +7671,9 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `Motivo` tipo: A row or the formula that takes a frame, to discard or at the limit, with value and bound.
 - `PILLOLA_GIUDIZIO` costante: pill outcome, sign and word of a rule's verdict on a frame: in, at limit, out, off
 - `Piano` tipo: What Elimina would delete, for its confirmation: frames, size, folders, trash per root.
+- `ProgettoAssente` classe: The project asked is not there (404 `project_not_found`): the page falls back, as the board.
+- `ProgettoInCorso` tipo: A project in progress of the dropdown: names, goals per filter, frames.
+- `ProgettoScelto` tipo: The project in progress the chosen frames come from (board `PC`, its ring and bars).
 - `Regola` tipo: A group's discard row on one measure: setting, written bound, frames it takes, origin.
 - `SEGNO` costante: Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`).
 - `SEGNO_STATO` costante: sign of each frame state: arrow for set aside, cross for discard, check for kept
@@ -7663,9 +7681,12 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `StatoFrame` tipo: A frame's selection state: kept or discarded by the rows or by hand, or not measured.
 - `TUTTE` costante: every selection measure, tabs and dropdown, by key
 - `Vista` tipo: Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, filter tabs.
+- `ancora` funzione: whether the client's own rule asks again (react-query: 3 times when none is set)
+- `assente` funzione: whether an answer of the API says the project asked is not there
 - `cifre` funzione: I decimali di una misura a schermo (tavola, `fmtS`). L'SNR della tavola era intero (393); quello della PSF che l'app misura sta sotto 1: tre decimali sotto 10, uno fino a 100.
 - `confrontiDi` funzione: Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto.
 - `daScartare` funzione: whether a frame state means it goes to discard, by thresholds or by hand
+- `domanda` funzione: the query of a source: a project's id, else the nights
 - `giudizioDi` funzione: Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame non misurato, misura che manca, soglia che tace).
 - `m` funzione: a selection measure from its key, number format and unit; the name key follows the key
 - `misuraDi` funzione: a selection measure by key; an unknown one gets two decimals and no unit
@@ -7679,7 +7700,7 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `unitaDi` funzione: L'unita' accanto al campo di una soglia a valore; `""` per nessuna.
 - `useDettaglio` funzione: reads one selection group's detail: its threshold rules, expression and what they discard
 - `useGrafico` funzione: reads the frames of one selection tab, with their measures, for the chart
-- `useVista` funzione: reads the frame selection view: nights to pick from, chosen ones, discard and remain totals
+- `useVista` funzione: reads the frame selection view: nights to pick from, chosen ones, discard and remain totals; `attiva` false: not read
 - `valore` funzione: Un valore con la sua unita', come la tavola: `4,29"`, `2,1 px`, `780 ADU`, `65%`, `SQM 19,62`.
 
 ## frontend/src/SelezioneFile.tsx
@@ -7703,16 +7724,24 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `Geometria` tipo: The selection chart's size in its own units: width, chart height, plot edges, top and axis.
 - `Giudizio` tipo: The pill under the hovered frame: the row's verdict as outcome, sign, text with the bound.
 - `Grafico` componente: frame selection chart: one bar or point per frame, threshold line, marks and "Use" pill
-- `IN_USO` costante: style of the threshold pill when that value is already in use
-- `PILLOLA` costante: the board's "Usa ..." pill is inline there (riga 134): no class in the sheet
-- `USA` costante: style of the chart's "Use as threshold" pill
+- `Pezzo` tipo: A drawn piece of the chart (board v139): its series and state for the sheet, its stroke.
+- `TRATTO` costante: the board's stroke classes, by the name a piece carries
 - `Usa` tipo: The "Usa ..." pill: the hovered value as the group's bound, where it goes, and the click.
 - `campo` funzione: Il campo dei valori con un margine del 15 %, la soglia dentro (tavola, `lo`/`hi`).
 - `circ` funzione: SVG path of a circle centred on x, y
-- `classeBarra` funzione: CSS classes of a frame's bar in the chart: state, current frame, selected
-- `classePunto` funzione: CSS classes of a frame's point in the line chart: state, current frame
 - `geometria` funzione: chart box size and plot margins, for phone or desktop and one or two measures
 - `segnetto` funzione: the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
+- `statoBarra` funzione: state of a frame's bar (board `b.st`): current, selected, to discard, and set aside
+- `statoPunto` funzione: state of a frame's point in the line chart (board `p.st`)
+
+## frontend/src/SelezioneProgetto.tsx
+
+- `AnelloDelProgetto` componente: The ring of the kept hours over the goal, a bar per filter with a goal (board `PC`).
+- `TendinaProgetti` componente: The dropdown of the projects in progress, with its search (board `DD`).
+- `nomeDelProgetto` funzione: A project's name as the board writes it (`P0.n`): the user's, else object and common name.
+- `nota` funzione: the line under the bars: the frames to discard left out, and the hours with every frame
+- `piano` funzione: the board's search: no case, no blanks
+- `sotto` funzione: the line under a project of the dropdown: goal per filter, then its frames (board `vociDD`)
 
 ## frontend/src/SelezioneRiquadro.tsx
 
@@ -7726,18 +7755,26 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 ## frontend/src/SelezioneScelta.tsx
 
 - `Calendario` componente: month calendar of the nights with frames; tapping a night adds or removes it from the choice
-- `LaScelta` componente: "Your choice" card: start from nights, their calendar, and the summary of what they hold
+- `LaScelta` componente: "La scelta": where to start from, the nights' calendar or the projects' dropdown, and the summary of what they hold; `vista` null: no project in progress, the board's empty state.
 - `Mese` tipo: The month the selection's night calendar shows.
-- `Resoconto` componente: summary of the chosen nights: per object, setup and filter, frames kept and hours
+- `NessunProgetto` componente: no project in progress (board `RS` with `nessuno`): say so, and start from the nights
+- `Partenza` tipo: "Parti da" and its project: the choice, the projects in progress, the one chosen.
+- `Parti` tipo: Where the frames come from (board `parti`).
+- `PartiDa` componente: "Parti da": a project in progress or the nights, and the line that says what it takes
+- `Resoconto` componente: summary of the choice: the project's ring, then per object and setup (or per filter and exposure, from a project) each filter's frames kept and hours
+- `Righe` componente: a summary block's rows: per filter tab, frames kept and hours (board `rigaF`)
+- `SEGNO` costante: glifo-ok: segno della tavola
+- `STELLA` costante: glifo-ok: segno della tavola
 - `chiaveMese` funzione: a month as one sortable number, for comparing months
 - `meseDi` funzione: year and zero-based month of a YYYY-MM-DD date
+- `testa` funzione: the summary's title and line: the project, the night, the nights (board `RS.tit`, `RS.sub`)
 
 ## frontend/src/SelezioneSoglie.tsx
 
 - `AGGIUNGI` costante: words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
 - `Accensione` componente: L'interruttore di una riga: il nome della misura, "Accendi ..." / "Spegni ..." per chi ascolta.
 - `Bozza` tipo: A group's draft as sent when a threshold changes: its rows and, if sent, its formula.
-- `Confronto` componente: a threshold rule's comparison sign, opening a list of the comparisons it allows
+- `Confronto` componente: a threshold rule's comparison: the sign and its word, among the comparisons the row allows
 - `ErroreFormula` tipo: a formula that does not read: the check's answer with its problem
 - `Formula` componente: the selection formula row: switch, text field, insert menu, frames it discards and its error
 - `Lettura` tipo: The check of a formula while typed: why it does not read and the word at fault, or none.
@@ -8411,6 +8448,11 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `TipoRipresa` tipo: What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband.
 - `Tratto` componente: The broadband pill, full, or the narrowband one, outlined with its middle (board `Ripresa`).
 
+## frontend/src/componenti/SceltaIcone.tsx
+
+- `SceltaIcone` componente: A segmented choice of icons only (board v139: bars or lines, Scarta or Tieni): one pressed, said as a radiogroup.
+- `VoceIcona` tipo: One choice drawn by its sprite icon alone: its words go to who listens and to the hint.
+
 ## frontend/src/componenti/SceltaTema.tsx
 
 - `NOMI_ACCENTO` costante: Text key of each accent colour of the theme.
@@ -8467,6 +8509,15 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 
 - `FORMA` costante: The tile's class: fixed without a press, else ringed as first or dashed as second choice.
 - `TesseraMisura` componente: The tile of one measure (board v139 `TesseraMisura`): name, value, line under, pill, tag and the night's small curve. Pressed it is chosen: `prima` ringed, `seconda` dashed.
+
+## frontend/src/componenti/VistaFrame.tsx
+
+- `FOGLIO` funzione: the 3 x 3 sheet's cells, top row first (ADR 0051), as column and row
+- `FotoDelFrame` tipo: A frame's picture as decoded: where it is and its size in pixels.
+- `Ingrandimento` tipo: The preview's zoom: the whole frame, its centre, or its four corners and edges.
+- `VistaFrame` componente: The frame's picture with its zoom (board v139 `VistaFrame`): one 3:2 cell for Intero and Centro, nine for the corners; the photo whole inside each cell; over it the zoom and full screen.
+- `ZOOM` costante: zoom choices with the sprite's icon and their words
+- `scatole` funzione: The viewBoxes of the cells: the whole picture, or cells of the 3 x 3 sheet the backend draws.
 
 ## frontend/src/componenti/disegno.ts
 
@@ -8986,6 +9037,9 @@ Voci: 14214 (funzioni 3156, componenti 499, costanti 2061, classi 786, metodi 17
 - `[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > *` regola: Each of the four segments centres its label in its cell.
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
 - `[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide; WCAG 2.5.5 target 44 x 44.
+- `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
+- `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
+- `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.
 - `[data-formato="telefono"] .app-corpo` regola: The old sheet's 44 px phone targets hung from its frame, which is gone.
 - `[data-formato="telefono"] :where(.al-arch__pagina) [role="group"].al-fisso` regola: Order and view on the phone: 352 px in a 340 px card, they wrap instead of being cut.
 - `[data-formato="telefono"] [data-pagina="planner"] > section` regola: Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap.

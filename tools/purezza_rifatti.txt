@@ -117,3 +117,15 @@ frontend/src/MisureDati.ts
 frontend/src/componenti/Quartili.tsx
 frontend/src/componenti/TesseraMisura.tsx
 frontend/src/componenti/PallinoDelFiltro.tsx
+# Selezione dei frame; the phone keeps its v76 rules until step 48.
+frontend/src/Selezione.tsx
+frontend/src/SelezioneAnteprima.tsx
+frontend/src/SelezioneFile.tsx
+frontend/src/SelezioneGrafico.tsx
+frontend/src/SelezioneRiquadro.tsx
+frontend/src/SelezioneScelta.tsx
+frontend/src/SelezioneSoglie.tsx
+frontend/src/SelezioneDati.ts
+frontend/src/componenti/VistaFrame.tsx
+frontend/src/componenti/SceltaIcone.tsx
+frontend/src/SelezioneProgetto.tsx

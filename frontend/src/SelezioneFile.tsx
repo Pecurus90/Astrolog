@@ -1,10 +1,10 @@
 /**
- * I gesti sui file della Selezione (tavola v82, righe 70-77 e 196-256): la carta "Da scartare",
- * Sposta, Riporta, Elimina con le loro conferme, l'avanzamento, l'esito e la carta "In scartate".
+ * I gesti sui file della Selezione (tavola v139): la carta "Da scartare", Sposta, Riporta,
+ * Elimina con le loro conferme, l'avanzamento, l'esito e la carta "In scartate".
  * Lo spostamento va a lotti, cosi' la barra avanza davvero e il lavoro continua se si cambia pagina.
  */
 import { useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { type CSSProperties, useState } from "react"
 
 import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
@@ -247,23 +247,23 @@ export function DaScartare({
       formato={formato}
       tono="protagonista"
       padding="var(--sel-esito-pad)"
-      gap="12px 28px"
+      gap="s-4 s-7"
       griglia="var(--sel-esito-griglia)"
       etichetta={t("selection.discard")}
     >
       <span className="al-sel__riga-5">
-        <b className="al-sel__testo-13">{numero(d.frames)}</b>
-        <span className="al-sel__colonna-11">
-          <span className="al-sel__testo-14">{t("selection.state.discard")}</span>
-          <span className="al-sel__testo-15">{det}</span>
+        <b className="al-testo al-testo--numero-enorme">{numero(d.frames)}</b>
+        <span className="al-colonna al-spazio-1">
+          <span className="al-testo al-testo--medio">{t("selection.state.discard")}</span>
+          <span className="al-comune__testo-30">{det}</span>
         </span>
       </span>
-      <span className="al-sel__colonna-12">
-        <span className="al-sel__testo-15">{t("selection.remain")}</span>
-        <span className="al-sel__testo-16">{resta}</span>
+      <span className="al-colonna al-spazio-1 al-riducibile">
+        <span className="al-comune__testo-30">{t("selection.remain")}</span>
+        <span className="al-testo al-testo--grande">{resta}</span>
       </span>
       {!tel && (
-        <span className="al-sel__riga-6">
+        <span className="al-riga al-a-capo al-in-fondo al-spazio-3">
           {annulla && !avanza && (
             <button type="button" onClick={annulla} className="al-bottone al-bottone--testo">
               {t("selection.undo")}
@@ -285,16 +285,17 @@ export function DaScartare({
 
 // progress bar of frames being moved, done of total
 export function Barra({ avanza }: { avanza: Avanzamento }) {
+  const pieno = `${((avanza.fatti / avanza.tot) * 100).toFixed(1)}%`
   return (
-    <div className="al-sel__sposta" aria-live="polite">
-      <span className="al-sel__sposta-testa">
+    <div className="al-sel__sposta al-fondo--carta al-angolo-5" aria-live="polite">
+      <span className="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--testo">
         <b>{t("selection.progress", { n: numero(avanza.tot) })}</b>
         <span>
           {t("selection.progress.count", { fatti: numero(avanza.fatti), n: numero(avanza.tot) })}
         </span>
       </span>
       <span
-        className="al-sel__sposta-barra"
+        className="al-sel__sposta-barra al-fondo--carta-2 al-angolo-pillola"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={avanza.tot}
@@ -302,11 +303,13 @@ export function Barra({ avanza }: { avanza: Avanzamento }) {
         aria-label={t("selection.progress.aria")}
       >
         <span
-          className="al-sel__sposta-pieno"
-          style={{ width: `${((avanza.fatti / avanza.tot) * 100).toFixed(1)}%` }}
+          className="al-sel__sposta-pieno al-fondo--accento al-angolo-pillola al-sel__blocco-28"
+          style={{ "--sel-width": pieno } as CSSProperties}
         />
       </span>
-      <span className="al-sel__testo-8">{t("selection.progress.note")}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">
+        {t("selection.progress.note")}
+      </span>
     </div>
   )
 }
@@ -330,13 +333,15 @@ export function InScartate({
     <Carta
       formato={formato}
       padding="var(--sel-carta-pad)"
-      gap={14}
+      gap="s-5"
       etichetta={t("selection.aside")}
     >
-      <div className="al-sel__riga-7">
-        <span className="al-sel__riga-31">
-          <h2 className="al-sel__testo-17">{t("selection.aside")}</h2>
-          <span className="al-sel__testo-34">
+      <div className="al-comune__riga-66">
+        <span className="al-riga al-riga--base al-a-capo al-spazio-3">
+          <h2 className="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">
+            {t("selection.aside")}
+          </h2>
+          <span className="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">
             {t("selection.aside.sub", {
               n: numero(a.frames),
               peso: peso(a.size_bytes),
@@ -345,29 +350,28 @@ export function InScartate({
           </span>
         </span>
         {!tel && (
-          <div className="al-sel__riga-32">
+          <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
             <button
               type="button"
               onClick={() => riporta(a.frame_ids, a.folders.length)}
-              className="al-bottone al-bottone--contorno al-bottone--piccolo"
+              className="al-bottone al-bottone--contorno"
             >
               {t("selection.aside.returnAll")}
             </button>
-            <button
-              type="button"
-              onClick={elimina}
-              className="al-bottone al-bottone--pericolo al-bottone--piccolo"
-            >
+            <button type="button" onClick={elimina} className="al-bottone al-bottone--pericolo">
               {t("selection.aside.delete")}
             </button>
           </div>
         )}
       </div>
       {a.folders.map((d) => (
-        <div key={d.path ?? d.frame_ids.join()} className="al-sel__riga-33">
+        <div
+          key={d.path ?? d.frame_ids.join()}
+          className="al-sel__riga-33 al-separato al-separato--riga"
+        >
           <span className="al-sel__colonna-18">
-            <span className="al-sel__testo-35">{d.path ?? ""}</span>
-            <span className="al-sel__testo-36">
+            <span className="al-testo al-testo--testo">{d.path ?? ""}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">
               {t("selection.aside.from", {
                 n: numero(d.frames),
                 peso: peso(d.size_bytes),
@@ -379,14 +383,14 @@ export function InScartate({
             <button
               type="button"
               onClick={() => riporta(d.frame_ids, 1)}
-              className="al-bottone al-bottone--tenue al-bottone--piccolo"
+              className="al-bottone al-bottone--tenue"
             >
               {t("selection.aside.return")}
             </button>
           )}
         </div>
       ))}
-      <span className="al-sel__testo-25">{t("selection.aside.note")}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{t("selection.aside.note")}</span>
     </Carta>
   )
 }
@@ -416,15 +420,15 @@ export function ChiediSposta({
       formato={formato}
       onChiudi={chiudi}
     >
-      <p className="al-finestra__testo al-sel__testo-41">{t("selection.moveAsk.text")}</p>
-      <div className="al-sel__colonna-21">
+      <p className="al-testo al-testo--testo">{t("selection.moveAsk.text")}</p>
+      <div className="al-interno al-sel__colonna-21 al-angolo-4">
         {d.folders.map((x) => (
           <div key={x.path ?? x.frame_ids.join()} className="al-sel__riga-41">
-            <span className="al-sel__colonna-12">
-              <span className="al-sel__testo-35">{x.path ?? ""}</span>
-              <span className="al-sel__testo-36">{`\u2192 ${x.to ?? ""}`}</span>
+            <span className="al-colonna al-spazio-1 al-riducibile">
+              <span className="al-testo al-testo--testo">{x.path ?? ""}</span>
+              <span className="al-testo al-testo--nota al-testo--tenue">{`\u2192 ${x.to ?? ""}`}</span>
             </span>
-            <span className="al-sel__testo-42">
+            <span className="al-testo al-testo--piccolo al-testo--di-fila">
               {t("selection.moveAsk.frames", { n: numero(x.frames), peso: peso(x.size_bytes) })}
             </span>
           </div>
@@ -485,16 +489,16 @@ export function ChiediElimina({
       onChiudi={chiudi}
     >
       {cambiato && (
-        <p className="al-sel__testo-43" aria-live="assertive">
+        <p className="al-testo al-testo--medio al-testo--forte" aria-live="assertive">
           {t("selection.why.trash_changed")}
         </p>
       )}
-      <p className="al-sel__testo-43">{testo}</p>
-      <div className="al-sel__colonna-21">
+      <p className="al-testo al-testo--medio al-testo--forte">{testo}</p>
+      <div className="al-interno al-sel__colonna-21 al-angolo-4">
         {piano.folders.map((x) => (
           <div key={x.path} className="al-sel__riga-41">
-            <span className="al-sel__blocco-25">{x.path}</span>
-            <span className="al-sel__testo-42">
+            <span className="al-riducibile al-testo al-testo--testo">{x.path}</span>
+            <span className="al-testo al-testo--piccolo al-testo--di-fila">
               {t(x.trash ? "selection.deleteAsk.inTrash" : "selection.deleteAsk.noTrash", {
                 n: numero(x.frames),
                 peso: peso(x.size_bytes),
@@ -503,7 +507,7 @@ export function ChiediElimina({
           </div>
         ))}
       </div>
-      <p className="al-finestra__testo al-sel__testo-41">{t("selection.deleteAsk.only")}</p>
+      <p className="al-testo al-testo--testo">{t("selection.deleteAsk.only")}</p>
       <div className="al-finestra__gesti">
         <button type="button" onClick={chiudi} className="al-bottone al-bottone--contorno">
           {t("action.cancel")}
@@ -559,8 +563,12 @@ export function BarraSelezione({
   togli: () => void
 }) {
   return (
-    <div className="al-sel__riga-34" role="toolbar" aria-label={t("selection.bar")}>
-      <b className="al-sel__testo-37">
+    <div
+      className="al-sel__riga-34 al-ombra-2 al-angolo-5"
+      role="toolbar"
+      aria-label={t("selection.bar")}
+    >
+      <b className="al-sel__testo-37 al-testo al-testo--testo al-testo--forte">
         {t(n === 1 ? "selection.bar.one" : "selection.bar.many", { n: numero(n) })}
       </b>
       {azioni.map((a) => (
@@ -568,11 +576,7 @@ export function BarraSelezione({
           key={a.l}
           type="button"
           onClick={a.on}
-          className={
-            a.pieno
-              ? "al-bottone al-bottone--piccolo al-sel__sb al-sel__sb--acceso"
-              : "al-bottone al-bottone--piccolo al-sel__sb"
-          }
+          className={a.pieno ? "al-bottone al-sel__sb--acceso" : "al-bottone"}
         >
           {a.l}
         </button>
@@ -581,7 +585,7 @@ export function BarraSelezione({
         type="button"
         onClick={togli}
         aria-label={t("selection.bar.clear")}
-        className="al-bottone al-bottone--piccolo al-bottone--icona"
+        className="al-bottone al-bottone--icona"
       >
         {"\u00d7"}
       </button>

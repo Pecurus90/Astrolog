@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * L'**anteprima del frame** nella Selezione (tavola v82, ADR 0051, passo 40.1 C5b): la foto che
+ * L'**anteprima del frame** nella Selezione (tavola v139, ADR 0051, passo 40.1 C5b): la foto che
  * l'API ha scritto, nella vista e nello stretch scelti, il frame dopo letto prima, lo schermo
  * intero coi suoi tasti, e il perche' quando la foto non c'e'.
  */
@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { chiamate, pulisci, scritture } from "./banco"
-import { FRAMES, REGOLE, TESTA, apriSelezione, frame, selezione } from "./selezione-banco"
+import { FRAMES, NOTTE, REGOLE, TESTA, apriSelezione, frame, selezione } from "./selezione-banco"
 
 const PRONTA = { state: "ready", reason: null, same: "ready" }
 
@@ -35,8 +35,8 @@ afterEach(() => vi.unstubAllGlobals())
 const riquadro = () => screen.findByRole("region", { name: "Il frame" })
 const lette = (pezzo: string) => chiamate().filter((u) => u.includes(pezzo))
 const foto = (dentro: HTMLElement) =>
-  [...dentro.querySelectorAll<HTMLElement>(".al-sel__grafico-1")].filter((c) =>
-    c.style.backgroundImage.includes("blob:foto"),
+  [...dentro.querySelectorAll<SVGElement>("svg.al-c-vista-frame__grafico")].filter(
+    (c) => c.querySelector("image")?.getAttribute("href") === "blob:foto",
   )
 
 describe("la foto del frame", () => {
@@ -62,7 +62,7 @@ describe("la foto del frame", () => {
     const prima = lette("/frames/4/preview/same").length
     const elenco = () => chiamate().filter((u) => /\/selection\/frames(\?|$)/.test(u)).length
     const letture = elenco()
-    fireEvent.click(within(r).getByRole("button", { name: "Tieni comunque" }))
+    fireEvent.click(within(r).getByRole("radio", { name: "Tieni comunque" }))
     await waitFor(() => expect(elenco()).toBeGreaterThan(letture))
     await waitFor(() => expect(lette("/frames/4/preview/same").length).toBeGreaterThan(prima))
   })
@@ -80,7 +80,7 @@ describe("la foto del frame", () => {
     expect(within(r).getByText(/il fondo sembra sempre uguale/)).toBeDefined()
     fireEvent.click(within(r).getByRole("radio", { name: "Centro ingrandito" }))
     await waitFor(() => expect(foto(img)).toHaveLength(1))
-    expect(foto(img)[0]?.style.backgroundSize).toBe("300% 300%")
+    expect(foto(img)[0]?.getAttribute("viewBox")).toBe(`1 ${2 / 3} 1 ${2 / 3}`)
     fireEvent.click(within(r).getByRole("radio", { name: "Stretch uguale per tutti" }))
     const intero = within(r).getByRole("radio", { name: "Intero" })
     expect(intero.getAttribute("aria-checked")).toBe("true")
@@ -219,11 +219,11 @@ describe("lo schermo intero", () => {
         },
       },
     })
-    await apriSelezione("/selezione-dei-frame?formato=telefono")
+    await apriSelezione(`/selezione-dei-frame?formato=telefono&notte=${NOTTE}`)
     const r = await riquadro()
     fireEvent.click(within(r).getByRole("button", { name: "Schermo intero" }))
     const fs = await screen.findByRole("dialog", { name: "Il frame a schermo intero" })
-    expect(within(fs).queryByRole("button", { name: "Scarta" })).toBeNull()
+    expect(within(fs).queryByRole("radio", { name: "Scarta" })).toBeNull()
     fireEvent.keyDown(document, { key: "s" })
     fireEvent.click(within(fs).getByRole("button", { name: "Torna alla pagina" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())

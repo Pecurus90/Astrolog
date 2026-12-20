@@ -1,26 +1,40 @@
 /**
- * **La scelta** della Selezione (tavola v82, carta "La scelta"): da dove si parte, il calendario
- * delle notti con frame (piu' d'una), e a destra il resoconto per oggetto e setup, filtro per
- * filtro: tenuti, frame, ore. I progetti arrivano col passo 44 (tavola, "progetti non ancora").
+ * **La scelta** della Selezione (tavola v139, carta "La scelta"): da dove si parte, il calendario
+ * delle notti con frame (piu' d'una) o la tendina dei progetti in corso, e a destra il resoconto:
+ * per oggetto e setup delle notti, o l'anello del progetto e i suoi filtri per posa.
  */
-import type { ReactNode } from "react"
-
 import { Carta } from "./componenti/Carta"
-import { CorniceCalendario, cellaDi, giorniNelMese } from "./componenti/CalendarioNotti"
+import { MeseDelCalendario, giorniNelMese, vuotiPrima } from "./componenti/CalendarioNotti"
 import { gesto } from "./componenti/gesto"
+import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import {
-  giornoDelMese,
-  numero,
-  oreEMinuti,
-  t,
   annoIso,
+  dueCifre,
+  giornoDelMese,
+  meseEAnno,
+  numero,
   numeroDelGiorno,
   numeroDelMese,
+  oreEMinuti,
+  t,
 } from "./i18n"
-import { pallinoDi } from "./MisureDati"
-import { type Vista, nomeLinguetta } from "./SelezioneDati"
+import { type ProgettoInCorso, type Vista, nomeLinguetta } from "./SelezioneDati"
+import { AnelloDelProgetto, TendinaProgetti, nomeDelProgetto } from "./SelezioneProgetto"
+
+/** Where the frames come from (board `parti`). */
+export type Parti = "progetto" | "notte"
+
+/** "Parti da" and its project: the choice, the projects in progress, the one chosen. */
+export interface Partenza {
+  parti: Parti
+  setParti: (p: Parti) => void
+  progetti: ProgettoInCorso[]
+  /** The project shown; null: the nights, or no project in progress. */
+  scelto: number | null
+  scegli: (id: number) => void
+}
 
 /** The month the selection's night calendar shows. */
 export interface Mese {
@@ -36,6 +50,10 @@ export const meseDi = (data: string): Mese => ({
 })
 // a month as one sortable number, for comparing months
 const chiaveMese = (m: Mese): number => m.anno * 12 + m.mese
+
+// [T] CalendarioNotti.dc.html, tipo="luna" with `buone` and `stella`: a night with frames
+const SEGNO = "\u2713" // glifo-ok: segno della tavola
+const STELLA = "★" // glifo-ok: segno della tavola
 
 // month calendar of the nights with frames; tapping a night adds or removes it from the choice
 function Calendario({
@@ -58,72 +76,60 @@ function Calendario({
   const adesso = chiaveMese(mese)
   const prima = mesi.filter((k) => k < adesso).at(-1)
   const dopo = mesi.find((k) => k > adesso)
-  const vai = (k: number | undefined) =>
-    k === undefined ? undefined : () => setMese({ anno: Math.floor(k / 12), mese: k % 12 })
-  const giorni = giorniNelMese(mese.anno, mese.mese)
-  const celle: ReactNode[] = []
-  for (let d = 1; d <= giorni; d++) {
+  const vai = (k: number) => () => setMese({ anno: Math.floor(k / 12), mese: k % 12 })
+  const celle = vuotiPrima(mese.anno, mese.mese)
+  for (let d = 1; d <= giorniNelMese(mese.anno, mese.mese); d++) {
     const n = perGiorno.get(d)
-    const sel = n !== undefined && scelte.has(n.date)
-    const stile = {
-      ...cellaDi(formato),
-      background: sel ? "var(--testo)" : n ? "var(--giorno-su)" : "var(--carta-2)",
-      color: sel ? "var(--carta)" : n ? "var(--giorno-su-testo)" : "var(--testo)",
-      cursor: n ? "pointer" : "default",
-      fontWeight: 500,
-    }
     if (!n) {
       celle.push(
-        <span key={d} className="al-c-calendario-notti__colonna-4" style={stile}>
+        <span key={d} className="al-calendario__giorno">
           <span>{d}</span>
+          <span className="al-calendario__segni" />
         </span>,
       )
       continue
     }
-    const aria = t(sel ? "selection.calendar.day.chosen" : "selection.calendar.day", {
-      giorno: giornoDelMese(n.date),
-      n: numero(n.frames),
-    })
+    const sel = scelte.has(n.date)
     celle.push(
       <a
         key={d}
-        className="al-c-calendario-notti__colonna-4"
+        className="al-calendario__giorno"
+        data-tinta={sel ? "scelto-luna" : "su"}
         href="#"
         role="button"
         onClick={gesto(() => tocca(n.date))}
         aria-pressed={sel ? "true" : "false"}
-        aria-label={aria}
-        style={stile}
+        aria-label={t(sel ? "selection.calendar.day.chosen" : "selection.calendar.day", {
+          giorno: giornoDelMese(n.date),
+          n: numero(n.frames),
+        })}
       >
         <span>{d}</span>
-        <span className="al-c-calendario-notti__blocco-2">{"\u2713"}</span>
-        <span className="al-c-calendario-notti__strato-1" aria-hidden="true">
-          {"\u2605"}
+        <span className="al-calendario__segni al-testo al-testo--nota al-testo--forte al-testo--compatto">
+          {SEGNO}
+        </span>
+        <span
+          className="al-calendario__stella al-testo al-testo--nota al-testo--compatto"
+          aria-hidden="true"
+        >
+          {STELLA}
         </span>
       </a>,
     )
   }
   const tot = vista.nights.length
-  const sub = t(tot === 1 ? "selection.calendar.one" : "selection.calendar.some", {
-    n: numero(vista.chosen.length),
-    tot: numero(tot),
-  })
+  const scritto = meseEAnno(`${mese.anno}-${dueCifre(mese.mese + 1)}`)
   return (
-    <CorniceCalendario
-      anno={mese.anno}
-      mese={mese.mese}
-      sub={sub}
+    <MeseDelCalendario
+      titolo={scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+      sub={t(tot === 1 ? "selection.calendar.one" : "selection.calendar.some", {
+        n: numero(vista.chosen.length),
+        tot: numero(tot),
+      })}
       celle={celle}
-      legenda={[
-        {
-          s: "\u2713",
-          l: t("selection.calendar.legend"),
-          bg: "var(--giorno-su)",
-          fg: "var(--giorno-su-testo)",
-        },
-      ]}
-      onPrima={vai(prima)}
-      onDopo={vai(dopo)}
+      legenda={[{ k: "su", segno: SEGNO, tinta: "su", l: t("selection.calendar.legend") }]}
+      {...(prima === undefined ? {} : { onPrima: vai(prima) })}
+      {...(dopo === undefined ? {} : { onDopo: vai(dopo) })}
       primaNo={prima === undefined}
       dopoNo={dopo === undefined}
       formato={formato}
@@ -131,96 +137,166 @@ function Calendario({
   )
 }
 
-// summary of the chosen nights: per object, setup and filter, frames kept and hours
-function Resoconto({ vista }: { vista: Vista }) {
-  const frame = vista.remain.total_frames
-  const titolo =
+// a summary block's rows: per filter tab, frames kept and hours (board `rigaF`)
+function Righe({ b }: { b: Vista["blocks"][number] }) {
+  return b.rows.map((r) => (
+    <div key={r.key} className="al-sel__griglia-1">
+      <span className="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte">
+        <PallinoDelFiltro passband={r.passband ?? undefined} />
+        {nomeLinguetta(r)}
+      </span>
+      <span className="al-testo al-testo--testo">
+        {t("selection.summary.kept", { tenuti: numero(r.kept), tot: numero(r.frames) })}
+      </span>
+      <span className="al-sel__riga-4">
+        <b className="al-testo al-testo--grande">{oreEMinuti(r.kept_s)}</b>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
+          {r.kept < r.frames
+            ? t("projects.row.of", { ore: oreEMinuti(r.total_s) })
+            : t("selection.summary.integration")}
+        </span>
+      </span>
+    </div>
+  ))
+}
+
+// the summary's title and line: the project, the night, the nights (board `RS.tit`, `RS.sub`)
+function testa(vista: Vista): { tit: string; sub: string } {
+  if (vista.project)
+    return { tit: nomeDelProgetto(vista.project), sub: t("selection.summary.project") }
+  const tit =
     vista.chosen.length === 1
       ? t("selection.summary.night", { data: giornoDelMese(vista.chosen[0] ?? "") })
       : t("unit.nights", { n: numero(vista.chosen.length) })
+  return { tit, sub: t("selection.summary.sub", { n: numero(vista.remain.total_frames) }) }
+}
+
+// summary of the choice: the project's ring, then per object and setup (or per filter and
+// exposure, from a project) each filter's frames kept and hours
+function Resoconto({ vista, formato }: { vista: Vista; formato: Formato }) {
+  const { tit, sub } = testa(vista)
   return (
-    <div className="al-sel__colonna-8">
-      <div className="al-sel__colonna-9">
-        <span className="al-sel__testo-9">{titolo}</span>
-        <span className="al-sel__testo-3">{t("selection.summary.sub", { n: numero(frame) })}</span>
+    <div className="al-colonna al-spazio-5 al-riducibile">
+      <div className="al-colonna al-spazio-2">
+        <span className="al-testo al-testo--numero al-testo--forte">{tit}</span>
+        <span className="al-testo al-testo--testo al-testo--tenue">{sub}</span>
       </div>
+      {vista.project && <AnelloDelProgetto p={vista.project} formato={formato} />}
       {vista.blocks.map((b) => (
         <div
           key={`${b.object_key}|${b.setup_name ?? ""}|${b.rows[0]?.groups[0] ?? ""}`}
-          className="al-sel__colonna-10"
+          className="al-sel__colonna-10 al-separato"
         >
-          <span className="al-sel__blocco-6">
-            {[b.object_name, b.setup_name].filter(Boolean).join(" \u00b7 ")}
+          <span className="al-sel__blocco-6 al-testo al-testo--testo al-testo--forte">
+            {vista.project
+              ? t("selection.summary.perExposure")
+              : [b.object_name, b.setup_name].filter(Boolean).join(" \u00b7 ")}
           </span>
-          {b.rows.map((r) => (
-            <div key={r.key} className="al-sel__griglia-1">
-              <span className="al-sel__riga-3">
-                <span
-                  className="al-sel__tondo-1"
-                  aria-hidden="true"
-                  style={pallinoDi(r.passband ?? undefined)}
-                />
-                {nomeLinguetta(r)}
-              </span>
-              <span className="al-sel__testo-10">
-                {t("selection.summary.kept", { tenuti: numero(r.kept), tot: numero(r.frames) })}
-              </span>
-              <span className="al-sel__riga-4">
-                <b className="al-sel__testo-11">{oreEMinuti(r.kept_s)}</b>
-                <span className="al-sel__testo-4">
-                  {r.kept < r.frames
-                    ? t("projects.row.of", { ore: oreEMinuti(r.total_s) })
-                    : t("selection.summary.integration")}
-                </span>
-              </span>
-            </div>
-          ))}
+          <Righe b={b} />
         </div>
       ))}
-      {frame === 0 && <span className="al-sel__testo-12">{t("selection.summary.none")}</span>}
+      {vista.remain.total_frames === 0 && (
+        <span className="al-testo al-testo--testo al-testo--tenue">
+          {t("selection.summary.none")}
+        </span>
+      )}
     </div>
   )
 }
 
-// "Your choice" card: start from nights, their calendar, and the summary of what they hold
+// no project in progress (board `RS` with `nessuno`): say so, and start from the nights
+function NessunProgetto({ notti }: { notti: () => void }) {
+  return (
+    <div className="al-colonna al-spazio-5 al-riducibile">
+      <div className="al-colonna al-spazio-2">
+        <span className="al-testo al-testo--numero al-testo--forte">
+          {t("selection.noProject")}
+        </span>
+        <span className="al-testo al-testo--testo al-testo--tenue">
+          {t("selection.noProject.sub")}
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={notti}
+        className="al-bottone al-bottone--pieno al-sel__blocco-5"
+      >
+        {t("selection.noProject.action")}
+      </button>
+    </div>
+  )
+}
+
+// "Parti da": a project in progress or the nights, and the line that says what it takes
+function PartiDa({ partenza, formato }: { partenza: Partenza; formato: Formato }) {
+  const { parti, setParti } = partenza
+  return (
+    <div className="al-colonna al-spazio-3">
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{t("selection.from")}</span>
+      <PillolaScelta
+        forma="segmentato"
+        ruolo="radio"
+        allinea="inizio"
+        classe="al-scelta--sottili"
+        etichetta={t("selection.from")}
+        formato={formato}
+        opzioni={(["progetto", "notte"] as const).map((k) => ({
+          l: t(k === "progetto" ? "selection.from.project" : "selection.from.nights"),
+          sel: k === parti,
+          on: () => setParti(k),
+        }))}
+      />
+      <span className="al-testo al-testo--piccolo al-testo--tenue">
+        {t(parti === "progetto" ? "selection.from.project.sub" : "selection.from.nights.sub")}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * "La scelta": where to start from, the nights' calendar or the projects' dropdown, and the
+ * summary of what they hold; `vista` null: no project in progress, the board's empty state.
+ */
 export function LaScelta({
   vista,
-  mese,
-  setMese,
-  tocca,
+  partenza,
+  calendario,
   formato,
 }: {
-  vista: Vista
-  mese: Mese
-  setMese: (m: Mese) => void
-  tocca: (data: string) => void
+  vista: Vista | null
+  partenza: Partenza
+  /** The month shown and its gestures; null: no calendar. */
+  calendario: { mese: Mese; setMese: (m: Mese) => void; tocca: (data: string) => void } | null
   formato: Formato
 }) {
+  const { parti, progetti, scelto, scegli } = partenza
   return (
     <Carta
       formato={formato}
       padding="var(--sel-carta-pad)"
-      gap={14}
+      gap="s-5"
       etichetta={t("selection.choice")}
     >
       <div className="al-sel__centro-1">
-        <div className="al-sel__colonna-3">
-          <div className="al-sel__colonna-4">
-            <span className="al-sel__testo-4">{t("selection.from")}</span>
-            <PillolaScelta
-              forma="segmentato"
-              ruolo="radio"
-              allinea="inizio"
-              classe="al-scelta--sottili"
-              etichetta={t("selection.from")}
-              formato={formato}
-              opzioni={[{ l: t("selection.from.nights"), sel: true }]}
+        <div className="al-colonna al-spazio-4 al-riducibile">
+          <PartiDa partenza={partenza} formato={formato} />
+          {parti === "progetto" && scelto !== null && (
+            <TendinaProgetti
+              progetti={progetti}
+              scelto={scelto}
+              nome={vista?.project ? nomeDelProgetto(vista.project) : ""}
+              onScegli={scegli}
             />
-            <span className="al-sel__testo-5">{t("selection.from.noProjects")}</span>
-          </div>
-          <Calendario vista={vista} mese={mese} setMese={setMese} tocca={tocca} formato={formato} />
+          )}
+          {parti === "notte" && vista && calendario && (
+            <Calendario vista={vista} {...calendario} formato={formato} />
+          )}
         </div>
-        <Resoconto vista={vista} />
+        {vista ? (
+          <Resoconto vista={vista} formato={formato} />
+        ) : (
+          <NessunProgetto notti={() => partenza.setParti("notte")} />
+        )}
       </div>
     </Carta>
   )

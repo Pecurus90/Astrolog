@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import StringConstraints
 
 from ..clock import now_iso
-from ..selection import files, gestures, read, view
+from ..selection import files, gestures, project, read, view
 from ..selection.formula import ExpressionError, parse
 from ..selection.rewrite import EXPRESSION_RULE
 from ..selection.rules import Rule, allowed
@@ -85,27 +85,42 @@ def selection_expression(
     return ExpressionCheckOut(problem=None, word="")
 
 
+def _no_project(conn: sqlite3.Connection, project_id: int | None) -> None:
+    """404 `project_not_found` when a project is asked and is not there."""
+    if project_id is not None and project.frame_ids(conn, project_id) is None:
+        raise HTTPException(status_code=404, detail={"code": "project_not_found"})
+
+
 @router.get("/view", response_model=SelectionViewOut)
 def selection_view(
     night: Annotated[list[NightDate], Query(max_length=366)] = [],  # noqa: B006
+    project_id: Annotated[int | None, Query(alias="project")] = None,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> SelectionViewOut:
-    """The page for the `night` evenings chosen (none: the last with frames): the calendar, the
-    summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter
-    tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone."""
-    return SelectionViewOut(**view.view(conn, night))
+    """The page for the `night` evenings chosen (none: the last with frames), or for a `project`'s
+    frames in every night it was shot in (board v139, "Un progetto in corso"; `night` is then not
+    read): the calendar, the summary per object and setup (from a project only "per filtro e
+    posa", the first block telling two exposures apart), Da scartare, what remains, In "scartate"
+    per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen
+    frames; no bound redone. 404 `project_not_found`."""
+    found = view.view(conn, night, project_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail={"code": "project_not_found"})
+    return SelectionViewOut(**found)
 
 
 @router.get("/frames", response_model=SelectionChartOut)
 def selection_chart(
     tab: str,
     night: Annotated[list[NightDate], Query(max_length=366)] = [],  # noqa: B006
+    project_id: Annotated[int | None, Query(alias="project")] = None,
     conn: sqlite3.Connection = Depends(get_db),
 ) -> SelectionChartOut:
-    """The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and
-    every frame with its group, by start time. Not paged, like the group (ADR 0011). 404
-    `tab_not_found`."""
-    found = view.chart(conn, night, tab)
+    """The chart of one filter tab (`tab` from `GET /view`) in the chosen nights or of a
+    `project`: its groups and every frame with its group, by start time. Not paged, like the
+    group (ADR 0011). 404 `project_not_found`, `tab_not_found`."""
+    _no_project(conn, project_id)
+    found = view.chart(conn, night, tab, project_id)
     if found is None:
         raise HTTPException(status_code=404, detail={"code": "tab_not_found"})
     return SelectionChartOut(**found)

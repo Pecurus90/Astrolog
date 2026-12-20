@@ -71,6 +71,8 @@ export const itProgetti = {
   "projects.action.reframe": "Reinquadra \u2197",
   "projects.action.reframe.title": "Reinquadra",
   "projects.action.reframe.aria": "Apri il Planner: Reinquadra",
+  "projects.action.select.title": "Seleziona i frame",
+  "projects.action.select.aria": "Apri Selezione dei frame: Seleziona i frame",
   "projects.action.writeGoal": "Scrivi l'obiettivo",
   "projects.action.finish": "Segna come finito",
   "projects.action.more": "Altre azioni sul progetto",

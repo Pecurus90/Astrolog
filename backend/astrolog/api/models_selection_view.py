@@ -108,11 +108,58 @@ class AsideOut(BaseModel):
     folders: list[AsideFolderOut]
 
 
+class ProjectGoalOut(BaseModel):
+    """A filter's goal of a project, every panel together."""
+
+    filter_name: str | None
+    passband: str | None
+    goal_s: float
+
+
+class ProjectChoiceOut(BaseModel):
+    """A project in progress for the board's dropdown: names, goals per filter, frames held."""
+
+    id: int
+    name: str | None = Field(description="The user's name for it; null: the object's.")
+    object_name: str
+    common_name: str | None
+    rig_title: str | None = Field(description="Its setup, as Progetti writes it; null: gone.")
+    frames: int
+    goals: list[ProjectGoalOut]
+
+
+class ProjectFilterOut(ProjectGoalOut):
+    """A filter's bar under the ring: kept seconds against its goal."""
+
+    kept_s: float
+    done_pct: int | None = Field(description="Rounded, never 100 before the goal.")
+
+
+class ProjectProgressOut(BaseModel):
+    """The ring of the project chosen (board `PC`): kept hours against the goal, per filter."""
+
+    id: int
+    name: str | None
+    object_name: str
+    common_name: str | None
+    goal_s: float | None = Field(description="Null: the project has no goal written.")
+    kept_s: float
+    total_s: float = Field(description="Every frame of the project, the ones to discard too.")
+    not_kept: int = Field(description="Frames to discard or already in 'scartate'.")
+    done_pct: int | None = Field(description="As Progetti counts it; null without a goal.")
+    goal_reached: bool
+    filters: list[ProjectFilterOut] = Field(description="Only the filters with a goal.")
+
+
 class SelectionViewOut(BaseModel):
     """Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs."""
 
     nights: list[NightOut] = Field(description="Every night with frames, for the calendar.")
-    chosen: list[str] = Field(description="The nights shown; none asked: the last one.")
+    chosen: list[str] = Field(
+        description="The nights shown; none asked: the last one; from a project, all of its."
+    )
+    projects: list[ProjectChoiceOut] = Field(description="The projects in progress.")
+    project: ProjectProgressOut | None = Field(description="The project asked; null: nights.")
     blocks: list[BlockOut]
     discard: DiscardOut
     remain: RemainOut

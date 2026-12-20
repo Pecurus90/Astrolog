@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..vocab.filters import DISPLAY_ORDER, Passband
-from . import read
+from . import project, read
 from .aside import SetAside
 from .files import FOLDER
 from .rewrite import DISCARD_STATES
@@ -88,6 +88,19 @@ def chosen(conn: sqlite3.Connection, asked: Sequence[str]) -> list[str]:
         return sorted(set(asked))
     found = nights(conn)
     return [found[-1]["date"]] if found else []
+
+
+def _scope(
+    conn: sqlite3.Connection, asked: Sequence[str], project_id: int | None
+) -> tuple[list[str], set[int] | None] | None:
+    """The nights and, from a project, its frames (every night it was shot in); None: no such
+    project. From the nights the frames are all of theirs (None)."""
+    if project_id is None:
+        return chosen(conn, asked), None
+    ids = project.frame_ids(conn, project_id)
+    if ids is None:
+        return None
+    return project.nights(conn, ids), ids
 
 
 def _rows(conn: sqlite3.Connection, dates: Sequence[str]) -> list[_Row]:
@@ -226,14 +239,33 @@ def _target(r: _Row) -> str | None:
     return str(Path(r.root) / FOLDER / (r.rel_dir or ""))
 
 
-def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
-    """The selection page for the chosen nights: blocks per object and setup, what goes and what
-    remains, what is set aside, and the filter tabs."""
-    dates = chosen(conn, asked)
+def _progress(
+    conn: sqlite3.Connection, project_id: int, groups: list[read.GroupRow], rows: list[_Row]
+) -> dict[str, Any]:
+    """A project's ring: its kept seconds per filter key, against every frame of it."""
+    keys = {g.row["id"]: g.row["filter_key"] for g in groups}
+    kept: dict[str, float] = defaultdict(float)
+    for r in rows:
+        if r.kept:
+            kept[keys[r.group_id]] += r.seconds
+    total = sum(r.seconds for r in rows)
+    return project.progress(conn, project_id, kept, total, sum(1 for r in rows if not r.kept))
+
+
+def view(
+    conn: sqlite3.Connection, asked: Sequence[str], project_id: int | None = None
+) -> dict[str, Any] | None:
+    """Selection page for the chosen nights or a project's frames in all its nights: blocks,
+    what goes and remains, what is set aside, filter tabs; None: no such project."""
+    scope = _scope(conn, asked, project_id)
+    if scope is None:
+        return None
+    dates, ids = scope
     groups = read.groups(conn, dates)
-    rows = _rows(conn, dates)
+    rows = [r for r in _rows(conn, dates) if ids is None or r.frame_id in ids]
     bands = dict(conn.execute(_BANDS).fetchall())
     tabs = _tabs(groups, rows, bands)
+    found = _blocks(tabs, bands)
     flags = _flags(tabs)
     discard = [r for r in rows if r.discard]
     kept = [r for r in rows if r.kept]
@@ -244,8 +276,9 @@ def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
         by_filter[names.get(r.group_id)] += 1
     not_measured = sum(1 for r in kept if r.state == "not_measured")
     return {
-        "nights": nights(conn), "chosen": dates,
-        "blocks": _blocks(tabs, bands),
+        "nights": nights(conn), "chosen": dates, "projects": project.running(conn),
+        "project": None if project_id is None else _progress(conn, project_id, groups, rows),
+        "blocks": found if ids is None else project.blocks(found),
         "discard": {
             "frames": len(discard), "seconds": sum(r.seconds for r in discard),
             "size_bytes": sum(r.size for r in discard),
@@ -264,17 +297,26 @@ def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def chart(conn: sqlite3.Connection, asked: Sequence[str], tab: str) -> dict[str, Any] | None:
-    """The frames of one tab in the chosen nights, each with its group; None: no such tab."""
-    dates = chosen(conn, asked)
-    groups = [g for g in read.groups(conn, dates) if tab_key(g) == tab]
+def chart(
+    conn: sqlite3.Connection, asked: Sequence[str], tab: str, project_id: int | None = None
+) -> dict[str, Any] | None:
+    """The frames of one tab in the chosen nights or of a project, each with its group; None: no
+    such tab or project."""
+    scope = _scope(conn, asked, project_id)
+    if scope is None:
+        return None
+    dates, ids = scope
+    wanted = set(dates)
+    groups, frames = [], []
+    for g in (g for g in read.groups(conn, dates) if tab_key(g) == tab):
+        key = g.summary()["key"]
+        mine = [f | {"group": key} for f in read.frames(conn, g)
+                if f["night"] in wanted and (ids is None or f["id"] in ids)]  # fmt: skip
+        if ids is None or mine:
+            groups.append(g)
+            frames += mine
     if not groups:
         return None
-    wanted = set(dates)
-    frames = []
-    for g in groups:
-        key = g.summary()["key"]
-        frames += [f | {"group": key} for f in read.frames(conn, g) if f["night"] in wanted]
     frames.sort(key=lambda f: (f["start_utc"] or "", f["id"]))
     return {
         "groups": [g.summary() | {"rules": read.rules(conn, g)} for g in groups],

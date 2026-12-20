@@ -124,6 +124,8 @@ export function vista(campi: Record<string, unknown> = {}) {
       { date: NOTTE, frames: 5 },
     ],
     chosen: [NOTTE],
+    projects: [],
+    project: null,
     blocks: [
       {
         object_name: "M 97",
@@ -220,7 +222,7 @@ export function selezione(altre: Record<string, Voce> = {}) {
 }
 
 /** La pagina dall'indirizzo, piena: il riquadro del frame c'e'. */
-export async function apriSelezione(indirizzo = "/selezione-dei-frame") {
+export async function apriSelezione(indirizzo = `/selezione-dei-frame?notte=${NOTTE}`) {
   window.history.pushState({}, "", indirizzo)
   const reso = await disegna()
   await screen.findByText("Notte del 28 aprile")

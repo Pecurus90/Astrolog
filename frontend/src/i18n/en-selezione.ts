@@ -4,8 +4,6 @@
  */
 export const enSelezione = {
   "selection.title": "Frame selection",
-  "selection.lead":
-    "Before stacking: remove the frames you do not need. The thresholds flag them, you decide, then you move them to \u201cscartate\u201d.",
   "selection.lead.phone":
     "Here you look at the frames and what the thresholds flag. Discarding, keeping and moving are done from the computer.",
   "selection.settings": "Open the threshold defaults in Settings",
@@ -18,10 +16,18 @@ export const enSelezione = {
   "selection.choice": "Your choice",
   "selection.from": "Start from",
   "selection.from.nights": "Some nights",
-  "selection.from.noProjects":
-    "Projects come later: for now you start from nights, with all the objects of the chosen nights.",
-  "selection.calendar.legend":
-    "night with frames \u2605 \u00b7 tap to choose it, more than one if you like",
+  "selection.from.project": "A project in progress",
+  "selection.from.project.sub": "the project's frames, night by night",
+  "selection.from.nights.sub": "every object of the nights chosen in the calendar",
+  "selection.project": "Project",
+  "selection.project.none": "No project in progress with \u201c{q}\u201d.",
+  "selection.project.goals": "{ob} goal \u00b7 {fr}",
+  "selection.project.without.one": "without 1 frame to discard \u00b7 with all {ore}",
+  "selection.project.without.many": "without {n} frames to discard \u00b7 with all {ore}",
+  "selection.noProject": "No project in progress",
+  "selection.noProject.sub": "No project. Create one from the Planner.",
+  "selection.noProject.action": "Start from the nights",
+  "selection.calendar.legend": "\u2605 night with frames",
   "selection.calendar.some": "{n} of {tot} nights chosen",
   "selection.calendar.one": "{n} of {tot} night chosen",
   "selection.calendar.day": "{giorno}, {n} frames",
@@ -31,6 +37,8 @@ export const enSelezione = {
   "selection.summary.kept": "{tenuti} of {tot} frames kept",
   "selection.summary.integration": "of integration",
   "selection.summary.none": "No frames in this choice.",
+  "selection.summary.project": "project in progress \u00b7 every night",
+  "selection.summary.perExposure": "Per filter and exposure",
   "selection.combo.exposure": "{s} s",
   "selection.combo.gain": "gain {g}",
   "selection.combo.offset": "offset {o}",
@@ -104,14 +112,14 @@ export const enSelezione = {
   "selection.frame.sameLater":
     "The preview with the same stretch for all comes at the end of the round.",
   "selection.frame.image": "Preview of {file}",
+  "selection.frame.outcome": "Frame outcome",
   "selection.frame.zoom": "Zoom",
   "selection.frame.zoom.whole": "Whole",
   "selection.frame.zoom.centre": "Centre enlarged",
   "selection.frame.zoom.corners": "Corners and edges, 3 \u00d7 3",
   "selection.frame.fullscreen": "Full screen",
   "selection.frame.fullscreen.title": "The frame in full screen",
-  "selection.frame.fullscreen.keys":
-    "arrows to scroll \u00b7 S discards \u00b7 T keeps \u00b7 Esc to go back",
+  "selection.frame.fullscreen.keys": "\u2190 \u2192 \u00b7 S discard \u00b7 T keep \u00b7 Esc",
   "selection.frame.fullscreen.back": "Back to the page",
   "selection.stretch": "Stretch",
   "selection.stretch.same": "Same stretch for all",

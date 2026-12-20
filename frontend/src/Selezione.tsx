@@ -5,7 +5,7 @@
  * dell'API; la pagina sceglie cosa mostrare e manda i gesti.
  */
 import { useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import { api } from "./api/client"
@@ -17,8 +17,10 @@ import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
 import { useFormato } from "./componenti/formato"
-import type { Formato } from "./componenti/Tema"
+import { SceltaIcone } from "./componenti/SceltaIcone"
+import { type Formato, Tema } from "./componenti/Tema"
 import { numero, peso, t } from "./i18n"
+import { tintaDi } from "./MisureDati"
 import { type Bozza, type ErroreFormula, Soglie } from "./SelezioneSoglie"
 import {
   ALTRE_MISURE,
@@ -28,6 +30,7 @@ import {
   type Piano,
   MISURE,
   PILLOLA_GIUDIZIO,
+  ProgettoAssente,
   SEGNO,
   daScartare,
   giudizioDi,
@@ -53,7 +56,7 @@ import {
 } from "./SelezioneFile"
 import { type Giudizio, Grafico, type Usa } from "./SelezioneGrafico"
 import { IlFrame, SoglieApplicate } from "./SelezioneRiquadro"
-import { LaScelta, type Mese, meseDi } from "./SelezioneScelta"
+import { LaScelta, type Mese, type Partenza, type Parti, meseDi } from "./SelezioneScelta"
 
 // A frame chosen by hand: discard, keep, or null to give it back to the rows.
 type Scelta = components["schemas"]["ChoiceIn"]["choice"]
@@ -111,37 +114,63 @@ function Vuoto({ formato }: { formato: Formato }) {
   )
 }
 
-// frame selection page head: title, lead line and link to its settings
+// frame selection page head (board v139): title and settings link; the phone keeps its v76 line
 function Testa({ tel }: { tel: boolean }) {
+  if (tel)
+    return (
+      <span className="al-testo al-testo--piccolo al-testo--tenue">
+        {t("selection.lead.phone")}
+      </span>
+    )
   return (
     <div className="al-sel__riga-1">
-      <div className="al-sel__colonna-2">
-        {!tel && <h1 className="al-sel__testo-2">{t("selection.title")}</h1>}
-        <span className="al-sel__testo-3">
-          {t(tel ? "selection.lead.phone" : "selection.lead")}
-        </span>
+      <div className="al-colonna al-spazio-2 al-riducibile">
+        <h1 className="al-titolo-pagina">{t("selection.title")}</h1>
       </div>
-      {!tel && (
-        <Link
-          to="/impostazioni/selezione"
-          className="al-bottone al-bottone--tenue al-bottone--icona"
-          aria-label={t("selection.settings")}
-          title={t("selection.settings.title")}
-          style={{ borderRadius: "50%", width: 44, flex: "none" }}
-        >
-          {"\u2197"}
-        </Link>
-      )}
+      <Link
+        to="/impostazioni/selezione"
+        className="al-bottone al-bottone--tenue al-bottone--icona"
+        aria-label={t("selection.settings")}
+        title={t("selection.settings.title")}
+      >
+        {"\u2197"}
+      </Link>
     </div>
   )
 }
 
-// frame selection page: the chosen nights' frames, loading, failure or empty notice
-export function Selezione() {
-  const formato = useFormato()
+// a project's id from the address, null when it is not one
+const idDi = (s: string | null): number | null => {
+  const n = Number(s)
+  return s && Number.isInteger(n) && n > 0 ? n : null
+}
+
+// where the frames come from and their view: board v139 starts from a project in progress; a
+// night or a project asked by link starts there. The nights' view lists the projects too.
+function useFonte() {
   const [indirizzo] = useSearchParams()
   const [notti, setNotti] = useState<string[]>(() => indirizzo.getAll("notte"))
-  const vista = useVista(notti)
+  const [parti, setParti] = useState<Parti>(() => (indirizzo.has("notte") ? "notte" : "progetto"))
+  const [progetto, setProgetto] = useState<number | null>(() => idDi(indirizzo.get("progetto")))
+  const base = useVista({ notti: parti === "notte" ? notti : [], progetto: null })
+  const progetti = base.data?.projects ?? []
+  const scelto = parti === "progetto" ? (progetto ?? progetti[0]?.id ?? null) : null
+  const delProgetto = useVista({ notti: [], progetto: scelto }, scelto !== null)
+  // a project asked that is not there: the first in progress, as the board, else the nights
+  const assente = delProgetto.error instanceof ProgettoAssente && progetto !== null
+  useEffect(() => {
+    if (!assente || !base.data) return
+    setProgetto(null)
+    if (!base.data.projects.length) setParti("notte")
+  }, [assente, base.data])
+  const partenza: Partenza = { parti, setParti, progetti, scelto, scegli: setProgetto }
+  return { vista: scelto === null ? base : delProgetto, partenza, setNotti }
+}
+
+// frame selection page: the chosen nights' or project's frames, loading, failure or empty notice
+export function Selezione() {
+  const formato = useFormato()
+  const { vista, partenza, setNotti } = useFonte()
   const v = vista.data
 
   let corpo: ReactNode
@@ -151,6 +180,7 @@ export function Selezione() {
         formato={formato}
         carte={[{ h: "420px" }, { h: "96px" }, { h: "520px" }]}
         testo={t("state.loading")}
+        griglia="repeat(1,minmax(0,1fr))"
       />
     )
   else if (!v)
@@ -162,15 +192,17 @@ export function Selezione() {
       />
     )
   else if (!v.nights.length) corpo = <Vuoto formato={formato} />
-  else corpo = <Piena vista={v} setNotti={setNotti} formato={formato} />
+  else if (partenza.parti === "progetto" && partenza.scelto === null)
+    corpo = <LaScelta vista={null} partenza={partenza} calendario={null} formato={formato} />
+  else corpo = <Piena vista={v} partenza={partenza} setNotti={setNotti} formato={formato} />
   return (
     <Pagina formato={formato}>
-      <div className="al-sel__testo-1" data-formato={formato}>
+      <Tema foglio="nuovo">
         <div className="al-sel__colonna-1">
           <Testa tel={formato === "telefono"} />
           {corpo}
         </div>
-      </div>
+      </Tema>
     </Pagina>
   )
 }
@@ -178,10 +210,12 @@ export function Selezione() {
 // frame selection with data: night calendar, measure chart, thresholds, frame preview and files
 function Piena({
   vista,
+  partenza,
   setNotti,
   formato,
 }: {
   vista: Vista
+  partenza: Partenza
   setNotti: (n: string[]) => void
   formato: Formato
 }) {
@@ -200,7 +234,11 @@ function Piena({
   }
   const [tab, setTab] = useState<string | null>(null)
   const linguetta = vista.tabs.find((x) => x.key === tab) ?? vista.tabs[0] ?? null
-  const grafico = useGrafico(vista.chosen, linguetta?.key ?? null)
+  const fonte =
+    partenza.parti === "progetto"
+      ? { notti: [], progetto: partenza.scelto }
+      : { notti: vista.chosen, progetto: null }
+  const grafico = useGrafico(fonte, linguetta?.key ?? null)
   const g = grafico.data
   const [misura, setMisura] = useState("fwhm")
   const [misuraB, setMisuraB] = useState<string | null>(null)
@@ -403,7 +441,12 @@ function Piena({
 
   return (
     <>
-      <LaScelta vista={vista} mese={meseV} setMese={setMese} tocca={tocca} formato={formato} />
+      <LaScelta
+        vista={vista}
+        partenza={partenza}
+        calendario={{ mese: meseV, setMese, tocca }}
+        formato={formato}
+      />
       <DaScartare
         vista={vista}
         tel={tel}
@@ -412,9 +455,16 @@ function Piena({
         sposta={() => setFinestra("sposta")}
         formato={formato}
       />
-      <Carta formato={formato} padding="var(--sel-carta-pad)" gap={16} etichetta={t("chart.title")}>
-        <div className="al-sel__riga-7">
-          <h2 className="al-sel__testo-17">{t(tel ? "selection.chart.phone" : "chart.title")}</h2>
+      <Carta
+        formato={formato}
+        padding="var(--sel-carta-pad)"
+        gap="s-5"
+        etichetta={t("chart.title")}
+      >
+        <div className="al-comune__riga-66">
+          <h2 className="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">
+            {t(tel ? "selection.chart.phone" : "chart.title")}
+          </h2>
           {tel && (
             <PillolaScelta
               classe="al-scelta--sottili"
@@ -431,7 +481,7 @@ function Piena({
           )}
         </div>
         {!tel && (
-          <div className="al-sel__riga-9">
+          <div className="al-comune__riga-9">
             <PillolaScelta
               classe="al-scelta--sottili"
               forma="segmentato"
@@ -445,10 +495,10 @@ function Piena({
                 on: () => setMisura(m.k),
               }))}
             />
-            <label className="al-sel__riga-10">
+            <label className="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">
               {t("selection.measure.more")}
               <select
-                className="al-tendina al-tendina--piccolo"
+                className="al-tendina"
                 value={ALTRE_MISURE.some((m) => m.k === misura) ? misura : ""}
                 onChange={(e) => setMisura(e.target.value || "fwhm")}
               >
@@ -460,10 +510,10 @@ function Piena({
                 ))}
               </select>
             </label>
-            <label className="al-sel__riga-10">
+            <label className="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">
               {t("selection.measure.compare")}
               <select
-                className="al-tendina al-tendina--piccolo"
+                className="al-tendina"
                 value={misuraB ?? ""}
                 onChange={(e) => setMisuraB(e.target.value || null)}
               >
@@ -480,7 +530,9 @@ function Piena({
           </div>
         )}
         <div className="al-sel__riga-11">
-          <span className="al-sel__testo-4">{t("selection.filter")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {t("selection.filter")}
+          </span>
           <PillolaScelta
             ruolo="radio"
             classe="al-sel__filtri al-scelta--sottili"
@@ -489,6 +541,7 @@ function Piena({
             opzioni={vista.tabs.map((x) => ({
               l: nomeLinguetta(x),
               c: t("unit.frames", { n: numero(x.frames) }),
+              tinta: tintaDi(x.passband ?? undefined),
               sel: x.key === linguetta?.key,
               on: () => {
                 setTab(x.key)
@@ -497,26 +550,35 @@ function Piena({
               },
             }))}
           />
-          {!tel && <span className="al-sel__testo-8">{t("selection.filter.note")}</span>}
           {!tel && (
-            <div
-              className="al-sel__riga-8"
-              style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}
-            >
-              <SceltaVista linee={linee} setLinee={setLinee} />
+            <span className="al-testo al-testo--nota al-testo--tenue">
+              {t("selection.filter.note")}
+            </span>
+          )}
+          {!tel && (
+            <div className="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
+              <SceltaIcone
+                etichetta={t("selection.view")}
+                voci={[
+                  {
+                    l: t("chart.view.barre"),
+                    icona: "barre",
+                    sel: !linee,
+                    on: () => setLinee(false),
+                  },
+                  {
+                    l: t("chart.view.linee"),
+                    icona: "linee",
+                    sel: linee,
+                    on: () => setLinee(true),
+                  },
+                ]}
+              />
               <select
                 value={perValore ? "val" : "ora"}
                 onChange={(e) => setPerValore(e.target.value === "val")}
                 aria-label={t("selection.order")}
-                className="al-tendina al-tendina--tondo"
-                style={{
-                  flex: "none",
-                  alignSelf: "flex-start",
-                  maxWidth: "100%",
-                  minHeight: 44,
-                  boxSizing: "border-box",
-                  fontFamily: "var(--carattere)",
-                }}
+                className="al-tendina al-tendina--tondo al-sel__tendina"
               >
                 <option value="ora">{t("selection.order.time")}</option>
                 <option value="val">{t("selection.order.value")}</option>
@@ -525,7 +587,7 @@ function Piena({
           )}
         </div>
         {vuoto && (
-          <span className="al-sel__riga-12">
+          <span className="al-sel__riga-12 al-testo al-testo--testo al-testo--tenue">
             <Pillola forma="segno" esito="mancante" fondo="carta2" />
             {vuoto}
           </span>
@@ -557,27 +619,26 @@ function Piena({
             )}
             {tel && gCur && <SoglieApplicate regole={gCur.rules} arcsec={gCur.arcsec} />}
             {!tel && (
-              <div className="al-sel__colonna-2">
-                <Grafico
-                  frames={frames}
-                  arcsec={arcsec}
-                  misura={misura}
-                  misuraB={misuraB}
-                  linee={linee}
-                  perValore={perValore}
-                  tel={tel}
-                  soglia={soglia}
-                  cur={curF?.id ?? null}
-                  scelto={cur !== null}
-                  sel={sel}
-                  setCur={setCur}
-                  setSel={setSel}
-                  scarta={scarta}
-                  tieni={tieni}
-                  usa={usa}
-                  giudizio={giudizio}
-                  aiuto={aiuto}
-                />
+              <Grafico
+                frames={frames}
+                arcsec={arcsec}
+                misura={misura}
+                misuraB={misuraB}
+                linee={linee}
+                perValore={perValore}
+                tel={tel}
+                soglia={soglia}
+                cur={curF?.id ?? null}
+                scelto={cur !== null}
+                sel={sel}
+                setCur={setCur}
+                setSel={setSel}
+                scarta={scarta}
+                tieni={tieni}
+                usa={usa}
+                giudizio={giudizio}
+                aiuto={aiuto}
+              >
                 {dettaglio && gP && (
                   <Soglie
                     dettaglio={dettaglio}
@@ -600,7 +661,7 @@ function Piena({
                     formato={formato}
                   />
                 )}
-              </div>
+              </Grafico>
             )}
           </div>
         )}
@@ -621,7 +682,7 @@ function Piena({
         />
       )}
       {gesti.eliminati.n > 0 && (
-        <span className="al-sel__testo-4">
+        <span className="al-testo al-testo--piccolo al-testo--tenue">
           {t("selection.deleted.session", {
             n: numero(gesti.eliminati.n),
             peso: peso(gesti.eliminati.byte),
@@ -704,66 +765,5 @@ function Piena({
         />
       )}
     </>
-  )
-}
-
-// switch between bar and line view of the selection chart
-function SceltaVista({ linee, setLinee }: { linee: boolean; setLinee: (l: boolean) => void }) {
-  const voci = [
-    { k: false, l: t("chart.view.barre"), d: "M5 20V10M10 20V4M15 20v-7M20 20v-11" },
-    { k: true, l: t("chart.view.linee"), d: "M3 18l5-6 4 4 9-10" },
-  ]
-  return (
-    <div
-      role="radiogroup"
-      aria-label={t("selection.view")}
-      style={{
-        flex: "none",
-        display: "flex",
-        gap: 2,
-        padding: 2,
-        borderRadius: 999,
-        background: "var(--carta-2)",
-      }}
-    >
-      {voci.map((v) => (
-        <button
-          key={v.l}
-          type="button"
-          role="radio"
-          aria-checked={v.k === linee ? "true" : "false"}
-          aria-label={v.l}
-          title={v.l}
-          onClick={() => setLinee(v.k)}
-          style={{
-            width: 44,
-            height: 44,
-            padding: 0,
-            border: 0,
-            borderRadius: "50%",
-            cursor: "pointer",
-            display: "grid",
-            placeItems: "center",
-            background: "transparent",
-            color: v.k === linee ? "var(--testo)" : "var(--tenue)",
-            boxShadow: v.k === linee ? "inset 0 0 0 2px var(--accento)" : "none",
-          }}
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d={v.d} />
-          </svg>
-        </button>
-      ))}
-    </div>
   )
 }

@@ -3,7 +3,7 @@
  * gruppo con le soglie) e come si scrivono a schermo misure, motivi, stati e linguette. Conti e
  * soglie sono dell'API (`selection/view.py`, `rewrite.py`): qui si sceglie la parola.
  */
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
@@ -14,8 +14,6 @@ import { type Chiave, decimali, numero, t } from "./i18n"
 export type Vista = components["schemas"]["SelectionViewOut"]
 // A filter tab: filter, exposure, gain, offset, binning; flags say which tell it apart.
 export type Linguetta = components["schemas"]["TabOut"]
-// Answer of `GET /selection/frames`: a tab's groups and frames in the chosen nights.
-export type Grafico = components["schemas"]["SelectionChartOut"]
 // A frame on a tab's chart: values, state, verdicts, and the key of its group.
 export type FrameG = components["schemas"]["ChartFrameOut"]
 // A selection group (object, setup, filter, exposure, camera settings) with discard counts.
@@ -31,34 +29,72 @@ export type Esito = components["schemas"]["FilesOutcomeOut"]
 // What Elimina would delete, for its confirmation: frames, size, folders, trash per root.
 export type Piano = components["schemas"]["DeletionPlanOut"]
 // A frame's selection state: kept or discarded by the rows or by hand, or not measured.
-export type StatoFrame = FrameG["state"]
+type StatoFrame = FrameG["state"]
 
 // query key prefix of every frame selection read, to reread them together
 export const CHIAVE = ["selection"] as const
 
-// reads the frame selection view: nights to pick from, chosen ones, discard and remain totals
-export function useVista(notti: readonly string[]) {
+// The project in progress the chosen frames come from (board `PC`, its ring and bars).
+export type ProgettoScelto = components["schemas"]["ProjectProgressOut"]
+// A project in progress of the dropdown: names, goals per filter, frames.
+export type ProgettoInCorso = components["schemas"]["ProjectChoiceOut"]
+
+/** Where the frames come from (tavola v139 "Parti da"): the nights, or a project in all of its. */
+export interface Fonte {
+  notti: readonly string[]
+  /** Null: the nights. */
+  progetto: number | null
+}
+
+// the query of a source: a project's id, else the nights
+const domanda = (f: Fonte) =>
+  f.progetto === null ? { night: [...f.notti] } : { project: f.progetto }
+
+/** The project asked is not there (404 `project_not_found`): the page falls back, as the board. */
+export class ProgettoAssente extends Error {}
+
+// whether an answer of the API says the project asked is not there
+const assente = (e: unknown): boolean =>
+  (e as { detail?: { code?: string } } | undefined)?.detail?.code === "project_not_found"
+
+// whether the client's own rule asks again (react-query: 3 times when none is set)
+const ancora = (regola: unknown, n: number, e: Error): boolean =>
+  typeof regola === "function"
+    ? regola(n, e)
+    : typeof regola === "number"
+      ? n < regola
+      : (regola ?? true) && n < 3
+
+// reads the frame selection view: nights to pick from, chosen ones, discard and remain totals;
+// `attiva` false: not read
+export function useVista(fonte: Fonte, attiva = true) {
+  const solito = useQueryClient().getDefaultOptions().queries?.retry
   return useQuery({
-    queryKey: [...CHIAVE, "view", notti],
+    queryKey: [...CHIAVE, "view", fonte.notti, fonte.progetto],
+    enabled: attiva,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/selection/view", {
-        params: { query: { night: [...notti] } },
+        params: { query: domanda(fonte) },
       })
-      if (error) throw new Error(t("selection.failed"))
+      if (error) throw assente(error) ? new ProgettoAssente() : new Error(t("selection.failed"))
       return data
     },
-    placeholderData: (prima) => prima,
+    // a project that is not there is not asked again: the page falls back at once
+    retry: (n, e) => !(e instanceof ProgettoAssente) && ancora(solito, n, e),
+    // other nights keep the page while they load; another source (a project) does not
+    placeholderData: (prima) =>
+      (prima?.project?.id ?? null) === fonte.progetto ? prima : undefined,
   })
 }
 
 // reads the frames of one selection tab, with their measures, for the chart
-export function useGrafico(notti: readonly string[], linguetta: string | null) {
+export function useGrafico(fonte: Fonte, linguetta: string | null) {
   return useQuery({
-    queryKey: [...CHIAVE, "frames", notti, linguetta],
+    queryKey: [...CHIAVE, "frames", fonte.notti, fonte.progetto, linguetta],
     enabled: linguetta !== null,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/selection/frames", {
-        params: { query: { night: [...notti], tab: linguetta ?? "" } },
+        params: { query: { ...domanda(fonte), tab: linguetta ?? "" } },
       })
       if (error) throw new Error(t("selection.failed"))
       return data
@@ -227,14 +263,14 @@ export const SEGNO_STATO: Record<Stato, string> = {
   kept: "\u2713",
 }
 
-/** La classe del segno (tavola, `SG`). */
+/** La tinta del segno, dopo `al-segno` (tavola v139, `SG`). */
 export const CLASSE_STATO: Record<Stato, string> = {
-  aside: "al-segno al-sel__segno--scartata",
-  discardByHand: "al-segno al-sel__segno--scartare",
-  keptByHand: "al-segno al-sel__segno--tenuto-mano",
-  notMeasured: "al-segno al-sel__segno--tenuto",
-  discard: "al-segno al-sel__segno--scartare",
-  kept: "al-segno al-sel__segno--tenuto",
+  aside: "al-segno--carta-2 al-sel__segno--scartata",
+  discardByHand: "al-segno--non-adatta",
+  keptByHand: "al-segno--buona",
+  notMeasured: "al-segno--carta-2",
+  discard: "al-segno--non-adatta",
+  kept: "al-segno--carta-2",
 }
 
 // whether a frame state means it goes to discard, by thresholds or by hand

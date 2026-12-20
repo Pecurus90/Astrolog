@@ -15,6 +15,7 @@ import { Link } from "react-router"
 
 import { Carta } from "./componenti/Carta"
 import { Icona } from "./componenti/Icona"
+import { SceltaIcone } from "./componenti/SceltaIcone"
 import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
@@ -204,26 +205,15 @@ function Comandi({
       aria-label={t("chart.view.group")}
       className="al-riga al-a-capo al-spazio-3 al-a-destra"
     >
-      <div
-        role="radiogroup"
-        aria-label={t("chart.view")}
-        className="al-scelta al-scelta--segmentato"
-      >
-        {(["barre", "linee"] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={vista.linee === (k === "linee") ? "true" : "false"}
-            aria-label={t(`chart.view.${k}`)}
-            title={t(`chart.view.${k}`)}
-            onClick={() => cambia({ linee: k === "linee" })}
-            className="al-scelta__voce"
-          >
-            <Icona nome={k} />
-          </button>
-        ))}
-      </div>
+      <SceltaIcone
+        etichetta={t("chart.view")}
+        voci={(["barre", "linee"] as const).map((k) => ({
+          l: t(`chart.view.${k}`),
+          icona: k,
+          sel: vista.linee === (k === "linee"),
+          on: () => cambia({ linee: k === "linee" }),
+        }))}
+      />
       <select
         key={vista.perValore ? "val" : "ora"}
         defaultValue={vista.perValore ? "val" : "ora"}

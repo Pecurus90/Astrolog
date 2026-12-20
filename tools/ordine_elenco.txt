@@ -6435,8 +6435,6 @@ knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
 knip	frontend/src/PlannerInquadraSetup.tsx	exports FATTORI
 knip	frontend/src/PlannerInquadraSetup.tsx	exports Riquadro
 knip	frontend/src/Riga.tsx	files src/Riga.tsx
-knip	frontend/src/SelezioneDati.ts	types Grafico
-knip	frontend/src/SelezioneDati.ts	types StatoFrame
 knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
 knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
 knip	frontend/src/api/salvataggio.ts	types ProgettoNuovo
@@ -6468,7 +6466,6 @@ knip	frontend/tests/planner-pagina-banco.ts	exports conFoglioDelPlanner
 knip	frontend/tests/progetti-banco.tsx	exports RIGS
 knip	frontend/tests/selezione-banco.tsx	exports GRUPPO
 knip	frontend/tests/selezione-banco.tsx	exports LINGUETTA
-knip	frontend/tests/selezione-banco.tsx	exports NOTTE
 librerie	backend/pyproject.toml	effemeridi: pyerfa, skyfield
 limiti	frontend/src/App.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/Archivio.tsx	complexity Function 'Archivio' has a complexity of N
@@ -6583,7 +6580,6 @@ limiti	frontend/src/SelezioneGrafico.tsx	complexity Function 'Grafico' has a com
 limiti	frontend/src/SelezioneGrafico.tsx	max-statements Function 'Grafico' has too many statements (N)
 limiti	frontend/src/SelezioneRiquadro.tsx	complexity Function 'IlFrame' has a complexity of N
 limiti	frontend/src/SelezioneRiquadro.tsx	complexity Function 'sottoDi' has a complexity of N
-limiti	frontend/src/SelezioneScelta.tsx	complexity Function 'Calendario' has a complexity of N
 limiti	frontend/src/SelezioneSoglie.tsx	complexity Function 'Formula' has a complexity of N
 limiti	frontend/src/SelezioneSoglie.tsx	complexity Function 'RigaSoglia' has a complexity of N
 limiti	frontend/src/Sezione.tsx	complexity Function 'Sezione' has a complexity of N
@@ -6835,32 +6831,6 @@ stile	frontend/src/ProgettiTelefono.tsx	{ gap: "3px" }
 stile	frontend/src/ProgettiTelefono.tsx	{ gap: GAP }
 stile	frontend/src/ProgettiTelefono.tsx	{ gridTemplateColumns: "minmax(0,1fr)" }
 stile	frontend/src/ProgettiTelefono.tsx	{ margin: "3px 0 1px" }
-stile	frontend/src/Selezione.tsx	{ borderRadius: "50%", width: 44, flex: "none" }
-stile	frontend/src/Selezione.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
-stile	frontend/src/Selezione.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
-stile	frontend/src/Selezione.tsx	{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }
-stile	frontend/src/Selezione.tsx	{ width: 44, height: 44, padding: 0, border: 0, borderRadius: "50%", cursor: "pointer", display: "grid", placeItems: "center", background: "transparent", color: v.k === linee ? "var(--testo)" : "var(--tenue)", boxShadow: v.k === linee ? "inset 0 0 0 2px var(--accento)" : "none", }
-stile	frontend/src/SelezioneAnteprima.tsx	foto ? { aspectRatio: foto.forma, backgroundImage: `url(${foto.src})`, backgroundSize: c === null ? "100% 100%" : "300% 300%", backgroundPosition: c ?? "0 0", } : undefined
-stile	frontend/src/SelezioneFile.tsx	{ width: `${((avanza.fatti / avanza.tot) * 100).toFixed(1)}%` }
-stile	frontend/src/SelezioneGrafico.tsx	IN_USO
-stile	frontend/src/SelezioneGrafico.tsx	USA
-stile	frontend/src/SelezioneGrafico.tsx	{ left: `calc(${pc(x.x, g.W)} - ${pc(g.x0, g.W)})` }
-stile	frontend/src/SelezioneGrafico.tsx	{ left: pc(cx(hI), g.W), transform: cx(hI) > g.W * 0.6 ? "translateX(calc(-100% - 14px))" : "translateX(14px)", }
-stile	frontend/src/SelezioneGrafico.tsx	{ left: pc(da, frames.length), width: pc(n, frames.length) }
-stile	frontend/src/SelezioneGrafico.tsx	{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }
-stile	frontend/src/SelezioneGrafico.tsx	{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }
-stile	frontend/src/SelezioneGrafico.tsx	{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }
-stile	frontend/src/SelezioneGrafico.tsx	{ position: "absolute", left: `${(px * 100).toFixed(2)}%`, top: `calc(${((Math.max(g.top, Math.min(g.bot, Y(vc as number))) / g.Hc) * 100).toFixed(2)}% - 8px)`, transform: px > 0.7 ? "translate(-100%,-100%)" : px < 0.3 ? "translate(0,-100%)" : "translate(-50%,-100%)", zIndex: 4, pointerEvents: "auto", }
-stile	frontend/src/SelezioneGrafico.tsx	{ right: pc(g.W - g.x1, g.W), top: pc(Y(soglia), g.Hc) }
-stile	frontend/src/SelezioneGrafico.tsx	{ top: pc(g.bot - q * (g.bot - g.top), g.Hc) }
-stile	frontend/src/SelezioneGrafico.tsx	{ top: pc(g.bot - q * (g.bot - g.top), g.Hc) }
-stile	frontend/src/SelezioneGrafico.tsx	{ touchAction: tel ? "pan-y" : "none" }
-stile	frontend/src/SelezioneScelta.tsx	pallinoDi(r.passband ?? undefined)
-stile	frontend/src/SelezioneScelta.tsx	stile
-stile	frontend/src/SelezioneScelta.tsx	stile
-stile	frontend/src/SelezioneSoglie.tsx	{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--tenue)", whiteSpace: "nowrap", }
-stile	frontend/src/SelezioneSoglie.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
-stile	frontend/src/SelezioneSoglie.tsx	{ minHeight: 44 }
 stile	frontend/src/TelaioComune.tsx	alone as CSSProperties
 stile	frontend/src/TelaioComune.tsx	{ position: "relative", background: "var(--da-confermare-fondo)", color: "var(--da-confermare-testo)", borderRadius: 999, padding: "1px 8px", fontWeight: 600, fontSize: 13, animation: "alPulse 1.6s ease-in-out infinite", }
 stile	frontend/src/TelaioComune.tsx	{ position: "relative", display: "inline-grid", placeItems: "center" }

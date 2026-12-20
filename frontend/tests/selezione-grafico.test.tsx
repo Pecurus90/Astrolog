@@ -68,20 +68,23 @@ function disegna(campi: Partial<Props> = {}) {
 }
 
 const barre = (c: HTMLElement) =>
-  [...c.querySelectorAll("svg.al-sel__grafico-2 rect:not(.al-sel__tratto-2)")].map((r) => ({
+  [...c.querySelectorAll("svg.al-grafico-misura__svg rect[data-serie=barra]")].map((r) => ({
     x: r.getAttribute("x"),
     y: r.getAttribute("y"),
     w: r.getAttribute("width"),
     h: r.getAttribute("height"),
     rx: r.getAttribute("rx"),
-    cls: r.getAttribute("class"),
+    cls: [r.getAttribute("data-stato"), r.getAttribute("class")].filter(Boolean).join(" | "),
   }))
-const percorsi = (c: HTMLElement, cls: string) =>
-  [...c.querySelectorAll(`svg.al-sel__grafico-2 path.${cls}`)].map((p) => ({
+const percorsi = (c: HTMLElement, serie: string) =>
+  [...c.querySelectorAll(`svg.al-grafico-misura__svg path[data-serie=${serie}]`)].map((p) => ({
     d: p.getAttribute("d"),
-    cls: p.getAttribute("class"),
+    cls: [p.getAttribute("data-stato"), p.getAttribute("class")].filter(Boolean).join(" | "),
   }))
 const gruppo = () => screen.getByRole("group")
+// a legend swatch: its series, state and stroke class
+const veste = (p: Element | null) =>
+  `${p?.getAttribute("data-serie")}:${p?.getAttribute("data-stato")}:${p?.getAttribute("class")}`
 
 beforeEach(() => {
   // the plot box measures 1000 px: a client x is a viewBox x
@@ -107,50 +110,57 @@ describe("la geometria della tavola", () => {
   it("sul desktop 1000 x 260, una barra per frame centrata nella sua fetta, alta dal fondo", () => {
     // campo [1,55; 5,45]: 2 e 5 col 15 % di margine; fondo a 246, cima a 12
     const { c } = disegna()
-    expect(c.querySelector("svg.al-sel__grafico-2")?.getAttribute("viewBox")).toBe("0 0 1000 260")
+    expect(c.querySelector("svg.al-grafico-misura__svg")?.getAttribute("viewBox")).toBe(
+      "0 0 1000 260",
+    )
     expect(barre(c)).toEqual([
-      { x: "278.5", y: "219.0", w: "14.0", h: "27.0", rx: "4.0", cls: "al-sel__barra" },
-      { x: "749.5", y: "39.0", w: "14.0", h: "207.0", rx: "4.0", cls: "al-sel__barra" },
+      { x: "278.5", y: "219.0", w: "14.0", h: "27.0", rx: "4.0", cls: "" },
+      { x: "749.5", y: "39.0", w: "14.0", h: "207.0", rx: "4.0", cls: "" },
     ])
   })
 
   it("le righe a 10, 50 e 90 % del campo e il fondo, con il valore scritto accanto", () => {
     const { c } = disegna()
-    const righe = [...c.querySelectorAll("svg.al-sel__grafico-2 line.al-sel__tratto-1")].map(
-      (l) => [
-        l.getAttribute("x1"),
-        l.getAttribute("x2"),
-        l.getAttribute("y1"),
-        l.getAttribute("y2"),
-      ],
-    )
+    const righe = [
+      ...c.querySelectorAll("svg.al-grafico-misura__svg line.al-grafico-misura__griglia"),
+    ].map((l) => [
+      l.getAttribute("x1"),
+      l.getAttribute("x2"),
+      l.getAttribute("y1"),
+      l.getAttribute("y2"),
+    ])
     expect(righe).toEqual([
       ["50", "992", "222.6", "222.6"],
-      ["50", "992", "129", "129"],
-      ["50", "992", "35.400000000000006", "35.400000000000006"],
+      ["50", "992", "129.0", "129.0"],
+      ["50", "992", "35.4", "35.4"],
       ["50", "992", "246", "246"],
     ])
-    const scritte = [...c.querySelectorAll(".al-sel__strato-5")]
+    const scritte = [...c.querySelectorAll(".al-grafico-misura__etichetta")]
     expect(scritte.map((s) => s.textContent)).toEqual(
       [1.94, 3.5, 5.06].map((v) => `${decimali(v, 2)}${SEC}`),
     )
-    expect(scritte.map((s) => (s as HTMLElement).style.top)).toEqual(["85.62%", "49.62%", "13.62%"])
+    expect(scritte.map((s) => (s as HTMLElement).style.getPropertyValue("--etichetta-y"))).toEqual([
+      "85.62%",
+      "49.62%",
+      "13.62%",
+    ])
   })
 
   it("sul telefono 360 x 190, le fette da 36 a 352", () => {
     const { c } = disegna({ tel: true })
-    expect(c.querySelector("svg.al-sel__grafico-2")?.getAttribute("viewBox")).toBe("0 0 360 190")
+    expect(c.querySelector("svg.al-grafico-misura__svg")?.getAttribute("viewBox")).toBe(
+      "0 0 360 190",
+    )
     // fetta 158, centro 115 e 273; campo alto da 176 a 12
     expect(barre(c).map((b) => [b.x, b.y, b.h])).toEqual([
       ["108.0", "157.1", "18.9"],
       ["266.0", "30.9", "145.1"],
     ])
-    expect(gruppo().style.touchAction).toBe("pan-y")
   })
 
-  it("sul desktop il gesto e' del grafico", () => {
+  it("il riquadro del gesto e' quello della tavola", () => {
     disegna()
-    expect(gruppo().style.touchAction).toBe("none")
+    expect(gruppo().className).toBe("al-sel__blocco-11 al-angolo-2")
   })
 
   it("con la seconda misura il margine destro fa posto alla sua scala, e un tratto per frame", () => {
@@ -161,10 +171,14 @@ describe("la geometria della tavola", () => {
     const { c } = disegna({ frames, misuraB: "snr" })
     // fette da 50 a 950: centri 275 e 725
     expect(barre(c).map((b) => b.x)).toEqual(["268.0", "718.0"])
-    const tratti = percorsi(c, "al-sel__tratto-3").map((p) => p.d)
+    const tratti = [...c.querySelectorAll("path.al-grafico-misura__segno-alone")].map((p) =>
+      p.getAttribute("d"),
+    )
     // snr in [5,5; 44,5]: 10 a 219, 40 a 39
     expect(tratti).toEqual(["M266.5 219.0H283.5", "M716.5 39.0H733.5"])
-    expect(percorsi(c, "al-sel__tratto-4").map((p) => p.d)).toEqual(tratti)
+    expect(
+      [...c.querySelectorAll("path.al-grafico-misura__segno")].map((p) => p.getAttribute("d")),
+    ).toEqual(tratti)
     expect([...c.querySelectorAll(".al-sel__strato-6")].map((s) => s.textContent)).toEqual(
       [9.4, 25, 40.6].map((v) => decimali(v, v >= 10 ? 1 : 3)),
     )
@@ -195,7 +209,7 @@ describe("la soglia", () => {
   it("sta nel campo, tratteggiata, con la sua scritta a destra", () => {
     const { c } = disegna({ soglia: 6 })
     // campo [1,4; 6,6]: 6 a 39, 2 a 219
-    const linea = c.querySelector("svg.al-sel__grafico-2 line.al-sel__tratto-4")
+    const linea = c.querySelector("svg.al-grafico-misura__svg line.al-grafico-misura__soglia")
     expect([linea?.getAttribute("y1"), linea?.getAttribute("y2")]).toEqual([
       "38.99999999999997",
       "38.99999999999997",
@@ -206,20 +220,20 @@ describe("la soglia", () => {
     expect(barre(c)[0]?.y).toBe("219.0")
     const scritta = c.querySelector(".al-sel__strato-7") as HTMLElement
     expect(scritta.textContent).toBe(t("selection.chart.bound", { v: `${decimali(6, 2)}${SEC}` }))
-    expect(scritta.style.right).toBe("0.8%")
-    expect(scritta.style.top).toBe("15%")
+    expect(scritta.style.getPropertyValue("--sel-right")).toBe("0.80%")
+    expect(scritta.style.getPropertyValue("--sel-top")).toBe("15.00%")
   })
 
   it("sotto i valori allarga il campo verso il basso", () => {
     const { c } = disegna({ soglia: 1 })
     // campo [0,4; 5,6]: 1 a 219
-    const linea = c.querySelector("svg.al-sel__grafico-2 line.al-sel__tratto-4")
+    const linea = c.querySelector("svg.al-grafico-misura__svg line.al-grafico-misura__soglia")
     expect(linea?.getAttribute("y1")).toBe("219")
   })
 
   it("senza soglia nessuna linea e nessuna scritta", () => {
     const { c } = disegna()
-    expect(c.querySelector("svg.al-sel__grafico-2 line.al-sel__tratto-4")).toBeNull()
+    expect(c.querySelector("svg.al-grafico-misura__svg line.al-grafico-misura__soglia")).toBeNull()
     expect(c.querySelector(".al-sel__strato-7")).toBeNull()
   })
 })
@@ -236,93 +250,62 @@ describe("gli stati", () => {
 
   it("ogni barra porta la classe del suo stato, il segno sotto, e il non misurato un quadratino", () => {
     const { c } = disegna({ frames })
-    expect(barre(c).map((b) => b.cls)).toEqual([
-      "al-sel__barra",
-      "al-sel__barra",
-      "al-sel__barra al-sel__barra--scartare",
-      "al-sel__barra al-sel__barra--scartare",
-      "al-sel__barra al-sel__barra--scartata",
-    ])
+    expect(barre(c).map((b) => b.cls)).toEqual(["", "", "da-scartare", "da-scartare", "scartata"])
     // fetta 157, centri 128,5 285,5 442,5 599,5 756,5 913,5; fondo 246
-    expect(percorsi(c, "al-sel__segnetto")).toEqual([
-      {
-        d: "M283.3 253.0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0",
-        cls: "al-sel__segnetto al-sel__segnetto--tenuto",
-      },
-      {
-        d: "M439.9 250.4l5.2 5.2m0 -5.2l-5.2 5.2",
-        cls: "al-sel__segnetto al-sel__segnetto--scartare",
-      },
-      {
-        d: "M596.9 250.4l5.2 5.2m0 -5.2l-5.2 5.2",
-        cls: "al-sel__segnetto al-sel__segnetto--scartare",
-      },
-      { d: "M753.5 253h6", cls: "al-sel__segnetto al-sel__segnetto--scartata" },
-      { d: "M911.0 240h5v5h-5z", cls: "al-sel__segnetto al-sel__segnetto--non-misurato" },
+    expect(percorsi(c, "segno")).toEqual([
+      { d: "M283.3 253.0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0", cls: "tenuto" },
+      { d: "M439.9 250.4l5.2 5.2m0 -5.2l-5.2 5.2", cls: "" },
+      { d: "M596.9 250.4l5.2 5.2m0 -5.2l-5.2 5.2", cls: "" },
+      { d: "M753.5 253h6", cls: "scartata | al-tratto--tenue" },
+      { d: "M911.0 240h5v5h-5z", cls: "non-misurato | al-tratto--tenue" },
     ])
   })
 
   it("la legenda dice gli stati, e il non misurato solo quando c'e'", () => {
     const voci = (c: HTMLElement) =>
-      [...c.querySelectorAll(".al-sel__riga-21")].map((s) => [
+      [...c.querySelectorAll(".al-comune__riga-65")].map((s) => [
         s.textContent,
         s.querySelector("path")?.getAttribute("d"),
-        s.querySelector("path")?.getAttribute("class"),
+        veste(s.querySelector("path")),
       ])
     const base = [
-      [t("selection.state.kept"), "M4 3h6v10h-6z", "al-sel__legenda al-sel__legenda--tenuto"],
+      [t("selection.state.kept"), "M4 3h6v10h-6z", "legenda:tenuto:"],
       [
         t("selection.state.keptByHand"),
         "M4.4 7.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0",
-        "al-sel__legenda al-sel__legenda--tenuto-mano",
+        "segno:tenuto:",
       ],
-      [
-        t("selection.state.discard"),
-        "M3.5 3.5l7 7m0 -7l-7 7",
-        "al-sel__legenda al-sel__legenda--scartare",
-      ],
-      [t("selection.state.aside"), "M3 7h8", "al-sel__legenda al-sel__legenda--scartata"],
-      [t("selection.legend.current"), "M4 3h6v10h-6z", "al-sel__legenda al-sel__legenda--accesa"],
-      [
-        t("selection.legend.selected"),
-        "M4 3h6v10h-6z",
-        "al-sel__legenda al-sel__legenda--selezionata",
-      ],
+      [t("selection.state.discard"), "M3.5 3.5l7 7m0 -7l-7 7", "legenda:da-scartare:"],
+      [t("selection.state.aside"), "M3 7h8", "legenda:scartata:al-tratto--tenue"],
+      [t("selection.legend.current"), "M4 3h6v10h-6z", "barra:accesa:al-tratto--accento"],
+      [t("selection.legend.selected"), "M4 3h6v10h-6z", "legenda:scelta:al-tratto--accento"],
     ]
     expect(voci(disegna().c)).toEqual(base)
     cleanup()
     expect(voci(disegna({ frames }).c)).toEqual([
       ...base,
-      [
-        t("selection.state.notMeasured"),
-        "M4.5 4.5h5v5h-5z",
-        "al-sel__legenda al-sel__legenda--non-misurato",
-      ],
+      [t("selection.state.notMeasured"), "M4.5 4.5h5v5h-5z", "segno:non-misurato:al-tratto--tenue"],
     ])
   })
 
   it("la legenda aggiunge la seconda misura e la soglia, in barre o in linee", () => {
     const frames2 = [fr(1, { values: { fwhm: 2, snr: 1 } }), fr(2, { values: { fwhm: 5, snr: 2 } })]
     const coda = (c: HTMLElement) =>
-      [...c.querySelectorAll(".al-sel__riga-21")]
+      [...c.querySelectorAll(".al-comune__riga-65")]
         .slice(6)
         .map((s) => [
           s.textContent,
           s.querySelector("path")?.getAttribute("d"),
-          s.querySelector("path")?.getAttribute("class"),
+          veste(s.querySelector("path")),
         ])
     const seconda = t("selection.legend.second", { misura: t("measure.name.snr") })
     expect(coda(disegna({ frames: frames2, misuraB: "snr", soglia: 3 }).c)).toEqual([
-      [seconda, "M2 7h10", "al-sel__legenda al-sel__legenda--seconda"],
-      [t("selection.legend.bound"), "M0 7h14", "al-sel__legenda al-sel__legenda--soglia"],
+      [seconda, "M2 7h10", "legenda:seconda:al-tratto--testo"],
+      [t("selection.legend.bound"), "M0 7h14", "legenda:soglia:al-tratto--testo"],
     ])
     cleanup()
     expect(coda(disegna({ frames: frames2, misuraB: "snr", linee: true }).c)).toEqual([
-      [
-        seconda,
-        "M0 7h14",
-        "al-sel__legenda al-sel__legenda--seconda al-sel__legenda--seconda-linee",
-      ],
+      [seconda, "M0 7h14", "legenda:seconda seconda-linee:al-tratto--testo"],
     ])
   })
 })
@@ -337,32 +320,23 @@ describe("in linee", () => {
     ]
     const { c } = disegna({ frames, linee: true, misuraB: "snr", cur: 2, sel: new Set([3]) })
     // fette da 50 a 950 di 225: centri 162,5 387,5 612,5 837,5
-    const linee = [...c.querySelectorAll("path.al-sel__linea")].map((p) => [
-      p.getAttribute("class"),
+    const linee = [...c.querySelectorAll("path[data-serie=linea]")].map((p) => [
+      `${p.getAttribute("data-stato")} ${p.getAttribute("class")}`,
       p.getAttribute("d"),
     ])
     expect(linee).toEqual([
-      ["al-sel__tratto-5 al-sel__linea", "M162.5 219.0L387.5 39.0M612.5 219.0L837.5 39.0"],
+      [" al-riempi--nessuno al-tratto--testo", "M162.5 219.0L387.5 39.0M612.5 219.0L837.5 39.0"],
       [
-        "al-sel__tratto-5 al-sel__linea al-sel__linea--seconda",
+        "seconda al-riempi--nessuno al-tratto--testo",
         "M162.5 219.0L387.5 39.0M612.5 219.0L837.5 39.0",
       ],
     ])
     expect(barre(c)).toEqual([])
-    expect(percorsi(c, "al-sel__punto")).toEqual([
-      { d: "M159.9 219.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0", cls: "al-sel__punto" },
-      {
-        d: "M382.5 39.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
-        cls: "al-sel__punto al-sel__punto--acceso",
-      },
-      {
-        d: "M608.5 219.0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
-        cls: "al-sel__punto al-sel__punto--acceso",
-      },
-      {
-        d: "M834.9 39.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0",
-        cls: "al-sel__punto al-sel__punto--scartata",
-      },
+    expect(percorsi(c, "punto")).toEqual([
+      { d: "M159.9 219.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0", cls: "" },
+      { d: "M382.5 39.0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0", cls: "accesa" },
+      { d: "M608.5 219.0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", cls: "accesa" },
+      { d: "M834.9 39.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0", cls: "scartata" },
     ])
     // la notte nuova: un separatore e la sua data
     const sep = [...c.querySelectorAll("line[stroke-dasharray='3 4'], line[strokeDasharray='3 4']")]
@@ -377,10 +351,7 @@ describe("in linee", () => {
       fr(2, { values: { fwhm: 5 } }),
     ]
     const { c } = disegna({ frames, linee: true })
-    expect(percorsi(c, "al-sel__punto").map((p) => p.cls)).toEqual([
-      "al-sel__punto al-sel__punto--scartare",
-      "al-sel__punto",
-    ])
+    expect(percorsi(c, "punto").map((p) => p.cls)).toEqual(["da-scartare", ""])
   })
 })
 
@@ -394,10 +365,10 @@ describe("acceso e selezionato", () => {
     ]
     const { c } = disegna({ frames, cur: 3, sel: new Set([1, 2, 4]) })
     expect(barre(c).map((b) => b.cls)).toEqual([
-      "al-sel__barra al-sel__barra--selezionata",
-      "al-sel__barra al-sel__barra--selezionata",
-      "al-sel__barra al-sel__barra--accesa",
-      "al-sel__barra al-sel__barra--selezionata al-sel__barra--scartata",
+      "scelta | al-tratto--accento",
+      "scelta | al-tratto--accento",
+      "accesa | al-tratto--accento",
+      "scelta scartata | al-tratto--accento",
     ])
   })
 })
@@ -411,20 +382,27 @@ describe("le notti sotto il grafico", () => {
       fr(4, { night: "2025-04-29" }),
     ]
     const { c } = disegna({ frames })
-    const notti = [...c.querySelectorAll(".al-sel__strato-8")] as HTMLElement[]
+    const notti = [...c.querySelectorAll(".al-grafico-misura__gruppo")] as HTMLElement[]
     expect(notti.map((n) => n.textContent)).toEqual(
       ["2025-04-27", "2025-04-28", "2025-04-29"].map((d) => giornoDelMese(d)),
     )
-    expect(notti.map((n) => n.style.left)).toEqual(["calc(0%)", "calc(23.55%)", "calc(70.65%)"])
-    const fondo = c.querySelector(".al-sel__blocco-13") as HTMLElement
-    expect([fondo.style.marginLeft, fondo.style.marginRight]).toEqual(["5%", "0.8%"])
+    expect(notti.map((n) => n.style.getPropertyValue("--gruppo-x"))).toEqual([
+      "calc(5.00% - 5.00%)",
+      "calc(28.55% - 5.00%)",
+      "calc(75.65% - 5.00%)",
+    ])
+    const fondo = c.firstElementChild as HTMLElement
+    expect(["--grafico-ml", "--grafico-mr"].map((k) => fondo.style.getPropertyValue(k))).toEqual([
+      "5.00%",
+      "0.80%",
+    ])
   })
 
   it("per valore niente notti ne' separatori, e le due scritte dell'ordine", () => {
     const frames = [fr(1, { night: "2025-04-27" }), fr(2, { night: "2025-04-28" })]
     const { c } = disegna({ frames, perValore: true })
-    expect(c.querySelectorAll(".al-sel__strato-8")).toHaveLength(0)
-    const ordine = c.querySelector(".al-sel__riga-19")
+    expect(c.querySelectorAll(".al-grafico-misura__gruppo")).toHaveLength(0)
+    const ordine = c.querySelector(".al-grafico-misura__sotto.al-riga--estesa")
     expect(ordine?.textContent).toBe(t("chart.low") + t("selection.order.to", { misura: "FWHM" }))
   })
 
@@ -434,7 +412,7 @@ describe("le notti sotto il grafico", () => {
     )
     const { c } = disegna({ frames })
     // una notte nuova ogni fetta da 9,42: la data, lunga, non lascia posto alla seguente
-    const n = c.querySelectorAll(".al-sel__strato-8").length
+    const n = c.querySelectorAll(".al-grafico-misura__gruppo").length
     expect(n).toBeGreaterThan(1)
     expect(n).toBeLessThan(100)
   })
@@ -451,7 +429,7 @@ describe("l'aria", () => {
     expect(gruppo().getAttribute("aria-label")).toBe(
       t("selection.chart.aria.two", { misura: "FWHM", altra: "SNR", n: "2", filtro: "" }),
     )
-    expect(screen.getByText("aiuto").className).toBe("al-sel__testo-25")
+    expect(screen.getByText("aiuto").className).toBe("al-testo al-testo--nota al-testo--tenue")
   })
 })
 
@@ -554,7 +532,7 @@ describe("i gesti", () => {
     const { p, c } = disegna({ frames: quattro, sel: new Set([4]) })
     fireEvent.pointerDown(gruppo(), { clientX: X[2], button: 0 })
     fireEvent.pointerMove(gruppo(), { clientX: X[0] })
-    const r = c.querySelector("rect.al-sel__tratto-2")
+    const r = c.querySelector("rect.al-c-misure-frame__barra--accesa")
     expect([
       r?.getAttribute("x"),
       r?.getAttribute("width"),
@@ -562,7 +540,7 @@ describe("i gesti", () => {
       r?.getAttribute("height"),
     ]).toEqual(["50", "706.5", "12", "234"])
     fireEvent.pointerUp(gruppo(), { clientX: X[0] })
-    expect(c.querySelector("rect.al-sel__tratto-2")).toBeNull()
+    expect(c.querySelector("rect.al-c-misure-frame__barra--accesa")).toBeNull()
     expect(p.setSel).toHaveBeenCalledWith(new Set([1, 2, 3]))
     expect(p.setCur).not.toHaveBeenCalled()
   })
@@ -588,17 +566,21 @@ describe("i gesti", () => {
     expect(tip.textContent).toContain("fuori")
     expect(giudizio).toHaveBeenCalledWith(frames[3], "fwhm")
     // a destra del 60 % il riquadro si apre a sinistra
-    expect(tip.style.transform).toBe("translateX(calc(-100% - 14px))")
-    expect(tip.style.left).toBe("87.42%")
-    const guida = c.querySelector("line.al-sel__tratto-6")
+    expect(tip.style.getPropertyValue("--suggerimento-tr")).toBe(
+      "translateX(calc(-100% - var(--z-14)))",
+    )
+    expect(tip.style.getPropertyValue("--suggerimento-x")).toBe("87.42%")
+    const guida = c.querySelector("line.al-grafico-misura__cursore")
     expect([
       guida?.getAttribute("x1"),
       guida?.getAttribute("y1"),
       guida?.getAttribute("y2"),
     ]).toEqual(["874.25", "12", "246"])
-    expect(barre(c)[3]?.cls).toBe("al-sel__barra al-sel__barra--accesa")
+    expect(barre(c)[3]?.cls).toBe("accesa | al-tratto--accento")
     fireEvent.pointerMove(gruppo(), { clientX: X[1] })
-    expect(screen.getByRole("tooltip").style.transform).toBe("translateX(14px)")
+    expect(screen.getByRole("tooltip").style.getPropertyValue("--suggerimento-tr")).toBe(
+      "translateX(var(--z-14))",
+    )
     fireEvent.pointerLeave(gruppo())
     expect(screen.queryByRole("tooltip")).toBeNull()
   })
@@ -664,9 +646,10 @@ describe("Usa", () => {
     expect(usa).toHaveBeenLastCalledWith(expect.objectContaining({ id: 2 }), 5)
     const posto = b.parentElement as HTMLElement
     // centro 756,5 di 1000: a destra del 70 % si apre a sinistra; 5 sta a 39 di 260
-    expect(posto.style.left).toBe("75.65%")
-    expect(posto.style.top).toBe("calc(15% - 8px)")
-    expect(posto.style.transform).toBe("translate(-100%, -100%)")
+    expect(posto.className).toBe("al-sel__sugg al-sel__blocco-14")
+    expect(posto.style.getPropertyValue("--sel-left")).toBe("75.65%")
+    expect(posto.style.getPropertyValue("--sel-top")).toBe("calc(15.00% - var(--s-3))")
+    expect(posto.style.getPropertyValue("--sel-transform")).toBe("translate(-100%,-100%)")
   })
 
   it("al centro sta sopra il frame, a sinistra si apre a destra", () => {
@@ -676,14 +659,13 @@ describe("Usa", () => {
       fr(3, { values: { fwhm: 3 } }),
     ]
     disegna({ frames: tre, cur: 2, usa, scelto: true })
-    expect(screen.getByRole("button", { name: "usa aria" }).parentElement?.style.transform).toBe(
-      "translate(-50%, -100%)",
-    )
+    const centro = screen.getByRole("button", { name: "usa aria" }).parentElement as HTMLElement
+    expect(centro.style.getPropertyValue("--sel-transform")).toBe("translate(-50%,-100%)")
     cleanup()
     disegna({ frames: tre, cur: 1, usa, scelto: true })
     const posto = screen.getByRole("button", { name: "usa aria" }).parentElement as HTMLElement
-    expect(posto.style.transform).toBe("translate(0px, -100%)")
-    expect(posto.style.top).toBe("calc(84.23% - 8px)")
+    expect(posto.style.getPropertyValue("--sel-transform")).toBe("translate(0,-100%)")
+    expect(posto.style.getPropertyValue("--sel-top")).toBe("calc(84.23% - var(--s-3))")
   })
 
   it("gia' in uso dice la soglia in uso, senza bottone", () => {
@@ -724,29 +706,32 @@ describe("la finestra", () => {
   it("fino a 188 frame si vedono tutti, senza finestra", () => {
     const { c } = disegna({ frames: molti.slice(0, 188) })
     expect(barre(c)).toHaveLength(188)
-    expect(c.querySelector(".al-sel__riga-18")).toBeNull()
+    expect(c.querySelector(".al-sel__riquadro-1")).toBeNull()
   })
 
   it("oltre, la finestra segue il frame corrente, al centro", () => {
     const { c } = disegna({ frames: molti, cur: 201 })
     expect(barre(c)).toHaveLength(188)
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(107, 294))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(107, 294))
     const s = screen.getByRole("slider")
     expect(s.getAttribute("aria-valuenow")).toBe("107")
     expect(s.getAttribute("aria-valuetext")).toBe(testo(107, 294))
     const tratto = c.querySelector(".al-sel__strato-9") as HTMLElement
-    expect([tratto.style.left, tratto.style.width]).toEqual(["26.5%", "47%"])
+    expect(["--sel-left", "--sel-width"].map((k) => tratto.style.getPropertyValue(k))).toEqual([
+      "26.50%",
+      "47.00%",
+    ])
   })
 
   it("all'inizio e in fondo la finestra si ferma agli estremi", () => {
     const { c } = disegna({ frames: molti, cur: 3 })
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(1, 188))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(1, 188))
     cleanup()
     const d = disegna({ frames: molti, cur: 399 })
-    expect(d.c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(213, 400))
+    expect(d.c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(213, 400))
     cleanup()
     const e = disegna({ frames: molti, cur: null })
-    expect(e.c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(1, 188))
+    expect(e.c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(1, 188))
   })
 
   it("le frecce spostano di quattro quinti e portano il frame nel riquadro", () => {
@@ -755,7 +740,7 @@ describe("la finestra", () => {
     // da 106 + 150 oltre 212, l'ultima finestra: frame 213
     expect(p.setCur).toHaveBeenLastCalledWith(213)
     rerender({ cur: 213 })
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(213, 400))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(213, 400))
     fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
     expect(p.setCur).toHaveBeenLastCalledWith(63)
   })
@@ -764,16 +749,16 @@ describe("la finestra", () => {
     const { p, c } = disegna({ frames: molti, cur: 50 })
     fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
     expect(p.setCur).toHaveBeenLastCalledWith(1)
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(1, 188))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(1, 188))
   })
 
   it("una finestra spostata a mano resta finche' il frame corrente ci sta", () => {
     const { c, rerender } = disegna({ frames: molti, cur: 201 })
     fireEvent.click(screen.getByRole("button", { name: t("shot.next") }))
     rerender({ cur: 300 })
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(213, 400))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(213, 400))
     rerender({ cur: 100 })
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(6, 193))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(6, 193))
   })
 
   it("una freccia della tastiera riporta la finestra sul frame", () => {
@@ -782,7 +767,7 @@ describe("la finestra", () => {
     fireEvent.keyDown(gruppo(), { key: "ArrowRight" })
     expect(p.setCur).toHaveBeenLastCalledWith(202)
     rerender({ cur: 202 })
-    expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(108, 295))
+    expect(c.querySelector(".al-sel__riquadro-1 ~ .al-testo")?.textContent).toBe(testo(108, 295))
   })
 
   it("sul telefono ne stanno 79, con due misure 72", () => {
