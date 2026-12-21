@@ -20,7 +20,7 @@ import {
   misureDette,
   vociDelleMisure,
 } from "./ProgettiDati"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302): the phone's measures
 const PAD = "20px"
@@ -229,7 +229,7 @@ function Sotto({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean }) {
   let mosaico: ReactNode = null
   if (f && s.panels.length > 0) {
     mosaico = (
-      <Carta formato="telefono" padding={PAD} gap={14} etichetta={t("projects.mosaic")}>
+      <Carta formato="telefono" padding={PAD} gap={14} etichetta={maiuscola(t("ui.word.mosaic"))}>
         <div className="al-prog__riga-20">
           <span className="al-prog__testo-26">
             {t("projects.mosaic.shape", { c: numero(f.cols), r: numero(f.rows) })}
@@ -286,9 +286,9 @@ function Misure({ s }: { s: Scheda }) {
   const x = s.measures
   const { sotto, archivio, vuoto } = misureDette(s)
   return (
-    <Carta formato="telefono" padding={PAD} gap={12} etichetta={t("projects.measures")}>
+    <Carta formato="telefono" padding={PAD} gap={12} etichetta={t("ui.word.theMeasures")}>
       <span className="al-prog__riga-16">
-        <span className="al-prog__testo-26">{t("projects.measures")}</span>
+        <span className="al-prog__testo-26">{t("ui.word.theMeasures")}</span>
         {sotto && <span className="al-prog__testo-7">{sotto}</span>}
       </span>
       {x ? (

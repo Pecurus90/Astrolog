@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 
 import type { components } from "./api/schema"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola, minuscola } from "./i18n"
 import { SEZIONI } from "./sezioniDaConfermare"
 
 // A Da confermare section with open questions and how many: one row of the panel.
@@ -29,11 +29,11 @@ export function PannelloDaConfermare({
     >
       <span className="al-riga al-riga--base al-spazio-3">
         <span className="al-testo al-testo--numero">{numero(quante)}</span>
-        <span className="al-testo al-testo--testo">{t("frame.todo.word")}</span>
+        <span className="al-testo al-testo--testo">{minuscola(t("nav.review"))}</span>
       </span>
       <ul className="al-elenco al-colonna al-spazio-1" aria-label={t("review.index")}>
         {sezioni.map((s) => {
-          const nome = t(SEZIONI[s.key].titolo)
+          const nome = maiuscola(t(SEZIONI[s.key].titolo))
           return (
             <li className="al-tessera al-tessera--riga" key={s.key}>
               <span className="al-colonna al-spazio-1 al-flessibile">

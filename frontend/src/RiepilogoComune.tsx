@@ -19,7 +19,7 @@ import { PallinoDelFiltro } from "./componenti/PallinoDelFiltro"
 import { Pillola } from "./componenti/Pillola"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { type Formato, Tema, useTema } from "./componenti/Tema"
-import { type Chiave, decimali, numero, oreOSenzaDurata, t } from "./i18n"
+import { type Chiave, decimali, numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
 import type { ICONE } from "./iconeDeiPezzi"
 import { type Misure, medianeInTesta } from "./MisureDati"
 
@@ -359,7 +359,7 @@ function righe(s: Setup): RigaSetup[] {
 
 // Spelled out up to nine, like the board's "Due setup".
 const SETUP_IN_LETTERE: Chiave[] = [
-  "window.rig",
+  "ui.word.rig",
   "window.rigs.two",
   "window.rigs.three",
   "window.rigs.four",
@@ -386,7 +386,7 @@ export function Setups<S extends Setup>({
   const lettere = SETUP_IN_LETTERE[setups.length - 1]
   const titolo = lettere ? t(lettere) : t("window.rigs", { n: setups.length })
   return (
-    <Carta formato={formato} etichetta={t("window.rig")} colonne={5} ritardo={30} gap="var(--s-4)">
+    <Carta formato={formato} etichetta={t("ui.word.rig")} colonne={5} ritardo={30} gap="var(--s-4)">
       <span className="al-riga al-riga--base al-tra al-spazio-4">
         <span className="al-testo al-testo--titolo al-testo--forte">{titolo}</span>
         <Link
@@ -431,7 +431,7 @@ function UnSetup({
       <span className="al-comune__colonna-15">
         <b className="al-testo al-testo--medio al-testo--forte">{setup.title}</b>
         <span className="al-testo al-testo--nota al-testo--tenue">
-          {t("search.timed", { frame: t("unit.frames", { n: numero(setup.frames) }), ore })}
+          {t("unit.timed", { frame: t("unit.frames", { n: numero(setup.frames) }), ore })}
         </span>
       </span>
       {viste.map((x) => (
@@ -500,7 +500,7 @@ function NumeriInTesta({
         </div>
         <div className="al-riga al-a-capo al-spazio-2">
           {esito && (
-            <span className="al-testo al-testo--nota al-testo--tenue">{t("nights.sky")}</span>
+            <span className="al-testo al-testo--nota al-testo--tenue">{t("ui.word.sky")}</span>
           )}
           {esito}
           {filtri}
@@ -511,7 +511,9 @@ function NumeriInTesta({
     <div className="al-riga al-riga--in-basso al-a-capo al-spazio-5">
       <span className="al-testo al-testo--numero-enorme">{grande}</span>
       <span className="al-comune__colonna-15">
-        <span className="al-testo al-testo--medio">{conOre ? t("nights.integration") : ""}</span>
+        <span className="al-testo al-testo--medio">
+          {conOre ? maiuscola(t("ui.word.integration")) : ""}
+        </span>
         <span className="al-testo al-testo--piccolo al-testo--tenue">{sotto}</span>
       </span>
       {kpi.map((k) => (

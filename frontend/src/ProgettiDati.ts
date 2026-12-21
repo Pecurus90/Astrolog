@@ -20,6 +20,7 @@ import {
   annoIso,
   giornoIso,
   numeroDelMese,
+  maiuscola,
 } from "./i18n"
 
 // A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
@@ -36,8 +37,8 @@ export const GRUPPI: readonly Gruppo[] = ["running", "waiting", "stalled", "fini
 
 // title of each project group: running, waiting, stalled, finished
 export const NOME_GRUPPO: Record<Gruppo, Chiave> = {
-  running: "projects.card.running",
-  waiting: "projects.group.waiting",
+  running: "ui.word.inProgress",
+  waiting: "ui.word.waiting",
   stalled: "projects.group.stalled",
   finished: "projects.group.finished",
 }
@@ -52,7 +53,7 @@ export const VUOTO_GRUPPO: Record<Gruppo, Chiave> = {
 export const ORDINI: [Ordine, Chiave][] = [
   ["data", "projects.order.date"],
   ["manca", "projects.order.missing"],
-  ["nome", "sites.new.name"],
+  ["nome", "ui.word.name"],
 ]
 
 /** The page's line under its title: how many projects, how many running. */
@@ -170,7 +171,7 @@ export function ordinaStanotte(righe: Riga[], ordine: OrdineStanotte): Riga[] {
 export function filtriDi(p: Riga): { l: string; c: string; w: string }[] {
   const tutto = p.goal_s === null ? p.done_s : p.goal_s + p.over_s
   return p.bar.map((b) => ({
-    l: `${b.filter_name ?? t("projects.noFilter")} ${oreOSenzaDurata(b.done_s, b.untimed)}`,
+    l: `${b.filter_name ?? t("ui.word.noFilter")} ${oreOSenzaDurata(b.done_s, b.untimed)}`,
     c: tintaDi(b.passband ?? undefined).fondo,
     w: tutto ? pc(b.done_s, tutto) : "0%",
   }))
@@ -191,7 +192,10 @@ export function pillolaDelGruppo(r: Riga): {
     case "running":
       return {
         segno: "●", // glifo-ok: segno della tavola
-        testo: t(r.goal_s === null ? "projects.card.running.noGoal" : "projects.card.running"),
+        testo:
+          r.goal_s === null
+            ? t("projects.card.running.noGoal")
+            : maiuscola(t("ui.word.inProgress")),
         esito: "buona",
         fondo: "var(--buono-fondo)",
         colore: "var(--buono-testo)",
@@ -210,7 +214,9 @@ export function pillolaDelGruppo(r: Riga): {
     case "stalled":
       return {
         segno: "!",
-        testo: t("projects.card.stalled", { durata: durataDi(r.stalled?.for_months ?? 0) }),
+        testo: maiuscola(
+          t("projects.row.stalled", { durata: durataDi(r.stalled?.for_months ?? 0) }),
+        ),
         esito: "incerta",
         fondo: "var(--incerto-fondo)",
         colore: "var(--incerto-testo)",
@@ -218,7 +224,7 @@ export function pillolaDelGruppo(r: Riga): {
     case "finished":
       return {
         segno: "✓", // glifo-ok: segno della tavola
-        testo: t("projects.card.finished", { data: giornoMeseAnnoDi(r.finished_at) }),
+        testo: maiuscola(t("projects.row.finished", { data: giornoMeseAnnoDi(r.finished_at) })),
         esito: "neutra",
         fondo: "var(--carta-2)",
         colore: "var(--testo)",
@@ -259,7 +265,7 @@ function mesiBuoni(s: Scheda, meseBuono: number | null): Voce {
     v:
       s.back_month === null
         ? t("projects.nights.months.never")
-        : t("projects.nights.months.back", { mese: nomeDelMese(s.back_month) }),
+        : maiuscola(t("projects.row.back", { mese: nomeDelMese(s.back_month) })),
     s: meseBuono === null ? "" : t("projects.nights.months.rule", { ore: numero(meseBuono) }),
   }
 }
@@ -275,12 +281,12 @@ export function vociDelleNotti(s: Scheda, meseBuono: number | null, senzaCasa: b
     running: () => prossimaNotte(s, senzaCasa),
     waiting: () => mesiBuoni(s, meseBuono),
     stalled: () => ({
-      l: t("projects.nights.stalled"),
+      l: maiuscola(t("ui.word.stalled")),
       v: t("projects.nights.stalled.since", { durata: durataDi(s.stalled?.for_months ?? 0) }),
       s: t("projects.nights.stalled.why", { mesi: corsaDi(s) }),
     }),
     finished: () => ({
-      l: t("projects.nights.finished"),
+      l: maiuscola(t("ui.word.finished")),
       v: giornoMeseAnnoDi(s.finished_at),
       s: t("projects.nights.finished.byYou"),
     }),
@@ -375,7 +381,7 @@ export function barreDelProgetto(r: Riga): {
   imp: string
 }[] {
   return r.bar.map((b) => ({
-    l: b.filter_name ?? t("projects.noFilter"),
+    l: b.filter_name ?? t("ui.word.noFilter"),
     c: tintaDi(b.passband ?? undefined).fondo,
     w: `${parte(b.done_pct)}%`,
     fatte: fatteDi(b.done_s, b.untimed),

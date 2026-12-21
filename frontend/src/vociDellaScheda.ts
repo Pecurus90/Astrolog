@@ -17,7 +17,8 @@ export function vociDellaScheda(p: Pezzo): Voce[] {
   const sp = (v: string, calc = false) => voci.push({ v, calc })
   // [T] board `vir`: the value as written, no fixed decimals
   const n = (x: number) => numero(x)
-  if (p.optical_design) sp(t(`gear.design.${p.optical_design}`))
+  if (p.optical_design)
+    sp(t(p.optical_design === "other" ? "ui.word.other" : `gear.design.${p.optical_design}`))
   if (p.sensor) sp(t("gear.spec.sensor", { nome: p.sensor }))
   if (p.aperture_mm !== null) sp(t("gear.aperture", { mm: n(p.aperture_mm) }))
   if (p.focal_mm !== null) sp(t("gear.focalNative", { mm: numero(p.focal_mm) }))
@@ -34,7 +35,7 @@ export function vociDellaScheda(p: Pezzo): Voce[] {
   if (p.width_px !== null && p.height_px !== null) {
     sp(t("gear.spec.pixels", { larghezza: numero(p.width_px), altezza: numero(p.height_px) }))
   }
-  if (p.camera_type) sp(t(p.camera_type === "mono" ? "gear.camera.mono" : "gear.form.color"))
+  if (p.camera_type) sp(t(p.camera_type === "mono" ? "gear.camera.mono" : "ui.word.colour"))
   if (p.pixel_size_um !== null) sp(t("gear.pixel", { um: n(p.pixel_size_um) }))
   else if (p.pixel_from_sky_um !== null) {
     sp(t("gear.pixel", { um: n(p.pixel_from_sky_um) }), true)

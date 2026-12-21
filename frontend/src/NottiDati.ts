@@ -16,6 +16,7 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  maiuscola,
 } from "./i18n"
 
 // One night of the Nights page, with what was shot in it, its sky, Moon and site.
@@ -86,7 +87,7 @@ export function cielo(n: Notte): Cielo {
     return {
       esito: -1,
       pillola: t("state.unavailable.word"),
-      titolo: t("state.unavailable"),
+      titolo: maiuscola(t("state.unavailable.word")),
       sotto: t("nights.sky.unknown.why"),
       corto: t("nights.sky.unknown.short"),
       striscia: t("nights.sky.unknown.strip"),
@@ -163,7 +164,7 @@ export function cielo(n: Notte): Cielo {
 /** Sky column head: says no-aerosol when a listed night has none. */
 export function testaDelCielo(notti: Notte[]): string {
   const senza = notti.some((n) => n.weather.without_aerosol)
-  return conAerosol(t("nights.sky"), senza)
+  return conAerosol(t("ui.word.sky"), senza)
 }
 
 /** Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABconsigliata banda stretta\u00BB. */
@@ -268,7 +269,7 @@ export function numeri(n: Notte): { grande: string; parola: string; sotto: strin
   const frame = t("unit.frames", { n: n.frames })
   return {
     grande: oreEMinuti(n.integration_s),
-    parola: t("nights.integration"),
+    parola: maiuscola(t("ui.word.integration")),
     sotto: n.untimed ? t("unit.untimed.after", { testo: frame, n: numero(n.untimed) }) : frame,
   }
 }

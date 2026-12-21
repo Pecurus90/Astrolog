@@ -1,5 +1,5 @@
 import type { Livello } from "./componenti/esito"
-import { type Chiave, gradi, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, gradi, numero, oraDelSito, t, maiuscola } from "./i18n"
 import { conUnita, disegnate, type Notte } from "./MeteoDati"
 
 /**
@@ -37,6 +37,8 @@ const pianeta = (e: Evento): string => e.body_name ?? ""
 function nome(e: Evento): string {
   const v = e.value ?? 0
   switch (e.kind) {
+    case "sky_unknown":
+      return maiuscola(t("ui.word.noClouds"))
     case "verdict":
       return t(`meteo.event.verdict.${e.level ?? "nogo"}` as Chiave)
     case "clouds_over":
@@ -65,6 +67,8 @@ function sotto(e: Evento): string {
   switch (e.kind) {
     case "dark_start":
       return e.until ? t("meteo.event.dark_start.sub", { ora: oraDelSito(e.until) }) : ""
+    case "sky_unknown":
+      return maiuscola(t("ui.word.noClouds"))
     case "verdict":
       return t(e.level === "go" ? "meteo.event.verdict.go.sub" : "meteo.event.verdict.sub", {
         v: numero(Math.round(v)),

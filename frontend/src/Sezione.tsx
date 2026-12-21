@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode, useContext } from "react"
 
 import { DomandaAperta, UnCaso } from "./Domanda"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
 
 /** Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive. */
@@ -64,7 +64,7 @@ export function Sezione<V>({
       <header className="al-conf__colonna-13">
         <span className="al-comune__riga-61">
           <h2 className="al-testo al-testo--forte al-testo--titolo" id={`${ancora}-nome`}>
-            {t(titolo)}
+            {maiuscola(t(titolo))}
           </h2>
           {/* senza domande la sezione c'e' per il suo piede: "0 domande" non direbbe niente */}
           {voci.length > 0 && (

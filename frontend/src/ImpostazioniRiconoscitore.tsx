@@ -9,7 +9,7 @@ import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { type Chiave, t } from "./i18n"
+import { type Chiave, t, minuscola } from "./i18n"
 import { DOVE_SI_SCARICA, useDoveStaASTAP, useSolver } from "./riconoscitore"
 
 // Where the app takes ASTAP from and how it knows: path, source, the path the user declared.
@@ -197,7 +197,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
               {t("settings.solver")}
             </span>
             <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t("settings.solver.sub.card")}
+              {minuscola(t("ui.stage.solve"))}
             </span>
           </span>
           <Voce etichetta={t("sites.sky.from")}>
@@ -316,7 +316,7 @@ function Cataloghi({ formato, quali }: { formato: Formato; quali: readonly strin
       <Pillola
         esito={r.ok ? "buona" : "mancante"}
         segno={r.ok ? "\u2713" : "?"}
-        testo={t(r.ok ? "settings.solver.cat.found" : "settings.solver.cats.none")}
+        testo={t(r.ok ? "ui.word.found" : "settings.solver.cats.none")}
         dimensione="piccola"
       />
     )

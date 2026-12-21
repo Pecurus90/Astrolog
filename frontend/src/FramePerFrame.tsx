@@ -24,7 +24,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
-import { type Chiave, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, numero, oraDelSito, t, maiuscola } from "./i18n"
 import {
   type Disegno,
   type Geometria,
@@ -128,7 +128,8 @@ export function FramePerFrame({
         ),
     }
   })
-  const zenitNome = (id: string) => (zenit && haZenit(id, tutta) ? t("chart.at.zenith") : "")
+  const zenitNome = (id: string) =>
+    zenit && haZenit(id, tutta) ? ` ${t("chart.value.zenith")}` : ""
   return (
     <Carta etichetta={t("chart.section")} padding={tel ? 0 : "s-6 s-7"} gap="s-4" formato={formato}>
       <div className="al-comune__riga-9">
@@ -208,7 +209,7 @@ function Comandi({
       className="al-riga al-a-capo al-spazio-3 al-a-destra"
     >
       <SceltaIcone
-        etichetta={t("chart.view")}
+        etichetta={t("ui.word.view")}
         voci={(["barre", "linee"] as const).map((k) => ({
           l: t(`chart.view.${k}`),
           icona: k,
@@ -220,7 +221,7 @@ function Comandi({
         key={vista.perValore ? "val" : "ora"}
         defaultValue={vista.perValore ? "val" : "ora"}
         onChange={(e) => cambia({ perValore: e.target.value === "val" })}
-        aria-label={t("chart.order")}
+        aria-label={t("ui.word.order")}
         className="al-tendina al-tendina--tondo al-fisso"
       >
         <option value="ora">{t("chart.order.time")}</option>
@@ -231,7 +232,7 @@ function Comandi({
           key={vista.zenit ? "z" : "m"}
           defaultValue={vista.zenit ? "z" : "m"}
           onChange={(e) => cambia({ zenit: e.target.value === "z" })}
-          aria-label={t("chart.value")}
+          aria-label={maiuscola(t("ui.word.value"))}
           className="al-tendina al-tendina--tondo al-fisso"
         >
           <option value="m">{t("chart.value.measured")}</option>
@@ -244,7 +245,7 @@ function Comandi({
           formato={formato}
           opzioni={[
             {
-              l: t("chart.moon"),
+              l: t("ui.word.moon"),
               sel: vista.luna,
               titolo: t(vista.luna ? "chart.moon.off" : "chart.moon.on"),
               on: () => cambia({ luna: !vista.luna }),

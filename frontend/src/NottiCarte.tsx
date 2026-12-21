@@ -24,6 +24,7 @@ import {
   oreOSenzaDurata,
   t,
   meseIso,
+  minuscola,
 } from "./i18n"
 import {
   type Elenco,
@@ -78,7 +79,7 @@ export function Protagonista({
   return (
     <Carta
       formato="desktop"
-      etichetta={t("nights.night")}
+      etichetta={maiuscola(t("ui.word.theNight"))}
       tono="protagonista"
       colonne={sola ? 12 : 8}
       ritardo={0}
@@ -167,7 +168,7 @@ export function Protagonista({
       </div>
       <div className="al-notti__griglia-3 al-separato">
         <div className="al-conf__fin">
-          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("nights.objects")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("ui.word.objects")}</span>
           {o.primi.map((x) => (
             <span key={x.nome} className="al-notti__griglia-4">
               <b className="al-testo al-testo--testo al-testo--forte al-testo--una-riga">
@@ -186,7 +187,7 @@ export function Protagonista({
           {o.altri && <span className="al-testo al-testo--piccolo al-testo--tenue">{o.altri}</span>}
         </div>
         <div className="al-conf__fin">
-          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("nights.filters")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("ui.word.filters")}</span>
           <BarraFiltri filtri={filtri(notte)} anima righe />
         </div>
       </div>
@@ -260,12 +261,12 @@ function Riga({
 
 // column headers of the nights comparison list
 const COLONNE: Chiave[] = [
-  "nights.list.day",
+  "ui.word.day",
   "nights.list.where",
-  "nights.list.time",
-  "nights.filters",
-  "nights.sky",
-  "chart.moon",
+  "ui.word.integration",
+  "ui.word.filters",
+  "ui.word.sky",
+  "ui.word.moon",
 ]
 
 /** *A confronto*: le notti per mese, 20 alla volta. */
@@ -312,7 +313,7 @@ export function AConfronto({
         aria-hidden="true"
       >
         {COLONNE.map((k) => (
-          <span key={k}>{k === "nights.sky" ? testaDelCielo(notti) : t(k)}</span>
+          <span key={k}>{k === "ui.word.sky" ? testaDelCielo(notti) : t(k)}</span>
         ))}
       </div>
       {[...perMese].map(([mese, righe]) => {
@@ -391,7 +392,7 @@ export interface VoceFuori {
 
 /** Label and explanation of each kind of frames outside any night. */
 export const FUORI: Record<VoceFuori["chiave"], { l: Chiave; sub: Chiave }> = {
-  review: { l: "frame.todo.word", sub: "nights.out.review.why" },
+  review: { l: "nav.review", sub: "nights.out.review.why" },
   site: { l: "nights.out.site", sub: "nights.out.site.why" },
   date: { l: "nights.out.date", sub: "nights.out.date.why" },
 }
@@ -412,7 +413,11 @@ export function partiDellArchivio(tot: NonNullable<Elenco["totals"]>): string {
 /** What a voice outside every night says to who listens: count, what and why. */
 export function voceDetta(f: VoceFuori): string {
   const testi = FUORI[f.chiave]
-  return t("nights.out.label", { n: numero(f.n), voce: t(testi.l), perche: t(testi.sub) })
+  return t("nights.out.label", {
+    n: numero(f.n),
+    voce: minuscola(t(testi.l)),
+    perche: t(testi.sub),
+  })
 }
 
 /** What the whole archive's card reads: the totals, the frames left out. */
@@ -427,7 +432,7 @@ export function TuttoLArchivio({ tot, fuori }: ArchivioDelleNotti) {
   return (
     <Carta
       formato="desktop"
-      etichetta={t("nights.archive")}
+      etichetta={maiuscola(t("nights.archive.small"))}
       colonne={12}
       ritardo={240}
       padding="var(--s-6) var(--s-7)"
@@ -441,7 +446,7 @@ export function TuttoLArchivio({ tot, fuori }: ArchivioDelleNotti) {
         </span>
         <span className="al-riga al-riga--base al-spazio-3">
           <span className="al-testo al-testo--numero-enorme">{numero(tot.nights)}</span>
-          <span className="al-testo al-testo--medio">{t("search.group.nights")}</span>
+          <span className="al-testo al-testo--medio">{minuscola(t("nav.nights"))}</span>
         </span>
       </span>
       <span className="al-notti__blocco-8 al-testo al-testo--testo">{parti}</span>
@@ -459,7 +464,7 @@ export function TuttoLArchivio({ tot, fuori }: ArchivioDelleNotti) {
                   aria-label={voceDetta(f)}
                 >
                   <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
-                    <span className="al-testo al-testo--testo">{t(testi.l)}</span>
+                    <span className="al-testo al-testo--testo">{minuscola(t(testi.l))}</span>
                     <span className="al-testo al-testo--piccolo al-testo--tenue">
                       {t(testi.sub)}
                     </span>

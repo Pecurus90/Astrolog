@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { type Chiave, dueCifre, giornoDelMese, meseEAnno, t } from "../i18n"
+import { type Chiave, dueCifre, giornoDelMese, meseEAnno, t, maiuscola } from "../i18n"
 import { type EsitoNotte, PAROLA, SEGNO } from "./esito"
 import { gesto } from "./gesto"
 import { type Formato, Tema } from "./Tema"
@@ -173,7 +173,7 @@ export interface VoceDelCalendario {
 /** A month's name as a calendar's title: "Marzo 2026". */
 export function titoloDelMese(anno: number, mese: number): string {
   const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
-  return scritto.charAt(0).toUpperCase() + scritto.slice(1)
+  return maiuscola(scritto)
 }
 
 /** A day that answers a click: pressed when chosen, its name for who listens. */

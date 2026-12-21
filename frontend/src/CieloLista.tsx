@@ -20,7 +20,7 @@ export const LISTE: readonly QualeLista[] = ["best", "projects", "shots"]
 // Title key of each Planner list: best tonight, projects, shots.
 const TITOLI: Record<QualeLista, Chiave> = {
   best: "planner.list.best",
-  projects: "planner.list.projects",
+  projects: "ui.projectsInProgress",
   shots: "planner.list.shots",
 }
 
@@ -143,8 +143,8 @@ export function CieloLista({
   const totale = pronta?.total ?? 0
   const unita =
     quale === "best"
-      ? t(totale === 1 ? "ui.filters.object" : "planner.list.unit.best")
-      : t(quale === "projects" ? "planner.list.unit.projects" : "planner.list.unit.shots")
+      ? t(totale === 1 ? "ui.word.object" : "ui.word.objects")
+      : t(quale === "projects" ? "ui.word.inProgress" : "planner.list.unit.shots")
   return (
     <div className="al-colonna al-spazio-4 al-riducibile">
       <div className="al-riga al-riga--in-alto al-tra al-spazio-5">

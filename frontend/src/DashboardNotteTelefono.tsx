@@ -8,7 +8,7 @@ import type { NotteMeteo } from "./DashboardDati"
 import { type GraficoDellaNotte, type Testa, useGraficoDellaNotte } from "./DashboardNotte"
 import type { TonightOut as Stanotte } from "./api/tipi"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 
 /**
  * The Dashboard's tonight card on the phone (board v76): the same chart as the desktop's, drawn
@@ -138,9 +138,7 @@ function GraficoTelefono({ g }: { g: GraficoDellaNotte }) {
                 padding: "0 8px",
               }}
             >
-              {tr.l > 26
-                ? tr.nome
-                : t(tr.larga ? "dashboard.band.broad.short" : "dashboard.band.narrow.short")}
+              {tr.l > 26 ? tr.nome : t(tr.larga ? "band.broad.short" : "band.narrow.short")}
             </span>
           ))}
         </div>
@@ -162,7 +160,7 @@ export function DashboardNotteTelefono({
   return (
     <Carta
       formato="telefono"
-      etichetta={t("frame.tonight")}
+      etichetta={maiuscola(t("ui.word.tonight"))}
       tono="protagonista"
       ritardo={0}
       padding="20px 16px"

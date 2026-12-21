@@ -11,7 +11,7 @@ import { Carta } from "./componenti/Carta"
 import { TesseraMisura } from "./componenti/TesseraMisura"
 import { type Formato, Tema } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
 import {
   ALTRE,
   DAL_SETUP,
@@ -87,7 +87,7 @@ export function MisureDeiFrame({
   }
   const opzioni: OpzioneScelta[] = [
     {
-      l: t("measures.all"),
+      l: t("ui.word.all"),
       c: numero(tutti?.frames ?? 0),
       sel: scelta.filtro === null,
       on: () => scegliFiltro(null),
@@ -133,13 +133,13 @@ export function MisureDeiFrame({
     <Tema foglio="nuovo">
       <div className="al-c-misure-frame__colonna-1 al-tinta--testo" data-formato={formato}>
         <Carta
-          etichetta={t("measures.title")}
+          etichetta={t("ui.frameMeasures")}
           padding={tel ? 0 : "s-6 s-7"}
           gap="s-5"
           formato={formato}
         >
           <div className="al-c-misure-frame__riga-1 al-c-misure-frame__testa">
-            <h2 className="al-testo al-testo--titolo al-testo--forte">{t("measures.title")}</h2>
+            <h2 className="al-testo al-testo--titolo al-testo--forte">{t("ui.frameMeasures")}</h2>
           </div>
           <div className="al-c-misure-frame__riga-2">
             <PillolaScelta
@@ -147,7 +147,7 @@ export function MisureDeiFrame({
               classe="al-scelta--sottili"
               scorre={tel}
               opzioni={opzioni}
-              etichetta={t("measures.filter")}
+              etichetta={maiuscola(t("kind.filter"))}
               formato={formato}
             />
             <span className="al-testo al-testo--testo al-testo--tenue">
@@ -182,17 +182,17 @@ export function MisureDeiFrame({
               />
             ))}
             <div className="al-tessera al-tessera--fissa">
-              <span className="al-tessera__nome">{t("measures.other")}</span>
+              <span className="al-tessera__nome">{t("ui.word.otherMeasures")}</span>
               <select
                 key={altra ?? ""}
                 defaultValue={altra ?? ""}
                 onChange={sceltaAltra}
-                aria-label={t("measures.other")}
+                aria-label={t("ui.word.otherMeasures")}
                 className="al-tendina al-tendina--tondo al-tendina--piena"
               >
                 <option value="">{t(altra ? "measures.other.none" : "action.select")}</option>
                 {ALTRE.map((g) => (
-                  <optgroup key={g.gruppo} label={t(g.gruppo)}>
+                  <optgroup key={g.gruppo} label={maiuscola(t(g.gruppo))}>
                     {g.voci.map((v) => (
                       <option key={v.chiave} value={v.chiave}>
                         {v.nome}
@@ -316,7 +316,7 @@ function UnaTessera({
   // tessera vuota: il perche' dall'API (tavola MisureFrame 236)
   if (!sub && s?.median == null && s?.silent) sub = t(TACE[s.silent][tipo])
   if (perFiltro) {
-    v = t("measures.per.filter")
+    v = minuscola(t("perfilter.title"))
     sub = t("measures.per.filter.why")
   } else if (DAL_SETUP.has(x.chiave) && set?.differs.length) {
     v = t("measures.not.comparable")

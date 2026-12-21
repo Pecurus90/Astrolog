@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { FramePerFrame } from "../src/FramePerFrame"
-import { t } from "../src/i18n"
+import { t, maiuscola } from "../src/i18n"
 import type { FrameMisurato, Misure, Scelta } from "../src/MisureDati"
 
 afterEach(() => {
@@ -267,14 +267,14 @@ describe("i comandi della vista", () => {
   it("per valore: solo i misurati, dal piu' basso, senza oggetti sotto l'asse", () => {
     const { container } = monta()
     expect(container.textContent).not.toContain(t("chart.low"))
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "val" },
     })
     expect(grafico("Ha: FWHM e Eccentricity di 2 frame")).toBeTruthy()
     expect(container.textContent).toContain(t("chart.low"))
     expect(container.textContent).toContain(t("chart.high", { m: "FWHM" }))
     expect(container.querySelectorAll(".al-grafico-misura__gruppo")).toHaveLength(0)
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "ora" },
     })
     expect(grafico("Ha: FWHM e Eccentricity di 4 frame")).toBeTruthy()
@@ -289,7 +289,7 @@ describe("i comandi della vista", () => {
       ],
     } as unknown as Misure
     const { container } = monta(misure, ["fwhm"], TUTTI, 1)
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "val" },
     })
     const barre = [...container.querySelectorAll("rect.al-c-misure-frame__barra")]
@@ -302,20 +302,20 @@ describe("i comandi della vista", () => {
 
   it("allo zenit FWHM cambia colonna e nome, l'altra misura resta", () => {
     const { container } = monta()
-    const valore = screen.getByRole("combobox", { name: t("chart.value") })
+    const valore = screen.getByRole("combobox", { name: maiuscola(t("ui.word.value")) })
     fireEvent.change(valore, { target: { value: "z" } })
-    expect(container.textContent).toContain(`FWHM${t("chart.at.zenith")}`)
-    expect(container.textContent).not.toContain(`Eccentricity${t("chart.at.zenith")}`)
+    expect(container.textContent).toContain(`FWHM ${t("chart.value.zenith")}`)
+    expect(container.textContent).not.toContain(`Eccentricity ${t("chart.value.zenith")}`)
     expect(container.textContent).toContain("FWHM 1,8″")
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.value") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: maiuscola(t("ui.word.value")) }), {
       target: { value: "m" },
     })
-    expect(container.textContent).not.toContain(t("chart.at.zenith"))
+    expect(container.textContent).not.toContain(`FWHM ${t("chart.value.zenith")}`)
   })
 
   it("senza zenit nelle misure scelte, niente scelta del valore", () => {
     monta(MISURE, ["eccentricity", "sqm"])
-    expect(screen.queryByRole("combobox", { name: t("chart.value") })).toBeNull()
+    expect(screen.queryByRole("combobox", { name: maiuscola(t("ui.word.value")) })).toBeNull()
   })
 
   it("la Luna si accende e si spegne, con la sua chiave e la sua linea", () => {
@@ -332,7 +332,7 @@ describe("i comandi della vista", () => {
 
   it("per valore la Luna non c'e'", () => {
     monta()
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "val" },
     })
     expect(screen.queryByRole("switch")).toBeNull()

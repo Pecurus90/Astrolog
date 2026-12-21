@@ -418,7 +418,7 @@ describe("il popover Setup", () => {
   it("il confronto chiede il secondo campo e lo dice tratteggiato", async () => {
     const { h, t, campoScritto } = await monta(oggetto())
     await waitFor(() => expect(h.result.current.s0).not.toBeNull())
-    const campo = t("planner.frame.schema.field", {
+    const campo = t("planner.frame.label", {
       setup: "Rifrattore",
       campo: campoScritto(2.5, 1.7),
     })
@@ -533,7 +533,7 @@ describe("il setup virtuale", () => {
     act(() => h.result.current.usaProva?.())
     expect(h.result.current.prova).toBe(true)
     expect(h.result.current.pop).toBeNull()
-    expect(h.result.current.nomeSetup).toBe(t("planner.frame.trial"))
+    expect(h.result.current.nomeSetup).toBe(t("planner.trial.title"))
     expect(h.result.current.confronti).toBeNull()
     expect(h.result.current.righe.some((x) => x.sel)).toBe(false)
     await waitFor(() => expect(corpi("/create").at(-1)).toMatchObject({ trial, camera: "mono" }))

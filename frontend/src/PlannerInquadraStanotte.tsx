@@ -10,7 +10,7 @@ import {
   SvgDelGrafico,
 } from "./componenti/Grafico"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
-import { giornoEMese, gradi, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, giornoEMese, gradi, numero, oraDelSito, t, maiuscola } from "./i18n"
 import { asseDellaNotte, buioSulGrafico, oreDellAsse, percorso, verso } from "./PlannerDati"
 
 // the common night chart's box (componenti/Grafico): 1000 x 200
@@ -21,6 +21,12 @@ const H = 200
 const BUIO = 4
 // Filter bands judged against the Moon: broadband, OIII, narrowband.
 const BANDE = ["broad", "oiii", "narrow"] as const
+// each band's short word, the one the Dashboard says too
+const CORTA: Record<(typeof BANDE)[number], Chiave> = {
+  broad: "band.broad.short",
+  oiii: "band.oiii",
+  narrow: "band.narrow.short",
+}
 
 /** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */
 function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string {
@@ -29,10 +35,7 @@ function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string
   if (!luna || d === null) return "\u2014"
   return [
     t("planner.night.moon.v", { pct: `${numero(luna.illumination_pct)}%`, luna: gradi(d) }),
-    ...BANDE.map(
-      (b) =>
-        `${oggetto.moon_near.includes(b) ? "\u2715" : "\u2713"} ${t(`planner.night.moon.${b}`)}`,
-    ),
+    ...BANDE.map((b) => `${oggetto.moon_near.includes(b) ? "\u2715" : "\u2713"} ${t(CORTA[b])}`),
   ].join(" \u00b7 ")
 }
 
@@ -46,7 +49,7 @@ function meridianoDi(oggetto: PlannerObject): string {
         alt: gradi(m.altitude_deg),
         dir: verso(m.toward),
       })
-    : t("planner.night.meridian.none")
+    : t("ui.word.notTonight")
 }
 
 // y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
@@ -132,7 +135,7 @@ function righeDiStanotte(oggetto: PlannerObject): Riga[] {
   if (oggetto.state === "no_site")
     return [{ l: t("planner.frame.tonight.site"), v: t("planner.frame.tonight.site.v") }]
   if (alto && alto.altitude_deg < 0)
-    return [{ l: t("planner.frame.tonight.title"), v: t("planner.frame.tonight.never") }]
+    return [{ l: maiuscola(t("ui.word.tonight")), v: t("planner.frame.tonight.never") }]
   return [
     {
       l: t("planner.night.window"),
@@ -188,12 +191,12 @@ export function SezioneStanotte({
   const righe = righeDellaSezione(oggetto, notte, telefono)
   return (
     <section
-      aria-label={t("planner.frame.tonight.title")}
+      aria-label={maiuscola(t("ui.word.tonight"))}
       className="al-pannello al-pannello--in-colonna"
     >
       <span className="al-riga al-riga--base al-tra al-spazio-3">
         <b className="al-testo al-testo--testo al-testo--forte">
-          {t("planner.frame.tonight.title")}
+          {maiuscola(t("ui.word.tonight"))}
         </b>
         <span className="al-testo al-testo--nota al-testo--tenue">
           {senzaSito

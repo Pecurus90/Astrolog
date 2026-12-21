@@ -219,7 +219,7 @@ function RigaSoglia({
               onClick={() => manda({ ...r.setup })}
               aria-label={t("selection.rules.restore.aria", { misura: nome })}
             >
-              {t("backup.found.restore")}
+              {t("action.restore")}
             </button>
           </span>
         )}
@@ -233,6 +233,20 @@ function RigaSoglia({
       <b className="al-sel__testo-32 al-testo al-testo--testo al-testo--forte">{conta}</b>
     </div>
   )
+}
+
+// a formula word that is a measure's own name says it with the measure's key
+const NOME_DELLA_MISURA: Record<string, Chiave> = {
+  FWHM: "measure.name.fwhm",
+  HFD: "measure.name.hfd",
+  Stelle: "measure.name.stars",
+  SNR: "measure.name.snr",
+  Fondo: "measure.name.background",
+  Altezza: "measure.name.altitude",
+  Scie: "measure.name.trails",
+  LunaAltezza: "measure.name.moon_altitude",
+  LunaDistanza: "measure.name.moon_separation",
+  LunaIlluminata: "measure.name.moon_illumination",
 }
 
 // words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
@@ -347,7 +361,7 @@ function Formula({
               <optgroup key={g} label={t(g)}>
                 {voci.map((v) => (
                   <option key={v} value={v}>
-                    {t(`selection.add.${v}` as Chiave)}
+                    {t(NOME_DELLA_MISURA[v] ?? (`selection.add.${v}` as Chiave))}
                   </option>
                 ))}
               </optgroup>
@@ -438,7 +452,7 @@ export function Soglie({
             <select
               value={setup.scelto}
               onChange={(e) => setup.scegli(e.target.value)}
-              aria-label={t("projects.edit.rig")}
+              aria-label={t("ui.word.rig")}
               className="al-tendina al-tendina--tondo al-sel__tendina"
             >
               {setup.voci.map((v) => (

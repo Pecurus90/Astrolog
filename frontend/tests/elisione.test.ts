@@ -41,7 +41,7 @@ describe("la a davanti a un mese con vocale prende la d (#137)", () => {
 
   it("da e di restano come sono", () => {
     expect(t("planner.season.waiting", { mese: "agosto" })).toBe("in attesa · da agosto")
-    expect(t("planner.season.night", { mese: "aprile" })).toBe("Una notte di aprile")
+    expect(t("planner.crea.total.night", { mese: "aprile" })).toBe("una notte di aprile")
   })
 })
 

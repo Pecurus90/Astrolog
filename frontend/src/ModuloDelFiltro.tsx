@@ -16,7 +16,7 @@ import { api, datiOppureRifiuto } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { components } from "./api/schema"
 import type { Band as Banda, FilterOnPage as Filtro, GearList as Pagina } from "./api/tipi"
-import { type Chiave, numeroNelCampo, t } from "./i18n"
+import { type Chiave, numeroNelCampo, t, maiuscola } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
 // Body of `PATCH /gear/filters/{id}`: only the changed card fields, or a merge (`merge_into`).
@@ -163,7 +163,7 @@ function gusciDelFiltro(
     campiChi: (
       <CampoDelModulo
         id={`${base}-model`}
-        etichetta={t("gear.f.model")}
+        etichetta={t("ui.word.model")}
         origine={inserito(b.model)}
       >
         <TestoDelModulo
@@ -225,17 +225,17 @@ function gusciDelFiltro(
         </CampoDelModulo>
         <CampoDelModulo
           id={`${base}-mounted`}
-          etichetta={t("gear.f.mounted")}
+          etichetta={maiuscola(t("gear.spec.mounted"))}
           origine={inserito(b.mounted)}
         >
-          {pillole("mounted", siNoVoci, t("gear.f.mounted"))}
+          {pillole("mounted", siNoVoci, maiuscola(t("gear.spec.mounted")))}
         </CampoDelModulo>
         <CampoDelModulo
           id={`${base}-fast`}
-          etichetta={t("gear.f.fast_optics")}
+          etichetta={maiuscola(t("gear.spec.fast"))}
           origine={inserito(b.fast_optics)}
         >
-          {pillole("fast_optics", siNoVoci, t("gear.f.fast_optics"))}
+          {pillole("fast_optics", siNoVoci, maiuscola(t("gear.spec.fast")))}
         </CampoDelModulo>
         <CampoDelModulo
           id={`${base}-thickness`}

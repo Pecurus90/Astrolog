@@ -31,7 +31,7 @@ const TOTALI: readonly [Chiave, keyof Ultima, boolean][] = [
 
 // [T] Menu.dc.html `cart`: a folder's counts in the board's order, the zeros left out
 const CONTI: readonly [Chiave, keyof Cartella][] = [
-  ["frame.scan.folder.duplicates", "duplicates"],
+  ["scan.duplicates", "duplicates"],
   ["frame.scan.folder.errors", "not_read"],
   ["frame.scan.folder.skipped", "skipped"],
   ["frame.scan.folder.missing", "missing"],

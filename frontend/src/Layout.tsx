@@ -24,7 +24,7 @@ import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
 import { Tema, useTema } from "./componenti/Tema"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
 /**
@@ -351,7 +351,7 @@ function Pastiglia({ comandi }: { comandi: Comandi }) {
   const dentro = (
     <>
       <span className="al-testo--nota al-testo--forte al-c-telaio__stanotte-t">
-        {pastiglia.senzaSito ? "" : t("frame.tonight")}
+        {pastiglia.senzaSito ? "" : maiuscola(t("ui.word.tonight"))}
       </span>
       {/* v78: long site with the dots, whole name in the title */}
       <span className="al-c-telaio__stanotte-sito al-puntini" title={pastiglia.etichetta}>

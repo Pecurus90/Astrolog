@@ -6,7 +6,7 @@ import type { Formato } from "./componenti/Tema"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api, datiOppureRifiuto } from "./api/client"
 import type { InstrumentOnPage as Pezzo } from "./api/tipi"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 import { misuraConVirgola } from "./scritto"
 
 /**
@@ -74,8 +74,8 @@ export function NuovoSetup({
       onAnnulla={onChiudi}
       perche={perche}
     >
-      {scelta("optics", t("gear.write.optics"), ottica, setOttica)}
-      {scelta("camera", t("gear.write.camera"), camera, setCamera)}
+      {scelta("optics", maiuscola(t("kind.optics")), ottica, setOttica)}
+      {scelta("camera", maiuscola(t("kind.camera")), camera, setCamera)}
       <CampoDelModulo id="aggiungi-focal" etichetta={t("gear.write.focal")}>
         <TestoDelModulo id="aggiungi-focal" valore={focale} onValore={setFocale} />
       </CampoDelModulo>

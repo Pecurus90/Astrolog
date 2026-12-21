@@ -512,7 +512,7 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
       `${t("object.production.title", { ottica: "Rifrattore", camera: t("gear.rig.noCamera") })}7 frame`,
     )
     expect(
-      within(await finestra()).getByRole("tablist", { name: t("object.productions") }),
+      within(await finestra()).getByRole("tablist", { name: t("ui.word.productions") }),
     ).toBeDefined()
   })
 

@@ -506,7 +506,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
     expect(within(ogg).getByText("ngc-x")).toBeTruthy()
     expect(within(ogg).getByText(t("window.objects.outside"))).toBeTruthy()
     expect(within(ogg).getByText(t("unit.frames", { n: "5" }))).toBeTruthy()
-    expect(within(ogg).queryByText(t("window.fact.type"))).toBeNull()
+    expect(within(ogg).queryByText(t("ui.word.type"))).toBeNull()
   })
 
   it("nel catalogo con la sola distanza: in anni luce, il resto non noto", async () => {

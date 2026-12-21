@@ -17,7 +17,7 @@ import { type RisposteInMano, Sezione } from "./Sezione"
 import { provaDeiSoggetti } from "./Soggetti"
 import type { components } from "./api/schema"
 import type { FilterCandidate as Mio } from "./api/tipi"
-import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
+import { type Chiave, numero, numeroNelCampo, t, maiuscola } from "./i18n"
 
 // a number as a form field writes it, empty when missing
 const campoDa = (n: number | null | undefined) => (n == null ? "" : numeroNelCampo(n))
@@ -247,7 +247,7 @@ function RigaAttrezzatura({
     parola === "filter"
       ? t("review.filters.mine", { nome: filtri.find((f) => f.id === quale)?.name ?? "" })
       : parola
-        ? t(FILTRI[parola])
+        ? maiuscola(t(FILTRI[parola]))
         : ""
 
   // Le parti che la scheda chiede, con cio' che si legge di ognuna.
@@ -298,13 +298,13 @@ function RigaAttrezzatura({
       const campi: CampoConf[] = [
         {
           id: id("nome"),
-          etichetta: t("gear.write.camera"),
+          etichetta: maiuscola(t("kind.camera")),
           valore: mano.nome,
           onValore: (nome) => cambia("camera", { nome }),
         },
         {
           id: id("focale"),
-          etichetta: t("review.gear.focal"),
+          etichetta: t("ui.word.focalMm"),
           valore: mano.focale,
           onValore: (focale) => cambia("camera", { focale }),
           numerico: true,
@@ -318,7 +318,7 @@ function RigaAttrezzatura({
           : [
               {
                 id: id("con-ottica"),
-                etichetta: t("gear.write.optics"),
+                etichetta: maiuscola(t("kind.optics")),
                 valore: mano.conOttica,
                 onValore: (conOttica: string) => cambia("camera", { conOttica }),
                 aiuto: t("review.gear.optics.optional"),
@@ -384,7 +384,7 @@ function RigaAttrezzatura({
           opzioni={(Object.keys(FILTRI) as (keyof typeof FILTRI)[]).map((valore) =>
             voce(
               mano.filtro === valore,
-              t(FILTRI[valore]),
+              maiuscola(t(FILTRI[valore])),
               () => cambia("filtro", { filtro: valore }),
               undefined,
               spento,
@@ -428,21 +428,21 @@ function RigaAttrezzatura({
       prova={[
         {
           nome: t("review.proof.fileCamera"),
-          righe: [scheda.camera ?? t("state.unavailable")],
+          righe: [scheda.camera ?? maiuscola(t("state.unavailable.word"))],
           tenue: scheda.camera === null,
         },
         {
           nome: t("review.proof.fileTelescope"),
-          righe: [scheda.telescope ?? t("state.unavailable")],
+          righe: [scheda.telescope ?? maiuscola(t("state.unavailable.word"))],
           tenue: scheda.telescope === null,
         },
-        ...(sens ? [{ nome: t("review.proof.sensor"), righe: [sens] }] : []),
+        ...(sens ? [{ nome: t("ui.word.sensor"), righe: [sens] }] : []),
         {
           nome: t("review.proof.frameOptics"),
           righe: [
             [scheda.optics, scheda.focal_mm !== null && `${numero(scheda.focal_mm)} mm`]
               .filter(Boolean)
-              .join(" \u00b7 ") || t("state.unavailable"),
+              .join(" \u00b7 ") || maiuscola(t("state.unavailable.word")),
           ],
           tenue: scheda.optics === null && scheda.focal_mm === null,
         },
@@ -461,6 +461,6 @@ function RigaAttrezzatura({
 /** Cosa c'era davanti, sul tipo generato: una risposta nuova non compila finche' non ha un nome. */
 const FILTRI: Record<NonNullable<Risposta["filter"]>, Chiave> = {
   color: "review.gear.filter.color",
-  no_filter: "planner.crea.none",
+  no_filter: "ui.word.noFilter",
   filter: "review.filters.way.mine",
 }

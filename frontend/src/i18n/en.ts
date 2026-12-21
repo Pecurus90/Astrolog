@@ -15,6 +15,7 @@ import { enMeteo } from "./en-meteo"
 import { enMisure } from "./en-misure"
 import { enNotti } from "./en-notti"
 import { enOggetto } from "./en-oggetto"
+import { enParole } from "./en-parole"
 import { enPlanner } from "./en-planner"
 import { enProgetti } from "./en-progetti"
 import { enSelezione } from "./en-selezione"
@@ -45,6 +46,7 @@ export const en = {
   ...enSelezione,
   ...enProgetti,
   ...enPlanner,
+  ...enParole,
   "scan.start": "Scan",
   "scan.stop": "Stop",
   "scan.resume": "Resume",
@@ -54,8 +56,6 @@ export const en = {
   "scan.blocked.see": "Details",
   "scan.stage.scan": "Reading files",
   "scan.stage.normalize": "Normalising names",
-  "scan.stage.solve": "Plate solving",
-  "scan.stage.identify": "Identifying objects",
   "scan.stage.group": "Grouping into nights",
   "scan.lostFolder": "Scan of a folder not completed. Check the disk and try again.",
   "scan.skipped.unreachable": "{cartella}: not reachable, ignored",
@@ -76,7 +76,6 @@ export const en = {
   "review.gear.unnamed": "Unnamed equipment",
   "review.gear.camera.question": "Camera for {nome}",
   "review.gear.camera.other": "Another camera",
-  "review.gear.focal": "Focal length (mm)",
   "review.gear.optics.optional": "Optional.",
   "review.gear.optics.question": "Optics for {nome}",
   "review.gear.optics.other": "Other optics",
@@ -86,9 +85,7 @@ export const en = {
   "review.gear.filter.colorLater": "Available once the camera is given.",
   "review.proof.fileCamera": "Camera in the file",
   "review.proof.fileTelescope": "Telescope in the file",
-  "review.proof.sensor": "Sensor",
   "review.proof.frameOptics": "Optics in the frames",
-  "review.objects": "Objects",
   "review.objects.why": "Object uncertain or not stated.",
   "review.objects.unnamed": "Unnamed frames",
   "review.objects.question": "Object for {nome}",
@@ -256,7 +253,6 @@ export const en = {
   "review.proof.like": "Similar to",
   "review.proof.kind": "Kind",
   "review.proof.others": "Other frames",
-  "review.proof.distance": "Distance",
   "review.applied": "{n} changes applied, {frame} frames to reprocess",
   "review.applied.one": "1 change applied, {frame} frames to reprocess",
   "review.applied.only": "{n} changes applied",
@@ -264,7 +260,7 @@ export const en = {
   "review.applied.noneFilter": "“No filter” was already in Equipment: the frames use that one.", // glifo-ok: the board's quotes
   "review.applied.queued": "Reprocessing queued.",
   "review.apply.failed": "Changes not applied",
-  "review.apply.unknownTarget": "Object not in the catalog. Nothing saved.",
+  "review.apply.unknownTarget": "Object not in the catalogue. Nothing saved.",
   "review.apply.notFound": "Data out of date: reload.",
   "review.apply.mergeRefused":
     "Merge not possible. No changes saved.",
@@ -273,7 +269,6 @@ export const en = {
     "The chosen model does not have the bands given. Select another model or a new filter. No changes saved.",
   "review.failed": "To confirm not available",
   "action.retry": "Try again",
-  "settings.failed": "The service did not respond.",
   // I nomi delle nove classi sono i titoli **originali** della voce *Bortle scale* di Wikipedia,
   // non una ritraduzione dell'italiano: sono in minuscolo perche' finiscono dentro `sky.chosen`.
   "sky.scale": "Bortle, 1 to 9",
@@ -338,14 +333,12 @@ export const en = {
   "state.saving": "Saving\u2026",
   "state.checking": "Checking\u2026",
   "state.searching": "Searching\u2026",
-  "state.unavailable": "Not available",
   "state.unavailable.word": "not available",
   "state.unreachable": "AstroLog is not responding, try again.",
   "state.notSaved": "Not saved: AstroLog is not responding, try again.",
   "state.scanBusy": "Scan in progress: try again when it ends.",
   "state.saveFailed": "Save failed",
   "state.searchFailed": "Search failed",
-  "state.noSite": "No site",
   "state.noSite.word": "no site",
   "state.noWeather": "no weather",
   "state.untimed": "no duration",

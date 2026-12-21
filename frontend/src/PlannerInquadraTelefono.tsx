@@ -5,7 +5,7 @@ import { trattieni, useApertura } from "./componenti/Finestra"
 import type { TonightOut as Notte } from "./api/tipi"
 import { Pillola } from "./componenti/Pillola"
 import { Tema } from "./componenti/Tema"
-import { type Chiave, gradi, t } from "./i18n"
+import { type Chiave, gradi, t, maiuscola } from "./i18n"
 import {
   BottoneAdatta,
   BottoneSetup,
@@ -63,7 +63,7 @@ const SPIA_FERMA_MS = 700
 const NIENTE = () => {}
 // tabs of the phone plan sheet: tonight, season, frames
 const LINGUETTE: readonly [Sezione, Chiave][] = [
-  ["notte", "planner.frame.tonight.title"],
+  ["notte", "ui.word.tonight"],
   ["stagione", "planner.season.title"],
   ["frame", "planner.crea.title"],
 ] as const
@@ -321,7 +321,7 @@ function NotaDelloSchema({ q }: { q: Inquadra }) {
 /** Words of the access bar (tavola v84 1066 `accT`): the season in short and where it stands. */
 function accessoDi(oggetto: PlannerObject, stagione: Inquadra["stagione"], sito: string): string {
   if (stagione === "no_site") return t("planner.sheet.access.noSite")
-  if (stagione === "never") return t("planner.sheet.access.never", { sito })
+  if (stagione === "never") return maiuscola(t("planner.save.state.never", { sito }))
   return t(stagione === "good" ? "planner.sheet.access.good" : "planner.sheet.access.waiting", {
     mesi: stagioneBreve(oggetto),
   })
@@ -544,7 +544,7 @@ function Foglio({
                 fontWeight: on ? 600 : 500,
               }}
             >
-              {t(l)}
+              {maiuscola(t(l))}
             </button>
           )
         })}

@@ -19,7 +19,7 @@ import { Scheletro } from "./componenti/Scheletro"
 import { useFormato } from "./componenti/formato"
 import { SceltaIcone } from "./componenti/SceltaIcone"
 import { type Formato, Tema } from "./componenti/Tema"
-import { numero, peso, t } from "./i18n"
+import { numero, peso, t, maiuscola } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import { type Bozza, type ErroreFormula, Soglie } from "./SelezioneSoglie"
 import {
@@ -474,7 +474,7 @@ function Piena({
               formato={formato}
               opzioni={[
                 { l: t("selection.chart.doubtful"), sel: dubbi, on: () => setDubbi(true) },
-                { l: t("selection.chart.all"), sel: !dubbi, on: () => setDubbi(false) },
+                { l: maiuscola(t("ui.word.all")), sel: !dubbi, on: () => setDubbi(false) },
               ]}
             />
           )}
@@ -486,7 +486,7 @@ function Piena({
               forma="segmentato"
               ruolo="radio"
               misura="piccola"
-              etichetta={t("compare.measure")}
+              etichetta={t("ui.word.measure")}
               formato={formato}
               opzioni={MISURE.map((m) => ({
                 l: t(m.nome),
@@ -495,7 +495,7 @@ function Piena({
               }))}
             />
             <label className="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">
-              {t("selection.measure.more")}
+              {t("ui.word.otherMeasures")}
               <select
                 className="al-tendina"
                 value={ALTRE_MISURE.some((m) => m.k === misura) ? misura : ""}
@@ -516,7 +516,7 @@ function Piena({
                 value={misuraB ?? ""}
                 onChange={(e) => setMisuraB(e.target.value || null)}
               >
-                <option value="">{t("sites.nights.none")}</option>
+                <option value="">{t("ui.word.noneF")}</option>
                 {[...MISURE, ...ALTRE_MISURE]
                   .filter((m) => m.k !== misura)
                   .map((m) => (
@@ -529,11 +529,13 @@ function Piena({
           </div>
         )}
         <div className="al-sel__riga-11">
-          <span className="al-testo al-testo--piccolo al-testo--tenue">{t("measures.filter")}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {maiuscola(t("kind.filter"))}
+          </span>
           <PillolaScelta
             ruolo="radio"
             classe="al-sel__filtri al-scelta--sottili"
-            etichetta={t("measures.filter")}
+            etichetta={maiuscola(t("kind.filter"))}
             formato={formato}
             opzioni={vista.tabs.map((x) => ({
               l: nomeLinguetta(x),
@@ -555,7 +557,7 @@ function Piena({
           {!tel && (
             <div className="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
               <SceltaIcone
-                etichetta={t("chart.view")}
+                etichetta={t("ui.word.view")}
                 voci={[
                   {
                     l: t("chart.view.barre"),
@@ -574,11 +576,11 @@ function Piena({
               <select
                 value={perValore ? "val" : "ora"}
                 onChange={(e) => setPerValore(e.target.value === "val")}
-                aria-label={t("chart.order")}
+                aria-label={t("ui.word.order")}
                 className="al-tendina al-tendina--tondo al-sel__tendina"
               >
-                <option value="ora">{t("selection.order.time")}</option>
-                <option value="val">{t("selection.order.value")}</option>
+                <option value="ora">{maiuscola(t("chart.order.time"))}</option>
+                <option value="val">{maiuscola(t("chart.order.value"))}</option>
               </select>
             </div>
           )}

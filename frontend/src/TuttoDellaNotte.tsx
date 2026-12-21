@@ -143,7 +143,7 @@ function Testa({
       siti={[n.site]}
       frecce={["nights.prev", "nights.next"]}
       titolo={{
-        sopra: t("window.above"),
+        sopra: t("ui.word.theNight"),
         titolo: dataLunga(n.night_date),
         nome: "",
         periodo: { sito: n.site, quando },
@@ -216,12 +216,12 @@ function Oggetti({
           const dati =
             dentro && f
               ? [
-                  { l: t("window.fact.type"), v: tipo ? t(tipo) : "\u2014" },
+                  { l: t("ui.word.type"), v: tipo ? t(tipo) : "\u2014" },
                   {
-                    l: t("window.fact.constellation"),
+                    l: t("ui.word.constellation"),
                     v: f.constellation ? costellazione(f.constellation) : "\u2014",
                   },
-                  { l: t("window.fact.distance"), v: distanza(f) },
+                  { l: t("ui.word.distance"), v: distanza(f) },
                   { l: t("window.fact.extent"), v: estensione(f) },
                 ]
               : []

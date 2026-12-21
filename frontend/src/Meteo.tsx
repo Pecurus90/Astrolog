@@ -15,9 +15,16 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { Striscia } from "./componenti/Striscia"
 import { type Formato, Tema } from "./componenti/Tema"
-import { type Chiave, t, annoIso } from "./i18n"
+import { t, annoIso } from "./i18n"
 import type { Accesa } from "./MeteoCielo"
-import { arrivo, avvisoDellaPagina, rigaDelServizio, tessera } from "./MeteoDati"
+import {
+  arrivo,
+  avvisoDellaPagina,
+  cosaDelModello,
+  nomeDelModello,
+  rigaDelServizio,
+  tessera,
+} from "./MeteoDati"
 import type { WeatherOut as Previsione } from "./api/tipi"
 import { ComeVa, LeMisure } from "./MeteoMisure"
 import { LaNotte, type Obiettivo } from "./MeteoNotte"
@@ -286,7 +293,7 @@ function testaDelMeteo(p: {
     // a model that would not change stays the one there: the row says which
     stato: fallito
       ? {
-          t: t("meteo.model.failed", { m: t(`weather.model.${detto.model}` as Chiave) }),
+          t: t("meteo.model.failed", { m: nomeDelModello(detto.model) }),
           a: t("action.retry"),
           on: () => modello && scegliModello(modello),
         }
@@ -353,7 +360,7 @@ function LeNotti(props: Omit<Parameters<typeof testaDelMeteo>[0], never> & { for
 /** The model, chosen from answers that say what each is (board v139 `models`). */
 function MenuDelModello({ detto, scegli }: { detto: Previsione; scegli: (m: string) => void }) {
   const { aperto, setAperto, qui } = useMenuAperto<HTMLSpanElement>()
-  const nome = t(`weather.model.${detto.model}` as Chiave)
+  const nome = nomeDelModello(detto.model)
   return (
     <span className="al-comune__riga-34" data-menu="1" ref={qui}>
       <a
@@ -372,10 +379,10 @@ function MenuDelModello({ detto, scegli }: { detto: Previsione; scegli: (m: stri
         <div className="al-meteo__strato-3 al-ombra-2 al-fondo--carta">
           <PillolaScelta
             forma="risposta"
-            etichetta={t("meteo.model")}
+            etichetta={t("ui.word.model")}
             opzioni={detto.models.map((m) => ({
-              l: t(`weather.model.${m}` as Chiave),
-              sub: t(`weather.model.${m}.what` as Chiave),
+              l: nomeDelModello(m),
+              sub: cosaDelModello(m),
               sel: m === detto.model,
               on: () => {
                 setAperto(false)

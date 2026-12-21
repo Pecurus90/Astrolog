@@ -7,7 +7,7 @@ import { ACCENTI, type Accento, type Formato, type ModoScelto, Tema, useTema } f
 export const NOMI_MODO: Record<ModoScelto, Chiave> = {
   chiaro: "theme.mode.light",
   scuro: "theme.mode.dark",
-  automatico: "theme.mode.auto",
+  automatico: "ui.word.automatic",
 }
 
 // Text key of each accent colour of the theme.
@@ -126,7 +126,7 @@ export function SceltaTema({
                     >
                       <span className="al-c-scelta-tema__riga-5 al-fondo--carta">
                         <span className="al-comune__tondo-7 al-c-scelta-tema__blocco-3" />
-                        <Pillola esito="scelta" dimensione="piccola" testo={t("wizard.next")} />
+                        <Pillola esito="scelta" dimensione="piccola" testo={t("action.next")} />
                       </span>
                     </span>
                   </Tema>

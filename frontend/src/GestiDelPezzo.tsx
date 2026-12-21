@@ -10,7 +10,7 @@ import { NuovoSetup } from "./NuovoSetup"
 import { statoDi, useStato } from "./Scansiona"
 import { GENERE } from "./SchedaDelPezzo"
 import type { GearList as Pagina, InstrumentKind as Genere } from "./api/tipi"
-import { type Chiave, t } from "./i18n"
+import { type Chiave, t, maiuscola } from "./i18n"
 
 // oltre agli strumenti, cio' che si scrive a mano dallo stesso gesto: un filtro e un setup
 type DaScrivere = Genere | "filter" | "rig"
@@ -20,8 +20,8 @@ const TIPI: { kind: DaScrivere; l: Chiave }[] = [
   ...(["optics", "camera", "mount", "reducer", "filter_wheel", "guide_scope", "oag", "guide_camera", "focuser", "spacer"] as const).map(
     (kind) => ({ kind, l: GENERE[kind] }),
   ),
-  { kind: "filter", l: "measures.filter" },
-  { kind: "rig", l: "window.rig" },
+  { kind: "filter", l: "kind.filter" },
+  { kind: "rig", l: "ui.word.rig" },
 ]
 // Icon of a kind of gear to add: its group's icon, the setup icon for a setup.
 const icona = (kind: DaScrivere) =>
@@ -77,8 +77,9 @@ export function AggiungiUnPezzo({
       />
     )
   }
+  const scelto = TIPI.find((x) => x.kind === tipo)?.l
   const detto = {
-    l: t(TIPI.find((x) => x.kind === tipo)?.l ?? "ui.form.kind"),
+    l: scelto ? t(scelto) : maiuscola(t("ui.word.type")),
     icona: icona(tipo),
     onCambia: () => setTipo(null),
   }

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 178, tipi 442, regole 5560).
+Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 178, tipi 442, regole 5560).
 
 ## backend/astrolog/__main__.py
 
@@ -6045,9 +6045,11 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `Elenco` tipo: One page of `GET /archive`: the rows that pass the criteria, `total` counting them all.
 - `Fuori` tipo: Light frames no object and no mosaic took, shown as one extra card.
 - `Intero` tipo: The whole archive whatever the bar asks: the page's head.
+- `NOME_CRITERIO` costante: each criterion's name: a word other pages say too lives in the shared words
 - `ORDINE` costante: Text key of each archive sort order's name.
 - `ORDINI` costante: Archive sort orders: by name, by hours of integration, most recent first.
 - `Ordine` tipo: The archive's chosen sort order.
+- `PAROLA_VOCE` costante: an option's word, for the values the archive sends that a shared word already says
 - `PUNTO` costante: Il punto in mezzo che separa i pezzi di una riga (tavola).
 - `Pezzi` tipo: A card's or list row's texts already worded: name, subtitle, hours, frames, badges, filters.
 - `Riga` tipo: An archive row: an object or a confirmed mosaic, with its frames, hours, filters, productions.
@@ -6148,6 +6150,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 
 ## frontend/src/CieloCriteri.tsx
 
+- `ARCHIVIO` costante: the archive criterion's choices
 - `CATALOGHI` costante: Catalogues the Planner list can be narrowed to.
 - `CieloCriteri` componente: **Criteri** of Migliori di stanotte (tavola v139 Planner 47, CieloLista 18): the Filtri with their foot. What the user chooses goes to `GET /planner/list` as it is.
 - `DURATA_MAX` costante: Longest session the Planner criteria allow, in minutes.
@@ -6155,6 +6158,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `DURATA_PASSO` costante: Step of the session length buttons, in minutes.
 - `DatiDeiCriteri` tipo: What the Criteri start from and what the list says back.
 - `ETICHETTE_ALTRI` costante: Label key and placeholder of each numeric Planner criterion (magnitude, size, Dec, RA).
+- `LUNA` costante: the Moon criterion's choices: the bands are the words every page says
 - `ORDINI` costante: Sort orders of the Planner list, each with its label key.
 - `Order` tipo: The Planner list's sort: hours first, then altitude, catalogue, size, magnitude, ...
 - `TIPI` costante: cupola.js 58-59: the six kinds of the sky and their colours on the map
@@ -6803,12 +6807,15 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `capiDellaFinestra` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on each band), or of the astronomical dark alone.
 - `cifre` funzione: A value with its unit, or the word that says the service did not give it. A card's number as written: the condensation's spread and threshold always to the tenth.
 - `conUnita` funzione: a measure's value with its unit, or "unknown" when the service gave none
+- `cosaDelModello` funzione: What the forecast model is: the automatic one is the default.
 - `disegnate` funzione: The hours the page draws.
 - `giornoDellaNotte` funzione: The day the "Come va" card names: "stanotte", or "domenica 4".
 - `giudizioDi` funzione: The pill of a measure: its word, or the bounds a value with no word sits between.
 - `intervalli` funzione: "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when the backend says they cover the window (`all_night`).
 - `livelloDellOra` funzione: The hour's word on a measure: the backend's level, or neutral where the measure has none.
 - `lunaDellaNotte` funzione: The night's Moon for broadband (board `lunaNotte`): "Luna al 62% dalle 23:40 \u00b7 banda larga fino alle 23:40", and its short form for the strip. From the Moon measure the backend wrote.
+- `nomeDelModello` funzione: The forecast model's name: the automatic one says the shared word.
+- `nomeDellaMisura` funzione: A weather measure's name: Seeing and Moon are the words every page says.
 - `nomeDellaNotte` funzione: "Notte di mercoled\u00ec 30 \u00b7 stanotte", "\u00b7 tendenza" from the fourth.
 - `parola` funzione: A judgement's word: Moon and aerosol have their own, the others the verdict's.
 - `picco` funzione: The peak with its hours, or what the card says in its place.
@@ -6882,7 +6889,6 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `VoceDellaLegenda` tipo: A legend's entry: its name, the sheet's sign (`data-segno`), its colour and the note.
 - `contoDelleAccese` funzione: "2 accese" beside the scale's title.
 - `legendaDi` funzione: What is on the chart (board `legend`): the three layers, the Transparency, the measures on, the dew threshold's dashed line.
-- `nomeDellaMisura` funzione: translated name of a weather measure
 - `obiettiviDi` funzione: The two targets, as the switch's options.
 - `opzioniDellaScala` funzione: The ticks that switch measures on, a measure never sent left out (board `X.na`).
 - `spenta` funzione: Why a measure cannot go on the chart, or `null`: the reasons the board gives.
@@ -6939,6 +6945,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `nomeDelGruppo` funzione: Il nome di un gruppo: l'oggetto della notte, la notte dell'oggetto (*Mercoledi' 16 settembre*, Riepilogo 121).
 - `nomeDi` funzione: Il nome di una misura, tessera o altra.
 - `pallinoDi` funzione: Lo stile di un pallino di filtro: fondo e, per ignoto e senza, il filo.
+- `parolaDiversa` funzione: what differs between frames, one word: the camera is the word every page says
 - `posizione` funzione: Dove sta un valore sulla scala comune di *A confronto*, in %.
 - `quartili` funzione: Il primo e il terzo quartile, col trattino lungo fra i due.
 - `quartiliDellaCurvatura` funzione: I quartili della curvatura, in px e in \u2033 come la mediana.
@@ -7009,6 +7016,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `LARGHI` costante: gear-form fields laid out full width
 - `ModuloDelPezzo` componente: Il **modulo di uno strumento** (tavola v82 `modulo`, k `mod`): nome e modello, dati tecnici coi campi che l'API chiede per il suo tipo, "dai file" o "inserito" accanto, i valori calcolati dal backend (si aggiornano dopo Salva), il bias per offset, "Unisci a" ed Elimina.
 - `NuovoPezzo` componente: Uno **strumento nuovo** (tavola v82 `modulo`, k `nuovo` col tipo scelto): "Tipo: ... Cambia", nome e modello, i dati tecnici che l'API chiede per il tipo. Niente calcolati: li da' l'API dopo Salva. La bozza la tiene chi lo apre, perche' sopravviva a "Cambia".
+- `PAROLA_COMUNE` costante: fields whose label is a word other pages say too
 - `PILLOLE` costante: gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
 - `SCHEMI` costante: Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order
 - `Scritta` tipo: Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
@@ -7036,6 +7044,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `Criterio` tipo: A criterion the Nights bar narrows by, with its counted options.
 - `DOVE` costante: Where each wait is answered: Da confermare, its section without a date (`?sezione=`), Settings
 - `IN_STRISCIA` costante: how many recent nights the strip shows
+- `NOME_CRITERIO` costante: each criterion's name: the words other pages say too live in the shared words
 - `Notti` componente: Le **Notti** (tavola v139 sul desktop, v76 sul telefono; `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
 - `RigaDiStato` tipo: A status row atop the Nights: a sign, the sentence, and where to answer it.
 - `Righe` componente: status rows of the Nights page, each with its action link
@@ -7303,6 +7312,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `SceltaDelMosaico` componente: **Mosaico** (tavola v139 Planner 188-192): columns and rows as counters, overlap, the whole field and the fit.
 - `SceltaDelSetup` componente: **Setup** popover (tavola v139 Planner 174-178): each rig as an answer with its field, fit and sampling; the seeing; the second setup to compare; the trial setup.
 - `SetupVirtuale` componente: **Setup virtuale** (tavola v139 Planner 179-187): focal, reducer, sensor, camera; never saved.
+- `USO` costante: each sensor group's name: the words the Planner's modes and catalogues say too
 - `Use` tipo: What a sensor is made for (deep sky, planetary, solar, other): groups the trial's sensors.
 - `campionamento` funzione: The sampling word as Meteo says it, and the advice of planner.md "I consigli".
 - `campoEScala` funzione: Field and scale written, the setup's and the trial's.
@@ -7315,6 +7325,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 
 - `BANDE` costante: Filter bands judged against the Moon: broadband, OIII, narrowband.
 - `BUIO` costante: Planner v139 862 `lvl: [0, 4, 0]`: the dark is the band's deepest level
+- `CORTA` costante: each band's short word, the one the Dashboard says too
 - `Curva` componente: The curve (tavola v139 Planner 195, 862-865): the dark, the minimum altitude dashed, the object's path with its area and the line of now, then the hours under it.
 - `H` costante: Height of the night altitude chart, in its own units.
 - `Riga` tipo: A label and value row under the curve: tonight's window, the highest point.
@@ -7610,6 +7621,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio (e del telefono): titolo, fase, catena delle fasi, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
 - `SALTI` costante: Perche' una cartella e' stata saltata. Chiusa: un motivo nuovo qui non compilerebbe.
 - `SEGNI` costante: Menu.dc.html `fasi`: the sign and the word of each place in the chain
+- `SEGNO` costante: the sign of a stopped or blocked scan: the receipt's, not the text's (Menu v139 `SC`)
 - `STATO` costante: the App asks it beside the settings, before the shell mounts
 - `SegnoDellaScansione` componente: Il segno della scansione sull'ingranaggio (Telaio v139 `segno`): l'anello che gira mentre lavora, "!" ambra interrotta o bloccata.
 - `Stato` tipo: Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
@@ -7797,6 +7809,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `ErroreFormula` tipo: a formula that does not read: the check's answer with its problem
 - `Formula` componente: the selection formula row: switch, text field, insert menu, frames it discards and its error
 - `Lettura` tipo: The check of a formula while typed: why it does not read and the word at fault, or none.
+- `NOME_DELLA_MISURA` costante: a formula word that is a measure's own name says it with the measure's key
 - `RigaSoglia` componente: one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
 - `Soglie` componente: thresholds card of a selection group: setup choice, rule rows, formula, apply
 - `nelCampo` funzione: Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore scritto per una a valore.
@@ -8736,6 +8749,10 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 
 - `enOggetto` costante: The texts of the **object window** (Archive): a translation, not a source. It is written in `it-oggetto.ts` and brought here, with the same keys and the same placeholders.
 
+## frontend/src/i18n/en-parole.ts
+
+- `enParole` costante: The English **shared words**: a translation of `it-parole.ts`, same keys.
+
 ## frontend/src/i18n/en-planner.ts
 
 - `enPlanner` costante: The English texts of the **Planner** page: a translation of `it-planner.ts`, same keys.
@@ -8818,6 +8835,7 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 - `mesiBrevi` funzione: I dodici mesi in breve, senza punto: *gen*, *feb*.
 - `mesiIniziali` funzione: Le iniziali dei mesi (tavola v80, `MC`): `G F M A ...` quando il grafico e' stretto.
 - `mezzanotteUtc` funzione: Una data `YYYY-MM-DD` come istante: mezzanotte **UTC**, che e' il solo modo di rileggerla senza farla scivolare di un giorno. Chi la mostra tiene `timeZone: "UTC"` anche nel formato, o la riporterebbe nel fuso del browser dall'altra parte.
+- `minuscola` funzione: La prima lettera minuscola: un nome di pagina dentro una frase o un elenco (*notti*). Solo parole comuni: una sigla o un nome proprio non passano di qui.
 - `nessunaDurata` funzione: True when no frame says its time (glossario `integration_s`, `untimed`): zero seconds alone is a measure, "0 h"; only untimed frames with nothing summed leave the hours out.
 - `nomeDelMese` funzione: Il nome di un mese, 1-12: *novembre*.
 - `notte` funzione: La data di una notte, come si legge a schermo. Arriva `YYYY-MM-DD` gia' nel fuso del sito: e' una **data**, non un istante. Letta con `new Date(data)` diventa mezzanotte UTC, e mostrata nel fuso del browser scivola al giorno prima per chiunque stia a ovest di Greenwich -- in Arizona, o sul NAS di casa guardato dagli Stati Uniti. Quindi si legge **e si scrive in UTC**: il giorno esce identico a quello del database.
@@ -8881,6 +8899,10 @@ Voci: 12750 (funzioni 3205, componenti 512, costanti 2062, classi 791, metodi 17
 ## frontend/src/i18n/it-oggetto.ts
 
 - `itOggetto` costante: I testi della **finestra dell'oggetto**, dalla tavola v76 (`componenti/Riepilogo.dc.html`, tipo `oggetto`). I pezzi comuni con la notte (setup, tessere del catalogo) stanno in `it-misure.ts`.
+
+## frontend/src/i18n/it-parole.ts
+
+- `itParole` costante: Le **parole comuni**: una parola che piu' pagine dicono ha una chiave sola, qui. Si scrive come sta in mezzo alla frase; a inizio frase o in un titolo la maiuscola la mette `maiuscola`.
 
 ## frontend/src/i18n/it-planner.ts
 

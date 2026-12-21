@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { IconaATratto } from "./componenti/IconaATratto"
-import { gradi, t } from "./i18n"
+import { gradi, t, maiuscola } from "./i18n"
 import { GIRO, useRighello } from "./PlannerInquadraComandi"
 
 /** The phone's ruler (tavola v84 373), on the v76 rules until step 48: above the access bar,
@@ -61,7 +61,7 @@ export function RigaDellaRotazioneTelefono({
         aria-expanded={mosaicoAperto}
         aria-label={t("planner.frame.mosaic.aria", { m: mosaico })}
       >
-        <span className="al-plan__testo-36">{t("planner.frame.mosaic")}</span>
+        <span className="al-plan__testo-36">{maiuscola(t("ui.word.mosaic"))}</span>
         <b className="al-plan__testo-37">{mosaico}</b>
       </button>
     </div>

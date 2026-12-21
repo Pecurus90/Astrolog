@@ -130,7 +130,7 @@ export function NuovoSito({
             onClick={gesto(() => cambiaPer(k))}
             className="al-scelta__voce"
           >
-            {t(k === "nome" ? "sites.new.byName" : "sites.new.byCoords")}
+            {t(k === "nome" ? "ui.order.name" : "sites.new.byCoords")}
           </a>
         ))}
       </span>
@@ -179,7 +179,7 @@ export function NuovoSito({
       {pronto && p && (
         <div className="al-colonna">
           <div className="al-imp__griglia-3 al-separato al-separato--riga">
-            <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.new.name")}</span>
+            <span className="al-testo al-testo--testo al-testo--tenue">{t("ui.word.name")}</span>
             <span className="al-colonna al-spazio-1">
               <input
                 value={nome}

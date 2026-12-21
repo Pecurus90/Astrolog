@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { t } from "../src/i18n"
+import { t, maiuscola } from "../src/i18n"
 import type { EsitoDelGruppo, FrameMisurato, Misure, Scelta } from "../src/MisureDati"
 import { AConfronto, IlFrame, PerFiltro } from "../src/MisureSezioni"
 
@@ -359,7 +359,7 @@ describe("a confronto", () => {
     const primo = confronto()
     fireEvent.click(screen.getAllByRole("link")[0] as HTMLElement)
     expect(primo.onOggetto).toHaveBeenLastCalledWith("a")
-    fireEvent.change(screen.getByRole("combobox", { name: t("compare.measure") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.measure") }), {
       target: { value: "snr" },
     })
     expect(primo.onMisura).toHaveBeenLastCalledWith("snr")
@@ -466,7 +466,7 @@ describe("per filtro", () => {
         .getAllByRole("columnheader")
         .map((c) => c.textContent),
     ).toEqual([
-      t("measures.filter"),
+      maiuscola(t("kind.filter")),
       "FWHM",
       "HFD",
       "Eccentricity",

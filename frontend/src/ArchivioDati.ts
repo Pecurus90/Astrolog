@@ -1,6 +1,6 @@
 import type { components } from "./api/schema"
 import { costellazione } from "./costellazioni"
-import { type Chiave, nessunaDurata, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, nessunaDurata, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
 
 // One page of `GET /archive`: the rows that pass the criteria, `total` counting them all.
@@ -42,7 +42,7 @@ export type Ordine = (typeof ORDINI)[number]
 
 // Text key of each archive sort order's name.
 const ORDINE: Record<Ordine, Chiave> = {
-  name: "sites.new.byName",
+  name: "ui.order.name",
   hours: "archive.sort.hours",
   recent: "archive.sort.recent",
 }
@@ -57,14 +57,41 @@ const SINTESI: Record<Ordine, Chiave> = {
 export const parolaOrdine = (o: Ordine): string => t(ORDINE[o])
 
 /** Il nome di un criterio, come titolo del suo gruppo. */
-export const nomeCriterio = (k: ChiaveCriterio): string => t(`archive.criteria.${k}` as Chiave)
+export const nomeCriterio = (k: ChiaveCriterio): string => maiuscola(t(NOME_CRITERIO[k]))
+
+// each criterion's name: a word other pages say too lives in the shared words
+const NOME_CRITERIO: Record<ChiaveCriterio, Chiave> = {
+  year: "archive.criteria.year",
+  type: "ui.word.type",
+  constellation: "ui.word.constellation",
+  filter: "ui.word.filters",
+  form: "ui.word.productions",
+  site: "ui.word.site",
+  optics: "kind.optics",
+  camera: "kind.camera",
+  catalog: "ui.word.catalogue",
+  project: "ui.word.project",
+}
+// an option's word, for the values the archive sends that a shared word already says
+const PAROLA_VOCE: Record<string, Chiave> = {
+  "family.galaxy": "archive.type.galaxy",
+  "family.nebula": "archive.type.nebula",
+  "family.star": "archive.type.star",
+  "family.other": "ui.word.other",
+  "family.unknown": "state.unavailable.word",
+  "form.mosaic": "ui.word.mosaic",
+  "project.none": "ui.word.noProjects",
+}
 
 /** La parola di una voce: famiglia e forma si traducono, i nomi degli strumenti arrivano col dato. */
 export function nomeVoce(k: ChiaveCriterio, v: Voce): string {
   if (k === "constellation") return costellazione(v.value)
-  if (k === "type") return t(`archive.family.${v.value}` as Chiave)
-  if (k === "form") return t(`archive.form.${v.value}` as Chiave)
-  if (k === "project") return t(`archive.project.${v.value}` as Chiave)
+  if (k === "type")
+    return t(PAROLA_VOCE[`family.${v.value}`] ?? (`archive.family.${v.value}` as Chiave))
+  if (k === "form")
+    return t(PAROLA_VOCE[`form.${v.value}`] ?? (`archive.form.${v.value}` as Chiave))
+  if (k === "project")
+    return t(PAROLA_VOCE[`project.${v.value}`] ?? (`archive.project.${v.value}` as Chiave))
   return v.label ?? v.value
 }
 
@@ -88,7 +115,7 @@ export function testa(i: Intero): { n: string; parola: string; sotto: string } {
   ]
   return {
     n: numero(i.rows),
-    parola: t(i.rows === 1 ? "ui.filters.object" : "nights.objects") + mosaici,
+    parola: t(i.rows === 1 ? "ui.word.object" : "ui.word.objects") + mosaici,
     sotto: parti.filter(Boolean).join(PUNTO),
   }
 }
@@ -105,7 +132,7 @@ export function sintesi(e: Elenco, viste: number, attivi: number, ordine: Ordine
 
 /** "Mostra N oggetti" del telefono, sotto i criteri. */
 export function mostra(totale: number): string {
-  if (totale === 0) return t("archive.show.none")
+  if (totale === 0) return maiuscola(t("ui.word.noObjects"))
   return t(totale === 1 ? "archive.show.one" : "archive.show", { n: numero(totale) })
 }
 
@@ -165,7 +192,7 @@ export function pezzi(r: Riga): Pezzi {
  *  identificati" (tavola, stato "nessun oggetto identificato"). */
 export function pezziFuori(f: Fuori): Pezzi {
   const senzaAstap = f.solver_missing
-  const nome = t(senzaAstap ? "archive.unresolved" : "archive.unnamed")
+  const nome = maiuscola(t(senzaAstap ? "archive.unresolved.tag" : "archive.unnamed.tag"))
   const frame = t(f.frames === 1 ? "unit.frames.one" : "unit.frames", { n: numero(f.frames) })
   const conTempo = !nessunaDurata(f.integration_s, f.untimed)
   return {

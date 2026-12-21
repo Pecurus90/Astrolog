@@ -19,7 +19,7 @@ import { SENZA_FILTRO, nomeDelFiltro } from "./FiltriUsati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import { costellazione } from "./costellazioni"
-import { type Chiave, meseEAnno, numero, oreOSenzaDurata, t, meseIso, numeroDelGiorno } from "./i18n"
+import { type Chiave, meseEAnno, numero, oreOSenzaDurata, t, meseIso, numeroDelGiorno, maiuscola } from "./i18n"
 import { AConfronto, Protagonista, TuttoLArchivio, type VoceFuori } from "./NottiCarte"
 import { ProtagonistaTelefono, TestaTelefono, TuttoLArchivioTelefono } from "./NottiTelefono"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
@@ -88,6 +88,16 @@ const CIELO: Record<string, Chiave> = {
   marginal: PAROLA[ESITO.marginal],
   nogo: PAROLA[ESITO.nogo],
   unknown: "state.noWeather",
+}
+
+// each criterion's name: the words other pages say too live in the shared words
+const NOME_CRITERIO: Record<Criterio["key"], Chiave> = {
+  year: "nights.criteria.year",
+  site: "ui.word.site",
+  setup: "ui.word.rig",
+  filter: "ui.word.filters",
+  constellation: "ui.word.constellation",
+  sky: "ui.word.sky",
 }
 
 // the label of a criterion option: constellation, sky word, setup, filter or plain name
@@ -216,7 +226,7 @@ export function Notti() {
       setQ("")
     }
     const gruppi: GruppoFiltri[] = prima.criteria.map((c) => ({
-      l: t(`nights.criteria.${c.key}`),
+      l: maiuscola(t(NOME_CRITERIO[c.key])),
       opz: c.options.map((o) => ({
         l: nomeDellaScelta(c.key, o),
         c: numero(o.nights),
@@ -266,7 +276,7 @@ export function Notti() {
           ? {
               mostra: prima.total
                 ? t("nights.criteria.show", { n: numero(prima.total) })
-                : t("nights.criteria.show.none"),
+                : maiuscola(t("nights.month.none")),
               onMostra: () => setCriteriAperti(false),
             }
           : {})}
@@ -335,7 +345,7 @@ export function Notti() {
                 <span className="al-riga al-spazio-4">
                   <Filtri parte="togli" attivi={attivi} onTogli={togli} formato="desktop" />
                   <a href="#" onClick={gesto(() => setCriteriAperti(!criteriAperti))} aria-expanded={criteriAperti ? "true" : "false"} className="al-bottone al-bottone--tenue al-bottone--blocco al-bottone--a-sinistra">
-                    {t(criteriAperti ? "action.close" : "nights.criteria.open")}
+                    {t(criteriAperti ? "action.close" : "ui.word.open")}
                     <span className="al-testo al-testo--nota" aria-hidden="true">{criteriAperti ? "\u25B4" : "\u25BE"}</span>
                   </a>
                 </span>
@@ -532,7 +542,7 @@ function Righe({ righe, formato, vai }: { righe: RigaDiStato[]; formato: Formato
 const VUOTI: Record<NonNullable<Elenco["empty"]>, { titolo: Chiave; testo: Chiave; azione?: Chiave; dove?: string }> = {
   no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "action.selectFolder", dove: "/impostazioni/cartelle" },
   no_frames: { titolo: "nights.empty.noFrames", testo: "nights.empty.noFrames.why", azione: "action.addFolders", dove: "/impostazioni/cartelle" },
-  no_site: { titolo: "state.noSite", testo: "nights.empty.noSite.why", azione: "action.addSite", dove: "/impostazioni/siti" },
+  no_site: { titolo: "state.noSite.word", testo: "nights.empty.noSite.why", azione: "action.addSite", dove: "/impostazioni/siti" },
   reading: { titolo: "nights.empty.reading", testo: "nights.empty.reading.why" },
   waiting: { titolo: "nights.empty.waiting", testo: "nights.empty.waiting.why", azione: "action.openReview", dove: "/da-confermare" },
 }
@@ -546,7 +556,7 @@ function Vuoto({ pagina, formato, vai }: { pagina: Elenco; formato: Formato; vai
       tipo="pagina"
       formato={formato}
       segno="?"
-      titolo={t(v.titolo, { pct: pagina.reading_done_pct ?? 0 })}
+      titolo={maiuscola(t(v.titolo, { pct: pagina.reading_done_pct ?? 0 }))}
       testo={t(v.testo, { n: numero(ferme) })}
       {...(v.azione && v.dove ? { azione: t(v.azione), onAzione: () => vai(v.dove ?? "/") } : {})}
     />

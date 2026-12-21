@@ -164,11 +164,11 @@ export function ElencoArchivio({ righe, fuori, formato, onApri }: VistaDellArchi
           className="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-arch__elenco-righe"
           aria-hidden="true"
         >
-          <span>{t("ui.filters.object")}</span>
+          <span>{t("ui.word.object")}</span>
           <span>{t("archive.list.kind")}</span>
-          <span>{t("nights.list.time")}</span>
-          <span>{t("nights.filters")}</span>
-          <span>{t("object.productions")}</span>
+          <span>{t("ui.word.integration")}</span>
+          <span>{t("ui.word.filters")}</span>
+          <span>{t("ui.word.productions")}</span>
           <span />
         </div>
       )}

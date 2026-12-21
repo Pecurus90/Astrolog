@@ -8,7 +8,7 @@ import { Icona } from "./componenti/Icona"
 import { useDomandaDeiFiniti } from "./api/progetti"
 import type { components } from "./api/schema"
 import type { ProjectOffer as Offerta } from "./api/tipi"
-import { notte, numero, oreEMinuti, t } from "./i18n"
+import { notte, numero, oreEMinuti, t, maiuscola } from "./i18n"
 
 // The first reading's answer: finished stays in the Archivio, running becomes a project.
 type Risposta = components["schemas"]["ProjectOfferEdit"]
@@ -85,7 +85,7 @@ export function SezioneProgettiFiniti({
             <select
               value={ordine}
               onChange={(e) => setOrdine(e.target.value as Ordine)}
-              aria-label={t("chart.order")}
+              aria-label={t("ui.word.order")}
               className="al-tendina al-tendina--vuoto al-tendina--freccia"
             >
               {(["notte", "nome", "ore"] as const).map((k) => (
@@ -94,8 +94,8 @@ export function SezioneProgettiFiniti({
                     k === "notte"
                       ? "review.projects.order.night"
                       : k === "nome"
-                        ? "sites.new.byName"
-                        : "dashboard.projects.order.hours",
+                        ? "ui.order.name"
+                        : "ui.order.hours",
                   )}
                 </option>
               ))}
@@ -119,7 +119,7 @@ export function SezioneProgettiFiniti({
           const setup = o.rig_title ?? ""
           const ore = o.filters
             .map((f) => {
-              const nome = `${f.filter_name ?? t("projects.noFilter")} ${oreEMinuti(f.done_s)}`
+              const nome = `${f.filter_name ?? t("ui.word.noFilter")} ${oreEMinuti(f.done_s)}`
               // #141: frames without a duration are said, as the Archive says them
               if (f.untimed === 0) return nome
               return `${nome} (${t("unit.untimed", { n: numero(f.untimed) })})`
@@ -147,12 +147,12 @@ export function SezioneProgettiFiniti({
                 formato={tel ? "telefono" : "desktop"}
                 opzioni={[
                   {
-                    l: t("projects.nights.finished"),
+                    l: maiuscola(t("ui.word.finished")),
                     sel: detta(o) === "finished",
                     on: () => metti(o, "finished"),
                   },
                   {
-                    l: t("projects.card.running"),
+                    l: maiuscola(t("ui.word.inProgress")),
                     sel: detta(o) === "running",
                     on: () => metti(o, "running"),
                   },

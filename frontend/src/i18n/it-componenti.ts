@@ -32,7 +32,6 @@ export const itComponenti = {
   "ui.moon.lit": "Luna illuminata al {pct}%",
   "ui.filters.criteria": "Criteri",
   "ui.filters.clear": "Togli i criteri",
-  "ui.filters.object": "oggetto",
   "ui.filterBar.label": "Filtri: {filtri}",
   "ui.calendar.prev": "Mese prima",
   "ui.calendar.next": "Mese dopo",
@@ -49,13 +48,11 @@ export const itComponenti = {
   "ui.calendar.sat": "sa",
   "ui.calendar.sun": "do",
   // Il Modulo (v82 `componenti/Modulo`)
-  "ui.form.kind": "Tipo",
   // SceltaTema.dc.html
   "theme.label": "Tema",
   "theme.mode": "Modo",
   "theme.mode.light": "Chiaro",
   "theme.mode.dark": "Scuro",
-  "theme.mode.auto": "Automatico",
   "theme.auto.noSite":
     "Automatico ha bisogno di un sito di osservazione: tramonto e alba si calcolano da lì.", // glifo-ok: testo della tavola
   "theme.auto.site": "Scuro dal tramonto all'alba di {sito}, chiaro di giorno.",

@@ -7,7 +7,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { decimali, t } from "../src/i18n"
+import { decimali, t, maiuscola } from "../src/i18n"
 import { tintaDi } from "../src/MisureDati"
 import { pulisci, scritture } from "./banco"
 import {
@@ -153,7 +153,7 @@ describe("l'ordine", () => {
     await waitFor(() =>
       expect(posizione()).toBe(t("selection.frame.position", { i: "4", n: "4", filtro: "L" })),
     )
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "val" },
     })
     await waitFor(() =>
@@ -163,7 +163,7 @@ describe("l'ordine", () => {
     await screen.findByText("M97_L_1.fits")
     fireEvent.keyDown(grafico(), { key: "ArrowRight" })
     await screen.findByText("M97_L_2.fits")
-    fireEvent.change(screen.getByRole("combobox", { name: t("chart.order") }), {
+    fireEvent.change(screen.getByRole("combobox", { name: t("ui.word.order") }), {
       target: { value: "ora" },
     })
     await waitFor(() =>
@@ -416,7 +416,9 @@ describe("la selezione", () => {
     trascina(100, 950)
     await waitFor(barra)
     fireEvent.click(
-      within(screen.getByRole("radiogroup", { name: t("measures.filter") })).getByRole("radio"),
+      within(screen.getByRole("radiogroup", { name: maiuscola(t("kind.filter")) })).getByRole(
+        "radio",
+      ),
     )
     await waitFor(() => expect(screen.queryByRole("toolbar")).toBeNull())
   })
@@ -426,7 +428,7 @@ describe("le tendine e la vista", () => {
   it("ogni filtro ha il pallino del suo colore, come la tavola", async () => {
     selezione()
     await apriSelezione()
-    const filtri = await screen.findByRole("radiogroup", { name: t("measures.filter") })
+    const filtri = await screen.findByRole("radiogroup", { name: maiuscola(t("kind.filter")) })
     const pallino = filtri.querySelector("[role=radio] .al-scelta__tinta") as HTMLElement
     expect(pallino.style.getPropertyValue("--scelta-background")).toBe(tintaDi("L").fondo)
   })
@@ -449,7 +451,7 @@ describe("le tendine e la vista", () => {
     ).toBeTruthy()
     fireEvent.change(confronto, { target: { value: "" } })
     await waitFor(() => expect(confronto.value).toBe(""))
-    const altre = screen.getByLabelText(t("selection.measure.more")) as HTMLSelectElement
+    const altre = screen.getByLabelText(t("ui.word.otherMeasures")) as HTMLSelectElement
     expect(altre.value).toBe("")
     fireEvent.change(altre, { target: { value: "trails" } })
     await waitFor(() => expect(altre.value).toBe("trails"))
@@ -467,7 +469,7 @@ describe("le tendine e la vista", () => {
   it("barre o linee, una scelta alla volta", async () => {
     selezione()
     await apriSelezione()
-    const gruppo = await screen.findByRole("radiogroup", { name: t("chart.view") })
+    const gruppo = await screen.findByRole("radiogroup", { name: t("ui.word.view") })
     const barre = within(gruppo).getByRole("radio", { name: t("chart.view.barre") })
     const linee = within(gruppo).getByRole("radio", { name: t("chart.view.linee") })
     expect([barre.getAttribute("aria-checked"), linee.getAttribute("aria-checked")]).toEqual([

@@ -70,7 +70,7 @@ export function RigaNina({
   return (
     <span className="al-plan__riga-47 al-testo al-testo--nota al-testo--tenue">
       <label className="al-riga al-spazio-2">
-        {t("planner.crea.gain")}
+        {t("ui.word.gain")}
         <CampoIntero
           valore={r.gain}
           aria={t("planner.crea.gain.aria", { f: nome })}
@@ -79,7 +79,7 @@ export function RigaNina({
         />
       </label>
       <label className="al-riga al-spazio-2">
-        {t("planner.crea.offset")}
+        {t("ui.word.offset")}
         <CampoIntero
           valore={r.offset}
           aria={t("planner.crea.offset.aria", { f: nome })}
@@ -88,7 +88,7 @@ export function RigaNina({
         />
       </label>
       <label className="al-riga al-spazio-2">
-        {t("planner.crea.binning")}
+        {t("ui.word.binning")}
         <SceltaBinning
           valore={r.binning}
           aria={t("planner.crea.binning.aria", { f: nome })}
@@ -144,7 +144,7 @@ export function Stelle({
         onClick={() => onStelle(!p.stars, null)}
       >
         <span className="al-colonna al-colonna--a-sinistra">
-          <span className="al-testo al-testo--testo">{t("planner.crea.stars")}</span>
+          <span className="al-testo al-testo--testo">{t("measure.name.stars")}</span>
         </span>
         <span className="al-interruttore__binario" aria-hidden="true">
           <span className="al-interruttore__pomello" />
@@ -210,7 +210,7 @@ function Controlli({
       />
       <PillolaScelta
         forma="contatore"
-        etichetta={t("planner.crea.stars")}
+        etichetta={t("measure.name.stars")}
         opzioni={[
           {
             l: piu ? `${numero(n)} \u{00d7} ${numero(k)}` : numero(n),

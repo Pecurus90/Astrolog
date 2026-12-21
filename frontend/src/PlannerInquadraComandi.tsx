@@ -1,7 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef } from "react"
 
 import type { SetupFrame } from "./api/planner"
-import { gradi, t } from "./i18n"
+import { gradi, t, maiuscola } from "./i18n"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
 
 // [T] Planner v84 964: the ruler moves 5 px a degree
@@ -100,7 +100,7 @@ export function RigaDellaRotazione({
         aria-label={t("planner.frame.mosaic.aria", { m: mosaico })}
       >
         <span className="al-testo al-testo--nota al-testo--su-cielo">
-          {t("planner.frame.mosaic")}
+          {maiuscola(t("ui.word.mosaic"))}
         </span>
         <b className="al-testo al-testo--medio al-testo--forte">{mosaico}</b>
       </button>

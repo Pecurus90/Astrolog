@@ -5,7 +5,7 @@ import type { components } from "./api/schema"
 import { trattieni } from "./componenti/Finestra"
 import { Pillola, type Esito } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { type Chiave, alPiu, decimali, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, alPiu, decimali, numero, oreEMinuti, t, maiuscola, minuscola } from "./i18n"
 import { campoScritto } from "./PlannerDati"
 
 // How the object fits a setup's field: fits, fits rotated, out, or unknown.
@@ -17,6 +17,13 @@ type Use = components["schemas"]["Use"]
 const SOVRAPPOSIZIONI = [10, 20, 30]
 // [T] Planner v84 952: the reducers and Barlows offered
 const FATTORI = [0.8, 1, 1.5, 2]
+// each sensor group's name: the words the Planner's modes and catalogues say too
+const USO: Record<Use, Chiave> = {
+  deep_sky: "planner.mode.deep",
+  planetary: "planner.use.planetary",
+  solar: "ui.word.sun",
+  other: "planner.criteria.catalogue.other",
+}
 
 // pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 const FIT: Record<Fit, Esito> = {
@@ -32,7 +39,11 @@ export function PillolaDelCampo({ fit, breve = false }: { fit: Fit; breve?: bool
     <Pillola
       esito={FIT[fit]}
       dimensione="piccola"
-      testo={t(`planner.frame.${breve ? "fitShort" : "fit"}.${fit}` as Chiave)}
+      testo={t(
+        breve && fit === "unknown"
+          ? "ui.word.dash"
+          : (`planner.frame.${breve ? "fitShort" : "fit"}.${fit}` as Chiave),
+      )}
     />
   )
 }
@@ -263,7 +274,9 @@ export function SetupVirtuale({
     <Riquadro onChiudi={onChiudi} posto="prova" aria={t("planner.trial.title")}>
       <span className="al-riga al-riga--base al-tra al-spazio-3">
         <b className="al-testo al-testo--medio al-testo--forte">{t("planner.trial.title")}</b>
-        <span className="al-testo al-testo--nota al-testo--tenue">{t("planner.trial.sub")}</span>
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {minuscola(t("planner.save.cannot"))}
+        </span>
       </span>
       <div className="al-plan__griglia-4">
         <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
@@ -292,14 +305,14 @@ export function SetupVirtuale({
         </span>
       </div>
       <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
-        {t("review.proof.sensor")}
+        {t("ui.word.sensor")}
         <select
           className="al-tendina al-tendina--piena"
           value={prova.sensore ?? ""}
           onChange={(e) => onProva({ ...prova, sensore: e.target.value })}
         >
           {gruppi.map((g) => (
-            <optgroup key={g.use} label={t(`planner.use.${g.use}` as Chiave)}>
+            <optgroup key={g.use} label={maiuscola(t(USO[g.use]))}>
               {g.sensors.map((s) => (
                 <option key={`${g.use}-${s.id}`} value={s.id}>
                   {t("planner.trial.sensor.v", { nome: s.name, px: alPiu(s.pixel_um, 2) })}
@@ -317,9 +330,9 @@ export function SetupVirtuale({
       <span className="al-riga al-riga--estesa al-spazio-2">
         <PillolaScelta
           ruolo="radio"
-          etichetta={t("gear.write.camera")}
+          etichetta={maiuscola(t("kind.camera"))}
           opzioni={(["mono", "color"] as const).map((k) => ({
-            l: t(k === "mono" ? "planner.trial.mono" : "planner.trial.color"),
+            l: maiuscola(t(k === "mono" ? "ui.word.mono" : "ui.word.colour")),
             sel: prova.camera === k,
             on: () => onProva({ ...prova, camera: k }),
           }))}
@@ -387,9 +400,9 @@ export function SceltaDelMosaico({
     </span>
   )
   return (
-    <Riquadro onChiudi={onChiudi} posto="mosaico" aria={t("planner.frame.mosaic")}>
+    <Riquadro onChiudi={onChiudi} posto="mosaico" aria={maiuscola(t("ui.word.mosaic"))}>
       <span className="al-riga al-riga--base al-tra al-spazio-3">
-        <b className="al-testo al-testo--medio al-testo--forte">{t("planner.frame.mosaic")}</b>
+        <b className="al-testo al-testo--medio al-testo--forte">{maiuscola(t("ui.word.mosaic"))}</b>
         <span className="al-testo al-testo--piccolo al-testo--tenue">
           {campo
             ? `${m} \u{00b7} ${campoScritto(campo.total_width_deg, campo.total_height_deg)}`
@@ -431,7 +444,7 @@ export function SceltaDelMosaico({
       <span className="al-riga al-tra al-spazio-3">
         {campo ? <PillolaDelCampo fit={campo.fit} /> : <span />}
         <button type="button" className="al-bottone al-bottone--pieno" onClick={onChiudi}>
-          {t("planner.frame.mosaic.done")}
+          {maiuscola(t("ui.word.done"))}
         </button>
       </span>
     </Riquadro>

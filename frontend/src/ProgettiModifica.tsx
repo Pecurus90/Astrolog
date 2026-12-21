@@ -23,15 +23,15 @@ export function ProgettiModifica(props: DaModificare) {
       <b className="al-testo al-testo--medio al-testo--forte">{t("action.edit")}</b>
       <span className="al-testo al-testo--nota al-testo--tenue">{t("projects.edit.note")}</span>
       <label className="al-colonna al-spazio-2">
-        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("sites.new.name")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("ui.word.name")}</span>
         <input value={m.nome} onChange={(e) => m.setNome(e.target.value)} className="al-campo" />
       </label>
       <div className="al-colonna al-spazio-2">
-        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("projects.edit.rig")}</span>
+        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("ui.word.rig")}</span>
         <select
           value={m.rig ?? ""}
           onChange={(e) => m.scegliRig(e.target.value)}
-          aria-label={t("projects.edit.rig")}
+          aria-label={t("ui.word.rig")}
           className="al-tendina al-tendina--tondo al-prog__setup"
         >
           {m.setup.map(({ id, title }) => (
@@ -95,7 +95,7 @@ export function ProgettiModifica(props: DaModificare) {
         onClick={m.cambiaStelle}
       >
         <span className="al-prog__stelle-testo">
-          <b className="al-testo al-testo--testo al-testo--forte">{t("planner.crea.stars")}</b>
+          <b className="al-testo al-testo--testo al-testo--forte">{t("measure.name.stars")}</b>
           <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
             {t("projects.edit.stars.note")}
           </span>

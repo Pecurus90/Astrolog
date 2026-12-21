@@ -16,6 +16,7 @@ import {
   oreEMinuti,
   t,
   unite,
+  maiuscola,
 } from "./i18n"
 
 /**
@@ -78,7 +79,7 @@ export function usePastiglia(): PastigliaDetta {
       aria: t("frame.tonight.nosite"),
       senzaSito: true,
     }
-  return { sito: null, etichetta: "", aria: t("frame.tonight"), senzaSito: false }
+  return { sito: null, etichetta: "", aria: maiuscola(t("ui.word.tonight")), senzaSito: false }
 }
 
 /** I tre segni del verdetto, come le pillole degli esiti (`Pillola`): il colore non e' mai solo. */
@@ -162,13 +163,13 @@ function righeDi(notte: Notte, sito: components["schemas"]["SiteSkyOut"]): Riga[
   const luna = notte.moon
   return [
     {
-      l: t("planner.season.site"),
+      l: maiuscola(t("ui.word.site")),
       v: sito.name,
       s: t("frame.tonight.default", { cielo }),
       a: { l: t("frame.tonight.change"), a: "/impostazioni/siti" },
     },
     {
-      l: t("chart.moon"),
+      l: t("ui.word.moon"),
       v:
         luna === null
           ? t("tonight.notimezone")
@@ -197,12 +198,12 @@ export function PannelloStanotte() {
   const sito = notte?.site ?? null
   const titolo = notte?.night
     ? t("frame.tonight.title", { giorno: giornoEMese(notte.night) })
-    : t("frame.tonight")
+    : maiuscola(t("ui.word.tonight"))
   return (
     <div
       className="al-c-telaio__notte al-fondo--carta al-tinta--testo"
       role="dialog"
-      aria-label={t("frame.tonight")}
+      aria-label={maiuscola(t("ui.word.tonight"))}
       data-menu="1"
     >
       <span className="al-c-telaio__notte-testa">

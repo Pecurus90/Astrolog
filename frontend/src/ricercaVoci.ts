@@ -8,6 +8,7 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  maiuscola,
 } from "./i18n"
 import { SEZIONI } from "./Impostazioni"
 import { PAGINE } from "./pagine"
@@ -57,12 +58,12 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
   { nome: "sky.label", parole: "search.set.bortle.w", sezione: "/impostazioni/siti" },
   { nome: "search.set.default", sezione: "/impostazioni/siti" },
   { nome: "sites.horizon", sezione: "/impostazioni/siti" },
-  { nome: "search.set.folders", parole: "search.set.folders.w", sezione: "/impostazioni/cartelle" },
+  { nome: "ui.word.folders", parole: "search.set.folders.w", sezione: "/impostazioni/cartelle" },
   { nome: "frame.scan.group", sezione: "/impostazioni/scansioni" },
   { nome: "settings.weather.opens", sezione: "/impostazioni/meteo" },
   {
     nome: "meteoblue.label",
-    parole: "weather.right.seeing",
+    parole: "ui.word.seeing",
     sezione: "/impostazioni/servizi",
   },
   {
@@ -126,18 +127,20 @@ export function gruppiDi(trovati: Trovati | undefined, scritto: string): Gruppo[
     accanto: null,
     dice: "",
   }))
-  const sezioni = new Map(SEZIONI.filter((s) => s.elemento).map((s) => [s.a, t(s.chiave)]))
+  const sezioni = new Map(
+    SEZIONI.filter((s) => s.elemento).map((s) => [s.a, maiuscola(t(s.chiave))]),
+  )
   const impostazioni = IMPOSTAZIONI.filter(
     (v) =>
       sezioni.has(v.sezione) && prende(scritto, [t(v.nome), ...(v.parole ? [t(v.parole)] : [])]),
   ).map((v) => ({
     a: v.sezione,
-    nome: t(v.nome),
+    nome: maiuscola(t(v.nome)),
     accanto: sezioni.get(v.sezione) ?? null,
     dice: "",
   }))
   const gruppi = trovati ? gruppiDellArchivio(trovati) : []
-  gruppi.push(gruppo("search.group.settings", SEGNI.impostazioni, impostazioni))
+  gruppi.push(gruppo("nav.settings", SEGNI.impostazioni, impostazioni))
   gruppi.push(gruppo("search.group.pages", SEGNI.pagine, pagine))
   return gruppi.filter((g) => g.voci.length > 0)
 }
@@ -147,7 +150,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
   const { objects, nights, gear, sites, projects } = trovati
   return [
     gruppo(
-      "nights.objects",
+      "ui.word.objects",
       SEGNI.oggetti,
       objects.items.map((o) => ({
         // outside the frame, no window: the Archive narrowed to it
@@ -159,12 +162,12 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
         dice:
           o.panels === null
             ? quanto(o.frames, o.integration_s, o.untimed)
-            : `${quanto(o.frames, o.integration_s, o.untimed)} \u00b7 ${t("search.mosaic", { n: numero(o.panels) })}`,
+            : `${quanto(o.frames, o.integration_s, o.untimed)} \u00b7 ${t("ui.word.mosaicPanels", { n: numero(o.panels) })}`,
       })),
       objects.total,
     ),
     gruppo(
-      "search.group.nights",
+      "nav.nights",
       SEGNI.notti,
       nights.items.map((n) => ({
         a: `/notti?notte=${n.id}`,
@@ -176,7 +179,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
       percheDi(nights.why),
     ),
     gruppo(
-      "search.group.gear",
+      "nav.gear",
       SEGNI.attrezzatura,
       gear.items.map((p) => ({
         a: `/attrezzatura?pezzo=${p.kind === "filter" ? "filtro" : "strumento"}-${p.id}`,
@@ -187,7 +190,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
       gear.total,
     ),
     gruppo(
-      "search.group.projects",
+      "nav.projects",
       SEGNI.progetti,
       projects.items.map((p) => ({
         a: `/progetti?p=${p.id}`,
@@ -198,7 +201,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
       projects.total,
     ),
     gruppo(
-      "backup.count.sites",
+      "ui.word.sites",
       SEGNI.siti,
       sites.items.map((s) => ({
         a: `/impostazioni/siti?sito=${s.id}`,
@@ -216,7 +219,7 @@ function percheDi(perche: Perche | null): string {
   if (perche === null) return ""
   if (perche.by === "dates") return dateLette(perche.dates)
   if (perche.by === "object" && perche.object !== null)
-    return t("search.why.object", { nome: perche.object })
+    return t("ui.word.with", { nome: perche.object })
   return t("search.why.objects")
 }
 
@@ -232,14 +235,14 @@ export function contoDi(g: Gruppo): string {
 function quanto(frame: number, secondi: number, senza: number | null): string {
   const n = t("unit.frames", { n: numero(frame) })
   if (nessunaDurata(secondi, senza ?? 0)) return t("unit.untimed.frames", { frame: n })
-  const ore = t("search.timed", { frame: n, ore: oreEMinuti(secondi) })
+  const ore = t("unit.timed", { frame: n, ore: oreEMinuti(secondi) })
   return senza ? t("unit.untimed.after", { testo: ore, n: numero(senza) }) : ore
 }
 
 /** Il gruppo del progetto, poi le ore fatte (come Progetti) su quelle dell'obiettivo
  *  ("in corso - 14 h 20 di 20 h"); senza obiettivo, il gruppo solo. */
 function statoDelProgetto(p: Progetto): string {
-  const gruppo = t(`search.project.${p.group}`)
+  const gruppo = t(p.group === "running" ? "ui.word.inProgress" : `ui.word.${p.group}`)
   if (p.goal_s === null) return gruppo
   const fatte = oreOSenzaDurata(p.done_s, p.untimed)
   return t("search.project.goal", { gruppo, fatte, di: oreEMinuti(p.goal_s) })
@@ -249,7 +252,7 @@ function statoDelProgetto(p: Progetto): string {
 function usoDi(pezzo: Pezzo): { dice: string } {
   if (!pezzo.counted) return { dice: t("gear.counting") }
   if (pezzo.no_hours !== null || pezzo.frames === null || pezzo.integration_s === null) {
-    return { dice: t(pezzo.no_hours === "no_rig" ? "search.noRig" : "gear.noHours") }
+    return { dice: t(pezzo.no_hours === "no_rig" ? "state.noRig.masculine" : "gear.noHours") }
   }
   return { dice: quanto(pezzo.frames, pezzo.integration_s, pezzo.untimed) }
 }

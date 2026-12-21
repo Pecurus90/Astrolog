@@ -4,7 +4,7 @@ import { Pillola } from "./componenti/Pillola"
 import { anello } from "./anelloDeiFiltri"
 import type { GearList as Pagina, RigOnPage as Setup } from "./api/tipi"
 import { contiDelSetup } from "./contiDelSetup"
-import { decimali, numero, t } from "./i18n"
+import { decimali, numero, t, maiuscola } from "./i18n"
 import { tintaDi, vuotoDi } from "./MisureDati"
 
 // [T] Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
@@ -58,7 +58,7 @@ function Campo({ pagina, setup: r }: { pagina: Pagina; setup: Setup }) {
   return (
     <section
       className="al-attr__colonna-14 al-fondo--carta al-angolo-5"
-      aria-label={t("gear.field.label")}
+      aria-label={maiuscola(t("gear.field.word"))}
     >
       {misurato ? (
         <>
@@ -252,7 +252,7 @@ function Filtri({ setup }: { setup: Setup }) {
         <div className="al-colonna al-spazio-4 al-riducibile">
           <div className="al-colonna al-spazio-2">
             <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-filtri">
-              {t("gear.filters")}
+              {maiuscola(t("ui.word.filters"))}
             </h3>
             <span className="al-testo al-testo--piccolo al-testo--tenue">{t("gear.ring")}</span>
           </div>
@@ -285,7 +285,7 @@ function Filtri({ setup }: { setup: Setup }) {
           <span className="al-attr__tondo-12 al-fondo--carta al-tondo">
             <span className="al-testo al-testo--numero">{numero(fette.length)}</span>
             <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t("gear.ring.n", { n: fette.length })}
+              {t(fette.length === 1 ? "kind.filter" : "ui.word.filters")}
             </span>
           </span>
         </div>

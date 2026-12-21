@@ -41,7 +41,7 @@ describe("aggiungo alla mia attrezzatura", () => {
       "camera di guida",
       "focheggiatore",
       "distanziale",
-      "Filtro",
+      "filtro",
       "Setup",
     ])
     expect(spento()).toBe(true)

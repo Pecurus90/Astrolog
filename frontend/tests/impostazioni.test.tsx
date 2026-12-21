@@ -10,7 +10,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { SEZIONI } from "../src/Impostazioni"
-import { t } from "../src/i18n"
+import { maiuscola, t } from "../src/i18n"
 import { sezioniAperte } from "../src/pagine"
 
 import {
@@ -116,7 +116,7 @@ describe("Impostazioni", () => {
     const voci = within(sezioni).getAllByRole("tab")
     // contarle fa cadere la prova il giorno che una sezione compare senza passare da SEZIONI
     expect(voci.map((v) => v.textContent)).toEqual(
-      SEZIONI.filter((s) => s.elemento !== undefined).map((s) => t(s.chiave)),
+      SEZIONI.filter((s) => s.elemento !== undefined).map((s) => maiuscola(t(s.chiave))),
     )
   })
 
@@ -124,7 +124,7 @@ describe("Impostazioni", () => {
     // si prova sul meccanismo, non su quali sezioni esistono oggi
     const nate = sezioniAperte([
       { a: "/impostazioni/c", chiave: "settings.folders", elemento: <p /> },
-      { a: "/impostazioni/x", chiave: "sites.list" },
+      { a: "/impostazioni/x", chiave: "ui.word.sites" },
     ])
     expect(nate.map((s) => s.a)).toEqual(["/impostazioni/c"])
   })

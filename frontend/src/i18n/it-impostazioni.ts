@@ -5,7 +5,6 @@ export const itImpostazioni = {
   "settings.general.sub": "nome, lingua e tema",
   "settings.site.sub": "coordinate, cielo e orizzonte, uno per sito",
   "settings.folders.sub": "dove sono i file",
-  "settings.solver.sub": "identificazione degli oggetti",
   "settings.moon.sub": "la regola della banda larga, in tutta l'app",
   // la tavola: "soglie e tempi della notte, con la fonte"; i tempi arrivano col Piano della notte
   "settings.planner.index": "soglie, con la fonte",
@@ -29,15 +28,12 @@ export const itImpostazioni = {
   "settings.weather.sub": "la previsione",
   "settings.weather.card": "Previsione",
   "settings.weather.opens": "Meteo apre su",
-  "settings.weather.deepSky": "Deep sky",
-  "settings.weather.sun": "Sole",
   "settings.weather.sunOff": "Sole: non ancora attivo",
   "settings.weather.sources": "Open-Meteo · Meteoblue per il seeing", // glifo-ok: testo della tavola
   "settings.weather.sources.phone":
     "Fonti: Open-Meteo per il meteo, Meteoblue per il seeing. La chiave Meteoblue sta in Servizi.",
   // Impostazioni.dc.html, ASTAP (v82)
   "settings.solver": "ASTAP",
-  "settings.solver.sub.card": "plate solving",
   "settings.solver.what": "Il programma che identifica il campo dalle stelle (plate solving).",
   "settings.solver.channel": "installato a parte, da hnsky.org",
   "settings.solver.channel.sub":
@@ -66,7 +62,6 @@ export const itImpostazioni = {
   "settings.solver.adopt": "Usa questo percorso",
   "settings.solver.failed": "Percorso di ASTAP non disponibile",
   "settings.solver.cat": "Catalogo {nome}",
-  "settings.solver.cat.found": "trovato",
   "settings.solver.cat.d05": "piccolo, per i campi larghi",
   "settings.solver.cat.d50": "consigliato: va bene per quasi tutti i campi",
   "settings.solver.cat.d80": "per i campi molto stretti",
@@ -75,7 +70,6 @@ export const itImpostazioni = {
   "settings.solver.cats.none.why": "Senza catalogo gli oggetti non vengono identificati.",
   "settings.solver.advice": "D50; D80 per campi stretti.",
   "settings.solver.site": "hnsky.org \u2197", // glifo-ok: testo della tavola
-  "settings.site": "Siti",
   // Impostazioni.dc.html, Luna (v82); fonti nel registro (config.py KEYS e MOON_FLOORS)
   "settings.moon.good": "Banda larga buona fino a",
   "settings.moon.limit": "Banda larga al limite fino a",
@@ -98,7 +92,6 @@ export const itImpostazioni = {
   "settings.planner.season": "Mesi buoni: quota delle ore del mese migliore",
   "settings.planner.season.source": "nessuna convenzione: scegli tu (due terzi)",
   "settings.planner.month": "Mesi buoni: ore visibili almeno, il 15 del mese",
-  "settings.planner.none": "nessuna convenzione: scegli tu",
   "settings.planner.new": "Progetto nuovo: ore in tutto, divise fra i filtri",
   "settings.planner.new.broad": "Progetto nuovo: posa in banda larga",
   "settings.planner.new.narrow": "Progetto nuovo: posa in banda stretta",
@@ -157,9 +150,6 @@ export const itImpostazioni = {
   "settings.nina.cameras.table": "Gain, offset e binning per camera",
   "settings.nina.cameras.note":
     "Una camera a colori ha una riga sola: niente filtri a banda stretta separati. Le camere vengono dall\u{2019}Attrezzatura.",
-  "settings.nina.col.gain": "Gain",
-  "settings.nina.col.offset": "Offset",
-  "settings.nina.col.binning": "Binning",
   "settings.nina.gain.aria": "Gain, {c}, {b}",
   "settings.nina.offset.aria": "Offset, {c}, {b}",
   "settings.nina.binning.aria": "Binning, {c}, {b}",
@@ -272,7 +262,6 @@ export const itImpostazioni = {
 
   // Impostazioni.dc.html, Siti (v82): Il sito, Il cielo del sito, Nuovo sito
   "sites.add": "+ Aggiungi sito", // glifo-ok: testo della tavola
-  "sites.list": "Siti",
   "sites.card": "Il sito",
   "sites.name.empty": "Scrivi un nome.",
   "sites.name.taken": "C'\u00e8 gi\u00e0 un sito con questo nome.",
@@ -287,9 +276,7 @@ export const itImpostazioni = {
   "sites.zone.value": "{fuso} \u00b7 {scarto}",
   "sites.zone.from": "dalle coordinate",
   "sites.zone.none": "non riconosciuto",
-  "sites.nights.none": "nessuna",
   "sites.nights.sub": "riprese su questo sito",
-  "sites.default": "Predefinito",
   "sites.default.use": "Usa come predefinito",
   "sites.default.what": "Il sito dei conti quando una notte non ne ha uno.",
   "sites.delete": "Elimina il sito",
@@ -325,7 +312,6 @@ export const itImpostazioni = {
   "sites.sky.from": "Da dove viene",
   "sites.sky.from.group": "Da dove viene il cielo",
   "sites.sky.class": "Bortle {n} \u2013 {cielo}",
-  "sites.sky.none": "nessuno",
   "sites.sky.da.frames": "dalle misure dei frame: SQM {sqm}, {n} notti",
   "sites.sky.da.scale": "scritto a mano",
   "sites.sky.da.measured": "SQM {sqm} scritto a mano",
@@ -373,7 +359,6 @@ export const itImpostazioni = {
   "sites.new": "Nuovo sito",
   "sites.new.sub": "per nome o per coordinate",
   "sites.new.how": "Come trovare il sito",
-  "sites.new.byName": "Per nome",
   "sites.new.byCoords": "Per coordinate",
   "sites.new.place": "Nome del luogo",
   "sites.new.place.example": "per esempio Monte Grappa",
@@ -382,16 +367,12 @@ export const itImpostazioni = {
   "sites.new.none": "Nessun risultato per \u00ab{q}\u00bb: prova un altro nome o scrivi le coordinate.",
   "sites.new.lat.example": "45,87 N",
   "sites.new.lon.example": "11,80 E",
-  "sites.new.name": "Nome",
   "sites.new.elevation": "Altitudine, in metri",
   "sites.new.elevation.unit": "m",
   "sites.new.elevation.model": "dal modello del terreno: si cambia",
   "sites.new.elevation.hand": "scritta a mano \u00b7 il modello del terreno dice {n} m",
   "sites.new.preview.failed": "Fuso e altitudine non letti: AstroLog non risponde, riprova.",
   "sites.new.after": "Il cielo e l'orizzonte si scelgono dopo, nel sito.",
-  "settings.site.title": "Siti di osservazione",
-  "settings.site.what":
-    "Il sito predefinito \u00e8 usato per le notti, Stanotte e il Meteo.",
   "settings.site.failed": "Siti non disponibili",
   "settings.backup": "Backup",
   // SezioneServizi.dc.html, Backup (v82); la nota corretta: le chiavi restano nel file (Marco 16/11)
@@ -419,13 +400,10 @@ export const itImpostazioni = {
   "backup.importFailed": "Importazione non riuscita.",
   "backup.failed": "Stato del backup non disponibile",
   "backup.count.answers": "conferme",
-  "backup.count.sites": "siti",
-  "backup.count.folders": "cartelle",
   "backup.count.gear": "strumenti e filtri",
   "backup.restoring": "Ripristino…", // glifo-ok: testo della tavola
   "backup.found.title": "Backup trovato",
   "backup.found.question": "Ripristinare i dati salvati? Le cartelle si rileggono.",
-  "backup.found.restore": "Ripristina",
   "backup.found.decline": "Inizia da zero",
   // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
   "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
@@ -439,7 +417,6 @@ export const itImpostazioni = {
   "settings.selection.kind": "Come si conta {misura}",
   "settings.selection.kind.group": "rispetto al gruppo",
   "settings.selection.kind.setup": "rispetto al setup",
-  "settings.selection.kind.value": "valore",
   "settings.selection.kind.valueIn": "valore, in {u}",
   "settings.selection.start": "partenza {soglia}{spenta} \u00b7 {fonte}",
   "settings.selection.start.off": ", spenta",
@@ -456,7 +433,6 @@ export const itImpostazioni = {
     "si confronta fra frame con posa diversa \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.moon_altitude":
     "dall'orizzonte, quando sorge: come la regola della Luna",
-  "settings.selection.src.moon_separation": "nessuna convenzione: scegli tu",
   "settings.selection.src.moon_illumination": "il limite della Luna delle Impostazioni (regola di ING)",
   "settings.selection.formula.source":
     "per tutti i filtri del setup \u00b7 si controlla nella Selezione, sui frame",

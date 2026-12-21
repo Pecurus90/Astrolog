@@ -400,7 +400,7 @@ function OrdineEVista({
       <select
         value={ordine}
         onChange={(e) => onOrdine(e.target.value as Ordine)}
-        aria-label={t("chart.order")}
+        aria-label={t("ui.word.order")}
         className="al-tendina al-tendina--tondo al-arch__ordine"
       >
         {ORDINI.map((o) => (
@@ -412,7 +412,7 @@ function OrdineEVista({
       <PillolaScelta
         forma="segmentato"
         ruolo="radio"
-        etichetta={t("chart.view")}
+        etichetta={t("ui.word.view")}
         opzioni={VISTE.map((v) => ({
           l: t(v === "carte" ? "archive.view.cards" : "archive.view.list"),
           icona: ICONA[v],

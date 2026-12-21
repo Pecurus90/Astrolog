@@ -7,7 +7,6 @@ export const itSito = {
   "site.found": "Risultati della ricerca",
   "sky.noneChosen": "Nessuna classe",
   "site.chooseOne": "Seleziona {nome}",
-  "site.chosen": "Selezionato",
   "site.latPlaceholder": "46,4843 N",
   "site.lonPlaceholder": "12,0561 E",
   "site.namePlaceholder": "es. Malga in quota",

@@ -36,7 +36,7 @@ import {
 } from "./DashboardDati"
 import type { TonightOut as Stanotte } from "./api/tipi"
 import { quotaSulloZenit, ZENIT_DEG } from "./disegnoDellaLuna"
-import { giornoDelMese, giornoIso, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { giornoDelMese, giornoIso, numero, oraDelSito, oreEMinuti, t, maiuscola } from "./i18n"
 import { buioDellaNotte, trattiDelBuio, trattiSenzaLuna } from "./Stanotte"
 
 /**
@@ -154,8 +154,16 @@ function testaDelSole(s: Stanotte): Testa | null {
 function quandoDelPianeta(p: Stanotte["planets"][number], conNome = true): string {
   const nome = p.name
   const k = conNome ? "" : ".short"
-  if (p.rise) return t(`dashboard.planet.rises${k}`, { nome, ora: oraDelSito(p.rise) })
-  if (p.set) return t(`dashboard.planet.sets${k}`, { nome, ora: oraDelSito(p.set) })
+  if (p.rise)
+    return t(conNome ? "dashboard.planet.rises" : "dashboard.moon.rise", {
+      nome,
+      ora: oraDelSito(p.rise),
+    })
+  if (p.set)
+    return t(conNome ? "dashboard.planet.sets" : "dashboard.moon.set", {
+      nome,
+      ora: oraDelSito(p.set),
+    })
   if (!p.highest) return ""
   return t(`dashboard.planet.top${k}`, { nome, gradi: numero(Math.round(p.highest.altitude_deg)) })
 }
@@ -172,7 +180,12 @@ function notaDelBuio(s: Stanotte): string {
 /** "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow. */
 export function quandoDellEvento(s: Stanotte, k: "rise" | "set" | "at", istante: string): string {
   const domani = s.night !== null && giornoIso(istante) > s.night
-  return t(`dashboard.moon.${k}${domani ? ".tomorrow" : ""}`, { ora: oraDelSito(istante) })
+  const chiave = domani
+    ? (`dashboard.moon.${k}.tomorrow` as const)
+    : k === "at"
+      ? "unit.at"
+      : (`dashboard.moon.${k}` as const)
+  return t(chiave, { ora: oraDelSito(istante) })
 }
 
 /** "sorge 23:40, tramonta domani 15:17" in time order, or the Moon that does not rise or set. */
@@ -180,7 +193,9 @@ export function quandoDellaLuna(s: Stanotte): string {
   const l = s.moon
   if (!l) return ""
   if (!l.rise && !l.set)
-    return l.highest.altitude_deg < 0 ? t("dashboard.moon.never") : t("dashboard.moon.always")
+    return l.highest.altitude_deg < 0
+      ? t("dashboard.moon.noRiseTonight")
+      : t("dashboard.moon.always")
   const eventi = [
     ...(l.rise ? [{ k: "rise" as const, at: l.rise }] : []),
     ...(l.set ? [{ k: "set" as const, at: l.set }] : []),
@@ -269,7 +284,7 @@ function serieDi(
 ): { serie: Serie[]; passi: NonNullable<Stanotte["moon"]>["track"] } {
   const passi = (s.moon?.track ?? []).filter((p) => dentro(p.at))
   const luna: Serie = {
-    n: t("chart.moon"),
+    n: t("ui.word.moon"),
     punti: passi.map((p) => ({
       x: x(p.at),
       v: v === "notte" ? quotaSulloZenit(p.altitude_deg) : p.altitude_deg < 0 ? -1 : p.altitude_deg,
@@ -342,7 +357,7 @@ function serieDi(
 
 /** The legend under the chart: each curve with its colour and when it rises or sets. */
 function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
-  const luna = { n: t("chart.moon"), c: LUNA, note: quandoDellaLuna(s) }
+  const luna = { n: t("ui.word.moon"), c: LUNA, note: quandoDellaLuna(s) }
   if (v === "notte")
     return [
       {
@@ -351,7 +366,7 @@ function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
         note: conOre ? "" : t("dashboard.legend.needsForecast"),
       },
       luna,
-      { n: t("dashboard.legend.dark"), c: "var(--prot-tenue)", note: notaDelBuio(s) },
+      { n: maiuscola(t("ui.word.dark")), c: "var(--prot-tenue)", note: notaDelBuio(s) },
     ]
   return [
     ...PIANETI.flatMap((k) => {
@@ -388,7 +403,7 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
   const buio = trattiDelBuio(s)
   const viste = [
     { l: t("review.proof.night"), sel: notturna, on: scegli("notte") },
-    ...(sole ? [{ l: t("dashboard.view.solar"), sel: !notturna, on: scegli("sole") }] : []),
+    ...(sole ? [{ l: t("ui.word.solarSystem"), sel: !notturna, on: scegli("sole") }] : []),
   ]
   return {
     v,
@@ -424,7 +439,7 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
     legenda: legendaDi(s, v, asse.ore.length > 0),
     chiave: chiaveDelleFasce(
       fasce,
-      buio ? t("frame.tonight.dark", { tratti: buio }) : t("dashboard.band.dark"),
+      buio ? t("frame.tonight.dark", { tratti: buio }) : t("ui.word.dark"),
     ),
     tacchi: tacchiDi(passi, x),
     tratti: notturna ? trattiDi(s, x) : [],
@@ -566,9 +581,7 @@ function Grafico({ g }: { g: GraficoDellaNotte }) {
               }
             >
               <span className="al-dash__ripresa-nome">
-                {tr.l > 14
-                  ? tr.nome
-                  : t(tr.larga ? "dashboard.band.broad.short" : "dashboard.band.narrow.short")}
+                {tr.l > 14 ? tr.nome : t(tr.larga ? "band.broad.short" : "band.narrow.short")}
               </span>
             </span>
           ))}

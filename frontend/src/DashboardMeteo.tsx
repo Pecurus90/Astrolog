@@ -20,6 +20,7 @@ import {
   cifre,
   FORME,
   giudizioDi as giudizioDellaMisura,
+  nomeDellaMisura,
   picco,
   quota,
   sotto,
@@ -36,7 +37,6 @@ import { LIVELLO } from "./CieloFasce"
 import { useCalendario } from "./DashboardLuna"
 import { quotaSulloZenit } from "./disegnoDellaLuna"
 import {
-  type Chiave,
   fa,
   giornoBreve,
   giornoENumero,
@@ -149,7 +149,7 @@ export function cartaDi(codice: Codice, n: NotteMeteo, meteo: Meteo): Carta6 {
       stato: "normale",
       valore: jet ? t("dashboard.seeing.poor") : "?",
       nota: jet ? (perche ? `${stima} \u00b7 ${perche}` : stima) : perche,
-      giudizio: t(jet ? "dashboard.seeing.estimate" : "state.unavailable"),
+      giudizio: jet ? t("dashboard.seeing.estimate") : maiuscola(t("state.unavailable.word")),
     }
   }
   if (!m || !forma || m.known_hours === 0) {
@@ -188,7 +188,10 @@ function giudizioDi(
   scala: Meteo["scales"][number] | undefined,
 ): Pick<Carta6, "esito" | "giudizio"> {
   const g = giudizioDellaMisura(m, scala)
-  return { esito: g.esito, giudizio: g.esito === "mancante" ? t("state.unavailable") : g.parola }
+  return {
+    esito: g.esito,
+    giudizio: g.esito === "mancante" ? maiuscola(t("state.unavailable.word")) : g.parola,
+  }
 }
 
 // What both forms of the weather card read: the missing forecast and its notice, tonight, names.
@@ -207,7 +210,7 @@ export function useMeteoDellaNotte(meteo: Meteo) {
     },
     notte: manca ? undefined : meteo.nights[0],
     titolo: t("dashboard.weather.title"),
-    nome: (c: Codice) => t(`weather.measure.${c}` as Chiave),
+    nome: nomeDellaMisura,
   }
 }
 

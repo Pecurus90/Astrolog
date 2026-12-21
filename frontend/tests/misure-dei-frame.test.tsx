@@ -7,7 +7,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { t } from "../src/i18n"
+import { t, minuscola } from "../src/i18n"
 import type { Misure } from "../src/MisureDati"
 import { MisureDeiFrame } from "../src/MisureDeiFrame"
 
@@ -78,7 +78,7 @@ const MISURE = {
 
 function monta(misure: Misure = MISURE, tipo: "notte" | "oggetto" = "notte") {
   render(<MisureDeiFrame misure={misure} formato="desktop" tipo={tipo} />)
-  return screen.getByRole("region", { name: t("measures.title") })
+  return screen.getByRole("region", { name: t("ui.frameMeasures") })
 }
 
 const tessera = (sezione: HTMLElement, nome: string) =>
@@ -194,7 +194,7 @@ describe("le tessere", () => {
     } as unknown as Misure
     const s = monta(misto)
     expect(parti(tessera(s, "Background"))).toEqual([
-      t("measures.per.filter"),
+      minuscola(t("perfilter.title")),
       t("measures.per.filter.why"),
       null,
     ])
@@ -256,9 +256,9 @@ describe("le due misure dei grafici", () => {
     expect((within(confronto).getByRole("combobox") as HTMLSelectElement).value).toBe(
       "eccentricity",
     )
-    fireEvent.click(tessera(screen.getByRole("region", { name: t("measures.title") }), "SNR"))
+    fireEvent.click(tessera(screen.getByRole("region", { name: t("ui.frameMeasures") }), "SNR"))
     fireEvent.click(
-      tessera(screen.getByRole("region", { name: t("measures.title") }), "Eccentricity"),
+      tessera(screen.getByRole("region", { name: t("ui.frameMeasures") }), "Eccentricity"),
     )
     expect((within(confronto).getByRole("combobox") as HTMLSelectElement).value).toBe("snr")
   })
@@ -267,7 +267,7 @@ describe("le due misure dei grafici", () => {
 describe("filtro, oggetto e altra misura", () => {
   it("il filtro scelto cambia l'insieme, i frame misurati e la nota delle misure in corso", () => {
     const s = monta()
-    const tutti = within(s).getByRole("radio", { name: new RegExp(t("measures.all")) })
+    const tutti = within(s).getByRole("radio", { name: new RegExp(t("ui.word.all")) })
     expect(tutti.getAttribute("aria-checked")).toBe("true")
     expect(tutti.textContent).toContain("6")
     expect(s.textContent).toContain(t("measures.of", { m: "3", n: "6" }))
@@ -277,7 +277,7 @@ describe("filtro, oggetto e altra misura", () => {
     fireEvent.click(ha)
     expect(s.textContent).toContain(t("measures.of", { m: "2", n: "4" }))
     expect(s.querySelector(".al-c-misure-frame__riga-5")?.textContent).toBe(t("measures.pending"))
-    fireEvent.click(within(s).getByRole("radio", { name: new RegExp(t("measures.all")) }))
+    fireEvent.click(within(s).getByRole("radio", { name: new RegExp(t("ui.word.all")) }))
     expect(s.textContent).toContain(t("measures.of", { m: "3", n: "6" }))
   })
 
@@ -292,21 +292,21 @@ describe("filtro, oggetto e altra misura", () => {
 
   it("l'altra misura diventa una tessera, entra nei grafici e si ricorda; tolta, se ne va", () => {
     const s = monta()
-    const menu = within(s).getByRole("combobox", { name: t("measures.other") })
+    const menu = within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") })
     expect(within(menu).getAllByRole("option")[0]?.textContent).toBe(t("action.select"))
     fireEvent.change(menu, { target: { value: "kept" } })
     expect(localStorage.getItem(RICORDA)).toBe("kept")
     expect(parti(tessera(s, "HFD Stars"))[0]).toBe("120")
     expect(tessera(s, "HFD Stars").getAttribute("aria-pressed")).toBe("true")
     expect(tessera(s, "FWHM").getAttribute("aria-pressed")).toBe("false")
-    const dopo = within(s).getByRole("combobox", { name: t("measures.other") })
+    const dopo = within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") })
     expect(within(dopo).getAllByRole("option")[0]?.textContent).toBe(t("measures.other.none"))
     const colonne = within(screen.getByRole("table")).getAllByRole("columnheader")
     expect(colonne.at(-1)?.textContent).toBe("HFD Stars")
     fireEvent.change(dopo, { target: { value: "psf_snr" } })
     expect(tessera(s, "HFD Stars")).toBeUndefined()
     expect(tessera(s, "PSF SNR").getAttribute("aria-pressed")).toBe("true")
-    fireEvent.change(within(s).getByRole("combobox", { name: t("measures.other") }), {
+    fireEvent.change(within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") }), {
       target: { value: "" },
     })
     expect(localStorage.getItem(RICORDA)).toBeNull()
@@ -316,11 +316,11 @@ describe("filtro, oggetto e altra misura", () => {
 
   it("tolta l'unica misura scelta, i grafici tornano alla FWHM", () => {
     const s = monta()
-    fireEvent.change(within(s).getByRole("combobox", { name: t("measures.other") }), {
+    fireEvent.change(within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") }), {
       target: { value: "kept" },
     })
     fireEvent.click(tessera(s, "Eccentricity"))
-    fireEvent.change(within(s).getByRole("combobox", { name: t("measures.other") }), {
+    fireEvent.change(within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") }), {
       target: { value: "" },
     })
     expect(screen.getByRole("img", { name: /^Ha: FWHM di/ })).toBeTruthy()
@@ -335,7 +335,7 @@ describe("filtro, oggetto e altra misura", () => {
       ],
     } as unknown as Misure
     const s = monta(misure)
-    fireEvent.change(within(s).getByRole("combobox", { name: t("measures.other") }), {
+    fireEvent.change(within(s).getByRole("combobox", { name: t("ui.word.otherMeasures") }), {
       target: { value: "pier_side" },
     })
     expect(parti(tessera(s, "Pier Side"))).toEqual(["est e ovest", "a ovest 1 di 3 frame", null])

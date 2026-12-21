@@ -7,7 +7,7 @@ import { api } from "./api/client"
 import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
 import type { SiteOut as Sito } from "./api/tipi"
 import { RigaOrizzonte } from "./ImpostazioniSitiOrizzonte"
-import { coordinate, dueCifre, numero, t } from "./i18n"
+import { coordinate, dueCifre, numero, t, maiuscola } from "./i18n"
 
 /** "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it. */
 function scarto(minuti: number): string {
@@ -62,7 +62,7 @@ function righe(sito: Sito) {
         }
   const notti =
     sito.nights === 0
-      ? t("sites.nights.none")
+      ? t("ui.word.noneF")
       : sito.nights === 1
         ? t("unit.nights.one")
         : t("unit.nights", { n: numero(sito.nights) })
@@ -127,7 +127,9 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
         <Riga key={r.etichetta} {...r} />
       ))}
       <div className="al-imp__griglia-3 al-separato al-separato--riga">
-        <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.default")}</span>
+        <span className="al-testo al-testo--testo al-testo--tenue">
+          {maiuscola(t("ui.word.default"))}
+        </span>
         <span className="al-colonna al-colonna--a-sinistra al-spazio-3">
           <b className="al-testo--forte">{t(sito.is_default ? "state.yes" : "state.no")}</b>
           {!sito.is_default && (

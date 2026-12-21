@@ -8,7 +8,7 @@ import { CampoAvvio, Comando, Gruppo } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import { codiceDi } from "./api/motivo"
 import type { PlaceOut as Posto } from "./api/tipi"
-import { type Chiave, coordinate, t } from "./i18n"
+import { type Chiave, coordinate, t, maiuscola } from "./i18n"
 import {
   CLASSI,
   type ClasseDiCielo,
@@ -150,7 +150,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
                   </span>
                   {sel ? (
                     <span className="al-avvio__riga-9 al-testo al-testo--testo al-testo--forte al-testo--pieno">
-                      {`✓ ${t("site.chosen")}` /* glifo-ok: segno della tavola */}
+                      {`✓ ${maiuscola(t("ui.word.selected"))}` /* glifo-ok: segno della tavola */}
                     </span>
                   ) : (
                     <Comando

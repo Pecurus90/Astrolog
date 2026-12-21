@@ -9,7 +9,7 @@ import { Avanzamento } from "./componenti/Avanzamento"
 import { gesto } from "./componenti/gesto"
 import { RigaElenco } from "./componenti/RigaElenco"
 import type { Formato } from "./componenti/Tema"
-import { numero, oreEMinuti, t } from "./i18n"
+import { numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import { anelloDi, parte } from "./ProgettiDati"
 import type { ProgettoInCorso, ProgettoScelto } from "./SelezioneDati"
@@ -24,7 +24,7 @@ const piano = (s: string): string => s.toLowerCase().replace(/\s+/g, "")
 // the line under a project of the dropdown: goal per filter, then its frames (board `vociDD`)
 const sotto = (p: ProgettoInCorso): string => {
   const ob = p.goals
-    .map((g) => `${g.filter_name ?? t("projects.noFilter")} ${oreEMinuti(g.goal_s)}`)
+    .map((g) => `${g.filter_name ?? t("ui.word.noFilter")} ${oreEMinuti(g.goal_s)}`)
     .join(" \u00b7 ")
   const fr = t("unit.frames", { n: numero(p.frames) })
   return ob ? t("selection.project.goals", { ob, fr }) : fr
@@ -61,7 +61,9 @@ export function TendinaProgetti({
   }
   return (
     <div className="al-sel__colonna-5">
-      <span className="al-testo al-testo--piccolo al-testo--tenue">{t("selection.project")}</span>
+      <span className="al-testo al-testo--piccolo al-testo--tenue">
+        {maiuscola(t("ui.word.project"))}
+      </span>
       <a
         href="#"
         onClick={gesto(() => {
@@ -96,13 +98,13 @@ export function TendinaProgetti({
               className="al-campo al-campo--piena"
             />
             <span className="al-sel__blocco-3 al-testo al-testo--nota al-testo--forte al-testo--tenue">
-              {t("planner.list.projects")}
+              {t("ui.projectsInProgress")}
             </span>
             <div
               className="al-sel__colonna-6"
               id="sel-lista"
               role="listbox"
-              aria-label={t("planner.list.projects")}
+              aria-label={t("ui.projectsInProgress")}
             >
               {voci.map((p) => (
                 <RigaElenco
@@ -156,7 +158,7 @@ export function AnelloDelProgetto({ p, formato }: { p: ProgettoScelto; formato: 
         }
         titolo={t("perfilter.title")}
         filtri={p.filters.map((f) => ({
-          l: f.filter_name ?? t("projects.noFilter"),
+          l: f.filter_name ?? t("ui.word.noFilter"),
           c: tintaDi(f.passband ?? undefined).fondo,
           w: `${parte(f.done_pct)}%`,
           fatte: oreEMinuti(f.kept_s),

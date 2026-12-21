@@ -14,7 +14,7 @@ import { casaDi } from "./sito"
 import { WizardSolver } from "./WizardSolver"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { type Chiave, t } from "./i18n"
+import { type Chiave, t, maiuscola } from "./i18n"
 import { usePreferenze } from "./preferenze"
 import { useRadiceDati } from "./radiceDati"
 
@@ -33,7 +33,7 @@ const NOMI: Record<Passo, Chiave> = {
   nome: "settings.general.name",
   sito: "wizard.step.site",
   tema: "theme.label",
-  cartelle: "search.set.folders",
+  cartelle: "ui.word.folders",
   seeing: "wizard.step.services",
   astap: "settings.solver",
 }
@@ -125,7 +125,7 @@ export function Wizard({
       // before the stamp: once written, a reread of the settings would unmount the page
       if (mostra) onChiusura()
       const { data: scritte, error } = await api.POST("/api/v1/settings/wizard-done", {})
-      if (error) throw new Error(t("settings.failed"))
+      if (error) throw new Error(t("state.serviceFailed"))
       const nome = scritte.values["user_name"]
       const dati = {
         mostra,
@@ -216,14 +216,14 @@ export function Wizard({
     return (
       <ChiusuraAvvio
         chiuso={chiuso}
-        passi={passi.map((p) => ({ nome: t(NOMI[p]), tappa: chiusa(p) }))}
+        passi={passi.map((p) => ({ nome: maiuscola(t(NOMI[p])), tappa: chiusa(p) }))}
         onApri={onDone}
       />
     )
   }
 
   const voci: Voce[] = passi.map((p, j) => ({
-    nome: t(NOMI[p]),
+    nome: maiuscola(t(NOMI[p])),
     tappa: j === step ? "ora" : (segnati[p] ?? "dopo"),
   }))
   const proprio = qui === "sito" || pienoDelPasso
@@ -254,7 +254,7 @@ export function Wizard({
         />
       )}
       <Comando
-        testo={t(last ? "wizard.done" : "wizard.next")}
+        testo={t(last ? "wizard.done" : "action.next")}
         verso={proprio ? "tenue" : "pieno"}
         spento={stamp.isPending || attende}
         onClick={() => void avanti()}
@@ -269,7 +269,7 @@ export function Wizard({
     qui !== "astap"
       ? undefined
       : astapTrovato
-        ? { testo: t("wizard.solver.state.found"), buono: true }
+        ? { testo: maiuscola(t("ui.word.found")), buono: true }
         : {
             testo: t(soloCatalogo ? "wizard.solver.state.noDatabase" : "wizard.solver.state"),
             buono: false,
@@ -279,7 +279,7 @@ export function Wizard({
     <SalvataggioFallito.Provider value={fallito}>
       <CorniceAvvio
         passi={voci}
-        titolo={t(NOMI[qui])}
+        titolo={maiuscola(t(NOMI[qui]))}
         pastiglia={pastiglia}
         perche={perche(qui)}
         gesti={gesti}
@@ -288,10 +288,10 @@ export function Wizard({
           <div className="al-finestra__pannello--stretta">
             <CampoAvvio
               id="pa-nome"
-              etichetta={t("sites.new.name")}
+              etichetta={t("ui.word.name")}
               valore={name}
               onScrivi={setName}
-              segnaposto={t("sites.new.name")}
+              segnaposto={t("ui.word.name")}
               aiuto={t("wizard.name.hint")}
             />
           </div>

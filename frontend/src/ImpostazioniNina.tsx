@@ -11,7 +11,7 @@ import { useFormato } from "./componenti/formato"
 import { Scheletro } from "./componenti/Scheletro"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, t, maiuscola } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 // Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
@@ -108,8 +108,8 @@ function CartaCamere() {
     },
   })
   return (
-    <Carta formato={formato} gap="s-4" etichetta={t("gear.kind.camera")}>
-      <Testa titolo={t("gear.kind.camera")} sotto={t("settings.nina.cameras.sub")} />
+    <Carta formato={formato} gap="s-4" etichetta={t("ui.word.cameras")}>
+      <Testa titolo={t("ui.word.cameras")} sotto={t("settings.nina.cameras.sub")} />
       {camere.isPending && (
         <Scheletro
           formato={formato}
@@ -183,26 +183,26 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
             <span className="al-imp-valore al-imp-valore--colonna">
               {(c.colour ? (["broad"] as const) : (["broad", "narrow"] as const)).map((b) => {
                 const p = c[b]
-                const banda = c.colour ? t("gear.form.color") : t(BANDE[b])
+                const banda = c.colour ? t("ui.word.colour") : t(BANDE[b])
                 const manda = (nuova: Partenza) =>
                   scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
                 const nomi = { c: c.camera_name, b: banda }
                 return (
                   <span key={b} className="al-riga al-a-capo al-spazio-3">
                     <span className="al-testo--forte">{banda}</span>
-                    <span className="al-testo--tenue">{t("settings.nina.col.gain")}</span>
+                    <span className="al-testo--tenue">{maiuscola(t("ui.word.gain"))}</span>
                     <Campo
                       valore={p.gain ?? null}
                       aria={t("settings.nina.gain.aria", nomi)}
                       onNumero={(gain) => manda({ gain })}
                     />
-                    <span className="al-testo--tenue">{t("settings.nina.col.offset")}</span>
+                    <span className="al-testo--tenue">{maiuscola(t("ui.word.offset"))}</span>
                     <Campo
                       valore={p.offset ?? null}
                       aria={t("settings.nina.offset.aria", nomi)}
                       onNumero={(offset) => manda({ offset })}
                     />
-                    <span className="al-testo--tenue">{t("settings.nina.col.binning")}</span>
+                    <span className="al-testo--tenue">{maiuscola(t("ui.word.binning"))}</span>
                     <SceltaBinning
                       valore={p.binning ?? null}
                       aria={t("settings.nina.binning.aria", nomi)}

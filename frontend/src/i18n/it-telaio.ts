@@ -17,7 +17,6 @@ export const itTelaio = {
   "frame.title.selection": "Selezione",
   "frame.with": "{nome} \u{00b7} {stato}",
   // Stanotte (v70): la pastiglia e il pannello
-  "frame.tonight": "Stanotte",
   "frame.tonight.aria": "Stanotte a {sito}: sito, Luna e meteo",
   "frame.tonight.nosite": "Nessun sito: aggiungine uno nelle Impostazioni",
   "frame.tonight.title": "Stanotte \u{00b7} {giorno}",
@@ -42,7 +41,6 @@ export const itTelaio = {
   "frame.moon.go": "la Luna non disturba la banda larga",
   "frame.moon.none": "col buio la Luna non c'\u{00e8}",
   // Da confermare
-  "frame.todo.word": "da confermare",
   "frame.todo.answer.aria": "Rispondi: {sezione}",
   // Cerca e ingranaggio
   "frame.search.title": "{cerca} \u{00b7} {tasto}",
@@ -56,9 +54,6 @@ export const itTelaio = {
   "frame.mode.auto.sub": "scuro dal tramonto all'alba",
   // La scansione nel menu dell'ingranaggio e nel menu Altro del telefono
   "frame.scan.group": "Scansione",
-  "frame.scan.running": "Scansione in corso",
-  "frame.scan.stopped": "! Scansione interrotta",
-  "frame.scan.blocked": "! Scansione bloccata",
   "frame.scan.running.aria": "scansione in corso",
   "frame.scan.stopped.aria": "scansione interrotta",
   "frame.scan.blocked.aria": "scansione bloccata",
@@ -76,7 +71,6 @@ export const itTelaio = {
   "frame.scan.unread": "{n} file non letti",
   "frame.scan.unread.one": "1 file non letto",
   // Le fasi della corsa (Menu v139, Issue #20) e la ricevuta dell'ultima scansione
-  "frame.scan.stage.now": "in corso",
   "frame.scan.stage.nowPct": "in corso \u{00b7} {pct}%",
   "frame.scan.stage.stopped": "ferma qui",
   "frame.scan.receipt": "Ricevuta dell\u{2019}ultima scansione",
@@ -90,8 +84,6 @@ export const itTelaio = {
   "frame.scan.receipt.all": "Tutte le scansioni, in Impostazioni \u{2197}",
   "frame.scan.folder.new": "{n} nuovi",
   "frame.scan.folder.new.one": "1 nuovo",
-  "frame.scan.folder.duplicates": "{n} duplicati",
-  "frame.scan.folder.duplicates.one": "1 duplicato",
   "frame.scan.folder.errors": "{n} errori",
   "frame.scan.folder.errors.one": "1 errore",
   "frame.scan.folder.skipped": "{n} saltati",

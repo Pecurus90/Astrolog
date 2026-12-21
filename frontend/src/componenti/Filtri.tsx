@@ -174,7 +174,7 @@ export function Filtri({
         {campo && (
           <label className="al-colonna al-spazio-2">
             <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t("ui.filters.object")}
+              {t("ui.word.object")}
             </span>
             <input
               value={q}

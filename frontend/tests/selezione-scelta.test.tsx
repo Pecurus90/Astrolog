@@ -254,7 +254,7 @@ describe("da dove si parte", () => {
   it("la tendina si cerca, si sceglie col tocco o con Invio, Esc la chiude", () => {
     const { scegli } = disegna({ project: ANELLO }, APRILE, DAL_PROGETTO)
     fireEvent.click(screen.getByRole("link", { expanded: false }))
-    const lista = screen.getByRole("listbox", { name: t("planner.list.projects") })
+    const lista = screen.getByRole("listbox", { name: t("ui.projectsInProgress") })
     expect(within(lista).getAllByRole("option")).toHaveLength(2)
     // two projects of one object on two setups: the setup tells them apart
     expect(within(lista).getAllByText("Askar 103 \u00b7 ATR2600M")).toHaveLength(2)

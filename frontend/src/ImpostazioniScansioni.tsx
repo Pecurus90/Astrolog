@@ -11,7 +11,7 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import { DueCarteInAttesa } from "./ImpostazioniComune"
-import { durata, numero, orario, t } from "./i18n"
+import { durata, numero, orario, t, maiuscola, minuscola } from "./i18n"
 import { giornoDetto, useGesto, useStato } from "./Scansiona"
 
 // One past scan as the user made it, however many folders it read: a row of the scans list.
@@ -134,7 +134,7 @@ function esitoDetto(s: Scansione): string {
   if (s.outcome === "running" && s.progress) {
     return t("settings.scans.running.pct", { pct: numero(s.progress.pct) })
   }
-  return t(`settings.scans.${s.outcome}`)
+  return s.outcome === "running" ? minuscola(t("scan.working")) : t(`settings.scans.${s.outcome}`)
 }
 
 // Card of one past scan: when, how long, outcome pill, folders, frames entered and left out, why.
@@ -170,7 +170,7 @@ function CartaScansione({ s }: { s: Scansione }) {
           />
         </span>
       )}
-      <Riga etichetta={t("settings.scans.folders")} colonna>
+      <Riga etichetta={maiuscola(t("ui.word.folders"))} colonna>
         {s.folders.map((c) => (
           <span key={c} className="al-imp-percorso">
             {c}
@@ -191,7 +191,9 @@ function CartaScansione({ s }: { s: Scansione }) {
         <Riga etichetta={t("settings.scans.leftOut")} colonna>
           {s.left_out.map((f) => (
             <span key={f.reason}>
-              {t(`settings.scans.out.${f.reason}`, { n: numero(f.count) })}
+              {t(f.reason === "duplicates" ? "scan.duplicates" : `settings.scans.out.${f.reason}`, {
+                n: numero(f.count),
+              })}
             </span>
           ))}
           {s.dirs_left_out.map((d) => (
@@ -309,7 +311,7 @@ function Gesti({ s }: { s: Scansione }) {
         })}
         className={ferma ? "al-bottone al-bottone--contorno" : "al-bottone al-bottone--pieno"}
       >
-        {t(ferma ? "settings.scans.stop" : "action.retry")}
+        {t(ferma ? "scan.stop" : "action.retry")}
       </a>
     </div>
   )

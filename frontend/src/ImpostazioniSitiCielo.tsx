@@ -28,7 +28,7 @@ const sqm = (v: number) => numero(Number(v.toFixed(2)))
 /** "Ora": the saved sky and where it comes from (tavola `CV`). */
 function ora(sito: Sito): { v: string; da: string } {
   if (sito.bortle === null || sito.sky_sqm === null) {
-    return { v: t("sites.sky.none"), da: t("sites.sky.da.empty") }
+    return { v: t("ui.word.noneM"), da: t("sites.sky.da.empty") }
   }
   const da = {
     frames: t("sites.sky.da.frames", { sqm: sqm(sito.sky_sqm), n: numero(sito.sky_nights ?? 0) }),
@@ -315,7 +315,7 @@ function Mesi({ sito }: { sito: Sito }) {
           : t("sites.months.few", { notti, mesi })
   return (
     <div className="al-imp__cielo-riga al-separato al-separato--riga">
-      <span className="al-testo al-testo--testo al-testo--tenue">{t("measures.title")}</span>
+      <span className="al-testo al-testo--testo al-testo--tenue">{t("ui.frameMeasures")}</span>
       {m.month_marks.length > 0 && (
         <span
           className="al-imp__mesi"

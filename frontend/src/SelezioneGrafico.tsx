@@ -393,7 +393,7 @@ export function Grafico({
       tratto: "accento",
     },
     {
-      l: t("selection.legend.selected"),
+      l: t("ui.word.selected"),
       d: "M4 3h6v10h-6z",
       serie: "legenda",
       stato: "scelta",

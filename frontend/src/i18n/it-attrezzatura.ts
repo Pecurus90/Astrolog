@@ -14,7 +14,6 @@ export const itAttrezzatura = {
   // I generi, come si chiamano a schermo. Sono quelli che lo schema conosce: un genere nuovo
   // nasce li' e passa di qui, o resterebbe senza nome.
   "gear.kind.optics": "Telescopi e obiettivi",
-  "gear.kind.camera": "Camere",
   "gear.kind.mount": "Montature",
   "gear.kind.reducer": "Riduttori e spianatori",
   "gear.kind.filter_wheel": "Ruote portafiltri",
@@ -22,14 +21,11 @@ export const itAttrezzatura = {
   "gear.kind.guide_camera": "Camere di guida",
   "gear.kind.focuser": "Focheggiatori",
   "gear.kind.oag": "Guide fuori asse",
-  "gear.kind.spacer": "Distanziali",
   "gear.rigs": "Setup",
-  "gear.filters": "Filtri",
   // La riga di un pezzo: quanto e' servito, e cosa ci hai ripreso.
   // Dove le ore non esistono. Non e' uno zero: e' un legame che i file non portano, e finche'
   // non sei tu a dirlo l'app non lo sa.
   "gear.noHours": "non indicato nei file",
-  "gear.noHours.oag": "non associata a un setup",
   "gear.counting": "conteggio in corso",
   // Il setup: com'e' fatto e quanto cielo inquadra davvero.
   "gear.rig.noOptics": "ottica non disponibile",
@@ -59,8 +55,6 @@ export const itAttrezzatura = {
   "gear.write.add": "Aggiungi strumento",
   "gear.write.add.title": "Nuovo strumento",
   "gear.write.edit.title": "{nome}",
-  "gear.write.optics": "Ottica",
-  "gear.write.camera": "Camera",
   // la focale che dicono i file: col riduttore e' quella col riduttore
   "gear.write.focal": "Focale effettiva (mm)",
   "gear.write.sameAs": "Unisci a",
@@ -97,7 +91,6 @@ export const itAttrezzatura = {
   "gear.slot.spacer": "distanziali",
   "gear.slot.guide": "guida",
   "gear.slot.software": "programma di ripresa",
-  "gear.field.label": "Campo",
   "gear.field.word": "campo",
   "gear.field.sides": "{larghezza}° × {altezza}°", // glifo-ok: board glyph
   "gear.field.scaleFromSky": "arcosecondi per pixel · ricavati dal cielo", // glifo-ok: board glyph
@@ -109,7 +102,6 @@ export const itAttrezzatura = {
   "gear.numbers": "Dati del setup",
   "gear.n.focal_ratio": "Rapporto focale",
   "gear.n.focal_ratio.sub": "focale effettiva {mm} mm",
-  "gear.n.sampling": "Campionamento",
   "gear.n.arcsecPx": "{n}″/px", // glifo-ok: board glyph
   "gear.n.onSky": "sul cielo {n}″/px", // glifo-ok: board glyph
   "gear.n.onSky.none": "sul cielo: non ancora misurato",
@@ -126,7 +118,6 @@ export const itAttrezzatura = {
   "gear.n.coverage.no": "non copre il sensore",
   "gear.n.guide_scale": "Scala di guida",
   "gear.n.guide.oag": "fuori asse, con la focale del setup",
-  "gear.n.guide.scope": "con {nome}",
   "gear.n.guide.sub": "{come} · consigliata fra {da} e {a}″/px", // glifo-ok: board glyph
   "gear.n.guide.in": "nell'intervallo",
   "gear.n.guide.out": "fuori intervallo",
@@ -151,7 +142,6 @@ export const itAttrezzatura = {
   "gear.missing.piece": "manca {pezzo}",
   "gear.missing.f.pixel_size_um": "il pixel",
   "gear.missing.f.width_px": "la risoluzione",
-  "gear.missing.f.height_px": "la risoluzione",
   "gear.missing.f.aperture_mm": "l'apertura",
   "gear.missing.f.focal_mm": "la focale",
   "gear.missing.f.image_circle_mm": "il cerchio d'immagine",
@@ -185,8 +175,6 @@ export const itAttrezzatura = {
   "gear.missing.p.rig": "il setup",
   "gear.missing.p.guide": "la guida",
   "gear.ring": "in proporzione ai frame",
-  "gear.ring.n": "filtri",
-  "gear.ring.n.one": "filtro",
   "gear.ring.label": "Filtri, in proporzione ai frame: {nomi}",
   // La scheda di un pezzo in una riga: le voci con un valore (tavola `specs`).
   "gear.spec.sensor": "sensore {nome}",
@@ -211,7 +199,6 @@ export const itAttrezzatura = {
   "gear.design.rc": "Ritchey-Chrétien", // glifo-ok: board glyph
   "gear.design.maksutov": "Maksutov",
   "gear.design.camera_lens": "obiettivo fotografico",
-  "gear.design.other": "altro",
   "gear.size.1.25in": "1,25″", // glifo-ok: board glyph
   "gear.size.31mm": "31 mm",
   "gear.size.36mm": "36 mm",
@@ -232,21 +219,16 @@ export const itAttrezzatura = {
   "gear.form.declared": "inserito",
   "gear.form.computed": "calcolato",
   "gear.form.otherBrand": "altra…", // glifo-ok: board ellipsis
-  "gear.form.mono": "mono",
-  "gear.form.color": "a colori",
   "gear.f.brand": "Marca",
   "gear.f.newBrand": "Nuova marca",
-  "gear.f.model": "Modello",
   "gear.f.notes": "Note",
   "gear.f.optical_design": "Schema ottico",
   "gear.f.aperture_mm": "Apertura (mm)",
   "gear.f.focal_mm": "Focale nativa (mm)",
-  "gear.f.focal_mm.guide": "Focale (mm)",
   "gear.f.image_circle_mm": "Cerchio d'immagine (mm)",
   "gear.f.required_backfocus_mm": "Backfocus richiesto (mm)",
   "gear.f.backfocus_tolerance_mm": "Tolleranza del backfocus (mm)",
   "gear.f.reducer_factor": "Fattore",
-  "gear.f.sensor": "Sensore",
   "gear.f.resolution": "Risoluzione (px), larghezza × altezza", // glifo-ok: board text
   "gear.f.camera_type": "Tipo di sensore",
   "gear.f.pixel_size_um": "Pixel (µm)", // glifo-ok: board text
@@ -254,7 +236,6 @@ export const itAttrezzatura = {
   "gear.f.bias": "Bias (ADU)",
   "gear.f.biasAt": "Bias (ADU), offset {n}",
   "gear.f.biasNoOffset": "Bias (ADU), senza offset",
-  "gear.f.cooled": "Raffreddata",
   "gear.f.cooling_c": "Raffreddamento (°C sotto l'ambiente)", // glifo-ok: board text
   "gear.f.thickness_mm": "Spessore (mm)",
   "gear.f.thickness_mm.camera": "Spessore fino al sensore (mm)",
@@ -267,13 +248,10 @@ export const itAttrezzatura = {
   "gear.f.step_um": "Passo (µm)", // glifo-ok: board text
   "gear.f.total_steps": "Passi totali",
   "gear.f.weight_kg": "Peso (kg)",
-  "gear.f.mounted": "Montato",
-  "gear.f.fast_optics": "Per ottiche veloci",
   "gear.f.bands": "Quante bande",
   "gear.f.band": "Banda",
   "gear.f.bandN": "Banda {n}",
   "gear.f.width_nm": "Larghezza (nm)",
-  "gear.calc.ratio": "Rapporto focale",
   "gear.calc.resolving": "Potere risolutore",
   "gear.calc.sensor": "Dimensione del sensore (mm)",
   "gear.calc.arcsec": "{n}″", // glifo-ok: board text

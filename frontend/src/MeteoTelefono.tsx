@@ -6,8 +6,9 @@ import type { CartaScheletro } from "./componenti/Scheletro"
 import { gesto } from "./componenti/gesto"
 import { useMenuAperto } from "./componenti/menuAperto"
 import { Striscia } from "./componenti/Striscia"
-import { type Chiave, t } from "./i18n"
+import { t } from "./i18n"
 import type { TestaDelMeteo } from "./Meteo"
+import { cosaDelModello, nomeDelModello } from "./MeteoDati"
 import type { WeatherOut as Previsione } from "./api/tipi"
 
 // Loading skeleton of the Weather page on phone (board `SK.tel`): its cards stacked in one column.
@@ -111,7 +112,7 @@ function MenuDelModelloTelefono({
   scegli: (m: string) => void
 }) {
   const { aperto, setAperto, qui } = useMenuAperto<HTMLSpanElement>()
-  const nome = t(`weather.model.${detto.model}` as Chiave)
+  const nome = nomeDelModello(detto.model)
   return (
     <span className="al-meteo__riga-19" ref={qui}>
       <a
@@ -148,10 +149,8 @@ function MenuDelModelloTelefono({
                 })}
               >
                 <span className="al-meteo__colonna-5">
-                  <span className="al-meteo__testo-23">{t(`weather.model.${m}` as Chiave)}</span>
-                  <span className="al-meteo__testo-14">
-                    {t(`weather.model.${m}.what` as Chiave)}
-                  </span>
+                  <span className="al-meteo__testo-23">{nomeDelModello(m)}</span>
+                  <span className="al-meteo__testo-14">{cosaDelModello(m)}</span>
                 </span>
                 <span aria-hidden="true">{sel ? "\u2713" : ""}</span>
               </a>

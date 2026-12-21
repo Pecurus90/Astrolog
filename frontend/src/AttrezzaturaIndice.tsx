@@ -4,7 +4,7 @@ import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { components } from "./api/schema"
-import { type Chiave, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { type Icona, SPRITE } from "./iconeDeiPezzi"
 
 // Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
@@ -22,7 +22,7 @@ export type Gruppo = Pezzo["kind"] | "filter"
 // [T] Attrezzatura.dc.html `GRUPPI` (426) and `ICT` (423): order, title and icon of each group
 export const GRUPPI: { kind: Gruppo; titolo: Chiave; icona: Icona }[] = [
   { kind: "optics", titolo: "gear.kind.optics", icona: "ottica" },
-  { kind: "camera", titolo: "gear.kind.camera", icona: "camera" },
+  { kind: "camera", titolo: "ui.word.cameras", icona: "camera" },
   { kind: "mount", titolo: "gear.kind.mount", icona: "montatura" },
   { kind: "reducer", titolo: "gear.kind.reducer", icona: "riduttore" },
   { kind: "filter_wheel", titolo: "gear.kind.filter_wheel", icona: "ruota" },
@@ -30,8 +30,8 @@ export const GRUPPI: { kind: Gruppo; titolo: Chiave; icona: Icona }[] = [
   { kind: "oag", titolo: "gear.kind.oag", icona: "oag" },
   { kind: "guide_camera", titolo: "gear.kind.guide_camera", icona: "camguida" },
   { kind: "focuser", titolo: "gear.kind.focuser", icona: "focheggiatore" },
-  { kind: "spacer", titolo: "gear.kind.spacer", icona: "dist" },
-  { kind: "filter", titolo: "gear.filters", icona: "filtro" },
+  { kind: "spacer", titolo: "gear.slot.spacer", icona: "dist" },
+  { kind: "filter", titolo: "ui.word.filters", icona: "filtro" },
 ]
 
 /** The groups that have something, in board order; an empty group is not drawn. */
@@ -142,7 +142,7 @@ export function Indice({
             classe="al-a-capo"
             etichetta={t("gear.components")}
             opzioni={gruppi.map((g) => ({
-              l: t(g.titolo),
+              l: maiuscola(t(g.titolo)),
               icona: SPRITE[g.icona],
               c: numero(g.quanti),
               sel: suGruppo(g.kind),

@@ -140,7 +140,7 @@ function Sfoglia({
           <li key={d.path} className="al-avvio__riga-13">
             <span className="al-flessibile al-riducibile al-testo al-testo--testo">{d.name}</span>
             <Comando
-              testo={t("wizard.folders.open")}
+              testo={t("ui.word.open")}
               verso="tenue"
               etichetta={t("wizard.folders.openOne", { nome: d.name })}
               onClick={() => setQui(d.path)}

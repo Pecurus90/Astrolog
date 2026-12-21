@@ -357,6 +357,21 @@ def test_texts_equal_or_near_under_two_keys_are_said():
     ]
 
 
+def test_a_plural_form_and_a_pair_kept_apart_on_purpose_are_not_said():
+    found = purezza_frontend.texts(
+        [
+            ("it.ts", "x.one", "1 frame senza data, fuori da ogni notte"),
+            ("it.ts", "x", "{n} frame senza data, fuori da ogni notte"),
+            ("it.ts", "planner.save.undo", "Annulla"),
+            ("it.ts", "action.cancel", "Annulla"),
+            ("it.ts", "ui.word.other", "altro"),
+            ("it.ts", "nuova.chiave", "Altro"),
+        ]
+    )
+    assert [e.text for e in found] == ["ui.word.other = nuova.chiave: 'altro'"]
+    assert all(why.strip() for why in purezza_frontend.APART.values())
+
+
 def test_stylelint_finds_values_without_tokens_and_ignores_disable_comments(tmp_path):
     sheet = tmp_path / "s.css"
     sheet.write_text(
@@ -387,6 +402,16 @@ def test_two_modules_importing_the_same_names_are_no_copy(tmp_path):
         body = f"export const {name[0]} = {name[0]!r}\n"
         (tmp_path / name).write_text(imports + body, encoding="utf-8")
     assert purezza.copies(sorted(tmp_path.iterdir()), tmp_path) == []
+
+
+def test_an_import_word_in_a_comment_hides_no_copy_down_to_a_later_from(tmp_path):
+    # the skip is one import statement: a comment saying "import " must not open it
+    block = "".join(f"export const v{n} = [{n}, {n + 1}, {n + 2}, {n + 3}]\n" for n in range(12))
+    for name in ("a.ts", "b.ts"):
+        text = f'// import the values\n{block}export {{ x }} from "./{name[0]}x"\n'
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    found = purezza.copies(sorted(tmp_path.iterdir()), tmp_path)
+    assert [e.tool for e in found] == ["copie"]
 
 
 def test_the_runtime_helmet_of_two_boards_is_never_a_copy():
@@ -498,10 +523,14 @@ def test_the_phone_files_are_out_of_the_count_and_every_other_file_is_in():
         Entry("copie", ("frontend/src/NottiTelefono.tsx", "frontend/src/Notti.tsx"), "righe 1-9"),
     ]
     kept = purezza_frontend.outside_phone(found)
-    assert [e.files for e in kept] == [
-        ("frontend/src/Notti.tsx",),
-        ("frontend/src/NottiTelefono.tsx", "frontend/src/Notti.tsx"),
-    ]
+    assert [e.files for e in kept] == [("frontend/src/Notti.tsx",)]
+
+
+def test_a_copy_with_one_side_on_the_phone_waits_for_step_48_and_one_on_the_desktop_counts():
+    # the phone's side is v76 markup redone at step 48: its copy of a desktop piece goes with it
+    phone = Entry("copie", ("frontend/src/NottiTelefono.tsx:3", "frontend/src/Notti.tsx:9"), "")
+    desktop = Entry("copie", ("frontend/src/Archivio.tsx:3", "frontend/src/Notti.tsx:9"), "")
+    assert purezza_frontend.outside_phone([phone, desktop]) == [desktop]
 
 
 def test_a_copy_between_two_phone_files_is_out_of_the_count_like_any_phone_finding():
@@ -510,10 +539,9 @@ def test_a_copy_between_two_phone_files_is_out_of_the_count_like_any_phone_findi
         Entry(
             "copie", ("frontend/src/NottiTelefono.tsx:3", "frontend/src/TelaioTelefono.tsx:9"), ""
         ),
-        Entry("copie", ("frontend/src/NottiTelefono.tsx:3", "frontend/src/Notti.tsx:9"), ""),
+        Entry("nudi", ("frontend/src/NottiTelefono.tsx:3",), ""),
     ]
-    kept = purezza_frontend.outside_phone(found)
-    assert [e.files for e in kept] == [found[1].files]
+    assert purezza_frontend.outside_phone(found) == []
 
 
 def test_the_delivery_sheets_are_stylelint_references_not_sheets_to_lint():
@@ -523,13 +551,31 @@ def test_the_delivery_sheets_are_stylelint_references_not_sheets_to_lint():
     assert all("consegna" not in p.parts for p in own)
 
 
-def test_copies_are_looked_for_in_our_code_not_in_the_delivery_or_a_translation():
-    # the delivery's sheets are Design's bytes; a translation repeats its source's keys by rule
+def test_copies_are_looked_for_in_our_code_and_the_delivery_not_in_a_translation():
+    # a translation repeats its source's keys by rule; the delivery is read to find our copies of it
     scope = {p.relative_to(purezza_frontend.SRC).as_posix() for p in purezza_frontend.own_code()}
     assert "Notti.tsx" in scope and "stili/vecchio/telefono.css" in scope
     assert "i18n/index.ts" in scope
-    assert not {"stili/consegna/astrolog.css", "stili/consegna/caratteri.css"} & scope
+    assert {"stili/consegna/astrolog.css", "stili/consegna/caratteri.css"} <= scope
     assert not {"i18n/it-meteo.ts", "i18n/en-meteo.ts", "api/schema.d.ts"} & scope
+
+
+def test_a_copy_inside_the_delivery_is_design_s_and_one_of_it_in_our_sheet_is_ours():
+    # Design's bytes are checked by purezza consegna; a rule of ours copying one of them counts
+    inside = Entry(
+        "copie",
+        (
+            "frontend/src/stili/consegna/astrolog.css:3",
+            "frontend/src/stili/consegna/astrolog.css:9",
+        ),
+        "",
+    )
+    ours = Entry(
+        "copie",
+        ("frontend/src/stili/consegna/astrolog.css:3", "frontend/src/stili/nostro.css:1"),
+        "",
+    )
+    assert purezza_frontend.outside_delivery([inside, ours]) == [ours]
 
 
 def test_the_phone_list_names_every_phone_file_and_only_files_that_exist():

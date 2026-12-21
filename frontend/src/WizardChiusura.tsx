@@ -3,7 +3,7 @@ import { useFormato } from "./componenti/formato"
 import { NOMI_ACCENTO, NOMI_MODO } from "./componenti/SceltaTema"
 import type { Scelta } from "./componenti/Tema"
 import { Comando, CorniceAvvio, type Passo, Segno } from "./PrimoAvvioCornice"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 
 /** What the closing tells, read from the database once the stamp is written. */
 export interface Chiuso {
@@ -54,7 +54,7 @@ export function ChiusuraAvvio({
               ? [sito.nome, sito.bortle && t("site.bortle", { n: sito.bortle })]
                   .filter(Boolean)
                   .join(PUNTO)
-              : t("state.noSite"),
+              : maiuscola(t("state.noSite.word")),
             dato: Boolean(sito),
           },
         ]),
@@ -67,9 +67,9 @@ export function ChiusuraAvvio({
       ? []
       : [
           {
-            voce: t("search.set.folders"),
+            voce: maiuscola(t("ui.word.folders")),
             valore: !cartelle
-              ? t("wizard.closed.noFolders")
+              ? maiuscola(t("ui.word.noneF"))
               : [numero(cartelle), chiuso.letta && t("wizard.closed.scanStarted")]
                   .filter(Boolean)
                   .join(PUNTO),
@@ -78,7 +78,7 @@ export function ChiusuraAvvio({
           },
         ]),
     {
-      voce: t("wizard.closed.seeing"),
+      voce: maiuscola(t("ui.word.seeing")),
       valore: t(chiuso.chiave ? "wizard.closed.key" : "wizard.closed.noKey"),
       dato: chiuso.chiave,
     },

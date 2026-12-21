@@ -17,7 +17,7 @@ import {
   usePrecarica,
   vistaDi,
 } from "./SelezioneAnteprima"
-import { type Chiave, decimali, giornoDelMese, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, decimali, giornoDelMese, numero, oraDelSito, t, maiuscola } from "./i18n"
 import {
   type FrameG,
   type Gruppo,
@@ -152,12 +152,12 @@ export function IlFrame({
   const filtro = gruppo.filter_name ?? t("filters.none")
   const giu = k === "discard" || k === "discardByHand"
   const su = k === "kept" || k === "keptByHand"
-  const ko = giu ? "selection.discard" : "selection.frame.discard"
+  const ko = giu ? "selection.state.discard" : "selection.frame.discard"
   const ok: Chiave =
     k === "discard"
       ? "selection.frame.keepAnyway"
       : su
-        ? "selection.frame.kept"
+        ? "selection.state.kept"
         : "selection.frame.keep"
   const extra: { l: Chiave; on: () => void } | null = tel
     ? null
@@ -239,8 +239,12 @@ export function IlFrame({
       <div className="al-riga al-centra al-spazio-4">
         {!tel && (
           <EsitoDelFrame
-            ko={{ p: giu, l: t(ko), on: () => k !== "aside" && k !== "discardByHand" && scarta() }}
-            ok={{ p: su, l: t(ok), on: () => k !== "aside" && k !== "kept" && tieni() }}
+            ko={{
+              p: giu,
+              l: maiuscola(t(ko)),
+              on: () => k !== "aside" && k !== "discardByHand" && scarta(),
+            }}
+            ok={{ p: su, l: maiuscola(t(ok)), on: () => k !== "aside" && k !== "kept" && tieni() }}
           />
         )}
         <Gioca avanti={() => vai(1)} />
@@ -291,8 +295,8 @@ export function IlFrame({
           vai={vai}
           scarta={() => k !== "aside" && k !== "discardByHand" && scarta()}
           tieni={() => k !== "aside" && k !== "kept" && tieni()}
-          ko={{ p: giu, l: t(ko) }}
-          ok={{ p: su, l: t(ok) }}
+          ko={{ p: giu, l: maiuscola(t(ko)) }}
+          ok={{ p: su, l: maiuscola(t(ok)) }}
           chiudi={() => setSchermo(false)}
         />
       )}

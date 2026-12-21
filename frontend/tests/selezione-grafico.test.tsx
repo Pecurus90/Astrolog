@@ -278,7 +278,7 @@ describe("gli stati", () => {
       [t("selection.state.discard"), "M3.5 3.5l7 7m0 -7l-7 7", "legenda:da-scartare:"],
       [t("selection.state.aside"), "M3 7h8", "legenda:scartata:al-tratto--tenue"],
       [t("selection.legend.current"), "M4 3h6v10h-6z", "barra:accesa:al-tratto--accento"],
-      [t("selection.legend.selected"), "M4 3h6v10h-6z", "legenda:scelta:al-tratto--accento"],
+      [t("ui.word.selected"), "M4 3h6v10h-6z", "legenda:scelta:al-tratto--accento"],
     ]
     expect(voci(disegna().c)).toEqual(base)
     cleanup()

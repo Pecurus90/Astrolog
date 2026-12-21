@@ -16,7 +16,7 @@ export function ProgettiModificaTelefono(props: DaModificare) {
         <span className="al-prog__testo-7">{t("projects.edit.note")}</span>
       </span>
       <label className="al-prog__colonna-8">
-        <span className="al-prog__testo-16">{t("sites.new.name")}</span>
+        <span className="al-prog__testo-16">{t("ui.word.name")}</span>
         <input
           value={m.nome}
           onChange={(e) => m.setNome(e.target.value)}
@@ -24,11 +24,11 @@ export function ProgettiModificaTelefono(props: DaModificare) {
         />
       </label>
       <div className="al-prog__colonna-8">
-        <span className="al-prog__testo-16">{t("projects.edit.rig")}</span>
+        <span className="al-prog__testo-16">{t("ui.word.rig")}</span>
         <select
           value={m.rig ?? ""}
           onChange={(e) => m.scegliRig(e.target.value)}
-          aria-label={t("projects.edit.rig")}
+          aria-label={t("ui.word.rig")}
           className="al-tendina al-tendina--tondo"
           // [T] Progetti.dc.html:63, inline in the board
           style={{

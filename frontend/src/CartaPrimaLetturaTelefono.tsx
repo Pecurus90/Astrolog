@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { SCELGO, useLetturaDeiFiniti } from "./CartaPrimaLettura"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 
 // the board's "?" circle (`sSeg['?']`, 615)
 const TONDO = {
@@ -56,7 +56,7 @@ export function CartaPrimaLetturaTelefono({
     return (
       <div
         role="region"
-        aria-label={t("projects.offers.title")}
+        aria-label={maiuscola(t("projects.offers.done"))}
         style={{
           display: "flex",
           flexDirection: "column",
@@ -80,7 +80,7 @@ export function CartaPrimaLetturaTelefono({
       </div>
     )
   }
-  const titolo = t("projects.offers.title")
+  const titolo = maiuscola(t("projects.offers.done"))
   return (
     <Carta formato="telefono" etichetta={titolo} ritardo={0} padding="20px" gap="10">
       <span className="al-dash__testo-29">{titolo}</span>

@@ -50,7 +50,7 @@ export function useDoveStaASTAP(iniziale = "") {
       const { data, error } = await api.PATCH("/api/v1/settings", {
         body: { values: { astap_path: quale } },
       })
-      if (error) throw new Error(t("settings.failed"))
+      if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
     onSuccess: (data) => {

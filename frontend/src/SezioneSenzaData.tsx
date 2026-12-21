@@ -5,7 +5,7 @@ import { Campi, Domanda, Parte, Risposte, Sotto, rigaDeiFrame, voce } from "./Do
 import { type PerGruppo, Sezione } from "./Sezione"
 import { provaDegliOggetti, provaDegliStrumenti } from "./Soggetti"
 import type { components } from "./api/schema"
-import { dueCifre, notte, t } from "./i18n"
+import { dueCifre, notte, t, maiuscola } from "./i18n"
 
 // A folder of frames that do not say when they were taken, with the setup's nights to pick from.
 type Cartella = components["schemas"]["UndatedFolder"]
@@ -108,7 +108,11 @@ function RigaSenzaData({
           : `${t("review.undated.write")} \u00b7 ${t("review.undated.choose")}`
       }
       prova={[
-        { nome: t("review.proof.fileDate"), righe: [t("state.unavailable")], tenue: true },
+        {
+          nome: t("review.proof.fileDate"),
+          righe: [maiuscola(t("state.unavailable.word"))],
+          tenue: true,
+        },
         ...(cartella.file_nights.length > 0
           ? [
               {

@@ -224,7 +224,7 @@ export function BottoneSetup({ q }: { q: Inquadra }) {
       aria-expanded={pop === "setup"}
       data-acceso={q.prova}
     >
-      <span className="al-testo--su-cielo">{t("planner.frame.setup")}</span>
+      <span className="al-testo--su-cielo">{t("ui.word.rig")}</span>
       {/* the name gives way, not "Adatta" beside it (phone, 390 px) */}
       <b className="al-testo al-testo--forte al-testo--una-riga al-riducibile">{q.nomeSetup}</b>
       <span aria-hidden="true" className="al-testo al-testo--nota al-testo--su-cielo">

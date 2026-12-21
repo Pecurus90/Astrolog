@@ -9,9 +9,7 @@ export const itWizard = {
   "wizard.passo": "Passo {n} di {tot}",
   "wizard.name.why": "Usato per intestare le statistiche.",
   "wizard.closed.title": "Primo avvio completato",
-  "wizard.closed.noFolders": "Nessuna",
   "wizard.closed.scanStarted": "scansione avviata",
-  "wizard.closed.seeing": "Seeing",
   "wizard.closed.key": "Chiave salvata",
   "wizard.closed.noKey": "Senza chiave",
   "wizard.closed.open": "Apri AstroLog",
@@ -30,7 +28,6 @@ export const itWizard = {
   "wizard.site.failedTitle": "Sito non salvato",
   "wizard.folders.intro": "Anche le sottocartelle. Pi\u00f9 di una.",
   "wizard.folders.introNas": "L'app \u00e8 in un container e vede percorsi diversi da quelli del computer. Seleziona la cartella dall'elenco.",
-  "wizard.folders.open": "Apri",
   // Il nome per chi ascolta e per chi comanda a voce: venti cartelle in elenco sono venti
   // bottoni che si chiamano tutti "Apri", e "clicca Notti" non trova niente. Comincia con la
   // parola che si vede, cosi' chi la pronuncia la ritrova.
@@ -45,19 +42,15 @@ export const itWizard = {
   "wizard.title": "Primo avvio",
   "wizard.steps": "I passi del primo avvio",
   // what a step's sign says in words: under the name, and for whoever listens
-  "wizard.mark.done": "fatto",
   "wizard.mark.skipped": "saltato",
   "wizard.mark.here": "passo attuale",
-  "wizard.mark.later": "da fare",
   "wizard.unreachable.text": "Le impostazioni non si leggono. Nessun dato è cambiato.", // glifo-ok: testo della tavola
-  "wizard.solver.state.found": "Trovato",
   "wizard.closed.why": "Tutto si cambia dalle Impostazioni.",
   "wizard.closed.notStarted": "La scansione non è partita: si avvia da Scansiona, nel menu dell'ingranaggio.", // glifo-ok: testo della tavola
   "wizard.step.site": "Sito di osservazione",
   "wizard.step.services": "Seeing (Meteoblue)",
   "wizard.services.why": "Seeing ora per ora, sette notti. Facoltativa.",
   "wizard.skip": "Salta",
-  "wizard.next": "Avanti",
   "wizard.back": "Indietro",
   "wizard.reassure": "Tutti i passi sono facoltativi.",
   "wizard.done": "Fine",

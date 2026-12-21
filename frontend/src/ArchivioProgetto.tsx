@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import type { components } from "./api/schema"
 import type { Formato } from "./componenti/Tema"
-import { giornoMeseAnno, meseEAnno, numero, t, meseIso } from "./i18n"
+import { giornoMeseAnno, meseEAnno, numero, t, meseIso, maiuscola } from "./i18n"
 
 // A finished project: closed with Segna come finito, or a Finito of the first reading.
 type Fine = components["schemas"]["ArchiveFinished"]
@@ -42,7 +42,9 @@ export function PillolaFinito({
   const dentro = (
     <>
       <span aria-hidden="true">{SPUNTA}</span>
-      <span className="al-arch__progetto-nome al-puntini al-fisso">{t("archive.finished")}</span>
+      <span className="al-arch__progetto-nome al-puntini al-fisso">
+        {maiuscola(t("archive.project.finished"))}
+      </span>
       <span className="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{dopo}</span>
     </>
   )

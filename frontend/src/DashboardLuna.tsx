@@ -137,13 +137,13 @@ function dettagliDi(s: Stanotte, luna: LunaStanotte) {
         : "",
     },
     {
-      l: t("dashboard.moon.distance"),
+      l: t("ui.word.distance"),
       v: t("dashboard.moon.distance.value", { km: numero(luna.distance_km) }),
       s: "",
     },
     {
-      l: t("dashboard.moon.rises"),
-      v: luna.rise_compass ? t(`unit.compass.${luna.rise_compass}`) : t("dashboard.moon.noRise"),
+      l: t("ui.word.rises"),
+      v: luna.rise_compass ? t(`unit.compass.${luna.rise_compass}`) : t("ui.word.notTonight"),
       s: luna.rise ? quandoDellEvento(s, "at", luna.rise) : "",
     },
   ]
@@ -187,7 +187,7 @@ export function useLunaDellaDashboard(s: Stanotte, meteo: Meteo | undefined, for
     notte: sel ? { ...notteRipresa(sel), chiudi: gesto(() => setScelto(null)) } : null,
     pct: luna ? t("dashboard.moon.pct", { pct: numero(luna.illumination_pct) }) : "",
     quando: quandoDellaLuna(s),
-    scelta: [{ l: t("dashboard.moon.choice.moon"), sel: true }],
+    scelta: [{ l: t("ui.word.moon"), sel: true }],
   }
 }
 

@@ -14,7 +14,7 @@ import type { components } from "./api/schema"
 import type { RuleIn as RigaIn } from "./api/tipi"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { SalvataggioFallito } from "./ImpostazioniGenerale"
-import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
+import { type Chiave, numero, numeroNelCampo, t, maiuscola } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import { CHIAVE, CONFRONTI, SEGNO, confrontiDi, nomeMisura, unitaDi, valore } from "./SelezioneDati"
 import { Accensione, AccensioneDellaRegola, CampoDellaFormula, rigaIn } from "./SelezioneSoglie"
@@ -39,7 +39,7 @@ const FONTI: Record<string, Chiave> = {
   sky_rate: "settings.selection.src.sky_rate",
   altitude: "settings.selection.src.altitude",
   moon_altitude: "settings.selection.src.moon_altitude",
-  moon_separation: "settings.selection.src.moon_separation",
+  moon_separation: "ui.noConvention",
   moon_illumination: "settings.selection.src.moon_illumination",
 }
 
@@ -226,7 +226,7 @@ function Scheda({
           <select
             value={setup.key}
             onChange={(e) => scegliSetup(e.target.value)}
-            aria-label={t("projects.edit.rig")}
+            aria-label={t("ui.word.rig")}
             className="al-tendina al-tendina--tondo al-imp__sel-tendina"
           >
             {setups.map((s) => (
@@ -238,7 +238,7 @@ function Scheda({
           <PillolaScelta
             ruolo="radio"
             classe="al-scelta--sottili"
-            etichetta={t("measures.filter")}
+            etichetta={maiuscola(t("kind.filter"))}
             formato={formato}
             opzioni={setup.filters.map((f) => ({
               l: f.name === null ? t("filters.none") : nomeDelFiltro(f.name),
@@ -398,7 +398,7 @@ function RigaPartenza({
         >
           <option value="relative">{t(perGruppo(r.measure))}</option>
           <option value="value">
-            {u ? t("settings.selection.kind.valueIn", { u }) : t("settings.selection.kind.value")}
+            {u ? t("settings.selection.kind.valueIn", { u }) : t("ui.word.value")}
           </option>
         </select>
         {r.changed && (

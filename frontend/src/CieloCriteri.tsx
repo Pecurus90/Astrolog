@@ -2,7 +2,7 @@ import type { components } from "./api/schema"
 import { Filtri, type GruppoFiltri } from "./componenti/Filtri"
 import type { Formato } from "./componenti/Tema"
 import { COSTELLAZIONI, inOrdineDiNome } from "./costellazioni"
-import { type Chiave, gradi, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, gradi, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import {
   CAMPI_ALTRI,
   type CampoAltro,
@@ -35,11 +35,24 @@ const TIPI: readonly [TypeGroup, string][] = [
 ]
 // Catalogues the Planner list can be narrowed to.
 const CATALOGHI = ["messier", "ngc", "ic", "sh2", "other"] as const
+// the Moon criterion's choices: the bands are the words every page says
+const LUNA: Record<"broad" | "oiii" | "narrow" | "none", Chiave> = {
+  broad: "band.broad",
+  oiii: "band.oiii",
+  narrow: "band.narrow",
+  none: "planner.criteria.moon.none",
+}
+// the archive criterion's choices
+const ARCHIVIO: Record<"all" | "never" | "shot", Chiave> = {
+  all: "ui.word.all",
+  never: "planner.criteria.summary.never",
+  shot: "planner.criteria.summary.shot",
+}
 // Sort orders of the Planner list, each with its label key.
 const ORDINI: readonly [Order, Chiave][] = [
   ["hours", "planner.criteria.order.hours"],
-  ["altitude", "planner.criteria.order.altitude"],
-  ["catalogue", "planner.criteria.catalogue"],
+  ["altitude", "measure.name.altitude"],
+  ["catalogue", "ui.word.catalogue"],
   ["size", "planner.criteria.order.size"],
   ["magnitude", "planner.criteria.order.magnitude"],
   ["surface_brightness", "planner.criteria.order.surface"],
@@ -117,7 +130,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       ruolo: "radio",
       misura: "piccola",
       opz: (["broad", "oiii", "narrow", "none"] as const).map((k) => ({
-        l: t(`planner.criteria.moon.${k}`),
+        l: maiuscola(t(LUNA[k])),
         sel: c.luna === k,
         on: () => metti({ luna: k }),
       })),
@@ -132,7 +145,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       })),
     },
     {
-      l: t("ui.form.kind"),
+      l: maiuscola(t("ui.word.type")),
       forma: "spunta",
       opz: TIPI.map(([k, colore]) => ({
         l: t(`planner.kind.${k}` as Chiave),
@@ -142,7 +155,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       })),
     },
     {
-      l: t("planner.criteria.catalogue"),
+      l: maiuscola(t("ui.word.catalogue")),
       forma: "spunta",
       opz: CATALOGHI.map((k) => ({
         l: nomeDelCatalogo(k),
@@ -158,7 +171,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
           ruolo: "radio",
           misura: "piccola",
           opz: (["all", "never", "shot"] as const).map((k) => ({
-            l: t(`planner.criteria.archive.${k}`),
+            l: maiuscola(t(ARCHIVIO[k])),
             sel: c.arch === k,
             on: () => metti({ arch: k }),
           })),
@@ -175,7 +188,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
         }
       }),
       tendina: {
-        l: t("planner.criteria.constellation"),
+        l: maiuscola(t("ui.word.constellation")),
         v: c.cost,
         on: (v: string) => metti({ cost: v }),
         opz: [
@@ -192,7 +205,7 @@ function gruppiDeiCriteri(d: DatiDeiCriteri): GruppoFiltri[] {
       ruolo: "radio",
       misura: "piccola",
       opz: ORDINI.map(([k, chiave]) => ({
-        l: t(chiave),
+        l: maiuscola(t(chiave)),
         sel: c.ord === k,
         on: () => metti({ ord: k }),
       })),

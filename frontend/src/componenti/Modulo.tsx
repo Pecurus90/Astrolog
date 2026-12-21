@@ -5,7 +5,7 @@ import { Icona } from "./Icona"
 import { Pillola } from "./Pillola"
 import type { TintaDelFiltro } from "./PillolaScelta"
 import { type Formato, Tema, useTema } from "./Tema"
-import { t } from "../i18n"
+import { t, maiuscola } from "../i18n"
 
 /** A warning line under the blocks (`m.righe`), also the line atop the search results. */
 export interface RigaDelModulo {
@@ -140,7 +140,7 @@ function Tipi({ tipi, sotto }: { tipi: NonNullable<PropsDelModulo["tipi"]>; sott
   return (
     <div className="al-comune__colonna-10">
       <span className="al-testo al-testo--testo al-testo--forte" id={idTipo}>
-        {t("ui.form.kind")}
+        {maiuscola(t("ui.word.type"))}
       </span>
       <div
         className="al-comune__centro-3 al-c-modulo__tipi"
@@ -287,7 +287,7 @@ function TipoScelto({ tipo }: { tipo: NonNullable<PropsDelModulo["tipo"]> }) {
     <div className="al-tessera al-tessera--riga">
       <Icona nome={tipo.icona} classe="al-icona--grande" />
       <span className="al-flessibile al-riducibile al-testo al-testo--testo">
-        {t("ui.form.kind")}: <b className="al-testo al-testo--forte">{tipo.l}</b>
+        {maiuscola(t("ui.word.type"))}: <b className="al-testo al-testo--forte">{tipo.l}</b>
       </span>
       <a
         href="#"

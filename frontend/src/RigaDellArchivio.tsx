@@ -21,7 +21,7 @@ const TIPI: Record<string, Chiave> = {
   STAR: "archive.type.star",
   DOUBLE_STAR: "archive.type.doubleStar",
   NOVA_WR: "archive.type.novaWr",
-  OTHER: "archive.type.other",
+  OTHER: "ui.word.other",
   UNKNOWN: "archive.unknown.type",
 }
 

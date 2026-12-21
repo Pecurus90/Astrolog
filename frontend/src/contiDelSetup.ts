@@ -35,7 +35,7 @@ export function mancanza(m: Manca): string {
   if (m.field === null) return t("gear.missing.piece", { pezzo: t(`gear.missing.p.${m.kind}`) })
   const campo = CAMPI_DETTI.has(m.field) ? m.field : "other"
   return t("gear.missing", {
-    campo: t(`gear.missing.f.${campo}` as Chiave),
+    campo: t(`gear.missing.f.${campo === "height_px" ? "width_px" : campo}` as Chiave),
     di: t(`gear.missing.of.${m.kind}`),
   })
 }
@@ -87,9 +87,7 @@ function copertura(c: Conti["coverage"]): Riga {
 // guide-scale row: guider arcsec per pixel, OAG or guide scope, in or out of range
 function guida(c: Conti["guide_scale"]): Riga {
   const come =
-    c.guide === "oag"
-      ? t("gear.n.guide.oag")
-      : t("gear.n.guide.scope", { nome: c.guide_name ?? "" })
+    c.guide === "oag" ? t("gear.n.guide.oag") : t("ui.word.with", { nome: c.guide_name ?? "" })
   const sub = t("gear.n.guide.sub", {
     come,
     da: alPiu(c.range_from ?? 0, 1),
@@ -169,7 +167,7 @@ export function contiDelSetup(r: Setup, conti: Conti): Conto[] {
   ] // prettier-ignore
   return ordine.map((chiave) => {
     const c = conti[chiave]
-    const l = t(`gear.n.${chiave}`)
+    const l = t(chiave === "sampling" ? "ui.word.sampling" : `gear.n.${chiave}`)
     if (c.missing)
       return { chiave, l, v: "", sub: "", esito: null, pillola: "", manca: mancanza(c.missing) }
     const scritto = (scrivi[chiave] as (x: typeof c) => Riga)(c)

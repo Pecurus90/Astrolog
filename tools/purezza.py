@@ -25,8 +25,8 @@ STYLELINT_CONFIG = FRONTEND / "stylelint.purezza.json"
 # Low on purpose: jscpd's default is 50 tokens, a repeated control is shorter.
 COPY_TOKENS = "30"
 # An import names what a module uses, the language wants it in each module: no copy to take out
-# (jscpd's own --ignore-pattern, the documented way to skip such blocks).
-IMPORT = r'import [^;]*?from "[^"]*"'
+# (jscpd's --ignore-pattern); one statement from a line's start, no quote before its `from`.
+IMPORT = r'(?m)^import [^;"]*?from "[^"]*"'
 # Findings printed by a run: enough to start fixing, few enough for a CI log.
 SHOWN = 40
 # The closings that end a line: nesting, they join one block's end to the next one's start.

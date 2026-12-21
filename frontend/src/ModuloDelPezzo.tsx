@@ -15,7 +15,7 @@ import type { CampoScheda } from "./SchedaDelPezzo"
 import { api, datiOppureRifiuto } from "./api/client"
 import type { components } from "./api/schema"
 import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
-import { type Chiave, alPiu, numero, numeroNelCampo, t } from "./i18n"
+import { type Chiave, alPiu, numero, numeroNelCampo, t, maiuscola } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
 // Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
@@ -27,10 +27,13 @@ export type Bozza = Record<string, string>
 const SCHEMI = ["refractor", "newtonian", "sct", "rc", "maksutov", "camera_lens", "other"] as const
 // gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
 const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
-  optical_design: SCHEMI.map((v) => ({ v, l: `gear.design.${v}` as const })),
+  optical_design: SCHEMI.map((v) => ({
+    v,
+    l: v === "other" ? "ui.word.other" : (`gear.design.${v}` as const),
+  })),
   camera_type: [
-    { v: "mono", l: "gear.form.mono" },
-    { v: "color", l: "gear.form.color" },
+    { v: "mono", l: "ui.word.mono" },
+    { v: "color", l: "ui.word.colour" },
   ],
   cooled: [
     { v: "si", l: "state.yes" },
@@ -47,10 +50,19 @@ const TESTI: CampoScheda[] = ["brand", "model", "notes", "sensor"]
 // the first block's fields; the API sends them in every kind's card
 const CHI: CampoScheda[] = ["brand", "model", "notes"]
 
+// fields whose label is a word other pages say too
+const PAROLA_COMUNE: Partial<Record<CampoScheda, Chiave>> = {
+  width_px: "gear.f.resolution",
+  sensor: "ui.word.sensor",
+  model: "ui.word.model",
+  cooled: "gear.spec.cooled",
+}
+
 // a gear-form field's label, worded for the piece's kind where it differs
 function etichetta(kind: Pezzo["kind"], campo: CampoScheda): string {
-  if (campo === "width_px") return t("gear.f.resolution")
-  if (campo === "focal_mm" && kind === "guide_scope") return t("gear.f.focal_mm.guide")
+  const comune = PAROLA_COMUNE[campo]
+  if (comune) return maiuscola(t(comune))
+  if (campo === "focal_mm" && kind === "guide_scope") return t("ui.word.focalMm")
   if (campo === "filter_size" && kind === "filter_wheel") return t("gear.f.filter_size.wheel")
   if (campo === "thickness_mm" && (kind === "camera" || kind === "guide_camera")) {
     return t("gear.f.thickness_mm.camera")
@@ -237,7 +249,7 @@ export function ModuloDelPezzo({
         <CalcolatoDelModulo
           key="rf"
           id={`${base}-rf`}
-          etichetta={t("gear.calc.ratio")}
+          etichetta={t("gear.n.focal_ratio")}
           valore={rf == null ? null : t("gear.rig.ratio", { n: alPiu(rf, 1) })}
           manca={t("gear.calc.needRatio")}
         />,
@@ -402,7 +414,7 @@ export function NuovoPezzo({
             <CampoDelModulo
               key={c}
               id={`${base}-${c}`}
-              etichetta={t(`gear.f.${c}`)}
+              etichetta={c === "model" ? t("ui.word.model") : t("gear.f.notes")}
               largo={c === "notes"}
               origine={inserito(c)}
             >

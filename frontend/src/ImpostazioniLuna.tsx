@@ -129,19 +129,19 @@ function CartaLuna({
       />
     </span>
   )
-  const fonteSopra = t(FONTI[salvati.sopra] ?? "settings.planner.none")
+  const fonteSopra = t(FONTI[salvati.sopra] ?? "ui.noConvention")
   return (
     <CartaImpostazioni
       formato={formato}
       colonne={12}
       gap={0}
-      etichetta={t("chart.moon")}
+      etichetta={t("ui.word.moon")}
     >
       {tel ? (
-        <span className="al-testo al-testo--titolo al-testo--forte">{t("chart.moon")}</span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("ui.word.moon")}</span>
       ) : (
         <span className="al-imp__riga-9">
-          <span className="al-testo al-testo--titolo al-testo--forte">{t("chart.moon")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">{t("ui.word.moon")}</span>
           <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.sub")}</span>
         </span>
       )}

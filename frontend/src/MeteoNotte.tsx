@@ -6,12 +6,12 @@ import type { Esito } from "./componenti/Pillola"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
 import {
   type CartaDellaNotte,
-  type Codice,
+  nomeDellaMisura,
   type Notte,
   capiDellaFinestra,
   protagonista,
@@ -25,13 +25,13 @@ export type Obiettivo = "deep" | "sole"
 /** The measures the scale switches on, in the board's order (`SC`). */
 const SCALA: { a: Accesa; l: Chiave }[] = [
   { a: "humidity", l: "meteo.scale.humidity" },
-  { a: "condensation", l: "weather.right.condensation" },
-  { a: "rain", l: "weather.right.rain" },
-  { a: "wind", l: "weather.right.wind" },
-  { a: "seeing", l: "weather.right.seeing" },
-  { a: "jet", l: "weather.right.jet" },
-  { a: "aerosol", l: "weather.right.aerosol" },
-  { a: "visibility", l: "weather.right.visibility" },
+  { a: "condensation", l: "weather.measure.condensation" },
+  { a: "rain", l: "weather.measure.rain" },
+  { a: "wind", l: "weather.measure.wind" },
+  { a: "seeing", l: "ui.word.seeing" },
+  { a: "jet", l: "weather.measure.jet" },
+  { a: "aerosol", l: "weather.measure.aerosol" },
+  { a: "visibility", l: "weather.measure.visibility" },
 ]
 
 /** Why a measure cannot go on the chart, or `null`: the reasons the board gives. */
@@ -40,7 +40,7 @@ export function spenta(a: Accesa, n: Notte, detto: Meteo): string | null {
   const m = n.measures.find((x) => x.code === a)
   if (a === "seeing" && (!m || m.known_hours === 0)) {
     if (!detto.seeing.key || detto.seeing.meteoblue === "refused")
-      return t("weather.card.seeing.none")
+      return t("ui.weather.chiave.title")
     if (detto.seeing.meteoblue === null) return t("meteo.scale.seeing.soon")
   }
   if (!m || m.known_hours === 0) {
@@ -57,7 +57,7 @@ export function testaDellaNotte(n: Notte, prima: boolean, obiettivo: Obiettivo) 
   return obiettivo === "sole"
     ? {
         top: t("meteo.sun.name"),
-        valore: t("state.unavailable"),
+        valore: maiuscola(t("state.unavailable.word")),
         pillola: { esito: "mancante" as Esito, testo: t("meteo.sun.pill") },
         ripresa: null,
         sotto: t("meteo.sun.text"),
@@ -70,7 +70,7 @@ export function testaDellaNotte(n: Notte, prima: boolean, obiettivo: Obiettivo) 
 /** The two targets, as the switch's options. */
 export const obiettiviDi = (obiettivo: Obiettivo, scegli: (o: Obiettivo) => void) =>
   (["deep", "sole"] as const).map((o) => ({
-    l: t(`meteo.objective.${o}`),
+    l: maiuscola(t(o === "deep" ? "ui.word.deepSky" : "ui.word.sun")),
     sel: o === obiettivo,
     on: () => scegli(o),
   }))
@@ -81,7 +81,7 @@ export function opzioniDellaScala(n: Notte, detto: Meteo, g: Sguardo, accese: Ac
     const perche = spenta(s.a, n, detto)
     const sel = accese.includes(s.a)
     return {
-      l: t(s.l),
+      l: minuscola(t(s.l)),
       sel,
       no: perche !== null,
       titolo: perche ?? t(s.a === "humidity" ? "meteo.scale.left" : "meteo.scale.right"),
@@ -113,7 +113,7 @@ export function legendaDi(accese: Accesa[]): VoceDellaLegenda[] {
     ...accese.map((a) =>
       a === "humidity"
         ? { n: t("meteo.scale.humidity"), s: "pieno", k: UMIDITA, note: "" }
-        : { n: t(`weather.measure.${a}` as Chiave), s: "giudizio", note: t("meteo.legend.right") },
+        : { n: nomeDellaMisura(a), s: "giudizio", note: t("meteo.legend.right") },
     ),
     ...(accese.includes("condensation")
       ? [{ n: t("meteo.chart.dewThreshold"), s: "soglia", note: t("meteo.legend.dew") }]
@@ -144,7 +144,7 @@ export function LaNotte(props: NotteDaDire) {
   // [T] Meteo.dc.html 36-49
   return (
     <Carta
-      etichetta={t("nights.night")}
+      etichetta={maiuscola(t("ui.word.theNight"))}
       tono="protagonista"
       colonne={intera ? 12 : 8}
       ritardo={60}
@@ -207,7 +207,7 @@ export function LaNotte(props: NotteDaDire) {
           <div className="al-comune__riga-37">
             {chiaveDelleFasce(
               n.sky_bands ?? [],
-              buio ? t("meteo.band.dark", { buio }) : t("dashboard.band.dark"),
+              buio ? t("meteo.band.dark", { buio }) : t("ui.word.dark"),
             ).map((k) => (
               <span key={k.n} className="al-riga al-spazio-2">
                 <i
@@ -241,13 +241,13 @@ export function LaNotte(props: NotteDaDire) {
           </div>
           <div className="al-riga al-a-capo al-spazio-4">
             <span className="al-meteo__testo-9 al-tinta--prot-tenue">
-              {t("meteo.scale.title")}{" "}
+              {maiuscola(t("meteo.card.tag"))}{" "}
               <span className="al-testo al-testo--nota">{contoDelleAccese(accese)}</span>
             </span>
             <PillolaScelta
               forma="spunta"
               fondo="protagonista"
-              etichetta={t("meteo.scale.title")}
+              etichetta={maiuscola(t("meteo.card.tag"))}
               opzioni={opzioniDellaScala(n, detto, g, accese)}
             />
           </div>
@@ -256,6 +256,3 @@ export function LaNotte(props: NotteDaDire) {
     </Carta>
   )
 }
-
-// translated name of a weather measure
-export const nomeDellaMisura = (c: Codice): string => t(`weather.measure.${c}` as Chiave)

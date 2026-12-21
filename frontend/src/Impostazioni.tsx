@@ -13,7 +13,7 @@ import { useSiti } from "./api/siti"
 import { Generale, SalvataggioFallito } from "./ImpostazioniGenerale"
 import { Scansioni } from "./ImpostazioniScansioni"
 import { Servizi } from "./ImpostazioniServizi"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola, minuscola } from "./i18n"
 import { type Sezione, sezioniAperte } from "./pagine"
 import { pigra } from "./pigra"
 import { usePreferenze } from "./preferenze"
@@ -58,7 +58,7 @@ export const SEZIONI: readonly Sezione[] = [
   },
   {
     a: "/impostazioni/siti",
-    chiave: "settings.site",
+    chiave: "ui.word.sites",
     sotto: "settings.site.sub",
     elemento: <Siti />,
     testa: <PilloleSiti />,
@@ -78,12 +78,12 @@ export const SEZIONI: readonly Sezione[] = [
   {
     a: "/impostazioni/astap",
     chiave: "settings.solver",
-    sotto: "settings.solver.sub",
+    sotto: "ui.stage.identify",
     elemento: <Riconoscitore />,
   },
   {
     a: "/impostazioni/luna",
-    chiave: "chart.moon",
+    chiave: "ui.word.moon",
     sotto: "settings.moon.sub",
     elemento: <Luna />,
   },
@@ -173,11 +173,11 @@ export function Impostazioni() {
                   </Link>
                   <span className="al-colonna al-spazio-1">
                     <span className="al-testo al-testo--titolo-grande al-testo--forte">
-                      {t(qui.chiave)}
+                      {maiuscola(t(qui.chiave))}
                     </span>
                     {qui.sotto && (
                       <span className="al-testo al-testo--piccolo al-testo--tenue">
-                        {t(qui.sotto)}
+                        {minuscola(t(qui.sotto))}
                       </span>
                     )}
                   </span>
@@ -209,7 +209,7 @@ export function Impostazioni() {
                     aria-selected={s.a === qui.a ? "true" : "false"}
                     className="al-scelta__voce"
                   >
-                    {t(s.chiave)}
+                    {maiuscola(t(s.chiave))}
                   </Link>
                 ))}
               </div>
@@ -233,8 +233,8 @@ function Indice({ sezioni, search }: { sezioni: readonly Sezione[]; search: stri
           <div key={s.a} role="listitem">
             <RigaElenco
               a={`${s.a}${search}`}
-              titolo={t(s.chiave)}
-              info={riassunti[s.a] ?? (s.sotto ? t(s.sotto) : "")}
+              titolo={maiuscola(t(s.chiave))}
+              info={riassunti[s.a] ?? (s.sotto ? minuscola(t(s.sotto)) : "")}
             />
           </div>
         ))}

@@ -92,12 +92,12 @@ export interface Passo {
 // spoken word of each first-run step state: done, skipped, here, later
 const PAROLA: Record<
   Tappa,
-  "wizard.mark.done" | "wizard.mark.skipped" | "wizard.mark.here" | "wizard.mark.later"
+  "ui.word.done" | "wizard.mark.skipped" | "wizard.mark.here" | "ui.word.todo"
 > = {
-  fatto: "wizard.mark.done",
+  fatto: "ui.word.done",
   saltato: "wizard.mark.skipped",
   ora: "wizard.mark.here",
-  dopo: "wizard.mark.later",
+  dopo: "ui.word.todo",
 }
 
 // first-run step list with "step n of total": signs on a thread on the phone, a list on desktop

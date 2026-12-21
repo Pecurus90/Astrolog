@@ -36,7 +36,7 @@ const SOGLIE: readonly Soglia[] = [
   {
     k: "planner_min_min",
     l: "settings.planner.min",
-    fonte: "settings.planner.none",
+    fonte: "ui.noConvention",
     u: "settings.planner.hours",
     scala: 60,
   },
@@ -50,14 +50,14 @@ const SOGLIE: readonly Soglia[] = [
   {
     k: "planner_month_min",
     l: "settings.planner.month",
-    fonte: "settings.planner.none",
+    fonte: "ui.noConvention",
     u: "settings.planner.hours",
     scala: 60,
   },
   {
     k: "planner_new_min",
     l: "settings.planner.new",
-    fonte: "settings.planner.none",
+    fonte: "ui.noConvention",
     u: "settings.planner.hours",
     scala: 60,
     passo: 30, // Crea splits in half hours

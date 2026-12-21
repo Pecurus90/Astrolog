@@ -17,7 +17,7 @@ import type { components } from "./api/schema"
 import { motivo } from "./api/motivo"
 import { gesto } from "./componenti/gesto"
 import { RigaElenco } from "./componenti/RigaElenco"
-import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
+import { type Chiave, giorno, numero, orario, oreEMinuti, t, maiuscola, minuscola } from "./i18n"
 
 /**
  * La scansione nel telaio v76: il segno sull'ingranaggio (e su Altro del telefono), il riquadro
@@ -74,8 +74,8 @@ const RIFIUTI: Record<string, Chiave> = {
 const FASI: Record<string, Chiave> = {
   scan: "scan.stage.scan",
   normalize: "scan.stage.normalize",
-  solve: "scan.stage.solve",
-  identify: "scan.stage.identify",
+  solve: "ui.stage.solve",
+  identify: "ui.stage.identify",
   group: "scan.stage.group",
 }
 
@@ -226,6 +226,9 @@ function letti(dati: Stato): { fatti: string; su: string } | null {
   return evento ? { fatti: numero(evento.current), su: numero(evento.total) } : null
 }
 
+// the sign of a stopped or blocked scan: the receipt's, not the text's (Menu v139 `SC`)
+const SEGNO = "!"
+
 /** Cio' che il riquadro dice in ogni stato acceso: titolo, fase, riga, la parola del bottone. */
 export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
   const corrente = dati.worker.stages.find((s) => s.name === dati.worker.stage)
@@ -251,7 +254,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
     const perche = dati.scan?.state === "error" ? t("scan.lostFolder") : t("scan.blocked.why")
     const riga = [perche, conti ? t("frame.scan.blocked.read", conti) : null]
     return {
-      titolo: t("frame.scan.blocked"),
+      titolo: `${SEGNO} ${maiuscola(t("frame.scan.blocked.aria"))}`,
       fase: dove,
       riga: riga.filter(Boolean).join(" "),
       bottone: t("action.retry"),
@@ -264,7 +267,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
       t("frame.scan.stopped.resume"),
     ]
     return {
-      titolo: t("frame.scan.stopped"),
+      titolo: `${SEGNO} ${maiuscola(t("frame.scan.stopped.aria"))}`,
       fase: dove,
       riga: riga.filter(Boolean).join(" "),
       bottone: t("scan.resume"),
@@ -280,7 +283,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
     riga = t("scan.progress", { fatti: numero(corrente.current), su: numero(corrente.total) })
   }
   return {
-    titolo: t("frame.scan.running"),
+    titolo: maiuscola(t("frame.scan.running.aria")),
     fase,
     riga,
     bottone: t("scan.stop"),
@@ -293,10 +296,10 @@ type Posto = "fatto" | "ora" | "ferma" | "dopo"
 
 // [T] Menu.dc.html `fasi`: the sign and the word of each place in the chain
 const SEGNI: Record<Posto, { segno: string; parola: Chiave }> = {
-  fatto: { segno: "✓", parola: "wizard.mark.done" }, // glifo-ok: segno della tavola
-  ora: { segno: "", parola: "frame.scan.stage.now" },
+  fatto: { segno: "✓", parola: "ui.word.done" }, // glifo-ok: segno della tavola
+  ora: { segno: "", parola: "scan.working" },
   ferma: { segno: "!", parola: "frame.scan.stage.stopped" },
-  dopo: { segno: "", parola: "wizard.mark.later" },
+  dopo: { segno: "", parola: "ui.word.todo" },
 }
 
 // A stage record's state as its place in the chain.
@@ -321,7 +324,7 @@ function CatenaDelleFasi({ fasi }: { fasi: Stato["worker"]["stages"] }) {
         const parola =
           posto === "ora" && f.pct != null
             ? t("frame.scan.stage.nowPct", { pct: f.pct })
-            : t(SEGNI[posto].parola)
+            : minuscola(t(SEGNI[posto].parola))
         return (
           <li
             role="none"

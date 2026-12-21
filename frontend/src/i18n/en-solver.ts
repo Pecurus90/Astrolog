@@ -6,7 +6,7 @@
  */
 export const enSolver = {
   "solver.withoutTitle": "Without ASTAP",
-  "solver.without": "Files are cataloged and hours are counted, but imaged objects are not identified.",
+  "solver.without": "Files are catalogued and hours are counted, but imaged objects are not identified.",
   "solver.whereGroup": "Download",
   "solver.haveItGroup": "Already installed",
   "solver.noDownload": "The app does not download or install ASTAP.",
@@ -17,9 +17,9 @@ export const enSolver = {
   "solver.use": "Check path",
   "solver.found": "Imaged objects will be identified.",
   "solver.foundNoDatabase":
-    "Star catalog missing: without it, objects are not identified.",
-  "solver.databaseTitle": "Star catalog missing",
+    "Star catalogue missing: without it, objects are not identified.",
+  "solver.databaseTitle": "Star catalogue missing",
   "solver.databaseWhy":
-    "ASTAP requires a star catalog, which is downloaded separately. Without a catalog, objects are not identified.",
-  "solver.databaseGet": "Download the star catalog",
+    "ASTAP requires a star catalogue, which is downloaded separately. Without a catalogue, objects are not identified.",
+  "solver.databaseGet": "Download the star catalogue",
 }

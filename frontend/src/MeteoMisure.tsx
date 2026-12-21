@@ -11,7 +11,7 @@ import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { type Chiave, numero, oraDelSito, oreEMinuti, t, maiuscola } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { Campionamento } from "./MeteoCampionamento"
 import { RaccontoDellaNotte } from "./MeteoEventi"
@@ -38,7 +38,7 @@ import {
 } from "./MeteoDati"
 import { ComeVaTelefono, LeMisureTelefono } from "./MeteoMisureTelefono"
 import type { WeatherOut as Meteo } from "./api/tipi"
-import { nomeDellaMisura } from "./MeteoNotte"
+import { nomeDellaMisura } from "./MeteoDati"
 
 /** A card that cannot show its measure, and the words it says instead. */
 export type Stato = { stato: StatoMeteo; parole?: ParoleDellAvviso }
@@ -183,7 +183,10 @@ function fattiDellaNotte(n: Notte): { k: string; v: string; s: string }[] {
     ...(buio && n.window
       ? [
           {
-            k: t(`meteo.facts.window.${n.window}`),
+            k:
+              n.window === "dark"
+                ? maiuscola(t("ui.word.dark"))
+                : t(`meteo.facts.window.${n.window}`),
             v: buio,
             s:
               n.window === "dark" ? oreEMinuti(n.dark_s) : t(`meteo.facts.window.${n.window}.note`),
@@ -381,7 +384,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
       manca: x === null,
       esito: x === null || !o.judged || !l ? null : ESITO[l],
       op: hC == null || hC === i ? 1 : 0.35,
-      title: `${oraDelSito(o.at)} \u00b7 ${x === null ? t("state.unavailable") : conUnita(code, x)}${l ? ` \u00b7 ${parola(code, l)}` : ""}`,
+      title: `${oraDelSito(o.at)} \u00b7 ${x === null ? maiuscola(t("state.unavailable.word")) : conUnita(code, x)}${l ? ` \u00b7 ${parola(code, l)}` : ""}`,
       on: () => g.scegliOra(i),
       click: () => g.fissa(code, i),
     }
@@ -488,7 +491,7 @@ export function LeMisure(props: {
   return (
     <>
       <Carta
-        etichetta={t("meteo.cards.card")}
+        etichetta={t("ui.word.theMeasures")}
         colonne={12}
         ritardo={180}
         padding="s-6 s-7 s-7"
@@ -529,7 +532,7 @@ export function LeMisure(props: {
         </div>
       </Carta>
       <Carta
-        etichetta={t("measures.other")}
+        etichetta={t("ui.word.otherMeasures")}
         colonne={12}
         ritardo={240}
         padding="s-6 s-7"
@@ -538,7 +541,9 @@ export function LeMisure(props: {
         allinea="center"
       >
         <span className="al-meteo__colonna-11">
-          <span className="al-testo al-testo--titolo al-testo--forte">{t("measures.other")}</span>
+          <span className="al-testo al-testo--titolo al-testo--forte">
+            {t("ui.word.otherMeasures")}
+          </span>
         </span>
         {d.altre.map((e) => (
           <span key={e.code} className="al-meteo__colonna-12 al-interno">

@@ -271,7 +271,9 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
     })
     expect(fonteDi(sezione, "stars")).toContain(t("settings.selection.src.qn"))
     for (const m of misure.slice(1))
-      expect(fonteDi(sezione, m)).toContain(t(`settings.selection.src.${m}` as Chiave))
+      expect(fonteDi(sezione, m)).toContain(
+        t(m === "moon_separation" ? "ui.noConvention" : (`settings.selection.src.${m}` as Chiave)),
+      )
     expect(fonteDi(sezione, "stars")).toBe(
       t("settings.selection.start", {
         soglia: `> 3 ${t("settings.selection.kind.group")}`,
@@ -311,7 +313,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
       t("settings.selection.kind.group"),
       t("settings.selection.kind.valueIn", { u: "″" }),
     ])
-    expect(tipo("eccentricity").options[1]?.textContent).toBe(t("settings.selection.kind.value"))
+    expect(tipo("eccentricity").options[1]?.textContent).toBe(t("ui.word.value"))
     fireEvent.change(tipo("altitude"), { target: { value: "relative" } })
     await waitFor(() => expect(scritte("PUT")).toHaveLength(1))
     expect(scritte("PUT")[0]?.corpo).toEqual({
@@ -432,7 +434,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
       "/api/v1/selection/starts": { stato: 200, corpo: { setups: [SETUP, altro] } },
     })
     fireEvent.click(within(sezione).getByRole("radio", { name: "Ha" }))
-    const tendina = within(sezione).getByLabelText(t("projects.edit.rig")) as HTMLSelectElement
+    const tendina = within(sezione).getByLabelText(t("ui.word.rig")) as HTMLSelectElement
     expect([...tendina.options].map((o) => o.textContent)).toEqual([SETUP.name, "rc|294|300"])
     fireEvent.change(tendina, { target: { value: "rc|294|300" } })
     const nessuno = await within(sezione).findByRole("radio", { name: t("filters.none") })

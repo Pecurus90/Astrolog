@@ -174,7 +174,7 @@ export function LeMisureTelefono({
   return (
     <Carta
       formato="telefono"
-      etichetta={t("meteo.cards.card")}
+      etichetta={t("ui.word.theMeasures")}
       ritardo={180}
       padding="20px 16px"
       gap="12"
@@ -349,7 +349,7 @@ function CampionamentoTel({ notte: n, seeing }: { notte: Notte; seeing: number }
   if (n.setups.length === 0) return null
   return (
     <div className="al-meteo__colonna-27">
-      <span className="al-meteo__testo-23">{t("meteo.sampling.title")}</span>
+      <span className="al-meteo__testo-23">{t("ui.word.sampling")}</span>
       <span className="al-meteo__testo-14">
         {t("meteo.sampling.sub.tel", { s: decimali(seeing, 1) })}
       </span>

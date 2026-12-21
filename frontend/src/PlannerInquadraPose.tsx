@@ -6,7 +6,7 @@ import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
 import { nomeDellaBanda, BANDE } from "./bande"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { pallinoDi, tintaDi } from "./MisureDati"
-import { nomeDelMese, numero, oreEMinuti, t } from "./i18n"
+import { nomeDelMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
 
 // A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
@@ -23,7 +23,7 @@ export const SCHEMI = {
   hoo: "planner.scheme.hoo",
   lrgb: "planner.scheme.lrgb",
   multiband: "planner.scheme.multiband",
-  no_filter: "planner.crea.none",
+  no_filter: "ui.word.noFilter",
 } as const satisfies Record<Schema, string>
 // project priorities offered when creating one, highest first
 const PRIORITA: Priorita[] = ["high", "medium", "low"]
@@ -44,7 +44,7 @@ function richiestaDi(r: Riga, prova: boolean): RigaChiesta {
 function nomeDi(r: { filter_name: string | null; passband: string }, prova: boolean): string {
   if (!prova && r.filter_name) return r.filter_name
   const b = r.passband
-  if (b === "NONE" || r.filter_name === null) return t("planner.crea.none")
+  if (b === "NONE" || r.filter_name === null) return maiuscola(t("ui.word.noFilter"))
   if (b === "DUO_HAOIII") return "H\u{03b1} + OIII" // glifo-ok: tavola tema.js FD
   const banda = BANDE.find((x) => x === b)
   return banda ? nomeDellaBanda(banda) : b
@@ -108,7 +108,7 @@ export function CartaDellePose({
 
   const offerti = p.schemes.filter((s) => s.offered)
   const schemi = (offerti.length ? offerti : p.schemes).map((s) => ({
-    l: t(SCHEMI[s.scheme]),
+    l: maiuscola(t(SCHEMI[s.scheme])),
     sel: s.scheme === p.scheme,
     on: () => onSchema(s.scheme),
   }))

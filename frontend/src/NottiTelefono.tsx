@@ -11,7 +11,7 @@ import { TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { Luna } from "./componenti/Luna"
 import { Ripresa } from "./componenti/Ripresa"
-import { maiuscola, meseEAnno, numero, oreOSenzaDurata, t } from "./i18n"
+import { maiuscola, meseEAnno, numero, oreOSenzaDurata, t, minuscola } from "./i18n"
 import {
   type ArchivioDelleNotti,
   FUORI,
@@ -110,7 +110,7 @@ export function ProtagonistaTelefono({
   return (
     <Carta
       formato="telefono"
-      etichetta={t("nights.night")}
+      etichetta={maiuscola(t("ui.word.theNight"))}
       tono="protagonista"
       ritardo={60}
       padding="20px 16px"
@@ -149,7 +149,7 @@ export function ProtagonistaTelefono({
       </div>
       <div className="al-notti__colonna-16">
         <span className="al-notti__riga-30">
-          <span className="al-notti__testo-11">{t("nights.sky")}</span>
+          <span className="al-notti__testo-11">{t("ui.word.sky")}</span>
           <PillolaDelCielo c={c} fondo="carta" dimensione="piccola" />
         </span>
         <b className="al-notti__testo-23">{c.titolo}</b>
@@ -176,7 +176,7 @@ export function ProtagonistaTelefono({
         )}
       </div>
       <div className="al-notti__colonna-17">
-        <span className="al-notti__testo-11">{t("nights.objects")}</span>
+        <span className="al-notti__testo-11">{t("ui.word.objects")}</span>
         {o.primi.map((x) => (
           <span key={x.nome} className="al-notti__griglia-8">
             <b className="al-notti__blocco-11">{x.nome}</b>
@@ -193,7 +193,7 @@ export function ProtagonistaTelefono({
         {o.altri && <span className="al-notti__testo-11">{o.altri}</span>}
       </div>
       <div className="al-notti__colonna-18">
-        <span className="al-notti__testo-11">{t("nights.filters")}</span>
+        <span className="al-notti__testo-11">{t("ui.word.filters")}</span>
         <BarraFiltri filtri={filtri(notte)} anima righe />
       </div>
     </Carta>
@@ -204,11 +204,17 @@ export function ProtagonistaTelefono({
 export function TuttoLArchivioTelefono({ tot, fuori }: ArchivioDelleNotti) {
   const parti = partiDellArchivio(tot)
   return (
-    <Carta formato="telefono" etichetta={t("nights.archive")} ritardo={180} padding="20px" gap={10}>
+    <Carta
+      formato="telefono"
+      etichetta={maiuscola(t("nights.archive.small"))}
+      ritardo={180}
+      padding="20px"
+      gap={10}
+    >
       <span className="al-notti__testo-11">{t("nights.archive.small")}</span>
       <span className="al-notti__riga-33">
         <span className="al-notti__testo-30">{numero(tot.nights)}</span>
-        <span className="al-notti__testo-26">{t("search.group.nights")}</span>
+        <span className="al-notti__testo-26">{minuscola(t("nav.nights"))}</span>
       </span>
       <span className="al-notti__testo-18">{parti}</span>
       {fuori.length > 0 && (
@@ -219,7 +225,7 @@ export function TuttoLArchivioTelefono({ tot, fuori }: ArchivioDelleNotti) {
             const dentro = (
               <>
                 <span className="al-notti__fuori-voce">
-                  <span className="al-notti__testo-18">{t(testi.l)}</span>
+                  <span className="al-notti__testo-18">{minuscola(t(testi.l))}</span>
                   <span className="al-notti__testo-2">{t(testi.sub)}</span>
                 </span>
                 <b className="al-notti__testo-19">{numero(f.n)}</b>

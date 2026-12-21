@@ -70,8 +70,8 @@ export function RipristinoProposto({ stato }: { stato: Stato }) {
         <div className="al-comune__centro-3 al-avvio__conti">
           {[
             { n: conti.answers, l: t("backup.count.answers") },
-            { n: conti.sites, l: t("backup.count.sites") },
-            { n: conti.folders, l: t("backup.count.folders") },
+            { n: conti.sites, l: t("ui.word.sites") },
+            { n: conti.folders, l: t("ui.word.folders") },
             { n: conti.instruments + conti.filters, l: t("backup.count.gear") },
           ].map((c) => (
             <div key={c.l} className="al-avvio__colonna-9 al-interno">
@@ -84,7 +84,7 @@ export function RipristinoProposto({ stato }: { stato: Stato }) {
       <p className="al-testo al-testo--medio">{t("backup.found.question")}</p>
       <div className="al-riga al-riga--estesa al-a-capo al-spazio-3">
         <Comando
-          testo={t("backup.found.restore")}
+          testo={t("action.restore")}
           verso="pieno"
           spento={ricomincia.isPending}
           occupato={rimetti.isPending ? t("backup.restoring") : undefined}

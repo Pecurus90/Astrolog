@@ -99,7 +99,7 @@ function lingueDi(r: Dettaglio["row"]): Linguetta[] | null {
         chiave: `p${p.id}`,
         domanda: { panel: p.id },
         titolo: t("object.panel", { n: numero(i + 1) }),
-        sotto: p.object ?? t("object.panel.none"),
+        sotto: p.object ?? t("ui.word.noObjects"),
       })),
     ]
   }
@@ -297,7 +297,7 @@ function Testa({
     mosaico && scelta > 0
       ? nomeDelPannello(r, scelta)
       : (d.facts.common_name ?? (inCatalogo(d.facts) ? "" : t("object.outside")))
-  const gruppo = t(mosaico ? "object.mosaic" : "object.productions")
+  const gruppo = t(mosaico ? "ui.word.mosaic" : "ui.word.productions")
   const filtri = r.filters.length ? (
     <FiltriInTesta filtri={r.filters} />
   ) : (
@@ -309,7 +309,7 @@ function Testa({
       gesti={gesti}
       siti={d.sites}
       frecce={["object.prev", "object.next"]}
-      titolo={{ sopra: t("ui.filters.object"), titolo: r.name ?? r.key, nome, periodo: periodo(d) }}
+      titolo={{ sopra: t("ui.word.object"), titolo: r.name ?? r.key, nome, periodo: periodo(d) }}
       numeri={{ grande, sotto, conOre, filtri }}
       misure={m}
       schede={
@@ -362,18 +362,18 @@ function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
   const tipo = tipoDi(f)
   const tessere = !inCatalogo(f)
     ? [
-        { l: t("window.fact.type"), v: t("archive.unknown.type"), s: t("object.type.none.sub") },
-        { l: t("window.fact.constellation"), v: t("archive.unknown.constellation"), s: "" },
+        { l: t("ui.word.type"), v: t("archive.unknown.type"), s: t("object.type.none.sub") },
+        { l: t("ui.word.constellation"), v: t("archive.unknown.constellation"), s: "" },
       ]
     : [
-        { l: t("window.fact.type"), v: tipo ? maiuscola(t(tipo)) : "\u2014", s: "" },
+        { l: t("ui.word.type"), v: tipo ? maiuscola(t(tipo)) : "\u2014", s: "" },
         {
-          l: t("window.fact.constellation"),
+          l: t("ui.word.constellation"),
           v: f.constellation ? costellazione(f.constellation) : "\u2014",
           s: "",
         },
         {
-          l: t("window.fact.distance"),
+          l: t("ui.word.distance"),
           v: distanza(f),
           s: f.distance_pc != null ? t("object.parsec", { n: numero(f.distance_pc) }) : "",
         },

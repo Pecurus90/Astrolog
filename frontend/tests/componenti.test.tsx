@@ -142,7 +142,7 @@ describe("Pillola", () => {
     [0, "al-pillola--buona", "✓", "ui.outcome.good"],
     [1, "al-pillola--incerta", "!", "ui.outcome.uncertain"],
     [2, "al-pillola--non-adatta", "✕", "ui.outcome.unsuitable"],
-    ["mancante", "al-pillola--mancante", "?", "state.unavailable"],
+    ["mancante", "al-pillola--mancante", "?", "state.unavailable.word"],
   ] as const)("outcome %s: class, sign and word together", (esito, classe, segno, parola) => {
     const { container } = render(<Pillola esito={esito} />)
     const pillola = container.querySelector(".al-pillola") as HTMLElement

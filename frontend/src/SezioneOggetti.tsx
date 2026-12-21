@@ -22,7 +22,7 @@ import { provaDegliStrumenti } from "./Soggetti"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import type { ObjectCard as Scheda } from "./api/tipi"
-import { type Chiave, cielo, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, cielo, numero, oraDelSito, t, maiuscola } from "./i18n"
 
 // The answer on an object card: catalogue slug, written name, not an object, or Sesame's place.
 type Risposta = components["schemas"]["ObjectEdit"]
@@ -332,18 +332,26 @@ function proveDi(scheda: Scheda): Prova[] {
     ...campo,
     gruppo.night
       ? { nome: t("review.proof.night"), righe: righeDelleNotti([gruppo.night]) }
-      : { nome: t("review.proof.night"), righe: [t("state.unavailable")], tenue: true },
+      : {
+          nome: t("review.proof.night"),
+          righe: [maiuscola(t("state.unavailable.word"))],
+          tenue: true,
+        },
     {
       nome: t("review.proof.gear"),
-      righe: [strumenti || t("state.unavailable")],
+      righe: [strumenti || maiuscola(t("state.unavailable.word"))],
       tenue: !strumenti,
     },
     {
       nome: t("review.proof.pointing"),
-      righe: [puntamento ?? t("state.unavailable")],
+      righe: [puntamento ?? maiuscola(t("state.unavailable.word"))],
       tenue: puntamento === null,
     },
-    { nome: t("review.proof.span"), righe: [arco ?? t("state.unavailable")], tenue: arco === null },
+    {
+      nome: t("review.proof.span"),
+      righe: [arco ?? maiuscola(t("state.unavailable.word"))],
+      tenue: arco === null,
+    },
   ]
 }
 

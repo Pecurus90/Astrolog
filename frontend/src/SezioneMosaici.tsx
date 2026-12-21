@@ -4,7 +4,7 @@ import { statoDi } from "./ConfermareGuscio"
 import { Campi, Domanda, Parte, Risposte, righeDelleNotti, rigaDeiFrame, voce } from "./Domanda"
 import { type RisposteInMano, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
-import { type Chiave, cielo, t } from "./i18n"
+import { type Chiave, cielo, t, maiuscola } from "./i18n"
 import { testo } from "./scritto"
 
 // A region shot in side-by-side panels, proposed as a mosaic: panels, frames, subjects.
@@ -109,7 +109,7 @@ function RigaMosaici({
       stato={statoDi(mosaico.answer !== null, risposta !== undefined)}
       era={detto(mosaico.answer, mosaico.answer_name) ?? undefined}
       detta={breve !== null}
-      breve={breve ?? RISPOSTE.map(([, parola]) => t(parola)).join(" \u00b7 ")}
+      breve={breve ?? RISPOSTE.map(([, parola]) => maiuscola(t(parola))).join(" \u00b7 ")}
       prova={[
         ...(mosaico.names.length > 0
           ? [{ nome: t("review.proof.inField"), righe: [mosaico.names.join(", ")] }]
@@ -123,7 +123,7 @@ function RigaMosaici({
         <Risposte
           etichetta={domanda}
           opzioni={RISPOSTE.map(([parola, chiave]) =>
-            voce(scelta === parola, t(chiave), () => manda(parola, nome)),
+            voce(scelta === parola, maiuscola(t(chiave)), () => manda(parola, nome)),
           )}
         />
         {scelta === "yes" && (
@@ -146,7 +146,7 @@ function RigaMosaici({
 
 /** Il si' e il no, sul tipo generato (`MosaicAnswer` nel backend). */
 const PAROLE: Record<Parola, Chiave> = {
-  yes: "projects.mosaic",
+  yes: "ui.word.mosaic",
   no: "review.mosaics.no",
 }
 // the mosaic question's yes and no as answer pairs

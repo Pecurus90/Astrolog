@@ -42,7 +42,7 @@ export function chiaveDelleFasce(
   ]
   const giorno = tramonto
     ? t("dashboard.band.day.sunset", { ora: oraDelSito(tramonto) })
-    : t("nights.list.day")
+    : t("ui.word.day")
   const presenti = mezzo.filter((m) => tipi.has(m.k))
   const scura = tipi.has("dark") ? null : presenti[presenti.length - 1]
   return [

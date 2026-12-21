@@ -18,7 +18,7 @@ import {
   useSfoglia,
 } from "./cartelle"
 import { CartaScansione } from "./ImpostazioniScansione"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 import { useRadiceDati } from "./radiceDati"
 
 // A registered folder: root, name, whether it answers now, frames present.
@@ -79,11 +79,11 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
       formato={formato}
       colonne={8}
       gap={0}
-      etichetta={t("search.set.folders")}
+      etichetta={maiuscola(t("ui.word.folders"))}
     >
       <span className="al-imp__riga-9">
         <span className="al-testo al-testo--titolo al-testo--forte">
-          {t("search.set.folders")}
+          {maiuscola(t("ui.word.folders"))}
         </span>
         <span className={tel ? "al-testo al-testo--nota al-testo--tenue" : "al-testo al-testo--piccolo al-testo--tenue"}>
           {t("unit.folders", { n: numero(elenco.length) })}

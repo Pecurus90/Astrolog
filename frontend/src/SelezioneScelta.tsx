@@ -19,6 +19,7 @@ import {
   numeroDelMese,
   oreEMinuti,
   t,
+  maiuscola,
 } from "./i18n"
 import { type ProgettoInCorso, type Vista, nomeLinguetta } from "./SelezioneDati"
 import { AnelloDelProgetto, TendinaProgetti, nomeDelProgetto } from "./SelezioneProgetto"
@@ -121,7 +122,7 @@ function Calendario({
   const scritto = meseEAnno(`${mese.anno}-${dueCifre(mese.mese + 1)}`)
   return (
     <MeseDelCalendario
-      titolo={scritto.charAt(0).toUpperCase() + scritto.slice(1)}
+      titolo={maiuscola(scritto)}
       sub={t(tot === 1 ? "selection.calendar.one" : "selection.calendar.some", {
         n: numero(vista.chosen.length),
         tot: numero(tot),

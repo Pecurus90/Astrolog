@@ -4,7 +4,6 @@ export const enStanotte = {
   "tonight.failed": "Tonight's data not available",
   "tonight.notimezone": "Site time zone not recognised: Moon cannot be computed.",
   "tonight.weather.none": "Forecast not available. Details on the Weather page.",
-  "tonight.rise": "rises",
   "tonight.set": "sets",
   "tonight.rise.never": "does not rise",
   "tonight.set.never": "does not set",

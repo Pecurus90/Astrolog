@@ -24,7 +24,7 @@ import {
   statoDi,
 } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
-import { numero, oreOSenzaDurata, t } from "./i18n"
+import { numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302): the phone's measures
 const GAP = "12px"
@@ -70,7 +70,7 @@ export function ProgettiTelefono() {
           padding={PAD_V}
           gap={14}
           allinea="flex-start"
-          etichetta={t("projects.empty.label")}
+          etichetta={maiuscola(t("ui.word.noProjects"))}
         >
           <span className="al-prog__tondo-1" aria-hidden="true">
             {"◉" /* glifo-ok: segno della tavola */}
@@ -111,7 +111,7 @@ export function ProgettiTelefono() {
               onClick={gesto(() => setLinguetta(g))}
               className="al-scelta__voce"
             >
-              {t(NOME_GRUPPO[g])}
+              {maiuscola(t(NOME_GRUPPO[g]))}
               <span className="al-prog__testo-4">
                 {numero(progetti.filter((p) => p.group === g).length)}
               </span>

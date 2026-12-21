@@ -180,7 +180,7 @@ export function ModuloDellaRiga({
     >
       {!verso && (
         <BloccoDelModulo titolo={t("gear.form.who")} {...blocco("chi", chi)}>
-          <CampoDelModulo id={`${base}-name`} etichetta={t("sites.new.name")} largo>
+          <CampoDelModulo id={`${base}-name`} etichetta={t("ui.word.name")} largo>
             <TestoDelModulo id={`${base}-name`} valore={nome} onValore={onNome} />
           </CampoDelModulo>
           <CampoDelModulo id={`${base}-brand`} etichetta={t("gear.f.brand")} origine={origineMarca}>

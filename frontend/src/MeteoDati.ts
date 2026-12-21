@@ -14,6 +14,7 @@ import {
   giornoBreve,
   giornoENumero,
   maiuscola,
+  minuscola,
   numero,
   oraDelSito,
   orario,
@@ -101,6 +102,25 @@ export const CARTE: readonly Codice[] = [
 // weather measures outside the fixed cards: temperature, dust, 700 hPa wind
 export const ALTRE: readonly Codice[] = ["temperature", "dust", "wind_700"]
 
+/** A weather measure's name: Seeing and Moon are the words every page says. */
+export const nomeDellaMisura = (c: Codice): string =>
+  maiuscola(
+    t(
+      c === "seeing"
+        ? "ui.word.seeing"
+        : c === "moon"
+          ? "ui.word.moon"
+          : (`weather.measure.${c}` as Chiave),
+    ),
+  )
+
+/** The forecast model's name: the automatic one says the shared word. */
+export const nomeDelModello = (m: string): string =>
+  maiuscola(t(m === "best_match" ? "ui.word.automatic" : (`weather.model.${m}` as Chiave)))
+/** What the forecast model is: the automatic one is the default. */
+export const cosaDelModello = (m: string): string =>
+  t(m === "best_match" ? "ui.word.default" : (`weather.model.${m}.what` as Chiave))
+
 /** How high a value sits on the scale the backend wrote, 0 (floor) to 1 (top). */
 export function quota(
   m: Pick<Misura, "axis_min" | "axis_max" | "axis_curve"> | undefined,
@@ -131,7 +151,7 @@ export function cifre(code: Codice, v: number): string {
 
 // a measure's value with its unit, or "unknown" when the service gave none
 export function conUnita(code: Codice, v: number | null): string {
-  if (v === null) return t("state.unavailable")
+  if (v === null) return maiuscola(t("state.unavailable.word"))
   const u = FORME[code]?.unita
   return u ? valoreEUnita(cifre(code, v), t(u)) : cifre(code, v)
 }
@@ -261,13 +281,13 @@ export function giudizioDi(
 /** "Notte di mercoled\u00ec 30 \u00b7 stanotte", "\u00b7 tendenza" from the fourth. */
 export function nomeDellaNotte(n: Notte, prima: boolean): string {
   const nome = t("weather.night.name", { giorno: giornoENumero(n.night) })
-  if (prima) return `${nome} \u00b7 ${t("weather.night.tonight")}`
+  if (prima) return `${nome} \u00b7 ${t("ui.word.tonight")}`
   return n.trend ? `${nome} \u00b7 ${t("ui.strip.trend")}` : nome
 }
 
 /** The day the "Come va" card names: "stanotte", or "domenica 4". */
 export const giornoDellaNotte = (n: Notte, prima: boolean): string =>
-  prima ? t("weather.night.tonight") : giornoENumero(n.night)
+  prima ? t("ui.word.tonight") : giornoENumero(n.night)
 
 // "n of total" forecast models agreeing with the night's verdict
 const accordo = (n: Notte): string => {
@@ -293,8 +313,7 @@ export type Protagonista = {
 /** The big number of the night (board `hv`): Ore di posa, or the dark of a trend night. */
 export function protagonista(n: Notte, prima: boolean): Protagonista {
   const nome = nomeDellaNotte(n, prima)
-  const conTop = (label: string) =>
-    `${maiuscola(label)} \u00b7 ${nome.charAt(0).toLowerCase()}${nome.slice(1)}`
+  const conTop = (label: string) => `${maiuscola(label)} \u00b7 ${minuscola(nome)}`
   const pillola = n.verdict ? { esito: ESITO[n.verdict], testo: esitoDellaNotte(n).testo } : null
   if (n.window === null) {
     return {
@@ -317,7 +336,7 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
           })
         : t("meteo.trend.skyNone")
     return {
-      top: conTop(t("meteo.night.label.trend")),
+      top: conTop(t("ui.word.dark")),
       valore: oreEMinuti(n.dark_s),
       pillola,
       ripresa: ripresaLuna(n),
@@ -329,7 +348,7 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
   if (!n.verdict) {
     return {
       top: nome,
-      valore: t("state.unavailable"),
+      valore: maiuscola(t("state.unavailable.word")),
       pillola: null,
       ripresa: null,
       sotto: t("weather.verdict.none"),
@@ -420,7 +439,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
     : !n.verdict
       ? "\u2014"
       : posa < POSA_MINIMA_S
-        ? t("meteo.strip.none")
+        ? t("ui.word.noHours")
         : orePosa(posa)
   const larga = n.broadband_exposure_s ?? 0
   const stretta = n.narrowband_exposure_s ?? 0
@@ -443,7 +462,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
       esito: v === null || !o.judged || !o.levels.cloud ? null : ESITO[o.levels.cloud],
     }
   })
-  const tag = prima ? t("weather.night.tonight") : ""
+  const tag = prima ? t("ui.word.tonight") : ""
   return {
     day: giornoENumero(n.night, true),
     tag,

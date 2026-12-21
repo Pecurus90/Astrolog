@@ -14,7 +14,7 @@ export function usePreferenze() {
     queryKey: ["settings"],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/settings")
-      if (error) throw new Error(t("settings.failed"))
+      if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
   })

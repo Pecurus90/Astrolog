@@ -16,6 +16,8 @@ import {
   estremi,
   giorno,
   giornoDellaSettimana,
+  maiuscola,
+  minuscola,
   notte,
   numero,
   orario,
@@ -63,6 +65,16 @@ describe("decimali e migliaia (glossario, regola SI)", () => {
     expect(numero(396200)).toBe(`396${SOTTILE}200`)
     expect(numero(-18430)).toBe(`${MENO}18${SOTTILE}430`)
     expect(numero(12345.6)).toBe(`12${SOTTILE}345,6`)
+  })
+})
+
+describe("una parola sola per l'inizio e per il mezzo della frase", () => {
+  it("la maiuscola e la minuscola toccano solo la prima lettera", () => {
+    expect(maiuscola("in corso")).toBe("In corso")
+    expect(minuscola("Da confermare")).toBe("da confermare")
+    expect(minuscola("Plate solving")).toBe("plate solving")
+    expect(maiuscola("")).toBe("")
+    expect(minuscola("")).toBe("")
   })
 })
 

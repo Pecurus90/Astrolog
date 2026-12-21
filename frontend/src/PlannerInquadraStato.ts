@@ -14,7 +14,7 @@ import {
 import type { FilterRowIn as RigaChiesta, RigOnPage as Rig } from "./api/tipi"
 import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
-import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t } from "./i18n"
+import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
 import { GIRO } from "./PlannerInquadraComandi"
 import { type Priorita, type Schema, SCHEMI } from "./PlannerInquadraPose"
@@ -167,7 +167,7 @@ export function useInquadra({
     setPriorita(null)
   }
 
-  const nomeSetup = prova ? t("planner.frame.trial") : titolo(rig)
+  const nomeSetup = prova ? t("planner.trial.title") : titolo(rig)
   const vaiSetup = (id: number) => {
     setRigScelto(id)
     setProva(false)
@@ -279,7 +279,7 @@ export function useInquadra({
   const confronti = prova
     ? null
     : [
-        { id: null as number | null, l: t("planner.setup.compare.none") },
+        { id: null as number | null, l: maiuscola(t("ui.word.noneM")) },
         ...conCampo.filter((r) => r.id !== rig).map((r) => ({ id: r.id, l: r.title })),
       ].map((x) => ({ l: x.l, sel: confronto === x.id, on: () => setConfronto(x.id) }))
 
@@ -321,7 +321,7 @@ export function useInquadra({
         })
   const s2 = paragone.data?.setups[0] ?? null
   const campoL = s0
-    ? t("planner.frame.schema.field", {
+    ? t("planner.frame.label", {
         setup: nomeSetup,
         campo: campoScritto(s0.total_width_deg, s0.total_height_deg),
       }) + (s2 && !prova ? t("planner.frame.schema.dashed", { setup: titolo(confronto) }) : "")
@@ -436,7 +436,7 @@ export function useInquadra({
     ? ""
     : fuori && conObiettivo.length
       ? conObiettivo.map((x) => x.filter_name ?? t(SCHEMI.no_filter)).join(", ")
-      : t(SCHEMI[pc.scheme])
+      : maiuscola(t(SCHEMI[pc.scheme]))
   const righeEOre = pc ? `${nomeDelleRighe} ${oreEMinuti(pc.total_s ?? 0)}` : ""
   const riassunto = pc
     ? (prova

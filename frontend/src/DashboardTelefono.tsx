@@ -269,13 +269,13 @@ export function ProgettiTelefono({ righe }: { righe: RigaDelProgetto[] }) {
   return (
     <Carta
       formato="telefono"
-      etichetta={t("planner.list.projects")}
+      etichetta={t("ui.projectsInProgress")}
       ritardo={180}
       padding="20px"
       gap={14}
     >
       <div className="al-dash__colonna-26">
-        <span className="al-dash__testo-29">{t("planner.list.projects")}</span>
+        <span className="al-dash__testo-29">{t("ui.projectsInProgress")}</span>
         {scelta}
       </div>
       {ordinate.map((p) => (

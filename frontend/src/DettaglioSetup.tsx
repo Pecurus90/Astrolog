@@ -236,7 +236,7 @@ function Rinomina({
       onAnnulla={onChiudi}
       {...(pulito === "" ? { perche: t("gear.write.needName") } : {})}
     >
-      <CampoDelModulo id={id} etichetta={t("sites.new.name")} largo>
+      <CampoDelModulo id={id} etichetta={t("ui.word.name")} largo>
         <TestoDelModulo id={id} valore={scritto} onValore={setScritto} />
       </CampoDelModulo>
     </Modulo>

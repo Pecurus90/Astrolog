@@ -337,7 +337,7 @@ export function useModificaDelProgetto({ riga, scheda, tutti, onChiudi }: DaModi
       const v = ob[b.filter_key] ?? 0
       return {
         b,
-        nome: b.filter_name ?? t("projects.noFilter"),
+        nome: b.filter_name ?? t("ui.word.noFilter"),
         v,
         fatto:
           b.done_s > 0

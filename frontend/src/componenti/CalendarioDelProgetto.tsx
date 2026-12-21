@@ -39,12 +39,7 @@ export function CalendarioDelProgetto({
   const accesi = new Map(giorni.map((g) => [g.d, g]))
   const giorno = (d: number, g: GiornoRipreso | undefined) =>
     g ? (
-      <GiornoCliccabile
-        key={d}
-
-        tinta={g.sel ? "scelto-luna" : "su"}
-        giorno={g}
-      >
+      <GiornoCliccabile key={d} tinta={g.sel ? "scelto-luna" : "su"} giorno={g}>
         <span>{d}</span>
         <SegniDelGiorno>{SEGNO}</SegniDelGiorno>
       </GiornoCliccabile>

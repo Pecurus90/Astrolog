@@ -14,7 +14,7 @@ import { NuovoSito } from "./ImpostazioniSitiNuovo"
 import { OrizzonteA360 } from "./ImpostazioniSitiOrizzonte"
 import { IlSito } from "./ImpostazioniSitiSito"
 import { SalvataggioFallito } from "./ImpostazioniGenerale"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 
 /** The chosen site lives in the address (`?sito=<id>`, `?sito=nuovo`): the shell's pills and the
  *  section read the same one, and the search opens a site by link. */
@@ -81,7 +81,7 @@ export function PilloleSiti() {
       <span className="al-riga al-a-capo al-spazio-2">
         <PillolaScelta
           ruolo="radio"
-          etichetta={t("sites.list")}
+          etichetta={maiuscola(t("ui.word.sites"))}
           formato={formato}
           opzioni={elenco.map((s) => ({
             l: s.name,

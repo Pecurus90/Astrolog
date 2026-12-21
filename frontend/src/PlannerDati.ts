@@ -203,7 +203,9 @@ export function riassunto(c: Criteri, alt: number, durataScritta: string): strin
     c.luna === "none"
       ? t("planner.criteria.summary.moonNone")
       : t("planner.criteria.summary.moon", {
-          banda: t(`planner.criteria.summary.band.${c.luna}` as Chiave),
+          banda: t(
+            ({ broad: "band.broad", oiii: "band.oiii", narrow: "band.narrow" } as const)[c.luna],
+          ),
         }),
   )
   if (c.dir.length)

@@ -6,7 +6,7 @@ import { FormatoConf, statoDi } from "./ConfermareGuscio"
 import { Domanda, Parte, Risposte, righeDelleNotti, rigaDeiFrame, voce } from "./Domanda"
 import { type RisposteInMano, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
-import { coordinate, numero, t } from "./i18n"
+import { coordinate, numero, t, maiuscola } from "./i18n"
 import { provaDeiSoggetti } from "./Soggetti"
 
 // Frames stopped because their header coordinates say another place, grouped by coordinates.
@@ -72,7 +72,7 @@ function RigaLuoghi({
           ? []
           : [
               {
-                nome: t("review.proof.distance"),
+                nome: maiuscola(t("ui.word.distance")),
                 righe: [t("review.unclear.fromHome", { km: numero(posto.distance_km) })],
               },
             ]),

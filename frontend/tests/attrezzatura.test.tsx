@@ -48,7 +48,8 @@ describe("l Attrezzatura", () => {
     expect(within(telescopi).getByText(/TS 130 APO/)).toBeDefined()
     const montature = await vedi(/montature/i)
     expect(within(montature).getByText(/EQ6-R/)).toBeDefined()
-    expect(await vedi(/filtri/i)).toBeDefined()
+    expect(await vedi(/filtri/i, /^Filtri$/)).toBeDefined()
+    expect(screen.getByRole("heading", { level: 2, name: "Filtri" })).toBeDefined()
   })
 
   it("l indice mostra i setup a carte, con ore, focale e le parti da indicare", async () => {

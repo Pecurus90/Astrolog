@@ -21,7 +21,6 @@ export const itStanotte = {
   "tonight.weather.none": "Previsione non disponibile. Dettagli nella pagina Meteo.",
   // In barra c'e' il verbo e l'ora, e basta: quanto sale lo mostra il grafico, e il numero si
   // legge nel pannello. Decisione del disegno, dichiarata nel foglio.
-  "tonight.rise": "sorge",
   "tonight.set": "tramonta",
   "tonight.rise.never": "non sorge",
   "tonight.set.never": "non tramonta",

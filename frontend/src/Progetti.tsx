@@ -29,7 +29,7 @@ import {
   statoDi,
 } from "./ProgettiDati"
 
-import { numero, oreOSenzaDurata, t } from "./i18n"
+import { numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
 
 // [T] Progetti.dc.html `gruppi` (208): a closed group shows three rows
 const RIGHE_CHIUSE = 3
@@ -229,7 +229,7 @@ function corpoDeiProgetti(x: {
         padding="s-7 s-7"
         gap="s-5"
         allinea="flex-start"
-        etichetta={t("projects.empty.label")}
+        etichetta={maiuscola(t("ui.word.noProjects"))}
       >
         <span
           className="al-comune__tondo-12 al-testo al-testo--titolo al-testo--tenue"

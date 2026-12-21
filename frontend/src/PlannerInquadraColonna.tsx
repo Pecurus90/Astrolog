@@ -87,8 +87,8 @@ export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; te
 /** The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito". */
 export function stagioneBreve(oggetto: PlannerObject): string {
   const stato = oggetto.season
-  if (stato === "no_site") return t("state.noSite")
-  if (stato === "never") return t("planner.season.never.short")
+  if (stato === "no_site") return maiuscola(t("state.noSite.word"))
+  if (stato === "never") return maiuscola(t("planner.card.never"))
   const f = oggetto.best_from
   const a = oggetto.best_to
   const b = mesiBrevi()
@@ -124,7 +124,7 @@ export function CartaDeiMesi({
   const a = oggetto.best_to
   const lungo =
     stato === "no_site"
-      ? t("state.noSite")
+      ? maiuscola(t("state.noSite.word"))
       : stato === "never"
         ? nessuna
           ? t("planner.season.below", { sito, alt })
@@ -138,7 +138,7 @@ export function CartaDeiMesi({
   const unaNotte =
     migliore && meseMigliore !== null
       ? {
-          l: t("planner.season.night", { mese: nomeDelMese(meseMigliore) }),
+          l: maiuscola(t("planner.crea.total.night", { mese: nomeDelMese(meseMigliore) })),
           v: t("planner.season.night.v", { ore: oreEMinuti(migliore.visible_s) }),
         }
       : null
@@ -162,7 +162,7 @@ export function CartaDeiMesi({
         : t("planner.season.sub", { alt })
   const righe =
     stato === "no_site"
-      ? [{ l: t("planner.season.site"), v: t("planner.season.otherSite.v") }]
+      ? [{ l: maiuscola(t("ui.word.site")), v: t("planner.season.otherSite.v") }]
       : stato === "never"
         ? [...(nessuna || !unaNotte ? [] : [unaNotte]), altroSito]
         : unaNotte
@@ -189,7 +189,7 @@ export function CartaDeiMesi({
             .map((m, i) =>
               t("planner.season.aria.month", {
                 mese: brevi[i] ?? "",
-                ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("sites.nights.none"),
+                ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("ui.word.noneF"),
               }),
             )
             .join(", "),

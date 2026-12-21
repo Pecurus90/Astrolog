@@ -24,7 +24,7 @@ import {
   misureDette,
   vociDelleMisure,
 } from "./ProgettiDati"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302): the desktop card's padding
 const PAD = "var(--s-6) var(--s-7)"
@@ -241,7 +241,7 @@ function Sotto({ s, senzaCasa }: { s: Scheda; senzaCasa: boolean }) {
             ritardo={60}
             padding={PAD}
             gap="s-5"
-            etichetta={t("projects.mosaic")}
+            etichetta={maiuscola(t("ui.word.mosaic"))}
           >
             <div className="al-riga al-riga--base al-tra al-spazio-4">
               <span className="al-testo al-testo--grande al-testo--forte">
@@ -314,10 +314,12 @@ function Misure({ s }: { s: Scheda }) {
       ritardo={180}
       padding={PAD}
       gap="s-4"
-      etichetta={t("projects.measures")}
+      etichetta={t("ui.word.theMeasures")}
     >
       <span className="al-riga al-riga--base al-a-capo al-tra al-spazio-3">
-        <span className="al-testo al-testo--grande al-testo--forte">{t("projects.measures")}</span>
+        <span className="al-testo al-testo--grande al-testo--forte">
+          {t("ui.word.theMeasures")}
+        </span>
         {sotto && <span className="al-testo al-testo--nota al-testo--tenue">{sotto}</span>}
       </span>
       {x ? (

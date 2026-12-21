@@ -3,7 +3,7 @@ import type { TonightOut as Stanotte, WeatherOut as Meteo } from "./api/tipi"
 import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
-import { POSA_MINIMA_S, giornoENumero, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { POSA_MINIMA_S, giornoENumero, numero, oraDelSito, oreEMinuti, t, maiuscola } from "./i18n"
 import { buioDellaNotte, fraseDellaLuna } from "./Stanotte"
 
 /**
@@ -24,7 +24,7 @@ export function pillolaDellaNotte(verdetto: Livello): { esito: 0 | 1 | 2; testo:
 
 /** "4 h 36" or "Nessuna ora" (board `posaOre`: under 0,05 h nothing is written). */
 export function orePosa(secondi: number): string {
-  return secondi < POSA_MINIMA_S ? t("dashboard.exposure.none") : oreEMinuti(secondi)
+  return secondi < POSA_MINIMA_S ? maiuscola(t("ui.word.noHours")) : oreEMinuti(secondi)
 }
 
 /** "3 h 06 in banda larga, 1 h 30 consigliata banda stretta", "consigliata banda stretta" or nothing (board `posaBande`). */
@@ -94,7 +94,7 @@ export function latiDellaRipresa(
     return {
       tipo: (band === "broadband" ? "larga" : "stretta") as TipoRipresa,
       nome: nomeDellaBanda(band),
-      v: secondi ? oreEMinuti(secondi) : t("dashboard.band.noHours"),
+      v: secondi ? oreEMinuti(secondi) : t("ui.word.noHours"),
       sotto: suoi.length
         ? suoi
             .map((x) =>
@@ -145,7 +145,7 @@ export function oreDellaNotte(n: NotteMeteo): string {
 
 /** "Sereno, 4%", "Coperto, 96%, pioggia dalle 17". */
 export function cieloDellaNotte(n: NotteMeteo): string {
-  if (!n.sky_word) return t("dashboard.next.noClouds")
+  if (!n.sky_word) return t("ui.word.noClouds")
   const pioggia = n.measures.find((m) => m.code === "rain" && m.level === "nogo")?.since ?? null
   const pct =
     n.cloud_shown_pct == null ? "" : t("dashboard.next.pct", { pct: numero(n.cloud_shown_pct) })

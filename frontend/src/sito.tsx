@@ -111,7 +111,7 @@ export function CercaRotta({
       formato={formato}
       segno="!"
       titolo={t("state.searchFailed")}
-      testo={t("settings.failed")}
+      testo={t("state.serviceFailed")}
       {...uscita}
     />
   )

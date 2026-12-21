@@ -32,13 +32,7 @@ export function DashboardLunaTelefono({
   const m = useLunaDellaDashboard(s, meteo, "telefono")
   const luna = m.luna
   return (
-    <Carta
-      formato="telefono"
-      etichetta={t("dashboard.moon.card")}
-      ritardo={60}
-      padding="20px"
-      gap="14"
-    >
+    <Carta formato="telefono" etichetta={t("ui.word.moon")} ritardo={60} padding="20px" gap="14">
       <span className="al-dash__riga-34">
         <PillolaScelta
           forma="segmentato"

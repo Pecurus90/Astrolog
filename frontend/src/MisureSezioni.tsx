@@ -15,7 +15,7 @@ import { Quartili } from "./componenti/Quartili"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
-import { numero, oraDelSito, t } from "./i18n"
+import { numero, oraDelSito, t, maiuscola } from "./i18n"
 import { MISURATO, frameMostrato } from "./FramePerFrameDati"
 import {
   type EsitoDelGruppo,
@@ -367,7 +367,7 @@ export function AConfronto({
           key={misura}
           defaultValue={misura}
           onChange={(e) => onMisura(e.target.value)}
-          aria-label={t("compare.measure")}
+          aria-label={t("ui.word.measure")}
           className="al-tendina al-tendina--tondo al-fisso"
         >
           {scelte.map((k) => (
@@ -486,7 +486,7 @@ export function PerFiltro({
               role="columnheader"
               data-lato="inizio"
             >
-              {t("measures.filter")}
+              {maiuscola(t("kind.filter"))}
             </span>
             {colonne.map((c) => (
               <span

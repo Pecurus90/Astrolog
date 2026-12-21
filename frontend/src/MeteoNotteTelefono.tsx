@@ -3,7 +3,7 @@ import { SEGNO, TINTA } from "./componenti/esito"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { MeteoCielo, oreSotto } from "./MeteoCielo"
 import type { Notte } from "./MeteoDati"
@@ -57,7 +57,7 @@ export function LaNotteTelefono({
   return (
     <Carta
       formato={formato}
-      etichetta={t("nights.night")}
+      etichetta={maiuscola(t("ui.word.theNight"))}
       tono="protagonista"
       ritardo={60}
       padding="20px 16px"
@@ -159,7 +159,7 @@ function ScalaTelefono({
         })}
       </div>
       <span className="al-meteo__testo-27">
-        {t("meteo.scale.title")}{" "}
+        {maiuscola(t("meteo.card.tag"))}{" "}
         <span className="al-meteo__testo-10">{contoDelleAccese(accese)}</span>
       </span>
       <span className="al-meteo__riga-29">
@@ -167,7 +167,7 @@ function ScalaTelefono({
           forma="spunta"
           fondo="protagonista"
           scorre
-          etichetta={t("meteo.scale.title")}
+          etichetta={maiuscola(t("meteo.card.tag"))}
           formato={formato}
           opzioni={opzioniDellaScala(n, detto, g, accese)}
         />

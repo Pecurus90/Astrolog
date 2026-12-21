@@ -3,7 +3,7 @@ import { Fragment, type ReactNode, createContext, useContext } from "react"
 import { gesto } from "./componenti/gesto"
 import { type OpzioneScelta, PillolaScelta } from "./componenti/PillolaScelta"
 import { FormatoConf, PillolaDi, type StatoParte, type StatoRisposta } from "./ConfermareGuscio"
-import { nessunaDurata, notte, nottiPerMese, numero, oreEMinuti, t } from "./i18n"
+import { nessunaDurata, notte, nottiPerMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 
 /**
  * Quale domanda e' aperta: **una sola in tutta la pagina**. Lo tiene la pagina e lo leggono le
@@ -59,13 +59,16 @@ export function righeDelleNotti(notti: readonly string[]): string[] {
 /** La durata nelle prove: le ore, anche 0 h, e quanti frame non la dicono (glossario, #141). */
 export function provaDellaDurata(secondi: number, senzaDurata: number): Prova {
   if (nessunaDurata(secondi, senzaDurata)) {
-    return { nome: t("nights.integration"), righe: [t("state.untimed")], tenue: true }
+    return { nome: maiuscola(t("ui.word.integration")), righe: [t("state.untimed")], tenue: true }
   }
   const righe = [
     oreEMinuti(secondi),
     senzaDurata > 0 && t("unit.untimed", { n: numero(senzaDurata) }),
   ]
-  return { nome: t("nights.integration"), righe: [righe.filter(Boolean).join(" \u00b7 ")] }
+  return {
+    nome: maiuscola(t("ui.word.integration")),
+    righe: [righe.filter(Boolean).join(" \u00b7 ")],
+  }
 }
 
 /** Il sensore come si legge nelle prove: lati in px, poi il pixel; `null` se i file non lo dicono. */

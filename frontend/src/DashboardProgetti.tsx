@@ -20,7 +20,9 @@ import {
 
 /** The project's kind: "banda stretta", "mosaico, 2 pannelli", or nothing. */
 function tipoDi(p: Riga): string {
-  if (p.kind === "mosaic") return t("dashboard.projects.kind.mosaic", { n: numero(p.panel_count) })
+  if (p.kind === "mosaic") return t("ui.word.mosaicPanels", { n: numero(p.panel_count) })
+  if (p.kind === "broadband") return t("band.broad")
+  if (p.kind === "narrowband") return t("band.narrow")
   return p.kind ? t(`dashboard.projects.kind.${p.kind}`) : ""
 }
 
@@ -32,7 +34,7 @@ export function stanotteDi(p: Riga): {
   luna: string
 } {
   const s = p.tonight
-  const nulla = t("dashboard.projects.none")
+  const nulla = t("ui.word.dash")
   if (!s || s.state === "no_place")
     return {
       posa: nulla,
@@ -44,7 +46,7 @@ export function stanotteDi(p: Riga): {
   const luna = s.moon_deg === null ? nulla : gradi(s.moon_deg)
   if (s.exposure_s === null)
     return {
-      posa: t("dashboard.projects.none"),
+      posa: t("ui.word.dash"),
       sotto: t("dashboard.legend.needsForecast"),
       transito,
       luna,
@@ -102,7 +104,7 @@ export function useOrdineDeiProgetti(righe: Riga[], formato: Formato) {
   const previsione = righe.some((p) => p.tonight?.state === "known")
   const ordine: OrdineStanotte = previsione ? scelto : "ore"
   const voci: [OrdineStanotte, string][] = [
-    ["ore", t("dashboard.projects.order.hours")],
+    ["ore", t("ui.order.hours")],
     ...(previsione
       ? [["stanotte", t("dashboard.projects.order.tonight")] as [OrdineStanotte, string]]
       : []),
@@ -126,7 +128,7 @@ export function useOrdineDeiProgetti(righe: Riga[], formato: Formato) {
  */
 export function DashboardProgetti({ righe }: { righe: Riga[] }) {
   const { scelta, ordinate } = useOrdineDeiProgetti(righe, "desktop")
-  const titolo = t("planner.list.projects")
+  const titolo = t("ui.projectsInProgress")
   return (
     <Carta colonne={8} ritardo={180} padding="s-6 s-7" gap="0" etichetta={titolo}>
       <div className="al-dash__riga-18">

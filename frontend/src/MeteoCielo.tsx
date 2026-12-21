@@ -14,7 +14,7 @@ import {
   SvgDelGrafico,
 } from "./componenti/Grafico"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"
-import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { numero, oraDelSito, oreEMinuti, t, maiuscola } from "./i18n"
 import {
   type Codice,
   type Notte,
@@ -23,6 +23,7 @@ import {
   disegnate,
   FORME,
   livelloDellOra,
+  nomeDellaMisura,
   parola,
   quota,
 } from "./MeteoDati"
@@ -78,12 +79,15 @@ function righeDellOra(
   destra: Codice | undefined,
 ): { n: string; c: string; v: string }[] {
   const pct = (v: number | null) =>
-    v === null ? t("state.unavailable") : `${numero(Math.round(v))}%`
+    v === null ? maiuscola(t("state.unavailable.word")) : `${numero(Math.round(v))}%`
   const righe = [
     {
       n: t("dashboard.chart.transparency"),
       c: "var(--prot-barra)",
-      v: qui.transparency == null ? t("state.unavailable") : numero(Math.round(qui.transparency)),
+      v:
+        qui.transparency == null
+          ? maiuscola(t("state.unavailable.word"))
+          : numero(Math.round(qui.transparency)),
     },
     { n: t("weather.measure.cloud_low"), c: "var(--prot-testo)", v: pct(qui.cloud_low_pct) },
     { n: t("meteo.chart.mid"), c: "var(--prot-tenue)", v: pct(qui.cloud_mid_pct) },
@@ -92,13 +96,13 @@ function righeDellOra(
   if (umidita) righe.push({ n: t("meteo.chart.humidity"), c: UMIDITA, v: pct(qui.humidity_pct) })
   righe.push(...righeDellaMisura(qui, destra))
   righe.push({
-    n: t("measure.group.sky"),
+    n: maiuscola(t("ui.word.sky")),
     c: "var(--prot-barra)",
     v:
       qui.exposure_s != null
         ? t("meteo.chart.exposure", { n: oreEMinuti(qui.exposure_s) })
         : qui.judged
-          ? t("state.unavailable")
+          ? maiuscola(t("state.unavailable.word"))
           : t("meteo.chart.outside"),
   })
   return righe
@@ -115,11 +119,11 @@ function righeDellaMisura(
     const v = qui[forma.campo]
     const lv = livelloDellOra(qui, destra)
     righe.push({
-      n: t(`weather.measure.${destra}` as Chiave),
+      n: nomeDellaMisura(destra),
       c: "var(--prot-testo)",
       v:
         v === null
-          ? t("state.unavailable")
+          ? maiuscola(t("state.unavailable.word"))
           : `${conUnita(destra, v)}${lv ? ` \u00b7 ${parola(destra, lv)}` : ""}`,
     })
     if (destra === "condensation") {

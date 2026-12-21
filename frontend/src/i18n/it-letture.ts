@@ -17,9 +17,7 @@ export const itLetture = {
   "settings.scans.completed": "completata",
   "settings.scans.stopped": "interrotta a mano",
   "settings.scans.blocked": "bloccata",
-  "settings.scans.running": "in corso",
   "settings.scans.running.pct": "in corso · {pct}%", // glifo-ok: testo della tavola
-  "settings.scans.folders": "Cartelle",
   "settings.scans.entered": "Entrati",
   "settings.scans.entered.read": "{letti} file letti su {su}",
   "settings.scans.leftOut": "Rimasti fuori",
@@ -28,7 +26,6 @@ export const itLetture = {
     "L'elenco dei file non leggibili è conservato solo per l'ultima scansione di ogni cartella.", // glifo-ok: testo della tavola
   "settings.scans.unread.failed": "Elenco dei file non disponibile.",
   "settings.scans.reason": "Motivo",
-  "settings.scans.stop": "Interrompi",
   // Perche' si e' bloccata; `{cartella}` e' il percorso.
   "settings.scans.why.root_unreachable":
     "La cartella {cartella} non \u00e8 raggiungibile: scansione non completata. Controlla il disco e riprova; riparte da dove si era fermata.",
@@ -38,8 +35,6 @@ export const itLetture = {
     "AstroLog si è chiuso durante la scansione di {cartella}. Riprova; riparte da dove si era fermata.", // glifo-ok: testo della tavola
   // I file trovati che non sono entrati, col perche'.
   "settings.scans.out.unchanged": "{n} già in archivio", // glifo-ok: testo della tavola
-  "settings.scans.out.duplicates": "{n} duplicati",
-  "settings.scans.out.duplicates.one": "1 duplicato",
   "settings.scans.out.calibration": "{n} di calibrazione (dark, flat, bias)",
   "settings.scans.out.rewritten": "{n} elaborati da un altro programma (calibrati o integrati)",
   "settings.scans.out.rewritten.one": "1 elaborato da un altro programma (calibrato o integrato)",

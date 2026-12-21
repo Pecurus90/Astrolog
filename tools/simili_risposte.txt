@@ -2681,3 +2681,441 @@ frontend/src/WizardSite.tsx CercaPerNome -> frontend/src/sito.tsx useCercaPosto:
 frontend/src/WizardSite.tsx CercaPerNome -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' ricerca; LeNotti sono le notti di un oggetto
 frontend/src/WizardSite.tsx CercaPerNome -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' ricerca; NumeriInTesta e' il Riepilogo
 frontend/src/WizardSite.tsx CercaPerNome -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' ricerca del Primo avvio; NuovoSito e' la carta delle Impostazioni
+frontend/src/ArchivioDati.ts nomeCriterio -> frontend/src/ArchivioDati.ts ChiaveCriterio: diversa perche' nomeCriterio da' la parola che titola il gruppo; ChiaveCriterio e' il tipo chiuso degli identificativi dei criteri, senza parole
+frontend/src/ArchivioDati.ts nomeCriterio -> frontend/src/Notti.tsx Criterio: diversa perche' nomeCriterio scrive un titolo; Criterio di Notti e' la forma dati di un criterio della barra delle Notti con le voci contate
+frontend/src/ArchivioDati.ts nomeCriterio -> frontend/src/ArchivioDati.ts Criterio: diversa perche' nomeCriterio e' una funzione di parole; Criterio dell'Archivio e' il tipo dati del criterio con le sue voci e i conti
+frontend/src/ArchivioDati.ts nomeCriterio -> frontend/src/Notti.tsx nomeDellaScelta: diversa perche' nomeCriterio nomina il criterio intero; nomeDellaScelta nomina una delle sue voci (costellazione, setup, filtro) nelle Notti
+frontend/src/ArchivioDati.ts nomeCriterio -> frontend/src/ArchivioDati.ts Voce: diversa perche' nomeCriterio da' il titolo del gruppo; Voce e' il tipo di una sola opzione col suo conto
+frontend/src/ArchivioDati.ts nomeVoce -> frontend/src/Notti.tsx nomeDellaScelta: diversa perche' nomeVoce traduce famiglia e forma dell'Archivio e lascia i nomi degli strumenti; nomeDellaScelta delle Notti traduce costellazioni, cielo e setup
+frontend/src/ArchivioDati.ts nomeVoce -> frontend/src/ProgettiDati.ts Voce: diversa perche' nomeVoce scrive la parola di un'opzione di filtro; Voce di ProgettiDati e' una riga di Le notti/Le misure con valore e sottoriga
+frontend/src/ArchivioDati.ts nomeVoce -> backend/astrolog/db/config.py write: diversa perche' nomeVoce traduce un'opzione a schermo; write del backend valida e scrive una chiave di configurazione, alzando KeyError o ValueError
+frontend/src/ArchivioDati.ts nomeVoce -> frontend/src/NottiDati.ts parolaDi: diversa perche' nomeVoce nomina un'opzione dei criteri dell'Archivio; parolaDi da' la parola dell'esito di una notte
+frontend/src/ArchivioDati.ts nomeVoce -> frontend/src/Domanda.tsx voce: diversa perche' nomeVoce e' la parola di un criterio; voce di Domanda descrive una risposta possibile con cosa comporta e se si puo' scegliere
+frontend/src/ArchivioDati.ts mostra -> frontend/src/CieloCriteri.tsx contoDeiCriteri: diversa perche' mostra scrive il bottone del telefono "Mostra N oggetti" dell'Archivio; contoDeiCriteri scrive il piede dei Criteri del Planner con gli oggetti di stanotte
+frontend/src/ArchivioDati.ts mostra -> frontend/src/ricercaVoci.ts contoDi: diversa perche' mostra mette il numero di oggetti nel bottone; contoDi dice "2 di 7" per le voci di un gruppo di Cerca
+frontend/src/ArchivioDati.ts mostra -> frontend/src/CieloCriteri.tsx CieloCriteri: diversa perche' mostra e' una frase sola; CieloCriteri e' il componente intero dei Criteri del Planner con filtri e piede
+frontend/src/ArchivioDati.ts mostra -> frontend/src/ricercaVoci.ts gruppo: diversa perche' mostra conta gli oggetti filtrati dell'Archivio; gruppo costruisce un gruppo di risultati di Cerca con icona e prime righe
+frontend/src/ArchivioDati.ts mostra -> frontend/src/ricercaVoci.ts Gruppo: diversa perche' mostra e' una funzione di testo; Gruppo e' il tipo dati di un gruppo di risultati di Cerca
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ArchivioDati.ts pezzi: diversa perche' pezziFuori scrive la carta unica dei frame senza oggetto; pezzi scrive carta ed elenco di una riga d'archivio vera
+frontend/src/ArchivioDati.ts pezziFuori -> backend/astrolog/api/models_archive.py ArchiveList: diversa perche' pezziFuori fa parole a schermo; ArchiveList e' il modello della risposta dell'API con total e righe
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ArchivioDati.ts Fuori: diversa perche' pezziFuori ne scrive le parole; Fuori e' il tipo dati dei frame senza oggetto ne' mosaico
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ArchivioDati.ts Pezzi: diversa perche' pezziFuori riempie i testi della carta dei non risolti; Pezzi e' il tipo che quei testi riempiono, per ogni carta
+frontend/src/ArchivioDati.ts pezziFuori -> backend/astrolog/api/models_archive.py ArchiveUnresolved: diversa perche' pezziFuori e' frontend e sceglie "Non risolti" o "Senza oggetti identificati"; ArchiveUnresolved e' il modello backend che li conta
+frontend/src/ArchivioProgetto.tsx PillolaFinito -> frontend/src/ArchivioProgetto.tsx ProgettoDelSetup: diversa perche' PillolaFinito e' la pillola sotto la foto o il nome che porta a Progetti; ProgettoDelSetup sta in fondo a un setup della finestra e offre anche "E' un progetto in corso"
+frontend/src/ArchivioProgetto.tsx PillolaFinito -> frontend/src/ArchivioRighe.tsx ElencoArchivio: diversa perche' PillolaFinito e' un pezzo di una riga; ElencoArchivio e' la vista a elenco intera dell'Archivio
+frontend/src/ArchivioProgetto.tsx PillolaFinito -> frontend/src/ArchivioRighe.tsx Dentro: diversa perche' PillolaFinito si mette dentro carta o riga; Dentro e' l'interno della carta con foto, nome, ore e filtri
+frontend/src/ArchivioProgetto.tsx PillolaFinito -> frontend/src/componenti/RigaProgetto.tsx RigaProgetto: diversa perche' PillolaFinito dice solo il progetto finito con la data; RigaProgetto e' la riga di un progetto vivo con anello, barra, finestra e posa di stanotte
+frontend/src/ArchivioProgetto.tsx PillolaFinito -> frontend/src/ArchivioProgetto.tsx progetto: diversa perche' PillolaFinito disegna il link; progetto calcola solo l'indirizzo del progetto finito, o null
+frontend/src/AttrezzaturaIndice.tsx Indice -> frontend/src/AttrezzaturaIndice.tsx esiste: diversa perche' Indice disegna setup e componenti della pagina Attrezzatura; esiste risponde solo se la scelta e' ancora sulla pagina
+frontend/src/AttrezzaturaIndice.tsx Indice -> frontend/src/CampoDelSetup.tsx Campo: diversa perche' Indice e' l'elenco a sinistra; Campo e' la carta del campo inquadrato di un setup a destra
+frontend/src/AttrezzaturaIndice.tsx Indice -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' Indice mostra tutti i setup come carte; Carta di DettaglioSetup e' la testa del dettaglio di un setup solo
+frontend/src/AttrezzaturaIndice.tsx Indice -> frontend/src/AttrezzaturaIndice.tsx primaScelta: diversa perche' Indice disegna; primaScelta decide cosa aprire per primo (il setup piu' usato o il primo gruppo)
+frontend/src/AttrezzaturaIndice.tsx Indice -> frontend/src/CampoDelSetup.tsx Confronto: diversa perche' Indice e' la navigazione della pagina; Confronto sovrappone i campi dei setup e la Luna
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/CampoDelSetup.tsx Confronto: diversa perche' Campo mostra il campo di un setup coi suoi lati e la scala; Confronto mette i riquadri di tutti i setup uno sull'altro
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' Campo e' la carta del campo inquadrato; Carta e' la testa del dettaglio con nome, rinomina e pezzi
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' Campo sta nel dettaglio di un setup; CartaSetup e' la carta di un setup nell'indice
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' Campo disegna il riquadro sul cielo; Dati elenca i numeri del setup coi loro giudizi
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' Campo e' il campo del setup nell'Attrezzatura; Campionamento del Meteo confronta la scala di ogni setup col seeing della notte
+frontend/src/CampoDelSetup.tsx Filtri -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' Filtri e' la carta dei filtri di un setup con l'anello delle quote; Carta e' la testa del dettaglio del setup
+frontend/src/CampoDelSetup.tsx Filtri -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' Filtri mostra bande e quote dei filtri; Dati mostra i numeri calcolati del setup
+frontend/src/CampoDelSetup.tsx Filtri -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' Filtri sta nel dettaglio; CartaSetup riassume un setup nell'indice con ottica, camera e barra
+frontend/src/CampoDelSetup.tsx Filtri -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Filtri e' dell'Attrezzatura per un setup; NumeriInTesta e' la testa dei Riepiloghi di notte e oggetto
+frontend/src/CampoDelSetup.tsx Filtri -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Filtri parla dei filtri di un setup; DashboardLuna e' la carta della Luna nella Dashboard
+frontend/src/CartaPrimaLettura.tsx CartaPrimaLettura -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' CartaPrimaLettura pone la domanda della prima scansione con tre gesti; Protagonista racconta la notte scelta nelle Notti
+frontend/src/CartaPrimaLetturaTelefono.tsx CartaPrimaLetturaTelefono -> frontend/src/ProgettiTelefono.tsx RigaProgettoTelefono: diversa perche' CartaPrimaLetturaTelefono e' la domanda della prima scansione sul telefono; RigaProgettoTelefono e' una riga dell'elenco dei progetti
+frontend/src/CieloCriteri.tsx gruppiDeiCriteri -> frontend/src/componenti/Filtri.tsx GruppoFiltri: diversa perche' gruppiDeiCriteri compone tutti i gruppi dei Criteri del Planner; GruppoFiltri e' il tipo di un gruppo solo come lo prende il componente Filtri
+frontend/src/componenti/CalendarioNotti.tsx titoloDelMese -> frontend/src/SelezioneScelta.tsx chiaveMese: diversa perche' titoloDelMese scrive "Marzo 2026" per un calendario; chiaveMese fa del mese un numero da ordinare, senza parole
+frontend/src/componenti/Modulo.tsx Tipi -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' Tipi disegna i tasselli per scegliere il tipo di un modulo nuovo; TipiDiDomanda elenca sul telefono i tipi di domanda di Da confermare coi loro stati
+frontend/src/componenti/Modulo.tsx Tipi -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' Tipi e' il componente dei tasselli; TipoDelModulo e' il tipo dati di un tassello (parola e icona)
+frontend/src/componenti/Modulo.tsx Tipi -> frontend/src/componenti/Modulo.tsx Corpo: diversa perche' Tipi e' la scelta prima del modulo; Corpo e' il modulo stesso dentro il tema
+frontend/src/componenti/Modulo.tsx Tipi -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' Tipi mostra tutti i tipi da scegliere; TipoScelto mostra quello scelto con "Cambia"
+frontend/src/componenti/Modulo.tsx Tipi -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Tipi appartiene ai moduli dell'Attrezzatura; DashboardLuna e' la carta della Luna
+frontend/src/componenti/Modulo.tsx TipoScelto -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' TipoScelto disegna il tipo scelto con "Cambia"; TipoDelModulo e' solo la coppia parola e icona
+frontend/src/componenti/Modulo.tsx TipoScelto -> frontend/src/PlannerDati.ts tipoECostellazione: diversa perche' TipoScelto e' un pezzo del modulo; tipoECostellazione scrive "nebulosa a emissione, Cygnus" nel Planner
+frontend/src/componenti/Modulo.tsx TipoScelto -> frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo: diversa perche' TipoScelto e' la riga "Tipo: ... Cambia"; AggiungiUnPezzo e' l'intero gesto Aggiungi strumento che lo contiene
+frontend/src/componenti/Modulo.tsx TipoScelto -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' TipoScelto mostra una scelta fatta; Avviso e' un avviso di pagina o blocco con segno e azione
+frontend/src/componenti/Modulo.tsx TipoScelto -> frontend/src/Menu.tsx TipoMenu: diversa perche' TipoScelto e' dei moduli; TipoMenu e' il tipo dei due menu del desktop
+frontend/src/ConfermareGuscio.tsx CartaDelConto -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' CartaDelConto mostra il conto vivo di Da confermare a tacche; NumeriInTesta mostra ore e mediane di un Riepilogo
+frontend/src/ConfermareGuscio.tsx CartaDelConto -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' CartaDelConto conta le domande; Protagonista racconta la notte scelta
+frontend/src/ConfermareGuscio.tsx CartaDelConto -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' CartaDelConto e' di Da confermare; ProtagonistaTelefono e' la notte protagonista sul telefono
+frontend/src/ConfermareGuscio.tsx CartaDelConto -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' CartaDelConto conta le risposte date; TuttoLArchivio da' i totali dell'archivio e le voci fuori da ogni notte
+frontend/src/ConfermareGuscio.tsx CartaDelConto -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' CartaDelConto e' il progresso delle risposte; Dati e' la carta dei numeri di un setup
+frontend/src/ConfermareGuscio.tsx Indice -> frontend/src/ConfermareGuscio.tsx VoceIndice: diversa perche' Indice di ConfermareGuscio disegna tutte le sezioni; VoceIndice e' il tipo di una sola voce di quell'indice
+frontend/src/ConfermareGuscio.tsx Indice -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' Indice e' la colonna del desktop; TipiDiDomanda e' la schermata del telefono prima di un caso
+frontend/src/ConfermareGuscio.tsx Indice -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' Indice sta dentro la pagina Da confermare; PannelloDaConfermare e' il pannello aperto dal telaio con un Rispondi per sezione
+frontend/src/ConfermareGuscio.tsx Indice -> frontend/src/Sezione.tsx Sezione: diversa perche' Indice elenca e porta alle sezioni; Sezione e' una sezione aperta con le sue domande in fila
+frontend/src/ConfermareGuscio.tsx Indice -> frontend/src/ConfermareGuscio.tsx SezioneChiusa: diversa perche' Indice e' la navigazione; SezioneChiusa e' una sezione gia' risposta chiusa in una riga
+frontend/src/ConfermareGuscio.tsx SezioneChiusa -> frontend/src/ImpostazioniScansioni.tsx Sezione: diversa perche' SezioneChiusa e' una sezione di Da confermare finita; Sezione delle Impostazioni e' la cornice delle sezioni dei servizi
+frontend/src/ConfermareGuscio.tsx SezioneChiusa -> frontend/src/Confermare.tsx LaPagina: diversa perche' SezioneChiusa e' una riga; LaPagina e' il corpo intero di Da confermare con conto e Applica
+frontend/src/ConfermareGuscio.tsx SezioneChiusa -> frontend/src/Sezione.tsx RisposteInMano: diversa perche' SezioneChiusa mostra una sezione chiusa; RisposteInMano e' il tipo delle risposte non ancora applicate
+frontend/src/ConfermareGuscio.tsx SezioneChiusa -> frontend/src/ConfermareGuscio.tsx Indice: diversa perche' SezioneChiusa e' il posto d'arrivo dell'ancora; Indice e' l'elenco che ci porta
+frontend/src/ConfermareGuscio.tsx SezioneChiusa -> frontend/src/sezioniDaConfermare.ts QualeSezione: diversa perche' SezioneChiusa disegna; QualeSezione e' il tipo chiuso dei nomi API delle sezioni
+frontend/src/ConfermareGuscio.tsx TipiDiDomanda -> frontend/src/componenti/Modulo.tsx Tipi: diversa perche' TipiDiDomanda elenca i tipi di domanda sul telefono; Tipi sceglie il tipo di un modulo nuovo dell'Attrezzatura
+frontend/src/ConfermareGuscio.tsx TipiDiDomanda -> frontend/src/Domanda.tsx Domanda: diversa perche' TipiDiDomanda e' l'elenco prima di un caso; Domanda e' una domanda sola, chiusa o aperta
+frontend/src/ConfermareGuscio.tsx TipiDiDomanda -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' TipiDiDomanda e' di Da confermare; NumeriInTesta e' la testa dei Riepiloghi
+frontend/src/ConfermareGuscio.tsx TipiDiDomanda -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' TipiDiDomanda elenca domande; Oggetti elenca gli oggetti ripresi in una notte
+frontend/src/ConfermareGuscio.tsx TipiDiDomanda -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' TipiDiDomanda e' di Da confermare; LeNotti elenca le notti di un oggetto coi loro esiti
+frontend/src/contiDelSetup.ts mancanza -> frontend/src/ModuloDelPezzo.tsx etichetta: diversa perche' mancanza scrive "manca il pixel della camera" per un conto del setup; etichetta da' l'etichetta di un campo del modulo di uno strumento
+frontend/src/contiDelSetup.ts mancanza -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' mancanza dice cosa manca a un conto; campoDa scrive un numero in un campo del modulo, vuoto se manca
+frontend/src/contiDelSetup.ts mancanza -> frontend/src/contiDelSetup.ts Manca: diversa perche' mancanza scrive la frase; Manca e' il tipo dati di cio' che manca (pezzo o campo)
+frontend/src/contiDelSetup.ts mancanza -> frontend/src/SchedaDelPezzo.tsx CampoScheda: diversa perche' mancanza e' una frase dei Dati del setup; CampoScheda e' il tipo di un campo che la scheda di un pezzo chiede
+frontend/src/contiDelSetup.ts mancanza -> frontend/src/api/tipi.ts GearList: diversa perche' mancanza e' una frase; GearList e' il tipo della risposta intera di GET /gear
+frontend/src/contiDelSetup.ts contiDelSetup -> backend/astrolog/api/models_gear_numbers.py RigNumbers: diversa perche' contiDelSetup scrive le righe in parole; RigNumbers e' il modello backend dei numeri gia' calcolati
+frontend/src/contiDelSetup.ts contiDelSetup -> backend/astrolog/spine/rig_numbers.py numbers: diversa perche' contiDelSetup scrive nel frontend; numbers nel backend calcola ogni numero del setup
+frontend/src/contiDelSetup.ts contiDelSetup -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' contiDelSetup fa tutte le righe dei Dati del setup; rigaDelCampo scrive solo campo, scala e rapporto per la carta del Planner
+frontend/src/contiDelSetup.ts contiDelSetup -> frontend/src/contiDelSetup.ts guida: diversa perche' contiDelSetup compone l'elenco; guida scrive solo la riga della scala di guida
+frontend/src/contiDelSetup.ts contiDelSetup -> frontend/src/contiDelSetup.ts Conto: diversa perche' contiDelSetup produce le righe; Conto e' il tipo di una riga
+frontend/src/DashboardDati.ts orePosa -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' orePosa scrive le ore di posa in breve o "Nessuna ora"; oreDellaNotte scrive la frase intera con la finestra o il buio di tendenza
+frontend/src/DashboardDati.ts orePosa -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' orePosa e' la Dashboard e tace sotto 0,05 h; oreOSenzaDurata e' dell'Archivio e dice "senza durata" quando nessun frame la dice
+frontend/src/DashboardDati.ts orePosa -> frontend/src/ricercaVoci.ts quanto: diversa perche' orePosa scrive solo ore; quanto di Cerca scrive frame e ore e conta i frame senza durata
+frontend/src/DashboardDati.ts orePosa -> frontend/src/DashboardDati.ts bandeDellaPosa: diversa perche' orePosa scrive le ore; bandeDellaPosa scrive quanta banda larga e stretta consigliare
+frontend/src/DashboardDati.ts orePosa -> frontend/src/MeteoDati.ts tessera: diversa perche' orePosa e' un valore; tessera costruisce un'intera tessera della striscia del Meteo
+frontend/src/DashboardMeteo.tsx cartaDi -> frontend/src/MeteoMisure.tsx statoDellaCarta: diversa perche' cartaDi della Dashboard fa i numeri di una carta; statoDellaCarta del Meteo dice perche' una carta non ha numero
+frontend/src/DashboardMeteo.tsx cartaDi -> frontend/src/MeteoDati.ts Codice: diversa perche' cartaDi costruisce una carta; Codice e' il tipo chiuso delle misure del meteo
+frontend/src/DashboardMeteo.tsx cartaDi -> frontend/src/DashboardMeteo.tsx Carta6: diversa perche' cartaDi riempie la carta; Carta6 e' il tipo di una delle sei carte gia' scritta
+frontend/src/DashboardMeteo.tsx cartaDi -> backend/astrolog/weather/judge.py _seeing_from_jet: diversa perche' cartaDi scrive nel frontend; _seeing_from_jet nel backend stima un seeing scarso dalla corrente a getto
+frontend/src/DashboardMeteo.tsx cartaDi -> frontend/src/MeteoNotte.tsx spenta: diversa perche' cartaDi scrive i numeri; spenta dice perche' una misura non puo' andare sul grafico del Meteo
+frontend/src/DashboardMeteo.tsx giudizioDi -> frontend/src/TiltCurvatura.tsx Giudizio: diversa perche' giudizioDi della Dashboard fa la pillola meteo con la maiuscola; Giudizio di TiltCurvatura e' la pillola del verdetto sul tilt
+frontend/src/DashboardMeteo.tsx giudizioDi -> frontend/src/componenti/CardMeteo.tsx pillolaDellaCarta: diversa perche' giudizioDi sceglie la parola; pillolaDellaCarta della CardMeteo mette parole d'avviso o l'esito della notte
+frontend/src/DashboardMeteo.tsx giudizioDi -> frontend/src/MeteoDati.ts giudizioDi: diversa perche' giudizioDi della Dashboard riprende le parole del Meteo; giudizioDi di MeteoDati trova la parola o i limiti fra cui sta un valore
+frontend/src/DashboardMeteo.tsx giudizioDi -> frontend/src/SelezioneDati.ts giudizioDi: diversa perche' giudizioDi parla di meteo; giudizioDi della Selezione giudica un frame dai motivi scritti
+frontend/src/DashboardMeteo.tsx giudizioDi -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' giudizioDi giudica una misura; esitoDellaNotte giudica la notte intera o dice "senza meteo"
+frontend/src/DashboardMeteo.tsx useMeteoDellaNotte -> frontend/src/contiDelSetup.ts Manca: diversa perche' useMeteoDellaNotte legge previsione, avviso e nomi per la carta meteo; Manca e' cio' che manca a un conto del setup
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> frontend/src/DashboardNotte.tsx quandoDellaLuna: diversa perche' quandoDelPianeta scrive il sorgere di un pianeta; quandoDellaLuna mette in ordine sorgere e tramonto della Luna o dice che non sorge
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> frontend/src/DashboardNotte.tsx testaDelSole: diversa perche' quandoDelPianeta scrive un pianeta; testaDelSole compone la testa intera del Sistema solare
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> backend/astrolog/ephemeris/planets.py PlanetSpan: diversa perche' quandoDelPianeta scrive l'ora; PlanetSpan e' il dato backend di sorgere, tramonto e culmine
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> frontend/src/pagine.tsx Dashboard: diversa perche' quandoDelPianeta e' una frase; Dashboard e' la pagina caricata all'apertura
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' quandoDelPianeta scrive; _highest_planet nel backend sceglie il pianeta piu' alto
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/ImpostazioniServizi.tsx quando: diversa perche' quandoDellEvento scrive "sorge domani 09:49" rispetto alla notte; quando delle Impostazioni scrive un istante con data e ora nel fuso
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/DashboardNotte.tsx quandoDellaLuna: diversa perche' quandoDellEvento scrive un evento solo; quandoDellaLuna ordina i due eventi della Luna
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/DashboardNotte.tsx quandoDelPianeta: diversa perche' quandoDellEvento e' la parte comune; quandoDelPianeta aggiunge il nome del pianeta nella testa
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' quandoDellEvento e' della Dashboard; rigaDellEvento costruisce una riga dell'elenco eventi del Meteo
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/i18n/index.ts giornoBreve: diversa perche' quandoDellEvento scrive l'ora con "domani"; giornoBreve scrive il giorno col mese per esteso
+frontend/src/DashboardNotte.tsx legendaDi -> frontend/src/MeteoNotte.tsx legendaDi: diversa perche' legendaDi della Dashboard elenca le curve col loro sorgere; legendaDi del Meteo elenca strati, Trasparenza e misure accese
+frontend/src/DashboardNotte.tsx legendaDi -> frontend/src/MeteoNotte.tsx VoceDellaLegenda: diversa perche' legendaDi compone la legenda; VoceDellaLegenda e' il tipo di una voce sola
+frontend/src/DashboardNotte.tsx legendaDi -> frontend/src/DashboardLuna.tsx dettagliDi: diversa perche' legendaDi e' sotto il grafico di stanotte; dettagliDi scrive eta', distanza e sorgere della Luna
+frontend/src/DashboardNotte.tsx legendaDi -> frontend/src/Impostazioni.tsx Luna: diversa perche' legendaDi e' della Dashboard; Luna delle Impostazioni e' la sezione delle soglie lunari
+frontend/src/DashboardNotte.tsx legendaDi -> frontend/src/DashboardLuna.tsx useLunaDellaDashboard: diversa perche' legendaDi scrive le curve; useLunaDellaDashboard prepara l'intera carta della Luna
+frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' DashboardNotteTelefono e' la carta di stanotte del telefono; DashboardNotte e' la stessa carta sul desktop col disegno della tavola v139
+frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono -> frontend/src/DashboardLunaTelefono.tsx DashboardLunaTelefono: diversa perche' DashboardNotteTelefono e' stanotte; DashboardLunaTelefono e' la Luna, entrambe sul telefono
+frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono -> frontend/src/DashboardTelefono.tsx ProssimeTelefono: diversa perche' DashboardNotteTelefono e' il grafico di stanotte; ProssimeTelefono mostra le prossime tre notti
+frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' DashboardNotteTelefono e' il telefono; DashboardLuna e' la carta della Luna del desktop
+frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono -> frontend/src/DashboardTelefono.tsx RigaTelefono: diversa perche' DashboardNotteTelefono e' una carta; RigaTelefono e' la riga di un progetto in corso
+frontend/src/DashboardProgetti.tsx tipoDi -> backend/astrolog/api/instrument_answer.py of_the_kind: diversa perche' tipoDi scrive il tipo di un progetto; of_the_kind del backend rifiuta i campi che un tipo di strumento non ha
+frontend/src/DashboardProgetti.tsx tipoDi -> frontend/src/api/tipi.ts InstrumentKind: diversa perche' tipoDi scrive banda stretta o mosaico; InstrumentKind e' il tipo chiuso dei tipi di strumento
+frontend/src/DashboardProgetti.tsx tipoDi -> backend/astrolog/spine/declarations.py instrument_names: diversa perche' tipoDi e' di un progetto; instrument_names legge i nomi degli strumenti per tipo dal database
+frontend/src/DashboardProgetti.tsx tipoDi -> backend/astrolog/spine/object_answer.py TargetKind: diversa perche' tipoDi e' a parole; TargetKind e' il tipo di risposta di un oggetto nel backend
+frontend/src/DashboardProgetti.tsx tipoDi -> backend/astrolog/spine/declarations.py instrument_ids: diversa perche' tipoDi scrive; instrument_ids trova gli identificativi degli strumenti per tipo
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' provaDellaDurata dice anche 0 h e quanti frame non la dicono; oreOSenzaDurata dice una parola sola, "senza durata"
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' provaDellaDurata e' una prova di Da confermare; fatteDi scrive le ore fatte di un filtro di un progetto
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' provaDellaDurata e' nelle prove; rigaDeiFrame e' la riga sotto il nome con pannelli, frame e ore
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' provaDellaDurata scrive; nessunaDurata risponde solo se nessun frame dice la durata
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/ricercaVoci.ts quanto: diversa perche' provaDellaDurata e' di Da confermare; quanto e' la riga di un risultato di Cerca
+frontend/src/FramePerFrame.tsx Comandi -> frontend/src/Selezione.tsx Piena: diversa perche' Comandi sono i controlli della vista del grafico frame per frame; Piena e' la pagina Selezione intera
+frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo -> frontend/src/ModuloDelFiltro.tsx NuovoFiltro: diversa perche' AggiungiUnPezzo fa scegliere il tipo e poi apre il modulo; NuovoFiltro e' il modulo per un filtro gia' scelto
+frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo -> frontend/src/ModuloDelPezzo.tsx NuovoPezzo: diversa perche' AggiungiUnPezzo contiene la scelta; NuovoPezzo e' il modulo di uno strumento gia' scelto
+frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' AggiungiUnPezzo e' il gesto intero; TipoScelto e' la sola riga col tipo e "Cambia"
+frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' AggiungiUnPezzo e' un componente; TipoDelModulo e' il tipo di un tassello
+frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo -> frontend/src/NuovoSetup.tsx NuovoSetup: diversa perche' AggiungiUnPezzo apre i moduli; NuovoSetup e' il modulo di un setup scritto a mano
+frontend/src/i18n/index.ts minuscola -> frontend/src/costellazioni.ts costellazione: diversa perche' minuscola abbassa la prima lettera di una parola comune; costellazione da' il nome di una costellazione dalla sigla
+frontend/src/i18n/index.ts minuscola -> frontend/src/MisureDati.ts nomeDi: diversa perche' minuscola formatta una parola qualunque; nomeDi da' il nome di una misura
+frontend/src/i18n/index.ts minuscola -> frontend/src/i18n/index.ts maiuscola: diversa perche' minuscola abbassa la prima lettera; maiuscola la alza, per titoli che cominciano con un giorno
+frontend/src/i18n/index.ts minuscola -> frontend/src/SezioneOggetti.tsx salvataDi: diversa perche' minuscola e' un formattatore; salvataDi dice cosa dice una risposta salvata
+frontend/src/i18n/index.ts minuscola -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' minuscola e' generica; nomeDelFiltro da' il nome di un filtro o le parole per i frame senza filtro
+frontend/src/ImpostazioniCartelle.tsx CartaCartelle -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' CartaCartelle e' la carta delle cartelle osservate; LeMisureTelefono sono le tessere delle misure del Meteo sul telefono
+frontend/src/ImpostazioniScansioni.tsx esitoDetto -> frontend/src/ImpostazioniScansioni.tsx CartaScansione: diversa perche' esitoDetto scrive l'esito di una scansione; CartaScansione e' la carta intera di una scansione passata
+frontend/src/ImpostazioniScansioni.tsx esitoDetto -> frontend/src/ImpostazioniScansioni.tsx quando: diversa perche' esitoDetto scrive l'esito; quando scrive l'inizio di una scansione o "ora"
+frontend/src/ImpostazioniScansioni.tsx esitoDetto -> backend/astrolog/api/models.py ScanProgressOut: diversa perche' esitoDetto e' a parole; ScanProgressOut e' il modello del progresso nel backend
+frontend/src/ImpostazioniScansioni.tsx esitoDetto -> backend/astrolog/pipeline/scan_history.py _outcome: diversa perche' esitoDetto scrive l'esito; _outcome nel backend lo calcola, il peggiore prima
+frontend/src/ImpostazioniScansioni.tsx esitoDetto -> backend/astrolog/api/models.py ScanList: diversa perche' esitoDetto e' di una scansione; ScanList e' la risposta paginata di GET /scans
+frontend/src/ImpostazioniScansioni.tsx CartaScansione -> frontend/src/ImpostazioniScansione.tsx CartaScansione: diversa perche' CartaScansione di ImpostazioniScansioni e' una scansione passata nell'elenco; CartaScansione di ImpostazioniScansione e' l'ultima o quella in corso col gesto Scansiona
+frontend/src/ImpostazioniSelezione.tsx Scheda -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' Scheda e' la selezione dei frame di un setup e filtro con le regole; SceltaDelSetup e' il popover del Planner per scegliere il setup
+frontend/src/Layout.tsx Pastiglia -> frontend/src/TelaioTelefono.tsx TestaTelefono: diversa perche' Pastiglia del telaio e' la pastiglia di Stanotte; TestaTelefono e' la testa del telefono che la contiene con Cerca
+frontend/src/Layout.tsx Pastiglia -> frontend/src/PrimoAvvioCornice.tsx Pastiglia: diversa perche' Pastiglia apre Stanotte; Pastiglia del Primo avvio dice se ASTAP c'e'
+frontend/src/Layout.tsx Pastiglia -> frontend/src/Stanotte.tsx PastigliaDetta: diversa perche' Pastiglia la disegna; PastigliaDetta e' solo cio' che dice
+frontend/src/Layout.tsx Pastiglia -> frontend/src/Stanotte.tsx usePastiglia: diversa perche' Pastiglia disegna; usePastiglia ricava dalla risposta cosa dire e dove portare
+frontend/src/Layout.tsx Pastiglia -> frontend/src/PrimoAvvioCornice.tsx TestaDelPasso: diversa perche' Pastiglia e' del telaio; TestaDelPasso e' la testa di un passo del Primo avvio
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' testaDelMeteo scrive parole, pillole e gesti della testa; MenuDelModello e' la tendina del modello
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/Meteo.tsx LeNotti: diversa perche' testaDelMeteo prepara le parole; LeNotti e' la carta della testa che le disegna con la striscia
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/Meteo.tsx Meteo: diversa perche' testaDelMeteo e' una parte; Meteo e' la pagina intera
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' testaDelMeteo scrive; MenuDelModelloTelefono e' la scelta del modello sul telefono
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/MeteoTelefono.tsx LeNottiTelefono: diversa perche' testaDelMeteo prepara i dati; LeNottiTelefono e' la carta di testa del telefono
+frontend/src/Meteo.tsx MenuDelModello -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' MenuDelModello e' la tendina del desktop; MenuDelModelloTelefono e' l'elenco del telefono
+frontend/src/Meteo.tsx MenuDelModello -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' MenuDelModello disegna la scelta; testaDelMeteo prepara le parole della testa
+frontend/src/Meteo.tsx MenuDelModello -> frontend/src/Layout.tsx useComandi: diversa perche' MenuDelModello e' del Meteo; useComandi tiene lo stato e i tasti dei menu del telaio
+frontend/src/Meteo.tsx MenuDelModello -> frontend/src/FinestraDellOggetto.tsx Aperto: diversa perche' MenuDelModello sceglie un modello; Aperto della finestra oggetto e' quale oggetto e' aperto
+frontend/src/Meteo.tsx MenuDelModello -> frontend/src/DettaglioSetup.tsx Aperto: diversa perche' MenuDelModello e' una tendina; Aperto del DettaglioSetup e' cosa e' aperto nel dettaglio
+frontend/src/MeteoCielo.tsx righeDellOra -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' righeDellOra fa le righe del suggerimento all'ora; dettoDellOra mette insieme righe, frase e ora
+frontend/src/MeteoCielo.tsx righeDellOra -> frontend/src/MeteoCielo.tsx righeDellaMisura: diversa perche' righeDellOra copre Trasparenza, strati e cielo; righeDellaMisura copre la sola misura a destra e la soglia di rugiada
+frontend/src/MeteoCielo.tsx righeDellOra -> frontend/src/MeteoCielo.tsx datiDelCielo: diversa perche' righeDellOra fa il suggerimento; datiDelCielo prepara tutto il grafico
+frontend/src/MeteoCielo.tsx righeDellOra -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' righeDellOra e' del frontend; shown_cloud_pct nel backend arrotonda la percentuale delle nuvole
+frontend/src/MeteoCielo.tsx righeDellOra -> frontend/src/DashboardNotte.tsx momentoDi: diversa perche' righeDellOra e' del Meteo; momentoDi e' il passo scelto sul grafico della Dashboard
+frontend/src/MeteoCielo.tsx righeDellaMisura -> frontend/src/MeteoCielo.tsx misuraADestra: diversa perche' righeDellaMisura fa le righe del suggerimento; misuraADestra fa le parole e i tratti colorati della misura sul grafico
+frontend/src/MeteoCielo.tsx righeDellaMisura -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' righeDellaMisura e' una parte; dettoDellOra e' la somma con la frase e l'ora
+frontend/src/MeteoCielo.tsx righeDellaMisura -> frontend/src/MeteoCielo.tsx righeDellOra: diversa perche' righeDellaMisura e' la misura a destra; righeDellOra sono le altre righe
+frontend/src/MeteoCielo.tsx righeDellaMisura -> frontend/src/MeteoCielo.tsx datiDelCielo: diversa perche' righeDellaMisura e' il suggerimento; datiDelCielo e' tutto il grafico
+frontend/src/MeteoCielo.tsx righeDellaMisura -> frontend/src/MeteoCielo.tsx ScritteDelCielo: diversa perche' righeDellaMisura e' nel suggerimento; ScritteDelCielo sono le scritte fisse sul grafico
+frontend/src/MeteoDati.ts nomeDellaMisura -> frontend/src/MeteoDati.ts Codice: diversa perche' nomeDellaMisura da' il nome di una misura; Codice e' il tipo chiuso delle misure
+frontend/src/MeteoDati.ts nomeDellaMisura -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' nomeDellaMisura nomina; notaDelSeeing scrive la riga del seeing sotto i setup del Planner
+frontend/src/MeteoDati.ts nomeDellaMisura -> frontend/src/DashboardMeteo.tsx Misura: diversa perche' nomeDellaMisura e' una parola; Misura e' il tipo di una misura giudicata
+frontend/src/MeteoDati.ts nomeDellaMisura -> backend/astrolog/weather/setups.py judged: diversa perche' nomeDellaMisura e' del frontend; judged nel backend giudica i setup sul seeing
+frontend/src/MeteoDati.ts nomeDellaMisura -> backend/astrolog/api/models_weather.py WeatherSetupOut: diversa perche' nomeDellaMisura scrive; WeatherSetupOut e' il modello di un setup contro il seeing
+frontend/src/MeteoDati.ts nomeDelModello -> frontend/src/MeteoDati.ts cosaDelModello: diversa perche' nomeDelModello da' il nome; cosaDelModello dice cos'e' il modello
+frontend/src/MeteoDati.ts nomeDelModello -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' nomeDelModello e' una parola; testaDelMeteo prepara la testa intera
+frontend/src/MeteoDati.ts nomeDelModello -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' nomeDelModello e' la parola; MenuDelModello la mette in una tendina
+frontend/src/MeteoDati.ts nomeDelModello -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' nomeDelModello e' la parola; MenuDelModelloTelefono la mette nell'elenco del telefono
+frontend/src/MeteoDati.ts nomeDelModello -> frontend/src/MeteoDati.ts nomeDellaMisura: diversa perche' nomeDelModello nomina il modello; nomeDellaMisura nomina una misura
+frontend/src/MeteoDati.ts cosaDelModello -> frontend/src/MeteoDati.ts nomeDelModello: diversa perche' cosaDelModello spiega il modello; nomeDelModello lo nomina
+frontend/src/MeteoDati.ts cosaDelModello -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' cosaDelModello e' una riga; testaDelMeteo e' tutta la testa
+frontend/src/MeteoDati.ts cosaDelModello -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' cosaDelModello e' la spiegazione; MenuDelModello e' la tendina che la mostra
+frontend/src/MeteoDati.ts cosaDelModello -> frontend/src/GruppoDellAttrezzatura.tsx Uso: diversa perche' cosaDelModello parla del modello meteo; Uso dice quanto ha servito un pezzo dell'Attrezzatura
+frontend/src/MeteoDati.ts cosaDelModello -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' cosaDelModello e' la spiegazione; MenuDelModelloTelefono e' l'elenco del telefono che la mostra
+frontend/src/MeteoDati.ts conUnita -> frontend/src/i18n/index.ts valoreEUnita: diversa perche' conUnita mette l'unita' o "sconosciuto" per il Meteo; valoreEUnita attacca un'unita' a un valore gia' scritto, il percento attaccato
+frontend/src/MeteoDati.ts conUnita -> frontend/src/SelezioneDati.ts unitaDi: diversa perche' conUnita scrive il valore; unitaDi da' solo l'unita' accanto al campo di una soglia
+frontend/src/MeteoDati.ts conUnita -> frontend/src/MeteoDati.ts cifre: diversa perche' conUnita e' la forma semplice; cifre scrive le cifre di una carta, la condensazione al decimo
+frontend/src/MeteoDati.ts conUnita -> frontend/src/SelezioneDati.ts valore: diversa perche' conUnita e' del Meteo; valore della Selezione scrive come la tavola della Selezione
+frontend/src/MeteoDati.ts conUnita -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' conUnita scrive un valore; cartaDi del Meteo fa i numeri di tutta una carta
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoDati.ts tessera: diversa perche' protagonista sceglie il numero grande della notte; tessera fa una tessera della striscia
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoDati.ts Protagonista: diversa perche' protagonista calcola; Protagonista e' il tipo del blocco del numero grande
+frontend/src/MeteoDati.ts protagonista -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' protagonista e' del frontend; shown_cloud_pct arrotonda la percentuale nel backend
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoNotte.tsx testaDellaNotte: diversa perche' protagonista prepara il numero; testaDellaNotte lo disegna o dice che il Sole non c'e'
+frontend/src/MeteoDati.ts protagonista -> frontend/src/DashboardDati.ts orePosa: diversa perche' protagonista e' del Meteo; orePosa scrive le ore nella Dashboard
+frontend/src/MeteoEventiDati.ts nome -> frontend/src/MeteoEventiDati.ts sotto: diversa perche' nome scrive la frase che nomina un evento; sotto scrive la riga sotto il nome
+frontend/src/MeteoEventiDati.ts nome -> backend/astrolog/api/models_weather.py WeatherEventOut: diversa perche' nome scrive; WeatherEventOut e' il modello di un evento nella risposta
+frontend/src/MeteoEventiDati.ts nome -> backend/astrolog/weather/events.py Kind: diversa perche' nome e' a parole; Kind e' il tipo chiuso degli eventi nel backend
+frontend/src/MeteoEventiDati.ts nome -> backend/astrolog/weather/events.py NightEvent: diversa perche' nome scrive la frase; NightEvent e' il dato di un evento col valore e i limiti
+frontend/src/MeteoEventiDati.ts nome -> frontend/src/MeteoEventiDati.ts Evento: diversa perche' nome e' una funzione; Evento e' il tipo frontend di un evento
+frontend/src/MeteoEventiDati.ts sotto -> frontend/src/MeteoEventiDati.ts nome: diversa perche' sotto scrive la riga sotto; nome scrive il nome
+frontend/src/MeteoEventiDati.ts sotto -> backend/astrolog/api/models_weather.py WeatherEventOut: diversa perche' sotto e' una riga; WeatherEventOut e' il modello dell'evento
+frontend/src/MeteoEventiDati.ts sotto -> backend/astrolog/weather/events.py Kind: diversa perche' sotto scrive fino a quando; Kind e' quale evento
+frontend/src/MeteoEventiDati.ts sotto -> backend/astrolog/weather/events.py NightEvent: diversa perche' sotto scrive; NightEvent e' il dato backend dell'evento
+frontend/src/MeteoEventiDati.ts sotto -> backend/astrolog/spine/night_frame.py Edge: diversa perche' sotto e' del Meteo; Edge e' un capo della notte nel backend
+frontend/src/MeteoMisure.tsx fattiDellaNotte -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' fattiDellaNotte scrive buio e Trasparenza sotto i fattori; buioSulGrafico calcola dove sta la banda del buio sul grafico del Planner
+frontend/src/MeteoMisure.tsx fattiDellaNotte -> frontend/src/RiepilogoComune.tsx Fatti: diversa perche' fattiDellaNotte e' del Meteo; Fatti e' cio' che il catalogo dice di un oggetto nel Riepilogo
+frontend/src/MeteoMisure.tsx fattiDellaNotte -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' fattiDellaNotte scrive i fatti; trattiDelBuio unisce i tratti di buio per Stanotte
+frontend/src/MeteoMisure.tsx fattiDellaNotte -> frontend/src/MeteoDati.ts capiDellaFinestra: diversa perche' fattiDellaNotte scrive i fatti; capiDellaFinestra scrive l'intervallo "20:48-05:48" che ci entra
+frontend/src/MeteoMisure.tsx fattiDellaNotte -> frontend/src/MeteoMisure.tsx datiDiComeVa: diversa perche' fattiDellaNotte e' una parte; datiDiComeVa prepara tutta la carta accanto alla notte
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoMisure.tsx fattori: diversa perche' cartaDi fa i numeri di una carta; fattori elenca cio' che pesa sul verdetto
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoMisure.tsx datiDelleMisure: diversa perche' cartaDi e' una carta; datiDelleMisure prepara tutte le carte e le altre misure
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoDati.ts parola: diversa perche' cartaDi fa numeri; parola da' la parola di un giudizio
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoDati.ts livelloDellOra: diversa perche' cartaDi e' la carta; livelloDellOra e' la parola di una misura a un'ora
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoDati.ts conUnita: diversa perche' cartaDi fa la carta intera; conUnita scrive un solo valore con l'unita'
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoNotte.tsx NotteDaDire: diversa perche' testaDellaNotte disegna la testa della carta; NotteDaDire e' il tipo dei dati che la carta legge
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono: diversa perche' testaDellaNotte e' del desktop; LaNotteTelefono e' la carta intera sul telefono
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoNotte.tsx Obiettivo: diversa perche' testaDellaNotte e' la testa; Obiettivo e' il commutatore deep sky o Sole
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' testaDellaNotte e' una parte; LaNotte e' la carta intera
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoNotte.tsx obiettiviDi: diversa perche' testaDellaNotte disegna; obiettiviDi da' le due opzioni del commutatore
+frontend/src/MeteoNotte.tsx obiettiviDi -> frontend/src/MeteoNotte.tsx Obiettivo: diversa perche' obiettiviDi da' le opzioni; Obiettivo e' il commutatore che le mostra
+frontend/src/MeteoNotte.tsx obiettiviDi -> frontend/src/MeteoNotte.tsx NotteDaDire: diversa perche' obiettiviDi e' una funzione; NotteDaDire e' il tipo dei dati della carta
+frontend/src/MeteoNotte.tsx obiettiviDi -> frontend/src/api/salvataggio.ts obiettivoDi: diversa perche' obiettiviDi e' del Meteo; obiettivoDi scrive una riga d'obiettivo di un progetto
+frontend/src/MeteoNotte.tsx obiettiviDi -> frontend/src/MeteoNotte.tsx testaDellaNotte: diversa perche' obiettiviDi fa le opzioni; testaDellaNotte fa la testa della carta
+frontend/src/MeteoNotte.tsx obiettiviDi -> frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono: diversa perche' obiettiviDi e' del desktop; LaNotteTelefono e' la carta del telefono
+frontend/src/MeteoNotte.tsx opzioniDellaScala -> frontend/src/MeteoNotteTelefono.tsx ScalaTelefono: diversa perche' opzioniDellaScala fa le spunte del desktop; ScalaTelefono e' legenda e spunte sul telefono
+frontend/src/MeteoNotte.tsx opzioniDellaScala -> frontend/src/MeteoNotte.tsx spenta: diversa perche' opzioniDellaScala elenca le misure; spenta dice perche' una non va
+frontend/src/MeteoNotte.tsx opzioniDellaScala -> frontend/src/MeteoNotte.tsx contoDelleAccese: diversa perche' opzioniDellaScala fa le spunte; contoDelleAccese scrive "2 accese"
+frontend/src/MeteoNotte.tsx opzioniDellaScala -> frontend/src/MeteoCielo.tsx Accesa: diversa perche' opzioniDellaScala e' la scelta; Accesa e' il tipo di una misura sul grafico
+frontend/src/MeteoNotte.tsx opzioniDellaScala -> frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono: diversa perche' opzioniDellaScala e' del desktop; LaNotteTelefono e' la carta del telefono
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/MeteoNotte.tsx VoceDellaLegenda: diversa perche' legendaDi compone la legenda del Meteo; VoceDellaLegenda e' il tipo di una voce
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/DashboardNotte.tsx legendaDi: diversa perche' legendaDi del Meteo elenca strati e misure; legendaDi della Dashboard elenca curve e orari
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/MeteoNotteTelefono.tsx ScalaTelefono: diversa perche' legendaDi e' del desktop; ScalaTelefono e' del telefono con le spunte
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/MeteoNotte.tsx contoDelleAccese: diversa perche' legendaDi e' la legenda; contoDelleAccese e' il conto accanto al titolo
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/MeteoNotte.tsx opzioniDellaScala: diversa perche' legendaDi dice cosa c'e'; opzioniDellaScala fa accendere le misure
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' LaNotte e' la carta della notte; LeMisure e' la carta delle misure
+frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono -> frontend/src/MeteoNotte.tsx NotteDaDire: diversa perche' LaNotteTelefono disegna la carta sul telefono; NotteDaDire e' il tipo dei dati che legge
+frontend/src/MeteoNotteTelefono.tsx ScalaTelefono -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' ScalaTelefono e' una parte del telefono; LaNotte e' la carta intera del desktop
+frontend/src/MeteoNotteTelefono.tsx ScalaTelefono -> frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono: diversa perche' ScalaTelefono e' la scala; LaNotteTelefono e' la carta che la contiene
+frontend/src/MeteoNotteTelefono.tsx ScalaTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' ScalaTelefono e' la scala della notte; ComeVaTelefono e' la carta accanto alla notte
+frontend/src/MeteoNotteTelefono.tsx ScalaTelefono -> frontend/src/MeteoNotte.tsx contoDelleAccese: diversa perche' ScalaTelefono e' del telefono; contoDelleAccese e' il conto del desktop
+frontend/src/MeteoNotteTelefono.tsx ScalaTelefono -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' ScalaTelefono e' la scala; LeMisureTelefono sono le tessere delle misure
+frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' MenuDelModelloTelefono e' l'elenco del telefono; MenuDelModello e' la tendina del desktop
+frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono -> frontend/src/componenti/CardMeteoTelefono.tsx CardMeteoTelefono: diversa perche' MenuDelModelloTelefono e' la scelta del modello; CardMeteoTelefono e' la carta meteo del telefono
+frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono -> frontend/src/MeteoMisureTelefono.tsx CampionamentoTel: diversa perche' MenuDelModelloTelefono sceglie il modello; CampionamentoTel mostra il campionamento in fondo alle altre misure
+frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' MenuDelModelloTelefono e' nella testa; ComeVaTelefono e' la carta accanto alla notte
+frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' MenuDelModelloTelefono e' del Meteo; Riga e' una riga di un gruppo dell'Attrezzatura
+frontend/src/MisureDati.ts latoDelPilastro -> backend/astrolog/api/models_night_measures.py PierCount: diversa perche' latoDelPilastro scrive il lato del pilastro dai conti; PierCount e' il modello che porta quei conti
+frontend/src/MisureDati.ts latoDelPilastro -> backend/astrolog/pipeline/card.py pier_side: diversa perche' latoDelPilastro scrive nel frontend; pier_side nel backend legge il lato dall'header
+frontend/src/MisureDati.ts latoDelPilastro -> frontend/src/MisureSezioni.tsx Casella: diversa perche' latoDelPilastro scrive una cella; Casella e' la cella stessa della tabella
+frontend/src/MisureDati.ts latoDelPilastro -> frontend/src/MisureDeiFrame.tsx UnaTessera: diversa perche' latoDelPilastro e' un valore; UnaTessera e' una tessera cliccabile di una misura
+frontend/src/MisureDati.ts latoDelPilastro -> backend/astrolog/pipeline/night_measures.py _group_rows: diversa perche' latoDelPilastro scrive; _group_rows nel backend conta i lati per insieme
+frontend/src/MisureDati.ts parolaDiversa -> frontend/src/MisureDati.ts diversi: diversa perche' parolaDiversa da' la parola di una differenza; diversi le mette insieme in una frase
+frontend/src/MisureDati.ts parolaDiversa -> frontend/src/MisureDati.ts diversiCoiValori: diversa perche' parolaDiversa e' una parola; diversiCoiValori ci aggiunge i valori
+frontend/src/MisureDati.ts parolaDiversa -> frontend/src/NottiDati.ts parolaDi: diversa perche' parolaDiversa e' delle Misure; parolaDi e' l'esito di una notte
+frontend/src/MisureDati.ts parolaDiversa -> backend/astrolog/pipeline/night_measures.py _group_rows: diversa perche' parolaDiversa scrive; _group_rows trova cosa cambia nel backend
+frontend/src/MisureDati.ts parolaDiversa -> backend/astrolog/spine/night_measures_read.py sets: diversa perche' parolaDiversa scrive; sets legge i gruppi scritti nel backend
+frontend/src/MisureDati.ts diversi -> frontend/src/MisureDati.ts parolaDiversa: diversa perche' diversi mette in frase; parolaDiversa da' la parola singola
+frontend/src/MisureDati.ts diversi -> frontend/src/MisureDati.ts diversiCoiValori: diversa perche' diversi dice cosa cambia; diversiCoiValori dice anche i valori
+frontend/src/MisureDati.ts diversi -> frontend/src/NottiDati.ts parolaDi: diversa perche' diversi e' delle Misure; parolaDi e' delle Notti
+frontend/src/MisureDati.ts diversi -> frontend/src/componenti/CardMeteo.tsx ParoleDellAvviso: diversa perche' diversi elenca differenze; ParoleDellAvviso sono le parole di uno stato mancante del Meteo
+frontend/src/MisureDati.ts diversi -> frontend/src/MeteoMisure.tsx Stato: diversa perche' diversi e' a parole; Stato e' il tipo di una carta senza misura
+frontend/src/MisureDati.ts diversiCoiValori -> frontend/src/FramePerFrame.tsx nota: diversa perche' diversiCoiValori dice cosa cambia e con che valori; nota scrive la nota accanto al filtro nel frame per frame
+frontend/src/MisureDati.ts diversiCoiValori -> frontend/src/MisureDati.ts parolaDiversa: diversa perche' diversiCoiValori aggiunge i valori; parolaDiversa da' solo la parola
+frontend/src/MisureDati.ts diversiCoiValori -> frontend/src/MisureDati.ts diversi: diversa perche' diversiCoiValori ha i valori; diversi no
+frontend/src/MisureDati.ts diversiCoiValori -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' diversiCoiValori e' delle Misure; Parti dice da dove vengono i frame nella Selezione
+frontend/src/MisureDati.ts diversiCoiValori -> frontend/src/SelezioneGrafico.tsx campo: diversa perche' diversiCoiValori e' a parole; campo calcola il campo dei valori del grafico della Selezione
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDellaRiga.tsx ModuloDellaRiga: diversa perche' gusciDelFiltro prepara cio' che il guscio prende da un filtro; ModuloDellaRiga e' il guscio stesso
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx ModuloDelPezzo: diversa perche' gusciDelFiltro e' del filtro; ModuloDelPezzo e' il modulo di uno strumento
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' gusciDelFiltro legge la bozza; iniziale crea la bozza dal filtro salvato
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx CampoDelPezzo: diversa perche' gusciDelFiltro e' del filtro; CampoDelPezzo e' un campo del modulo di uno strumento
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx chiDelPezzo: diversa perche' gusciDelFiltro e' del filtro; chiDelPezzo prepara nome e marca di uno strumento
+frontend/src/ModuloDelPezzo.tsx etichetta -> frontend/src/contiDelSetup.ts mancanza: diversa perche' etichetta scrive l'etichetta di un campo del modulo; mancanza scrive cio' che manca a un conto
+frontend/src/ModuloDelPezzo.tsx etichetta -> frontend/src/SchedaDelPezzo.tsx CampoScheda: diversa perche' etichetta e' una parola; CampoScheda e' il tipo di un campo della scheda
+frontend/src/ModuloDelPezzo.tsx etichetta -> frontend/src/ImpostazioniNina.tsx Campo: diversa perche' etichetta e' del modulo dello strumento; Campo delle Impostazioni NINA e' un campo numerico di gain o offset
+frontend/src/ModuloDelPezzo.tsx etichetta -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' etichetta scrive l'etichetta; campoDa scrive il valore nel campo
+frontend/src/ModuloDelPezzo.tsx etichetta -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' etichetta e' del modulo; sottoDelSetup e' la riga sotto un setup del Planner
+frontend/src/Notti.tsx Vuoto -> frontend/src/componenti/Pagina.tsx PaginaDAvviso: diversa perche' Vuoto delle Notti dice che non ci sono notti e il passo che ripara; PaginaDAvviso e' una pagina intera d'avviso per un indirizzo senza pagina
+frontend/src/Notti.tsx Vuoto -> frontend/src/Selezione.tsx Vuoto: diversa perche' Vuoto e' delle Notti; Vuoto della Selezione porta alle cartelle quando non ci sono notti da selezionare
+frontend/src/Notti.tsx Vuoto -> frontend/src/PrimoAvvioCornice.tsx AvvisoDiAvvio: diversa perche' Vuoto e' delle Notti; AvvisoDiAvvio e' un avviso nel Primo avvio
+frontend/src/Notti.tsx Vuoto -> frontend/src/Notti.tsx Righe: diversa perche' Vuoto e' la pagina vuota; Righe sono le righe di stato delle Notti con dati
+frontend/src/Notti.tsx Vuoto -> frontend/src/MeteoDati.ts AvvisoDiPagina: diversa perche' Vuoto e' delle Notti; AvvisoDiPagina e' l'avviso del Meteo
+frontend/src/NottiCarte.tsx Protagonista -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Protagonista racconta la notte scelta nelle Notti; DashboardLuna e' la Luna nella Dashboard
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiCarte.tsx VoceFuori: diversa perche' voceDetta scrive cio' che un lettore di schermo sente; VoceFuori e' la voce visibile con conto e link
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/ProgettiDati.ts Voce: diversa perche' voceDetta e' delle Notti; Voce di ProgettiDati e' una riga di un progetto
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiTelefono.tsx TuttoLArchivioTelefono: diversa perche' voceDetta e' una frase; TuttoLArchivioTelefono e' la carta del telefono
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' voceDetta e' una frase; TuttoLArchivio e' la carta del desktop
+frontend/src/NottiCarte.tsx voceDetta -> frontend/src/componenti/PillolaScelta.tsx daVoce: diversa perche' voceDetta e' una frase; daVoce porta le proprieta' di controllo di una opzione
+frontend/src/NottiDati.ts cielo -> frontend/src/NottiDati.ts Cielo: diversa perche' cielo calcola il cielo di una notte passata; Cielo e' il tipo che lo porta a schermo
+frontend/src/NottiDati.ts cielo -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' cielo e' delle Notti; buioSulGrafico e' la banda del buio del Planner
+frontend/src/NottiDati.ts cielo -> frontend/src/MeteoDati.ts protagonista: diversa perche' cielo e' una notte passata; protagonista e' il numero grande di una notte prevista
+frontend/src/NottiDati.ts cielo -> frontend/src/MeteoDati.ts tessera: diversa perche' cielo e' una notte passata; tessera e' una notte prevista nella striscia
+frontend/src/NottiDati.ts cielo -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' cielo e' delle Notti; notaDelBuio scrive il buio nella legenda della Dashboard
+frontend/src/NottiDati.ts numeri -> backend/astrolog/spine/object_detail.py _counted: diversa perche' numeri scrive il numero grande e la riga sotto; _counted conta frame e secondi nel backend
+frontend/src/NottiDati.ts numeri -> frontend/src/ProgettiDati.ts sottoDi: diversa perche' numeri e' delle Notti; sottoDi e' la riga piccola a destra di un progetto
+frontend/src/NottiDati.ts numeri -> frontend/src/TuttoDellaNotte.tsx Testa: diversa perche' numeri e' della protagonista; Testa e' la carta di testa del Riepilogo della notte
+frontend/src/NottiDati.ts numeri -> frontend/src/ArchivioDati.ts testa: diversa perche' numeri e' di una notte; testa dell'Archivio da' i totali dell'archivio
+frontend/src/NottiDati.ts numeri -> backend/astrolog/spine/planner_list.py Shot: diversa perche' numeri scrive; Shot e' il dato backend di cio' che l'archivio ha di un oggetto
+frontend/src/NottiTelefono.tsx ProtagonistaTelefono -> frontend/src/NottiCarte.tsx Riga: diversa perche' ProtagonistaTelefono e' la notte scelta sul telefono; Riga e' una riga di A confronto
+frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' PannelloDaConfermare elenca le sezioni da rispondere; NumeriInTesta sono i numeri di un Riepilogo
+frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' PannelloDaConfermare e' di Da confermare; Oggetti e' la carta degli oggetti di una notte
+frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' PannelloDaConfermare conta le domande; TuttoLArchivio conta l'archivio
+frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' PannelloDaConfermare e' un pannello; LeNotti sono le notti di un oggetto
+frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' PannelloDaConfermare e' del telaio; Protagonista e' delle Notti
+frontend/src/PlannerDati.ts riassunto -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' riassunto scrive la riga dei Criteri del Planner; Parti dice da dove vengono i frame nella Selezione
+frontend/src/PlannerDati.ts riassunto -> frontend/src/CieloCriteri.tsx gruppiDeiCriteri: diversa perche' riassunto e' una riga; gruppiDeiCriteri compone tutti i gruppi
+frontend/src/PlannerDati.ts riassunto -> frontend/src/SelezioneScelta.tsx Partenza: diversa perche' riassunto e' del Planner; Partenza e' il "Parti da" della Selezione
+frontend/src/PlannerDati.ts riassunto -> frontend/src/SelezioneDati.ts nomeLinguetta: diversa perche' riassunto e' dei Criteri; nomeLinguetta nomina una linguetta del confronto
+frontend/src/PlannerDati.ts riassunto -> frontend/src/PlannerDati.ts datiDelCatalogo: diversa perche' riassunto riassume i criteri; datiDelCatalogo scrive magnitudine e grandezza dal catalogo
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraTelefono.tsx accessoDi: diversa perche' stagioneBreve scrive i mesi buoni in breve; accessoDi compone le parole della barra d'accesso del telefono
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' stagioneBreve e' una parola; CartaDeiMesi e' la carta intera dei mesi buoni
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' stagioneBreve sono i mesi; pillolaDellaStagione e' la pillola dello stato
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraColonna.tsx Stagione: diversa perche' stagioneBreve scrive; Stagione e' il tipo che il backend scrive
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraStanotte.tsx righeDellaSezione: diversa perche' stagioneBreve e' della stagione; righeDellaSezione sono le righe di stanotte
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' CartaDeiMesi e' la carta dei mesi buoni del Planner; Calendario e' il calendario delle notti della Selezione
+frontend/src/PlannerInquadraPose.tsx nomeDi -> backend/astrolog/spine/planner_create.py Filter: diversa perche' nomeDi scrive il nome di una riga delle pose; Filter e' il filtro del setup nel backend
+frontend/src/PlannerInquadraPose.tsx nomeDi -> frontend/src/bande.ts nomeDellaBanda: diversa perche' nomeDi sceglie fra nome e banda; nomeDellaBanda scrive solo una banda
+frontend/src/PlannerInquadraPose.tsx nomeDi -> backend/astrolog/spine/planner_create.py trial_filters: diversa perche' nomeDi scrive; trial_filters nel backend nomina i filtri del setup di prova
+frontend/src/PlannerInquadraPose.tsx nomeDi -> backend/astrolog/spine/project_read.py filter_names: diversa perche' nomeDi scrive; filter_names legge i nomi dei filtri di un progetto
+frontend/src/PlannerInquadraPose.tsx nomeDi -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' nomeDi e' delle pose; nomeDellaBanda della Dashboard dice banda larga o stretta
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStato.ts useInquadra: diversa perche' CartaDellePose disegna le pose; useInquadra tiene lo stato di tutto Inquadratura
+frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo -> frontend/src/PlannerInquadraSetup.tsx Fit: diversa perche' PillolaDelCampo disegna la pillola; Fit e' il tipo chiuso dell'adattamento
+frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' PillolaDelCampo e' la pillola; sottoDelSetup e' la riga intera sotto il setup
+frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo -> backend/astrolog/spine/planner_frame.py fit: diversa perche' PillolaDelCampo disegna; fit nel backend calcola se l'oggetto entra
+frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo -> backend/astrolog/pipeline/preview.py _webp: diversa perche' PillolaDelCampo e' del Planner; _webp fa un'immagine WebP
+frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo -> backend/astrolog/pipeline/shape.py ShapeKind: diversa perche' PillolaDelCampo e' del campo; ShapeKind dice come si e' misurata la forma delle stelle
+frontend/src/PlannerInquadraSetup.tsx SetupVirtuale -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' SetupVirtuale e' il setup di prova mai salvato; CartaDelProgetto e' la carta del progetto con nome e setup
+frontend/src/PlannerInquadraSetup.tsx SceltaDelMosaico -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' SceltaDelMosaico sceglie colonne e righe del mosaico; NumeriInTesta sono i numeri di un Riepilogo
+frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro -> frontend/src/Impostazioni.tsx Luna: diversa perche' lunaPerFiltro scrive la Luna per ogni banda; Luna e' la sezione delle Impostazioni
+frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro -> frontend/src/NottiDati.ts luna: diversa perche' lunaPerFiltro e' del Planner; luna delle Notti scrive la Luna di una notte passata
+frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro -> frontend/src/Stanotte.tsx righeDi: diversa perche' lunaPerFiltro e' del Planner; righeDi sono le tre righe del pannello Stanotte
+frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro -> frontend/src/MeteoMisure.tsx fattoriDellaTendenza: diversa perche' lunaPerFiltro scrive; fattoriDellaTendenza pesa solo la Luna in tendenza
+frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro -> frontend/src/DashboardLuna.tsx useLunaDellaDashboard: diversa perche' lunaPerFiltro e' una riga; useLunaDellaDashboard prepara la carta intera
+frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' righeDiStanotte sono finestra e massima; PlannerScheda e' la scheda dell'oggetto scelto
+frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte -> frontend/src/DashboardNotte.tsx testaDelSole: diversa perche' righeDiStanotte e' di un oggetto; testaDelSole e' del Sistema solare
+frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte -> frontend/src/PlannerInquadraStanotte.tsx meridianoDi: diversa perche' righeDiStanotte sono due righe; meridianoDi e' il passaggio al meridiano
+frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte -> frontend/src/PlannerInquadraStanotte.tsx righeDellaSezione: diversa perche' righeDiStanotte e' il desktop; righeDellaSezione aggiunge le righe del telefono
+frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte -> frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte: diversa perche' righeDiStanotte sono le righe; SezioneStanotte e' la sezione intera con la curva
+frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' SezioneStanotte e' una sezione del Planner; Oggetti e' la carta degli oggetti di una notte
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx Stagione: diversa perche' accessoDi scrive le parole della barra; Stagione e' il tipo dello stato
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx stagioneBreve: diversa perche' accessoDi compone; stagioneBreve da' i mesi in breve
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' accessoDi e' del telefono; pillolaDellaStagione e' la pillola
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraTelefono.tsx Sezione: diversa perche' accessoDi e' una funzione; Sezione e' il tipo delle schede del telefono
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraSalva.tsx DatiSalva: diversa perche' accessoDi scrive; DatiSalva e' il tipo di cio' che Salva riceve
+frontend/src/PlannerInquadraTelefonoRighello.tsx RigaDellaRotazioneTelefono -> frontend/src/SezioneMosaici.tsx RigaMosaici: diversa perche' RigaDellaRotazioneTelefono e' il righello del telefono; RigaMosaici e' una domanda di Da confermare
+frontend/src/ProgettiDati.ts pillolaDelGruppo -> frontend/src/MeteoNotteTelefono.tsx pillolaTelefono: diversa perche' pillolaDelGruppo e' la pillola di un gruppo di Progetti; pillolaTelefono e' la pillola del verdetto del Meteo
+frontend/src/ProgettiDati.ts mesiBuoni -> backend/astrolog/spine/planner_object.py Season: diversa perche' mesiBuoni scrive quando torna un progetto in attesa; Season e' il dato backend della stagione
+frontend/src/ProgettiDati.ts mesiBuoni -> frontend/src/SelezioneScelta.tsx Mese: diversa perche' mesiBuoni e' dei Progetti; Mese e' il mese del calendario della Selezione
+frontend/src/ProgettiDati.ts vociDelleNotti -> backend/astrolog/spine/project_ahead.py Group: diversa perche' vociDelleNotti scrive le righe di Le notti; Group e' il gruppo backend di un progetto
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Sotto mette le carte sotto la testa di un progetto; NumeriInTesta e' la testa di un Riepilogo
+frontend/src/ProgettiSchedaTelefono.tsx Sotto -> frontend/src/ProgettiModificaTelefono.tsx ProgettiModificaTelefono: diversa perche' Sotto e' la scheda; ProgettiModificaTelefono e' il modulo di modifica
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/PlannerCerca.tsx PlannerCerca: diversa perche' Ricerca e' la Cerca di tutta l'app; PlannerCerca cerca solo nel cielo del Planner
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/SelezioneProgetto.tsx TendinaProgetti: diversa perche' Ricerca cerca ovunque; TendinaProgetti cerca fra i progetti in corso della Selezione
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Ricerca e' la ricerca; DashboardLuna e' la Luna
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/componenti/Finestra.tsx Finestra: diversa perche' Ricerca e' una finestra particolare; Finestra e' la finestra generica
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/Layout.tsx TestaDesktop: diversa perche' Ricerca si apre dalla testa; TestaDesktop e' la testa
+frontend/src/ricercaVoci.ts gruppiDi -> frontend/src/ricercaVoci.ts gruppiDellArchivio: diversa perche' gruppiDi mette in ordine i gruppi; gruppiDellArchivio li costruisce dalla risposta
+frontend/src/ricercaVoci.ts gruppiDi -> frontend/src/AttrezzaturaIndice.tsx gruppiDi: diversa perche' gruppiDi e' di Cerca; gruppiDi dell'Attrezzatura e' dei gruppi di strumenti
+frontend/src/ricercaVoci.ts gruppiDi -> frontend/src/pagine.tsx sezioniAperte: diversa perche' gruppiDi e' di Cerca; sezioniAperte sono le sezioni di una pagina
+frontend/src/ricercaVoci.ts gruppiDi -> frontend/src/FramePerFrame.tsx SottoIlGrafico: diversa perche' gruppiDi e' di Cerca; SottoIlGrafico e' una riga sotto il grafico frame per frame
+frontend/src/ricercaVoci.ts gruppiDi -> frontend/src/Sezione.tsx PerGruppo: diversa perche' gruppiDi e' di Cerca; PerGruppo e' cio' che una sezione per gruppo riceve
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/SelezioneProgetto.tsx AnelloDelProgetto: diversa perche' statoDelProgetto scrive lo stato a parole per Cerca; AnelloDelProgetto disegna l'anello della Selezione
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/ProgettiDati.ts barreDelProgetto: diversa perche' statoDelProgetto e' una riga; barreDelProgetto sono le barre per filtro
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/CieloLista.tsx avanzamento: diversa perche' statoDelProgetto e' di Cerca; avanzamento e' la barra della riga del Planner
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' statoDelProgetto e' di Cerca; RigaSenzaTipo e' una domanda di Da confermare
+frontend/src/ricercaVoci.ts statoDelProgetto -> frontend/src/ProgettiDati.ts Gruppo: diversa perche' statoDelProgetto scrive; Gruppo e' il tipo del gruppo di Progetti
+frontend/src/RiepilogoComune.tsx NumeriInTesta -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' NumeriInTesta e' la testa di un Riepilogo; LeNotti e' la carta delle notti di un oggetto
+frontend/src/RiepilogoComune.tsx NumeriInTesta -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' NumeriInTesta e' del Riepilogo; Protagonista e' delle Notti
+frontend/src/RiepilogoComune.tsx NumeriInTesta -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' NumeriInTesta e' del Riepilogo; Misure sono le tre mediane di un progetto
+frontend/src/RiepilogoComune.tsx NumeriInTesta -> frontend/src/NottiCarte.tsx Riga: diversa perche' NumeriInTesta e' una testa; Riga e' una riga di A confronto
+frontend/src/RiepilogoComune.tsx NumeriInTesta -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' NumeriInTesta e' la testa; Oggetti e' la carta degli oggetti
+frontend/src/Scansiona.tsx detto -> frontend/src/ImpostazioniScansione.tsx CartaScansione: diversa perche' detto scrive cio' che il riquadro dice; CartaScansione e' la carta delle Impostazioni
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' detto prepara; RiquadroDellaScansione disegna
+frontend/src/Scansiona.tsx detto -> backend/astrolog/api/scan_history.py scan_unread: diversa perche' detto e' del frontend; scan_unread elenca i file non letti nel backend
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx statoDi: diversa perche' detto scrive; statoDi sceglie lo stato
+frontend/src/Scansiona.tsx detto -> frontend/src/Scansiona.tsx letti: diversa perche' detto e' tutto il testo; letti sono solo i numeri
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/Scansiona.tsx RiquadroDellaScansione: diversa perche' CatenaDelleFasi e' la catena delle fasi; RiquadroDellaScansione e' il riquadro che la contiene
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' CatenaDelleFasi e' della scansione; RigaLuoghi e' una domanda di Da confermare
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' CatenaDelleFasi sono le fasi di una corsa; PassoDelVia e' un passo di Per cominciare
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/ConfermareGuscio.tsx Esito: diversa perche' CatenaDelleFasi e' la scansione; Esito e' l'esito dell'Applica
+frontend/src/Scansiona.tsx CatenaDelleFasi -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' CatenaDelleFasi e' una catena; Avviso e' un avviso
+frontend/src/Selezione.tsx Piena -> frontend/src/FramePerFrame.tsx FramePerFrame: diversa perche' Piena e' la pagina Selezione; FramePerFrame e' la sezione frame per frame delle Misure
+frontend/src/Selezione.tsx Piena -> frontend/src/MisureDeiFrame.tsx MisureDeiFrame: diversa perche' Piena e' la Selezione; MisureDeiFrame e' il pannello delle misure
+frontend/src/Sezione.tsx Sezione -> frontend/src/Confermare.tsx LaPagina: diversa perche' Sezione e' una sezione; LaPagina e' la pagina intera
+frontend/src/Sezione.tsx Sezione -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' Sezione e' una sezione aperta; TipiDiDomanda e' l'elenco del telefono
+frontend/src/Sezione.tsx Sezione -> frontend/src/Domanda.tsx titoloDi: diversa perche' Sezione e' un componente; titoloDi dice quale domanda e' aperta
+frontend/src/Sezione.tsx Sezione -> frontend/src/ConfermareGuscio.tsx Indice: diversa perche' Sezione e' una sezione; Indice e' l'elenco delle sezioni
+frontend/src/Sezione.tsx Sezione -> frontend/src/SezioneOggetti.tsx SezioneOggetti: diversa perche' Sezione e' la cornice comune; SezioneOggetti e' la sezione degli oggetti
+frontend/src/SezioneAttrezzatura.tsx RigaAttrezzatura -> frontend/src/SezioneAttrezzatura.tsx Mano: diversa perche' RigaAttrezzatura e' la scheda di un gruppo; Mano e' il tipo di cio' che l'utente ha scritto
+frontend/src/SezioneAttrezzatura.tsx RigaAttrezzatura -> frontend/src/SezioneAttrezzatura.tsx partenza: diversa perche' RigaAttrezzatura disegna; partenza decide da dove parte la scheda
+frontend/src/SezioneAttrezzatura.tsx RigaAttrezzatura -> frontend/src/SezioneAttrezzatura.tsx SezioneAttrezzatura: diversa perche' RigaAttrezzatura e' una scheda; SezioneAttrezzatura e' la sezione intera
+frontend/src/SezioneAttrezzatura.tsx RigaAttrezzatura -> frontend/src/NuovoSetup.tsx NuovoSetup: diversa perche' RigaAttrezzatura e' una domanda; NuovoSetup e' il modulo di un setup
+frontend/src/SezioneAttrezzatura.tsx RigaAttrezzatura -> frontend/src/SezioneAttrezzatura.tsx toccateDi: diversa perche' RigaAttrezzatura disegna; toccateDi dice quali parti sono state toccate
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/SezioneLuoghi.tsx SezioneLuoghi: diversa perche' RigaLuoghi e' la domanda per un posto; SezioneLuoghi e' la sezione intera
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/pagine.tsx Posto: diversa perche' RigaLuoghi e' una domanda; Posto di pagine e' dove sta una voce nel menu
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/SezioneLuoghi.tsx Posto: diversa perche' RigaLuoghi disegna; Posto di SezioneLuoghi e' il tipo dei frame fermi per coordinate
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/SezioneOggetti.tsx SezioneOggetti: diversa perche' RigaLuoghi e' dei luoghi; SezioneOggetti e' degli oggetti
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/Scansiona.tsx Posto: diversa perche' RigaLuoghi e' una domanda; Posto di Scansiona e' il posto di una fase
+frontend/src/SezioneMosaici.tsx RigaMosaici -> frontend/src/SezioneMosaici.tsx SezioneMosaici: diversa perche' RigaMosaici e' la domanda di un mosaico; SezioneMosaici e' la sezione intera
+frontend/src/SezioneMosaici.tsx RigaMosaici -> frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione: diversa perche' RigaMosaici e' una domanda; RigaDellaRotazione e' il righello del Planner
+frontend/src/SezioneMosaici.tsx RigaMosaici -> frontend/src/SezioneMosaici.tsx Mosaico: diversa perche' RigaMosaici disegna; Mosaico e' il tipo del mosaico proposto
+frontend/src/SezioneMosaici.tsx RigaMosaici -> frontend/src/PlannerInquadraTelefonoRighello.tsx RigaDellaRotazioneTelefono: diversa perche' RigaMosaici e' di Da confermare; RigaDellaRotazioneTelefono e' il righello del telefono
+frontend/src/SezioneMosaici.tsx RigaMosaici -> frontend/src/PlannerInquadraTelefonoRighello.tsx RotazioneMini: diversa perche' RigaMosaici e' una domanda; RotazioneMini e' il righello chiuso del telefono
+frontend/src/SezioneOggetti.tsx proveDi -> frontend/src/SezioneOggetti.tsx RigaOggetti: diversa perche' proveDi scrive le prove di una scheda; RigaOggetti e' la scheda stessa
+frontend/src/SezioneOggetti.tsx proveDi -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' proveDi e' degli oggetti; RigaSenzaTipo e' la domanda sul tipo dei file
+frontend/src/SezioneOggetti.tsx proveDi -> frontend/src/Soggetti.tsx provaDegliStrumenti: diversa perche' proveDi e' perche' l'app dubita; provaDegliStrumenti e' ottica e camera dei frame
+frontend/src/SezioneOggetti.tsx proveDi -> frontend/src/SezioneOggetti.tsx Identificato: diversa perche' proveDi scrive; Identificato e' un oggetto identificato
+frontend/src/SezioneOggetti.tsx proveDi -> frontend/src/MisureDati.ts nomeDelGruppo: diversa perche' proveDi e' delle prove; nomeDelGruppo nomina un gruppo delle Misure
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' SezioneProgettiFiniti e' la sezione dei progetti finiti; PannelloDaConfermare e' il pannello del telaio
+frontend/src/SezioneSenzaData.tsx RigaSenzaData -> frontend/src/SezioneSenzaData.tsx SezioneSenzaData: diversa perche' RigaSenzaData e' la domanda di una cartella; SezioneSenzaData e' la sezione intera
+frontend/src/SezioneSenzaData.tsx RigaSenzaData -> frontend/src/SezioneSenzaData.tsx Cartella: diversa perche' RigaSenzaData disegna; Cartella e' il tipo di una cartella senza data
+frontend/src/SezioneSenzaData.tsx RigaSenzaData -> frontend/src/RicevutaScansione.tsx Cartella: diversa perche' RigaSenzaData e' una domanda; Cartella della ricevuta e' una riga della ricevuta
+frontend/src/SezioneSenzaData.tsx RigaSenzaData -> frontend/src/ImpostazioniCartelle.tsx Cartella: diversa perche' RigaSenzaData e' una domanda; Cartella delle Impostazioni e' una cartella registrata
+frontend/src/SezioneSenzaData.tsx RigaSenzaData -> frontend/src/SezioneSenzaData.tsx Risposta: diversa perche' RigaSenzaData disegna; Risposta e' il tipo della risposta
+frontend/src/Stanotte.tsx usePastiglia -> frontend/src/Stanotte.tsx PastigliaDetta: diversa perche' usePastiglia ricava la pastiglia; PastigliaDetta e' il tipo di cio' che dice
+frontend/src/Stanotte.tsx usePastiglia -> frontend/src/Layout.tsx Pastiglia: diversa perche' usePastiglia ricava; Pastiglia disegna
+frontend/src/Stanotte.tsx usePastiglia -> frontend/src/Wizard.tsx sitoDiCasa: diversa perche' usePastiglia e' di Stanotte; sitoDiCasa e' il sito di casa del Primo avvio
+frontend/src/Stanotte.tsx usePastiglia -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' usePastiglia e' di Stanotte; IlSito e' la carta di un sito nelle Impostazioni
+frontend/src/Stanotte.tsx usePastiglia -> frontend/src/Stanotte.tsx useStanotte: diversa perche' usePastiglia ricava la pastiglia; useStanotte legge il cielo di stanotte
+frontend/src/Stanotte.tsx righeDi -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' righeDi sono le tre righe del pannello Stanotte; lunaPerFiltro e' la Luna per banda nel Planner
+frontend/src/Stanotte.tsx righeDi -> frontend/src/Impostazioni.tsx Luna: diversa perche' righeDi e' del pannello; Luna delle Impostazioni e' una sezione
+frontend/src/Stanotte.tsx righeDi -> frontend/src/DashboardLuna.tsx useLunaDellaDashboard: diversa perche' righeDi e' del pannello; useLunaDellaDashboard e' della carta della Luna
+frontend/src/Stanotte.tsx righeDi -> frontend/src/NottiDati.ts luna: diversa perche' righeDi e' di stanotte; luna delle Notti e' di una notte passata
+frontend/src/Stanotte.tsx righeDi -> frontend/src/DashboardLuna.tsx dettagliDi: diversa perche' righeDi e' del pannello; dettagliDi sono i tre valori della Luna nella Dashboard
+frontend/src/vociDellaScheda.ts vociDellaScheda -> frontend/src/GruppoDellAttrezzatura.tsx vociDelFiltro: diversa perche' vociDellaScheda scrive la scheda di uno strumento; vociDelFiltro scrive quella di un filtro
+frontend/src/vociDellaScheda.ts vociDellaScheda -> frontend/src/api/tipi.ts GearList: diversa perche' vociDellaScheda scrive; GearList e' la risposta di GET /gear
+frontend/src/vociDellaScheda.ts vociDellaScheda -> frontend/src/contiDelSetup.ts backfocus: diversa perche' vociDellaScheda e' la scheda; backfocus e' la riga del backfocus nei Dati del setup
+frontend/src/vociDellaScheda.ts vociDellaScheda -> frontend/src/ModuloDelPezzo.tsx ModuloDelPezzo: diversa perche' vociDellaScheda e' la scheda in riga; ModuloDelPezzo e' il modulo
+frontend/src/vociDellaScheda.ts vociDellaScheda -> backend/astrolog/spine/unfiltered.py declare_sensor: diversa perche' vociDellaScheda scrive; declare_sensor nel backend dichiara il sensore mono
+frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/Wizard.tsx Wizard: diversa perche' ChiusuraAvvio e' la chiusura del Primo avvio; Wizard e' il Primo avvio intero
+frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/WizardChiusura.tsx Chiuso: diversa perche' ChiusuraAvvio disegna; Chiuso e' il tipo di cio' che dice
+frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/disegnoDelTreno.ts tracciato: diversa perche' ChiusuraAvvio e' una carta; tracciato fa un percorso SVG
+frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/App.tsx Wizard: diversa perche' ChiusuraAvvio e' la chiusura; Wizard di App e' il caricamento del Primo avvio
+frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/PlannerInquadraTelefono.tsx PlannerInquadraTelefono: diversa perche' ChiusuraAvvio e' del Primo avvio; PlannerInquadraTelefono e' Inquadratura sul telefono

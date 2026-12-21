@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ComponentProps } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { decimali, giornoDelMese, oraDelSito, t } from "../src/i18n"
+import { decimali, giornoDelMese, maiuscola, oraDelSito, t } from "../src/i18n"
 import type { FrameG, Gruppo, Regola } from "../src/SelezioneDati"
 import { IlFrame, SoglieApplicate } from "../src/SelezioneRiquadro"
 
@@ -220,20 +220,20 @@ describe("il nome e la riga sotto", () => {
 describe("Scarta e Tieni", () => {
   const casi = [
     // stato, Scarta premuto, parola di Scarta, Scarta vale, Tieni premuto, parola di Tieni, Tieni vale
-    [{}, "false", "selection.frame.discard", true, "true", "selection.frame.kept", false],
+    [{}, "false", "selection.frame.discard", true, "true", "selection.state.kept", false],
     [
       { state: "kept_by_hand" },
       "false",
       "selection.frame.discard",
       true,
       "true",
-      "selection.frame.kept",
+      "selection.state.kept",
       true,
     ],
     [
       { state: "discard" },
       "true",
-      "selection.discard",
+      "selection.state.discard",
       true,
       "false",
       "selection.frame.keepAnyway",
@@ -242,7 +242,7 @@ describe("Scarta e Tieni", () => {
     [
       { state: "discard_by_hand" },
       "true",
-      "selection.discard",
+      "selection.state.discard",
       false,
       "false",
       "selection.frame.keep",
@@ -270,12 +270,12 @@ describe("Scarta e Tieni", () => {
 
   it.each(casi)("%o", (campi, koP, ko, koVale, okP, ok, okVale) => {
     const { p } = disegna({ f: fr(campi as Partial<FrameG>) })
-    const s = screen.getByRole("radio", { name: t(ko) })
-    const k = screen.getByRole("radio", { name: t(ok) })
+    const s = screen.getByRole("radio", { name: maiuscola(t(ko)) })
+    const k = screen.getByRole("radio", { name: maiuscola(t(ok)) })
     expect(s.getAttribute("aria-checked")).toBe(koP)
     expect(k.getAttribute("aria-checked")).toBe(okP)
-    expect(s.getAttribute("title")).toBe(`${t(ko)} (S)`)
-    expect(k.getAttribute("title")).toBe(`${t(ok)} (T)`)
+    expect(s.getAttribute("title")).toBe(`${maiuscola(t(ko))} (S)`)
+    expect(k.getAttribute("title")).toBe(`${maiuscola(t(ok))} (T)`)
     fireEvent.click(s)
     fireEvent.click(k)
     expect(p.scarta).toHaveBeenCalledTimes(koVale ? 1 : 0)
@@ -285,7 +285,7 @@ describe("Scarta e Tieni", () => {
   it("sul telefono non ci sono", () => {
     disegna({ tel: true })
     expect(screen.queryByRole("radio", { name: t("selection.frame.discard") })).toBeNull()
-    expect(screen.queryByRole("radio", { name: t("selection.frame.kept") })).toBeNull()
+    expect(screen.queryByRole("radio", { name: maiuscola(t("selection.state.kept")) })).toBeNull()
   })
 
   it("le frecce chiedono il frame prima e dopo", () => {

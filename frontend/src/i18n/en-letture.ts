@@ -15,9 +15,7 @@ export const enLetture = {
   "settings.scans.completed": "completed",
   "settings.scans.stopped": "stopped by hand",
   "settings.scans.blocked": "blocked",
-  "settings.scans.running": "running",
   "settings.scans.running.pct": "running · {pct}%", // glifo-ok: board text
-  "settings.scans.folders": "Folders",
   "settings.scans.entered": "Went in",
   "settings.scans.entered.read": "{letti} files read out of {su}",
   "settings.scans.leftOut": "Left out",
@@ -26,7 +24,6 @@ export const enLetture = {
     "The list of unreadable files is kept only for the latest scan of each folder.", // glifo-ok: board text
   "settings.scans.unread.failed": "File list not available.",
   "settings.scans.reason": "Reason",
-  "settings.scans.stop": "Stop",
   "settings.scans.why.root_unreachable":
     "The folder {cartella} is not reachable: scan not completed. Check the drive and try again; it resumes where it stopped.",
   "settings.scans.why.internal_error": "Internal error while scanning {cartella}: details in the log.",
@@ -34,8 +31,6 @@ export const enLetture = {
   "settings.scans.why.left_open":
     "AstroLog closed while scanning {cartella}. Try again; it resumes where it stopped.", // glifo-ok: board text
   "settings.scans.out.unchanged": "{n} already in the archive", // glifo-ok: board text
-  "settings.scans.out.duplicates": "{n} duplicates",
-  "settings.scans.out.duplicates.one": "1 duplicate",
   "settings.scans.out.calibration": "{n} calibration (dark, flat, bias)",
   "settings.scans.out.rewritten": "{n} processed by another program (calibrated or stacked)",
   "settings.scans.out.rewritten.one": "1 processed by another program (calibrated or stacked)",

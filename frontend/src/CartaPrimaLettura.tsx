@@ -6,7 +6,7 @@ import { Pillola } from "./componenti/Pillola"
 import { type Formato, Tema } from "./componenti/Tema"
 import { useDomandaDeiFiniti } from "./api/progetti"
 import { CartaPrimaLetturaTelefono } from "./CartaPrimaLetturaTelefono"
-import { numero, t } from "./i18n"
+import { numero, t, maiuscola } from "./i18n"
 
 // [T] Dashboard.dc.html 23, 173: "Scelgo io" apre Da confermare sulla sezione
 export const SCELGO = "/da-confermare#finiti"
@@ -81,7 +81,7 @@ export function CartaPrimaLettura({
       <Tema foglio="nuovo">
         <div
           role="region"
-          aria-label={t("projects.offers.title")}
+          aria-label={maiuscola(t("projects.offers.done"))}
           className="al-prog__fine al-interno"
         >
           <b className="al-testo al-testo--testo al-testo--forte">
@@ -94,7 +94,7 @@ export function CartaPrimaLettura({
       </Tema>
     )
   }
-  const titolo = t("projects.offers.title")
+  const titolo = maiuscola(t("projects.offers.done"))
   // [T] Dashboard.dc.html 21-24, board v139
   return (
     <Tema foglio="nuovo">

@@ -12,7 +12,7 @@ import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Finestra, GestiDellaFinestra } from "./componenti/Finestra"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, numero, oreEMinuti, peso, t } from "./i18n"
+import { type Chiave, numero, oreEMinuti, peso, t, maiuscola } from "./i18n"
 import { CHIAVE, type Esito, type Piano, type Vista } from "./SelezioneDati"
 
 const LOTTO = 10 // [T] frames per request: the bar moves on a slow NAS, the rewrite runs per lot
@@ -233,7 +233,7 @@ export function DaScartare({
         ...d.by_filter.map((x) => `${x.filter_name ?? t("filters.none")} ${numero(x.frames)}`),
         t("selection.discard.byHand", { n: numero(d.by_hand) }),
       ].join(" \u00b7 ")
-    : t("sites.sky.none")
+    : t("ui.word.noneM")
   const resta = [
     t("selection.remain.value", {
       n: numero(r.frames),
@@ -249,7 +249,7 @@ export function DaScartare({
       padding="var(--sel-esito-pad)"
       gap="s-4 s-7"
       griglia="var(--sel-esito-griglia)"
-      etichetta={t("selection.discard")}
+      etichetta={maiuscola(t("selection.state.discard"))}
     >
       <span className="al-sel__riga-5">
         <b className="al-testo al-testo--numero-enorme">{numero(d.frames)}</b>
@@ -334,12 +334,12 @@ export function InScartate({
       formato={formato}
       padding="var(--sel-carta-pad)"
       gap="s-5"
-      etichetta={t("selection.aside")}
+      etichetta={maiuscola(t("selection.state.aside"))}
     >
       <div className="al-comune__riga-66">
         <span className="al-riga al-riga--base al-a-capo al-spazio-3">
           <h2 className="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">
-            {t("selection.aside")}
+            {maiuscola(t("selection.state.aside"))}
           </h2>
           <span className="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">
             {t("selection.aside.sub", {

@@ -17,7 +17,7 @@ import { Icona } from "./componenti/Icona"
 import type { RigaDelModulo } from "./componenti/Modulo"
 import { Pillola } from "./componenti/Pillola"
 import { RigaElenco } from "./componenti/RigaElenco"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
 import { type Voce, SEGNI, contoDi, gruppiDi } from "./ricercaVoci"
 import { percentualeDi, statoDi, useStato } from "./Scansiona"
 
@@ -32,13 +32,13 @@ const AIUTO: readonly {
   segno: string
   dato?: "gear" | "site" | "project"
 }[] = [
-  { nome: "review.objects", esempio: "search.help.objects.e", segno: SEGNI.oggetti },
+  { nome: "ui.word.objects", esempio: "search.help.objects.e", segno: SEGNI.oggetti },
   { nome: "nav.nights", esempio: "search.help.nights.e", segno: SEGNI.notti },
   { nome: "nav.projects", segno: SEGNI.progetti, dato: "project" },
   { nome: "nav.gear", segno: SEGNI.attrezzatura, dato: "gear" },
-  { nome: "sites.list", segno: SEGNI.siti, dato: "site" },
+  { nome: "ui.word.sites", segno: SEGNI.siti, dato: "site" },
   { nome: "nav.settings", esempio: "search.help.settings.e", segno: SEGNI.impostazioni },
-  { nome: "search.help.pages", esempio: "nav.weather", segno: SEGNI.pagine },
+  { nome: "search.group.pages", esempio: "nav.weather", segno: SEGNI.pagine },
 ]
 
 /** Muove un elemento come la tavola (`an`): niente col movimento ridotto o senza `animate`. */
@@ -230,14 +230,14 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
                   <span
                     className="al-riga al-spazio-3 al-testo al-testo--testo"
                     key={a.nome}
-                    title={esempio ? `${t(a.nome)} \u00b7 ${esempio}` : t(a.nome)}
+                    title={esempio ? `${maiuscola(t(a.nome))} \u00b7 ${esempio}` : maiuscola(t(a.nome))}
                   >
                     <span className="al-segno al-segno--neutra" aria-hidden="true">
                       <Icona nome={a.segno} />
                     </span>
                     {/* v79: one line with the dots, all of it in the title */}
                     <span className="al-testo--una-riga">
-                      <b className="al-testo al-testo--forte">{t(a.nome)}</b>
+                      <b className="al-testo al-testo--forte">{maiuscola(t(a.nome))}</b>
                       {esempio && <span className="al-testo--tenue">{` \u00b7 ${esempio}`}</span>}
                     </span>
                   </span>
@@ -252,9 +252,9 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
             </div>
           )}
           {gruppi.map((g) => (
-            <div className="al-colonna" role="group" aria-label={`${t(g.titolo)}, ${contoDi(g)}`} key={g.titolo}>
+            <div className="al-colonna" role="group" aria-label={`${minuscola(t(g.titolo))}, ${contoDi(g)}`} key={g.titolo}>
               <div className="al-testo al-testo--nota al-testo--tenue al-c-cerca__gruppo" aria-hidden="true">
-                {[t(g.titolo), g.perche].filter(Boolean).join(" ")} {`\u00b7 ${contoDi(g)}`}
+                {[minuscola(t(g.titolo)), g.perche].filter(Boolean).join(" ")} {`\u00b7 ${contoDi(g)}`}
               </div>
               {g.voci.map((v) => {
                 const qui = posto++

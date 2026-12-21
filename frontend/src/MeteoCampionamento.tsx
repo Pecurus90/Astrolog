@@ -72,7 +72,7 @@ export function Campionamento({ notte: n, seeing }: { notte: Notte; seeing: numb
   if (n.setups.length === 0) return null
   return (
     <Carta
-      etichetta={t("meteo.sampling.title")}
+      etichetta={t("ui.word.sampling")}
       colonne={12}
       ritardo={280}
       padding="s-6 s-7"
@@ -81,9 +81,7 @@ export function Campionamento({ notte: n, seeing }: { notte: Notte; seeing: numb
       allinea="center"
     >
       <span className="al-meteo__colonna-11">
-        <span className="al-testo al-testo--titolo al-testo--forte">
-          {t("meteo.sampling.title")}
-        </span>
+        <span className="al-testo al-testo--titolo al-testo--forte">{t("ui.word.sampling")}</span>
         <span className="al-testo al-testo--piccolo al-testo--tenue">
           {t("meteo.sampling.sub", { s: decimali(seeing, 1) })}
         </span>

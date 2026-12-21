@@ -1991,6 +1991,26 @@ salvo quelle che questa cambia. In piu':
 - **Telefono non rotto** (passo 48): stessa pagina, la lente in alto a sinistra apre la ricerca,
   la lista sotto il cielo in una Carta; la Luna dei Criteri resta due per riga (`vecchio/telefono.css`).
 
+## Tutte le pagine -- una parola, una chiave (44.3.2.5 ultimo commit, Marco 20/12)
+
+Ogni parola che piu' pagine dicono ha una chiave sola (`i18n/it-parole.ts`); la maiuscola a
+inizio frase la mette il codice. Cio' che cambia a schermo rispetto alla tavola:
+- **Inglese, decisioni di Marco 20/12.** «Catalogue» ovunque (prima anche «Catalog»); il setup
+  e' «Rig», «Rigs» negli elenchi; un progetto e' «in progress» (anche nella ricerca), una
+  scansione «running»; «The measures», «Other measures»; «Never rises from {sito}» (prima «Does
+  not rise from»); «Cannot be saved»; «A night in {mese}» (prima «One night of»); «Seeing needs
+  a Meteoblue key.».
+- **Inglese, plurali.** «no hours», «no objects», «no projects», «Identifying objects» (prima al
+  singolare o con l'articolo).
+- **Attrezzatura, tessere del tipo.** Tavola: «Filtro» maiuscolo fra le altre minuscole. App:
+  «filtro», come le altre (difetto della tavola, corretto).
+- **Pillola «? non disponibile».** Tavola: «Non disponibile» maiuscolo fra pillole minuscole.
+  App: minuscolo, come le altre.
+- **Scansione interrotta o bloccata.** Il «!» e' il segno della ricevuta, non del testo: a
+  schermo identico, la parola tradotta non lo porta piu'.
+- **Frame per frame, allo zenit.** Una parola sola con «allo zenit» della tendina: a schermo
+  identico.
+
 ## Componenti comuni -- Ripresa, BarraFiltri, Filtri, CalendarioNotti, Striscia (44.3.2.5 Notti, 19/12)
 
 Portati con le Notti, che li mostrano, ognuno in un buco del foglio nuovo (`Tema foglio="nuovo"`)

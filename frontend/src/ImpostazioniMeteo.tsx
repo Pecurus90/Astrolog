@@ -28,7 +28,7 @@ export function Meteo() {
         onClick={gesto(() => {})}
         className="al-scelta__voce"
       >
-        {t("settings.weather.deepSky")}
+        {t("ui.word.deepSky")}
       </a>
       <a
         href="#"
@@ -38,7 +38,7 @@ export function Meteo() {
         onClick={gesto(() => {})}
         className="al-scelta__voce"
       >
-        {t("settings.weather.sun")}
+        {t("ui.word.sun")}
       </a>
     </span>
   )

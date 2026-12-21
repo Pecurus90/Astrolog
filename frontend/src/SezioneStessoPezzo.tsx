@@ -65,7 +65,7 @@ function RigaStessoPezzo({
       prova={[
         { nome: t("review.proof.kind"), righe: [t(`kind.${coppia.kind}`)] },
         { nome: t("review.proof.like"), righe: [coppia.into_name] },
-        ...(sens ? [{ nome: t("review.proof.sensor"), righe: [sens] }] : []),
+        ...(sens ? [{ nome: t("ui.word.sensor"), righe: [sens] }] : []),
         {
           nome: t("review.proof.others"),
           righe: [

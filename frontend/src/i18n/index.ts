@@ -432,6 +432,12 @@ export function maiuscola(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
+/** La prima lettera minuscola: un nome di pagina dentro una frase o un elenco (*notti*). Solo
+ *  parole comuni: una sigla o un nome proprio non passano di qui. */
+export function minuscola(s: string): string {
+  return s.charAt(0).toLowerCase() + s.slice(1)
+}
+
 /** Il titolo di una notte (tavola v76): *Domenica 20 settembre 2026*, l'iniziale maiuscola. */
 export function dataLunga(data: string): string {
   const scritta = new Intl.DateTimeFormat(lingua, {

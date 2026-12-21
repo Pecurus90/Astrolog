@@ -139,9 +139,9 @@ export function latoDelPilastro(s: Insieme | undefined): { v: string; sub: strin
   const est = s?.pier_side?.east ?? 0
   const ovest = s?.pier_side?.west ?? 0
   if (!est && !ovest) return { v: scritto(PILASTRO, null), sub: t("measures.none") }
-  const lato = est && ovest ? "both" : ovest ? "west" : "east"
+  const lato = est && ovest ? "measures.pier.both" : ovest ? "unit.compass.W" : "unit.compass.E"
   return {
-    v: t(`measures.pier.${lato}`),
+    v: t(lato),
     sub: t("measures.pier.of", { w: numero(ovest), n: numero(est + ovest) }),
   }
 }
@@ -193,7 +193,7 @@ export const ALTRE: { gruppo: Chiave; voci: { chiave: string; nome: string }[] }
     ],
   },
   {
-    gruppo: "measure.group.sky",
+    gruppo: "ui.word.sky",
     voci: [
       { chiave: "altitude_deg", nome: "Altitude" },
       { chiave: "azimuth_deg", nome: "Azimuth" },
@@ -350,11 +350,15 @@ export function pallinoDi(passband: string | undefined): { background: string; b
   return t.bordo ? { background: t.fondo, border: t.bordo } : { background: t.fondo }
 }
 
+// what differs between frames, one word: the camera is the word every page says
+const parolaDiversa = (d: Insieme["differs"][number]): string =>
+  t(d === "camera" ? "kind.camera" : `measures.differs.${d}`)
+
 /** Cosa cambia fra i frame, a parole: "camera e guadagno". */
 export function diversi(differs: Insieme["differs"]): string {
-  const parole = differs.map((d) => t(`measures.differs.${d}`))
+  const parole = differs.map(parolaDiversa)
   if (parole.length < 2) return parole[0] ?? ""
-  return t("measures.differs.and", { a: parole.slice(0, -1).join(", "), b: parole.at(-1) ?? "" })
+  return t("unit.pair", { a: parole.slice(0, -1).join(", "), b: parole.at(-1) ?? "" })
 }
 
 /** Cosa cambia coi suoi valori (tavola MisureFrame `nonConf`); null se un valore manca. */
@@ -368,11 +372,11 @@ export function diversiCoiValori(
     const scritti = v.map((x) =>
       typeof x === "string" ? x : d === "exposure" ? `${numero(x)} s` : numero(x),
     )
-    const elenco = t("measures.differs.and", {
+    const elenco = t("unit.pair", {
       a: scritti.slice(0, -1).join(", "),
       b: scritti.at(-1) ?? "",
     })
-    return `${t(`measures.differs.${d}`)} (${elenco})`
+    return `${parolaDiversa(d)} (${elenco})`
   })
   return parti.every((p) => p !== null) && parti.length ? parti.join(", ") : null
 }

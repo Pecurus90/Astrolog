@@ -5,7 +5,7 @@ import { type Esito, Pillola } from "./componenti/Pillola"
 import { RigaElenco } from "./componenti/RigaElenco"
 import type { CartaScheletro } from "./componenti/Scheletro"
 import { type Formato, Tema } from "./componenti/Tema"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
 import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
 
 /** Come sta una risposta: senza, in mano da applicare, salvata, salvata e cambiata in mano. */
@@ -163,7 +163,7 @@ export function CartaDelConto({
         >
           {numero(conto)}
         </span>
-        <span className="al-testo al-testo--grande">{t("frame.todo.word")}</span>
+        <span className="al-testo al-testo--grande">{minuscola(t("nav.review"))}</span>
       </span>
       {tacche.length > 0 && (
         <span
@@ -219,7 +219,7 @@ export function Indice({
               a={`#${SEZIONI[v.sezione].ancora}`}
               attiva={v.corrente}
               numero={v.aspettano ? numero(v.aspettano) : "\u2713"}
-              titolo={t(SEZIONI[v.sezione].titolo)}
+              titolo={maiuscola(t(SEZIONI[v.sezione].titolo))}
               info={
                 v.rimandata
                   ? t("review.projects.closed")
@@ -385,7 +385,7 @@ export function SezioneChiusa({
   pillola?: string | undefined
   onRiapri: () => void
 }) {
-  const nome = t(SEZIONI[sezione].titolo)
+  const nome = maiuscola(t(SEZIONI[sezione].titolo))
   return (
     <div className="al-conf__riga-9 al-fondo--carta" id={SEZIONI[sezione].ancora}>
       <h2 className="al-conf__blocco-7 al-testo al-testo--grande al-testo--forte">{nome}</h2>
@@ -451,7 +451,7 @@ export function TipiDiDomanda({
             >
               <span className="al-riga al-spazio-3">
                 <span className="al-flessibile al-testo al-testo--medio al-testo--forte">
-                  {t(SEZIONI[v.sezione].titolo)}
+                  {maiuscola(t(SEZIONI[v.sezione].titolo))}
                 </span>
                 <span
                   aria-hidden="true"

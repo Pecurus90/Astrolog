@@ -16,15 +16,15 @@ import type {
   GearList as Pagina,
   InstrumentOnPage as Pezzo,
 } from "./api/tipi"
-import { type Chiave, alPiu, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, alPiu, maiuscola, numero, oreEMinuti, t } from "./i18n"
 
 /** "Nessun setup lo porta", per genere: l'aggettivo segue lo strumento. */
 const SENZA_SETUP: Partial<Record<Pezzo["kind"], Chiave>> = {
-  mount: "gear.noHours.oag",
-  reducer: "search.noRig",
-  guide_scope: "gear.noHours.oag",
-  oag: "gear.noHours.oag",
-  spacer: "search.noRig",
+  mount: "state.noRig.feminine",
+  reducer: "state.noRig.masculine",
+  guide_scope: "state.noRig.feminine",
+  oag: "state.noRig.feminine",
+  spacer: "state.noRig.masculine",
 }
 
 // only a real band is shown as one: UNKNOWN, OSC, DUO_HAOIII are codes, not words
@@ -308,13 +308,13 @@ export function GruppoDellAttrezzatura({
           }
           id="dt-grp"
         >
-          {t(g?.titolo ?? "gear.components")}
+          {maiuscola(t(g?.titolo ?? "gear.components"))}
         </h2>
         <span className="al-testo al-testo--medio al-testo--tenue">{numero(righe.length)}</span>
       </header>
       <ul
         className="al-attr__centro-4 al-attr__voci"
-        aria-label={t(g?.titolo ?? "gear.components")}
+        aria-label={maiuscola(t(g?.titolo ?? "gear.components"))}
       >
         {righe}
       </ul>

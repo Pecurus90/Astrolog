@@ -19,7 +19,7 @@ import { Icona } from "./componenti/Icona"
 import { Pagina } from "./componenti/Pagina"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Tema } from "./componenti/Tema"
-import { type Chiave, oreEMinuti, t } from "./i18n"
+import { type Chiave, oreEMinuti, t, maiuscola } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
 import { PlannerInquadra } from "./PlannerInquadra"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
@@ -34,7 +34,7 @@ const TUTTE = 1_000_000
 // Planner mode switch (deep sky, solar system, events), each with whether it is available
 const MODI: readonly [Chiave, boolean][] = [
   ["planner.mode.deep", true],
-  ["dashboard.view.solar", false],
+  ["ui.word.solarSystem", false],
   ["planner.mode.events", false],
 ]
 // [T] Planner v139 898 `altD`: the sky's height, and the Inquadratura's; the phone keeps v84's
@@ -380,7 +380,7 @@ export function Planner() {
         tipo="blocco"
         formato={formato}
         segno="?"
-        titolo={t("state.noSite")}
+        titolo={maiuscola(t("state.noSite.word"))}
         testo={t("planner.noSite.why")}
         azione={t("action.addSite")}
         onAzione={() => void vai("/impostazioni/siti")}

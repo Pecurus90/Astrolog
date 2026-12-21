@@ -249,7 +249,7 @@ describe("cosa va in bozza", () => {
     const ripristina = screen.getByRole("button", {
       name: t("selection.rules.restore.aria", { misura: "FWHM" }),
     })
-    expect(ripristina.textContent).toBe(t("backup.found.restore"))
+    expect(ripristina.textContent).toBe(t("action.restore"))
     expect(ripristina.className).toBe("al-bottone al-bottone--testo")
     fireEvent.click(ripristina)
     expect(mandate(p)[0].rules).toEqual([
@@ -549,7 +549,7 @@ describe("la testa e Applica", () => {
 
   it("la tendina dei setup c'e' solo quando ce n'e' piu' d'uno, e sceglie", () => {
     const { unmount } = disegna()
-    expect(screen.queryByLabelText(t("projects.edit.rig"))).toBeNull()
+    expect(screen.queryByLabelText(t("ui.word.rig"))).toBeNull()
     unmount()
     const scegli = vi.fn()
     disegna({
@@ -562,7 +562,7 @@ describe("la testa e Applica", () => {
         scegli,
       },
     })
-    const tendina = screen.getByLabelText(t("projects.edit.rig")) as HTMLSelectElement
+    const tendina = screen.getByLabelText(t("ui.word.rig")) as HTMLSelectElement
     expect(tendina.value).toBe("a")
     expect([...tendina.options].map((o) => [o.value, o.textContent])).toEqual([
       ["a", "Askar 103"],

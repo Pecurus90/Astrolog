@@ -3,7 +3,7 @@ import { useNavigate } from "react-router"
 import { Avviso, type TipoAvviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { t } from "./i18n"
+import { t, maiuscola } from "./i18n"
 
 /** The plan cannot be read (projects or the Planner's list): it says so, and Riprova reads again. */
 export function ErroreDeiProgetti({
@@ -36,7 +36,7 @@ export function ProgettiSenzaSito({ formato }: { formato: Formato }) {
       tipo="riga"
       formato={formato}
       segno="!"
-      titolo={t("state.noSite")}
+      titolo={maiuscola(t("state.noSite.word"))}
       testo={t("projects.noSite.why")}
       azione={t("action.addSite")}
       onAzione={() => void vai("/impostazioni/siti")}

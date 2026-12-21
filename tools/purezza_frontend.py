@@ -61,6 +61,29 @@ TRANSLATION = re.compile(r"[a-z]{2}(-\w+)?\.ts$")
 # Near texts: character trigrams, nine in ten shared, on texts long enough to have them.
 NEAR_TEXT = 0.9
 NEAR_TEXT_CHARACTERS = 12
+# Forms of one count (`.one`, `.two`, `.many`) say the same thing on purpose.
+PLURAL = re.compile(r"\.(one|two|many)$")
+# Same Italian text, kept under two keys on purpose: the reason, per pair (Marco 20/12).
+APART = {
+    frozenset(
+        {"gear.f.filter_size", "ui.word.measure"}
+    ): "Size of a filter, Measure of a frame: en differ",
+    frozenset(
+        {"weather.refresh", "planner.save.update.short"}
+    ): "Refresh a forecast, Update a plan (group 54)",
+    frozenset({"planner.save.undo", "action.cancel"}): "Undo a change, Cancel a dialog (group 86)",
+    frozenset({"gear.rigs", "ui.word.rig"}): "a list says Rigs, one setup says Rig (group 17)",
+    frozenset(
+        {"ui.word.inProgress", "scan.working"}
+    ): "a project in progress, a scan running (group 38)",
+    frozenset({"frame.more", "ui.word.other"}): "the menu's More, the category other: en differ",
+    frozenset(
+        {"nights.day.nights", "unit.nights"}
+    ): "spoken one says 'una notte', the count '1 notte'",
+    frozenset({"state.no", "unit.dir.nw"}): "the answer no, the compass point NO (north-west)",
+    frozenset({"unit.and", "unit.dir.e"}): "the word and, the compass point E (east)",
+    frozenset({"planner.crea.s", "unit.dir.s"}): "seconds' s, the compass point S (south)",
+}
 
 
 def sheets() -> list[Path]:
@@ -73,15 +96,20 @@ def own_sheets() -> list[Path]:
 
 
 def own_code() -> list[Path]:
-    """Code and sheets copies are looked for in: no delivery sheet, no generated or i18n table."""
+    """Code and sheets copies are looked for in: no generated or i18n table; the delivery's sheets
+    are read so that a copy of them in ours is seen (`outside_delivery`)."""
     return sorted(
         p
         for p in SRC.rglob("*")
         if p.suffix in {".ts", ".tsx", ".css"}
         and p.name != "schema.d.ts"
-        and "consegna" not in p.parts
         and not (p.parent.name == "i18n" and TRANSLATION.match(p.name))
     )
+
+
+def outside_delivery(found: list[Entry]) -> list[Entry]:
+    """Copies with a side of ours: one inside the delivery is Design's, purezza consegna's job."""
+    return [e for e in found if not all("/stili/consegna/" in f for f in e.files)]
 
 
 def rule_checks() -> list[Entry]:
@@ -153,10 +181,14 @@ def _near(text_a: str, tri_a: set[str], text_b: str, tri_b: set[str]) -> bool:
 
 
 def texts(entries: list[tuple[str, str, str]]) -> list[Entry]:
-    """Texts equal under two keys (any length), or near (trigrams) when long enough."""
+    """Texts equal under two keys (any length), or near (trigrams) when long enough; a plural form
+    against its count, and a pair in `APART`, are not said."""
     found = []
     shaped = [(file, key, text, _trigrams(text)) for file, key, text in entries]
     for (file_a, key_a, text_a, tri_a), (file_b, key_b, text_b, tri_b) in combinations(shaped, 2):
+        same_count = PLURAL.sub("", key_a) == PLURAL.sub("", key_b)
+        if same_count or frozenset({key_a, key_b}) in APART:
+            continue
         if text_a.casefold() == text_b.casefold():
             found.append(Entry("testi", (file_a, file_b), f"{key_a} = {key_b}: {text_a!r}"))
         elif _near(text_a, tri_a, text_b, tri_b):
@@ -194,13 +226,19 @@ def on_moved(
 
 
 def outside_phone(found: list[Entry]) -> list[Entry]:
-    """The findings that touch a file outside `TELEFONO`; a copy names each side `file:line`."""
-    return [e for e in found if not {re.sub(r":\d+$", "", f) for f in e.files} <= set(TELEFONO)]
+    """Findings off the phone; a copy (sides `file:line`) with a phone side goes at step 48,
+    when the phone's v76 markup is redone from its boards (Marco 20/12)."""
+    phone = [[re.sub(r":\d+$", "", f) in TELEFONO for f in e.files] for e in found]
+    return [
+        e
+        for e, on in zip(found, phone, strict=True)
+        if not (any(on) if e.tool == "copie" else all(on))
+    ]
 
 
 def frontend() -> list[Entry]:
     """Every check on the frontend, outside the phone's files."""
-    return outside_phone(_frontend())
+    return outside_phone(outside_delivery(_frontend()))
 
 
 def _frontend() -> list[Entry]:

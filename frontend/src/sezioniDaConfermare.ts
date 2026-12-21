@@ -8,9 +8,9 @@ export const SEZIONI = {
   // la prima: dopo la prima scansione si chiede una volta (DECISIONI 286, tavola `finiti`)
   projects: { ancora: "finiti", titolo: "review.projects" },
   lookalikes: { ancora: "strumenti-duplicati", titolo: "review.lookalikes" },
-  filters: { ancora: "filtri", titolo: "gear.filters" },
+  filters: { ancora: "filtri", titolo: "ui.word.filters" },
   gear: { ancora: "attrezzatura-da-completare", titolo: "review.gear" },
-  objects: { ancora: "oggetti", titolo: "review.objects" },
+  objects: { ancora: "oggetti", titolo: "ui.word.objects" },
   typeless: { ancora: "frame-senza-tipo", titolo: "review.typeless" },
   unclear: { ancora: "frame-senza-sito", titolo: "review.unclear" },
   undated: { ancora: "frame-senza-data", titolo: "review.undated" },

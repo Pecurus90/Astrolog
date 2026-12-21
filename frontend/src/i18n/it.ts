@@ -12,6 +12,7 @@ import { itMeteo } from "./it-meteo"
 import { itMisure } from "./it-misure"
 import { itNotti } from "./it-notti"
 import { itOggetto } from "./it-oggetto"
+import { itParole } from "./it-parole"
 import { itPlanner } from "./it-planner"
 import { itProgetti } from "./it-progetti"
 import { itSelezione } from "./it-selezione"
@@ -42,6 +43,7 @@ export const it = {
   ...itSelezione,
   ...itProgetti,
   ...itPlanner,
+  ...itParole,
   "scan.start": "Scansiona",
   "scan.stop": "Interrompi",
   "scan.resume": "Riprendi",
@@ -51,8 +53,6 @@ export const it = {
   "scan.blocked.see": "Dettagli",
   "scan.stage.scan": "Lettura dei file",
   "scan.stage.normalize": "Normalizzazione dei nomi",
-  "scan.stage.solve": "Plate solving",
-  "scan.stage.identify": "Identificazione degli oggetti",
   "scan.stage.group": "Raggruppamento in notti",
   "scan.lostFolder": "Scansione di una cartella non completata. Controlla il disco e riprova.",
   "scan.skipped.unreachable": "{cartella}: non raggiungibile, ignorata",
@@ -74,7 +74,6 @@ export const it = {
   "review.gear.unnamed": "Attrezzatura senza nome",
   "review.gear.camera.question": "Camera per {nome}",
   "review.gear.camera.other": "Altra camera",
-  "review.gear.focal": "Focale (mm)",
   "review.gear.optics.optional": "Facoltativa.",
   "review.gear.optics.question": "Ottica per {nome}",
   "review.gear.optics.other": "Altra ottica",
@@ -84,9 +83,7 @@ export const it = {
   "review.gear.filter.colorLater": "Selezionabile dopo aver indicato la camera.",
   "review.proof.fileCamera": "Camera nel file",
   "review.proof.fileTelescope": "Telescopio nel file",
-  "review.proof.sensor": "Sensore",
   "review.proof.frameOptics": "Ottica nei frame",
-  "review.objects": "Oggetti",
   "review.objects.why": "Oggetto non certo o non indicato.",
   "review.objects.unnamed": "Frame senza nome",
   "review.objects.question": "Oggetto per {nome}",
@@ -255,7 +252,6 @@ export const it = {
   "review.proof.like": "Simile a",
   "review.proof.kind": "Genere",
   "review.proof.others": "Altri frame",
-  "review.proof.distance": "Distanza",
   // il piede dice cosa si sta per mandare: un Applica che non dice quanto e' un salto nel buio
   // girata cosi' si legge bene con ogni numero
   "review.applied": "{n} modifiche applicate, {frame} frame da rielaborare",
@@ -274,7 +270,6 @@ export const it = {
     "Il modello scelto non ha le bande indicate. Seleziona un altro modello o un filtro nuovo. Nessuna modifica salvata.",
   "review.failed": "Da confermare non disponibile",
   "action.retry": "Riprova",
-  "settings.failed": "Il servizio non ha risposto.",
   // **Che cielo hai**, le nove classi di Bortle. I nomi e le descrizioni vengono dalla colonna
   // *Title* della voce *Bortle scale* di Wikipedia, letta nel sorgente grezzo
   // (https://en.wikipedia.org/w/index.php?title=Bortle_scale&action=raw), che e' una delle tre
@@ -345,14 +340,12 @@ export const it = {
   "state.saving": "Salvataggio\u2026",
   "state.checking": "Verifica\u2026",
   "state.searching": "Ricerca\u2026",
-  "state.unavailable": "Non disponibile",
   "state.unavailable.word": "non disponibile",
   "state.unreachable": "AstroLog non risponde, riprova.",
   "state.notSaved": "Non salvato: AstroLog non risponde, riprova.",
   "state.scanBusy": "Scansione in corso: riprova al termine.",
   "state.saveFailed": "Salvataggio non riuscito",
   "state.searchFailed": "Ricerca non riuscita",
-  "state.noSite": "Nessun sito",
   "state.noSite.word": "nessun sito",
   "state.noWeather": "senza meteo",
   "state.untimed": "senza durata",
