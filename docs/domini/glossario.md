@@ -189,6 +189,7 @@ backfocus, setup, Deep sky.
 | fra dodici e diciotto: l'ultima luce del Sole se ne va | `astronomical` | crepuscolo astronomico | -- (e' `weather.state` (`ok`, `waiting`, `unknown`)) | -- |
 | sotto i diciotto gradi: la luce del Sole e' meno di quella delle stelle, ed e' il buio di chi fotografa il cielo | `dark` (una fascia) | buio | notte (che e' la finestra da mezzogiorno a mezzogiorno), nero, **buio pieno** (che e' la classe 1 di Bortle, e si legge nello stesso piede) | -- |
 | gli oggetti fuori dal Sistema solare, e il modo del Planner e di Meteo per loro (Marco, 19/10/2026, uso dei forum) | `deep_sky` | Deep sky | cielo profondo, DSO | -- |
+| la notte di misure per l'MPC e simili, dove un oggetto nasce e finisce nella sua notte (notte-col-plugin.md par. 4; Marco 19/10 e 14/12); sul filo verso il plugin resta `"ricerca"` | `research` | Ricerca | notte NEO, notte MPC | -- |
 | come si scrive una percentuale (Marco, 19/10/2026) | -- | 40% (attaccato) | 40 % | -- |
 | come si scrivono decimali e migliaia (regola SI, BIPM: il segno decimale segue la lingua; Marco, 6/11/2026: la virgola ovunque) | -- | decimali con la virgola (1,8″), il meno vero (−5,4, tavola: `AL.virg`), migliaia con lo spazio sottile da 10 000 in su (396 200 km, 1366 m); col punto solo versioni e nomi letti dai file | 1.8″, 396.200, -5,4 | -- |
 | come si scrive il micrometro, in tutta l'app (Marco, 17/10/2026) | -- | µm (Pixel (µm)) | um | -- |

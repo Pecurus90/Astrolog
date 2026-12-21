@@ -99,10 +99,15 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
         with transaction(conn):
             night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
     n, _ = _night(conn, p.rig_key, site, ask.night_id)
-    with transaction(conn):
-        saved = night_plan.for_plugin(conn, n)
+    if ask.kind == night_answer.NightKind.RESEARCH:  # nothing composed, nothing saved
+        saved = night_plan.Saved((), None, now_iso(), None)
+        notes.append(night_answer.RESEARCH_NOT_READY)
+    else:
+        with transaction(conn):
+            saved = night_plan.for_plugin(conn, n)
     filters = ask.profile.filters if ask.profile else None
-    return night_answer.plugin(n, saved, notes, filters, p.wheel_slots is not None, p.cooled)
+    wheel = p.wheel_slots is not None
+    return night_answer.plugin(n, saved, notes, filters, wheel, p.cooled, ask.kind)
 
 
 @router.post("/stanotte/piano/pagina", response_model=PagePlan)

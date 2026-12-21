@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from ..spine.night_answer import NightKind
 from ..spine.night_plan import Action
 from ..spine.night_setup import EndEvent, StartEvent
 from .models_nights import MoonThatNight
@@ -158,6 +159,7 @@ class PluginAsk(BaseModel):
 
     model_config = _WIRE
     mode: Literal["auto"] = Field(default="auto", alias="modo")
+    kind: NightKind = Field(default=NightKind.DEEPSKY, alias="notte")
     setup_id: int | None = Field(default=None, ge=1)
     site_id: int | None = Field(default=None, alias="sito_id")
     night_id: str | None = Field(default=None, description="AAAA-MM-GG; absent: tonight.")
@@ -238,6 +240,7 @@ class PluginNight(BaseModel):
     """Start and end, null for a night without dark; camera always sent, null: it does not cool."""
 
     model_config = _WIRE
+    kind: NightKind = Field(alias="tipo", description="Always the ask's one (par. 6).")
     start: PluginEdge | None = Field(alias="avvio")
     end: PluginEdge | None = Field(alias="fine")
     camera: PluginCamera | None

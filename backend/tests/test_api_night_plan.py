@@ -106,6 +106,22 @@ def test_the_plugin_reads_a_plan_with_one_two_three_objects(app, quanti):
         assert _istante(a["fine"]) <= _istante(z["inizio"])
 
 
+def test_the_plan_says_its_kind_the_ask_s_one(app):
+    """Issue #162 (par. 6, `notte.tipo`): sempre quello della richiesta, assente = deepsky. Finche'
+    la Ricerca non c'e' (par. 5): niente blocchi, l'avviso, e nessun piano Deep sky salvato."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    assert client.post(PIANO, json={"setup_id": rig}).json()["notte"]["tipo"] == "deepsky"
+    conn.execute("DELETE FROM night_plans")
+    r = client.post(PIANO, json={"setup_id": rig, "notte": "ricerca"})
+    assert r.status_code == 200, r.text
+    piano = r.json()
+    assert (piano["notte"]["tipo"], piano["blocchi"]) == ("ricerca", [])
+    assert "La Ricerca non e' ancora pronta in AstroLog." in piano["avvisi"]
+    assert conn.execute("SELECT COUNT(*) FROM night_plans").fetchone()[0] == 0
+    assert client.post(PIANO, json={"setup_id": rig, "notte": "boh"}).status_code == 422
+
+
 def test_the_plan_always_says_the_camera_cooling(app):
     client, conn = app
     rig, _ = _oggetti(conn, 1)

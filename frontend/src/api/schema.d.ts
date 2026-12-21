@@ -6525,6 +6525,12 @@ export interface components {
             objects: components["schemas"]["NightObjectFacts"][];
         };
         /**
+         * NightKind
+         * @description The night the plugin asks for (par. 6 `notte`); the answer says the same.
+         * @enum {string}
+         */
+        NightKind: "deepsky" | "ricerca";
+        /**
          * NightLimit
          * @description A number's bounds as the PUT checks them; null: no bound on that side.
          */
@@ -8418,6 +8424,8 @@ export interface components {
              * @constant
              */
             modo: "auto";
+            /** @default deepsky */
+            notte: components["schemas"]["NightKind"];
             /** Setup Id */
             setup_id?: number | null;
             /** Sito Id */
@@ -8520,6 +8528,8 @@ export interface components {
          * @description Start and end, null for a night without dark; camera always sent, null: it does not cool.
          */
         PluginNight: {
+            /** @description Always the ask's one (par. 6). */
+            tipo: components["schemas"]["NightKind"];
             avvio: components["schemas"]["PluginEdge"] | null;
             fine: components["schemas"]["PluginEdge"] | null;
             camera: components["schemas"]["PluginCamera"] | null;

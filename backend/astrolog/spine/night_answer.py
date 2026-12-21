@@ -5,6 +5,7 @@ import datetime as dt
 import math
 from collections.abc import Sequence
 from dataclasses import asdict
+from enum import StrEnum
 
 from ..clock import iso_z, parse_iso
 from ..db import config
@@ -14,6 +15,17 @@ from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, Saved
 from .night_sky import Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
+
+
+class NightKind(StrEnum):
+    """The night the plugin asks for (par. 6 `notte`); the answer says the same."""
+
+    DEEPSKY = "deepsky"
+    RESEARCH = "ricerca"
+
+
+# Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
+RESEARCH_NOT_READY = "La Ricerca non e' ancora pronta in AstroLog."
 
 
 def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
@@ -145,6 +157,7 @@ def plugin(  # noqa: PLR0913
     profile_filters: Sequence[str] | None,
     has_wheel: bool,
     cooled: bool | None = None,
+    kind: NightKind = NightKind.DEEPSKY,
 ) -> dict:
     """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
     with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered."""
@@ -162,6 +175,7 @@ def plugin(  # noqa: PLR0913
     start = _first_shot(n, blocks)
     return {
         "notte": {
+            "tipo": kind,
             "avvio": _plugin_edge(f.start, start),
             "fine": _plugin_edge(f.end, None),
             "camera": _camera(n, cooled),

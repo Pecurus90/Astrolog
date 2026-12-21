@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12987 (funzioni 3291, componenti 553, costanti 2118, classi 805, metodi 179, tipi 465, regole 5576).
+Voci: 12989 (funzioni 3291, componenti 553, costanti 2119, classi 806, metodi 179, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4278,6 +4278,8 @@ Voci: 12987 (funzioni 3291, componenti 553, costanti 2118, classi 805, metodi 17
 
 ## backend/astrolog/spine/night_answer.py
 
+- `NightKind` classe: The night the plugin asks for (par. 6 `notte`); the answer says the same.
+- `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.

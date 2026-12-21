@@ -4283,6 +4283,30 @@ frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/PianoDellaNotteDati
 frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/MisureDati.ts Mediana: diversa perche' Mediana porta il dato; PercheManca lo mostra
 frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/ricercaVoci.ts Perche: diversa perche' un tipo della ricerca
 frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' NumeriInTesta e' la testa intera che la usa
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginCamera e' una parte della risposta, PluginAsk la richiesta
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight e' la notte della risposta
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una riga di una fascia della risposta
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan e' la risposta intera
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' la rotta che la riceve
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' la richiesta, non la notte della risposta
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan contiene la notte
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginCamera e' una parte della notte
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una riga di una fascia
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una fascia di un blocco
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py ShootingSpan: diversa perche' una fascia di ripresa della pagina
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py Part: diversa perche' una parte della notte della pagina
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py Span: diversa perche' l'asse della pagina
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi di un setup della tendina
+backend/astrolog/spine/night_answer.py NightKind -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' PluginAsk usa NightKind per il campo notte
+backend/astrolog/spine/night_answer.py NightKind -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight usa NightKind per il campo tipo
+backend/astrolog/spine/night_answer.py NightKind -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' la risposta intera
+backend/astrolog/spine/night_answer.py NightKind -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' i flat al cielo della risposta
+backend/astrolog/spine/night_answer.py NightKind -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin scrive la risposta col tipo
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan e' la forma che plugin riempie
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' _first_shot da' solo l'avvio
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _warnings: diversa perche' _warnings scrive solo gli avvisi
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' _plugin_block scrive un blocco
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py page: diversa perche' page e' la risposta della pagina, plugin quella di N.I.N.A.
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' planned aggiunge le fasce ai blocchi che live tiene
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano scritto che live legge
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati
