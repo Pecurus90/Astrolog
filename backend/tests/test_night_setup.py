@@ -19,6 +19,18 @@ def db(db_path):
     conn.close()
 
 
+def test_the_dropdown_lists_the_plannable_or_with_none_every_setup_by_name(db):
+    """Tavola v100, nessun progetto: la tendina tiene ogni setup, per nome."""
+    tardi, chiave_tardi = setup(db, ottica="TS 130", camera="ASI294MM", focale=910.0)
+    primo, chiave_primo = setup(db)
+    assert [(s.id, s.rig_key) for s in night_setup.listed(db)] == [
+        (primo, chiave_primo),
+        (tardi, chiave_tardi),
+    ]
+    progetto(db, chiave_tardi, M31)
+    assert [s.id for s in night_setup.listed(db)] == [tardi]
+
+
 def test_a_setup_without_written_times_has_none(db):
     _, key = setup(db)
     got = night_setup.read(db, key)

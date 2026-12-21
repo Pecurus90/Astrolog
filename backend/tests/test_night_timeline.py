@@ -350,6 +350,108 @@ def test_add_says_why_it_cannot_place_a_proposal(conn):
     assert e.value.code == "no_room"
 
 
+def test_why_not_says_in_plan_and_not_up_where_only_the_object_s_hours_are_taken(conn):
+    """Gia' nel piano anche quando il piano e' solo lui; il tempo libero senza ore adatte e'
+    `not_up`, anche se l'oggetto e' adatto altrove (sotto un blocco)."""
+    n = _notte(conn, (M42, "m-42", "l"), (M31, "m-31", "l"))
+    m42 = next(c for c in n.candidates if "42" in c.name)
+    altro = next(c for c in n.candidates if c is not m42)
+    keys = {(m42.project_id, m42.panel)}
+    lo, hi = night_compose.bounds(n.sky, n.rules.timing)
+    suo = Block("a", "oggetto", m42.project_id, m42.panel, n.sky.at(lo), n.sky.at(hi))
+    assert night_plan._why_not(n, [suo], [m42], keys) == "in_plan"
+    up = [i for i in range(lo, hi) if m42.allowed[i].any()]
+    assert up and up[0] > lo  # M 42 rises after the dark starts
+    dopo = Block("b", "oggetto", altro.project_id, 0, n.sky.at(up[0]), n.sky.at(hi))
+    assert night_plan._why_not(n, [dopo], [m42], keys) == "not_up"
+
+
+def test_add_refuses_when_the_rules_place_only_the_stars_of_the_proposal(conn, monkeypatch):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    stelle = Block("s", "stelle", c.project_id, 0, n.sky.at(0), n.sky.at(3))
+    monkeypatch.setattr(night_compose, "fill", lambda _sky, _c, blocks, _r: [*blocks, stelle])
+    with pytest.raises(night_plan.PlanError):
+        night_plan._add(n, [], Ask(project_id=c.project_id))
+
+
+def test_opened_with_nothing_to_shoot_is_stamped_now_and_not_saved(conn, monkeypatch):
+    monkeypatch.setattr(night_plan, "now_iso", lambda: "2026-12-12T15:00:00.000Z")
+    n = _notte(conn, (M42, "m-42", ()))
+    assert n.candidates == ()
+    aperto = night_plan.opened(conn, n)
+    assert aperto == night_plan.Saved((), None, "2026-12-12T15:00:00.000Z", None)
+    assert night_plan.load(conn, n.key) is None
+
+
+def test_a_block_off_the_grid_draws_its_altitude_from_its_own_edges(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    _, saved = _pagina(conn, n)
+    b = next(x for x in saved.blocks if x.kind == "oggetto")
+    fuori = replace(b, start=b.start + dt.timedelta(minutes=1), end=b.end + dt.timedelta(minutes=1))
+    (p,), _ = night_view.planned(n, replace(saved, blocks=(fuori,)))
+    s, e = n.sky.index(fuori.start), n.sky.index(fuori.end)
+    assert night_view.at(n, n.sky.at(s)) != night_view.at(n, fuori.start)
+    curva = night_timeline.altitude(n, p)
+    assert len(curva) == e - s + 1
+    assert curva[0] == {"at": night_view.at(n, fuori.start), "deg": round(float(c.alt[s]), 1)}
+    assert curva[-1] == {"at": night_view.at(n, fuori.end), "deg": round(float(c.alt[e]), 1)}
+    for i, punto in zip(range(s + 1, e), curva[1:-1], strict=True):
+        assert punto == {"at": night_view.at(n, n.sky.at(i)), "deg": round(float(c.alt[i]), 1)}
+
+
+def test_a_part_of_one_written_minute_is_drawn(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    t = n.sky.at(0)
+    assert night_timeline._part(n, "start", t, [{"min": 1}])["written"] is True
+    assert night_timeline._part(n, "start", t, [{"min": None}])["written"] is False
+
+
+def test_a_block_says_its_why_and_its_conflicts_with_their_instants(conn):
+    """Un blocco del piano che parte con M 42 sotto il pavimento e si accavalla con M 31: il
+    perche' (il transito) e i conflitti (sotto, accavallato) col loro istante nel fuso."""
+    n = _notte(conn, (M42, "m-42", "l"), (M31, "m-31", "l"))
+    m42 = next(c for c in n.candidates if "42" in c.name)
+    m31 = next(c for c in n.candidates if c is not m42)
+    lo, _ = night_compose.bounds(n.sky, n.rules.timing)
+    assert m42.transit is not None
+    fine = m42.transit + dt.timedelta(hours=1)
+    a = Block("a", "oggetto", m42.project_id, 0, n.sky.at(lo), fine)
+    b = Block("b", "oggetto", m31.project_id, 0, n.sky.at(lo), n.sky.at(lo + 12))
+    pagina = night_answer.page(n, night_plan.Saved((a, b), None, "ora", None), True)
+    blocco = next(x for x in pagina["blocks"] if x["id"] == "a")
+    transiti = [w["at"] for w in blocco["why"] if w["kind"] == "transit"]
+    assert transiti == [night_view.at(n, m42.transit)]
+    giu = next(i for i in range(lo, n.sky.index(fine)) if not m42.up[i])
+    conflitti = {x["kind"]: x for x in blocco["conflicts"]}
+    assert conflitti["overlap"]["other"] == m31.name
+    sotto = conflitti.get("below") or conflitti["horizon"]
+    assert sotto["at"] == night_view.at(n, n.sky.at(giu))
+
+
+def test_a_block_count_says_each_written_time_and_the_flip_only_across_the_meridian(conn):
+    tempi = TEMPI | {"dither_s": 20, "download_s": 3, "filter_s": 8, "focus_every_h": 1}
+    n = _notte(conn, (M42, "m-42", ("l", "ha")), tempi=tempi | {"flip_min": 4})
+    (c,) = n.candidates
+    _, saved = _pagina(conn, n)
+    b = next(x for x in saved.blocks if x.kind == "oggetto")
+    assert c.transit is not None and c.transits_in(b.start, b.end)
+    prima = replace(b, id="p", end=c.transit - dt.timedelta(minutes=30))
+    blocchi = night_answer.page(n, replace(saved, blocks=(b, prima)), True)["blocks"]
+    conti = {x["id"]: x["count"] for x in blocchi}
+    attraverso, senza = conti[b.id], conti["p"]
+    assert (attraverso["flip_min"], senza["flip_min"]) == (4, None)
+    for conto in (attraverso, senza):
+        tempi_scritti = [conto[k]["s"] for k in ("dither", "download", "autofocus")]
+        assert tempi_scritti == [20, 3, 180]
+        assert min(conto[k]["n"] for k in ("dither", "download", "autofocus")) > 0
+        parti = sum(r["length_s"] for r in conto["rows"])
+        parti += sum(conto[k]["n"] * conto[k]["s"] for k in ("dither", "download", "autofocus"))
+        parti += conto["filter_change"]["n"] * 8 + (conto["flip_min"] or 0) * 60
+        assert conto["used_s"] == round(parti)
+
+
 def test_frames_per_round_written_for_tonight_are_said_changed(conn):
     n = _notte(conn, (M42, "m-42", ("l", "ha")))
     pagina, saved = _pagina(conn, n)

@@ -18,6 +18,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
+from astrolog.api.models_weather import WeatherBriefOut
+from astrolog.api.weather import brief_of
+from astrolog.db import config
 from astrolog.db.connect import connect, create_database
 from astrolog.site_of import home_site
 from astrolog.spine import moon_calendar
@@ -409,6 +412,23 @@ def test_tonight_tells_the_weather_of_the_night_under_way(letto):
     assert detto["weather"]["wind_700hpa_tenths"] is None  # la climatologia non c'e' ancora
     notti = letto.get("/api/v1/weather").json()["nights"]
     assert detto["night"] == notti[0]["night"]
+
+
+def test_the_brief_of_a_night_is_its_written_summary_from_the_chosen_model(db_path, _meteo_scritto):
+    """Chiamato diretto: la rotta gira su un altro filo, che mutmut non vede."""
+    shutil.copy(_meteo_scritto, db_path)
+    c = connect(db_path)
+    try:
+        modello = config.read(c).weather_model
+        notte, testo = c.execute(
+            "SELECT night_date, summary_json FROM weather_view WHERE site_id = 1 AND model = ?"
+            " ORDER BY night_date DESC LIMIT 1",
+            (modello,),
+        ).fetchone()
+        assert brief_of(c, 1, notte) == WeatherBriefOut(**json.loads(testo))
+        assert brief_of(c, 2, notte) is None
+    finally:
+        c.close()
 
 
 def test_tonight_without_a_forecast_says_nothing_of_the_weather(con_casa):

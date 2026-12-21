@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from astrolog.api import night_plan as api_night_plan
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.spine import night_plan, night_setup
@@ -505,7 +506,17 @@ def test_a_mosaic_is_added_or_dropped_as_its_proposal_panel_zero(app, gesto):
 def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:
     """Una notte con solo cio' che serve a `_put`: candidati e cambio di 20 min."""
     regole = SimpleNamespace(timing=SimpleNamespace(change_min=20))
-    cands = tuple(SimpleNamespace(project_id=p, panel=k, stars=s) for p, k, s in candidati)
+    pannelli = [p for p, k, _ in candidati if k > 0]
+    cands = tuple(
+        SimpleNamespace(
+            project_id=p,
+            panel=k,
+            stars=(SimpleNamespace(filter_key="l"),) if s else (),
+            panel_count=pannelli.count(p) if k else 1,
+            lines=(SimpleNamespace(filter_key="l"),),
+        )
+        for p, k, s in candidati
+    )
     return night_plan.Night("r", None, regole, None, cands)  # type: ignore[arg-type]
 
 
@@ -542,6 +553,70 @@ def test_a_block_dragged_near_a_neighbour_snaps_to_its_change():
     ask = night_plan.Ask(block_id="7.0.0", start=_ora(22, 25), end=_ora(23, 25))
     messo = next(x for x in night_plan._put(n, [a, b], ask) if x.id == "7.0.0")
     assert (messo.start, messo.end) == (_ora(22, 20), _ora(23, 20))
+
+
+def _codice(fare) -> str:
+    with pytest.raises(night_plan.PlanError) as e:
+        fare()
+    return e.value.code
+
+
+@pytest.mark.parametrize(("inizio", "fine"), [(None, _ora(19, 0)), (_ora(18, 0), None)])
+def test_a_put_without_start_or_end_is_a_bad_span(inizio, fine):
+    n = _notte_finta((1, 0, False))
+    ask = night_plan.Ask(project_id=1, start=inizio, end=fine)
+    assert _codice(lambda: night_plan._put(n, [], ask)) == "bad_span"
+
+
+def test_a_dropped_proposal_needs_its_candidate_and_gets_a_new_id():
+    """Senza progetto chiesto non si inventa un candidato; trovato, il blocco nuovo ha un id."""
+    n = _notte_finta((1, 0, False))
+    ora = {"start": _ora(18, 0), "end": _ora(19, 0)}
+    assert _codice(lambda: night_plan._put(n, [], night_plan.Ask(**ora))) == "candidate_not_found"
+    (b,) = night_plan._put(n, [], night_plan.Ask(project_id=1, **ora))
+    assert (b.id, b.key, b.start, b.end, b.by_hand) == ("1.0.m0", (1, 0), *ora.values(), True)
+
+
+def test_a_mosaic_dropped_whole_takes_its_first_panel_not_planned():
+    n = _notte_finta((7, 1, False), (7, 2, False), (7, 3, False))
+    ask = night_plan.Ask(project_id=7)
+
+    def blocchi(*pannelli):
+        return [Block(f"7.{k}", "oggetto", 7, k, _ora(18, 0), _ora(19, 0)) for k in pannelli]
+
+    assert night_plan._new_panel(n, blocchi(1), ask) == 2
+    assert night_plan._new_panel(n, blocchi(1, 3), ask) == 2
+    assert night_plan._new_panel(n, blocchi(1, 2, 3), ask) == 1  # all planned: the first
+
+
+def test_the_asked_candidates_are_the_project_s_panel_or_its_whole_mosaic():
+    n = _notte_finta((1, 0, False), (7, 1, False), (7, 2, False))
+    assert night_plan._asked(n, night_plan.Ask()) == []  # no project asked, none
+    assert [c.panel for c in night_plan._asked(n, night_plan.Ask(project_id=7, panel=2))] == [2]
+    assert [c.panel for c in night_plan._asked(n, night_plan.Ask(project_id=7))] == [1, 2]
+
+
+def test_rounds_of_a_block_gone_or_without_frames_are_refused():
+    n = _notte_finta((1, 0, False))
+    blocchi = [Block("1.0", "oggetto", 1, 0, _ora(18, 0), _ora(19, 0))]
+    via = [Block("9.0", "oggetto", 9, 0, _ora(18, 0), _ora(19, 0))]
+    chiesto = {"filter_key": "l", "frames": 3}
+    for b, ask in (
+        (via, night_plan.Ask(block_id="9.0", **chiesto)),
+        (blocchi, night_plan.Ask(block_id="1.0", filter_key="l")),
+    ):
+        assert _codice(lambda b=b, ask=ask: night_plan._rounds(n, b, ask)) == "bad_rounds"
+    (b,) = night_plan._rounds(n, blocchi, night_plan.Ask(block_id="1.0", **chiesto))
+    assert b.per_round == (("l", 3),)
+
+
+def test_a_setup_of_the_dropdown_says_its_line_and_its_saved_blocks(app):
+    _, conn = app
+    n = SimpleNamespace(site=SimpleNamespace(id=1), sky=SimpleNamespace(frame=SimpleNamespace()))
+    n.sky.frame.day = "2026-12-12"
+    p = night_setup.Plannable(3, "k", "Esprit", False, 7)
+    atteso = {"setup_id": 3, "name": "Esprit", "sub_line": "mono · ruota 7 filtri"}
+    assert api_night_plan._blocks_of(conn, p, n) == {**atteso, "blocks": None}  # type: ignore[arg-type]
 
 
 def test_rounds_for_a_filter_not_in_the_block_and_a_time_without_offset_are_refused(app):

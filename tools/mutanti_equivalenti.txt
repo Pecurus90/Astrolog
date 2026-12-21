@@ -28,3 +28,12 @@ astrolog.spine.project_read.x__hours__mutmut_41 cd1ec23f04 a slot's gain is read
 astrolog.spine.project_read.x__hours__mutmut_42 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
 astrolog.spine.project_read.x__hours__mutmut_43 cd1ec23f04 a slot's offset is read only by _agreed, with .get and only on slots with a goal or an exposure, and those get offset from the goals query
 astrolog.selection.view.x_view__mutmut_113 645888a1fd _folders reads aside only by truth: None is falsy like False, same folder and same "to" key
+astrolog.spine.night_plan.x__put__mutmut_21 39ccc89e92 panel is read only by the new Block, built only when old is None; _new_panel has no side effect
+astrolog.spine.night_plan.x__put__mutmut_29 39ccc89e92 panel is read only by the new Block, built only when old is None, and then panel is _new_panel's
+astrolog.spine.night_plan.x__put__mutmut_32 39ccc89e92 the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
+astrolog.spine.night_plan.x__put__mutmut_44 39ccc89e92 the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
+astrolog.spine.night_plan.x__put__mutmut_36 39ccc89e92 the new Block's start is read by nobody (candidate reads kind and key): replace(start=start) overwrites it
+astrolog.spine.night_plan.x__put__mutmut_37 39ccc89e92 the new Block's end is read by nobody (candidate reads kind and key): replace(end=end) overwrites it
+astrolog.spine.night_plan.x__put__mutmut_69 39ccc89e92 at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
+astrolog.spine.night_plan.x__asked__mutmut_12 0eb87ebf8d a candidate with panel_count <= 1 has panel 0 (night_sky._of_project), so with panel 0 asked c.panel == panel holds already
+astrolog.spine.night_plan.x__why_not__mutmut_19 bd42ceea48 None written into a numpy bool array is stored as False
