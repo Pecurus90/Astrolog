@@ -31,6 +31,26 @@ def test_the_dropdown_lists_the_plannable_or_with_none_every_setup_by_name(db):
     assert [s.id for s in night_setup.listed(db)] == [tardi]
 
 
+def test_a_wheel_seen_in_the_setup_s_frames_is_its_wheel(db):
+    """Issue #165: la ruota letta dai FITS (FWHEEL) e' la ruota del setup anche senza sceglierla;
+    i posti non noti restano null. Quella scelta vince sulla piu' usata."""
+    rig, key = setup(db, ruota=None)
+    progetto(db, key, M31)
+    vista = attrezzo(db, "filter_wheel", "ZWO EFW")
+    altra = attrezzo(db, "filter_wheel", "EFW 7", slots=7)
+    db.executemany(
+        "INSERT INTO rig_parts(rig_id, kind, piece_id, frames, chosen, position)"
+        " VALUES(?, 'filter_wheel', ?, ?, 0, ?)",
+        [(rig, vista, 40, 0), (rig, altra, 3, 1)],
+    )
+    (p,) = night_setup.plannable(db)
+    assert p.wheel_slots is None and p.wheel
+    assert night_setup.sub_line(p.colour, p.wheel_slots, p.wheel) == "mono · ruota"
+    rigs.declare_part(db, rig, "filter_wheel", altra)
+    (p,) = night_setup.plannable(db)
+    assert (p.wheel_slots, p.wheel) == (7, True)
+
+
 def test_a_setup_without_written_times_has_none(db):
     _, key = setup(db)
     got = night_setup.read(db, key)
@@ -257,6 +277,7 @@ def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
                 "nome": "Esprit 100 · ASI2600MM",
                 "sotto": "mono · ruota 7 filtri",
                 "colore": False,
+                "ruota": True,
                 "ruota_posti": 7,
             }
         ]

@@ -40,7 +40,7 @@ Le prove nascono col porting, una per riga.
 - **Un piano per setup e sito** (Marco, 9/12/2026, supera «per postazione»;
   [`notte-col-plugin.md`](notte-col-plugin.md) §5): due setup, due
   piani della stessa notte. Il setup **si sceglie in tendina** (Marco, v26.1), con sotto in piccolo
-  «mono · ruota 7 filtri» o «a colori · senza ruota».
+  «mono · ruota 7 filtri», «a colori · senza ruota» o, posti non noti, «mono · ruota» (Marco, 21/12/2026).
 - In testa: «Stanotte» di partenza, pillole per le notti dopo; il sito attivo e il verdetto della
   notte in una riga, col rimando «Meteo ↗».
 

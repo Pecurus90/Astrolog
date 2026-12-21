@@ -103,7 +103,7 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
         with transaction(conn):
             night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
     filters = ask.profile.filters if ask.profile else None
-    wheel = p.wheel_slots is not None
+    wheel = p.wheel
     mismatch = not wheel and bool(filters)  # the plugin skips flats: no cut for them
     if mismatch:
         notes.append(night_answer.WHEEL_MISMATCH)
@@ -151,7 +151,7 @@ def page_plan(ask: PageAsk, conn: sqlite3.Connection = Depends(get_db)) -> dict:
         "nights": night_timeline.nights(tonight, weather.MAX_NIGHTS),
         "verdict": {k: summary.get(k) for k in _VERDICT} if summary else None,
         "has_projects": projects,
-        **night_answer.page(n, saved, p is not None and p.wheel_slots is not None, projects),
+        **night_answer.page(n, saved, p is not None and p.wheel, projects),
     }
 
 
@@ -168,6 +168,6 @@ def _blocks_of(conn: sqlite3.Connection, p: night_setup.Plannable, n: night_plan
     return {
         "setup_id": p.id,
         "name": p.name,
-        "sub_line": night_setup.sub_line(p.colour, p.wheel_slots),
+        "sub_line": night_setup.sub_line(p.colour, p.wheel_slots, p.wheel),
         "blocks": None if saved is None else len(saved.blocks),
     }

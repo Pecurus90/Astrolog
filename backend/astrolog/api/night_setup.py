@@ -32,8 +32,9 @@ def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
         PlannableSetup(
             id=p.id,
             nome=p.name,
-            sotto=night_setup.sub_line(p.colour, p.wheel_slots),
+            sotto=night_setup.sub_line(p.colour, p.wheel_slots, p.wheel),
             colore=p.colour,
+            ruota=p.wheel,
             ruota_posti=p.wheel_slots,
         )
         for p in night_setup.plannable(conn)
@@ -71,7 +72,9 @@ def night_setups(conn: sqlite3.Connection = Depends(get_db)) -> NightSetups:
     return NightSetups(
         setups=[
             NightSetupRow(
-                id=p.id, name=p.name, sub_line=night_setup.sub_line(p.colour, p.wheel_slots)
+                id=p.id,
+                name=p.name,
+                sub_line=night_setup.sub_line(p.colour, p.wheel_slots, p.wheel),
             )
             for p in night_setup.every(conn)
         ],

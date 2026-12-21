@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12990 (funzioni 3291, componenti 553, costanti 2120, classi 806, metodi 179, tipi 465, regole 5576).
+Voci: 12992 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 180, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4525,6 +4525,7 @@ Voci: 12990 (funzioni 3291, componenti 553, costanti 2120, classi 806, metodi 17
 - `FIELDS` costante: the table's columns after `rig_key`
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
+- `Plannable.wheel` metodo: A wheel chosen for the setup, or seen in its frames.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
 - `_CAMERA` costante: A camera's name, the type its files voted, whether it cools.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
@@ -4532,16 +4533,17 @@ Voci: 12990 (funzioni 3291, componenti 553, costanti 2120, classi 806, metodi 17
 - `_READ` costante: A setup's written night.
 - `_READ_PANEL` costante: The profile's last word on a flat panel (par. 5: AstroLog keeps the profile's values per setup).
 - `_RIG_CAMERA` costante: A setup's camera.
+- `_SEEN_WHEEL` costante: The wheel most seen in a setup's frames (FWHEEL), as the setup's card lists it.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
 - `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
-- `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it.
+- `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it, else the one most seen in its frames.
 - `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
 - `read_panel` funzione: Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet.
-- `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota": the plugin shows it.
+- `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota", 'mono / ruota' (a wheel, slots not known): the plugin shows it. `wheel` None: a wheel when its slots are known.
 - `write` funzione: Whole: a field not sent is cleared. ValueError for an event without its offset.
 - `write_panel` funzione: What the plugin's ask says of the profile's flat panel, kept for the asks that do not.
 

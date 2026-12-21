@@ -8133,8 +8133,13 @@ export interface components {
              */
             colore: boolean | null;
             /**
+             * Ruota
+             * @description A wheel chosen, or seen in the setup's frames.
+             */
+            ruota: boolean;
+            /**
              * Ruota Posti
-             * @description Null: no filter wheel.
+             * @description Null: no filter wheel, or its slots not known.
              */
             ruota_posti: number | null;
         };

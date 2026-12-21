@@ -133,7 +133,10 @@ class PlannableSetup(BaseModel):
     name: str = Field(alias="nome", description="The setup's name as Attrezzatura titles it.")
     sub_line: str = Field(alias="sotto", description="'mono / ruota 7 filtri', for the plugin.")
     colour: bool | None = Field(alias="colore", description="Null: the camera's type is unknown.")
-    wheel_slots: int | None = Field(alias="ruota_posti", description="Null: no filter wheel.")
+    wheel: bool = Field(alias="ruota", description="A wheel chosen, or seen in the setup's frames.")
+    wheel_slots: int | None = Field(
+        alias="ruota_posti", description="Null: no filter wheel, or its slots not known."
+    )
 
 
 class PlannableSetups(BaseModel):
