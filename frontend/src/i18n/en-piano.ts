@@ -10,8 +10,7 @@ export const enPiano = {
   "plan.noSite": "A site is needed: the plan depends on where you are.",
   "plan.proposals": "What to do tonight",
   "plan.proposals.n": "What to do tonight · {n}", // glifo-ok: board glyph
-  "plan.proposals.how":
-    "First what is about to close, then the hours of exposure, then those to shoot. Drag onto the timeline or Add. The hours to shoot include {pct}% for rejects (Settings › Planner).", // glifo-ok: board glyph
+  "plan.proposals.how": "What closes first. +{pct}% for rejects.",
   "plan.proposals.noneHigh": "No project higher than {n} degrees tonight.",
   "plan.noDark": "No dark tonight.",
   "plan.night.label": "The night and the setup",
@@ -58,8 +57,8 @@ export const enPiano = {
   "plan.count.flip": "flip {m} min",
   "plan.count.idle": "stays empty {h}",
   "plan.why.transit": "at transit {ora}",
-  "plan.why.setting": "before it sinks: below {n}° at {ora}", // glifo-ok: board glyph
-  "plan.why.horizon": "before it drops behind the horizon, {ora}",
+  "plan.why.setting": "sinks below {n}° at {ora}", // glifo-ok: board glyph
+  "plan.why.horizon": "drops behind the horizon at {ora}",
   "plan.why.twilight": "{f} from nautical twilight, {ora}",
   "plan.why.moonFirst": "{f} before the Moon, {g} from {ora}",
   "plan.why.moonAfter": "{f} with the Moon, {g} after {ora}",
@@ -96,7 +95,7 @@ export const enPiano = {
   "plan.timeline": "The night",
   "plan.redo": "Redo the plan",
   "plan.complete": "Complete the plan",
-  "plan.help": "First the fixed hours, then what sets first, near its transit.",
+  "plan.help": "Fixed hours, then what sets first.",
   "plan.conflicts.one": "1 conflict",
   "plan.conflicts.n": "{n} conflicts",
   "plan.row.plan": "Plan",
@@ -132,8 +131,7 @@ export const enPiano = {
   "plan.rounds.changed": "changed for tonight: the project does not change",
   "plan.editor.help":
     "Drag the block to move it, the edges to lengthen it. With the keys: ← → by 5 minutes, with Shift by 15; Delete removes it.", // glifo-ok: board glyph
-  "plan.nina":
-    "N.I.N.A. reads this plan with the plugin’s Generate sequence button. If you change it afterwards, generate the sequence again.", // glifo-ok: board glyph
+  "plan.nina": "Changed the plan? Generate the sequence again in N.I.N.A.",
   "plan.asked": "Asked by the plugin at {ora}",
   "plan.changed": "Changed after the request: generate the sequence again.",
 }

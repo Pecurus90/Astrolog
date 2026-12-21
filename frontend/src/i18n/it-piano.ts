@@ -11,8 +11,7 @@ export const itPiano = {
   "plan.noSite": "Serve un sito: il piano dipende da dove sei.",
   "plan.proposals": "Cosa si fa stanotte",
   "plan.proposals.n": "Cosa si fa stanotte \u00b7 {n}",
-  "plan.proposals.how":
-    "Prima chi si chiude, poi le ore di posa, poi quelle da riprendere. Trascina sulla linea del tempo o Aggiungi. Le ore da riprendere includono il {pct}% per gli scarti (Impostazioni \u203a Planner).",
+  "plan.proposals.how": "Prima chi si chiude. +{pct}% per gli scarti.",
   "plan.proposals.noneHigh": "Nessun progetto alto pi\u00f9 di {n} gradi stanotte.",
   "plan.noDark": "Nessun buio stanotte.",
   "plan.night.label": "La notte e il setup",
@@ -60,8 +59,8 @@ export const itPiano = {
   "plan.count.flip": "flip {m} min",
   "plan.count.idle": "resta vuoto {h}",
   "plan.why.transit": "al transito {ora}",
-  "plan.why.setting": "prima che scenda: sotto {n}\u00b0 alle {ora}",
-  "plan.why.horizon": "prima che scenda dietro l\u2019orizzonte, {ora}",
+  "plan.why.setting": "scende sotto {n}\u00b0 alle {ora}",
+  "plan.why.horizon": "scende dietro l\u2019orizzonte alle {ora}",
   "plan.why.twilight": "{f} dal crepuscolo nautico, {ora}",
   "plan.why.moonFirst": "{f} prima della Luna, {g} dalle {ora}",
   "plan.why.moonAfter": "{f} con la Luna, {g} dopo le {ora}",
@@ -98,7 +97,7 @@ export const itPiano = {
   "plan.timeline": "La notte",
   "plan.redo": "Rifai il piano",
   "plan.complete": "Completa il piano",
-  "plan.help": "Prima le ore fisse, poi chi scende prima, vicino al suo transito.",
+  "plan.help": "Ore fisse, poi chi scende prima.",
   "plan.conflicts.one": "1 conflitto",
   "plan.conflicts.n": "{n} conflitti",
   "plan.row.plan": "Piano",
@@ -134,8 +133,7 @@ export const itPiano = {
   "plan.rounds.changed": "cambiati per stanotte: il progetto non cambia",
   "plan.editor.help":
     "Trascina il blocco per spostarlo, i bordi per allungarlo. Coi tasti: \u2190 \u2192 di 5 minuti, con Maiuscolo di 15; Canc lo toglie.",
-  "plan.nina":
-    "N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin. Se lo cambi dopo, rigenera la sequenza.",
+  "plan.nina": "Cambiato il piano? Rigenera la sequenza in N.I.N.A.",
   "plan.asked": "Chiesto dal plugin alle {ora}",
   "plan.changed": "Cambiato dopo la richiesta: rigenera la sequenza.",
 }

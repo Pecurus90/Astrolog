@@ -228,6 +228,22 @@ describe("il Piano della notte", () => {
     expect(filtri.classList.contains("al-testo--una-riga")).toBe(true)
   })
 
+  it("testi brevi come il resto dell'app (Marco 21/12)", async () => {
+    const scende = {
+      kind: "setting",
+      at: "2026-12-21T23:30:00+01:00",
+      first: [],
+      then: [],
+      altitude_deg: 30,
+    }
+    rispondiPiano(piano({ blocks: [{ ...BLOCCO, why: [scende] }] }))
+    await apri()
+    expect(await screen.findByText(/^Prima chi si chiude\. \+\d+% per gli scarti\.$/)).toBeTruthy()
+    expect(screen.getByText("Ore fisse, poi chi scende prima.")).toBeTruthy()
+    expect(screen.getByText("Cambiato il piano? Rigenera la sequenza in N.I.N.A.")).toBeTruthy()
+    expect(screen.getByText("scende sotto 30° alle 23:30")).toBeTruthy() // glifo-ok: degree
+  })
+
   it("la durata del blocco non va a capo; un blocco stretto mostra solo icona e nome", async () => {
     rispondiPiano(PIANO)
     await apri()
