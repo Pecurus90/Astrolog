@@ -7,6 +7,8 @@ import sqlite3
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+import numpy as np
+
 from ..clock import iso_z, now_iso, parse_iso
 from ..db import config
 from ..site_of import Site
@@ -18,6 +20,8 @@ from .night_sky import STEP_MIN, Candidate, NightSky
 HAND_MIN = 15  # [D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min]
 # How near an edge snaps to a neighbour's change.
 SNAP_MIN = 8  # [D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it]
+# The most frames per round the page's + reaches; more is refused (bad_rounds).
+ROUND_FRAMES = range(1, 21)  # [D tavola Piano della notte v100: `giri` Math.min(20, nv)]
 # A saved plan by setup, site and night.
 _READ = (
     "SELECT blocks_json, before_json, changed_at, requested_at FROM night_plans"
@@ -42,13 +46,14 @@ _ASKED = (
 
 
 class Action(StrEnum):
-    """What the page asks: open, "Completa il piano", "Rifai il piano", "Annulla", put a block
-    (add, drag, stretch), take one out, write a row's frames per round for the night."""
+    """What the page asks: open, Completa, Rifai, Annulla, Aggiungi where the rules place it,
+    put (drop, drag, stretch), take out, a row's frames per round for the night."""
 
     OPEN = "open"
     COMPLETE = "complete"
     REDO = "redo"
     REVERT = "revert"
+    ADD = "add"
     PUT = "put"
     REMOVE = "remove"
     ROUNDS = "rounds"
@@ -199,17 +204,34 @@ class PlanError(ValueError):
     """The page asked for something the plan cannot do: the code says what."""
 
     def __init__(self, code: str) -> None:
-        """`code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span."""
+        """`code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds,
+        in_plan, not_up, no_room."""
         super().__init__(code)
         self.code = code
 
 
+def opened(conn: sqlite3.Connection, n: Night) -> Saved:
+    """The saved plan, or the automatic one made and saved first (the page comes before
+    N.I.N.A.); an empty one is not saved, so it is made again once there is something."""
+    saved = load(conn, n.key)
+    if saved is not None:
+        return saved
+    now = now_iso()
+    blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+    if not blocks:
+        return Saved((), None, now, None)
+    conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
+    out = load(conn, n.key)
+    assert out is not None  # written just above
+    return out
+
+
 def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
-    """Applies the page's action and saves; "apri" writes nothing."""
+    """Applies the page's action and saves; "apri" saves only the first automatic plan."""
+    if action == Action.OPEN:
+        return opened(conn, n)
     saved = load(conn, n.key)
     blocks = list(saved.blocks) if saved else []
-    if action == Action.OPEN:
-        return saved or Saved((), None, now_iso(), None)
     if action == Action.REVERT:
         if saved is None or saved.before is None:
             raise PlanError("nothing_to_undo")
@@ -221,11 +243,66 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
     elif action == Action.ROUNDS:
         _save(conn, n, _rounds(n, blocks, ask), saved.before if saved else None)
     else:
-        changed = _put(n, blocks, ask) if action == Action.PUT else _remove(blocks, ask)
-        _save(conn, n, changed, None)  # a hand change ends what "Annulla" could undo
+        _save(conn, n, _by_hand(n, blocks, action, ask), None)  # it ends what "Annulla" undid
     out = load(conn, n.key)
     assert out is not None  # saved just above
     return out
+
+
+def _by_hand(n: Night, blocks: list[Block], action: Action, ask: Ask) -> list[Block]:
+    """A change by hand: add, put or remove."""
+    if action == Action.ADD:
+        return _add(n, blocks, ask)
+    return _put(n, blocks, ask) if action == Action.PUT else _remove(blocks, ask)
+
+
+def _add(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
+    """'Aggiungi': the proposal where "Completa" would place it, the other blocks untouched."""
+    mine = _asked(n, ask)
+    if not mine:
+        raise PlanError("candidate_not_found")
+    out = night_compose.fill(n.sky, mine, blocks, n.rules)
+    keys = {(c.project_id, c.panel) for c in mine}
+    if not any(b.key in keys and b.kind == "oggetto" for b in out if b not in blocks):
+        raise PlanError(_why_not(n, blocks, mine, keys))
+    return out
+
+
+def _why_not(n: Night, blocks: list[Block], mine: list[Candidate], keys: set) -> str:
+    """Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed
+    there but the free stretches are too short."""
+    if keys <= {b.key for b in blocks}:
+        return "in_plan"
+    edges = night_compose.bounds(n.sky, n.rules.timing)
+    free = np.zeros(len(n.sky.instants), dtype=bool)
+    if edges is not None:
+        free[edges[0] : edges[1]] = True
+    for b in blocks:
+        free[n.sky.index(b.start) : n.sky.index(b.end)] = False
+    fits = any(
+        (c.allowed.any(axis=1) & free).any() for c in mine if (c.project_id, c.panel) in keys
+    )
+    return "no_room" if fits else "not_up"
+
+
+def _asked(n: Night, ask: Ask) -> list[Candidate]:
+    """The candidates asked for; panel 0 of a mosaic is the whole project, all its panels: the
+    page has one proposal per project."""
+    pid, panel = ask.project_id or 0, ask.panel
+    whole = panel == 0
+    return [
+        c
+        for c in n.candidates
+        if c.project_id == pid and (c.panel == panel or (whole and c.panel_count > 1))
+    ]
+
+
+def _new_panel(n: Night, blocks: list[Block], ask: Ask) -> int:
+    """The panel of a dropped block: on a mosaic asked whole, its first panel not yet planned."""
+    mine = _asked(n, ask)
+    planned = {b.key for b in blocks}
+    free = [c.panel for c in mine if (c.project_id, c.panel) not in planned]
+    return (free or [c.panel for c in mine] or [ask.panel])[0]
 
 
 def _find(blocks: list[Block], block_id: str | None) -> int:
@@ -248,7 +325,7 @@ def _rounds(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     i = _find(blocks, ask.block_id)
     c = n.candidate(blocks[i])
     rows = {ln.filter_key for ln in (*c.lines, *c.stars)} if c else set()
-    if ask.filter_key not in rows or ask.frames is None or ask.frames < 1:
+    if ask.filter_key not in rows or (ask.frames or 0) not in ROUND_FRAMES:
         raise PlanError("bad_rounds")
     mine = {**dict(blocks[i].per_round), ask.filter_key: ask.frames}
     blocks[i] = replace(blocks[i], per_round=tuple(sorted(mine.items())))
@@ -262,7 +339,8 @@ def _put(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
         raise PlanError("bad_span")
     start, end = _on_grid(ask.start), _on_grid(ask.end)
     old = blocks.pop(_find(blocks, ask.block_id)) if ask.block_id is not None else None
-    put = old or Block("", "oggetto", ask.project_id or 0, ask.panel, start, end)
+    panel = _new_panel(n, blocks, ask) if old is None else 0
+    put = old or Block("", "oggetto", ask.project_id or 0, panel, start, end)
     if n.candidate(put) is None:
         raise PlanError("candidate_not_found")
     if old is not None and end - start == old.end - old.start:  # a drag (tavola v97 392)

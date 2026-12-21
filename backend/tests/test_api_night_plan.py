@@ -18,6 +18,7 @@ from night_bench import M31, M42, NGC7000, progetto, riga, setup
 ADESSO = "2026-12-12T15:00:00.000Z"  # pomeriggio a Roma: la notte del 12
 PIANO = "/api/v1/stanotte/piano"
 PAGINA = "/api/v1/stanotte/piano/pagina"
+CHIESTO = "2026-12-12T16:00:00+01:00"  # ADESSO nel fuso del sito, come ogni istante del piano
 
 
 @pytest.fixture
@@ -48,6 +49,7 @@ TEMPI = {
     "download_s": 3,
     "focus_every_h": 2,
     "flip_min": 4,
+    "flat_min": 5,
 }
 
 
@@ -236,12 +238,10 @@ def test_a_past_or_malformed_night_is_refused(app):
 def test_the_first_ask_saves_the_plan_and_the_page_sees_the_stamp(app):
     client, conn = app
     rig, _ = _oggetti(conn, 2)
-    vuota = client.post(PAGINA, json={"setup_id": rig}).json()
-    assert vuota["blocks"] == [] and vuota["requested_at"] is None
     primo = client.post(PIANO, json={"setup_id": rig}).json()
     pagina = client.post(PAGINA, json={"setup_id": rig}).json()
     assert len(pagina["blocks"]) == len(primo["blocchi"])
-    assert pagina["requested_at"] == ADESSO
+    assert pagina["requested_at"] == CHIESTO
     assert not pagina["changed_after_request"]
     assert len(pagina["proposals"]) == 2
 
@@ -301,7 +301,7 @@ def test_an_empty_first_ask_is_not_frozen_the_next_ask_composes(app):
     night_setup.write(conn, key, TEMPI)
     p = progetto(conn, key, M31, slug="m-31")
     assert client.post(PIANO, json={"setup_id": rig}).json()["blocchi"] == []
-    assert client.post(PAGINA, json={"setup_id": rig}).json()["requested_at"] == ADESSO
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["requested_at"] == CHIESTO
     riga(conn, p, "l", 20)  # the project gets something to shoot
     assert client.post(PIANO, json={"setup_id": rig}).json()["blocchi"]
 
@@ -378,6 +378,128 @@ def test_a_finished_project_drops_its_blocks_with_a_warning(app):
     assert {b["nome"] for b in r["blocchi"]} == {"m-31"}
     assert any("Blocchi tolti" in a for a in r["avvisi"])
     del m31
+
+
+def test_the_page_opens_on_the_automatic_plan_saved_and_not_asked(app):
+    """Marco 21/12: la pagina e' il passaggio prima di N.I.N.A.; il piano c'e' gia'."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 2)
+    aperto = client.post(PAGINA, json={"setup_id": rig, "action": "open"}).json()
+    assert aperto["blocks"]
+    assert aperto["requested_at"] is None
+    assert not aperto["revertible"]
+    di_nuovo = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert [b["id"] for b in di_nuovo["blocks"]] == [b["id"] for b in aperto["blocks"]]
+    letto = client.post(PIANO, json={"setup_id": rig}).json()["blocchi"]
+    assert len(letto) == len(aperto["blocks"])
+
+
+def test_without_open_projects_the_page_has_the_night_without_a_setup(app):
+    """Tavola v100, nessun progetto: la notte c'e' lo stesso (cielo, Luna, asse, fasce), senza
+    setup, proposte, blocchi; niente si salva. Anche un setup che non ha progetti."""
+    client, conn = app
+    for corpo in ({}, {"setup_id": 999}):
+        r = client.post(PAGINA, json=corpo)
+        assert r.status_code == 200, r.json()
+        pagina = r.json()
+        assert pagina["setup_id"] is None and pagina["setups"] == []
+        assert pagina["blocks"] == [] and pagina["proposals"] == []
+        assert pagina["axis"] is not None and pagina["moon"] is not None
+        assert pagina["sky_bands"] and pagina["shooting"]
+        assert not pagina["can_compose"]
+        assert pagina["missing_times"] == []  # no setup: no times to write (collaudo 21/12)
+    assert conn.execute("SELECT COUNT(*) FROM night_plans").fetchone()[0] == 0
+
+
+def test_without_open_projects_the_page_keeps_the_setups_dropdown(app):
+    """Tavola v100, nessun progetto: «FRA400 ▾» e «mono · ruota 7 filtri» restano; niente si
+    salva, e nessuno chiede i tempi: non c'e' niente da pianificare."""
+    client, conn = app
+    rig, _ = setup(conn)
+    pagina = client.post(PAGINA, json={}).json()
+    assert pagina["setup_id"] == rig
+    voce = pagina["setups"][0]
+    assert (voce["setup_id"], voce["blocks"]) == (rig, None)
+    assert voce["name"] and voce["sub_line"]
+    assert pagina["has_projects"] is False
+    assert pagina["blocks"] == [] and pagina["missing_times"] == []
+    assert conn.execute("SELECT COUNT(*) FROM night_plans").fetchone()[0] == 0
+
+
+def test_the_page_lists_every_setup_with_its_blocks_for_the_night(app):
+    """Tavola v100 `set`: «FRA400 · 4 blocchi»; null per un setup senza piano di quella notte."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 2)
+    altro, key = setup(conn, ottica="RedCat 51", camera="ASI533MC", ruota=5)
+    riga(conn, progetto(conn, key, M31, slug="m-31-b"), "l", 5)
+    primo = client.post(PAGINA, json={"setup_id": rig}).json()
+    secondo = client.post(PAGINA, json={"setup_id": altro}).json()
+    elenco = {s["setup_id"]: s["blocks"] for s in secondo["setups"]}
+    assert elenco[rig] == len(primo["blocks"])
+    assert elenco[altro] == len(secondo["blocks"])
+    assert {s["setup_id"]: s["blocks"] for s in primo["setups"]}[rig] == len(primo["blocks"])
+    assert primo["has_projects"] is True
+
+
+def test_frames_per_round_stop_at_twenty(app):
+    """Tavola v100 `giro`: il + si ferma a 20; il backend rifiuta oltre (bad_rounds)."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    blocco = client.post(PAGINA, json={"setup_id": rig}).json()["blocks"][0]
+    pagina = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert (pagina["rounds_min"], pagina["rounds_max"], pagina["has_dark"]) == (1, 20, True)
+    chiesta = {"setup_id": rig, "action": "rounds", "block_id": blocco["id"], "filter_key": "l"}
+    assert client.post(PAGINA, json={**chiesta, "frames": 20}).status_code == 200
+    r = client.post(PAGINA, json={**chiesta, "frames": 21})
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "bad_rounds"
+
+
+def test_opened_with_nothing_to_shoot_the_plan_is_made_once_there_is(app):
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, M31, slug="m-31")
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["blocks"] == []
+    riga(conn, p, "l", 20)
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["blocks"]
+
+
+def test_add_places_a_proposal_by_the_rules_and_says_when_it_cannot(app):
+    client, conn = app
+    rig, (ngc, m31, m42) = _oggetti(conn, 3)
+    client.post(PAGINA, json={"setup_id": rig})
+    for b in client.post(PAGINA, json={"setup_id": rig}).json()["blocks"]:
+        if b["project_id"] == m42:
+            client.post(PAGINA, json={"setup_id": rig, "action": "remove", "block_id": b["id"]})
+    messo = client.post(PAGINA, json={"setup_id": rig, "action": "add", "project_id": m42}).json()
+    nuovo = [b for b in messo["blocks"] if b["project_id"] == m42 and b["kind"] == "oggetto"]
+    assert len(nuovo) == 1 and not nuovo[0]["by_hand"]
+    assert not messo["revertible"]  # a change by hand, as put and remove
+    di_nuovo = client.post(PAGINA, json={"setup_id": rig, "action": "add", "project_id": m42})
+    assert di_nuovo.status_code == 422 and di_nuovo.json()["detail"]["code"] == "in_plan"
+    ignoto = client.post(PAGINA, json={"setup_id": rig, "action": "add", "project_id": 999})
+    assert ignoto.json()["detail"]["code"] == "candidate_not_found"
+    del ngc, m31
+
+
+@pytest.mark.parametrize("gesto", ["add", "put"])
+def test_a_mosaic_is_added_or_dropped_as_its_proposal_panel_zero(app, gesto):
+    """La pagina ha una proposta per progetto e manda pannello 0: per un mosaico vale il primo
+    pannello libero, non `candidate_not_found`."""
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, NGC7000, slug="ngc-7000", cols=2, righe=1)
+    riga(conn, p, "l", 1)  # un pannello va solo intero (D9): poche ore
+    for b in client.post(PAGINA, json={"setup_id": rig}).json()["blocks"]:
+        client.post(PAGINA, json={"setup_id": rig, "action": "remove", "block_id": b["id"]})
+    ask = {"setup_id": rig, "action": gesto, "project_id": p, "panel": 0}
+    if gesto == "put":
+        ask |= {"start": "2026-12-12T19:00:00+01:00", "end": "2026-12-12T20:00:00+01:00"}
+    r = client.post(PAGINA, json=ask)
+    assert r.status_code == 200, r.json()
+    messi = [b for b in r.json()["blocks"] if b["project_id"] == p and b["kind"] == "oggetto"]
+    assert messi and all(b["panel"] >= 1 for b in messi)
 
 
 def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:

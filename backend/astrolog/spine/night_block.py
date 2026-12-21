@@ -12,6 +12,7 @@ from ..ephemeris import moon
 from ..units import SECONDS_PER_HOUR, angular_separations_deg
 from ..vocab.filters import MoonBand
 from .night_compose import Block, Rules, Timing, per_round
+from .night_frame import NightFrame
 from .night_setup import NightSetup
 from .night_sky import Candidate, Line, NightSky
 from .project_tonight import overlap_s
@@ -24,6 +25,7 @@ class Band:
     start: dt.datetime
     end: dt.datetime
     rows: tuple[tuple[Line, int], ...]  # (row, frames per round)
+    changed: frozenset[str] = frozenset()  # filter keys whose frames per round differ tonight
 
 
 @dataclass
@@ -53,7 +55,7 @@ def bands(b: Block, c: Candidate, sky: NightSky) -> list[Band]:
             lines = [c.lines[j] for j in sorted(filled[run_from])]
             start = b.start if run_from == 0 else sky.at(s + run_from)
             end = b.end if i == len(filled) else sky.at(s + i)
-            out.append(Band(start, end, _with_rounds(lines, b)))
+            out.append(Band(start, end, *_with_rounds(lines, b)))
             run_from = i
     return out
 
@@ -70,12 +72,18 @@ def _fill_gaps(keys: list[frozenset[int]]) -> list[frozenset[int]] | None:
     return out
 
 
-def _with_rounds(lines: Sequence[Line], b: Block) -> tuple[tuple[Line, int], ...]:
-    """Each row with its frames per round: the user's for this night where written (D11)."""
+def _with_rounds(
+    lines: Sequence[Line], b: Block
+) -> tuple[tuple[tuple[Line, int], ...], frozenset[str]]:
+    """Each row with its frames per round: the user's for this night where written (D11); and
+    the rows where those differ from the project's."""
     rounds = per_round(lines)
     mine = dict(b.per_round)
     rows = [ln for ln in lines if ln.filter_key in rounds or ln.filter_key in mine]
-    return tuple((ln, mine.get(ln.filter_key, rounds.get(ln.filter_key, 1))) for ln in rows)
+    changed = frozenset(k for k, v in mine.items() if v != rounds.get(k, 1))
+    return tuple(
+        (ln, mine.get(ln.filter_key, rounds.get(ln.filter_key, 1))) for ln in rows
+    ), changed
 
 
 def count(
@@ -194,8 +202,8 @@ def conflicts(
     sky: NightSky,
     rules: Rules,
 ) -> list[Conflict]:
-    """Only decided rules: overlap, under the floor, the Moon for broadband, the flip in the
-    pause before the meridian (tavola 506). The weather is never a conflict."""
+    """Only decided rules: overlap, under the floor, the flip in the pause before the meridian
+    (tavola 506); the Moon is `moon_conflict`, on the bands. The weather is never a conflict."""
     ns, prefs = rules.setup, rules.prefs
     out = [
         Conflict("overlap", other=name)
@@ -207,28 +215,41 @@ def conflicts(
     if down:
         kind = "horizon" if c.walled[down[0]] else "below"
         out.append(Conflict(kind, at=sky.at(down[0]), altitude_deg=prefs.planner_alt_deg))
-    out += _moon_conflict(c, s, e, sky, prefs)
     if _flip_in_pause(b, c, ns):
         out.append(Conflict("flip_pause"))
     return out
 
 
-def _moon_conflict(
-    c: Candidate, s: int, e: int, sky: NightSky, prefs: config.Preferences
+def moon_conflict(
+    c: Candidate, parts: Sequence[Band], sky: NightSky, prefs: config.Preferences
 ) -> list[Conflict]:
-    """'Luna a 38 deg: in banda larga servono 45 deg.': a broadband row with the Moon up and nearer
-    than its rule, anywhere in the block."""
-    if not any(ln.band == MoonBand.BROAD for ln in c.lines) or e <= s:
-        return []
-    up = sky.moon_alt[s:e] > config.moon_rule(prefs).floor_deg
-    if not up.any():
-        return []
-    sep = angular_separations_deg(sky.moon_ra[s:e], sky.moon_dec[s:e], c.ra_deg, c.dec_deg)
+    """'Luna a 38 deg: in banda larga servono 45 deg.': a band shooting a broadband row with the
+    Moon up and nearer than its rule (PN par. 5: each band only the rows its Moon allows)."""
+    near = [
+        moon_nearest_deg(c, sky.index(x.start), sky.index(x.end), sky, prefs)
+        for x in parts
+        if any(ln.band == MoonBand.BROAD for ln, _ in x.rows)
+    ]
+    seen = [d for d in near if d is not None]
+    nearest = min(seen) if seen else None
     need = moon.avoidance_deg(*config.moon_avoidance(prefs, MoonBand.BROAD), sky.moon_age)
-    nearest = float(sep[up].min())
-    if nearest >= need:
+    if nearest is None or nearest >= need:
         return []
     return [Conflict("moon", moon_deg=round(nearest), need_deg=round(need))]
+
+
+def moon_nearest_deg(
+    c: Candidate, s: int, e: int, sky: NightSky, prefs: config.Preferences
+) -> float | None:
+    """The nearest the Moon comes to the object in grid cells [s, e) while it counts (above the
+    Moon rule's floor); None if it never does."""
+    if e <= s:
+        return None
+    up = sky.moon_alt[s:e] > config.moon_rule(prefs).floor_deg
+    if not up.any():
+        return None
+    sep = angular_separations_deg(sky.moon_ra[s:e], sky.moon_dec[s:e], c.ra_deg, c.dec_deg)
+    return float(sep[up].min())
 
 
 def _flip_in_pause(b: Block, c: Candidate, ns: NightSetup) -> bool:
@@ -253,11 +274,18 @@ class Totals:
     flat: bool
 
 
+def end_flats_min(ns: NightSetup, f: NightFrame, filters: int) -> float:
+    """'Flat a fine notte': minutes per filter of the night, unless the dawn sky takes them
+    (after the end, not inside it)."""
+    sky_flats = f.flats is not None and f.flats.start is not None
+    return (ns.flat_min or 0.0) * filters if ns.flat_on and not sky_flats else 0.0
+
+
 def totals(
     blocks: Sequence[Block], sky: NightSky, t: Timing, ns: NightSetup, filters_used: int
 ) -> Totals:
     """Seconds of each part of the night: start, a change per block, closing and flats when the
-    setup takes them; free is what is left between start and end."""
+    setup takes them, none for an empty plan; free is the dark left (PN, "Totali ed export")."""
     f = sky.frame
     flat = bool(ns.flat_on)
     if f.start is None or f.end is None:
@@ -267,8 +295,7 @@ def totals(
         overlap_s((x.starts_at, x.ends_at), lo, hi) for x in f.bands if x.kind.value == "dark"
     )
     planned = sum((b.end - b.start).total_seconds() for b in blocks)
-    sky_flats = f.flats is not None and f.flats.start is not None  # after the end, not inside
-    flats = (ns.flat_min or 0.0) * filters_used if flat and not sky_flats else 0.0
-    over = (t.start_min + t.change_min * len(blocks) + t.close_min + flats) * 60
-    free = (hi - lo).total_seconds() - planned - over
+    flats = end_flats_min(ns, f, filters_used)
+    over = (t.start_min + t.change_min * len(blocks) + t.close_min + flats) * 60 if blocks else 0
+    free = dark - planned - over
     return Totals(round(dark), round(planned), round(over), max(0, round(free)), flat)

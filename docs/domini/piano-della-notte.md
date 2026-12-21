@@ -8,7 +8,8 @@ Altro ([`navigazione.md`](navigazione.md)). I progetti li crea il Planner
 [`glossario.md`](glossario.md): «piano», mai «sequenza» (e' la parola di N.I.N.A.); oggetto, mai
 bersaglio; setup, mai corredo.
 
-Non e' portata (24/10/2026): la voce manca da `pagine.tsx`. Le decisioni vengono da ADR 0013 e
+Portata il 21/12/2026 (passo 44.4.2), desktop, Deep sky, dalla consegna v139 (tavola v100+v101):
+`/piano-della-notte`; cio' che manca e' in `handoff/differenze-dalle-tavole.md`. Le decisioni vengono da ADR 0013 e
 dalla tavola approvata da Marco (Piano della notte v30.1 con le correzioni 0ter, riordino v32): il
 disegno vince sulla forma, questo contratto su cosa si fa e perche'. I testi fra «» sono quelli
 approvati, salvo dove e' detto «proposta».
@@ -62,7 +63,11 @@ notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta n
 - In tutte, sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
   occultazioni lunari): **solo informazione** (Marco, 7/12/2026), fuori dal piano che legge N.I.N.A.:
   niente blocco, niente buco, nessun tipo «evento»; se ne arriva uno, il plugin lo scarta. Un
-  oggetto si trascina sulla linea del tempo, o «Aggiungi».
+  oggetto si trascina sulla linea del tempo, o «Aggiungi»: senza ore, il blocco va dove lo
+  metterebbe «Completa il piano», gli altri restano fermi; se non va, la pagina dice perche':
+  gia' nel piano (`in_plan`), nessun'ora adatta nel tempo libero (`not_up`), tempo libero
+  troppo corto (`no_room`). Una proposta e' un progetto: un mosaico chiesto col pannello 0 vale tutti i suoi
+  pannelli per «Aggiungi», il primo non ancora nel piano per il trascinamento. Gli Eventi arrivano col passo 45.2: fino ad allora la carta non c'e'.
 
 ### Le proposte
 
@@ -131,7 +136,11 @@ cavallo del flip.
 
 ### La linea del tempo
 
-Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
+Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop. L'asse e' quello del
+grafico della notte dell'app (Meteo, Dashboard: `sun.chart_window`), la striscia ha stanotte e
+le notti del Meteo dopo (`MAX_NIGHTS`, sette in tutto); la riga del sito dice il verdetto del
+Meteo per la notte (parola, ore di posa, buio: `weather.summary_of`, la lettura di Stanotte),
+senza previsione niente.
 
 - **Fasce del cielo** come Meteo; **Luna**: curva sottile, fase in testa, tratteggiata dove conta
   (sopra l'orizzonte, ADR 0034); **Meteo**: striscia sottile del verdetto ora per ora, senza
@@ -148,12 +157,39 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
   meridiano», coi numeri del profilo di N.I.N.A., scritti per setup in Impostazioni (Marco, 7/12/2026; doc
   N.I.N.A. Options › Imaging: il flip cade fra «Minutes after meridian» e «Max. minutes after
   meridian», la pausa ferma l'inseguimento prima): fascia grigia.
-- **Avvio** (raffreddamento, unpark, apertura), **cambio** fra due oggetti (puntamento e
+- **Avvio** (raffreddamento, apertura, unpark), **cambio** fra due oggetti (puntamento e
   centratura, autofocus), **chiusura** (park, chiusura, flat, riscaldamento) coi tempi del setup:
   i flat sono una parte della chiusura, non un blocco; blocchi «stelle» nel crepuscolo per i
   progetti che le chiedono (D4 di [`notte-col-plugin.md`](notte-col-plugin.md)).
 - Un pezzo senza tempo scritto non si disegna: «Scrivi i tempi in Impostazioni: {elenco dei
-  mancanti}.».
+  mancanti}.», nell'ordine di Impostazioni, coi flat («flat e dark-flat per filtro») se il
+  setup li fa; «dither ogni» ha un valore di partenza e non manca mai. Avvio e Chiusura dicono
+  lo stesso i loro passi, senza ora («Avvio · raffreddamento · apre il tetto · unpark», tavola
+  v100 `passi`; l'ordine non lo legge il plugin). Un tempo scritto a zero e' un passo che il
+  setup non ha (niente tetto): non si dice. Nell'API: `parts` (avvio, un cambio prima di ogni
+  blocco, chiusura coi flat a fine notte se non li fa il cielo all'alba), ognuno coi passi non a
+  zero (`min` null se non scritto) e `written` (qualche passo ha minuti: si disegna). I passi e il
+  loro ordine sono quelli di `night_compose` (`START_STEPS`, `CHANGE_STEPS`, `CLOSE_STEPS`).
+- Una proposta con righe a banda larga dice da quando la Luna le ferma nel buio: «dalle {ora}
+  consigliata banda stretta» o «tutta la notte consigliata banda stretta» (tavola v100
+  `metr.nota`; la parola e' del glossario: la Luna consiglia, non vieta). Nell'API
+  `narrow_from`, `narrow_all_night`; la pillola della Luna ha il segno da `moon_ok` (ogni banda
+  abbastanza lontana) e la distanza da `moon_deg`; le bande seguono l'ordine delle righe e la
+  stretta si nomina col suo primo filtro («Luna a 52° · Hα sì · larga no», tavola v100
+  `lunaPill`; `moon_bands[].filter`). Il conto del blocco aperto somma le sue parti
+  (`used_s`) e dice a parte il tempo che resta vuoto (`idle_s`). «Rifai» e «Completa» agiscono se
+  `can_compose` (buio e proposte). Il + dei frame per giro si ferma a `rounds_max` (20, tavola
+  v100 `giri`); oltre, `bad_rounds`.
+- La tendina del setup c'e' anche con un setup solo, ognuno coi blocchi del suo piano salvato di
+  quella notte: «FRA400 · 4 blocchi» (tavola v100 `set`; `setups`). Un'azione rifiutata si dice
+  in una riga sotto la linea del tempo (quelli di «Aggiungi» sotto la proposta chiesta); «Chiesto dal
+  plugin alle» arriva nel fuso del sito, come ogni istante del piano.
+- Ogni blocco porta la curva d'altezza dell'oggetto sulla griglia di 5 minuti; la Luna la sua
+  curva sull'asse, «conta» sopra il pavimento della regola della Luna (ADR 0034). Ogni proposta
+  dice per banda «Luna a {n}°» (la distanza minima mentre la Luna conta) e «servono {n}°».
+- Non nella pagina per ora: «Sopra il bordo alto» e «Sopra {n}°» (col passo 44.5.1), le comete
+  (passo da aprire), i minuti per filtro dell'editor (il tempo di un filtro esce dalle fasce
+  della Luna e dai frame per giro, D11: un ± in minuti li contraddirebbe).
 
 ### Sistema solare: progetto, blocco, export (Marco, 19/10/2026)
 
@@ -227,8 +263,11 @@ chiede una volta al clic su «Genera sequenza» e da li' e' congelato. Al posto 
 N.I.N.A.» la riga «N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin. Se lo
 cambi dopo, rigenera la sequenza.» (Marco 12/12). Niente «letto da N.I.N.A.»: il plugin non lo
 dice; AstroLog sa solo l'ora della richiesta: «Chiesto dal plugin alle 21:12» e, se il piano
-cambia dopo, «Cambiato dopo la richiesta: rigenera la sequenza.» (giallo; Marco 12/12). La prima
-richiesta della notte, senza un piano salvato, compone il piano automatico e lo salva.
+cambia dopo, «Cambiato dopo la richiesta: rigenera la sequenza.» (giallo; Marco 12/12).
+**La pagina e' il passaggio prima di N.I.N.A.** (Marco 21/12/2026): aperta senza un piano salvato,
+compone il piano automatico e lo salva, come la prima richiesta del plugin; un piano automatico
+vuoto non si salva, cosi' si ricompone appena c'e' qualcosa da riprendere. Si ritocca in AstroLog,
+poi si genera la sequenza; in N.I.N.A. si ritocca solo durante la notte.
 «Annulla» torna al piano prima dell'ultimo «Completa» o «Rifai»; un cambio a mano lo chiude. Forma della risposta, frame per giro, ore da riprendere, provvisorie e «Segnarlo come
 finito?»: [`notte-col-plugin.md`](notte-col-plugin.md) §2, §3, §6. Crepuscolo e Luna per filtro li
 applica AstroLog (soglie di [`planner.md`](planner.md), ADR 0034): ogni filtro arriva gia' nelle sue
@@ -301,7 +340,12 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 ### Stati
 
 Senza sito: «Serve un sito: il piano dipende da dove sei.»; nessun progetto: «Nessun progetto
-ancora.» · «Apri il Planner»; nessun progetto alto: «Nessun progetto alto piu' di {n} gradi
+ancora.» · «Apri il Planner», con la pagina intera (tavola v100): la tendina del setup e la sua
+riga restano («FRA400 ▾», «mono · ruota 7 filtri»: `setups` sono allora tutti i setup), niente
+salvato, nessun tempo chiesto, `has_projects` e `can_compose` falsi: cielo, Luna, asse, fasce,
+verdetto; senza alcun setup la notte si compone senza setup (chiave vuota), `setup_id` null e
+`setups` vuoto; un `setup_id` che non ha progetti apre il primo che ne ha (la pagina non riceve
+mai `setup_mancante`, il plugin si'); nessun progetto alto: «Nessun progetto alto piu' di {n} gradi
 stanotte.»; nessun pianeta alto: «Nessun pianeta alto piu' di {n} gradi stanotte.»; piano vuoto:
 «Trascina qui un progetto.»; valori fuori scala: «Un numero da {min} a {max}.», senza limiti «Un
 numero.». Gli altri stati sono quelli della tavola v30.1.

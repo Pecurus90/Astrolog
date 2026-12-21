@@ -47,6 +47,7 @@ class Line:
     done_s: float
     to_shoot_s: float  # (goal - done) x (1 + margin) - provisional, never below zero
     shown: int = 0  # place in every list of filters (`DISPLAY_ORDER`)
+    passband: str | None = None  # canonical, gives the colour; None: no filter known
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ class Candidate:
     allowed: np.ndarray  # instants x lines: up, sky dark enough for its band, Moon far enough
     transit: dt.datetime | None
     closes: bool  # its last good month is the night's (T8)
+    alt: np.ndarray | None = None  # per instant, degrees: the block's curve on the page
 
     @property
     def to_shoot_s(self) -> float:
@@ -222,6 +224,7 @@ def _lines(
                 made,
                 max(0.0, (s["goal_s"] - made) * margin),
                 _shown(s["passband"]),
+                s["passband"],
             )
         )
     return tuple(sorted(out, key=lambda ln: (ln.shown, ln.filter_key)))
@@ -250,7 +253,9 @@ def _stars(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, tup
         each_s = exposure or prefs.planner_stars_s
         total = goal or prefs.planner_stars_frames * each_s
         out.setdefault(pid, []).append(
-            Line(key, name, band, each_s, binning or 1, total, 0.0, total, _shown(passband))
+            Line(
+                key, name, band, each_s, binning or 1, total, 0.0, total, _shown(passband), passband
+            )
         )
     return {p: tuple(v) for p, v in out.items()}
 
@@ -285,5 +290,5 @@ def _candidate(
         allowed[:, j] = up & dark & moon_ok
     (transit,) = many.transits(ns.instants, sky.ha)
     return Candidate(
-        pid, panel, count, name, ra, dec, lines, stars, up, walled, allowed, transit, closes
+        pid, panel, count, name, ra, dec, lines, stars, up, walled, allowed, transit, closes, alt
     )

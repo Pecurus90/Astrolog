@@ -1,0 +1,368 @@
+"""La linea del tempo della pagina del Piano della notte (piano-della-notte.md, "La linea del
+tempo"): le notti della striscia, l'asse, le fasce del cielo, la Luna, la curva del blocco, i pezzi
+di avvio, cambio e chiusura, la Luna per banda delle proposte, il verdetto della notte."""
+
+import datetime as dt
+import json
+from dataclasses import replace
+
+import pytest
+
+from astrolog.api.weather import summary_of
+from astrolog.db import config
+from astrolog.db.connect import connect
+from astrolog.ephemeris import sun
+from astrolog.levels import MoonRule
+from astrolog.site_of import home_site
+from astrolog.spine import night_answer, night_compose, night_plan, night_timeline, night_view
+from astrolog.spine.night_compose import Block
+from astrolog.spine.night_plan import Action, Ask
+from astrolog.spine.night_setup import write as write_night
+from astrolog.spine.night_setup import write_panel
+from group_bench import luogo
+from night_bench import M31, M42, progetto, riga, setup
+
+NOTTE = "2026-12-12"
+TEMPI = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
+TEMPI |= {"park_min": 1, "close_min": 0, "warm_min": 5, "flat_on": True, "flat_min": 5}
+
+
+@pytest.fixture
+def conn(db_path):
+    c = connect(db_path)
+    for nome, banda in (("L", "L"), ("Ha", "HA")):
+        c.execute(
+            "INSERT INTO filters(name, passband, created_at) VALUES(?, ?, 'ora')", (nome, banda)
+        )
+    luogo(c)
+    yield c
+    c.close()
+
+
+def _notte(conn, *progetti, tempi=TEMPI, giorno=NOTTE):
+    _, key = setup(conn)
+    write_night(conn, key, tempi)
+    write_panel(conn, key, True)  # flats with the panel at the end, not at dawn on the sky
+    for centro, slug, filtri in progetti:
+        p = progetto(conn, key, centro, slug=slug)
+        for f in filtri:
+            riga(conn, p, f, 20)
+    site = home_site(conn)
+    assert site is not None
+    return night_plan.night(conn, key, site, giorno)
+
+
+def _pagina(conn, n):
+    saved = night_plan.act(conn, n, Action.REDO, Ask())
+    return night_answer.page(n, saved, True), saved
+
+
+def _t(s):
+    return dt.datetime.fromisoformat(s)
+
+
+def test_the_strip_holds_seven_nights_from_tonight():
+    notti = night_timeline.nights("2026-12-30", 7)
+    assert notti == [
+        "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04",
+        "2027-01-05",
+    ]  # fmt: skip
+
+
+def test_the_axis_is_the_chart_window_of_the_app_and_the_bands_fill_it(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pagina, _ = _pagina(conn, n)
+    finestra = sun.chart_window(n.sky.frame.bands)
+    assert finestra is not None
+    asse = pagina["axis"]
+    assert _t(asse["start"]) == finestra.starts_at
+    assert _t(asse["end"]) == finestra.ends_at
+    fasce = pagina["sky_bands"]
+    assert fasce[0]["starts_at"] == asse["start"]
+    assert fasce[-1]["ends_at"] == asse["end"]
+    for a, b in zip(fasce, fasce[1:], strict=False):
+        assert a["ends_at"] == b["starts_at"]
+    assert "dark" in {f["kind"] for f in fasce}
+
+
+def test_the_moon_track_covers_the_axis_and_counts_above_its_floor(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pagina, _ = _pagina(conn, n)
+    luna = pagina["moon"]
+    assert 0 <= luna["illumination_pct"] <= 100
+    assert luna["lit_side"] in ("left", "right")
+    punti = luna["track"]
+    assert _t(punti[0]["at"]) >= _t(pagina["axis"]["start"])
+    assert _t(punti[-1]["at"]) <= _t(pagina["axis"]["end"])
+    pavimento = config.moon_rule(config.read(conn)).floor_deg
+    for p in punti:
+        assert p["counts"] == (p["alt_deg"] > pavimento)
+
+
+def test_a_block_carries_its_altitude_from_start_to_end(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pagina, _ = _pagina(conn, n)
+    blocco = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")
+    curva = blocco["altitude"]
+    assert curva[0]["at"] == blocco["start"]
+    assert curva[-1]["at"] == blocco["end"]
+    assert all(p["deg"] > 0 for p in curva)
+    if blocco["transit"] is not None:  # the curve's top sits by the transit
+        alto = max(curva, key=lambda p: p["deg"])
+        assert abs(_t(alto["at"]) - _t(blocco["transit"])) <= dt.timedelta(minutes=5)
+
+
+def test_a_block_says_its_transit_only_when_it_falls_inside(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    _, saved = _pagina(conn, n)
+    b = next(x for x in saved.blocks if x.kind == "oggetto")
+    c = n.candidate(b)
+    assert c is not None and c.transit is not None
+    prima = replace(
+        b, start=c.transit - dt.timedelta(hours=2), end=c.transit - dt.timedelta(hours=1)
+    )
+    for blocco, dentro in (
+        (prima, False),
+        (replace(prima, end=c.transit + dt.timedelta(hours=1)), True),
+    ):
+        pagina = night_answer.page(n, replace(saved, blocks=(blocco,)), True)
+        assert (pagina["blocks"][0]["transit"] is not None) == dentro
+
+
+def test_start_change_and_close_are_drawn_with_their_written_steps(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")), (M31, "m-31", ("l",)))
+    pagina, _ = _pagina(conn, n)
+    parti = pagina["parts"]
+    avvio, chiusura = parti[0], parti[-1]
+    assert avvio["kind"] == "start"
+    assert avvio["start"] == pagina["start"]["at"]
+    # open written 0: no roof, no step
+    assert [(s["step"], s["min"]) for s in avvio["steps"]] == [("cool", 10), ("unpark", 1)]
+    assert _t(avvio["end"]) - _t(avvio["start"]) == dt.timedelta(minutes=11)
+    cambi = [p for p in parti if p["kind"] == "change"]
+    blocchi = pagina["blocks"]
+    assert len(cambi) == len(blocchi)
+    for c, b in zip(cambi, blocchi, strict=True):
+        assert c["end"] == b["start"]
+        assert [(s["step"], s["min"]) for s in c["steps"]] == [("slew", 3), ("focus", 3)]
+    assert chiusura["kind"] == "close"
+    assert chiusura["start"] == max(b["end"] for b in blocchi)
+    passi = [(s["step"], s["min"], s["n"]) for s in chiusura["steps"]]
+    assert passi == [("park", 1, None), ("flat", 10, 2), ("warm", 5, None)]
+
+
+def test_a_part_without_written_times_says_its_steps_and_is_not_drawn(conn):
+    """Tavola v100 `passi`: con i tempi non scritti Avvio e Chiusura dicono i passi senza
+    minuti; la linea del tempo disegna solo cio' che ha minuti."""
+    n = _notte(conn, (M42, "m-42", "l"), tempi={"slew_min": 3})
+    pagina, _ = _pagina(conn, n)
+    parti = {p["kind"]: p for p in pagina["parts"]}
+    assert set(parti) == {"start", "change", "close"}
+    avvio, chiusura = parti["start"], parti["close"]
+    assert not avvio["written"] and avvio["start"] == avvio["end"]
+    assert [(s["step"], s["min"]) for s in avvio["steps"]] == [
+        ("cool", None), ("open", None), ("unpark", None),
+    ]  # fmt: skip  # tavola v100: «raffreddamento · apre il tetto · unpark»
+    assert [s["step"] for s in chiusura["steps"]] == ["park", "close", "warm"]
+    assert parti["change"]["written"]
+    # tavola v100 `tempi`: l'elenco nell'ordine di Impostazioni, flat compresi
+    assert pagina["missing_times"] == [
+        "cool_min", "unpark_min", "open_min", "park_min", "close_min", "warm_min", "focus_min",
+        "filter_s", "dither_s", "download_s", "focus_every_h", "flip_min", "flat_min",
+    ]  # fmt: skip
+
+
+def test_a_proposal_with_broadband_rows_says_from_when_only_narrowband(conn):
+    """Tavola v100 `metr.nota`: «dalle 23:43 solo banda stretta» / «tutta la notte»; solo per
+    chi ha righe larghe. Il 27/12 la Luna sorge vicina a M 42."""
+    n = _notte(conn, (M42, "m-42", ("l", "ha")), (M31, "m-31", ("ha",)), giorno="2026-12-27")
+    larga = lambda p: any(f["filter_key"] == "l" for f in p["to_shoot"])  # noqa: E731
+    tutte = night_view.proposals(n, [])
+    proposta, solo_ha = sorted(tutte, key=lambda p: not larga(p))
+    assert proposta["narrow_from"] is not None
+    buio = next(b for b in n.sky.frame.bands if b.kind == sun.Sky.DARK)
+    assert _t(proposta["narrow_from"]) >= buio.starts_at
+    assert isinstance(proposta["narrow_all_night"], bool)
+    assert solo_ha["narrow_from"] is None and not solo_ha["narrow_all_night"]
+
+
+def test_a_proposal_says_its_moon_pill_whole(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    (proposta,) = night_view.proposals(n, [])
+    bande = proposta["moon_bands"]
+    assert proposta["moon_ok"] == all(b["moon_ok"] for b in bande)
+    assert proposta["moon_deg"] == bande[0]["moon_deg"]
+
+
+def test_the_moon_pill_bands_follow_the_rows_and_name_the_narrow_filter(conn):
+    """Tavola v100 `lunaPill`: «Luna a 52° · Hα sì · larga no», le bande nell'ordine delle righe
+    (DISPLAY_ORDER, come «da riprendere»), la stretta col nome del suo primo filtro."""
+    conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('OIII', 'OIII', 'ora')")
+    n = _notte(conn, (M42, "m-42", ("oiii", "ha", "l")))
+    (proposta,) = night_view.proposals(n, [])
+    bande = proposta["moon_bands"]
+    assert [b["band"] for b in bande] == ["broad", "narrow", "oiii"]
+    assert [b["filter"] for b in bande] == [None, "Ha", None]
+
+
+def test_the_page_says_whether_the_plan_can_be_composed(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pagina, _ = _pagina(conn, n)
+    assert pagina["can_compose"] == (pagina["totals"]["dark_s"] > 0 and bool(pagina["proposals"]))
+    assert pagina["can_compose"]
+
+
+def test_a_proposal_says_the_moon_distance_and_what_its_band_needs(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    (proposta,) = night_view.proposals(n, [])
+    bande = {b["band"]: b for b in proposta["moon_bands"]}
+    larga, stretta = bande["broad"], bande["narrow"]
+    assert larga["moon_deg"] is not None  # the Moon is up in the night of the 12th
+    assert stretta["moon_deg"] == larga["moon_deg"]
+    assert larga["need_deg"] > stretta["need_deg"]
+    for b in (larga, stretta):
+        assert b["moon_ok"] == (b["moon_deg"] >= b["need_deg"])
+
+
+def test_a_dropped_proposal_lasts_what_it_has_to_shoot_two_hours_at_most(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    (proposta,) = night_view.proposals(n, [])
+    resto = sum(f["s"] for f in proposta["to_shoot"])
+    assert proposta["drop_s"] == min(resto, 2 * 3600)
+
+
+def test_the_night_verdict_is_the_meteo_summary_or_nothing(conn):
+    site = home_site(conn)
+    assert site is not None
+    assert summary_of(conn, site.id, NOTTE) is None
+    riassunto = {"verdict": "marginal", "exposure_s": 9000, "dark_s": 36000, "other": 1}
+    conn.execute(
+        "INSERT INTO weather_view(site_id, night_date, model, fetched_at, hours_json, summary_json)"
+        " VALUES (?, ?, ?, 'ora', '[]', ?)",
+        (site.id, NOTTE, config.read(conn).weather_model, json.dumps(riassunto)),
+    )
+    assert summary_of(conn, site.id, NOTTE) == riassunto
+
+
+def test_every_filter_row_carries_its_passband_for_the_colour(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    pagina, _ = _pagina(conn, n)
+    atteso = {"l": "L", "ha": "HA"}
+    (proposta,) = pagina["proposals"]
+    assert {f["filter_key"]: f["passband"] for f in proposta["to_shoot"]} == atteso
+    blocco = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")
+    for fascia in blocco["bands"]:
+        for r in fascia["rows"]:
+            assert r["passband"] == atteso[r["filter_key"]]
+    assert {r["passband"] for r in blocco["count"]["rows"]} <= set(atteso.values())
+
+
+def test_a_count_row_says_its_seconds_for_the_bar_of_the_block(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    pagina, _ = _pagina(conn, n)
+    blocco = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")
+    for r in blocco["count"]["rows"]:
+        assert r["length_s"] == round(r["frames"] * r["exposure_s"])
+
+
+def test_each_project_has_a_colour_of_the_palette_in_the_proposals_order(conn):
+    n = _notte(conn, (M42, "m-42", "l"), (M31, "m-31", "l"))
+    pagina, _ = _pagina(conn, n)
+    colori = {p["project_id"]: p["colour"] for p in pagina["proposals"]}
+    assert [p["colour"] for p in pagina["proposals"]] == [0, 1]
+    for b in pagina["blocks"]:
+        assert b["colour"] == colori[b["project_id"]]
+
+
+def test_the_shooting_strip_fills_the_dark_by_the_moon_rule(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pagina, _ = _pagina(conn, n)
+    tratti = pagina["shooting"]
+    buio = [b for b in n.sky.frame.bands if b.kind == sun.Sky.DARK]
+    assert tratti and buio
+    assert _t(tratti[0]["start"]) == buio[0].starts_at
+    assert _t(tratti[-1]["end"]) == buio[-1].ends_at
+    for a, b in zip(tratti, tratti[1:], strict=False):
+        assert a["kind"] != b["kind"] or a["end"] != b["start"]
+
+
+def test_the_shooting_strip_turns_narrow_where_a_bright_moon_counts(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    pavimento = config.moon_rule(config.read(conn)).floor_deg
+    buio = [b for b in n.sky.frame.bands if b.kind == sun.Sky.DARK]
+    sopra = [
+        t
+        for i, t in enumerate(n.sky.instants)
+        if n.sky.moon_alt[i] > pavimento and any(b.starts_at <= t < b.ends_at for b in buio)
+    ]
+    assert sopra  # the Moon of the 12th is up in some of the dark
+    tipi = {x["kind"] for x in night_timeline.shooting(n, MoonRule(0, 0, pavimento))}
+    assert tipi == {"narrow", "broad"} or tipi == {"narrow"}
+    tipi = {x["kind"] for x in night_timeline.shooting(n, MoonRule(0, 101, pavimento))}
+    assert "marginal" in tipi and "narrow" not in tipi
+    tipi = {x["kind"] for x in night_timeline.shooting(n, MoonRule(101, 101, pavimento))}
+    assert tipi == {"broad"}
+
+
+def test_a_proposal_closing_says_the_weeks_left_in_its_good_months():
+    assert night_view.closes_weeks("2026-12-12", True) == 3  # 20 nights to the 31st
+    assert night_view.closes_weeks("2026-12-25", True) == 1
+    assert night_view.closes_weeks("2026-12-12", False) is None
+
+
+def test_a_block_count_sums_its_parts_and_says_the_time_left_empty(conn):
+    """Collaudo 21/12: «→ 2 h 50» con parti da 1 h 56 mentiva; il totale e' il conto delle parti,
+    il vuoto si dice a parte."""
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    pagina, _ = _pagina(conn, n)
+    for b in (b for b in pagina["blocks"] if b["kind"] == "oggetto"):
+        c = b["count"]
+        parti = sum(r["length_s"] for r in c["rows"])
+        for k in ("dither", "download", "filter_change", "autofocus"):
+            parti += c[k]["n"] * c[k]["s"] if c[k] else 0
+        parti += (c["flip_min"] or 0) * 60
+        assert c["used_s"] == round(parti)
+        assert c["idle_s"] == c["length_s"] - c["used_s"] >= 0
+
+
+def test_add_says_why_it_cannot_place_a_proposal(conn):
+    """Collaudo 21/12: «togli o accorcia un blocco» solo quando il tempo libero ha ore adatte ma
+    corte; gia' nel piano e mai adatto nel tempo libero sono altri rifiuti."""
+    n = _notte(conn, (M42, "m-42", "l"), (M31, "m-31", "l"))
+    m42 = next(c for c in n.candidates if c.lines and "42" in c.name)
+    altro = next(c for c in n.candidates if c.lines and c is not m42)
+    lo, hi = night_compose.bounds(n.sky, n.rules.timing)
+    ask = Ask(project_id=m42.project_id)
+
+    def blocco(i, j):
+        return Block(f"b{i}", "oggetto", altro.project_id, 0, n.sky.at(i), n.sky.at(j))
+
+    with pytest.raises(night_plan.PlanError) as e:
+        night_plan.act(conn, n, Action.REDO, Ask())
+        night_plan.act(conn, n, Action.ADD, ask)
+    assert e.value.code == "in_plan"
+    with pytest.raises(night_plan.PlanError) as e:
+        night_plan._add(n, [blocco(lo, hi)], ask)
+    assert e.value.code == "not_up"
+    up = [i for i in range(lo, hi) if m42.allowed[i].any()]
+    with pytest.raises(night_plan.PlanError) as e:
+        night_plan._add(n, [blocco(lo, up[0]), blocco(up[0] + 2, hi)], ask)
+    assert e.value.code == "no_room"
+
+
+def test_frames_per_round_written_for_tonight_are_said_changed(conn):
+    n = _notte(conn, (M42, "m-42", ("l", "ha")))
+    pagina, saved = _pagina(conn, n)
+    blocco = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")
+    assert blocco["rounds_changed"] is False
+    riga0 = blocco["bands"][0]["rows"][0]
+    stessi = Ask(block_id=blocco["id"], filter_key=riga0["filter_key"], frames=riga0["per_round"])
+    saved = night_plan.act(conn, n, Action.ROUNDS, stessi)
+    blocco = next(b for b in night_answer.page(n, saved, True)["blocks"] if b["id"] == blocco["id"])
+    assert blocco["rounds_changed"] is False  # written, but as the project's
+    altri = Ask(
+        block_id=blocco["id"], filter_key=riga0["filter_key"], frames=riga0["per_round"] + 3
+    )
+    saved = night_plan.act(conn, n, Action.ROUNDS, altri)
+    blocco = next(b for b in night_answer.page(n, saved, True)["blocks"] if b["id"] == blocco["id"])
+    assert blocco["rounds_changed"] is True

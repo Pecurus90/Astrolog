@@ -261,12 +261,40 @@ def dark_spans(
 ) -> DarkSpans:
     """The dark split where the Moon crosses `floor_deg`, the crossing interpolated as the Sun's
     band edges are: the one home of the moonless dark (#141)."""
+    return dark_spans_on(
+        [p.at for p in night.grid], [p.altitude_deg for p in night.grid], dark, floor_deg
+    )
+
+
+def dark_spans_on(
+    instants: Sequence[dt.datetime],
+    altitudes: Sequence[float],
+    dark: Sequence[tuple[dt.datetime, dt.datetime]],
+    floor_deg: float,
+) -> DarkSpans:
+    """`dark_spans` on any grid of Moon altitudes: the night plan's, every five minutes."""
     steps = [
-        (p.at, p.altitude_deg, after.at, after.altitude_deg)
-        for p, after in itertools.pairwise(night.grid)
+        (t0, float(a0), t1, float(a1))
+        for (t0, a0), (t1, a1) in itertools.pairwise(zip(instants, altitudes, strict=True))
     ]
-    zone = night.grid[0].at.tzinfo if night.grid else None
+    zone = instants[0].tzinfo if instants else None
     return _split(steps, dark, floor_deg, zone or dt.UTC)
+
+
+def stretches[K](spans: DarkSpans, up: K, down: K) -> list[tuple[dt.datetime, dt.datetime, K]]:
+    """The dark in time order, moonless as `down`, Moon up as `up`; neighbours of one kind join,
+    so a Moon that changes nothing adds no seam (Tonight's strip, the Piano della notte's)."""
+    marked = sorted(
+        [(a, b, down) for a, b in spans.moonless] + [(a, b, up) for a, b in spans.moon_up],
+        key=lambda x: x[0],
+    )
+    out: list[tuple[dt.datetime, dt.datetime, K]] = []
+    for a, b, kind in marked:
+        if out and out[-1][2] == kind and out[-1][1] == a:
+            out[-1] = (out[-1][0], b, kind)
+        else:
+            out.append((a, b, kind))
+    return out
 
 
 type Step = tuple[dt.datetime, float, dt.datetime, float]

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 178, tipi 442, regole 5560).
+Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 179, tipi 457, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -266,6 +266,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 ## backend/astrolog/api/models_night_plan.py
 
+- `AltitudePoint` classe: The block's object at one instant of its curve.
 - `Band` classe: A stretch of a block where the same rows shoot.
 - `Block` classe: A planned block with all it holds.
 - `Conflict` classe: A broken rule, in red; the page words it.
@@ -273,12 +274,17 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `CountRow` classe: A filter's frames in the block.
 - `Edge` classe: One end of the night: the event asked, the one used (null: the window's edge).
 - `Flip` classe: The flip zone: the pause before the transit to the latest flip after it.
-- `MoonBandSpan` classe: A Moon band's seconds it may shoot tonight, from and to.
+- `MoonBandSpan` classe: A Moon band's seconds it may shoot tonight, from and to; bands in the rows' order.
+- `MoonPoint` classe: The Moon at one instant; `counts` above the Moon rule's floor: dashed on the page.
 - `NightSetupIn` classe: A setup's night, written whole: a field not sent is cleared. Null: not written.
 - `NightSetupOut` classe: The setup's night as written.
+- `NightVerdict` classe: 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
 - `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
 - `PageAsk` classe: The page's ask: which plan, which action, and what the action needs.
-- `PagePlan` classe: The whole plan for the page.
+- `PagePlan` classe: The whole plan for the page; without open projects the night alone (sky, Moon, axis, bands, verdict) with the setups' dropdown, nothing saved.
+- `Part` classe: Start, a change before a block, closing: drawn dashed, with its steps.
+- `PartStep` classe: A step of a part; `n` the filters for the flats.
+- `PlanMoon` classe: The Moon row: lit at midnight as the Nights' Moon (one shape for one fact), and its curve on the axis.
 - `PlannableSetup` classe: One setup of the dropdown: id to send back as `setup_id`, name, the line under it.
 - `PlannableSetups` classe: Answer of `/stanotte/setup`.
 - `PluginAsk` classe: The plugin's ask: `setup_id` from its dropdown; site and night optional.
@@ -293,6 +299,9 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `PluginRow` classe: A row of a band: `filtro` absent on a setup without a wheel.
 - `Proposal` classe: 'Cosa si fa stanotte': one project, in the proposals' order.
 - `Row` classe: A row of a band with its frames per round.
+- `SetupBlocks` classe: A setup of the dropdown: 'FRA400, 4 blocchi' and its line 'mono, ruota 7 filtri'; with no open project every setup is listed (board v100, nessun progetto).
+- `ShootingSpan` classe: A stretch of the dark by the Moon rule (ADR 0034): the strip under the axis.
+- `Span` classe: From and to, in the site's zone.
 - `Times` classe: A count's part: how many and each one's seconds.
 - `ToShoot` classe: A filter's seconds still to shoot, margin included.
 - `Totals` classe: Seconds of the night by part.
@@ -596,11 +605,14 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 ## backend/astrolog/api/night_plan.py
 
+- `BARE` costante: The setup key of the night without a setup: no projects, no written times, nothing saved.
+- `_VERDICT` costante: The Meteo summary's fields the night card says.
+- `_blocks_of` funzione: A setup of the dropdown, its line and its saved plan's blocks that night; None: none saved.
 - `_is_date` funzione: AAAA-MM-GG, a real day.
-- `_night` funzione: The night asked, or tonight's; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`.
+- `_night` funzione: The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`.
 - `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list.
 - `_site` funzione: `site_id` wins; then the site within 1 km of the profile; else home, with a note (also without coordinates, or at 0, 0).
-- `page_plan` funzione: The plan for the page after its action: blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`.
+- `page_plan` funzione: The plan for the page after its action, opened on the automatic one: the strip's nights, the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan` (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too short). Without open projects the setups stay in the dropdown and nothing is saved.
 - `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
 
 ## backend/astrolog/api/night_setup.py
@@ -1030,6 +1042,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `next_good_of` funzione: After `night`, the first of the Meteo's nights judged `go`, as written: a choice among written verdicts, nothing computed.
 - `put_meteoblue_key` funzione: Tries the key on the account and saves it, or removes it when it is sent empty. A pasted key carries spaces and line breaks along: an invisible character at the end would give a refusal nobody can explain, so they are trimmed.
 - `refresh` funzione: Asks for the forecast now. If the service is silent the previous one stays, and the reply says why.
+- `summary_of` funzione: The one reading of a night's summary from the chosen model (Tonight, the Piano della notte); None without the night or before its summary is written.
 - `weather` funzione: The coming nights of the home site, from the model chosen in the preferences, as the forecast wrote them: changing model is reading another row.
 - `weather_round` funzione: A weather round, then each running project's exposure tonight on the new hours: the weather does not know the spine (pyproject, the layers), so the two meet here.
 
@@ -1435,6 +1448,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `compass` funzione: The sixteen points, each 22.5 degrees wide and centred on its direction.
 - `dark_seconds` funzione: For each night: seconds of astronomical dark, and of those with the Moon below the floor.
 - `dark_spans` funzione: The dark split where the Moon crosses `floor_deg`, the crossing interpolated as the Sun's band edges are: the one home of the moonless dark (#141).
+- `dark_spans_on` funzione: `dark_spans` on any grid of Moon altitudes: the night plan's, every five minutes.
 - `distance_km` funzione: Between the centres (geocentric), the figure the almanacs publish.
 - `lit_fractions` funzione: 0-1, unrounded: the light of `phases` without the name. Empty in, empty out.
 - `lit_side` funzione: `"left"` or `"right"`: waxing is lit on the right, mirrored from the southern hemisphere, where the Moon is seen upside down.
@@ -1449,6 +1463,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `separations_deg` funzione: Moon to a J2000 point, from the site: the Moon's parallax is nearly a degree. Astrometric, so both sit in ICRS like the catalogue.
 - `separations_many_deg` funzione: The same, one instant and many points: the catalogue at midnight.
 - `sky_ceiling` funzione: The night chart's top: the highest the Moon can ever reach from this latitude, rounded up to the tick, capped at the zenith. It depends on the site only, so nights compare at a glance.
+- `stretches` funzione: The dark in time order, moonless as `down`, Moon up as `up`; neighbours of one kind join, so a Moon that changes nothing adds no seam (Tonight's strip, the Piano della notte's).
 
 ## backend/astrolog/ephemeris/mpc.py
 
@@ -4269,8 +4284,9 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
 - `_season_temp` funzione: The setup's camera temperature for the season of the evening's date; south of the equator the seasons swap. None: not written, the profile's.
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
+- `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
-- `page` funzione: Everything the page shows; the page writes the words.
+- `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
 - `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered.
 
 ## backend/astrolog/spine/night_block.py
@@ -4283,15 +4299,17 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `_fill_gaps` funzione: Empty stretches take the rows before them, or after them at the start; None: all empty.
 - `_flip_in_pause` funzione: The block crosses the meridian and starts or ends between the pause before it and the flip's end (tavola 506).
 - `_leaving` funzione: 'prima che scenda: sotto 30 deg alle 23:10', or behind the horizon: the block ends where the object leaves the floor.
-- `_moon_conflict` funzione: 'Luna a 38 deg: in banda larga servono 45 deg.': a broadband row with the Moon up and nearer than its rule, anywhere in the block.
 - `_moon_why` funzione: 'Ha con la Luna, RGB dopo le 01:30' / "LRGB prima della Luna, Ha dalle 23:40": the first change between broad and narrow rows.
 - `_names` funzione: The band's filter names, as the wheel carries them.
 - `_round_s` funzione: One round's seconds: frames and their download, dithers every N, filter changes.
-- `_with_rounds` funzione: Each row with its frames per round: the user's for this night where written (D11).
+- `_with_rounds` funzione: Each row with its frames per round: the user's for this night where written (D11); and the rows where those differ from the project's.
 - `bands` funzione: The block cut where the allowed rows change. A stretch where none may shoot (a block put by hand) keeps the rows of the stretch before it, or after it: the conflict says why.
-- `conflicts` funzione: Only decided rules: overlap, under the floor, the Moon for broadband, the flip in the pause before the meridian (tavola 506). The weather is never a conflict.
+- `conflicts` funzione: Only decided rules: overlap, under the floor, the flip in the pause before the meridian (tavola 506); the Moon is `moon_conflict`, on the bands. The weather is never a conflict.
 - `count` funzione: The block's frames, round by round in each band until its end, with the round's own overheads; an autofocus every N hours; the flip when the transit falls inside.
-- `totals` funzione: Seconds of each part of the night: start, a change per block, closing and flats when the setup takes them; free is what is left between start and end.
+- `end_flats_min` funzione: 'Flat a fine notte': minutes per filter of the night, unless the dawn sky takes them (after the end, not inside it).
+- `moon_conflict` funzione: 'Luna a 38 deg: in banda larga servono 45 deg.': a band shooting a broadband row with the Moon up and nearer than its rule (PN par. 5: each band only the rows its Moon allows).
+- `moon_nearest_deg` funzione: The nearest the Moon comes to the object in grid cells [s, e) while it counts (above the Moon rule's floor); None if it never does.
+- `totals` funzione: Seconds of each part of the night: start, a change per block, closing and flats when the setup takes them, none for an empty plan; free is the dark left (PN, "Totali ed export").
 - `why` funzione: Only for a block the plan put: moved by hand it loses the line (PN 114).
 
 ## backend/astrolog/spine/night_calendar.py
@@ -4311,18 +4329,19 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 - `Block` classe: One block of the plan: an object (a project or a mosaic panel) or its stars (D4).
 - `Block.key` metodo: The candidate the block shoots.
+- `CHANGE_STEPS` costante: Before each block: slew and centring, then autofocus.
+- `CLOSE_STEPS` costante: After the last block: park, roof or cover, and warming last (after the flats, shot cold).
 - `LAST_FRAME_MIN` costante: The last block ends early: the last frame is saved before the end.
 - `Rules` classe: What a setup's night is computed with: its written times, their sums, the preferences.
 - `Rules.of` metodo: The rules of a setup's written night.
 - `START_SLOTS` costante: Slots a block needs free and usable ahead to start.
+- `START_STEPS` costante: Before the first block, each step with the setup's field, in the order they happen (board v100 `passi`: 'raffreddamento, apre il tetto, unpark').
 - `Timing` classe: The setup's written times in minutes, unwritten as zero (and listed as missing).
-- `_CHANGE` costante: before each block: slew, centring, autofocus
-- `_CLOSE` costante: after the last block
 - `_DURING` costante: Costs inside a block, counted with its frames.
 - `_Run` classe: The composition's state: the grid bounds, the taken spans (indices), the change gap, and per candidate its usable sky and the slots it still needs.
 - `_Run.free` metodo: [s, e) inside the night and clear of every taken span by the change gap.
 - `_Run.leaves` metodo: The first slot from `t` on where the candidate can no longer shoot; with `sky`, on its real sky, poor hours ignored (who sets first, rule 2).
-- `_START` costante: before the first block
+- `_SETTINGS` costante: The times a plan needs, in Impostazioni's order (board v100 `tempi`).
 - `_ok` funzione: Usable for `span` slots from `t`.
 - `_pass` funzione: One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks moved toward the transit inside that same sky.
 - `_place` funzione: One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves first goes first; the block ends when its hours are shot, it leaves, or the next.
@@ -4436,7 +4455,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 ## backend/astrolog/spine/night_plan.py
 
-- `Action` classe: What the page asks: open, "Completa il piano", "Rifai il piano", "Annulla", put a block (add, drag, stretch), take one out, write a row's frames per round for the night.
+- `Action` classe: What the page asks: open, Completa, Rifai, Annulla, Aggiungi where the rules place it, put (drop, drag, stretch), take out, a row's frames per round for the night.
 - `Ask` classe: The page's request beyond its action: which block, where, which row.
 - `HAND_MIN` costante: The shortest block the page lets a hand leave.
 - `Night` classe: Everything one plan is computed from: setup, site, night, sky and candidates in order.
@@ -4446,29 +4465,36 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `Night.setup` metodo: The setup's written night.
 - `Night.timing` metodo: The sums of its written times.
 - `PlanError` classe: The page asked for something the plan cannot do: the code says what.
-- `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span.
+- `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds, in_plan, not_up, no_room.
+- `ROUND_FRAMES` costante: The most frames per round the page's + reaches; more is refused (bad_rounds).
 - `SNAP_MIN` costante: How near an edge snaps to a neighbour's change.
 - `Saved` classe: A saved plan: its blocks, the blocks before the last fill, its two stamps.
 - `_ASKED` costante: The plugin's ask, stamped alone.
 - `_FIRST` costante: The first plan of a night, written once: two first askers write one.
 - `_READ` costante: A saved plan by setup, site and night.
 - `_WRITE` costante: A changed plan, whole.
+- `_add` funzione: 'Aggiungi': the proposal where "Completa" would place it, the other blocks untouched.
+- `_asked` funzione: The candidates asked for; panel 0 of a mosaic is the whole project, all its panels: the page has one proposal per project.
 - `_block_json` funzione: A block as saved: instants in UTC.
 - `_block_of` funzione: A saved block back.
+- `_by_hand` funzione: A change by hand: add, put or remove.
 - `_dump` funzione: Blocks as JSON, None stays None.
 - `_find` funzione: The index of the block asked for; PlanError if there is none.
 - `_new_id` funzione: A block id not taken: the candidate and a counter.
+- `_new_panel` funzione: The panel of a dropped block: on a mosaic asked whole, its first panel not yet planned.
 - `_on_grid` funzione: To the nearest five minutes, as the page's arrows move.
 - `_put` funzione: Add, drag or stretch: on the grid, at least `HAND_MIN`, a drag snapped to a neighbour's change within `SNAP_MIN`; a star block stays one; placed by hand, so it loses the why.
 - `_remove` funzione: 'Togli dal piano'.
 - `_rounds` funzione: A row's frames per round for this night only (D11): the project is not touched; only a row the block shoots.
 - `_save` funzione: Writes the blocks and the plan before them, stamping the change.
 - `_snapped` funzione: A dragged block whose edge is within `SNAP_MIN` of a neighbour plus the change lands on it, whole (tavola v97 392).
-- `act` funzione: Applies the page's action and saves; "apri" writes nothing.
+- `_why_not` funzione: Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed there but the free stretches are too short.
+- `act` funzione: Applies the page's action and saves; "apri" saves only the first automatic plan.
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
 - `live` funzione: The saved blocks whose project still shoots, and those dropped: a project deleted, finished or with nothing left (the page and the plugin say so).
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order.
+- `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.
 
 ## backend/astrolog/spine/night_rig.py
 
@@ -4500,6 +4526,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `_WRITE` costante: A setup's night, written whole.
 - `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it.
+- `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
 - `read_panel` funzione: Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet.
@@ -4531,21 +4558,43 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `candidates` funzione: The setup's open projects with a centre, one per panel of a mosaic. A body that moves has no centre: it is not a deep-sky candidate (planner.md, Sistema solare).
 - `night_sky` funzione: The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each.
 
+## backend/astrolog/spine/night_timeline.py
+
+- `_SHOOTING` costante: The page's word for the Moon rule's level while the Moon counts.
+- `_flats` funzione: The closing's flats step, as the totals count it; none when they take no time.
+- `_lit` funzione: The Moon at the night's midnight: one phase for the whole night, as Meteo's.
+- `_part` funzione: A part of the night from `start` as long as its written steps.
+- `_steps` funzione: The setup's steps: zero means it has none (no roof) and is left out; unwritten is a step without minutes, said apart ('Scrivi i tempi').
+- `altitude` funzione: The block's object altitude on the grid, from its start to its end exactly.
+- `axis` funzione: The timeline's span: the app's night chart (Meteo, Dashboard); None without bands.
+- `moon_view` funzione: The Moon at midnight lit, and its altitude on the grid inside the axis; it counts above the Moon rule's floor (ADR 0034), where the page dashes it.
+- `nights` funzione: The strip: tonight and the nights after it, `count` in all (the Meteo's nights).
+- `parts` funzione: Start from the first shot, a change before each written-out block, closing after the last with the flats of `flats` filters when the setup takes them at the end (not sky flats).
+- `shooting` funzione: The dark cut by the Moon rule (ADR 0034) where Stanotte cuts it (`moon.dark_spans`): broadband, marginal or narrowband only where the Moon counts; with it down, broadband.
+- `sky_bands` funzione: The Sun's bands cut to the axis, edge to edge.
+
 ## backend/astrolog/spine/night_view.py
 
+- `PALETTE` costante: Project colours of the page, by index: the sheet's `--setup-2` to `--setup-5`.
 - `Planned` classe: One block with what it holds, computed once for the page and the plugin.
+- `_DROP_MAX_S` costante: A proposal dropped on the timeline lasts what it has to shoot, two hours at most.
+- `_WEEK_DAYS` costante: Days in a week, for the weeks left before a project closes.
 - `_band_spans` funzione: Per Moon band of its rows: Ore di posa tonight (None without a forecast for them, as `night_compose.exposure_s`), first and last instant it may shoot.
 - `_band_view` funzione: A band with its rows.
 - `_bands` funzione: An object's bands; a star block is one band, every star row at its frames (D4).
-- `_count_view` funzione: 'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05': numbers; a part without a written time is null.
-- `_empty_proposal` funzione: A project's proposal before its panels add up.
+- `_count_view` funzione: 'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05': numbers, a part not written null; `used_s` the parts' sum, `idle_s` the block left empty.
+- `_dark_min` funzione: Minutes of dark it is up tonight, Moon aside (tavola v100 `vis`): under the minimum it is not proposed (PN par. 2, Telescopius), none without dark.
+- `_empty_proposal` funzione: A project's proposal before its panels add up; the narrowband note of its first panel.
 - `_fields` funzione: A reason's or a conflict's fields as they are.
 - `_flip` funzione: The flip zone when the block crosses the meridian (PN, "Meridian flip"): from the pause before the transit to the latest flip after it.
 - `_most` funzione: The panels' largest Ore di posa; unknown if one panel's is (first panel: `a` is 0).
-- `_proposal` funzione: A proposal's lists out of their dicts.
+- `_narrow_from` funzione: Tavola v100 `metr.nota`: the first dark instant it is up but its broadband rows may not shoot (the Moon), and whether that is its first dark instant up; None without broad rows.
+- `_proposal` funzione: A proposal's lists out of their dicts, how long it lasts dropped on the timeline, the weeks left when it closes, its colour: the `i`-th of the palette, round again.
 - `_row` funzione: One row of a band.
+- `_up_in_dark` funzione: The dark instants it stands above its floor, whatever the Moon (tavola v100 `ok`).
 - `at` funzione: An instant in the site's zone, ISO with its offset.
-- `block_view` funzione: A block for the page: times, bands, the count, the why, conflicts, the flip zone.
+- `block_view` funzione: A block for the page: times, bands, the count, the why, conflicts, the flip zone; its project's `colour` of the palette.
+- `closes_weeks` funzione: 'ultime 3 settimane nei mesi buoni': the nights left in its last good month, tonight included, in weeks rounded up; None when the month is not its last.
 - `planned` funzione: The live blocks with their bands, and the dropped ones.
 - `proposals` funzione: 'Cosa si fa stanotte' in the proposals' order: closes, hours of exposure, hours to shoot per filter, the Moon per band, in the plan, panels planned of all.
 - `weather` funzione: The Meteo row of the timeline: whether the night has a forecast, and its stretches.
@@ -7161,6 +7210,124 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `sceltiDi` funzione: The pieces you chose for the part, by id.
 - `vociDi` funzione: The pieces you own that fit a part: a guide is a guide scope or an OAG.
 
+## frontend/src/PianoDellaNotte.tsx
+
+- `CartaDellaNotte` componente: The night card: the strip, the setup, the mode, the site with the Meteo's verdict.
+- `DueColonne` componente: Proposals on the left, the timeline and the totals on the right; the proposal being dragged shows as the timeline's ghost.
+- `IlPiano` componente: The plan of the chosen setup and night, opened, with its states.
+- `MODI` costante: The modes of the setup for the night: only Deep sky today (D7).
+- `PianoDellaNotte` componente: The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved, and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole plan again; nothing is counted here. - **Out until their step**: Sistema solare and Ricerca ("in arrivo"), Eventi di stanotte (45.2), comets, the upper edge (44.5.1), the phone (48).
+- `PianoDesktop` componente: The page's desktop: the night card, then proposals beside the timeline and the totals.
+- `SCHELETRO` costante: Piano della notte v100 `skPiano`: the head, the timeline, the totals
+- `SenzaSito` componente: No site: the plan depends on where one is (board v100 `senzaSito`).
+- `codiceDel` funzione: The code of a refused action, for the line that says it.
+- `nomeDellaNotte` funzione: The night strip's label: Stanotte, then the weekday with its number.
+- `voceDelSetup` funzione: A setup in the dropdown with its plan's blocks that night: "FRA400 / 4 blocchi" (board v100 `set`); the name alone when it has none or none is saved.
+
+## frontend/src/PianoDellaNotteBlocco.tsx
+
+- `BarraDelBlocco` componente: The block's filters as the board's bar: each its share of the block, in its tint.
+- `BloccoDelPiano` componente: A block on the timeline (board v100 `blocchi`): its place from the sheet's `--piano-l` and `--piano-w`, the altitude curve, the flip zone, the transit, the why and the first conflict. Dragged it moves, by its edges it stretches; keys move it, Canc takes it out.
+- `DentroDelBlocco` componente: Inside a block: the altitude curve (svg), the pause before the meridian, the flip zone, the transit's dashed line with its hour (board v100 `pausa`, `flip`, `tr`).
+- `EditorDelBlocco` componente: The chosen block opened (board v100 `ed`): its hours, the count, frames per round, Togli.
+- `Giro` tipo: A filter's frames per round in the block: key, name, the value.
+- `LARGO_PCT` costante: Piano della notte v100 `largo`: a block under 9% of the night hides its filters line
+- `PASSO_LUNGO_MIN` costante: Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
+- `PASSO_MIN` costante: The night's grid: drags and keys move by five minutes (piano-della-notte.md, NightSky).
+- `Presa` tipo: What the pointer holds: the block, its left edge, its right edge.
+- `Strato` componente: A board layer placed from `da` to `a` on a span (`su`): the sheet's `--piano-l` and `--piano-w`; `sfondo`, `top` and `colore` are the tint, the inset and the ring when the layer takes them.
+- `TRANSITA_S` costante: Piano della notte v100 `mark`: a block of two hours or more says "transita" before the hour
+- `Transito` componente: The transit's dashed line in the project's tint, with its hour on the roomier side.
+- `ZonaDelFlip` componente: The pause before the meridian, grey, and the flip zone, dashed, after the transit.
+- `giriDi` funzione: Each filter's frames per round in the block, from its first band that shoots it.
+- `spanDopo` funzione: The block's span after a drag of `m` minutes, by the handle held.
+
+## frontend/src/PianoDellaNotteDati.ts
+
+- `AGGIUNTA` costante: The refusals of "Aggiungi", said by the proposal asked with its name (collaudo 21/12).
+- `Asse` tipo: The timeline's span: the app's night chart axis.
+- `BANDA` costante: A Moon band's short name in a pill: larga, OIII, stretta.
+- `Blocco` tipo: A planned block with its bands, count, why, conflicts and curve.
+- `CONFLITTO` costante: Each broken rule's sentence; the values it does not name are left out.
+- `Conflitto` tipo: A broken rule on a block.
+- `Fai` tipo: An action on the plan, sent and answered with the whole plan.
+- `Luna` tipo: The Moon row: lit at midnight and its track.
+- `MINUTO_MS` costante: A minute in the milliseconds of `Date`.
+- `ORA_MIN` costante: Piano della notte v100 `ticks`: a tick every hour of the axis
+- `PALETTA` costante: tema.js `pal`: the projects' tints, by the API's index (`Proposal.colour`)
+- `PARTE` costante: The part's name: Avvio, Cambio, Chiusura.
+- `PASSO` costante: The step of a part as the board names it (v98 `passiA`, `passiC`; cambio v100).
+- `Parte` tipo: Start, a change, or closing, with its written steps.
+- `Perche` tipo: A reason of a block's hour.
+- `Proposta` tipo: A line of "Cosa si fa stanotte".
+- `RIFIUTO` costante: A refused action's words by its code; any other code, and no answer, say "riprova".
+- `RIPRESA` costante: The shooting strip's kinds: the sheet's `data-k` and the legend's words (board v100 `RS`).
+- `Tratto` tipo: A Moon band of a proposal: distance, need, whether it passes. A stretch of the dark by the Moon rule: the strip under the Moon.
+- `adesso` funzione: The "adesso" line: the browser's `ora` on the axis, written in the site's clock (the axis' offset); null outside the axis.
+- `cambiDiFiltro` funzione: The filter changes of the count, as the board writes them (`contoP`): "filtro 10 x 8 s", one change without the times.
+- `coloreDelProgetto` funzione: A project's tint on the sheet: its block's ring and curve, its proposal's icon.
+- `conflittiDelPiano` funzione: Every conflict of the plan, with the block it is on.
+- `conflitto` funzione: A broken rule, in red (piano-della-notte.md, "Conflitti in rosso").
+- `contoDelBlocco` funzione: The block's count: "Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05" (piano-della-notte.md, Blocchi); a step not written is not said.
+- `curvaDelBlocco` funzione: The block's altitude as a path in its own 100 x 100 box (board v100 `curva`).
+- `curveDellaLuna` funzione: The Moon on the axis in a 1000 x 100 box: the thin whole curve and the dashed part where it counts (board v100 `lunaPath`, `lunaConta`). Below the horizon the pen lifts.
+- `daA` funzione: From and to of a block or a stretch: "22:10-00:30".
+- `filtri` funzione: The filters of a why, joined as the board writes them: "Ha OIII".
+- `filtriDelBlocco` funzione: "Ha 1 h / OIII 30 min": what the block shoots, by filter.
+- `larghezza` funzione: A length on the axis, 0-100.
+- `lunaDellaProposta` funzione: The proposal's Moon pill (board v100 `lunaPill`): "OK Luna a 74 deg / servono 45 deg", with more bands "Luna a 40 deg / larga no / stretta si"; the Moon never counting: "OK Luna giu' stanotte".
+- `minutiDellAsse` funzione: The axis' minutes: the drag turns pixels into them.
+- `nelPiano` funzione: The blocks of a proposal already in the plan: "nel piano / 22:10-00:30".
+- `nomeDelFiltro` funzione: A filter's name; a setup without a wheel shoots without one.
+- `nomeDelPasso` funzione: A step's name; the flats say how many filters.
+- `oreDellaProposta` funzione: The proposal's Ore di posa: "4 h 10 di posa", none, or without a forecast.
+- `percento` funzione: As a CSS length, for the sheet's `--piano-l` and `--piano-w`.
+- `perche` funzione: A reason of the block's hour (piano-della-notte.md, "Il perche' dell'ora").
+- `posto` funzione: Where a layer sits from `da` to `a` on a span: the sheet's `--piano-l` and `--piano-w`.
+- `quota` funzione: Where an instant falls on the axis, 0-100, held inside.
+- `rigaDeiTotali` funzione: "Buio 7 h 40 / pianificato 6 h 10 / avvio, cambi, chiusura 1 h 05 / libero 25 min".
+- `rigaDellaParte` funzione: "Avvio 18:10 / raffreddamento / unpark": the line under the timeline, start and close; with its times not written, the steps without the hour (board v100 `passi`).
+- `siChiude` funzione: "ultime 3 settimane nei mesi buoni": the closing pill's words; null, it does not close.
+- `spostaIso` funzione: An instant moved by minutes, written with the same offset it came with (the site's).
+- `tacche` funzione: The hour ticks under the timeline: each whole hour of the axis, in the site's clock.
+- `titoloDellaParte` funzione: "Avvio / 18:10-18:35 / raffreddamento / unpark": a dashed part's title.
+- `verdettoDellaNotte` funzione: The site line's verdict: sign, word, and "6 h 10 di posa su 9 h di buio".
+
+## frontend/src/PianoDellaNotteLinea.tsx
+
+- `Adesso` componente: "adesso 22:40": the browser's now, only while it falls inside the axis (tonight).
+- `AvvioEChiusura` componente: "Avvio 21:30 / raffreddamento" and "Chiusura 00:00 / park" under the timeline, when the plan has blocks (board v100: an empty plan has neither).
+- `Cielo` componente: The Sun's bands behind the whole track.
+- `Conflitti` componente: "x 2 conflitti" and each one with its block: a click opens the block.
+- `CurvaDellaLuna` componente: The Moon: thin whole curve, dashed where it counts.
+- `EtichetteDellaTraccia` componente: The rows' names on the left: Luna with its phase, Meteo, Piano.
+- `Legenda` componente: Under the timeline: the dark, the Moon, the shooting strip, the dashed parts, the pause before the meridian (board v100 `legenda`).
+- `METEO_PAROLA_PCT` costante: Piano della notte v100 `met.lab`: a Meteo stretch under 6% of the axis has no word
+- `Parti` componente: The dashed start, changes and closing, with their steps on hover; a change sits lower.
+- `PianoDellaNotteLinea` componente: "La notte" (board v100): the timeline from the app's night chart axis, with the Sun's bands, the "adesso" line, the Moon dashed where it counts and the shooting strip under it, the Meteo row, the dashed start, changes and closing, and the blocks; Annulla, Rifai, Completa; the legend, the times to write, the conflicts, the editor.
+- `RigaMeteo` componente: The Meteo row: the hours' word, or "Previsione non disponibile".
+- `TEMPO` costante: The step names of the setup's unwritten times, as Impostazioni > Planner calls them.
+- `Tacche` componente: The hour ticks above the track, each at its place.
+- `TempiMancanti` componente: "Scrivi i tempi di {setup} in Impostazioni: ...": a part without its time is not drawn.
+- `TestaDellaLinea` componente: Title, night, Annulla, Rifai il piano, Completa il piano, and how the plan places.
+- `Traccia` componente: The timeline itself: labels on the left, ticks, the sky, the Moon, the Meteo row, the plan.
+- `Voce` componente: One line of the legend: its swatch by `data-k`, its words.
+- `inizioSotto` funzione: Where a pointer over the track falls, on the five-minute grid of the axis.
+- `useOra` funzione: The browser's clock, again each minute: where the "adesso" line stands.
+
+## frontend/src/PianoDellaNotteProposte.tsx
+
+- `DaRiprendere` componente: A proposal's hours left per filter and its narrowband note (board v100 `metr`).
+- `ICONA_DEEP_SKY` costante: Piano della notte v100 `IC.ds`: the deep-sky object's ring
+- `NessunaProposta` componente: No proposal: no project yet (with the way to the Planner), no dark tonight, or no project high enough (board v100 `propVuote`).
+- `PianoDellaNotteProposte` componente: "Cosa si fa stanotte" (board v100): the open projects of the setup, in the backend's order (si chiude, Ore di posa, ore da riprendere), each with its Moon, the hours still to shoot and Aggiungi, which places it where "Completa il piano" would (`add`).
+- `RigaProposta` componente: One proposal: name, Ore di posa, Moon and closing pills, hours to shoot, its blocks.
+- `TRASCINATA` costante: The dragged proposal's type on the timeline: its project and panel.
+
+## frontend/src/PianoDellaNotteTotali.tsx
+
+- `PianoDellaNotteTotali` componente: The totals (board v100, "Totali ed export" without the export, D12): the planned hours, the night's line, how N.I.N.A. reads the plan, when the plugin asked and whether it changed since.
+
 ## frontend/src/Pigre.tsx
 
 - `Confine` classe: Error boundary around lazy pages: a file that did not arrive becomes a retry notice.
@@ -8099,6 +8266,19 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `codiceDi` funzione: The code an API refusal carries (`detail.code`), or undefined when it has none.
 - `motivo` funzione: Il perche' di un rifiuto dell'API, ridotto a un testo che si puo' leggere. Il backend manda un **codice** (`{"detail": {"code": "worker_busy"}}`), non una frase: cosi' la stessa ragione si legge in ogni lingua. Qui il codice diventa una chiave del dizionario. Vincolo non ovvio: un codice che non conosciamo ricade sul messaggio generico invece di finire a schermo com'e'. `worker_busy` non e' una frase che qualcuno debba leggere, e un codice nuovo del backend non deve arrivare all'utente in inglese e in minuscolo.
 
+## frontend/src/api/pianoDellaNotte.ts
+
+- `AzionePiano` tipo: An action and what it needs; setup and night come from the open plan.
+- `DomandaPiano` tipo: What the page asks: the plan's setup and night, an action and what it needs.
+- `PianoPagina` tipo: The night plan as the page reads it (`POST /stanotte/piano/pagina`).
+- `QualePiano` tipo: Which plan: the setup chosen in the dropdown and the night of the strip.
+- `RifiutoDelPiano` classe: A refusal of the plan's route: its code (`no_active_site`, `no_room`, ...).
+- `RifiutoDelPiano.constructor` metodo: keeps the refusal's code; without one, the route failed
+- `chiave` funzione: The cache key of one plan: setup and night.
+- `chiedi` funzione: One ask of the page's route; a refusal keeps its code.
+- `useAzioneSulPiano` funzione: An action on the plan: the answer is the whole plan, written over the open one.
+- `usePianoDellaNotte` funzione: The plan opened: the saved one, or the automatic one the backend composes and saves; its answer brings the dropdown's setups too. A failure shows at once (board v100 `errore`).
+
 ## frontend/src/api/planner.ts
 
 - `CreateIn` tipo: Body of `POST .../create`: a rig (`rig_id`) or the trial setup, plus scheme and edited rows.
@@ -8263,7 +8443,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 - `BarraFiltri` componente: Hours per filter (board v139 `BarraFiltri`): the sheet's thick bar in pieces, an unknown filter dashed, and with `righe` the legend, a line per filter with name, frames and hours.
 - `PezzoFiltro` tipo: One filter of the night, as the app sends it.
-- `colore` funzione: A piece's colour on the sheet: an unknown filter is empty and dashed, no filter is muted.
+- `coloreDelFiltro` funzione: A piece's colour on the sheet: an unknown filter is empty and dashed, no filter is muted.
 
 ## frontend/src/componenti/CalendarioDelProgetto.tsx
 
@@ -8753,6 +8933,10 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 
 - `enParole` costante: The English **shared words**: a translation of `it-parole.ts`, same keys.
 
+## frontend/src/i18n/en-piano.ts
+
+- `enPiano` costante: The English texts of the **Night plan** page: a translation of `it-piano.ts`, same keys.
+
 ## frontend/src/i18n/en-planner.ts
 
 - `enPlanner` costante: The English texts of the **Planner** page: a translation of `it-planner.ts`, same keys.
@@ -8836,6 +9020,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `mesiIniziali` funzione: Le iniziali dei mesi (tavola v80, `MC`): `G F M A ...` quando il grafico e' stretto.
 - `mezzanotteUtc` funzione: Una data `YYYY-MM-DD` come istante: mezzanotte **UTC**, che e' il solo modo di rileggerla senza farla scivolare di un giorno. Chi la mostra tiene `timeZone: "UTC"` anche nel formato, o la riporterebbe nel fuso del browser dall'altra parte.
 - `minuscola` funzione: La prima lettera minuscola: un nome di pagina dentro una frase o un elenco (*notti*). Solo parole comuni: una sigla o un nome proprio non passano di qui.
+- `minutiOOre` funzione: A duration in whole minutes under the hour, else as `oreEMinuti()`: "5 min", "1 h 56" (board Piano della notte v100 `mn`).
 - `nessunaDurata` funzione: True when no frame says its time (glossario `integration_s`, `untimed`): zero seconds alone is a measure, "0 h"; only untimed frames with nothing summed leave the hours out.
 - `nomeDelMese` funzione: Il nome di un mese, 1-12: *novembre*.
 - `notte` funzione: La data di una notte, come si legge a schermo. Arriva `YYYY-MM-DD` gia' nel fuso del sito: e' una **data**, non un istante. Letta con `new Date(data)` diventa mezzanotte UTC, e mostrata nel fuso del browser scivola al giorno prima per chiunque stia a ovest di Greenwich -- in Arizona, o sul NAS di casa guardato dagli Stati Uniti. Quindi si legge **e si scrive in UTC**: il giorno esce identico a quello del database.
@@ -8903,6 +9088,10 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 ## frontend/src/i18n/it-parole.ts
 
 - `itParole` costante: Le **parole comuni**: una parola che piu' pagine dicono ha una chiave sola, qui. Si scrive come sta in mezzo alla frase; a inizio frase o in un titolo la maiuscola la mette `maiuscola`.
+
+## frontend/src/i18n/it-piano.ts
+
+- `itPiano` costante: I testi del **Piano della notte** (tavola v100+v101, contratto `piano-della-notte.md`): la pagina prima di N.I.N.A., con il piano automatico gia' fatto e da ritoccare.
 
 ## frontend/src/i18n/it-planner.ts
 
@@ -8978,6 +9167,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `Notti` funzione: Nights page, loaded on first open
 - `PAGINE` costante: every app page in shell order, with address, nav place and sections; shell and routes read it
 - `Pagina` tipo: A page of the app's menu: address, name, place on desktop and phone, element, sections.
+- `PianoDellaNotte` funzione: Night plan page, loaded on first open
 - `Planner` funzione: Planner page, loaded on first open
 - `Posto` tipo: Dove sta la voce sul desktop: fra le pillole, nel menu Altro, o in un posto suo (la pillola Da confermare, l'ingranaggio).
 - `Progetti` funzione: Projects page, loaded on first open
@@ -9736,6 +9926,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-comune__riga-37, .al-comune__testo-30, .al-comune__testo-41, .al-comune__testo-47, .al-tinta--prot-tenue @layer pagine` regola: shared · text "Sul grafico" · default: Frame selection, Statistics, Weather
 - `.al-comune__riga-57, .al-sottolinea @layer pagine` regola: Night sky chart component · text button · default
 - `.al-comune__riga-64, .al-imp__riga-1, .al-ric__piede @layer pagine` regola: (di Design, senza commento)
+- `.al-comune__strato-3, .al-piano__strato-4, .al-piano__strato-5, .al-piano__strato-8, .al-piano__strato-9, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-15, .al-piano__strato-16 @layer ritocchi` regola: Piano della notte desktop (44.4.2): the board's layers placed by the page, --piano-l/-w as the blocks; tints by data-k, as strato-7
 - `.al-comune__testo-14, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-meteo__testo-5, .al-piano__cambiato, .al-piano__riga-37, .al-plan__strato-39, .al-plan__testo-147, .al-prog__stelle-testo, .al-sel__blocco-22, .al-sis__blocco-2, .al-ric__cit dd @layer pagine` regola: v135 · Scala dei testi (design system). Un testo prende al-testo + una dimensione; poi, se serve, il peso, il tono e la riga. Dimensioni: --micro 11 · --nota 12 · --piccolo 13 · --testo 14 · --medio 16 · --grande 18 · --titolo 22 · --titolo-grande 28 · --numero 34 · --numero-grande 44 · --numero-enorme 64. Peso: --leggero 300 (i numeri lo sono gia') · --normale 400 · --forte 600. Tono: --tenue, --pieno (colore del testo). Riga: --compatto (interlinea 1,05: numeri e etichette strette) · --una-riga (con i puntini) · --di-fila (non va a capo).
 - `.al-comune__tondo-2, .al-c-vista-frame__tondo-1, .al-c-vista-frame__tondo-2, .al-sis__tondo-10, .al-sis__tondo-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__tondo-2, .al-piano__blocco-23, .al-piano__centro-1, .al-piano__riga-35, .al-plan__strato-31, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-12 @layer pagine` regola: (di Design, senza commento)
@@ -10101,9 +10292,13 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-piano__blocco-20 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-20, .al-tavola__colonna-12, .al-tavola__colonna-13, .al-tavola__colonna-3, .al-tavola__colonna-5, .al-tavola__colonna-6, .al-tavola__colonna-9, .al-avvio__blocco-1[data-linea="false"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-24, .al-sis__blocco-5, .al-sis__blocco-7, .al-stat__blocco-8[data-tipo="futuro"], .al-stat__centro-10[data-vuoto="true"], .al-filo @layer pagine` regola: Form component · pill · default
+- `.al-piano__blocco-24[data-k="larga"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__blocco-24[data-k="limite"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__blocco-24[data-k="luna"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__blocco-24[data-k="stretta"], .al-piano__pillola-1 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-28, .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-44, .al-piano__blocco-45 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-46 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-piano__blocco-32 @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__blocco-32, .al-piano__strato-11 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-43 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-43, .al-piano__blocco-44 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-45 @layer ritocchi` regola: (di Design, senza commento)
@@ -10124,6 +10319,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-piano__strato-10 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-10, .al-piano__strato-20, .al-sis__centro-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-11 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-11, .al-piano__strato-15, .al-piano__blocco-25, .al-piano__blocco-24[data-k="parti"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-12 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13, .al-piano__strato-21, .al-piano__strato-7 @layer pagine` regola: (di Design, senza commento)
@@ -10131,6 +10327,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-piano__strato-13, .al-piano__strato-7[data-k="limite"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13[data-conflitto="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-15 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-16 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-19 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-2 @layer pagine` regola: (di Design, senza commento)
@@ -10140,6 +10337,14 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-piano__strato-21 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-21, .al-treno__voce-tasto @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-21[data-scelto="true"], .al-sis__colonna-5[data-scelto="si"] @layer pagine` regola: System board · theme colours · chosen combination ringed
+- `.al-piano__strato-4, .al-piano__strato-8, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-15, .al-piano__riga-38 > .al-comune__blocco-7 @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-k="pausa"], .al-piano__blocco-24[data-k="pausa"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-k="transito"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-livello="0"], .al-piano__blocco-24[data-k="sole"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-livello="1"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-livello="2"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-livello="3"] @layer ritocchi` regola: (di Design, senza commento)
+- `.al-piano__strato-4[data-livello="4"], .al-piano__blocco-24[data-k="buio"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-5, .al-plan__grafico-3, .al-plan__strato-3, .al-plan__strato-39, .al-plan__strato-41, .al-sel__sugg @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-6 @layer pagine` regola: (di Design, senza commento)
@@ -10148,6 +10353,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-piano__strato-7[data-k="limite"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-7[data-k="stretta"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-8 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-8, .al-piano__riga-38 > .al-comune__blocco-7 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-9 @layer pagine` regola: (di Design, senza commento)
 - `.al-pillola, .al-pillola--piccola @layer pezzi` regola: shared · pill · default: Dashboard, Weather
 - `.al-pillola, .al-riga-elenco__info, .al-riga-elenco__nome, .al-testo--una-riga @layer pezzi` regola: (di Design, senza commento)
@@ -10497,7 +10703,7 @@ Voci: 12766 (funzioni 3209, componenti 512, costanti 2074, classi 791, metodi 17
 - `.al-vuoto__azioni @layer pezzi` regola: Nights · text in "A confronto" · default
 - `.leaflet-container.al-mappa` regola: Leaflet ships an unlayered sheet: the map overrides it from here
 - `:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32)[data-vuoto="false"] @layer ritocchi` regola: (di Design, senza commento)
-- `:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32, .al-scelta__blocco-2)[data-vuoto="true"] @layer ritocchi` regola: (di Design, senza commento)
+- `:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32, .al-scelta__blocco-2, .al-piano__riga-38 > .al-comune__blocco-7)[data-vuoto="true"] @layer ritocchi` regola: (di Design, senza commento)
 - `:is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="1"] @layer pagine` regola: (di Design, senza commento)
 - `:is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="2"] @layer pagine` regola: (di Design, senza commento)
 - `:is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="span5"] @layer pagine` regola: (di Design, senza commento)

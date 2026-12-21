@@ -248,6 +248,12 @@ export function oreEMinuti(secondi: number): string {
   return minuti ? `${numero(intere)} h ${dueCifre(minuti)}` : `${numero(intere)} h`
 }
 
+/** A duration in whole minutes under the hour, else as `oreEMinuti()`: "5 min", "1 h 56"
+ * (board Piano della notte v100 `mn`). */
+export function minutiOOre(secondi: number): string {
+  return secondi < 3600 ? `${numero(Math.round(secondi / 60))} min` : oreEMinuti(secondi)
+}
+
 /** Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h). */
 export const POSA_MINIMA_S = 180
 

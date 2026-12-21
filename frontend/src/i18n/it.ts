@@ -13,6 +13,7 @@ import { itMisure } from "./it-misure"
 import { itNotti } from "./it-notti"
 import { itOggetto } from "./it-oggetto"
 import { itParole } from "./it-parole"
+import { itPiano } from "./it-piano"
 import { itPlanner } from "./it-planner"
 import { itProgetti } from "./it-progetti"
 import { itSelezione } from "./it-selezione"
@@ -44,6 +45,7 @@ export const it = {
   ...itProgetti,
   ...itPlanner,
   ...itParole,
+  ...itPiano,
   "scan.start": "Scansiona",
   "scan.stop": "Interrompi",
   "scan.resume": "Riprendi",

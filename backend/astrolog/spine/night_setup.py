@@ -148,6 +148,17 @@ def plannable(conn: sqlite3.Connection) -> list[Plannable]:
     return sorted(out, key=lambda p: (p.name, p.id))
 
 
+def listed(conn: sqlite3.Connection) -> list[Plannable]:
+    """The page's dropdown: the plannable setups; with no open project, every setup (board v100,
+    nessun progetto, keeps 'FRA400' and its line)."""
+    out = plannable(conn)
+    if out:
+        return out
+    names = rigs.titles(conn)
+    every = [_plannable(conn, r["id"], k, names[r["id"]]) for k, r in rigs.rigs_with_keys(conn)]
+    return sorted(every, key=lambda p: (p.name, p.id))
+
+
 def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:
     """One setup's colour, cooling and wheel: the camera's card (written, else the files'), the
     wheel the user chose for it."""

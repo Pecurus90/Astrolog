@@ -3119,3 +3119,952 @@ frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/WizardChiusura.tsx
 frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/disegnoDelTreno.ts tracciato: diversa perche' ChiusuraAvvio e' una carta; tracciato fa un percorso SVG
 frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/App.tsx Wizard: diversa perche' ChiusuraAvvio e' la chiusura; Wizard di App e' il caricamento del Primo avvio
 frontend/src/WizardChiusura.tsx ChiusuraAvvio -> frontend/src/PlannerInquadraTelefono.tsx PlannerInquadraTelefono: diversa perche' ChiusuraAvvio e' del Primo avvio; PlannerInquadraTelefono e' Inquadratura sul telefono
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/night_view.py _row: diversa perche' _row produce il dict che questo schema valida: e' il produttore, non un doppione
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' CountRow e' il conto dei frame del blocco con length_s; Row e' la riga di una banda con binning e per_round
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/gear.py declare_filter: diversa perche' declare_filter scrive la banda canonica di un filtro nel DB
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/api/models_planner_create.py CreateFilter: diversa perche' CreateFilter e' il filtro da scegliere in Crea, non una riga del piano
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/planner_create.py Row: diversa perche' la riga della proposta di Crea porta meta e tempo fatto; qui ci sono i frame per giro della banda
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' PluginRow e' il filo del plugin con alias italiani e `filtro` assente; Row e' per la pagina, in inglese e con passband
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_night_plan.py Row: diversa perche' conto dei frame del blocco contro riga di banda coi frame per giro
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' FilterHours sono le ore fatte e la meta di un progetto per pannello
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/spine/night_view.py _row: diversa perche' _row costruisce Row, non CountRow
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_review.py OfferFilter: diversa perche' ore gia' riprese senza progetto, per la revisione
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_projects.py FilterBar: diversa perche' la barra di un filtro del progetto su tutti i pannelli
+backend/astrolog/api/models_night_plan.py AltitudePoint -> backend/astrolog/api/tonight_sky.py _sky_point: diversa perche' _sky_point e' una funzione per i punti della Luna e dei pianeti in Stanotte; questo e' l'oggetto del blocco
+backend/astrolog/api/models_night_plan.py AltitudePoint -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' dataclass interna delle effemeridi con datetime, non uno schema dell'API
+backend/astrolog/api/models_night_plan.py AltitudePoint -> backend/astrolog/spine/planner_object.py TrackPoint: diversa perche' porta anche azimut e orizzonte
+backend/astrolog/api/models_night_plan.py AltitudePoint -> backend/astrolog/api/models_weather.py WeatherMoonPointOut: diversa perche' e' la Luna del Meteo; qui e' l'altezza dell'oggetto, con un altro campo
+backend/astrolog/api/models_night_plan.py AltitudePoint -> backend/astrolog/api/models_planner.py SkyTrackPoint: diversa perche' porta azimut e orizzonte del Planner
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_view.py block_view: diversa perche' block_view e' il produttore del dict
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_compose.py Block: diversa perche' il blocco interno salvato; lo schema aggiunge bande, conto, perche', conflitti e curva
+backend/astrolog/api/models_night_plan.py Block -> frontend/src/PianoDellaNotteDati.ts Blocco: diversa perche' Blocco e' l'alias TS generato da questo schema via OpenAPI
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' la forma salvata nel DB, in UTC
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' rilegge la forma salvata
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' somma su tutte le righe; ToShoot e' la riga per filtro sul filo
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_sky.py Line: diversa perche' riga interna completa; ToShoot ne espone filtro e secondi
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_compose.py per_round: diversa perche' calcola i frame per giro
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' frame nel blocco, non secondi ancora da riprendere
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' minuti del blocco stelle
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' il contenitore che ne porta l'elenco
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' il produttore
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/db/config.py moon_avoidance: diversa perche' legge le preferenze della regola
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> frontend/src/api/planner.ts MoonChoice: diversa perche' la banda che conta nella scheda del Planner
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' una sua parte
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' il produttore
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_view.py _proposal: diversa perche' un passo del produttore
+backend/astrolog/api/models_night_plan.py NightVerdict -> backend/astrolog/weather/view.py _Night: diversa perche' riga interna della vista meteo, nessun campo in comune
+backend/astrolog/api/models_night_plan.py NightVerdict -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' parole del buio sul grafico del Planner
+backend/astrolog/api/models_night_plan.py NightVerdict -> frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte: diversa perche' lo formatta
+backend/astrolog/api/models_night_plan.py NightVerdict -> backend/astrolog/api/models_nights.py DayNight: diversa perche' notte del calendario (id, sito, verdetto) senza ore
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/spine/moon_calendar.py _in_zone: diversa perche' funzione di conversione di fuso
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/ephemeris/target.py _local: diversa perche' funzione dell'ora locale
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/tonight_sky.py _written: diversa perche' legge le notti scritte
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/weather/forecast.py Cadence._key: diversa perche' chiave della cadenza meteo
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/spine/group.py _Placed: diversa perche' nessun campo in comune
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/models_night_plan.py Band: diversa perche' Band porta le righe
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' filo del plugin con alias italiani
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' notte del plugin con camera e bordi
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/models_night_plan.py ShootingSpan: diversa perche' aggiunge il tipo di ripresa
+backend/astrolog/api/models_night_plan.py Span -> backend/astrolog/api/models_night_plan.py WeatherStretch: diversa perche' porta il verdetto del tratto
+backend/astrolog/api/models_night_plan.py MoonPoint -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' funzione della distanza minima
+backend/astrolog/api/models_night_plan.py MoonPoint -> frontend/src/api/planner.ts MoonChoice: diversa perche' scelta della banda nel Planner
+backend/astrolog/api/models_night_plan.py MoonPoint -> backend/astrolog/db/config.py moon_rule: diversa perche' le soglie della regola
+backend/astrolog/api/models_night_plan.py PlanMoon -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' alias TS generato da questo schema
+backend/astrolog/api/models_night_plan.py PlanMoon -> backend/astrolog/spine/night_timeline.py _lit: diversa perche' calcola la fase
+backend/astrolog/api/models_night_plan.py PlanMoon -> backend/astrolog/spine/night_timeline.py moon_view: diversa perche' il produttore
+backend/astrolog/api/models_night_plan.py ShootingSpan -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' la parola di una banda
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' tipo di ripresa dalle bande della meta
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' il produttore
+backend/astrolog/api/models_night_plan.py ShootingSpan -> frontend/src/PianoDellaNotteDati.ts Tratto: diversa perche' alias TS di questo schema
+backend/astrolog/api/models_night_plan.py ShootingSpan -> frontend/src/componenti/Grafico.tsx Banda: diversa perche' props del grafico, nessun campo in comune
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/api/models_night_plan.py Span: diversa perche' aggiunge kind
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/api/models_night_plan.py Part: diversa perche' Part ha i passi e un altro insieme di tipi
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/api/models_night_plan.py Band: diversa perche' Band porta le righe
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' filo del plugin
+backend/astrolog/api/models_night_plan.py ShootingSpan -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' notte del plugin
+backend/astrolog/api/models_night_plan.py PartStep -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' lo formatta
+backend/astrolog/api/models_night_plan.py PartStep -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' produce il passo flat
+backend/astrolog/api/models_night_plan.py PartStep -> backend/astrolog/weather/judge.py _crosses: diversa perche' giudizio meteo
+backend/astrolog/api/models_night_plan.py PartStep -> backend/astrolog/spine/planner_object.py _column: diversa perche' colonna del Planner
+backend/astrolog/api/models_night_plan.py Part -> backend/astrolog/spine/night_timeline.py _part: diversa perche' il produttore
+backend/astrolog/api/models_night_plan.py Part -> backend/astrolog/spine/night_timeline.py parts: diversa perche' il produttore dell'elenco
+backend/astrolog/api/models_night_plan.py Part -> frontend/src/PianoDellaNotteDati.ts Parte: diversa perche' alias TS di questo schema
+backend/astrolog/api/models_night_plan.py Part -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' calcola l'istante d'avvio
+backend/astrolog/api/models_night_plan.py Part -> backend/astrolog/api/models_night_plan.py ShootingSpan: diversa perche' ShootingSpan non ha passi
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' la risposta di Stanotte, 7 campi su 37 in comune
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' un oggetto del Planner
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_nights.py Night: diversa perche' la notte d'archivio
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' nessun campo in comune
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_frame.py night_of: diversa perche' _night valida night_id con i 422 e costruisce la Night
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/nights.py night_detail: diversa perche' rotta dell'archivio
+backend/astrolog/api/night_plan.py _night -> frontend/src/api/tipi.ts TonightOut: diversa perche' tipo TS
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/tonight.py tonight: diversa perche' rotta Stanotte
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py page_plan: diversa perche' filo del plugin in italiano col timbro; la pagina fa le azioni
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' il suo modello di domanda
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py _site: diversa perche' lo usa
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' lo usa
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' lo usa
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' rotta della pagina con le azioni
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' una delle azioni
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' la domanda del plugin
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' il suo modello di domanda
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py Saved: diversa perche' la sua entrata
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py live: diversa perche' filtra i blocchi vivi
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py opened: diversa perche' apre il piano salvato
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' salva e timbra per il plugin
+backend/astrolog/spine/night_answer.py _timeline -> backend/astrolog/spine/night_timeline.py axis: diversa perche' lo usa
+backend/astrolog/spine/night_answer.py _timeline -> frontend/src/PianoDellaNotteDati.ts Asse: diversa perche' tipo TS
+backend/astrolog/spine/night_answer.py _timeline -> backend/astrolog/weather/events.py NightSky: diversa perche' cielo degli eventi meteo
+backend/astrolog/spine/night_answer.py _timeline -> backend/astrolog/spine/night_timeline.py sky_bands: diversa perche' lo usa
+backend/astrolog/spine/night_answer.py _timeline -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' lo schema che riempie
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py Band: diversa perche' dataclass interna con Line; il modello e' il filo
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/spine/night_compose.py per_round: diversa perche' funzione dei frame per giro
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/spine/night_block.py _with_rounds: diversa perche' la riempie
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py Row: diversa perche' nessun campo in comune
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/spine/night_compose.py Block: diversa perche' il blocco intero
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' filo del plugin
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py Span: diversa perche' Band ha righe e changed
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/api/models_night_plan.py Band: diversa perche' schema del filo
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_compose.py _place: diversa perche' piazza un blocco, non lo taglia
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_block.py Band: diversa perche' il suo tipo
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' bande del Sole
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_view.py _bands: diversa perche' le formatta
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' _rounds scrive la scelta dell'utente, _with_rounds la legge
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_block.py Band: diversa perche' la riempie
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' domanda della pagina
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/api/models_night_plan.py Row: diversa perche' schema
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_compose.py need_min: diversa perche' minuti richiesti
+backend/astrolog/spine/night_block.py moon_nearest_deg -> backend/astrolog/api/models_night_plan.py MoonPoint: diversa perche' schema
+backend/astrolog/spine/night_block.py moon_nearest_deg -> backend/astrolog/db/config.py moon_rule: diversa perche' lo usa per il pavimento
+backend/astrolog/spine/night_block.py moon_nearest_deg -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' maschera per istante, non la distanza minima
+backend/astrolog/spine/night_block.py moon_nearest_deg -> frontend/src/api/planner.ts MoonChoice: diversa perche' tipo del Planner
+backend/astrolog/spine/night_block.py end_flats_min -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' _flats lo chiama
+backend/astrolog/spine/night_block.py end_flats_min -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' avvisi testuali
+backend/astrolog/spine/night_block.py end_flats_min -> backend/astrolog/spine/night_frame.py frame: diversa perche' costruisce la cornice della notte
+backend/astrolog/spine/night_block.py end_flats_min -> backend/astrolog/spine/night_block.py totals: diversa perche' totals lo chiama (estratto da li')
+backend/astrolog/spine/night_block.py end_flats_min -> backend/astrolog/spine/night_timeline.py parts: diversa perche' lo usa tramite _flats
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/api/models_night_plan.py Totals: diversa perche' schema
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_timeline.py parts: diversa perche' parts disegna i pezzi che totals somma
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' lo usa
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' passo disegnato
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_frame.py frame: diversa perche' cornice
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' PageAsk usa Action
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_plan.py _by_hand: diversa perche' smista le azioni
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_setup.py plannable: diversa perche' setup pianificabili
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_block.py _with_rounds: diversa perche' frame per giro
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' opened non timbra e non salva un piano vuoto; for_plugin timbra e ricompone il vuoto non toccato
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/spine/gear.py _saved_band: diversa perche' altro dominio
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/spine/night_plan.py load: diversa perche' lo usa
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/spine/night_plan.py act: diversa perche' act lo chiama per open
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py opened: diversa perche' lo chiama
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py _by_hand: diversa perche' lo chiama
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' via del plugin
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' schema
+backend/astrolog/spine/night_plan.py _by_hand -> backend/astrolog/spine/night_plan.py _remove: diversa perche' lo smista
+backend/astrolog/spine/night_plan.py _by_hand -> backend/astrolog/spine/night_plan.py _put: diversa perche' lo smista
+backend/astrolog/spine/night_plan.py _by_hand -> backend/astrolog/spine/night_plan.py act: diversa perche' il chiamante
+backend/astrolog/spine/night_plan.py _by_hand -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' schema
+backend/astrolog/spine/night_plan.py _by_hand -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/night_plan.py _remove: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/night_plan.py _dump: diversa perche' serializza
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/night_plan.py _by_hand: diversa perche' il chiamante
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' il filo ne espone una parte
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' somma
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/planner_create.py Row: diversa perche' riga di Crea con la meta; Line ha banda della Luna e ordine; c'era gia', solo passband in piu'
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/night_view.py _row: diversa perche' la formatta
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' ore del progetto per pannello
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' lo costruisce
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_compose.py Block: diversa perche' blocco salvato
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' lo costruisce
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/catalog_sky.py _margin: diversa perche' altro dominio
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py panels: diversa perche' c'era gia', tocca solo passband; mete per pannello sulla griglia della notte
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' righe della meta per la scheda
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py _bar: diversa perche' barra della scheda
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py shares_field: diversa perche' regola che _lines richiama nella docstring
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/api/models_projects.py PanelHours: diversa perche' schema
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/project_seasons.py goal_bands: diversa perche' bande della meta
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/night_sky.py _lines: diversa perche' righe della meta, non delle stelle
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/night_view.py _row: diversa perche' formattazione
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' righe stelle proposte da Crea; qui quelle scritte nel progetto
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/project_read.py _bar: diversa perche' barra
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' notti dell'anno del progetto
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' distanza minima in un tratto
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' il suo tipo
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' altro dominio
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/db/config.py moon_rule: diversa perche' lo usa
+backend/astrolog/spine/night_timeline.py nights -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' stanotte e la successiva per scrivere il cielo; qui la striscia, lunga MAX_NIGHTS del Meteo
+backend/astrolog/spine/night_timeline.py nights -> frontend/src/api/tipi.ts TonightOut: diversa perche' tipo
+backend/astrolog/spine/night_timeline.py nights -> backend/astrolog/spine/night_calendar.py month: diversa perche' mese del calendario
+backend/astrolog/spine/night_timeline.py nights -> backend/astrolog/spine/project_ahead.py _next_night: diversa perche' la prossima notte buona
+backend/astrolog/spine/night_timeline.py axis -> backend/astrolog/spine/night_answer.py _timeline: diversa perche' il chiamante
+backend/astrolog/spine/night_timeline.py axis -> frontend/src/PianoDellaNotteDati.ts Asse: diversa perche' tipo TS
+backend/astrolog/spine/night_timeline.py axis -> backend/astrolog/spine/night_timeline.py sky_bands: diversa perche' taglia le bande sull'asse
+backend/astrolog/spine/night_timeline.py axis -> backend/astrolog/weather/events.py _span: diversa perche' eventi meteo
+backend/astrolog/spine/night_timeline.py axis -> backend/astrolog/ephemeris/sun.py chart_window: diversa perche' axis chiama chart_window: lo riusa, non lo rifa'
+backend/astrolog/spine/night_timeline.py sky_bands -> backend/astrolog/weather/events.py _span: diversa perche' eventi meteo
+backend/astrolog/spine/night_timeline.py sky_bands -> backend/astrolog/spine/night_timeline.py axis: diversa perche' l'asse
+backend/astrolog/spine/night_timeline.py sky_bands -> backend/astrolog/spine/night_answer.py _edge: diversa perche' bordo della notte
+backend/astrolog/spine/night_timeline.py sky_bands -> backend/astrolog/ephemeris/sun.py sky_bands: diversa perche' le calcola; qui si ritagliano sull'asse
+backend/astrolog/spine/night_timeline.py sky_bands -> backend/astrolog/spine/night_sky.py _band_at: diversa perche' banda a un istante
+backend/astrolog/spine/night_timeline.py moon_view -> frontend/src/NottiDati.ts luna: diversa perche' formattazione di Notti
+backend/astrolog/spine/night_timeline.py moon_view -> backend/astrolog/spine/night_timeline.py _lit: diversa perche' lo usa
+backend/astrolog/spine/night_timeline.py moon_view -> backend/astrolog/weather/view.py _moon_by_hour: diversa perche' Luna per ora del Meteo; qui la griglia di 5 minuti gia' calcolata
+backend/astrolog/spine/night_timeline.py moon_view -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' schema
+backend/astrolog/spine/night_timeline.py _lit -> backend/astrolog/weather/view.py _lit: diversa perche' quello cerca in un dizionario di fasi gia' calcolate; qui si chiama moon.phases a mezzanotte
+backend/astrolog/spine/night_timeline.py _lit -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' il suo tipo
+backend/astrolog/spine/night_timeline.py _lit -> backend/astrolog/api/models_nights.py MoonThatNight: diversa perche' schema di Notti
+backend/astrolog/spine/night_timeline.py _lit -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' schema
+backend/astrolog/spine/night_timeline.py shooting -> backend/astrolog/spine/nights.py _shooting: diversa perche' secondi per notte in Notti, non tratti
+backend/astrolog/spine/night_timeline.py altitude -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' rilegge il blocco salvato
+backend/astrolog/spine/night_timeline.py altitude -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' blocco del plugin
+backend/astrolog/spine/night_timeline.py altitude -> backend/astrolog/spine/night_compose.py bounds: diversa perche' limiti del piazzamento
+backend/astrolog/spine/night_timeline.py altitude -> backend/astrolog/ephemeris/many.py fixed_altaz_many: diversa perche' la calcola; qui si rilegge c.alt gia' calcolata
+backend/astrolog/spine/night_timeline.py altitude -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' orizzonte locale
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/spine/night_timeline.py _part: diversa perche' usa i passi
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/spine/night_compose.py Timing: diversa perche' Timing somma, _steps elenca; l'elenco dei passi e' uno solo, in night_compose
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/api/models_night_plan.py Part: diversa perche' schema
+backend/astrolog/spine/night_timeline.py _part -> frontend/src/PianoDellaNotteDati.ts Parte: diversa perche' tipo TS
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_block.py totals: diversa perche' totals somma, parts disegna
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/api/models_night_plan.py Part: diversa perche' schema
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' ne riceve il risultato
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' lo usa
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' lo usa
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' lo avvolge nel passo
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/night_block.py totals: diversa perche' somma
+backend/astrolog/spine/night_timeline.py _flats -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' formatta
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/night_timeline.py parts: diversa perche' il chiamante
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/api/models_night_plan.py Row: diversa perche' schema
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/spine/gear.py declare_filter: diversa perche' scrittura nel DB
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' altra riga
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/spine/planner_create.py Row: diversa perche' Crea
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/spine/year.py _row: diversa perche' riga dell'anno
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/api/models_night_plan.py Block: diversa perche' schema
+backend/astrolog/spine/night_view.py block_view -> frontend/src/PianoDellaNotteDati.ts Blocco: diversa perche' tipo TS
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' blocco del plugin in italiano
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_view.py _bands: diversa perche' lo usa
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_view.py Planned: diversa perche' la sua entrata
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py Count: diversa perche' lo formatta per il filo
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/api/models_night_plan.py Count: diversa perche' schema
+backend/astrolog/spine/night_view.py _count_view -> frontend/src/PianoDellaNotteDati.ts contoDelBlocco: diversa perche' lo scrive in parole
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py _round_s: diversa perche' secondi del giro
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py count: diversa perche' il calcolo
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' schema
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' lo usa
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' lo usa
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' somma per candidato
+backend/astrolog/spine/night_view.py closes_weeks -> frontend/src/PianoDellaNotteDati.ts siChiude: diversa perche' siChiude ne formatta il numero
+backend/astrolog/spine/night_view.py closes_weeks -> backend/astrolog/api/nights.py night_month: diversa perche' rotta del mese
+backend/astrolog/spine/night_view.py closes_weeks -> backend/astrolog/spine/night_view.py _proposal: diversa perche' il chiamante
+backend/astrolog/spine/night_view.py closes_weeks -> backend/astrolog/spine/night_calendar.py newest_month: diversa perche' mese piu' recente
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' schema
+backend/astrolog/spine/night_view.py _proposal -> frontend/src/PianoDellaNotteDati.ts siChiude: diversa perche' formattazione
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/spine/night_view.py closes_weeks: diversa perche' lo usa
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' schema
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' schema
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/db/config.py moon_avoidance: diversa perche' lo usa
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' banda del Sole di Stanotte
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' lo usa
+frontend/src/api/pianoDellaNotte.ts PianoPagina -> frontend/src/ModuloDellaRiga.tsx DaPagina: diversa perche' altro modulo
+frontend/src/api/pianoDellaNotte.ts PianoPagina -> frontend/src/api/pianoDellaNotte.ts chiedi: diversa perche' la restituisce
+frontend/src/api/pianoDellaNotte.ts PianoPagina -> frontend/src/api/pianoDellaNotte.ts DomandaPiano: diversa perche' domanda, non risposta
+frontend/src/api/pianoDellaNotte.ts PianoPagina -> frontend/src/ComingSoon.tsx ComingSoon: diversa perche' componente
+frontend/src/api/pianoDellaNotte.ts PianoPagina -> frontend/src/MeteoDati.ts AvvisoDiPagina: diversa perche' avviso
+frontend/src/api/pianoDellaNotte.ts DomandaPiano -> frontend/src/api/pianoDellaNotte.ts AzionePiano: diversa perche' AzionePiano ne deriva
+frontend/src/api/pianoDellaNotte.ts DomandaPiano -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' risposta
+frontend/src/api/pianoDellaNotte.ts DomandaPiano -> frontend/src/api/pianoDellaNotte.ts chiedi: diversa perche' la manda
+frontend/src/api/pianoDellaNotte.ts DomandaPiano -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' e' l'alias generato di PageAsk dall'OpenAPI, non scritto a mano
+frontend/src/api/pianoDellaNotte.ts DomandaPiano -> frontend/src/TuttoDellOggetto.tsx Domanda: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts AzionePiano -> frontend/src/api/pianoDellaNotte.ts DomandaPiano: diversa perche' ne deriva togliendo setup e notte
+frontend/src/api/pianoDellaNotte.ts AzionePiano -> frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano: diversa perche' la usa
+frontend/src/api/pianoDellaNotte.ts AzionePiano -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' componente
+frontend/src/api/pianoDellaNotte.ts AzionePiano -> frontend/src/api/pianoDellaNotte.ts chiedi: diversa perche' la manda
+frontend/src/api/pianoDellaNotte.ts AzionePiano -> frontend/src/ProgettiAzioni.ts primaAzione: diversa perche' Progetti
+frontend/src/api/pianoDellaNotte.ts SetupDelPiano -> backend/astrolog/api/night_plan.py _setup: diversa perche' funzione backend
+frontend/src/api/pianoDellaNotte.ts SetupDelPiano -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' accessorio backend
+frontend/src/api/pianoDellaNotte.ts SetupDelPiano -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' altro schema
+frontend/src/api/pianoDellaNotte.ts SetupDelPiano -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' componente
+frontend/src/api/pianoDellaNotte.ts SetupDelPiano -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' e' l'alias OpenAPI di PlannableSetup
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano -> frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor: diversa perche' il suo costruttore
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano -> frontend/src/Backup.tsx Rifiuto: diversa perche' errore vuoto locale di Backup, senza codice
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano -> frontend/src/api/pianoDellaNotte.ts chiedi: diversa perche' la lancia
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' backend
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano -> backend/astrolog/spine/previews.py PreviewError: diversa perche' backend
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor -> frontend/src/Scansiona.tsx Rifiuto.constructor: diversa perche' quello tiene una chiave i18n, questo il codice dell'API
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor -> frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano: diversa perche' la sua classe
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor -> frontend/src/PianoDellaNotte.tsx codiceDel: diversa perche' lo legge
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor -> frontend/src/api/motivo.ts codiceDi: diversa perche' estrae il codice; questo lo conserva
+frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor -> frontend/src/pigra.ts PaginaNonArrivata.constructor: diversa perche' caricamento pigro
+frontend/src/api/pianoDellaNotte.ts QualePiano -> frontend/src/api/pianoDellaNotte.ts chiave: diversa perche' la chiave ne deriva
+frontend/src/api/pianoDellaNotte.ts QualePiano -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' riga della tendina
+frontend/src/api/pianoDellaNotte.ts QualePiano -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' backend
+frontend/src/api/pianoDellaNotte.ts QualePiano -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' nessun campo in comune
+frontend/src/api/pianoDellaNotte.ts QualePiano -> frontend/src/CieloLista.tsx QualeLista: diversa perche' altra pagina
+frontend/src/api/pianoDellaNotte.ts chiave -> frontend/src/api/pianoDellaNotte.ts QualePiano: diversa perche' la sua entrata
+frontend/src/api/pianoDellaNotte.ts chiave -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' backend
+frontend/src/api/pianoDellaNotte.ts chiave -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' schema
+frontend/src/api/pianoDellaNotte.ts chiave -> backend/astrolog/api/night_setup.py _out: diversa perche' backend
+frontend/src/api/pianoDellaNotte.ts chiave -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' tipo
+frontend/src/api/pianoDellaNotte.ts chiedi -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' il suo ritorno
+frontend/src/api/pianoDellaNotte.ts chiedi -> frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano: diversa perche' la usa
+frontend/src/api/pianoDellaNotte.ts chiedi -> frontend/src/Archivio.tsx chiedi: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts chiedi -> frontend/src/Notti.tsx chiedi: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts chiedi -> frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano: diversa perche' la lancia
+frontend/src/api/pianoDellaNotte.ts useSetupDelPiano -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' setup dell'attrezzatura, non quelli pianificabili di /stanotte/setup
+frontend/src/api/pianoDellaNotte.ts useSetupDelPiano -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' tipo
+frontend/src/api/pianoDellaNotte.ts useSetupDelPiano -> frontend/src/Dashboard.tsx useCartelle: diversa perche' cartelle
+frontend/src/api/pianoDellaNotte.ts useSetupDelPiano -> frontend/src/ImpostazioniSelezione.tsx useRighe: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts useSetupDelPiano -> frontend/src/ImpostazioniSelezione.tsx usePartenze: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte -> frontend/src/api/planner.ts useListaPlanner: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte -> frontend/src/api/progetti.ts useProgetti: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte -> frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano: diversa perche' mutazione
+frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte -> frontend/src/RiepilogoComune.tsx useMisure: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte -> frontend/src/api/planner.ts useCreaPlanner: diversa perche' altra rotta
+frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano -> frontend/src/api/pianoDellaNotte.ts AzionePiano: diversa perche' tipo
+frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' la usa
+frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano -> frontend/src/api/pianoDellaNotte.ts chiedi: diversa perche' la usa
+frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano -> frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte: diversa perche' lettura
+frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano -> frontend/src/api/planner.ts useAggiungi: diversa perche' aggiunge al Planner
+frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro -> frontend/src/MisureDati.ts vuotoDi: diversa perche' esportata solo ora per riuso; vuotoDi e' per le misure
+frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro -> frontend/src/componenti/PallinoDelFiltro.tsx PallinoDelFiltro: diversa perche' componente pallino
+frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro -> frontend/src/componenti/PillolaScelta.tsx TintaDelFiltro: diversa perche' tinta della pillola
+frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro -> frontend/src/Anno.tsx pallino: diversa perche' Anno
+frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro -> frontend/src/componenti/PillolaScelta.tsx Tinta: diversa perche' tipo
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' barretta sottile dentro il blocco senza legenda; usa coloreDelFiltro
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/componenti/RigaProgetto.tsx RigaProgetto: diversa perche' riga
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' testata
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/componenti/Avanzamento.tsx Avanzamento: diversa perche' avanzamento
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' Dashboard
+frontend/src/pagine.tsx PianoDellaNotte -> frontend/src/DashboardNotte.tsx GraficoDellaNotte: diversa perche' grafico
+frontend/src/pagine.tsx PianoDellaNotte -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' Meteo
+frontend/src/pagine.tsx PianoDellaNotte -> frontend/src/NottiDati.ts OggettoDellaNotte: diversa perche' Notti
+frontend/src/pagine.tsx PianoDellaNotte -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' pezzo della pagina
+frontend/src/pagine.tsx PianoDellaNotte -> frontend/src/PianoDellaNotte.tsx nomeDellaNotte: diversa perche' etichetta
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' quello e' il caricamento pigro di questa
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/api/pianoDellaNotte.ts usePianoDellaNotte: diversa perche' hook
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/DashboardNotte.tsx GraficoDellaNotte: diversa perche' grafico
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' Meteo
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' tipo
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' figlio
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/Selezione.tsx Selezione: diversa perche' altra pagina
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' tipo
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' backend
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame: diversa perche' altra pagina
+frontend/src/PianoDellaNotte.tsx DueColonne -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' figlio
+frontend/src/PianoDellaNotte.tsx DueColonne -> frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte: diversa perche' figlio
+frontend/src/PianoDellaNotte.tsx DueColonne -> frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea: diversa perche' nipote
+frontend/src/PianoDellaNotte.tsx DueColonne -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' nipote
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' discendente
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano: diversa perche' hook che usa
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/PianoDellaNotte.tsx PianoDesktop: diversa perche' genitore
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/api/pianoDellaNotte.ts AzionePiano: diversa perche' tipo
+frontend/src/PianoDellaNotte.tsx codiceDel -> frontend/src/api/motivo.ts codiceDi: diversa perche' codiceDi legge la risposta HTTP, codiceDel l'errore di mutazione gia' avvolto
+frontend/src/PianoDellaNotte.tsx codiceDel -> frontend/src/api/pianoDellaNotte.ts RifiutoDelPiano.constructor: diversa perche' costruttore
+frontend/src/PianoDellaNotte.tsx codiceDel -> frontend/src/MeteoDati.ts Codice: diversa perche' tipo Meteo
+frontend/src/PianoDellaNotte.tsx codiceDel -> frontend/src/api/motivo.ts motivo: diversa perche' motivo testuale
+frontend/src/PianoDellaNotte.tsx codiceDel -> frontend/src/DashboardMeteo.tsx cartaDi: diversa perche' Dashboard
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco: diversa perche' editor
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' modulo del sito
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' la tavola v100 `senzaSito` e' una carta col tondo, non un Avviso
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' Notti
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' Progetti
+frontend/src/PianoDellaNotte.tsx nomeDellaNotte -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' quello scrive 'Notte di X e stanotte/tendenza' su una Notte del Meteo; qui la pillola 'Stanotte' o il giorno
+frontend/src/PianoDellaNotte.tsx nomeDellaNotte -> frontend/src/MeteoDati.ts giornoDellaNotte: diversa perche' minuscolo e su un oggetto Notte; qui la pillola col maiuscolo e l'indice
+frontend/src/PianoDellaNotte.tsx nomeDellaNotte -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' pagina
+frontend/src/PianoDellaNotte.tsx nomeDellaNotte -> frontend/src/NottiDati.ts OggettoDellaNotte: diversa perche' Notti
+frontend/src/PianoDellaNotte.tsx nomeDellaNotte -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' pannello
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' carta della Luna
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/NottiCarte.tsx Riga: diversa perche' Notti
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' Progetti
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' Progetti
+frontend/src/PianoDellaNotteBlocco.tsx Presa -> frontend/src/PianoDellaNotteBlocco.tsx spanDopo: diversa perche' la usa
+frontend/src/PianoDellaNotteBlocco.tsx Presa -> backend/astrolog/spine/night_answer.py _edge: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx Presa -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx Presa -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' righello
+frontend/src/PianoDellaNotteBlocco.tsx Presa -> backend/astrolog/pipeline/psf_fit.py _placed: diversa perche' PSF
+frontend/src/PianoDellaNotteBlocco.tsx spanDopo -> frontend/src/PianoDellaNotteBlocco.tsx Presa: diversa perche' tipo
+frontend/src/PianoDellaNotteBlocco.tsx spanDopo -> frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano: diversa perche' il chiamante
+frontend/src/PianoDellaNotteBlocco.tsx spanDopo -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx spanDopo -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' righello
+frontend/src/PianoDellaNotteBlocco.tsx spanDopo -> backend/astrolog/spine/night_plan.py _put: diversa perche' il backend mette in griglia e aggancia; qui si sposta solo il bordo tenuto
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/componenti/RigaProgetto.tsx RigaProgetto: diversa perche' riga
+frontend/src/PianoDellaNotteBlocco.tsx Strato -> frontend/src/PianoDellaNotteBlocco.tsx Transito: diversa perche' lo usa
+frontend/src/PianoDellaNotteBlocco.tsx Strato -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' lo usa
+frontend/src/PianoDellaNotteBlocco.tsx Strato -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' barra
+frontend/src/PianoDellaNotteBlocco.tsx Strato -> frontend/src/componenti/Modulo.tsx Disco: diversa perche' modulo
+frontend/src/PianoDellaNotteBlocco.tsx Strato -> frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano: diversa perche' blocco
+frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' figlio
+frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' il dato che disegna
+frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco -> backend/astrolog/spine/night_view.py _flip: diversa perche' il produttore
+frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' regola backend
+frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco -> frontend/src/PianoDellaNotteBlocco.tsx Transito: diversa perche' figlio
+frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' disegna il dato Flip gia' fatto dall'API
+frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip -> backend/astrolog/spine/night_view.py _flip: diversa perche' il produttore del dato
+frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' regola del conflitto
+frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip -> frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco: diversa perche' genitore
+frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip -> backend/astrolog/spine/night_block.py count: diversa perche' conto
+frontend/src/PianoDellaNotteBlocco.tsx Transito -> frontend/src/PianoDellaNotteBlocco.tsx Strato: diversa perche' lo usa
+frontend/src/PianoDellaNotteBlocco.tsx Transito -> frontend/src/PianoDellaNotteLinea.tsx Adesso: diversa perche' la linea di adesso
+frontend/src/PianoDellaNotteBlocco.tsx Transito -> frontend/src/componenti/RigaProgetto.tsx RigaProgetto: diversa perche' riga
+frontend/src/PianoDellaNotteBlocco.tsx Transito -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteBlocco.tsx Transito -> frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco: diversa perche' genitore
+frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco -> frontend/src/componenti/BarraFiltri.tsx BarraFiltri: diversa perche' barretta interna al blocco senza legenda; condivide coloreDelFiltro
+frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' modulo
+frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' righe di testo
+frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco -> frontend/src/PianoDellaNotteBlocco.tsx Strato: diversa perche' strato
+frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco -> frontend/src/Notti.tsx Righe: diversa perche' Notti
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' quella arrotonda una rotazione d'inquadratura
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> backend/astrolog/api/models_night_plan.py Row: diversa perche' nessun campo in comune
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/PianoDellaNotteBlocco.tsx giriDi: diversa perche' lo produce
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' nessun campo in comune
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/TelaioTelefono.tsx SegnoDellaScheda: diversa perche' telefono
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/RiepilogoComune.tsx RigaSetup: diversa perche' riga del setup nel Riepilogo
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/PlannerInquadraStanotte.tsx Riga: diversa perche' riga del Planner
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' tipo
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> backend/astrolog/api/models_night_plan.py Row: diversa perche' schema
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> backend/astrolog/spine/night_view.py _row: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> backend/astrolog/spine/gear.py declare_filter: diversa perche' backend
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea: diversa perche' testata
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Dashboard
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' avviso
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteDati.ts Blocco -> backend/astrolog/spine/night_view.py block_view: diversa perche' alias OpenAPI
+frontend/src/PianoDellaNotteDati.ts Blocco -> backend/astrolog/spine/night_view.py Planned: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts Blocco -> backend/astrolog/api/models_night_plan.py Block: diversa perche' ne e' l'alias generato, non scritto a mano
+frontend/src/PianoDellaNotteDati.ts Blocco -> backend/astrolog/spine/night_view.py _bands: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts Blocco -> frontend/src/PianoDellaNotteDati.ts Perche: diversa perche' un pezzo del blocco
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/Attrezzatura.tsx Proposta: diversa perche' proposta d'attrezzatura
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/PianoDellaNotteDati.ts oreDellaProposta: diversa perche' la formatta
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/PianoDellaNotteDati.ts siChiude: diversa perche' la formatta
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/GruppoDellAttrezzatura.tsx Uso: diversa perche' attrezzatura
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/PianoDellaNotteProposte.tsx NessunaProposta: diversa perche' stato vuoto
+frontend/src/PianoDellaNotteDati.ts Perche -> frontend/src/ricercaVoci.ts percheDi: diversa perche' perche' della ricerca
+frontend/src/PianoDellaNotteDati.ts Perche -> frontend/src/ricercaVoci.ts Perche: diversa perche' tipo della ricerca
+frontend/src/PianoDellaNotteDati.ts Perche -> backend/astrolog/spine/night_block.py Why: diversa perche' alias OpenAPI dello schema Why
+frontend/src/PianoDellaNotteDati.ts Perche -> frontend/src/PianoDellaNotteDati.ts perche: diversa perche' lo formatta
+frontend/src/PianoDellaNotteDati.ts Perche -> frontend/src/SelezioneFile.tsx perche: diversa perche' Selezione
+frontend/src/PianoDellaNotteDati.ts Conflitto -> frontend/src/PianoDellaNotteDati.ts conflitto: diversa perche' lo formatta
+frontend/src/PianoDellaNotteDati.ts Conflitto -> frontend/src/PianoDellaNotteDati.ts conflittiDelPiano: diversa perche' elenco
+frontend/src/PianoDellaNotteDati.ts Conflitto -> backend/astrolog/spine/night_block.py Conflict: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts Conflitto -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' ne e' l'alias OpenAPI
+frontend/src/PianoDellaNotteDati.ts Conflitto -> backend/astrolog/spine/night_view.py _fields: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts Parte -> frontend/src/PianoDellaNotteDati.ts rigaDellaParte: diversa perche' la formatta
+frontend/src/PianoDellaNotteDati.ts Parte -> frontend/src/PianoDellaNotteDati.ts titoloDellaParte: diversa perche' la formatta
+frontend/src/PianoDellaNotteDati.ts Parte -> backend/astrolog/api/models_night_plan.py Part: diversa perche' ne e' l'alias OpenAPI
+frontend/src/PianoDellaNotteDati.ts Parte -> frontend/src/SezioneAttrezzatura.tsx Parte: diversa perche' parte dell'attrezzatura
+frontend/src/PianoDellaNotteDati.ts Parte -> backend/astrolog/spine/night_timeline.py _part: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts Asse -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' lo usa
+frontend/src/PianoDellaNotteDati.ts Asse -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lo usa
+frontend/src/PianoDellaNotteDati.ts Asse -> backend/astrolog/spine/night_timeline.py axis: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts Asse -> frontend/src/componenti/Grafico.tsx AsseDelGrafico: diversa perche' componente SVG con scale; qui l'alias di Span
+frontend/src/PianoDellaNotteDati.ts Asse -> backend/astrolog/spine/night_answer.py _timeline: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts Fai -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' lo riceve
+frontend/src/PianoDellaNotteDati.ts Fai -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' lo riceve
+frontend/src/PianoDellaNotteDati.ts Fai -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' lo crea
+frontend/src/PianoDellaNotteDati.ts Fai -> frontend/src/sito.tsx CercaRotta: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts Fai -> frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea: diversa perche' lo riceve
+frontend/src/PianoDellaNotteDati.ts Luna -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' ne e' l'alias OpenAPI
+frontend/src/PianoDellaNotteDati.ts Luna -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' Planner
+frontend/src/PianoDellaNotteDati.ts Luna -> frontend/src/Impostazioni.tsx Luna: diversa perche' sezione impostazioni
+frontend/src/PianoDellaNotteDati.ts Luna -> frontend/src/NottiDati.ts luna: diversa perche' Notti
+frontend/src/PianoDellaNotteDati.ts Tratto -> frontend/src/Stanotte.tsx Tratto: diversa perche' alias di DarkStretchOut; questo di ShootingSpan
+frontend/src/PianoDellaNotteDati.ts Tratto -> backend/astrolog/api/models_tonight.py ShootingStretchOut: diversa perche' schema di Stanotte
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' durata dell'asse
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' asseDi e' locale alla Dashboard con larghezza W in pixel; qui in percento
+frontend/src/PianoDellaNotteDati.ts larghezza -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts larghezza -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' minuti
+frontend/src/PianoDellaNotteDati.ts larghezza -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' adesso
+frontend/src/PianoDellaNotteDati.ts larghezza -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteDati.ts larghezza -> frontend/src/PianoDellaNotteDati.ts Asse: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts percento -> frontend/src/PianoDellaNotteDati.ts posto: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts percento -> frontend/src/SelezioneDati.ts Forma: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts percento -> frontend/src/componenti/Luna.tsx Luna: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts percento -> frontend/src/componenti/Luna.tsx LunaInRiga: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts percento -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts posto -> frontend/src/PianoDellaNotteDati.ts percento: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts posto -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts posto -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts posto -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts minutiDellAsse -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' posizione
+frontend/src/PianoDellaNotteDati.ts minutiDellAsse -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteDati.ts minutiDellAsse -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' adesso
+frontend/src/PianoDellaNotteDati.ts minutiDellAsse -> frontend/src/PianoDellaNotteLinea.tsx inizioSotto: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts minutiDellAsse -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts spostaIso -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' costante del setup
+frontend/src/PianoDellaNotteDati.ts spostaIso -> frontend/src/AnnoTelefono.tsx scarto: diversa perche' telefono
+frontend/src/PianoDellaNotteDati.ts spostaIso -> frontend/src/i18n/index.ts annoIso: diversa perche' anno ISO
+frontend/src/PianoDellaNotteDati.ts spostaIso -> frontend/src/ImpostazioniSitiSito.tsx scarto: diversa perche' scarto del sito
+frontend/src/PianoDellaNotteDati.ts spostaIso -> frontend/src/i18n/index.ts meseIso: diversa perche' mese ISO
+frontend/src/PianoDellaNotteDati.ts tacche -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' linea adesso
+frontend/src/PianoDellaNotteDati.ts tacche -> frontend/src/PianoDellaNotteLinea.tsx Adesso: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts tacche -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts tacche -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteDati.ts tacche -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' il componente che le disegna
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' quello traduce il nome sentinella SENZA_FILTRO; qui il filtro e' null sul filo
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> frontend/src/PianoDellaNotteDati.ts filtriDelBlocco: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' schema
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> frontend/src/SezioneFiltri.tsx Filtro: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts filtriDelBlocco -> frontend/src/PianoDellaNotteDati.ts filtri: diversa perche' unisce i filtri del perche'
+frontend/src/PianoDellaNotteDati.ts filtriDelBlocco -> frontend/src/PianoDellaNotteDati.ts nomeDelFiltro: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts filtriDelBlocco -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts filtriDelBlocco -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts filtriDelBlocco -> frontend/src/componenti/BarraFiltri.tsx BarraFiltri: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts daA -> frontend/src/Stanotte.tsx tratto: diversa perche' usa la chiave i18n di Stanotte con starts_at/ends_at; qui una coppia libera col trattino della tavola
+frontend/src/PianoDellaNotteDati.ts daA -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteDati.ts daA -> frontend/src/PianoDellaNotteDati.ts perche: diversa perche' perche'
+frontend/src/PianoDellaNotteDati.ts daA -> frontend/src/Wizard.tsx sitoDiCasa: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts daA -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> backend/astrolog/api/models_night_plan.py Count: diversa perche' il dato che formatta
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> backend/astrolog/spine/night_block.py Count: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> backend/astrolog/spine/night_view.py _count_view: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' Selezione
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> frontend/src/SelezioneDati.ts nomeGruppo: diversa perche' Selezione
+frontend/src/PianoDellaNotteDati.ts filtri -> frontend/src/PianoDellaNotteDati.ts filtriDelBlocco: diversa perche' filtri del blocco con le ore
+frontend/src/PianoDellaNotteDati.ts filtri -> frontend/src/MisureDati.ts filtriDi: diversa perche' Misure
+frontend/src/PianoDellaNotteDati.ts filtri -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts filtri -> frontend/src/componenti/Filtri.tsx GruppoFiltri: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts filtri -> frontend/src/componenti/Filtri.tsx CampoFiltri: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts perche -> backend/astrolog/spine/night_block.py Why: diversa perche' il dato che formatta
+frontend/src/PianoDellaNotteDati.ts perche -> backend/astrolog/api/models_night_plan.py Why: diversa perche' schema
+frontend/src/PianoDellaNotteDati.ts perche -> frontend/src/PianoDellaNotteDati.ts Perche: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts perche -> frontend/src/PianoDellaNotteDati.ts daA: diversa perche' orari
+frontend/src/PianoDellaNotteDati.ts perche -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteDati.ts conflitto -> frontend/src/PianoDellaNotteDati.ts Conflitto: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts conflitto -> backend/astrolog/spine/night_block.py Conflict: diversa perche' dato backend
+frontend/src/PianoDellaNotteDati.ts conflitto -> frontend/src/PianoDellaNotteDati.ts conflittiDelPiano: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts conflitto -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' schema
+frontend/src/PianoDellaNotteDati.ts nomeDelPasso -> backend/astrolog/api/models_night_plan.py PartStep: diversa perche' il dato
+frontend/src/PianoDellaNotteDati.ts nomeDelPasso -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts nomeDelPasso -> frontend/src/PrimoAvvioCornice.tsx Passo: diversa perche' passo del primo avvio
+frontend/src/PianoDellaNotteDati.ts nomeDelPasso -> frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia: diversa perche' griglia
+frontend/src/PianoDellaNotteDati.ts nomeDelPasso -> frontend/src/componenti/Grafico.tsx passoDaiTasti: diversa perche' tasti
+frontend/src/PianoDellaNotteDati.ts titoloDellaParte -> frontend/src/PianoDellaNotteDati.ts rigaDellaParte: diversa perche' titolo con 'da-a' per il tratteggio; la riga sotto ha solo l'inizio: due testi della tavola
+frontend/src/PianoDellaNotteDati.ts titoloDellaParte -> frontend/src/PianoDellaNotteDati.ts Parte: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts titoloDellaParte -> frontend/src/PartiDelSetup.tsx Parte: diversa perche' setup
+frontend/src/PianoDellaNotteDati.ts titoloDellaParte -> frontend/src/SezioneAttrezzatura.tsx Parte: diversa perche' attrezzatura
+frontend/src/PianoDellaNotteDati.ts titoloDellaParte -> frontend/src/PartiDelSetup.tsx nomiDi: diversa perche' setup
+frontend/src/PianoDellaNotteDati.ts rigaDellaParte -> frontend/src/PianoDellaNotteDati.ts titoloDellaParte: diversa perche' testo diverso, vedi sopra
+frontend/src/PianoDellaNotteDati.ts rigaDellaParte -> frontend/src/PianoDellaNotteDati.ts Parte: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts rigaDellaParte -> frontend/src/PartiDelSetup.tsx Parte: diversa perche' setup
+frontend/src/PianoDellaNotteDati.ts rigaDellaParte -> frontend/src/PartiDelSetup.tsx nomiDi: diversa perche' setup
+frontend/src/PianoDellaNotteDati.ts rigaDellaParte -> frontend/src/SezioneAttrezzatura.tsx Parte: diversa perche' attrezzatura
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' posizione sull'asse
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' Dashboard
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/DashboardNotte.tsx serieDi: diversa perche' serie della Dashboard
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/PlannerDati.ts percorso: diversa perche' tracciato del Planner su altro riquadro
+frontend/src/PianoDellaNotteDati.ts curveDellaLuna -> frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna: diversa perche' il componente che la disegna
+frontend/src/PianoDellaNotteDati.ts curveDellaLuna -> frontend/src/Impostazioni.tsx Luna: diversa perche' impostazioni
+frontend/src/PianoDellaNotteDati.ts curveDellaLuna -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts curveDellaLuna -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteDati.ts curveDellaLuna -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' Planner
+frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' esitoDellaNotte da' esito e parola nuda su un Breve; qui 'notte {parola}' piu' la riga posa/buio sul NightVerdict
+frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte -> frontend/src/NottiDati.ts esitoDi: diversa perche' Notti
+frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' Dashboard
+frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte -> frontend/src/Stanotte.tsx verdettoDelMeteo: diversa perche' Stanotte
+frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte -> frontend/src/NottiDati.ts parolaDi: diversa perche' Notti
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' Planner
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> frontend/src/MeteoMisure.tsx fattoriDellaTendenza: diversa perche' Meteo
+frontend/src/PianoDellaNotteDati.ts oreDellaProposta -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' quello ha la soglia minima, la tendenza e la finestra; qui solo posa/nessuna/senza previsione
+frontend/src/PianoDellaNotteDati.ts oreDellaProposta -> frontend/src/PianoDellaNotteDati.ts Proposta: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts oreDellaProposta -> frontend/src/DashboardDati.ts orePosa: diversa perche' Dashboard
+frontend/src/PianoDellaNotteDati.ts oreDellaProposta -> backend/astrolog/spine/night_compose.py exposure_s: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts oreDellaProposta -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' Dashboard
+frontend/src/PianoDellaNotteDati.ts rigaDeiTotali -> frontend/src/NottiCarte.tsx partiDellArchivio: diversa perche' Notti
+frontend/src/PianoDellaNotteDati.ts rigaDeiTotali -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts rigaDeiTotali -> backend/astrolog/api/models_night_plan.py Totals: diversa perche' schema
+frontend/src/PianoDellaNotteDati.ts rigaDeiTotali -> backend/astrolog/spine/night_block.py Totals: diversa perche' dato
+frontend/src/PianoDellaNotteDati.ts nelPiano -> frontend/src/SezioneSenzaData.tsx nelCampo: diversa perche' altro
+frontend/src/PianoDellaNotteDati.ts nelPiano -> frontend/src/MeteoDati.ts quandoDellaMisura: diversa perche' Meteo
+frontend/src/PianoDellaNotteDati.ts nelPiano -> frontend/src/PianoDellaNotteDati.ts conflittiDelPiano: diversa perche' conflitti
+frontend/src/PianoDellaNotteDati.ts nelPiano -> frontend/src/Stanotte.tsx quandoNelBuio: diversa perche' Stanotte
+frontend/src/PianoDellaNotteDati.ts conflittiDelPiano -> frontend/src/PianoDellaNotteLinea.tsx Conflitti: diversa perche' il componente che la usa
+frontend/src/PianoDellaNotteDati.ts conflittiDelPiano -> frontend/src/PianoDellaNotteDati.ts conflitto: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts conflittiDelPiano -> frontend/src/PianoDellaNotteDati.ts Conflitto: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts conflittiDelPiano -> backend/astrolog/spine/night_block.py Conflict: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/ArchivioProgetto.tsx progetto: diversa perche' archivio
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/ricercaVoci.ts Progetto: diversa perche' ricerca
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/SelezioneProgetto.tsx nomeDelProgetto: diversa perche' Selezione
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/SelezioneDati.ts ProgettoScelto: diversa perche' Selezione
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/PianoDellaNotteBlocco.tsx Strato: diversa perche' componente
+frontend/src/PianoDellaNotteDati.ts siChiude -> backend/astrolog/spine/night_view.py closes_weeks: diversa perche' formatta il numero che closes_weeks calcola
+frontend/src/PianoDellaNotteDati.ts siChiude -> backend/astrolog/spine/night_view.py _proposal: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts siChiude -> frontend/src/PianoDellaNotteDati.ts Proposta: diversa perche' tipo
+frontend/src/PianoDellaNotteDati.ts siChiude -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' schema
+frontend/src/PianoDellaNotteDati.ts adesso -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche orarie
+frontend/src/PianoDellaNotteDati.ts adesso -> frontend/src/PianoDellaNotteLinea.tsx Adesso: diversa perche' il componente che la usa
+frontend/src/PianoDellaNotteDati.ts adesso -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' la usa
+frontend/src/PianoDellaNotteDati.ts adesso -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' minuti
+frontend/src/PianoDellaNotteDati.ts adesso -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' antenato
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' figlio
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea: diversa perche' figlio: la testa con notte, Rifai e Completa
+frontend/src/PianoDellaNotteDati.ts nomeDelFiltro -> frontend/src/PianoDellaNotteDati.ts cambiDiFiltro: diversa perche' nomeDelFiltro scrive il nome di un filtro; cambiDiFiltro la parte dei cambi del conto
+frontend/src/PianoDellaNotteDati.ts cambiDiFiltro -> frontend/src/PianoDellaNotteDati.ts contoDelBlocco: diversa perche' una parte del conto che contoDelBlocco usa
+frontend/src/PianoDellaNotteDati.ts cambiDiFiltro -> frontend/src/PianoDellaNotteDati.ts nomeDelFiltro: diversa perche' nomeDelFiltro scrive il nome di un filtro; cambiDiFiltro quante volte si cambia
+frontend/src/PianoDellaNotteDati.ts cambiDiFiltro -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' quella scrive il nome di un filtro; cambiDiFiltro i cambi del conto
+frontend/src/PianoDellaNotteDati.ts cambiDiFiltro -> backend/astrolog/api/models_night_plan.py Count: diversa perche' Count e' lo schema del conto; cambiDiFiltro ne scrive una parte in parole
+frontend/src/PianoDellaNotteDati.ts cambiDiFiltro -> frontend/src/SezioneFiltri.tsx Filtro: diversa perche' Filtro e' la riga di un filtro nelle Impostazioni
+frontend/src/PianoDellaNotteDati.ts contoDelBlocco -> frontend/src/PianoDellaNotteDati.ts cambiDiFiltro: diversa perche' usa cambiDiFiltro per una sua parte
+frontend/src/componenti/formato.ts passo -> frontend/src/componenti/formato.ts vicino: diversa perche' vicino sceglie il piu' vicino di una lista; passo la usa per una misura dello Scheletro
+frontend/src/componenti/formato.ts passo -> frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia: diversa perche' passoDellaGriglia e' il passo in gradi della griglia del cielo; passo una misura del foglio
+frontend/src/componenti/formato.ts passo -> frontend/src/ImpostazioniPlanner.tsx letto: diversa perche' letto legge un numero scritto in un campo; passo porta una misura CSS al passo del foglio
+frontend/src/componenti/formato.ts passo -> frontend/src/Dashboard.tsx PerCominciare: diversa perche' PerCominciare e' la carta dei primi passi della Dashboard
+frontend/src/componenti/formato.ts passo -> frontend/src/componenti/Carta.tsx passi: diversa perche' passi scrive il padding della Carta (anche a due valori); passo porta una misura sola dello Scheletro al passo piu' vicino
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotteDati.ts Fai: diversa perche' tipo
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco: diversa perche' editor
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Dashboard
+frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura -> frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia: diversa perche' etichette
+frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' barra
+frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' totali
+frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' carta
+frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotteDati.ts conflittiDelPiano: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> backend/astrolog/spine/night_block.py Conflict: diversa perche' backend
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' carta
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx useOra -> frontend/src/PianoDellaNotteLinea.tsx Adesso: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx useOra -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' posizione
+frontend/src/PianoDellaNotteLinea.tsx useOra -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx useOra -> frontend/src/PianoDellaNotteDati.ts perche: diversa perche' perche'
+frontend/src/PianoDellaNotteLinea.tsx useOra -> frontend/src/PianoDellaNotteDati.ts daA: diversa perche' orari
+frontend/src/PianoDellaNotteLinea.tsx inizioSotto -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx inizioSotto -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' il chiamante
+frontend/src/PianoDellaNotteLinea.tsx inizioSotto -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteLinea.tsx inizioSotto -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx inizioSotto -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' direzione opposta: da istante a percento
+frontend/src/PianoDellaNotteLinea.tsx Traccia -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' figlio
+frontend/src/PianoDellaNotteLinea.tsx Traccia -> frontend/src/PianoDellaNotteLinea.tsx Cielo: diversa perche' figlio
+frontend/src/PianoDellaNotteLinea.tsx Traccia -> frontend/src/PianoDellaNotteLinea.tsx inizioSotto: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Traccia -> frontend/src/PianoDellaNotteLinea.tsx Parti: diversa perche' figlio
+frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Dashboard
+frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' totali
+frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' oggetto
+frontend/src/PianoDellaNotteLinea.tsx Tacche -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx Tacche -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Tacche -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' traccia
+frontend/src/PianoDellaNotteLinea.tsx Tacche -> frontend/src/PianoDellaNotteLinea.tsx Cielo: diversa perche' cielo
+frontend/src/PianoDellaNotteLinea.tsx Tacche -> frontend/src/componenti/Grafico.tsx AsseDelGrafico: diversa perche' asse SVG del grafico comune; qui tacche HTML della striscia della tavola v100
+frontend/src/PianoDellaNotteLinea.tsx Cielo -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx Cielo -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx Cielo -> frontend/src/PianoDellaNotteLinea.tsx Parti: diversa perche' parti
+frontend/src/PianoDellaNotteLinea.tsx Cielo -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' minuti
+frontend/src/PianoDellaNotteLinea.tsx Cielo -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx Adesso -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Adesso -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx Adesso -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx Adesso -> frontend/src/PianoDellaNotteLinea.tsx useOra: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Adesso -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna -> frontend/src/PianoDellaNotteDati.ts curveDellaLuna: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna -> frontend/src/Impostazioni.tsx Luna: diversa perche' impostazioni
+frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' linee del grafico del Meteo su asse SVG; qui la curva nella striscia della tavola
+frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna -> frontend/src/FramePerFrame.tsx Svg: diversa perche' altro
+frontend/src/PianoDellaNotteLinea.tsx CurvaDellaLuna -> frontend/src/CieloFasceTelefono.tsx FasceDelCielo: diversa perche' telefono
+frontend/src/PianoDellaNotteLinea.tsx RigaMeteo -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx RigaMeteo -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' tacche
+frontend/src/PianoDellaNotteLinea.tsx RigaMeteo -> frontend/src/PianoDellaNotteLinea.tsx Parti: diversa perche' parti
+frontend/src/PianoDellaNotteLinea.tsx RigaMeteo -> frontend/src/PianoDellaNotteLinea.tsx Cielo: diversa perche' cielo
+frontend/src/PianoDellaNotteLinea.tsx RigaMeteo -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteLinea.tsx Parti -> frontend/src/PianoDellaNotteLinea.tsx RigaMeteo: diversa perche' riga meteo
+frontend/src/PianoDellaNotteLinea.tsx Parti -> frontend/src/PianoDellaNotteLinea.tsx Cielo: diversa perche' cielo
+frontend/src/PianoDellaNotteLinea.tsx Parti -> frontend/src/PianoDellaNotteLinea.tsx Traccia: diversa perche' genitore
+frontend/src/PianoDellaNotteLinea.tsx Parti -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' minuti
+frontend/src/PianoDellaNotteLinea.tsx Parti -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' lunghezza
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' oggetto
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/ArchivioRighe.tsx ElencoArchivio: diversa perche' archivio
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/ArchivioRighe.tsx Dentro: diversa perche' archivio
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' Planner
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' Dashboard
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PianoDellaNotteLinea.tsx Voce: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/componenti/CalendarioDelProgettoTelefono.tsx VoceLegenda: diversa perche' telefono, altro campione
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' carta
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' totali
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotte.tsx SenzaSito: diversa perche' stato senza sito
+frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' genitore
+frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' altra colonna
+frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' figlio
+frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte -> frontend/src/PianoDellaNotteProposte.tsx NessunaProposta: diversa perche' figlio
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte: diversa perche' genitore
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' Planner
+frontend/src/PianoDellaNotteProposte.tsx RigaProposta -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteProposte.tsx RigaProposta -> frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia: diversa perche' etichette
+frontend/src/PianoDellaNotteProposte.tsx RigaProposta -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' Notti
+frontend/src/PianoDellaNotteProposte.tsx RigaProposta -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' oggetto
+frontend/src/PianoDellaNotteProposte.tsx RigaProposta -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' Dashboard
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia: diversa perche' etichette
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' Notti
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' proposta
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' Notti
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' moon_conflict scrive il conflitto di un blocco piazzato; MoonBandSpan e' la banda della Luna di una proposta
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' PagePlan e' la pagina intera che porta l'elenco delle proposte
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' oggetto del catalogo del Planner, non un progetto proposto stanotte
+backend/astrolog/api/models_night_plan.py SetupBlocks -> frontend/src/PianoDellaNotte.tsx voceDelSetup: diversa perche' voceDelSetup scrive la voce della tendina da questo dato
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of e' il produttore
+backend/astrolog/api/models_night_plan.py SetupBlocks -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' SetupDelPiano e' il setup pianificabile col nome; SetupBlocks porta solo i blocchi della notte
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano salvato intero; qui solo il suo numero di blocchi
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' accessorio del setup della notte, non un elenco per la tendina
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/spine/night_block.py totals: diversa perche' totals e' il produttore
+backend/astrolog/api/models_night_plan.py Totals -> frontend/src/PianoDellaNotteDati.ts rigaDeiTotali: diversa perche' rigaDeiTotali lo formatta
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/spine/night_block.py Totals: diversa perche' dataclass interna; il modello e' lo schema del filo
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' risposta di Stanotte
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_tonight.py ChartOut: diversa perche' grafico di Stanotte
+backend/astrolog/api/models_night_plan.py NightVerdict -> backend/astrolog/api/weather.py summary_of: diversa perche' summary_of legge il riassunto meteo; NightVerdict ne espone quattro campi
+backend/astrolog/api/models_night_plan.py MoonPoint -> backend/astrolog/levels.py MoonRule: diversa perche' MoonRule e' l'insieme dei livelli della regola, non un punto della curva
+backend/astrolog/api/models_night_plan.py MoonPoint -> backend/astrolog/weather/events.py _moon_weighs: diversa perche' peso della Luna negli eventi meteo
+backend/astrolog/api/models_night_plan.py PlanMoon -> frontend/src/api/planner.ts MoonChoice: diversa perche' scelta di banda del Planner
+backend/astrolog/api/models_night_plan.py PlanMoon -> backend/astrolog/weather/events.py _moon: diversa perche' evento meteo della Luna
+backend/astrolog/api/models_night_plan.py PartStep -> backend/astrolog/api/models_night_plan.py Part: diversa perche' Part contiene i passi
+backend/astrolog/api/models_night_plan.py Part -> backend/astrolog/api/models_night_plan.py PartStep: diversa perche' un suo passo
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_night_measures.py MeasuredFrame: diversa perche' frame misurato, nessun campo in comune di senso
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' _nights da' stanotte e domani per scrivere il cielo; _night costruisce la Night di un setup
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/spine/night_plan.py act: diversa perche' page_plan e' la rotta che chiama act e compone la risposta
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' il suo schema
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened apre e compone il piano; _blocks_of conta solo i blocchi salvati senza comporre
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/spine/night_answer.py page: diversa perche' page compone la pagina intera
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/spine/night_plan.py Saved: diversa perche' il tipo che legge
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/spine/night_plan.py live: diversa perche' live filtra i blocchi vivi di un piano aperto
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' tipo di ripresa dalle bande della meta di un progetto
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/api/models_tonight.py ShootingStretchOut: diversa perche' il suo schema
+backend/astrolog/api/tonight_sky.py _shooting -> frontend/src/DashboardNotte.tsx trattiDi: diversa perche' li disegna
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/ephemeris/moon.py stretches: diversa perche' la usa: l'unione dei tratti e' una sola, in moon
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/vocab/filters.py shooting: diversa perche' vocabolario dei tipi di ripresa
+backend/astrolog/api/weather.py brief_of -> backend/astrolog/api/weather.py summary_of: diversa perche' la usa: la lettura del riassunto e' una sola
+backend/astrolog/api/weather.py brief_of -> frontend/src/DashboardDati.ts Breve: diversa perche' tipo TS che riceve
+backend/astrolog/api/weather.py brief_of -> backend/astrolog/weather/view.py _Night: diversa perche' riga interna della vista meteo
+backend/astrolog/api/weather.py brief_of -> backend/astrolog/api/tonight.py tonight: diversa perche' rotta Stanotte
+backend/astrolog/api/weather.py brief_of -> backend/astrolog/weather/view.py _rows: diversa perche' righe della vista meteo
+backend/astrolog/api/weather.py summary_of -> backend/astrolog/weather/view.py _Night: diversa perche' riga interna della vista meteo, non il riassunto scritto
+backend/astrolog/api/weather.py summary_of -> backend/astrolog/api/weather.py brief_of: diversa perche' brief_of la usa e aggiunge la forma breve
+backend/astrolog/api/weather.py summary_of -> backend/astrolog/weather/view.py _rows: diversa perche' righe della vista
+backend/astrolog/api/weather.py summary_of -> backend/astrolog/weather/setups.py step: diversa perche' passo meteo del setup
+backend/astrolog/api/weather.py summary_of -> backend/astrolog/api/weather.py _night: diversa perche' notte del Meteo intera
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' secondi rimasti, non tratti
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py DarkSpans: diversa perche' il suo tipo
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py dark_spans_on: diversa perche' la chiama: dark_spans calcola la Luna, dark_spans_on taglia su una griglia gia' fatta
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' cielo di Stanotte
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' cieli delle notti
+backend/astrolog/ephemeris/moon.py dark_spans_on -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' dark_spans la chiama dopo il calcolo
+backend/astrolog/ephemeris/moon.py dark_spans_on -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' secondi rimasti
+backend/astrolog/ephemeris/moon.py dark_spans_on -> backend/astrolog/ephemeris/moon.py DarkSpans: diversa perche' il suo tipo
+backend/astrolog/ephemeris/moon.py dark_spans_on -> backend/astrolog/ephemeris/moon.py _split: diversa perche' la usa
+backend/astrolog/ephemeris/moon.py dark_spans_on -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' shooting la usa sulla griglia della notte
+backend/astrolog/ephemeris/moon.py stretches -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' la usa
+backend/astrolog/ephemeris/moon.py stretches -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' la usa
+backend/astrolog/ephemeris/moon.py stretches -> backend/astrolog/api/models_tonight.py MoonPointOut: diversa perche' schema di un punto della Luna
+backend/astrolog/ephemeris/moon.py stretches -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' secondi rimasti
+backend/astrolog/ephemeris/moon.py stretches -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' produce i tratti che stretches unisce
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' conta i blocchi di un altro setup
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' una delle regole che usa
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' schema
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_view.py _flip: diversa perche' formattazione del flip
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_block.py Conflict: diversa perche' il suo tipo
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_view.py _fields: diversa perche' formattazione
+backend/astrolog/spine/night_block.py moon_conflict -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' bande della Luna di una proposta, non conflitto di un blocco
+backend/astrolog/spine/night_block.py moon_conflict -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' la usa
+backend/astrolog/spine/night_block.py moon_conflict -> backend/astrolog/db/config.py moon_avoidance: diversa perche' legge le preferenze
+backend/astrolog/spine/night_block.py moon_conflict -> backend/astrolog/spine/catalog_sky.py _near: diversa perche' catalogo
+backend/astrolog/spine/night_block.py moon_conflict -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' schema della proposta
+backend/astrolog/spine/night_block.py moon_nearest_deg -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' moon_conflict la usa
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_plan.py Night.timing: diversa perche' accessorio che la chiama
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_timeline.py _part: diversa perche' disegna una parte; timing somma i minuti; elenco dei passi uno solo
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_timeline.py parts: diversa perche' disegna le parti
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/api/models_night_plan.py Part: diversa perche' schema
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_compose.py Rules: diversa perche' regole
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_plan.py act: diversa perche' act la smista
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta senza comporre
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' azione contro conteggio
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/night_plan.py _new_panel: diversa perche' la usa
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/night_plan.py _new_panel: diversa perche' _new_panel la usa
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' righe della meta
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/project_frames.py _panel: diversa perche' pannello di un frame
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/project_frames.py _home: diversa perche' casa di un frame
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' un candidato per chiave; _asked tutti i pannelli del progetto
+backend/astrolog/spine/night_plan.py _new_panel -> backend/astrolog/spine/night_plan.py _asked: diversa perche' la usa
+backend/astrolog/spine/night_plan.py _new_panel -> backend/astrolog/spine/mosaic.py _group: diversa perche' raggruppa i frame in pannelli
+backend/astrolog/spine/night_plan.py _new_panel -> backend/astrolog/spine/night_setup.py write_panel: diversa perche' scrive il pannello del plugin
+backend/astrolog/spine/night_plan.py _new_panel -> backend/astrolog/spine/project_frames.py _panel: diversa perche' pannello di un frame
+backend/astrolog/spine/night_plan.py _new_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' righe della meta
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _remove: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _add: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_block.py _with_rounds: diversa perche' _rounds scrive la scelta, _with_rounds la legge
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/api/night_plan.py page_plan: diversa perche' la rotta
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _dump: diversa perche' serializza
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _by_hand: diversa perche' il chiamante
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' la usa
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _remove: diversa perche' altra azione
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' rilegge il salvato
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_plan.py _asked: diversa perche' _asked sceglie i candidati
+backend/astrolog/spine/night_timeline.py nights -> frontend/src/NottiDati.ts Mese: diversa perche' mese di Notti
+backend/astrolog/spine/night_timeline.py moon_view -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' tipo di fase
+backend/astrolog/spine/night_timeline.py _lit -> backend/astrolog/spine/night_timeline.py moon_view: diversa perche' moon_view la usa
+backend/astrolog/spine/night_timeline.py shooting -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' cielo di Stanotte
+backend/astrolog/spine/night_timeline.py shooting -> backend/astrolog/spine/catalog_sky.py _skies: diversa perche' cieli del catalogo
+backend/astrolog/spine/night_timeline.py shooting -> backend/astrolog/ephemeris/moon.py DarkSpans: diversa perche' tipo
+backend/astrolog/spine/night_timeline.py shooting -> backend/astrolog/weather/view.py _sky_fields: diversa perche' campi del cielo del Meteo
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/api/models_night_plan.py Part: diversa perche' schema
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/spine/night_compose.py _slots: diversa perche' posti del piazzamento
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/spine/night_compose.py timing: diversa perche' somma; _steps elenca dalla stessa lista dei passi
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/spine/night_timeline.py parts: diversa perche' parts la usa
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/spine/night_compose.py timing: diversa perche' somma
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' la usa
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/api/models_night_plan.py PartStep: diversa perche' schema
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_view.py _proposal: diversa perche' la usa
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' Luna nel buio di Stanotte
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/spine/nights.py _shooting: diversa perche' secondi di Notti
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/spine/night_view.py _narrow_from: diversa perche' minuti di buio contro primo istante a banda stretta
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/ephemeris/sun.py ChartWindow: diversa perche' finestra del grafico
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/weather/verdict.py Hour.dark_share: diversa perche' quota di buio di un'ora meteo
+backend/astrolog/spine/night_view.py closes_weeks -> backend/astrolog/api/models_nights.py NightMonth: diversa perche' mese di Notti
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' il chiamante
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/night_plan.py _asked: diversa perche' sceglie i candidati
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/project_read.py panels_of: diversa perche' pannelli del progetto
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/night_plan.py _new_panel: diversa perche' pannello di un blocco lasciato
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' pesi del mosaico
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/night_block.py _moon_why: diversa perche' perche' della Luna in un blocco
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/night_view.py _dark_min: diversa perche' minuti di buio
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/project_seasons.py darkest: diversa perche' la notte piu' buia della stagione
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' tratti per banda; _narrow_from solo il primo istante della nota
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/api/models_tonight.py MoonInDarkOut: diversa perche' schema di Stanotte
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' il chiamante
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' conflitto di un blocco
+frontend/src/PianoDellaNotte.tsx DueColonne -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' genitore
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' figlio
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' il dato che formatta
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' backend
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> frontend/src/componenti/Modulo.tsx Blocchi: diversa perche' componente del modulo
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> frontend/src/api/pianoDellaNotte.ts SetupDelPiano: diversa perche' tipo
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' campo del setup in un modulo
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea: diversa perche' testata della linea del tempo
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia: diversa perche' etichette
+frontend/src/PianoDellaNotteBlocco.tsx dentro -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' asse della Dashboard
+frontend/src/PianoDellaNotteBlocco.tsx dentro -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' quota converte un istante in percento; dentro dice se cade nel blocco
+frontend/src/PianoDellaNotteBlocco.tsx dentro -> frontend/src/PlannerDati.ts percorso: diversa perche' tracciato
+frontend/src/PianoDellaNotteBlocco.tsx dentro -> frontend/src/PianoDellaNotteDati.ts curvaDelBlocco: diversa perche' curva
+frontend/src/PianoDellaNotteBlocco.tsx dentro -> frontend/src/MeteoCielo.tsx scalaDelCielo: diversa perche' scala del Meteo
+frontend/src/PianoDellaNotteDati.ts Luna -> backend/astrolog/spine/night_timeline.py _lit: diversa perche' calcola la fase
+frontend/src/PianoDellaNotteDati.ts Tratto -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' conflitto
+frontend/src/PianoDellaNotteDati.ts Tratto -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' Stanotte
+frontend/src/PianoDellaNotteDati.ts Tratto -> frontend/src/api/planner.ts MoonChoice: diversa perche' Planner
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/PianoDellaNotteBlocco.tsx dentro: diversa perche' vedi sopra
+frontend/src/PianoDellaNotteDati.ts conflitto -> frontend/src/PianoDellaNotteDati.ts perche: diversa perche' testo del perche' contro testo del conflitto
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/PianoDellaNotteBlocco.tsx dentro: diversa perche' controllo di un istante
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' backend
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> frontend/src/api/planner.ts MoonChoice: diversa perche' Planner
+frontend/src/PianoDellaNotteDati.ts rigaDeiTotali -> backend/astrolog/spine/night_block.py totals: diversa perche' produttore
+frontend/src/PianoDellaNotteDati.ts nelPiano -> frontend/src/PianoDellaNotte.tsx voceDelSetup: diversa perche' voce della tendina
+frontend/src/PianoDellaNotteDati.ts conflittiDelPiano -> frontend/src/PianoDellaNotte.tsx voceDelSetup: diversa perche' voce della tendina
+frontend/src/PianoDellaNotteDati.ts siChiude -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' la usa
+frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea -> frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte: diversa perche' altra colonna
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' carta della notte
+frontend/src/PianoDellaNotteLinea.tsx Traccia -> frontend/src/PianoDellaNotteLinea.tsx Tacche: diversa perche' figlio
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' Stanotte
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' tipo del campo del setup
+frontend/src/PianoDellaNotteProposte.tsx PianoDellaNotteProposte -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' antenato
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/pagine.tsx Progetti: diversa perche' pagina pigra
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/ProgettiTelefono.tsx ProgettiTelefono: diversa perche' pagina Progetti sul telefono
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' pagina Progetti
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' carta della Luna della Dashboard
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' notte protagonista di Notti
+frontend/src/PianoDellaNotteDati.ts Proposta -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' RigaProposta la disegna
+frontend/src/PianoDellaNotteLinea.tsx Voce -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' Notti
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotteLinea.tsx EtichetteDellaTraccia: diversa perche' etichette della traccia, non l'avviso dei tempi
+frontend/src/PianoDellaNotteProposte.tsx DaRiprendere -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' Riepilogo
+frontend/src/PianoDellaNotteProposte.tsx DaRiprendere -> frontend/src/PianoDellaNotteProposte.tsx RigaProposta: diversa perche' RigaProposta la usa: parte estratta per il limite di complessita'
+frontend/src/PianoDellaNotteProposte.tsx DaRiprendere -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' Notti
+frontend/src/PianoDellaNotteProposte.tsx DaRiprendere -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' notti di un oggetto
+frontend/src/PianoDellaNotteProposte.tsx DaRiprendere -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' totali della notte
+frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' notti di un oggetto
+frontend/src/PianoDellaNotteDati.ts coloreDelProgetto -> frontend/src/componenti/RigaProgetto.tsx PezzoDelProgetto: diversa perche' PezzoDelProgetto disegna un pezzo della riga; coloreDelProgetto da' solo la variabile del colore
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' Block e' il blocco intero; CountRow una riga del suo conto
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' block_view fa il blocco per la pagina; _block_of rilegge il blocco salvato in JSON
+frontend/src/PianoDellaNotteDati.ts quota -> frontend/src/PianoDellaNotteLinea.tsx inizioSotto: diversa perche' quota mette un istante in percento sull'asse; inizioSotto fa il contrario, dal puntatore all'istante
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' Totals e' la riga dei totali; PagePlan la pagina intera che la contiene
+backend/astrolog/spine/night_answer.py _timeline -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' _timeline mette asse, fasce, Luna e parti nella risposta; _Night e' il cielo della notte del catalogo
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' _dark_min conta i minuti di un oggetto su al buio senza la Luna; dark_spans taglia il buio per la Luna
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/spine/night_view.py _up_in_dark: diversa perche' _dark_min porta in minuti gli istanti che _up_in_dark elenca, e la usa
+backend/astrolog/spine/night_view.py _dark_min -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' TonightOut e' la risposta di Stanotte; _dark_min i minuti di un progetto
+backend/astrolog/spine/night_view.py _up_in_dark -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' _up_in_dark sono gli istanti di un oggetto su al buio; _moon_in_dark la Luna nel buio
+backend/astrolog/spine/night_view.py _up_in_dark -> backend/astrolog/ephemeris/moon.py DarkSpans: diversa perche' DarkSpans sono i tratti di buio per la Luna; _up_in_dark gli istanti di un oggetto sopra il suo minimo
+backend/astrolog/spine/night_view.py _up_in_dark -> backend/astrolog/ephemeris/sun.py _band_of: diversa perche' _band_of da' la fascia del cielo di un istante; _up_in_dark legge le fasce gia' scritte per un oggetto
+backend/astrolog/spine/night_view.py _up_in_dark -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' dark_spans taglia il buio per la Luna; _up_in_dark guarda l'oggetto senza la Luna
+backend/astrolog/spine/night_view.py _up_in_dark -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' shooting e' la striscia della ripresa della notte; _up_in_dark gli istanti di un oggetto
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/planner_create.py Filter.band: diversa perche' Filter.band da' la banda di un filtro; _narrow_from l'istante da cui la Luna ferma la banda larga
+backend/astrolog/spine/night_view.py _narrow_from -> backend/astrolog/spine/nights.py _shooting: diversa perche' _shooting e' la ripresa di una notte dell'archivio; _narrow_from la nota di una proposta stanotte
+frontend/src/PianoDellaNotteDati.ts curvaDelBlocco -> frontend/src/PlannerInquadraStanotte.tsx Y: diversa perche' curvaDelBlocco fa il tracciato in percento del blocco; Y e' la quota in pixel del grafico del Planner
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/spine/night_block.py Count: diversa perche' il Count del dominio porta i numeri del conto; questo e' lo schema della risposta con le parti e used_s, idle_s
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/spine/night_view.py _count_view: diversa perche' _count_view produce il dict che questo schema valida: e' il produttore
+backend/astrolog/api/models_night_plan.py Count -> frontend/src/PianoDellaNotteDati.ts contoDelBlocco: diversa perche' contoDelBlocco scrive le parole del conto che questo schema porta
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/api/models_night_plan.py Times: diversa perche' Times e' una parte del conto (quante e secondi); Count le tiene tutte
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' CountRow e' una riga di filtro del conto; Count il conto intero
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/vocab/filters.py moon_band: diversa perche' moon_band da' la banda di un filtro; MoonBandSpan dice cosa la banda riprende stanotte
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' PlannableSetup e' la voce della tendina del plugin con nomi italiani; SetupBlocks quella della pagina coi blocchi della notte
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/spine/night_setup.py listed: diversa perche' listed sceglie quali setup; SetupBlocks e' lo schema di uno di essi nella risposta
+backend/astrolog/api/models_night_plan.py SetupBlocks -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' PagePlan e' il piano intero che contiene la lista dei SetupBlocks
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of fa una voce della tendina; page_plan la rotta intera che la chiama
+backend/astrolog/spine/night_block.py _with_rounds -> frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco: diversa perche' _with_rounds cambia i frame per giro nel dominio; EditorDelBlocco li mostra e chiede il cambio
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_compose.py Timing: diversa perche' Timing e' la riga dei tempi; timing la legge dalle impostazioni del setup
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/rig_numbers.py _one: diversa perche' _one legge un numero dell'attrezzatura; timing compone i tempi della notte e quelli mancanti
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/spine/night_plan.py _add: diversa perche' _add mette la proposta; _why_not dice il perche' quando non la mette
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/frame_previews.py room: diversa perche' room e' lo spazio su disco delle anteprime, non il tempo libero della notte
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/spine/night_plan.py _new_panel: diversa perche' _new_panel sceglie il pannello da aggiungere; _why_not il codice del rifiuto
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/spine/night_block.py totals: diversa perche' totals somma i secondi della notte per parte; _why_not cerca un'ora adatta libera
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/spine/night_answer.py _star_warnings: diversa perche' _star_warnings avvisa dei blocchi stelle; _why_not spiega un Aggiungi rifiutato
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _put: diversa perche' _put sposta o allunga un blocco; _rounds cambia i suoi frame per giro
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/spine/night_setup.py plannable: diversa perche' listed chiama plannable e, se vuoto, elenca ogni setup: la usa, non la ripete
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' PlannableSetups e' la risposta del plugin; listed la scelta della tendina della pagina
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/api/night_plan.py _setup: diversa perche' _setup risolve il setup del plugin o rifiuta con setup_mancante; listed non rifiuta mai
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' plannable_setups e' la rotta del plugin, solo setup con progetti; listed tiene tutti se nessuno ne ha
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/api/night_setup.py setups: diversa perche' setups e' la rotta delle Impostazioni coi tempi; listed la tendina del piano
+backend/astrolog/spine/night_timeline.py _steps -> backend/astrolog/api/models_night_plan.py PartStep: diversa perche' _steps produce i dict che PartStep valida: e' il produttore
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' inizio e fine del tempo di ripresa; _part un pezzo della notte coi suoi passi
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' proposals fa le proposte intere; MoonBandSpan e' lo schema di una banda della Luna
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/spine/night_view.py _band_view: diversa perche' _band_view e' una banda di un blocco con le righe; _band_spans le bande della Luna di una proposta
+frontend/src/api/pianoDellaNotte.ts QualePiano -> frontend/src/CieloLista.tsx titoloDellaLista: diversa perche' titoloDellaLista scrive un titolo; QualePiano e' setup e notte chiesti
+frontend/src/api/pianoDellaNotte.ts chiave -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' Setup e' un pezzo di pagina; chiave la chiave della cache del piano
+frontend/src/i18n/index.ts minutiOOre -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' oreOSenzaDurata dice «senza durata»; minutiOOre i minuti interi sotto l'ora
+frontend/src/i18n/index.ts minutiOOre -> frontend/src/DashboardDati.ts orePosa: diversa perche' orePosa dice «nessuna ora» sotto la soglia; minutiOOre i minuti veri
+frontend/src/i18n/index.ts minutiOOre -> frontend/src/i18n/index.ts oreEMinuti: diversa perche' minutiOOre chiama oreEMinuti dall'ora in su e sotto dice i minuti interi della tavola (`mn`)
+frontend/src/i18n/index.ts minutiOOre -> frontend/src/ricercaVoci.ts quanto: diversa perche' quanto dice frame e ore di un oggetto in Cerca
+frontend/src/i18n/index.ts minutiOOre -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' fatteDi dice le ore fatte di un progetto con «senza durata»
+frontend/src/PianoDellaNotte.tsx PianoDellaNotte -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' PianoDellaNotte sceglie fra telefono e desktop; IlPiano chiede il piano e i suoi stati
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/componenti/Tema.tsx Formato: diversa perche' Formato e' il tipo dei formati; PianoDesktop la cornice della pagina
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' e' la cornice di un'altra pagina, coi suoi pezzi
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/ImpostazioniComune.tsx GrigliaImpostazioni: diversa perche' GrigliaImpostazioni dispone le sezioni delle Impostazioni
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' DueColonne mette proposte e linea; PianoDesktop la cornice intorno al piano
+frontend/src/PianoDellaNotte.tsx PianoDesktop -> frontend/src/Layout.tsx Layout: diversa perche' Layout e' il telaio dell'app con la barra; PianoDesktop la cornice di una pagina
+frontend/src/PianoDellaNotte.tsx IlPiano -> frontend/src/sito.tsx CercaRotta: diversa perche' CercaRotta trova la rotta del sito; IlPiano apre il piano
+frontend/src/PianoDellaNotte.tsx SenzaSito -> frontend/src/Dashboard.tsx DaRiprendere: diversa perche' DaRiprendere e' la carta delle ore da riprendere; SenzaSito lo stato senza sito
+frontend/src/PianoDellaNotte.tsx voceDelSetup -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of da' nome e numero dei blocchi; voceDelSetup ne scrive le parole
+frontend/src/PianoDellaNotte.tsx CartaDellaNotte -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' Dati e' il tipo del campo del setup in Attrezzatura; CartaDellaNotte la carta di notti e setup
+frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano -> frontend/src/PianoDellaNotteBlocco.tsx spanDopo: diversa perche' spanDopo calcola l'ora del gesto; BloccoDelPiano disegna il blocco
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/SelezioneAnteprima.tsx firmaDi: diversa perche' firmaDi e' la firma di un'anteprima; Giro i frame per giro di un filtro
+frontend/src/PianoDellaNotteBlocco.tsx Giro -> frontend/src/ProgettiDati.ts Voce: diversa perche' Voce e' una riga di filtro di un progetto con le ore; Giro i frame per giro di stanotte
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> frontend/src/SezioneOggetti.tsx Identificati: diversa perche' Identificati e' la lista degli oggetti di una notte
+frontend/src/PianoDellaNotteBlocco.tsx giriDi -> backend/astrolog/spine/backup.py _filter: diversa perche' _filter legge un filtro dal backup
+frontend/src/PianoDellaNotteBlocco.tsx EditorDelBlocco -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' Oggetti e' la sezione oggetti di una notte dell'archivio
+frontend/src/PianoDellaNotteDati.ts lunaDellaProposta -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' MoonBandSpan porta i numeri; lunaDellaProposta scrive la pillola
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' Avviso e' il pezzo comune degli avvisi; TestaDellaLinea titolo e bottoni della linea
+frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDellaNotte.tsx DueColonne: diversa perche' DueColonne dispone le colonne della pagina; TestaDellaLinea la testa della carta
+frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' Conflitti dice i conflitti dei blocchi; AvvioEChiusura i passi d'avvio e chiusura
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' Legenda spiega i segni della linea; AvvioEChiusura dice i passi
+frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' PianoDellaNotteLinea e' la carta intera che contiene la Legenda

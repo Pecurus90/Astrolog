@@ -51,6 +51,29 @@ def test_the_moonless_dark_splits_where_the_moon_crosses_the_floor() -> None:
     assert any(abs(seconds_between(rise, e)) < 2 for e in edges), (rise, edges)
 
 
+def test_the_dark_in_stretches_joins_neighbours_of_one_kind() -> None:
+    """One home for Tonight's strip and the Piano della notte's: moonless and Moon-up dark in
+    time order, a Moon up that changes nothing adds no seam."""
+    start, hours = night_window("2026-10-29", TZ)
+    dark = sun.sky_spans(sun.night_bands(start, LAT, LON, hours=hours), sun.Sky.DARK)
+    spans = moon.dark_spans(moon.night_track(start, LAT, LON, hours=hours), dark, RISESET_DEG)
+    tratti = moon.stretches(spans, up="stretta", down="larga")
+    assert [k for _, _, k in tratti] == ["larga", "stretta"]
+    assert tratti[0][0] == dark[0][0] and tratti[-1][1] == dark[-1][1]
+    assert [k for _, _, k in moon.stretches(spans, up="larga", down="larga")] == ["larga"]
+
+
+def test_the_dark_splits_on_a_grid_of_altitudes_as_on_the_track() -> None:
+    """The night plan's grid of Moon altitudes splits the dark as the Moon's track does."""
+    start, hours = night_window("2026-10-29", TZ)
+    dark = sun.sky_spans(sun.night_bands(start, LAT, LON, hours=hours), sun.Sky.DARK)
+    track = moon.night_track(start, LAT, LON, hours=hours)
+    su_griglia = moon.dark_spans_on(
+        [p.at for p in track.grid], [p.altitude_deg for p in track.grid], dark, RISESET_DEG
+    )
+    assert su_griglia == moon.dark_spans(track, dark, RISESET_DEG)
+
+
 def test_the_weather_summary_moonless_dark_is_tonight_moonless_dark(db) -> None:  # noqa: F811
     forecast.refresh(db, SITO, fetch=Finto(risposta()), now=ADESSO)
     view.rebuild(db, SITO)

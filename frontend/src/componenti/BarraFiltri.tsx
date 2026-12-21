@@ -19,7 +19,7 @@ export interface PezzoFiltro {
 }
 
 /** A piece's colour on the sheet: an unknown filter is empty and dashed, no filter is muted. */
-function colore(banda: string): { c: string; vuoto: boolean } {
+export function coloreDelFiltro(banda: string | undefined): { c: string; vuoto: boolean } {
   const tinta = tintaDi(banda)
   if (tinta.vuoto) return { c: "transparent", vuoto: true }
   return { c: tinta.anello ? "var(--tenue)" : tinta.fondo, vuoto: false }
@@ -45,7 +45,7 @@ export function BarraFiltri({
   const parti = quote(filtri.map((f) => f.peso))
   const pezzi = filtri.map((f, i) => ({
     ...f,
-    ...colore(f.banda),
+    ...coloreDelFiltro(f.banda),
     w: parti[i] ?? "0%",
     fr: t("unit.frames", { n: numero(f.frame) }),
     h: f.secondi === null ? t("state.untimed") : oreEMinuti(f.secondi),

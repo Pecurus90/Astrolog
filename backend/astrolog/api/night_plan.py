@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..clock import now_iso, parse_iso
 from ..db.transaction import transaction
 from ..site_of import Site, SiteMiss, home_site, known_sites, site_at
-from ..spine import night_answer, night_frame, night_plan, night_setup
+from ..spine import night_answer, night_frame, night_plan, night_setup, night_timeline
+from . import weather
 from .deps import get_db
 from .models_night_plan import NinaProfile, PageAsk, PagePlan, PluginAsk, PluginPlan
 from .night_setup import setups
@@ -55,20 +56,21 @@ def _site(
 
 
 def _night(
-    conn: sqlite3.Connection, p: night_setup.Plannable, site: Site, night_id: str | None
-) -> night_plan.Night:
-    """The night asked, or tonight's; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`."""
+    conn: sqlite3.Connection, rig_key: str, site: Site, night_id: str | None
+) -> tuple[night_plan.Night, str]:
+    """The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`,
+    `notte_passata`."""
     if not site.timezone:
         raise HTTPException(status_code=422, detail={"code": "sito_senza_fuso"})
     now = parse_iso(now_iso())
     assert now is not None  # `now_iso` writes a valid instant
-    tonight = night_frame.night_of(site, now, night_setup.read(conn, p.rig_key))
+    tonight = night_frame.night_of(site, now, night_setup.read(conn, rig_key))
     day = night_id or tonight
     if not _is_date(day):
         raise HTTPException(status_code=422, detail={"code": "notte_non_valida"})
     if day < tonight:
         raise HTTPException(status_code=422, detail={"code": "notte_passata"})
-    return night_plan.night(conn, p.rig_key, site, day)
+    return night_plan.night(conn, rig_key, site, day), tonight
 
 
 def _is_date(day: str) -> bool:
@@ -96,7 +98,7 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     if ask.profile is not None and ask.profile.panel is not None:
         with transaction(conn):
             night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
-    n = _night(conn, p, site, ask.night_id)
+    n, _ = _night(conn, p.rig_key, site, ask.night_id)
     with transaction(conn):
         saved = night_plan.for_plugin(conn, n)
     filters = ask.profile.filters if ask.profile else None
@@ -105,19 +107,55 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
 
 @router.post("/stanotte/piano/pagina", response_model=PagePlan)
 def page_plan(ask: PageAsk, conn: sqlite3.Connection = Depends(get_db)) -> dict:
-    """The plan for the page after its action: blocks with bands, count, why, conflicts and flip;
-    proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus
-    `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`."""
-    p = _setup(conn, ask.setup_id)
+    """The plan for the page after its action, opened on the automatic one: the strip's nights,
+    the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the
+    stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`,
+    `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan`
+    (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too
+    short). Without open projects the setups stay in the dropdown and nothing is saved."""
+    listed = night_setup.listed(conn)
+    open_ids = {x.id for x in night_setup.plannable(conn)}
+    p = next((x for x in listed if x.id == ask.setup_id), listed[0] if listed else None)
     site = _site(conn, ask.site_id, None, [])
-    n = _night(conn, p, site, ask.night_id)
-    detail = night_plan.Ask(
-        ask.block_id, ask.project_id, ask.panel, ask.start, ask.end, ask.filter_key, ask.frames
-    )
-    try:
-        with transaction(conn):
-            saved = night_plan.act(conn, n, ask.action, detail)
-    except night_plan.PlanError as e:
-        raise HTTPException(status_code=422, detail={"code": e.code}) from e
-    has_wheel = p.wheel_slots is not None
-    return {"setup_id": p.id, "site_id": site.id, **night_answer.page(n, saved, has_wheel)}
+    n, tonight = _night(conn, p.rig_key if p else BARE, site, ask.night_id)
+    projects = p is not None and p.id in open_ids
+    if not projects:
+        saved = night_plan.Saved((), None, now_iso(), None)  # nothing to plan, nothing saved
+    else:
+        detail = night_plan.Ask(
+            ask.block_id, ask.project_id, ask.panel, ask.start, ask.end, ask.filter_key, ask.frames
+        )
+        try:
+            with transaction(conn):
+                saved = night_plan.act(conn, n, ask.action, detail)
+        except night_plan.PlanError as e:
+            raise HTTPException(status_code=422, detail={"code": e.code}) from e
+    summary = weather.summary_of(conn, site.id, n.sky.frame.day) or {}
+    return {
+        "setup_id": p.id if p else None,
+        "setups": [_blocks_of(conn, x, n) for x in listed],
+        "site_id": site.id,
+        "site": site.name,
+        "nights": night_timeline.nights(tonight, weather.MAX_NIGHTS),
+        "verdict": {k: summary.get(k) for k in _VERDICT} if summary else None,
+        "has_projects": projects,
+        **night_answer.page(n, saved, p is not None and p.wheel_slots is not None, projects),
+    }
+
+
+# The setup key of the night without a setup: no projects, no written times, nothing saved.
+BARE = ""
+# The Meteo summary's fields the night card says.
+_VERDICT = ("verdict", "exposure_s", "dark_s")
+
+
+def _blocks_of(conn: sqlite3.Connection, p: night_setup.Plannable, n: night_plan.Night) -> dict:
+    """A setup of the dropdown, its line and its saved plan's blocks that night; None: none
+    saved."""
+    saved = night_plan.load(conn, (p.rig_key, n.site.id, n.sky.frame.day))
+    return {
+        "setup_id": p.id,
+        "name": p.name,
+        "sub_line": night_setup.sub_line(p.colour, p.wheel_slots),
+        "blocks": None if saved is None else len(saved.blocks),
+    }

@@ -20,12 +20,13 @@ STILI = ("frontend", "src", "stili")
 # L'impronta della consegna portata alla lettera. Si cambia SOLO riportando una consegna nuova
 # dal progetto Claude Design, o per un difetto della tavola corretto e scritto in
 # handoff/differenze-dalle-tavole.md (20/12: --accento-50 a 3:1, WCAG 1.4.11, e i due "col testo"
-# di chiaro/originale); mai per far passare una modifica qualsiasi. Resta una **mappa**: quanti
-# fogli lo decide la consegna.
+# di chiaro/originale; 21/12: i livelli posizionati del Piano della notte, che la tavola mette in
+# linea e il foglio non portava); mai per far passare una modifica qualsiasi. Resta una **mappa**:
+# quanti fogli lo decide la consegna.
 CONSEGNA = "consegna/astrolog.css"
 VECCHIO = "vecchio/consegna.css"  # the phone's until step 48 (Marco 20/12)
 IMPRONTE = {
-    CONSEGNA: "7638d6b293608ad724524f82ad4c2384ea382c651b1324c18c519345dfb4cc88",
+    CONSEGNA: "5daeef77db6d847c5aa7a32eb21fd3c691c8c0293a6362f8f6b112c0ad911514",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 

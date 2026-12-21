@@ -64,13 +64,33 @@ def test_a_proposal_counts_only_its_own_object_blocks(conn):
     assert (proposte[m31]["planned"], proposte[m31]["panels_planned"]) == (False, 0)
 
 
+def test_a_project_that_never_rises_in_the_dark_is_not_proposed(conn):
+    """Sotto la durata minima nel buio non si propone (PN par. 2; tavola `vis >= 60`): un
+    oggetto a -85 gradi da 45 gradi nord resta fuori, M 42 resta."""
+    n, (m42, _) = _notte(conn, (M42, "m-42", "l"), ((83.8, -85.0), "giu", "l"))
+    assert [p["project_id"] for p in night_view.proposals(n, [])] == [m42]
+
+
+def test_a_broadband_project_the_moon_stops_all_night_is_still_proposed_with_its_note(conn):
+    """Tavola v100 `vis` e `fv` guardano l'oggetto su, non la Luna: solo L, Luna vicina tutta la
+    notte, resta proposto con «tutta la notte consigliata banda stretta»."""
+    n, (m42,) = _notte(conn, (M42, "m-42", "l"))
+    c = n.candidates[0]
+    fermo = replace(n, candidates=(replace(c, allowed=np.zeros_like(c.allowed)),))
+    (p,) = night_view.proposals(fermo, [])
+    assert (p["project_id"], p["narrow_all_night"]) == (m42, True)
+    assert p["narrow_from"] is not None
+
+
 def test_a_mosaic_proposal_adds_the_hours_to_shoot_of_its_panels(conn):
     n, (p,) = _notte(conn, (M42, "m-42", "l"), colonne=2)
     pannelli = [c for c in n.candidates if c.project_id == p]
     assert len(pannelli) == 2
     (proposta,) = night_view.proposals(n, [])
     atteso = round(sum(c.lines[0].to_shoot_s for c in pannelli))
-    assert proposta["to_shoot"] == [{"filter_key": "l", "filter": "L", "s": atteso}]
+    assert proposta["to_shoot"] == [
+        {"filter_key": "l", "filter": "L", "passband": "L", "s": atteso}
+    ]
 
 
 def test_each_moon_band_of_its_rows_and_only_those(conn):
@@ -99,9 +119,8 @@ def test_a_band_spans_from_its_first_to_past_its_last_usable_instant(conn):
 def test_a_band_never_usable_has_no_span(conn):
     n, _ = _notte(conn, (M42, "m-42", "l"))
     mai = replace(n.candidates[0], allowed=np.zeros_like(n.candidates[0].allowed))
-    assert night_view._band_spans(n, mai) == {
-        "broad": {"exposure_s": None, "start": None, "end": None}
-    }
+    larga = night_view._band_spans(n, mai)["broad"]
+    assert (larga["exposure_s"], larga["start"], larga["end"]) == (None, None, None)
 
 
 def test_the_page_counts_flats_per_filter_and_filter_changes_with_a_wheel(conn):

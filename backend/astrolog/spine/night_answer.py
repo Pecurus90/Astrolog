@@ -6,11 +6,12 @@ import math
 from collections.abc import Sequence
 from dataclasses import asdict
 
-from ..clock import iso_z
+from ..clock import iso_z, parse_iso
+from ..db import config
 from ..vocab.filters import MoonBand
-from . import night_block, night_flats
+from . import night_block, night_flats, night_timeline
 from .night_frame import Edge
-from .night_plan import Night, Saved
+from .night_plan import ROUND_FRAMES, Night, Saved
 from .night_sky import Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
@@ -56,29 +57,58 @@ def _filters_used(blocks: Sequence[Planned]) -> int:
     return len({ln.filter_key for p in blocks for x in p.bands for ln, _ in x.rows})
 
 
-def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
-    """Everything the page shows; the page writes the words."""
+def page(n: Night, saved: Saved, has_wheel: bool, plans: bool = True) -> dict:
+    """Everything the page shows; the page writes the words. With nothing to plan (no setup or
+    no open project) no times are missing: nobody asks for them."""
     blocks, dropped = planned(n, saved)
     f = n.sky.frame
     tot = night_block.totals(
         [p.block for p in blocks], n.sky, n.timing, n.setup, _filters_used(blocks)
     )
     changed_after = bool(saved.requested_at) and saved.changed_at > (saved.requested_at or "")
+    first = _first_shot(n, blocks)
+    offered = proposals(n, blocks)
+    colour = {x["project_id"]: x["colour"] for x in offered}
     return {
         "night": f.day,
-        "start": _edge(n, f.start, _first_shot(n, blocks)),
+        "start": _edge(n, f.start, first),
         "end": _edge(n, f.end, None),
         "dark_returns": f.dark_returns,
-        "blocks": [block_view(n, p, blocks, has_wheel) for p in blocks],
-        "proposals": proposals(n, blocks),
+        **_timeline(n, blocks, first),
+        "blocks": [
+            {
+                **block_view(n, p, blocks, has_wheel, colour.get(p.block.project_id, 0)),
+                "altitude": night_timeline.altitude(n, p),
+            }
+            for p in blocks
+        ],
+        "proposals": offered,
+        "has_dark": tot.dark_s > 0,
+        "can_compose": tot.dark_s > 0 and bool(offered),
+        "rounds_min": ROUND_FRAMES[0],
+        "rounds_max": ROUND_FRAMES[-1],
         **weather(n),
         "totals": asdict(tot),
-        "missing_times": list(n.timing.missing),
+        "missing_times": list(n.timing.missing) if plans else [],
         "dropped": len(dropped),
         "revertible": saved.before is not None,
         "changed_at": saved.changed_at if saved.blocks or saved.before else None,
-        "requested_at": saved.requested_at,
+        "requested_at": at(n, parse_iso(saved.requested_at)),
         "changed_after_request": changed_after,
+    }
+
+
+def _timeline(n: Night, blocks: Sequence[Planned], first: dt.datetime | None) -> dict:
+    """Axis, sky bands, Moon and the night's parts; without a night to draw, none."""
+    span = night_timeline.axis(n)
+    if span is None:
+        return {"axis": None, "sky_bands": [], "moon": None, "shooting": [], "parts": []}
+    return {
+        "axis": {"start": at(n, span[0]), "end": at(n, span[1])},
+        "sky_bands": night_timeline.sky_bands(n, span),
+        "moon": night_timeline.moon_view(n, span),
+        "shooting": night_timeline.shooting(n, config.moon_rule(n.rules.prefs)),
+        "parts": night_timeline.parts(n, blocks, first, _filters_used(blocks)),
     }
 
 

@@ -151,9 +151,21 @@ def test_conflicts_overlap_below_and_the_flip_in_the_pause(db):
 def test_the_full_moon_near_m42_is_a_broadband_conflict(db):
     sky, c = _cand(db, centro=M42, righe=(("l", 10),), giorno="2026-12-24", slug="m-42")
     b = _blocco(c, _t(23, giorno=24), _t(1, giorno=25))
-    conflitti = night_block.conflicts(b, c, [], sky, Rules.of(NightSetup(), config.read(db)))
-    (luna,) = [x for x in conflitti if x.kind == "moon"]
+    fasce = night_block.bands(b, c, sky)
+    (luna,) = night_block.moon_conflict(c, fasce, sky, config.read(db))
     assert luna.moon_deg < luna.need_deg
+
+
+def test_a_narrowband_band_has_no_moon_conflict(db):
+    """La Luna in banda larga e' un conflitto solo dove la fascia riprende righe larghe: il
+    blocco con solo Ha nella sua fascia non e' rosso anche se il progetto ha L (PN par. 5)."""
+    sky, c = _cand(db, centro=M42, righe=(("l", 10), ("ha", 10)), giorno="2026-12-24", slug="m-42")
+    b = _blocco(c, _t(23, giorno=24), _t(1, giorno=25))
+    solo_ha = [
+        replace(x, rows=tuple(r for r in x.rows if r[0].filter_key == "ha"))
+        for x in night_block.bands(b, c, sky)
+    ]
+    assert night_block.moon_conflict(c, solo_ha, sky, config.read(db)) == []
 
 
 def test_totals_count_only_the_dark_and_never_go_below_zero():
@@ -173,9 +185,11 @@ def test_totals_count_only_the_dark_and_never_go_below_zero():
     t = SimpleNamespace(start_min=0, change_min=0, close_min=0)
     ns = SimpleNamespace(flat_on=True, flat_min=None)
     tot = night_block.totals([], SimpleNamespace(frame=frame), t, ns, 3)
-    assert tot == night_block.Totals(7200, 0, 0, 10800, True)
+    assert tot == night_block.Totals(7200, 0, 0, 7200, True)  # piano vuoto: libero = buio
     pieno = SimpleNamespace(start_min=300, change_min=0, close_min=0)
-    assert night_block.totals([], SimpleNamespace(frame=frame), pieno, ns, 3).free_s == 0
+    assert night_block.totals([], SimpleNamespace(frame=frame), pieno, ns, 3).overhead_s == 0
+    blocco = SimpleNamespace(start=lo, end=lo + ora)
+    assert night_block.totals([blocco], SimpleNamespace(frame=frame), pieno, ns, 3).free_s == 0
     for buio in (
         SimpleNamespace(start=None, end=None),
         SimpleNamespace(start=frame.start, end=None),
@@ -193,6 +207,6 @@ def test_totals_split_the_night(db):
     notte = (sky.frame.end.at - sky.frame.start.at).total_seconds()
     assert tot.planned_s == 7200
     assert tot.overhead_s == (10 + 5 + 2 + 2 * 3) * 60
-    assert tot.free_s == round(notte - 7200 - tot.overhead_s)
+    assert tot.free_s == round(tot.dark_s - 7200 - tot.overhead_s)
     assert 0 < tot.dark_s < notte
     assert tot.flat

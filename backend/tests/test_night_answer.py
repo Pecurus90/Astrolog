@@ -77,6 +77,7 @@ def test_a_page_row_carries_key_name_exposure_binning_and_rounds():
     assert night_view._row(L, 3) == {
         "filter_key": "l",
         "filter": "L",
+        "passband": None,
         "exposure_s": 300.0,
         "binning": 2,
         "per_round": 3,

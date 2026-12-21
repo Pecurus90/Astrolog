@@ -103,17 +103,8 @@ def _highest_planet(out: list[PlanetOut]) -> PlanetKey | None:
 def _shooting(spans: moon.DarkSpans, word: Verdict) -> list[ShootingStretchOut]:
     """Moonless and Moon-up stretches in time order, each with its band; neighbours of one band
     join, so a dim Moon rising adds no seam."""
-    narrow = word == Verdict.NOGO
-    marked = sorted(
-        [(a, b, Shooting.BROADBAND) for a, b in spans.moonless]
-        + [(a, b, Shooting.NARROWBAND if narrow else Shooting.BROADBAND) for a, b in spans.moon_up]
-    )
-    joined: list[tuple[datetime, datetime, Shooting]] = []
-    for a, b, band in marked:
-        if joined and joined[-1][2] == band and joined[-1][1] == a:
-            joined[-1] = (joined[-1][0], b, band)
-        else:
-            joined.append((a, b, band))
+    up = Shooting.NARROWBAND if word == Verdict.NOGO else Shooting.BROADBAND
+    joined = moon.stretches(spans, up=up, down=Shooting.BROADBAND)
     return [
         ShootingStretchOut(
             band=cast(ShootingBand, band),

@@ -4115,12 +4115,29 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-piano__blocco-2 { background: var(--carta-2); color: var(--testo); box-shadow: inset 0 0 0 var(--z-1) var(--linea); }
 .al-piano__blocco-20 { border-radius: 50%; width: var(--z-44); }
 :is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32)[data-vuoto="false"] { border: 0; }
-:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32, .al-scelta__blocco-2)[data-vuoto="true"] { border: var(--z-1-5) dashed var(--tenue); }
+:is(.al-attr__blocco-2, .al-c-misure-frame__blocco-1, .al-piano__blocco-46, .al-sis__blocco-13, .al-stat__blocco-31, .al-stat__blocco-32, .al-scelta__blocco-2, .al-piano__riga-38 > .al-comune__blocco-7)[data-vuoto="true"] { border: var(--z-1-5) dashed var(--tenue); }
 .al-piano__blocco-28, .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-44, .al-piano__blocco-45 { left: var(--piano-left, revert-layer); }
 .al-piano__blocco-30, .al-piano__blocco-32, .al-piano__blocco-39, .al-piano__blocco-43, .al-piano__blocco-46 { width: var(--piano-width, revert-layer); }
-.al-piano__blocco-32 { top: var(--piano-top, revert-layer); bottom: var(--piano-bottom, revert-layer); }
+.al-piano__blocco-32, .al-piano__strato-11 { top: var(--piano-top, revert-layer); bottom: var(--piano-bottom, revert-layer); }
 .al-piano__blocco-43, .al-piano__blocco-44 { border-left: var(--piano-border-left, revert-layer); }
 .al-piano__blocco-43 { border-right: var(--piano-border-right, revert-layer); }
+/* Piano della notte desktop (44.4.2): the board's layers placed by the page, --piano-l/-w as the blocks; tints by data-k, as strato-7 */
+.al-comune__strato-3, .al-piano__strato-4, .al-piano__strato-5, .al-piano__strato-8, .al-piano__strato-9, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-15, .al-piano__strato-16 { left: var(--piano-l, revert-layer); }
+.al-piano__strato-4, .al-piano__strato-8, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-15, .al-piano__riga-38 > .al-comune__blocco-7 { width: var(--piano-w, revert-layer); }
+.al-piano__strato-16 { right: var(--piano-r, revert-layer); }
+.al-piano__strato-4[data-livello="0"], .al-piano__blocco-24[data-k="sole"] { background: color-mix(in srgb, var(--banda-colore) calc(var(--banda-0) * 100%), transparent); }
+.al-piano__strato-4[data-livello="1"] { background: color-mix(in srgb, var(--banda-colore) calc(var(--banda-1) * 100%), transparent); }
+.al-piano__strato-4[data-livello="2"] { background: color-mix(in srgb, var(--banda-colore) calc(var(--banda-2) * 100%), transparent); }
+.al-piano__strato-4[data-livello="3"] { background: color-mix(in srgb, var(--banda-colore) calc(var(--banda-3) * 100%), transparent); }
+.al-piano__strato-4[data-livello="4"], .al-piano__blocco-24[data-k="buio"] { background: color-mix(in srgb, var(--banda-colore) calc(var(--banda-4) * 100%), transparent); }
+.al-piano__strato-4[data-k="pausa"], .al-piano__blocco-24[data-k="pausa"] { background: color-mix(in srgb, var(--tenue) 45%, transparent); }
+.al-piano__strato-4[data-k="transito"] { border-left: var(--z-1-5) dashed var(--piano-colore); }
+.al-piano__strato-8, .al-piano__riga-38 > .al-comune__blocco-7 { background: var(--piano-sfondo, revert-layer); }
+.al-piano__strato-11, .al-piano__strato-15, .al-piano__blocco-25, .al-piano__blocco-24[data-k="parti"] { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tenue) 55%, transparent) 0 var(--z-3), transparent var(--z-3) var(--s-3)); }
+.al-piano__blocco-24[data-k="larga"] { background: color-mix(in srgb, var(--tenue) 40%, transparent); }
+.al-piano__blocco-24[data-k="limite"] { border-top: var(--s-1) solid color-mix(in srgb, var(--tenue) 90%, transparent); }
+.al-piano__blocco-24[data-k="stretta"], .al-piano__pillola-1 { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tenue) 80%, transparent) 0 var(--z-3), transparent var(--z-3) var(--s-3)); }
+.al-piano__blocco-24[data-k="luna"] { border-top: var(--s-1) dashed var(--luna-linea); }
 .al-piano__blocco-45 { right: var(--piano-right, revert-layer); }
 .al-piano__blocco-47 { border-top: var(--piano-border-top, revert-layer); }
 .al-piano__blocco-48 { grid-template-columns: var(--piano-grid-template-columns, revert-layer); }

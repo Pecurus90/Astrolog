@@ -2290,9 +2290,12 @@ export interface paths {
         put?: never;
         /**
          * Page Plan
-         * @description The plan for the page after its action: blocks with bands, count, why, conflicts and flip;
-         *     proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus
-         *     `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`.
+         * @description The plan for the page after its action, opened on the automatic one: the strip's nights,
+         *     the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the
+         *     stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`,
+         *     `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan`
+         *     (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too
+         *     short). Without open projects the setups stay in the dropdown and nothing is saved.
          */
         post: operations["page_plan"];
         delete?: never;
@@ -2469,11 +2472,21 @@ export interface components {
     schemas: {
         /**
          * Action
-         * @description What the page asks: open, "Completa il piano", "Rifai il piano", "Annulla", put a block
-         *     (add, drag, stretch), take one out, write a row's frames per round for the night.
+         * @description What the page asks: open, Completa, Rifai, Annulla, Aggiungi where the rules place it,
+         *     put (drop, drag, stretch), take out, a row's frames per round for the night.
          * @enum {string}
          */
-        Action: "open" | "complete" | "redo" | "revert" | "put" | "remove" | "rounds";
+        Action: "open" | "complete" | "redo" | "revert" | "add" | "put" | "remove" | "rounds";
+        /**
+         * AltitudePoint
+         * @description The block's object at one instant of its curve.
+         */
+        AltitudePoint: {
+            /** At */
+            at: string;
+            /** Deg */
+            deg: number;
+        };
         /**
          * ArchiveChoice
          * @description Which objects the planner's criteria keep by the archive: all, never shot, or shot.
@@ -3067,7 +3080,20 @@ export interface components {
             end: string;
             /** By Hand */
             by_hand: boolean;
-            /** Transit */
+            /**
+             * Colour
+             * @description Its project's, as `Proposal.colour`.
+             */
+            colour: number;
+            /**
+             * Rounds Changed
+             * @description 'cambiati per stanotte': a row's frames per round written for tonight unlike the project's.
+             */
+            rounds_changed: boolean;
+            /**
+             * Transit
+             * @description The meridian, only when it falls inside the block.
+             */
             transit: string | null;
             /** Bands */
             bands: components["schemas"]["Band"][];
@@ -3077,6 +3103,11 @@ export interface components {
             /** Conflicts */
             conflicts: components["schemas"]["Conflict"][];
             flip: components["schemas"]["Flip"] | null;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
         };
         /**
          * BlockOut
@@ -3402,8 +3433,21 @@ export interface components {
             autofocus: components["schemas"]["Times"] | null;
             /** Flip Min */
             flip_min: number | null;
-            /** Length S */
+            /**
+             * Length S
+             * @description The block's length.
+             */
             length_s: number;
+            /**
+             * Used S
+             * @description The parts' sum: the count's total.
+             */
+            used_s: number;
+            /**
+             * Idle S
+             * @description What the block leaves empty: under a round in each band.
+             */
+            idle_s: number;
         };
         /**
          * CountRow
@@ -3412,10 +3456,20 @@ export interface components {
         CountRow: {
             /** Filter */
             filter: string | null;
+            /**
+             * Passband
+             * @description The filter's canonical passband: its colour.
+             */
+            passband: string | null;
             /** Frames */
             frames: number;
             /** Exposure S */
             exposure_s: number;
+            /**
+             * Length S
+             * @description Frames by exposure: the filter's piece of the block's bar.
+             */
+            length_s: number;
         };
         /**
          * Coverage
@@ -5898,11 +5952,16 @@ export interface components {
         MoonBand: "broad" | "oiii" | "narrow";
         /**
          * MoonBandSpan
-         * @description A Moon band's seconds it may shoot tonight, from and to.
+         * @description A Moon band's seconds it may shoot tonight, from and to; bands in the rows' order.
          */
         MoonBandSpan: {
             /** Band */
             band: string;
+            /**
+             * Filter
+             * @description The narrow band's first filter, the pill's 'Ha si''; null: broad, OIII.
+             */
+            filter: string | null;
             /**
              * Exposure S
              * @description Ore di posa of the band's rows (ADR 0034); `null` without a forecast for every second they may shoot: `PagePlan.forecast` says whether the night has one.
@@ -5912,6 +5971,21 @@ export interface components {
             start: string | null;
             /** End */
             end: string | null;
+            /**
+             * Moon Deg
+             * @description 'Luna a 74 gradi': nearest while the Moon counts in the night; null: never.
+             */
+            moon_deg: number | null;
+            /**
+             * Need Deg
+             * @description 'servono 45 gradi': the band's Moon distance tonight.
+             */
+            need_deg: number;
+            /**
+             * Moon Ok
+             * @description The green sign: far enough, or the Moon never counts.
+             */
+            moon_ok: boolean;
         };
         /**
          * MoonCalendarNightOut
@@ -6086,6 +6160,18 @@ export interface components {
              * @description How high the Moon can get **from this site**, never more: it is the top edge of the chart. It depends on the latitude and not on the night, so the scale never changes at one place and two nights compare at a glance. It arrives already rounded up to a multiple of fifteen, because that is the number on the tick mark: rounding it up on screen would be a computation in the layout.
              */
             ceiling_deg: number;
+        };
+        /**
+         * MoonPoint
+         * @description The Moon at one instant; `counts` above the Moon rule's floor: dashed on the page.
+         */
+        MoonPoint: {
+            /** At */
+            at: string;
+            /** Alt Deg */
+            alt_deg: number;
+            /** Counts */
+            counts: boolean;
         };
         /**
          * MoonPointOut
@@ -6859,6 +6945,18 @@ export interface components {
             rig_id: number;
         };
         /**
+         * NightVerdict
+         * @description 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
+         */
+        NightVerdict: {
+            /** Verdict */
+            verdict: ("go" | "marginal" | "nogo") | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Dark S */
+            dark_s: number;
+        };
+        /**
          * NightWeather
          * @description The actual weather of that night, from the archive: `ok` with its sky; `waiting` until it
          *     has arrived (a young night waits for the reanalysis); `unavailable` when the archive refused
@@ -7563,23 +7661,87 @@ export interface components {
         };
         /**
          * PagePlan
-         * @description The whole plan for the page.
+         * @description The whole plan for the page; without open projects the night alone (sky, Moon, axis,
+         *     bands, verdict) with the setups' dropdown, nothing saved.
          */
         PagePlan: {
-            /** Setup Id */
-            setup_id: number;
+            /**
+             * Setup Id
+             * @description The plan's setup: the one asked, else the dropdown's first; null without any setup.
+             */
+            setup_id: number | null;
+            /**
+             * Setups
+             * @description The dropdown: the setups with open projects; with none, every setup.
+             */
+            setups: components["schemas"]["SetupBlocks"][];
+            /**
+             * Has Projects
+             * @description The plan's setup has open projects; false: 'Nessun progetto ancora'.
+             */
+            has_projects: boolean;
             /** Site Id */
             site_id: number;
+            /**
+             * Site
+             * @description The site's name for the night's line.
+             */
+            site: string;
             /** Night */
             night: string;
+            /**
+             * Nights
+             * @description The strip: tonight and the Meteo's nights after.
+             */
+            nights: string[];
+            /** @description Null without the night's forecast. */
+            verdict: components["schemas"]["NightVerdict"] | null;
             start: components["schemas"]["Edge"] | null;
             end: components["schemas"]["Edge"] | null;
             /** Dark Returns */
             dark_returns: string | null;
+            /** @description The timeline: the app's night chart; null, no night. */
+            axis: components["schemas"]["Span"] | null;
+            /**
+             * Sky Bands
+             * @description The Sun's bands cut to the axis.
+             */
+            sky_bands: components["schemas"]["SkyBandOut"][];
+            moon: components["schemas"]["PlanMoon"] | null;
+            /**
+             * Shooting
+             * @description The dark only; none without a night.
+             */
+            shooting: components["schemas"]["ShootingSpan"][];
+            /**
+             * Parts
+             * @description Steps not zero, unwritten without minutes; none empty.
+             */
+            parts: components["schemas"]["Part"][];
             /** Blocks */
             blocks: components["schemas"]["Block"][];
             /** Proposals */
             proposals: components["schemas"]["Proposal"][];
+            /**
+             * Has Dark
+             * @description Whether the night has dark: no proposal says 'niente buio' or 'nessuno alto'.
+             */
+            has_dark: boolean;
+            /**
+             * Can Compose
+             * @description Whether 'Rifai' and 'Completa il piano' do anything: dark and proposals.
+             */
+            can_compose: boolean;
+            /**
+             * Rounds Min
+             * @description Where the editor's - stops; less is `bad_rounds`.
+             */
+            rounds_min: number;
+            /**
+             * Rounds Max
+             * @description Where the editor's + stops; more is `bad_rounds`.
+             */
+            rounds_max: number;
             /**
              * Forecast
              * @description Whether the site has a forecast for the night: without, the Meteo row says 'Previsione non disponibile' and no proposal has Ore di posa.
@@ -7608,7 +7770,7 @@ export interface components {
             changed_at: string | null;
             /**
              * Requested At
-             * @description 'Chiesto dal plugin alle'.
+             * @description 'Chiesto dal plugin alle', in the site's zone as every instant of the plan.
              */
             requested_at: string | null;
             /**
@@ -7643,6 +7805,46 @@ export interface components {
              * @description As the project's, past 100 when past the goal.
              */
             done_pct: number | null;
+        };
+        /**
+         * Part
+         * @description Start, a change before a block, closing: drawn dashed, with its steps.
+         */
+        Part: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "start" | "change" | "close";
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Written
+             * @description Some step has minutes: drawn; else only said.
+             */
+            written: boolean;
+            /** Steps */
+            steps: components["schemas"]["PartStep"][];
+        };
+        /**
+         * PartStep
+         * @description A step of a part; `n` the filters for the flats.
+         */
+        PartStep: {
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "cool" | "unpark" | "open" | "slew" | "focus" | "park" | "close" | "flat" | "warm";
+            /**
+             * Min
+             * @description Null: not written, said without minutes.
+             */
+            min: number | null;
+            /** N */
+            n: number | null;
         };
         /**
          * PathInfo
@@ -7755,6 +7957,28 @@ export interface components {
             latitude: number;
             /** Longitude */
             longitude: number;
+        };
+        /**
+         * PlanMoon
+         * @description The Moon row: lit at midnight as the Nights' Moon (one shape for one fact), and its curve
+         *     on the axis.
+         */
+        PlanMoon: {
+            /**
+             * Phase Key
+             * @enum {string}
+             */
+            phase_key: "new" | "waxing_crescent" | "first_quarter" | "waxing_gibbous" | "full" | "waning_gibbous" | "last_quarter" | "waning_crescent";
+            /** Illumination Pct */
+            illumination_pct: number;
+            /**
+             * Lit Side
+             * @description Which side of the disc is lit, from the phase and the site's hemisphere.
+             * @enum {string}
+             */
+            lit_side: "left" | "right";
+            /** Track */
+            track: components["schemas"]["MoonPoint"][];
         };
         /**
          * PlanetOut
@@ -8914,8 +9138,16 @@ export interface components {
             project_id: number;
             /** Name */
             name: string;
-            /** Closes */
-            closes: boolean;
+            /**
+             * Closes Weeks
+             * @description 'ultime 3 settimane nei mesi buoni': weeks left in its last good month, rounded up; null: tonight's month is not its last.
+             */
+            closes_weeks: number | null;
+            /**
+             * Colour
+             * @description Index in the page's project palette, in the proposals' order.
+             */
+            colour: number;
             /**
              * Exposure S
              * @description Ore di posa: the seconds it may shoot, each by the forecast's transparency (ADR 0034); `null` where a second has no forecast ('ore di posa senza previsione').
@@ -8923,6 +9155,11 @@ export interface components {
             exposure_s: number | null;
             /** To Shoot */
             to_shoot: components["schemas"]["ToShoot"][];
+            /**
+             * Drop S
+             * @description Dropped on the timeline it lasts this: to shoot, 2 h at most.
+             */
+            drop_s: number;
             /** Moon Bands */
             moon_bands: components["schemas"]["MoonBandSpan"][];
             /** Planned */
@@ -8931,6 +9168,26 @@ export interface components {
             panels: number;
             /** Panels Planned */
             panels_planned: number;
+            /**
+             * Moon Ok
+             * @description The Moon pill's sign: every band far enough from it.
+             */
+            moon_ok: boolean;
+            /**
+             * Moon Deg
+             * @description Its nearest Moon in the dark; null, Moon down.
+             */
+            moon_deg: number | null;
+            /**
+             * Narrow From
+             * @description 'dalle 23:43 consigliata banda stretta': the first dark instant it is up and its broadband rows may not shoot; null without broadband rows or when they may all night.
+             */
+            narrow_from: string | null;
+            /**
+             * Narrow All Night
+             * @description 'tutta la notte consigliata banda stretta'.
+             */
+            narrow_all_night: boolean;
         };
         /**
          * Range
@@ -9419,6 +9676,11 @@ export interface components {
             filter_key: string;
             /** Filter */
             filter: string | null;
+            /**
+             * Passband
+             * @description The filter's canonical passband: its colour.
+             */
+            passband: string | null;
             /** Exposure S */
             exposure_s: number;
             /** Binning */
@@ -10150,6 +10412,30 @@ export interface components {
             offset: number;
         };
         /**
+         * SetupBlocks
+         * @description A setup of the dropdown: 'FRA400, 4 blocchi' and its line 'mono, ruota 7 filtri'; with
+         *     no open project every setup is listed (board v100, nessun progetto).
+         */
+        SetupBlocks: {
+            /** Setup Id */
+            setup_id: number;
+            /**
+             * Name
+             * @description The setup's name, as the plugin's dropdown.
+             */
+            name: string;
+            /**
+             * Sub Line
+             * @description 'mono / ruota 7 filtri': the line under the dropdown.
+             */
+            sub_line: string;
+            /**
+             * Blocks
+             * @description Its saved plan's blocks that night; null: none saved.
+             */
+            blocks: number | null;
+        };
+        /**
          * SetupFrame
          * @description One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling.
          */
@@ -10195,6 +10481,22 @@ export interface components {
                 number
             ][][];
             sampling: components["schemas"]["SamplingOut"];
+        };
+        /**
+         * ShootingSpan
+         * @description A stretch of the dark by the Moon rule (ADR 0034): the strip under the axis.
+         */
+        ShootingSpan: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Kind
+             * @description 'banda larga', 'banda larga al limite', 'consigliata banda stretta'.
+             * @enum {string}
+             */
+            kind: "broad" | "marginal" | "narrow";
         };
         /**
          * ShootingStretchOut
@@ -10654,6 +10956,16 @@ export interface components {
             set_by_admin: boolean;
         };
         /**
+         * Span
+         * @description From and to, in the site's zone.
+         */
+        Span: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+        };
+        /**
          * StageRecord
          * @description One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped.
          */
@@ -11013,6 +11325,11 @@ export interface components {
             filter_key: string;
             /** Filter */
             filter: string | null;
+            /**
+             * Passband
+             * @description The filter's canonical passband: its colour.
+             */
+            passband: string | null;
             /** S */
             s: number;
         };
@@ -11108,10 +11425,13 @@ export interface components {
             planned_s: number;
             /**
              * Overhead S
-             * @description Start, a change per block, closing and flats.
+             * @description Start, a change per block, closing and flats; 0 empty.
              */
             overhead_s: number;
-            /** Free S */
+            /**
+             * Free S
+             * @description The dark left: dark less planned less overhead, never < 0.
+             */
             free_s: number;
             /** Flat */
             flat: boolean;

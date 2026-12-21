@@ -250,6 +250,12 @@ describe("Scheletro", () => {
     expect(blocco.classList).toContain("al-c-scheletro__tondo")
   })
 
+  it("a card with no padding keeps none (the sheet's data-pad 0)", () => {
+    render(<Scheletro carte={[{ h: "56px", pad: "0", blocchi: [{ h: "18px", w: "40%" }] }]} />)
+    const carta = screen.getByRole("status").querySelector<HTMLElement>(".al-c-scheletro__carta")!
+    expect(carta.dataset.pad).toBe("0")
+  })
+
   it("a pile of cards sits in one column", () => {
     render(
       <Scheletro carte={[{ pila: [{ h: "120px" }, { h: "80px", blocchi: [{ w: "40%" }] }] }]} />,

@@ -1877,6 +1877,87 @@ in due posti). Restano valide le voci di «Archivio -- La finestra dell'oggetto�
   una colonna, il nome sopra la riga di A confronto): la v139 non ha regole del telefono per
   questi pezzi; stanno in `vecchio/telefono.css` fino al passo 48, come quelle dell'Archivio.
 
+## Piano della notte -- la pagina Deep sky (passo 44.4.2, consegna v139, tavola v100+v101, 21/12)
+
+Tavola: `handoff/design/pagine/Piano della notte.dc.html` (T); il desktop soltanto.
+- **Si apre col piano gia' fatto.** T:131, 797: senza blocchi «Trascina qui un progetto.». App:
+  aperta senza un piano salvato compone il piano automatico e lo salva; «Trascina qui» resta per
+  il piano svuotato a mano. Perche': Marco 21/12, la pagina e' il passaggio prima di N.I.N.A.
+- **Niente conferma al cambio di linguetta.** T:57 «Il piano di stanotte si svuota: cambio?».
+  App: nessuna domanda, nulla si svuota. Perche': Marco 14/12 (`piano-della-notte.md`, «Tre
+  linguette»), piu' recente della tavola.
+- **Niente minuti per filtro nell'editor.** T:149, 743: − / + da 15 minuti per filtro. App: solo
+  i frame per giro (T:150). Perche': il tempo di ogni filtro esce dalle fasce della Luna e dai
+  frame per giro (D11, v100); un ± in minuti li contraddirebbe.
+- **Sistema solare e Ricerca «in arrivo».** T:649-693 le disegnano complete. App: la linguetta
+  dice che arrivano. Perche': passi 44.6 e seguenti; come riprendere a video si decide di nuovo
+  con Marco (7/12).
+- **Niente Eventi di stanotte.** T:80-87, 134. App: la carta non c'e'. Perche': ISS, eclissi e
+  occultazioni arrivano col passo 45.2.
+- **Niente comete.** T:68, 634-647 «Aggiungi una cometa». App: no. Perche': un blocco di un corpo
+  che si muove e' un passo suo, da aprire.
+- **Niente «Sopra il bordo alto» e «Sopra {n}°».** T:516-517. App: no. Perche': altezza massima
+  e bordo alto arrivano col passo 44.5.1.
+- **«Il primo torna su la notte di …».** T:647, testo fisso. App: solo «Nessun progetto alto
+  piu' di {n} gradi stanotte.». Perche': la notte in cui torna su non si calcola ancora.
+- **Asse della linea del tempo.** T:322: dal tramonto all'alba arrotondati a 30 minuti. App:
+  l'asse del grafico della notte di Meteo e Dashboard (`sun.chart_window`). Perche': un fatto,
+  una casa.
+- **Il foglio: posizioni dei livelli.** T scrive left, width e top in linea. App: variabili
+  `--piano-l`, `--piano-w`, `--piano-r`, `--piano-top`, `--piano-sfondo` sulle classi strato e
+  sulle barrette, tinte via `data-livello` e `data-k` (sezione al-piano dei ritocchi di
+  `astrolog.css`, impronta aggiornata). Perche': la regola del porting vuole lo stile nel foglio,
+  non in linea.
+- **Zona del flip.** T la disegna lunga quanto il flip. App: dal transito all'ultimo flip
+  possibile, come la definisce il contratto («Meridian flip», Marco 7/12).
+- **Luna tratteggiata.** T lo dice in legenda solo dal 25% di fase. App: dove la Luna supera il
+  pavimento della regola della Luna, a ogni fase (ADR 0034).
+- **Pallini dei filtri.** T `al-piano__tondo-5`. App: `PallinoDelFiltro`, il pezzo comune.
+- **Dal quinto progetto.** T ha quattro colori. App: dal quinto si riparte dal primo.
+- **«consigliata banda stretta».** T: «solo banda stretta» nella legenda e nella nota della <!-- glossario-ok -->
+  proposta («dalle 23:43 …», «tutta la notte …»). App: «consigliata banda stretta». Perche': il
+  glossario (ADR 0025, Issue #141): la Luna consiglia, non vieta; e' la parola del Meteo.
+- **«Seleziona il sito».** T: «Scegli il sito» (senza sito). Perche': il glossario, `action.select` <!-- glossario-ok -->
+  (Marco 11/12, #141).
+- **Rifiuti delle azioni.** T non li disegna, salvo «non c'e' posto». App: una riga d'avviso
+  sotto la linea del tempo coi testi minimi («I frame per giro vanno da 1 a 20.», «Non c'e'
+  niente da annullare.», «Il piano non ha risposto: riprova.»). Perche': un gesto rifiutato
+  senza parola sembra un difetto.
+- **Tendina del setup.** T: «FRA400 · 4 blocchi». App: il numero solo se il piano di quel setup
+  per quella notte e' salvato; senza, il nome. Perche': un piano non aperto non si compone per
+  contarlo.
+- **Titolo grande.** T:18 «Piano della notte» in testa. App: niente, come le altre pagine
+  (DECISIONI v56: niente titolo grande nella pagina).
+- **Tendina del setup.** T:46-49 un menu a lista. App: la tendina standard del foglio.
+- **Niente esportazione ne' postazione.** T:155-166, 30-51: «Totali ed export», Esporta,
+  «Esportato alle», «postazione» negli aria-label. App: carta dei totali, «setup». Perche': v100
+  (Marco 12/12), il codice della tavola li forza gia' a vuoto; glossario.
+- **Rifiuti di «Aggiungi».** T ha solo «non c'e' posto». App: tre perche' sotto la proposta
+  chiesta: «{nome} è già nel piano: allunga o sposta il suo blocco.» (`in_plan`), «Stanotte
+  {nome} non ha un’ora adatta nel tempo libero.» (`not_up`), «Stanotte non c’è posto per <!-- glifo-ok: testo -->
+  {nome}: togli o accorcia un blocco.» (`no_room`). Perche': «togli o accorcia» mentiva quando
+  l'oggetto non sale nel tempo libero o e' gia' nel piano (collaudo 21/12); testi minimi.
+- **Conto dell'editor.** T `ed.conto` (`contoP`) chiude la riga con la durata del blocco. App: la
+  stessa riga («SII 1 × 300 s = 5 min · dither … · filtro 10 × 8 s → <!-- glifo-ok: testo -->
+  {somma delle parti}»), poi «resta vuoto {durata}» se il blocco ha piu' di un minuto senza
+  frame; i minuti nella forma della tavola (`mn`: sotto l'ora «5 min»). Perche': la freccia
+  diceva la durata del blocco con parti che non la sommavano (collaudo 21/12).
+- **Frame per giro.** T `al-piano__tondo-8`, 44×44, 16 px. App: il Contatore del foglio (catalogo <!-- glifo-ok: testo -->
+  v139: «− e + di Progetti e Piano della notte sono il Contatore»), senza pallino del filtro; <!-- glifo-ok: testo -->
+  l'aiuto dell'editor dice anche «Canc lo toglie». Perche': un pezzo standard; Canc e' vero.
+- **Tempi non scritti.** T elenca anche «dither ogni». App: non manca mai (vale 1 di partenza,
+  `nina_dither_every`); i flat («flat e dark-flat per filtro») solo se il setup li fa.
+- **Pillola della Luna.** T «Hα sì». App: il nome del primo filtro stretto come l'utente l'ha <!-- glifo-ok: testo -->
+  scritto («Hα 7nm sì»); l'ordine delle bande e' quello delle righe dell'app (L R G B Hα OIII <!-- glifo-ok: testo -->
+  SII), lo stesso di «da riprendere».
+- **Errore del caricamento.** T: l'Avviso a blocco di `componenti/Avviso` v139 (griglia neutra,
+  segno pieno giallo, testo chiaro). App: l'Avviso comune, col «!» rosso nel fallimento come su
+  tutte le pagine (sezione «Componenti», voce Avviso); testo e azione della tavola. Perche': un
+  pezzo comune si allinea per tutte le pagine insieme, non in una.
+- **Nome nella proposta.** Come T va a capo prima del setup; in piu' il nome non si spezza
+  dentro («M 31» resta intero: spazi non separabili). Perche': il collaudo 21/12 a 1280 lo
+  spezzava in «M | 31».
+
 ## Selezione dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
 
 Desktop dalla tavola `Selezione dei frame.dc.html`: testa, Le notti col calendario comune

@@ -50,8 +50,9 @@ TWINS: list[tuple[type[BaseModel], type, frozenset[str]]] = [
     (models_night_plan.Why, night_block.Why, frozenset()),
     (models_night_plan.Conflict, night_block.Conflict, frozenset()),
     (models_night_plan.Totals, night_block.Totals, frozenset()),
-    (models_night_plan.Band, night_block.Band, frozenset()),
-    (models_night_plan.PluginBand, night_block.Band, frozenset()),
+    # the rows changed tonight reach the page as `Block.rounds_changed`
+    (models_night_plan.Band, night_block.Band, frozenset({"changed"})),
+    (models_night_plan.PluginBand, night_block.Band, frozenset({"changed"})),
     (models_night_plan.NightSetupIn, night_setup.NightSetup, frozenset()),
 ]
 

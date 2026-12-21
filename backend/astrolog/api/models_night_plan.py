@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from ..spine.night_plan import Action
+from .models_nights import MoonThatNight
+from .models_weather import SkyBandOut
 
 # The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
 _WIRE = ConfigDict(populate_by_name=True, serialize_by_alias=True)
@@ -241,6 +243,7 @@ class Row(BaseModel):
 
     filter_key: str
     filter: str | None
+    passband: str | None = Field(description="The filter's canonical passband: its colour.")
     exposure_s: float
     binning: int
     per_round: int
@@ -265,8 +268,10 @@ class CountRow(BaseModel):
     """A filter's frames in the block."""
 
     filter: str | None
+    passband: str | None = Field(description="The filter's canonical passband: its colour.")
     frames: int
     exposure_s: float
+    length_s: int = Field(description="Frames by exposure: the filter's piece of the block's bar.")
 
 
 class Count(BaseModel):
@@ -278,7 +283,9 @@ class Count(BaseModel):
     filter_change: Times | None
     autofocus: Times | None
     flip_min: float | None
-    length_s: int
+    length_s: int = Field(description="The block's length.")
+    used_s: int = Field(description="The parts' sum: the count's total.")
+    idle_s: int = Field(description="What the block leaves empty: under a round in each band.")
 
 
 class Why(BaseModel):
@@ -311,6 +318,13 @@ class Flip(BaseModel):
     length_min: float | None
 
 
+class AltitudePoint(BaseModel):
+    """The block's object at one instant of its curve."""
+
+    at: str
+    deg: float
+
+
 class Block(BaseModel):
     """A planned block with all it holds."""
 
@@ -323,12 +337,18 @@ class Block(BaseModel):
     start: str
     end: str
     by_hand: bool
-    transit: str | None
+    colour: int = Field(description="Its project's, as `Proposal.colour`.")
+    rounds_changed: bool = Field(
+        description="'cambiati per stanotte': a row's frames per round written for tonight unlike "
+        "the project's."
+    )
+    transit: str | None = Field(description="The meridian, only when it falls inside the block.")
     bands: list[Band]
     count: Count
     why: list[Why]
     conflicts: list[Conflict]
     flip: Flip | None
+    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
 
 
 class ToShoot(BaseModel):
@@ -336,19 +356,28 @@ class ToShoot(BaseModel):
 
     filter_key: str
     filter: str | None
+    passband: str | None = Field(description="The filter's canonical passband: its colour.")
     s: int
 
 
 class MoonBandSpan(BaseModel):
-    """A Moon band's seconds it may shoot tonight, from and to."""
+    """A Moon band's seconds it may shoot tonight, from and to; bands in the rows' order."""
 
     band: str
+    filter: str | None = Field(
+        description="The narrow band's first filter, the pill's 'Ha si''; null: broad, OIII."
+    )
     exposure_s: int | None = Field(
         description="Ore di posa of the band's rows (ADR 0034); `null` without a forecast for "
         "every second they may shoot: `PagePlan.forecast` says whether the night has one."
     )
     start: str | None
     end: str | None
+    moon_deg: int | None = Field(
+        description="'Luna a 74 gradi': nearest while the Moon counts in the night; null: never."
+    )
+    need_deg: int = Field(description="'servono 45 gradi': the band's Moon distance tonight.")
+    moon_ok: bool = Field(description="The green sign: far enough, or the Moon never counts.")
 
 
 class Proposal(BaseModel):
@@ -356,16 +385,38 @@ class Proposal(BaseModel):
 
     project_id: int
     name: str
-    closes: bool
+    closes_weeks: int | None = Field(
+        description="'ultime 3 settimane nei mesi buoni': weeks left in its last good month, "
+        "rounded up; null: tonight's month is not its last."
+    )
+    colour: int = Field(description="Index in the page's project palette, in the proposals' order.")
     exposure_s: int | None = Field(
         description="Ore di posa: the seconds it may shoot, each by the forecast's transparency "
         "(ADR 0034); `null` where a second has no forecast ('ore di posa senza previsione')."
     )
     to_shoot: list[ToShoot]
+    drop_s: int = Field(description="Dropped on the timeline it lasts this: to shoot, 2 h at most.")
     moon_bands: list[MoonBandSpan]
     planned: bool
     panels: int
     panels_planned: int
+    moon_ok: bool = Field(description="The Moon pill's sign: every band far enough from it.")
+    moon_deg: int | None = Field(description="Its nearest Moon in the dark; null, Moon down.")
+    narrow_from: str | None = Field(
+        description="'dalle 23:43 consigliata banda stretta': the first dark instant it is up and "
+        "its broadband rows may not shoot; null without broadband rows or when they may all night."
+    )
+    narrow_all_night: bool = Field(description="'tutta la notte consigliata banda stretta'.")
+
+
+class SetupBlocks(BaseModel):
+    """A setup of the dropdown: 'FRA400, 4 blocchi' and its line 'mono, ruota 7 filtri'; with
+    no open project every setup is listed (board v100, nessun progetto)."""
+
+    setup_id: int
+    name: str = Field(description="The setup's name, as the plugin's dropdown.")
+    sub_line: str = Field(description="'mono / ruota 7 filtri': the line under the dropdown.")
+    blocks: int | None = Field(description="Its saved plan's blocks that night; null: none saved.")
 
 
 class WeatherStretch(BaseModel):
@@ -384,8 +435,8 @@ class Totals(BaseModel):
 
     dark_s: int
     planned_s: int
-    overhead_s: int = Field(description="Start, a change per block, closing and flats.")
-    free_s: int
+    overhead_s: int = Field(description="Start, a change per block, closing and flats; 0 empty.")
+    free_s: int = Field(description="The dark left: dark less planned less overhead, never < 0.")
     flat: bool
 
 
@@ -399,17 +450,101 @@ class Edge(BaseModel):
     flat_cut: bool = Field(description="The end moved up to the dawn sky flats.")
 
 
-class PagePlan(BaseModel):
-    """The whole plan for the page."""
+class NightVerdict(BaseModel):
+    """'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night."""
 
-    setup_id: int
+    verdict: Literal["go", "marginal", "nogo"] | None
+    exposure_s: int | None
+    dark_s: int
+
+
+class Span(BaseModel):
+    """From and to, in the site's zone."""
+
+    start: str
+    end: str
+
+
+class MoonPoint(BaseModel):
+    """The Moon at one instant; `counts` above the Moon rule's floor: dashed on the page."""
+
+    at: str
+    alt_deg: float
+    counts: bool
+
+
+class PlanMoon(MoonThatNight):
+    """The Moon row: lit at midnight as the Nights' Moon (one shape for one fact), and its curve
+    on the axis."""
+
+    track: list[MoonPoint]
+
+
+class ShootingSpan(BaseModel):
+    """A stretch of the dark by the Moon rule (ADR 0034): the strip under the axis."""
+
+    start: str
+    end: str
+    kind: Literal["broad", "marginal", "narrow"] = Field(
+        description="'banda larga', 'banda larga al limite', 'consigliata banda stretta'."
+    )
+
+
+class PartStep(BaseModel):
+    """A step of a part; `n` the filters for the flats."""
+
+    step: Literal["cool", "unpark", "open", "slew", "focus", "park", "close", "flat", "warm"]
+    min: float | None = Field(description="Null: not written, said without minutes.")
+    n: int | None
+
+
+class Part(BaseModel):
+    """Start, a change before a block, closing: drawn dashed, with its steps."""
+
+    kind: Literal["start", "change", "close"]
+    start: str
+    end: str
+    written: bool = Field(description="Some step has minutes: drawn; else only said.")
+    steps: list[PartStep]
+
+
+class PagePlan(BaseModel):
+    """The whole plan for the page; without open projects the night alone (sky, Moon, axis,
+    bands, verdict) with the setups' dropdown, nothing saved."""
+
+    setup_id: int | None = Field(
+        description="The plan's setup: the one asked, else the dropdown's first; null without "
+        "any setup."
+    )
+    setups: list[SetupBlocks] = Field(
+        description="The dropdown: the setups with open projects; with none, every setup."
+    )
+    has_projects: bool = Field(
+        description="The plan's setup has open projects; false: 'Nessun progetto ancora'."
+    )
     site_id: int
+    site: str = Field(description="The site's name for the night's line.")
     night: str
+    nights: list[str] = Field(description="The strip: tonight and the Meteo's nights after.")
+    verdict: NightVerdict | None = Field(description="Null without the night's forecast.")
     start: Edge | None
     end: Edge | None
     dark_returns: str | None
+    axis: Span | None = Field(description="The timeline: the app's night chart; null, no night.")
+    sky_bands: list[SkyBandOut] = Field(description="The Sun's bands cut to the axis.")
+    moon: PlanMoon | None
+    shooting: list[ShootingSpan] = Field(description="The dark only; none without a night.")
+    parts: list[Part] = Field(description="Steps not zero, unwritten without minutes; none empty.")
     blocks: list[Block]
     proposals: list[Proposal]
+    has_dark: bool = Field(
+        description="Whether the night has dark: no proposal says 'niente buio' or 'nessuno alto'."
+    )
+    can_compose: bool = Field(
+        description="Whether 'Rifai' and 'Completa il piano' do anything: dark and proposals."
+    )
+    rounds_min: int = Field(description="Where the editor's - stops; less is `bad_rounds`.")
+    rounds_max: int = Field(description="Where the editor's + stops; more is `bad_rounds`.")
     forecast: Literal["known", "no_forecast"] = Field(
         description="Whether the site has a forecast for the night: without, the Meteo row says "
         "'Previsione non disponibile' and no proposal has Ore di posa."
@@ -423,5 +558,7 @@ class PagePlan(BaseModel):
     dropped: int = Field(description="Saved blocks of projects finished or done.")
     revertible: bool
     changed_at: str | None
-    requested_at: str | None = Field(description="'Chiesto dal plugin alle'.")
+    requested_at: str | None = Field(
+        description="'Chiesto dal plugin alle', in the site's zone as every instant of the plan."
+    )
     changed_after_request: bool = Field(description="'Cambiato dopo la richiesta'.")

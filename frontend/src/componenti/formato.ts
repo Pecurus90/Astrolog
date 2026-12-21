@@ -84,6 +84,7 @@ function vicino<T>(lista: T[], n: number, v: (x: T) => number): T {
  * (Scheletro v139). */
 export function passo(m?: string): string | undefined {
   const s = String(m ?? "").trim()
+  if (s === "0") return "0" // the sheet's data-pad="0": no padding, not the default
   const scala = /^var\(--(s-\d)\)/.exec(s)
   if (scala) return scala[1]
   const z = /^var\(--z-(\d+)\)$/.exec(s)

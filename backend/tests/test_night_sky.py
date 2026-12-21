@@ -199,10 +199,10 @@ def test_a_row_carries_every_field_its_order_and_the_band_s_start_exposure(db):
     assert righe == (
         night_sky.Line(
             "l", "L", MoonBand.BROAD, float(prefs.planner_broad_s), 1, 7200.0, 0.0,
-            7200.0 * margine, 0,
+            7200.0 * margine, 0, "L",
         ),
         night_sky.Line(
-            "ha", "HA", MoonBand.NARROW, 300.0, 2, 3600.0, 600.0, 3000.0 * margine, 4,
+            "ha", "HA", MoonBand.NARROW, 300.0, 2, 3600.0, 600.0, 3000.0 * margine, 4, "HA",
         ),
     )  # fmt: skip
 
@@ -237,7 +237,7 @@ def test_star_rows_carry_name_band_exposure_binning_and_frames(db):
     tutte = prefs.planner_stars_frames * 20.0
     ogni = float(prefs.planner_stars_s)
     assert sorted(stelle, key=lambda x: x.filter_key) == [
-        night_sky.Line("ha", "Ha", MoonBand.NARROW, 20.0, 2, tutte, 0.0, tutte, 4),
-        night_sky.Line("l", "L", MoonBand.BROAD, ogni, 1, 1800.0, 0.0, 1800.0, 0),
+        night_sky.Line("ha", "Ha", MoonBand.NARROW, 20.0, 2, tutte, 0.0, tutte, 4, "HA"),
+        night_sky.Line("l", "L", MoonBand.BROAD, ogni, 1, 1800.0, 0.0, 1800.0, 0, "L"),
         night_sky.Line("z", None, MoonBand.BROAD, 10.0, 1, 1800.0, 0.0, 1800.0, 16),
     ]

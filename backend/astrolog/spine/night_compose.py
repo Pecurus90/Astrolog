@@ -27,22 +27,32 @@ class Timing:
     missing: tuple[str, ...]  # the names of the unwritten ones, NightSetup fields
 
 
-_START = ("cool_min", "unpark_min", "open_min")  # before the first block
-_CHANGE = ("slew_min", "focus_min")  # before each block: slew, centring, autofocus
-_CLOSE = ("park_min", "close_min", "warm_min")  # after the last block
+# Before the first block, each step with the setup's field, in the order they happen (board
+# v100 `passi`: 'raffreddamento, apre il tetto, unpark').
+START_STEPS = (("cool", "cool_min"), ("open", "open_min"), ("unpark", "unpark_min"))
+# Before each block: slew and centring, then autofocus.
+CHANGE_STEPS = (("slew", "slew_min"), ("focus", "focus_min"))
+# After the last block: park, roof or cover, and warming last (after the flats, shot cold).
+CLOSE_STEPS = (("park", "park_min"), ("close", "close_min"), ("warm", "warm_min"))
 # Costs inside a block, counted with its frames.
 _DURING = ("filter_s", "dither_s", "download_s", "focus_every_h", "flip_min")
+# The times a plan needs, in Impostazioni's order (board v100 `tempi`).
+_SETTINGS = (
+    "cool_min", "unpark_min", "open_min", "park_min", "close_min", "warm_min",
+    *(f for _, f in CHANGE_STEPS), *_DURING,
+)  # fmt: skip
 
 
 def timing(ns: NightSetup) -> Timing:
     """Sums of the written times; what is missing is said, never guessed."""
 
-    def total(names: Sequence[str]) -> float:
-        return sum(getattr(ns, n) or 0.0 for n in names)
+    def total(steps: Sequence[tuple[str, str]]) -> float:
+        return sum(getattr(ns, f) or 0.0 for _, f in steps)
 
-    names = (*_START, *_CHANGE, *_CLOSE, *_DURING)
-    missing = tuple(n for n in names if getattr(ns, n) is None)
-    return Timing(total(_START), total(_CHANGE), total(_CLOSE), missing)
+    missing = tuple(n for n in _SETTINGS if getattr(ns, n) is None)
+    if ns.flat_min is None and ns.flat_on is not False:
+        missing += ("flat_min",)
+    return Timing(total(START_STEPS), total(CHANGE_STEPS), total(CLOSE_STEPS), missing)
 
 
 @dataclass(frozen=True, slots=True)

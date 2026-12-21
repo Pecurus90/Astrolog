@@ -232,13 +232,15 @@ def test_sky_flats_take_no_time_inside_the_night():
     hi = lo + dt.timedelta(hours=10)
 
     def libero(flats):
+        buio = SimpleNamespace(starts_at=lo, ends_at=hi, kind=SimpleNamespace(value="dark"))
         frame = SimpleNamespace(
-            start=SimpleNamespace(at=lo), end=SimpleNamespace(at=hi), bands=(), flats=flats
+            start=SimpleNamespace(at=lo), end=SimpleNamespace(at=hi), bands=(buio,), flats=flats
         )
         t = SimpleNamespace(start_min=0, change_min=0, close_min=0)
         ns = SimpleNamespace(flat_on=True, flat_min=10.0)
-        return night_block.totals([], SimpleNamespace(frame=frame), t, ns, 3).free_s
+        blocco = SimpleNamespace(start=lo, end=lo + dt.timedelta(hours=1))
+        return night_block.totals([blocco], SimpleNamespace(frame=frame), t, ns, 3).free_s
 
     cielo = night_flats.SkyFlats(-10.0, hi, hi, 0.0, None)
-    assert libero(None) == 10 * 3600 - 30 * 60
-    assert libero(cielo) == 10 * 3600
+    assert libero(None) == 9 * 3600 - 30 * 60
+    assert libero(cielo) == 9 * 3600

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 524; senza fonte: 0.
-Fonti: C norma: 238; U usanza: 11; D metodo: 54; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 528; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 11; D metodo: 57; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1074,12 +1074,21 @@ Fonti: C norma: 238; U usanza: 11; D metodo: 54; M misura: 24; P decisione: 54; 
 |---|---|---|
 | HAND_MIN | `15` | D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min |
 | SNAP_MIN | `8` | D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it |
+| ROUND_FRAMES | `range(1, 21)` | D tavola Piano della notte v100: `giri` Math.min(20, nv) |
 
 ### spine/night_sky.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | STEP_MIN | `5` | D tavola v97 Piano della notte: blocks move by 5 min, arrows by 5 |
+
+### spine/night_view.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| PALETTE | `4` | D tavola Piano della notte v100: tema.js `pal`, four tints |
+| _WEEK_DAYS | `7` | C ISO 8601: a week is seven days |
+| _DROP_MAX_S | `2 * 3600` | D tavola Piano della notte v100: `dsH`, min(120, ore da riprendere) |
 
 ### spine/nights.py
 

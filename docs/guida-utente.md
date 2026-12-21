@@ -629,6 +629,54 @@ binning** di partenza in banda larga e in banda stretta (una riga sola per una c
 Un campo vuoto vuol dire «come il profilo di N.I.N.A.». I progetti non arrivano ancora a
 N.I.N.A.: li leggera' il suo plugin.
 
+## Piano della notte
+
+**Cosa riprendi stanotte, in che ordine, prima di aprire N.I.N.A.** La trovi nel menu, alla voce
+*Piano della notte*. Quando la apri il piano c'e' gia': l'app lo compone da sola coi progetti aperti
+del setup e lo salva, e tu lo ritocchi. Per ora fa il **Deep sky**; *Sistema solare* e *Ricerca*
+sono in testa e dicono che arrivano.
+
+**La notte.** In alto scegli la notte, fra stanotte e le sei dopo, ognuna col verdetto del
+*Meteo*, e il setup, se ne hai piu' d'uno: accanto a ogni setup leggi quanti blocchi ha gia' il
+suo piano. Le ore sono quelle del sito.
+
+**Cosa si fa stanotte.** A sinistra ci sono i progetti che stanotte stanno abbastanza in alto nel
+buio, nell'ordine in cui conviene farli: prima chi **si chiude** (le ultime settimane nei mesi
+buoni), poi chi ha piu' **ore di posa**, poi chi ha piu' ore da riprendere. Ognuno dice quanta
+posa ha stanotte, cosa permette la Luna per la banda larga e per la banda stretta, le ore che
+mancano per filtro e, se la Luna ferma i filtri larghi, da che ora e' consigliata la banda
+stretta. *Aggiungi* lo mette nel piano dove lo metterebbe l'app; se non puo', ti dice perche': e' gia' nel
+piano, nel tempo libero non sale abbastanza, o il tempo libero e' troppo corto.
+Puoi anche trascinarlo sulla linea del tempo, all'ora che vuoi.
+
+**La linea del tempo.** Al centro c'e' la notte, dal tramonto all'alba: le fasce del crepuscolo e
+del buio, la Luna con la sua altezza, la previsione ora per ora e la striscia della ripresa, che
+dice quando la Luna lascia la banda larga, quando e' al limite e quando conviene la banda stretta.
+Tratteggiati vedi l'**avvio** (raffreddamento, apertura del tetto, sblocco della montatura), i **cambi** fra un oggetto e l'altro
+(puntamento, messa a fuoco) e la **chiusura** (parcheggio, flat, riscaldamento): durano quanto i
+tempi che hai scritto per il setup in *Impostazioni*. Se non li hai scritti, la pagina elenca i
+passi senza minuti e te lo ricorda. Ogni **blocco** porta la curva dell'oggetto, il passaggio al
+meridiano e, se serve, la zona del flip.
+
+**Ritoccare.** Trascini un blocco per spostarlo e i suoi bordi per allungarlo o accorciarlo; coi
+tasti, frecce di 5 minuti, con Maiuscolo di 15, *Canc* lo toglie. Toccando un blocco apri il suo
+conto, che somma i frame e i tempi fra l'uno e l'altro e dice a parte il tempo che resta vuoto;
+per ogni filtro i **frame per giro** (da 1 a 20), che valgono solo per stanotte e non
+cambiano il progetto. *Rifai il piano* lo ricompone da capo, *Completa il piano* riempie il tempo
+libero senza toccare cio' che hai messo tu, *Annulla* torna indietro di un passo. Se due blocchi si
+sovrappongono, se la Luna e' troppo vicina, se un oggetto scende sotto il minimo o dietro
+l'orizzonte, o se il flip cade nella pausa prima del meridiano, la pagina lo scrive sotto la linea.
+
+**I totali e N.I.N.A.** In fondo leggi le ore pianificate, il buio, il tempo di avvio, cambi e
+chiusura e quanto resta libero. N.I.N.A. legge questo piano quando premi *Genera sequenza* nel
+plugin di AstroLog: la pagina scrive a che ora il plugin l'ha chiesto e, se l'hai cambiato dopo,
+ti ricorda di rigenerare la sequenza. Il piano si ritocca qui, prima della notte; in N.I.N.A. solo
+mentre la notte va.
+
+**Quando non c'e' niente.** Senza un sito la pagina ti manda a sceglierlo; senza progetti aperti ti
+mostra la notte vuota, col setup scelto, e ti porta al *Planner*; se stanotte non c'e' buio, o nessun progetto sale
+abbastanza, lo dice.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

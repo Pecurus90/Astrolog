@@ -194,11 +194,19 @@ def refresh(conn: sqlite3.Connection = Depends(get_db)) -> WeatherRefreshOut:
 
 def brief_of(conn: sqlite3.Connection, site_id: int, night: str) -> WeatherBriefOut | None:
     """One night's summary from the chosen model, as written; Tonight reads it."""
+    s = summary_of(conn, site_id, night)
+    return None if s is None else WeatherBriefOut(**s)
+
+
+def summary_of(conn: sqlite3.Connection, site_id: int, night: str) -> dict | None:
+    """The one reading of a night's summary from the chosen model (Tonight, the Piano della
+    notte); None without the night or before its summary is written."""
     chosen = config.read(conn).weather_model
     row = conn.execute(_NIGHTS + " LIMIT 1", (site_id, chosen, night)).fetchone()
     if row is None or row["night_date"] != night:
         return None
-    return WeatherBriefOut(**json.loads(row["summary_json"]))
+    s = json.loads(row["summary_json"])
+    return s if "dark_s" in s else None
 
 
 def next_good_of(conn: sqlite3.Connection, site_id: int, night: str) -> NextGoodNightOut | None:
