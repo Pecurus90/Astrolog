@@ -27,6 +27,7 @@ export const itMisure = {
   "window.rigs.nine": "Nove setup",
   "window.rigs": "{n} setup",
   "window.rig.gear": "Apri in Attrezzatura",
+  "window.rig.unknown": "Setup non disponibile",
   "window.rig.all": "Tutti gli strumenti",
   "window.rig.fewer": "Meno strumenti",
   "window.rig.field.value": "{w}\u00B0 \u00D7 {h}\u00B0 \u00B7 {s}\u2033/px",

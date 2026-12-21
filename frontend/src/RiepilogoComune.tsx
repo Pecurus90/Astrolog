@@ -382,8 +382,8 @@ export function Setups<S extends Setup>({
   piede?: ((s: S) => ReactNode) | undefined
 }) {
   const [aperti, setAperti] = useState<Record<number, boolean>>({})
-  if (!setups.length) return null
-  const lettere = SETUP_IN_LETTERE[setups.length - 1]
+  // none known: the card stays and says so (tavola v139 always has it)
+  const lettere = setups.length ? SETUP_IN_LETTERE[setups.length - 1] : "window.rig.unknown"
   const titolo = lettere ? t(lettere) : t("window.rigs", { n: setups.length })
   return (
     <Carta formato={formato} etichetta={t("ui.word.rig")} colonne={5} ritardo={30} gap="var(--s-4)">

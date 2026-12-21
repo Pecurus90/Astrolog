@@ -4243,6 +4243,11 @@ backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/change
 backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/scan.py _left_unread: diversa perche' _left_unread segna i file non letti, non conta
 backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/scan.py _scan_root: diversa perche' _scan_root legge la cartella; _counts ne conta la ricevuta
 backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _mark_gone: diversa perche' _mark_gone segna gli spariti, non conta
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/ImpostazioniSelezione.tsx Partenze: diversa perche' Partenze sono i setup di partenza della selezione, non la carta del Riepilogo
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' UnSetup e' la tessera di un setup dentro la carta
+frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/selection_starts.py StartSetupsOut: diversa perche' il modello della risposta della selezione, non una carta
+frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/selection_starts.py selection_starts: diversa perche' la rotta che da' le partenze, non la carta
+frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/planner.py _setups: diversa perche' _setups da' i setup del Planner, non li mostra
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' planned aggiunge le fasce ai blocchi che live tiene
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano scritto che live legge
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati

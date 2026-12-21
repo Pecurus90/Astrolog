@@ -2180,3 +2180,6 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   1,5 a 2,6.
 - **Il telefono.** Tavola: le pagine desktop non hanno piu' la variante telefono (d5c06939, 14/12);
   i componenti la tengono e si ridisegnano dopo. App: la variante telefono di ogni pagina.
+- **Riepilogo, carta Setup senza setup noto.** Tavola v139: la carta c'e' sempre, ma nessuno stato
+  la disegna vuota. App: titolo «Setup non disponibile» (Marco 21/12, Issue #159), la freccia ad
+  Attrezzatura, nessuna tessera.

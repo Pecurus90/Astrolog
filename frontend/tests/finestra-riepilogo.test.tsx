@@ -6,9 +6,22 @@
 import { cleanup, render } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { FinestraRiepilogo } from "../src/RiepilogoComune"
+import { MemoryRouter } from "react-router"
+
+import { FinestraRiepilogo, Setups } from "../src/RiepilogoComune"
 
 afterEach(cleanup)
+
+describe("la carta Setup", () => {
+  it("senza setup noto resta e lo dice (Issue #159, Marco 21/12)", () => {
+    const { getByText } = render(
+      <MemoryRouter>
+        <Setups setups={[]} formato="desktop" />
+      </MemoryRouter>,
+    )
+    expect(getByText("Setup non disponibile")).toBeTruthy()
+  })
+})
 
 describe("la finestra del Riepilogo", () => {
   it.each(["desktop", "telefono"] as const)(

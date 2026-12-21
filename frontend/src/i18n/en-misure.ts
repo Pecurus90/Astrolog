@@ -24,6 +24,7 @@ export const enMisure = {
   "window.rigs.nine": "Nine rigs",
   "window.rigs": "{n} rigs",
   "window.rig.gear": "Open in Equipment",
+  "window.rig.unknown": "Rig not available",
   "window.rig.all": "All instruments",
   "window.rig.fewer": "Fewer instruments",
   "window.rig.field.value": "{w}\u00B0 \u00D7 {h}\u00B0 \u00B7 {s}\u2033/px",
