@@ -228,6 +228,23 @@ describe("il Piano della notte", () => {
     expect(filtri.classList.contains("al-testo--una-riga")).toBe(true)
   })
 
+  it("la durata del blocco non va a capo; un blocco stretto mostra solo icona e nome", async () => {
+    rispondiPiano(PIANO)
+    await apri()
+    const largo = await screen.findByRole("button", { name: /^M 42/ })
+    expect(within(largo).getByText("2 h").classList.contains("al-testo--di-fila")).toBe(true)
+    pulisci()
+    // 22:00-23:30 is 9.4% of the 16-hour axis: room for the icon and the name only
+    const stretto = { ...BLOCCO, end: "2026-12-21T23:30:00+01:00" }
+    rispondiPiano(piano({ blocks: [stretto] }))
+    await apri()
+    const blocco = await screen.findByRole("button", { name: /^M 42/ })
+    expect(within(blocco).queryByText("2 h")).toBeNull()
+    expect(within(blocco).queryByText("Hα 7nm 1 h 10 · OIII 7nm 35 min")).toBeNull()
+    expect(blocco.querySelector(".al-piano__blocco-21")).toBeNull()
+    expect(blocco.getAttribute("title")).toContain("Hα 7nm 1 h 10")
+  })
+
   it("nelle proposte il nome non si spezza, la riga va a capo prima del setup", async () => {
     rispondiPiano(PIANO)
     await apri()

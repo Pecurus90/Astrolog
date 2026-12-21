@@ -7231,7 +7231,7 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `DentroDelBlocco` componente: Inside a block: the altitude curve (svg), the pause before the meridian, the flip zone, the transit's dashed line with its hour (board v100 `pausa`, `flip`, `tr`).
 - `EditorDelBlocco` componente: The chosen block opened (board v100 `ed`): its hours, the count, frames per round, Togli.
 - `Giro` tipo: A filter's frames per round in the block: key, name, the value.
-- `LARGO_PCT` costante: Piano della notte v100 `largo`: a block under 9% of the night hides its filters line
+- `LARGO_PCT` costante: v100 `largo` 9% crushed a 1 h 35 block on the 1440 desktop; 12% of the 760 px track holds icon, wrapped name and duration. Narrower blocks show icon and name
 - `PASSO_LUNGO_MIN` costante: Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
 - `PASSO_MIN` costante: The night's grid: drags and keys move by five minutes (piano-della-notte.md, NightSky).
 - `Presa` tipo: What the pointer holds: the block, its left edge, its right edge.

@@ -40,8 +40,9 @@ type Presa = "m" | "l" | "r"
 export const PASSO_MIN = 5
 // [T] Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
 const PASSO_LUNGO_MIN = 3 * PASSO_MIN
-// [T] Piano della notte v100 `largo`: a block under 9% of the night hides its filters line
-const LARGO_PCT = 9
+// [T] v100 `largo` 9% crushed a 1 h 35 block on the 1440 desktop; 12% of the 760 px track holds
+// icon, wrapped name and duration. Narrower blocks show icon and name
+const LARGO_PCT = 12
 // [T] Piano della notte v100 `mark`: a block of two hours or more says "transita" before the hour
 const TRANSITA_S = 2 * 3600
 
@@ -147,7 +148,7 @@ export function BloccoDelPiano({
           </span>
           <b className="al-piano__blocco-19 al-testo al-testo--testo al-testo--forte">{b.name}</b>
           {w >= LARGO_PCT && (
-            <span className="al-testo al-testo--nota al-testo--tenue">
+            <span className="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">
               {oreEMinuti(b.count.length_s)}
             </span>
           )}
@@ -155,7 +156,7 @@ export function BloccoDelPiano({
         {w >= LARGO_PCT && (
           <span className="al-testo al-testo--nota al-testo--una-riga">{filtri}</span>
         )}
-        {perch && b.by_hand === false && (
+        {perch && b.by_hand === false && w >= LARGO_PCT && (
           <span className="al-piano__blocco-21 al-testo al-testo--micro al-testo--tenue">
             {perch}
           </span>

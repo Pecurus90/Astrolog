@@ -1886,6 +1886,9 @@ Tavola: `handoff/design/pagine/Piano della notte.dc.html` (T); il desktop soltan
 - **Niente conferma al cambio di linguetta.** T:57 «Il piano di stanotte si svuota: cambio?».
   App: nessuna domanda, nulla si svuota. Perche': Marco 14/12 (`piano-della-notte.md`, «Tre
   linguette»), piu' recente della tavola.
+- **Blocco stretto: icona e nome.** T:438 `largo` sotto il 9% della notte nasconde durata e
+  filtri, il motivo resta. App: soglia 12%, sotto anche il motivo sparisce (resta nel suggerimento);
+  la durata non va a capo. Perche': a 1440 un blocco di 1 h 35 (9,9%) spezzava e tagliava tutto.
 - **Niente minuti per filtro nell'editor.** T:149, 743: − / + da 15 minuti per filtro. App: solo
   i frame per giro (T:150). Perche': il tempo di ogni filtro esce dalle fasce della Luna e dai
   frame per giro (D11, v100); un ± in minuti li contraddirebbe.
