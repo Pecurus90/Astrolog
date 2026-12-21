@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 179, tipi 464, regole 5576).
+Voci: 12987 (funzioni 3291, componenti 553, costanti 2118, classi 805, metodi 179, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -7014,12 +7014,15 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `FrameMisurato` tipo: One frame in shooting order with its measured values and state, a bar of Frame per frame.
 - `Gruppo` tipo: One group the measures compare: an object of the night or a night of the object, with counts.
 - `Insieme` tipo: The statistics of a set of frames: all, a group, a filter, or a group in a filter.
+- `Mediana` tipo: Un numero in testa: valore, nome, e perche' manca quando manca (Marco 21/12, Issue #160).
 - `Misure` tipo: Frame measures of a night or an object: `/nights/{id}/measures`, `/objects/{key}/measures`.
 - `NOMI` costante: display name of every frame measure, tiles and other measures, by id
 - `PILASTRO` costante: Il lato del pilastro: un fatto dell'header, non una misura; niente grafico ne' confronto.
 - `Scelta` tipo: Il gruppo (oggetto della notte, notte dell'oggetto) e il filtro scelti; `null`: tutti.
 - `Statistica` tipo: One measure over a set of frames: median, extremes and the rest of the tiles' numbers.
+- `TACE` costante: Why a measure is silent, by window; the board says "in questa notte", the object's window keeps the sentence without the place. Tiles and head medians alike.
 - `TESSERE` costante: Names: the reference programs' technical terms, untranslated (misure.md).
+- `Tace` tipo: Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
 - `Tessera` tipo: Una tessera: il suo nome, la misura che la regge e quella in pixel quando c'e' la scala.
 - `Tipo` tipo: Cosa si confronta (MisureFrame `tipo`): gli oggetti di una notte, le notti di un oggetto.
 - `bortleDelSito` funzione: La classe del sito della notte; `undefined` nella finestra dell'oggetto, che non ne ha una.
@@ -7035,6 +7038,7 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `intero` funzione: a measure value rounded to a whole number
 - `latoDelPilastro` funzione: Il lato del pilastro dell'insieme dai suoi conti (tavola MisureFrame 248).
 - `linea` funzione: La riga sotto una tessera, dai 24 punti della notte: un disegno, non un conto (tavola, `spark`).
+- `mediana` funzione: A head median written, with the measures' reason when it is missing.
 - `medianeInTesta` funzione: FWHM e SNR mediani in testa alla finestra (tavola, Riepilogo 165): la FWHM in secondi d'arco, in pixel solo senza scala; con piu' produzioni insieme ne' l'SNR ne' i pixel (ADR 0022).
 - `nomeDelGruppo` funzione: Il nome di un gruppo: l'oggetto della notte, la notte dell'oggetto (*Mercoledi' 16 settembre*, Riepilogo 121).
 - `nomeDi` funzione: Il nome di una misura, tessera o altra.
@@ -7052,8 +7056,6 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 
 - `MisureDeiFrame` componente: "Misure dei frame" panel: measure tiles by group and filter, comparison and frame-by-frame chart
 - `RICORDA` costante: browser storage key of the last "other measure" picked
-- `TACE` costante: la tavola dice "in questa notte": nella finestra dell'oggetto la frase resta senza il luogo
-- `Tace` tipo: Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
 - `UnaTessera` componente: one clickable measure tile: name, median, subline, verdict pills and night sparkline
 - `letta` funzione: the "other measure" remembered in the browser, if any
 - `ricorda` funzione: remembers the picked "other measure" in the browser
@@ -7797,6 +7799,7 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `NumeriInTesta` componente: head numbers: hours or frames, medians, the night sky if any, filters; grid on the phone
 - `PEZZI` costante: L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
 - `Parte` tipo: The kind of a setup's extra piece: reducer, wheel, spacer, mount, focuser, guide, software.
+- `PercheManca` componente: why a head median is missing, under its name
 - `RigaSetup` tipo: One row of the setup card: key for the folded view, label, value, piece icon.
 - `SCHELETRO` costante: Riepilogo.dc.html:83 loading skeleton of a summary window, the sizes of the real cards
 - `SETUP_IN_LETTERE` costante: Spelled out up to nine, like the board's "Due setup".

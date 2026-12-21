@@ -21,7 +21,7 @@ import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { type Formato, Tema, useTema } from "./componenti/Tema"
 import { type Chiave, decimali, numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
 import type { ICONE } from "./iconeDeiPezzi"
-import { type Misure, medianeInTesta } from "./MisureDati"
+import { type Mediana, type Misure, medianeInTesta } from "./MisureDati"
 
 // A setup that took the night or the object, named as Gear names it, with its frames and parts.
 type Setup = components["schemas"]["NightRig"]
@@ -461,6 +461,11 @@ function UnSetup({
   )
 }
 
+// why a head median is missing, under its name
+function PercheManca({ perche }: { perche: string | undefined }) {
+  return perche ? <span className="al-testo al-testo--nota al-testo--tenue">{perche}</span> : null
+}
+
 // head numbers: hours or frames, medians, the night sky if any, filters; grid on the phone
 function NumeriInTesta({
   formato,
@@ -475,7 +480,7 @@ function NumeriInTesta({
   grande: string
   sotto: string
   conOre: boolean
-  kpi: { v: string; l: string }[]
+  kpi: Mediana[]
   esito?: ReactNode
   filtri: ReactNode
 }) {
@@ -495,6 +500,7 @@ function NumeriInTesta({
               <span className="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">
                 {k.l}
               </span>
+              <PercheManca perche={k.perche} />
             </span>
           ))}
         </div>
@@ -522,6 +528,7 @@ function NumeriInTesta({
             {k.v}
           </span>
           <span className="al-testo al-testo--nota al-testo--tenue">{k.l}</span>
+          <PercheManca perche={k.perche} />
         </span>
       ))}
       {esito && (

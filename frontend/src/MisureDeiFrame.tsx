@@ -11,7 +11,7 @@ import { Carta } from "./componenti/Carta"
 import { TesseraMisura } from "./componenti/TesseraMisura"
 import { type Formato, Tema } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
-import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
+import { numero, t, maiuscola, minuscola } from "./i18n"
 import {
   ALTRE,
   DAL_SETUP,
@@ -21,6 +21,7 @@ import {
   type Misure,
   PILASTRO,
   type Scelta,
+  TACE,
   TESSERE,
   type Tessera,
   type Tipo,
@@ -279,17 +280,6 @@ function sotto(x: Tessera, set: Insieme | undefined, chiave: string): string {
   if (x.id === "sqm" && s?.median != null) return t("measures.sqm.unit")
   if (x.id === "curvature") return quartiliDellaCurvatura(set)
   return q
-}
-
-// Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
-type Tace = NonNullable<NonNullable<ReturnType<typeof statistica>>["silent"]>
-
-// la tavola dice "in questa notte": nella finestra dell'oggetto la frase resta senza il luogo
-const TACE: Record<Tace, Record<Tipo, Chiave>> = {
-  measuring: { notte: "measures.pending", oggetto: "measures.pending" },
-  no_value: { notte: "measures.none", oggetto: "measures.none" },
-  sqm_not_this_filter: { notte: "measures.sqm.notThisFilter", oggetto: "measures.sqm.noLOrColour" },
-  needs_camera_bias: { notte: "measures.sqm.needsBias", oggetto: "measures.sqm.needsBias" },
 }
 
 // one clickable measure tile: name, median, subline, verdict pills and night sparkline

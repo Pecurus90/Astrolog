@@ -385,7 +385,7 @@ export function diversiCoiValori(
  * FWHM e SNR mediani in testa alla finestra (tavola, Riepilogo 165): la FWHM in secondi d'arco,
  * in pixel solo senza scala; con piu' produzioni insieme ne' l'SNR ne' i pixel (ADR 0022).
  */
-export function medianeInTesta(m: Misure | undefined): { v: string; l: string }[] {
+export function medianeInTesta(m: Misure | undefined): Mediana[] {
   if (!m)
     return [
       { v: "\u2026", l: t("window.fwhm") },
@@ -394,12 +394,33 @@ export function medianeInTesta(m: Misure | undefined): { v: string; l: string }[
   const una = !("one_production" in m) || m.one_production
   const tutta = insieme(m, null, null)
   const arc = statistica(tutta, "fwhm_arcsec")?.median
-  const fwhm =
-    arc != null || !una
-      ? scritto("fwhm_arcsec", arc)
-      : scritto("fwhm_px", statistica(tutta, "fwhm_px")?.median)
-  const kpi = [{ v: fwhm, l: t("window.fwhm") }]
-  return una
-    ? [...kpi, { v: scritto("snr", statistica(tutta, "snr")?.median), l: t("window.snr") }]
-    : kpi
+  const chiave = arc != null || !una ? "fwhm_arcsec" : "fwhm_px"
+  const kpi = [mediana(chiave, statistica(tutta, chiave), "window.fwhm")]
+  return una ? [...kpi, mediana("snr", statistica(tutta, "snr"), "window.snr")] : kpi
+}
+
+/** Un numero in testa: valore, nome, e perche' manca quando manca (Marco 21/12, Issue #160). */
+export interface Mediana {
+  v: string
+  l: string
+  perche?: string
+}
+
+/** A head median written, with the measures' reason when it is missing. */
+function mediana(chiave: string, s: Statistica | undefined, nome: Chiave): Mediana {
+  const out: Mediana = { v: scritto(chiave, s?.median), l: t(nome) }
+  if (s?.median == null) out.perche = t(s?.silent ? TACE[s.silent].oggetto : "measures.none")
+  return out
+}
+
+// Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
+type Tace = NonNullable<Statistica["silent"]>
+
+/** Why a measure is silent, by window; the board says "in questa notte", the object's window
+ *  keeps the sentence without the place. Tiles and head medians alike. */
+export const TACE: Record<Tace, Record<Tipo, Chiave>> = {
+  measuring: { notte: "measures.pending", oggetto: "measures.pending" },
+  no_value: { notte: "measures.none", oggetto: "measures.none" },
+  sqm_not_this_filter: { notte: "measures.sqm.notThisFilter", oggetto: "measures.sqm.noLOrColour" },
+  needs_camera_bias: { notte: "measures.sqm.needsBias", oggetto: "measures.sqm.needsBias" },
 }

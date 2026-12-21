@@ -4248,6 +4248,41 @@ frontend/src/RiepilogoComune.tsx Setups -> frontend/src/RiepilogoComune.tsx UnSe
 frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/selection_starts.py StartSetupsOut: diversa perche' il modello della risposta della selezione, non una carta
 frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/selection_starts.py selection_starts: diversa perche' la rotta che da' le partenze, non la carta
 frontend/src/RiepilogoComune.tsx Setups -> backend/astrolog/api/planner.py _setups: diversa perche' _setups da' i setup del Planner, non li mostra
+frontend/src/MisureDati.ts medianeInTesta -> backend/astrolog/levels.py sampling_class: diversa perche' sampling_class classifica il campionamento; medianeInTesta scrive i numeri in testa
+frontend/src/MisureDati.ts medianeInTesta -> frontend/src/ProgettiDati.ts vociDelleMisure: diversa perche' vociDelleMisure sono le voci della pagina Progetti, non la testa del Riepilogo
+frontend/src/MisureDati.ts medianeInTesta -> backend/astrolog/pipeline/frame_judgments.py _floor: diversa perche' _floor e' una soglia del giudizio dei frame
+frontend/src/MisureDati.ts medianeInTesta -> backend/astrolog/api/models_projects.py ProjectMeasures: diversa perche' ProjectMeasures e' il modello delle misure di un progetto
+frontend/src/MisureDati.ts medianeInTesta -> backend/astrolog/pipeline/shape.py estimated_fwhm: diversa perche' estimated_fwhm misura una stella; medianeInTesta scrive la mediana gia' data
+frontend/src/MisureDati.ts medianeInTesta -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' valore scrive la misura di un frame, medianeInTesta le mediane della notte
+frontend/src/MisureDati.ts medianeInTesta -> frontend/src/MisureDati.ts chiaveIn: diversa perche' chiaveIn cerca una chiave
+frontend/src/MisureDati.ts medianeInTesta -> frontend/src/MisureDeiFrame.tsx sotto: diversa perche' sotto e' la riga sotto una tessera delle misure
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts medianeInTesta: diversa perche' medianeInTesta sceglie quali; mediana ne scrive una
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts statistica: diversa perche' statistica trova la misura; mediana la scrive per la testa
+frontend/src/MisureDati.ts mediana -> backend/astrolog/units.py median: diversa perche' median calcola; mediana scrive una mediana gia' calcolata
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts Tace: diversa perche' Tace e' il tipo dei motivi che mediana legge
+frontend/src/MisureDati.ts Tace -> frontend/src/MisureSezioni.tsx tesseraDelCielo: diversa perche' una tessera del cielo, non il tipo dei motivi
+frontend/src/MisureDati.ts Tace -> backend/astrolog/measure_read.py sqm_silent: diversa perche' sqm_silent decide il motivo nel backend; Tace e' il suo tipo a schermo
+frontend/src/MisureDati.ts Tace -> frontend/src/MisureDati.ts mediana: diversa perche' mediana usa il tipo
+frontend/src/MisureDati.ts Tace -> backend/astrolog/pipeline/night_measures.py _set_silent: diversa perche' _set_silent scrive il motivo nel backend
+frontend/src/MisureDati.ts Tace -> backend/astrolog/pipeline/night_measures.py _sqm_why: diversa perche' _sqm_why decide il motivo dell'SQM nel backend
+frontend/src/MisureDati.ts Mediana -> frontend/src/RiepilogoComune.tsx PercheManca: diversa perche' PercheManca mostra il campo perche' di Mediana
+frontend/src/MisureDati.ts Mediana -> frontend/src/MisureDati.ts mediana: diversa perche' mediana costruisce una Mediana
+frontend/src/MisureDati.ts Mediana -> frontend/src/ricercaVoci.ts percheDi: diversa perche' percheDi scrive perche' una ricerca ha trovato quelle notti
+frontend/src/MisureDati.ts Mediana -> frontend/src/DashboardMeteo.tsx useMeteoDellaNotte: diversa perche' un hook del meteo, non un numero in testa
+frontend/src/MisureDati.ts Mediana -> frontend/src/PianoDellaNotteDati.ts Perche: diversa perche' Perche e' la ragione dell'ora di un blocco del piano
+frontend/src/MisureDati.ts Mediana -> frontend/src/PlannerInquadraStanotte.tsx Riga: diversa perche' una riga del Planner
+frontend/src/MisureDati.ts Mediana -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' un giro di pose di un blocco
+frontend/src/MisureDati.ts Mediana -> frontend/src/ProgettiDati.ts Voce: diversa perche' Voce e' una riga delle misure di Progetti, senza il perche'
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts Mediana: diversa perche' il tipo che costruisce
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' valore scrive una misura di un frame, senza perche'
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts chiaveDi: diversa perche' chiaveDi sceglie la chiave di una tessera
+frontend/src/MisureDati.ts mediana -> frontend/src/Notti.tsx nomeDellaScelta: diversa perche' il nome di una scelta della pagina Notti
+frontend/src/MisureDati.ts mediana -> frontend/src/MisureDati.ts chiaveIn: diversa perche' chiaveIn cerca una chiave, non scrive un numero
+frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/ricercaVoci.ts percheDi: diversa perche' percheDi scrive il testo di una ricerca; PercheManca mostra una riga sotto un numero
+frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/PianoDellaNotteDati.ts Perche: diversa perche' un tipo del piano della notte
+frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/MisureDati.ts Mediana: diversa perche' Mediana porta il dato; PercheManca lo mostra
+frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/ricercaVoci.ts Perche: diversa perche' un tipo della ricerca
+frontend/src/RiepilogoComune.tsx PercheManca -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' NumeriInTesta e' la testa intera che la usa
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' planned aggiunge le fasce ai blocchi che live tiene
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano scritto che live legge
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati

@@ -314,11 +314,25 @@ describe("FWHM e SNR in testa", () => {
     expect(medianeInTesta(px).map((x) => x.v)).toEqual(["1,2 px", "—"])
   })
 
+  it("una mediana che non c'e' dice perche' sotto il nome (Issue #160, Marco 21/12)", () => {
+    const px = notte([stat("fwhm_px", { median: 1.24 })])
+    expect(medianeInTesta(px).map((x) => x.perche)).toEqual([undefined, t("measures.none")])
+    const inCorso = notte([
+      stat("fwhm_arcsec", { median: null, silent: "measuring" }),
+      stat("fwhm_px", { median: null, silent: "measuring" }),
+      stat("snr", { median: null, silent: "measuring" }),
+    ])
+    const misura = t("measures.pending")
+    expect(medianeInTesta(inCorso).map((x) => x.perche)).toEqual([misura, misura])
+  })
+
   it("con piu' produzioni insieme ne' l'SNR ne' i pixel", () => {
     const misto = notte([stat("fwhm_px", { median: 1.24 }), stat("snr", { median: 30 })], {
       one_production: false,
     })
-    expect(medianeInTesta(misto)).toEqual([{ v: "—", l: t("window.fwhm") }])
+    expect(medianeInTesta(misto)).toEqual([
+      { v: "—", l: t("window.fwhm"), perche: t("measures.none") },
+    ])
     const una = notte([stat("snr", { median: 30 })], { one_production: true })
     expect(medianeInTesta(una).map((x) => x.v)).toEqual(["—", "30"])
   })
