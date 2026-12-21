@@ -204,7 +204,7 @@ function Conflitti({ piano, scegli }: { piano: PianoPagina; scegli: (id: string)
   if (conflitti.length === 0) return null
   const n = conflitti.length
   return (
-    <div className="al-piano__colonna-18" role="status">
+    <div className="al-piano__colonna-18" aria-live="polite">
       <b className="al-piano__testo-25">
         ✕{/* glifo-ok: segno della tavola */}{" "}
         {n === 1 ? t("plan.conflicts.one") : t("plan.conflicts.n", { n: numero(n) })}

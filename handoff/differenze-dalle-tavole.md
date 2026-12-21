@@ -1954,6 +1954,9 @@ Tavola: `handoff/design/pagine/Piano della notte.dc.html` (T); il desktop soltan
   segno pieno giallo, testo chiaro). App: l'Avviso comune, col «!» rosso nel fallimento come su
   tutte le pagine (sezione «Componenti», voce Avviso); testo e azione della tavola. Perche': un
   pezzo comune si allinea per tutte le pagine insieme, non in una.
+- **Conflitti e «Cambiato dopo la richiesta».** T `role="status"`. App: `aria-live="polite"`, lo
+  stesso annuncio al lettore di schermo. Perche': `role="status"` scritto a mano e' dell'Avviso
+  (`tools/controlli_veste.py`); qui il segno non cromatico c'e' gia' (✕ e !). <!-- glifo-ok: testo -->
 - **Nome nella proposta.** Come T va a capo prima del setup; in piu' il nome non si spezza
   dentro («M 31» resta intero: spazi non separabili). Perche': il collaudo 21/12 a 1280 lo
   spezzava in «M | 31».

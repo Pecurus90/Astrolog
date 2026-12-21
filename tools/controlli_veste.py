@@ -26,7 +26,7 @@ STILI = ("frontend", "src", "stili")
 CONSEGNA = "consegna/astrolog.css"
 VECCHIO = "vecchio/consegna.css"  # the phone's until step 48 (Marco 20/12)
 IMPRONTE = {
-    CONSEGNA: "5daeef77db6d847c5aa7a32eb21fd3c691c8c0293a6362f8f6b112c0ad911514",
+    CONSEGNA: "bbfe9f7b3dfe5614e0418a564d0c6884f8343d4fe77e8aacfa7153dd446137c6",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 

@@ -36,7 +36,7 @@ export function PianoDellaNotteTotali({ piano }: { piano: PianoPagina }) {
             </span>
           )}
           {piano.changed_after_request && (
-            <span className="al-piano__cambiato" role="status">
+            <span className="al-piano__cambiato" aria-live="polite">
               <b aria-hidden="true">!</b> {t("plan.changed")}
             </span>
           )}

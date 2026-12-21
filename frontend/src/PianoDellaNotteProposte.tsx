@@ -190,7 +190,7 @@ function DaRiprendere({ r }: { r: Proposta }) {
     <>
       {r.to_shoot.length > 0 && (
         <span className="al-piano__riga-22 al-testo al-testo--piccolo">
-          <span className="al-comune__testo-7">{t("plan.proposal.toShoot")}</span>
+          <span>{t("plan.proposal.toShoot")}</span>
           {r.to_shoot.map((f) => (
             <span key={f.filter_key} className="al-comune__riga-65">
               <PallinoDelFiltro passband={f.passband ?? undefined} />
