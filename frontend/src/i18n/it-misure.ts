@@ -150,7 +150,6 @@ export const itMisure = {
 
   // Tilt e curvatura.
   "sensor.title": "Tilt e curvatura di campo",
-  "sensor.all": "Tutti i filtri",
   "sensor.label": "HFD agli angoli {a}, al centro {c}: tilt {t}, curvatura {k}",
 
   // A confronto e per filtro.

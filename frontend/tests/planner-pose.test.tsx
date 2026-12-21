@@ -201,6 +201,31 @@ describe("Pose", () => {
     expect(onPriorita).toHaveBeenCalledWith("high")
   })
 
+  it("setup fatto a mano senza filtri: «Tutti i filtri» chiuso offre quelli di Attrezzatura (#164)", () => {
+    const { onRighe } = pose(
+      proposta({
+        filters: [],
+        addable: [],
+        others: [{ name: "Ha 7nm", passband: "HA" }],
+        total_s: null,
+        can_save: false,
+        reason: "no_hours",
+      }),
+    )
+    fireEvent.click(screen.getByRole("button", { name: "+ Aggiungi un filtro" }))
+    expect(screen.queryByRole("button", { name: "Ha 7nm" })).toBeNull()
+    const tutti = screen.getByRole("button", { name: "Tutti i filtri" })
+    expect(tutti.getAttribute("aria-expanded")).toBe("false")
+    fireEvent.click(tutti)
+    // closing Aggiungi closes it too: it opens again closed
+    fireEvent.click(screen.getByRole("button", { name: "Chiudi" }))
+    fireEvent.click(screen.getByRole("button", { name: "+ Aggiungi un filtro" }))
+    expect(screen.queryByRole("button", { name: "Ha 7nm" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Tutti i filtri" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ha 7nm" }))
+    expect(onRighe).toHaveBeenLastCalledWith([{ filter: "Ha 7nm", goal_s: 3600, exposure_s: null }])
+  })
+
   it("senza ore fatte niente barretta; un filtro senza frame ne' obiettivo: «senza obiettivo», − spento", () => {
     const { carta } = pose(
       proposta({

@@ -137,7 +137,6 @@ export const enMisure = {
   "chart.estimated": "estimated shape",
 
   "sensor.title": "Tilt and field curvature",
-  "sensor.all": "All filters",
   "sensor.label": "HFD at the corners {a}, at the centre {c}: tilt {t}, curvature {k}",
 
   "compare.objects": "Objects compared",

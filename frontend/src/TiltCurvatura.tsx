@@ -207,7 +207,7 @@ export function TiltCurvatura({
         {grande ? (
           <div className="al-tessera al-tessera--fissa al-c-misure-frame__colonna-16">
             <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {`${scelta.filtro ? nomeDelFiltro(scelta.filtro) : t("sensor.all")} \u00B7 ${t("measures.of", { m: numero(misurati), n: numero(set?.frames ?? 0) })}`}
+              {`${scelta.filtro ? nomeDelFiltro(scelta.filtro) : t("ui.word.allFilters")} \u00B7 ${t("measures.of", { m: numero(misurati), n: numero(set?.frames ?? 0) })}`}
             </span>
             <Disegno s={grande} W={300} H={200} grande />
             <div className="al-comune__griglia-1">

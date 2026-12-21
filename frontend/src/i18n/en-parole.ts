@@ -6,6 +6,7 @@ export const enParole = {
   "scan.duplicates": "{n} duplicates",
   "scan.duplicates.one": "1 duplicate",
   "ui.word.all": "all",
+  "ui.word.allFilters": "All filters",
   "ui.word.automatic": "Automatic",
   "ui.word.binning": "binning",
   "ui.word.catalogue": "catalogue",

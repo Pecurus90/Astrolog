@@ -7,6 +7,7 @@ export const itParole = {
   "scan.duplicates": "{n} duplicati",
   "scan.duplicates.one": "1 duplicato",
   "ui.word.all": "tutti",
+  "ui.word.allFilters": "Tutti i filtri",
   "ui.word.automatic": "Automatico",
   "ui.word.binning": "binning",
   "ui.word.catalogue": "catalogo",

@@ -1559,9 +1559,12 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
 - **Il titolo e i secondi.** Tavola: titolo `Pose`, `Pose di partenza…`, `pose di 120 s`. App:
   titolo `Pose` (i frame da fare, come il glossario), i secondi al singolare: «Posa di partenza da
   Impostazioni › Planner: 120 s in banda larga, 300 s in banda stretta.» (Marco, 8/12/2026).
-- **Frame per le stelle, gain, offset, binning, «Tutti i filtri».** Tavola: non li disegna. App:
+- **Frame per le stelle, gain, offset, binning.** Tavola: non li disegna. App:
   non si vedono ancora; Salva scrive quelli che Crea propone (da Impostazioni › N.I.N.A. e dal
   progetto). A Design: la richiesta (c) di `per-design.md` e' aperta.
+- **«Tutti i filtri».** Tavola: non lo disegna. App: in «+ Aggiungi un filtro», un bottone
+  «Tutti i filtri» chiuso coi filtri di Attrezzatura fuori dal setup (`others` di Crea), aggiunti
+  a un'ora come gli altri; senza il perche' per filtro di DECISIONI (Issue #164).
 - **Schemi.** Tavola: gli schemi che il setup puo' fare, altrimenti tutti. App: uguale, da `offered`
   di Crea; l'ordine e' quello di Crea (il suggerito per il tipo dell'oggetto).
 - **Annulla del toast.** Tavola: simulato. App: un progetto nuovo si elimina; uno aggiornato torna

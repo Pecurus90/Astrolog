@@ -120,7 +120,7 @@ describe("il sensore grande", () => {
   it("in testa la scelta e i frame misurati; tilt col giudizio, curvatura in px e secondi d'arco", () => {
     const sezione = monta()
     expect(sezione.textContent).toContain(
-      `${t("sensor.all")} · ${t("measures.of", { m: "5", n: "6" })}`,
+      `${t("ui.word.allFilters")} · ${t("measures.of", { m: "5", n: "6" })}`,
     )
     const [tilt, curv] = sezione.querySelectorAll(".al-comune__griglia-1 > div")
     expect(tilt?.textContent).toBe(`Tilt14%! ${t("measures.tilt.marginal")}`)

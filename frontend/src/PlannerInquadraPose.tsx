@@ -96,6 +96,8 @@ export function CartaDellePose({
   onStelle: (on: boolean, righe: RigaChiesta[] | null) => void
 }) {
   const [aggiungi, setAggiungi] = useState(false)
+  // planner.md Crea: Gear's other filters, closed under "Tutti i filtri", never taken away
+  const [tutti, setTutti] = useState(false)
   const p = proposta
   const pannelli = p.panels
   // [T] tavola v84 921, 936: the step of + and -, and the least goal of a row
@@ -105,6 +107,16 @@ export function CartaDellePose({
     onRighe(
       nuova === null ? righe.filter((_, j) => j !== i) : righe.map((r, j) => (j === i ? nuova : r)),
     )
+  const opzione = (f: PlannerCreate["addable"][number]) => ({
+    l: nomeDi({ filter_name: f.name, passband: f.passband }, prova),
+    tinta: tintaDi(f.passband),
+    on: () => {
+      // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
+      onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
+      setAggiungi(false)
+      setTutti(false)
+    },
+  })
 
   const offerti = p.schemes.filter((s) => s.offered)
   const schemi = (offerti.length ? offerti : p.schemes).map((s) => ({
@@ -189,7 +201,10 @@ export function CartaDellePose({
       <div className="al-plan__colonna-31 al-separato al-separato--riga">
         <button
           type="button"
-          onClick={() => setAggiungi(!aggiungi)}
+          onClick={() => {
+            setAggiungi(!aggiungi)
+            setTutti(false)
+          }}
           aria-expanded={aggiungi}
           className="al-bottone al-bottone--tenue al-plan__blocco-4"
         >
@@ -197,22 +212,26 @@ export function CartaDellePose({
         </button>
         {aggiungi && (
           <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
-            <PillolaScelta
-              etichetta={t("planner.crea.add")}
-              opzioni={p.addable.map((f) => ({
-                l: nomeDi({ filter_name: f.name, passband: f.passband }, prova),
-                tinta: tintaDi(f.passband),
-                on: () => {
-                  // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
-                  onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
-                  setAggiungi(false)
-                },
-              }))}
-            />
+            <PillolaScelta etichetta={t("planner.crea.add")} opzioni={p.addable.map(opzione)} />
             {p.addable.length === 0 && (
               <span className="al-testo al-testo--piccolo al-testo--tenue">
                 {t("planner.crea.add.none")}
               </span>
+            )}
+          </span>
+        )}
+        {aggiungi && p.others.length > 0 && (
+          <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
+            <button
+              type="button"
+              onClick={() => setTutti(!tutti)}
+              aria-expanded={tutti}
+              className="al-bottone al-bottone--tenue"
+            >
+              {t("ui.word.allFilters")}
+            </button>
+            {tutti && (
+              <PillolaScelta etichetta={t("ui.word.allFilters")} opzioni={p.others.map(opzione)} />
             )}
           </span>
         )}
