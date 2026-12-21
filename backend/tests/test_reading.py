@@ -251,6 +251,36 @@ def test_a_known_file_left_out_or_unread_is_not_unchanged_too(conn, tmp_path):
     assert (conti.found, conti.unchanged, conti.skipped, conti.not_read) == (3, 1, 1, 1)
 
 
+def test_a_file_read_again_where_it_held_its_frame_is_same_not_unchanged(conn, tmp_path):
+    """Data cambiata, byte uguali: si rilegge e tiene il suo frame. La riga lo scrive fra i
+    riletti, non fra gli uguali, e Impostazioni > Scansioni lo conta una volta."""
+    luce = Path(write_light(tmp_path / "luce.fits", obj="M 1"))
+    fid = add_folder(conn, tmp_path)
+    reading.scan_once(conn, fid)
+    settle(luce, 900)
+    corsa = open_receipt(conn, fid, "2026-11-27T10:00:00.000Z")
+    fine = reading.scan_once(conn, fid, corsa)
+    riga = conn.execute(_ROW, (fine["run_id"],)).fetchone()
+    assert (fine["unchanged"], riga["unchanged"], riga["same"]) == (1, 0, 1)
+    gesto = scan_history.one(conn, corsa, None)
+    assert gesto is not None
+    assert dict(gesto.left_out)[scan_history.LeftOut.UNCHANGED] == 1
+
+
+def test_the_receipt_names_the_row_that_replaced_its_placeholder(conn, tmp_path):
+    """Due cartelle in un gesto: la riga della prima nasce dopo il segnaposto della seconda, con
+    un id nuovo, e la ricevuta nomina quella."""
+    write_light(tmp_path / "a" / "x.fits", obj="M 1")
+    write_light(tmp_path / "b" / "y.fits", obj="M 2")
+    prima, seconda = add_folder(conn, tmp_path / "a"), add_folder(conn, tmp_path / "b")
+    corsa = open_receipt(conn, prima, "2026-11-27T10:00:00.000Z")
+    open_receipt(conn, seconda, "2026-11-27T10:00:00.000Z", corsa)
+    fine = reading.scan_once(conn, prima, corsa)
+    riga = conn.execute(_ROW, (fine["run_id"],)).fetchone()
+    assert fine["run_id"] != corsa
+    assert (riga["gesture"], riga["root_id"]) == (corsa, prima)
+
+
 def test_two_copies_of_a_frame_read_together_are_one_new_and_one_duplicate(conn, tmp_path):
     """Due copie dello stesso file lette nella stessa scansione sono un frame nuovo e un doppione,
     come diceva la ricevuta vecchia (`test_scan_duplicate_header`); una terza copia arrivata dopo
