@@ -230,7 +230,7 @@ describe("il Piano della notte", () => {
 
   it("testi brevi come il resto dell'app (Marco 21/12)", async () => {
     const scende = {
-      kind: "setting",
+      kind: "setting" as const,
       at: "2026-12-21T23:30:00+01:00",
       first: [],
       then: [],
