@@ -748,6 +748,22 @@ def test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends(app, m
         assert (e.value.status_code, e.value.detail) == (422, {"code": codice})
 
 
+def test_a_night_takes_sky_flats_unless_told_they_will_not_run(app):
+    """Issue #163: la pagina e ogni notte senza indicazione hanno i flat al cielo del setup; solo
+    il plugin col setup senza ruota contro N.I.N.A. con la ruota li toglie."""
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, {**TEMPI, "flat_on": True})
+    riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 5)
+    site = home_site(conn)
+    assert site is not None
+    n, stanotte = api_night_plan._night(conn, key, site, None)
+    assert n.sky.frame.end is not None and n.sky.frame.end.flat_cut
+    assert night_plan.night(conn, key, site, stanotte).sky.frame.flats is not None
+    pagina = client.post(PAGINA, json={"setup_id": rig, "action": "open"}).json()
+    assert pagina["end"]["flat_cut"]
+
+
 def test_rounds_for_a_filter_not_in_the_block_and_a_time_without_offset_are_refused(app):
     client, conn = app
     rig, (_, _, m42) = _oggetti(conn, 3)
