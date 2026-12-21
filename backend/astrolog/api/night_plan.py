@@ -168,6 +168,6 @@ def _blocks_of(conn: sqlite3.Connection, p: night_setup.Plannable, n: night_plan
     return {
         "setup_id": p.id,
         "name": p.name,
-        "sub_line": night_setup.sub_line(p.colour, p.wheel_slots, p.wheel),
+        "sub_line": p.sub_line,
         "blocks": None if saved is None else len(saved.blocks),
     }

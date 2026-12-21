@@ -133,6 +133,11 @@ class Plannable:
         """A wheel chosen for the setup, or seen in its frames."""
         return self.wheel_slots is not None or self.slots_unknown
 
+    @property
+    def sub_line(self) -> str:
+        """The line under the setup's name, in the plugin's dropdown and the page's."""
+        return sub_line(self.colour, self.wheel_slots, self.wheel)
+
 
 # Setup keys with at least one open project.
 _OPEN = f"SELECT DISTINCT rig_key FROM projects WHERE {project_read.OPEN}"  # noqa: S608

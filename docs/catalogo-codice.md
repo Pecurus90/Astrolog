@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12992 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 180, tipi 465, regole 5576).
+Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 181, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4525,6 +4525,7 @@ Voci: 12992 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 18
 - `FIELDS` costante: the table's columns after `rig_key`
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
+- `Plannable.sub_line` metodo: The line under the setup's name, in the plugin's dropdown and the page's.
 - `Plannable.wheel` metodo: A wheel chosen for the setup, or seen in its frames.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
 - `_CAMERA` costante: A camera's name, the type its files voted, whether it cools.

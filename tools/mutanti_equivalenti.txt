@@ -52,4 +52,5 @@ astrolog.ephemeris.moon.x_stretches__mutmut_8 409f01d7ca disjoint spans sorted b
 astrolog.api.tonight_sky.x__shooting__mutmut_20 ff576429fa typing.cast does nothing at run time: the band goes through as it is
 astrolog.spine.night_plan.x_act__mutmut_70 3ffd5f09da with no saved plan there are no blocks, so _rounds raises block_not_found before saved.before is read
 astrolog.pipeline.reading.x_close__mutmut_31 223d40570e close runs on a result, so the scan already replaced the placeholder: _TARGET finds the row by gesture alone
+astrolog.spine.night_setup.x__plannable__mutmut_36 ba5b769cf0 a setup without camera asks _CAMERA for id NULL, which finds no row: cam is None either way
 astrolog.spine.night_plan.x_live__mutmut_18 357a8b85cf a block ending exactly at the last frame cut there is replace(b, end=b.end), equal to b

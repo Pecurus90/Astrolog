@@ -4339,7 +4339,14 @@ backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' sub_line scrive la riga
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/api/night_setup.py setups: diversa perche' setups porta le righe sul filo
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor legge il sensore per le cartelle
-backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' wheel dice se c'e' la ruota, sub_line scrive la riga
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' plannable_setups e' la rotta che la usa
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/spine/night_setup.py listed: diversa perche' listed e' la lista del dominio per la pagina
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una proprieta' della riga
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' la forma sul filo la porta
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/night_setup.py setups: diversa perche' setups la mette nella tendina
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' la forma della pagina la porta
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/models_night_plan.py NightSetupRow: diversa perche' la riga di Impostazioni la porta
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable.wheel:diversa perche' wheel dice se c'e' la ruota, sub_line scrive la riga
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' la riga del setup
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/api/night_setup.py setups: diversa perche' setups porta la tendina sul filo
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' la forma sul filo

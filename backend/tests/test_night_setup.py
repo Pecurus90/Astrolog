@@ -45,7 +45,7 @@ def test_a_wheel_seen_in_the_setup_s_frames_is_its_wheel(db):
     )
     (p,) = night_setup.plannable(db)
     assert p.wheel_slots is None and p.wheel
-    assert night_setup.sub_line(p.colour, p.wheel_slots, p.wheel) == "mono · ruota"
+    assert p.sub_line == "mono · ruota"
     rigs.declare_part(db, rig, "filter_wheel", altra)
     (p,) = night_setup.plannable(db)
     assert (p.wheel_slots, p.wheel) == (7, True)
@@ -118,6 +118,7 @@ def test_a_renamed_camera_keeps_the_setup_night(db):
         (False, 7, "mono · ruota 7 filtri"),
         (True, None, "a colori · senza ruota"),
         (False, None, "mono · senza ruota"),
+        (None, 5, "camera · ruota 5 filtri"),
     ],
 )
 def test_the_line_under_the_name(colore, ruota, sotto):
