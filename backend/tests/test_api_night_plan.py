@@ -385,6 +385,36 @@ def test_a_finished_project_drops_its_blocks_with_a_warning(app):
     del m31
 
 
+def test_a_saved_block_past_a_night_end_that_moved_is_cut_or_dropped(app):
+    """Issue #156: la fine si sposta dopo il salvataggio (flat al cielo, evento cambiato);
+    l'ultimo blocco finisce 2 min prima (par. 5), uno tutto oltre si toglie col suo avviso."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    fine = _istante(piano["notte"]["fine"]["ora_utc"].replace("Z", "+00:00"))
+    riga_ = conn.execute("SELECT blocks_json FROM night_plans").fetchone()
+    salvati = json.loads(riga_[0])
+    ultimo = {**salvati[-1], "end": iso_z(fine + dt.timedelta(minutes=40))}
+    oltre = {
+        **salvati[-1],
+        "id": "oltre",
+        "start": iso_z(fine + dt.timedelta(minutes=50)),
+        "end": iso_z(fine + dt.timedelta(minutes=90)),
+    }
+    inizio = dt.datetime.fromisoformat(salvati[0]["start"].replace("Z", "+00:00"))
+    # un blocco corto dentro la notte (stelle, progetto quasi finito) resta com'e'
+    corto = {**salvati[0], "id": "corto", "end": iso_z(inizio + dt.timedelta(minutes=5))}
+    blocchi = [corto, *salvati[:-1], ultimo, oltre]
+    conn.execute("UPDATE night_plans SET blocks_json = ?", (json.dumps(blocchi),))
+    r = client.post(PIANO, json={"setup_id": rig}).json()
+    assert len(r["blocchi"]) == len(salvati) + 1
+    ultima_posa = fine - dt.timedelta(minutes=2)  # sulla griglia di 5 min, come la compone `fill`
+    assert ultima_posa - dt.timedelta(minutes=5) < _istante(r["blocchi"][-1]["fine"]) <= ultima_posa
+    assert any("Blocchi tolti: 1" in a for a in r["avvisi"])
+    pagina = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert pagina["dropped"] == 1
+
+
 def test_the_page_opens_on_the_automatic_plan_saved_and_not_asked(app):
     """Marco 21/12: la pagina e' il passaggio prima di N.I.N.A.; il piano c'e' gia'."""
     client, conn = app

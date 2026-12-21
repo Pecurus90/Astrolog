@@ -4498,7 +4498,7 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `_why_not` funzione: Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed there but the free stretches are too short.
 - `act` funzione: Applies the page's action and saves; "apri" saves only the first automatic plan.
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
-- `live` funzione: The saved blocks whose project still shoots, and those dropped: a project deleted, finished or with nothing left (the page and the plugin say so).
+- `live` funzione: Saved blocks still shot, cut at the last frame as `fill` places it (the end may move), and those dropped: project gone, finished or done, or no room before the end.
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order.
 - `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.

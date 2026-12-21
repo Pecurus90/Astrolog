@@ -589,7 +589,9 @@ class PagePlan(BaseModel):
     )
     totals: Totals
     missing_times: list[str] = Field(description="Setup fields not written: 'Scrivi i tempi'.")
-    dropped: int = Field(description="Saved blocks of projects finished or done.")
+    dropped: int = Field(
+        description="Saved blocks of projects finished or done, or past the night's end."
+    )
     revertible: bool
     changed_at: str | None
     requested_at: str | None = Field(

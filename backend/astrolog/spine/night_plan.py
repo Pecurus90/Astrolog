@@ -384,7 +384,15 @@ def _new_id(blocks: list[Block], key: tuple[int, int]) -> str:
 
 
 def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
-    """The saved blocks whose project still shoots, and those dropped: a project deleted,
-    finished or with nothing left (the page and the plugin say so)."""
-    kept = [b for b in saved.blocks if n.candidate(b)]
-    return kept, [b for b in saved.blocks if not n.candidate(b)]
+    """Saved blocks still shot, cut at the last frame as `fill` places it (the end may move), and
+    those dropped: project gone, finished or done, or no room before the end."""
+    edges = night_compose.bounds(n.sky, n.timing)
+    last = None if edges is None else n.sky.at(edges[1])
+    kept, dropped = [], []
+    for b in saved.blocks:
+        cut = b if last is None or b.end <= last else replace(b, end=last)
+        if n.candidate(b) and cut.end > cut.start:
+            kept.append(cut)
+        else:
+            dropped.append(b)
+    return kept, dropped

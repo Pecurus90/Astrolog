@@ -4227,3 +4227,14 @@ frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/Impostazioni
 frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta; TempiMancanti dice cio' che manca
 frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' PianoDellaNotteLinea e' la carta che lo contiene
 frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' SceltaDelSetup e' il popover dei setup del Planner
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin compone tutto il piano; _warnings ne scrive solo gli avvisi
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_view.py planned: diversa perche' planned da' i blocchi vivi; _warnings li racconta
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' NinaProfile e' il profilo che arriva; _warnings scrive le frasi
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py page: diversa perche' page compone la pagina, senza frasi
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_timeline.py sky_bands: diversa perche' sky_bands taglia le fasce del Sole all'asse
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_plan.py live: diversa perche' live tiene e toglie i blocchi; _warnings ne scrive l'avviso
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' planned aggiunge le fasce ai blocchi che live tiene
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano scritto che live legge
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_answer.py page: diversa perche' page compone la pagina coi blocchi di live
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati di un altro setup senza la notte

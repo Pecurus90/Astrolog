@@ -7855,7 +7855,7 @@ export interface components {
             missing_times: string[];
             /**
              * Dropped
-             * @description Saved blocks of projects finished or done.
+             * @description Saved blocks of projects finished or done, or past the night's end.
              */
             dropped: number;
             /** Revertible */

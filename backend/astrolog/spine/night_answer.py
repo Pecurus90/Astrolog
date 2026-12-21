@@ -274,7 +274,10 @@ def _warnings(
     if n.timing.missing:
         out.append("Mancano dei tempi del setup in Impostazioni: nel piano valgono zero.")
     if dropped:
-        out.append(f"Blocchi tolti: {len(dropped)}, progetto finito o senza ore da riprendere.")
+        out.append(
+            f"Blocchi tolti: {len(dropped)}, progetto finito, senza ore da riprendere"
+            " o oltre la fine della notte."
+        )
     if profile_filters is not None:
         have = set(profile_filters)
         for name in sorted(
