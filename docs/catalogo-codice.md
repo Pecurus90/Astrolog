@@ -2351,7 +2351,7 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `_close_empty` funzione: Closes the run with this status and reason and no counts; its judgement left blank.
 - `_close_failed` funzione: A database that does not answer is not an unreadable file.
 - `_close_stopped` funzione: Drops the open transaction and closes the run as stopped on request, with no counts.
-- `_counts` funzione: The old receipt's counts from the new scan (step 40.4: each its definition in the plan).
+- `_counts` funzione: The old receipt's counts from the new scan (step 40.4: each its definition in the plan), and the files already in the archive, unchanged and read again, none left out or unread.
 - `_same` funzione: Read again at a path that held its frame: unchanged, unless the frame entered now.
 - `_unlooked` funzione: Receipt error of a file the walk could not look at: name not UTF-8, else unreadable.
 - `close` funzione: The receipt: the event the worker stops on. `run_id`: the folder's placeholder; the event names the row that replaced it.
@@ -2368,7 +2368,7 @@ Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 17
 - `ScanReason` classe: Why a scan ended early: root unreachable, stop asked, internal or database error.
 - `ScanStatus` classe: How a scan ended, as its receipt says: ok, stopped, aborted or error.
 - `SkipReason` classe: Why a scan receipt counts files apart: calibration, processed elsewhere, unsupported program, or still being written.
-- `TALLIES` costante: What only the receipt writes; the scan's own columns (unchanged, gone, left_out) stay its own.
+- `TALLIES` costante: What the receipt writes; unchanged too, without files left out or unread (#158). Gone, left_out stay the scan's own.
 - `_BLANK` costante: what the page shows of a scan's own judgement: unchanged, and the paths left out
 - `_CLOSE` costante: Closes a receipt: end time, status, reason, tallies, skip reasons, unread files
 - `_DISCARD` costante: Deletes a scan placeholder whose folder was never read (still open, not reached).

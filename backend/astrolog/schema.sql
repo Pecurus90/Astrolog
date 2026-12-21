@@ -1030,6 +1030,7 @@ CREATE TABLE pipeline_scans (
   new        INTEGER NOT NULL CHECK (new >= 0),
   changed    INTEGER NOT NULL CHECK (changed >= 0),
   reread     INTEGER NOT NULL CHECK (reread >= 0),  -- uguali, lettura fallita l'ultima volta
+  -- uguali; la ricevuta toglie gli scartati per motivo e i non letti: restano quelli col frame
   unchanged  INTEGER NOT NULL CHECK (unchanged >= 0),
   gone       INTEGER NOT NULL CHECK (gone >= 0),
   -- letti e saltati, per motivo: {"rewritten": 3, ...}; il totale si somma

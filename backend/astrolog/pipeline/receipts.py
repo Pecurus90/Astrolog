@@ -124,8 +124,9 @@ def shown(name: str) -> str:
 
 # The run's counts, as the worker's events carry them (`spine/chain` sums them per gesture).
 COUNTS = ("found", "new", "unchanged", "duplicates", "missing", "skipped", "errors", "online_only")
-# What only the receipt writes; the scan's own columns (unchanged, gone, left_out) stay its own.
-TALLIES = ("found", "born", "same", "duplicates", "errors", "online_only")
+# What the receipt writes; unchanged too, without files left out or unread (#158). Gone, left_out
+# stay the scan's own.
+TALLIES = ("found", "born", "unchanged", "same", "duplicates", "errors", "online_only")
 
 # The row a close writes: the placeholder if the folder was never read, else the one row of the
 # gesture being read (one folder at a time), whatever root a merge moved it to.

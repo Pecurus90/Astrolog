@@ -4233,6 +4233,16 @@ backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/api/models_
 backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py page: diversa perche' page compone la pagina, senza frasi
 backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_timeline.py sky_bands: diversa perche' sky_bands taglia le fasce del Sole all'asse
 backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_plan.py live: diversa perche' live tiene e toglie i blocchi; _warnings ne scrive l'avviso
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/pipeline/receipts.py finish_run: diversa perche' finish_run scrive la riga; close calcola cio' che scrive
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/pipeline/reading.py _close_empty: diversa perche' _close_empty chiude senza risultato e senza conti
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/events.py receipt: diversa perche' receipt e' la forma dell'evento; close lo riempie
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/spine/chain.py queue_folders: diversa perche' queue_folders mette in coda le cartelle, non chiude
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/api/scan.py _unreachable_receipts: diversa perche' quella chiude le cartelle mute senza lettura
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _write_counts: diversa perche' _write_counts scrive il giudizio della scansione; _counts fa i conti della ricevuta
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _judge: diversa perche' _judge confronta i file col disco; _counts conta il risultato
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/scan.py _left_unread: diversa perche' _left_unread segna i file non letti, non conta
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/scan.py _scan_root: diversa perche' _scan_root legge la cartella; _counts ne conta la ricevuta
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _mark_gone: diversa perche' _mark_gone segna gli spariti, non conta
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' planned aggiunge le fasce ai blocchi che live tiene
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano scritto che live legge
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati

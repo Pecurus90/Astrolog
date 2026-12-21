@@ -230,6 +230,27 @@ def test_found_counts_every_file_the_walk_saw(conn, tmp_path, monkeypatch):
     assert {e["reason"]: e["count"] for e in fine["skipped_by_reason"]} == {"still_writing": 2}
 
 
+def test_a_known_file_left_out_or_unread_is_not_unchanged_too(conn, tmp_path):
+    """Issue #158: alla seconda lettura un dark e un file rotto gia' noti restano scartato e non
+    letto, non anche invariati: ricevuta e Impostazioni > Scansioni non superano i trovati."""
+    write_light(tmp_path / "luce.fits", obj="M 1")
+    write_light(tmp_path / "dark.fits", obj="", IMAGETYP="DARK")
+    rotto = Path(write_light(tmp_path / "rotto.fits", obj="M 2"))
+    rotto.write_bytes(b"NON E' UN FITS" * 300)
+    settle(rotto)
+    fid = add_folder(conn, tmp_path)
+    reading.scan_once(conn, fid)
+    corsa = open_receipt(conn, fid, "2026-11-27T10:00:00.000Z")
+    fine = reading.scan_once(conn, fid, corsa)
+    saltati = sum(e["count"] for e in fine["skipped_by_reason"])
+    assert (fine["found"], fine["unchanged"], saltati, fine["errors"]) == (3, 1, 1, 1)
+    gesto = scan_history.one(conn, corsa, None)
+    assert gesto is not None
+    assert dict(gesto.left_out)[scan_history.LeftOut.UNCHANGED] == 1
+    conti, _ = scan_history.receipt(conn, corsa)
+    assert (conti.found, conti.unchanged, conti.skipped, conti.not_read) == (3, 1, 1, 1)
+
+
 def test_two_copies_of_a_frame_read_together_are_one_new_and_one_duplicate(conn, tmp_path):
     """Due copie dello stesso file lette nella stessa scansione sono un frame nuovo e un doppione,
     come diceva la ricevuta vecchia (`test_scan_duplicate_header`); una terza copia arrivata dopo

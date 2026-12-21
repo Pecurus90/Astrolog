@@ -57,7 +57,7 @@ _LEFT_OUT = (
 # a frame of the pipeline, not of the archive; a typeless one without its row: the folder
 # said calibration, as frame_row._kept_out and docs/domini/spina-scan.md tell
 _CALIBRATION = (
-    "SELECT COUNT(*) FROM pipeline_files AS pf JOIN pipeline_cards AS c ON c.file_id = pf.id"  # noqa: S608 - our constant
+    "SELECT pf.rel_path FROM pipeline_files AS pf JOIN pipeline_cards AS c ON c.file_id = pf.id"  # noqa: S608 - our constant
     " WHERE pf.root_id = ? AND pf.state = 'present' AND pf.frame_id IS NOT NULL"
     f" AND (c.frame_type NOT IN ('{FrameType.LIGHT}', '{FrameType.UNKNOWN}')"
     f" OR (c.frame_type = '{FrameType.UNKNOWN}'"
@@ -163,8 +163,8 @@ def close(conn: sqlite3.Connection, folder_id: int, run_id: int, result: ScanRes
         status, reason = ScanStatus.ABORTED, ScanReason.ROOT_UNREACHABLE
     elif not result.finished:
         status, reason = ScanStatus.STOPPED, ScanReason.STOP_REQUESTED
-    counts, skipped, errors = _counts(conn, result)
-    tallies = {**counts, "born": counts["new"], "same": len(_same(result))}
+    counts, skipped, errors, kept = _counts(conn, result)
+    tallies = {**counts, "born": counts["new"], "unchanged": kept[0], "same": kept[1]}
     gesture = gesture_of(conn, changes.scan_id)
     closed = finish_run(conn, run_id, gesture, status, reason, tallies, skipped, errors, now_iso())
     left_out: dict[str, list[Any]] = {
@@ -219,17 +219,24 @@ def _close_empty(
 
 def _counts(
     conn: sqlite3.Connection, result: ScanResult
-) -> tuple[dict[str, int], dict[str, int], list[dict[str, str]]]:
-    """The old receipt's counts from the new scan (step 40.4: each its definition in the plan)."""
+) -> tuple[dict[str, int], dict[str, int], list[dict[str, str]], tuple[int, int]]:
+    """The old receipt's counts from the new scan (step 40.4: each its definition in the plan),
+    and the files already in the archive, unchanged and read again, none left out or unread."""
     changes = result.changes
     # what is left out is the folder's state, read now or before: a broken file is not read again,
     # and the receipt says it at every scan, as the old one did
     left = [(rel, Skip(why)) for rel, why in conn.execute(_LEFT_OUT, (changes.root_id,))]
     reasons: Counter[str] = Counter(_SKIP_OF[why] for _, why in left if why in _SKIP_OF)
     reasons[SkipReason.STILL_WRITING] += len(result.still_writing)
-    reasons[SkipReason.CALIBRATION] = conn.execute(_CALIBRATION, (changes.root_id,)).fetchone()[0]
+    calibration = {rel for (rel,) in conn.execute(_CALIBRATION, (changes.root_id,))}
+    reasons[SkipReason.CALIBRATION] = len(calibration)
+    out = calibration | {rel for rel, _ in left}
     born = json.dumps(sorted(result.born))
     same = _same(result)
+    kept = (
+        sum(rel not in out for rel in changes.unchanged),
+        sum(rel not in out for rel in same),
+    )
     duplicates = conn.execute(
         _DUPLICATES, (changes.root_id, changes.scan_id, born, json.dumps(same))
     ).fetchone()[0]
@@ -244,7 +251,7 @@ def _counts(
         "found": len(changes.new) + len(changes.changed) + len(changes.reread)
         + len(changes.unchanged) + len(changes.unlooked) + len(changes.online_only),
         "new": len(result.born),
-        "unchanged": len(changes.unchanged) + len(same),
+        "unchanged": sum(kept),
         "duplicates": duplicates,
         "missing": len(changes.gone),
         "skipped": sum(reasons.values()),
@@ -252,7 +259,7 @@ def _counts(
         "online_only": len(changes.online_only),
     }  # fmt: skip
     skipped = {r: n for r, n in sorted(reasons.items()) if n}
-    return counts, skipped, errors
+    return counts, skipped, errors, kept
 
 
 def _same(result: ScanResult) -> list[str]:
