@@ -6,6 +6,7 @@ import datetime as dt
 import json
 from dataclasses import replace
 
+import numpy as np
 import pytest
 
 from astrolog.api.weather import summary_of
@@ -14,7 +15,14 @@ from astrolog.db.connect import connect
 from astrolog.ephemeris import sun
 from astrolog.levels import MoonRule
 from astrolog.site_of import home_site
-from astrolog.spine import night_answer, night_compose, night_plan, night_timeline, night_view
+from astrolog.spine import (
+    night_answer,
+    night_block,
+    night_compose,
+    night_plan,
+    night_timeline,
+    night_view,
+)
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_plan import Action, Ask
 from astrolog.spine.night_setup import write as write_night
@@ -450,6 +458,90 @@ def test_a_block_count_says_each_written_time_and_the_flip_only_across_the_merid
         parti += sum(conto[k]["n"] * conto[k]["s"] for k in ("dither", "download", "autofocus"))
         parti += conto["filter_change"]["n"] * 8 + (conto["flip_min"] or 0) * 60
         assert conto["used_s"] == round(parti)
+
+
+def test_undo_brings_back_the_plan_before_the_last_fill_and_rounds_keep_it(conn):
+    n = _notte(conn, (M42, "m-42", "l"), (M31, "m-31", "l"))
+    with pytest.raises(night_plan.PlanError) as e:
+        night_plan.act(conn, n, Action.REVERT, Ask())
+    assert e.value.code == "nothing_to_undo"
+    primo = night_plan.act(conn, n, Action.REDO, Ask()).blocks
+    secondo = night_plan.act(conn, n, Action.REDO, Ask())
+    assert secondo.before == primo
+    b = next(x for x in secondo.blocks if x.kind == "oggetto")
+    p = next(x for x in night_view.planned(n, secondo)[0] if x.block == b)
+    riga0 = p.bands[0].rows[0][0]
+    giro = Ask(block_id=b.id, filter_key=riga0.filter_key, frames=2)
+    giri = night_plan.act(conn, n, Action.ROUNDS, giro)
+    assert giri.before == primo
+    tornato = night_plan.act(conn, n, Action.REVERT, Ask())
+    assert (tornato.blocks, tornato.before) == (primo, None)
+
+
+def test_complete_keeps_the_blocks_put_by_hand_and_redo_composes_again(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    lo, hi = night_compose.bounds(n.sky, n.rules.timing)
+    up = [i for i in range(lo, hi) if c.allowed[i].any()]
+    a_mano = Ask(project_id=c.project_id, start=n.sky.at(up[0]), end=n.sky.at(up[0] + 12))
+    night_plan.act(conn, n, Action.PUT, a_mano)
+    assert any(b.by_hand for b in night_plan.act(conn, n, Action.COMPLETE, Ask()).blocks)
+    assert not any(b.by_hand for b in night_plan.act(conn, n, Action.REDO, Ask()).blocks)
+
+
+def test_a_conflict_overlaps_only_another_block_that_shares_some_time(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    lo, _ = night_compose.bounds(n.sky, n.rules.timing)
+    up = [i for i, ok in enumerate(c.up) if ok and i >= lo]
+    t = [n.sky.at(up[0] + 12 * k) for k in range(4)]
+    b = Block("b", "oggetto", c.project_id, 0, t[1], t[2])
+    vicini = [(b, "se"), (replace(b, id="p", start=t[0], end=t[1]), "prima")]
+    vicini.append((replace(b, id="d", start=t[2], end=t[3]), "dopo"))
+    kinds = [x.kind for x in night_block.conflicts(b, c, vicini, n.sky, n.rules)]
+    assert "overlap" not in kinds
+    sopra = (replace(b, id="s", start=t[0], end=t[3]), "sopra")
+    altri = night_block.conflicts(b, c, [sopra], n.sky, n.rules)
+    assert [x.other for x in altri if x.kind == "overlap"] == ["sopra"]
+
+
+def test_under_the_floor_the_conflict_says_horizon_where_the_first_cell_down_is_walled(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    lo, hi = night_compose.bounds(n.sky, n.rules.timing)
+    giu = [i for i in range(lo, hi) if not c.up[i]]
+    assert len(giu) >= 2
+    b = Block("b", "oggetto", c.project_id, 0, n.sky.at(lo), n.sky.at(hi))
+    muro = np.zeros_like(c.walled)
+    muro[giu[0]] = True
+    for walled, kind in ((muro, "horizon"), (np.zeros_like(c.walled), "below")):
+        (x,) = night_block.conflicts(b, replace(c, walled=walled), [], n.sky, n.rules)
+        assert (x.kind, x.at) == (kind, n.sky.at(giu[0]))
+
+
+def test_the_moon_conflict_starts_only_nearer_than_the_rule(conn, monkeypatch):
+    n = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    lo, hi = night_compose.bounds(n.sky, n.rules.timing)
+    b = Block("b", "oggetto", c.project_id, 0, n.sky.at(lo), n.sky.at(hi))
+    parti = night_block.bands(b, c, n.sky)
+    vicina = night_block.moon_nearest_deg(c, lo, hi, n.sky, n.prefs)
+    assert vicina is not None
+    monkeypatch.setattr(night_block.moon, "avoidance_deg", lambda *_: vicina)
+    assert night_block.moon_conflict(c, parti, n.sky, n.prefs) == []
+    monkeypatch.setattr(night_block.moon, "avoidance_deg", lambda *_: vicina + 1)
+    (x,) = night_block.moon_conflict(c, parti, n.sky, n.prefs)
+    assert (x.kind, x.moon_deg, x.need_deg) == ("moon", round(vicina), round(vicina + 1))
+
+
+def test_a_block_whose_parts_pass_its_length_has_no_idle_time(conn):
+    """L'autofocus non si toglie dai giri: con autofocus lunghi le parti passano il blocco."""
+    tempi = TEMPI | {"focus_min": 30, "focus_every_h": 1}
+    n = _notte(conn, (M42, "m-42", "l"), tempi=tempi)
+    pagina, _ = _pagina(conn, n)
+    conto = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")["count"]
+    assert conto["used_s"] > conto["length_s"]
+    assert conto["idle_s"] == 0
 
 
 def test_frames_per_round_written_for_tonight_are_said_changed(conn):
