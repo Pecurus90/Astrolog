@@ -522,6 +522,31 @@ def test_without_dark_no_moonless_dark_is_left():
     assert moon.moonless_dark_left_s(notte, [], RISESET_DEG) == [0] * 10
 
 
+def test_dark_spans_on_a_grid_answer_in_the_grid_s_zone():
+    """La griglia del Piano della notte: i tratti tornano nel fuso degli istanti; senza istanti o
+    con uno solo, niente; altezze e istanti di lunghezza diversa sono un errore."""
+    fuso = dt.timezone(dt.timedelta(hours=-5))
+    t = [dt.datetime(2026, 12, 12, 18 + h, tzinfo=fuso) for h in range(4)]
+    buio = [(t[0], t[3])]
+    tratti = moon.dark_spans_on(t, [-10.0, -10.0, 10.0, 10.0], buio, 0.0)
+    assert tratti.moonless[0][0] == t[0] and tratti.moon_up[-1][1] == t[3]
+    for a, b in (*tratti.moonless, *tratti.moon_up):
+        assert a.tzinfo is fuso and b.tzinfo is fuso
+    assert moon.dark_spans_on([], [], buio, 0.0) == moon.DarkSpans([], [])
+    assert moon.dark_spans_on(t[:1], [5.0], buio, 0.0) == moon.DarkSpans([], [])
+    with pytest.raises(ValueError, match="zip"):
+        moon.dark_spans_on(t, [1.0, 2.0], buio, 0.0)
+
+
+def test_stretches_join_neighbours_of_one_kind():
+    t = [dt.datetime(2026, 12, 12, 18 + h, tzinfo=dt.UTC) for h in range(4)]
+    spans = moon.DarkSpans(moonless=[(t[0], t[1]), (t[2], t[3])], moon_up=[(t[1], t[2])])
+    assert moon.stretches(spans, up="b", down="b") == [(t[0], t[3], "b")]
+    assert moon.stretches(spans, up="n", down="b") == [
+        (t[0], t[1], "b"), (t[1], t[2], "n"), (t[2], t[3], "b"),
+    ]  # fmt: skip
+
+
 def test_the_curve_carries_its_instants_in_the_asked_timezone():
     """Gli istanti della curva tornano nel fuso da cui la notte e' stata chiesta, come gli orari:
     chi disegna il grafico ci scrive sopra le ore, e un UTC non dichiarato sposterebbe tutta la

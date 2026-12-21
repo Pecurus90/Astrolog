@@ -210,3 +210,64 @@ def test_totals_split_the_night(db):
     assert tot.free_s == round(tot.dark_s - 7200 - tot.overhead_s)
     assert 0 < tot.dark_s < notte
     assert tot.flat
+
+
+def test_totals_count_one_change_per_block(db):
+    sky, c = _cand(db)
+    tempi = NightSetup(cool_min=10.0, slew_min=5.0, park_min=2.0, flat_on=False)
+    t = night_compose.timing(tempi)
+    blocchi = [_blocco(c, _t(19), _t(20)), _blocco(c, _t(20), _t(21))]
+    assert night_block.totals(blocchi, sky, t, tempi, 1).overhead_s == (10 + 2 * 5 + 2) * 60
+
+
+def _riga(chiave, posa, resto):
+    return night_sky.Line(chiave, chiave.upper(), "broad", posa, 1, resto, 0.0, resto)  # type: ignore[arg-type]
+
+
+def test_a_band_holds_the_rows_left_to_shoot_and_those_written_for_the_night():
+    """Per giro: L 3 pose, R 6 -> 1 e 2; Ha senza niente da fare resta fuori, se non e'
+    scritto per la notte; scritto come il progetto non e' cambiato."""
+    righe = [_riga("l", 100.0, 300.0), _riga("r", 100.0, 600.0), _riga("ha", 100.0, 0.0)]
+    b = Block("b", "oggetto", 1, 0, _t(19), _t(20))
+    fila, cambiate = night_block._with_rounds(righe, b)
+    assert ([(ln.filter_key, k) for ln, k in fila], cambiate) == ([("l", 1), ("r", 2)], set())
+    scritti = replace(b, per_round=(("r", 2), ("ha", 1)))
+    fila, cambiate = night_block._with_rounds(righe, scritti)
+    assert [(ln.filter_key, k) for ln, k in fila] == [("l", 1), ("r", 2), ("ha", 1)]
+    assert cambiate == set()
+    _, cambiate = night_block._with_rounds(righe, replace(b, per_round=(("r", 3),)))
+    assert cambiate == {"r"}
+
+
+def test_flats_at_the_end_cost_only_when_taken_and_not_on_the_dawn_sky():
+    tempi = NightSetup(flat_on=True, flat_min=5.0)
+    senza = SimpleNamespace(flats=None)
+    alba = SimpleNamespace(flats=SimpleNamespace(start=_t(7, giorno=13)))
+    mancata = SimpleNamespace(flats=SimpleNamespace(start=None))
+    assert night_block.end_flats_min(tempi, senza, 2) == 10.0  # type: ignore[arg-type]
+    assert night_block.end_flats_min(tempi, mancata, 2) == 10.0  # type: ignore[arg-type]
+    assert night_block.end_flats_min(tempi, alba, 2) == 0.0  # type: ignore[arg-type]
+    for ns in (NightSetup(flat_on=False, flat_min=5.0), NightSetup(flat_on=True)):
+        assert night_block.end_flats_min(ns, senza, 2) == 0.0  # type: ignore[arg-type]
+
+
+def test_bands_of_a_block_off_the_grid_start_and_end_at_its_own_edges(db):
+    sky, c = _cand(db)
+    da, a = _t(19, 2), _t(21, 2)
+    s = sky.index(da)
+    assert sky.at(s) != da and sky.at(sky.index(a)) != a
+    tutti = np.ones_like(c.allowed)
+    tutti[s, 0] = False  # L only from the second cell
+    fasce = night_block.bands(_blocco(c, da, a), replace(c, allowed=tutti), sky)
+    assert [(f.start, f.end) for f in fasce] == [(da, sky.at(s + 1)), (sky.at(s + 1), a)]
+    assert [[ln.filter_key for ln, _ in f.rows] for f in fasce] == [["ha"], ["l", "ha"]]
+
+
+def test_the_moon_counts_only_above_its_floor(db, monkeypatch):
+    sky, c = _cand(db)
+    prefs = config.read(db)
+    tutta = len(sky.instants)
+    alta = float(sky.moon_alt.max())
+    regola = config.moon_rule(prefs)
+    monkeypatch.setattr(config, "moon_rule", lambda _p: replace(regola, floor_deg=alta))
+    assert night_block.moon_nearest_deg(c, 0, tutta, sky, prefs) is None

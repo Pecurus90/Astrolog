@@ -4,14 +4,18 @@ pagina."""
 
 import datetime as dt
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 
 from astrolog.api import night_plan as api_night_plan
+from astrolog.clock import iso_z
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.spine import night_plan, night_setup
+from astrolog.site_of import home_site
+from astrolog.spine import night_frame, night_plan, night_setup
 from astrolog.spine.night_compose import Block
 from group_bench import luogo
 from night_bench import M31, M42, NGC7000, progetto, riga, setup
@@ -617,6 +621,32 @@ def test_a_setup_of_the_dropdown_says_its_line_and_its_saved_blocks(app):
     p = night_setup.Plannable(3, "k", "Esprit", False, 7)
     atteso = {"setup_id": 3, "name": "Esprit", "sub_line": "mono · ruota 7 filtri"}
     assert api_night_plan._blocks_of(conn, p, n) == {**atteso, "blocks": None}  # type: ignore[arg-type]
+
+
+def test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends(app, monkeypatch):
+    """Chiamata diretta: la rotta gira su un altro filo, che mutmut non vede. Il setup chiude
+    all'alba astronomica: dieci minuti dopo e' gia' la notte seguente, prima dell'alba civile."""
+    _, conn = app
+    _, key = setup(conn)
+    night_setup.write(conn, key, {"end_event": "astronomical", "end_offset_min": 0})
+    site = home_site(conn)
+    assert site is not None
+    fine = night_frame.frame(site, "2026-12-12", night_setup.read(conn, key)).end
+    civile = night_frame.frame(site, "2026-12-12", night_setup.NightSetup()).end
+    assert fine is not None and civile is not None
+    adesso = fine.at + dt.timedelta(minutes=10)
+    assert adesso < civile.at
+    monkeypatch.setattr("astrolog.api.night_plan.now_iso", lambda: iso_z(adesso))
+    n, stanotte = api_night_plan._night(conn, key, site, None)
+    assert (stanotte, n.sky.frame.day, n.rig_key) == ("2026-12-13", "2026-12-13", key)
+    for sito, giorno, codice in (
+        (replace(site, timezone=None), None, "sito_senza_fuso"),
+        (site, "2026-13-01", "notte_non_valida"),
+        (site, "2026-12-12", "notte_passata"),
+    ):
+        with pytest.raises(HTTPException) as e:
+            api_night_plan._night(conn, key, sito, giorno)
+        assert (e.value.status_code, e.value.detail) == (422, {"code": codice})
 
 
 def test_rounds_for_a_filter_not_in_the_block_and_a_time_without_offset_are_refused(app):

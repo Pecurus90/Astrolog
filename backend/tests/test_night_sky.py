@@ -2,6 +2,8 @@
 automatico"; notte-col-plugin.md par. 2-3): ore da riprendere col margine, pavimento con
 l'orizzonte, crepuscolo per banda, Luna ora per ora."""
 
+from dataclasses import replace
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -241,3 +243,52 @@ def test_star_rows_carry_name_band_exposure_binning_and_frames(db):
         night_sky.Line("l", "L", MoonBand.BROAD, ogni, 1, 1800.0, 0.0, 1800.0, 0, "L"),
         night_sky.Line("z", None, MoonBand.BROAD, 10.0, 1, 1800.0, 0.0, 1800.0, 16),
     ]
+
+
+_L = night_sky.Line("l", "L", MoonBand.BROAD, 300.0, 1, 3600.0, 0.0, 3600.0)
+
+
+def _candidato(db, cielo, sito=CASA, chiude=False):
+    dove = night_sky._Where(cielo, sito, config.read(db))
+    return night_sky._candidate(dove, (1, 0, 1, "M 42", *M42), (_L,), (), chiude)
+
+
+def test_a_candidate_says_whether_it_closes_and_its_rows_allowed_as_truths(db):
+    cielo = night_sky.night_sky(CASA, night_frame.frame(CASA, "2026-12-12", NightSetup()))
+    c = _candidato(db, cielo, chiude=True)
+    assert c.closes is True
+    assert c.allowed.dtype == np.bool_ and c.allowed.any()
+
+
+def test_a_horizon_exactly_at_the_floor_is_no_wall(db):
+    piatto = Site(
+        1, "Casa", 45.5455, 11.5354, "Europe/Rome", None, horizon=((0.0, 30.0), (360.0, 30.0))
+    )
+    cielo = night_sky.night_sky(piatto, night_frame.frame(piatto, "2026-12-12", NightSetup()))
+    assert config.read(db).planner_alt_deg == 30
+    assert not _candidato(db, cielo, piatto).walled.any()
+
+
+def test_the_floor_and_the_moon_distance_count_from_their_exact_value(db, monkeypatch):
+    """Su a pavimento escluso; la Luna al suo pavimento non conta; alla distanza giusta basta."""
+    cielo = night_sky.night_sky(CASA, night_frame.frame(CASA, "2026-12-12", NightSetup()))
+    prefs = config.read(db)
+    vero = night_sky.many.fixed_altaz_many
+
+    def al_pavimento(*a):
+        s = vero(*a)
+        return SimpleNamespace(alt=np.full_like(s.alt, 30.0), az=s.az, ha=s.ha)
+
+    with monkeypatch.context() as m:
+        m.setattr(night_sky.many, "fixed_altaz_many", al_pavimento)
+        assert not _candidato(db, cielo).up.any()
+    pavimento = config.moon_rule(prefs).floor_deg
+    sotto = replace(cielo, moon_alt=np.full_like(cielo.moon_alt, pavimento))
+    monkeypatch.setattr(night_sky, "angular_separations_deg", lambda *a: np.zeros(len(a[0])))
+    assert _candidato(db, sotto).allowed.any()
+    lontano = night_sky.moon.avoidance_deg(*config.moon_avoidance(prefs, "broad"), cielo.moon_age)
+    alta = replace(cielo, moon_alt=np.full_like(cielo.moon_alt, 45.0))
+    monkeypatch.setattr(
+        night_sky, "angular_separations_deg", lambda *a: np.full(len(a[0]), lontano)
+    )
+    assert _candidato(db, alta).allowed.any()

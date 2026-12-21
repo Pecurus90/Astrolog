@@ -500,3 +500,12 @@ def test_a_night_without_dark_weighs_nothing_and_says_whether_it_had_a_forecast(
     tutte = np.ones(len(cielo.instants), dtype=bool)
     assert night_compose.weighed_s(tutte, cielo) == (0, False)
     assert night_compose.weighed_s(tutte, _meteo(cielo)) == (0, True)
+
+
+@pytest.mark.parametrize(
+    ("flat_on", "flat_min", "manca"),
+    [(True, None, True), (None, None, True), (False, None, False), (True, 5.0, False)],
+)
+def test_flat_minutes_are_missing_only_when_flats_may_be_taken(flat_on, flat_min, manca):
+    t = night_compose.timing(NightSetup(flat_on=flat_on, flat_min=flat_min))
+    assert ("flat_min" in t.missing) is manca

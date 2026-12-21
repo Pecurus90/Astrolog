@@ -1,10 +1,14 @@
 """Il cielo di stanotte lo scrive chi scrive, e la rotta lo legge (#96): sul NAS ricalcolarlo a ogni
 lettura costava 1,35 s alla Dashboard."""
 
+from datetime import UTC, datetime
+
 import pytest
 
 from astrolog.api import tonight_sky
 from astrolog.db.connect import connect
+from astrolog.ephemeris import moon
+from astrolog.levels import Verdict
 from astrolog.site_of import home_site
 
 pytestmark = [
@@ -93,3 +97,15 @@ def test_a_new_moon_rule_rewrites_tonight_at_once(client_vuoto, monkeypatch):
 
     assert (prima["moon_in_dark"]["level"], dopo["moon_in_dark"]["level"]) == ("nogo", "go")
     assert dopo["moon"] == prima["moon"]
+
+
+def test_the_strip_is_narrowband_where_a_bright_moon_counts_broadband_otherwise():
+    t = [datetime(2026, 12, 12, h, tzinfo=UTC) for h in (18, 20, 22)]
+    spans = moon.DarkSpans(moonless=[(t[0], t[1])], moon_up=[(t[1], t[2])])
+    for parola, sopra in ((Verdict.NOGO, "narrowband"), (Verdict.GO, "broadband")):
+        tratti = tonight_sky._shooting(spans, parola)
+        assert [(x.band, x.seconds) for x in tratti] == (
+            [("broadband", 7200), (sopra, 7200)]
+            if sopra == "narrowband"
+            else [("broadband", 14400)]
+        )

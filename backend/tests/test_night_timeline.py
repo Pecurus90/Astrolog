@@ -10,9 +10,10 @@ import numpy as np
 import pytest
 
 from astrolog.api.weather import summary_of
+from astrolog.clock import midnight_of
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.ephemeris import sun
+from astrolog.ephemeris import moon, sun
 from astrolog.levels import MoonRule
 from astrolog.site_of import home_site
 from astrolog.spine import (
@@ -542,6 +543,52 @@ def test_a_block_whose_parts_pass_its_length_has_no_idle_time(conn):
     conto = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")["count"]
     assert conto["used_s"] > conto["length_s"]
     assert conto["idle_s"] == 0
+
+
+def test_without_sun_bands_there_is_no_timeline(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    senza = replace(n, sky=replace(n.sky, frame=replace(n.sky.frame, bands=())))
+    assert night_timeline.axis(senza) is None
+    vuota = {"axis": None, "sky_bands": [], "moon": None, "shooting": [], "parts": []}
+    assert night_answer._timeline(senza, [], None) == vuota
+
+
+def test_sky_bands_cut_to_one_band_leave_out_its_touching_neighbours(conn):
+    n = _notte(conn, (M42, "m-42", "l"))
+    b = n.sky.frame.bands[1]
+    (sola,) = night_timeline.sky_bands(n, (b.starts_at, b.ends_at))
+    assert sola["kind"] == b.kind.value
+
+
+def test_the_moon_track_holds_the_grid_inside_the_span_with_its_phase_at_midnight(
+    conn, monkeypatch
+):
+    n = _notte(conn, (M42, "m-42", "l"))
+    sky = n.sky
+    (fase,) = moon.phases([midnight_of(NOTTE, n.site.timezone)])
+    assert night_timeline._lit(n) == fase
+    soglia = round(float(sky.moon_alt[5]), 1)
+    regola = config.moon_rule(n.prefs)
+    monkeypatch.setattr(config, "moon_rule", lambda _p: replace(regola, floor_deg=soglia))
+    luna = night_timeline.moon_view(n, (sky.at(3), sky.at(10)))
+    attesa = []
+    for i in range(3, 11):
+        alt = round(float(sky.moon_alt[i]), 1)
+        attesa.append({"at": night_view.at(n, sky.at(i)), "alt_deg": alt, "counts": alt > soglia})
+    assert luna["track"] == attesa
+    assert luna["phase_key"] == fase.phase_key
+    assert luna["lit_side"] == moon.lit_side(fase.phase_key, n.site.latitude) == "right"
+
+
+def test_a_summary_without_its_dark_is_not_a_verdict(conn):
+    site = home_site(conn)
+    assert site is not None
+    conn.execute(
+        "INSERT INTO weather_view(site_id, night_date, model, fetched_at, hours_json, summary_json)"
+        " VALUES (?, ?, ?, 'ora', '[]', '{\"verdict\": \"go\"}')",
+        (site.id, NOTTE, config.read(conn).weather_model),
+    )
+    assert summary_of(conn, site.id, NOTTE) is None
 
 
 def test_frames_per_round_written_for_tonight_are_said_changed(conn):

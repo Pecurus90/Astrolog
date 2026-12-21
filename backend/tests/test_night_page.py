@@ -9,7 +9,9 @@ import pytest
 
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import night_answer, night_block, night_plan, night_view
+from astrolog.spine import night_answer, night_block, night_compose, night_plan, night_view
+from astrolog.spine.night_compose import Block
+from astrolog.spine.night_light import NightWeather
 from astrolog.spine.night_plan import Action, Ask, Saved
 from astrolog.spine.night_setup import write as write_night
 from group_bench import luogo
@@ -69,6 +71,23 @@ def test_a_project_that_never_rises_in_the_dark_is_not_proposed(conn):
     oggetto a -85 gradi da 45 gradi nord resta fuori, M 42 resta."""
     n, (m42, _) = _notte(conn, (M42, "m-42", "l"), ((83.8, -85.0), "giu", "l"))
     assert [p["project_id"] for p in night_view.proposals(n, [])] == [m42]
+
+
+def test_a_block_of_a_project_not_proposed_takes_the_first_colour(conn):
+    n, (_, giu) = _notte(conn, (M42, "m-42", "l"), ((83.8, -85.0), "giu", "l"))
+    c = next(x for x in n.candidates if x.project_id == giu)
+    b = Block("g", "oggetto", giu, c.panel, n.sky.at(10), n.sky.at(20))
+    (blocco,) = night_answer.page(n, _salvato([b]), True)["blocks"]
+    assert blocco["colour"] == 0
+
+
+@pytest.mark.parametrize(("buio", "detto"), [(0, False), (1, True)])
+def test_the_page_has_dark_and_composes_only_with_some_dark(conn, monkeypatch, buio, detto):
+    n, _ = _notte(conn, (M42, "m-42", "l"))
+    vere = night_block.totals
+    monkeypatch.setattr(night_block, "totals", lambda *a: replace(vere(*a), dark_s=buio))
+    pagina = night_answer.page(n, _salvato([]), True)
+    assert (pagina["has_dark"], pagina["can_compose"]) == (detto, detto)
 
 
 def test_a_broadband_project_the_moon_stops_all_night_is_still_proposed_with_its_note(conn):
@@ -149,3 +168,74 @@ def test_changed_at_is_said_once_the_plan_has_blocks_or_something_to_undo(conn):
     assert night_answer.page(n, _salvato([blocco]), True)["changed_at"] is not None
     assert night_answer.page(n, _salvato([], prima=(blocco,)), True)["changed_at"] is not None
     assert night_answer.page(n, _salvato([]), True)["changed_at"] is None
+
+
+def _con_cornice(n, **campi):
+    return replace(n, sky=replace(n.sky, frame=replace(n.sky.frame, **campi)))
+
+
+def _con_meteo(n):
+    k = len(n.sky.instants)
+    meteo = NightWeather(np.ones(k), np.zeros(k, dtype=bool), ())
+    return replace(n, sky=replace(n.sky, weather=meteo))
+
+
+def test_without_a_start_or_from_a_later_start_up_in_dark_counts_only_inside(conn):
+    n, _ = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    tutti = night_view._up_in_dark(n, c)
+    assert night_view._up_in_dark(_con_cornice(n, start=None), c) == []
+    assert night_view._band_spans(_con_cornice(n, start=None), c) == {}
+    dopo = tutti[len(tutti) // 2]
+    tardi = _con_cornice(n, start=replace(n.sky.frame.start, at=n.sky.at(dopo)))
+    assert night_view._up_in_dark(tardi, c) == [i for i in tutti if i >= dopo]
+
+
+def test_a_proposal_says_its_name_panels_hours_of_exposure_and_the_weeks_it_closes(conn):
+    n, (p,) = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    n = _con_meteo(replace(n, candidates=(replace(c, closes=True),)))
+    (proposta,) = night_view.proposals(n, [])
+    assert (proposta["name"], proposta["panels"]) == (c.name, 1)
+    assert proposta["exposure_s"] == night_compose.exposure_s(c, n.sky) > 0
+    assert proposta["closes_weeks"] == night_view.closes_weeks(NOTTE, True) == 3
+    assert proposta["moon_bands"][0]["exposure_s"] is not None
+    del p
+
+
+def test_a_proposal_never_allowed_has_no_hours_of_exposure(conn):
+    n, _ = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    mai = replace(c, allowed=np.zeros_like(c.allowed))
+    (proposta,) = night_view.proposals(_con_meteo(replace(n, candidates=(mai,))), [])
+    assert proposta["exposure_s"] == 0
+
+
+def test_a_project_is_proposed_from_exactly_the_minimum_and_one_left_out_stops_no_other(conn):
+    n, (m42, giu) = _notte(conn, (M42, "m-42", "l"), ((83.8, -85.0), "giu", "l"))
+    alto = next(c for c in n.candidates if c.project_id == m42)
+    basso = next(c for c in n.candidates if c.project_id == giu)
+    rovescio = replace(n, candidates=(basso, alto))
+    assert [p["project_id"] for p in night_view.proposals(rovescio, [])] == [m42]
+    minimo = night_view._dark_min(n, alto)
+    regole = replace(n.rules, prefs=replace(n.prefs, planner_min_min=minimo))
+    assert [p["project_id"] for p in night_view.proposals(replace(n, rules=regole), [])] == [m42]
+
+
+def test_a_proposal_without_moon_bands_has_no_moon_distance():
+    d = {"to_shoot": {}, "moon_bands": {}, "closes": False}
+    assert night_view._proposal(d, 0, NOTTE)["moon_deg"] is None
+
+
+def test_closing_weeks_count_tonight_too():
+    assert night_view.closes_weeks("2026-12-24", True) == 2  # 8 nights, tonight included
+
+
+def test_the_moon_is_fine_at_exactly_its_distance_and_when_it_never_counts(conn, monkeypatch):
+    n, _ = _notte(conn, (M42, "m-42", "l"))
+    (c,) = n.candidates
+    giusta = night_view._band_spans(n, c)["broad"]["need_deg"]
+    for vicina, deg in ((None, None), (float(giusta), giusta)):
+        monkeypatch.setattr(night_block, "moon_nearest_deg", lambda *_, v=vicina: v)
+        larga = night_view._band_spans(n, c)["broad"]
+        assert (larga["moon_deg"], larga["moon_ok"]) == (deg, True)
