@@ -150,6 +150,25 @@ def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
     assert "flat_on" not in limits
 
 
+@pytest.mark.parametrize(
+    ("guardie", "limite"),
+    [
+        ({"lt": 0}, {"min": None, "min_in": True, "max": 0, "max_in": False}),
+        ({"le": 5}, {"min": None, "min_in": True, "max": 5, "max_in": True}),
+        ({"gt": 1}, {"min": 1, "min_in": False, "max": None, "max_in": True}),
+        ({}, None),
+    ],
+)
+def test_a_limit_with_one_side_keeps_the_other_open(guardie, limite):
+    """Un lato solo: l'altro resta aperto e compreso; nessuna guardia, nessun limite."""
+    from pydantic import Field
+
+    from astrolog.api.night_setup import _limit
+
+    got = _limit(Field(default=None, **guardie))
+    assert (None if got is None else got.model_dump()) == limite
+
+
 def test_settings_list_says_what_an_empty_field_means(client_vuoto):
     """Vuoto = automatico col suo valore (accordo col plugin 14/12): civile, -10 gradi."""
     auto = client_vuoto.get("/api/v1/settings/setup/night").json()["auto"]
