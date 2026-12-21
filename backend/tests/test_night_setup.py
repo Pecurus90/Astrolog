@@ -127,6 +127,35 @@ def test_settings_route_refuses_an_unknown_setup_and_bad_numbers(client_vuoto, d
     assert r.status_code == 422
 
 
+def test_settings_list_every_setup_even_without_projects(client_vuoto, db_path):
+    """Impostazioni › N.I.N.A. (Marco 21/12): i tempi si scrivono anche prima del primo progetto."""
+    with connect(db_path) as conn:
+        tardi, _ = setup(conn, ottica="TS 130", camera="ASI294MM", focale=910.0)
+        primo, chiave = setup(conn)
+        progetto(conn, chiave, M31)
+    got = client_vuoto.get("/api/v1/settings/setup/night").json()
+    assert [s["id"] for s in got["setups"]] == [primo, tardi]
+    assert got["setups"][0]["sub_line"] == "mono · ruota 7 filtri"
+
+
+def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
+    """I limiti a schermo sono quelli che il PUT controlla: una casa sola, il modello."""
+    limits = client_vuoto.get("/api/v1/settings/setup/night").json()["limits"]
+    assert limits["slew_min"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
+    assert limits["focus_every_h"] == {"min": 0, "min_in": False, "max": None, "max_in": True}
+    assert limits["winter_temp_c"] == {"min": -50, "min_in": True, "max": 30, "max_in": True}
+    assert limits["sky_flat_sun_deg"] == {"min": -20, "min_in": True, "max": 0, "max_in": False}
+    assert limits["start_offset_min"] == {"min": -180, "min_in": True, "max": 180, "max_in": True}
+    assert "start_event" not in limits
+    assert "flat_on" not in limits
+
+
+def test_settings_list_says_what_an_empty_field_means(client_vuoto):
+    """Vuoto = automatico col suo valore (accordo col plugin 14/12): civile, -10 gradi."""
+    auto = client_vuoto.get("/api/v1/settings/setup/night").json()["auto"]
+    assert auto == {"start_event": "civil", "end_event": "civil", "sky_flat_sun_deg": -10}
+
+
 def test_a_camera_type_written_on_the_card_reaches_the_dropdown(client_vuoto, db_path):
     gear = "/api/v1/gear"
     ottica = client_vuoto.post(f"{gear}/instruments", json={"kind": "optics", "name": "Banco A"})

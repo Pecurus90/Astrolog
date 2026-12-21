@@ -289,6 +289,11 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 
 ### Impostazioni › Planner e setup
 
+Le soglie stanno in Impostazioni › Planner; tutto cio' che e' **per setup** (flip, tempi, flat,
+flat al cielo, temperatura, avvio e fine) nella carta «Piano della notte» di Impostazioni ›
+N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatico (valore)»
+(accordo col plugin 14/12).
+
 - **Soglie** del Planner ([`planner.md`](planner.md)); «Altezza massima» superata dal bordo alto
   del sito (Marco 9/12/2026, passo 44.5.1).
 - **Flip, per setup**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·

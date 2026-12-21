@@ -2228,6 +2228,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/setup/night": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Night Setups
+         * @description Impostazioni > N.I.N.A., "Piano della notte": every setup by name, the bounds of each number
+         *     and what an empty field stands for.
+         */
+        get: operations["night_setups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/setup/{rig_id}/night": {
         parameters: {
             query?: never;
@@ -3886,6 +3907,12 @@ export interface components {
              */
             flat_cut: boolean;
         };
+        /**
+         * EndEvent
+         * @description What the night ends at, darkest first: astronomical dawn, nautical, civil, sunrise.
+         * @enum {string}
+         */
+        EndEvent: "astronomical" | "nautical" | "civil" | "sunrise";
         /**
          * ExpressionCheckOut
          * @description Answer of checking a formula while typed: the problem and its word, or no problem.
@@ -6461,6 +6488,16 @@ export interface components {
             weather: components["schemas"]["NightWeather"];
         };
         /**
+         * NightAuto
+         * @description What an empty field stands for: shown as 'automatico (value)' (plugin's accord 14/12).
+         */
+        NightAuto: {
+            start_event: components["schemas"]["StartEvent"];
+            end_event: components["schemas"]["EndEvent"];
+            /** Sky Flat Sun Deg */
+            sky_flat_sun_deg: number;
+        };
+        /**
          * NightDetail
          * @description Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
          */
@@ -6486,6 +6523,26 @@ export interface components {
              * @description In the order of the night's objects.
              */
             objects: components["schemas"]["NightObjectFacts"][];
+        };
+        /**
+         * NightLimit
+         * @description A number's bounds as the PUT checks them; null: no bound on that side.
+         */
+        NightLimit: {
+            /** Min */
+            min: number | null;
+            /**
+             * Min In
+             * @description True: the minimum itself is allowed.
+             */
+            min_in: boolean;
+            /** Max */
+            max: number | null;
+            /**
+             * Max In
+             * @description True: the maximum itself is allowed.
+             */
+            max_in: boolean;
         };
         /**
          * NightList
@@ -6943,6 +7000,43 @@ export interface components {
             sky_flat_sun_deg?: number | null;
             /** Rig Id */
             rig_id: number;
+        };
+        /**
+         * NightSetupRow
+         * @description A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line.
+         */
+        NightSetupRow: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The setup's name as Attrezzatura titles it.
+             */
+            name: string;
+            /**
+             * Sub Line
+             * @description 'mono / ruota 7 filtri', as the night plan's dropdown.
+             */
+            sub_line: string;
+        };
+        /**
+         * NightSetups
+         * @description Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields.
+         */
+        NightSetups: {
+            /**
+             * Setups
+             * @description Every setup by name, open project or not.
+             */
+            setups: components["schemas"]["NightSetupRow"][];
+            /**
+             * Limits
+             * @description Bounds of each bounded number field.
+             */
+            limits: {
+                [key: string]: components["schemas"]["NightLimit"];
+            };
+            auto: components["schemas"]["NightAuto"];
         };
         /**
          * NightVerdict
@@ -11034,6 +11128,12 @@ export interface components {
             /** Binning */
             binning?: number | null;
         };
+        /**
+         * StartEvent
+         * @description What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
+         * @enum {string}
+         */
+        StartEvent: "sunset" | "civil" | "nautical" | "astronomical";
         /**
          * StartExpressionOut
          * @description A setup's saved discard formula: its text and whether it is on.
@@ -15789,6 +15889,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannableSetups"];
+                };
+            };
+        };
+    };
+    night_setups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NightSetups"];
                 };
             };
         };

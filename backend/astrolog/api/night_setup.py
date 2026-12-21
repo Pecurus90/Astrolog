@@ -2,13 +2,25 @@
 and the setups a night plan can be made for: the N.I.N.A. plugin's dropdown."""
 
 import sqlite3
+from typing import Any
 
+from annotated_types import Ge, Gt, Le, Lt
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic.fields import FieldInfo
 
 from ..db.transaction import transaction
-from ..spine import night_setup
+from ..spine import night_flats, night_frame, night_setup
 from .deps import get_db
-from .models_night_plan import NightSetupIn, NightSetupOut, PlannableSetup, PlannableSetups
+from .models_night_plan import (
+    NightAuto,
+    NightLimit,
+    NightSetupIn,
+    NightSetupOut,
+    NightSetupRow,
+    NightSetups,
+    PlannableSetup,
+    PlannableSetups,
+)
 from .rig_key import rig_key_by_id
 
 router = APIRouter(prefix="/api/v1", tags=["night plan"])
@@ -33,6 +45,43 @@ def plannable_setups(conn: sqlite3.Connection = Depends(get_db)) -> PlannableSet
     """The setups a night plan can be made for: those with an open project. The plugin fills its
     dropdown, one choice per N.I.N.A. profile, and sends the `id` as `setup_id`."""
     return PlannableSetups(setup=setups(conn))
+
+
+def _limit(field: FieldInfo) -> NightLimit | None:
+    """A field's bounds from its own guards: the PUT's check is the screen's."""
+    got: dict[str, Any] = {"min": None, "min_in": True, "max": None, "max_in": True}
+    for m in field.metadata:
+        if isinstance(m, Ge | Gt):
+            got |= {"min": m.ge if isinstance(m, Ge) else m.gt, "min_in": isinstance(m, Ge)}
+        if isinstance(m, Le | Lt):
+            got |= {"max": m.le if isinstance(m, Le) else m.lt, "max_in": isinstance(m, Le)}
+    return None if got["min"] is None and got["max"] is None else NightLimit(**got)
+
+
+def _limits() -> dict[str, NightLimit]:
+    """Every bounded field of the written night."""
+    pairs = ((k, _limit(f)) for k, f in NightSetupIn.model_fields.items())
+    return {k: v for k, v in pairs if v is not None}
+
+
+@router.get("/settings/setup/night", response_model=NightSetups)
+def night_setups(conn: sqlite3.Connection = Depends(get_db)) -> NightSetups:
+    """Impostazioni > N.I.N.A., "Piano della notte": every setup by name, the bounds of each number
+    and what an empty field stands for."""
+    return NightSetups(
+        setups=[
+            NightSetupRow(
+                id=p.id, name=p.name, sub_line=night_setup.sub_line(p.colour, p.wheel_slots)
+            )
+            for p in night_setup.every(conn)
+        ],
+        limits=_limits(),
+        auto=NightAuto(
+            start_event=night_frame.DEFAULT_START,
+            end_event=night_frame.DEFAULT_END,
+            sky_flat_sun_deg=night_flats.SUN_DEG,
+        ),
+    )
 
 
 def _out(conn: sqlite3.Connection, rig_id: int, key: str) -> NightSetupOut:

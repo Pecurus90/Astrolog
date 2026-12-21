@@ -559,14 +559,16 @@ function TempiMancanti({ piano, setup }: { piano: PianoPagina; setup: string }) 
   const vai = useNavigate()
   if (piano.missing_times.length === 0) return null
   const elenco = piano.missing_times.map((k) => t(TEMPO[k] ?? "plan.time.other")).join(", ")
+  // Impostazioni > N.I.N.A., the card of this setup's night (Marco 21/12)
+  const dove = `/impostazioni/nina${piano.setup_id == null ? "" : `?setup=${piano.setup_id}`}`
   return (
     <span className="al-piano__riga-41 al-testo al-testo--piccolo">
       <Pillola forma="segno" esito="mancante" />
       <span className="al-comune__testo-14">{t("plan.times.missing", { setup, elenco })}</span>
       <a
         className="al-testo al-testo--forte al-testo--di-fila"
-        href="/impostazioni/planner"
-        onClick={gesto(() => void vai("/impostazioni/planner"))}
+        href={dove}
+        onClick={gesto(() => void vai(dove))}
       >
         {t("plan.times.where")}
       </a>

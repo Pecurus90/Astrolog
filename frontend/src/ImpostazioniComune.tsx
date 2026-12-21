@@ -72,6 +72,23 @@ export function CartaImpostazioni({
   )
 }
 
+/** Error under a settings field, the board's cross first and announced; nothing when there is none. */
+export function Errore({ tel, testo }: { tel: boolean; testo: string }) {
+  if (!testo) return null
+  return (
+    <span
+      className={
+        tel
+          ? "al-testo al-testo--nota al-tinta--male al-peso-600"
+          : "al-imp__testo-20 al-tinta--male al-peso-600"
+      }
+      aria-live="polite"
+    >
+      {`✕ ${testo}` /* glifo-ok: segno della tavola */}
+    </span>
+  )
+}
+
 /** A settings section's cards: two columns on desktop (`al-imp__griglia-2`), one pile on phone. */
 export function GrigliaImpostazioni({
   formato,

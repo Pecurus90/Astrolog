@@ -238,6 +238,14 @@ describe("Cerca, la finestra", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/meteo"))
   })
 
+  it("i tempi della notte si trovano e aprono la scheda N.I.N.A. (Cerca 87, Marco 21/12)", async () => {
+    conRicerca(NIENTE)
+    await cerca("flip")
+    const imp = await screen.findByRole("group", { name: /impostazioni/i })
+    fireEvent.click(within(imp).getByRole("option", { name: /Tempi della notte.*N\.I\.N\.A\./ }))
+    await waitFor(() => expect(window.location.pathname).toBe("/impostazioni/nina"))
+  })
+
   it("due voci delle Impostazioni verso la stessa sezione si vedono tutte e due", async () => {
     conRicerca(NIENTE)
     await cerca("sito")

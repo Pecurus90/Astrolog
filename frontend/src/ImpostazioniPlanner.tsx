@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useState, type ReactNode } from "react"
 
-import { CartaImpostazioni } from "./ImpostazioniComune"
+import { CartaImpostazioni, Errore } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { PillolaScelta } from "./componenti/PillolaScelta"
@@ -178,23 +178,6 @@ function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
     <span className="al-imp__riga-9">
       <span className="al-testo al-testo--titolo al-testo--forte">{tit}</span>
       {sub && <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>}
-    </span>
-  )
-}
-
-// Error under a Planner settings field, announced; nothing when there is none.
-function Errore({ tel, testo }: { tel: boolean; testo: string }) {
-  if (!testo) return null
-  return (
-    <span
-      className={
-        tel
-          ? "al-testo al-testo--nota al-tinta--male al-peso-600"
-          : "al-imp__testo-20 al-tinta--male al-peso-600"
-      }
-      aria-live="polite"
-    >
-      {`\u2715 ${testo}`}
     </span>
   )
 }

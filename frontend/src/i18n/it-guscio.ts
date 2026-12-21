@@ -61,6 +61,8 @@ export const itGuscio = {
   "search.set.moon.w": "banda larga, fase",
   "search.set.planner": "Soglie del Planner",
   "search.set.planner.w": "altezza minima, ore visibili, distanza dalla Luna",
+  "search.set.night": "Tempi della notte",
+  "search.set.night.w": "piano della notte, avvio, fine, flip, flat, temperatura della camera",
   "search.set.services.w": "chiavi",
   "search.nothing": "Nessun risultato per \u00ab{q}\u00bb.",
   "search.none": "Niente per \u00ab{q}\u00bb.",

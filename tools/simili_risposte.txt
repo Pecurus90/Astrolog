@@ -4068,3 +4068,162 @@ frontend/src/PianoDellaNotteLinea.tsx TestaDellaLinea -> frontend/src/PianoDella
 frontend/src/PianoDellaNotteLinea.tsx Conflitti -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' Conflitti dice i conflitti dei blocchi; AvvioEChiusura i passi d'avvio e chiusura
 frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' Legenda spiega i segni della linea; AvvioEChiusura dice i passi
 frontend/src/PianoDellaNotteLinea.tsx Legenda -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' PianoDellaNotteLinea e' la carta intera che contiene la Legenda
+backend/astrolog/api/models_night_plan.py NightLimit -> frontend/src/ImpostazioniNinaNotte.tsx Limite: diversa perche' Limite e' il tipo generato da NightLimit, non una copia
+backend/astrolog/api/models_night_plan.py NightLimit -> backend/astrolog/api/models_selection.py VerdictOut: diversa perche' VerdictOut e' l'esito di una regola su un frame; NightLimit i limiti di un campo
+backend/astrolog/api/models_night_plan.py NightLimit -> backend/astrolog/api/night_setup.py _limit: diversa perche' _limit legge i vincoli del campo; NightLimit e' la forma che ne esce
+backend/astrolog/api/models_night_plan.py NightLimit -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' NightSetups e' la risposta intera che contiene un NightLimit per campo
+backend/astrolog/api/models_night_plan.py NightLimit -> backend/astrolog/api/models_selection.py RuleOut: diversa perche' RuleOut e' una regola di scarto; NightLimit i limiti di un numero della notte
+backend/astrolog/api/models_night_plan.py NightLimit -> backend/astrolog/api/models_site.py Range: diversa perche' Range ha estremi interi sempre compresi; NightLimit ha lati assenti, decimali ed estremi esclusi (sole_deg < 0)
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' SetupBlocks porta i blocchi del piano per la tendina; NightSetupRow solo nome e riga
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta di un setup; NightSetupRow il setup in elenco
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' PlannableSetup parla al plugin con le parole italiane e colore e ruota; NightSetupRow alla pagina in inglese
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la notte scritta; NightSetupRow il setup in elenco
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta che compone le righe
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/models_review_groups.py SiteCandidate: diversa perche' SiteCandidate e' un sito con la distanza
+backend/astrolog/api/models_night_plan.py NightSetupRow -> backend/astrolog/api/models_search.py FoundSite: diversa perche' FoundSite e' un sito trovato con le sue notti
+backend/astrolog/api/models_night_plan.py NightAuto -> backend/astrolog/spine/night_frame.py Edge: diversa perche' Edge e' un estremo calcolato di una notte; NightAuto cosa vale un campo vuoto
+backend/astrolog/api/models_night_plan.py NightAuto -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta che lo compone
+backend/astrolog/api/models_night_plan.py NightAuto -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight porta gli istanti della notte al plugin
+backend/astrolog/api/models_night_plan.py NightAuto -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' PluginEdge e' un estremo calcolato per il plugin
+backend/astrolog/api/models_night_plan.py NightAuto -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginPlan e' il piano intero per il plugin
+backend/astrolog/api/models_night_plan.py NightSetups -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta; NightSetups la sua risposta
+backend/astrolog/api/models_night_plan.py NightSetups -> frontend/src/ImpostazioniNinaNotte.tsx Elenco: diversa perche' Elenco e' il tipo generato da NightSetups, non una copia
+backend/astrolog/api/models_night_plan.py NightSetups -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta di un setup
+backend/astrolog/api/models_night_plan.py NightSetups -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la notte di un setup; NightSetups l'elenco dei setup coi limiti
+backend/astrolog/api/models_night_plan.py NightSetups -> backend/astrolog/api/night_setup.py _limits: diversa perche' _limits calcola un campo della risposta
+backend/astrolog/api/night_setup.py _limit -> backend/astrolog/pipeline/scan.py _scan_root: diversa perche' _scan_root legge una cartella
+backend/astrolog/api/night_setup.py _limit -> backend/astrolog/pipeline/scan.py _vanished: diversa perche' _vanished tratta un file sparito
+backend/astrolog/api/night_setup.py _limit -> backend/astrolog/pipeline/scan.py _read: diversa perche' _read legge un file
+backend/astrolog/api/night_setup.py _limit -> backend/astrolog/api/models_night_plan.py NightLimit: diversa perche' NightLimit e' la forma; _limit la ricava dai vincoli di un campo
+backend/astrolog/api/night_setup.py _limit -> backend/astrolog/api/night_setup.py _out: diversa perche' _out legge la notte scritta di un setup
+backend/astrolog/api/night_setup.py _limits -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' NightSetups e' la risposta; _limits ne riempie i limiti
+backend/astrolog/api/night_setup.py _limits -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta che la chiama
+backend/astrolog/api/night_setup.py _limits -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la notte scritta
+backend/astrolog/api/night_setup.py _limits -> backend/astrolog/spine/night_setup.py read: diversa perche' read legge la notte scritta dal database
+backend/astrolog/api/night_setup.py _limits -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' _night_key e' la chiave di una notte delle misure
+backend/astrolog/api/night_setup.py night_setups -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' NightSetups e' la forma della sua risposta
+backend/astrolog/api/night_setup.py night_setups -> frontend/src/ImpostazioniNinaNotte.tsx Elenco: diversa perche' Elenco e' il tipo generato della sua risposta
+backend/astrolog/api/night_setup.py night_setups -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la notte di un setup, della rotta per setup
+backend/astrolog/api/night_setup.py night_setups -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta di un setup
+backend/astrolog/api/night_setup.py night_setups -> backend/astrolog/api/models_night_plan.py NightSetupRow: diversa perche' NightSetupRow e' una riga della sua risposta
+backend/astrolog/spine/night_setup.py listed -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' SetupBlocks e' la forma di una riga della tendina; listed sceglie i setup
+backend/astrolog/spine/night_setup.py every -> backend/astrolog/spine/night_setup.py plannable: diversa perche' plannable tiene solo i setup con un progetto aperto; every tutti
+backend/astrolog/spine/night_setup.py every -> backend/astrolog/spine/project_read.py _rigs: diversa perche' _rigs mappa chiave e titolo per i progetti
+backend/astrolog/spine/night_setup.py every -> backend/astrolog/spine/night_setup.py listed: diversa perche' listed sceglie fra plannable ed every per la tendina
+backend/astrolog/spine/night_setup.py every -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' _rigs sono i setup di una notte con frame e ore
+backend/astrolog/spine/night_setup.py every -> backend/astrolog/api/night_plan.py _setup: diversa perche' _setup sceglie il setup chiesto o da' 422
+frontend/src/ImpostazioniComune.tsx Errore -> frontend/src/ImpostazioniNinaNotte.tsx Fila: diversa perche' Fila e' la riga intera che mostra l'Errore sotto il campo
+frontend/src/ImpostazioniComune.tsx Errore -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' CartaSoglie e' una carta di soglie
+frontend/src/ImpostazioniComune.tsx Errore -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' Meteo e' la sezione Meteo
+frontend/src/ImpostazioniComune.tsx Errore -> frontend/src/ImpostazioniPlanner.tsx Testa: diversa perche' Testa e' il titolo di una carta
+frontend/src/ImpostazioniComune.tsx Errore -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' Righe sono gli avvisi sotto i blocchi di un modulo
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/ImpostazioniScansioni.tsx Sezione: diversa perche' Sezione e' la cornice comune delle sezioni; Nina la usa
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/Impostazioni.tsx Nina: diversa perche' quella carica questa al bisogno
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/PlannerInquadraTelefono.tsx Sezione: diversa perche' Sezione e' una linguetta del piano sul telefono
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/ImpostazioniNina.tsx CartaCamere: diversa perche' CartaCamere e' una carta della sezione
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/ImpostazioniNina.tsx TabellaCamere: diversa perche' TabellaCamere e' la tabella dentro CartaCamere
+frontend/src/ImpostazioniNinaNotte.tsx Elenco -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' Elenco e' il tipo generato da NightSetups, non una copia
+frontend/src/ImpostazioniNinaNotte.tsx Elenco -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta che lo risponde
+frontend/src/ImpostazioniNinaNotte.tsx Elenco -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' NotteDelSetup e' il componente che lo riceve
+frontend/src/ImpostazioniNinaNotte.tsx Elenco -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta di un setup
+frontend/src/ImpostazioniNinaNotte.tsx Elenco -> frontend/src/NottiDati.ts Elenco: diversa perche' quello e' la risposta di GET /nights
+frontend/src/ImpostazioniNinaNotte.tsx Notte -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' Notte e' il tipo generato da NightSetupOut, non una copia
+frontend/src/ImpostazioniNinaNotte.tsx Notte -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la riga del dominio; Notte il tipo della risposta
+frontend/src/ImpostazioniNinaNotte.tsx Notte -> frontend/src/NottiDati.ts Notte: diversa perche' quella e' una notte dell'archivio
+frontend/src/ImpostazioniNinaNotte.tsx Notte -> backend/astrolog/api/night_setup.py _out: diversa perche' _out compone la risposta di cui Notte e' il tipo
+frontend/src/ImpostazioniNinaNotte.tsx Notte -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' Setup e' un setup coi frame di un riepilogo
+frontend/src/ImpostazioniNinaNotte.tsx Corpo -> frontend/src/ImpostazioniNinaNotte.tsx Numero: diversa perche' Numero sono i soli campi numerici del Corpo
+frontend/src/ImpostazioniNinaNotte.tsx Corpo -> frontend/src/ImpostazioniNinaNotte.tsx Notte: diversa perche' Notte e' la risposta con rig_id; Corpo il tipo generato del PUT
+frontend/src/ImpostazioniNinaNotte.tsx Corpo -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' Setup e' un setup coi frame di un riepilogo
+frontend/src/ImpostazioniNinaNotte.tsx Corpo -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' Corpo e' il tipo generato da NightSetupIn, non da NightSetupOut
+frontend/src/ImpostazioniNinaNotte.tsx Corpo -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la riga del dominio
+frontend/src/ImpostazioniNinaNotte.tsx Limite -> frontend/src/ImpostazioniNinaNotte.tsx erroreDi: diversa perche' erroreDi usa il Limite per dire perche' un numero non va
+frontend/src/ImpostazioniNinaNotte.tsx Limite -> backend/astrolog/api/models_night_plan.py NightLimit: diversa perche' Limite e' il tipo generato da NightLimit, non una copia
+frontend/src/ImpostazioniNinaNotte.tsx Limite -> frontend/src/ImpostazioniNinaNotte.tsx limiteDetto: diversa perche' limiteDetto scrive il Limite a parole
+frontend/src/ImpostazioniNinaNotte.tsx Limite -> frontend/src/DashboardLuna.tsx soglieDellaLuna: diversa perche' soglieDellaLuna sono le soglie della scala della Luna
+frontend/src/ImpostazioniNinaNotte.tsx Limite -> frontend/src/api/planner.ts useCercaNome: diversa perche' useCercaNome cerca oggetti per nome
+frontend/src/ImpostazioniNinaNotte.tsx Numero -> frontend/src/ImpostazioniNinaNotte.tsx Corpo: diversa perche' Corpo e' il PUT intero; Numero le sole chiavi numeriche
+frontend/src/ImpostazioniNinaNotte.tsx Numero -> frontend/src/Selezione.tsx Selezione: diversa perche' Selezione e' la pagina dei frame
+frontend/src/ImpostazioniNinaNotte.tsx Numero -> frontend/src/ImpostazioniSelezione.tsx SelezioneDeiFrame: diversa perche' SelezioneDeiFrame e' una sezione delle impostazioni
+frontend/src/ImpostazioniNinaNotte.tsx Numero -> frontend/src/PianoDellaNotte.tsx IlPiano: diversa perche' IlPiano e' il piano aperto della pagina
+frontend/src/ImpostazioniNinaNotte.tsx Numero -> frontend/src/ImpostazioniSiti.tsx Siti: diversa perche' Siti e' la sezione dei siti
+frontend/src/ImpostazioniNinaNotte.tsx Unita -> frontend/src/ImpostazioniNinaNotte.tsx Riga: diversa perche' Riga e' una riga numerica che porta la sua Unita
+frontend/src/ImpostazioniNinaNotte.tsx Unita -> frontend/src/SelezioneDati.ts unitaDi: diversa perche' unitaDi da' l'unita' di una soglia; Unita sono due chiavi di testo, breve e per chi ascolta
+frontend/src/ImpostazioniNinaNotte.tsx Unita -> frontend/src/i18n/index.ts valoreEUnita: diversa perche' valoreEUnita scrive un valore con l'unita'
+frontend/src/ImpostazioniNinaNotte.tsx Unita -> frontend/src/MeteoDati.ts conUnita: diversa perche' conUnita scrive una misura del meteo
+frontend/src/ImpostazioniNinaNotte.tsx Unita -> frontend/src/MeteoDati.ts Forma: diversa perche' Forma dice come una carta del meteo mostra una misura
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/ImpostazioniNinaNotte.tsx Unita: diversa perche' Unita e' un campo della Riga
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/MeteoDati.ts Forma: diversa perche' Forma e' una misura di una carta del meteo
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' valore scrive una tessera delle misure
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/MisureDati.ts chiaveDi: diversa perche' chiaveDi da' la chiave di una misura
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/FramePerFrameDati.ts sullAsse: diversa perche' sullAsse scrive un numero sull'asse
+frontend/src/ImpostazioniNinaNotte.tsx TEMPI -> frontend/src/PianoDellaNotteLinea.tsx TempiMancanti: diversa perche' TempiMancanti mostra i tempi che il piano dice mancanti; TEMPI elenca i campi della carta
+frontend/src/ImpostazioniNinaNotte.tsx TEMPI -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' AvvioEChiusura disegna i passi sotto la linea
+frontend/src/ImpostazioniNinaNotte.tsx TEMPI -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' _steps compone i passi del piano; TEMPI sono le chiavi dei campi a schermo
+frontend/src/ImpostazioniNinaNotte.tsx TEMPI -> frontend/src/PlannerInquadraStanotte.tsx righeDellaSezione: diversa perche' righeDellaSezione sono le righe di stanotte del Planner
+frontend/src/ImpostazioniNinaNotte.tsx TEMPI -> frontend/src/ImpostazioniNinaNotte.tsx Campi: diversa perche' Campi usa TEMPI per dire la notte non scritta
+frontend/src/ImpostazioniNinaNotte.tsx limiteDetto -> frontend/src/ImpostazioniNinaNotte.tsx erroreDi: diversa perche' erroreDi decide se c'e' errore; limiteDetto lo scrive
+frontend/src/ImpostazioniNinaNotte.tsx limiteDetto -> frontend/src/ImpostazioniPlanner.tsx fuori: diversa perche' fuori scrive un Range intero a estremi compresi con unita' convertita; limiteDetto lati assenti ed estremi esclusi
+frontend/src/ImpostazioniNinaNotte.tsx limiteDetto -> frontend/src/ImpostazioniNinaNotte.tsx Limite: diversa perche' Limite e' il tipo che limiteDetto scrive
+frontend/src/ImpostazioniNinaNotte.tsx limiteDetto -> frontend/src/api/tipi.ts Range: diversa perche' Range e' il tipo dei limiti delle impostazioni generali
+frontend/src/ImpostazioniNinaNotte.tsx limiteDetto -> frontend/src/ImpostazioniNinaNotte.tsx dentro: diversa perche' dentro controlla il numero; limiteDetto scrive il limite
+frontend/src/ImpostazioniNinaNotte.tsx dentro -> frontend/src/ImpostazioniNinaNotte.tsx limiteDetto: diversa perche' limiteDetto scrive il limite; dentro controlla il numero
+frontend/src/ImpostazioniNinaNotte.tsx dentro -> frontend/src/ImpostazioniSitiOrizzonte.tsx sopra: diversa perche' sopra e' il tratto dell'orizzonte sopra il minimo
+frontend/src/ImpostazioniNinaNotte.tsx dentro -> backend/astrolog/api/planner.py _criteria: diversa perche' _criteria compone i criteri del Planner
+frontend/src/ImpostazioniNinaNotte.tsx dentro -> frontend/src/DashboardNotte.tsx useCursore: diversa perche' useCursore muove il cursore del grafico
+frontend/src/ImpostazioniNinaNotte.tsx dentro -> frontend/src/ImpostazioniNinaNotte.tsx erroreDi: diversa perche' erroreDi usa dentro e aggiunge vuoto, non numero e non intero
+frontend/src/ImpostazioniNinaNotte.tsx CartaNotte -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' NotteDelSetup e' il contenuto per un setup dentro la carta
+frontend/src/ImpostazioniNinaNotte.tsx CartaNotte -> frontend/src/ImpostazioniNinaNotte.tsx Campi: diversa perche' Campi sono i campi dentro la carta
+frontend/src/ImpostazioniNinaNotte.tsx CartaNotte -> frontend/src/Selezione.tsx Vuoto: diversa perche' Vuoto e' l'avviso della Selezione senza notti
+frontend/src/ImpostazioniNinaNotte.tsx CartaNotte -> frontend/src/ImpostazioniNinaNotte.tsx Elenco: diversa perche' Elenco e' il tipo della risposta che la carta legge
+frontend/src/ImpostazioniNinaNotte.tsx CartaNotte -> frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte: diversa perche' TuttoDellaNotte e' il riepilogo di una notte dell'archivio
+frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la riga del dominio; NotteDelSetup il componente
+frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup -> frontend/src/ImpostazioniNinaNotte.tsx Elenco: diversa perche' Elenco e' il tipo che riceve
+frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' NightSetupOut e' la risposta che legge
+frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' CampoDelSetup e' il campo misurato di un setup in Attrezzatura
+frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' CartaNotte e' la carta che lo contiene
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' CartaNotte e' la carta che li contiene
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNinaNotte.tsx RigaEvento: diversa perche' RigaEvento e' una delle righe di Campi
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' NotteDelSetup sceglie il setup e legge la notte; Campi la scrive
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' useScriviImpostazioni scrive le impostazioni generali, un'altra rotta e cache; Campi la notte per setup in fila
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNina.tsx TabellaCamere: diversa perche' TabellaCamere scrive guadagno e offset per banda
+frontend/src/ImpostazioniNinaNotte.tsx Gruppo -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' LeNotti e' la carta delle notti di un oggetto
+frontend/src/ImpostazioniNinaNotte.tsx Gruppo -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' quello e' un gruppo del primo avvio con altra classe e senza unita'
+frontend/src/ImpostazioniNinaNotte.tsx Gruppo -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' NumeriInTesta sono i numeri in testa a un riepilogo
+frontend/src/ImpostazioniNinaNotte.tsx Gruppo -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' Riga e' una riga di campo; Gruppo una testa di gruppo
+frontend/src/ImpostazioniNinaNotte.tsx Gruppo -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' Misure sono le tre mediane di un progetto
+frontend/src/ImpostazioniNinaNotte.tsx letto -> frontend/src/PlannerDati.ts letto: diversa perche' quello confonde vuoto e illeggibile in null; questo li separa (null azzera, undefined e' errore)
+frontend/src/ImpostazioniNinaNotte.tsx letto -> frontend/src/ImpostazioniPlanner.tsx letto: diversa perche' quello arrotonda al passo salvato e da' NaN fuori dal Range
+frontend/src/ImpostazioniNinaNotte.tsx letto -> frontend/src/scritto.ts numeroScritto: diversa perche' letto usa numeroScritto e aggiunge il vuoto e il meno vero
+frontend/src/ImpostazioniNinaNotte.tsx letto -> backend/astrolog/spine/night_answer.py _degrees: diversa perche' _degrees scrive gradi per il plugin
+frontend/src/ImpostazioniNinaNotte.tsx letto -> frontend/src/componenti/Carta.tsx passi: diversa perche' passi traduce le spaziature della Carta
+frontend/src/ImpostazioniNinaNotte.tsx letto -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' useScritto tiene lo stato del campo e usa letto
+frontend/src/ImpostazioniNinaNotte.tsx erroreDi -> frontend/src/ImpostazioniNinaNotte.tsx Limite: diversa perche' Limite e' il tipo che erroreDi controlla
+frontend/src/ImpostazioniNinaNotte.tsx erroreDi -> frontend/src/ImpostazioniNinaNotte.tsx limiteDetto: diversa perche' limiteDetto scrive solo il limite; erroreDi sceglie quale errore
+frontend/src/ImpostazioniNinaNotte.tsx erroreDi -> frontend/src/DashboardLuna.tsx soglieDellaLuna: diversa perche' soglieDellaLuna sono le soglie della scala della Luna
+frontend/src/ImpostazioniNinaNotte.tsx erroreDi -> frontend/src/api/planner.ts useCercaNome: diversa perche' useCercaNome cerca oggetti per nome
+frontend/src/ImpostazioniNinaNotte.tsx erroreDi -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' useScritto tiene il testo scritto e usa erroreDi
+frontend/src/ImpostazioniNinaNotte.tsx useScritto -> frontend/src/componenti/CampoIntero.tsx CampoIntero: diversa perche' CampoIntero prende solo cifre senza limiti; useScritto decimali, meno e limiti dell'API
+frontend/src/ImpostazioniNinaNotte.tsx useScritto -> frontend/src/scritto.ts numeroScritto: diversa perche' numeroScritto legge un numero; useScritto tiene lo stato del campo
+frontend/src/ImpostazioniNinaNotte.tsx useScritto -> frontend/src/PlannerInquadraStelle.tsx Posa: diversa perche' Posa e' il campo della posa del Planner, solo sopra 0
+frontend/src/ImpostazioniNinaNotte.tsx useScritto -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' RigaNumero disegna la riga e usa useScritto, come RigaEvento
+frontend/src/ImpostazioniNinaNotte.tsx useScritto -> frontend/src/SelezioneDati.ts valore: diversa perche' valore scrive un valore con unita'
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNinaNotte.tsx RigaEvento: diversa perche' RigaEvento ha la tendina dell'evento e i minuti interi
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' useScritto e' lo stato del campo che RigaNumero disegna
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/componenti/CampoIntero.tsx CampoIntero: diversa perche' CampoIntero prende solo cifre senza limiti
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/PrimoAvvioCornice.tsx CampoAvvio: diversa perche' CampoAvvio e' un campo di testo del primo avvio
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/PlannerInquadraStelle.tsx Posa: diversa perche' Posa e' la posa del Planner, solo sopra 0
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' Riga ha tre colonne senza errore e senza forma del telefono; Fila porta l'errore e la pila del telefono
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' Riga mostra un valore in sola lettura con l'origine
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' NumeriInTesta sono i numeri in testa a un riepilogo
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' Gruppo raccoglie le parti di un passo del primo avvio
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/ImpostazioniScansioni.tsx Riga: diversa perche' Riga mostra un valore di una scansione, senza campo ne' errore
+frontend/src/ImpostazioniNinaNotte.tsx RigaEvento -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' RigaNumero e' un solo numero; RigaEvento evento e minuti insieme
+frontend/src/ImpostazioniNinaNotte.tsx RigaEvento -> frontend/src/ImpostazioniNinaNotte.tsx Campi: diversa perche' Campi contiene le due RigaEvento
+frontend/src/ImpostazioniNinaNotte.tsx RigaEvento -> frontend/src/ImpostazioniSelezione.tsx RigaPartenza: diversa perche' RigaPartenza e' una regola di partenza della selezione
+frontend/src/ImpostazioniNinaNotte.tsx RigaEvento -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' rigaDellEvento e' un evento della notte nel Meteo
+frontend/src/ImpostazioniNinaNotte.tsx RigaEvento -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' useScritto e' lo stato del campo dei minuti
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' TempiMancanti rimanda alla carta; NotteDelSetup e' la carta dove si scrivono
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte scritta; TempiMancanti dice cio' che manca
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' PianoDellaNotteLinea e' la carta che lo contiene
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' SceltaDelSetup e' il popover dei setup del Planner

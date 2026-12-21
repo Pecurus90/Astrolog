@@ -1,0 +1,195 @@
+// @vitest-environment jsdom
+/**
+ * Impostazioni › N.I.N.A., la carta *Piano della notte* per setup (passo 44.4.2.2, Marco 21/12:
+ * tutto cio' che entra nel piano in un posto solo). Avvio e fine come evento piu' scarto; tempi,
+ * flip, flat, Sole dei flat al cielo, temperatura per stagione. Ogni campo scrive la notte intera
+ * (il PUT azzera cio' che non riceve) e si rilegge dalla risposta.
+ */
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
+
+import type { components } from "../src/api/schema"
+import {
+  SALUTE,
+  SPINA,
+  STANOTTE,
+  adesso,
+  apriImpostazioni,
+  cambia,
+  disegna,
+  impostazioni,
+  pulisci,
+  rispondi,
+  scritture,
+  vai,
+} from "./banco"
+
+afterEach(pulisci)
+
+type Notte = components["schemas"]["NightSetupOut"]
+
+const VUOTA: Omit<Notte, "rig_id"> = {
+  start_event: null, start_offset_min: null, end_event: null, end_offset_min: null,
+  cool_min: null, unpark_min: null, open_min: null, park_min: null, close_min: null,
+  warm_min: null, slew_min: null, focus_min: null, filter_s: null, dither_s: null,
+  download_s: null, focus_every_h: null, flip_min: null, panel_s: null, flat_min: null,
+  flat_on: null, flip_pause_min: null, flip_after_min: null, flip_max_min: null,
+  winter_temp_c: null, spring_temp_c: null, summer_temp_c: null, autumn_temp_c: null,
+  sky_flat_sun_deg: null,
+} // prettier-ignore
+
+const libero = { min: 0, min_in: true, max: null, max_in: true }
+const ELENCO: components["schemas"]["NightSetups"] = {
+  setups: [
+    { id: 1, name: "FRA400", sub_line: "mono · ruota 7 filtri" },
+    { id: 2, name: "RedCat", sub_line: "a colori · senza ruota" },
+  ],
+  limits: {
+    start_offset_min: { min: -180, min_in: true, max: 180, max_in: true },
+    end_offset_min: { min: -180, min_in: true, max: 180, max_in: true },
+    cool_min: libero, slew_min: libero, filter_s: libero, flat_min: libero,
+    focus_every_h: { min: 0, min_in: false, max: null, max_in: true },
+    winter_temp_c: { min: -50, min_in: true, max: 30, max_in: true },
+    sky_flat_sun_deg: { min: -20, min_in: true, max: 0, max_in: false },
+  },
+  auto: { start_event: "civil", end_event: "civil", sky_flat_sun_deg: -10 },
+} // prettier-ignore
+
+async function vaiANotte(notte: Partial<Notte> = {}, percorso?: string) {
+  const di = (id: number) => ({ stato: 200, corpo: { ...VUOTA, ...notte, rig_id: id } })
+  rispondi({
+    ...STANOTTE,
+    // le rotte della notte prima: il banco abbina la prima che la contiene
+    "/api/v1/settings/setup/night": { stato: 200, corpo: ELENCO },
+    "/api/v1/settings/setup/1/night": di(1),
+    "/api/v1/settings/setup/2/night": di(2),
+    "/api/v1/settings/nina/cameras": { stato: 200, corpo: { cameras: [] } },
+    "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
+    "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
+    "/api/health": { stato: 200, corpo: SALUTE },
+    ...SPINA,
+  })
+  await disegna()
+  if (percorso) vai(percorso)
+  else {
+    await apriImpostazioni()
+    fireEvent.click(await screen.findByRole("tab", { name: "N.I.N.A." }))
+  }
+  return screen.findByRole("region", { name: "Piano della notte" })
+}
+
+const messi = () => scritture().filter((s) => s.metodo === "PUT")
+
+describe("Impostazioni › N.I.N.A., Piano della notte", () => {
+  it("un tempo scritto manda la notte intera del setup scelto", async () => {
+    const carta = await vaiANotte({ slew_min: 2 })
+    const campo = await within(carta).findByLabelText("Raffreddamento della camera, in minuti")
+    fireEvent.change(campo, { target: { value: "7,5" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(messi()).toHaveLength(1))
+    expect(messi()[0]?.url).toContain("/api/v1/settings/setup/1/night")
+    expect(messi()[0]?.corpo).toEqual({ ...VUOTA, slew_min: 2, cool_min: 7.5 })
+  })
+
+  it("un secondo campo scritto prima della risposta porta anche il primo", async () => {
+    const carta = await vaiANotte()
+    const park = await within(carta).findByLabelText("Park, in minuti")
+    const fuoco = within(carta).getByLabelText("Autofocus, in minuti")
+    // the server holds its answers: a slow network (NAS over Tailscale, phone)
+    let lascia = () => {}
+    const attesa = new Promise<void>((r) => (lascia = r))
+    const scritta = { ...VUOTA, park_min: 5, focus_min: 7, rig_id: 1 }
+    cambia({
+      "PUT /api/v1/settings/setup/1/night": { stato: 200, corpo: scritta, attesa },
+      ...adesso(),
+    })
+    fireEvent.change(park, { target: { value: "5" } })
+    fireEvent.blur(park)
+    await waitFor(() => expect(messi()).toHaveLength(1))
+    fireEvent.change(fuoco, { target: { value: "7" } })
+    fireEvent.blur(fuoco)
+    expect((park as HTMLInputElement).value).toBe("5")
+    lascia()
+    await waitFor(() => expect(messi()).toHaveLength(2))
+    expect(messi()[1]?.corpo).toMatchObject({ park_min: 5, focus_min: 7 })
+    await waitFor(() => expect((fuoco as HTMLInputElement).value).toBe("7"))
+  })
+
+  it("ogni campo si rilegge dalla notte salvata", async () => {
+    const carta = await vaiANotte({
+      cool_min: 10, flip_pause_min: 4, flat_on: true, flat_min: 2,
+      sky_flat_sun_deg: -8, winter_temp_c: -15, start_event: "nautical", start_offset_min: 20,
+    }) // prettier-ignore
+    const valore = (l: string) => (within(carta).getByLabelText(l) as HTMLInputElement).value
+    await waitFor(() => expect(valore("Raffreddamento della camera, in minuti")).toBe("10"))
+    expect(valore("Pausa prima del meridiano, in minuti")).toBe("4")
+    expect(valore("Flat per filtro, in minuti")).toBe("2")
+    expect(valore("Sole per i flat al cielo, in gradi")).toBe("-8")
+    expect(valore("Inverno, in °C")).toBe("-15")
+    expect(valore("Avvio, scarto in minuti")).toBe("20")
+    expect((within(carta).getByLabelText("Avvio") as HTMLSelectElement).value).toBe("nautical")
+  })
+
+  it("un evento scelto parte con lo scarto zero; automatico toglie tutti e due", async () => {
+    const carta = await vaiANotte()
+    const avvio = await within(carta).findByLabelText("Avvio")
+    expect(within(avvio).getByRole("option", { selected: true }).textContent).toBe(
+      "automatico (fine del civile · Sole −6°)",
+    )
+    fireEvent.change(avvio, { target: { value: "sunset" } })
+    await waitFor(() => expect(messi()).toHaveLength(1))
+    expect(messi()[0]?.corpo).toMatchObject({ start_event: "sunset", start_offset_min: 0 })
+    fireEvent.change(avvio, { target: { value: "" } })
+    await waitFor(() => expect(messi()).toHaveLength(2))
+    expect(messi()[1]?.corpo).toMatchObject({ start_event: null, start_offset_min: null })
+  })
+
+  it("lo scarto si scrive solo con un evento", async () => {
+    const carta = await vaiANotte()
+    const scarto = await within(carta).findByLabelText("Fine, scarto in minuti")
+    expect((scarto as HTMLInputElement).disabled).toBe(true)
+  })
+
+  it("fuori dai limiti del setup dice il limite e non scrive", async () => {
+    const carta = await vaiANotte({ flat_on: true })
+    const sole = await within(carta).findByLabelText("Sole per i flat al cielo, in gradi")
+    fireEvent.change(sole, { target: { value: "3" } })
+    fireEvent.blur(sole)
+    expect(await within(carta).findByText(/da −20 a meno di 0/)).toBeTruthy()
+    expect(messi()).toHaveLength(0)
+  })
+
+  it("Flat a fine notte Si' mostra i flat per filtro e il Sole dei flat al cielo", async () => {
+    const carta = await vaiANotte({ flat_on: false })
+    const si = await within(carta).findByRole("radio", { name: "Sì" })
+    expect(within(carta).queryByLabelText("Flat per filtro, in minuti")).toBeNull()
+    const scritta = { ...VUOTA, flat_on: true, rig_id: 1 }
+    cambia({ "PUT /api/v1/settings/setup/1/night": { stato: 200, corpo: scritta }, ...adesso() })
+    fireEvent.click(si)
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ flat_on: true }))
+    const sole = await within(carta).findByLabelText("Sole per i flat al cielo, in gradi")
+    expect((sole as HTMLInputElement).placeholder).toBe("automatico (−10°)")
+    expect(within(carta).getByText(/numero × \(posa \+ 3 s\)/)).toBeTruthy()
+  })
+
+  it("un campo vuotato manda null", async () => {
+    const carta = await vaiANotte({ slew_min: 2 })
+    const campo = await within(carta).findByLabelText("Puntamento e centratura, in minuti")
+    await waitFor(() => expect((campo as HTMLInputElement).value).toBe("2"))
+    fireEvent.change(campo, { target: { value: "" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ slew_min: null }))
+  })
+
+  it("il setup viene dall'indirizzo, e la scelta lo cambia", async () => {
+    const carta = await vaiANotte({}, "/impostazioni/nina?setup=2")
+    const scelta = await within(carta).findByRole("radiogroup", { name: "Setup" })
+    expect(within(scelta).getByRole("radio", { name: "RedCat" }).getAttribute("aria-checked")).toBe(
+      "true",
+    )
+    const campo = await within(carta).findByLabelText("Autofocus, in minuti")
+    fireEvent.change(campo, { target: { value: "3" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(messi()[0]?.url).toContain("/api/v1/settings/setup/2/night"))
+  })
+})

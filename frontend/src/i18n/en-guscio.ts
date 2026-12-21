@@ -55,6 +55,8 @@ export const enGuscio = {
   "search.set.moon.w": "broadband, phase",
   "search.set.planner": "Planner thresholds",
   "search.set.planner.w": "minimum altitude, visible hours, distance from the Moon",
+  "search.set.night": "Night times",
+  "search.set.night.w": "night plan, start, end, flip, flats, camera temperature",
   "search.set.services.w": "keys",
   "search.nothing": "No results for \u201c{q}\u201d.",
   "search.none": "Nothing for \u201c{q}\u201d.",

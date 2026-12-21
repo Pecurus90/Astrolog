@@ -30,11 +30,20 @@ const CAMERE = {
   ],
 } // prettier-ignore
 
+const NOTTE = {
+  setups: [{ id: 1, name: "FRA400", sub_line: "mono · ruota 7 filtri" }],
+  limits: {},
+  auto: { start_event: "civil", end_event: "civil", sky_flat_sun_deg: -10 },
+}
+
 async function vaiANina(camere: { stato: number; corpo: unknown } = { stato: 200, corpo: CAMERE }) {
   rispondi({
     ...STANOTTE,
     // la rotta delle camere prima: il banco abbina la prima che la contiene
     "/api/v1/settings/nina/cameras": camere,
+    // la carta Piano della notte, che qui non si prova (impostazioni-nina-notte.test.tsx)
+    "/api/v1/settings/setup/night": { stato: 200, corpo: NOTTE },
+    "/api/v1/settings/setup/1/night": { stato: 200, corpo: { rig_id: 1 } },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "PUT /api/v1/settings/nina/cameras": { stato: 200, corpo: CAMERE },

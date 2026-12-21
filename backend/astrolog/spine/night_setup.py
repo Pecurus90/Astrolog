@@ -151,12 +151,14 @@ def plannable(conn: sqlite3.Connection) -> list[Plannable]:
 def listed(conn: sqlite3.Connection) -> list[Plannable]:
     """The page's dropdown: the plannable setups; with no open project, every setup (board v100,
     nessun progetto, keeps 'FRA400' and its line)."""
-    out = plannable(conn)
-    if out:
-        return out
+    return plannable(conn) or every(conn)
+
+
+def every(conn: sqlite3.Connection) -> list[Plannable]:
+    """Every setup, by name: Impostazioni writes a night before the first project."""
     names = rigs.titles(conn)
-    every = [_plannable(conn, r["id"], k, names[r["id"]]) for k, r in rigs.rigs_with_keys(conn)]
-    return sorted(every, key=lambda p: (p.name, p.id))
+    out = [_plannable(conn, r["id"], k, names[r["id"]]) for k, r in rigs.rigs_with_keys(conn)]
+    return sorted(out, key=lambda p: (p.name, p.id))
 
 
 def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:

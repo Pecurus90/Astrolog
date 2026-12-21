@@ -25,7 +25,7 @@ Scheduler 5.x · [Ded] deduzione. **Chi**: AL = AstroLog · PL = plugin · NI = 
 | Dispositivi, centratura, flip, flat: dal profilo di N.I.N.A.; temperatura e minuti della camera dal piano, un null e' quello del profilo (par. 6) | ADR-001, M 13/12 | NI |
 | L'app non comanda l'hardware | ADR 0013 | NI |
 | Target Scheduler escluso: resta il metro di paragone | [M 9/12] | -- |
-| **Tutto cio' che entra nel piano in un posto solo**: la sezione «Piano della notte» delle Impostazioni del setup tiene crepuscoli, tempi della notte, temperatura della camera, flat all'alba, zona del flip e dithering, anche quelli che esegue solo il plugin; Impostazioni › N.I.N.A. tiene solo il collegamento (chiave, rete e Tailscale) | [M 18/12] | AL |
+| **Tutto cio' che entra nel piano in un posto solo**: la carta «Piano della notte» in Impostazioni › N.I.N.A., per setup (Marco 21/12, supera «Impostazioni del setup»), tiene avvio e fine, tempi della notte, flip, flat, Sole dei flat al cielo e temperatura della camera, anche quelli che esegue solo il plugin; i tre numeri del flip si scrivono e la richiesta dopo li riscrive dal profilo; un vuoto calcolato si scrive «automatico (valore)». Il dithering resta un'opzione del plugin (ADR-001 del plugin), «Dithering ogni» di AstroLog serve solo al conto | [M 18/12, 21/12] | AL |
 
 ## 2. Progetti e ore (solo Deep sky)
 

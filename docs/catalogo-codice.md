@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 179, tipi 457, regole 5576).
+Voci: 12984 (funzioni 3290, componenti 552, costanti 2118, classi 805, metodi 179, tipi 464, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -276,8 +276,12 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `Flip` classe: The flip zone: the pause before the transit to the latest flip after it.
 - `MoonBandSpan` classe: A Moon band's seconds it may shoot tonight, from and to; bands in the rows' order.
 - `MoonPoint` classe: The Moon at one instant; `counts` above the Moon rule's floor: dashed on the page.
+- `NightAuto` classe: What an empty field stands for: shown as 'automatico (value)' (plugin's accord 14/12).
+- `NightLimit` classe: A number's bounds as the PUT checks them; null: no bound on that side.
 - `NightSetupIn` classe: A setup's night, written whole: a field not sent is cleared. Null: not written.
 - `NightSetupOut` classe: The setup's night as written.
+- `NightSetupRow` classe: A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line.
+- `NightSetups` classe: Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields.
 - `NightVerdict` classe: 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
 - `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
 - `PageAsk` classe: The page's ask: which plan, which action, and what the action needs.
@@ -617,7 +621,10 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 
 ## backend/astrolog/api/night_setup.py
 
+- `_limit` funzione: A field's bounds from its own guards: the PUT's check is the screen's.
+- `_limits` funzione: Every bounded field of the written night.
 - `_out` funzione: The written night of one setup.
+- `night_setups` funzione: Impostazioni > N.I.N.A., "Piano della notte": every setup by name, the bounds of each number and what an empty field stands for.
 - `plannable_setups` funzione: The setups a night plan can be made for: those with an open project. The plugin fills its dropdown, one choice per N.I.N.A. profile, and sends the `id` as `setup_id`.
 - `read_night_setup` funzione: The setup's night times, flip and flat; null where the user wrote nothing. 404.
 - `setups` funzione: The dropdown's rows; the 422 `setup_mancante` lists the same.
@@ -4526,6 +4533,7 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `_WRITE` costante: A setup's night, written whole.
 - `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it.
+- `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
@@ -6575,6 +6583,7 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `CartaImpostazioni` componente: A settings card: the board's padding, entering at `ritardo`, its gap close on the phone.
 - `CartaInAttesa` tipo: A waiting card of a settings section: `col` is its desktop span of twelve, one column on phone.
 - `DueCarteInAttesa` componente: A settings list while it comes: two cards `h` tall, a title on top of each.
+- `Errore` componente: Error under a settings field, the board's cross first and announced; nothing when there is none.
 - `GrigliaImpostazioni` componente: A settings section's cards: two columns on desktop (`al-imp__griglia-2`), one pile on phone.
 
 ## frontend/src/ImpostazioniGenerale.tsx
@@ -6616,6 +6625,43 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `Partenza` tipo: N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
 - `TabellaCamere` componente: One row per band, one for a colour camera; a change writes that band whole.
 
+## frontend/src/ImpostazioniNinaNotte.tsx
+
+- `ATTESA` costante: prettier-ignore
+- `AVVII` costante: Start events, lightest first as the API lists them, with their words.
+- `AVVIO_CHIUSURA` costante: Impostazioni v139 `planner.tempi` (soglie.js:51-61), groups in its order; the words are the Night plan's own (`plan.time.*`, `plan.step.*`), capitalised.
+- `C` costante: Degrees Celsius: the camera's temperature.
+- `Campi` componente: The groups of one setup's night; a change writes the night whole and reads it back.
+- `CartaNotte` componente: **Piano della notte** (passo 44.4.2.2, Marco 21/12: in Impostazioni > N.I.N.A.): per setup, tutto cio' che entra nel piano. Carta "Tempi della notte" della tavola v139 (Impostazioni:209-214) con avvio e fine, flat al cielo e temperatura per stagione aggiunti. Ogni campo scrive la notte intera: il PUT azzera cio' che non riceve.
+- `Corpo` tipo: What the PUT takes: the night whole.
+- `DURANTE` costante: During the frames, then the flip's three numbers from N.I.N.A.'s profile.
+- `ELENCO` costante: Query key of the setups' list.
+- `Elenco` tipo: Answer of `/settings/setup/night`: every setup, each number's bounds, what empty stands for.
+- `FINI` costante: End events, darkest first as the API lists them, with their words.
+- `FLAT` costante: Shown with "Flat a fine notte" yes: minutes per filter, the Sun of the sky flats.
+- `Fila` componente: A row: label, control, note. Desktop: the board's three columns (`al-imp__griglia-9`), the error under the control. Phone: label, note and error stacked, the control at the right (board `al-imp__riga-41`), or under them when `sotto` (an event and its minutes do not fit beside).
+- `GRADI` costante: Degrees: the Sun of the sky flats.
+- `Gruppo` componente: A group's head: its name, its units at the right (board `al-imp__riga-25`).
+- `Limite` tipo: A number's bounds as the PUT checks them.
+- `MIN` costante: Minutes, the unit of most times.
+- `Notte` tipo: A setup's night as written; null where nothing is.
+- `NotteDelSetup` componente: The chosen setup's night: from `?setup=`, else the first by name.
+- `Numero` tipo: The night's number fields.
+- `ORE` costante: Hours: an autofocus every.
+- `PER_OGGETTO` costante: Per object: slew and centre, autofocus.
+- `Riga` tipo: A number row: field, label, unit, the help at its right.
+- `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
+- `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.
+- `SEC` costante: Seconds: filter change, dither, download, panels.
+- `STAGIONI` costante: Camera temperature per meteorological season; empty is N.I.N.A.'s profile.
+- `TEMPI` funzione: Every time of the night: all empty says "nothing written" (board `tempi-nota`).
+- `Unita` tipo: A unit: short beside the field, long for who listens ("min", "minuti").
+- `dentro` funzione: Whether a number sits inside its bounds.
+- `erroreDi` funzione: Why a number read from a field cannot be sent; empty when it can (null: field emptied).
+- `letto` funzione: What a written number field holds: the comma as the point, the true minus as the dash.
+- `limiteDetto` funzione: A number's bounds in words: "da 0 in su", "da -20 a meno di 0".
+- `useScritto` funzione: A number being written: its text, why it cannot go, and `lascia` that sends it on leaving the field when it changed and fits, then shows the saved value again.
+
 ## frontend/src/ImpostazioniPlanner.tsx
 
 - `BANDE` costante: The board's `luna.bersaglio` rows, one per `vocab.filters.MoonBand`.
@@ -6624,7 +6670,6 @@ Voci: 12942 (funzioni 3280, componenti 545, costanti 2104, classi 801, metodi 17
 - `CartaRighe` componente: A card of the board's `plCarte`: rows label, control, source; a note at the foot.
 - `CartaSoglie` componente: Planner thresholds card: a field per threshold with default and source, and a reset.
 - `Dati` tipo: What every Planner settings card gets: values, factory values, ranges, and the save.
-- `Errore` componente: Error under a Planner settings field, announced; nothing when there is none.
 - `NOMI_CREPUSCOLO` costante: Label key of each twilight choice: astronomical or nautical.
 - `Planner` componente: **Planner** (tavola Impostazioni v82, 191-203 and 400-412): the thresholds of good months and next nights, the Moon per filter band, the narrowband twilight. Ranges, factory values and choices come from the backend (`config.KEYS`); a change rewrites the projects there.
 - `Riga` componente: Line of a Planner settings card: label, control, then its default or note.

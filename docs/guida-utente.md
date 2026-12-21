@@ -654,9 +654,29 @@ del buio, la Luna con la sua altezza, la previsione ora per ora e la striscia de
 dice quando la Luna lascia la banda larga, quando e' al limite e quando conviene la banda stretta.
 Tratteggiati vedi l'**avvio** (raffreddamento, apertura del tetto, sblocco della montatura), i **cambi** fra un oggetto e l'altro
 (puntamento, messa a fuoco) e la **chiusura** (parcheggio, flat, riscaldamento): durano quanto i
-tempi che hai scritto per il setup in *Impostazioni*. Se non li hai scritti, la pagina elenca i
-passi senza minuti e te lo ricorda. Ogni **blocco** porta la curva dell'oggetto, il passaggio al
-meridiano e, se serve, la zona del flip.
+tempi che hai scritto per il setup in *Impostazioni*, *N.I.N.A.*. Se non li hai scritti, la pagina
+elenca i passi senza minuti e te lo ricorda, con un collegamento che apre proprio quel setup. Ogni
+**blocco** porta la curva dell'oggetto, il passaggio al meridiano e, se serve, la zona del flip.
+
+**Dove scrivi la notte di un setup.** In *Impostazioni*, *N.I.N.A.*, la carta **Piano della
+notte** tiene in un posto solo tutto cio' che entra nel piano, setup per setup; se ne hai piu'
+d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
+
+- **Avvio e fine**: un evento del Sole (tramonto, fine del crepuscolo civile, nautico o
+  astronomico; al mattino il loro inizio o la levata) piu' o meno i minuti che vuoi. Lasciato su
+  *automatico* il piano va dalla fine del crepuscolo civile la sera al suo inizio la mattina.
+- **I tempi**: raffreddamento e riscaldamento della camera, unpark e park, apertura e chiusura del
+  tetto (0 se non ce l'hai), puntamento, autofocus, cambio filtro, dither, scaricamento, flip,
+  spostamento fra pannelli. Non c'e' una convenzione: scrivili larghi, il margine sta dentro il
+  numero. Uno che non scrivi nel piano vale zero.
+- **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi. Per ora li scrivi tu,
+  uguali a quelli del profilo di N.I.N.A.: e' il profilo che esegue il flip.
+- **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro. Se il profilo di
+  N.I.N.A. non ha un pannello, i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
+  a che altezza del Sole cominciano (vuoto: −10°), e la notte finisce li'. Per i minuti per filtro
+  conta: numero di flat × (posa + 3 s), piu' fino a un minuto perche' il plugin trovi la posa.
+- **Temperatura della camera**: una per stagione (inverno da dicembre a febbraio, e cosi' via; a
+  sud dell'equatore si rovesciano). Vuota, vale quella del profilo di N.I.N.A.
 
 **Ritoccare.** Trascini un blocco per spostarlo e i suoi bordi per allungarlo o accorciarlo; coi
 tasti, frecce di 5 minuti, con Maiuscolo di 15, *Canc* lo toglie. Toccando un blocco apri il suo

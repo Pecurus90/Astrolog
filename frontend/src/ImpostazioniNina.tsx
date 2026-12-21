@@ -10,6 +10,7 @@ import { CampoIntero, SceltaBinning, intero } from "./componenti/CampoIntero"
 import { useFormato } from "./componenti/formato"
 import { Scheletro } from "./componenti/Scheletro"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
+import { CartaNotte } from "./ImpostazioniNinaNotte"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
 import { type Chiave, numero, t, maiuscola } from "./i18n"
 import { usePreferenze } from "./preferenze"
@@ -36,6 +37,7 @@ const CAMERE = ["settings", "nina", "cameras"] as const
 export function Nina() {
   return (
     <Sezione>
+      <CartaNotte />
       <CartaSequenze />
       <CartaCamere />
     </Sezione>

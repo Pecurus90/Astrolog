@@ -335,6 +335,10 @@ describe("il Piano della notte", () => {
         "Scrivi i tempi di Rifrattore 80 in Impostazioni: raffreddamento della camera, puntamento e centratura.",
       ),
     ).toBeTruthy()
+    // Marco 21/12: i tempi stanno in Impostazioni › N.I.N.A., la carta di questo setup
+    expect(screen.getByRole("link", { name: "Impostazioni ↗" }).getAttribute("href")).toBe(
+      "/impostazioni/nina?setup=7",
+    )
     expect(screen.getByText("al transito 23:30")).toBeTruthy()
     expect(screen.getByText("✓ Chiesto dal plugin alle 21:12")).toBeTruthy() // fuso del sito
     expect(screen.getByText(/Cambiato dopo la richiesta: rigenera la sequenza/)).toBeTruthy()
@@ -507,5 +511,32 @@ describe("il Piano della notte", () => {
     expect(screen.getByRole("button", { name: "Riprova" })).toBeTruthy()
     // one ask only: no retry before the error shows
     expect(chieste()).toHaveLength(1)
+  })
+
+  it("un tempo scritto dal rimando rifa' il piano al ritorno, anche entro il minuto", async () => {
+    const notte = { rig_id: 7, slew_min: null }
+    rispondiPiano(piano({ missing_times: ["slew_min"] }), {
+      "GET /api/v1/settings/setup/night": {
+        stato: 200,
+        corpo: {
+          setups: [{ id: 7, name: "Rifrattore 80", sub_line: SOTTO }],
+          limits: {},
+          auto: { start_event: "civil", end_event: "civil", sky_flat_sun_deg: -10 },
+        },
+      },
+      "GET /api/v1/settings/setup/7/night": { stato: 200, corpo: notte },
+      "PUT /api/v1/settings/setup/7/night": { stato: 200, corpo: { ...notte, slew_min: 2 } },
+      "GET /api/v1/settings/nina/cameras": { stato: 200, corpo: { cameras: [] } },
+    })
+    await apri()
+    fireEvent.click(await screen.findByRole("link", { name: "Impostazioni ↗" }))
+    const carta = await screen.findByRole("region", { name: "Piano della notte" })
+    const campo = await within(carta).findByLabelText("Puntamento e centratura, in minuti")
+    fireEvent.change(campo, { target: { value: "2" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(scritture().some((s) => s.metodo === "PUT")).toBe(true))
+    const prima = chieste().length
+    window.history.back()
+    await waitFor(() => expect(chieste().length).toBeGreaterThan(prima))
   })
 })

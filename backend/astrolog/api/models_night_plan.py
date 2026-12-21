@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from ..spine.night_plan import Action
+from ..spine.night_setup import EndEvent, StartEvent
 from .models_nights import MoonThatNight
 from .models_weather import SkyBandOut
 
@@ -88,6 +89,39 @@ class NightSetupOut(NightSetupIn):
     """The setup's night as written."""
 
     rig_id: int
+
+
+class NightLimit(BaseModel):
+    """A number's bounds as the PUT checks them; null: no bound on that side."""
+
+    min: float | None
+    min_in: bool = Field(description="True: the minimum itself is allowed.")
+    max: float | None
+    max_in: bool = Field(description="True: the maximum itself is allowed.")
+
+
+class NightSetupRow(BaseModel):
+    """A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line."""
+
+    id: int
+    name: str = Field(description="The setup's name as Attrezzatura titles it.")
+    sub_line: str = Field(description="'mono / ruota 7 filtri', as the night plan's dropdown.")
+
+
+class NightAuto(BaseModel):
+    """What an empty field stands for: shown as 'automatico (value)' (plugin's accord 14/12)."""
+
+    start_event: StartEvent
+    end_event: EndEvent
+    sky_flat_sun_deg: float
+
+
+class NightSetups(BaseModel):
+    """Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields."""
+
+    setups: list[NightSetupRow] = Field(description="Every setup by name, open project or not.")
+    limits: dict[str, NightLimit] = Field(description="Bounds of each bounded number field.")
+    auto: NightAuto
 
 
 class PlannableSetup(BaseModel):

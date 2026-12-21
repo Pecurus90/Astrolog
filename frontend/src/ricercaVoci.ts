@@ -77,6 +77,7 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
     parole: "search.set.planner.w",
     sezione: "/impostazioni/planner",
   },
+  { nome: "search.set.night", parole: "search.set.night.w", sezione: "/impostazioni/nina" },
   {
     nome: "settings.services",
     parole: "search.set.services.w",

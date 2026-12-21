@@ -43,6 +43,33 @@ Tavola: `handoff/desktop/pagine/componenti/` a 18cc36c8. Tolti `stili/astrolog.c
   gli altri accenti scuri gia' a 3:1 restano .5. Commenti del foglio e impronta aggiornati;
   la stessa correzione nella copia della tavola (`handoff/desktop/pagine/astrolog.css`).
 
+## Piano della notte per setup (passo 44.4.2.2, Marco 21/12)
+
+- **Dove sta.** Tavola v139: carta «Tempi della notte» nella scheda Planner (Impostazioni 209-214).
+  App: carta «Piano della notte» in testa alla scheda N.I.N.A. Perche': Marco 21/12, tutto cio'
+  che entra nel piano del plugin in un posto solo.
+- **Campi in piu'.** Tavola: tre gruppi di tempi, flip, «Flat a fine notte» con «Flat per
+  filtro». App: in piu' il gruppo «Avvio e fine» (tendina dell'evento del Sole, vuoto «automatico
+  (fine del civile · Sole −6°)», e ± minuti), «Sole per i flat al cielo» sotto i flat (vuoto
+  «automatico (−10°)») col suggerimento per «Flat per filtro», e il gruppo «Temperatura della
+  camera» (quattro stagioni). Perche': passi 44.4.4 e 44.4.5, accordo col plugin 14/12.
+- **Flip.** Tavola: tre numeri senza nota. App: «li scrivi tu finché il plugin non li manda dal
+  profilo di N.I.N.A.». Perche': Marco 21/12, scrivibili finche' AstroLog non legge il profilo
+  dalla richiesta (passo 44.4.2.3: poi sola lettura).
+- **Limiti.** Tavola: errore solo per un numero negativo. App: il limite della rotta, detto
+  («da −20 a meno di 0»). Perche': i limiti escono dall'API.
+- **Nota della carta vuota.** Tavola: «? Nessun tempo scritto per X.» in testo pieno. App: senza
+  il «?», tenue, con la frase del contratto («nel piano valgono zero. Scrivi tempi larghi…»).
+- **«Un autofocus ogni».** Tavola: unita' «ore, stima». App: «ore» accanto al campo, «stima» a
+  destra come nota.
+- **Flat mai scritto.** Tavola: ogni setup ha Si' o No. App: nessuno dei due scelto finche'
+  l'utente non risponde (il backend tiene null distinto da No).
+- **Unita' del gruppo «Durante i frame».** Tavola: «secondi, frame, ore». App: «secondi, minuti,
+  ore». Perche': «Dither ogni» (frame) e' fuori dalla carta anche nella tavola.
+- **Telefono, «Avvio» e «Fine».** Tavola: ogni riga etichetta e nota a sinistra, campo a destra
+  (`al-imp__riga-41`). App: uguale, ma tendina e minuti vanno sotto l'etichetta. Perche': la
+  tendina e i minuti non stanno a fianco in 390 (la tavola non ha queste righe).
+
 ## Telaio -- il desktop sul foglio v139 (passo 44.3.2.5 C2, tavola a 18cc36c8, 19/12)
 
 Tavola: `handoff/desktop/pagine/componenti/telaio.js`, `menu.js`, `da-confermare.js`. Il telefono
@@ -139,8 +166,9 @@ Scelte diverse dalla tavola:
 
 Tavola `componenti/Cerca` v139 (congelata a 18cc36c8): finestra al centro col velo sul desktop,
 pagina intera sul telefono. Fuori:
-- **Voci delle Impostazioni che Cerca non trova.** Tavola: Tempi della notte, Tetto e sicurezza
-  (Cerca 87). App: niente. Perche': quelle impostazioni non esistono ancora (44.4.2.1, 44.5.2).
+- **Voci delle Impostazioni che Cerca non trova.** Tavola: Tetto e sicurezza (Cerca 87). App:
+  niente. Perche': quell'impostazione non esiste ancora (44.5.2). «Tempi della notte» si trova e
+  apre Impostazioni › N.I.N.A. (44.4.2.2).
 - **«dati simulati» nel piede.** Tavola: Cerca 34-35. App: niente. Perche': i dati sono veri.
 
 Scelte diverse dalla tavola:
@@ -350,8 +378,8 @@ Guscio, linguette e ogni sezione sul foglio della consegna (`Tema foglio="nuovo"
 righe con separatore, pillole a scelta (`PillolaScelta`), `Pillola` dei cataloghi, bottoni e
 campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Restano diversi:
 - **Sezioni che la tavola disegna e l'app non ha.** Diagnostica: simulata nella tavola (voce di
-  Servizi, 14/11). Computer col plugin in N.I.N.A.: arriva col plugin (44.5). Tempi della notte
-  nel Planner: l'API per setup c'e' (44.4.1), la pagina e' il passo 44.4.2.2. Punti dei bordi e
+  Servizi, 14/11). Computer col plugin in N.I.N.A.: arriva col plugin (44.5). Tempi della notte:
+  nella scheda N.I.N.A., non nel Planner (44.4.2.2, voce sopra). Punti dei bordi e
   Margine nell'orizzonte: tabella dei punti e scarto dai bordi non sono nello schema, passo 44.5.1.
   **Codice MPC** del sito (tavola: campo «K99» fra Notti e Predefinito, «Per ritrovare le misure
   nelle MPEC.»): non e' nello schema; arriva con le importazioni MPC dell'Archivio › Ricerca,
@@ -359,8 +387,8 @@ campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Res
 - **«Tempo minimo di ripresa» nel Planner** (tavola: 60 min accanto a «Durata minima sopra
   l'altezza»). App: un numero solo, `planner_min_min`, che il Planner usa per le notti buone e il
   Piano della notte come blocco minimo (`night_compose.py`, `_Run`); un `min_block_s` a parte
-  (`notte-col-plugin.md` riga 58) non e' nello schema: entra con le Impostazioni del piano, passo
-  44.4.2.2.
+  (`notte-col-plugin.md` riga 58) non e' nello schema ne' nella carta «Piano della notte»
+  (44.4.2.2, che porta solo i campi di `rig_night`): resta il numero del Planner.
 - **Margine per gli scarti** nel Planner come la tavola (`planner_margin_pct`, 25 %, Target
   Scheduler), fra le soglie; «Rimetti i valori di partenza» rimette anche lui.
 - **Orbite di comete e asteroidi** (Servizi, API del 41.4): interruttore `orbits_auto`, riga
@@ -1344,8 +1372,9 @@ quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal 
 - **Ore del progetto nuovo a mezz'ore** (44.3 C6d). Tavola: tiene il decimale scritto. App:
   10,3 h parte come 10,5 h e il campo lo mostra. Perche': Crea divide le ore a mezz'ore e il
   backend rifiuta un valore fuori passo (`config.STEPS`).
-- **Carte Ricerca e Tempi della notte; Altezza massima e Pausa.** Tavola: ci sono. App: niente.
-  Perche': le legge solo il Piano della notte, che non c'e'. Il sottotitolo della linguetta perde
+- **Carte Ricerca e Tempi della notte; Altezza massima e Pausa.** Tavola: ci sono. App: niente
+  nel Planner. Perche': Ricerca e Altezza massima le legge solo cio' che non c'e' ancora; i tempi
+  e la pausa del flip stanno nella carta «Piano della notte» di N.I.N.A. (44.4.2.2). Il sottotitolo della linguetta perde
   «e tempi della notte» («soglie, con la fonte»), quello della Notte del piano diventa
   «crepuscolo».
 - **La curva della Luna per oggetto.** Tavola: distanza richiesta lungo il mese, «stanotte
