@@ -4312,3 +4312,9 @@ backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.p
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' gli indici della notte; live li usa per tagliare i blocchi salvati
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_answer.py page: diversa perche' page compone la pagina coi blocchi di live
 backend/astrolog/spine/night_plan.py live -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati di un altro setup senza la notte
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_plan.py night: diversa perche' _night controlla la data e i 422, night costruisce la notte
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' end_flats_min conta i minuti dei flat a fine notte
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame da' solo i bordi e il Sole, night aggiunge meteo e candidati
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_plan.py Night: diversa perche' Night e' la riga che night riempie
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' sky_flats trova l'intervallo dei flat al cielo
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg sceglie l'altezza del Sole, night la usa

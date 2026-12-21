@@ -56,7 +56,11 @@ def _site(
 
 
 def _night(
-    conn: sqlite3.Connection, rig_key: str, site: Site, night_id: str | None
+    conn: sqlite3.Connection,
+    rig_key: str,
+    site: Site,
+    night_id: str | None,
+    sky_flats: bool = True,
 ) -> tuple[night_plan.Night, str]:
     """The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`,
     `notte_passata`."""
@@ -70,7 +74,7 @@ def _night(
         raise HTTPException(status_code=422, detail={"code": "notte_non_valida"})
     if day < tonight:
         raise HTTPException(status_code=422, detail={"code": "notte_passata"})
-    return night_plan.night(conn, rig_key, site, day), tonight
+    return night_plan.night(conn, rig_key, site, day, sky_flats), tonight
 
 
 def _is_date(day: str) -> bool:
@@ -98,15 +102,18 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     if ask.profile is not None and ask.profile.panel is not None:
         with transaction(conn):
             night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
-    n, _ = _night(conn, p.rig_key, site, ask.night_id)
+    filters = ask.profile.filters if ask.profile else None
+    wheel = p.wheel_slots is not None
+    mismatch = not wheel and bool(filters)  # the plugin skips flats: no cut for them
+    if mismatch:
+        notes.append(night_answer.WHEEL_MISMATCH)
+    n, _ = _night(conn, p.rig_key, site, ask.night_id, sky_flats=not mismatch)
     if ask.kind == night_answer.NightKind.RESEARCH:  # nothing composed, nothing saved
         saved = night_plan.Saved((), None, now_iso(), None)
         notes.append(night_answer.RESEARCH_NOT_READY)
     else:
         with transaction(conn):
             saved = night_plan.for_plugin(conn, n)
-    filters = ask.profile.filters if ask.profile else None
-    wheel = p.wheel_slots is not None
     return night_answer.plugin(n, saved, notes, filters, wheel, p.cooled, ask.kind)
 
 

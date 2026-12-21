@@ -226,6 +226,26 @@ def test_a_colour_setup_without_wheel_sends_rows_without_filter(app):
     assert piano["avvisi"] == []
 
 
+def test_a_setup_without_wheel_against_a_profile_with_one_cuts_nothing_for_flats(app):
+    """Issue #163 (Marco 21/12): senza ruota in AstroLog e filtri in N.I.N.A. i flat non si
+    faranno: l'avviso, niente `flat_cielo`, la fine all'ora scelta; la sequenza c'e' lo stesso."""
+    client, conn = app
+    rig, key = setup(conn, colore=True, ruota=None, camera="ASI533MC")
+    night_setup.write(conn, key, {**TEMPI, "flat_on": True})
+    riga(conn, progetto(conn, key, M42, slug="m-42"), "osc", 5)
+    dove = {"lat": 45.5455, "lon": 11.5354}
+    giusto = client.post(PIANO, json={"setup_id": rig, "nina": {**dove, "filtri": []}}).json()
+    assert giusto["flat_cielo"] is not None
+    corpo = {"setup_id": rig, "nina": {**dove, "filtri": ["L", "Ha"]}}
+    sbagliato = client.post(PIANO, json=corpo).json()
+    assert sbagliato["flat_cielo"] is None
+    assert sbagliato["notte"]["fine"]["ora_utc"] > giusto["notte"]["fine"]["ora_utc"]
+    avviso = "Il setup scelto in AstroLog non ha ruota portafiltri, N.I.N.A. sì: scegli il setup giusto e rigenera."  # noqa: E501
+    assert avviso in sbagliato["avvisi"]
+    assert not any("flat al cielo" in a for a in sbagliato["avvisi"])
+    assert sbagliato["blocchi"]
+
+
 def test_stars_without_room_in_the_twilight_are_warned(app):
     client, conn = app
     rig, key = setup(conn)

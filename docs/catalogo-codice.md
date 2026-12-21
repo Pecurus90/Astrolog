@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12989 (funzioni 3291, componenti 553, costanti 2119, classi 806, metodi 179, tipi 465, regole 5576).
+Voci: 12990 (funzioni 3291, componenti 553, costanti 2120, classi 806, metodi 179, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4280,6 +4280,7 @@ Voci: 12989 (funzioni 3291, componenti 553, costanti 2119, classi 806, metodi 17
 
 - `NightKind` classe: The night the plugin asks for (par. 6 `notte`); the answer says the same.
 - `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
+- `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
@@ -4502,7 +4503,7 @@ Voci: 12989 (funzioni 3291, componenti 553, costanti 2119, classi 806, metodi 17
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
 - `live` funzione: Saved blocks still shot, cut at the last frame as `fill` places it (the end may move), and those dropped: project gone, finished or done, or no room before the end.
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
-- `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order.
+- `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order; without `sky_flats` no flats and no end cut for them (they will not run).
 - `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.
 
 ## backend/astrolog/spine/night_rig.py

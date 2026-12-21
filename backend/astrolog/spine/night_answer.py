@@ -26,6 +26,11 @@ class NightKind(StrEnum):
 
 # Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 RESEARCH_NOT_READY = "La Ricerca non e' ancora pronta in AstroLog."
+# A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
+WHEEL_MISMATCH = (
+    "Il setup scelto in AstroLog non ha ruota portafiltri, N.I.N.A. sì:"  # glifo-ok
+    " scegli il setup giusto e rigenera."
+)
 
 
 def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:

@@ -109,11 +109,14 @@ class Night:
         return next((c for c in self.candidates if (c.project_id, c.panel) == b.key), None)
 
 
-def night(conn: sqlite3.Connection, rig_key: str, site: Site, day: str) -> Night:
-    """The night's sky with its forecast, and the setup's candidates in the proposals' order."""
+def night(
+    conn: sqlite3.Connection, rig_key: str, site: Site, day: str, sky_flats: bool = True
+) -> Night:
+    """The night's sky with its forecast, and the setup's candidates in the proposals' order;
+    without `sky_flats` no flats and no end cut for them (they will not run)."""
     ns = night_setup.read(conn, rig_key)
     panel = night_setup.read_panel(conn, rig_key)
-    flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg)
+    flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg) if sky_flats else None
     sky = night_sky.night_sky(site, night_frame.frame(site, day, ns, flats_deg))
     sky = replace(sky, weather=night_light.read(conn, site, day, sky.instants))
     cands = night_compose.ordered(night_sky.candidates(conn, sky, site, rig_key), sky)
