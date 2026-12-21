@@ -51,3 +51,4 @@ astrolog.ephemeris.moon.x_stretches__mutmut_5 409f01d7ca moonless and Moon-up sp
 astrolog.ephemeris.moon.x_stretches__mutmut_8 409f01d7ca disjoint spans sorted by end are in the same order as by start
 astrolog.api.tonight_sky.x__shooting__mutmut_20 ff576429fa typing.cast does nothing at run time: the band goes through as it is
 astrolog.spine.night_plan.x_act__mutmut_70 3ffd5f09da with no saved plan there are no blocks, so _rounds raises block_not_found before saved.before is read
+astrolog.spine.night_plan.x_live__mutmut_18 357a8b85cf a block ending exactly at the last frame cut there is replace(b, end=b.end), equal to b

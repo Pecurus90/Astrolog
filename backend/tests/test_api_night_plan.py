@@ -415,6 +415,39 @@ def test_a_saved_block_past_a_night_end_that_moved_is_cut_or_dropped(app):
     assert pagina["dropped"] == 1
 
 
+def _salvato(*blocchi: Block) -> night_plan.Saved:
+    return night_plan.Saved(blocchi, None, "ora", None)
+
+
+def test_live_cuts_at_the_last_frame_and_drops_what_has_no_room_left(monkeypatch):
+    """Ultima posa alle 19: uno dentro resta, uno a cavallo si taglia, uno che parte alle 19 e uno
+    senza progetto si tolgono; senza fine della notte niente si taglia."""
+    istanti = [_ora(18, 0), _ora(19, 0)]
+    n = replace(_notte_finta((1, 0, False)), sky=SimpleNamespace(at=istanti.__getitem__))
+    dentro = Block("a", "oggetto", 1, 0, _ora(17, 0), _ora(18, 0))
+    cavallo = Block("b", "oggetto", 1, 0, _ora(18, 30), _ora(19, 30))
+    alle_19 = Block("c", "oggetto", 1, 0, _ora(19, 0), _ora(19, 30))
+    orfano = Block("d", "oggetto", 9, 0, _ora(17, 0), _ora(17, 30))
+    monkeypatch.setattr(night_plan.night_compose, "bounds", lambda sky, t: (0, 1))
+    tenuti, tolti = night_plan.live(n, _salvato(dentro, cavallo, alle_19, orfano))
+    assert tenuti == [dentro, replace(cavallo, end=_ora(19, 0))]
+    assert tolti == [alle_19, orfano]
+    monkeypatch.setattr(night_plan.night_compose, "bounds", lambda sky, t: None)
+    assert night_plan.live(n, _salvato(cavallo)) == ([cavallo], [])
+
+
+def test_the_plugin_warnings_say_which_edge_moved_and_why_blocks_went():
+    from astrolog.spine import night_answer
+
+    spostato = SimpleNamespace(event="astronomical", asked="nautical")
+    frame = SimpleNamespace(start=spostato, end=None)
+    n = SimpleNamespace(sky=SimpleNamespace(frame=frame), timing=SimpleNamespace(missing=()))
+    assert night_answer._warnings(n, [], ["x"], None) == [  # type: ignore[arg-type]
+        "L'evento di avvio non c'e' stanotte: si usa il successivo.",
+        "Blocchi tolti: 1, progetto finito, senza ore da riprendere o oltre la fine della notte.",
+    ]
+
+
 def test_the_page_opens_on_the_automatic_plan_saved_and_not_asked(app):
     """Marco 21/12: la pagina e' il passaggio prima di N.I.N.A.; il piano c'e' gia'."""
     client, conn = app
