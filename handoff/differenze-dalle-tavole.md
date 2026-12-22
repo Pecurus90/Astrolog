@@ -51,11 +51,18 @@ Tavola: `handoff/desktop/pagine/componenti/` a 18cc36c8. Tolti `stili/astrolog.c
 - **Campi in piu'.** Tavola: tre gruppi di tempi, flip, «Flat a fine notte» con «Flat per
   filtro». App: in piu' il gruppo «Avvio e fine» (tendina dell'evento del Sole, vuoto «automatico
   (fine del civile · Sole −6°)», e ± minuti), «Sole per i flat al cielo» sotto i flat (vuoto
-  «automatico (−10°)») col suggerimento per «Flat per filtro», e il gruppo «Temperatura della
+  «−10» in grigio, nota «automatico (−10) · …») col suggerimento per «Flat per filtro», e il gruppo «Temperatura della
   camera» (quattro stagioni). Perche': passi 44.4.4 e 44.4.5, accordo col plugin 14/12.
-- **Flip.** Tavola: tre numeri senza nota. App: «li scrivi tu finché il plugin non li manda dal
-  profilo di N.I.N.A.». Perche': Marco 21/12, scrivibili finche' AstroLog non legge il profilo
-  dalla richiesta (passo 44.4.2.3: poi sola lettura).
+- **Flip.** Tavola: tre campi, senza nota. App: dopo la prima richiesta del plugin col profilo, i
+  tre numeri in sola lettura («5 min», nota «dal profilo di N.I.N.A.», nessun campo); prima, tre
+  campi con «li scrivi tu finché il plugin non li manda dal profilo di N.I.N.A.». Perche': Marco
+  21/12, il flip lo esegue il profilo, si cambia la' (passo 44.4.2.3).
+- **Campi vuoti col valore del profilo.** Tavola: «—», nessuna nota. App: per raffreddamento,
+  riscaldamento, puntamento, autofocus, dither e le quattro stagioni il valore del profilo e' il
+  segnaposto, con la nota «automatico (1,5) · dal profilo di N.I.N.A.» (puntamento e autofocus:
+  «…, solo i frame»); con un numero scritto, «vuoto: automatico (1,5)». Senza il dato nel profilo
+  resta «—». Perche': Marco 21/12, automatico e modificabile a mano; «solo i frame» perche' il
+  conto non sa i movimenti di montatura e focheggiatore (passo 44.4.2.3).
 - **Limiti.** Tavola: errore solo per un numero negativo. App: il limite della rotta, detto
   («da −20 a meno di 0»). Perche': i limiti escono dall'API.
 - **Nota della carta vuota.** Tavola: «? Nessun tempo scritto per X.» in testo pieno. App: senza

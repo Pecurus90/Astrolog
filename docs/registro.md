@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 528; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 11; D metodo: 57; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 529; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1075,6 +1075,12 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 57; M misura: 24; P decisione: 54; 
 | HAND_MIN | `15` | D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min |
 | SNAP_MIN | `8` | D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it |
 | ROUND_FRAMES | `range(1, 21)` | D tavola Piano della notte v100: `giri` Math.min(20, nv) |
+
+### spine/night_setup.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _CENTRING_FRAMES | `2` | D notte-col-plugin.md par. 5: 2 frames, the slew itself not counted |
 
 ### spine/night_sky.py
 

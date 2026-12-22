@@ -4589,3 +4589,105 @@ backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_frame
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_plan.py Night: diversa perche' Night e' la riga che night riempie
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_flats.py sky_flats: diversa perche' sky_flats trova l'intervallo dei flat al cielo
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' sun_deg sceglie l'altezza del Sole, night la usa
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/night_setup.py _out: diversa perche' _out riempie questa forma
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta che risponde con questa forma
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge il profilo dal database
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_setup.py automatic: diversa perche' automatic calcola il solo campo `auto`
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' from_profile calcola il solo campo omonimo
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginCamera e' il raffreddamento che la risposta manda al plugin, NinaProfile arriva da lui
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/spine/night_setup.py Profile: diversa perche' NinaProfile e' la richiesta coi nomi del filo, sito e filtri; Profile e' la riga tenuta per setup
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' PluginAsk e' la richiesta intera, NinaProfile il suo campo `nina`
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' PlannableSetup e' una voce della tendina dei setup
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' PluginBlock e' un blocco del piano nella risposta
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' said sceglie i campi mandati in una richiesta, from_profile i numeri del flip gia' tenuti
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile e' la riga tenuta, said i soli campi di una richiesta
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge dal database, said dalla richiesta
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/spine/night_setup.py write_profile: diversa perche' write_profile scrive cio' che said sceglie
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/spine/night_setup.py write: diversa perche' write scrive la notte dell'utente, non il profilo
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' read_night_setup da' i tempi del setup alla pagina, plugin_plan il piano al plugin
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_setup.py _out: diversa perche' _out riempie la risposta delle Impostazioni, plugin_plan fa il piano
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' e' la forma che _out riempie
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' _out la chiama e ci unisce la notte scritta
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta GET; _out serve a lei e alla PUT
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' Night.setup e' la notte coi tempi automatici gia' messi, _out li tiene separati dallo scritto
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' _out la chiama per uno dei suoi campi
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/planner_object.py season_of: diversa perche' season_of e' la stagione in cui un oggetto si riprende, qui quella meteorologica della data
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/night_setup.py automatic: diversa perche' automatic da' alla carta la temperatura del profilo, qui si sceglie quella scritta
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/planner_object.py _months: diversa perche' _months conta la visibilita' di un oggetto mese per mese
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' back_month trova il mese in cui un progetto torna riprendibile
+backend/astrolog/spine/night_answer.py _season_temp -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera scrive tutto il raffreddamento e la chiama
+backend/astrolog/spine/night_block.py flip_lost_min -> backend/astrolog/spine/night_view.py _flip: diversa perche' _flip da' gli orari della zona da disegnare, flip_lost_min i minuti tolti ai frame
+backend/astrolog/spine/night_block.py flip_lost_min -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' _flip_in_pause dice se c'e' il conflitto e la chiama
+backend/astrolog/spine/night_block.py flip_lost_min -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' ZonaDelFlip disegna la zona, non conta minuti
+backend/astrolog/spine/night_block.py flip_lost_min -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' Flip e' la forma degli orari della zona
+backend/astrolog/spine/night_block.py flip_lost_min -> frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco: diversa perche' DentroDelBlocco disegna l'interno del blocco
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_block.py _round_s: diversa perche' _round_s da' i secondi di un giro solo e count la chiama
+backend/astrolog/spine/night_block.py count -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' ZonaDelFlip disegna la zona del flip
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_view.py _count_view: diversa perche' _count_view mette sul filo il conto gia' fatto da count
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_view.py _flip: diversa perche' _flip da' gli orari della zona del flip, count i frame del blocco
+backend/astrolog/spine/night_block.py count -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' Flip e' la forma degli orari della zona
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_view.py _flip: diversa perche' _flip da' la zona fino al flip piu' tardi, qui si cerca un bordo del blocco fra pausa e fine del flip
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_block.py flip_lost_min: diversa perche' flip_lost_min da' i minuti, _flip_in_pause li usa per dire il conflitto
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' Flip e' la forma degli orari della zona
+backend/astrolog/spine/night_block.py _flip_in_pause -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' ZonaDelFlip disegna la zona, il conflitto lo dice il backend
+backend/astrolog/spine/night_block.py _flip_in_pause -> frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco: diversa perche' DentroDelBlocco disegna l'interno del blocco
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge il profilo, write scrive la notte dell'utente
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/spine/night_setup.py write_profile: diversa perche' write_profile scrive cio' che dice N.I.N.A. e tiene i campi non detti; write scrive l'utente e li azzera
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' write la chiama per non toccare il flip del profilo
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta che legge
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/api/night_setup.py _out: diversa perche' _out rilegge la notte per la risposta
+backend/astrolog/spine/night_setup.py Profile -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' from_profile ne legge solo `flip_said`
+backend/astrolog/spine/night_setup.py Profile -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile la riempie dal database
+backend/astrolog/spine/night_setup.py Profile -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta della carta
+backend/astrolog/spine/night_setup.py Profile -> backend/astrolog/spine/night_setup.py _times: diversa perche' _times ne ricava i tempi automatici
+backend/astrolog/spine/night_setup.py Profile -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' NinaProfile e' la richiesta sul filo, con sito, filtri e i numeri del flip; Profile e' la riga tenuta per setup
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/api/night_setup.py _out: diversa perche' _out la chiama e ci unisce la notte scritta
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' from_profile sceglie i numeri del flip da cio' che e' gia' letto
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/spine/night_setup.py write: diversa perche' write scrive la notte dell'utente
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta della carta
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile e' la riga che read_profile riempie
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' from_profile rilegge i numeri del flip che write_profile ha scritto
+backend/astrolog/spine/night_setup.py write_profile -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' ZonaDelFlip disegna la zona del flip
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge, write_profile la usa per tenere i campi non detti
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile e' la riga che write_profile scrive
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' Flip e' la forma degli orari della zona
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile sono le parole del profilo, _times i tempi che se ne ricavano
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera scrive il raffreddamento per il plugin
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_setup.py for_the_night: diversa perche' for_the_night mette questi tempi nei campi vuoti
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginCamera e' la forma del raffreddamento sul filo
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/api/models_night_plan.py Count: diversa perche' Count e' il conto dei frame di un blocco
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' e' la forma che porta il risultato in `auto`
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge il profilo, automatic ne calcola i valori della carta
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_answer.py _season_temp: diversa perche' _season_temp sceglie per il piano la temperatura scritta della stagione
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/api/night_setup.py _out: diversa perche' _out la chiama per uno dei suoi campi
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile sono le parole del profilo, non i valori della carta
+backend/astrolog/spine/night_setup.py from_profile -> backend/astrolog/spine/night_setup.py write_profile: diversa perche' write_profile scrive i numeri del flip, from_profile li da' alla carta
+backend/astrolog/spine/night_setup.py from_profile -> backend/astrolog/spine/night_setup.py Profile: diversa perche' Profile dice solo che il flip e' del profilo, i numeri stanno in `rig_night`
+backend/astrolog/spine/night_setup.py from_profile -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' read_profile legge dal database, from_profile sceglie da cio' che e' gia' letto
+backend/astrolog/spine/night_setup.py from_profile -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta che porta il risultato alla carta
+backend/astrolog/spine/night_setup.py from_profile -> backend/astrolog/api/models_night_plan.py NinaProfile.said: diversa perche' said sceglie i campi mandati in una richiesta
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/api/night_setup.py _out: diversa perche' _out mostra scritto e automatico separati, for_the_night li fonde per il piano
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' e' la rotta della carta, che da' la notte come scritta
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/Notti.tsx nomeDellaScelta: diversa perche' nomeDellaScelta scrive il nome di una voce dei filtri delle Notti
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/Stanotte.tsx Riga: diversa perche' quella e' una riga da leggere coi testi pronti e un collegamento, questa un campo numerico con chiavi e unita'
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNinaNotte.tsx notaDi: diversa perche' notaDi scrive il solo aiuto a destra di un numero
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> backend/astrolog/api/night_setup.py night_setups: diversa perche' night_setups e' la rotta con l'elenco e i limiti che Campi riceve
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/ImpostazioniNinaNotte.tsx Campi: diversa perche' Campi disegna i gruppi e scrive la notte
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' RigaNumero disegna il campo e la chiama per l'aiuto
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/componenti/formato.ts colonna: diversa perche' colonna da' il nome di una colonna della griglia
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' NightSetups e' la risposta con setup e limiti
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/ImpostazioniNinaNotte.tsx Riga: diversa perche' Riga e' il tipo che notaDi legge
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' la forma dell'API, non la notte come gira
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_setup.py read: diversa perche' la chiama e ci aggiunge il profilo
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/spine/night_view.py _flip: diversa perche' scrive il profilo; _flip disegna la zona
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_answer.py _camera: diversa perche' i valori della carta, non la camera del piano
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' calcola la carta; l'altra e' la forma sul filo
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_setup.py for_the_night: diversa perche' la carta mostra anche le stagioni, il piano no
+backend/astrolog/spine/night_setup.py automatic -> backend/astrolog/spine/night_setup.py cools: diversa perche' riceve la risposta di cools
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/night_setup.py _cooled: diversa perche' per setup: trova la camera e chiama _cooled
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/night_setup.py for_the_night: diversa perche' for_the_night la usa
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/night_answer.py _camera: diversa perche' un si' o no, non il raffreddamento del piano
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/unfiltered.py written_colour: diversa perche' raffreddamento, non colore
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/selection/starts.py known: diversa perche' altro fatto, le partenze della Selezione
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_setup.py cools: diversa perche' la chiama
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_setup.py automatic: diversa perche' il piano non prende le stagioni

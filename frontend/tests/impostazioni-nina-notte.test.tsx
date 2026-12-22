@@ -28,7 +28,8 @@ afterEach(pulisci)
 
 type Notte = components["schemas"]["NightSetupOut"]
 
-const VUOTA: Omit<Notte, "rig_id"> = {
+// the night as the PUT takes it, nothing written
+const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile"> = {
   start_event: null, start_offset_min: null, end_event: null, end_offset_min: null,
   cool_min: null, unpark_min: null, open_min: null, park_min: null, close_min: null,
   warm_min: null, slew_min: null, focus_min: null, filter_s: null, dither_s: null,
@@ -37,6 +38,9 @@ const VUOTA: Omit<Notte, "rig_id"> = {
   winter_temp_c: null, spring_temp_c: null, summer_temp_c: null, autumn_temp_c: null,
   sky_flat_sun_deg: null,
 } // prettier-ignore
+
+// the same as the GET answers it, before any ask of the plugin
+const VUOTA: Omit<Notte, "rig_id"> = { ...SCRITTA, auto: {}, from_profile: {} }
 
 const libero = { min: 0, min_in: true, max: null, max_in: true }
 const ELENCO: components["schemas"]["NightSetups"] = {
@@ -88,7 +92,7 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.blur(campo)
     await waitFor(() => expect(messi()).toHaveLength(1))
     expect(messi()[0]?.url).toContain("/api/v1/settings/setup/1/night")
-    expect(messi()[0]?.corpo).toEqual({ ...VUOTA, slew_min: 2, cool_min: 7.5 })
+    expect(messi()[0]?.corpo).toEqual({ ...SCRITTA, slew_min: 2, cool_min: 7.5 })
   })
 
   it("un secondo campo scritto prima della risposta porta anche il primo", async () => {
@@ -168,7 +172,8 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.click(si)
     await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ flat_on: true }))
     const sole = await within(carta).findByLabelText("Sole per i flat al cielo, in gradi")
-    expect((sole as HTMLInputElement).placeholder).toBe("automatico (−10°)")
+    expect((sole as HTMLInputElement).placeholder).toBe("−10")
+    expect(within(carta).getByText(/^automatico \(−10\) · senza pannello/)).toBeTruthy()
     expect(within(carta).getByText(/numero × \(posa \+ 3 s\)/)).toBeTruthy()
   })
 
@@ -179,6 +184,31 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.change(campo, { target: { value: "" } })
     fireEvent.blur(campo)
     await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ slew_min: null }))
+  })
+
+  it("il flip del profilo si legge e non si scrive; gli altri sono automatici", async () => {
+    const carta = await vaiANotte({
+      focus_min: 3, flip_pause_min: 9,
+      from_profile: { flip_pause_min: 5, flip_after_min: 6 },
+      auto: { focus_min: 1.5, slew_min: 1, winter_temp_c: -10 },
+    }) // prettier-ignore
+    const campo = (l: string) => within(carta).getByLabelText(l) as HTMLInputElement
+    expect(await within(carta).findByText("5 min")).toBeTruthy()
+    expect(within(carta).queryByLabelText("Pausa prima del meridiano, in minuti")).toBeNull()
+    expect(campo("Minuti massimi dopo il meridiano, in minuti")).toBeTruthy()
+    expect(campo("Puntamento e centratura, in minuti").placeholder).toBe("1")
+    expect(
+      within(carta).getByText("automatico (1) · dal profilo di N.I.N.A., solo i frame"),
+    ).toBeTruthy()
+    expect(campo("Inverno, in °C").placeholder).toBe("−10")
+    expect(campo("Autofocus, in minuti").value).toBe("3")
+    expect(within(carta).getByText("vuoto: automatico (1,5)")).toBeTruthy()
+    expect(within(carta).queryByText(/Nessun tempo scritto/)).toBeNull()
+    fireEvent.change(campo("Autofocus, in minuti"), { target: { value: "" } })
+    fireEvent.blur(campo("Autofocus, in minuti"))
+    await waitFor(() => expect(messi()).toHaveLength(1))
+    // the PUT carries the written night alone: neither the profile's flip nor the automatics
+    expect(messi()[0]?.corpo).toEqual({ ...SCRITTA, flip_pause_min: 9 })
   })
 
   it("il setup viene dall'indirizzo, e la scelta lo cambia", async () => {

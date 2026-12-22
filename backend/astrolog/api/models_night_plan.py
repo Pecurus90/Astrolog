@@ -7,7 +7,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from ..spine.night_answer import NightKind
 from ..spine.night_plan import Action
-from ..spine.night_setup import EndEvent, StartEvent
+from ..spine.night_setup import FLIP_FIELDS, PROFILE_FIELDS, EndEvent, StartEvent
 from ..spine.night_sky import LeftOut
 from .models_nights import MoonThatNight
 from .models_weather import SkyBandOut
@@ -88,9 +88,16 @@ class NightSetupIn(BaseModel):
 
 
 class NightSetupOut(NightSetupIn):
-    """The setup's night as written."""
+    """The setup's night as written, and what its N.I.N.A. profile says beside it."""
 
     rig_id: int
+    from_profile: dict[str, float] = Field(
+        description="The flip's fields the plugin has sent: they win over the written, read only."
+    )
+    auto: dict[str, float] = Field(
+        description="What an empty field stands for, from the profile: 'automatico (value)'. A "
+        "field not here has no automatic value."
+    )
 
 
 class NightLimit(BaseModel):
@@ -147,15 +154,38 @@ class PlannableSetups(BaseModel):
 
 
 class NinaProfile(BaseModel):
-    """What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel."""
+    """What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per
+    setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it
+    (a panel: keeps it; the flip counts only whole)."""
 
     model_config = _WIRE
     lat: float | None = None
     lon: float | None = None
     filters: list[str] | None = Field(default=None, alias="filtri")
-    panel: bool | None = Field(
+    flat_panel: bool | None = Field(
         default=None, alias="pannello", description="Flat panel in the profile; null: the last one."
     )
+    flip_pause_min: float | None = Field(default=None, alias="flip_pausa_prima_min")
+    flip_after_min: float | None = Field(default=None, alias="flip_minuti_dopo")
+    flip_max_min: float | None = Field(default=None, alias="flip_minuti_max")
+    focus_steps: float | None = Field(default=None, alias="af_passi_iniziali")
+    focus_exposure_s: float | None = Field(default=None, alias="af_posa_s")
+    solve_exposure_s: float | None = Field(default=None, alias="risoluzione_posa_s")
+    guide_settle_s: float | None = Field(default=None, alias="guida_assestamento_s")
+    camera_temp_c: float | None = Field(default=None, alias="camera_temperatura_c")
+    camera_cool_min: float | None = Field(default=None, alias="camera_raffreddamento_min")
+    camera_warm_min: float | None = Field(default=None, alias="camera_riscaldamento_min")
+
+    def said(self) -> dict[str, float | None]:
+        """The setup's values this ask carries; an unsaid panel is not one."""
+        said = {
+            k: getattr(self, k)
+            for k in (*PROFILE_FIELDS, *FLIP_FIELDS)
+            if k in self.model_fields_set
+        }
+        if self.flat_panel is None:
+            said.pop("flat_panel", None)
+        return said
 
 
 class PluginAsk(BaseModel):

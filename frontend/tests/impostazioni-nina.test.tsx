@@ -43,7 +43,10 @@ async function vaiANina(camere: { stato: number; corpo: unknown } = { stato: 200
     "/api/v1/settings/nina/cameras": camere,
     // la carta Piano della notte, che qui non si prova (impostazioni-nina-notte.test.tsx)
     "/api/v1/settings/setup/night": { stato: 200, corpo: NOTTE },
-    "/api/v1/settings/setup/1/night": { stato: 200, corpo: { rig_id: 1 } },
+    "/api/v1/settings/setup/1/night": {
+      stato: 200,
+      corpo: { rig_id: 1, auto: {}, from_profile: {} },
+    },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "PUT /api/v1/settings/nina/cameras": { stato: 200, corpo: CAMERE },

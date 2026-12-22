@@ -104,6 +104,33 @@ def test_the_flip_costs_its_minutes_when_the_transit_falls_inside(db):
     assert conto.frames == {"l": 10}  # (3600 - 600) // 300
 
 
+def test_a_flip_longer_than_the_first_band_eats_into_the_next_one(db):
+    """Il flip con l'attesa supera una fascia corta: mai pose negative, il resto lo paga la dopo."""
+    sky, c = _cand(db)
+    righe = np.ones_like(c.allowed)
+    righe[sky.index(_t(19, 5)) :, 0] = False  # L solo nei primi 5 minuti
+    righe[: sky.index(_t(19, 5)), 1] = False
+    c = replace(c, allowed=righe, transit=_t(19, 30))
+    regole = Rules.of(
+        NightSetup(flip_min=5.0, flip_pause_min=10.0, flip_after_min=10.0, dither_s=0.0),
+        config.read(db),
+    )
+    b = _blocco(c, _t(19), _t(20))
+    conto = night_block.count(b, night_block.bands(b, c, sky), c, regole, False)
+    assert conto.frames == {"l": 0, "ha": 7}  # (300 - 1500) -> 0; (3300 - 1200) // 300
+    corto = _blocco(c, _t(19, 25), _t(19, 40))
+    conto = night_block.count(corto, night_block.bands(corto, c, sky), c, regole, False)
+    assert (conto.frames, conto.dithers, conto.downloads) == ({"ha": 0}, 0, 0)
+
+
+def test_the_flip_in_the_pause_is_said_without_the_flip_s_own_minutes(db):
+    """Il profilo manda pausa e minuti dopo, non «Meridian flip»: l'attesa conta lo stesso."""
+    sky, c = _cand(db, centro=M42, righe=(("ha", 10),), slug="m-42")
+    b = _blocco(c, c.transit - dt.timedelta(hours=1), c.transit + dt.timedelta(minutes=3))
+    regole = Rules.of(NightSetup(flip_pause_min=5.0, flip_after_min=6.0), config.read(db))
+    assert [x.kind for x in night_block.conflicts(b, c, [], sky, regole)] == ["flip_pause"]
+
+
 def test_why_the_transit_or_leaving_and_nothing_by_hand(db):
     sky, c = _cand(db, centro=M42, righe=(("l", 10),), slug="m-42")
     prefs = config.read(db)

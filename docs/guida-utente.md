@@ -668,9 +668,15 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
 - **I tempi**: raffreddamento e riscaldamento della camera, unpark e park, apertura e chiusura del
   tetto (0 se non ce l'hai), puntamento, autofocus, cambio filtro, dither, scaricamento, flip,
   spostamento fra pannelli. Non c'e' una convenzione: scrivili larghi, il margine sta dentro il
-  numero. Uno che non scrivi nel piano vale zero.
-- **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi. Per ora li scrivi tu,
-  uguali a quelli del profilo di N.I.N.A.: e' il profilo che esegue il flip.
+  numero. Quando il plugin ha chiesto il piano almeno una volta, raffreddamento, riscaldamento,
+  puntamento, autofocus e dither lasciati vuoti diventano *automatico*, col valore ricavato dal
+  profilo di N.I.N.A. fra parentesi. Per puntamento e autofocus conta solo i frame, non i movimenti
+  della montatura e del focheggiatore: se il tuo setup ci mette di piu', scrivi il tuo numero;
+  vuotando il campo torni all'automatico. Gli altri, se non li scrivi, nel piano valgono zero.
+- **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi arrivano dal profilo di
+  N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un
+  piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
+  aggiunge l'app.
 - **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro. Se il profilo di
   N.I.N.A. non ha un pannello, i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
   a che altezza del Sole cominciano (vuoto: −10°), e la notte finisce li'. Per i minuti per filtro

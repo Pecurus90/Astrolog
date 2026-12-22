@@ -86,6 +86,14 @@ def _with_rounds(
     ), changed
 
 
+def flip_lost_min(ns: NightSetup) -> float | None:
+    """Minutes a flip takes from the frames: itself, and with a pause the wait from it to the flip
+    [C N.I.N.A. docs, Automated Meridian Flip: no imaging from the pause to 'Minutes after']."""
+    pause = ns.flip_pause_min or 0.0
+    wait = pause + (ns.flip_after_min or 0.0) if pause else 0.0
+    return None if ns.flip_min is None and not wait else (ns.flip_min or 0.0) + wait
+
+
 def count(
     b: Block,
     parts: Sequence[Band],
@@ -97,14 +105,15 @@ def count(
     overheads; an autofocus every N hours; the flip when the transit falls inside."""
     ns, prefs = rules.setup, rules.prefs
     out = Count()
-    out.flip = c.transits_in(b.start, b.end) and ns.flip_min is not None
-    lost = (ns.flip_min or 0.0) * 60 if out.flip else 0.0
+    flip = flip_lost_min(ns)
+    out.flip = c.transits_in(b.start, b.end) and flip is not None
+    lost = (flip or 0.0) * 60 if out.flip else 0.0
     every = max(1, prefs.nina_dither_every)
     for part in parts:
         length = (part.end - part.start).total_seconds() - lost
-        lost = 0.0
+        lost = max(0.0, -length)  # what a short band cannot pay, the next one does
         lap = _round_s(part, ns, every, wheel)
-        laps = int(length // lap) if lap > 0 else 0
+        laps = int(max(0.0, length) // lap) if lap > 0 else 0
         for ln, n in part.rows:
             out.frames[ln.filter_key] = out.frames.get(ln.filter_key, 0) + laps * n
         frames = laps * sum(n for _, n in part.rows)
@@ -256,10 +265,11 @@ def _flip_in_pause(b: Block, c: Candidate, ns: NightSetup) -> bool:
     """The block crosses the meridian and starts or ends between the pause before it and the
     flip's end (tavola 506)."""
     t = c.transit
-    if not ns.flip_pause_min or ns.flip_min is None or not c.transits_in(b.start, b.end):
+    if not ns.flip_pause_min or not c.transits_in(b.start, b.end):
         return False
     assert t is not None  # transits_in holds only with a transit
-    lo, hi = t - dt.timedelta(minutes=ns.flip_pause_min), t + dt.timedelta(minutes=ns.flip_min)
+    lo = t - dt.timedelta(minutes=ns.flip_pause_min)
+    hi = lo + dt.timedelta(minutes=flip_lost_min(ns) or 0.0)
     return any(lo < m < hi for m in (b.start, b.end))
 
 

@@ -13,6 +13,7 @@ from ..vocab.filters import MoonBand
 from . import night_block, night_flats, night_timeline
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, Saved
+from .night_setup import SEASON_TEMPS
 from .night_sky import Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
@@ -131,17 +132,14 @@ def _timeline(n: Night, blocks: Sequence[Planned], first: dt.datetime | None) ->
     }
 
 
-# Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
-_SEASON_TEMPS = ("winter_temp_c", "spring_temp_c", "summer_temp_c", "autumn_temp_c")
-
-
 def _season_temp(n: Night) -> float | None:
     """The setup's camera temperature for the season of the evening's date; south of the
     equator the seasons swap. None: not written, the profile's."""
+    # Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
     month = int(n.sky.frame.day[5:7])
     if n.site.latitude < 0:
         month += 6
-    return getattr(n.setup, _SEASON_TEMPS[month // 3 % 4])
+    return getattr(n.setup, SEASON_TEMPS[month // 3 % 4])
 
 
 def cooling_unknown(camera: str | None) -> str:

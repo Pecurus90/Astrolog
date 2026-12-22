@@ -27,7 +27,7 @@ from astrolog.spine import (
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_plan import Action, Ask
 from astrolog.spine.night_setup import write as write_night
-from astrolog.spine.night_setup import write_panel
+from astrolog.spine.night_setup import write_profile
 from group_bench import luogo
 from night_bench import M31, M42, progetto, riga, setup
 
@@ -51,7 +51,9 @@ def conn(db_path):
 def _notte(conn, *progetti, tempi=TEMPI, giorno=NOTTE):
     _, key = setup(conn)
     write_night(conn, key, tempi)
-    write_panel(conn, key, True)  # flats with the panel at the end, not at dawn on the sky
+    write_profile(
+        conn, key, {"flat_panel": True}
+    )  # flats with the panel at the end, not at dawn on the sky
     for centro, slug, filtri in progetti:
         p = progetto(conn, key, centro, slug=slug)
         for f in filtri:

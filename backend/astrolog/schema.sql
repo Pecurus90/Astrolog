@@ -1811,7 +1811,7 @@ CREATE TABLE rig_night (
   panel_s          REAL CHECK (panel_s >= 0),     -- spostamento fra pannelli
   flat_min         REAL CHECK (flat_min >= 0),    -- flat di un filtro
   flat_on          INTEGER CHECK (flat_on IN (0, 1)),  -- «Flat a fine notte»
-  -- dal profilo di N.I.N.A. (Options > Imaging), scritti dall'utente
+  -- scritti dall'utente finche' il plugin non manda quelli del profilo (`rig_profile.flip_said`)
   flip_pause_min   REAL CHECK (flip_pause_min >= 0),
   flip_after_min   REAL CHECK (flip_after_min >= 0),
   flip_max_min     REAL CHECK (flip_max_min >= 0),
@@ -1830,7 +1830,17 @@ CREATE TABLE rig_night (
 -- par. 5), mandati in `nina` a ogni richiesta. NULL: nessuna richiesta lo ha detto.
 CREATE TABLE rig_profile (
   rig_key    TEXT PRIMARY KEY CHECK (rig_key <> ''),  -- come `projects.rig_key`
-  flat_panel INTEGER CHECK (flat_panel IN (0, 1))     -- pannello flat nel profilo
+  flat_panel INTEGER CHECK (flat_panel IN (0, 1)),    -- pannello flat nel profilo
+  -- i tre numeri del flip in `rig_night` vengono dal profilo: in sola lettura
+  flip_said        INTEGER CHECK (flip_said IN (0, 1)),
+  -- da questi i tempi automatici della carta (`night_setup.automatic`)
+  focus_steps      REAL CHECK (focus_steps >= 0),    -- autofocus, passi iniziali
+  focus_exposure_s REAL CHECK (focus_exposure_s >= 0),
+  solve_exposure_s REAL CHECK (solve_exposure_s >= 0),  -- frame della risoluzione
+  guide_settle_s   REAL CHECK (guide_settle_s >= 0),    -- assestamento dopo un dither
+  camera_temp_c    REAL,
+  camera_cool_min  REAL CHECK (camera_cool_min >= 0),
+  camera_warm_min  REAL CHECK (camera_warm_min >= 0)
 ) STRICT;
 
 -- DICHIARATO. Il piano di una notte per setup e sito (notte-col-plugin.md par. 1, 5): i blocchi

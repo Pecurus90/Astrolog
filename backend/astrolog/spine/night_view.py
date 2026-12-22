@@ -136,7 +136,7 @@ def _count_view(cnt: night_block.Count, p: Planned, n: Night) -> dict:
         }
         for k, f in cnt.frames.items()
     ]
-    flip = s.flip_min if cnt.flip else None
+    flip = night_block.flip_lost_min(s) if cnt.flip else None
     used = sum(r["length_s"] for r in out) + sum(v["n"] * v["s"] for v in times.values() if v)
     used = round(used + (flip or 0) * 60)
     length = round((p.block.end - p.block.start).total_seconds())

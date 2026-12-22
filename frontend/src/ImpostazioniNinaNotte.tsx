@@ -28,8 +28,8 @@ type Numero = {
 }[keyof Corpo]
 // A unit: short beside the field, long for who listens ("min", "minuti").
 type Unita = { u: Chiave; a: Chiave }
-// A number row: field, label, unit, the help at its right.
-type Riga = { k: Numero; l: Chiave; u: Unita; s?: Chiave }
+// A number row: field, label, unit, the help at its right, where its automatic value comes from.
+type Riga = { k: Numero; l: Chiave; u: Unita; s?: Chiave; a?: Chiave }
 
 // Query key of the setups' list.
 const ELENCO = ["settings", "night"] as const
@@ -56,8 +56,8 @@ const AVVIO_CHIUSURA: Riga[] = [
 ]
 // Per object: slew and centre, autofocus.
 const PER_OGGETTO: Riga[] = [
-  { k: "slew_min", l: "plan.step.slew", u: MIN },
-  { k: "focus_min", l: "plan.step.focus", u: MIN },
+  { k: "slew_min", l: "plan.step.slew", u: MIN, a: "settings.night.auto.frames" },
+  { k: "focus_min", l: "plan.step.focus", u: MIN, a: "settings.night.auto.frames" },
 ]
 // During the frames, then the flip's three numbers from N.I.N.A.'s profile.
 const DURANTE: Riga[] = [
@@ -231,7 +231,7 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
     mutationKey: chiave,
     // one PUT at a time, in order: each carries the night with the ones before it
     scope: { id: `night-${notte.rig_id}` },
-    onMutate: (body) => cache.setQueryData(chiave, { ...body, rig_id: notte.rig_id }),
+    onMutate: (body) => cache.setQueryData<Notte>(chiave, { ...notte, ...body }),
     mutationFn: async (body: Corpo) => {
       const { data, error } = await api.PUT("/api/v1/settings/setup/{rig_id}/night", {
         params: { path: { rig_id: notte.rig_id } },
@@ -253,23 +253,43 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
     },
   })
   const manda = (cambio: Partial<Corpo>) => {
-    const { rig_id: _, ...corpo } = cache.getQueryData<Notte>(chiave) ?? notte
+    const {
+      rig_id: _,
+      auto: _a,
+      from_profile: _p,
+      ...corpo
+    } = cache.getQueryData<Notte>(chiave) ?? notte
     scrivi.mutate({ ...corpo, ...cambio })
   }
-  const riga = (r: Riga) => (
-    <RigaNumero
-      key={r.k}
-      riga={r}
-      tel={tel}
-      valore={notte[r.k] ?? null}
-      limite={elenco.limits[r.k]}
-      {...(r.k === "sky_flat_sun_deg"
-        ? { vuoto: t("settings.night.auto", { v: `${numero(elenco.auto.sky_flat_sun_deg)}°` }) } // glifo-ok: degree sign
-        : {})}
-      onNumero={(n) => manda({ [r.k]: n })}
-    />
+  // what an empty field stands for, in words; null: it stands for nothing
+  const auto = (k: Numero): string | null => {
+    if (k === "sky_flat_sun_deg") return numero(elenco.auto.sky_flat_sun_deg)
+    const v = notte.auto[k]
+    return v === undefined ? null : numero(v)
+  }
+  const riga = (r: Riga) => {
+    const letto = notte.from_profile[r.k]
+    if (letto !== undefined)
+      return (
+        <Fila key={r.k} tel={tel} etichetta={maiuscola(t(r.l))} nota={t("settings.night.profile")}>
+          <span className="al-testo al-testo--testo">{`${numero(letto)} ${t(r.u.u)}`}</span>
+        </Fila>
+      )
+    return (
+      <RigaNumero
+        key={r.k}
+        riga={r}
+        tel={tel}
+        valore={notte[r.k] ?? null}
+        auto={auto(r.k)}
+        limite={elenco.limits[r.k]}
+        onNumero={(n) => manda({ [r.k]: n })}
+      />
+    )
+  }
+  const vuota = TEMPI.every(
+    (k) => notte[k] == null && notte.auto[k] == null && notte.from_profile[k] == null,
   )
-  const vuota = TEMPI.every((k) => notte[k] == null)
   return (
     <>
       {vuota && (
@@ -363,20 +383,33 @@ function useScritto(valore: number | null, limite: Limite | undefined, intero = 
   return { s, errore, setScritto, lascia }
 }
 
+/** The help at a number's right: the automatic value and where it comes from, the one a written
+ *  field goes back to, or the row's own. */
+function notaDi(riga: Riga, valore: number | null, auto: string | null): string {
+  if (auto === null) return riga.s ? t(riga.s) : ""
+  return valore === null
+    ? t("settings.night.auto.from", {
+        v: auto,
+        da: t(riga.s ?? riga.a ?? "settings.night.profile"),
+      })
+    : t("settings.night.auto.empty", { v: auto })
+}
+
 /** A number of the night: written freely, sent on leaving the field when it changed and fits. */
 function RigaNumero({
   riga,
   tel,
   valore,
   limite,
-  vuoto,
+  auto,
   onNumero,
 }: {
   riga: Riga
   tel: boolean
   valore: number | null
   limite: Limite | undefined
-  vuoto?: string
+  /** What an empty field stands for; null: nothing. */
+  auto: string | null
   onNumero: (n: number | null) => void
 }) {
   const { s, errore, setScritto, lascia } = useScritto(valore, limite)
@@ -384,7 +417,7 @@ function RigaNumero({
   const etichetta = maiuscola(t(riga.l))
   const unita = t(riga.u.u)
   return (
-    <Fila tel={tel} etichetta={etichetta} nota={riga.s ? t(riga.s) : ""} errore={errore}>
+    <Fila tel={tel} etichetta={etichetta} nota={notaDi(riga, valore, auto)} errore={errore}>
       <span className="al-riga al-spazio-3">
         <input
           type="text"
@@ -392,7 +425,7 @@ function RigaNumero({
           className="al-campo al-campo--numero al-imp__blocco-19"
           aria-label={t("settings.night.aria", { campo: etichetta, u: t(riga.u.a) })}
           aria-invalid={errore ? "true" : "false"}
-          placeholder={vuoto ?? NIENTE}
+          placeholder={auto ?? NIENTE}
           value={s}
           onChange={(e) => setScritto(e.target.value.slice(0, 7))}
           onBlur={salva}

@@ -366,6 +366,8 @@ _SELECTION: Final = (
     ("nina_camera_start", ("camera", "band", "gain", "offset", "binning")),
     # Impostazioni > Setup, the setup's night (piano-della-notte.md)
     ("rig_night", ("rig_key", *night_setup.FIELDS)),
+    # the setup's N.I.N.A. profile as the plugin last said it: no user answer, so not counted
+    ("rig_profile", ("rig_key", *night_setup.PROFILE_FIELDS)),
 )  # fmt: skip
 
 

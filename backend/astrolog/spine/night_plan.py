@@ -116,7 +116,7 @@ def night(
     """The night's sky with its forecast, and the setup's candidates in the proposals' order;
     without `sky_flats` no flats and no end cut for them (they will not run)."""
     ns = night_setup.for_the_night(conn, rig_key)
-    panel = night_setup.read_panel(conn, rig_key)
+    panel = night_setup.read_profile(conn, rig_key).flat_panel
     flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg) if sky_flats else None
     sky = night_sky.night_sky(site, night_frame.frame(site, day, ns, flats_deg))
     sky = replace(sky, weather=night_light.read(conn, site, day, sky.instants))
@@ -422,16 +422,21 @@ def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
     edges = night_compose.bounds(n.sky, n.timing)
     first, last = (None, None) if edges is None else (n.sky.at(edges[0]), n.sky.at(edges[1]))
     kept, dropped = [], []
+    change = dt.timedelta(minutes=n.timing.change_min)
+    before: tuple[Block, dt.datetime] | None = None  # the last kept as saved, its end and change
     for b in saved.blocks:
         cut = b
         if first is not None and last is not None:
             cut = _after(b, first)
+            if before is not None and not b.by_hand and before[0].end <= b.start < before[1]:
+                # the change grew since: room for it; an overlap stays, and is said
+                cut = _after(cut, n.sky.at(n.sky.index_from(before[1])))
             cut = replace(cut, end=min(cut.end, last))
         if not n.candidate(b) or cut.end <= cut.start:
             dropped.append(b)
             continue
         kept.append(cut)
+        before = (b, cut.end + change)
         if cut.end > b.end:  # moved whole: the next one starts past it and its own change
-            change = dt.timedelta(minutes=n.timing.change_min)
-            first = n.sky.at(n.sky.index_from(cut.end + change))
+            first = n.sky.at(n.sky.index_from(before[1]))
     return kept, dropped

@@ -88,14 +88,21 @@ def night_setups(conn: sqlite3.Connection = Depends(get_db)) -> NightSetups:
 
 
 def _out(conn: sqlite3.Connection, rig_id: int, key: str) -> NightSetupOut:
-    """The written night of one setup."""
+    """The written night of one setup, with its profile's values beside."""
     got = night_setup.read(conn, key)
-    return NightSetupOut(rig_id=rig_id, **{f: getattr(got, f) for f in night_setup.FIELDS})
+    profile = night_setup.read_profile(conn, key)
+    return NightSetupOut(
+        rig_id=rig_id,
+        from_profile=night_setup.from_profile(got, profile),
+        auto=night_setup.automatic(profile, night_setup.cools(conn, key)),
+        **{f: getattr(got, f) for f in night_setup.FIELDS},
+    )
 
 
 @router.get("/settings/setup/{rig_id}/night", response_model=NightSetupOut)
 def read_night_setup(rig_id: int, conn: sqlite3.Connection = Depends(get_db)) -> NightSetupOut:
-    """The setup's night times, flip and flat; null where the user wrote nothing. 404."""
+    """The setup's night times, flip and flat; null where the user wrote nothing. Beside, what the
+    plugin's asks said of the N.I.N.A. profile: `from_profile` and `auto`. 404."""
     return _out(conn, rig_id, rig_key_by_id(conn, rig_id))
 
 

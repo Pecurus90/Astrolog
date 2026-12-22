@@ -106,9 +106,9 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     notes: list[str] = []
     p = _setup(conn, ask.setup_id)
     site = _site(conn, ask.site_id, ask.profile, notes)
-    if ask.profile is not None and ask.profile.panel is not None:
+    if ask.profile is not None and (said := ask.profile.said()):
         with transaction(conn):
-            night_setup.write_panel(conn, p.rig_key, ask.profile.panel)
+            night_setup.write_profile(conn, p.rig_key, said)
     filters = ask.profile.filters if ask.profile else None
     wheel = p.wheel
     mismatch = not wheel and bool(filters)  # the plugin skips flats: no cut for them

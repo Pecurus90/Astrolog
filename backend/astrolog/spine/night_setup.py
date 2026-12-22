@@ -88,7 +88,9 @@ def read(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
 
 
 def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> None:
-    """Whole: a field not sent is cleared. ValueError for an event without its offset."""
+    """Whole: a field not sent is cleared, but the flip the profile has said stays. ValueError for
+    an event without its offset."""
+    values = values | from_profile(read(conn, rig_key), read_profile(conn, rig_key))
     for side in ("start", "end"):
         if (values.get(f"{side}_event") is None) != (values.get(f"{side}_offset_min") is None):
             raise ValueError(f"{side}: evento e scarto vanno insieme")
@@ -97,24 +99,99 @@ def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> Non
     conn.execute(_WRITE, (rig_key, *row))
 
 
-# The profile's last word on a flat panel (par. 5: AstroLog keeps the profile's values per setup).
-_READ_PANEL = "SELECT flat_panel FROM rig_profile WHERE rig_key = ?"
-# The panel the plugin's ask said, over the last one.
-_WRITE_PANEL = (
-    "INSERT INTO rig_profile (rig_key, flat_panel) VALUES (?, ?)"
-    " ON CONFLICT (rig_key) DO UPDATE SET flat_panel = excluded.flat_panel"
+@dataclass(frozen=True, slots=True)
+class Profile:
+    """The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said."""
+
+    flat_panel: bool | None = None
+    flip_said: bool | None = None  # the flip in `rig_night` is the profile's
+    focus_steps: float | None = None  # autofocus, initial offset steps
+    focus_exposure_s: float | None = None
+    solve_exposure_s: float | None = None
+    guide_settle_s: float | None = None
+    camera_temp_c: float | None = None
+    camera_cool_min: float | None = None
+    camera_warm_min: float | None = None
+
+
+PROFILE_FIELDS = tuple(f.name for f in fields(Profile))  # the table's columns after `rig_key`
+# The profile's last words.
+_READ_PROFILE = f"SELECT {', '.join(PROFILE_FIELDS)} FROM rig_profile WHERE rig_key = ?"  # noqa: S608
+# The profile's words, written whole.
+_WRITE_PROFILE = (
+    f"INSERT OR REPLACE INTO rig_profile (rig_key, {', '.join(PROFILE_FIELDS)})"  # noqa: S608
+    f" VALUES (?{', ?' * len(PROFILE_FIELDS)})"
 )
+# The flip's numbers: the user's in `rig_night` until an ask says the profile's, written over them.
+FLIP_FIELDS = ("flip_pause_min", "flip_after_min", "flip_max_min")
+# One flip number of the profile, over the written one.
+_WRITE_FLIP = {
+    f: f"INSERT INTO rig_night (rig_key, {f}) VALUES (?, ?)"  # noqa: S608 - constant columns
+    f" ON CONFLICT (rig_key) DO UPDATE SET {f} = excluded.{f}"
+    for f in FLIP_FIELDS
+}
+# Frames of a centring: one to see where it points, one to check the correction.
+_CENTRING_FRAMES = 2  # [D notte-col-plugin.md par. 5: 2 frames, the slew itself not counted]
+# The camera's temperature fields, one per season.
+SEASON_TEMPS = ("winter_temp_c", "spring_temp_c", "summer_temp_c", "autumn_temp_c")
 
 
-def read_panel(conn: sqlite3.Connection, rig_key: str) -> bool | None:
-    """Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet."""
-    row = conn.execute(_READ_PANEL, (rig_key,)).fetchone()
-    return None if row is None or row[0] is None else bool(row[0])
+def read_profile(conn: sqlite3.Connection, rig_key: str) -> Profile:
+    """The profile's last words for the setup; every field None before the first ask."""
+    row = conn.execute(_READ_PROFILE, (rig_key,)).fetchone()
+    if row is None:
+        return Profile()
+    values = dict(zip(PROFILE_FIELDS, row, strict=True))
+    for name in ("flat_panel", "flip_said"):
+        if values[name] is not None:
+            values[name] = bool(values[name])
+    return Profile(**values)
 
 
-def write_panel(conn: sqlite3.Connection, rig_key: str, panel: bool) -> None:
-    """What the plugin's ask says of the profile's flat panel, kept for the asks that do not."""
-    conn.execute(_WRITE_PANEL, (rig_key, int(panel)))
+def write_profile(conn: sqlite3.Connection, rig_key: str, said: dict[str, Any]) -> None:
+    """What an ask says, over the last words: a field not in `said` stays, a None clears it (a
+    flip's None says nothing). A negative number that is no temperature is no time: a None."""
+    clean = {
+        k: None if v is not None and v < 0 and k != "camera_temp_c" else v for k, v in said.items()
+    }
+    flip = {f: v for f in FLIP_FIELDS if (v := clean.pop(f, None)) is not None}
+    whole = len(flip) == len(FLIP_FIELDS)  # part of it would pass a written number off as its own
+    for f, v in flip.items() if whole else ():
+        conn.execute(_WRITE_FLIP[f], (rig_key, v))
+    if whole:
+        clean["flip_said"] = True
+    p = replace(read_profile(conn, rig_key), **clean)
+    conn.execute(_WRITE_PROFILE, (rig_key, *(getattr(p, f) for f in PROFILE_FIELDS)))
+
+
+def _times(p: Profile) -> dict[str, float]:
+    """The night's times the profile gives: frames and waits alone, movements not counted."""
+    out = {
+        "cool_min": p.camera_cool_min,
+        "warm_min": p.camera_warm_min,
+        "dither_s": p.guide_settle_s,
+    }
+    if p.solve_exposure_s is not None:
+        out["slew_min"] = round(_CENTRING_FRAMES * p.solve_exposure_s / 60, 2)
+    if p.focus_steps is not None and p.focus_exposure_s is not None:
+        # [D notte-col-plugin.md par. 5: an autofocus is 2 x steps + 1 frames]
+        out["focus_min"] = round((2 * p.focus_steps + 1) * p.focus_exposure_s / 60, 2)
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def automatic(p: Profile, cooled: bool) -> dict[str, float]:
+    """What an empty field of the card stands for: "automatico (value)"; seasons, the profile's
+    temperature (the plan sends null for it). Nothing of cooling for a camera not known to cool."""
+    if not cooled:
+        p = replace(p, camera_temp_c=None, camera_cool_min=None, camera_warm_min=None)
+    temp = p.camera_temp_c
+    return _times(p) | ({} if temp is None else dict.fromkeys(SEASON_TEMPS, temp))
+
+
+def from_profile(ns: NightSetup, p: Profile) -> dict[str, float]:
+    """The flip's numbers once the profile has said them: read only on the card."""
+    said = {f: getattr(ns, f) for f in FLIP_FIELDS} if p.flip_said else {}
+    return {k: v for k, v in said.items() if v is not None}
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,13 +283,20 @@ def _cooled(conn: sqlite3.Connection, camera: str) -> bool | None:
     return None if said is None else bool(said)
 
 
-def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
-    """The written night as it runs: a camera not known to cool has no cooling and no warming, as
-    the plugin gets none (zero: the setup has no such step)."""
-    ns = read(conn, rig_key)
+def cools(conn: sqlite3.Connection, rig_key: str) -> bool:
+    """Whether the setup has a camera known to cool."""
     cameras = {key: r["camera"] for key, r in rigs.rigs_with_keys(conn)}
     camera = cameras.get(rig_key)
-    if camera and _cooled(conn, camera):
+    return bool(camera and _cooled(conn, camera))
+
+
+def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
+    """The night as it runs: an empty time is the profile's automatic one; a camera not known to
+    cool has no cooling and no warming (zero: no such step)."""
+    ns = read(conn, rig_key)
+    automatics = _times(read_profile(conn, rig_key))
+    ns = replace(ns, **{k: v for k, v in automatics.items() if getattr(ns, k) is None})
+    if cools(conn, rig_key):
         return ns
     return replace(ns, cool_min=0.0, warm_min=0.0)
 

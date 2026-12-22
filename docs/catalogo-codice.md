@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 183, tipi 465, regole 5576).
+Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 184, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -279,11 +279,12 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 - `NightAuto` classe: What an empty field stands for: shown as 'automatico (value)' (plugin's accord 14/12).
 - `NightLimit` classe: A number's bounds as the PUT checks them; null: no bound on that side.
 - `NightSetupIn` classe: A setup's night, written whole: a field not sent is cleared. Null: not written.
-- `NightSetupOut` classe: The setup's night as written.
+- `NightSetupOut` classe: The setup's night as written, and what its N.I.N.A. profile says beside it.
 - `NightSetupRow` classe: A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line.
 - `NightSetups` classe: Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields.
 - `NightVerdict` classe: 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
-- `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
+- `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it (a panel: keeps it; the flip counts only whole).
+- `NinaProfile.said` metodo: The setup's values this ask carries; an unsaid panel is not one.
 - `PageAsk` classe: The page's ask: which plan, which action, and what the action needs.
 - `PagePlan` classe: The whole plan for the page; without open projects the night alone (sky, Moon, axis, bands, verdict) with the setups' dropdown, nothing saved.
 - `Part` classe: Start, a change before a block, closing: drawn dashed, with its steps.
@@ -623,10 +624,10 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 
 - `_limit` funzione: A field's bounds from its own guards: the PUT's check is the screen's.
 - `_limits` funzione: Every bounded field of the written night.
-- `_out` funzione: The written night of one setup.
+- `_out` funzione: The written night of one setup, with its profile's values beside.
 - `night_setups` funzione: Impostazioni > N.I.N.A., "Piano della notte": every setup by name, the bounds of each number and what an empty field stands for.
 - `plannable_setups` funzione: The setups a night plan can be made for: those with an open project. The plugin fills its dropdown, one choice per N.I.N.A. profile, and sends the `id` as `setup_id`.
-- `read_night_setup` funzione: The setup's night times, flip and flat; null where the user wrote nothing. 404.
+- `read_night_setup` funzione: The setup's night times, flip and flat; null where the user wrote nothing. Beside, what the plugin's asks said of the N.I.N.A. profile: `from_profile` and `auto`. 404.
 - `setups` funzione: The dropdown's rows; the 422 `setup_mancante` lists the same.
 - `write_night_setup` funzione: Writes the setup's night whole. 404 `rig_not_found`; 422 `event_without_offset` when an event comes without its offset or the other way round.
 
@@ -4292,7 +4293,6 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_LACKS` costante: What the plan says of a project it leaves out or shoots as it can.
-- `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
@@ -4332,6 +4332,7 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 - `conflicts` funzione: Only decided rules: overlap, under the floor, the flip in the pause before the meridian (tavola 506); the Moon is `moon_conflict`, on the bands. The weather is never a conflict.
 - `count` funzione: The block's frames, round by round in each band until its end, with the round's own overheads; an autofocus every N hours; the flip when the transit falls inside.
 - `end_flats_min` funzione: 'Flat a fine notte': minutes per filter of the night, unless the dawn sky takes them (after the end, not inside it).
+- `flip_lost_min` funzione: Minutes a flip takes from the frames: itself, and with a pause the wait from it to the flip .
 - `moon_conflict` funzione: 'Luna a 38 deg: in banda larga servono 45 deg.': a band shooting a broadband row with the Moon up and nearer than its rule (PN par. 5: each band only the rows its Moon allows).
 - `moon_nearest_deg` funzione: The nearest the Moon comes to the object in grid cells [s, e) while it counts (above the Moon rule's floor); None if it never does.
 - `totals` funzione: Seconds of each part of the night: start, a change per block, closing and flats when the setup takes them, none for an empty plan; free is the dark left (PN, "Totali ed export").
@@ -4540,33 +4541,43 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 
 - `EndEvent` classe: What the night ends at, darkest first: astronomical dawn, nautical, civil, sunrise.
 - `FIELDS` costante: the table's columns after `rig_key`
+- `FLIP_FIELDS` costante: The flip's numbers: the user's in `rig_night` until an ask says the profile's, written over them.
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
+- `PROFILE_FIELDS` costante: the table's columns after `rig_key`
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
 - `Plannable.sub_line` metodo: The line under the setup's name, in the plugin's dropdown and the page's.
 - `Plannable.wheel` metodo: A wheel chosen for the setup, or seen in its frames.
+- `Profile` classe: The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said.
+- `SEASON_TEMPS` costante: The camera's temperature fields, one per season.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
 - `_CAMERA` costante: A camera's name and the type its files voted.
+- `_CENTRING_FRAMES` costante: Frames of a centring: one to see where it points, one to check the correction.
 - `_COOLED` costante: What the files say of a camera's cooling, by name.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
-- `_READ_PANEL` costante: The profile's last word on a flat panel (par. 5: AstroLog keeps the profile's values per setup).
+- `_READ_PROFILE` costante: The profile's last words.
 - `_RIG_CAMERA` costante: A setup's camera.
 - `_SEEN_WHEEL` costante: The wheel most seen in a setup's frames (FWHEEL), as the setup's card lists it.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
-- `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
+- `_WRITE_FLIP` costante: One flip number of the profile, over the written one.
+- `_WRITE_PROFILE` costante: The profile's words, written whole.
 - `_cooled` funzione: Whether a camera cools: its card, else its files; None: not known.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it, else the one most seen in its frames.
+- `_times` funzione: The night's times the profile gives: frames and waits alone, movements not counted.
+- `automatic` funzione: What an empty field of the card stands for: "automatico (value)"; seasons, the profile's temperature (the plan sends null for it). Nothing of cooling for a camera not known to cool.
+- `cools` funzione: Whether the setup has a camera known to cool.
 - `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
-- `for_the_night` funzione: The written night as it runs: a camera not known to cool has no cooling and no warming, as the plugin gets none (zero: the setup has no such step).
+- `for_the_night` funzione: The night as it runs: an empty time is the profile's automatic one; a camera not known to cool has no cooling and no warming (zero: no such step).
+- `from_profile` funzione: The flip's numbers once the profile has said them: read only on the card.
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
-- `read_panel` funzione: Whether the setup's N.I.N.A. profile has a flat panel; None: no ask has said it yet.
+- `read_profile` funzione: The profile's last words for the setup; every field None before the first ask.
 - `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota", 'mono / ruota' (a wheel, slots not known): the plugin shows it. `wheel` None: a wheel when its slots are known.
-- `write` funzione: Whole: a field not sent is cleared. ValueError for an event without its offset.
-- `write_panel` funzione: What the plugin's ask says of the profile's flat panel, kept for the asks that do not.
+- `write` funzione: Whole: a field not sent is cleared, but the flip the profile has said stays. ValueError for an event without its offset.
+- `write_profile` funzione: What an ask says, over the last words: a field not in `said` stays, a None clears it (a flip's None says nothing). A negative number that is no temperature is no time: a None.
 
 ## backend/astrolog/spine/night_sky.py
 
@@ -6685,7 +6696,7 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 - `Numero` tipo: The night's number fields.
 - `ORE` costante: Hours: an autofocus every.
 - `PER_OGGETTO` costante: Per object: slew and centre, autofocus.
-- `Riga` tipo: A number row: field, label, unit, the help at its right.
+- `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from.
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
 - `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.
 - `SEC` costante: Seconds: filter change, dither, download, panels.
@@ -6696,6 +6707,7 @@ Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 18
 - `erroreDi` funzione: Why a number read from a field cannot be sent; empty when it can (null: field emptied).
 - `letto` funzione: What a written number field holds: the comma as the point, the true minus as the dash.
 - `limiteDetto` funzione: A number's bounds in words: "da 0 in su", "da -20 a meno di 0".
+- `notaDi` funzione: The help at a number's right: the automatic value and where it comes from, the one a written field goes back to, or the row's own.
 - `useScritto` funzione: A number being written: its text, why it cannot go, and `lascia` that sends it on leaving the field when it changed and fits, then shows the saved value again.
 
 ## frontend/src/ImpostazioniPlanner.tsx

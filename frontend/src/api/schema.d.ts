@@ -2258,7 +2258,8 @@ export interface paths {
         };
         /**
          * Read Night Setup
-         * @description The setup's night times, flip and flat; null where the user wrote nothing. 404.
+         * @description The setup's night times, flip and flat; null where the user wrote nothing. Beside, what the
+         *     plugin's asks said of the N.I.N.A. profile: `from_profile` and `auto`. 404.
          */
         get: operations["read_night_setup"];
         /**
@@ -6927,7 +6928,7 @@ export interface components {
         };
         /**
          * NightSetupOut
-         * @description The setup's night as written.
+         * @description The setup's night as written, and what its N.I.N.A. profile says beside it.
          */
         NightSetupOut: {
             /**
@@ -7024,6 +7025,20 @@ export interface components {
             sky_flat_sun_deg?: number | null;
             /** Rig Id */
             rig_id: number;
+            /**
+             * From Profile
+             * @description The flip's fields the plugin has sent: they win over the written, read only.
+             */
+            from_profile: {
+                [key: string]: number;
+            };
+            /**
+             * Auto
+             * @description What an empty field stands for, from the profile: 'automatico (value)'. A field not here has no automatic value.
+             */
+            auto: {
+                [key: string]: number;
+            };
         };
         /**
          * NightSetupRow
@@ -7163,7 +7178,9 @@ export interface components {
         };
         /**
          * NinaProfile
-         * @description What N.I.N.A.'s profile says: where it is, the wheel's filters, a flat panel.
+         * @description What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per
+         *     setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it
+         *     (a panel: keeps it; the flip counts only whole).
          */
         NinaProfile: {
             /** Lat */
@@ -7177,6 +7194,26 @@ export interface components {
              * @description Flat panel in the profile; null: the last one.
              */
             pannello?: boolean | null;
+            /** Flip Pausa Prima Min */
+            flip_pausa_prima_min?: number | null;
+            /** Flip Minuti Dopo */
+            flip_minuti_dopo?: number | null;
+            /** Flip Minuti Max */
+            flip_minuti_max?: number | null;
+            /** Af Passi Iniziali */
+            af_passi_iniziali?: number | null;
+            /** Af Posa S */
+            af_posa_s?: number | null;
+            /** Risoluzione Posa S */
+            risoluzione_posa_s?: number | null;
+            /** Guida Assestamento S */
+            guida_assestamento_s?: number | null;
+            /** Camera Temperatura C */
+            camera_temperatura_c?: number | null;
+            /** Camera Raffreddamento Min */
+            camera_raffreddamento_min?: number | null;
+            /** Camera Riscaldamento Min */
+            camera_riscaldamento_min?: number | null;
         };
         /**
          * NoFilter

@@ -160,7 +160,12 @@ senza previsione niente.
   flip** = da transito − «pausa prima del meridiano» a transito + «minuti massimi dopo il
   meridiano», coi numeri del profilo di N.I.N.A., scritti per setup in Impostazioni (Marco, 7/12/2026; doc
   N.I.N.A. Options › Imaging: il flip cade fra «Minutes after meridian» e «Max. minutes after
-  meridian», la pausa ferma l'inseguimento prima): fascia grigia.
+  meridian», la pausa ferma l'inseguimento prima): fascia grigia. **Quanto costa**: «Meridian
+  flip» e' il solo flip; con una pausa si aggiunge l'attesa, una volta sola, dalla pausa ai
+  «minuti dopo» (doc N.I.N.A., Automated Meridian Flip: niente frame dalla pausa al flip); senza
+  pausa non si aspetta. Il conto del blocco e il conflitto «nella pausa» usano la stessa somma
+  (`night_block.flip_lost_min`), anche con «Meridian flip» non scritto; cio' che una fascia corta
+  non copre lo paga la fascia dopo, mai frame sotto zero.
 - **Avvio** (raffreddamento solo se la camera raffredda, come in `notte.camera`, e cosi' il
   riscaldamento; apertura, unpark), **cambio** fra due oggetti (puntamento e
   centratura, autofocus), **chiusura** (park, chiusura, flat, riscaldamento) coi tempi del setup:
@@ -303,14 +308,15 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
   del sito (Marco 9/12/2026, passo 44.5.1).
 - **Flip, per setup**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
   «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano»: gli ultimi mandati dal plugin
-  dal profilo di N.I.N.A. (Marco 14/12, [`notte-col-plugin.md`](notte-col-plugin.md) §5); prima
-  della prima richiesta li scrive l'utente;
+  dal profilo di N.I.N.A., in sola lettura (Marco 14/12 e 21/12,
+  [`notte-col-plugin.md`](notte-col-plugin.md) §5); prima della prima richiesta li scrive l'utente;
   «Flip al meridiano durante le serie di Ricerca: Si' / No».
 - **Tempi della notte, per setup** (Marco, 9/12/2026: supera «per postazione»), scritti
   dall'utente: il plugin ripartito non manda passi ne' durate (12/12). Senza numeri: vuoti, fonte
   «nessuna convenzione: scegli tu» (nessuna fonte da' tempi standard; Target Scheduler non li
-  stima); «Scrivi tempi larghi: il margine sta dentro il numero.». Un tempo non scritto vale zero
-  nel piano e la pagina lo dice («Scrivi i tempi in Impostazioni»). Avvio e fine non scritti:
+  stima); «Scrivi tempi larghi: il margine sta dentro il numero.». Raffreddamento, riscaldamento,
+  puntamento, autofocus e dither lasciati vuoti prendono l'automatico dal profilo di N.I.N.A.
+  quando il plugin l'ha mandato (§5); un altro tempo non scritto vale zero nel piano e la pagina lo dice («Scrivi i tempi in Impostazioni»). Avvio e fine non scritti:
   fine del crepuscolo civile la sera, suo inizio la mattina.
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura» · «Park» ·
     «Chiusura» · «Riscaldamento della camera» (tetto o coperchio: 0 se non c'e');
