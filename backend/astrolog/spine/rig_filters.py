@@ -2,7 +2,7 @@
 whole, and what a deleted filter leaves. Who decides them is `rig_wheel`."""
 
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from .declarations import answer_key
@@ -75,6 +75,12 @@ def owned(conn: sqlite3.Connection) -> dict[str, tuple[int, str]]:
     """Filter key -> id and name of the filter you own."""
     rows = conn.execute(_NAMES)
     return {answer_key("filter", name): (k, name) for k, name, none in rows if not none}
+
+
+def of_place(mine: Mapping[str, tuple[int, str]], p: Place | None) -> tuple[int | None, str | None]:
+    """Id and name of the filter a place holds, `mine` from `owned`; none, both None."""
+    found = None if p is None or p.filter_key is None else mine.get(p.filter_key)
+    return (None, None) if found is None else found
 
 
 def held(conn: sqlite3.Connection) -> dict[str, list[int]]:

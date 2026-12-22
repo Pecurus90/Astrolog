@@ -98,13 +98,13 @@ def _places(conn: sqlite3.Connection, rig: dict[str, Any]) -> None:
     rig["no_wheel"] = rigs_spine.says_no_wheel(conn, key)
     rig["wheel_slots"] = slots
     # without a wheel's places the filters are a plain list, whatever gaps one left
-    shown = sorted(written) if slots is None else range(max(slots, max(written, default=-1) + 1))
+    shown = sorted(written) if slots is None else range(max([slots - 1, *written]) + 1)
     rig["places"] = [
         {
             "position": n,
             "nina_name": p.nina_name if p else None,
             "nina_was": p.nina_was if p else None,
-            "filter_id": owned.get(p.filter_key or "", (None, ""))[0] if p else None,
+            "filter_id": rig_filters.of_place(owned, p)[0],
             "confirmed": p.confirmed if p else True,
         }
         for n, p in enumerate((written.get(k) for k in shown), 1)

@@ -58,6 +58,7 @@ def test_a_chosen_wheel_without_its_slots_is_still_a_wheel(db):
     rigs.declare_part(db, rig, "filter_wheel", attrezzo(db, "filter_wheel", "Senza posti"))
     (p,) = night_setup.plannable(db)
     assert (p.wheel, p.wheel_slots, p.sub_line) == (True, None, "mono · ruota")
+    assert (p.camera, p.colour, p.cooled) == ("ASI2600MM", False, True)
 
 
 def test_a_night_of_an_unknown_setup_has_no_cooling(db):

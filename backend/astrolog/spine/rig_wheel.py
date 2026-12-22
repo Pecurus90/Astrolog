@@ -2,6 +2,7 @@
 from the names N.I.N.A. gives its positions, read as a frame's FILTER, or by the user's hand."""
 
 import sqlite3
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from enum import StrEnum
@@ -17,6 +18,10 @@ class PlacesError(ValueError):
 # The filters you own of a band, with no standard form of their own.
 _OF_BAND = "SELECT name FROM filters WHERE passband = ? AND standard IS NULL ORDER BY id"
 _HOLDS = "SELECT 1 FROM filters WHERE standard = ?"  # whether a filter holds a standard form
+
+
+# A position nobody wrote of before.
+_BARE = Place(0, None, None, None, True)
 
 
 class Says(StrEnum):
@@ -62,7 +67,7 @@ def _recognised(conn: sqlite3.Connection, written: str, now: str) -> tuple[str |
     like = [declarations.filter_key(r[0]) for r in conn.execute(_OF_BAND, (band,))]
     if like:
         return (key, True) if key in like else (like[0], False)
-    born, _ = frame_filter.standard_row(conn, standard, now, {"filters": 0})
+    born, _ = frame_filter.standard_row(conn, standard, now, Counter())
     if born is None:  # its name is taken by another band
         return None, False
     gear_usage.add_new(conn, gear_usage.UsageSubject.FILTER, born)
@@ -85,7 +90,7 @@ def _place(
         # written by hand: it names a position nobody recognises
         same = guess == was.filter_key or (guess is None and not sure)
         return Place(was.position, written, None, guess or was.filter_key, same)
-    before = was.nina_name if was.confirmed else (was.nina_was or was.nina_name)
+    before = was.nina_was or was.nina_name  # changed again before the answer: the confirmed one
     kept = guess if guess is not None or sure else was.filter_key
     return Place(was.position, written, before, kept, False)
 
@@ -102,7 +107,7 @@ def from_nina(conn: sqlite3.Connection, rig_key: str, names: Sequence[str], now:
                 known.setdefault(p.nina_name, p)
         new: list[Place] = []
         for n, written in enumerate(names):
-            p = _place(conn, written, at.get(n, Place(n, None, None, None, True)), known, now)
+            p = _place(conn, written, at.get(n, replace(_BARE, position=n)), known, now)
             twice = p.filter_key is not None and p.filter_key in {x.filter_key for x in new}
             new.append(replace(p, confirmed=False) if twice and p != at.get(n) else p)
     else:
@@ -116,8 +121,15 @@ def from_nina(conn: sqlite3.Connection, rig_key: str, names: Sequence[str], now:
 def to_confirm(conn: sqlite3.Connection, rig_key: str) -> list[tuple[int, str]]:
     """The places whose filter waits for the user: number, from 1 as the page shows them, and
     name in N.I.N.A."""
-    waiting = [p for p in rig_filters.read(conn, rig_key) if not p.confirmed]
-    return [(p.position + 1, p.nina_name or "") for p in waiting]
+    return [
+        (p.position + 1, p.nina_name)
+        for p in rig_filters.read(conn, rig_key)
+        if p.nina_name is not None and not p.confirmed
+    ]
+
+
+# A name said and not kept yet (a scan is running): in its own order, as sure as a confirmed one.
+_NOT_KEPT = (False, False)
 
 
 def names(
@@ -130,17 +142,16 @@ def names(
         return None
     owned = rig_filters.owned(conn)
     given: dict[str, str | None] = {}
-    rank: dict[str, int] = {}
-    for written, p in sorted(places, key=lambda x: not x[1].confirmed):
+    trust: dict[str, tuple[bool, bool]] = {}
+    for written, p in places:
         says = _says(conn, written)
-        # an empty position never serves the filter kept there as a proposal
-        key = p.filter_key if p.confirmed or says is not Says.EMPTY else None
-        if p.confirmed or says is Says.EMPTY or key is not None:
-            given.setdefault(written, owned.get(key or "", (0, None))[1])
-        rank.setdefault(written, 0 if p.confirmed else 1 if says is Says.FILTER else 2)
-    ordered = sorted(
-        said if said is not None else (w for w, _ in places), key=lambda w: rank.get(w, 0)
-    )
+        glass = rig_filters.of_place(owned, p)[1]
+        # a position called empty never serves the filter kept there as a proposal
+        if p.confirmed or (glass is not None and says is not Says.EMPTY):
+            given.setdefault(written, glass)
+        trust.setdefault(written, (not p.confirmed, says is not Says.FILTER))
+    asked = said if said is not None else [w for w, _ in places]
+    ordered = sorted(asked, key=lambda w: trust.get(w, _NOT_KEPT))
     return frame_filter.wheel_names(conn, ordered, colour, given)
 
 
@@ -153,26 +164,26 @@ def choose(
     chosen = [None if k is None else _chosen(conn, k) for k in filter_ids]
     nina = [p for p in rig_filters.read(conn, rig_key) if p.nina_name is not None]
     slots = night_setup.wheel_slots(conn, rig_id, rig_key)
-    last = max((n for n, row in enumerate(chosen, 1) if row is not None), default=0)
     # empty places past the wheel are what a bigger one left: the page still shows them
-    if (nina and len(chosen) != len(nina)) or (slots is not None and last > slots):
+    over = slots is not None and any(row is not None for row in chosen[slots:])
+    if over or (nina and len(chosen) != len(nina)):
         raise PlacesError(f"{len(chosen)} filtri")
-    names = [p.nina_name for p in nina] or [None] * len(chosen)
-    keys = [None if row is None else declarations.filter_key(row["name"]) for row in chosen]
-    new = [
-        Place(n, name, None, key, True)
-        for n, (name, key) in enumerate(zip(names, keys, strict=True))
-        if name is not None or key is not None
-    ]
+    new = []
+    for n, row in enumerate(chosen):
+        name = nina[n].nina_name if nina else None
+        key = None if row is None else declarations.filter_key(row["name"])
+        if name is not None or key is not None:
+            new.append(Place(n, name, None, key, True))
     rig_filters.write(conn, rig_key, new)  # before learning: a merge moves the places too
     frames: set[int] = set()
     taught: set[str] = set()
-    for was, row, key in zip(nina, chosen, keys, strict=False):  # by hand: no names to teach
-        name = was.nina_name
+    for n, was in enumerate(nina):  # by hand: no names to teach
+        name, row = was.nina_name, chosen[n]
         if name is None or row is None or name in taught:
             continue  # of two places with one name the first counts, as in the plan
         taught.add(name)
-        frames |= set(_learn(conn, name, row, now, corrected=was.filter_key != key))
+        corrected = was.filter_key != declarations.filter_key(row["name"])
+        frames |= set(_learn(conn, name, row, now, corrected=corrected))
     gear_usage.write_parts(conn)  # the page and Crea read them at once
     return sorted(frames)
 

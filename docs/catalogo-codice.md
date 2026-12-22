@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 186, tipi 469, regole 5576).
+Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 186, tipi 469, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4562,20 +4562,19 @@ Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 18
 - `Profile` classe: The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said.
 - `SEASON_TEMPS` costante: The camera's temperature fields, one per season.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
-- `_CAMERA` costante: A camera's name and the type its files voted.
+- `_CAMERA` costante: A setup's camera: its name and the type its files voted; no row without one.
 - `_CENTRING_FRAMES` costante: Frames of a centring: one to see where it points, one to check the correction.
 - `_COOLED` costante: What the files say of a camera's cooling, by name.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
 - `_READ_PROFILE` costante: The profile's last words.
-- `_RIG_CAMERA` costante: A setup's camera.
 - `_SEEN_WHEEL` costante: The wheel most seen in a setup's frames (FWHEEL), as the setup's card lists it.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
 - `_WRITE_OVER` costante: A flip number or the panel of the profile, over the written one.
 - `_WRITE_PROFILE` costante: The profile's words, written whole.
-- `_Wheel` classe: A setup's wheel: whether there is one, its places, "Senza ruota", whether nobody says.
+- `_Wheel` classe: A setup's wheel: its places, or a wheel whose places are not known, "Senza ruota", or nobody says; all empty, a profile without one.
 - `_cooled` funzione: Whether a camera cools: its card, else its files; None: not known.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel of its profile, else of `wheel_piece`; "Senza ruota" wins over both.
 - `_times` funzione: The night's times the profile gives: frames and waits alone, movements not counted.
@@ -5345,6 +5344,7 @@ Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 18
 - `carry` funzione: The setup's places copied to its new key; its own, if any, stay whole.
 - `forget_filter` funzione: A filter deleted from Gear leaves every setup.
 - `held` funzione: Rig key -> the ids of the filters its places hold, each once, in the wheel's order.
+- `of_place` funzione: Id and name of the filter a place holds, `mine` from `owned`; none, both None.
 - `owned` funzione: Filter key -> id and name of the filter you own.
 - `read` funzione: The setup's places, in the wheel's order.
 - `write` funzione: The whole list replaces the one there is.
@@ -5390,7 +5390,9 @@ Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 18
 
 - `PlacesError` classe: The filters sent do not fit the wheel: more than its places, or not one per position.
 - `Says` classe: What a position's name says by itself: no glass, a filter, or nothing known.
+- `_BARE` costante: A position nobody wrote of before.
 - `_HOLDS` costante: whether a filter holds a standard form
+- `_NOT_KEPT` costante: A name said and not kept yet (a scan is running): in its own order, as sure as a confirmed one.
 - `_OF_BAND` costante: The filters you own of a band, with no standard form of their own.
 - `_chosen` funzione: The filter to put in a place, one you own.
 - `_learn` funzione: The frames shot from that position write its name as FILTER: they go to the same filter, unless the name is another filter's own. An answer given before changes only if `corrected`.

@@ -5222,3 +5222,16 @@ backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/rigs.py R
 backend/astrolog/spine/night_answer.py confirm_places -> frontend/src/FiltriDelSetup.tsx Elenco: diversa perche' una frase per il plugin
 backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' i posti che aspettano l'utente
 backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rigs.py rig_names: diversa perche' i posti che aspettano l'utente
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/spine/night_setup.py _plannable: diversa perche' le righe della tendina del plugin
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/night_setup.py _Wheel: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/rig_filters.py of_place -> backend/astrolog/place.py Place: diversa perche' id e nome del filtro di un posto, dai filtri gia' letti
+backend/astrolog/spine/rig_filters.py of_place -> backend/astrolog/spine/rig_filters.py owned: diversa perche' id e nome del filtro di un posto, dai filtri gia' letti
+backend/astrolog/spine/rig_filters.py of_place -> backend/astrolog/spine/night_sky.py candidates: diversa perche' id e nome del filtro di un posto, dai filtri gia' letti
+backend/astrolog/spine/rig_filters.py of_place -> backend/astrolog/spine/night_plan.py _add: diversa perche' id e nome del filtro di un posto, dai filtri gia' letti
+backend/astrolog/spine/rig_filters.py of_place -> frontend/src/api/tipi.ts PlaceOut: diversa perche' id e nome del filtro di un posto, dai filtri gia' letti
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/api/models_night_plan.py NinaProfile.wheel: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_wheel.py to_confirm: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_filters.py Place: diversa perche' scrive i filtri scelti dall'utente

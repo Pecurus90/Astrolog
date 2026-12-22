@@ -59,3 +59,6 @@ astrolog.spine.night_block.x_count__mutmut_49 147709f937 length and lap are posi
 astrolog.spine.night_block.x_count__mutmut_57 147709f937 lap is zero only for a band without rows, and one lap of no rows shoots, dithers and changes nothing
 astrolog.spine.night_block.x_count__mutmut_89 147709f937 the hours are positive: int() of a / b truncates to the same as a // b
 astrolog.spine.night_block.x__flip_in_pause__mutmut_19 dc32e0fa4f past the guard the pause is over zero, so flip_lost_min is never None nor zero
+astrolog.spine.gear_usage.x__parts__mutmut_4 862c9e517e the kinds and their queries are two constants of one length: strict never fires
+astrolog.spine.gear_usage.x__parts__mutmut_7 862c9e517e the kinds and their queries are two constants of one length: strict never fires
+astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their queries are two constants of one length: strict never fires

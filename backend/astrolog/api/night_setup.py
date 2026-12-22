@@ -42,7 +42,7 @@ def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
                 WheelPlace(
                     posizione=x.position,
                     nome=x.nina_name,
-                    filtro=owned.get(x.filter_key or "", (0, None))[1],
+                    filtro=rig_filters.of_place(owned, x)[1],
                     da_confermare=not x.confirmed,
                 )
                 for x in rig_filters.read(conn, p.rig_key)

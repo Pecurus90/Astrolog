@@ -6,6 +6,7 @@ import pytest
 from astrolog.api import gear as gear_page
 from astrolog.db.connect import connect
 from astrolog.spine import (
+    gear_usage,
     inventory,
     night_setup,
     plan_missing,
@@ -194,6 +195,10 @@ def test_the_places_of_the_page_and_the_missing_data_in_full(app):
     }
     rig_wheel.from_nina(conn, key, ["L", "Boh"], ORA)
     rig_wheel.from_nina(conn, key, ["Ha", "Boh"], ORA)
+    assert plan_missing.of_rigs(conn, [primo], pezzi)[rig][2:] == [
+        Missing("place", Where.RIG, position=1),
+        Missing("place", Where.RIG, position=2),
+    ]
     pagina = gear_page.gear_list(conn)
     visto = next(r for r in pagina.rigs if r.id == rig)
     ha = rig_filters.owned(conn)["hα"][0]  # glifo-ok
@@ -211,6 +216,36 @@ def test_the_places_of_the_page_and_the_missing_data_in_full(app):
     per_pezzo = {p.id: p.plan_missing for p in pagina.instruments}
     assert per_pezzo[camera] == ["cooled", "resolution"]
     assert per_pezzo[ottica] == []
+
+
+def test_the_wheel_s_places_show_empty_ones_too_and_a_filter_past_them(app):
+    """Ruota da due posti e un filtro rimasto al quarto da una piu' grande: si vede per toglierlo.
+    La montatura che nessuno porta si offre al setup che non ne ha una."""
+    _, conn = app
+    rig, key = setup(conn, ruota=2)
+    monta = attrezzo(conn, "mount", "AM5")
+    conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('L', 'L', 'ora')")
+    elle = rig_filters.owned(conn)["l"][0]
+    rig_filters.write(conn, key, [rig_filters.Place(3, None, None, "l", True)])
+    gear_usage.write(conn)
+
+    def letta():
+        pagina = gear_page.gear_list(conn)
+        (r,) = [r for r in pagina.rigs if r.id == rig]
+        (m,) = [p for p in pagina.instruments if p.id == monta]
+        return [(p.position, p.filter_id, p.confirmed) for p in r.places], r, m
+
+    posti, r, m = letta()
+    assert posti == [(1, None, True), (2, None, True), (3, None, True), (4, elle, True)]
+    assert {s.kind for s in r.slots if s.filled} == {"optics", "camera", "filter_wheel"}
+    assert m.rig_for_mount == rig
+    rigs.declare_no_wheel(conn, rig, ORA)
+    rigs.declare_part(conn, rig, "mount", monta, ORA)
+    gear_usage.write_parts(conn)
+    posti, r, m = letta()
+    assert posti == [(1, elle, True)]
+    assert {s.kind for s in r.slots if s.filled} == {"optics", "camera", "filter_wheel", "mount"}
+    assert m.rig_for_mount is None
 
 
 def test_the_filters_of_the_frames_are_enough(app):
@@ -261,6 +296,7 @@ def test_the_flat_panel_by_hand_holds_until_the_profile_says_it(app):
     notte = f"/api/v1/settings/setup/{rig}/night"
     _notte(client, rig, flat_on=True, flat_panel=True)
     assert night_setup.for_the_night(conn, key).flat_panel is True
+    assert client.get(notte).json()["from_profile"] == {}  # by hand: still written on the card
     night_setup.write_profile(conn, key, {"flat_panel": False})
     assert night_setup.for_the_night(conn, key).flat_panel is False
     _notte(client, rig, flat_on=True, flat_panel=True)  # read only now

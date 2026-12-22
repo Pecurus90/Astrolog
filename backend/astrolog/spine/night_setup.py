@@ -143,7 +143,7 @@ def read_profile(conn: sqlite3.Connection, rig_key: str) -> Profile:
     row = conn.execute(_READ_PROFILE, (rig_key,)).fetchone()
     if row is None:
         return Profile()
-    values = dict(zip(PROFILE_FIELDS, row, strict=True))
+    values = dict(row)
     for name in ("panel_said", "flip_said"):
         if values[name] is not None:
             values[name] = bool(values[name])
@@ -242,12 +242,13 @@ _SEEN_WHEEL = (
     "SELECT piece_id FROM rig_parts WHERE rig_id = ? AND kind = 'filter_wheel'"
     " AND piece_id IS NOT NULL ORDER BY position LIMIT 1"
 )
-# A camera's name and the type its files voted.
-_CAMERA = "SELECT name, camera_type FROM instruments WHERE id = ?"
+# A setup's camera: its name and the type its files voted; no row without one.
+_CAMERA = (
+    "SELECT i.name, i.camera_type FROM rigs AS r JOIN instruments AS i ON i.id = r.camera_id"
+    " WHERE r.id = ?"
+)
 # What the files say of a camera's cooling, by name.
 _COOLED = "SELECT cooled FROM instruments WHERE kind = ? AND name = ?"
-# A setup's camera.
-_RIG_CAMERA = "SELECT camera_id FROM rigs WHERE id = ?"
 
 
 def plannable(conn: sqlite3.Connection) -> list[Plannable]:
@@ -278,24 +279,25 @@ def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Pl
     """One setup's colour, cooling and wheel: the camera's card (written, else the files'), the
     wheel of its profile, else of `wheel_piece`; "Senza ruota" wins over both."""
     w = _wheel(conn, rig_id, key)
-    camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
-    cam = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()
-    kind = None if cam is None else unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
-    colour = None if kind is None else kind == "color"
-    cooled = None if cam is None else _cooled(conn, cam["name"])
-    named = None if cam is None else cam["name"]
-    return Plannable(
-        rig_id, key, name, colour, w.slots, cooled, named,
-        slots_unknown=w.there and w.slots is None, no_wheel=w.none, wheel_unknown=w.unknown,
+    bare = Plannable(
+        rig_id, key, name, None, w.slots,
+        slots_unknown=w.unsized, no_wheel=w.none, wheel_unknown=w.unknown,
     )  # fmt: skip
+    cam = conn.execute(_CAMERA, (rig_id,)).fetchone()
+    if cam is None:
+        return bare
+    kind = unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
+    colour = None if kind is None else kind == "color"
+    return replace(bare, colour=colour, cooled=_cooled(conn, cam["name"]), camera=cam["name"])
 
 
 @dataclass(frozen=True, slots=True)
 class _Wheel:
-    """A setup's wheel: whether there is one, its places, "Senza ruota", whether nobody says."""
+    """A setup's wheel: its places, or a wheel whose places are not known, "Senza ruota", or
+    nobody says; all empty, a profile without one."""
 
-    there: bool
     slots: int | None = None
+    unsized: bool = False
     none: bool = False
     unknown: bool = False
 
@@ -312,14 +314,15 @@ def wheel_piece(conn: sqlite3.Connection, rig_id: int) -> int | None:
 def _wheel(conn: sqlite3.Connection, rig_id: int, key: str) -> _Wheel:
     """The setup's wheel: "Senza ruota", then the profile's places, then the piece's slots."""
     if rigs.says_no_wheel(conn, key):
-        return _Wheel(False, none=True)
-    piece = wheel_piece(conn, rig_id)
+        return _Wheel(none=True)
     said = read_profile(conn, key).wheel_positions
     if said:
-        return _Wheel(True, said)
+        return _Wheel(said)
+    piece = wheel_piece(conn, rig_id)
     if piece is None:
-        return _Wheel(False, unknown=said is None)
-    return _Wheel(True, conn.execute(_SLOTS, (piece,)).fetchone()[0])
+        return _Wheel(unknown=said is None)
+    slots = conn.execute(_SLOTS, (piece,)).fetchone()[0]
+    return _Wheel(slots, unsized=slots is None)
 
 
 def wheel_slots(conn: sqlite3.Connection, rig_id: int, rig_key: str) -> int | None:
