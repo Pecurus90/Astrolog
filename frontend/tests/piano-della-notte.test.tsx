@@ -363,10 +363,34 @@ describe("il Piano della notte", () => {
   })
 
   it("piano vuoto e nessun progetto alto", async () => {
-    rispondiPiano(piano({ blocks: [], parts: [], proposals: [] }))
+    rispondiPiano(piano({ blocks: [], parts: [], proposals: [], none_high: true }))
     await apri()
     expect(await screen.findByText("Trascina qui un progetto.")).toBeTruthy()
     expect(screen.getByText(/^Nessun progetto alto più di \d+ gradi stanotte\.$/)).toBeTruthy()
+  })
+
+  it("un progetto fuori dal piano dice perche', e non passa per basso (Issue #169)", async () => {
+    rispondiPiano(
+      piano({
+        blocks: [],
+        parts: [],
+        proposals: [],
+        left_out: [
+          { project_id: 1, name: "M 42", kind: "no_goal" },
+          { project_id: 2, name: "M 31", kind: "no_framing" },
+          { project_id: 3, name: "M 81", kind: "no_filter" },
+        ],
+      }),
+    )
+    await apri()
+    const carta = await screen.findByRole("region", { name: "Cosa si fa stanotte" })
+    for (const frase of [
+      "M 42 è fuori dal piano: mancano le ore dell’obiettivo.",
+      "M 31 è fuori dal piano: manca l’inquadratura.",
+      "M 81: una riga senza filtro su un setup con ruota, N.I.N.A. userà il filtro montato.",
+    ])
+      expect(within(carta).getByText(frase)).toBeTruthy()
+    expect(screen.queryByText(/^Nessun progetto alto/)).toBeNull()
   })
 
   it("senza progetti aperti la pagina intera: la notte, il Planner, la linea vuota", async () => {

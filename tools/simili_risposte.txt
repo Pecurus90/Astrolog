@@ -4371,6 +4371,48 @@ backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/ge
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea sempre, standard_row prima cerca
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of da' la forma di un nome, non la riga
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _said: diversa perche' _said sceglie fra forma e nome, poi chiama standard_row
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' la risposta di Da confermare
+backend/astrolog/spine/night_answer.py _left_out -> backend/astrolog/spine/night_answer.py _on_wheel: diversa perche' _on_wheel cambia i nomi dei filtri
+backend/astrolog/spine/night_answer.py _left_out -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' _plugin_row scrive una riga per N.I.N.A.
+backend/astrolog/spine/night_answer.py _left_out -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin scrive la risposta intera
+backend/astrolog/spine/night_answer.py _left_out -> backend/astrolog/spine/night_sky.py left_out: diversa perche' left_out non vede i blocchi; qui si aggiungono le righe senza filtro
+backend/astrolog/spine/night_answer.py _left_out -> backend/astrolog/spine/night_sky.py LeftOut: diversa perche' la riga che la funzione rende
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin e' la risposta di N.I.N.A., page quella della pagina
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' _in_shape rimette in forma il piano salvato
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _left_out: diversa perche' plugin ne scrive le frasi
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' la forma dei tempi in Impostazioni
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/tonight.py _next: diversa perche' la prossima notte della Dashboard
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/tonight.py tonight: diversa perche' la rotta della Dashboard
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py night: diversa perche' night riempie la riga
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_sky.py _Where: diversa perche' _Where tiene solo cio' che serve a un candidato
+backend/astrolog/spine/night_sky.py _name -> backend/astrolog/api/models_review.py ObjectAnswer: diversa perche' una risposta in Da confermare
+backend/astrolog/spine/night_sky.py _name -> backend/astrolog/api/models_search.py FoundProject: diversa perche' la forma di un progetto trovato in Cerca
+backend/astrolog/spine/night_sky.py _name -> backend/astrolog/spine/identify_store.py add_name: diversa perche' add_name scrive il nome di un oggetto
+backend/astrolog/spine/night_sky.py _name -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' object_by_name cerca un oggetto
+backend/astrolog/spine/night_sky.py _name -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' nomeDi sceglie il nome a schermo; il plugin lo riceve gia' scelto
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/night_sky.py _lines: diversa perche' _lines fa le righe di un pannello
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' la riga che la funzione riempie
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_frames.py _panel: diversa perche' _panel dice il pannello di un frame
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' prende la mediana dei frame gia' fatti
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' goal_rows sceglie gli obiettivi che contano in Progetti
+backend/astrolog/spine/night_sky.py Lack -> backend/astrolog/api/models_projects.py ProjectCreate: diversa perche' la forma di un progetto da creare
+backend/astrolog/spine/night_sky.py Lack -> backend/astrolog/api/models_selection_view.py ProjectGoalOut: diversa perche' l'obiettivo di un filtro in Selezione
+backend/astrolog/spine/night_sky.py Lack -> backend/astrolog/api/projects.py _framing_values: diversa perche' legge l'inquadratura mandata dalla pagina
+backend/astrolog/spine/night_sky.py Lack -> backend/astrolog/spine/night_sky.py left_out: diversa perche' left_out sceglie fra questi motivi
+backend/astrolog/spine/night_sky.py Lack -> frontend/src/api/tipi.ts GoalIn: diversa perche' la forma di un obiettivo da scrivere
+backend/astrolog/spine/night_sky.py left_out -> backend/astrolog/api/models_selection_view.py ProjectGoalOut: diversa perche' l'obiettivo di un filtro in Selezione
+backend/astrolog/spine/night_sky.py left_out -> backend/astrolog/spine/night_sky.py candidates: diversa perche' candidates rende chi si puo' riprendere, left_out chi no e perche'
+backend/astrolog/spine/night_sky.py left_out -> backend/astrolog/spine/night_sky.py Lack: diversa perche' i motivi fra cui sceglie
+backend/astrolog/spine/night_sky.py left_out -> backend/astrolog/spine/project_frames.py _projects: diversa perche' _projects elenca i progetti per assegnare i frame
+backend/astrolog/spine/night_sky.py left_out -> frontend/src/api/tipi.ts GoalIn: diversa perche' la forma di un obiettivo da scrivere
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/api/models_gear.py InstrumentNew: diversa perche' la forma di uno strumento nuovo
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/api/models_review.py ObjectAnswer: diversa perche' una risposta in Da confermare
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/api/selection.py _no_project: diversa perche' un errore della Selezione
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/night_answer.py _left_out: diversa perche' la funzione che le raccoglie
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/night_light.py _spans: diversa perche' _spans fa i tratti del meteo
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/night_sky.py left_out: diversa perche' la funzione che le riempie
+backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/object_answer.py Answer: diversa perche' la risposta su un oggetto in dubbio
+backend/astrolog/spine/night_sky.py LeftOut -> frontend/src/DashboardProgetti.tsx tipoDi: diversa perche' tipoDi sceglie il disegno di un progetto
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore gia' votato
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge cio' che from_files aveva scritto
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/camera_specs.py ahead: diversa perche' ahead prevede solo il colore, prima del giro

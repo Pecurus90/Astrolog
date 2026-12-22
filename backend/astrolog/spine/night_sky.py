@@ -7,6 +7,7 @@
 import datetime as dt
 import sqlite3
 from dataclasses import dataclass, replace
+from enum import StrEnum
 from typing import Any, cast
 
 import numpy as np
@@ -154,6 +155,44 @@ def candidates(conn: sqlite3.Connection, ns: NightSky, site: Site, rig_key: str)
     return out
 
 
+class Lack(StrEnum):
+    """What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a
+    row of a setup with a wheel (it is shot through the one mounted)."""
+
+    NO_GOAL = "no_goal"
+    NO_FRAMING = "no_framing"
+    NO_FILTER = "no_filter"
+
+
+@dataclass(frozen=True, slots=True)
+class LeftOut:
+    """A project the plan has a word about, and the word's kind."""
+
+    project_id: int
+    name: str
+    kind: Lack
+
+
+def left_out(conn: sqlite3.Connection, rig_key: str) -> list[LeftOut]:
+    """The setup's open projects no night can plan: no goal hours, else no framing."""
+    slots = project_read.slots_by_project(conn)
+    mine = {r[0] for r in conn.execute(_OF_SETUP, (rig_key,))}
+    out = []
+    for r in project_read.rows(conn):
+        if r["id"] not in mine:
+            continue
+        if not any(s.get("goal_s") for s in slots.get(r["id"], [])):
+            out.append(LeftOut(r["id"], _name(r), Lack.NO_GOAL))
+        elif r["framing"] is None:
+            out.append(LeftOut(r["id"], _name(r), Lack.NO_FRAMING))
+    return out
+
+
+def _name(r: dict) -> str:
+    """A project's name in the plan: its own, else its object's."""
+    return r["name"] or r["object_name"]  # the query gives the slug when the object has no name
+
+
 # The setup's open projects.
 _OF_SETUP = f"SELECT id FROM projects WHERE rig_key = ? AND {project_read.OPEN}"  # noqa: S608
 
@@ -217,7 +256,7 @@ def _of_project(
     """One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out."""
     count = r["panel_count"]
     closes = r["window_until_month"] == int(where.sky.frame.day[5:7])
-    name = r["name"] or r["object_name"] or r["catalog_slug"]
+    name = _name(r)
     out = []
     for k, (ra, dec) in enumerate(centres):
         panel = 0 if count <= 1 else k + 1

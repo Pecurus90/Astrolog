@@ -78,7 +78,16 @@ export function PianoDellaNotteProposte({
           )}
         </Fragment>
       ))}
-      {prop.length === 0 && (
+      {/* a project left out, or shot without its filter: why (Marco 21/12) */}
+      {piano.left_out.map((x) => (
+        <Avviso
+          key={x.project_id}
+          tipo="riga"
+          segno="?"
+          titolo={t(`plan.left.${x.kind}`, { nome: x.name })}
+        />
+      ))}
+      {prop.length === 0 && (piano.none_high || !piano.has_projects || !piano.has_dark) && (
         <NessunaProposta
           progetti={piano.has_projects}
           buio={piano.has_dark}

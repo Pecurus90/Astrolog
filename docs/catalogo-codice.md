@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 182, tipi 465, regole 5576).
+Voci: 13018 (funzioni 3306, componenti 553, costanti 2127, classi 809, metodi 182, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4291,6 +4291,7 @@ Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 18
 - `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
+- `_LACKS` costante: What the plan says of a project it leaves out or shoots as it can.
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
@@ -4299,6 +4300,7 @@ Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 18
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
 - `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
@@ -4568,6 +4570,8 @@ Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 18
 - `Candidate.to_shoot_s` metodo: Every row's seconds still to shoot.
 - `Candidate.transits_in` metodo: The object crosses the meridian strictly inside the span.
 - `FieldGap` classe: Why a setup has no field: the datum missing (`rig_numbers`) and its camera's name.
+- `Lack` classe: What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a row of a setup with a wheel (it is shot through the one mounted).
+- `LeftOut` classe: A project the plan has a word about, and the word's kind.
 - `Line` classe: One filter row of a candidate: what N.I.N.A. shoots and the seconds still to shoot.
 - `NightSky` classe: The night's grid: instants every `STEP_MIN`, Sun band, Moon altitude and position.
 - `NightSky.at` metodo: The instant of grid index `i`.
@@ -4582,11 +4586,13 @@ Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 18
 - `_candidate` funzione: Floor, transit and each row's allowed instants: up, its twilight, its Moon distance.
 - `_centres` funzione: Each panel's centre; one centre for the whole field. A setup without its field has no panels (mosaico.md): one centre too, and what the field lacks.
 - `_lines` funzione: The rows of a panel (0: the whole field). A mosaic's panels share the field's goal only when none has its own (`project_read.panels`); done counts only the panel's own frames.
+- `_name` funzione: A project's name in the plan: its own, else its object's.
 - `_of_project` funzione: One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out.
 - `_shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 - `_stars` funzione: Each project's star rows (D4): short frames outside the goal.
 - `_whole` funzione: A mosaic's rows as one field: per filter, the goals its panels would have shot, summed; hours done stay on every panel (`_all_done`).
 - `candidates` funzione: The setup's open projects with a centre, one per panel of a mosaic. A body that moves has no centre: it is not a deep-sky candidate (planner.md, Sistema solare).
+- `left_out` funzione: The setup's open projects no night can plan: no goal hours, else no framing.
 - `night_sky` funzione: The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each.
 
 ## backend/astrolog/spine/night_timeline.py

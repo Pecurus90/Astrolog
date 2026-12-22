@@ -13,6 +13,10 @@ export const itPiano = {
   "plan.proposals.n": "Cosa si fa stanotte \u00b7 {n}",
   "plan.proposals.how": "Prima chi si chiude. +{pct}% per gli scarti.",
   "plan.proposals.noneHigh": "Nessun progetto alto pi\u00f9 di {n} gradi stanotte.",
+  "plan.left.no_goal": "{nome} è fuori dal piano: mancano le ore dell’obiettivo.", // glifo-ok: testo
+  "plan.left.no_framing": "{nome} è fuori dal piano: manca l’inquadratura.", // glifo-ok: testo
+  "plan.left.no_filter":
+    "{nome}: una riga senza filtro su un setup con ruota, N.I.N.A. userà il filtro montato.", // glifo-ok: testo
   "plan.noDark": "Nessun buio stanotte.",
   "plan.night.label": "La notte e il setup",
   "plan.mode": "Modo del setup per questa notte",

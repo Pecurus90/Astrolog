@@ -8,6 +8,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from ..spine.night_answer import NightKind
 from ..spine.night_plan import Action
 from ..spine.night_setup import EndEvent, StartEvent
+from ..spine.night_sky import LeftOut
 from .models_nights import MoonThatNight
 from .models_weather import SkyBandOut
 
@@ -597,6 +598,13 @@ class PagePlan(BaseModel):
     missing_times: list[str] = Field(description="Setup fields not written: 'Scrivi i tempi'.")
     dropped: int = Field(
         description="Saved blocks of projects finished or done, or past the night's end."
+    )
+    left_out: list[LeftOut] = Field(
+        description="A word per project, said by the page: `no_goal`, `no_framing` are out of the "
+        "plan, `no_filter` is in it with a row without filter on a setup with a wheel."
+    )
+    none_high: bool = Field(
+        description="No proposal because no project is high tonight, not because all are left out."
     )
     revertible: bool
     changed_at: str | None

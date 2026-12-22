@@ -78,6 +78,7 @@ class Night:
     rules: night_compose.Rules
     sky: NightSky
     candidates: tuple[Candidate, ...]
+    left_out: tuple[night_sky.LeftOut, ...] = ()  # its open projects no night can plan
 
     @property
     def setup(self) -> night_setup.NightSetup:
@@ -121,7 +122,8 @@ def night(
     sky = replace(sky, weather=night_light.read(conn, site, day, sky.instants))
     cands = night_compose.ordered(night_sky.candidates(conn, sky, site, rig_key), sky)
     rules = night_compose.Rules.of(ns, config.read(conn))
-    return Night(rig_key, site, rules, sky, tuple(cands))
+    out = tuple(night_sky.left_out(conn, rig_key))
+    return Night(rig_key, site, rules, sky, tuple(cands), out)
 
 
 def _block_json(b: Block) -> dict:

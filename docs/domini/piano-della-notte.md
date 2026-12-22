@@ -71,6 +71,10 @@ notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta n
 
 ### Le proposte
 
+- Un progetto aperto che nessuna notte puo' riprendere (senza ore d'obiettivo, o senza inquadratura), o
+  con una riga senza filtro nel piano di un setup con ruota, lo dice in coda alle proposte e negli avvisi del
+  plugin, una frase per progetto (Marco, 21/12/2026, Issue #169): `test_night_left_out.py`.
+
 Gia' calcolate dal sito e dall'orizzonte importato, nell'ordine **si chiude stanotte -> ore di
 posa -> ore mancanti** (`ereditato.md` F; Percent Complete di Target Scheduler).
 

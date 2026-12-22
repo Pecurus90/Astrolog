@@ -12,6 +12,10 @@ export const enPiano = {
   "plan.proposals.n": "What to do tonight · {n}", // glifo-ok: board glyph
   "plan.proposals.how": "What closes first. +{pct}% for rejects.",
   "plan.proposals.noneHigh": "No project higher than {n} degrees tonight.",
+  "plan.left.no_goal": "{nome} is out of the plan: its goal hours are missing.",
+  "plan.left.no_framing": "{nome} is out of the plan: its framing is missing.",
+  "plan.left.no_filter":
+    "{nome}: a row without a filter on a setup with a wheel, N.I.N.A. will use the mounted filter.",
   "plan.noDark": "No dark tonight.",
   "plan.night.label": "The night and the setup",
   "plan.mode": "Setup mode for this night",

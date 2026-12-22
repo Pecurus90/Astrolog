@@ -13,7 +13,7 @@ from ..vocab.filters import MoonBand
 from . import night_block, night_flats, night_timeline
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, Saved
-from .night_sky import Line
+from .night_sky import Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
 
@@ -108,6 +108,8 @@ def page(n: Night, saved: Saved, has_wheel: bool, plans: bool = True) -> dict:
         "totals": asdict(tot),
         "missing_times": list(n.timing.missing) if plans else [],
         "dropped": len(dropped),
+        "left_out": [asdict(x) for x in _left_out(n, blocks, has_wheel)],
+        "none_high": not offered and (bool(n.candidates) or not n.left_out),
         "revertible": saved.before is not None,
         "changed_at": saved.changed_at if saved.blocks or saved.before else None,
         "requested_at": at(n, parse_iso(saved.requested_at)),
@@ -180,9 +182,11 @@ def plugin(  # noqa: PLR0913
     change = dt.timedelta(minutes=n.timing.change_min)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
     filters = list(wheel.values()) if has_wheel and wheel is not None else None
+    left = [] if kind == NightKind.RESEARCH else _left_out(n, blocks, has_wheel)
     warnings = [
         *notes,
         *_warnings(n, blocks, dropped, filters),
+        *(_LACKS[x.kind].format(x.name) for x in left),
         *_mosaic_warnings(blocks),
         *_star_warnings(n, blocks),
         *(_flat_warnings(n) if blocks else []),  # nothing shot: no flats to speak of
@@ -333,6 +337,26 @@ def _warnings(
         ):
             out.append(f"Il filtro {name} del piano non e' nella ruota del profilo di N.I.N.A.")
     return out
+
+
+# What the plan says of a project it leaves out or shoots as it can.
+_LACKS = {
+    Lack.NO_GOAL: "{} è fuori dal piano: mancano le ore dell'obiettivo.",  # glifo-ok
+    Lack.NO_FRAMING: "{} è fuori dal piano: manca l'inquadratura.",  # glifo-ok
+    Lack.NO_FILTER: "{}: una riga senza filtro su un setup con ruota, N.I.N.A. userà"  # glifo-ok
+    " il filtro montato.",
+}
+
+
+def _left_out(n: Night, blocks: Sequence[Planned], has_wheel: bool) -> list[LeftOut]:
+    """One word per project: those no night can plan, then the planned ones that shoot a row
+    without a filter on a setup with a wheel."""
+    bare = {
+        p.block.project_id: p.cand.name
+        for p in blocks
+        if has_wheel and any(not ln.filter_key for x in p.bands for ln, _ in x.rows)
+    }
+    return [*n.left_out, *(LeftOut(k, name, Lack.NO_FILTER) for k, name in bare.items())]
 
 
 # A setup's missing datum with its article, and "write it" agreeing with it.

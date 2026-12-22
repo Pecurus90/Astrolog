@@ -5492,6 +5492,13 @@ export interface components {
          */
         Kind: "relative" | "value";
         /**
+         * Lack
+         * @description What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a
+         *     row of a setup with a wheel (it is shot through the one mounted).
+         * @enum {string}
+         */
+        Lack: "no_goal" | "no_framing" | "no_filter";
+        /**
          * LastScanOut
          * @description The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line
          *     and its receipt (Menu v139).
@@ -5541,6 +5548,17 @@ export interface components {
              * @description Folder by folder, in the order read.
              */
             folders: components["schemas"]["ScanTallyOut"][];
+        };
+        /**
+         * LeftOut
+         * @description A project the plan has a word about, and the word's kind.
+         */
+        LeftOut: {
+            /** Project Id */
+            project_id: number;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["Lack"];
         };
         /**
          * LeftOutCount
@@ -7864,6 +7882,16 @@ export interface components {
              * @description Saved blocks of projects finished or done, or past the night's end.
              */
             dropped: number;
+            /**
+             * Left Out
+             * @description A word per project, said by the page: `no_goal`, `no_framing` are out of the plan, `no_filter` is in it with a row without filter on a setup with a wheel.
+             */
+            left_out: components["schemas"]["LeftOut"][];
+            /**
+             * None High
+             * @description No proposal because no project is high tonight, not because all are left out.
+             */
+            none_high: boolean;
             /** Revertible */
             revertible: boolean;
             /** Changed At */
