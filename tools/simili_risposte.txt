@@ -4344,6 +4344,7 @@ backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/pipeline/filter
 backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/frame_filter.py _name_of: diversa perche' _name_of parte dalla forma, meaning dal nome scritto
 backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row crea la riga di una forma, resolve scrive la grafia
 backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/frame_filter.py _meant: diversa perche' _meant legge una posizione, wheel_names tutta la ruota
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/declarations.py follow_filter_key: diversa perche' follow_filter_key sposta gli obiettivi quando un filtro cambia nome
 backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/project_read.py _filters: diversa perche' _filters da' i nomi di Attrezzatura, wheel_names quelli di N.I.N.A.
 backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/night_block.py _names: diversa perche' _names scrive i filtri di un blocco nel conto
 backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' la chiave di un solo filtro

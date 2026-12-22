@@ -6,7 +6,6 @@ import sqlite3
 from collections.abc import Sequence
 from typing import NamedTuple
 
-from ..pipeline import filters
 from ..vocab.filters import SCREW_ON, Passband
 from . import declarations, gear
 from .gear_create import create_filter, filter_id_by_name
@@ -138,26 +137,26 @@ def wheel_names(conn: sqlite3.Connection, positions: Sequence[str], colour: bool
     names: dict[str, str] = {}
     own: dict[str, str] = {}  # a filter with its band still to ask: the name alone
     for written in positions:
-        own.setdefault(filters.filter_key(written), written)
-        for name in _meant(conn, filters.filter_key(written), colour):
-            names.setdefault(filters.filter_key(name), written)
+        own.setdefault(declarations.filter_key(written), written)
+        for name in _meant(conn, declarations.filter_key(written), colour):
+            names.setdefault(declarations.filter_key(name), written)
     matrix = _name_of(conn, OSC)
-    if matrix is not None and filters.filter_key(matrix) in own:
-        names[filters.filter_key(matrix)] = own[filters.filter_key(matrix)]
+    if matrix is not None and declarations.filter_key(matrix) in own:
+        names[declarations.filter_key(matrix)] = own[declarations.filter_key(matrix)]
     return own | names
 
 
 def _meant(conn: sqlite3.Connection, key: str, colour: bool) -> list[str]:
     """The filters a wheel position serves. On a colour camera R, G or B serves none: a past
     frame reads as OSC (`on_colour`), a new one would lose two thirds of the matrix."""
-    standard, name = filters.meaning(conn, key)
+    standard, name = declarations.meaning(conn, key)
     said = name if standard is None else _name_of(conn, standard)
     served = [] if said is None else [said]
     if not colour:
         return served
     band = None if said is None else conn.execute(_BY_NAME, (said,)).fetchone()[1]
     whole = key in WHOLE_LIGHT or (
-        said is not None and filters.filter_key(said) == key and band in _WHOLE_BANDS
+        said is not None and declarations.filter_key(said) == key and band in _WHOLE_BANDS
     )
     if not whole:
         return [] if key in BROAD_WORDS else served

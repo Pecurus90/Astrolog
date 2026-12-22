@@ -11,7 +11,9 @@ from ..db.declared import declared as declared  # the stages read it from here
 from ..pipeline import filters as filter_words
 from ..pipeline.filters import FORMS as FORMS
 from ..pipeline.filters import StandardFilter as StandardFilter  # the spine reads the enum here
-from ..pipeline.filters import standard_of as standard_of  # the spine reads the one list here
+from ..pipeline.filters import filter_key as filter_key  # the spine reads the one list here
+from ..pipeline.filters import meaning as meaning
+from ..pipeline.filters import standard_of as standard_of
 from ..site_of import COORDINATES as COORDINATES_ENTITY
 from ..site_of import COORDINATES_SITE
 from ..vocab.header_value import normalize_header_value
