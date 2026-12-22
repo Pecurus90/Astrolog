@@ -53,13 +53,19 @@ class Setup:
 class NoFieldError(LookupError):
     """The rig lacks a datum of its field or scale: the page says which in Attrezzatura."""
 
+    def __init__(self, rig_id: int | None, missing: str | None) -> None:
+        """`missing`: the datum as the rig's numbers name it, `camera` for the piece itself."""
+        super().__init__(rig_id)
+        self.missing = missing
+
 
 def _setup(rig_id: int | None, name: str | None, focal: float, n: dict[str, Any]) -> Setup:
     """A Planner setup from a rig's numbers: field, scale, seeing range, focal ratio; NoFieldError
     if field or scale is missing."""
     field, sampling = n.get("field", {}), n.get("sampling", {})
     if None in (field.get("width"), field.get("height"), sampling.get("value")):
-        raise NoFieldError(rig_id)
+        gap = field.get("missing") or sampling.get("missing") or {}
+        raise NoFieldError(rig_id, gap.get("field") or gap.get("kind"))
     return Setup(
         rig_id, name, focal, field["width"], field["height"], sampling["value"],
         sampling["seeing_from"], sampling["seeing_to"], n.get("focal_ratio", {}).get("value"),
@@ -72,7 +78,7 @@ def rig_setup(conn: sqlite3.Connection, rig_id: int) -> Setup | None:
     if row is None:
         return None
     if row[1] is None:
-        raise NoFieldError(rig_id)
+        raise NoFieldError(rig_id, "focal_mm")
     n = json.loads(row[0])
     return _setup(rig_id, (n.get("label") or {}).get("name"), row[1], n)
 

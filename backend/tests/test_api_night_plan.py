@@ -15,7 +15,7 @@ from astrolog.clock import iso_z, now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import night_frame, night_plan, night_setup
+from astrolog.spine import gear_numbers, night_frame, night_plan, night_setup
 from astrolog.spine.night_compose import Block
 from group_bench import luogo
 from night_bench import M31, M42, NGC7000, progetto, riga, setup
@@ -224,6 +224,129 @@ def test_a_colour_setup_without_wheel_sends_rows_without_filter(app):
     righe = [r for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]]
     assert righe and all("filtro" not in r for r in righe)
     assert piano["avvisi"] == []
+
+
+def test_a_mosaic_on_a_setup_without_field_is_one_field_and_says_why(app):
+    """Issue #167 (mosaico.md: senza le misure del campo non c'e' pannello): un centro solo, le ore
+    di tutto il mosaico, e l'avviso che dice cosa manca (Marco 22/12)."""
+    client, conn = app
+    rig, key = setup(conn, campo=False)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, M42, slug="m-42", cols=2, righe=2)
+    riga(conn, p, "l", 5)
+    dove = {"lat": 45.5455, "lon": 11.5354}
+    piano = client.post(PIANO, json={"setup_id": rig, "nina": dove}).json()
+    (blocco,) = piano["blocchi"]
+    assert (blocco["ra_deg"], blocco["dec_deg"]) == M42
+    assert piano["avvisi"] == [
+        f"Mosaico di {blocco['nome']} pianificato come campo unico: manca il pixel di ASI2600MM."
+        " Scrivilo in Attrezzatura."
+    ]
+    (saputo,) = client.post(PAGINA, json={"setup_id": rig, "action": "open"}).json()["blocks"]
+    assert (saputo["panel"], saputo["panels"]) == (0, 1)
+
+
+@pytest.mark.parametrize("rotta", ["plugin", "pagina"])
+def test_a_saved_plan_follows_the_field_written_or_lost(app, rotta):
+    """Issue #167: scritto il pixel che l'avviso chiede, il mosaico torna a pannelli nello stesso
+    piano (e viceversa); il blocco dell'altro progetto, messo a mano, non si muove."""
+    client, conn = app
+    rig, key = setup(conn, campo=False)
+    night_setup.write(conn, key, TEMPI)
+    altro = progetto(conn, key, M31, slug="m-31")
+    riga(conn, altro, "l", 2)
+    p = progetto(conn, key, M42, slug="m-42", cols=2)
+    riga(conn, p, "l", 3)
+    client.post(PIANO, json={"setup_id": rig})
+
+    def pixel(valore):
+        conn.execute(
+            "UPDATE instruments SET pixel_size_um = ?, width_px = 6248, height_px = 4176"
+            " WHERE kind = 'camera'",
+            (valore,),
+        )
+        gear_numbers.write(conn)
+
+    def piano():
+        if rotta == "plugin":
+            avvisi = client.post(PIANO, json={"setup_id": rig}).json()["avvisi"]
+            assert not any("Blocchi tolti" in a for a in avvisi)
+        blocchi = client.post(PAGINA, json={"setup_id": rig}).json()["blocks"]
+        mio = [b["panel"] for b in blocchi if b["project_id"] == p]
+        return mio, [(b["start"], b["end"]) for b in blocchi if b["project_id"] == altro]
+
+    prima, fermo = piano()
+    assert prima == [0] and fermo
+    pixel(3.76)
+    dopo, uguale = piano()
+    assert dopo and set(dopo) <= {1, 2} and uguale == fermo
+    pixel(None)
+    assert piano() == ([0], fermo)
+
+
+def test_the_first_panel_alone_becomes_the_field_and_a_finished_project_stays_said(app):
+    """Il pannello 1 da solo cambia forma come gli altri; un progetto finito non e' un cambio di
+    forma: il suo blocco resta fra quelli tolti, con l'avviso."""
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, M42, slug="m-42", cols=2)
+    riga(conn, p, "l", 3, pannello=1)
+    corpo = {"setup_id": rig}
+    assert {b["panel"] for b in client.post(PAGINA, json=corpo).json()["blocks"]} == {1}
+    conn.execute("UPDATE instruments SET pixel_size_um = NULL WHERE kind = 'camera'")
+    gear_numbers.write(conn)
+    assert {b["panel"] for b in client.post(PAGINA, json=corpo).json()["blocks"]} == {0}
+    progetto(conn, key, M31, slug="m-31")  # one still open, or the setup has no plan at all
+    conn.execute("UPDATE projects SET finished_at = '2026-12-12T10:00:00Z' WHERE id = ?", (p,))
+    piano = client.post(PIANO, json=corpo).json()
+    assert piano["blocchi"] == [] and any("Blocchi tolti: 1" in a for a in piano["avvisi"])
+
+
+def test_a_mosaic_with_stars_is_not_composed_again_at_every_opening(app):
+    """Il blocco stelle sta sempre sul pannello 0, anche in un mosaico: non e' una forma vecchia."""
+    client, conn = app
+    rig, key = setup(conn)
+    buio = {"start_event": "astronomical", "start_offset_min": -60}
+    night_setup.write(conn, key, {**TEMPI, **buio})
+    p = progetto(conn, key, M31, slug="m-31", cols=2)
+    riga(conn, p, "l", 2)
+    riga(conn, p, "r", 0.1, 10.0, ruolo="stars")
+    blocchi = client.post(PAGINA, json={"setup_id": rig}).json()["blocks"]
+    assert {(b["kind"], b["panel"]) for b in blocchi} >= {("stelle", 0), ("oggetto", 1)}
+    data = conn.execute("UPDATE night_plans SET changed_at = 'ieri' RETURNING blocks_json")
+    salvato = data.fetchone()[0]
+    client.post(PAGINA, json={"setup_id": rig})
+    ora = conn.execute("SELECT blocks_json, changed_at FROM night_plans").fetchone()
+    assert tuple(ora) == (salvato, "ieri")
+
+
+def test_a_page_with_nothing_to_plan_saves_nothing_and_is_dated_now(app, monkeypatch):
+    _, conn = app
+    _, key = setup(conn)
+    site = home_site(conn)
+    assert site is not None
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: "2026-12-12T15:05:00.000Z")
+    vuoto = night_plan.opened(conn, night_plan.night(conn, key, site, "2026-12-12"))
+    assert vuoto == night_plan.Saved((), None, "2026-12-12T15:05:00.000Z", None)
+    assert conn.execute("SELECT COUNT(*) FROM night_plans").fetchone()[0] == 0
+
+
+def test_undo_gives_back_a_plan_with_today_s_shape(app):
+    client, conn = app
+    rig, key = setup(conn, campo=False)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, M42, slug="m-42", cols=2)
+    riga(conn, p, "l", 3)
+    client.post(PAGINA, json={"setup_id": rig})
+    client.post(PAGINA, json={"setup_id": rig, "action": "redo"})
+    conn.execute(
+        "UPDATE instruments SET pixel_size_um = 3.76, width_px = 6248, height_px = 4176"
+        " WHERE kind = 'camera'"
+    )
+    gear_numbers.write(conn)
+    tornato = client.post(PAGINA, json={"setup_id": rig, "action": "revert"}).json()
+    assert tornato["blocks"] and all(b["panel"] >= 1 for b in tornato["blocks"])
 
 
 def test_rows_carry_the_wheel_s_own_filter_names(app):

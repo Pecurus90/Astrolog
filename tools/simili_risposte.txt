@@ -4371,6 +4371,60 @@ backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/ge
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea sempre, standard_row prima cerca
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of da' la forma di un nome, non la riga
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _said: diversa perche' _said sceglie fra forma e nome, poi chiama standard_row
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened crea il primo piano, _in_shape rimette in forma quello salvato
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati per la tendina
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/planner_create.py project_of: diversa perche' project_of legge un progetto del Planner
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/planner_create.py Project: diversa perche' la forma di un progetto da creare
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/gear.py _saved_band: diversa perche' _saved_band legge la banda di un filtro
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened e' della pagina e non segna la richiesta
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' for_plugin la usa prima di rispondere
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py Saved: diversa perche' Saved e' il piano che for_plugin rende
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati per la tendina
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py act: diversa perche' act applica i gesti della pagina
+backend/astrolog/spine/night_plan.py opened -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' opened la usa sul piano gia' salvato
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' act la usa prima e dopo il gesto
+backend/astrolog/spine/night_answer.py _mosaic_warnings -> backend/astrolog/spine/night_answer.py _star_warnings: diversa perche' _star_warnings parla delle stelle senza posto
+backend/astrolog/spine/night_answer.py _mosaic_warnings -> backend/astrolog/spine/night_view.py Planned: diversa perche' Planned e' il blocco che l'avviso legge
+backend/astrolog/spine/night_answer.py _mosaic_warnings -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin scrive la risposta intera
+backend/astrolog/spine/night_answer.py _mosaic_warnings -> backend/astrolog/spine/night_view.py planned: diversa perche' planned compone i blocchi
+backend/astrolog/spine/night_answer.py _mosaic_warnings -> backend/astrolog/spine/mosaic.py write_answer: diversa perche' write_answer salva la risposta a una proposta di mosaico
+backend/astrolog/spine/night_sky.py FieldGap -> backend/astrolog/spine/planner_setups.py NoFieldError.__init__: diversa perche' l'errore porta il dato che manca, FieldGap lo tiene sul candidato con la camera
+backend/astrolog/spine/night_sky.py FieldGap -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' _setup legge il campo quando c'e'
+backend/astrolog/spine/night_sky.py FieldGap -> frontend/src/api/tipi.ts RigNumbers: diversa perche' RigNumbers sono i conti del setup per la pagina
+backend/astrolog/spine/night_sky.py FieldGap -> frontend/src/PlannerInquadraStato.ts haCampo: diversa perche' haCampo dice solo se il campo c'e', a schermo
+backend/astrolog/spine/night_sky.py FieldGap -> backend/astrolog/spine/rig_numbers.py _one: diversa perche' _one scrive un conto col dato che manca
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/project_frames.py _home: diversa perche' _home trova il progetto di un frame
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' Night.candidate cerca il candidato di un blocco
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' mosaic_framing ricava la griglia dai frame dell'archivio
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/night_plan.py _add: diversa perche' _add mette un blocco nel piano
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' _of_project fa un progetto solo
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/project_read.py panels: diversa perche' panels conta le ore dei pannelli per Progetti
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/project_seasons.py centres: diversa perche' centres da' un centro per progetto alla stagione
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' _panel_centres prende la mediana dei frame gia' fatti
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_read.py _framing: diversa perche' _framing legge la griglia che _centres usa
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' mosaic_framing ricava la griglia dai frame dell'archivio
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' _centres la chiama quando il campo c'e'
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_panels.py panel_of: diversa perche' panel_of dice in quale pannello cade un frame
+backend/astrolog/spine/night_sky.py _whole -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' goal_rows vuole tutti i pannelli con l'obiettivo, _whole somma quelli che il piano avrebbe ripreso
+backend/astrolog/spine/night_sky.py _whole -> backend/astrolog/spine/project_read.py slots_by_project: diversa perche' slots_by_project legge le righe dal database
+backend/astrolog/spine/night_sky.py _whole -> backend/astrolog/api/models_projects.py PanelHours: diversa perche' la forma delle ore di un pannello
+backend/astrolog/spine/night_sky.py _whole -> backend/astrolog/spine/night_sky.py _lines: diversa perche' _lines scrive le righe del candidato da cio' che _whole prepara
+backend/astrolog/spine/night_sky.py _whole -> backend/astrolog/spine/project_read.py _hours: diversa perche' _hours legge le ore dal database
+backend/astrolog/spine/planner_setups.py NoFieldError.__init__ -> backend/astrolog/spine/rig_numbers.py _MissingError.__init__: diversa perche' _MissingError resta dentro i conti, questo esce verso chi chiede il setup
+backend/astrolog/spine/planner_setups.py NoFieldError.__init__ -> backend/astrolog/spine/night_sky.py FieldGap: diversa perche' FieldGap tiene il dato sul candidato, con la camera
+backend/astrolog/spine/planner_setups.py NoFieldError.__init__ -> backend/astrolog/spine/rig_numbers.py _MissingError: diversa perche' _MissingError resta dentro i conti
+backend/astrolog/spine/planner_setups.py NoFieldError.__init__ -> backend/astrolog/spine/rig_numbers.py _one: diversa perche' _one scrive un conto col dato che manca
+backend/astrolog/spine/planner_setups.py NoFieldError.__init__ -> backend/astrolog/api/models_gear_numbers.py Missing: diversa perche' Missing e' la forma per la pagina Attrezzatura
+backend/astrolog/spine/planner_setups.py _setup -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' la forma dell'inquadratura per la pagina
+backend/astrolog/spine/planner_setups.py _setup -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' rig_setup legge il setup e la chiama
+backend/astrolog/spine/planner_setups.py _setup -> backend/astrolog/spine/planner_setups.py Setup: diversa perche' la riga che _setup riempie
+backend/astrolog/spine/planner_setups.py _setup -> backend/astrolog/weather/setups.py rigs: diversa perche' rigs elenca i setup per il meteo
+backend/astrolog/spine/planner_setups.py _setup -> backend/astrolog/spine/planner_setups.py sampling: diversa perche' sampling giudica il campionamento col seeing
+backend/astrolog/spine/planner_setups.py rig_setup -> backend/astrolog/spine/rigs.py _rig: diversa perche' _rig legge la riga nuda del setup
+backend/astrolog/spine/planner_setups.py rig_setup -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' _rig_or_none legge la riga nuda del setup
+backend/astrolog/spine/planner_setups.py rig_setup -> backend/astrolog/spine/planner_create.py rig_filters: diversa perche' rig_filters legge i filtri del setup
+backend/astrolog/spine/planner_setups.py rig_setup -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' InRigError ferma una cancellazione
+backend/astrolog/spine/planner_setups.py rig_setup -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' _setup riempie la riga dai conti gia' letti
 backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea una riga
 backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/declarations.py learn: diversa perche' learn scrive una risposta, meaning la legge
 backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row trova o crea la riga di una forma

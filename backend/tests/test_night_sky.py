@@ -12,8 +12,9 @@ import pytest
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import Site
-from astrolog.spine import night_frame, night_sky
+from astrolog.spine import gear_numbers, night_frame, night_sky
 from astrolog.spine.night_setup import NightSetup
+from astrolog.spine.planner_setups import NoFieldError, rig_setup
 from astrolog.vocab.filters import MoonBand
 from night_bench import M31, M42, fatte, progetto, riga, setup
 
@@ -151,6 +152,81 @@ def test_a_panel_without_goals_beside_one_with_them_has_none_as_in_projects(db):
     cand = _cielo(db, key)[1]
     assert set(cand) == {(p, 1)}
     assert cand[(p, 1)].lines[0].to_shoot_s == 2 * 3600 * 1.25
+
+
+@pytest.mark.parametrize(
+    ("righe", "ore"),
+    [
+        ([(0, 10.0)], 10.0),  # the field's goal, not divided
+        ([(0, 10.0), (1, 2.0), (2, 3.0)], 5.0),  # the panels' own goals win, as with the field
+    ],
+)
+def test_a_mosaic_without_the_setup_s_field_is_one_field_with_all_its_hours(db, righe, ore):
+    """Issue #167: un candidato solo, le ore fatte di ogni pannello, e cosa manca al campo."""
+    _, key = setup(db, campo=False)
+    p = progetto(db, key, M31, cols=2)
+    for pannello, obiettivo in righe:
+        riga(db, p, "l", obiettivo, pannello=pannello)
+    fatte(db, p, "l", 1, pannello=1)
+    fatte(db, p, "l", 0.5, pannello=2)
+    cand = _cielo(db, key)[1]
+    assert set(cand) == {(p, 0)}
+    c = cand[(p, 0)]
+    (riga_l,) = c.lines
+    assert (riga_l.goal_s, riga_l.done_s) == (ore * 3600, 5400.0)
+    assert (c.panel_count, c.ra_deg, c.dec_deg) == (1, *M31)
+    assert c.field_gap == night_sky.FieldGap("pixel_size_um", "ASI2600MM")
+
+
+def test_a_setup_without_field_names_the_first_missing_datum(db):
+    rig, _ = setup(db)
+    db.execute("UPDATE instruments SET width_px = NULL WHERE kind = 'camera'")
+    gear_numbers.write(db)
+    with pytest.raises(NoFieldError) as e:
+        rig_setup(db, rig)
+    assert e.value.missing == "width_px"
+    db.execute("UPDATE rigs SET focal_mm = NULL")
+    with pytest.raises(NoFieldError) as e:
+        rig_setup(db, rig)
+    assert e.value.missing == "focal_mm"
+    db.execute("UPDATE rigs SET focal_mm = 550, camera_id = NULL")
+    gear_numbers.write(db)
+    with pytest.raises(NoFieldError) as e:
+        rig_setup(db, rig)
+    assert (e.value.missing, e.value.args) == ("camera", (rig,))
+
+
+def test_one_field_on_a_setup_without_its_own_lacks_nothing(db):
+    _, key = setup(db, campo=False)
+    p = progetto(db, key, M31)
+    riga(db, p, "l", 5)
+    (c,) = _cielo(db, key)[1].values()
+    assert (c.panel, c.field_gap) == (0, None)
+
+
+def test_a_mosaic_as_one_field_keeps_a_row_per_filter(db):
+    _, key = setup(db, campo=False)
+    p = progetto(db, key, M31, cols=2)
+    for f, ore in (("l", 4), ("ha", 6)):
+        riga(db, p, f, ore)
+    (c,) = _cielo(db, key)[1].values()
+    assert {ln.filter_key: ln.goal_s for ln in c.lines} == {"l": 4 * 3600, "ha": 6 * 3600}
+
+
+def test_a_project_of_a_setup_not_in_gear_is_no_candidate(db):
+    p = progetto(db, "Mai vista|Mai vista|100.0", M31)
+    riga(db, p, "l", 5)
+    assert _cielo(db, "Mai vista|Mai vista|100.0")[1] == {}
+
+
+def test_a_mosaic_waits_for_the_setup_s_numbers_as_one_field(db):
+    _, key = setup(db)
+    progetto(db, key, M31, cols=2)
+    riga(db, 1, "l", 5)
+    assert all(c.field_gap is None for c in _cielo(db, key)[1].values())
+    db.execute("DELETE FROM gear_numbers")
+    (c,) = _cielo(db, key)[1].values()
+    assert c.field_gap == night_sky.FieldGap(None, "ASI2600MM")
 
 
 def test_star_rows_come_with_the_whole_field(db):

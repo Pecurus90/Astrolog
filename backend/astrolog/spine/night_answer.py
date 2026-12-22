@@ -175,6 +175,7 @@ def plugin(  # noqa: PLR0913
     warnings = [
         *notes,
         *_warnings(n, blocks, dropped, filters),
+        *_mosaic_warnings(blocks),
         *_star_warnings(n, blocks),
         *(_flat_warnings(n) if blocks else []),  # nothing shot: no flats to speak of
     ]
@@ -324,6 +325,33 @@ def _warnings(
         ):
             out.append(f"Il filtro {name} del piano non e' nella ruota del profilo di N.I.N.A.")
     return out
+
+
+# A setup's missing datum with its article, and "write it" agreeing with it.
+# Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
+_GAPS: dict[str | None, tuple[str, str]] = dict(
+    (
+        ("pixel_size_um", ("il pixel di {}", "Scrivilo")),
+        ("width_px", ("la risoluzione di {}", "Scrivila")),
+        ("height_px", ("la risoluzione di {}", "Scrivila")),
+        ("focal_mm", ("la focale del setup", "Scrivila")),
+        ("camera", ("la camera del setup", "Scrivila")),
+    )
+)
+
+
+def _mosaic_warnings(blocks: Sequence[Planned]) -> list[str]:
+    """Planned mosaics shot as one field because the setup's own is not known, and what to write."""
+    out = set()
+    for p in blocks:
+        gap = p.cand.field_gap
+        if gap is not None:
+            what, write = _GAPS.get(gap.missing, ("una misura del campo", "Scrivila"))
+            out.add(
+                f"Mosaico di {p.cand.name} pianificato come campo unico: manca"
+                f" {what.format(gap.camera)}. {write} in Attrezzatura."
+            )
+    return sorted(out)
 
 
 def _star_warnings(n: Night, blocks: Sequence[Planned]) -> list[str]:

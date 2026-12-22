@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 181, tipi 465, regole 5576).
+Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 182, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4289,6 +4289,7 @@ Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 18
 - `NightKind` classe: The night the plugin asks for (par. 6 `notte`); the answer says the same.
 - `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
+- `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
 - `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
@@ -4297,6 +4298,7 @@ Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 18
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
 - `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
@@ -4499,6 +4501,7 @@ Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 18
 - `_by_hand` funzione: A change by hand: add, put or remove.
 - `_dump` funzione: Blocks as JSON, None stays None.
 - `_find` funzione: The index of the block asked for; PlanError if there is none.
+- `_in_shape` funzione: The saved plan; a project saved with other panels than today's (its setup's field written or lost) is composed again around the other blocks, and saved.
 - `_new_id` funzione: A block id not taken: the candidate and a counter.
 - `_new_panel` funzione: The panel of a dropped block: on a mosaic asked whole, its first panel not yet planned.
 - `_on_grid` funzione: To the nearest five minutes, as the page's arrows move.
@@ -4562,22 +4565,25 @@ Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 18
 - `Candidate` classe: A project, or one panel of a mosaic, on the night's grid.
 - `Candidate.to_shoot_s` metodo: Every row's seconds still to shoot.
 - `Candidate.transits_in` metodo: The object crosses the meridian strictly inside the span.
+- `FieldGap` classe: Why a setup has no field: the datum missing (`rig_numbers`) and its camera's name.
 - `Line` classe: One filter row of a candidate: what N.I.N.A. shoots and the seconds still to shoot.
 - `NightSky` classe: The night's grid: instants every `STEP_MIN`, Sun band, Moon altitude and position.
 - `NightSky.at` metodo: The instant of grid index `i`.
 - `NightSky.index` metodo: The grid index at or before `t`, clipped to the grid.
 - `STEP_MIN` costante: The grid of the night, in minutes.
+- `_CAMERA_OF` costante: The camera of a setup, by name; null without one.
 - `_OF_SETUP` costante: The setup's open projects.
 - `_STARS` costante: The star rows (D4) of every open project.
 - `_Where` classe: The night, the site and the preferences every candidate is computed with.
 - `_all_done` funzione: A single field's seconds done in a filter, every panel it was read on.
 - `_band_at` funzione: The Sun band holding `t`; past the last, the last.
 - `_candidate` funzione: Floor, transit and each row's allowed instants: up, its twilight, its Moon distance.
-- `_centres` funzione: Each panel's centre; one centre for the whole field. A setup without its field: every panel at the mosaic's centre (the order still holds, the hours are close).
+- `_centres` funzione: Each panel's centre; one centre for the whole field. A setup without its field has no panels (mosaico.md): one centre too, and what the field lacks.
 - `_lines` funzione: The rows of a panel (0: the whole field). A mosaic's panels share the field's goal only when none has its own (`project_read.panels`); done counts only the panel's own frames.
 - `_of_project` funzione: One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out.
 - `_shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 - `_stars` funzione: Each project's star rows (D4): short frames outside the goal.
+- `_whole` funzione: A mosaic's rows as one field: per filter, the goals its panels would have shot, summed; hours done stay on every panel (`_all_done`).
 - `candidates` funzione: The setup's open projects with a centre, one per panel of a mosaic. A body that moves has no centre: it is not a deep-sky candidate (planner.md, Sistema solare).
 - `night_sky` funzione: The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each.
 
@@ -4991,6 +4997,7 @@ Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 18
 ## backend/astrolog/spine/planner_setups.py
 
 - `NoFieldError` classe: The rig lacks a datum of its field or scale: the page says which in Attrezzatura.
+- `NoFieldError.__init__` metodo: `missing`: the datum as the rig's numbers name it, `camera` for the piece itself.
 - `Sampling` classe: A setup's sampling against the seeing: its class, the scale at bin 2, the largest fit pixel.
 - `SeeingState` classe: Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no key, or no forecast for the visible hours.
 - `Setup` classe: A setup the planner compares: focal, field, scale, the seeing it suits, focal ratio.

@@ -4,6 +4,8 @@ avvisi del plugin, estremi della notte, righe, giorno valido, tendina dei setup.
 import datetime as dt
 from types import SimpleNamespace
 
+import pytest
+
 from astrolog.api import night_plan as api_night_plan
 from astrolog.api import night_setup as api_night_setup
 from astrolog.db.connect import connect
@@ -11,7 +13,7 @@ from astrolog.spine import night_answer, night_view, unfiltered
 from astrolog.spine.night_frame import Edge
 from astrolog.spine.night_setup import EndEvent, StartEvent
 from astrolog.spine.night_setup import write as write_night
-from astrolog.spine.night_sky import Line
+from astrolog.spine.night_sky import FieldGap, Line
 from astrolog.vocab.filters import moon_band
 from group_bench import luogo
 from night_bench import M31, M42, progetto, riga, setup
@@ -61,6 +63,26 @@ def test_a_page_edge_says_the_event_used_or_none_at_the_window_s_edge():
     bordo = Edge(EndEvent.ASTRONOMICAL, None, ALBA, ALBA, 0)
     assert night_answer._edge(n, usato, None)["event"] == "nautical"
     assert night_answer._edge(n, bordo, None)["event"] is None
+
+
+@pytest.mark.parametrize(
+    ("manca", "frase"),
+    [
+        ("pixel_size_um", "manca il pixel di QHY268M. Scrivilo"),
+        ("width_px", "manca la risoluzione di QHY268M. Scrivila"),
+        ("height_px", "manca la risoluzione di QHY268M. Scrivila"),
+        ("focal_mm", "manca la focale del setup. Scrivila"),
+        ("camera", "manca la camera del setup. Scrivila"),
+        (None, "manca una misura del campo. Scrivila"),
+    ],
+)
+def test_a_mosaic_planned_as_one_field_says_what_is_missing_once(manca, frase):
+    def blocco(gap):
+        return SimpleNamespace(cand=SimpleNamespace(name="NGC 7000", field_gap=gap))
+
+    vuoto = FieldGap(manca, "QHY268M")
+    avvisi = night_answer._mosaic_warnings([blocco(vuoto), blocco(vuoto), blocco(None)])
+    assert avvisi == [f"Mosaico di NGC 7000 pianificato come campo unico: {frase} in Attrezzatura."]
 
 
 def test_a_plugin_row_names_its_filter_only_with_a_wheel():

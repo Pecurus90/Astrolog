@@ -173,11 +173,29 @@ def _save(conn: sqlite3.Connection, n: Night, blocks: list[Block], before: tuple
     conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), _dump(before), now_iso()))
 
 
+def _in_shape(conn: sqlite3.Connection, n: Night, now: str) -> Saved | None:
+    """The saved plan; a project saved with other panels than today's (its setup's field written
+    or lost) is composed again around the other blocks, and saved."""
+    saved = load(conn, n.key)
+    if saved is None:
+        return None
+    mosaic = {c.project_id: c.panel_count > 1 for c in n.candidates}
+    objects = [b for b in saved.blocks if b.kind == "oggetto" and b.project_id in mosaic]
+    stale = {b.project_id for b in objects if mosaic[b.project_id] != (b.panel > 0)}
+    if not stale:
+        return saved
+    kept = [b for b in saved.blocks if b.project_id not in stale]
+    mine = [c for c in n.candidates if c.project_id in stale]
+    blocks = tuple(night_compose.fill(n.sky, mine, kept, n.rules))
+    conn.execute(_WRITE, (*n.key, _dump(blocks), _dump(saved.before), now))
+    return load(conn, n.key)
+
+
 def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
     """The saved plan, or the automatic one made first; an empty one untouched since its ask is
     made again, one emptied by hand stays. The ask is stamped alone, never over a change."""
     now = now_iso()
-    before = load(conn, n.key)
+    before = _in_shape(conn, n, now)
     if before is None:
         blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
         conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
@@ -216,10 +234,10 @@ class PlanError(ValueError):
 def opened(conn: sqlite3.Connection, n: Night) -> Saved:
     """The saved plan, or the automatic one made and saved first (the page comes before
     N.I.N.A.); an empty one is not saved, so it is made again once there is something."""
-    saved = load(conn, n.key)
+    now = now_iso()
+    saved = _in_shape(conn, n, now)
     if saved is not None:
         return saved
-    now = now_iso()
     blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
     if not blocks:
         return Saved((), None, now, None)
@@ -233,7 +251,7 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
     """Applies the page's action and saves; "apri" saves only the first automatic plan."""
     if action == Action.OPEN:
         return opened(conn, n)
-    saved = load(conn, n.key)
+    saved = _in_shape(conn, n, now_iso())
     blocks = list(saved.blocks) if saved else []
     if action == Action.REVERT:
         if saved is None or saved.before is None:
@@ -247,7 +265,7 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
         _save(conn, n, _rounds(n, blocks, ask), saved.before if saved else None)
     else:
         _save(conn, n, _by_hand(n, blocks, action, ask), None)  # it ends what "Annulla" undid
-    out = load(conn, n.key)
+    out = _in_shape(conn, n, now_iso())
     assert out is not None  # saved just above
     return out
 

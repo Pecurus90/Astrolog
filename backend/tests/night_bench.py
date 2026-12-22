@@ -2,7 +2,7 @@
 filtro. Una funzione per pezzo, come `group_bench`: i test compongono la notte che serve loro."""
 
 from astrolog.clock import now_iso
-from astrolog.spine import rigs
+from astrolog.spine import gear_numbers, rigs
 from group_bench import ROMA, attrezzo, luogo
 
 # Centri J2000 veri (SIMBAD): alti a dicembre da Arcugnano, con transiti diversi.
@@ -12,10 +12,25 @@ NGC7000 = (314.75, 44.5)
 M81 = (148.8882, 69.0653)
 
 
-def setup(conn, *, colore=False, ruota=7, ottica="Esprit 100", camera="ASI2600MM", focale=550.0):
-    """Un setup dichiarato (ottica, camera, focale) col `rig_key`; `ruota` posti, None: senza."""
+# I pixel di una APS-C, perche' il setup abbia il suo campo.
+APS_C = {"pixel_size_um": 3.76, "width_px": 6248, "height_px": 4176}
+
+
+def setup(
+    conn,
+    *,
+    colore=False,
+    ruota=7,
+    ottica="Esprit 100",
+    camera="ASI2600MM",
+    focale=550.0,
+    campo=True,
+):
+    """Un setup dichiarato (ottica, camera, focale) col `rig_key`; `ruota` posti, None: senza;
+    `campo` falso: camera senza pixel."""
     o = attrezzo(conn, "optics", ottica)
-    c = attrezzo(conn, "camera", camera, camera_type="color" if colore else "mono")
+    pixel = APS_C if campo else {}
+    c = attrezzo(conn, "camera", camera, camera_type="color" if colore else "mono", **pixel)
     rig_id = conn.execute(
         "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
         " VALUES(?, ?, ?, 1, ?)",
@@ -24,6 +39,7 @@ def setup(conn, *, colore=False, ruota=7, ottica="Esprit 100", camera="ASI2600MM
     if ruota is not None:
         w = attrezzo(conn, "filter_wheel", f"EFW {ruota} {camera}", slots=ruota)
         rigs.declare_part(conn, rig_id, "filter_wheel", w)
+    gear_numbers.write(conn)
     return rig_id, f"{ottica}|{camera}|{focale}"
 
 

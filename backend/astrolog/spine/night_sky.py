@@ -6,7 +6,7 @@
 
 import datetime as dt
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, cast
 
 import numpy as np
@@ -50,6 +50,14 @@ class Line:
     passband: str | None = None  # canonical, gives the colour; None: no filter known
 
 
+@dataclass(frozen=True, slots=True)
+class FieldGap:
+    """Why a setup has no field: the datum missing (`rig_numbers`) and its camera's name."""
+
+    missing: str | None  # None: the setup's numbers are not written yet
+    camera: str | None
+
+
 @dataclass(frozen=True)
 class Candidate:
     """A project, or one panel of a mosaic, on the night's grid."""
@@ -68,6 +76,7 @@ class Candidate:
     transit: dt.datetime | None
     closes: bool  # its last good month is the night's (T8)
     alt: np.ndarray | None = None  # per instant, degrees: the block's curve on the page
+    field_gap: FieldGap | None = None  # a mosaic planned as one field, and why
 
     @property
     def to_shoot_s(self) -> float:
@@ -137,7 +146,11 @@ def candidates(conn: sqlite3.Connection, ns: NightSky, site: Site, rig_key: str)
         if r["id"] not in mine or r["rig_id"] is None or r["framing"] is None:
             continue
         mine_slots, mine_stars = slots.get(r["id"], []), stars.get(r["id"], ())
-        out += _of_project(where, r, mine_slots, mine_stars, _centres(conn, r))
+        centres, gap = _centres(conn, r)
+        if gap is not None:
+            r, mine_slots = {**r, "panel_count": 1}, _whole(mine_slots)
+        found = _of_project(where, r, mine_slots, mine_stars, centres)
+        out += [replace(c, field_gap=gap) for c in found]
     return out
 
 
@@ -145,22 +158,44 @@ def candidates(conn: sqlite3.Connection, ns: NightSky, site: Site, rig_key: str)
 _OF_SETUP = f"SELECT id FROM projects WHERE rig_key = ? AND {project_read.OPEN}"  # noqa: S608
 
 
-def _centres(conn: sqlite3.Connection, r: dict) -> list[tuple[float, float]]:
-    """Each panel's centre; one centre for the whole field. A setup without its field: every
-    panel at the mosaic's centre (the order still holds, the hours are close)."""
+# The camera of a setup, by name; null without one.
+_CAMERA_OF = (
+    "SELECT i.name FROM rigs r LEFT JOIN instruments i ON i.id = r.camera_id WHERE r.id = ?"
+)
+
+
+def _centres(
+    conn: sqlite3.Connection, r: dict
+) -> tuple[list[tuple[float, float]], FieldGap | None]:
+    """Each panel's centre; one centre for the whole field. A setup without its field has no
+    panels (mosaico.md): one centre too, and what the field lacks."""
     f = r["framing"]
+    whole = [(f["ra_deg"], f["dec_deg"])]
     if r["panel_count"] <= 1:
-        return [(f["ra_deg"], f["dec_deg"])]
+        return whole, None
+    missing = None
     try:
         s = rig_setup(conn, r["rig_id"])
-    except NoFieldError:
-        s = None
+    except NoFieldError as e:
+        s, missing = None, e.missing
     if s is None:
-        return [(f["ra_deg"], f["dec_deg"])] * r["panel_count"]
+        return whole, FieldGap(missing, conn.execute(_CAMERA_OF, (r["rig_id"],)).fetchone()[0])
     framing = Framing(
         f["ra_deg"], f["dec_deg"], f["rotation_deg"], f["cols"], f["rows"], f["overlap_pct"]
     )
-    return panel_centers(framing, s.width_deg, s.height_deg)
+    return panel_centers(framing, s.width_deg, s.height_deg), None
+
+
+def _whole(slots: list[dict]) -> list[dict]:
+    """A mosaic's rows as one field: per filter, the goals its panels would have shot, summed;
+    hours done stay on every panel (`_all_done`)."""
+    shared = project_read.shares_field(slots)
+    goals: dict[str, dict] = {}
+    for s in slots:
+        if s.get("goal_s") and (s["panel"] == 0) == shared:
+            first = goals.setdefault(s["filter_key"], {**s, "panel": 0, "goal_s": 0, "done_s": 0})
+            first["goal_s"] += s["goal_s"]
+    return [{**s, "goal_s": None} for s in slots] + list(goals.values())
 
 
 @dataclass(frozen=True, slots=True)
