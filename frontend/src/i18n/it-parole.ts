@@ -67,6 +67,8 @@ export const itParole = {
   "ui.word.with": "con {nome}",
   "action.restore": "Ripristina",
   "action.next": "Avanti",
+  "action.copy": "Copia",
+  "action.copy.done": "\u{2713} Copiato",
   "state.noRig.masculine": "non associato a un setup",
   "state.noRig.feminine": "non associata a un setup",
   "state.serviceFailed": "Il servizio non ha risposto.",

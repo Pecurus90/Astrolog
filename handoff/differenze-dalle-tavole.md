@@ -9,6 +9,30 @@ dopo. Quando la tavola si allinea o l'app la raggiunge, la voce esce.
 Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nelle voci di
 `per-design.md`; da qui in poi stanno qui.
 
+## Computer col plugin (passo 44.5, Marco 22/12)
+
+Tavola: `handoff/desktop/pagine/componenti/SezioneServizi.dc.html` 33-39 (v99).
+- **Righe Indirizzo.** Tavola: nessuna. App: l'indirizzo da scrivere nel plugin, rete di casa e
+  Tailscale, con *Copia*. Perche': N.I.N.A. sta su un altro PC (Marco 13/12).
+- **Il nome del computer.** Tavola: nasce «Computer 5». App: *Aggiungi un computer* chiede prima il
+  nome. Perche': con due PC il nome dice quale chiave spegnere.
+- **«In linea».** Tavola: «in linea · adesso» e la luce. App: «sentito 14 minuti fa», senza luce.
+  Perche': il plugin chiama quando serve, non manda un battito; arriva con la Torre (44.7).
+- **La nota sotto.** Tavola: nessuna. App: una chiave per PC e il permesso di rete di Windows; sul
+  NAS, che la chiave non serve (ADR 0055).
+- **Dove si incolla la chiave** (riga 37). Tavola: «nelle impostazioni del plugin». App: «nella
+  pagina Astrolog di N.I.N.A.». Perche': e' il nome che si legge in N.I.N.A.
+- **Computer mai sentito.** Tavola (117): «setup e sito: arrivano alla prima chiamata». App:
+  «arrivano al primo piano». Perche': li scrive il piano chiesto, non ogni chiamata.
+- **Computer spento.** Tavola (108): «ultimo: Askar FRA400...». App: setup e sito senza «ultimo:».
+  Perche': su ogni riga sono quelli dell'ultimo piano chiesto, spento o no.
+- **Copia della chiave** (37, 116). Tavola: bottone pieno, poi «Copiata ✓». App: bottone tenue,
+  poi «✓ Copiato». Perche': e' il pezzo *Copia* unico dell'app, come nel Planner.
+- **La conferma di Nuova chiave e Spegni** (39). Tavola: dentro la riga, nella colonna del nome.
+  App: sotto la riga, a tutta larghezza. Perche': in 240 px domanda e bottoni vanno a capo.
+- **Telefono, fino al passo 48.** Tavola: solo desktop. App: etichetta sopra e valore sotto, come la
+  v76. Perche': la colonna da 240 px mandava *Spegni* e l'indirizzo fuori dai 390.
+
 ## Un foglio solo sul desktop (passo 44.3.2.5, ultimo commit, Marco 20/12)
 
 Tavola: `handoff/desktop/pagine/componenti/` a 18cc36c8. Tolti `stili/astrolog.css` (v37.3) e
@@ -385,7 +409,7 @@ Guscio, linguette e ogni sezione sul foglio della consegna (`Tema foglio="nuovo"
 righe con separatore, pillole a scelta (`PillolaScelta`), `Pillola` dei cataloghi, bottoni e
 campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Restano diversi:
 - **Sezioni che la tavola disegna e l'app non ha.** Diagnostica: simulata nella tavola (voce di
-  Servizi, 14/11). Computer col plugin in N.I.N.A.: arriva col plugin (44.5). Tempi della notte:
+  Servizi, 14/11). Tempi della notte:
   nella scheda N.I.N.A., non nel Planner (44.4.2.2, voce sopra). Punti dei bordi e
   Margine nell'orizzonte: tabella dei punti e scarto dai bordi non sono nello schema, passo 44.5.1.
   **Codice MPC** del sito (tavola: campo «K99» fra Notti e Predefinito, «Per ritrovare le misure

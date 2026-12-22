@@ -310,6 +310,11 @@ a {
 /* Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs
    under Sposta and out of the card. */
 [data-formato="telefono"] .al-imp__riga-10 b { overflow-wrap: anywhere; }
+/* Settings › N.I.N.A. on the phone, till step 48: a computer and its address in one column, as v76;
+   the 240 px label sends the address and «Spegni» out of the 390 screen. */
+[data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1 { grid-template-columns: minmax(0, 1fr); }
+/* A whole key has no spaces: it wraps, else it leaves the card. */
+[data-formato="telefono"] .al-imp-chiave { overflow-wrap: anywhere; }
 /* Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the
    frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line). */
 [data-formato="telefono"] .al-sel__griglia-1 {

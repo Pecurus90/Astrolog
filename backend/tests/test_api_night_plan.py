@@ -11,6 +11,7 @@ import pytest
 from fastapi import HTTPException
 
 from astrolog.api import night_plan as api_night_plan
+from astrolog.api.app import TOKEN_HEADER
 from astrolog.clock import iso_z, now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
@@ -104,6 +105,43 @@ def test_the_plugin_reads_a_plan_with_one_two_three_objects(app, quanti):
         assert all(r["pose_per_giro"] >= 1 and r["binning"] == 1 for f in fasce for r in f["righe"])
     for a, z in zip(blocchi, blocchi[1:], strict=False):
         assert _istante(a["fine"]) <= _istante(z["inizio"])
+
+
+def test_the_plan_carries_the_night_and_each_block_its_project_stars_too(app):
+    """Passo 44.5: il plugin li rimanda con ogni frame; le stelle vanno al loro progetto (D4)."""
+    client, conn = app
+    rig, key = setup(conn)
+    buio = {"start_event": "astronomical", "start_offset_min": -60}
+    night_setup.write(conn, key, {**TEMPI, **buio})
+    p = progetto(conn, key, M31, slug="m-31")
+    riga(conn, p, "l", 20)
+    riga(conn, p, "r", 0.1, 10.0, ruolo="stars")
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    assert piano["notte"]["night_id"] == "2026-12-12"
+    assert {(b["tipo"], b["progetto_id"]) for b in piano["blocchi"]} == {
+        ("stelle", p),
+        ("oggetto", p),
+    }
+    domani = client.post(PIANO, json={"setup_id": rig, "night_id": "2026-12-13"}).json()
+    assert domani["notte"]["night_id"] == "2026-12-13"
+    ricerca = client.post(PIANO, json={"setup_id": rig, "notte": "ricerca"}).json()
+    assert ricerca["notte"]["night_id"] == "2026-12-12"
+
+
+def test_the_computer_that_asks_is_shown_with_its_setup_and_site(app):
+    """ADR 0055: la riga del computer dice setup e sito dell'ultimo piano chiesto."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    carta = "/api/v1/settings/nina/computers"
+    chiavi = [client.post(carta, json={"name": n}).json()["key"] for n in ("Uno", "Due")]
+    assert client.post(PIANO, json={"setup_id": rig}).status_code == 200  # senza chiave: il NAS
+    r = client.post(PIANO, json={"setup_id": rig}, headers={TOKEN_HEADER: chiavi[0]})
+    assert r.status_code == 200
+    uno, due = client.get(carta).json()["computers"]
+    nome = client.get("/api/v1/stanotte/setup").json()["setup"][0]["nome"]
+    sito = conn.execute("SELECT name FROM sites").fetchone()[0]
+    assert (uno["setup"], uno["site"]) == (nome, sito) and uno["heard_at"]
+    assert (due["setup"], due["site"], due["heard_at"]) == (None, None, None)
 
 
 def test_the_plan_says_its_kind_the_ask_s_one(app):

@@ -18,6 +18,7 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.pipeline.board import WorkerBusyError
+from astrolog.spine import inventory, rigs
 from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
 
 CARTA = {"brand": "Baader", "model": "CMOS-optimized", "weight_kg": 0.2}
@@ -204,6 +205,30 @@ def test_what_you_declare_about_a_camera_is_what_the_page_shows(archivio):
     scritto = pezzo(archivio, "camera", "ASI2600MM")
     assert scritto["camera_type"] == "mono"
     assert scritto["pixel_size_um"] == 3.8
+
+
+def test_the_page_reads_one_archive_while_a_run_drops_a_setup(archivio):
+    """La corsa in fondo toglie un setup fra una lettura e l'altra della pagina: la pagina mostra
+    l'archivio com'era quando ha cominciato, non cade."""
+    prima = archivio.get("/api/v1/gear").json()["rigs"]
+    letti = inventory.rigs
+
+    def e_poi_sparisce(conn):
+        setup = letti(conn)
+        altra = connect(archivio.app.state.db_path)
+        try:
+            altra.execute("UPDATE frames SET rig_id = NULL")
+            rigs.drop_empty(altra)
+        finally:
+            altra.close()
+        return setup
+
+    with mock.patch.object(inventory, "rigs", side_effect=e_poi_sparisce):
+        pagina = archivio.get("/api/v1/gear")
+
+    assert pagina.status_code == 200
+    assert pagina.json()["rigs"] == prima
+    assert len(archivio.get("/api/v1/gear").json()["rigs"]) < len(prima)
 
 
 def test_a_new_pixel_sends_the_frames_without_one_back_to_normalize(archivio):

@@ -7,19 +7,29 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 186, tipi 469, regole 5576).
+Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 187, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
 - `main` funzione: Starts the app: logging, one instance per data folder, access token, then the web server.
 
-## backend/astrolog/api/app.py
+## backend/astrolog/api/access.py
 
 - `OPEN_PATHS` costante: API docs paths served without the token
-- `TOKEN_HEADER` costante: Request header carrying the desktop's access token.
+- `PLUGIN_ROUTES` costante: All a N.I.N.A. computer's key opens (notte-col-plugin.md par. 6, 8).
+- `TrustedNames` classe: The host's name is checked where a foreign page could call through the browser (DNS rebinding): from this machine and on the NAS. Another PC has shown its key already.
+- `TrustedNames.__call__` metodo: Another PC may call this one by any name or address.
+- `_computer` funzione: The living computer of a key, on a connection of its own: the route has not opened one.
+- `_is_open` funzione: Docs, pages and the page's files are public artefacts, not data.
+- `_peer` funzione: The caller's address, empty when the server does not know it.
+- `_refused` funzione: A refusal with its code, as every other error of the API.
+- `refusal` funzione: Why a request with the key `given` does not enter, or None; a plugin's computer is left in `request.state.computer_id`. 401 `token_required`; 403 `outside_home`, `plugin_only`.
+
+## backend/astrolog/api/app.py
+
+- `TOKEN_HEADER` costante: Request header carrying the desktop's access token, or a N.I.N.A. computer's key.
 - `_WEATHER_TICK_S` costante: a site declared now gets its forecast at once, not at the next three-hour round.
 - `_catalog_step` funzione: Seconds of work: in the round only, never at start nor inside a gesture.
-- `_is_open` funzione: Docs, pages and the page's files are public artefacts, not data.
 - `_lifespan` funzione: App lifespan: starts the scan, weather and orbit threads as asked; on close stops and joins every job and thread.
 - `_load_catalog` funzione: A catalog that fails to load does not stop the app: the archive still works without names (what is left in place is the contract of GET /api/health).
 - `_readable_id` funzione: The client is generated from these ids: FastAPI's default (`review_api_v1_review_get`) would leak into it, and renaming later breaks its users.
@@ -29,7 +39,7 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `_tonight_step` funzione: Tonight's sky written before anyone reads it: at start and every round (#96).
 - `_weather_round` funzione: One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast when due, one history step; each failure logged apart.
 - `_weather_scheduler` funzione: Climate, forecast when `forecast.Cadence` says so, and one step of history: each on its own, so a fallen one is logged and what was there stays.
-- `create_app` funzione: `hosts` are allowed besides localhost (the NAS's name and address); with `token` every API request must carry it in `X-AstroLog-Token` (desktop).
+- `create_app` funzione: `hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop) `access.refusal` decides who enters. `port`: the one the plugin is told to call.
 
 ## backend/astrolog/api/archive.py
 
@@ -45,7 +55,7 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 
 ## backend/astrolog/api/backup.py
 
-- `_USER_WRITES` costante: What the user says, not what the app does on its own: scans, the pipeline, the weather refresh and the probe are left out. A rule, not a list of routes, as `app._is_open`.
+- `_USER_WRITES` costante: What the user says, not what the app does on its own: scans, the pipeline, the weather refresh and the probe are left out. A rule, not a list of routes, as `access._is_open`.
 - `_folders_here` funzione: Each path as adding it would store it. One refused but not here comes back anyway: a path of the other machine, kept for the move (ADR 0017).
 - `_home_zone` funzione: Time zone of the home site, on a connection of its own; None without a home site.
 - `_moon_follows` funzione: A Moon rule or a planner altitude from the file judges at once, as from the settings page.
@@ -645,6 +655,23 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `night_detail` funzione: One night for its window: the Nights page's row, when it was shot from the first start to the last end in the site's zone, the setups that took it with that night's frames, and what the catalog says of each object (type, constellation, distance, true size).
 - `night_list` funzione: The archive's nights that pass the criteria, newest first, `limit` at a time. Beside them the criteria with their counts, the months of the whole list, the archive's totals and the two things that explain a short list: frames waiting for an answer (`waiting`) and frames the spine has still to read (`still_reading`).
 - `night_month` funzione: A month of nights for the calendar: one sign per night with its verdict, the month's nights, good ones and hours; and the months it moves between, from the first with nights to tonight's at home. A month without nights is an empty month.
+
+## backend/astrolog/api/nina_link.py
+
+- `ComputerIn` classe: A computer to add.
+- `ComputerKey` classe: A key just made: whole this once.
+- `ComputerSwitch` classe: Its key on or off.
+- `Network` classe: Where an address of this machine is reached from.
+- `NinaComputer` classe: A computer with N.I.N.A., its key told by the last four characters.
+- `NinaLink` classe: The card "Computer col plugin".
+- `PluginAddress` classe: An address to write in the plugin.
+- `_NAME_MAX` costante: The longest name of a computer.
+- `_card` funzione: The whole card, after a read or a write.
+- `_missing` funzione: No computer with that id.
+- `add_computer` funzione: Adds a computer and tells its key, whole this once. 409 `name_taken`.
+- `nina_link` funzione: Where the plugin calls, whether it needs a key, and the computers, in order of arrival.
+- `renew_computer_key` funzione: A new key, whole this once: the old one stops at once, a computer turned off is on again. 404 `computer_not_found`.
+- `switch_computer` funzione: Turns its key off, or on again as it was. 404 `computer_not_found`.
 
 ## backend/astrolog/api/objects.py
 
@@ -1594,6 +1621,19 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 
 - `GroupKey` classe: Object, setup, filter, exposure, gain, offset, binning (DSPX's group, ADR 0050).
 - `GroupKey.of` metodo: The key of a frame row read with `units.EXPOSURE_MS` and the frame's own columns.
+
+## backend/astrolog/home_net.py
+
+- `HOME` costante: Tailscale's IPv6 (fd7a:115c:a1e0::/48, tailscale.com/kb/1033) is inside fc00::/7.
+- `TAILSCALE` costante: Tailscale's IPv4 addresses.
+- `TAILSCALE_NAMES` costante: Names every machine of a tailnet answers to.
+- `_FAR` costante: An address to route towards, never sent anything.
+- `_address` funzione: The address, an IPv4 written inside an IPv6 as the IPv4 it is; None when it is none.
+- `_all` funzione: Every IPv4 address the machine's own name answers with, the way out's included.
+- `_way_out` funzione: The address the system goes out with: a UDP connect picks the route, nothing is sent.
+- `addresses` funzione: This machine's IPv4 addresses to write in the plugin, and whether each is Tailscale's: the one it goes out with first (a VPN may be it: the others stay), then Tailscale's.
+- `is_home` funzione: Whether a caller's address is on the home network or on Tailscale.
+- `is_this_machine` funzione: Whether a caller's address is the loopback.
 
 ## backend/astrolog/levels.py
 
@@ -4316,6 +4356,7 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
+- `_plugin_rows` funzione: A band's rows; without a wheel the same exposure and binning are one row, its frames summed: N.I.N.A. shoots them all through the filter it has.
 - `_season_temp` funzione: The setup's camera temperature for the season of the evening's date; south of the equator the seasons swap. None: not written, the profile's.
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
@@ -4697,6 +4738,23 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `shooting_of` funzione: `_shooting` for rows carrying their own `illumination_pct` (NULL: no Moon): a project's nights judged as the Nights page judges them.
 - `still_reading` funzione: `group`'s residue, not the sum of stages: a frame stuck at `solve` would count three times, and `measure`, which nobody runs yet, would never reach zero.
 - `waiting` funzione: By where the answer is given, largest first. An unmapped reason is `never`: better nowhere than the wrong place.
+
+## backend/astrolog/spine/nina_computers.py
+
+- `NameTakenError` classe: Another computer has that name.
+- `_ALL` costante: Every computer, in the order they were added, with the setup and site of its last plan.
+- `_EVERY_S` costante: How often a computer's last call is written: the page says minutes.
+- `_KEY_BYTES` costante: The bytes of a key.
+- `_OF_KEY` costante: The living computer a key opens for.
+- `_SHOWN` costante: How many characters of a key stay in sight.
+- `_date` funzione: Writes the call's instant, at most once a minute.
+- `_hash` funzione: Plain SHA-256: the key is random, there is no word to guess.
+- `add` funzione: A new computer; its key, told this once.
+- `every` funzione: Every computer for Impostazioni > N.I.N.A.
+- `of_key` funzione: The computer a key opens for, its call dated; None for a wrong or turned off key.
+- `renew` funzione: The computer's name and its new key, the old one dead, the computer on; None: no such.
+- `turn` funzione: Its key on or off; False: no such computer.
+- `uses` funzione: The setup and site its last plan was for.
 
 ## backend/astrolog/spine/normalize.py
 
@@ -5711,8 +5769,11 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 ## backend/astrolog/startup.py
 
 - `AlreadyRunningError` classe: Another copy holds the data folder: two would scan over each other.
+- `DEFAULT_PORT` costante: The port the app listens on, in the address written in the plugin.
 - `LOCAL_HOSTS` costante: hosts that mean this machine only: they get a token
 - `OWNER_ONLY` costante: File mode of the token: read and write for its owner only.
+- `_listener` funzione: A bound socket nobody else can share: on Windows another program could take the port over (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE").
+- `home_sockets` funzione: The desktop listens on every address, IPv4 and IPv6 (ADR 0055): `api.access` decides who enters. Without IPv6 the IPv4 alone; a taken port raises OSError.
 - `single_instance` funzione: OS lock on a file in the data folder, held while the returned file stays open; a dead process frees it. Taken: AlreadyRunningError.
 - `token_for` funzione: Access token for a local host, written to `token` in the data folder; None on a NAS host.
 
@@ -6747,9 +6808,25 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `CartaCamere` componente: "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card.
 - `CartaSequenze` componente: "Sequenze del Planner": dithering every N frames, a setting of AstroLog.
 - `DITHER` costante: Setting of N.I.N.A.'s dithering: every how many frames.
-- `Nina` componente: **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start Crea's rows from. "Postazioni" comes with their keys (piano 44.5).
+- `Nina` componente: **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start Crea's rows from; first the computers with the plugin and their keys (ADR 0055).
 - `Partenza` tipo: N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
 - `TabellaCamere` componente: One row per band, one for a colour camera; a change writes that band whole.
+
+## frontend/src/ImpostazioniNinaComputer.tsx
+
+- `COMPUTER` costante: Query key of the computers with the plugin.
+- `CartaComputer` componente: "Computer col plugin" (tavola v99 `SezioneServizi`): where the plugin calls, and one key for each computer with N.I.N.A., whole only when made.
+- `ChiaveIntera` componente: The key, whole this once.
+- `ChiaveNuova` tipo: A key just made, whole this once.
+- `Collegamento` tipo: Answer of `/settings/nina/computers`: the plugin's address and every computer with N.I.N.A.
+- `Computer` tipo: One computer with N.I.N.A.
+- `FINE` costante: How many characters of a key tell it apart, as the backend's `key_end`.
+- `Indirizzi` componente: Where the plugin calls; on the NAS the address this page is open at.
+- `NOME_MAX` costante: The longest name the backend takes.
+- `NomeNuovo` componente: The new computer's name; the key comes with it.
+- `RigaComputer` componente: A computer: when it was heard, what it plans, its key's end; a new key and off ask first.
+- `Righe` componente: The address, a row for each computer, and the note on the key.
+- `useScriviComputer` funzione: What a write does after: the card reads again, a new key is shown whole.
 
 ## frontend/src/ImpostazioniNinaNotte.tsx
 
@@ -7637,8 +7714,6 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 
 - `ALTO` costante: Planner v84 531-532: the free box of the desktop sky, between the controls and the ruler
 - `BASSO` costante: px kept free under the field on the desktop sky, for the ruler
-- `COPIATO_MS` costante: Planner v84 1132: "Copiato" with its check for 2 s
-- `Copia` componente: "Copia" (tavola v84 151): the centre and the angle with its sense, to paste in N.I.N.A. or ASIAIR. Without a clipboard (http page, as a NAS over Tailscale) no button: it would do nothing.
 - `Disposizione` tipo: A layout of the backend's plane (arcmin, x toward West, y toward South) on the box.
 - `Foglio` tipo: The phone's sheet: closed, half, full; `mos` while the Mosaico card is open.
 - `LATI` costante: px kept free each side of the field on the desktop sky
@@ -8713,6 +8788,11 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 
 - `Carta` componente: The bento card (board v139 `Carta`): ground, corners, grid columns, and an entrance that starts when the card reaches the screen, once. Without `ritardo` there is no entrance. It carries no sheet of its own: its classes are in both, so it dresses pages old and new alike.
 - `passi` funzione: A spacing as the sheet's steps (`s-6 s-7`, `0`): `[step]`, else `["var", value]` for the card's variable; nothing is the sheet's base (board v139 `Carta`, `passi`).
+
+## frontend/src/componenti/Copia.tsx
+
+- `COPIATO_MS` costante: Planner v84 1132: "Copiato" with its check for 2 s
+- `Copia` componente: "Copia" (tavola v84 151): writes a text to the clipboard. Without a clipboard (http page, as a NAS over Tailscale) no button: it would do nothing.
 
 ## frontend/src/componenti/Eventi.tsx
 
@@ -14996,6 +15076,8 @@ Voci: 13117 (funzioni 3354, componenti 562, costanti 2150, classi 820, metodi 18
 - `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone keeps tonight's panel under its head, not dropped from a button.
+- `[data-formato="telefono"] .al-imp-chiave` regola: A whole key has no spaces: it wraps, else it leaves the card.
+- `[data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1` regola: Settings › N.I.N.A. on the phone, till step 48: a computer and its address in one column, as v76; the 240 px label sends the address and «Spegni» out of the 390 screen.
 - `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
 - `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
 - `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.

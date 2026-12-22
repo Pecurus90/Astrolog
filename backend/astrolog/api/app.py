@@ -3,7 +3,6 @@ No login still means a host guard and, on the desktop, a token."""
 
 import datetime as dt
 import logging
-import secrets
 import sqlite3
 import threading
 import time
@@ -13,14 +12,12 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import State
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as NOT_GZIPPED
 
-from .. import __version__
+from .. import __version__, home_net
 from ..catalog import load as catalog_load
 from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
@@ -38,9 +35,10 @@ from ..spine import (
     stages,
 )
 from ..spine.stages import StageName
-from ..startup import LOCAL_HOSTS
+from ..startup import DEFAULT_PORT, LOCAL_HOSTS
 from ..weather import climate, forecast, history, setups
 from . import (
+    access,
     archive,
     backup,
     camera_bias,
@@ -51,6 +49,7 @@ from . import (
     night_plan,
     night_setup,
     nights,
+    nina_link,
     objects,
     orbits,
     page,
@@ -81,15 +80,8 @@ from .paths import disk_form
 
 log = logging.getLogger(__name__)
 
-# Request header carrying the desktop's access token.
+# Request header carrying the desktop's access token, or a N.I.N.A. computer's key.
 TOKEN_HEADER = "X-AstroLog-Token"  # noqa: S105 - the header's name, not the secret
-OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")  # API docs paths served without the token
-
-
-def _is_open(path: str) -> bool:
-    """Docs, pages and the page's files are public artefacts, not data."""
-    # The trailing slash keeps `/assets-other/x.js` closed while `/assets/x.js` is open.
-    return path.startswith((*OPEN_PATHS, page.ASSETS_PATH + "/")) or page.is_page(path)
 
 
 def _readable_id(route: APIRoute) -> str:
@@ -318,10 +310,11 @@ def create_app(  # noqa: PLR0913
     weather_every_s: float | None = None,
     hosts: Iterable[str] = (),
     token: str | None = None,
+    port: int = DEFAULT_PORT,
     web_dir: str | Path | None = None,
 ) -> FastAPI:
-    """`hosts` are allowed besides localhost (the NAS's name and address); with `token` every API
-    request must carry it in `X-AstroLog-Token` (desktop)."""
+    """`hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop)
+    `access.refusal` decides who enters. `port`: the one the plugin is told to call."""
     if db_path is None:
         from ..db.paths import db_path as default_db_path
 
@@ -343,6 +336,7 @@ def create_app(  # noqa: PLR0913
     app.state.behind = scan.behind(db_path)
     app.state.board = Board(app.state.behind.submit)  # the user's jobs, on Behind's thread
     app.state.token = token
+    app.state.port = port
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts
     app.state.backup_offer = backup.offered_on_start(db_path)
@@ -350,7 +344,8 @@ def create_app(  # noqa: PLR0913
     app.state.orbits_forced = threading.Event()  # "download now", without the month
 
     app.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=[*LOCAL_HOSTS, *(h for h in hosts if h)]
+        access.TrustedNames,
+        allowed_hosts=[*LOCAL_HOSTS, home_net.TAILSCALE_NAMES, *(h for h in hosts if h)],
     )
     # the NAS is often watched from a phone; the stylesheet goes from 57.9 kB to 10.4
     # a JPEG does not shrink: compressing the previews would only spend the NAS's CPU
@@ -363,14 +358,8 @@ def create_app(  # noqa: PLR0913
     async def require_token(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        expected = request.app.state.token
-        if (
-            expected
-            and not _is_open(request.url.path)
-            and not secrets.compare_digest(request.headers.get(TOKEN_HEADER, ""), expected)
-        ):
-            return JSONResponse(status_code=401, content={"detail": {"code": "token_required"}})
-        return await call_next(request)
+        refused = await access.refusal(request, request.headers.get(TOKEN_HEADER, ""))
+        return refused or await call_next(request)
 
     @app.middleware("http")
     async def keep_the_backup(
@@ -411,7 +400,7 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, settings,
-                   settings_nina, night_setup, night_plan, tonight,
+                   settings_nina, nina_link, night_setup, night_plan, tonight,
                    weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

@@ -112,6 +112,7 @@ def collect(
         **{
             table: rows(f"SELECT {', '.join(columns)} FROM {table} ORDER BY {', '.join(columns)}")  # noqa: S608
             for table, columns in _SELECTION
+            if this_machine or table != "nina_computers"  # keys, as the services': they stay here
         },
         "projects": _projects(conn),
         # the file beside the database names each photo, the export carries it
@@ -213,7 +214,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
-    "project_offer_answers", "nina_camera_start", "rig_night", "rig_filters",
+    "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
 )  # fmt: skip
 
 
@@ -236,6 +237,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "projects",
                 "project_offer_answers",
                 "nina_camera_start",
+                "nina_computers",
                 "rig_night",
                 "rig_filters",
             )  # fmt: skip
@@ -263,7 +265,7 @@ def restore(
             _upsert(conn, _Table("instruments", _INSTRUMENT, ("kind", "name")), instrument, now)
         for f in data.get("filters", []):
             _restore_filter(conn, f, now)
-        _restore_answers(conn, data, now)
+        _restore_answers(conn, data, now, this_machine=this_machine)
         declarations.filters_changed(conn, now)  # the written names read the answers back
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
@@ -287,7 +289,9 @@ def _restore_config(conn: sqlite3.Connection, data: dict[str, Any], *, this_mach
         raise config.OutOfRangeError("moon_limit_pct")
 
 
-def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -> None:
+def _restore_answers(
+    conn: sqlite3.Connection, data: dict[str, Any], now: str, *, this_machine: bool
+) -> None:
     """The answers keyed by what they answer, not by a row id."""
     for a in data.get("header_aliases", []):
         conn.execute(
@@ -309,9 +313,13 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
             (b["camera"], b["offset"], b["bias_adu"]),
         )
     for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
+        if table == "nina_computers" and not this_machine:
+            continue  # another machine's keys do not open this one
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
+        # a computer already here stays: an older file would bring a dead key back (ADR 0055)
+        clash = "IGNORE" if table == "nina_computers" else "REPLACE"
         conn.executemany(
-            f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
+            f"INSERT OR {clash} INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
             # a file older than a column lacks it: not written
             [tuple(r.get(c) for c in columns) for r in data.get(table, [])],
         )
@@ -376,6 +384,8 @@ _SELECTION: Final = (
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
     # Impostazioni > N.I.N.A., by camera name
     ("nina_camera_start", ("camera", "band", "gain", "offset", "binning")),
+    # the computers with N.I.N.A.: the key's hash, so the plugin keeps entering (ADR 0055)
+    ("nina_computers", ("name", "key_hash", "key_end", "created_at", "off_at")),
     # Impostazioni > Setup, the setup's night (piano-della-notte.md)
     ("rig_night", ("rig_key", *night_setup.FIELDS)),
     # the setup's N.I.N.A. profile as the plugin last said it: no user answer, so not counted

@@ -24,6 +24,8 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
     No pagination, and not by oversight: anyone's gear fits in one screen -- whoever has a hundred
     thousand frames still has a handful of telescopes -- and paging it would mean one more round to
     see what fits in one."""
+    # one snapshot: a run behind may drop a setup between two reads
+    conn.execute("BEGIN")
     pieces = inventory.instruments(conn)
     for p in pieces:
         # only the merges the spine accepts: the same rule as the answer
@@ -43,6 +45,8 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
         if p["kind"] == "mount" and p["no_hours"] == "no_rig" and not p["in_rigs"]:
             p["rig_for_mount"] = wanting
     boxes, moon_width_pct = inventory.fields(conn)
+    brands = inventory.brands(conn)
+    conn.execute("COMMIT")
     return GearList.model_validate(
         {
             "instruments": pieces,
@@ -54,7 +58,7 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
             "moon_deg": MOON_DIAMETER_DEG,
             "fields": boxes,
             "moon_width_pct": moon_width_pct,
-            "brands": inventory.brands(conn),
+            "brands": brands,
             "band_passbands": band_passbands(),
         }
     )

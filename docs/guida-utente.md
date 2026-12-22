@@ -626,8 +626,28 @@ in un foglio che tiri su dal fondo; la prima volta l'app ti mostra *Come si inqu
 **Impostazioni, N.I.N.A.** tiene cio' che il Planner usa per la sequenza: il **dithering** ogni
 quanti frame (per partenza 1, come N.I.N.A.) e, per ogni camera di Attrezzatura, **gain, offset e
 binning** di partenza in banda larga e in banda stretta (una riga sola per una camera a colori).
-Un campo vuoto vuol dire «come il profilo di N.I.N.A.». I progetti non arrivano ancora a
-N.I.N.A.: li leggera' il suo plugin.
+Un campo vuoto vuol dire «come il profilo di N.I.N.A.».
+
+**Collegare N.I.N.A.** N.I.N.A. legge il Piano della notte col suo plugin AstroLog, anche da un
+altro PC. In *Impostazioni*, *N.I.N.A.*, la carta **Computer col plugin** ti da' le due cose da
+scrivere nella pagina *Astrolog* di N.I.N.A.:
+
+1. l'**indirizzo** di AstroLog (*Copia*): quello della rete di casa o, se usi Tailscale, il suo. Se
+   ce n'e' piu' d'uno (una VPN, una rete virtuale), parti dal primo;
+2. la **chiave** di quel PC: premi *Aggiungi un computer*, dagli un nome, *Crea la chiave* e
+   incollala nel plugin. La chiave intera si vede solo in quel momento; poi restano gli ultimi
+   quattro caratteri.
+
+Se hai piu' PC con N.I.N.A., aggiungine uno per volta: l'indirizzo e' lo stesso, la chiave no. Di
+ognuno leggi quando si e' fatto sentire e con che setup e sito ha chiesto l'ultimo piano. *Nuova
+chiave* serve se l'hai persa (la vecchia smette di valere); *Spegni* chiude quel PC senza toccare
+gli altri, *Riaccendi* lo riapre con la chiave di prima.
+
+La prima volta che apri AstroLog su Windows, il sistema chiede se lasciarlo comunicare in rete:
+consenti le **reti private**, o gli altri PC non lo trovano. Da un altro PC entra solo il plugin,
+con la sua chiave: le pagine di AstroLog si aprono solo sul PC dove gira, e da Internet non entra
+nessuno. Sul NAS la chiave non serve, e il plugin puo' lasciarla vuota; se la metti, vedi quando
+quel PC si e' fatto sentire.
 
 ## Piano della notte
 
@@ -1312,7 +1332,8 @@ rileggendo le cartelle.
   *Inizia da zero*, il file si riscrive alla tua prima risposta.
 - **Per portarle su un altro computer**: *Impostazioni > Backup > Esporta*, e
   sull'altro computer *Importa*. Il file esportato **non contiene le chiavi dei
-  servizi** (Meteoblue, servizio del cielo), che riscrivi a mano, ne' dove sta ASTAP: sull'altro computer l'app lo
+  servizi** (Meteoblue, servizio del cielo), che riscrivi a mano, ne' i computer con N.I.N.A., che
+  aggiungi di nuovo, ne' dove sta ASTAP: sull'altro computer l'app lo
   cerca da sola. L'importazione aggiunge e aggiorna, non cancella niente. Se sull'altro computer le foto stanno in un altro posto, aggiungi la cartella nel posto
   nuovo: l'app la riconosce dai file e le risposte la seguono. Se nel file c'e' una cartella che
   sull'altro computer esiste ma non si puo' usare (per esempio una cartella di sistema, o sul NAS

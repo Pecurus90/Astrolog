@@ -43,7 +43,7 @@ def costruita(tmp_path):
 
 def _client(db_path, costruita=None, token=CHIAVE):
     app = create_app(db_path, token=token, web_dir=costruita)
-    return TestClient(app, base_url="http://localhost")
+    return TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000))
 
 
 def test_the_backend_serves_the_page(db_path, costruita):

@@ -1,13 +1,19 @@
 """The start-up token. Out of `__main__.py`, which coverage excludes, so its rules have tests; the
 data folder comes from the caller, so a test can give an empty one."""
 
+import logging
 import os
 import secrets
+import socket
 import sys
 from pathlib import Path
 from typing import IO
 
+log = logging.getLogger(__name__)
+
 LOCAL_HOSTS = ("127.0.0.1", "localhost")  # hosts that mean this machine only: they get a token
+# The port the app listens on, in the address written in the plugin.
+DEFAULT_PORT = 8765  # [D ADR 0055: http://127.0.0.1:8765 is the plugin's own default]
 # File mode of the token: read and write for its owner only.
 OWNER_ONLY = 0o600  # [C POSIX sys/stat.h: S_IRUSR | S_IWUSR]
 
@@ -33,6 +39,35 @@ def single_instance(data_dir: Path) -> IO[bytes]:
         holder.close()
         raise AlreadyRunningError from taken
     return holder
+
+
+def home_sockets(port: int) -> list[socket.socket]:
+    """The desktop listens on every address, IPv4 and IPv6 (ADR 0055): `api.access` decides who
+    enters. Without IPv6 the IPv4 alone; a taken port raises OSError."""
+    listening = [_listener(socket.AF_INET, "0.0.0.0", port)]  # noqa: S104 - the guard is `access`
+    try:
+        listening.append(_listener(socket.AF_INET6, "::", port))
+    except OSError:
+        log.info("no IPv6 here: IPv4 alone")
+    return listening
+
+
+def _listener(family: socket.AddressFamily, address: str, port: int) -> socket.socket:
+    """A bound socket nobody else can share: on Windows another program could take the port over
+    (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE")."""
+    s = socket.socket(family, socket.SOCK_STREAM)
+    try:
+        if sys.platform == "win32":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if family == socket.AF_INET6:
+            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)  # the IPv4 has its own
+        s.bind((address, port))
+    except OSError:
+        s.close()
+        raise
+    return s
 
 
 def token_for(host: str, data_dir: Path) -> str | None:

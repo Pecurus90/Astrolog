@@ -1,7 +1,8 @@
 import type { CSSProperties, PointerEvent as EventoPuntatore } from "react"
-import { useEffect, useRef, useState } from "react"
+import { useRef } from "react"
 
 import type { PlannerFrame, SetupFrame } from "./api/planner"
+import { Copia } from "./componenti/Copia"
 import { Icona } from "./componenti/Icona"
 import { t } from "./i18n"
 import { misuraAngolare } from "./PlannerDati"
@@ -216,45 +217,11 @@ export function PlannerInquadraSchema({
             style={{ "--plan-top": `${fondo * d.k + 46}px` } as CSSProperties}
           >
             <span className="al-comune__testo-72">{centro.l}</span>
-            <Copia testo={centro.copia} />
+            <Copia testo={centro.copia} aria={t("planner.frame.copy.aria")} />
           </div>
         )}
       </div>
     </>
-  )
-}
-
-// [T] Planner v84 1132: "Copiato" with its check for 2 s
-const COPIATO_MS = 2000
-
-/** "Copia" (tavola v84 151): the centre and the angle with its sense, to paste in N.I.N.A. or
- *  ASIAIR. Without a clipboard (http page, as a NAS over Tailscale) no button: it would do nothing. */
-function Copia({ testo }: { testo: string }) {
-  const [fatto, setFatto] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const appunti = typeof navigator === "undefined" ? undefined : navigator.clipboard
-  if (!appunti) return null
-  const copia = () => {
-    void appunti.writeText(testo).then(
-      () => {
-        setFatto(true)
-        window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => setFatto(false), COPIATO_MS)
-      },
-      () => setFatto(false),
-    )
-  }
-  return (
-    <button
-      type="button"
-      onClick={copia}
-      className="al-bottone al-bottone--tenue al-bottone--copia"
-      aria-label={t("planner.frame.copy.aria")}
-      title={t("planner.frame.copy.aria")}
-    >
-      {fatto ? t("planner.frame.copy.done") : t("planner.frame.copy")}
-    </button>
   )
 }
 

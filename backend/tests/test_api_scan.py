@@ -485,7 +485,8 @@ def test_unknown_hosts_are_refused_and_declared_ones_admitted(db_path):
 def test_desktop_token_is_required_when_set(db_path):
     # Esenzione qui e non nella configurazione: la presa sui segreti resta accesa sui test, e
     # questo e' l'unico posto dove un token finto e' il soggetto della prova.
-    with TestClient(create_app(db_path, token="gettone-1"), base_url="http://localhost") as c:  # noqa: S106
+    app = create_app(db_path, token="gettone-1")  # noqa: S106
+    with TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000)) as c:
         assert c.get("/api/health").status_code == 401
         assert c.get("/api/health", headers={TOKEN_HEADER: "sbagliato"}).status_code == 401
         assert c.get("/api/health", headers={TOKEN_HEADER: "gettone-1"}).status_code == 200

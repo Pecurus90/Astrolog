@@ -551,6 +551,10 @@ describe("il Piano della notte", () => {
       "GET /api/v1/settings/setup/7/night": { stato: 200, corpo: notte },
       "PUT /api/v1/settings/setup/7/night": { stato: 200, corpo: { ...notte, slew_min: 2 } },
       "GET /api/v1/settings/nina/cameras": { stato: 200, corpo: { cameras: [] } },
+      "GET /api/v1/settings/nina/computers": {
+        stato: 200,
+        corpo: { needs_key: true, addresses: [], computers: [] },
+      },
     })
     await apri()
     fireEvent.click(await screen.findByRole("link", { name: "Impostazioni ↗" }))

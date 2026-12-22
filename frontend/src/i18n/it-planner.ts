@@ -152,8 +152,6 @@ export const itPlanner = {
   "planner.frame.label": "{setup} \u{00b7} {campo}",
   "planner.frame.size": "{l} \u{00d7} {a}",
   "planner.frame.centre": "{ra} \u{00b7} {dec} \u{00b7} {rot}",
-  "planner.frame.copy": "Copia",
-  "planner.frame.copy.done": "\u{2713} Copiato",
   "planner.frame.copy.aria": "Copia centro e rotazione per N.I.N.A. o ASIAIR",
   "planner.frame.copy.text":
     "RA {ra} \u{00b7} Dec {dec} \u{00b7} rotazione {rot} da nord verso est",

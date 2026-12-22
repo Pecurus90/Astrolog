@@ -15,6 +15,7 @@ from ..spine import (
     night_plan,
     night_setup,
     night_timeline,
+    nina_computers,
     rig_wheel,
 )
 from . import weather
@@ -134,6 +135,9 @@ def plugin_plan(
     else:
         with transaction(conn):
             saved = night_plan.for_plugin(conn, n)
+    computer = getattr(request.state, "computer_id", None)  # None: no key, as on the NAS
+    if computer is not None and writable:
+        nina_computers.uses(conn, computer, p.rig_key, site.id)
     names = rig_wheel.names(conn, p.rig_key, p.colour is True, filters)
     return night_answer.plugin(n, saved, notes, names, wheel, p.cooled, ask.kind)
 

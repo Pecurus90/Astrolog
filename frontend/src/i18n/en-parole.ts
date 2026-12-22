@@ -66,6 +66,8 @@ export const enParole = {
   "ui.word.with": "with {nome}",
   "action.restore": "Restore",
   "action.next": "Next",
+  "action.copy": "Copy",
+  "action.copy.done": "\u{2713} Copied",
   "state.noRig.masculine": "not linked to a rig",
   "state.noRig.feminine": "not linked to a rig",
   "state.serviceFailed": "The service did not respond.",

@@ -1787,6 +1787,20 @@ CREATE TABLE nina_camera_start (
   PRIMARY KEY (camera, band)
 ) STRICT, WITHOUT ROWID;
 
+-- DICHIARATO. I computer con N.I.N.A. (ADR 0055): una chiave ciascuno, qui solo l'impronta
+-- SHA-256; ultima chiamata, setup e sito li scrive l'app, e il backup non li tiene.
+CREATE TABLE nina_computers (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (name <> ''),
+  key_hash   TEXT NOT NULL UNIQUE CHECK (length(key_hash) = 64),
+  key_end    TEXT NOT NULL CHECK (length(key_end) = 4),  -- «…d41e»
+  created_at TEXT NOT NULL,
+  off_at     TEXT,     -- «Spegni»; NULL: la chiave vale
+  heard_at   TEXT,     -- ultima chiamata del plugin, al minuto; NULL: mai sentito
+  rig_key    TEXT,     -- l'ultimo piano chiesto: setup, come `projects.rig_key`, e sito
+  site_id    INTEGER REFERENCES sites (id) ON DELETE SET NULL
+) STRICT;
+
 -- DICHIARATO. Impostazioni > Setup, la notte del setup (piano-della-notte.md, "Impostazioni >
 -- Planner e setup"; notte-col-plugin.md par. 5): avvio e fine, tempi, flip, flat. NULL: non scritto.
 CREATE TABLE rig_night (

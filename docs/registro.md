@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 529; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 535; senza fonte: 0.
+Fonti: C norma: 241; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -154,6 +154,12 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 | _Values | `Annotated[list[str] \| None, Query(max_length=120)]` | T |
 | night_list(limit=) | `Query(20, ge=1, le=500)` | P docs/domini/notti.md |
 | night_list(q=) | `Query(None, max_length=200)` | T |
+
+### api/nina_link.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _NAME_MAX | `60` | D ADR 0055: it fits its row |
 
 ### api/orbits.py
 
@@ -421,6 +427,12 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | FREE_BYTES | `2**30` | T |
+
+### home_net.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _FAR | `("192.0.2.1", 9)` | C RFC 5737 par. 3: TEST-NET-1, documentation |
 
 ### levels.py
 
@@ -1103,6 +1115,14 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 |---|---|---|
 | _SLIVER_PCT | `2` | T |
 
+### spine/nina_computers.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _KEY_BYTES | `32` | C Python docs, secrets: 32 bytes are enough for the typical use |
+| _SHOWN | `4` | D tavola SezioneServizi v99: a key is told by its last four characters |
+| _EVERY_S | `60.0` | D ADR 0055 |
+
 ### spine/normalize.py
 
 | simbolo | valore | fonte |
@@ -1226,6 +1246,7 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
+| DEFAULT_PORT | `8765` | D ADR 0055: http://127.0.0.1:8765 is the plugin's own default |
 | OWNER_ONLY | `0o600` | C POSIX sys/stat.h: S_IRUSR \| S_IWUSR |
 
 ### twilight.py
@@ -1374,7 +1395,7 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 | ADR | titolo | stato | supera in |
 |---|---|---|---|
 | 0001 | Il metodo passa a strumenti standard | in vigore in parte; accettata, 30/9/2026. Superata da ADR 0015 (giro di revisione) e da |  |
-| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; costruito (host ammessi, chiave di avvio, pagina con la |  |
+| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (la rete di casa per il plugin); costruito (host ammessi, chiave di avvio, pagina con la |  |
 | 0003 | ASTAP e' impacchettato per tutti, e il suo database si scarica al primo avvio | in vigore; accettata, 9/9/2026; rete e licenze precisate da Marco il 24/10/2026. Il |  |
 | 0004 | Su Windows e Mac l'app e' un'app vera: Tauri 2 col backend come sidecar | in vigore, non costruito; accettata, 4/9/2026. La scelta fra Tauri ed Electron la |  |
 | 0005 | Il motore della carta del cielo e' Aladin Lite v3 | in vigore, non costruito (passo 45); accettata; versione (3.8.1) e mappe precisate da ADR 0023. |  |
@@ -1427,3 +1448,4 @@ Fonti: C norma: 239; U usanza: 11; D metodo: 58; M misura: 24; P decisione: 54; 
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
+| 0055 | La strada del plugin: la rete di casa, una chiave per computer | in vigore; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul |  |

@@ -2231,6 +2231,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/nina/computers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nina Link
+         * @description Where the plugin calls, whether it needs a key, and the computers, in order of arrival.
+         */
+        get: operations["nina_link"];
+        put?: never;
+        /**
+         * Add Computer
+         * @description Adds a computer and tells its key, whole this once. 409 `name_taken`.
+         */
+        post: operations["add_computer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/nina/computers/{computer_id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew Computer Key
+         * @description A new key, whole this once: the old one stops at once, a computer turned off is on again.
+         *     404 `computer_not_found`.
+         */
+        post: operations["renew_computer_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/nina/computers/{computer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Switch Computer
+         * @description Turns its key off, or on again as it was. 404 `computer_not_found`.
+         */
+        patch: operations["switch_computer"];
+        trace?: never;
+    };
     "/api/v1/stanotte/setup": {
         parameters: {
             query?: never;
@@ -3430,6 +3495,32 @@ export interface components {
          * @enum {string}
          */
         Comparison: ">" | ">=" | "<" | "<=";
+        /**
+         * ComputerIn
+         * @description A computer to add.
+         */
+        ComputerIn: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * ComputerKey
+         * @description A key just made: whole this once.
+         */
+        ComputerKey: {
+            /** Name */
+            name: string;
+            /** Key */
+            key: string;
+        };
+        /**
+         * ComputerSwitch
+         * @description Its key on or off.
+         */
+        ComputerSwitch: {
+            /** On */
+            on: boolean;
+        };
         /**
          * Conflict
          * @description A broken rule, in red; the page words it.
@@ -6440,6 +6531,12 @@ export interface components {
             rows: components["schemas"]["NameRow"][];
         };
         /**
+         * Network
+         * @description Where an address of this machine is reached from.
+         * @enum {string}
+         */
+        Network: "home" | "tailscale";
+        /**
          * NextGoodNightOut
          * @description A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the
          *     forecast wrote them; `None` on a trend night, which carries nothing read from the hours.
@@ -7200,6 +7297,38 @@ export interface components {
             object: string | null;
         };
         /**
+         * NinaComputer
+         * @description A computer with N.I.N.A., its key told by the last four characters.
+         */
+        NinaComputer: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Key End */
+            key_end: string;
+            /**
+             * Heard At
+             * @description Its last call, to the minute; null: never heard.
+             */
+            heard_at: string | null;
+            /**
+             * Off At
+             * @description Since when its key is off; null: on.
+             */
+            off_at: string | null;
+            /**
+             * Setup
+             * @description The setup of its last plan; null: none asked yet.
+             */
+            setup: string | null;
+            /**
+             * Site
+             * @description The site of its last plan.
+             */
+            site: string | null;
+        };
+        /**
          * NinaFilter
          * @description A position of the profile's wheel (N.I.N.A.'s `FilterInfo`).
          */
@@ -7216,6 +7345,24 @@ export interface components {
              * @description Not used.
              */
             offset_fuoco?: number | null;
+        };
+        /**
+         * NinaLink
+         * @description The card "Computer col plugin".
+         */
+        NinaLink: {
+            /**
+             * Needs Key
+             * @description False on the NAS: the plugin's key may stay empty.
+             */
+            needs_key: boolean;
+            /**
+             * Addresses
+             * @description Empty on the NAS: the address is the one the page is open at.
+             */
+            addresses: components["schemas"]["PluginAddress"][];
+            /** Computers */
+            computers: components["schemas"]["NinaComputer"][];
         };
         /**
          * NinaProfile
@@ -8533,6 +8680,15 @@ export interface components {
             key: string | null;
         };
         /**
+         * PluginAddress
+         * @description An address to write in the plugin.
+         */
+        PluginAddress: {
+            /** Url */
+            url: string;
+            network: components["schemas"]["Network"];
+        };
+        /**
          * PluginAsk
          * @description The plugin's ask: `setup_id` from its dropdown; site and night optional.
          */
@@ -8578,6 +8734,11 @@ export interface components {
              * @enum {string}
              */
             tipo: "oggetto" | "stelle";
+            /**
+             * Progetto Id
+             * @description The plugin sends it back.
+             */
+            progetto_id: number;
             /** Nome */
             nome: string;
             /** Ra Deg */
@@ -8649,6 +8810,11 @@ export interface components {
         PluginNight: {
             /** @description Always the ask's one (par. 6). */
             tipo: components["schemas"]["NightKind"];
+            /**
+             * Night Id
+             * @description AAAA-MM-GG of the evening; the plugin sends it back.
+             */
+            night_id: string;
             avvio: components["schemas"]["PluginEdge"] | null;
             fine: components["schemas"]["PluginEdge"] | null;
             camera: components["schemas"]["PluginCamera"] | null;
@@ -16148,6 +16314,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CameraStarts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nina_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NinaLink"];
+                };
+            };
+        };
+    };
+    add_computer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_computer_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                computer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComputerKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_computer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                computer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComputerSwitch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NinaLink"];
                 };
             };
             /** @description Validation Error */

@@ -68,6 +68,10 @@ async function vaiANotte(notte: Partial<Notte> = {}, percorso?: string) {
     "/api/v1/settings/setup/1/night": di(1),
     "/api/v1/settings/setup/2/night": di(2),
     "/api/v1/settings/nina/cameras": { stato: 200, corpo: { cameras: [] } },
+    "/api/v1/settings/nina/computers": {
+      stato: 200,
+      corpo: { needs_key: true, addresses: [], computers: [] },
+    },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
     "/api/health": { stato: 200, corpo: SALUTE },

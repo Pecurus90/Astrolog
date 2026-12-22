@@ -110,6 +110,11 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 | Ore sempre ISO col fuso (`Z` o `±hh:mm`): senza fuso il plugin rifiuta il piano | PlanReader del plugin | AL |
 | Tempi della notte (avvio, cambio, chiusura, scaricamento): per setup, scritti dall'utente; senza misure «nessuna convenzione: scegli tu». Il plugin non manda piu' passi ne' durate | [M 9/12; 12/12] | UT |
 
+**La strada** (ADR 0055): ogni computer con N.I.N.A. ha la sua chiave (Impostazioni › N.I.N.A.,
+«Computer col plugin»), mandata in `X-AstroLog-Token` su ogni chiamata; apre solo le rotte del
+plugin. 401 `token_required`: chiave mancante, sbagliata o spenta (sul NAS si puo' non mandarla);
+403 `plugin_only`, `outside_home`. Ogni chiamata data il computer; il piano ne scrive setup e sito.
+
 ## 6. Il piano che va al plugin
 
 Una rotta sola, `POST /api/v1/stanotte/piano`, corpo `{"modo": "auto"}` piu' i facoltativi del
@@ -119,10 +124,11 @@ Una rotta sola, `POST /api/v1/stanotte/piano`, corpo `{"modo": "auto"}` piu' i f
 |---|---|
 | `notte.avvio.ora_utc`, `notte.fine.ora_utc` | §5; accanto `evento` e `scarto_min` per chi guarda |
 | `notte.tipo` | `"deepsky"` o `"ricerca"`, sempre quello della richiesta; assente = deepsky. Tipo diverso dalla richiesta: il plugin non crea la sequenza |
+| `notte.night_id`, `blocchi[].progetto_id` | la notte («AAAA-MM-GG» della sera) e il progetto, sempre presenti, anche nei blocchi `stelle`; il plugin li rimanda in `/pose` e `/stato` (accordo 13/12) |
 | `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | Deep sky: `tipo` `oggetto` o `stelle`; Ricerca: i tipi di §4, `nome` esatto (NEO e comete: la sigla che l'MPC accetta); `inizio` comprende il cambio (puntamento, centratura, fuoco) |
 | `blocchi[].guida`, `blocchi[].flip` | solo Ricerca, booleani sempre presenti (§4); `limite_guida` nella Ricerca il plugin lo ignora |
 | `blocchi[].fasce[]`: `inizio`, `fine`, `righe[]` | sempre almeno una, contigue, in ordine dall'inizio alla fine del blocco; dove cambiano i filtri ammessi (Luna, crepuscolo). **Mai una fascia senza righe**: un tratto dove nessun filtro passa prende le righe della fascia prima (o dopo, all'inizio) e la pagina lo segna in rosso |
-| `blocchi[].fasce[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota; e' il nome del posto che tiene quel filtro (`rig_filters`; prima della prima richiesta, il nome del progetto), carattere per carattere, anche in `flat_cielo.serie[]`; piu' posizioni uguali: la prima; con la camera a colori l'OSC va sulla posizione col suo nome, se no sulla prima che lascia passare tutto il visibile (luminanza, taglio UV/IR, vuota: «L», «UV/IR Cut», «Open»), mai su R, G o B; nessuna: il nome del progetto con l'avviso, e il plugin rifiuta la sequenza [accordo 21/12, Issue #166]; `binning` intero sempre (mancante = 1); `pose_per_giro` intero >= 1, obbligatorio |
+| `blocchi[].fasce[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota, dove le righe di una fascia con stessa posa e binning sono una sola, `pose_per_giro` sommate (Marco 13/12); e' il nome del posto che tiene quel filtro (`rig_filters`; prima della prima richiesta, il nome del progetto), carattere per carattere, anche in `flat_cielo.serie[]`; piu' posizioni uguali: la prima; con la camera a colori l'OSC va sulla posizione col suo nome, se no sulla prima che lascia passare tutto il visibile (luminanza, taglio UV/IR, vuota: «L», «UV/IR Cut», «Open»), mai su R, G o B; nessuna: il nome del progetto con l'avviso, e il plugin rifiuta la sequenza [accordo 21/12, Issue #166]; `binning` intero sempre (mancante = 1); `pose_per_giro` intero >= 1, obbligatorio |
 | `notte.camera` | sempre presente [M 13/12]: null = camera che non raffredda, o di cui non si sa (niente Cool ne' Warm; nel dubbio l'avviso della camera, M 22/12, Issue #168). Lo dice la scheda in Attrezzatura, se no i file: SET-TEMP = raffredda; ISO, o matrice a colori senza temperatura del sensore, = no; oggetto `temperatura_c` (decimali), `raffreddamento_min`, `riscaldamento_min` (interi >= 0, da `cool_min` e `warm_min` del setup arrotondati in su): un null e' quello del profilo di N.I.N.A.; assente = piano non leggibile. `temperatura_c` quella del setup per la stagione meteorologica della sera (piano-della-notte.md, «Impostazioni › Planner e setup», M 18/12) |
 | `flat` | si'/no del setup («Flat a fine notte») |
 | `flat_cielo` | flat al cielo all'alba (F8 del plugin, Marco 13/12; passo 44.4.5); null = niente: flat no, pannello nel profilo (`nina.pannello`, l'ultimo detto per setup; mai detto = senza), setup senza ruota e `nina.filtri` non vuota (il plugin salta i flat: nessun taglio della fine, avviso della ruota; M 21/12, Issue #163), nessun blocco, o Sole che stanotte non passa per `sole_deg` (avviso «Niente flat al cielo: Sole mai sotto/mai sopra x°» o «Sole a x° prima dell'avvio»). Il plugin lo usa solo con `flat` si' e profilo senza pannello. `sole_deg` (-20 <= x < 0) per setup, vuoto -10 [GOTO, arXiv 2003.06317 par. 4.3.4; M 18/12, supera il -7 non verificabile]; N.I.N.A. lo confronta con l'altezza geometrica del centro del Sole, come AstroLog (WaitForSunAltitude.cs); `altezza_deg` 80 e `azimut_deg` (da nord per est) opposto al Sole quando sale a `sole_deg` [pyobs, arXiv 2203.12642 par. 5.3.2, da Chromey e Hasselbacher 1996]; `serie[]` {`filtro`, `binning`} coi filtri della notte una volta per binning, larghi prima e stretti dopo (ordine dei filtri dell'app), quanti ne stanno fino alla levata a «Flat per filtro» minuti l'uno, almeno uno; senza ruota una voce per binning senza `filtro`; numero di frame e tempi di posa dal profilo. Con `flat_cielo`, `notte.fine` non oltre il Sole a `sole_deg` (avviso «Fine anticipata: flat al cielo, Sole a x°.»). Errori del plugin: «flat_cielo: manca sole_deg» (e gli altri campi), fuori intervallo, «serie è vuota», filtro fuori ruota |
@@ -143,12 +149,12 @@ Mai le immagini. Dalla fase F5 del plugin, con un contratto che arriva dopo F5:
 | cosa | rotta | serve a |
 |---|---|---|
 | ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato` |
-| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | notifiche push all'utente (niente Discord) [M 12/12] |
+| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | per ora il log del programma [M 22/12]; poi la Torre (44.7) e le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12, passo 44.5.1].
 
-Ripartenza dopo un crash: l'utente rigenera, AstroLog rifa' il piano da «adesso» coi frame gia'
-arrivate (domanda aperta del plugin a Marco). Flat: non si mandano, li trova la scansione [M 9/12].
+Ripartenza dopo un crash: messa da parte (Marco 14/12, PIANO.md del plugin): si rigenera il piano
+salvato, e i blocchi passati si saltano da soli. Flat: non si mandano, li trova la scansione [M 9/12].
 
 ## 9. Cosa non fa nessuno dei due
 

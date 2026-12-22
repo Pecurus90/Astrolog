@@ -202,6 +202,7 @@ def plugin(  # noqa: PLR0913
     return {
         "notte": {
             "tipo": kind,
+            "night_id": f.day,
             "avvio": _plugin_edge(f.start, start),
             "fine": _plugin_edge(f.end, None),
             "camera": _camera(n, cooled),
@@ -287,11 +288,12 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
             {
                 "inizio": at(n, start if i == 0 else x.start),
                 "fine": at(n, x.end),
-                "righe": [_plugin_row(ln, k, has_wheel) for ln, k in x.rows],
+                "righe": _plugin_rows(x.rows, has_wheel),
             }
         )
     return {
         "tipo": p.block.kind,
+        "progetto_id": p.block.project_id,
         "nome": p.cand.name,
         "ra_deg": p.cand.ra_deg,
         "dec_deg": p.cand.dec_deg,
@@ -299,6 +301,21 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
         "fine": at(n, p.block.end),
         "fasce": bands,
     }
+
+
+def _plugin_rows(rows: Sequence[tuple[Line, int]], has_wheel: bool) -> list[dict]:
+    """A band's rows; without a wheel the same exposure and binning are one row, its frames summed:
+    N.I.N.A. shoots them all through the filter it has."""
+    out: list[dict] = []
+    for ln, k in rows:
+        row = _plugin_row(ln, k, has_wheel)
+        same = (r for r in out if (r["posa_s"], r["binning"]) == (row["posa_s"], row["binning"]))
+        twin = None if has_wheel else next(same, None)
+        if twin is None:
+            out.append(row)
+        else:
+            twin["pose_per_giro"] += k
+    return out
 
 
 def _plugin_row(ln: Line, frames: int, has_wheel: bool) -> dict:

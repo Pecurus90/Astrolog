@@ -8,13 +8,15 @@ solo l'utente. Sono tre regole, e fino al 14/9/2026 erano scritte in un commento
 """
 
 import os
+import socket
 import subprocess
 import sys
 
 import pytest
 
 import astrolog.__main__ as avvio
-from astrolog.startup import AlreadyRunningError, single_instance, token_for
+from astrolog import startup
+from astrolog.startup import AlreadyRunningError, home_sockets, single_instance, token_for
 
 
 def test_the_app_starts_without_the_measuring_pipeline():
@@ -61,13 +63,103 @@ def test_the_nas_scan_cadence_reaches_the_app(monkeypatch, minuti, secondi):
     chiesto = {}
     monkeypatch.setattr(avvio, "setup_logging", lambda *a: None)
     monkeypatch.setattr(avvio, "create_app", lambda *a, **k: chiesto.update(k))
-    monkeypatch.setattr(avvio.uvicorn, "run", lambda *a, **k: None)
+    monkeypatch.setattr(avvio.uvicorn, "Server", _Fermo)
+    monkeypatch.setenv("ASTROLOG_HOST", "0.0.0.0")  # noqa: S104 - nothing listens, `_Fermo`
     monkeypatch.setattr(avvio, "single_instance", lambda *a: None)  # not the real data folder
     monkeypatch.delenv("ASTROLOG_SCAN_EVERY_MIN", raising=False)
     if minuti is not None:
         monkeypatch.setenv("ASTROLOG_SCAN_EVERY_MIN", minuti)
     avvio.main()
     assert chiesto["scan_every_s"] == secondi
+    assert _Fermo.prese is None and chiesto["token"] is None  # the NAS: uvicorn binds, no key
+
+
+class _Fermo:
+    """Il server che non parte: tiene le prese che gli danno."""
+
+    prese: object = "mai partito"
+    started = True
+
+    def __init__(self, _config):
+        pass
+
+    def run(self, sockets=None):
+        type(self).prese = sockets
+
+
+def _avvia(monkeypatch, tmp_path, prese):
+    chiesto = {}
+    monkeypatch.setattr(avvio, "setup_logging", lambda *a: None)
+    monkeypatch.setattr(avvio, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(avvio, "create_app", lambda *a, **k: chiesto.update(k))
+    monkeypatch.setattr(avvio.uvicorn, "Server", _Fermo)
+    monkeypatch.setattr(avvio, "home_sockets", prese)
+    monkeypatch.setenv("ASTROLOG_PORT", "9123")
+    monkeypatch.delenv("ASTROLOG_HOST", raising=False)
+    avvio.main()
+    return chiesto
+
+
+def test_the_desktop_listens_to_the_house_and_still_has_its_key(monkeypatch, tmp_path):
+    """ADR 0055: aperto alla rete di casa, ma con la chiave di avvio, che il NAS non ha."""
+    chiesto = _avvia(monkeypatch, tmp_path, lambda porta: [f"presa {porta}"])
+    assert _Fermo.prese == ["presa 9123"]
+    assert chiesto["token"] and chiesto["port"] == 9123
+
+
+def test_a_start_that_failed_is_an_error_and_ctrl_c_is_not(monkeypatch, tmp_path):
+    """Come `uvicorn.run`: Docker riavvia solo su un'uscita diversa da zero."""
+    monkeypatch.setattr(_Fermo, "started", False)
+    with pytest.raises(SystemExit) as fallito:
+        _avvia(monkeypatch, tmp_path, lambda _porta: [])
+    assert fallito.value.code == 3
+
+    def interrotto(_self, sockets=None):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(_Fermo, "run", interrotto)
+    altra = tmp_path / "altra"  # the first start still holds its folder
+    altra.mkdir()
+    _avvia(monkeypatch, altra, lambda _porta: [])
+
+
+def test_a_taken_port_is_said_in_words(monkeypatch, tmp_path):
+    def occupata(_porta):
+        raise OSError
+
+    with pytest.raises(SystemExit) as stopped:
+        _avvia(monkeypatch, tmp_path, occupata)
+    assert stopped.value.code == "La porta 9123 e' occupata da un altro programma."
+
+
+def test_the_desktop_sockets_take_every_address_and_nobody_shares_them():
+    """IPv4 e IPv6 sulla stessa porta; una seconda presa sulla stessa porta e' rifiutata."""
+    with socket.socket() as libera:
+        libera.bind(("127.0.0.1", 0))
+        porta = libera.getsockname()[1]
+    prese = home_sockets(porta)
+    try:
+        assert {p.getsockname()[:2] for p in prese} <= {("0.0.0.0", porta), ("::", porta)}  # noqa: S104
+        assert prese[0].family == socket.AF_INET
+        prese[0].listen()
+        with pytest.raises(OSError):
+            home_sockets(porta)
+    finally:
+        for p in prese:
+            p.close()
+
+
+def test_without_ipv6_the_desktop_listens_on_ipv4_alone(monkeypatch):
+    vera = startup._listener
+
+    def solo_v4(famiglia, indirizzo, porta):
+        if famiglia == socket.AF_INET6:
+            raise OSError
+        return vera(famiglia, indirizzo, porta)
+
+    monkeypatch.setattr(startup, "_listener", solo_v4)
+    (presa,) = home_sockets(0)
+    presa.close()
 
 
 def test_a_second_copy_of_the_app_on_the_same_data_does_not_start(tmp_path):

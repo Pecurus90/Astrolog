@@ -2,6 +2,7 @@
 avvisi del plugin, estremi della notte, righe, giorno valido, tendina dei setup."""
 
 import datetime as dt
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -93,6 +94,27 @@ def test_a_plugin_row_names_its_filter_only_with_a_wheel():
         "filtro": "L",
     }
     assert "filtro" not in night_answer._plugin_row(L, 4, False)
+
+
+def test_without_a_wheel_the_same_exposure_and_binning_are_one_row():
+    """Marco 13/12 col plugin: senza ruota N.I.N.A. riprende tutto col filtro montato."""
+    r = replace(L, filter_key="r", filter_name="R")
+    ha = replace(L, filter_key="ha", filter_name="Ha", exposure_s=600.0)
+    bin1 = replace(L, filter_key="b", filter_name="B", binning=1)
+    righe = ((L, 3), (ha, 1), (r, 2), (bin1, 4))
+    senza = night_answer._plugin_rows(righe, False)
+    assert [(x["posa_s"], x["binning"], x["pose_per_giro"]) for x in senza] == [
+        (300.0, 2, 5),
+        (600.0, 2, 1),
+        (300.0, 1, 4),
+    ]
+    con = night_answer._plugin_rows(righe, True)
+    assert [(x["filtro"], x["pose_per_giro"]) for x in con] == [
+        ("L", 3),
+        ("Ha", 1),
+        ("R", 2),
+        ("B", 4),
+    ]
 
 
 def test_a_page_row_carries_key_name_exposure_binning_and_rounds():

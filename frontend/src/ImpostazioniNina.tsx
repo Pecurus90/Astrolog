@@ -10,6 +10,7 @@ import { CampoIntero, SceltaBinning, intero } from "./componenti/CampoIntero"
 import { useFormato } from "./componenti/formato"
 import { Scheletro } from "./componenti/Scheletro"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
+import { CartaComputer } from "./ImpostazioniNinaComputer"
 import { CartaNotte } from "./ImpostazioniNinaNotte"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
 import { type Chiave, numero, t, maiuscola } from "./i18n"
@@ -32,11 +33,12 @@ const CAMERE = ["settings", "nina", "cameras"] as const
 /**
  * **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner
  * prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start
- * Crea's rows from. "Postazioni" comes with their keys (piano 44.5).
+ * Crea's rows from; first the computers with the plugin and their keys (ADR 0055).
  */
 export function Nina() {
   return (
     <Sezione>
+      <CartaComputer />
       <CartaNotte />
       <CartaSequenze />
       <CartaCamere />

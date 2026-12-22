@@ -41,6 +41,11 @@ async function vaiANina(camere: { stato: number; corpo: unknown } = { stato: 200
     ...STANOTTE,
     // la rotta delle camere prima: il banco abbina la prima che la contiene
     "/api/v1/settings/nina/cameras": camere,
+    // i computer col plugin, che qui non si provano (impostazioni-nina-computer.test.tsx)
+    "/api/v1/settings/nina/computers": {
+      stato: 200,
+      corpo: { needs_key: true, addresses: [], computers: [] },
+    },
     // la carta Piano della notte, che qui non si prova (impostazioni-nina-notte.test.tsx)
     "/api/v1/settings/setup/night": { stato: 200, corpo: NOTTE },
     "/api/v1/settings/setup/1/night": {

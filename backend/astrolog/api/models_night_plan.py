@@ -258,6 +258,7 @@ class PluginBlock(BaseModel):
 
     model_config = _WIRE
     kind: Literal["oggetto", "stelle"] = Field(alias="tipo")
+    project_id: int = Field(alias="progetto_id", description="The plugin sends it back.")
     name: str = Field(alias="nome")
     ra_deg: float
     dec_deg: float
@@ -308,6 +309,7 @@ class PluginNight(BaseModel):
 
     model_config = _WIRE
     kind: NightKind = Field(alias="tipo", description="Always the ask's one (par. 6).")
+    night_id: str = Field(description="AAAA-MM-GG of the evening; the plugin sends it back.")
     start: PluginEdge | None = Field(alias="avvio")
     end: PluginEdge | None = Field(alias="fine")
     camera: PluginCamera | None

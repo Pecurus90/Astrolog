@@ -151,8 +151,6 @@ export const enPlanner = {
   "planner.frame.label": "{setup} \u{00b7} {campo}",
   "planner.frame.size": "{l} \u{00d7} {a}",
   "planner.frame.centre": "{ra} \u{00b7} {dec} \u{00b7} {rot}",
-  "planner.frame.copy": "Copy",
-  "planner.frame.copy.done": "\u{2713} Copied",
   "planner.frame.copy.aria": "Copy centre and rotation for N.I.N.A. or ASIAIR",
   "planner.frame.copy.text":
     "RA {ra} \u{00b7} Dec {dec} \u{00b7} rotation {rot} from north through east",

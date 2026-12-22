@@ -5235,3 +5235,282 @@ backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/api/models_ge
 backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
 backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_wheel.py to_confirm: diversa perche' scrive i filtri scelti dall'utente
 backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_filters.py Place: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/__main__.py main -> backend/astrolog/startup.py token_for: diversa perche' avvia l'app; quella crea la chiave di avvio e main la chiama
+backend/astrolog/__main__.py main -> backend/astrolog/startup.py home_sockets: diversa perche' avvia l'app; quella apre le prese e main la chiama
+backend/astrolog/__main__.py main -> backend/astrolog/api/app.py create_app: diversa perche' legge l'ambiente e avvia; quella monta l'app
+backend/astrolog/__main__.py main -> backend/astrolog/db/paths.py data_dir: diversa perche' avvia l'app; quella da' la cartella dati
+backend/astrolog/__main__.py main -> backend/astrolog/selection/formula.py _Parser._atom: diversa perche' avvio dell'app contro lettura di una formula
+backend/astrolog/api/access.py _is_open -> backend/astrolog/api/page.py mount: diversa perche' dice se un percorso e' aperto; quella monta la pagina
+backend/astrolog/api/access.py _is_open -> backend/astrolog/api/page.py is_page: diversa perche' aggiunge documenti e file della pagina, e chiama is_page
+backend/astrolog/api/access.py _is_open -> frontend/src/api/tipi.ts FilterOnPage: diversa perche' regola su un percorso contro tipo di un filtro
+backend/astrolog/api/access.py _is_open -> backend/astrolog/astap.py code_page_path: diversa perche' percorso web contro percorso di file per ASTAP
+backend/astrolog/api/access.py _is_open -> backend/astrolog/selection/files.py _File.path: diversa perche' percorso web contro percorso di un frame
+backend/astrolog/api/access.py _peer -> backend/astrolog/home_net.py is_this_machine: diversa perche' legge l'indirizzo dalla richiesta; quella lo giudica
+backend/astrolog/api/access.py _peer -> backend/astrolog/home_net.py is_home: diversa perche' legge l'indirizzo dalla richiesta; quella lo giudica
+backend/astrolog/api/access.py _peer -> backend/astrolog/home_net.py _address: diversa perche' prende il testo dalla richiesta; quella lo converte in indirizzo IP
+backend/astrolog/api/access.py _peer -> backend/astrolog/api/access.py TrustedNames.__call__: diversa perche' da' l'indirizzo; quella controlla il nome e la chiama
+backend/astrolog/api/access.py _peer -> frontend/src/Selezione.tsx idDi: diversa perche' indirizzo del chiamante contro id di progetto nell'URL
+backend/astrolog/api/access.py _refused -> backend/astrolog/spine/previews.py PreviewError: diversa perche' risposta HTTP da un middleware contro eccezione delle foto
+backend/astrolog/api/access.py _refused -> backend/astrolog/api/review_write.py _refusal: diversa perche' compone una risposta; quella traduce un errore di Da confermare
+backend/astrolog/api/access.py _refused -> frontend/src/api/client.ts rifiuto: diversa perche' il backend la manda, quella nel frontend la legge
+backend/astrolog/api/access.py _refused -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' risposta HTTP contro costruttore di un'eccezione
+backend/astrolog/api/access.py _refused -> backend/astrolog/api/projects.py _object_or_raise: diversa perche' rifiuto d'accesso contro controllo di un oggetto
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' decide chi entra; quella e' la forma della carta
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/nina_link.py _card: diversa perche' decide chi entra; quella compone la carta
+backend/astrolog/api/access.py refusal -> backend/astrolog/startup.py token_for: diversa perche' confronta la chiave di avvio; quella la crea
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' controlla una chiave; quella la spegne o riaccende
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _computer: diversa perche' decide chi entra e chiama quella per cercare la chiave
+backend/astrolog/api/access.py _computer -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' cerca il computer di una chiave; quella lo spegne o riaccende
+backend/astrolog/api/access.py _computer -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' ricerca nel database contro tipo del frontend
+backend/astrolog/api/access.py _computer -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' cerca una chiave; quella ne fa una nuova
+backend/astrolog/api/access.py _computer -> backend/astrolog/spine/nina_computers.py renew: diversa perche' cerca una chiave; quella ne scrive una nuova
+backend/astrolog/api/access.py _computer -> backend/astrolog/api/nina_link.py add_computer: diversa perche' cerca un computer; quella lo aggiunge
+backend/astrolog/api/access.py TrustedNames -> backend/astrolog/startup.py token_for: diversa perche' controlla il nome Host; quella crea la chiave di avvio
+backend/astrolog/api/access.py TrustedNames -> backend/astrolog/api/access.py TrustedNames.__call__: diversa perche' la classe e il suo metodo
+backend/astrolog/api/access.py TrustedNames -> backend/astrolog/spine/nina_computers.py NameTakenError: diversa perche' nome Host contro nome di computer gia' preso
+backend/astrolog/api/access.py TrustedNames -> backend/astrolog/spine/rigs.py RigNameTakenError: diversa perche' nome Host contro nome di setup gia' preso
+backend/astrolog/api/access.py TrustedNames -> backend/astrolog/__main__.py main: diversa perche' middleware contro avvio dell'app
+backend/astrolog/api/access.py TrustedNames.__call__ -> backend/astrolog/selection/trash.py send: diversa perche' passa una richiesta; quella manda un file nel cestino
+backend/astrolog/api/access.py TrustedNames.__call__ -> backend/astrolog/api/access.py _peer: diversa perche' controlla il nome; quella legge l'indirizzo e viene chiamata
+backend/astrolog/api/access.py TrustedNames.__call__ -> backend/astrolog/api/archive.py _filters_and_productions: diversa perche' middleware contro lettura dell'Archivio
+backend/astrolog/api/access.py TrustedNames.__call__ -> backend/astrolog/pipeline/cores.py side_by_side: diversa perche' middleware contro chiamate su piu' thread
+backend/astrolog/api/access.py TrustedNames.__call__ -> backend/astrolog/api/app.py create_app: diversa perche' un middleware; quella monta l'app che lo usa
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/app.py _lifespan: diversa perche' monta l'app; quella avvia e chiude i thread
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/models.py Health: diversa perche' monta l'app; quella e' la forma di una risposta
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py restore_backup: diversa perche' monta l'app; quella ripristina le risposte
+backend/astrolog/api/app.py create_app -> backend/astrolog/__main__.py main: diversa perche' monta l'app; quella legge l'ambiente e la avvia
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py _status: diversa perche' monta l'app; quella dice lo stato del backup
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' il blocco contiene le fasce
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' un blocco contro il raffreddamento della notte
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' risposta contro richiesta del plugin
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' un blocco contro la notte intera
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' il piano contiene i blocchi
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' la notte intera contro un blocco
+backend/astrolog/api/nina_link.py Network -> backend/astrolog/home_net.py is_home: diversa perche' nome della rete per la carta; quella giudica un chiamante
+backend/astrolog/api/nina_link.py Network -> backend/astrolog/home_net.py addresses: diversa perche' insieme chiuso di nomi; quella elenca gli indirizzi
+backend/astrolog/api/nina_link.py Network -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' e' un campo di quella
+backend/astrolog/api/nina_link.py Network -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' enum dell'API contro componente che lo mostra
+backend/astrolog/api/nina_link.py Network -> backend/astrolog/home_net.py _address: diversa perche' enum contro lettura di un indirizzo
+backend/astrolog/api/nina_link.py PluginAddress -> backend/astrolog/home_net.py _address: diversa perche' forma della risposta contro lettura di un indirizzo
+backend/astrolog/api/nina_link.py PluginAddress -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' un indirizzo; quella e' la carta che li contiene
+backend/astrolog/api/nina_link.py PluginAddress -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' forma dell'API contro componente che la mostra
+backend/astrolog/api/nina_link.py PluginAddress -> backend/astrolog/api/nina_link.py Network: diversa perche' indirizzo con la sua rete contro la rete sola
+backend/astrolog/api/nina_link.py PluginAddress -> backend/astrolog/home_net.py is_home: diversa perche' forma della risposta contro giudizio su un chiamante
+backend/astrolog/api/nina_link.py NinaComputer -> backend/astrolog/spine/nina_computers.py uses: diversa perche' forma della risposta contro scrittura di setup e sito
+backend/astrolog/api/nina_link.py NinaComputer -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' la casa del tipo; quello e' un alias dall'OpenAPI
+backend/astrolog/api/nina_link.py NinaComputer -> backend/astrolog/api/nina_link.py ComputerSwitch: diversa perche' risposta contro corpo della richiesta acceso/spento
+backend/astrolog/api/nina_link.py NinaComputer -> backend/astrolog/spine/nina_computers.py turn: diversa perche' forma della risposta contro scrittura
+backend/astrolog/api/nina_link.py NinaComputer -> backend/astrolog/spine/nina_computers.py renew: diversa perche' forma della risposta contro scrittura
+backend/astrolog/api/nina_link.py NinaLink -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' la carta intera contiene gli indirizzi
+backend/astrolog/api/nina_link.py NinaLink -> frontend/src/ImpostazioniNinaComputer.tsx Collegamento: diversa perche' la casa del tipo; quello e' un alias dall'OpenAPI
+backend/astrolog/api/nina_link.py NinaLink -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' la carta intera contro un computer solo
+backend/astrolog/api/nina_link.py NinaLink -> backend/astrolog/api/nina_link.py nina_link: diversa perche' forma della risposta contro la rotta che la da'
+backend/astrolog/api/nina_link.py NinaLink -> backend/astrolog/api/nina_link.py _card: diversa perche' forma della risposta contro funzione che la riempie
+backend/astrolog/api/nina_link.py ComputerIn -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' corpo della richiesta contro computer letto
+backend/astrolog/api/nina_link.py ComputerIn -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' corpo di una richiesta contro rotta della nuova chiave
+backend/astrolog/api/nina_link.py ComputerIn -> backend/astrolog/api/nina_link.py add_computer: diversa perche' il corpo che quella rotta riceve
+backend/astrolog/api/nina_link.py ComputerIn -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' corpo di una richiesta contro rotta che spegne
+backend/astrolog/api/nina_link.py ComputerIn -> backend/astrolog/api/nina_link.py _missing: diversa perche' corpo di una richiesta contro errore 404
+backend/astrolog/api/nina_link.py ComputerSwitch -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' il corpo che quella rotta riceve
+backend/astrolog/api/nina_link.py ComputerSwitch -> backend/astrolog/spine/nina_computers.py turn: diversa perche' corpo della richiesta contro scrittura
+backend/astrolog/api/nina_link.py ComputerSwitch -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' corpo della richiesta contro computer letto
+backend/astrolog/api/nina_link.py ComputerSwitch -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' acceso/spento contro rotta della nuova chiave
+backend/astrolog/api/nina_link.py ComputerSwitch -> backend/astrolog/spine/nina_computers.py renew: diversa perche' acceso/spento contro scrittura della nuova chiave
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' la forma che quella rotta risponde
+backend/astrolog/api/nina_link.py ComputerKey -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova: diversa perche' la casa del tipo; quello e' un alias dall'OpenAPI
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/nina_link.py add_computer: diversa perche' la forma che quella rotta risponde
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/spine/nina_computers.py renew: diversa perche' forma della risposta contro scrittura
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/spine/nina_computers.py add: diversa perche' forma della risposta contro scrittura
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/models_nights.py NightObject: diversa perche' key e' una chiave segreta, non la chiave di un oggetto
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/models_review_apply.py MosaicEdit: diversa perche' chiave segreta contro risposta su un mosaico
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/spine/backup.py _Table: diversa perche' chiave segreta contro descrizione di una tabella
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/selection_starts.py StartFilterOut: diversa perche' chiave segreta contro filtro della selezione
+backend/astrolog/api/nina_link.py ComputerKey -> backend/astrolog/api/selection_starts.py StartSetupOut: diversa perche' chiave segreta contro setup della selezione
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/nina_link.py nina_link: diversa perche' compone la carta per due rotte; quella e' la lettura che la chiama
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' riempie quella forma
+backend/astrolog/api/nina_link.py _card -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' dati dell'API contro componente
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/home_net.py addresses: diversa perche' la carta intera; quella da' solo gli indirizzi e viene chiamata
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/access.py refusal: diversa perche' compone la carta; quella decide chi entra
+backend/astrolog/api/nina_link.py _missing -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' errore 404 contro tipo del frontend
+backend/astrolog/api/nina_link.py _missing -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' il 404 che quella rotta alza
+backend/astrolog/api/nina_link.py _missing -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' il 404 che quella rotta alza
+backend/astrolog/api/nina_link.py _missing -> backend/astrolog/api/nina_link.py add_computer: diversa perche' errore 404 contro rotta che aggiunge
+backend/astrolog/api/nina_link.py _missing -> backend/astrolog/api/nina_link.py ComputerIn: diversa perche' errore 404 contro corpo di una richiesta
+backend/astrolog/api/nina_link.py nina_link -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' la rotta e la forma che risponde
+backend/astrolog/api/nina_link.py nina_link -> backend/astrolog/api/nina_link.py _card: diversa perche' la rotta di lettura chiama quella
+backend/astrolog/api/nina_link.py nina_link -> frontend/src/ImpostazioniNinaComputer.tsx Collegamento: diversa perche' rotta contro alias del tipo nel frontend
+backend/astrolog/api/nina_link.py nina_link -> frontend/src/Impostazioni.tsx Nina: diversa perche' rotta contro sezione della pagina
+backend/astrolog/api/nina_link.py nina_link -> backend/astrolog/api/access.py refusal: diversa perche' legge la carta; quella decide chi entra
+backend/astrolog/api/nina_link.py add_computer -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' crea un computer; quella cambia la chiave di uno che c'e'
+backend/astrolog/api/nina_link.py add_computer -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' rotta contro tipo del frontend
+backend/astrolog/api/nina_link.py add_computer -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' crea un computer; quella lo spegne o riaccende
+backend/astrolog/api/nina_link.py add_computer -> backend/astrolog/spine/nina_computers.py renew: diversa perche' rotta che crea contro scrittura che rinnova
+backend/astrolog/api/nina_link.py add_computer -> backend/astrolog/api/nina_link.py ComputerIn: diversa perche' la rotta e il corpo che riceve
+backend/astrolog/api/nina_link.py renew_computer_key -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' rotta contro tipo del frontend
+backend/astrolog/api/nina_link.py renew_computer_key -> backend/astrolog/spine/nina_computers.py renew: diversa perche' la rotta chiama quella, che scrive
+backend/astrolog/api/nina_link.py renew_computer_key -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' chiave nuova contro stessa chiave spenta o riaccesa
+backend/astrolog/api/nina_link.py renew_computer_key -> backend/astrolog/api/nina_link.py ComputerKey: diversa perche' la rotta e la forma che risponde
+backend/astrolog/api/nina_link.py renew_computer_key -> backend/astrolog/api/nina_link.py add_computer: diversa perche' cambia la chiave di un computer; quella ne crea uno
+backend/astrolog/api/nina_link.py switch_computer -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' rotta contro tipo del frontend
+backend/astrolog/api/nina_link.py switch_computer -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' stessa chiave spenta o riaccesa contro chiave nuova
+backend/astrolog/api/nina_link.py switch_computer -> backend/astrolog/api/nina_link.py ComputerSwitch: diversa perche' la rotta e il corpo che riceve
+backend/astrolog/api/nina_link.py switch_computer -> backend/astrolog/spine/nina_computers.py turn: diversa perche' la rotta chiama quella, che scrive
+backend/astrolog/api/nina_link.py switch_computer -> backend/astrolog/api/nina_link.py add_computer: diversa perche' spegne o riaccende; quella crea
+backend/astrolog/home_net.py _address -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' legge un indirizzo IP; quella e' una forma dell'API
+backend/astrolog/home_net.py _address -> frontend/src/Selezione.tsx idDi: diversa perche' indirizzo IP contro id di progetto nell'URL
+backend/astrolog/home_net.py _address -> backend/astrolog/home_net.py is_this_machine: diversa perche' converte il testo; quella la usa per giudicare
+backend/astrolog/home_net.py _address -> backend/astrolog/home_net.py is_home: diversa perche' converte il testo; quella la usa per giudicare
+backend/astrolog/home_net.py _address -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' lettura di un IP contro componente
+backend/astrolog/home_net.py is_this_machine -> backend/astrolog/home_net.py is_home: diversa perche' solo loopback; quella la rete di casa e Tailscale
+backend/astrolog/home_net.py is_this_machine -> backend/astrolog/home_net.py _address: diversa perche' giudica l'indirizzo che quella converte
+backend/astrolog/home_net.py is_this_machine -> backend/astrolog/api/access.py _peer: diversa perche' giudica l'indirizzo che quella legge dalla richiesta
+backend/astrolog/home_net.py is_this_machine -> backend/astrolog/api/nina_link.py Network: diversa perche' giudizio su un chiamante contro enum
+backend/astrolog/home_net.py is_this_machine -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' giudizio su un chiamante contro forma dell'API
+backend/astrolog/home_net.py is_home -> backend/astrolog/api/nina_link.py Network: diversa perche' giudizio su un chiamante contro enum
+backend/astrolog/home_net.py is_home -> backend/astrolog/home_net.py is_this_machine: diversa perche' rete di casa e Tailscale; quella solo il loopback
+backend/astrolog/home_net.py is_home -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' giudizio su un chiamante contro forma dell'API
+backend/astrolog/home_net.py is_home -> backend/astrolog/api/backup.py _home_zone: diversa perche' rete di casa contro fuso del sito di casa
+backend/astrolog/home_net.py addresses -> backend/astrolog/api/nina_link.py Network: diversa perche' elenco di indirizzi contro enum
+backend/astrolog/home_net.py addresses -> backend/astrolog/home_net.py is_home: diversa perche' elenca gli indirizzi propri; quella ne giudica uno
+backend/astrolog/home_net.py addresses -> backend/astrolog/api/nina_link.py _card: diversa perche' solo indirizzi; quella compone la carta e la chiama
+backend/astrolog/home_net.py _way_out -> backend/astrolog/startup.py _listener: diversa perche' presa UDP per sapere la rotta; quella e' la presa in ascolto
+backend/astrolog/home_net.py _way_out -> backend/astrolog/home_net.py _all: diversa perche' un indirizzo solo, quello di uscita; quella li raccoglie tutti
+backend/astrolog/home_net.py _way_out -> backend/astrolog/startup.py home_sockets: diversa perche' legge la rotta; quella apre le prese in ascolto
+backend/astrolog/home_net.py _way_out -> backend/astrolog/home_net.py _address: diversa perche' chiede la rotta al sistema; quella converte un testo
+backend/astrolog/home_net.py _all -> backend/astrolog/home_net.py _way_out: diversa perche' tutti gli indirizzi; quella solo quello di uscita
+backend/astrolog/home_net.py _all -> backend/astrolog/startup.py _listener: diversa perche' legge i propri indirizzi; quella apre una presa
+backend/astrolog/home_net.py _all -> backend/astrolog/startup.py home_sockets: diversa perche' legge i propri indirizzi; quella apre le prese
+backend/astrolog/home_net.py _all -> backend/astrolog/home_net.py addresses: diversa perche' raccoglie; quella sceglie e ordina
+backend/astrolog/home_net.py _all -> backend/astrolog/spine/objects.py counted: diversa perche' indirizzi di rete contro oggetti di una notte
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' piano per N.I.N.A. contro scelta della ruota
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py Planned: diversa perche' scrive per N.I.N.A. il blocco che quella tiene calcolato
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' scrive per N.I.N.A.; quella rilegge un blocco salvato
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py _bands: diversa perche' scrive le fasce che quella calcola
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py block_view: diversa perche' blocco per il plugin contro blocco per la pagina
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' compone il blocco; quella ne e' la forma
+backend/astrolog/spine/night_answer.py _plugin_rows -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' unisce le righe uguali senza ruota; quella ne scrive una
+backend/astrolog/spine/night_answer.py _plugin_rows -> backend/astrolog/spine/night_view.py _row: diversa perche' righe per il plugin contro una riga per la pagina
+backend/astrolog/spine/night_answer.py _plugin_rows -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' compone le righe; quella ne e' la forma
+backend/astrolog/spine/night_answer.py _plugin_rows -> backend/astrolog/spine/night_answer.py plugin: diversa perche' le righe di una fascia contro il piano intero
+backend/astrolog/spine/night_answer.py _plugin_rows -> backend/astrolog/spine/night_answer.py _left_out: diversa perche' righe di una fascia contro avvisi dei progetti esclusi
+backend/astrolog/spine/nina_computers.py NameTakenError -> backend/astrolog/spine/rigs.py RigNameTakenError: diversa perche' nome di un computer contro nome di un setup: due tabelle, due rotte
+backend/astrolog/spine/nina_computers.py NameTakenError -> backend/astrolog/api/nina_link.py add_computer: diversa perche' l'errore che quella rotta traduce in 409
+backend/astrolog/spine/nina_computers.py NameTakenError -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' eccezione contro tipo del frontend
+backend/astrolog/spine/nina_computers.py NameTakenError -> backend/astrolog/spine/declarations.py SpellingTakenError: diversa perche' nome di un computer contro grafia di un filtro
+backend/astrolog/spine/nina_computers.py NameTakenError -> backend/astrolog/api/nina_link.py ComputerIn: diversa perche' eccezione contro corpo di una richiesta
+backend/astrolog/spine/nina_computers.py _hash -> backend/astrolog/spine/previews.py digest_of: diversa perche' impronta di una chiave di testo; quella dei byte di una foto, per il nome del file
+backend/astrolog/spine/nina_computers.py _hash -> backend/astrolog/frame_previews.py is_fingerprint: diversa perche' calcola un'impronta; quella ne controlla la forma
+backend/astrolog/spine/nina_computers.py _hash -> backend/astrolog/site_of.py Site.place: diversa perche' impronta di una chiave contro chiave di un luogo
+backend/astrolog/spine/nina_computers.py _hash -> backend/astrolog/spine/nina_computers.py add: diversa perche' l'impronta che quella salva
+backend/astrolog/spine/nina_computers.py _hash -> backend/astrolog/spine/previews.py restore: diversa perche' impronta di una chiave contro ripristino delle foto
+backend/astrolog/spine/nina_computers.py every -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' lettura dal database contro tipo del frontend
+backend/astrolog/spine/nina_computers.py every -> backend/astrolog/spine/night_setup.py every: diversa perche' elenca i computer; quella i setup
+backend/astrolog/spine/nina_computers.py every -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' legge; quella cambia una chiave
+backend/astrolog/spine/nina_computers.py every -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' legge; quella spegne o riaccende
+backend/astrolog/spine/nina_computers.py every -> backend/astrolog/api/nina_link.py ComputerIn: diversa perche' lettura contro corpo di una richiesta
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/spine/nina_computers.py renew: diversa perche' inserisce una riga; quella aggiorna la chiave di una che c'e'
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/api/nina_link.py add_computer: diversa perche' scrive; quella e' la rotta che la chiama
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/api/nina_link.py ComputerKey: diversa perche' scrittura contro forma della risposta
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' crea un computer; quella rotta ne rinnova la chiave
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' chiave segreta contro chiave di un filtro
+backend/astrolog/spine/nina_computers.py renew -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' scrive; quella e' la rotta che la chiama
+backend/astrolog/spine/nina_computers.py renew -> backend/astrolog/spine/nina_computers.py add: diversa perche' aggiorna una riga; quella la inserisce
+backend/astrolog/spine/nina_computers.py renew -> backend/astrolog/spine/nina_computers.py turn: diversa perche' chiave nuova; quella tiene la chiave e cambia acceso/spento
+backend/astrolog/spine/nina_computers.py renew -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' scrittura contro tipo del frontend
+backend/astrolog/spine/nina_computers.py renew -> backend/astrolog/api/nina_link.py add_computer: diversa perche' rinnova una chiave; quella rotta crea un computer
+backend/astrolog/spine/nina_computers.py turn -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' scrive; quella e' la rotta che la chiama
+backend/astrolog/spine/nina_computers.py turn -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' scrittura contro tipo del frontend
+backend/astrolog/spine/nina_computers.py turn -> backend/astrolog/spine/nina_computers.py renew: diversa perche' tiene la chiave; quella la cambia
+backend/astrolog/spine/nina_computers.py turn -> backend/astrolog/api/nina_link.py ComputerSwitch: diversa perche' scrittura contro corpo della richiesta
+backend/astrolog/spine/nina_computers.py turn -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' acceso/spento contro rotta della nuova chiave
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/spine/nina_computers.py renew: diversa perche' cerca chi ha la chiave; quella ne fa una nuova
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' cerca chi ha la chiave; quella rotta ne fa una nuova
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/spine/nina_computers.py add: diversa perche' cerca un computer; quella lo inserisce
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/api/nina_link.py ComputerSwitch: diversa perche' ricerca contro corpo di una richiesta
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/api/nina_link.py NinaComputer: diversa perche' scrive l'ultima chiamata; quella e' la forma dell'API
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/clock.py parse_iso: diversa perche' scrive un istante; usa quella per leggerlo
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/spine/nina_computers.py turn: diversa perche' data la chiamata; quella accende o spegne
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' data la chiamata; quella cerca la chiave e la chiama
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' scrive nel database; quella formatta un istante
+backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/api/nina_link.py NinaComputer: diversa perche' scrive setup e sito; quella e' la forma dell'API
+backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/spine/backup.py _restore_site: diversa perche' annota il sito di un computer; quella ripristina un sito
+backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/api/tonight_sky.py _written: diversa perche' annota setup e sito; quella legge le notti scritte
+backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/site_of.py sites: diversa perche' annota il sito di un computer; quella elenca i siti
+backend/astrolog/startup.py home_sockets -> backend/astrolog/startup.py _listener: diversa perche' apre IPv4 e IPv6 chiamando quella due volte
+backend/astrolog/startup.py home_sockets -> backend/astrolog/__main__.py main: diversa perche' apre le prese; quella avvia l'app e la chiama
+backend/astrolog/startup.py home_sockets -> backend/astrolog/home_net.py _way_out: diversa perche' prese in ascolto contro lettura della rotta
+backend/astrolog/startup.py home_sockets -> backend/astrolog/home_net.py _all: diversa perche' prese in ascolto contro elenco degli indirizzi
+backend/astrolog/startup.py home_sockets -> backend/astrolog/api/app.py create_app: diversa perche' apre le prese; quella monta l'app
+backend/astrolog/startup.py _listener -> backend/astrolog/home_net.py _way_out: diversa perche' presa TCP esclusiva in ascolto contro presa UDP per la rotta
+backend/astrolog/startup.py _listener -> backend/astrolog/startup.py home_sockets: diversa perche' una presa; quella le apre tutte e due
+backend/astrolog/startup.py _listener -> backend/astrolog/home_net.py _all: diversa perche' apre una presa; quella elenca gli indirizzi
+backend/astrolog/startup.py _listener -> backend/astrolog/net.py download: diversa perche' presa in ascolto contro scaricamento di un file
+backend/astrolog/startup.py _listener -> backend/astrolog/home_net.py _address: diversa perche' apre una presa; quella converte un testo
+frontend/src/componenti/Copia.tsx Copia -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' il pulsante, che quella usa
+frontend/src/componenti/Copia.tsx Copia -> frontend/src/PlannerInquadraTelefono.tsx useRighello: diversa perche' copia negli appunti contro stato del righello
+frontend/src/componenti/Copia.tsx Copia -> frontend/src/ProgettiDati.ts ordina: diversa perche' copia negli appunti contro ordine dei progetti
+frontend/src/componenti/Copia.tsx Copia -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' copia negli appunti contro carta del nome utente
+frontend/src/componenti/Copia.tsx Copia -> frontend/src/PlannerInquadraSalva.tsx useSalva: diversa perche' copia negli appunti contro salvataggio di un progetto
+frontend/src/ImpostazioniNina.tsx Nina -> frontend/src/ConfermareGuscio.tsx SezioneChiusa: diversa perche' sezione delle Impostazioni contro sezione chiusa di Da confermare
+frontend/src/ImpostazioniNinaComputer.tsx Collegamento -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' alias generato dall'OpenAPI di quella, non una copia
+frontend/src/ImpostazioniNinaComputer.tsx Collegamento -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' la carta intera contro un computer
+frontend/src/ImpostazioniNinaComputer.tsx Collegamento -> frontend/src/Impostazioni.tsx Nina: diversa perche' tipo contro sezione della pagina
+frontend/src/ImpostazioniNinaComputer.tsx Collegamento -> frontend/src/ImpostazioniNinaComputer.tsx Righe: diversa perche' tipo contro componente che lo mostra
+frontend/src/ImpostazioniNinaComputer.tsx Collegamento -> backend/astrolog/api/nina_link.py nina_link: diversa perche' tipo della risposta contro la rotta
+frontend/src/ImpostazioniNinaComputer.tsx Computer -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' alias di tipo contro rotta
+frontend/src/ImpostazioniNinaComputer.tsx Computer -> backend/astrolog/api/nina_link.py ComputerIn: diversa perche' computer letto contro corpo della richiesta
+frontend/src/ImpostazioniNinaComputer.tsx Computer -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' alias di tipo contro rotta
+frontend/src/ImpostazioniNinaComputer.tsx Computer -> backend/astrolog/api/nina_link.py add_computer: diversa perche' alias di tipo contro rotta
+frontend/src/ImpostazioniNinaComputer.tsx Computer -> backend/astrolog/spine/nina_computers.py turn: diversa perche' alias di tipo contro scrittura nel database
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova -> backend/astrolog/api/nina_link.py ComputerKey: diversa perche' alias generato dall'OpenAPI di quella, non una copia
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova -> backend/astrolog/api/nina_link.py renew_computer_key: diversa perche' alias di tipo contro rotta
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' chiave appena fatta contro computer letto
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova -> frontend/src/ImpostazioniNinaComputer.tsx CartaComputer: diversa perche' tipo contro componente
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova -> backend/astrolog/api/nina_link.py add_computer: diversa perche' alias di tipo contro rotta
+frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer -> frontend/src/api/planner.ts useAggiungi: diversa perche' scrive i computer; quella aggiunge un oggetto trovato in rete
+frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' altre rotte, e la risposta e' una chiave da mostrare una volta, non le impostazioni
+frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer -> frontend/src/api/progetti.ts useDomandaDeiFiniti: diversa perche' scrive i computer; quella risponde sui progetti finiti
+frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer -> frontend/src/ImpostazioniNinaComputer.tsx CartaComputer: diversa perche' le scritture che quella carta usa
+frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' scrive i computer; quella i gesti di un progetto
+frontend/src/ImpostazioniNinaComputer.tsx CartaComputer -> frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer: diversa perche' la carta usa quelle scritture
+frontend/src/ImpostazioniNinaComputer.tsx CartaComputer -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' componente contro scrittura delle impostazioni
+frontend/src/ImpostazioniNinaComputer.tsx CartaComputer -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' la carta intera contro una riga
+frontend/src/ImpostazioniNinaComputer.tsx CartaComputer -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveNuova: diversa perche' componente contro tipo
+frontend/src/ImpostazioniNinaComputer.tsx CartaComputer -> frontend/src/ImpostazioniNinaComputer.tsx Righe: diversa perche' la carta contiene quelle righe
+frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer: diversa perche' mostra; quella scrive
+frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' tutte le righe e la nota contro una riga
+frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx Collegamento: diversa perche' componente contro tipo
+frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx CartaComputer: diversa perche' il contenuto letto; quella e' la carta con gli stati
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' componente contro forma dell'API
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' indirizzi sempre in vista contro chiave mostrata una volta
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> backend/astrolog/api/nina_link.py Network: diversa perche' componente contro enum
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' indirizzo di AstroLog contro riga di un computer
+frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' modulo per scrivere un nome contro nome di un progetto
+frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo -> frontend/src/FiltriDelSetup.tsx Nome: diversa perche' modulo per scrivere un nome contro nome di un filtro col colore
+frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo -> frontend/src/MisureDati.ts nomeDi: diversa perche' modulo per scrivere un nome contro nome di una misura
+frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' nome di un computer contro carta di un progetto
+frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' modulo per aggiungere contro riga di un computer che c'e'
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' la chiave intera una volta; quella mostra solo la fine
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' chiave di un computer contro modifica di un progetto
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' un valore da copiare, non un avviso con segno e azione
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' chiave di un computer contro oggetti della notte
+frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' chiave di un computer contro carta della Luna
+frontend/src/ImpostazioniNinaComputer.tsx RigaComputer -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' riga coi gesti contro chiave intera da copiare
+frontend/src/ImpostazioniNinaComputer.tsx RigaComputer -> frontend/src/Impostazioni.tsx Nina: diversa perche' una riga contro la sezione
+frontend/src/ImpostazioniNinaComputer.tsx RigaComputer -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' un computer contro la sezione Meteo
+frontend/src/ImpostazioniNinaComputer.tsx RigaComputer -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' un computer contro modifica di un progetto
+frontend/src/ImpostazioniNinaComputer.tsx RigaComputer -> frontend/src/ImpostazioniNina.tsx TabellaCamere: diversa perche' un computer contro la tabella delle camere
+backend/astrolog/home_net.py is_home -> backend/astrolog/place.py timezone_of_frame: diversa perche' indirizzo di rete contro fuso di un luogo
+backend/astrolog/home_net.py addresses -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' trova gli indirizzi; quella li mostra
+backend/astrolog/home_net.py addresses -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' trova gli indirizzi; quella e' la risposta che li porta
+backend/astrolog/home_net.py _way_out -> backend/astrolog/api/deps.py get_db: diversa perche' la via d'uscita della rete contro la connessione al database
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' raccoglie le risposte; quella le rimette
+backend/astrolog/spine/backup.py collect -> backend/astrolog/api/backup.py export_backup: diversa perche' raccoglie; quella e' la rotta che lo scarica
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/backup.py restore: diversa perche' raccoglie; quella ripristina
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/gear.py camera_specs: diversa perche' le risposte dell'utente contro i dati di una camera
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/previews.py folder_of: diversa perche' le risposte dell'utente contro la cartella delle foto
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/backup.py _upsert: diversa perche' le tabelle per chiave; quella una riga con id
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/api/access.py _computer: diversa perche' cerca la chiave; quella le apre la connessione e la chiama
+backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/site_of.py home_site: diversa perche' scrive il sito dell'ultimo piano; quella legge il sito di casa
+frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' tutte le righe della carta, e chiama Indirizzi
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniNinaComputer.tsx Collegamento: diversa perche' componente contro il tipo che riceve

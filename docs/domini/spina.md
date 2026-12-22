@@ -90,7 +90,8 @@ grezzo resta nell'header del file (`pipeline_headers`).
 (`localhost`, e sul NAS quelli dichiarati), e sul desktop la finestra porta una chiave di avvio
 che le altre applicazioni della macchina non hanno: obbligatoria su ogni rotta dell'API
 (`X-AstroLog-Token`), non sui file della pagina, assente sul NAS; copia nel file `token` della
-cartella dati, 0600 (ADR 0002, 0038). Una copia sola dell'app sugli stessi dati (lucchetto
+cartella dati, 0600 (ADR 0002, 0038). Un altro PC entra solo sulle rotte del plugin, con la chiave del
+suo computer (ADR 0055). Una copia sola dell'app sugli stessi dati (lucchetto
 all'avvio, ADR 0010).
 
 **Dove stanno i dati** (`platformdirs`): Windows `%LOCALAPPDATA%\AstroLog`, Mac
