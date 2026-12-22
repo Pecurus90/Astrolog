@@ -253,9 +253,43 @@ def test_on_a_short_night_a_mosaic_shoots_only_whole_panels(db):
     _, piano = _piano(db, key)
     assert sorted(b.panel for b in piano) == [1, 2]
     assert all(b.end - b.start >= dt.timedelta(hours=1, minutes=50) for b in piano)
-    db.execute("UPDATE project_goals SET goal_s = ?", (40 * 3600,))
+
+
+def test_a_panel_longer_than_its_night_is_shot_over_more_nights(db):
+    """Un pannello che nessuna notte tiene intero si riprende come un campo solo, dal tempo minimo;
+    quello che stanotte ci starebbe intero, ma non trova posto, aspetta (Issue #177)."""
+    _, key = setup(db)
+    p = progetto(db, key, M31, cols=2)
+    riga(db, p, "l", 40)
     _, piano = _piano(db, key)
-    assert piano == []
+    (lungo,) = piano
+    assert lungo.end - lungo.start >= dt.timedelta(hours=6)
+
+
+@pytest.mark.parametrize(("cols", "in_piu", "entra"), [(2, 0, False), (2, 1, True), (1, 0, True)])
+def test_a_panel_as_long_as_its_night_waits_for_a_free_one(db, cols, in_piu, entra):
+    """Al limite: il pannello lungo quanto il suo tratto e' intero, e con due ore gia' prese
+    aspetta; uno slot in piu', o un campo solo, e prende le ore libere."""
+    _, key = setup(db)
+    riga(db, progetto(db, key, M31, cols=cols), "l", 40)
+    sky = _cielo()
+    c = min(night_sky.candidates(db, sky, CASA, key), key=lambda c: c.allowed.sum())
+    rules = night_compose.Rules.of(TEMPI, config.read(db))
+    t0, t1 = night_compose.bounds(sky, rules.timing)
+    su = [i for i in range(t0, t1) if c.allowed[i].any()]
+    assert su == list(range(su[0], su[-1] + 1))  # one stretch
+    ore = (len(su) + in_piu) * night_sky.STEP_MIN / 60 / 1.25 * cols  # the 25% margin aside
+    db.execute("UPDATE project_goals SET goal_s = ?", (round(ore * 3600),))
+    prese = Block("mano", "oggetto", 999, 0, sky.at(su[0]), sky.at(su[0] + 24), True)
+    _, piano = _piano(db, key, kept=[prese])
+    assert (len(piano) > 1) is entra
+
+
+@pytest.mark.parametrize(
+    ("ok", "lungo"), [("", 0), ("000", 0), ("1", 1), ("1101110", 3), ("111011", 3), ("01111", 4)]
+)
+def test_the_longest_stretch(ok, lungo):
+    assert night_compose._longest(np.array([x == "1" for x in ok])) == lungo
 
 
 def test_a_night_without_start_has_no_blocks(db):

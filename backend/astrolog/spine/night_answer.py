@@ -345,7 +345,6 @@ class Empty(StrEnum):
         "Niente piano: stanotte la Luna è troppo vicina ai progetti"  # glifo-ok
         " per i loro filtri."
     )
-    NO_WHOLE_PANEL = "Niente piano: stanotte nessun pannello del mosaico ci sta per intero."
     TOO_SHORT = (
         "Niente piano: stanotte nessun progetto ha abbastanza tempo per il tempo minimo di ripresa."
     )
@@ -363,10 +362,7 @@ def _empty_why(n: Night) -> list[str]:
         return [Empty.NO_DARK]
     if not any((c.up & dark).any() for c in n.candidates):
         return [Empty.NONE_HIGH.format(n.prefs.planner_alt_deg)]
-    split = [replace(c, panel_count=1) for c in n.candidates]  # panels need not be whole (D9)
-    if night_compose.fill(n.sky, split, [], n.rules):
-        return [Empty.NO_WHOLE_PANEL]
-    moonless = [replace(c, allowed=c.allowed | (c.up & dark)[:, None]) for c in split]
+    moonless = [replace(c, allowed=c.allowed | (c.up & dark)[:, None]) for c in n.candidates]
     return [Empty.MOON if night_compose.fill(n.sky, moonless, [], n.rules) else Empty.TOO_SHORT]
 
 

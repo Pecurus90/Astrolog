@@ -5677,3 +5677,25 @@ backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/api/tonigh
 backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' prova il piano senza la Luna; quella divide il buio dove la Luna passa la soglia
 backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' scrive gli avvisi del piano; quella legge i valori del profilo
 backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/api/night_setup.py _out: diversa perche' scrive gli avvisi del piano; quella risponde coi tempi scritti del setup
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' dice il motivo del piano vuoto; quella dice da quando a quando la Luna e' alta nel buio
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' prova il piano senza la Luna; quella conta i secondi di buio senza Luna che restano
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/pipeline/changes.py Changes: diversa perche' lo stato della composizione di una notte; quella e' cio' che una scansione ha trovato cambiato
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/selection/rewrite.py _Out: diversa perche' lo stato della composizione di una notte; quella e' cio' che la selezione riscrive
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/spine/night_compose.py _ok: diversa perche' lo stato della composizione; quella prova un tratto solo di cielo usabile
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/pipeline/night_measures.py _Group: diversa perche' lo stato della composizione di una notte; quella raccoglie le misure dei frame di una notte
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' lo stato della composizione; quella da' il nome a un blocco messo a mano
+backend/astrolog/spine/night_compose.py _longest -> backend/astrolog/spine/nights.py _with_bars: diversa perche' conta il tratto piu' lungo senza buchi; quella fa le barre dalle ore degli oggetti
+backend/astrolog/spine/night_compose.py _longest -> backend/astrolog/spine/planner_create.py _nights: diversa perche' conta il tratto piu' lungo senza buchi; quella conta le notti che servono a finire
+backend/astrolog/spine/night_compose.py _longest -> backend/astrolog/spine/project_ahead.py best_run: diversa perche' conta gli slot di una notte, che non gira; quella da' i mesi di un anno, che da dicembre torna a gennaio
+backend/astrolog/spine/night_compose.py _longest -> backend/astrolog/spine/project_seasons.py good_months: diversa perche' conta il tratto piu' lungo senza buchi; quella dice quali mesi hanno abbastanza ore
+backend/astrolog/spine/night_compose.py _longest -> backend/astrolog/spine/planner_list.py ListName: diversa perche' una funzione che conta; quella e' l'insieme dei nomi delle liste
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _pass: diversa perche' tutto il piano; quella una passata, e la chiama
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _place: diversa perche' tutto il piano; quella un blocco a un istante
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' tutto il piano; quella dice quando un oggetto non si puo' piu' riprendere
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' tutto il piano; quella sposta un blocco verso il transito
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _stars: diversa perche' tutto il piano; quella i soli blocchi stelle nel crepuscolo, e la chiama
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' mette un blocco nuovo; quella sposta uno gia' messo
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/api/scan.py _forget_start: diversa perche' mette un blocco nel piano; quella dimentica l'avvio di una scansione
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py fill: diversa perche' un blocco a un istante; quella tutto il piano
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _pass: diversa perche' un blocco a un istante; quella scorre la notte e la chiama
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_block.py bands: diversa perche' mette un blocco; quella divide un blocco gia' messo in fasce di filtri

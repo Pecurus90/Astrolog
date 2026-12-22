@@ -176,6 +176,7 @@ class _Run:
     minimum: int  # slots of the minimum time
     usable: dict[tuple[int, int], np.ndarray] = field(default_factory=dict)
     need: dict[tuple[int, int], int] = field(default_factory=dict)
+    whole: set[tuple[int, int]] = field(default_factory=set)  # panels shot only whole (D9)
     placed: list[Block] = field(default_factory=list)
 
     def free(self, s: int, e: int) -> bool:
@@ -192,6 +193,15 @@ class _Run:
         while m + 1 < len(u) and u[m + 1]:
             m += 1
         return m + 1
+
+
+def _longest(ok: np.ndarray) -> int:
+    """Slots of the longest stretch without a break."""
+    best = now = 0
+    for x in ok:
+        now = now + 1 if x else 0
+        best = max(best, now)
+    return best
 
 
 def _slots(minutes: float) -> int:
@@ -229,7 +239,11 @@ def fill(
     inside = {b.key for b in kept}
     rest = [c for c in cands if (c.project_id, c.panel) not in inside]
     for c in rest:
-        run.need[c.project_id, c.panel] = _slots(need_min(c, rules))
+        key = (c.project_id, c.panel)
+        run.need[key] = _slots(need_min(c, rules))
+        tonight = c.allowed[run.t0 : run.t1].any(axis=1)  # its real sky, the other blocks aside
+        if c.panel_count > 1 and run.need[key] <= _longest(tonight):
+            run.whole.add(key)  # a longer one takes more nights, as a single field
     poor = sky.weather.poor if sky.weather is not None and sky.weather.poor.any() else None
     placed: list[Block] = []
     for avoid in (poor, None) if poor is not None else (None,):
@@ -307,8 +321,8 @@ def _place(run: _Run, rest: list[Candidate], t: int) -> int:
         key = (c.project_id, c.panel)
         leaves = run.leaves(c, t)
         end = min(t + run.need[key], leaves, gap_end)
-        whole = run.need[key] if c.panel_count > 1 else min(run.minimum, run.need[key])
-        if end > t and end - t >= whole:  # a panel only whole (D9)
+        whole = run.need[key] if key in run.whole else min(run.minimum, run.need[key])
+        if end > t and end - t >= whole:
             block_id = f"{key[0]}.{key[1]}.{len(run.placed)}"
             sky = run.sky
             run.placed.append(Block(block_id, "oggetto", *key, sky.at(t), sky.at(end)))

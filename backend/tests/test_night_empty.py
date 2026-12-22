@@ -8,6 +8,7 @@ from astrolog.api.app import create_app
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.spine import night_setup
+from astrolog.spine.night_answer import Empty
 from group_bench import luogo
 from night_bench import M31, M42, fatte, progetto, riga, setup
 from test_night_left_out import PAGINA, PIANO, TEMPI
@@ -19,8 +20,7 @@ LUNA = "Niente piano: stanotte la Luna è troppo vicina ai progetti per i loro f
 CORTA = "Niente piano: stanotte nessun progetto ha abbastanza tempo per il tempo minimo di ripresa."
 VUOTO = "Il piano di stanotte è vuoto: in AstroLog premi Rifai il piano, poi rigenera la sequenza."
 FATTI = "Niente piano: nessun progetto ha ore da riprendere."
-PANNELLO = "Niente piano: stanotte nessun pannello del mosaico ci sta per intero."
-MOTIVI = {BUIO, BASSI, LUNA, CORTA, VUOTO, FATTI, PANNELLO}
+MOTIVI = {why.format(30) for why in Empty}
 PIENA = "2026-12-23"  # full Moon: broadband wants 120 degrees, narrowband 60
 BASSO = (83.6, -70.0)  # never up from here
 
@@ -79,11 +79,11 @@ def test_a_dark_shorter_than_the_minimum_is_not_a_low_project(pronto):
     assert piano["blocchi"] == [] and CORTA in piano["avvisi"] and BASSI not in piano["avvisi"]
 
 
-def test_a_mosaic_whose_panels_do_not_fit_whole_says_the_panel_or_the_moon(pronto):
-    """D9: un pannello piu' lungo della notte non si comincia; con la Luna addosso conta la Luna."""
+def test_a_mosaic_longer_than_the_night_is_planned_unless_the_moon_keeps_it_out(pronto):
     client, conn, rig, key = pronto
     riga(conn, progetto(conn, key, M42, slug="m-42", cols=2), "l", 80)
-    assert _chiede(client, rig) == ([], [PANNELLO])
+    blocchi, motivi = _chiede(client, rig)
+    assert blocchi and motivi == []
     assert _chiede(client, rig, night_id=PIENA) == ([], [LUNA])
 
 

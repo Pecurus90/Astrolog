@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13182 (funzioni 3383, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
+Voci: 13183 (funzioni 3384, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -4423,6 +4423,7 @@ Voci: 13182 (funzioni 3383, componenti 566, costanti 2166, classi 830, metodi 18
 - `_Run.free` metodo: [s, e) inside the night and clear of every taken span by the change gap.
 - `_Run.leaves` metodo: The first slot from `t` on where the candidate can no longer shoot; with `sky`, on its real sky, poor hours ignored (who sets first, rule 2).
 - `_SETTINGS` costante: The times a plan needs, in Impostazioni's order (board v100 `tempi`).
+- `_longest` funzione: Slots of the longest stretch without a break.
 - `_ok` funzione: Usable for `span` slots from `t`.
 - `_pass` funzione: One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks moved toward the transit inside that same sky.
 - `_place` funzione: One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves first goes first; the block ends when its hours are shot, it leaves, or the next.
