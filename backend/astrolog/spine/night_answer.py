@@ -142,10 +142,18 @@ def _season_temp(n: Night) -> float | None:
     return getattr(n.setup, _SEASON_TEMPS[month // 3 % 4])
 
 
+def cooling_unknown(camera: str | None) -> str:
+    """The warning for a camera nobody says cools: the plan leaves it warm."""
+    return (
+        f"Non so se {camera or 'la camera del setup'} raffredda: il piano non la raffredda."
+        " Scrivilo in Attrezzatura."
+    )
+
+
 def _camera(n: Night, cooled: bool | None) -> dict | None:
-    """Cooling for the night: null for a camera that does not cool; a null field is the
+    """Cooling for the night: null for a camera not known to cool; a null field is the
     profile's. The temperature is the setup's for the night's season (44.4.4)."""
-    if cooled is False:
+    if not cooled:
         return None
     s = n.setup
     return {

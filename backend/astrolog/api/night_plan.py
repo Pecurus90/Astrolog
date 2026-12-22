@@ -114,6 +114,8 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     mismatch = not wheel and bool(filters)  # the plugin skips flats: no cut for them
     if mismatch:
         notes.append(night_answer.WHEEL_MISMATCH)
+    if p.cooled is None:
+        notes.append(night_answer.cooling_unknown(p.camera))
     n, _ = _night(conn, p.rig_key, site, ask.night_id, sky_flats=not mismatch)
     if ask.kind == night_answer.NightKind.RESEARCH:  # nothing composed, nothing saved
         saved = night_plan.Saved((), None, now_iso(), None)

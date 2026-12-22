@@ -166,12 +166,13 @@ def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
         "riscaldamento_min": 5,
     }
     vuoti = _stagioni("2026-12-12")
-    assert night_answer._camera(vuoti, None) == {
+    assert night_answer._camera(vuoti, True) == {
         "temperatura_c": None,
         "raffreddamento_min": None,
         "riscaldamento_min": None,
     }
     assert night_answer._camera(scritti, False) is None
+    assert night_answer._camera(scritti, None) is None  # not known: never a DSLR told to cool
 
 
 def test_a_late_object_slides_the_start_and_rows_name_their_filter(

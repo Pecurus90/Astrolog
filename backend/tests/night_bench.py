@@ -29,8 +29,8 @@ def setup(
     """Un setup dichiarato (ottica, camera, focale) col `rig_key`; `ruota` posti, None: senza;
     `campo` falso: camera senza pixel."""
     o = attrezzo(conn, "optics", ottica)
-    pixel = APS_C if campo else {}
-    c = attrezzo(conn, "camera", camera, camera_type="color" if colore else "mono", **pixel)
+    campi = {**(APS_C if campo else {}), "cooled": 1}  # a cooled camera, as most mono ones
+    c = attrezzo(conn, "camera", camera, camera_type="color" if colore else "mono", **campi)
     rig_id = conn.execute(
         "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
         " VALUES(?, ?, ?, 1, ?)",

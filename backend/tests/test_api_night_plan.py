@@ -15,7 +15,7 @@ from astrolog.clock import iso_z, now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import gear_numbers, night_frame, night_plan, night_setup
+from astrolog.spine import gear_numbers, night_answer, night_frame, night_plan, night_setup
 from astrolog.spine.night_compose import Block
 from group_bench import luogo
 from night_bench import M31, M42, NGC7000, progetto, riga, setup
@@ -146,6 +146,20 @@ def test_the_plan_always_says_the_camera_cooling(app):
         "UPDATE instruments SET cooled = 0 WHERE name = 'ASI2600MM'"  # as the card writes it
     )
     assert client.post(PIANO, json={"setup_id": rig}).json()["notte"]["camera"] is None
+
+
+def test_a_camera_nobody_says_cools_is_left_warm_and_said(app):
+    """Issue #168: mai Cool su una reflex; il dubbio si dice (Marco 22/12)."""
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    corpo = {"setup_id": rig, "nina": {"lat": 45.5455, "lon": 11.5354}}
+    avviso = "Non so se ASI2600MM raffredda: il piano non la raffredda. Scrivilo in Attrezzatura."
+    for raffredda, detto in ((1, []), (0, []), (None, [avviso])):
+        conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
+        piano = client.post(PIANO, json=corpo).json()
+        assert (piano["notte"]["camera"] is None) == (raffredda != 1)
+        assert piano["avvisi"] == detto
+    assert "la camera del setup raffredda" in night_answer.cooling_unknown(None)
 
 
 def test_sky_flats_follow_the_flat_choice_and_the_profile_s_panel(app, monkeypatch):
@@ -628,7 +642,6 @@ def test_live_cuts_at_the_last_frame_and_drops_what_has_no_room_left(monkeypatch
 
 
 def test_the_plugin_warnings_say_which_edge_moved_and_why_blocks_went():
-    from astrolog.spine import night_answer
 
     spostato = SimpleNamespace(event="astronomical", asked="nautical")
     frame = SimpleNamespace(start=spostato, end=None)

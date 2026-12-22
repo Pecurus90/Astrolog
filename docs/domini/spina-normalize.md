@@ -289,8 +289,10 @@ vecchio: senza scheda, senza risposte, con le ore spartite fra due righe.
 facoltativa); la scheda tecnica completa e i conti sono di ADR 0021 (Marco, 18/10/2026), al
 porting (`attrezzatura.md`). I conti si derivano e non si chiedono mai. Pixel, focale e "camera a
 colori" arrivano dall'header quando c'e'. Per la camera
-**decidono i file, non il primo che capita**: il pixel fisico e la matrice di Bayer piu'
+**decidono i file, non il primo che capita**: se raffredda (SET-TEMP si'; ISO, o matrice a colori
+senza temperatura del sensore, no; se i FITS se ne vanno resta cio' che avevano detto, Issue
+#168), il pixel fisico e la matrice di Bayer piu'
 frequenti fra i frame che la usano, ricalcolati a ogni giro di `normalize`, e a pari file
-nessuno (scelta di Marco, 2026-09-11). Cio' che l'utente scrive su quei due campi sta fra le
+nessuno (scelta di Marco, 2026-09-11). Cio' che l'utente scrive su quei campi sta fra le
 dichiarazioni, non nella colonna rilevata: nessun ricalcolo lo tocca, rinominare la camera se
 lo porta dietro, e nell'unione di due camere vince la scheda di quella tenuta.

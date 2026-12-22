@@ -207,7 +207,7 @@ def instrument_key(kind: InstrumentKind, name: str) -> str:
 
 # Camera fields the files can also tell: the user's word lives here, since the column is detected
 # and the spine recomputes it.
-CAMERA_SPECS = ("camera_type", "pixel_size_um", "width_px", "height_px")
+CAMERA_SPECS = ("camera_type", "pixel_size_um", "width_px", "height_px", "cooled")
 
 
 class CameraType(StrEnum):

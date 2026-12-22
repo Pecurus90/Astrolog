@@ -138,7 +138,7 @@ CREATE TABLE instruments (
   width_px        INTEGER,                         -- camera: il sensore intero piu' frequente fra i file (rilevato)
   height_px       INTEGER,
   adc_bits        INTEGER,                         -- BITPIX dice il formato del file, non l'ADC: a mano
-  cooled          INTEGER CHECK (cooled IN (0, 1)),
+  cooled          INTEGER CHECK (cooled IN (0, 1)), -- camera: da SET-TEMP, ISO e matrice dei file (rilevato)
   cooling_c       REAL,                            -- gradi sotto l'ambiente
   aperture_mm     REAL,                            -- ottica e ottica di guida
   focal_mm        REAL,                            -- ottica: la focale nativa, senza riduttore

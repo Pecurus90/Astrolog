@@ -126,6 +126,7 @@ class Plannable:
     colour: bool | None  # None: the camera's type is not known
     wheel_slots: int | None  # None: no wheel, or its slots not known
     cooled: bool | None = None  # None: not known whether the camera cools
+    camera: str | None = None  # its name, None without one
     slots_unknown: bool = False  # a wheel whose slots are not known
 
     @property
@@ -193,7 +194,9 @@ def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Pl
     )
     colour = None if kind is None else kind == "color"
     cooled = None if cools is None else bool(cools)
-    return Plannable(rig_id, key, name, colour, slots, cooled, wheel is not None and slots is None)
+    unknown = wheel is not None and slots is None
+    named = None if cam is None else cam["name"]
+    return Plannable(rig_id, key, name, colour, slots, cooled, named, unknown)
 
 
 def sub_line(colour: bool | None, wheel_slots: int | None, wheel: bool | None = None) -> str:

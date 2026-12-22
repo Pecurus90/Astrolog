@@ -13,7 +13,7 @@ from astrolog.spine import declarations as decl
 from astrolog.spine import signature_page as cards
 from astrolog.spine.normalize import normalize_frames
 from astrolog.units import most_frequent, physical_pixel_um
-from conftest import senza_soggetti, write_light
+from conftest import porta, senza_soggetti, write_light
 from test_normalize import one, run_normalize, scan
 
 CAMERA = "ATR2600M"
@@ -81,6 +81,87 @@ def camera_id(conn, name=CAMERA):
 
 
 BIN1 = {"XPIXSZ": 3.76, "XBINNING": 1}
+
+
+@pytest.mark.parametrize(
+    ("headers", "raffredda"),
+    [
+        ([{"SET-TEMP": -10.0, "CCD-TEMP": -9.8}, {}], 1),  # one setpoint is enough
+        ([{"SET-TEMP": -10.0, "BAYERPAT": "RGGB", "ISO": "800"}], 1),
+        ([{"BAYERPAT": "RGGB", "CCD-TEMP": 13.0, "ISO": "800"}], 0),  # a Canon through ASIAIR
+        ([{"BAYERPAT": "RGGB"}], 0),
+        ([{"BAYERPAT": "RGGB", "CCD-TEMP": 21.0}], None),
+        ([{"BAYERPAT": "RGGB"}, {"BAYERPAT": "RGGB", "CCD-TEMP": 21.0}], None),
+        ([{}], None),  # mono without a word
+        ([{"CCD-TEMP": 21.0}], None),
+    ],
+)
+def test_the_files_say_whether_the_camera_cools(conn, tmp_path, headers, raffredda):
+    """Issue #168: SET-TEMP e' il freddo chiesto; ISO, o una matrice a colori senza temperature,
+    e' una reflex; il resto non si sa."""
+    pose(conn, tmp_path / "lib", *headers)
+    assert colonna(conn, "cooled") == raffredda
+
+
+FREDDA = {"SET-TEMP": -10.0, "CCD-TEMP": -9.8, "BAYERPAT": "RGGB"}
+MATRICE = {"BAYERPAT": "RGGB"}
+
+
+@pytest.mark.parametrize(
+    ("primi", "via", "poi", "raffredda"),
+    [
+        ([FREDDA, FREDDA], [0, 1], [], 1),  # every file gone: what they said stays
+        ([FREDDA, MATRICE], [0], [], 1),  # the one with the setpoint gone
+        ([MATRICE], [0], [FREDDA], 1),  # a setpoint beats what was said before
+        ([MATRICE], [0], [{"CCD-TEMP": 20.0}], 0),
+        ([{"CCD-TEMP": 20.0, **MATRICE}], [0], [], None),  # never known: no guess from no card
+        ([{"CCD-TEMP": 20.0, **MATRICE}], [0], [MATRICE], None),  # the doubt stays too
+        ([MATRICE], [], [{"CCD-TEMP": 20.0}], None),  # every file there: counted again
+    ],
+)
+def test_what_the_files_said_of_cooling_outlives_them(conn, tmp_path, primi, via, poi, raffredda):
+    """Tolti i FITS dopo lo stacking, la camera raffreddata resta raffreddata: una scheda che non
+    c'e' piu' non e' una scheda senza temperatura."""
+    lib = tmp_path / "lib"
+    # an emptied folder reads as an unplugged disk: another camera's shot stays there
+    write_light(lib / "altra.fits", date="2024-05-18T21:00:00", INSTRUME="Altra")
+    pose(conn, lib, *primi)
+    for n in via:
+        (lib / f"posa{n}.fits").unlink()
+    porta.fill(conn, one(conn, "SELECT id FROM pipeline_roots"), porta.Upto.SCANNED)
+    if poi:
+        altra = "2024-06-01T22:00:00"  # another night, or it is the same shot again
+        campi = {"INSTRUME": CAMERA, **poi[0]}
+        write_light(tmp_path / "poi" / "nuova.fits", date=altra, **campi)
+        scan(conn, tmp_path / "poi")
+    run_normalize(conn)
+    camera_specs.from_files(conn)
+    assert one(conn, "SELECT COUNT(*) FROM pipeline_files WHERE state = 'gone'") == len(via)
+    assert colonna(conn, "cooled") == raffredda
+
+
+def test_the_votes_of_different_binnings_add_up():
+    """Bin 1 e bin 2 della stessa camera sono due righe e un voto solo: 2 + 2 battono 3."""
+    muta = {"camera_id": 1, "cards": 1, "setpoints": 0, "temps": 0, "isos": 0}
+    righe = [
+        {**muta, "pixel_size_um": 3.76, "binning": 1, "naxis1": 200, "naxis2": 100, "color": 0,
+         "n": 2},
+        {**muta, "pixel_size_um": 7.52, "binning": 2, "naxis1": 100, "naxis2": 50, "color": 0,
+         "n": 2},
+        {**muta, "pixel_size_um": 4.0, "binning": 1, "naxis1": 300, "naxis2": 300, "color": 1,
+         "n": 3},
+    ]  # fmt: skip
+    (detto,) = camera_specs._voted(righe).values()  # type: ignore[arg-type]
+    assert (detto.camera_type, detto.pixel_size_um) == (None, 3.76)
+    assert (detto.width_px, detto.height_px, detto.cooled) == (200, 100, None)
+
+
+def test_your_word_on_cooling_beats_the_files(conn, tmp_path):
+    pose(conn, tmp_path / "lib", {"SET-TEMP": -10.0})
+    gear.declare_instrument(conn, camera_id(conn), {"cooled": False})
+    camera_specs.from_files(conn)
+    assert unfiltered.camera_card(conn, CAMERA, "cooled", colonna(conn, "cooled")) in (0, False)
+    assert gear.camera_specs(conn)[camera_id(conn)]["cooled"] in (0, False)
 
 
 def _in_coda(conn):
@@ -384,7 +465,7 @@ def test_every_field_i_write_on_the_card_survives_a_new_reading(conn, tmp_path):
     # campo nuovo della scheda entra qui da solo, o la prova cade finche' non gli si da' un valore
     valori = {
         "brand": "ZWO", "model": "ASI2600MM", "weight_kg": 0.7, "notes": "la mia",
-        "sensor": "IMX571", "adc_bits": 16, "cooled": True, "cooling_c": 35.0,
+        "sensor": "IMX571", "adc_bits": 16, "cooling_c": 35.0,
         "thickness_mm": 17.5,
     }  # fmt: skip
     campi = [c for c in CARD["camera"] if c not in decl.CAMERA_SPECS]

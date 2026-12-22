@@ -55,9 +55,12 @@ def none_filter_id(conn: sqlite3.Connection) -> int | None:
 _CAMERA_VOTES = (
     """
 SELECT i.id AS camera_id, i.name AS camera, f.pixel_size_um, f.binning, f.naxis1, f.naxis2,
-       f.bayer_pattern IS NOT NULL AS color, COUNT(f.id) AS n"""
+       f.bayer_pattern IS NOT NULL AS color, COUNT(f.id) AS n, COUNT(c.file_id) AS cards,
+       COUNT(c.set_temp_c) AS setpoints, COUNT(c.ccd_temp_c) AS temps, COUNT(c.iso) AS isos"""
     + camera_sky.CAMERA_FRAMES
     + """ AND f.id NOT IN {listed}
+LEFT JOIN pipeline_frames p ON p.id = f.id
+LEFT JOIN pipeline_cards c ON c.file_id = p.card_file_id
 GROUP BY i.id, f.pixel_size_um, f.binning, f.naxis1, f.naxis2, color
 """
 )
@@ -83,15 +86,24 @@ class CameraFromFiles:
     pixel_size_um: float | None
     width_px: int | None
     height_px: int | None
+    cooled: bool | None
+    gone: bool = False  # some frame has no card any more: its files left the disk
+
+
+def camera_cooling(conn: sqlite3.Connection, camera_id: int) -> bool | None:
+    """What the files last said of a camera's cooling."""
+    said = conn.execute("SELECT cooled FROM instruments WHERE id = ?", (camera_id,)).fetchone()[0]
+    return None if said is None else bool(said)
 
 
 def set_camera_specs(conn: sqlite3.Connection, camera_id: int, said: CameraFromFiles) -> None:
-    """Write a camera's type, pixel size and sensor size as its files say, only when they differ."""
-    values = (said.camera_type, said.pixel_size_um, said.width_px, said.height_px)
+    """Write a camera's type, pixel, sensor size and cooling as its files say, only when they
+    differ."""
+    values = (said.camera_type, said.pixel_size_um, said.width_px, said.height_px, said.cooled)
     conn.execute(
-        "UPDATE instruments SET camera_type = ?, pixel_size_um = ?, width_px = ?, height_px = ?"
-        " WHERE id = ? AND (camera_type IS NOT ? OR pixel_size_um IS NOT ? OR width_px IS NOT ?"
-        " OR height_px IS NOT ?)",
+        "UPDATE instruments SET camera_type = ?, pixel_size_um = ?, width_px = ?, height_px = ?,"
+        " cooled = ? WHERE id = ? AND (camera_type IS NOT ? OR pixel_size_um IS NOT ?"
+        " OR width_px IS NOT ? OR height_px IS NOT ? OR cooled IS NOT ?)",
         (*values, camera_id, *values),
     )
 

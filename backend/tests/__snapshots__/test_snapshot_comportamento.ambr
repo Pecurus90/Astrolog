@@ -1514,7 +1514,7 @@
         ]),
         'brand': None,
         'camera_type': 'color',
-        'cooled': None,
+        'cooled': False,
         'cooling_c': None,
         'counted': True,
         'delete_refused': dict({
@@ -1533,6 +1533,7 @@
           'pixel_size_um',
           'width_px',
           'height_px',
+          'cooled',
         ]),
         'height_px': 3,
         'id': 1,

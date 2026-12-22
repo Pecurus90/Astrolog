@@ -4371,6 +4371,55 @@ backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/ge
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea sempre, standard_row prima cerca
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of da' la forma di un nome, non la riga
 backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _said: diversa perche' _said sceglie fra forma e nome, poi chiama standard_row
+backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore gia' votato
+backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge cio' che from_files aveva scritto
+backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/camera_specs.py ahead: diversa perche' ahead prevede solo il colore, prima del giro
+backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' set_camera_specs scrive una camera sola
+backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor scrive la risposta su una cartella
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/spine/signature.py FilterAnswer: diversa perche' una risposta su un filtro
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/spine/night_answer.py cooling_unknown: diversa perche' cooling_unknown scrive l'avviso quando _cooled non sa
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge la colonna dei file
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge la colonna dei file
+backend/astrolog/spine/normalize_store.py camera_cooling -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' set_camera_specs scrive
+backend/astrolog/spine/normalize_store.py camera_cooling -> backend/astrolog/spine/camera_specs.py from_files: diversa perche' from_files la usa quando le schede non ci sono piu'
+backend/astrolog/spine/normalize_store.py camera_cooling -> backend/astrolog/spine/unfiltered.py camera_card: diversa perche' camera_card mette la parola dell'utente sopra i file, qui servono solo i file
+backend/astrolog/spine/normalize_store.py camera_cooling -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore
+backend/astrolog/spine/normalize_store.py camera_cooling -> backend/astrolog/spine/unfiltered.py camera_type: diversa perche' camera_type dice mono o colore
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge soltanto
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/camera_specs.py from_files: diversa perche' from_files conta tutte le camere e la chiama
+backend/astrolog/spine/camera_specs.py _voted -> backend/astrolog/spine/camera_specs.py ahead: diversa perche' ahead prevede solo il colore, prima del giro
+backend/astrolog/spine/camera_specs.py _voted -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore gia' votato
+backend/astrolog/spine/camera_specs.py _voted -> backend/astrolog/spine/normalize_store.py camera_colours: diversa perche' camera_colours legge la colonna, _voted conta i file
+backend/astrolog/spine/camera_specs.py _voted -> backend/astrolog/spine/camera_specs.py from_files: diversa perche' from_files scrive cio' che _voted conta
+backend/astrolog/spine/camera_specs.py _voted -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor scrive la risposta su una cartella
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor scrive la risposta su una cartella
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/spine/camera_specs.py _voted: diversa perche' _voted conta i voti e chiama _cooled
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/spine/unfiltered.py declare_sensor: diversa perche' declare_sensor scrive il colore detto dall'utente
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/api/models_archive.py ArchivePreview: diversa perche' la forma di un'anteprima
+backend/astrolog/spine/camera_specs.py _cooled -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore, non il freddo
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' set_camera_specs scrive la scheda
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/unfiltered.py camera_type: diversa perche' camera_type dice mono o colore
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera scrive il raffreddamento, questa solo l'avviso
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/inventory.py camera_spellings: diversa perche' camera_spellings elenca le grafie di una camera
+backend/astrolog/spine/night_answer.py cooling_unknown -> backend/astrolog/spine/normalize.py _camera_of: diversa perche' _camera_of trova la camera di un frame
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' la forma che _camera riempie
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_answer.py _season_temp: diversa perche' _season_temp sceglie solo la temperatura
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' la forma della notte che la contiene
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_answer.py cooling_unknown: diversa perche' cooling_unknown scrive solo l'avviso
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' la forma dei tempi in Impostazioni
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/spine/night_setup.py Plannable.sub_line: diversa perche' una proprieta' della riga
+backend/astrolog/spine/night_setup.py _plannable -> frontend/src/disegnoDelTreno.ts sopra: diversa perche' un calcolo del disegno del treno ottico
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin scrive la risposta dal setup gia' letto
+backend/astrolog/spine/normalize_store.py CameraFromFiles -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' set_camera_specs scrive la riga
+backend/astrolog/spine/normalize_store.py CameraFromFiles -> backend/astrolog/spine/unfiltered.py camera_type: diversa perche' camera_type mette la scheda sopra i file, per un campo
+backend/astrolog/spine/normalize_store.py CameraFromFiles -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor scrive la risposta su una cartella
+backend/astrolog/spine/normalize_store.py CameraFromFiles -> backend/astrolog/spine/inventory.py camera_spellings: diversa perche' camera_spellings elenca le grafie
+backend/astrolog/spine/normalize_store.py CameraFromFiles -> backend/astrolog/spine/gear.py files_told: diversa perche' files_told dice quali campi vengono dai file
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/rig_numbers.py _sensor_mm: diversa perche' _sensor_mm calcola i lati in millimetri
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/normalize_store.py CameraFromFiles: diversa perche' la riga che set_camera_specs scrive
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/api/instrument_answer.py _pixel: diversa perche' _pixel controlla il pixel scritto dall'utente
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/rig_numbers.py _sensor_size: diversa perche' _sensor_size e' un conto per la pagina
+backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/rig_numbers.py _field: diversa perche' _field calcola il campo del setup
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened crea il primo piano, _in_shape rimette in forma quello salvato
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati per la tendina
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/planner_create.py project_of: diversa perche' project_of legge un progetto del Planner

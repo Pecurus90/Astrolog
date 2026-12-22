@@ -156,7 +156,7 @@ def _numbers(conn: sqlite3.Connection, subject: str) -> dict[int, Any]:
 
 def instruments(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Every piece as the Gear page reads it: card, usage, numbers, rigs, refusal, biases."""
-    # A camera's colour and pixel the user writes among the declarations, not in the column, which
+    # A camera's `CAMERA_SPECS` the user writes among the declarations, not in the column, which
     # belongs to the files: the column alone would show what the files say over the user.
     declared = gear.camera_specs(conn)
     numbers = _numbers(conn, "instrument")

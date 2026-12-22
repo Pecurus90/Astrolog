@@ -28,7 +28,7 @@ vince su quello dei file (come oggi, strato del dichiarato).
   frequente fra i frame per il binning (`NAXIS1/2`, `XBINNING`), il sensore intero; Pixel (µm):
   F, nativo (`XPIXSZ`); Dimensione del sensore (mm): C, pixel × risoluzione / 1000; Tipo di
   sensore: F (`BAYERPAT`); Bit dell'ADC a mano (`BITPIX` dice il formato del file, non l'ADC);
-  Raffreddata (si'/no) e Raffreddamento (ΔT, °C); Spessore fino al sensore (mm); Bias (ADU) per
+  Raffreddata (si'/no, F) e Raffreddamento (ΔT, °C); Spessore fino al sensore (mm); Bias (ADU) per
   lo SQM, uno per offset dei file (ADR 0022; Marco 28/10).
 - **Camera di guida**: come la camera, senza raffreddamento; i suoi frame non entrano: dai file solo il nome (`GUIDECAM`).
 - **Ottica di guida** (il tubo guida): Apertura (mm), Focale (mm), che PHD2 chiede. **Guida fuori

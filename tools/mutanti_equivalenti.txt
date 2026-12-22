@@ -1,7 +1,6 @@
 # Survivors of a changed function judged equivalent (ADR 0054 point 2): one per line,
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
-astrolog.spine.night_setup.x__plannable__mutmut_25 f8961e0e95 a setup without camera queries id NULL, which finds no row: cam is None either way
 astrolog.spine.night_answer.x_page__mutmut_25 7ed27e9215 the `or ""` is reached only when requested_at is falsy, and then the `and` is already False
 astrolog.spine.night_compose.x_weighed_s__mutmut_2 b07e59d859 night_frame.frame sets start and end None together (no dark) or both as Edge (_edge never returns None): or and and agree
 astrolog.spine.night_view.x__band_spans__mutmut_2 17c40a3ce0 night_frame.frame sets start and end None together or both as Edge: or and and agree
@@ -52,6 +51,6 @@ astrolog.ephemeris.moon.x_stretches__mutmut_8 409f01d7ca disjoint spans sorted b
 astrolog.api.tonight_sky.x__shooting__mutmut_20 ff576429fa typing.cast does nothing at run time: the band goes through as it is
 astrolog.spine.night_plan.x_act__mutmut_70 3ffd5f09da with no saved plan there are no blocks, so _rounds raises block_not_found before saved.before is read
 astrolog.pipeline.reading.x_close__mutmut_31 223d40570e close runs on a result, so the scan already replaced the placeholder: _TARGET finds the row by gesture alone
-astrolog.spine.night_setup.x__plannable__mutmut_36 ba5b769cf0 a setup without camera asks _CAMERA for id NULL, which finds no row: cam is None either way
+astrolog.spine.night_setup.x__plannable__mutmut_36 952e0b1291 a setup without camera asks _CAMERA for id NULL, which finds no row: cam is None either way
 astrolog.spine.night_plan.x_act__mutmut_72 2fb69843e1 without a saved plan there are no blocks, and _rounds raises block_not_found before saved.before is read
 astrolog.spine.night_plan.x_live__mutmut_18 357a8b85cf a block ending exactly at the last frame cut there is replace(b, end=b.end), equal to b

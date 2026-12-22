@@ -63,7 +63,7 @@ def declare_instrument(
     fields: Mapping[str, Any],
     now: str | None = None,
 ) -> bool:
-    """A camera's pixel and colour go among the declarations: the column belongs to the files, and
+    """A camera's `CAMERA_SPECS` go among the declarations: the column belongs to the files, and
     the spine rewrites it."""
     row = conn.execute(
         "SELECT kind, name FROM instruments WHERE id = ?", (instrument_id,)

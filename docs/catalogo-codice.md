@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 182, tipi 465, regole 5576).
+Voci: 13012 (funzioni 3303, componenti 553, costanti 2126, classi 807, metodi 182, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -3613,7 +3613,8 @@ Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 18
 ## backend/astrolog/spine/camera_specs.py
 
 - `_colour` funzione: A tie gives none: between two values of the same weight none is picked at random.
-- `_voted` funzione: Per camera, from `normalize_store.camera_votes`: colour, physical pixel, whole sensor.
+- `_cooled` funzione: SET-TEMP is a setpoint asked of a cooler (SBFITSEXT). ISO is a photo camera's, and so is a colour matrix whose cards have no temperature: neither cools. Else, or no card, None.
+- `_voted` funzione: Per camera, from `normalize_store.camera_votes`: colour, physical pixel, whole sensor, cooling.
 - `_whole_sensor` funzione: The file's size times its binning: an unknown binning is not 1, so it does not vote.
 - `ahead` funzione: `{camera name: colour}` as the run's end will vote it, queued frames with the camera this pass gives them. Unqueued matrix-less frames of a camera changing colour are requeued.
 - `from_files` funzione: Redone after every pass that worked a frame, so the first file does not decide for good. A colour other than the one the frames chose with requeues the camera's matrix-less frames.
@@ -3866,7 +3867,7 @@ Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 18
 - `band_unknown` funzione: The "which filter is it?" question of the review page.
 - `camera_specs` funzione: `{id: {field: value}}` of every camera: field by field, the user's word beats the files.
 - `declare_filter` funzione: The canonical band derives from the bands it passes. Returns the frames to requeue: the band changes the answers downstream.
-- `declare_instrument` funzione: A camera's pixel and colour go among the declarations: the column belongs to the files, and the spine rewrites it.
+- `declare_instrument` funzione: A camera's `CAMERA_SPECS` go among the declarations: the column belongs to the files, and the spine rewrites it.
 - `files_told` funzione: `{camera id: [field]}` the files said and you did not overwrite: only a camera's specs come from the files, every other card field is yours.
 - `filter_mergeable` funzione: Never from "no filter" (a rule on "none" answers every camera); a standard row only into one of its band with no standard. The page offers these, `merge_filter` refuses the others.
 - `filter_target` funzione: Whether a filter can receive a merge or be chosen as "one of yours": one home for the dropdowns and for whoever merges.
@@ -4291,7 +4292,7 @@ Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 18
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_SEASON_TEMPS` costante: Meteorological seasons, whole months from December (ADR 0024, NOAA): index = month // 3 % 4.
-- `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
+- `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
@@ -4307,6 +4308,7 @@ Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 18
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
+- `cooling_unknown` funzione: The warning for a camera nobody says cools: the plan leaves it warm.
 - `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
 - `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None.
 
@@ -4706,12 +4708,13 @@ Voci: 13009 (funzioni 3300, componenti 553, costanti 2126, classi 807, metodi 18
 - `_WRITTEN_FOCALS` costante: Each camera's rig focals in mm: one per frame on a rig, then each rig's own.
 - `broods` funzione: Row by row; the id list stays held until the reading ends.
 - `camera_colours` funzione: `{camera id: (name, voted colour)}`, read before a new vote rewrites it.
+- `camera_cooling` funzione: What the files last said of a camera's cooling.
 - `camera_votes` funzione: `leaving_out` are the frames that do not vote with the rig they have now.
 - `frame` funzione: One frame's row with its rig focal in mm as `focal_mm`: measured, from scale, or FOCALLEN.
 - `none_filter_id` funzione: Found by `is_none`, not by name: the user may have renamed it.
 - `off_their_focal` funzione: Of these frames, those whose rig is not at their focal (ADR 0016): one put on a rig only now reads its camera's pixel, and its measured focal can leave the header's.
 - `off_their_group` funzione: Frames not on the rig their group picks: the first by id of their optics, camera and focal group (as `rigs.find_rig`). Groups move with new focals, and two rigs can end in one.
-- `set_camera_specs` funzione: Write a camera's type, pixel size and sensor size as its files say, only when they differ.
+- `set_camera_specs` funzione: Write a camera's type, pixel, sensor size and cooling as its files say, only when they differ.
 - `set_normalized` funzione: Write a frame's filter, rig, software, copy and on-frame instruments from normalize.
 - `written_focals` funzione: Per camera, the focals of the frames on its rigs and of the rigs: groups made on one round alone would change with the order the archive is read in.
 
