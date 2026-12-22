@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
-from astrolog.spine import night_setup
+from astrolog.site_of import home_site
+from astrolog.spine import night_answer, night_plan, night_setup, night_sky
 from group_bench import luogo
 from night_bench import M31, M42, M81, fatte, progetto, riga, setup
 
@@ -92,6 +93,29 @@ def test_projects_with_their_hours_say_nothing(pronto):
     vuoto = progetto(conn, key, M81, slug="m-81")
     conn.execute("UPDATE projects SET finished_at = '2026-12-01T00:00:00Z' WHERE id = ?", (vuoto,))
     assert _detto(client, rig) == ([], [], False)
+
+
+def test_one_left_out_and_the_others_low_are_both_said(pronto):
+    client, conn, rig, key = pronto
+    riga(conn, progetto(conn, key, (83.6, -70.0), slug="ngc-2070"), "l", 2)  # never up from here
+    p = _nominato(conn, key)
+    riga(conn, p, "l", None)
+    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], True)
+
+
+def test_the_night_carries_who_it_leaves_out(pronto):
+    """La stessa riga dal progetto alla risposta: chi resta fuori, col nome dell'oggetto se il
+    progetto non ne ha uno suo."""
+    _, conn, _, key = pronto
+    p = progetto(conn, key, M42, slug="m-42")
+    riga(conn, p, "l", None)
+    fuori = night_sky.LeftOut(p, "m-42", night_sky.Lack.NO_GOAL)
+    assert night_sky.left_out(conn, key) == [fuori]
+    site = home_site(conn)
+    assert site is not None
+    n = night_plan.night(conn, key, site, "2026-12-12")
+    assert (n.left_out, n.candidates) == ((fuori,), ())
+    assert night_answer._left_out(n, [], True) == [fuori]
 
 
 def test_another_setup_s_project_is_not_said_here(pronto):
