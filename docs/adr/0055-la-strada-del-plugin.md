@@ -28,7 +28,7 @@ faceva ascoltare il desktop solo su `127.0.0.1`: il plugin da un altro PC non ar
 - **Sul NAS la chiave non serve** (ADR 0002), ma una sbagliata o spenta e' un 401: se c'e', dice chi
   chiama.
 - **Il nome con cui si chiama** (`Host`) si controlla dove una pagina straniera puo' passare dal
-  browser (DNS rebinding): da questo PC e sul NAS. `*.ts.net` e' ammesso. Un altro PC ha gia'
+  browser (DNS rebinding): da questo PC e sul NAS. `*.ts.net` e' ammesso sul NAS. Un altro PC ha gia'
   mostrato la chiave.
 
 ## Conseguenze

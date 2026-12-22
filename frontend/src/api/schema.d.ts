@@ -994,9 +994,8 @@ export interface paths {
          *       Multibanda, Nessun filtro), the first the setup has every filter of.
          *     - **Rows**: the project's saved rows; a new project: Impostazioni > Planner's hours split by
          *       the scheme's weights in half hours (largest remainder), the exposure by band; another scheme
-         *       on a running project: its goals kept, a new filter without one (#141). Gain, offset and
-         *       binning from Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows,
-         *       recounted.
+         *       on a running project: its goals kept, a new filter without one (#141). Binning from
+         *       Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
          *     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
          *     - **Nights**: what is to do over the visible hours of the best month.
          *
@@ -2221,7 +2220,7 @@ export interface paths {
         get: operations["camera_starts"];
         /**
          * Write Camera Start
-         * @description Writes one camera's band whole: a null clears it. 404 `camera_not_found`.
+         * @description Writes one camera's band: a null clears it. 404 `camera_not_found`.
          */
         put: operations["write_camera_start"];
         post?: never;
@@ -3270,7 +3269,7 @@ export interface components {
         };
         /**
          * CameraStart
-         * @description A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband.
+         * @description A Gear camera's N.I.N.A. starting binning for broadband and narrowband.
          */
         CameraStart: {
             /** Camera Id */
@@ -3674,7 +3673,7 @@ export interface components {
         };
         /**
          * CreateRow
-         * @description One filter row of Crea: goal, exposure, camera settings, done and left, starting values.
+         * @description One filter row of Crea: goal, exposure, binning and its start, done and left.
          */
         CreateRow: {
             /**
@@ -3698,10 +3697,6 @@ export interface components {
             goal_s: number | null;
             /** Exposure S */
             exposure_s: number;
-            /** Gain */
-            gain: number | null;
-            /** Offset */
-            offset: number | null;
             /** Binning */
             binning: number | null;
             /**
@@ -3735,13 +3730,9 @@ export interface components {
              */
             added_by_hand: boolean;
             /**
-             * Start Gain
-             * @description Impostazioni > N.I.N.A. for this camera and band: a row that differs reads 'cambiati per questo progetto' (tavola v93 Planner:961).
+             * Start Binning
+             * @description Impostazioni > N.I.N.A. for this camera and band: a row that differs reads 'cambiato per questo progetto' (tavola v93 Planner:961).
              */
-            start_gain: number | null;
-            /** Start Offset */
-            start_offset: number | null;
-            /** Start Binning */
             start_binning: number | null;
         };
         /**
@@ -4176,16 +4167,6 @@ export interface components {
              * @description The plan's; null: none, or panels disagree.
              */
             exposure_s: number | null;
-            /**
-             * Gain
-             * @description The plan's; null: none, or panels disagree.
-             */
-            gain: number | null;
-            /**
-             * Offset
-             * @description The plan's; null: none, or panels disagree.
-             */
-            offset: number | null;
         };
         /**
          * FilterCandidate
@@ -4440,16 +4421,9 @@ export interface components {
         };
         /**
          * FilterRowIn
-         * @description Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
+         * @description Binning left out: Impostazioni > N.I.N.A. (a row just added).
          */
         FilterRowIn: {
-            /**
-             * Gain
-             * @description Null: as in N.I.N.A.
-             */
-            gain?: number | null;
-            /** Offset */
-            offset?: number | null;
             /** Binning */
             binning?: number | null;
             /**
@@ -5173,16 +5147,9 @@ export interface components {
         };
         /**
          * GoalIn
-         * @description gain, offset, binning not sent keep what the row had: Modifica sends hours only.
+         * @description Binning not sent keeps what the row had: Modifica sends hours only.
          */
         GoalIn: {
-            /**
-             * Gain
-             * @description Null: as in N.I.N.A.
-             */
-            gain?: number | null;
-            /** Offset */
-            offset?: number | null;
             /** Binning */
             binning?: number | null;
             /**
@@ -5232,10 +5199,6 @@ export interface components {
             goal_s: number | null;
             /** Exposure S */
             exposure_s: number | null;
-            /** Gain */
-            gain: number | null;
-            /** Offset */
-            offset: number | null;
             /** Binning */
             binning: number | null;
         };
@@ -6535,7 +6498,7 @@ export interface components {
          * @description Where an address of this machine is reached from.
          * @enum {string}
          */
-        Network: "home" | "tailscale";
+        Network: "home" | "other" | "tailscale" | "here";
         /**
          * NextGoodNightOut
          * @description A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the
@@ -11471,16 +11434,10 @@ export interface components {
         };
         /**
          * Start
-         * @description N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row.
+         * @description A row's binning: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row. Gain and offset
+         *     are the camera's, in N.I.N.A.'s profile; binning null: as there.
          */
         Start: {
-            /**
-             * Gain
-             * @description Null: as in N.I.N.A.
-             */
-            gain?: number | null;
-            /** Offset */
-            offset?: number | null;
             /** Binning */
             binning?: number | null;
         };
@@ -11525,16 +11482,9 @@ export interface components {
         };
         /**
          * StartIn
-         * @description Request writing one camera's start for one band whole; a null field clears it.
+         * @description Request writing one camera's start for one band; null clears it.
          */
         StartIn: {
-            /**
-             * Gain
-             * @description Null: as in N.I.N.A.
-             */
-            gain?: number | null;
-            /** Offset */
-            offset?: number | null;
             /** Binning */
             binning?: number | null;
             /** Camera Id */

@@ -240,13 +240,13 @@ def test_a_colour_written_on_the_card_reaches_the_nina_camera_starts(client_vuot
     (cam,) = client_vuoto.get("/api/v1/settings/nina/cameras").json()["cameras"]
     assert cam["colour"] is True
     cid = cam["camera_id"]
-    for banda, gain in (("broad", 100), ("narrow", 200)):
-        corpo = {"camera_id": cid, "band": banda, "gain": gain, "offset": 50, "binning": 1}
+    for banda, binning in (("broad", 1), ("narrow", 2)):
+        corpo = {"camera_id": cid, "band": banda, "binning": binning}
         assert client_vuoto.put("/api/v1/settings/nina/cameras", json=corpo).status_code == 200
     with connect(db_path) as conn:
         (riga,) = settings_nina.camera_starts(conn).cameras
     assert (riga.camera_id, riga.camera_name, riga.colour) == (cid, "Cam C", True)
-    assert (riga.broad.gain, riga.narrow.gain) == (100, 200)
+    assert (riga.broad.binning, riga.narrow.binning) == (1, 2)
 
 
 def test_a_camera_of_unknown_type_or_no_camera_says_not_known(db):

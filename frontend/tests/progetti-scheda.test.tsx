@@ -410,18 +410,16 @@ describe("l'anello e le barre", () => {
     expect(testoDi(barra.querySelector(".al-c-avanzamento__ore"))).toBe("3 h 30 di 5 h")
     expect(barra.dataset.frame).toBe("true")
     expect(testoDi(barra.querySelector(".al-c-avanzamento__frame"))).toBe("42 di 60 frame")
-    expect(testoDi(barra.querySelector(".al-c-avanzamento__impostazioni"))).toBe(
-      "posa 300 s \u00b7 gain 100 \u00b7 offset 50",
-    )
+    expect(testoDi(barra.querySelector(".al-c-avanzamento__impostazioni"))).toBe("posa 300 s")
   })
 
-  it("sotto la barra solo cio' che il piano dice: senza obiettivo i frame fatti, senza gain niente gain", async () => {
+  it("sotto la barra solo cio' che il piano dice: senza obiettivo i frame fatti, senza posa niente posa", async () => {
     const [prima] = RIGA["bar"] as Campi[]
-    const barra0 = { ...prima, goal_frames: null, gain: null, offset: null }
+    const barra0 = { ...prima, goal_frames: null, exposure_s: null }
     const carta = await apriScheda(riga({ bar: [barra0] }))
     const barra = carta.querySelector(".al-c-avanzamento__filtro") as HTMLElement
     expect(testoDi(barra.querySelector(".al-c-avanzamento__frame"))).toBe("42 frame")
-    expect(testoDi(barra.querySelector(".al-c-avanzamento__impostazioni"))).toBe("posa 300 s")
+    expect(barra.textContent).not.toContain("posa")
   })
 
   it("oltre l'obiettivo lo dice; senza obiettivo un trattino", async () => {

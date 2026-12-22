@@ -359,15 +359,9 @@ export function misureDette(s: Scheda) {
 /** A percent the API wrote, as a bar's or a ring's part: past the goal it stays full. */
 export const parte = (pct: number | null): number => Math.min(100, pct ?? 0)
 
-/** A filter's plan under its bar (`imp`, 246): exposure, gain, offset, each when the plan says. */
+/** A filter's plan under its bar (`imp`, 246): the exposure, when the plan says it. */
 function pianoDelFiltro(b: Riga["bar"][number]): string {
-  return [
-    b.exposure_s === null ? "" : t("projects.bar.exposure", { s: numero(b.exposure_s) }),
-    b.gain === null ? "" : t("projects.bar.gain", { g: numero(b.gain) }),
-    b.offset === null ? "" : t("projects.bar.offset", { o: numero(b.offset) }),
-  ]
-    .filter(Boolean)
-    .join(" \u00b7 ")
+  return b.exposure_s === null ? "" : t("projects.bar.exposure", { s: numero(b.exposure_s) })
 }
 
 /** Each filter's bar of the card (`fil`, 246-247): name, colour, part, done and goal, frames and plan. */

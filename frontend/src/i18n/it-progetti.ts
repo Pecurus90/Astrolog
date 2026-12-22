@@ -32,7 +32,6 @@ export const itProgetti = {
   "projects.row.finished": "finito il {data}",
   "projects.bar.framesOf": "{n} di {m} frame",
   "projects.bar.exposure": "posa {s} s",
-  "projects.bar.gain": "gain {g}",
   "projects.bar.offset": "offset {o}",
   "projects.row.of": "di {ore}",
   "projects.row.over": "+ {ore}",

@@ -1,6 +1,7 @@
 """Chi entra da un altro PC (ADR 0055): solo le rotte del plugin, solo dalla rete di casa o da
 Tailscale, solo con la chiave di un computer. La pagina, che porta la chiave di avvio, mai."""
 
+import socket
 import sqlite3
 import time
 
@@ -8,10 +9,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog import home_net
-from astrolog.api import access
+from astrolog.api import access, nina_link
 from astrolog.api.app import TOKEN_HEADER, create_app
 from astrolog.db.connect import connect
-from astrolog.spine import backup, nina_computers
+from astrolog.spine import backup, night_setup, nina_computers, rigs
+from group_bench import luogo
+from night_bench import setup
 
 AVVIO = "chiave-di-avvio"
 SETUP = "/api/v1/stanotte/setup"
@@ -115,12 +118,13 @@ def test_another_pc_may_call_this_one_by_any_name(desktop, host):
     assert r.status_code == 200
 
 
-def test_on_this_pc_an_unknown_name_stays_refused_and_tailscale_enters(desktop):
+def test_on_this_pc_an_unknown_name_stays_refused(desktop):
     """DNS rebinding: una pagina straniera nel browser di questo PC arriva dal loopback."""
     _, c = desktop
     assert c.get("/api/health", headers={"host": "evil.example"}).status_code == 400
     assert c.get("/", headers={"host": "evil.example"}).status_code == 400
-    assert c.get("/api/health", headers={"host": "pc.tail1234.ts.net"}).status_code == 200
+    # Tailscale serve al NAS, che non ha chiave: qui chi arriva di li' e' un altro PC
+    assert c.get("/api/health", headers={"host": "pc.tail1234.ts.net"}).status_code == 400
 
 
 def test_the_plugin_on_this_pc_enters_with_its_key_on_its_routes_alone(desktop):
@@ -132,11 +136,13 @@ def test_the_plugin_on_this_pc_enters_with_its_key_on_its_routes_alone(desktop):
 
 
 def test_on_the_nas_no_key_enters_and_a_dead_one_does_not(db_path):
+    # il nome Tailscale del NAS entra senza dichiararlo (Marco 13/12)
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         assert c.get(SETUP).status_code == 200
         chiave = _nuovo(c)
         assert c.get(SETUP, headers={TOKEN_HEADER: chiave}).status_code == 200
         assert c.get(SETUP, headers={TOKEN_HEADER: "vecchia"}).status_code == 401
+        assert c.get(SETUP, headers={"host": "nas.tail1234.ts.net"}).status_code == 200
         assert c.get("/api/health", headers={TOKEN_HEADER: "vecchia"}).status_code == 200
 
 
@@ -199,6 +205,22 @@ def test_a_call_dates_the_computer_once_a_minute(desktop, monkeypatch):
     assert viste == ["2026-12-22T20:00:00.000Z"] * 2 + ["2026-12-22T20:01:00.000Z"]
 
 
+def test_the_card_names_the_setup_and_the_site_of_the_last_plan(desktop, db_path):
+    _, c = desktop
+    _nuovo(c)
+    conn = connect(db_path)
+    luogo(conn)
+    _, key = setup(conn)
+    nina_computers.uses(conn, 1, key, 1)
+    (pc,) = c.get(CARTA).json()["computers"]
+    nome = conn.execute("SELECT name FROM sites").fetchone()[0]
+    assert pc["setup"] == next(iter(rigs.titles(conn).values())) and pc["site"] == nome
+    # il setup non c'e' piu' (ottica cambiata): la riga resta, senza nome
+    nina_computers.uses(conn, 1, "altro|setup|1", 1)
+    assert c.get(CARTA).json()["computers"][0]["setup"] is None
+    conn.close()
+
+
 def test_a_locked_database_does_not_refuse_the_plugin(desktop, monkeypatch):
     """La scansione tiene il database: la data si perde, il piano no."""
     app, c = desktop
@@ -231,10 +253,13 @@ def test_the_exported_file_carries_no_computer_and_an_imported_one_opens_nothing
     chiave = _nuovo(c)
     assert "nina_computers" not in c.get("/api/v1/backup/export").json()
     conn = connect(db_path)
+    night_setup.write(conn, "a|b|1", {"cool_min": 10})
     altrui = backup.collect(conn, this_machine=True)
     conn.execute("DELETE FROM nina_computers")
+    conn.execute("DELETE FROM rig_night")
     assert c.post("/api/v1/backup/import", json=altrui).status_code == 200
     assert nina_computers.of_key(conn, chiave) is None
+    assert night_setup.read(conn, "a|b|1").cool_min == 10  # il resto del file torna
     conn.close()
 
 
@@ -280,16 +305,26 @@ def test_a_scan_writing_delays_the_plugin_less_than_a_second(desktop, db_path):
 
 def test_the_card_says_where_to_write_and_whether_a_key_is_needed(db_path, monkeypatch):
     monkeypatch.setattr(
-        home_net, "addresses", lambda: [("192.168.1.20", False), ("100.70.1.2", True)]
+        home_net,
+        "addresses",
+        lambda: [("192.168.1.20", False), ("172.20.0.1", False), ("100.70.1.2", True)],
     )
+    with TestClient(
+        create_app(db_path, token=AVVIO, alone=True), base_url="http://127.0.0.1", client=("::1", 1)
+    ) as c:  # ASTROLOG_HOST=127.0.0.1: gli altri indirizzi non rispondono, non si scrivono
+        r = c.get(CARTA, headers={TOKEN_HEADER: AVVIO}).json()
+    assert r["addresses"] == [
+        {"url": "http://127.0.0.1:8765", "network": nina_link.Network.HERE},
+    ]
     with TestClient(
         create_app(db_path, token=AVVIO, port=9000), base_url="http://127.0.0.1", client=("::1", 1)
     ) as c:
         r = c.get(CARTA, headers={TOKEN_HEADER: AVVIO}).json()
     assert r["needs_key"] is True
     assert r["addresses"] == [
-        {"url": "http://192.168.1.20:9000", "network": "home"},
-        {"url": "http://100.70.1.2:9000", "network": "tailscale"},
+        {"url": "http://192.168.1.20:9000", "network": nina_link.Network.HOME},
+        {"url": "http://172.20.0.1:9000", "network": nina_link.Network.OTHER},
+        {"url": "http://100.70.1.2:9000", "network": nina_link.Network.TAILSCALE},
     ]
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         r = c.get(CARTA).json()  # sul NAS: l'indirizzo e' quello con cui si apre la pagina
@@ -299,7 +334,7 @@ def test_the_card_says_where_to_write_and_whether_a_key_is_needed(db_path, monke
 def test_the_addresses_are_the_way_out_first_then_tailscale(monkeypatch):
     monkeypatch.setattr(home_net, "_way_out", lambda: "192.168.1.20")
     monkeypatch.setattr(
-        home_net, "_all", lambda: ["172.20.0.1", "192.168.1.20", "100.70.1.2", "fe80::1"]
+        home_net, "_named", lambda: ["172.20.0.1", "192.168.1.20", "100.70.1.2", "8.8.8.8"]
     )
     # la VPN puo' essere la via d'uscita: gli altri indirizzi restano, dopo
     assert home_net.addresses() == [("192.168.1.20", False), ("172.20.0.1", False),
@@ -311,6 +346,60 @@ def test_the_addresses_are_the_way_out_first_then_tailscale(monkeypatch):
     monkeypatch.setattr(home_net, "_way_out", lambda: "100.70.1.2")
     assert home_net.addresses()[-1:] == [("100.70.1.2", True)]
     assert len(home_net.addresses()) == 3
+
+
+def test_the_way_out_is_asked_to_the_system_and_the_names_to_its_resolver(monkeypatch):
+    chiesto = []
+
+    class Presa:
+        def __init__(self, *come):
+            chiesto.append(come)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def connect(self, dove):
+            chiesto.append(dove)
+
+        def getsockname(self):
+            return ("192.168.1.20", 50123)
+
+    monkeypatch.setattr(home_net.socket, "socket", Presa)
+    assert home_net._way_out() == "192.168.1.20"
+    assert chiesto == [(socket.AF_INET, socket.SOCK_DGRAM), ("192.0.2.1", 9)]
+
+    def nomi(*come):
+        chiesto.append(come)
+        return [(socket.AF_INET, 1, 0, "", ("172.20.0.1", 0))]
+
+    monkeypatch.setattr(home_net.socket, "gethostname", lambda: "pc-studio")
+    monkeypatch.setattr(home_net.socket, "getaddrinfo", nomi)
+    assert home_net._named() == ["172.20.0.1"]
+    assert chiesto[-1] == ("pc-studio", None, socket.AF_INET)
+
+
+def test_without_a_network_there_is_no_way_out_and_no_name(monkeypatch):
+    def niente(*_a):
+        raise OSError
+
+    class Presa(socket.socket):
+        connect = niente
+
+    monkeypatch.setattr(home_net.socket, "socket", Presa)
+    monkeypatch.setattr(home_net.socket, "getaddrinfo", niente)
+    assert (home_net._way_out(), home_net._named()) == (None, [])
+
+
+@pytest.mark.parametrize(
+    ("percorso", "aperto"),
+    [("/", True), ("/impostazioni", True), ("/assets/app.js", True), ("/assets-x/app.js", False),
+     ("/openapi.json", True), ("/api/health", False), ("/altro.json", False)],
+)  # fmt: skip
+def test_pages_their_files_and_the_api_docs_are_open_on_this_pc(percorso, aperto):
+    assert access._is_open(percorso) is aperto
 
 
 def test_every_plugin_route_exists(desktop):

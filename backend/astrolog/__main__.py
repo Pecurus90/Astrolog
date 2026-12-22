@@ -46,6 +46,7 @@ def main() -> None:
         hosts=hosts,
         token=token,
         port=port,
+        alone=host in LOCAL_HOSTS,
     )
     server = uvicorn.Server(
         uvicorn.Config(app, host=host or LOCAL_HOSTS[0], port=port, log_config=None)

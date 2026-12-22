@@ -329,12 +329,12 @@ def create_setup(
     key = rig_key_by_id(conn, body.rig_id)
     project = pc.project_of(conn, slug, key)
     found = settings_nina.starts(conn)
-    nina: dict[str, pc.Start] = {}
+    nina: dict[str, int | None] = {}
     for band in ("broad", "narrow"):
         # a colour camera has one row, broad (tavola v93 SezioneServizi:51)
         written = "broad" if rig.mono is False else band
-        if (n := found.get((rig.camera or "", written))) is not None:
-            nina[band] = (n["gain"], n["offset"], n["binning"])
+        if (start := (rig.camera or "", written)) in found:
+            nina[band] = found[start]
     setup = pc.Setup(
         rig.filters, pc.owned(conn), rig.mono, starts=nina,
         saved=project.saved if project else {}, saved_stars=project.saved_stars if project else {},
@@ -355,12 +355,11 @@ def _ask(body: CreateIn, panels: int) -> pc.Ask:
     """The Crea request for the project calculation: scheme, filter and star rows, panels."""
 
     def rows(found: list[FilterRowIn] | None) -> list[pc.RowAsk] | None:
-        # none of gain, offset, binning sent: a row just added, from Impostazioni
-        nina = {"gain", "offset", "binning"}
         if found is None:
             return None
+        # binning not sent: a row just added, from Impostazioni
         return [
-            pc.RowAsk(**r.model_dump(), nina_sent=bool(nina & r.model_fields_set)) for r in found
+            pc.RowAsk(**r.model_dump(), binning_sent="binning" in r.model_fields_set) for r in found
         ]
 
     return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters), panels)
@@ -374,7 +373,6 @@ def _create_row(r: pc.Row, panels: int) -> CreateRow:
         "done_pct": project_read.done_pct(r.done_s, goal),
         "reached": goal is not None and r.done_s >= goal,
         "left_s": None if goal is None else max(0.0, goal - r.done_s),
-        **dict(zip(("start_gain", "start_offset", "start_binning"), r.start, strict=True)),
     })  # fmt: skip
 
 
@@ -396,9 +394,8 @@ def planner_object_create(
       Multibanda, Nessun filtro), the first the setup has every filter of.
     - **Rows**: the project's saved rows; a new project: Impostazioni > Planner's hours split by
       the scheme's weights in half hours (largest remainder), the exposure by band; another scheme
-      on a running project: its goals kept, a new filter without one (#141). Gain, offset and
-      binning from Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows,
-      recounted.
+      on a running project: its goals kept, a new filter without one (#141). Binning from
+      Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
     - **Nights**: what is to do over the visible hours of the best month.
 

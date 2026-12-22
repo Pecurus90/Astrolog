@@ -148,9 +148,10 @@ def test_the_bar_adds_the_frames_and_the_untimed_of_every_panel():
 
 def test_the_plan_is_read_from_the_rows_with_a_goal_or_an_exposure():
     """Una riga con le sole ore fatte non e' del piano: non smentisce le altre."""
-    posa = {"exposure_s": 300, "goal_s": None, "gain": 100}
-    obiettivo = {"exposure_s": None, "goal_s": 3600, "gain": 100}
-    fatte = {"exposure_s": None, "goal_s": None, "gain": None}
-    assert project_read._agreed([posa, fatte], "gain") == 100
-    assert project_read._agreed([obiettivo, fatte], "gain") == 100
-    assert project_read._agreed([posa, {**obiettivo, "gain": 120}], "gain") is None
+    posa = {"exposure_s": 300, "goal_s": None}
+    obiettivo = {"exposure_s": None, "goal_s": 3600}
+    fatte = {"exposure_s": None, "goal_s": None}
+    assert project_read._agreed_exposure([posa, fatte]) == 300
+    assert project_read._agreed_exposure([posa, {**posa, "goal_s": 3600}]) == 300
+    assert project_read._agreed_exposure([posa, obiettivo]) is None
+    assert project_read._agreed_exposure([posa, {**posa, "exposure_s": 600}]) is None

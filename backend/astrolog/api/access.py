@@ -25,10 +25,10 @@ def _is_open(path: str) -> bool:
     return path.startswith((*OPEN_PATHS, page.ASSETS_PATH + "/")) or page.is_page(path)
 
 
-def _peer(scope: Scope) -> str:
-    """The caller's address, empty when the server does not know it."""
+def _peer(scope: Scope) -> str | None:
+    """The caller's address, None when the server does not know it."""
     client = scope.get("client")
-    return client[0] if client else ""
+    return client[0] if client else None
 
 
 def _refused(status: int, code: str) -> JSONResponse:
@@ -44,17 +44,15 @@ async def refusal(request: Request, given: str) -> JSONResponse | None:
     plugin = (request.method, path) in PLUGIN_ROUTES
     peer = _peer(request.scope)
     if not token:
-        enters = not (plugin and given)  # no key needed on the NAS, but a wrong one is said
+        if not (plugin and given):  # no key needed on the NAS, but a wrong one is said
+            return None
     elif home_net.is_this_machine(peer):
-        enters = _is_open(path) or secrets.compare_digest(given.encode(), token.encode())
+        if _is_open(path) or secrets.compare_digest(given.encode(), token.encode()):
+            return None
     elif not home_net.is_home(peer):
         return _refused(403, "outside_home")
     elif not plugin:  # not even the page: it carries the start-up key
         return _refused(403, "plugin_only")
-    else:
-        enters = False
-    if enters:
-        return None
     if plugin and given:
         request.state.computer_id = await run_in_threadpool(_computer, request, given)
         if request.state.computer_id is not None:

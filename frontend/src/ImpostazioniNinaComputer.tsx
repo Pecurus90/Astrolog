@@ -8,7 +8,7 @@ import { Carta } from "./componenti/Carta"
 import { Copia } from "./componenti/Copia"
 import { useFormato } from "./componenti/formato"
 import { Testa } from "./ImpostazioniScansioni"
-import { fa, giorno, t } from "./i18n"
+import { type Chiave, fa, giorno, t } from "./i18n"
 
 // Answer of `/settings/nina/computers`: the plugin's address and every computer with N.I.N.A.
 type Collegamento = components["schemas"]["NinaLink"]
@@ -160,6 +160,14 @@ function Righe(p: {
   )
 }
 
+// Label of an address by the network it is reached from.
+const RETI: Record<components["schemas"]["Network"], Chiave> = {
+  home: "settings.nina.pc.address",
+  other: "settings.nina.pc.address.other",
+  tailscale: "settings.nina.pc.address.tailscale",
+  here: "settings.nina.pc.address.here",
+}
+
 /** Where the plugin calls; on the NAS the address this page is open at. */
 function Indirizzi({ c }: { c: Collegamento }) {
   const tutti = c.needs_key
@@ -170,13 +178,7 @@ function Indirizzi({ c }: { c: Collegamento }) {
       key={a.url}
       className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1"
     >
-      <span className="al-testo--tenue">
-        {t(
-          a.network === "tailscale"
-            ? "settings.nina.pc.address.tailscale"
-            : "settings.nina.pc.address",
-        )}
-      </span>
+      <span className="al-testo--tenue">{t(RETI[a.network])}</span>
       <span className="al-imp-valore">
         <code className="al-imp-chiave">{a.url}</code>
         <Copia testo={a.url} aria={t("settings.nina.pc.address.copy", { a: a.url })} />

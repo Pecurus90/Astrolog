@@ -183,8 +183,6 @@ describe("cosa manda Salva", () => {
       passband: "R",
       goal_s: 600,
       exposure_s: 30,
-      gain: null,
-      offset: null,
       binning: null,
     }
     let modulo = await modifica(riga(), { campi: { plan: [stella] } })

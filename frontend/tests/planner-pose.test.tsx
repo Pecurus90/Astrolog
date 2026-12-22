@@ -30,8 +30,6 @@ function riga(r: Partial<Riga> = {}): Riga {
     band: "narrow",
     goal_s: 7200,
     exposure_s: 300,
-    gain: null,
-    offset: null,
     binning: null,
     done_s: 0,
     frames_left: 24,
@@ -39,8 +37,6 @@ function riga(r: Partial<Riga> = {}): Riga {
     reached: false,
     left_s: 7200,
     added_by_hand: false,
-    start_gain: null,
-    start_offset: null,
     start_binning: null,
     ...r,
   }
@@ -259,21 +255,12 @@ describe("Pose", () => {
     expect(onRighe).toHaveBeenCalledWith([expect.objectContaining({ exposure_s: 600 })])
   })
 
-  it("gain, offset e binning partono da Impostazioni e cambiano per il progetto (v93)", () => {
-    const partenza = { start_gain: 100, start_offset: 50, start_binning: 1 }
-    const { carta, onRighe } = pose(
-      proposta({ filters: [riga({ gain: 100, offset: 50, binning: 1, ...partenza })] }),
-    )
+  it("il binning parte da Impostazioni e cambia per il progetto; gain e offset non ci sono (v100)", () => {
+    const { carta, onRighe } = pose(proposta({ filters: [riga({ binning: 1, start_binning: 1 })] }))
     expect(carta.textContent).toContain("da Impostazioni \u{203a} N.I.N.A.")
-    const gain = screen.getByLabelText("Gain di Ha")
-    fireEvent.change(gain, { target: { value: "139a" } })
-    fireEvent.blur(gain)
-    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ gain: 139, offset: 50 })])
     fireEvent.change(screen.getByLabelText("Binning di Ha"), { target: { value: "2" } })
     expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ binning: 2 })])
-    fireEvent.change(screen.getByLabelText("Offset di Ha"), { target: { value: "" } })
-    fireEvent.blur(screen.getByLabelText("Offset di Ha"))
-    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ offset: null })])
+    expect(carta.textContent).not.toMatch(/gain|offset/i)
   })
 
   it("un binning scritto torna al trattino, il profilo di N.I.N.A.", () => {
@@ -282,9 +269,9 @@ describe("Pose", () => {
     expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ binning: null })])
   })
 
-  it("una riga diversa dalla partenza dice «cambiati per questo progetto»", () => {
-    const { carta } = pose(proposta({ filters: [riga({ gain: 139, start_gain: 100 })] }))
-    expect(carta.textContent).toContain("cambiati per questo progetto")
+  it("una riga diversa dalla partenza dice «cambiato per questo progetto»", () => {
+    const { carta } = pose(proposta({ filters: [riga({ binning: 2, start_binning: 1 })] }))
+    expect(carta.textContent).toContain("cambiato per questo progetto")
     expect(carta.textContent).not.toContain("da Impostazioni \u{203a} N.I.N.A.")
   })
 
@@ -296,10 +283,10 @@ describe("Pose", () => {
     expect(onStelle).toHaveBeenCalledWith(true, null)
   })
 
-  it("stelle mono: i nomi da Crea, in parti uguali, gain della banda larga in sola lettura", () => {
+  it("stelle mono: i nomi da Crea, in parti uguali, binning in sola lettura", () => {
     const stella = (n: string) =>
       riga({ filter_name: n, filter_key: n.toLowerCase(), passband: n, band: "broad",
-             goal_s: 600, exposure_s: 30, gain: 100, offset: 50, binning: 1 }) // prettier-ignore
+             goal_s: 600, exposure_s: 30, binning: 1 }) // prettier-ignore
     const { carta, onStelle } = pose(
       proposta({
         stars: true,
@@ -312,9 +299,7 @@ describe("Pose", () => {
     expect(carta.textContent).toContain("Stelle \u{00b7} Baader R, G, B")
     expect(carta.textContent).toContain("in parti uguali: 20 frame per filtro, 30 min")
     expect(carta.textContent).toContain("20 \u{00d7} 3")
-    expect(carta.textContent).toContain(
-      "gain 100 \u{00b7} offset 50 \u{00b7} binning 1 \u{00d7} 1 \u{00b7} banda larga",
-    )
+    expect(screen.getByText("binning 1 \u{00d7} 1")).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: "Cinque frame in pi\u{00f9}" }))
     expect(onStelle).toHaveBeenLastCalledWith(
       true,

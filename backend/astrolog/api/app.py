@@ -311,10 +311,11 @@ def create_app(  # noqa: PLR0913
     hosts: Iterable[str] = (),
     token: str | None = None,
     port: int = DEFAULT_PORT,
+    alone: bool = False,
     web_dir: str | Path | None = None,
 ) -> FastAPI:
     """`hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop)
-    `access.refusal` decides who enters. `port`: the one the plugin is told to call."""
+    `access.refusal` decides who enters. `port`, `alone` (this PC only): what the plugin is told."""
     if db_path is None:
         from ..db.paths import db_path as default_db_path
 
@@ -337,6 +338,7 @@ def create_app(  # noqa: PLR0913
     app.state.board = Board(app.state.behind.submit)  # the user's jobs, on Behind's thread
     app.state.token = token
     app.state.port = port
+    app.state.alone = alone
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts
     app.state.backup_offer = backup.offered_on_start(db_path)
@@ -345,7 +347,12 @@ def create_app(  # noqa: PLR0913
 
     app.add_middleware(
         access.TrustedNames,
-        allowed_hosts=[*LOCAL_HOSTS, home_net.TAILSCALE_NAMES, *(h for h in hosts if h)],
+        # the NAS alone: on the desktop Tailscale's callers are another PC, their name is not read
+        allowed_hosts=[
+            *LOCAL_HOSTS,
+            *([] if token else [home_net.TAILSCALE_NAMES]),
+            *(h for h in hosts if h),
+        ],
     )
     # the NAS is often watched from a phone; the stylesheet goes from 57.9 kB to 10.4
     # a JPEG does not shrink: compressing the previews would only spend the NAS's CPU

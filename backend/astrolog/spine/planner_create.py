@@ -89,28 +89,24 @@ _NONE = Filter("", Passband.NO_FILTER)
 
 @dataclass(frozen=True, slots=True)
 class Saved:
-    """A saved row of the project: goal per panel (a mosaic's: their mean), exposure, N.I.N.A."""
+    """A saved row of the project: goal per panel (a mosaic's: their mean), exposure, binning."""
 
     goal_s: float | None
     exposure_s: float | None
-    gain: int | None
-    offset: int | None
     binning: int | None
-
-
-Start = tuple[int | None, int | None, int | None]  # gain, offset, binning
 
 
 @dataclass(frozen=True, slots=True)
 class Setup:
-    """A setup as a proposal reads it: filters, owned filters, camera type, N.I.N.A. starts by
+    """A setup as a proposal reads it: filters, owned filters, camera type, starting binning by
     band, saved rows, seconds done by filter and visible seconds per month."""
 
     filters: Sequence[Filter]  # the setup's, in its order
     owned: Sequence[Filter]  # every filter of Gear: "Tutti i filtri"
     mono: bool | None  # None: the camera type is unknown
     trial: bool = False
-    starts: dict[str, Start] = field(default_factory=dict)  # by band, Impostazioni > N.I.N.A.
+    # binning by band, Impostazioni > N.I.N.A.
+    starts: dict[str, int | None] = field(default_factory=dict)
     saved: dict[str, Saved] = field(default_factory=dict)  # light rows by filter key
     saved_stars: dict[str, Saved] = field(default_factory=dict)
     done: dict[str, float] = field(default_factory=dict)  # seconds by filter key, all panels
@@ -119,17 +115,14 @@ class Setup:
 
 @dataclass(frozen=True, slots=True)
 class RowAsk:
-    """One filter row as the user sends it: goal, exposure, camera settings, frames for star
-    rows."""
+    """One filter row as the user sends it: goal, exposure, binning, frames for star rows."""
 
     filter: str | None  # None: no filter
     goal_s: float | None
     exposure_s: float | None
-    gain: int | None = None
-    offset: int | None = None
     binning: int | None = None
     frames: int | None = None  # stars: the goal is frames x exposure
-    nina_sent: bool = True  # False: a row just added, the starts of Impostazioni > N.I.N.A.
+    binning_sent: bool = True  # False: a row just added, the start of Impostazioni > N.I.N.A.
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,7 +138,7 @@ class Ask:
 
 @dataclass(frozen=True, slots=True)
 class Row:
-    """One filter row of a proposal: goal, exposure, camera settings, time done and frames left."""
+    """One filter row of a proposal: goal, exposure, binning, time done and frames left."""
 
     filter_name: str
     filter_key: str
@@ -153,13 +146,11 @@ class Row:
     band: str
     goal_s: float | None  # per panel
     exposure_s: float
-    gain: int | None
-    offset: int | None
     binning: int | None
     done_s: float
     frames_left: int | None  # every panel; None without a goal
     added_by_hand: bool
-    start: Start = (None, None, None)  # Impostazioni > N.I.N.A.: "cambiati per questo progetto"
+    start_binning: int | None = None  # Impostazioni > N.I.N.A.: "cambiato per questo progetto"
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,20 +285,21 @@ class _Ctx:
         goal: float | None,
         given: Saved | RowAsk | None = None,
         *,
-        done: bool = True,
+        stars: bool = False,
     ) -> Row:
-        """Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts."""
+        """Exposure and binning as given (a saved or sent row), else the starts; the stars' hours
+        are not the project's (D4)."""
         exposure = (given.exposure_s if given else None) or start_exposure(f.band, self.prefs)
         if isinstance(given, RowAsk) and given.frames:
             goal = given.frames * exposure
-        start = self.setup.starts.get(f.band, (None, None, None))
-        unsent = given is None or (isinstance(given, RowAsk) and not given.nina_sent)
-        nina = start if given is None or unsent else (given.gain, given.offset, given.binning)
-        spent = self.setup.done.get(f.key, 0.0) if done else 0.0
+        start = self.setup.starts.get(f.band)
+        unsent = given is None or (isinstance(given, RowAsk) and not given.binning_sent)
+        binning = start if given is None or unsent else given.binning
+        spent = 0.0 if stars else self.setup.done.get(f.key, 0.0)
         left = None if goal is None else math.ceil(max(0.0, goal * self.panels - spent) / exposure)
         by_hand = f.key not in self.picked
         return Row(
-            f.name, f.key, f.passband, f.band, goal, exposure, *nina, spent, left, by_hand, start
+            f.name, f.key, f.passband, f.band, goal, exposure, binning, spent, left, by_hand, start
         )
 
 
@@ -328,9 +320,9 @@ def _keyed(setup: Setup, keys: Mapping[str, object]) -> list[Filter]:
     return known + [_NONE if k == "" else Filter(k, "") for k in keys if k not in have]
 
 
-def _asked(ctx: _Ctx, rows: Sequence[RowAsk], *, done: bool = True) -> list[Row]:
+def _asked(ctx: _Ctx, rows: Sequence[RowAsk], *, stars: bool = False) -> list[Row]:
     """Proposal rows from the rows the page sent, filters found by name."""
-    return [ctx.row(_owned(ctx.setup, a.filter), a.goal_s, a, done=done) for a in rows]
+    return [ctx.row(_owned(ctx.setup, a.filter), a.goal_s, a, stars=stars) for a in rows]
 
 
 def _weights(picked: list[tuple[Filter, str | None]], prefs: config.Preferences) -> list[int]:
@@ -379,17 +371,17 @@ def _star_rows(ctx: _Ctx, ask: Ask) -> list[Row]:
     none when stars are off."""
     s = ctx.setup
     if ask.star_rows is not None:
-        return _asked(ctx, ask.star_rows, done=False)
+        return _asked(ctx, ask.star_rows, stars=True)
     if ask.stars is False or (ask.stars is None and not s.saved_stars):
         return []
     if s.saved_stars:
-        return [ctx.row(f, s.saved_stars[f.key].goal_s, s.saved_stars[f.key], done=False)
+        return [ctx.row(f, s.saved_stars[f.key].goal_s, s.saved_stars[f.key], stars=True)
                 for f in _keyed(s, s.saved_stars)]  # fmt: skip
     exposure = ctx.prefs.planner_stars_s
-    start = Saved(None, exposure, *s.starts.get("broad", (None, None, None)))
+    start = Saved(None, exposure, s.starts.get("broad"))
     goal = ctx.prefs.planner_stars_frames * exposure
     project = [f for f in (*s.filters, *s.owned) if f.key in s.saved]
-    return [ctx.row(f, goal, start, done=False) for f in star_filters(s.mono, s.filters, project)]
+    return [ctx.row(f, goal, start, stars=True) for f in star_filters(s.mono, s.filters, project)]
 
 
 def _stars(ctx: _Ctx, ask: Ask) -> list[Row]:
@@ -474,7 +466,7 @@ SELECT id, priority, cols, "rows", ra_deg FROM projects WHERE catalog_slug = ? A
 """
 # A mosaic's panels read as their mean (V9): Crea writes them equal.
 _SAVED = """
-SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"), MAX(binning)
+SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(binning)
 FROM project_goals WHERE project_id = ? GROUP BY role, filter_key
 """
 # A rig with frames and no project (`project_offers`): the hours its project would start from

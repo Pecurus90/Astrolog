@@ -396,6 +396,29 @@ def test_the_file_s_no_filter_and_standard_row_take_the_place_of_the_ones_here(c
     assert conn.execute("SELECT COUNT(*) FROM filter_bands").fetchone()[0] == 0
 
 
+def test_the_header_spellings_come_back_and_the_file_wins(conn, monkeypatch):
+    """Una grafia imparata torna col suo pezzo o con la riga standard; se qui dice altro, vince il
+    file; la data e' quella del ripristino."""
+    monkeypatch.setattr(backup, "now_iso", lambda: "2026-12-22T20:00:00.000Z")
+    conn.execute(
+        "INSERT INTO header_aliases(kind, header_value, standard, created_at)"
+        " VALUES('filter', 'lum', 'r', 'prima')"
+    )
+    grafie = [
+        {"kind": "camera", "header_value": "asi2600", "target_key": "ASI2600MM"},
+        {"kind": "filter", "header_value": "lum", "target_key": None, "standard": "l"},
+    ]
+    backup.restore(conn, {"version": backup.VERSION, "header_aliases": grafie})
+    righe = conn.execute(
+        "SELECT kind, header_value, target_key, standard, created_at FROM header_aliases"
+        " ORDER BY kind"
+    )
+    assert [tuple(r) for r in righe] == [
+        ("camera", "asi2600", "ASI2600MM", None, "2026-12-22T20:00:00.000Z"),
+        ("filter", "lum", None, "l", "prima"),
+    ]
+
+
 def test_no_row_id_goes_in_the_file(conn):
     """Due database con le stesse risposte danno lo stesso file: un id di riga lo cambierebbe."""
     conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('Ha Antlia', 'HA', 'ora')")

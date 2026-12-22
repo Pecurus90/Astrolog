@@ -24,7 +24,7 @@ export type Esito =
 
 /** What a goal row needs, shared by a saved plan's row and Crea's proposed filter row. */
 type RigaConObiettivo = {
-  [K in "goal_s" | "exposure_s" | "gain" | "offset" | "binning"]: number | null
+  [K in "goal_s" | "exposure_s" | "binning"]: number | null
 } & { filter_name: string | null }
 
 /** One goal row as the project writes it, for `panel` (0 the whole field). */
@@ -34,8 +34,6 @@ export function obiettivoDi(x: RigaConObiettivo, panel: number): Obiettivo {
     panel,
     goal_s: x.goal_s,
     exposure_s: x.exposure_s,
-    gain: x.gain,
-    offset: x.offset,
     binning: x.binning,
   }
 }

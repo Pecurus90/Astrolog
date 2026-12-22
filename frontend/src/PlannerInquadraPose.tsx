@@ -34,8 +34,6 @@ function richiestaDi(r: Riga, prova: boolean): RigaChiesta {
     filter: prova ? r.passband : r.filter_name,
     goal_s: r.goal_s,
     exposure_s: r.exposure_s,
-    gain: r.gain,
-    offset: r.offset,
     binning: r.binning,
   }
 }
@@ -111,7 +109,7 @@ export function CartaDellePose({
     l: nomeDi({ filter_name: f.name, passband: f.passband }, prova),
     tinta: tintaDi(f.passband),
     on: () => {
-      // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
+      // no binning: Crea starts the row from Impostazioni > N.I.N.A.
       onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
       setAggiungi(false)
       setTutti(false)

@@ -68,6 +68,10 @@ _SAMPLE = (
 _ROOTS = "SELECT id, path, name, retired_at, sample_json FROM pipeline_roots ORDER BY id"
 
 
+# How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
+_REPLACE = "REPLACE"
+
+
 class BackupError(ValueError):
     """The file is not a backup this app can read."""
 
@@ -82,7 +86,7 @@ def collect(
 ) -> dict[str, Any]:
     """Declared tables by stable keys; `this_machine=False`: no service keys, no solver path
     (ADR 0017). `photos`: the previews' folder, for an export carrying the photos themselves."""
-    rows = lambda sql, *a: [dict(r) for r in conn.execute(sql, a)]  # noqa: E731
+    rows = lambda sql: [dict(r) for r in conn.execute(sql)]  # noqa: E731
     return {
         "version": VERSION,
         "written_at": now_iso(),
@@ -218,6 +222,14 @@ _ANSWERS: Final = (
 )  # fmt: skip
 
 
+# Sections the offer counts together as answers; the others have a number of their own, or none.
+_COUNTED: Final = (
+    "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
+    "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
+    "rig_filters",
+)  # fmt: skip
+
+
 def summary(data: dict[str, Any]) -> dict[str, Any]:
     """What the offer says: when, and how many of each."""
     return {
@@ -226,22 +238,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
         "folders": len(data.get("folders", [])),
         "instruments": len(data.get("instruments", [])),
         "filters": len(data.get("filters", [])),
-        "answers": sum(
-            len(data.get(k, []))
-            for k in (
-                "declarations",
-                "header_aliases",
-                "camera_biases",
-                "selection_rules",
-                "selection_formulas",
-                "projects",
-                "project_offer_answers",
-                "nina_camera_start",
-                "nina_computers",
-                "rig_night",
-                "rig_filters",
-            )  # fmt: skip
-        ),
+        "answers": sum(len(data.get(k, [])) for k in _COUNTED),
     }
 
 
@@ -255,7 +252,6 @@ def restore(
     """Adds and updates, never deletes; ids and rigs re-linked by name. `this_machine=False`: what
     the export leaves out stays out (ADR 0017). Previews come back only with `db_path`."""
     now = now_iso()
-    replaced: list[str] = []
     with transaction(conn):
         _restore_config(conn, data, this_machine=this_machine)
         _restore_sites(conn, data.get("sites", []), now)
@@ -266,10 +262,10 @@ def restore(
         for f in data.get("filters", []):
             _restore_filter(conn, f, now)
         _restore_answers(conn, data, now, this_machine=this_machine)
-        declarations.filters_changed(conn, now)  # the written names read the answers back
-        if db_path is not None:
-            replaced = previews.restore(conn, db_path, data.get("previews", []))
-        gear_usage.restore_rigs(conn, now)
+        declarations.filters_changed(conn)  # the written names read the answers back
+        photos = data.get("previews", [])
+        replaced = [] if db_path is None else previews.restore(conn, db_path, photos)
+        gear_usage.restore_rigs(conn)
         gear_usage.write_parts(conn)  # chosen parts and filters show without waiting a scan
         project_write.follow(conn)  # the projects that came back hold their frames at once
     selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
@@ -317,7 +313,7 @@ def _restore_answers(
             continue  # another machine's keys do not open this one
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
         # a computer already here stays: an older file would bring a dead key back (ADR 0055)
-        clash = "IGNORE" if table == "nina_computers" else "REPLACE"
+        clash = "IGNORE" if table == "nina_computers" else _REPLACE
         conn.executemany(
             f"INSERT OR {clash} INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
             # a file older than a column lacks it: not written
@@ -333,8 +329,8 @@ _PROJECT: Final = (
 )  # fmt: skip
 # a file written before a column was added: its value as the schema's default
 _PROJECT_DEFAULTS: Final = {"origin": "planner", "priority": "medium"}
-# A project goal's columns in the file: panel, role, filter, hours and camera settings.
-_GOAL: Final = ("panel", "role", "filter_key", "goal_s", "exposure_s", "gain", "offset", "binning")
+# A project goal's columns in the file; a key it no longer names (gain, offset) is ignored.
+_GOAL: Final = ("panel", "role", "filter_key", "goal_s", "exposure_s", "binning")
 _GOAL_DEFAULTS: Final = {"role": "light"}  # Goal values a file older than the column lacks.
 _PROJECT_COLUMNS: Final = ", ".join(f'"{c}"' for c in _PROJECT)  # "rows" is a word of SQL
 
@@ -383,7 +379,7 @@ _SELECTION: Final = (
     # "Finito" in the first reading's question (ADR 0052)
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
     # Impostazioni > N.I.N.A., by camera name
-    ("nina_camera_start", ("camera", "band", "gain", "offset", "binning")),
+    ("nina_camera_start", ("camera", "band", "binning")),
     # the computers with N.I.N.A.: the key's hash, so the plugin keeps entering (ADR 0055)
     ("nina_computers", ("name", "key_hash", "key_end", "created_at", "off_at")),
     # Impostazioni > Setup, the setup's night (piano-della-notte.md)

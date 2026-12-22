@@ -99,10 +99,10 @@ def test_stars_mono_are_r_g_b_or_none():
 def test_colour_stars_take_the_project_broad_filter_before_the_setup_one():
     """DECISIONI v93.2: «a colori il filtro a banda larga del progetto o del setup»."""
     fs = [Filter("UV/IR Cut", P.OSC_UVIR), Filter("L-Pro", P.OSC_UVIR), Filter("Duo", P.DUO_HAOIII)]
-    progetto = _setup(fs, mono=False, saved={fs[1].key: Saved(3600, 120, None, None, None)})
+    progetto = _setup(fs, mono=False, saved={fs[1].key: Saved(3600, 120, None)})
     p = propose(progetto, "GALAXY", Ask(stars=True), PREFS)
     assert [r.filter_name for r in p.star_rows] == ["L-Pro"]
-    solo_duo = _setup(fs, mono=False, saved={fs[2].key: Saved(3600, 300, None, None, None)})
+    solo_duo = _setup(fs, mono=False, saved={fs[2].key: Saved(3600, 300, None)})
     p = propose(solo_duo, "GALAXY", Ask(stars=True), PREFS)
     assert [r.filter_name for r in p.star_rows] == ["UV/IR Cut"]
 
@@ -160,16 +160,10 @@ def test_a_new_project_gets_the_start_hours_split_and_the_poses_by_band():
 
 
 def test_narrowband_takes_the_narrow_pose_and_the_camera_start_values():
-    s = _setup(starts={"narrow": (200, 30, 1), "broad": (100, 50, 2)})
+    s = _setup(starts={"narrow": 1, "broad": 2})
     p = propose(s, "HII_REGION", Ask(scheme=Scheme.HOO), PREFS)
     (ha,) = p.rows
-    assert (ha.filter_name, ha.exposure_s, ha.gain, ha.offset, ha.binning) == (
-        "Ha",
-        300,
-        200,
-        30,
-        1,
-    )
+    assert (ha.filter_name, ha.exposure_s, ha.binning) == ("Ha", 300, 1)
 
 
 def test_a_mosaic_counts_the_hours_per_panel():
@@ -178,14 +172,14 @@ def test_a_mosaic_counts_the_hours_per_panel():
 
 
 def test_a_running_project_shows_its_saved_rows_and_what_is_done():
-    saved = {"ha": Saved(7200, 600, 120, None, 2), "r": Saved(3600, 60, None, None, None)}
+    saved = {"ha": Saved(7200, 600, 2), "r": Saved(3600, 60, None)}
     s = _setup(saved=saved, done={"ha": 3600.0, "l": 1800.0})
     p = propose(s, "EMISSION_NEBULA", Ask(), PREFS)
-    righe = [(r.filter_name, r.goal_s, r.exposure_s, r.done_s, r.gain, r.binning) for r in p.rows]
+    righe = [(r.filter_name, r.goal_s, r.exposure_s, r.done_s, r.binning) for r in p.rows]
     assert righe == [
-        ("R", 3600, 60, 0, None, None),
-        ("Ha", 7200, 600, 3600, 120, 2),
-        ("L", None, 120, 1800, None, None),
+        ("R", 3600, 60, 0, None),
+        ("Ha", 7200, 600, 3600, 2),
+        ("L", None, 120, 1800, None),
     ]
     assert p.total_s == 10800 and p.done_s == 5400 and p.left_s == 7200
 
@@ -195,7 +189,7 @@ def test_a_saved_project_comes_back_in_the_order_of_its_scheme_not_of_gear():
     e la tavola (v84:916) vanno nell'ordine dello schema, e la pagina riconosce il salvato."""
     ruota = [Filter("L", P.L), Filter("R", P.R), Filter("B", P.B), Filter("G", P.G)]
     nuovo = propose(_setup(filters=ruota), "GALAXY", Ask(), PREFS)
-    saved = {r.filter_key: Saved(r.goal_s, r.exposure_s, None, None, None) for r in nuovo.rows}
+    saved = {r.filter_key: Saved(r.goal_s, r.exposure_s, None) for r in nuovo.rows}
     letto = propose(_setup(filters=ruota, saved=saved), "GALAXY", Ask(), PREFS)
     assert [r.filter_name for r in nuovo.rows] == ["L", "R", "G", "B"]
     assert [r.filter_name for r in letto.rows] == ["L", "R", "G", "B"]
@@ -205,7 +199,7 @@ def test_a_running_project_changing_scheme_keeps_its_goals_and_proposes_none():
     """Obiettivo Ha 10 h, fatte 4 h: lo schema SHO aggiunge O3 e S2 senza obiettivo, lo scrive
     l'utente (#141, obiettivo di partenza: niente proposta calcolata)."""
     filtri = [Filter("Ha", P.HA), Filter("O3", P.OIII), Filter("S2", P.SII)]
-    s = _setup(filters=filtri, saved={"ha": Saved(36000, 300, None, None, None)},
+    s = _setup(filters=filtri, saved={"ha": Saved(36000, 300, None)},
                done={"ha": 14400.0})  # fmt: skip
     p = propose(s, "EMISSION_NEBULA", Ask(scheme=Scheme.SHO), PREFS)
     assert [(r.filter_name, r.goal_s) for r in p.rows] == [
@@ -261,24 +255,36 @@ def test_star_rows_sent_in_frames_take_frames_times_the_pose():
 
 
 def test_every_row_carries_the_camera_start_to_tell_a_change():
-    """«cambiati per questo progetto» (tavola v93 Planner:961): la partenza accanto al valore."""
-    s = _setup(starts={"broad": (100, 50, 2)}, saved={"l": Saved(3600, 120, 139, 50, 2)})
+    """«cambiato per questo progetto» (tavola v93 Planner:961): la partenza accanto al valore."""
+    s = _setup(starts={"broad": 2}, saved={"l": Saved(3600, 120, 1)})
     (l_row,) = propose(s, "GALAXY", Ask(), PREFS).rows
-    assert (l_row.gain, l_row.start) == (139, (100, 50, 2))
+    assert (l_row.binning, l_row.start_binning) == (1, 2)
     (ha,) = propose(_setup(), "HII_REGION", Ask(scheme=Scheme.HOO), PREFS).rows
-    assert ha.start == (None, None, None)
+    assert ha.start_binning is None
 
 
 def test_a_row_added_without_its_numbers_takes_the_camera_start():
     """Tavola v93 Planner:958-962: ogni riga parte da Impostazioni › N.I.N.A."""
-    s = _setup(starts={"narrow": (200, 30, 1)})
-    rows = [RowAsk("Ha", 3600, None, nina_sent=False), RowAsk("Ha", 3600, None)]
+    s = _setup(starts={"narrow": 2})
+    rows = [RowAsk("Ha", 3600, None, binning_sent=False), RowAsk("Ha", 3600, None)]
     p = propose(s, "GALAXY", Ask(rows=rows), PREFS)
-    assert [(r.gain, r.offset, r.binning) for r in p.rows] == [(200, 30, 1), (None, None, None)]
+    assert [r.binning for r in p.rows] == [2, None]
+
+
+@pytest.mark.parametrize(
+    ("salvate", "chieste"),
+    [({}, None), ({"r": Saved(600, 20, None)}, None), ({}, [RowAsk("R", 600, 20)])],
+)
+def test_the_hours_of_the_project_are_not_the_stars(salvate, chieste):
+    """D4: le ore fatte in R sono dell'oggetto; le stelle non ne tolgono niente, in ogni strada."""
+    s = _setup(saved_stars=salvate, done={"r": 3600.0})
+    p = propose(s, "GALAXY", Ask(stars=True, star_rows=chieste), PREFS)
+    r = next(x for x in p.star_rows if x.filter_key == "r")
+    assert (r.done_s, r.frames_left) == (0.0, 30 if salvate or chieste else 20)
 
 
 def test_saved_stars_come_back_on():
-    s = _setup(saved_stars={"r": Saved(600, 20, None, None, None)})
+    s = _setup(saved_stars={"r": Saved(600, 20, None)})
     p = propose(s, "GALAXY", Ask(), PREFS)
     assert p.stars and [(r.filter_name, r.goal_s) for r in p.star_rows] == [("R", 600)]
     assert propose(s, "GALAXY", Ask(stars=False), PREFS).star_rows == []
@@ -306,7 +312,7 @@ def test_a_colour_camera_without_filters_gets_the_row_without_one(tipo):
 def test_a_running_project_keeps_rows_without_a_filter_or_gone_from_gear():
     """Chiave '' (filter null di /projects) e filtro tolto da Attrezzatura: righe e ore restano."""
     s = _setup(filters=[], mono=False,
-               saved={"": Saved(36000.0, 120.0, None, None, None)},
+               saved={"": Saved(36000.0, 120.0, None)},
                done={"": 7200.0, "old uv/ir": 1800.0})  # fmt: skip
     p = propose(s, "GALAXY", Ask(), PREFS)
     assert [(r.filter_key, r.goal_s, r.done_s) for r in p.rows] == [

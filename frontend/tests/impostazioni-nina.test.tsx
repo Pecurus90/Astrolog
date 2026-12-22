@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Impostazioni, la sezione *N.I.N.A.* (tavola v93, `SezioneServizi` sezione `nina`): il
- * dithering ogni N frame, partenza 1 come N.I.N.A.; gain, offset e binning per camera, banda
+ * dithering ogni N frame, partenza 1 come N.I.N.A.; binning per camera, banda
  * larga e stretta, una riga sola per la camera a colori; caricamento ed errore.
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
@@ -21,11 +21,11 @@ import {
 
 afterEach(pulisci)
 
-const vuota = { gain: null, offset: null, binning: null }
+const vuota = { binning: null }
 const CAMERE = {
   cameras: [
     { camera_id: 1, camera_name: "ASI2600MM", colour: false,
-      broad: { gain: 100, offset: 50, binning: 1 }, narrow: vuota },
+      broad: { binning: 1 }, narrow: vuota },
     { camera_id: 2, camera_name: "ASI294MC", colour: true, broad: vuota, narrow: vuota },
   ],
 } // prettier-ignore
@@ -85,37 +85,27 @@ describe("Impostazioni, N.I.N.A.", () => {
     await vaiANina()
     const carta = await screen.findByRole("region", { name: "Camere" })
     const tabella = await within(carta).findByRole("group", {
-      name: "Gain, offset e binning per camera",
+      name: "Binning per camera",
     })
-    // [T] SezioneServizi v139 49: a row per camera, its bands one under the other
+    // [T] SezioneServizi v139 52: a row per camera, its bands one under the other
     expect(tabella.querySelectorAll(":scope > .al-imp-riga")).toHaveLength(2)
-    expect(tabella.querySelectorAll(".al-imp-valore > .al-riga")).toHaveLength(3)
+    expect(tabella.querySelectorAll(".al-imp-valore > label.al-riga")).toHaveLength(3)
     expect(tabella.textContent).toContain("a colori")
-    expect(within(carta).queryByLabelText("Gain, ASI294MC, banda stretta")).toBeNull()
-    const gain = within(carta).getByLabelText("Gain, ASI2600MM, banda stretta")
-    fireEvent.change(gain, { target: { value: "200" } })
-    fireEvent.blur(gain)
+    expect(tabella.querySelectorAll("input")).toHaveLength(0)
+    expect(carta.textContent).not.toMatch(/gain|offset/i)
+    expect(within(carta).queryByLabelText("Binning, ASI294MC, banda stretta")).toBeNull()
     const put = () => scritture().filter((s) => s.metodo === "PUT")
-    await waitFor(() =>
-      expect(put().at(-1)?.corpo).toEqual({
-        camera_id: 1,
-        band: "narrow",
-        gain: 200,
-        offset: null,
-        binning: null,
-      }),
-    )
-    fireEvent.change(within(carta).getByLabelText("Binning, ASI2600MM, banda larga"), {
+    fireEvent.change(within(carta).getByLabelText("Binning, ASI2600MM, banda stretta"), {
       target: { value: "2" },
     })
     await waitFor(() =>
-      expect(put().at(-1)?.corpo).toEqual({
-        camera_id: 1,
-        band: "broad",
-        gain: 100,
-        offset: 50,
-        binning: 2,
-      }),
+      expect(put().at(-1)?.corpo).toEqual({ camera_id: 1, band: "narrow", binning: 2 }),
+    )
+    fireEvent.change(within(carta).getByLabelText("Binning, ASI2600MM, banda larga"), {
+      target: { value: "" },
+    })
+    await waitFor(() =>
+      expect(put().at(-1)?.corpo).toEqual({ camera_id: 1, band: "broad", binning: null }),
     )
   })
 

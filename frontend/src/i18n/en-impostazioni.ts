@@ -138,6 +138,8 @@ export const enImpostazioni = {
   "settings.nina.pc.create": "Create the key",
   "settings.nina.pc.address": "Address, home network",
   "settings.nina.pc.address.tailscale": "Address, Tailscale",
+  "settings.nina.pc.address.other": "Address, another network",
+  "settings.nina.pc.address.here": "Address, from this PC only",
   "settings.nina.pc.address.copy": "Copy the address {a}",
   "settings.nina.pc.key": "key",
   "settings.nina.pc.key.of": "Key of {n}",
@@ -165,10 +167,10 @@ export const enImpostazioni = {
     "No key is needed here: you can leave it empty in the plugin. With a key you see when that PC was last heard.",
   "settings.nina.failed": "The cameras do not load",
   "settings.nina.failed.why":
-    "AstroLog is not responding: gain, offset and binning stay as saved, and the Planner still uses them.",
+    "AstroLog is not responding: the binning stays as saved, and the Planner still uses it.",
   "settings.nina.empty": "No camera in Equipment",
   "settings.nina.empty.why":
-    "Gain, offset and binning are set per camera. Add the camera in Equipment: its row appears here by itself.",
+    "Binning is set per camera. Add the camera in Equipment: its row appears here by itself.",
   "settings.nina.empty.gear": "Open Equipment",
   "settings.nina.dither.note": "Like \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.",
   "settings.nina.sequences": "Block count",
@@ -176,13 +178,10 @@ export const enImpostazioni = {
   "settings.nina.dither.every": "every",
   "settings.nina.dither.frames": "frames",
   "settings.nina.dither.aria": "Dithering every how many frames",
-  "settings.nina.cameras.sub":
-    "Starting gain, offset and binning, one for broadband and one for narrowband. In the Planner every filter row starts from here and can be changed for the project.",
-  "settings.nina.cameras.table": "Gain, offset and binning per camera",
+  "settings.nina.cameras.table": "Binning per camera",
+  "settings.nina.cameras.sub": "Starting binning in the Planner; empty, the N.I.N.A. profile's.",
   "settings.nina.cameras.note":
     "A colour camera has a single row: no separate narrowband filters. Cameras come from Equipment.",
-  "settings.nina.gain.aria": "Gain, {c}, {b}",
-  "settings.nina.offset.aria": "Offset, {c}, {b}",
   "settings.nina.binning.aria": "Binning, {c}, {b}",
   "settings.night.sub": "per setup \u{00b7} {setup} \u{00b7} {riga}",
   "settings.night.setup": "Setup",

@@ -14,7 +14,7 @@ export interface BarraAvanzamento {
   ob: string
   /** "74 di 96 frame"; empty: no line. */
   fr?: string
-  /** "posa 300 s \u00b7 gain 100 \u00b7 offset 50"; empty: no line. */
+  /** "posa 300 s"; empty: no line. */
   imp?: string
 }
 

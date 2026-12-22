@@ -87,10 +87,8 @@ def _framing_values(f: Framing | None) -> tuple[Any, ...]:
     return tuple(getattr(f, k) for k in _FRAMING)
 
 
-_KEPT = ("gain", "offset", "binning")  # goal numbers kept from the old row when not sent
 _OLD = (  # a project's goal rows of one role, before a rewrite
-    'SELECT panel, filter_key, gain, "offset", binning FROM project_goals'
-    " WHERE project_id = ? AND role = ?"
+    "SELECT panel, filter_key, binning FROM project_goals WHERE project_id = ? AND role = ?"
 )
 _DROP = "DELETE FROM project_goals WHERE project_id = ? AND role = ?"  # a role's goal rows
 # A rig's optics and camera, ids and names: the Archive's photo place of its production.
@@ -106,22 +104,19 @@ _HAS_STARS = "SELECT 1 FROM project_goals WHERE project_id = ? AND role = 'stars
 def _write_goals(
     conn: sqlite3.Connection, project_id: int, goals: list[GoalIn], role: str = "light"
 ) -> None:
-    """Replaces the rows of one role; a number not sent stays as the row had it."""
-    old = {(r[0], r[1]): tuple(r[2:]) for r in conn.execute(_OLD, (project_id, role))}
+    """Replaces the rows of one role; a binning not sent stays as the row had it."""
+    old = {(panel, key): binning for panel, key, binning in conn.execute(_OLD, (project_id, role))}
     conn.execute(_DROP, (project_id, role))
     rows: dict[tuple[int, str], tuple[Any, ...]] = {}
     for g in goals:
         if g.goal_s is None and g.exposure_s is None:
             continue
         key = (g.panel, answer_key("filter", g.filter))
-        was = old.get(key, (None, None, None))
-        kept = tuple(
-            getattr(g, f) if f in g.model_fields_set else was[i] for i, f in enumerate(_KEPT)
-        )
-        rows[key] = (g.goal_s, g.exposure_s, *kept)  # the last one written wins
+        binning = g.binning if "binning" in g.model_fields_set else old.get(key)
+        rows[key] = (g.goal_s, g.exposure_s, binning)  # the last one written wins
     conn.executemany(
-        "INSERT INTO project_goals (project_id, panel, role, filter_key, goal_s, exposure_s, gain,"
-        ' "offset", binning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        "INSERT INTO project_goals (project_id, panel, role, filter_key, goal_s, exposure_s,"
+        " binning) VALUES (?, ?, ?, ?, ?, ?, ?)",
         [(project_id, p, role, k, *values) for (p, k), values in rows.items()],
     )
 

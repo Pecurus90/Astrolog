@@ -285,8 +285,6 @@ export const enPlanner = {
   "planner.crea.exposure.title": "Exposure of each frame, in seconds",
   "planner.crea.exposure.aria": "Exposure of {f} in seconds",
   "planner.crea.s": "s",
-  "planner.crea.gain.aria": "Gain of {f}",
-  "planner.crea.offset.aria": "Offset of {f}",
   "planner.crea.binning.aria": "Binning of {f}",
   "planner.crea.nina.start": "from Settings \u{203a} N.I.N.A.",
   "planner.crea.nina.changed": "changed for this project",
@@ -300,8 +298,7 @@ export const enPlanner = {
   "planner.crea.stars.exposure.aria": "Exposure of the star frames, in seconds",
   "planner.crea.stars.less": "Five frames fewer",
   "planner.crea.stars.more": "Five frames more",
-  "planner.crea.stars.nina":
-    "gain {g} \u{00b7} offset {o} \u{00b7} binning {b} \u{00b7} broadband, from Settings \u{203a} N.I.N.A.",
+  "planner.crea.stars.nina": "binning {b}",
   "planner.crea.less": "Half an hour less of {f}",
   "planner.crea.remove": "Remove {f}",
   "planner.crea.removeGoal": "Remove the goal of {f}",

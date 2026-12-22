@@ -34,8 +34,6 @@ export const RIGA: Campi = {
       frames: 42,
       goal_frames: 60,
       exposure_s: 300,
-      gain: 100,
-      offset: 50,
     },
   ],
   last_night: "2026-11-20",

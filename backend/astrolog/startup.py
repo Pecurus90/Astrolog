@@ -14,6 +14,9 @@ log = logging.getLogger(__name__)
 LOCAL_HOSTS = ("127.0.0.1", "localhost")  # hosts that mean this machine only: they get a token
 # The port the app listens on, in the address written in the plugin.
 DEFAULT_PORT = 8765  # [D ADR 0055: http://127.0.0.1:8765 is the plugin's own default]
+# Windows: no other program takes the port over (Microsoft, "Using SO_REUSEADDR and
+# SO_EXCLUSIVEADDRUSE"); elsewhere a restart need not wait for the old connections.
+_OWN_PORT = socket.SO_EXCLUSIVEADDRUSE if sys.platform == "win32" else socket.SO_REUSEADDR
 # File mode of the token: read and write for its owner only.
 OWNER_ONLY = 0o600  # [C POSIX sys/stat.h: S_IRUSR | S_IWUSR]
 
@@ -53,16 +56,12 @@ def home_sockets(port: int) -> list[socket.socket]:
 
 
 def _listener(family: socket.AddressFamily, address: str, port: int) -> socket.socket:
-    """A bound socket nobody else can share: on Windows another program could take the port over
-    (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE")."""
-    s = socket.socket(family, socket.SOCK_STREAM)
+    """A bound socket nobody else can share; IPv6 without the IPv4, which has its own."""
+    s = socket.socket(family)  # a stream one, the default
     try:
-        if sys.platform == "win32":
-            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        else:
-            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.setsockopt(socket.SOL_SOCKET, _OWN_PORT, True)
         if family == socket.AF_INET6:
-            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)  # the IPv4 has its own
+            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, True)
         s.bind((address, port))
     except OSError:
         s.close()

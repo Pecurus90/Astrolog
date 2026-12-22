@@ -48,8 +48,6 @@ const goal = (filter: string, goal_s: number | null) => ({
   panel: 0,
   goal_s,
   exposure_s: 300,
-  gain: null,
-  offset: null,
   binning: null,
 })
 

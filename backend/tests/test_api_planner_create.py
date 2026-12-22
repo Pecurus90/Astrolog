@@ -65,37 +65,33 @@ def test_a_galaxy_on_a_mono_rig_gets_lrgb_from_the_start_hours(banco):
 
 def test_the_camera_start_values_fill_the_rows(banco):
     client, rig, camera = banco
-    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    body = {"camera_id": camera, "band": "broad", "binning": 2}
     assert client.put("/api/v1/settings/nina/cameras", json=body).status_code == 200
     p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
-    assert {(r["gain"], r["offset"], r["binning"]) for r in p["filters"]} == {(100, 50, 1)}
+    assert {r["binning"] for r in p["filters"]} == {2}
+    assert not {"gain", "offset"} & set(p["filters"][0])  # li da' la camera in N.I.N.A.
 
 
 def test_a_row_added_without_its_numbers_starts_from_impostazioni(banco):
     """Tavola v93 Planner:958-962 «ogni riga di filtro parte da qui»; null mandato: come N.I.N.A."""
     client, rig, camera = banco
-    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    body = {"camera_id": camera, "band": "broad", "binning": 2}
     client.put("/api/v1/settings/nina/cameras", json=body)
     rows = [{"filter": "L", "goal_s": 1800, "exposure_s": None}]
-    rows.append({"filter": "R", "goal_s": 1800, "exposure_s": None, "gain": None})
+    rows.append({"filter": "R", "goal_s": 1800, "exposure_s": None, "binning": None})
     p = client.post(URL.format("m-31"), json={"rig_id": rig, "filters": rows}).json()
-    assert [(r["gain"], r["offset"], r["binning"]) for r in p["filters"]] == [
-        (100, 50, 1),
-        (None, None, None),
-    ]
+    assert [r["binning"] for r in p["filters"]] == [2, None]
 
 
 def test_stars_come_in_frames_with_their_hours_and_every_row_its_start(banco):
-    """Tavola v93 Planner:964-967: «20 frame ciascuno, 30 min»; la partenza per «cambiati»."""
+    """Tavola v93 Planner:964-967: «20 frame ciascuno, 30 min»; la partenza per «cambiato»."""
     client, rig, camera = banco
-    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    body = {"camera_id": camera, "band": "broad", "binning": 2}
     client.put("/api/v1/settings/nina/cameras", json=body)
     p = client.post(URL.format("m-31"), json={"rig_id": rig, "stars": True}).json()
     assert (p["star_frames"], p["stars_s"]) == (20, 1800)
     assert (p["star_title"], p["stars_missing"]) == ("R, G, B", [])
-    assert {(r["start_gain"], r["start_offset"], r["start_binning"]) for r in p["filters"]} == {
-        (100, 50, 1)
-    }
+    assert {r["start_binning"] for r in p["filters"]} == {2}
     rows = [{"filter": n, "goal_s": None, "exposure_s": 60, "frames": 25} for n in "RGB"]
     p = client.post(URL.format("m-31"), json={"rig_id": rig, "star_filters": rows}).json()
     assert (p["star_frames"], p["stars_s"]) == (25, 4500)
@@ -155,17 +151,17 @@ def test_the_star_rows_and_the_rig_key_are_read_from_the_saved_project(banco, db
 def test_the_star_rows_proposed_start_from_impostazioni_and_keep_the_saved_ones(
     banco, db_path_col_catalogo
 ):
-    """Come Crea (planner.md, «Frame per le stelle»): gain, offset e binning della partenza larga
-    della camera; un progetto con le sue righe delle stelle se le vede riproporre."""
+    """Come Crea (planner.md, «Frame per le stelle»): il binning della partenza larga della
+    camera; un progetto con le sue righe delle stelle se le vede riproporre."""
     client, rig, camera = banco
-    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    body = {"camera_id": camera, "band": "broad", "binning": 2}
     client.put("/api/v1/settings/nina/cameras", json=body)
     nuovo = {"catalog_slug": "m-31", "rig_id": rig, "goals": [{"filter": "L", "goal_s": 3600}]}
     pid = client.post("/api/v1/projects", json=nuovo).json()["id"]
     c = connect(db_path_col_catalogo)
     try:
         righe = proposed_stars(c, pid)
-        assert [(g.gain, g.offset, g.binning) for g in righe] == [(100, 50, 1)] * 3
+        assert [g.binning for g in righe] == [2] * 3
         stelle = [{"filter": "R", "goal_s": 600, "exposure_s": 20}]
         client.patch(f"/api/v1/projects/{pid}", json={"stars": stelle})
         assert [(g.filter, g.goal_s, g.exposure_s) for g in proposed_stars(c, pid)] == [
@@ -194,12 +190,12 @@ def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_c
     )
     c.commit()
     c.close()
-    for band, gain in (("broad", 120), ("narrow", 300)):
-        body = {"camera_id": k, "band": band, "gain": gain, "offset": 30, "binning": 1}
+    for band, binning in (("broad", 2), ("narrow", 3)):
+        body = {"camera_id": k, "band": band, "binning": binning}
         client.put("/api/v1/settings/nina/cameras", json=body)
     p = client.post(URL.format("m-1"), json={"rig_id": rig, "scheme": "multiband"}).json()
-    assert [(r["filter_name"], r["band"], r["gain"]) for r in p["filters"]] == [
-        ("L-eXtreme", "narrow", 120)
+    assert [(r["filter_name"], r["band"], r["binning"]) for r in p["filters"]] == [
+        ("L-eXtreme", "narrow", 2)
     ]
     stelle = client.post(URL.format("m-1"), json={"rig_id": rig, "stars": True}).json()
     assert [r["filter_name"] for r in stelle["star_filters"]] == [None]
@@ -212,16 +208,15 @@ def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_c
 
 def test_a_saved_project_comes_back_with_its_rows_and_priority(banco):
     client, rig, _ = banco
-    goals = [{"filter": "Ha", "goal_s": 7200, "exposure_s": 600, "gain": 120}]
+    goals = [{"filter": "Ha", "goal_s": 7200, "exposure_s": 600, "binning": 2}]
     stars = [{"filter": "R", "goal_s": 600, "exposure_s": 20}]
     pid = client.post("/api/v1/projects", json={
         "catalog_slug": "m-31", "rig_id": rig, "goals": goals, "stars": stars, "priority": "high",
     }).json()["id"]  # fmt: skip
     p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
     assert p["project_id"] == pid and p["priority"] == "high"
-    assert [(r["filter_name"], r["goal_s"], r["exposure_s"], r["gain"]) for r in p["filters"]] == [
-        ("Ha", 7200, 600, 120),
-    ]
+    righe = [(r["filter_name"], r["goal_s"], r["exposure_s"], r["binning"]) for r in p["filters"]]
+    assert righe == [("Ha", 7200, 600, 2)]
     assert p["stars"] and [r["filter_name"] for r in p["star_filters"]] == ["R"]
 
 
@@ -366,13 +361,13 @@ def test_the_setup_of_crea_called_directly(banco, db_path_col_catalogo):
     """Nightly 48778550796: il setup di prova mono, la partenza stretta di un mono e il nome del
     setup non erano provati."""
     client, rig, camera = banco
-    for band, gain in (("broad", 100), ("narrow", 300)):
-        body = {"camera_id": camera, "band": band, "gain": gain, "offset": 50, "binning": 1}
+    for band, binning in (("broad", 1), ("narrow", 2)):
+        body = {"camera_id": camera, "band": band, "binning": binning}
         client.put("/api/v1/settings/nina/cameras", json=body)
     conn = connect(db_path_col_catalogo)
     try:
         setup, project, title, held = planner.create_setup(conn, corpo(rig_id=rig), "m-31")
-        assert setup.starts == {"broad": (100, 50, 1), "narrow": (300, 50, 1)}
+        assert setup.starts == {"broad": 1, "narrow": 2}
         assert (project, title) == (None, rigs.titles(conn)[rig]) and title
         for camera_type, mono in (("mono", True), ("color", False)):
             prova = CreateIn.model_validate({"trial": PROVA, "camera": camera_type})
@@ -399,8 +394,7 @@ def test_a_rig_without_a_camera_takes_no_cameras_start(db_path_col_catalogo):
             (o, now_iso()),
         ).lastrowid
         conn.executemany(
-            'INSERT INTO nina_camera_start (camera, band, gain, "offset", binning)'
-            " VALUES(?, ?, 100, 50, 1)",
+            "INSERT INTO nina_camera_start (camera, band, binning) VALUES(?, ?, 1)",
             [(nome, banda) for nome in ("XXXX", "ASI2600MM") for banda in ("broad", "narrow")],
         )
         conn.commit()
@@ -438,16 +432,17 @@ def test_panels_sent_on_one_side_count_the_other_as_one():
     assert planner._panels(corpo(rig_id=1), 5) == 5
 
 
-@pytest.mark.parametrize("campo", ["gain", "offset", "binning"])
-def test_a_row_sent_with_any_of_its_numbers_keeps_them(campo):
-    """Uno solo di gain, offset, binning mandato: la riga e' dell'utente, non di Impostazioni."""
-    riga = {"filter": "Ha", "goal_s": 60, campo: 2}
+@pytest.mark.parametrize("binning", [2, None])
+def test_a_row_sent_with_any_of_its_numbers_keeps_them(binning):
+    """Il binning mandato, anche vuoto: la riga e' dell'utente, non di Impostazioni."""
+    riga = {"filter": "Ha", "goal_s": 60, "binning": binning}
     body = CreateIn.model_validate(
         {"rig_id": 1, "scheme": "sho", "filters": [riga], "star_filters": [riga]}
     )
     ask = planner._ask(body, 4)
     assert (ask.scheme, ask.panels) == ("sho", 4)
-    assert ask.rows and ask.rows[0].nina_sent and ask.star_rows and ask.star_rows[0].nina_sent
+    assert ask.rows and ask.rows[0].binning_sent
+    assert ask.star_rows and ask.star_rows[0].binning_sent
 
 
 def test_an_unknown_object_and_two_setups_are_refused(banco):

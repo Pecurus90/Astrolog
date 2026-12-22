@@ -1768,21 +1768,17 @@ CREATE TABLE project_goals (
   filter_key TEXT NOT NULL,       -- `filter_words.filter_key` del nome del filtro; '' senza filtro
   goal_s     REAL CHECK (goal_s > 0),
   exposure_s REAL CHECK (exposure_s > 0),  -- la posa proposta per il filtro
-  -- il gruppo di frame di N.I.N.A. (planner.md, "Crea"); NULL: come in N.I.N.A.
-  gain       INTEGER CHECK (gain >= 0),
-  "offset"   INTEGER CHECK ("offset" >= 0),
-  binning    INTEGER CHECK (binning BETWEEN 1 AND 4),  -- 1x1-4x4: una guardia, non una regola
+  -- 1x1-4x4: una guardia, non una regola; NULL: come in N.I.N.A., che da' anche gain e offset
+  binning    INTEGER CHECK (binning BETWEEN 1 AND 4),
   CHECK (goal_s IS NOT NULL OR exposure_s IS NOT NULL),
   PRIMARY KEY (project_id, panel, role, filter_key)
 ) STRICT, WITHOUT ROWID;
 
--- DICHIARATO. Impostazioni > N.I.N.A. (planner.md, "Crea"): partenza di Crea per camera e banda;
+-- DICHIARATO. Impostazioni > N.I.N.A. (planner.md, "Crea"): binning di partenza per camera e banda;
 -- NULL = come N.I.N.A. Per nome come `pipeline_camera_bias` (backup, `rigs.follow_rename`).
 CREATE TABLE nina_camera_start (
   camera   TEXT NOT NULL CHECK (camera <> ''),  -- `instruments.name` della camera
   band     TEXT NOT NULL CHECK (band IN ('broad', 'narrow')),
-  gain     INTEGER CHECK (gain >= 0),
-  "offset" INTEGER CHECK ("offset" >= 0),
   binning  INTEGER CHECK (binning BETWEEN 1 AND 4),  -- come `project_goals`
   PRIMARY KEY (camera, band)
 ) STRICT, WITHOUT ROWID;

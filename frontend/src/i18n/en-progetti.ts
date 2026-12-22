@@ -33,7 +33,6 @@ export const enProgetti = {
   "projects.row.finished": "finished on {data}",
   "projects.bar.framesOf": "{n} of {m} frames",
   "projects.bar.exposure": "exposure {s} s",
-  "projects.bar.gain": "gain {g}",
   "projects.bar.offset": "offset {o}",
   "projects.row.of": "of {ore}",
   "projects.row.over": "+ {ore}",

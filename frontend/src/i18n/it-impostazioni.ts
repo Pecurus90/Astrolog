@@ -142,6 +142,8 @@ export const itImpostazioni = {
   "settings.nina.pc.create": "Crea la chiave",
   "settings.nina.pc.address": "Indirizzo, rete di casa",
   "settings.nina.pc.address.tailscale": "Indirizzo, Tailscale",
+  "settings.nina.pc.address.other": "Indirizzo, altra rete",
+  "settings.nina.pc.address.here": "Indirizzo, solo da questo PC",
   "settings.nina.pc.address.copy": "Copia l\u{2019}indirizzo {a}",
   "settings.nina.pc.key": "chiave",
   "settings.nina.pc.key.of": "Chiave di {n}",
@@ -170,10 +172,10 @@ export const itImpostazioni = {
     "Qui la chiave non serve: nel plugin puoi lasciarla vuota. Con una chiave vedi quando quel PC si \u{00e8} fatto sentire.",
   "settings.nina.failed": "Le camere non si caricano",
   "settings.nina.failed.why":
-    "AstroLog non risponde: gain, offset e binning restano quelli salvati, il Planner li usa lo stesso.",
+    "AstroLog non risponde: il binning resta quello salvato, il Planner lo usa lo stesso.",
   "settings.nina.empty": "Nessuna camera in Attrezzatura",
   "settings.nina.empty.why":
-    "Gain, offset e binning si danno per camera. Aggiungi la camera in Attrezzatura: la riga compare qui da sola.",
+    "Il binning si d\u{00e0} per camera. Aggiungi la camera in Attrezzatura: la riga compare qui da sola.",
   "settings.nina.empty.gear": "Apri Attrezzatura",
   "settings.nina.dither.note": "Come \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.",
   "settings.nina.sequences": "Conto dei blocchi",
@@ -181,13 +183,10 @@ export const itImpostazioni = {
   "settings.nina.dither.every": "ogni",
   "settings.nina.dither.frames": "frame",
   "settings.nina.dither.aria": "Dithering ogni quanti frame",
-  "settings.nina.cameras.sub":
-    "Gain, offset e binning di partenza, uno per la banda larga e uno per la banda stretta. Nel Planner ogni riga di filtro parte da qui e si cambia per il progetto.",
-  "settings.nina.cameras.table": "Gain, offset e binning per camera",
+  "settings.nina.cameras.table": "Binning per camera",
+  "settings.nina.cameras.sub": "Binning di partenza nel Planner; vuoto, quello del profilo di N.I.N.A.",
   "settings.nina.cameras.note":
     "Una camera a colori ha una riga sola: niente filtri a banda stretta separati. Le camere vengono dall\u{2019}Attrezzatura.",
-  "settings.nina.gain.aria": "Gain, {c}, {b}",
-  "settings.nina.offset.aria": "Offset, {c}, {b}",
   "settings.nina.binning.aria": "Binning, {c}, {b}",
   // Piano della notte per setup (passo 44.4.2.2, Marco 21/12); righe della tavola v139 planner.tempi
   "settings.night.sub": "per setup \u{00b7} {setup} \u{00b7} {riga}",

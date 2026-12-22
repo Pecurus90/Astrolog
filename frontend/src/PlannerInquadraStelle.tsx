@@ -2,7 +2,7 @@ import { type CSSProperties, useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
-import { CampoIntero, NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
+import { NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { numero, oreEMinuti, t, unite } from "./i18n"
 
@@ -51,8 +51,8 @@ export function Posa({
 }
 
 /**
- * Gain, offset and binning of a row (tavola v139 Planner 204): they start from Impostazioni >
- * N.I.N.A. and change for the project; the row's start, from Crea, tells which.
+ * A row's binning (tavola v139 Planner 205): it starts from Impostazioni > N.I.N.A. and changes
+ * for the project; the row's start, from Crea, tells which.
  */
 export function RigaNina({
   r,
@@ -65,28 +65,9 @@ export function RigaNina({
   nome: string
   onRiga: (nuova: RigaChiesta) => void
 }) {
-  const cambiati =
-    r.gain !== r.start_gain || r.offset !== r.start_offset || r.binning !== r.start_binning
+  const cambiato = r.binning !== r.start_binning
   return (
     <span className="al-plan__riga-47 al-testo al-testo--nota al-testo--tenue">
-      <label className="al-riga al-spazio-2">
-        {t("ui.word.gain")}
-        <CampoIntero
-          valore={r.gain}
-          aria={t("planner.crea.gain.aria", { f: nome })}
-          onNumero={(n) => onRiga({ ...riga, gain: n })}
-          classe="al-campo--numero al-campo--stretto"
-        />
-      </label>
-      <label className="al-riga al-spazio-2">
-        {t("ui.word.offset")}
-        <CampoIntero
-          valore={r.offset}
-          aria={t("planner.crea.offset.aria", { f: nome })}
-          onNumero={(n) => onRiga({ ...riga, offset: n })}
-          classe="al-campo--numero al-campo--stretto"
-        />
-      </label>
       <label className="al-riga al-spazio-2">
         {t("ui.word.binning")}
         <SceltaBinning
@@ -95,15 +76,12 @@ export function RigaNina({
           onBinning={(binning) => onRiga({ ...riga, binning })}
         />
       </label>
-      <span className={cambiati ? "al-plan__da--cambiato" : "al-testo--tenue"}>
-        {cambiati ? t("planner.crea.nina.changed") : t("planner.crea.nina.start")}
+      <span className={cambiato ? "al-plan__da--cambiato" : "al-testo--tenue"}>
+        {cambiato ? t("planner.crea.nina.changed") : t("planner.crea.nina.start")}
       </span>
     </span>
   )
 }
-
-// a number as text, or a dash when unset
-const valoreDi = (n: number | null) => (n === null ? NIENTE : String(n))
 
 /**
  * "Stelle" (tavola v139 Planner 207-208): a switch, then one row for the star filters, moved
@@ -187,7 +165,7 @@ export function Stelle({
   )
 }
 
-/** Exposure, frames as the board's counter, and N.I.N.A.'s numbers, read only. */
+/** Exposure, frames as the board's counter, and the binning, read only. */
 function Controlli({
   r0,
   n,
@@ -222,11 +200,7 @@ function Controlli({
         ]}
       />
       <span className="al-plan__riga-47 al-testo al-testo--nota al-testo--tenue">
-        {t("planner.crea.stars.nina", {
-          g: valoreDi(r0.gain),
-          o: valoreDi(r0.offset),
-          b: binningDi(r0.binning),
-        })}
+        {t("planner.crea.stars.nina", { b: binningDi(r0.binning) })}
       </span>
     </>
   )

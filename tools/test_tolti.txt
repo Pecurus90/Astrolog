@@ -1226,3 +1226,8 @@ l indice mostra i setup a carte, con ore, focale e le parti da indicare - 44.4.2
 la focale solo se c'e', le parti da indicare solo se mancano - 44.4.2.4: renamed, il pallino del piano solo se manca qualcosa
 una parte vuota dice da indicare, e le parti che mancano si contano - 44.4.2.4: renamed, the empty parts are no longer counted
 senza fette non c'e' la sezione - 44.4.2.4: rewritten as two tests, a filter without a slice is listed now and the section goes only without filters
+gain, offset e binning partono da Impostazioni e cambiano per il progetto (v93) - 44.5, Marco 12/12: gain and offset are the camera's in N.I.N.A.; renamed il binning parte da Impostazioni e cambia per il progetto; gain e offset non ci sono (v100)
+una riga diversa dalla partenza dice «cambiati per questo progetto» - 44.5, Marco 12/12: only the binning is left; renamed ... «cambiato per questo progetto»
+stelle mono: i nomi da Crea, in parti uguali, gain della banda larga in sola lettura - 44.5, Marco 12/12: only the binning is left; renamed ... binning in sola lettura
+sotto la barra solo cio' che il piano dice: senza obiettivo i frame fatti, senza gain niente gain - 44.5, Marco 12/12: the plan has no gain; renamed ... senza posa niente posa
+test_on_this_pc_an_unknown_name_stays_refused_and_tailscale_enters - 44.5: *.ts.net is the NAS's alone; renamed test_on_this_pc_an_unknown_name_stays_refused

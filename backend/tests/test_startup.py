@@ -104,7 +104,7 @@ def test_the_desktop_listens_to_the_house_and_still_has_its_key(monkeypatch, tmp
     """ADR 0055: aperto alla rete di casa, ma con la chiave di avvio, che il NAS non ha."""
     chiesto = _avvia(monkeypatch, tmp_path, lambda porta: [f"presa {porta}"])
     assert _Fermo.prese == ["presa 9123"]
-    assert chiesto["token"] and chiesto["port"] == 9123
+    assert chiesto["token"] and chiesto["port"] == 9123 and chiesto["alone"] is False
 
 
 def test_a_start_that_failed_is_an_error_and_ctrl_c_is_not(monkeypatch, tmp_path):
@@ -132,6 +132,16 @@ def test_a_taken_port_is_said_in_words(monkeypatch, tmp_path):
     assert stopped.value.code == "La porta 9123 e' occupata da un altro programma."
 
 
+def _ha_ipv6():
+    """Un contenitore puo' non averlo: li' la seconda presa non c'e' davvero."""
+    try:
+        with socket.socket(socket.AF_INET6) as s:
+            s.bind(("::1", 0))
+    except OSError:
+        return False
+    return True
+
+
 def test_the_desktop_sockets_take_every_address_and_nobody_shares_them():
     """IPv4 e IPv6 sulla stessa porta; una seconda presa sulla stessa porta e' rifiutata."""
     with socket.socket() as libera:
@@ -139,8 +149,10 @@ def test_the_desktop_sockets_take_every_address_and_nobody_shares_them():
         porta = libera.getsockname()[1]
     prese = home_sockets(porta)
     try:
-        assert {p.getsockname()[:2] for p in prese} <= {("0.0.0.0", porta), ("::", porta)}  # noqa: S104
-        assert prese[0].family == socket.AF_INET
+        indirizzi = [p.getsockname()[:2] for p in prese]
+        assert indirizzi == [("0.0.0.0", porta), *([("::", porta)] if _ha_ipv6() else [])]  # noqa: S104
+        opzione = (socket.SOL_SOCKET, startup._OWN_PORT)
+        assert all(p.getsockopt(*opzione) for p in prese)
         prese[0].listen()
         with pytest.raises(OSError):
             home_sockets(porta)

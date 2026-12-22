@@ -27,8 +27,6 @@ def proposed_stars(conn: sqlite3.Connection, project_id: int) -> list[GoalIn]:
             filter=r.filter_name or None,
             goal_s=r.goal_s,
             exposure_s=r.exposure_s,
-            gain=r.gain,
-            offset=r.offset,
             binning=r.binning,
         )  # fmt: skip
         for r in p.star_rows

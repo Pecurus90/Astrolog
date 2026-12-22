@@ -604,8 +604,6 @@ describe("Salva", () => {
     panel,
     goal_s: 7200,
     exposure_s: 300,
-    gain: null,
-    offset: null,
     binning: null,
   })
 

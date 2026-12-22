@@ -7,10 +7,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, StringConstraints
+from starlette.datastructures import State
 
 from .. import home_net
 from ..db.transaction import transaction
 from ..spine import nina_computers, rigs
+from ..startup import LOCAL_HOSTS
 from .deps import get_db
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
@@ -23,7 +25,9 @@ class Network(StrEnum):
     """Where an address of this machine is reached from."""
 
     HOME = "home"
+    OTHER = "other"  # a VPN's or a virtual one
     TAILSCALE = "tailscale"
+    HERE = "here"  # this PC alone, `ASTROLOG_HOST=127.0.0.1`
 
 
 class PluginAddress(BaseModel):
@@ -76,21 +80,27 @@ class ComputerKey(BaseModel):
     key: str
 
 
+def _addresses(state: State) -> list[PluginAddress]:
+    """Where this machine answers: the way out is the home network's, the rest another network."""
+    if not state.token:
+        return []
+    if state.alone:
+        return [PluginAddress(url=f"http://{LOCAL_HOSTS[0]}:{state.port}", network=Network.HERE)]
+    out: list[PluginAddress] = []
+    for a, tail in home_net.addresses():
+        network = Network.TAILSCALE if tail else Network.OTHER if out else Network.HOME
+        out.append(PluginAddress(url=f"http://{a}:{state.port}", network=network))
+    return out
+
+
 def _card(request: Request, conn: sqlite3.Connection) -> NinaLink:
     """The whole card, after a read or a write."""
     state = request.app.state
     names = rigs.titles(conn)
     setups = {key: names[r["id"]] for key, r in rigs.rigs_with_keys(conn)}
-    found = home_net.addresses() if state.token else []
     return NinaLink(
         needs_key=bool(state.token),
-        addresses=[
-            PluginAddress(
-                url=f"http://{a}:{state.port}",
-                network=Network.TAILSCALE if tail else Network.HOME,
-            )
-            for a, tail in found
-        ],
+        addresses=_addresses(state),
         computers=[
             NinaComputer(**c, setup=setups.get(c["rig_key"])) for c in nina_computers.every(conn)
         ],

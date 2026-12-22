@@ -6,34 +6,34 @@ import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
-import { CampoIntero, SceltaBinning, intero } from "./componenti/CampoIntero"
+import { SceltaBinning, intero } from "./componenti/CampoIntero"
 import { useFormato } from "./componenti/formato"
 import { Scheletro } from "./componenti/Scheletro"
 import { SalvataggioFallito, useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { CartaComputer } from "./ImpostazioniNinaComputer"
 import { CartaNotte } from "./ImpostazioniNinaNotte"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
-import { type Chiave, numero, t, maiuscola } from "./i18n"
+import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 // Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
 type Camere = components["schemas"]["CameraStarts"]
-// One Gear camera's starting gain, offset, binning for broadband and narrowband.
+// One Gear camera's starting binning for broadband and narrowband.
 type Camera = Camere["cameras"][number]
 // Which start of a camera is written: broadband or narrowband.
 type Banda = components["schemas"]["StartIn"]["band"]
-// N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
+// The binning of one start; null means as in N.I.N.A.
 type Partenza = components["schemas"]["Start"]
 
 // Setting of N.I.N.A.'s dithering: every how many frames.
 const DITHER = "nina_dither_every"
-// Query key of the cameras' starting gain, offset and binning.
+// Query key of the cameras' starting binning.
 const CAMERE = ["settings", "nina", "cameras"] as const
 
 /**
  * **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner
- * prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start
- * Crea's rows from; first the computers with the plugin and their keys (ADR 0055).
+ * prepares N.I.N.A.'s sequence (dithering) and each camera's binning to start Crea's rows
+ * from; first the computers with the plugin and their keys (ADR 0055).
  */
 export function Nina() {
   return (
@@ -160,7 +160,7 @@ function CartaCamere() {
   )
 }
 
-/** One row per band, one for a colour camera; a change writes that band whole. */
+/** A row per camera, a menu per band, one for a colour camera; a change writes that band. */
 function TabellaCamere({ camere }: { camere: Camera[] }) {
   const cache = useQueryClient()
   const fallito = useContext(SalvataggioFallito)
@@ -186,33 +186,18 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
             <b className="al-testo--forte">{c.camera_name}</b>
             <span className="al-imp-valore al-imp-valore--colonna">
               {(c.colour ? (["broad"] as const) : (["broad", "narrow"] as const)).map((b) => {
-                const p = c[b]
                 const banda = c.colour ? t("ui.word.colour") : t(BANDE[b])
-                const manda = (nuova: Partenza) =>
-                  scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
-                const nomi = { c: c.camera_name, b: banda }
                 return (
-                  <span key={b} className="al-riga al-a-capo al-spazio-3">
-                    <span className="al-testo--forte">{banda}</span>
-                    <span className="al-testo--tenue">{maiuscola(t("ui.word.gain"))}</span>
-                    <Campo
-                      valore={p.gain ?? null}
-                      aria={t("settings.nina.gain.aria", nomi)}
-                      onNumero={(gain) => manda({ gain })}
-                    />
-                    <span className="al-testo--tenue">{maiuscola(t("ui.word.offset"))}</span>
-                    <Campo
-                      valore={p.offset ?? null}
-                      aria={t("settings.nina.offset.aria", nomi)}
-                      onNumero={(offset) => manda({ offset })}
-                    />
-                    <span className="al-testo--tenue">{maiuscola(t("ui.word.binning"))}</span>
+                  <label key={b} className="al-riga al-spazio-3">
+                    <span className="al-testo--tenue">{banda}</span>
                     <SceltaBinning
-                      valore={p.binning ?? null}
-                      aria={t("settings.nina.binning.aria", nomi)}
-                      onBinning={(binning) => manda({ binning })}
+                      valore={c[b].binning ?? null}
+                      aria={t("settings.nina.binning.aria", { c: c.camera_name, b: banda })}
+                      onBinning={(binning) =>
+                        scrivi.mutate({ binning, camera_id: c.camera_id, band: b })
+                      }
                     />
-                  </span>
+                  </label>
                 )
               })}
             </span>
@@ -224,9 +209,4 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
       </p>
     </>
   )
-}
-
-// Whole-number field of a camera's band: gain or offset.
-function Campo(p: { valore: number | null; aria: string; onNumero: (n: number | null) => void }) {
-  return <CampoIntero {...p} classe="al-campo--numero al-campo--stretto" />
 }

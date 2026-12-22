@@ -151,11 +151,11 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Filtri** di Attrezzatura usati o scelti per il setup. Colore: nessun filtro, UV/IR, multibanda,
   anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
-- **Ore per filtro** (col mosaico «per pannello» e il totale); **posa, gain, offset, binning** (Marco,
-  7/12), da Impostazioni › N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.),
-  anche a mano; cambiabili nel piano («cambiati per questo progetto»); Modifica non li tocca.
+- **Ore per filtro** (col mosaico «per pannello» e il totale); **posa**; **binning** da Impostazioni ›
+  N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.), «cambiato per questo progetto»
+  se diverso; Modifica non lo tocca. Gain e offset: dal profilo di N.I.N.A., non di qui (Marco, 12/12).
 - **Frame per le stelle** (tavola v93.2), interruttore anche in Modifica (`stars_on`): righe fuori da obiettivo e banda, coi nomi veri.
-  Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se no nessuna riga («mancano G, B»: solo le bande assenti, #136); 20 frame per filtro da 30 s, passo 5, gain banda larga.
+  Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se no nessuna riga («mancano G, B»: solo le bande assenti, #136); 20 frame per filtro da 30 s, passo 5, binning banda larga.
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
   maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe; un filtro nuovo senza obiettivo, lo scrive l'utente (#141).
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
@@ -328,7 +328,7 @@ plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
 - **Scheda**: miniatura (da finito, la foto dell'Archivio di oggetto, ottica e camera, `picture`; se no il cielo), anello
   (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141), barre per filtro con
-  «{n} di {m} frame» e «posa · gain · offset» del piano (nulli se i pannelli discordano), griglia dei pannelli col
+  «{n} di {m} frame» e la posa del piano (nulla se i pannelli discordano), griglia dei pannelli col
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
   (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e

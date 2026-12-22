@@ -50,8 +50,6 @@ export function riga(r: Partial<PlannerCreate["filters"][number]> = {}) {
     band: "narrow" as const,
     goal_s: 7200,
     exposure_s: 300,
-    gain: null,
-    offset: null,
     binning: null,
     done_s: 0,
     frames_left: 24,
@@ -59,8 +57,6 @@ export function riga(r: Partial<PlannerCreate["filters"][number]> = {}) {
     reached: false,
     left_s: 7200,
     added_by_hand: false,
-    start_gain: null,
-    start_offset: null,
     start_binning: null,
     ...r,
   }

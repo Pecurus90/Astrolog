@@ -11,8 +11,6 @@ from ..clock import now_iso, parse_iso, seconds_between
 
 log = logging.getLogger(__name__)
 
-# The bytes of a key. [C Python docs, secrets: 32 bytes are enough for the typical use]
-_KEY_BYTES = 32
 # How many characters of a key stay in sight.
 _SHOWN = 4  # [D tavola SezioneServizi v99: a key is told by its last four characters]
 # How often a computer's last call is written: the page says minutes.
@@ -42,20 +40,20 @@ def every(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
 def add(conn: sqlite3.Connection, name: str) -> str:
     """A new computer; its key, told this once."""
-    key = secrets.token_urlsafe(_KEY_BYTES)
+    key = secrets.token_urlsafe()
     try:
         conn.execute(
             "INSERT INTO nina_computers (name, key_hash, key_end, created_at) VALUES (?, ?, ?, ?)",
             (name, _hash(key), key[-_SHOWN:], now_iso()),
         )
     except sqlite3.IntegrityError as e:
-        raise NameTakenError(name) from e
+        raise NameTakenError from e
     return key
 
 
 def renew(conn: sqlite3.Connection, computer_id: int) -> tuple[str, str] | None:
     """The computer's name and its new key, the old one dead, the computer on; None: no such."""
-    key = secrets.token_urlsafe(_KEY_BYTES)
+    key = secrets.token_urlsafe()
     row = conn.execute(
         "UPDATE nina_computers SET key_hash = ?, key_end = ?, off_at = NULL WHERE id = ?"
         " RETURNING name",
@@ -89,7 +87,7 @@ def _date(conn: sqlite3.Connection, computer_id: int, heard_at: str | None) -> N
     """Writes the call's instant, at most once a minute."""
     now = now_iso()
     before, after = parse_iso(heard_at), parse_iso(now)
-    if before and after and 0 <= seconds_between(before, after) < _EVERY_S:
+    if before and after and abs(seconds_between(before, after)) < _EVERY_S:
         return
     conn.execute("UPDATE nina_computers SET heard_at = ? WHERE id = ?", (now, computer_id))
 

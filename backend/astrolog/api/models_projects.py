@@ -39,10 +39,9 @@ ProjectName = Annotated[
 
 
 class Start(BaseModel):
-    """N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row."""
+    """A row's binning: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row. Gain and offset
+    are the camera's, in N.I.N.A.'s profile; binning null: as there."""
 
-    gain: int | None = Field(default=None, ge=0, description="Null: as in N.I.N.A.")
-    offset: int | None = Field(default=None, ge=0)
     binning: int | None = Field(default=None, ge=1, le=4)  # [T] a guard, as the schema
 
 
@@ -61,7 +60,7 @@ class GoalRow(Start):
 
 
 class GoalIn(GoalRow):
-    """gain, offset, binning not sent keep what the row had: Modifica sends hours only."""
+    """Binning not sent keeps what the row had: Modifica sends hours only."""
 
     panel: int = Field(default=0, ge=0, description="0 the whole field, else the mosaic panel.")
 
@@ -76,8 +75,6 @@ class GoalOut(BaseModel):
     passband: str | None
     goal_s: float | None
     exposure_s: float | None
-    gain: int | None
-    offset: int | None
     binning: int | None
 
 
@@ -144,8 +141,6 @@ class FilterBar(BaseModel):
         description="Frames covering the goal at the plan's exposure, ceil; null without either."
     )
     exposure_s: float | None = Field(description="The plan's; null: none, or panels disagree.")
-    gain: int | None = Field(description="The plan's; null: none, or panels disagree.")
-    offset: int | None = Field(description="The plan's; null: none, or panels disagree.")
 
 
 class PanelHours(BaseModel):

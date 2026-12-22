@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 535; senza fonte: 0.
-Fonti: C norma: 241; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 534; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1119,7 +1119,6 @@ Fonti: C norma: 241; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| _KEY_BYTES | `32` | C Python docs, secrets: 32 bytes are enough for the typical use |
 | _SHOWN | `4` | D tavola SezioneServizi v99: a key is told by its last four characters |
 | _EVERY_S | `60.0` | D ADR 0055 |
 

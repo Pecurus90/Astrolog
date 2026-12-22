@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 187, tipi 472, regole 5578).
+Voci: 13180 (funzioni 3382, componenti 566, costanti 2166, classi 829, metodi 187, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -21,7 +21,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `TrustedNames.__call__` metodo: Another PC may call this one by any name or address.
 - `_computer` funzione: The living computer of a key, on a connection of its own: the route has not opened one.
 - `_is_open` funzione: Docs, pages and the page's files are public artefacts, not data.
-- `_peer` funzione: The caller's address, empty when the server does not know it.
+- `_peer` funzione: The caller's address, None when the server does not know it.
 - `_refused` funzione: A refusal with its code, as every other error of the API.
 - `refusal` funzione: Why a request with the key `given` does not enter, or None; a plugin's computer is left in `request.state.computer_id`. 401 `token_required`; 403 `outside_home`, `plugin_only`.
 
@@ -39,7 +39,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_tonight_step` funzione: Tonight's sky written before anyone reads it: at start and every round (#96).
 - `_weather_round` funzione: One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast when due, one history step; each failure logged apart.
 - `_weather_scheduler` funzione: Climate, forecast when `forecast.Cadence` says so, and one step of history: each on its own, so a fallen one is logged and what was there stays.
-- `create_app` funzione: `hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop) `access.refusal` decides who enters. `port`: the one the plugin is told to call.
+- `create_app` funzione: `hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop) `access.refusal` decides who enters. `port`, `alone` (this PC only): what the plugin is told.
 
 ## backend/astrolog/api/archive.py
 
@@ -392,9 +392,9 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `CreateFilter` classe: A filter Crea can add as a row: its name and canonical passband.
 - `CreateIn` classe: One of `rig_id` and `trial`.
 - `CreateIn._one_setup` metodo: Refuses a request with both `rig_id` and `trial`, or with neither.
-- `CreateRow` classe: One filter row of Crea: goal, exposure, camera settings, done and left, starting values.
+- `CreateRow` classe: One filter row of Crea: goal, exposure, binning and its start, done and left.
 - `CreateStart` classe: 'Partenza da Impostazioni > Planner'.
-- `FilterRowIn` classe: Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
+- `FilterRowIn` classe: Binning left out: Impostazioni > N.I.N.A. (a row just added).
 - `PlannerCreate` classe: Answer of `POST /planner/object/{key}/create`: Crea's proposal of rows, hours and project. Computed on the request, nothing written; saving goes through `/projects`.
 - `SchemeOut` classe: A filter scheme Crea lists (SHO, HOO, LRGB, ...), and whether the setup can shoot it.
 
@@ -414,7 +414,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `FilterBar` classe: One filter over every panel: the list's bar and the card's "Per filtro".
 - `FilterHours` classe: A project's hours of one filter on one panel: done, frames, untimed, goal and exposure.
 - `Framing` classe: Centre of the field or of the mosaic, J2000; angle from North through East, 0-180.
-- `GoalIn` classe: gain, offset, binning not sent keep what the row had: Modifica sends hours only.
+- `GoalIn` classe: Binning not sent keeps what the row had: Modifica sends hours only.
 - `GoalOut` classe: A saved row of Crea, as written: the Planner opens the project with it.
 - `GoalRow` classe: One filter row of a project, as Crea and Progetti send it: one set of rules (#141).
 - `NextNight` classe: A running project's next night with its object visible, and the seconds it stays visible.
@@ -432,7 +432,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `ProjectTonight` classe: Running only, at the home site: the Dashboard's row (planner.md, "La carta della Dashboard").
 - `SkyMonth` classe: A month of the object's sky, the Planner's and a project's: one row (#141).
 - `Stalled` classe: Why a project is stalled: good months passed with no night, since when and for how long.
-- `Start` classe: N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row.
+- `Start` classe: A row's binning: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row. Gain and offset are the camera's, in N.I.N.A.'s profile; binning null: as there.
 
 ## backend/astrolog/api/models_review.py
 
@@ -666,6 +666,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `NinaLink` classe: The card "Computer col plugin".
 - `PluginAddress` classe: An address to write in the plugin.
 - `_NAME_MAX` costante: The longest name of a computer.
+- `_addresses` funzione: Where this machine answers: the way out is the home network's, the rest another network.
 - `_card` funzione: The whole card, after a read or a write.
 - `_missing` funzione: No computer with that id.
 - `add_computer` funzione: Adds a computer and tells its key, whole this once. 409 `name_taken`.
@@ -805,7 +806,6 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_DROP` costante: a role's goal rows
 - `_FRAMING` costante: a project's framing columns, as stored
 - `_HAS_STARS` costante: Whether a project has star rows.
-- `_KEPT` costante: goal numbers kept from the old row when not sent
 - `_OLD` costante: a project's goal rows of one role, before a rewrite
 - `_PIECES` costante: A rig's optics and camera, ids and names: the Archive's photo place of its production.
 - `_ahead` funzione: Rewrites the projects' good months, group and next night from tonight at home, committed.
@@ -819,7 +819,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_picture` funzione: The Archive's photo of the object made with the rig's optics and camera, if one was put and the Archive shows the object: a running project's object lives in Progetti, its place unread.
 - `_reopen_if_raised` funzione: Reopened, its frames leave the Archive: the derived rows follow again.
 - `_turn_stars` funzione: Modifica's "Stelle": off drops the star rows; on with none writes Crea's (planner.md).
-- `_write_goals` funzione: Replaces the rows of one role; a number not sent stays as the row had it.
+- `_write_goals` funzione: Replaces the rows of one role; a binning not sent stays as the row had it.
 - `create_project` funzione: A project for an object and a rig of Gear; frames already shot count at once.
 - `delete_project` funzione: The project goes; its frames stay in the archive. Its derived rows go with it (ON DELETE CASCADE): a frame belongs to one project, so no other takes it. 404 `project_not_found`.
 - `edit_project` funzione: Goals, filters and exposures always free. A rig or a framing that would drop hours already shot asks first: 409 `hours_would_drop` with `lost_s`, counted on the real frames; `confirm` saves anyway. 404 `project_not_found`, `rig_not_found`; 409 `project_exists`.
@@ -999,17 +999,16 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 
 ## backend/astrolog/api/settings_nina.py
 
-- `CameraStart` classe: A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband.
+- `CameraStart` classe: A Gear camera's N.I.N.A. starting binning for broadband and narrowband.
 - `CameraStarts` classe: Answer of `/settings/nina/cameras`: every camera's starts that Crea's rows begin from.
-- `StartIn` classe: Request writing one camera's start for one band whole; a null field clears it.
+- `StartIn` classe: Request writing one camera's start for one band; null clears it.
 - `_CAMERAS` costante: Gear's cameras by name: id, name.
-- `_FIELDS` costante: the numbers a camera's band start holds
-- `_STARTS` costante: Every written start: camera name, band, gain, offset, binning.
-- `_WRITE` costante: Writes one camera's band start whole, replacing what was there.
+- `_STARTS` costante: Every written start: camera name, band, binning.
+- `_WRITE` costante: Writes one camera's band start, replacing what was there.
 - `_list` funzione: Every Gear camera with its broadband and narrowband start, null where nothing is written.
 - `camera_starts` funzione: One row per camera of Gear, broadband and narrowband, null where nothing is written.
-- `starts` funzione: (camera name, band) -> gain, offset, binning: the start of Crea's rows.
-- `write_camera_start` funzione: Writes one camera's band whole: a null clears it. 404 `camera_not_found`.
+- `starts` funzione: (camera name, band) -> binning: the start of Crea's rows.
+- `write_camera_start` funzione: Writes one camera's band: a null clears it. 404 `camera_not_found`.
 
 ## backend/astrolog/api/sites.py
 
@@ -1629,7 +1628,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `TAILSCALE_NAMES` costante: Names every machine of a tailnet answers to.
 - `_FAR` costante: An address to route towards, never sent anything.
 - `_address` funzione: The address, an IPv4 written inside an IPv6 as the IPv4 it is; None when it is none.
-- `_all` funzione: Every IPv4 address the machine's own name answers with, the way out's included.
+- `_named` funzione: The IPv4 addresses the machine's own name answers with.
 - `_way_out` funzione: The address the system goes out with: a UDP connect picks the route, nothing is sent.
 - `addresses` funzione: This machine's IPv4 addresses to write in the plugin, and whether each is Tailscale's: the one it goes out with first (a VPN may be it: the others stay), then Tailscale's.
 - `is_home` funzione: Whether a caller's address is on the home network or on Tailscale.
@@ -3595,9 +3594,10 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_ANSWERS` costante: Sections of the file that hold answers: any one filled makes a backup worth offering.
 - `_BANDS_IN` costante: Inserts one band, with its width in nm, on a filter.
 - `_BANDS_OUT` costante: Drops a filter's bands.
+- `_COUNTED` costante: Sections the offer counts together as answers; the others have a number of their own, or none.
 - `_FILTER` costante: A filter's columns in the file: name, maker, standard, band, colour and specs.
 - `_FILTERS` costante: Filters table, restored by name.
-- `_GOAL` costante: A project goal's columns in the file: panel, role, filter, hours and camera settings.
+- `_GOAL` costante: A project goal's columns in the file; a key it no longer names (gain, offset) is ignored.
 - `_GOAL_DEFAULTS` costante: Goal values a file older than the column lacks.
 - `_HOME` costante: The home site's id.
 - `_INSTRUMENT` costante: The whole card (ADR 0021), in one home: a field added to the card travels without a second list. A camera's file-told fields are columns the next scan rewrites: the user's word is a declaration.
@@ -3606,6 +3606,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_PROJECT` costante: A project's columns in the file, keyed by object and setup.
 - `_PROJECT_COLUMNS` costante: "rows" is a word of SQL
 - `_PROJECT_DEFAULTS` costante: a file written before a column was added: its value as the schema's default
+- `_REPLACE` costante: How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
 - `_ROOTS` costante: Every scanned folder, retired ones included, with its saved sample.
 - `_SAMPLE` costante: one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
 - `_SELECTION` costante: (table, columns) of the keyed answers: selection rules and formulas, offer answers, N.I.N.A.
@@ -4744,7 +4745,6 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `NameTakenError` classe: Another computer has that name.
 - `_ALL` costante: Every computer, in the order they were added, with the setup and site of its last plan.
 - `_EVERY_S` costante: How often a computer's last call is written: the page says minutes.
-- `_KEY_BYTES` costante: The bytes of a key.
 - `_OF_KEY` costante: The living computer a key opens for.
 - `_SHOWN` costante: How many characters of a key stay in sight.
 - `_date` funzione: Writes the call's instant, at most once a minute.
@@ -4950,15 +4950,15 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `Project` classe: The saved project of an object and rig: priority, saved rows, seconds done, panels.
 - `Proposal` classe: A project proposal: schemes, rows, star rows, filters to add, times, nights, best month. Also the sky kind and whether it can be saved, or why not.
 - `RigFilters` classe: A rig's camera, whether it is mono, and its filters.
-- `Row` classe: One filter row of a proposal: goal, exposure, camera settings, time done and frames left.
-- `RowAsk` classe: One filter row as the user sends it: goal, exposure, camera settings, frames for star rows.
-- `Saved` classe: A saved row of the project: goal per panel (a mosaic's: their mean), exposure, N.I.N.A.
+- `Row` classe: One filter row of a proposal: goal, exposure, binning, time done and frames left.
+- `RowAsk` classe: One filter row as the user sends it: goal, exposure, binning, frames for star rows.
+- `Saved` classe: A saved row of the project: goal per panel (a mosaic's: their mean), exposure, binning.
 - `Scheme` classe: The filter scheme of a proposal: SHO, HOO, LRGB, multiband on colour, or no filter.
-- `Setup` classe: A setup as a proposal reads it: filters, owned filters, camera type, N.I.N.A. starts by band, saved rows, seconds done by filter and visible seconds per month.
+- `Setup` classe: A setup as a proposal reads it: filters, owned filters, camera type, starting binning by band, saved rows, seconds done by filter and visible seconds per month.
 - `_CLEAR` costante: Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 - `_COLOUR` costante: Schemes a colour camera can shoot.
 - `_Ctx` classe: What every row of one proposal shares: setup, preferences, panels and picked filters.
-- `_Ctx.row` metodo: Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts.
+- `_Ctx.row` metodo: Exposure and binning as given (a saved or sent row), else the starts; the stars' hours are not the project's (D4).
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
 - `_FOUND_DONE` costante: A rig with frames and no project (`project_offers`): the hours its project would start from
 - `_FOUND_PANELS` costante: and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
@@ -5274,8 +5274,8 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `_SEASONS` costante: A project's visible seconds per month, and whether the month is good.
 - `_TONIGHT` costante: Columns of a project's tonight row, read with a `t_` prefix.
 - `_WAITING` costante: How many asked project offers wait for an answer.
-- `_agreed` funzione: The one value the plan rows give, None when they disagree or none says.
-- `_bar` funzione: Every panel of a filter together; its goal from the rows the project's goal counts; frames, and the plan's exposure, gain and offset when its rows agree (tavola Progetti v139).
+- `_agreed_exposure` funzione: The one exposure the plan rows give, None when they disagree or none says.
+- `_bar` funzione: Every panel of a filter together; its goal from the rows the project's goal counts; frames, and the plan's exposure when its rows agree (tavola Progetti v139).
 - `_dicts` funzione: A query's rows as plain dicts, keys case-sensitive.
 - `_filters` funzione: filter key -> (Gear's name, passband).
 - `_framing` funzione: A row's framing (centre, angle, grid, overlap), None without a centre.
@@ -5772,7 +5772,8 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `DEFAULT_PORT` costante: The port the app listens on, in the address written in the plugin.
 - `LOCAL_HOSTS` costante: hosts that mean this machine only: they get a token
 - `OWNER_ONLY` costante: File mode of the token: read and write for its owner only.
-- `_listener` funzione: A bound socket nobody else can share: on Windows another program could take the port over (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE").
+- `_OWN_PORT` costante: Windows: no other program takes the port over (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE"); elsewhere a restart need not wait for the old connections.
+- `_listener` funzione: A bound socket nobody else can share; IPv6 without the IPv4, which has its own.
 - `home_sockets` funzione: The desktop listens on every address, IPv4 and IPv6 (ADR 0055): `api.access` decides who enters. Without IPv6 the IPv4 alone; a taken port raises OSError.
 - `single_instance` funzione: OS lock on a file in the data folder, held while the returned file stays open; a dead process frees it. Taken: AlreadyRunningError.
 - `token_for` funzione: Access token for a local host, written to `token` in the data folder; None on a NAS host.
@@ -6801,16 +6802,15 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 
 - `BANDE` costante: Label key of a camera row's band: broadband or narrowband.
 - `Banda` tipo: Which start of a camera is written: broadband or narrowband.
-- `CAMERE` costante: Query key of the cameras' starting gain, offset and binning.
-- `Camera` tipo: One Gear camera's starting gain, offset, binning for broadband and narrowband.
+- `CAMERE` costante: Query key of the cameras' starting binning.
+- `Camera` tipo: One Gear camera's starting binning for broadband and narrowband.
 - `Camere` tipo: Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
-- `Campo` componente: Whole-number field of a camera's band: gain or offset.
 - `CartaCamere` componente: "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card.
 - `CartaSequenze` componente: "Sequenze del Planner": dithering every N frames, a setting of AstroLog.
 - `DITHER` costante: Setting of N.I.N.A.'s dithering: every how many frames.
-- `Nina` componente: **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start Crea's rows from; first the computers with the plugin and their keys (ADR 0055).
-- `Partenza` tipo: N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
-- `TabellaCamere` componente: One row per band, one for a colour camera; a change writes that band whole.
+- `Nina` componente: **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner prepares N.I.N.A.'s sequence (dithering) and each camera's binning to start Crea's rows from; first the computers with the plugin and their keys (ADR 0055).
+- `Partenza` tipo: The binning of one start; null means as in N.I.N.A.
+- `TabellaCamere` componente: A row per camera, a menu per band, one for a colour camera; a change writes that band.
 
 ## frontend/src/ImpostazioniNinaComputer.tsx
 
@@ -6824,6 +6824,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `Indirizzi` componente: Where the plugin calls; on the NAS the address this page is open at.
 - `NOME_MAX` costante: The longest name the backend takes.
 - `NomeNuovo` componente: The new computer's name; the key comes with it.
+- `RETI` costante: Label of an address by the network it is reached from.
 - `RigaComputer` componente: A computer: when it was heard, what it plans, its key's end; a new key and off ask first.
 - `Righe` componente: The address, a row for each computer, and the note on the key.
 - `useScriviComputer` funzione: What a write does after: the card reads again, a new key is shown whole.
@@ -7780,13 +7781,12 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 
 ## frontend/src/PlannerInquadraStelle.tsx
 
-- `Controlli` componente: Exposure, frames as the board's counter, and N.I.N.A.'s numbers, read only.
+- `Controlli` componente: Exposure, frames as the board's counter, and the binning, read only.
 - `PASSO_STELLE` costante: tavola v93 Planner:966: five frames a step, five at least
 - `Posa` componente: The exposure in seconds (tavola v139 Planner 202): written freely, sent when it is a number above 0.
 - `RGB` costante: tavola v93 Planner:965: R, G and B in one dot
-- `RigaNina` componente: Gain, offset and binning of a row (tavola v139 Planner 204): they start from Impostazioni > N.I.N.A. and change for the project; the row's start, from Crea, tells which.
+- `RigaNina` componente: A row's binning (tavola v139 Planner 205): it starts from Impostazioni > N.I.N.A. and changes for the project; the row's start, from Crea, tells which.
 - `Stelle` componente: "Stelle" (tavola v139 Planner 207-208): a switch, then one row for the star filters, moved together: frames per filter and their exposure. Crea counts the hours and names the filters; a mono setup without R, G and B gets the row that says so.
-- `valoreDi` funzione: a number as text, or a dash when unset
 
 ## frontend/src/PlannerInquadraTelefono.tsx
 
@@ -7916,7 +7916,7 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 - `ordinaStanotte` funzione: projects sorted by hours done, or by tonight's exposure then earliest transit
 - `pannelliDelMosaico` funzione: Each mosaic panel in words (`mos.p`, 297): name, percent, done, goal, bar part.
 - `parte` funzione: A percent the API wrote, as a bar's or a ring's part: past the goal it stays full.
-- `pianoDelFiltro` funzione: A filter's plan under its bar (`imp`, 246): exposure, gain, offset, each when the plan says.
+- `pianoDelFiltro` funzione: A filter's plan under its bar (`imp`, 246): the exposure, when the plan says it.
 - `pillolaDelGruppo` funzione: The group's pill (`GRd`, 222): sign, words, the sheet's outcome and the v76 grounds.
 - `prossimaNotte` funzione: A running project's next night: its day and visible hours, or why there is none.
 - `quotaDelMosaico` funzione: The even share the API wrote on every panel (no panel goals of its own): the board's "a pannello".
@@ -8756,11 +8756,10 @@ Voci: 13181 (funzioni 3382, componenti 568, costanti 2165, classi 829, metodi 18
 ## frontend/src/componenti/CampoIntero.tsx
 
 - `BINNING` costante: as the schema's guard (`settings_nina.Start.binning`, `FilterRowIn.binning`)
-- `CampoIntero` componente: A whole number written freely, digits only, sent on leaving the field or on Enter when it changed; empty sends null (gain, offset: "as N.I.N.A.'s profile").
 - `NIENTE` costante: A number not written.
 - `SceltaBinning` componente: Binning 1 x 1 to 4 x 4, or the dash: as N.I.N.A.'s profile, always there to go back to.
 - `binningDi` funzione: A binning as "N x N" (times sign), or a dash when not written.
-- `intero` funzione: What a field holds: empty is null, "as N.I.N.A.'s profile" for gain, offset and binning.
+- `intero` funzione: What a field holds: empty is null, "as N.I.N.A.'s profile" for the binning.
 
 ## frontend/src/componenti/CardMeteo.tsx
 

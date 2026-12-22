@@ -5514,3 +5514,154 @@ backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/api/access.p
 backend/astrolog/spine/nina_computers.py uses -> backend/astrolog/site_of.py home_site: diversa perche' scrive il sito dell'ultimo piano; quella legge il sito di casa
 frontend/src/ImpostazioniNinaComputer.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' tutte le righe della carta, e chiama Indirizzi
 frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniNinaComputer.tsx Collegamento: diversa perche' componente contro il tipo che riceve
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/spine/planner_create.py Row: diversa perche' la forma dell'API; quella e' la riga calcolata
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' una riga di filtro di Crea contro un progetto in elenco
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' la riga di Crea contro le ore di un filtro
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/api/models_projects.py FilterBar: diversa perche' la riga di Crea contro la barra di Progetti
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/api/models_projects.py PanelHours: diversa perche' la riga di Crea contro le ore di un pannello
+backend/astrolog/api/models_planner_create.py CreateRow -> backend/astrolog/spine/night_sky.py Line: diversa perche' la riga di Crea contro la riga del piano della notte
+backend/astrolog/api/models_projects.py Start -> backend/astrolog/selection/shots.py _group_key: diversa perche' il binning scelto contro il gruppo di un frame
+backend/astrolog/api/models_projects.py Start -> backend/astrolog/api/models_planner_create.py FilterRowIn: diversa perche' il solo binning; quella e' la riga chiesta a Crea
+backend/astrolog/api/models_projects.py Start -> backend/astrolog/api/settings_nina.py starts: diversa perche' modello di una riga; quella legge le partenze dal database
+backend/astrolog/api/models_projects.py Start -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' il solo binning; quella e' la riga chiesta, gia' tradotta
+backend/astrolog/api/models_projects.py Start -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' modello dell'API contro il componente che lo mostra
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/api/models_selection_view.py ProjectGoalOut: diversa perche' il piano di una riga; quella e' l'avanzamento nella Selezione
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' la riga salvata; quella e' la proposta di Crea
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/spine/planner_create.py Saved: diversa perche' la forma dell'API; quella e' la riga letta per Crea
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' l'obiettivo contro le ore fatte
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/api/models_projects.py GoalRow: diversa perche' cio' che esce; quella e' cio' che entra, coi limiti
+backend/astrolog/api/models_projects.py GoalOut -> backend/astrolog/spine/night_sky.py Line: diversa perche' l'obiettivo salvato contro la riga della notte
+backend/astrolog/api/planner.py _ask -> backend/astrolog/spine/planner_create.py Ask: diversa perche' traduce la richiesta; quella e' la richiesta tradotta
+backend/astrolog/api/planner.py _ask -> backend/astrolog/api/planner.py planner_object_create: diversa perche' la rotta, che chiama _ask
+backend/astrolog/api/planner.py _ask -> backend/astrolog/spine/planner_create.py propose: diversa perche' prepara la domanda; quella risponde
+backend/astrolog/api/planner.py _ask -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' tutta la domanda contro una sua riga
+backend/astrolog/api/planner.py _ask -> backend/astrolog/api/planner.py _panels: diversa perche' la domanda di Crea contro i pannelli dell'inquadratura
+backend/astrolog/api/planner.py _create_row -> backend/astrolog/spine/project_read.py _bar: diversa perche' la riga di Crea contro la barra di Progetti
+backend/astrolog/api/planner.py _create_row -> backend/astrolog/selection/project.py progress: diversa perche' da' forma a una riga; quella conta l'avanzamento
+backend/astrolog/api/planner.py _create_row -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' riempie quel modello
+backend/astrolog/api/planner.py _create_row -> frontend/src/api/tipi.ts GoalIn: diversa perche' cio' che esce da Crea contro cio' che entra in un progetto
+backend/astrolog/api/planner.py _create_row -> frontend/src/ProgettiDati.ts anelloDi: diversa perche' una riga di Crea contro l'anello di un progetto
+backend/astrolog/api/projects.py _write_goals -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' scrive gli obiettivi; quella e' una riga chiesta
+backend/astrolog/api/projects.py _write_goals -> backend/astrolog/spine/planner_create.py Row: diversa perche' scrive gli obiettivi; quella e' una riga calcolata
+backend/astrolog/api/projects.py _write_goals -> backend/astrolog/spine/planner_create.py Saved: diversa perche' scrive gli obiettivi; quella e' la riga riletta
+backend/astrolog/api/projects.py _write_goals -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' scrive nel database contro il binning a schermo
+backend/astrolog/api/projects.py _write_goals -> backend/astrolog/api/models_projects.py GoalOut: diversa perche' scrive; quella e' la forma in uscita
+backend/astrolog/api/settings_nina.py starts -> backend/astrolog/api/settings_nina.py CameraStart: diversa perche' legge il database; quella e' la risposta per camera
+backend/astrolog/api/settings_nina.py starts -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' legge le partenze; quella mostra il binning di una riga
+backend/astrolog/api/settings_nina.py starts -> backend/astrolog/api/settings_nina.py write_camera_start: diversa perche' legge; quella scrive
+backend/astrolog/api/settings_nina.py starts -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' legge il database contro il testo a schermo
+backend/astrolog/api/settings_nina.py starts -> backend/astrolog/api/settings_nina.py CameraStarts: diversa perche' legge il database; quella e' la risposta
+backend/astrolog/api/settings_nina.py _list -> backend/astrolog/api/settings_nina.py CameraStart: diversa perche' riempie quel modello
+backend/astrolog/api/settings_nina.py _list -> backend/astrolog/api/settings_nina.py camera_starts: diversa perche' la rotta, che chiama _list
+backend/astrolog/api/settings_nina.py _list -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' le partenze delle camere contro il sensore di una risposta
+backend/astrolog/api/settings_nina.py _list -> frontend/src/ImpostazioniNina.tsx Camera: diversa perche' riempie la risposta; quello e' il suo tipo
+backend/astrolog/api/settings_nina.py _list -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' elenca le camere, e lo usa per il colore
+backend/astrolog/api/settings_nina.py write_camera_start -> backend/astrolog/api/settings_nina.py starts: diversa perche' scrive; quella legge
+backend/astrolog/api/settings_nina.py write_camera_start -> backend/astrolog/api/settings_nina.py StartIn: diversa perche' la rotta; quella e' la sua richiesta
+backend/astrolog/api/settings_nina.py write_camera_start -> backend/astrolog/spine/inventory.py camera_spellings: diversa perche' scrive una partenza contro i nomi di una camera
+backend/astrolog/api/settings_nina.py write_camera_start -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' il binning di partenza contro il sensore di una risposta
+backend/astrolog/api/settings_nina.py write_camera_start -> backend/astrolog/api/settings_nina.py camera_starts: diversa perche' scrive; quella legge
+backend/astrolog/home_net.py _address -> backend/astrolog/api/nina_link.py Network: diversa perche' legge un indirizzo; quella e' l'elenco delle reti
+backend/astrolog/home_net.py _named -> backend/astrolog/startup.py _listener: diversa perche' chiede i nomi; quella apre una presa
+backend/astrolog/home_net.py _named -> backend/astrolog/home_net.py _way_out: diversa perche' gli indirizzi del nome; quella l'indirizzo d'uscita
+backend/astrolog/home_net.py _named -> backend/astrolog/startup.py home_sockets: diversa perche' trova indirizzi; quella apre le prese
+backend/astrolog/home_net.py _named -> backend/astrolog/home_net.py addresses: diversa perche' una delle due fonti; quella le unisce
+backend/astrolog/home_net.py _named -> backend/astrolog/pipeline/timeouts.py limits: diversa perche' indirizzi di rete contro tempi limite
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' crea una chiave; quella la riconosce
+backend/astrolog/spine/planner_create.py Saved -> backend/astrolog/spine/planner_create.py Row: diversa perche' la riga salvata; quella e' la proposta calcolata
+backend/astrolog/spine/planner_create.py Saved -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' la riga salvata contro quella chiesta
+backend/astrolog/spine/planner_create.py Saved -> backend/astrolog/api/models_projects.py GoalOut: diversa perche' per il calcolo di Crea; quella e' la forma dell'API
+backend/astrolog/spine/planner_create.py Saved -> backend/astrolog/api/projects.py _write_goals: diversa perche' la riga riletta; quella la scrive
+backend/astrolog/spine/planner_create.py Saved -> frontend/src/api/salvataggio.ts obiettivoDi: diversa perche' riga letta nel backend contro riga mandata dalla pagina
+backend/astrolog/spine/planner_create.py Saved -> backend/astrolog/api/models_projects.py GoalRow: diversa perche' riga riletta contro richiesta coi limiti
+backend/astrolog/spine/planner_create.py Setup -> backend/astrolog/spine/planner_create.py Project: diversa perche' il setup di Crea contro il progetto salvato
+backend/astrolog/spine/planner_create.py Setup -> backend/astrolog/spine/planner_create.py project_of: diversa perche' il setup; quella legge il progetto
+backend/astrolog/spine/planner_create.py Setup -> backend/astrolog/spine/planner_create.py _owned: diversa perche' il setup; quella sceglie i suoi filtri
+backend/astrolog/spine/planner_create.py Setup -> backend/astrolog/spine/gear.py _saved_band: diversa perche' il setup di Crea contro la banda di un filtro
+backend/astrolog/spine/planner_create.py Setup -> backend/astrolog/spine/night_sky.py _all_done: diversa perche' il setup di Crea contro le ore finite della notte
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/spine/planner_create.py Row: diversa perche' la riga chiesta contro quella calcolata
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/api/models_planner_create.py FilterRowIn: diversa perche' gia' tradotta; quella e' la forma dell'API
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/spine/night_view.py _row: diversa perche' una riga chiesta a Crea contro una del piano della notte
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/spine/planner_create.py Saved: diversa perche' la riga chiesta contro quella salvata
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/spine/project_read.py _bar: diversa perche' una riga chiesta contro la barra di Progetti
+backend/astrolog/spine/planner_create.py RowAsk -> backend/astrolog/api/models_projects.py GoalRow: diversa perche' la domanda a Crea contro la riga di un progetto
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' la riga calcolata contro quella chiesta
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' il calcolo; quella e' la forma dell'API
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/spine/night_view.py _row: diversa perche' una riga di Crea contro una del piano della notte
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/spine/project_read.py _bar: diversa perche' la proposta contro la barra di Progetti
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/spine/planner_create.py Saved: diversa perche' la proposta contro la riga salvata
+backend/astrolog/spine/planner_create.py Row -> backend/astrolog/spine/night_sky.py Line: diversa perche' una riga di Crea contro una della notte
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' calcola la riga; quella e' la domanda
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/planner_create.py Row: diversa perche' calcola quella riga
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/signature.py as_page: diversa perche' una riga di Crea contro la firma di uno strumento
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/planner_create.py Saved: diversa perche' calcola la proposta; quella e' la riga salvata
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/night_view.py _row: diversa perche' una riga di Crea contro una del piano della notte
+backend/astrolog/spine/planner_create.py _star_rows -> backend/astrolog/spine/planner_create.py _light: diversa perche' le righe delle stelle contro quelle dell'oggetto
+backend/astrolog/spine/planner_create.py _star_rows -> backend/astrolog/spine/planner_create.py propose: diversa perche' solo le stelle; quella compone tutto
+backend/astrolog/spine/planner_create.py _star_rows -> backend/astrolog/spine/planner_create.py _asked: diversa perche' le stelle proposte contro le righe chieste
+backend/astrolog/spine/planner_create.py _star_rows -> backend/astrolog/spine/planner_create.py _split_rows: diversa perche' le righe delle stelle contro la divisione delle ore
+backend/astrolog/spine/planner_create.py _star_rows -> backend/astrolog/spine/planner_create.py _stars: diversa perche' le righe; quella ne fa il blocco coi totali
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/spine/night_sky.py _whole: diversa perche' le ore di un progetto contro il campo intero di un mosaico
+backend/astrolog/spine/project_read.py _agreed_exposure -> frontend/src/ProgettiDati.ts pianoDelFiltro: diversa perche' trova la posa comune; quella la scrive a schermo
+backend/astrolog/spine/project_read.py _agreed_exposure -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' la posa comune dei pannelli contro la meta' di una posa
+backend/astrolog/spine/project_read.py _agreed_exposure -> backend/astrolog/spine/project_read.py _bar: diversa perche' la sola posa; quella e' tutta la barra, e la chiama
+backend/astrolog/spine/project_read.py _agreed_exposure -> backend/astrolog/pipeline/card.py exposure_s: diversa perche' la posa del piano contro quella letta da un header
+backend/astrolog/spine/project_read.py _agreed_exposure -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' la posa comune contro una riga chiesta a Crea
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/api/models_selection_view.py ProjectGoalOut: diversa perche' la barra di Progetti contro l'avanzamento nella Selezione
+backend/astrolog/startup.py _listener -> backend/astrolog/home_net.py _named: diversa perche' apre una presa; quella chiede i nomi
+frontend/src/api/salvataggio.ts RigaConObiettivo -> frontend/src/api/salvataggio.ts obiettivoDi: diversa perche' il tipo che quella riceve
+frontend/src/api/salvataggio.ts RigaConObiettivo -> backend/astrolog/api/models_projects.py GoalOut: diversa perche' cio' che la riga salvata e quella di Crea hanno in comune
+frontend/src/api/salvataggio.ts RigaConObiettivo -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' tipo della pagina contro domanda nel backend
+frontend/src/api/salvataggio.ts RigaConObiettivo -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' la parte che serve a salvare, non tutta la riga
+frontend/src/api/salvataggio.ts RigaConObiettivo -> backend/astrolog/spine/planner_create.py Saved: diversa perche' tipo della pagina contro riga riletta nel backend
+frontend/src/api/salvataggio.ts obiettivoDi -> frontend/src/api/salvataggio.ts RigaConObiettivo: diversa perche' la funzione che riceve quel tipo
+frontend/src/api/salvataggio.ts obiettivoDi -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' la riga da mandare; quella e' la riga proposta
+frontend/src/api/salvataggio.ts obiettivoDi -> frontend/src/MeteoNotte.tsx NotteDaDire: diversa perche' un obiettivo contro una notte del Meteo
+frontend/src/api/salvataggio.ts obiettivoDi -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' prepara cio' che si manda; quella legge il database
+frontend/src/api/salvataggio.ts obiettivoDi -> backend/astrolog/spine/planner_create.py Row: diversa perche' cio' che si manda contro la riga calcolata
+frontend/src/ImpostazioniNina.tsx CartaCamere -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' il binning per camera contro la notte per setup
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' la tabella delle camere, con la sua rotta; quella scrive le Impostazioni
+frontend/src/ImpostazioniNina.tsx TabellaCamere -> backend/astrolog/api/settings_nina.py starts: diversa perche' mostra; quella legge il database
+frontend/src/PlannerInquadraPose.tsx richiestaDi -> backend/astrolog/spine/night_view.py _row: diversa perche' la riga da chiedere a Crea contro una del piano della notte
+frontend/src/PlannerInquadraPose.tsx richiestaDi -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' la prepara la pagina; quella e' la stessa nel backend
+frontend/src/PlannerInquadraPose.tsx richiestaDi -> backend/astrolog/spine/planner_create.py Row: diversa perche' la domanda contro la riga calcolata
+frontend/src/PlannerInquadraPose.tsx richiestaDi -> backend/astrolog/spine/planner_create.py Filter: diversa perche' la domanda di una riga contro un filtro del setup
+frontend/src/PlannerInquadraStelle.tsx RigaNina -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' il controllo con la provenienza; quella e' il testo
+frontend/src/PlannerInquadraStelle.tsx RigaNina -> frontend/src/componenti/CampoIntero.tsx SceltaBinning: diversa perche' la riga intera, che usa SceltaBinning
+frontend/src/PlannerInquadraStelle.tsx RigaNina -> backend/astrolog/spine/camera_specs.py _whole_sensor: diversa perche' un controllo a schermo contro il sensore intero
+frontend/src/PlannerInquadraStelle.tsx RigaNina -> backend/astrolog/api/models_projects.py Start: diversa perche' il componente contro il modello
+frontend/src/PlannerInquadraStelle.tsx Controlli -> backend/astrolog/api/projects.py _turn_stars: diversa perche' i controlli a schermo; quella accende le stelle nel progetto
+frontend/src/ProgettiDati.ts pianoDelFiltro -> backend/astrolog/spine/project_read.py _agreed_exposure: diversa perche' scrive la posa a schermo; quella la trova
+frontend/src/ProgettiDati.ts pianoDelFiltro -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' un testo contro la meta' di una posa
+frontend/src/ProgettiDati.ts pianoDelFiltro -> backend/astrolog/api/models_projects.py FilterBar: diversa perche' un testo dalla barra; quello e' il suo modello
+frontend/src/ProgettiDati.ts pianoDelFiltro -> frontend/src/ProgettiDati.ts barreDelProgetto: diversa perche' una riga di testo; quella fa tutte le barre e la chiama
+frontend/src/ProgettiDati.ts pianoDelFiltro -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' la posa di Progetti contro il conto di un blocco
+backend/astrolog/api/models_projects.py Start -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' il modello dell'API contro il testo a schermo
+backend/astrolog/api/settings_nina.py starts -> backend/astrolog/api/models_projects.py Start: diversa perche' legge il database; quella e' il modello di una riga
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/backup.py _home_zone: diversa perche' decide chi entra; quella dice il fuso di casa
+backend/astrolog/api/nina_link.py Network -> backend/astrolog/api/nina_link.py _addresses: diversa perche' l'elenco delle reti; quella lo assegna
+backend/astrolog/api/nina_link.py _addresses -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' riempie quel modello
+backend/astrolog/api/nina_link.py _addresses -> backend/astrolog/api/nina_link.py Network: diversa perche' assegna la rete; quella e' l'elenco
+backend/astrolog/api/nina_link.py _addresses -> backend/astrolog/home_net.py is_home: diversa perche' elenca gli indirizzi; quella giudica chi chiama
+backend/astrolog/api/nina_link.py _addresses -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' prepara la risposta; quella la mostra
+backend/astrolog/api/nina_link.py _addresses -> backend/astrolog/home_net.py addresses: diversa perche' ne fa indirizzi con porta e nome della rete; quella li trova
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/spine/project_read.py _rigs: diversa perche' la carta dei computer contro i setup dei progetti
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/access.py _computer: diversa perche' tutta la carta; quella riconosce una chiave
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' la risposta, che quella rotta rende
+backend/astrolog/home_net.py _address -> frontend/src/ArchivioProgetto.tsx progetto: diversa perche' un indirizzo di rete contro un progetto in Archivio
+backend/astrolog/home_net.py is_this_machine -> frontend/src/Selezione.tsx idDi: diversa perche' un indirizzo di rete contro l'id di un frame
+backend/astrolog/home_net.py is_home -> backend/astrolog/api/nina_link.py _addresses: diversa perche' giudica chi chiama; quella elenca gli indirizzi
+backend/astrolog/home_net.py addresses -> backend/astrolog/api/nina_link.py _addresses: diversa perche' li trova; quella ne fa la risposta
+backend/astrolog/home_net.py addresses -> backend/astrolog/home_net.py _named: diversa perche' unisce le due fonti; quella e' una
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/backup.py has_answers: diversa perche' conta; quella dice solo se ce n'e'
+backend/astrolog/spine/backup.py summary -> backend/astrolog/catalog/fuzzy.py within_one_edit: diversa perche' il conto delle risposte contro due nomi quasi uguali
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/signature.py _read: diversa perche' il conto delle risposte contro la firma di uno strumento
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' indirizzi con Copia contro un'impostazione da scrivere
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> backend/astrolog/api/nina_link.py _addresses: diversa perche' li mostra; quella li prepara
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniNinaNotte.tsx Gruppo: diversa perche' indirizzi in lettura contro un gruppo di campi della notte
+backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' le righe chieste; quella le stelle, e la chiama
+backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py _with_done: diversa perche' le righe chieste; quella aggiunge i filtri con ore fatte
+backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py _light: diversa perche' le righe chieste; quella sceglie fra chieste, salvate e nuove
+backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py propose: diversa perche' una parte; quella compone tutta la proposta
+backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py _split_rows: diversa perche' le righe chieste contro le ore divise coi pesi
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' ripristina tutto il file; quella le sole risposte, e la chiama

@@ -432,8 +432,10 @@ campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Res
   mano con la parola prima, piccola e tenue. Mentre `GET /orbits` carica la carta non c'e'.
 - **Esito della chiave in Servizi.** Tavola: riga «Verifica» con pillola e quando. App: la frase
   sotto la carta, col suo segno. Perche': il quando della verifica non e' salvato.
-- **Camere in N.I.N.A.** Tavola: una tendina di binning per banda. App: per ogni banda anche
-  gain e offset, con la loro etichetta, sulla stessa riga. Perche': il plugin li legge da qui.
+- **Camere in N.I.N.A.** Tavola: solo «Camere», nessuna nota. App: sotto il titolo «Binning di
+  partenza nel Planner; vuoto, quello del profilo di N.I.N.A.» (senza gain e offset la tendina non
+  diceva cosa sceglie); sotto le righe resta «Una camera a
+  colori ha una riga sola…». Perche': dice perche' una camera ha una banda e l'altra due.
 - **Testi come la tavola v139 sul desktop**: niente riga sotto «Impostazioni» (`tabSub` vuoto),
   niente note sotto Nome utente, Lingua, Tema, Aggiungi una cartella (sul computer) e Scansione,
   niente riga di Luna sul cielo buio, niente intro di Servizi e Backup; «Sole: non ancora
@@ -1590,9 +1592,6 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
 - **Il titolo e i secondi.** Tavola: titolo `Pose`, `Pose di partenza…`, `pose di 120 s`. App:
   titolo `Pose` (i frame da fare, come il glossario), i secondi al singolare: «Posa di partenza da
   Impostazioni › Planner: 120 s in banda larga, 300 s in banda stretta.» (Marco, 8/12/2026).
-- **Frame per le stelle, gain, offset, binning.** Tavola: non li disegna. App:
-  non si vedono ancora; Salva scrive quelli che Crea propone (da Impostazioni › N.I.N.A. e dal
-  progetto). A Design: la richiesta (c) di `per-design.md` e' aperta.
 - **«Tutti i filtri».** Tavola: non lo disegna. App: in «+ Aggiungi un filtro», un bottone
   «Tutti i filtri» chiuso coi filtri di Attrezzatura fuori dal setup (`others` di Crea), aggiunti
   a un'ora come gli altri; senza il perche' per filtro di DECISIONI (Issue #164).
@@ -1624,7 +1623,7 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
   sempre quella. I frame da fare arrotondano per eccesso (la tavola al piu' vicino): l'ultimo
   frame che manca si fa.
 - **Righe e altezza della carta (Issue #133, difetto della tavola).** Tavola: le righe dei filtri
-  (`min-height` 46) si schiacciano sotto gain/offset/binning e coprono la riga dopo; con l'avviso
+  (`min-height` 46) si schiacciano sotto il binning e coprono la riga dopo; con l'avviso
   lungo dei due setup la carta scende a 53 px. App: le righe tengono il loro contenuto,
   la carta non scende sotto 190 px (la sua altezza nella tavola a 1440x900) e scorre la colonna.
 
@@ -1696,21 +1695,19 @@ le righe che non hanno un campo.
   per filtro, l'app da zero. Perche': la proposta e' un numero da derivare, e il backend non lo
   da' ancora (le derivazioni stanno in Python, CLAUDE.md).
 
-## Planner e Impostazioni -- gain, offset, binning, stelle, N.I.N.A. (passo 44.3 C6e, tavola v93.2, 8/12)
+## Planner e Impostazioni -- binning, stelle, N.I.N.A. (passo 44.3 C6e, tavola v93.2, 8/12)
 
 - **Postazioni e chiavi fuori.** Tavola: carta «Postazioni» e l'introduzione che le nomina
   (SezioneServizi:34-40). App: nessuna, le chiavi nascono col passo 44.5 (piano.json); la riga
   del menu dice «il plugin: camere, dithering» finche' non arrivano.
 - **Binning da 1 a 4.** Tavola: 1 × 1, 2 × 2, 3 × 3. App: anche 4 × 4 (camere di altri utenti; la
   guardia dello schema e' 1-4) e «—» quando non e' scritto: vale il profilo di N.I.N.A.
-- **Gain, offset vuoti.** Tavola: sempre un numero. App: campo vuoto = come il profilo di
-  N.I.N.A. (planner.md); nella riga delle stelle «—».
 - **Mancano R, G, B.** Tavola: la riga tiene posa, meno e piu' accanto a «—». App: solo «—»,
   perche' non c'e' una riga da cambiare.
 - **Stelle in frame, non in ore.** Contratto 7/12 (1 h a 30 s): superato dalla tavola v93, 20
   frame per filtro, passo 5; planner.md riscritto. Le ore le conta Crea (`stars_s`).
-- **«cambiati per questo progetto».** Tavola: confronto col valore di partenza in pagina. App:
-  la partenza arriva con ogni riga da Crea (`start_gain`, `start_offset`, `start_binning`).
+- **«cambiato per questo progetto».** Tavola: confronto col valore di partenza in pagina. App:
+  la partenza arriva con ogni riga da Crea (`start_binning`).
 - **«frame corti a colori».** Tavola: il sinonimo che il glossario esclude (Planner:239). App:
   «frame», la parola del glossario (lo controlla `glossary`).
 
@@ -1913,6 +1910,8 @@ giudizio). In piu':
 - **Niente ore «provvisorie»/«non trovate»** nelle righe e nella scheda. Perche': le provvisorie
   le manda il plugin a ogni posa (`POST /api/v1/stanotte/pose`, notte-col-plugin.md §2), e
   quella rotta nasce col passo 44.5: oggi nessuna ora e' provvisoria.
+- **Sotto la barra del filtro solo la posa.** Tavola (246): «posa · gain · offset». App: «posa
+  300 s». Perche': gain e offset li da' la camera in N.I.N.A., il piano non li tiene (Marco 12/12).
 
 ## Misure dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
 
@@ -2087,9 +2086,6 @@ salvo quelle che questa cambia. In piu':
     tendina «DSS2 colore»: passo 45.
   - **Avviso dei frame** (rotazione misurata) e' Avviso riga; il segno ◎ diventa «?» (Avviso ha
     un insieme chiuso di segni).
-  - **`Pose`: gain e offset restano** accanto al binning: la tavola mostra solo il binning, ma la
-    riga li manda a N.I.N.A. e l'API li porta (`CreateRow.gain/offset`). La riga delle Stelle
-    tiene «gain, offset, binning» in lettura.
   - **«Stelle»** e' l'etichetta corta della tavola: via «Frame per le stelle» e la riga sotto.
   - **`Pose`, nota delle ore annunciate dal plugin e non trovate** (`nonTrov`): passo 44.5.
   - **Popover Setup**: ogni setup e' una risposta di PillolaScelta, col campo, l'adattamento,

@@ -10,7 +10,7 @@ from PIL import Image
 
 from astrolog.api import projects
 from astrolog.api.app import create_app
-from astrolog.api.models_projects import ProjectEdit
+from astrolog.api.models_projects import GoalIn, ProjectEdit
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine import archive_rows, backup, gear_usage, project_read
@@ -108,25 +108,17 @@ def test_the_row_carries_its_ring_and_its_bar(banco):
     assert p["bar"] == [
         {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "untimed": 0,
          "goal_s": 3600,
-         "done_pct": 25, "frames": 3, "goal_frames": None, "exposure_s": None, "gain": None,
-         "offset": None}
+         "done_pct": 25, "frames": 3, "goal_frames": None, "exposure_s": None}
     ]  # fmt: skip
 
 
 def test_the_bar_says_its_frames_and_the_plan_of_the_filter(banco):
-    """Tavola Progetti v139 (Avanzamento): sotto ogni barra «N di M frame» e la posa, gain e
-    offset del piano; M e' l'obiettivo diviso la posa, contato qui e non nella pagina."""
+    """Tavola Progetti v139 (Avanzamento): sotto ogni barra «N di M frame» e la posa del piano;
+    M e' l'obiettivo diviso la posa, contato qui e non nella pagina."""
     client, rig = banco
-    riga = {"filter": "Ha", "goal_s": 3600, "exposure_s": 300, "gain": 100, "offset": 50}
-    _crea(client, rig, goals=[riga])
+    _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600, "exposure_s": 300}])
     b = client.get(URL).json()["projects"][0]["bar"][0]
-    assert (b["frames"], b["goal_frames"], b["exposure_s"], b["gain"], b["offset"]) == (
-        3,
-        12,
-        300,
-        100,
-        50,
-    )
+    assert (b["frames"], b["goal_frames"], b["exposure_s"]) == (3, 12, 300)
 
 
 def test_the_frames_of_the_goal_round_up_as_the_planner_counts_them(banco):
@@ -166,13 +158,13 @@ def test_the_bar_says_no_plan_when_the_panels_disagree(banco):
     client, rig = banco
     framing = {"ra_deg": M31[0], "dec_deg": M31[1], "rotation_deg": 0, "cols": 2, "rows": 1}
     goals = [
-        {"filter": "Ha", "goal_s": 1800, "exposure_s": 300, "gain": 100, "panel": 1},
-        {"filter": "Ha", "goal_s": 1800, "exposure_s": 600, "gain": 100, "panel": 2},
+        {"filter": "Ha", "goal_s": 1800, "exposure_s": 300, "panel": 1},
+        {"filter": "Ha", "goal_s": 1800, "exposure_s": 600, "panel": 2},
     ]
     r = _crea(client, rig, framing=framing, goals=goals)
     assert r.status_code == 201, r.text
     b = r.json()["bar"][0]
-    assert (b["exposure_s"], b["goal_frames"], b["gain"]) == (None, None, 100)
+    assert (b["exposure_s"], b["goal_frames"]) == (None, None)
 
 
 @pytest.mark.parametrize(
@@ -447,6 +439,22 @@ def test_a_goal_without_frames_shows_with_nothing_done(banco, db_path_col_catalo
         assert [(s["done_s"], s["untimed"]) for s in slots if s["goal_s"] == 1800] == [(0.0, 0)]
     finally:
         c.close()
+
+
+def test_the_rows_written_keep_what_was_not_sent_and_skip_only_the_empty_one(db_path):
+    conn = connect(db_path)
+    pid = conn.execute(
+        "INSERT INTO projects (catalog_slug, rig_key, created_at) VALUES ('m-31', 'a|b|1', 'ora')"
+    ).lastrowid
+    vuota = GoalIn(filter="Ha")
+    projects._write_goals(conn, pid, [GoalIn(filter="UV.IR", goal_s=60, binning=2)])
+    righe = [vuota, GoalIn(filter="uv.ir", exposure_s=30), GoalIn(filter="L", goal_s=90)]
+    projects._write_goals(conn, pid, righe)
+    scritte = conn.execute(
+        "SELECT filter_key, goal_s, exposure_s, binning FROM project_goals ORDER BY filter_key"
+    )
+    assert [tuple(r) for r in scritte] == [("l", 90, None, None), ("uv.ir", None, 30, 2)]
+    conn.close()
 
 
 def test_a_deleted_project_leaves_its_frames(banco):

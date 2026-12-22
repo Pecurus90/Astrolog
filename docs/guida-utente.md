@@ -605,8 +605,9 @@ Nessun filtro, con quello adatto al tipo dell'oggetto in testa -- e per ogni fil
 (a mezz'ore, coi pulsanti − e +), la **posa** di ogni frame e, sotto, quanti **frame** mancano.
 Per partenza un progetto nuovo ha 10 ore divise fra i filtri, la posa e' di 120 s in banda larga
 e di 300 s in banda stretta: tutti valori di *Impostazioni*, *Planner*, perche' non c'e' una
-convenzione e dipendono dal tuo cielo e dalla tua camera. Gain, offset e binning partono da
-*Impostazioni*, *N.I.N.A.* e si cambiano per il progetto. **+ Aggiungi un filtro** porta un
+convenzione e dipendono dal tuo cielo e dalla tua camera. Il binning parte da
+*Impostazioni*, *N.I.N.A.* e si cambia per il progetto; gain e offset non si scelgono qui, li da'
+la camera nel profilo di N.I.N.A. **+ Aggiungi un filtro** porta un
 altro filtro del setup. Con **Stelle** aggiungi frame corti per le stelle delle
 immagini a banda stretta (per partenza 20 frame per filtro da 30 s), fuori dall'obiettivo.
 Scegli la **priorita'** (Alta, Media, Bassa), che ordina Progetti e Dashboard; in fondo leggi il
@@ -624,9 +625,9 @@ lo stesso*, per un altro sito); un setup virtuale no.
 in un foglio che tiri su dal fondo; la prima volta l'app ti mostra *Come si inquadra*.
 
 **Impostazioni, N.I.N.A.** tiene cio' che il Planner usa per la sequenza: il **dithering** ogni
-quanti frame (per partenza 1, come N.I.N.A.) e, per ogni camera di Attrezzatura, **gain, offset e
-binning** di partenza in banda larga e in banda stretta (una riga sola per una camera a colori).
-Un campo vuoto vuol dire «come il profilo di N.I.N.A.».
+quanti frame (per partenza 1, come N.I.N.A.) e, per ogni camera di Attrezzatura, il **binning** di
+partenza in banda larga e in banda stretta (una scelta sola per una camera a colori). Il trattino
+«—» vuol dire «come il profilo di N.I.N.A.»; da li' vengono sempre gain e offset.
 
 **Collegare N.I.N.A.** N.I.N.A. legge il Piano della notte col suo plugin AstroLog, anche da un
 altro PC. In *Impostazioni*, *N.I.N.A.*, la carta **Computer col plugin** ti da' le due cose da

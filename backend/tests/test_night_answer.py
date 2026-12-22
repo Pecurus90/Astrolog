@@ -11,6 +11,7 @@ from astrolog.api import night_plan as api_night_plan
 from astrolog.api import night_setup as api_night_setup
 from astrolog.db.connect import connect
 from astrolog.spine import night_answer, night_view, unfiltered
+from astrolog.spine.night_block import Band
 from astrolog.spine.night_frame import Edge
 from astrolog.spine.night_setup import EndEvent, StartEvent
 from astrolog.spine.night_setup import write as write_night
@@ -94,6 +95,27 @@ def test_a_plugin_row_names_its_filter_only_with_a_wheel():
         "filtro": "L",
     }
     assert "filtro" not in night_answer._plugin_row(L, 4, False)
+
+
+def test_only_the_first_band_starts_with_the_change():
+    """L'inizio del blocco comprende il cambio; le fasce dopo si attaccano a quella prima."""
+    mezzo, fine = SERA + dt.timedelta(hours=1), SERA + dt.timedelta(hours=2)
+    p = SimpleNamespace(
+        block=SimpleNamespace(kind="oggetto", project_id=7, start=SERA, end=fine),
+        cand=SimpleNamespace(name="M 31", ra_deg=10.7, dec_deg=41.3),
+        bands=[Band(SERA, mezzo, ((L, 1),)), Band(mezzo, fine, ((L, 2),))],
+    )
+    n = SimpleNamespace(sky=SimpleNamespace(frame=SimpleNamespace(window_start=SERA)))
+    b = night_answer._plugin_block(n, p, dt.timedelta(minutes=6), True)
+    assert [(f["inizio"], f["fine"]) for f in b["fasce"]] == [
+        ("2026-12-12T17:24:00+00:00", "2026-12-12T18:30:00+00:00"),
+        ("2026-12-12T18:30:00+00:00", "2026-12-12T19:30:00+00:00"),
+    ]
+    assert (b["inizio"], b["fine"], b["progetto_id"]) == (
+        "2026-12-12T17:24:00+00:00",
+        "2026-12-12T19:30:00+00:00",
+        7,
+    )
 
 
 def test_without_a_wheel_the_same_exposure_and_binning_are_one_row():

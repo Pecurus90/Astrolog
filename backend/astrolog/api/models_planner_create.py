@@ -12,7 +12,7 @@ from .models_projects import GoalRow, Priority
 
 
 class FilterRowIn(GoalRow):
-    """Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added)."""
+    """Binning left out: Impostazioni > N.I.N.A. (a row just added)."""
 
     frames: int | None = Field(
         None,
@@ -70,7 +70,7 @@ class CreateFilter(BaseModel):
 
 
 class CreateRow(BaseModel):
-    """One filter row of Crea: goal, exposure, camera settings, done and left, starting values."""
+    """One filter row of Crea: goal, exposure, binning and its start, done and left."""
 
     filter_name: str | None = Field(description="Null: no filter, sent back as `filter` null.")
     filter_key: str
@@ -78,8 +78,6 @@ class CreateRow(BaseModel):
     band: Literal["broad", "narrow"]
     goal_s: float | None = Field(description="Per panel; null: 'senza obiettivo'.")
     exposure_s: float
-    gain: int | None
-    offset: int | None
     binning: int | None
     done_s: float = Field(description="Every panel; stars: 0, the hours count by filter.")
     frames_left: int | None = Field(description="Frames still to shoot, every panel.")
@@ -91,12 +89,10 @@ class CreateRow(BaseModel):
         description="Goal of every panel less done, never under 0: 'mancano'; null without a goal."
     )
     added_by_hand: bool = Field(description="Outside the scheme: 'aggiunto a mano'.")
-    start_gain: int | None = Field(
+    start_binning: int | None = Field(
         description="Impostazioni > N.I.N.A. for this camera and band: a row that differs reads "
-        "'cambiati per questo progetto' (tavola v93 Planner:961)."
+        "'cambiato per questo progetto' (tavola v93 Planner:961)."
     )
-    start_offset: int | None
-    start_binning: int | None
 
 
 class CreateStart(BaseModel):
