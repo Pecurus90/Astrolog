@@ -179,7 +179,7 @@ def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
     """I limiti a schermo sono quelli che il PUT controlla: una casa sola, il modello."""
     limits = client_vuoto.get("/api/v1/settings/setup/night").json()["limits"]
     assert limits["slew_min"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
-    assert limits["focus_every_h"] == {"min": 0, "min_in": False, "max": None, "max_in": True}
+    assert limits["focus_every_h"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
     assert limits["winter_temp_c"] == {"min": -50, "min_in": True, "max": 30, "max_in": True}
     assert limits["sky_flat_sun_deg"] == {"min": -20, "min_in": True, "max": 0, "max_in": False}
     assert limits["start_offset_min"] == {"min": -180, "min_in": True, "max": 180, "max_in": True}
@@ -192,6 +192,7 @@ def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
     [
         ({"lt": 0}, {"min": None, "min_in": True, "max": 0, "max_in": False}),
         ({"le": 5}, {"min": None, "min_in": True, "max": 5, "max_in": True}),
+        ({"gt": 0}, {"min": 0, "min_in": False, "max": None, "max_in": True}),
         ({"gt": 1}, {"min": 1, "min_in": False, "max": None, "max_in": True}),
         ({}, None),
     ],
@@ -226,7 +227,7 @@ def test_a_camera_type_written_on_the_card_reaches_the_dropdown(client_vuoto, db
     with connect(db_path) as conn:
         progetto(conn, "Banco A|Cam A|560.0", M31)
     (riga,) = client_vuoto.get("/api/v1/stanotte/setup").json()["setup"]
-    assert (riga["colore"], riga["sotto"]) == (False, "mono · senza ruota")
+    assert (riga["colore"], riga["sotto"]) == (False, "mono")  # nobody said of its wheel yet
     with connect(db_path) as conn:  # Crea reads the same fact
         crea = planner_create.rig_filters(conn, rig.json()["id"])
     assert crea is not None and crea.mono is True
@@ -296,6 +297,7 @@ def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
                 "colore": False,
                 "ruota": True,
                 "ruota_posti": 7,
+                "filtri": [],
             }
         ]
     }

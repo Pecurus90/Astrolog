@@ -69,7 +69,8 @@ def test_an_ask_with_the_profile_fills_the_card(app):
     assert (prima["from_profile"], prima["auto"]) == ({}, {})
     assert client.post(PIANO, json={"setup_id": rig, "nina": NINA}).status_code == 200
     dopo = client.get(notte).json()
-    assert dopo["from_profile"] == {"flip_pause_min": 5, "flip_after_min": 6, "flip_max_min": 10}
+    flip = {"flip_pause_min": 5, "flip_after_min": 6, "flip_max_min": 10}
+    assert dopo["from_profile"] == {**flip, "flat_panel": True}
     assert dopo["auto"] == AUTOMATICI
     assert dopo["focus_min"] is None  # written by nobody: the automatic stays beside it
     scritta = client.put(notte, json={"focus_min": 3}).json()
@@ -118,7 +119,8 @@ def test_the_last_ask_wins_a_null_clears_and_a_missing_key_keeps(app):
     client.post(PIANO, json={**corpo, "nina": {"pannello": None}})  # the panel's last word stays
     client.post(PIANO, json=corpo)
     assert night_setup.read_profile(conn, key) == p
-    assert p.flat_panel is True
+    assert p.panel_said is True
+    assert night_setup.read(conn, key).flat_panel is True
 
 
 def test_a_profile_value_that_cannot_be_a_time_is_not_said_and_the_plan_is_made(app):
@@ -242,7 +244,7 @@ def test_the_profile_follows_a_renamed_camera_and_the_backup(app):
     data = backup.collect(conn, this_machine=True)
     conn.execute("DELETE FROM rig_profile")
     backup.restore(conn, data)
-    atteso = Profile(flip_said=True, flat_panel=True)
+    atteso = Profile(flip_said=True, panel_said=True)
     assert night_setup.read_profile(conn, key) == atteso
     rigs.follow_piece(conn, InstrumentKind.CAMERA, "ASI2600MM", "ZWO ASI2600MM Pro")
     nuova = "Esprit 100|ZWO ASI2600MM Pro|550.0"

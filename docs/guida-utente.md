@@ -672,13 +672,15 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   puntamento, autofocus e dither lasciati vuoti diventano *automatico*, col valore ricavato dal
   profilo di N.I.N.A. fra parentesi. Per puntamento e autofocus conta solo i frame, non i movimenti
   della montatura e del focheggiatore: se il tuo setup ci mette di piu', scrivi il tuo numero;
-  vuotando il campo torni all'automatico. Gli altri, se non li scrivi, nel piano valgono zero.
+  vuotando il campo torni all'automatico. Gli altri, se non li scrivi, nel piano valgono zero. Se
+  durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.
 - **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi arrivano dal profilo di
   N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un
   piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
   aggiunge l'app.
-- **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro. Se il profilo di
-  N.I.N.A. non ha un pannello, i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
+- **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro e se hai un
+  *Pannello flat* (dopo la prima richiesta del plugin lo dice il profilo di N.I.N.A.). Senza
+  pannello i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
   a che altezza del Sole cominciano (vuoto: −10°), e la notte finisce li'. Per i minuti per filtro
   conta: numero di flat × (posa + 3 s), piu' fino a un minuto perche' il plugin trovi la posa.
 - **Temperatura della camera**: una per stagione (inverno da dicembre a febbraio, e cosi' via; a
@@ -923,6 +925,23 @@ frame. Oggi dalla pagina si sceglie la montatura (qui sotto); riduttore, ottica 
 altre parti si potranno scegliere allo stesso modo con la pagina nuova. Un riduttore o un'ottica
 di guida che nessun setup porta lo dice nella sua riga (*non associato a un setup*), come la
 montatura: i file non li scrivono mai, quindi le loro ore arrivano solo da un setup.
+
+**Cosa manca ai piani di N.I.N.A.** Se a un setup manca qualcosa che il Piano della notte legge, la
+sua carta dice *Mancano {n} dati al piano*. Aperto il setup trovi l'elenco: ogni riga porta dove il
+dato si scrive -- la scheda della camera o della ruota, le parti, i filtri, la carta *Piano della
+notte* nelle Impostazioni. Lo stesso avviso sta sul pezzo a cui manca. Conta solo cio' che nessuno
+dice: quello che arriva dai file o dal profilo di N.I.N.A. non te lo chiede. Quando non manca niente
+l'avviso sparisce.
+
+**I filtri nella ruota.** La carta *Filtri* di un setup elenca i posti della ruota: il numero, il
+nome che quel posto ha in N.I.N.A. e il filtro che c'e' dentro. I nomi arrivano dal plugin la prima
+volta che generi la sequenza, e quelli che l'app riconosce (*L*, *Ha*, *OIII*, il nome di un tuo
+filtro) sono gia' abbinati. Gli altri dicono *da confermare*: premi *Modifica*, scegli il filtro e
+salva. La risposta vale anche per le foto riprese con quel nome. Se in N.I.N.A. cambi il nome di un
+posto, l'app te lo segnala e ti chiede di confermarlo. Il piano manda sempre a N.I.N.A. il nome che
+usa lei, quindi un filtro che da te si chiama *Ha* e nella ruota *H* va bene cosi'. Senza plugin i
+posti li compili tu, dopo aver scritto nella scheda della ruota quante posizioni ha. Se il setup non
+ha ruota, scegli *Senza ruota* fra le parti: i filtri si scelgono da un elenco semplice.
 
 **La montatura ha le sue ore.** Se il tuo programma di ripresa la scrive nei file, l'app la lega
 da sola a ogni posa: fra i programmi che l'app conosce, oggi lo fa l'ASIAIR. Se no, apri un setup, premi *Seleziona montatura* e

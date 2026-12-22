@@ -203,13 +203,24 @@ describe("l'anello dei filtri", () => {
 
     const sezione = await screen.findByRole("region", { name: /^filtri$/i })
     expect(sezione.textContent).toContain("in proporzione ai frame")
-    expect([...sezione.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Ha"])
+    // the list says every filter of the setup, the ring only those with a slice and a band
+    const nomi = [...sezione.querySelectorAll("li")].map((li) => li.textContent)
+    expect(nomi).toEqual(["Ha", "Senza banda", "Senza inizio", "Senza fine"])
     const img = within(sezione).getByRole("img", { name: "Filtri, in proporzione ai frame: Ha" })
     expect(img.textContent).toBe("1filtro")
   })
 
-  it("senza fette non c'e' la sezione", async () => {
-    attrezzatura({ rigs: [{ ...SETUP, parts: [parte("filter", "Ha", null, 0, 100)] }] })
+  it("un filtro senza frame non ha fetta: il nome si', l'anello no", async () => {
+    const senza = { ...parte("filter", "Ha", "HA", 0, 100), frames: 0 }
+    attrezzatura({ rigs: [{ ...SETUP, parts: [senza] }] })
+    await apriAttrezzatura()
+    const sezione = await screen.findByRole("region", { name: /^filtri$/i })
+    expect(sezione.textContent).toContain("Ha")
+    expect(within(sezione).queryByRole("img")).toBeNull()
+  })
+
+  it("senza filtri e senza sapere della ruota non c'e' la sezione", async () => {
+    attrezzatura()
     await apriAttrezzatura()
     await campo()
     expect(screen.queryByRole("region", { name: /^filtri$/i })).toBeNull()

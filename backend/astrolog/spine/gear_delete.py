@@ -4,7 +4,7 @@ hour is lost. A chosen part leaves its rigs; the optics or camera of a rig stays
 import sqlite3
 
 from ..db import idlist
-from . import counts, declarations, gear, gear_usage
+from . import counts, declarations, gear, gear_usage, rig_filters
 from .declarations import instrument_key
 from .rigs import PART_FIELDS, SPACER_FIELD
 
@@ -100,6 +100,7 @@ def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     frames = {r[0] for r in conn.execute(gear.FILTER_FRAMES, (filter_id,))}
     if frames:
         raise _users(conn, frames)
+    rig_filters.forget_filter(conn, row[0])  # out of the setups' wheels too
     _drop(conn, "filter", _FILTERS, filter_id)
     declarations.forget_filter(conn, row[0])  # its spellings are questions again
 

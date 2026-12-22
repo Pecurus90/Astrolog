@@ -9,7 +9,23 @@ export const itAttrezzatura = {
   // Il guscio della tavola v82: indice a carte, poi il dettaglio di cio' che scegli.
   "gear.index": "Indice dell'attrezzatura",
   "gear.components": "Strumenti",
-  "gear.slotsMissing": "{n} da indicare",
+  // Cosa manca ai piani di N.I.N.A. e i filtri posto per posto (Marco 22/12: testi brevi).
+  "gear.plan.missing": "Mancano {n} dati al piano",
+  "gear.plan.missing.one": "Manca {n} dato al piano",
+  "gear.plan.piece": "Al piano manca: {elenco}",
+  "gear.places.head": "Posto · N.I.N.A.", // glifo-ok: board separator
+  "gear.places.n": "Posto {n}",
+  "gear.places.edit": "Modifica i filtri di {nome}",
+  "gear.places.empty": "vuoto",
+  "gear.places.confirm": "da confermare",
+  "gear.places.tooMany": "Un filtro sta oltre i posti della ruota.",
+  "gear.places.was": "prima «{nome}»", // glifo-ok: quotes on screen
+  "gear.noWheel": "Senza ruota",
+  "plan.need.cameraType": "mono o a colori",
+  "plan.need.cooled": "raffreddata o no",
+  "plan.need.pixel": "pixel",
+  "plan.need.resolution": "risoluzione",
+  "plan.need.place": "conferma il posto {n}",
   "gear.rework": "{n} frame da rielaborare",
   // I generi, come si chiamano a schermo. Sono quelli che lo schema conosce: un genere nuovo
   // nasce li' e passa di qui, o resterebbe senza nome.

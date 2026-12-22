@@ -2190,3 +2190,10 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
 - **Riepilogo, carta Setup senza setup noto.** Tavola v139: la carta c'e' sempre, ma nessuno stato
   la disegna vuota. App: titolo «Setup non disponibile» (Marco 21/12, Issue #159), la freccia ad
   Attrezzatura, nessuna tessera.
+- **Attrezzatura per i piani di N.I.N.A.** Tavola v139: «{n} da indicare» sul setup e in testa alle
+  Parti, l'anello dei Filtri col suo elenco. App (Marco 21 e 22/12, 44.4.2.4): «Mancano {n} dati al
+  piano» sulla carta del setup, una carta con l'elenco e i link fra il nome e il Treno ottico, «Al
+  piano manca: …» sul pezzo, «Senza ruota» nella scelta della ruota; la carta Filtri elenca i posti
+  della ruota (Posto · N.I.N.A. · Filtro) con «Modifica», l'anello sotto.
+- **Impostazioni, Piano della notte.** Tavola: nessun pannello flat. App: «Pannello flat» si' o no
+  sotto «Flat a fine notte» (44.4.2.4).

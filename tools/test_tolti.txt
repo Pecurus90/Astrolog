@@ -1222,3 +1222,7 @@ test_a_sheet_that_stopped_quoting_the_floors_is_said - 44.3.2.5 last commit: con
 test_one_missing_sky_floor_is_said_not_only_all_of_them - 44.3.2.5 last commit: controlli_foglio removed with the v37.3 sheet
 test_a_floors_literal_that_became_computed_says_what_to_do - 44.3.2.5 last commit: controlli_foglio removed with the v37.3 sheet
 test_copies_are_looked_for_in_our_code_not_in_the_delivery_or_a_translation - 44.3.2.5 last commit: renamed and rewritten as test_copies_are_looked_for_in_our_code_and_the_delivery_not_in_a_translation (the delivery's sheets are now read)
+l indice mostra i setup a carte, con ore, focale e le parti da indicare - 44.4.2.4: renamed, the card says what the night plans lack in place of the parts to say
+la focale solo se c'e', le parti da indicare solo se mancano - 44.4.2.4: renamed, il pallino del piano solo se manca qualcosa
+una parte vuota dice da indicare, e le parti che mancano si contano - 44.4.2.4: renamed, the empty parts are no longer counted
+senza fette non c'e' la sezione - 44.4.2.4: rewritten as two tests, a filter without a slice is listed now and the section goes only without filters

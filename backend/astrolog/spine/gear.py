@@ -10,7 +10,7 @@ from ..db import idlist
 from ..db.row import Row
 from ..vocab.filters import Passband, passband_from_bands
 from ..vocab.instruments import InstrumentKind
-from . import counts, gear_usage, previews, rigs, signature
+from . import counts, gear_usage, previews, rig_filters, rigs, signature
 from .declarations import (
     ALIAS_KINDS,
     CAMERA_SPECS,
@@ -319,12 +319,12 @@ def filter_mergeable(src: Row, dst: Row) -> bool:
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 
 # A filter's row, by id.
-_FILTER_BY_ID = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
+FILTER_BY_ID = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
 FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
 # Unlinks every frame from a filter (filter_id set NULL), by filter id.
 _FRAMES_OFF_FILTER = "UPDATE frames SET filter_id = NULL WHERE filter_id = ?"
 _DELETE_FILTER = "DELETE FROM filters WHERE id = ?"  # Deletes a filter, by id.
-_STANDARD_MOVES = "UPDATE filters SET standard = ? WHERE id = ?"  # Gives a filter a standard.
+STANDARD_MOVES = "UPDATE filters SET standard = ? WHERE id = ?"  # Gives a filter a standard.
 
 
 def merge_filter(
@@ -336,8 +336,8 @@ def merge_filter(
     into_none: bool = False,
 ) -> list[int]:
     """`into_none`: the answer "no filter" given when that row exists, the spelling joins it."""
-    src = conn.execute(_FILTER_BY_ID, (from_id,)).fetchone()
-    dst = conn.execute(_FILTER_BY_ID, (into_id,)).fetchone()
+    src = conn.execute(FILTER_BY_ID, (from_id,)).fetchone()
+    dst = conn.execute(FILTER_BY_ID, (into_id,)).fetchone()
     if src is None or dst is None:
         raise LookupError(f"filtro {from_id if src is None else into_id}")
     _, src_name, src_none, _, src_standard = src
@@ -351,8 +351,10 @@ def merge_filter(
     conn.execute(_FRAMES_OFF_FILTER, (from_id,))
     conn.execute(_DELETE_FILTER, (from_id,))
     if src_standard is not None:  # after the delete: one row per standard
-        conn.execute(_STANDARD_MOVES, (src_standard, into_id))
+        conn.execute(STANDARD_MOVES, (src_standard, into_id))
     rename(conn, "filter", src_name, dst_name, now)
+    if any(into_id in held for held in rig_filters.held(conn).values()):
+        gear_usage.write_parts(conn)  # a filter in a wheel's place may have no frames to requeue
     invalidate(conn, frames, StageName.NORMALIZE, now=now)
     return frames
 

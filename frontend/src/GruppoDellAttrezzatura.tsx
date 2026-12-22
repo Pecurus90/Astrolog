@@ -6,6 +6,7 @@ import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
 import type { TintaDelFiltro } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
+import { elencoDeiDati } from "./datiDelPiano"
 import { SPRITE } from "./iconeDeiPezzi"
 import { tintaDi, vuotoDi } from "./MisureDati"
 import { ModuloDelFiltro } from "./ModuloDelFiltro"
@@ -128,6 +129,7 @@ function Riga({
   nome,
   sub,
   aMano,
+  manca = [],
   segno,
   voci,
   uso,
@@ -136,6 +138,8 @@ function Riga({
   onApri,
   modulo,
 }: {
+  /** What its card lacks for the night plans of its setups. */
+  manca?: string[]
   chiave: string
   nome: string
   sub: string
@@ -176,6 +180,15 @@ function Riga({
         {sub && <span className="al-testo al-testo--piccolo al-testo--tenue">{sub}</span>}
         {aMano && (
           <Pillola esito="contorno" classe="al-attr__pillola-1" testo={t("gear.declared")} />
+        )}
+        {manca.length > 0 && (
+          // a line, not a pill: the list wraps, a pill would cut it
+          <span className="al-riga al-riga--in-alto al-spazio-3 al-testo al-testo--piccolo">
+            <Pillola forma="segno" esito="mancante" />
+            {t("gear.plan.piece", {
+              elenco: elencoDeiDati(manca.map((what) => ({ what, position: null }))),
+            })}
+          </span>
         )}
       </span>
       <span className="al-riga al-riga--estesa al-a-capo al-spazio-2 al-riducibile">
@@ -281,6 +294,7 @@ export function GruppoDellAttrezzatura({
                 nome={p.name}
                 sub={sottotitolo(p.brand, p.model, p.name)}
                 aMano={!p.detected}
+                manca={p.plan_missing}
                 segno={
                   <span className="al-attr__tondo-14 al-fondo--carta al-tondo" aria-hidden="true">
                     {g && <Icona nome={SPRITE[g.icona]} classe="al-icona--grande" />}

@@ -1,14 +1,10 @@
 import type { CSSProperties } from "react"
 
 import { Pillola } from "./componenti/Pillola"
-import { anello } from "./anelloDeiFiltri"
 import type { GearList as Pagina, RigOnPage as Setup } from "./api/tipi"
 import { contiDelSetup } from "./contiDelSetup"
 import { decimali, numero, t, maiuscola } from "./i18n"
-import { tintaDi, vuotoDi } from "./MisureDati"
 
-// [T] Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
-const FILO = 0.8
 // [T] Attrezzatura.dc.html `stretto` (330): the comparison frame's width, about, in px
 const RIQUADRO_PX = 340
 // [T] Attrezzatura.dc.html `stretto` (330): one letter of a name, about, in px
@@ -38,15 +34,14 @@ function accavallate(riquadri: Riquadro[], titolo: (id: number) => string) {
 
 /**
  * La colonna destra del dettaglio di un setup (tavola v139, 77-97): il **Campo** misurato sul cielo
- * col confronto fra i setup e la Luna, i **Dati del setup** dalle schede, l'anello dei **Filtri**.
- * Riquadri, Luna e fette arrivano in percento dall'API: qui si disegnano.
+ * col confronto fra i setup e la Luna, i **Dati del setup** dalle schede. Riquadri e Luna arrivano
+ * in percento dall'API: qui si disegnano. I filtri stanno in `FiltriDelSetup`.
  */
 export function CampoDelSetup({ pagina, setup }: { pagina: Pagina; setup: Setup }) {
   return (
     <>
       <Campo pagina={pagina} setup={setup} />
       {setup.numbers && <Dati setup={setup} conti={setup.numbers} />}
-      <Filtri setup={setup} />
     </>
   )
 }
@@ -230,66 +225,6 @@ function Dati({ setup, conti }: { setup: Setup; conti: NonNullable<Setup["number
           </li>
         ))}
       </ul>
-    </section>
-  )
-}
-
-// Filters card of a setup: the filters with their band colour and a ring of their share.
-function Filtri({ setup }: { setup: Setup }) {
-  const fette = setup.parts.flatMap((p) =>
-    p.kind === "filter" && p.ring_from !== null && p.ring_to !== null && p.passband !== null
-      ? [{ nome: p.name, ring_from: p.ring_from, ring_to: p.ring_to, passband: p.passband }]
-      : [],
-  )
-  if (fette.length === 0) return null
-  const nomi = fette.map((f) => f.nome).join(", ")
-  return (
-    <section
-      className="al-attr__colonna-19 al-fondo--carta al-angolo-5"
-      aria-labelledby="dt-filtri"
-    >
-      <div className="al-attr__griglia-2">
-        <div className="al-colonna al-spazio-4 al-riducibile">
-          <div className="al-colonna al-spazio-2">
-            <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-filtri">
-              {maiuscola(t("ui.word.filters"))}
-            </h3>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{t("gear.ring")}</span>
-          </div>
-          <ul className="al-attr__colonna-22">
-            {fette.map((f) => {
-              const tinta = tintaDi(f.passband)
-              return (
-                <li
-                  key={f.nome}
-                  className="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"
-                >
-                  <span
-                    className="al-comune__tondo-7 al-attr__blocco-2 al-sfondo"
-                    aria-hidden="true"
-                    data-vuoto={vuotoDi(tinta)}
-                    style={{ "--sfondo": tinta.fondo } as CSSProperties}
-                  />
-                  {f.nome}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-        <div
-          className="al-attr__tondo-11 al-tondo al-attr__blocco-14 al-sfondo"
-          role="img"
-          aria-label={t("gear.ring.label", { nomi })}
-          style={{ "--sfondo": anello(fette, FILO) } as CSSProperties}
-        >
-          <span className="al-attr__tondo-12 al-fondo--carta al-tondo">
-            <span className="al-testo al-testo--numero">{numero(fette.length)}</span>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t(fette.length === 1 ? "kind.filter" : "ui.word.filters")}
-            </span>
-          </span>
-        </div>
-      </div>
     </section>
   )
 }

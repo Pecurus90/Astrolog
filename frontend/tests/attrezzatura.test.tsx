@@ -52,7 +52,7 @@ describe("l Attrezzatura", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Filtri" })).toBeDefined()
   })
 
-  it("l indice mostra i setup a carte, con ore, focale e le parti da indicare", async () => {
+  it("l indice mostra i setup a carte, con ore, focale e i dati che mancano al piano", async () => {
     attrezzatura()
     await apriAttrezzatura()
 
@@ -60,7 +60,7 @@ describe("l Attrezzatura", () => {
     const carta = within(indice).getByRole("link", { name: /il grande/i })
     expect(carta.textContent).toContain("10 h") // 36.000 s
     expect(carta.textContent).toContain("910 mm")
-    expect(carta.textContent).toContain("8 da indicare")
+    expect(carta.textContent).toContain("Mancano 2 dati al piano")
     // dieci tacche, due piene: ottica e camera
     expect(carta.querySelectorAll(".al-attr__blocco-7")).toHaveLength(10)
     expect(carta.querySelectorAll('[data-vuoto="false"]')).toHaveLength(2)
@@ -321,7 +321,7 @@ describe("l Attrezzatura", () => {
     fireEvent.click(screen.getByRole("button", { name: /salva/i }))
     await waitFor(() => expect(scritture()).toHaveLength(1))
     expect(scritture()[0]?.url).toContain("/api/v1/gear/rigs/10/parts/mount")
-    expect(scritture()[0]?.corpo).toEqual({ piece_id: 2 })
+    expect(scritture()[0]?.corpo).toEqual({ piece_id: 2, none: false })
   })
 
   it("un setup dice tutte le parti che i suoi frame hanno usato, ognuna coi suoi frame", async () => {
@@ -360,10 +360,10 @@ describe("l Attrezzatura", () => {
     expect((await parti()).textContent).not.toContain("Ha 3nm")
   })
 
-  it("una parte vuota dice da indicare, e le parti che mancano si contano", async () => {
+  it("una parte vuota dice da indicare, senza contarle: il piano non le legge", async () => {
     attrezzatura()
     await apriAttrezzatura()
-    expect((await parti()).querySelector("header")?.textContent).toBe("Parti○8 da indicare")
+    expect((await parti()).querySelector("header")?.textContent).toBe("Parti")
     expect((await parte("mount")).textContent).toContain("○da indicare")
   })
 
@@ -434,7 +434,7 @@ describe("l Attrezzatura", () => {
     })
     fireEvent.click(screen.getByRole("button", { name: /salva/i }))
     await waitFor(() => expect(scritture()).toHaveLength(1))
-    expect(scritture()[0]?.corpo).toEqual({ piece_id: null })
+    expect(scritture()[0]?.corpo).toEqual({ piece_id: null, none: false })
   })
 
   it("senza montature da scegliere il modulo propone di aggiungerne una", async () => {
@@ -513,7 +513,7 @@ describe("l Attrezzatura", () => {
     // una scrittura: l'altra guida la toglie il backend
     await waitFor(() => expect(scritture()).toHaveLength(1))
     expect(scritture().map((s) => [s.url.split("/").pop(), s.corpo])).toEqual([
-      ["oag", { piece_id: 51 }],
+      ["oag", { piece_id: 51, none: false }],
     ])
   })
 
@@ -544,7 +544,7 @@ describe("l Attrezzatura", () => {
     fireEvent.click(screen.getByRole("button", { name: /salva/i }))
     await waitFor(() => expect(scritture()).toHaveLength(1))
     expect(scritture()[0]?.url).toContain("/parts/guide_scope")
-    expect(scritture()[0]?.corpo).toEqual({ piece_id: null })
+    expect(scritture()[0]?.corpo).toEqual({ piece_id: null, none: false })
   })
 
   it("senza cambiare niente Salva chiude, e non rimanda i frame a rielaborare", async () => {

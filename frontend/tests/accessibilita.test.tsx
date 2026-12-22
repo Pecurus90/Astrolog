@@ -664,7 +664,17 @@ describe("l accessibilita della prima pagina", () => {
               slots: ["optics", "camera", "reducer", "filter_wheel", "spacer", "mount", "focuser", "guide", "guide_camera", "software"].map(
                 (kind) => ({ kind, filled: ["optics", "camera", "focuser"].includes(kind) }),
               ),
-              slots_missing: 7,
+              plan_missing: [
+                { what: "slots", where: "piece", piece_id: 1, position: null },
+                { what: "place", where: "rig", piece_id: null, position: 2 },
+                { what: "focus_min", where: "night", piece_id: null, position: null },
+              ],
+              no_wheel: false,
+              wheel_slots: 2,
+              places: [
+                { position: 1, nina_name: "Ha", nina_was: null, filter_id: 3, confirmed: true },
+                { position: 2, nina_name: "Boh", nina_was: "L", filter_id: null, confirmed: false },
+              ],
             },
           ],
           filters: [

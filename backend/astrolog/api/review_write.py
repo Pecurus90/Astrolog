@@ -18,6 +18,7 @@ from ..spine import (
     online_names,
     previews,
     project_write,
+    rig_wheel,
     rigs,
     typeless_answer,
     undated,
@@ -167,6 +168,7 @@ _REFUSALS: tuple[tuple[type[Exception], int, str], ...] = (
     (decl.UnknownTargetError, 422, "unknown_target"),  # [C RFC 9110 15.5.21: 422]
     (rigs.NotOfKindError, 422, "not_of_kind"),  # [C RFC 9110 15.5.21: 422]
     (rigs.WrongKindError, 422, "wrong_kind"),  # [C RFC 9110 15.5.21: 422]
+    (rig_wheel.PlacesError, 422, "places_do_not_fit"),  # [C RFC 9110 15.5.21: 422]
     (gear_create.SpellingTakenError, 409, "spelling_taken"),  # [C RFC 9110 15.5.10: 409]
     (rigs.RigExistsError, 409, "rig_exists"),  # [C RFC 9110 15.5.10: 409]
     (added_objects.OnlineNotFoundError, 409, "online_not_found"),  # [C RFC 9110 15.5.10: 409]

@@ -9,7 +9,7 @@ import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { type Chiave, maiuscola, numero, t } from "./i18n"
-import { DA_INDICARE, PartiDaIndicare } from "./AttrezzaturaIndice"
+import { DA_INDICARE } from "./AttrezzaturaIndice"
 import { type Icona as NomeIcona, SPRITE } from "./iconeDeiPezzi"
 import { type Scritto, rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 
@@ -33,6 +33,8 @@ type Sceglibile =
   "filter_wheel" | "focuser" | "guide_camera" | "mount" | "reducer" | "guide_scope" | "oag"
 
 const APRI = "↗" // glifo-ok: the board's arrow to a detail
+// "Senza ruota" in the wheel's drop-down: no piece has this id
+const SENZA = -1
 
 // [T] Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws
 // a part named as its kind reads the kind's word; guide, spacers and software have their own
@@ -63,6 +65,7 @@ interface Nome {
 function nomiDi(r: Setup, parte: Parte): Nome[] {
   if (parte === "optics") return r.optics ? [{ n: r.optics, f: "", vai: r.optics_id }] : []
   if (parte === "camera") return r.camera ? [{ n: r.camera, f: "", vai: r.camera_id }] : []
+  if (parte === "filter_wheel" && r.no_wheel) return [{ n: t("gear.noWheel"), f: "", vai: null }]
   return r.parts
     .filter((p) => PARTI[parte].generi.includes(p.kind))
     .map((p) => ({
@@ -108,7 +111,6 @@ export function PartiDelSetup({
         <h3 className="al-testo al-testo--grande al-testo--forte" id="dt-parti">
           {t("gear.parts")}
         </h3>
-        {r.slots_missing > 0 && <PartiDaIndicare n={r.slots_missing} classe="al-attr__riga-21" />}
       </header>
       <ul className="al-attr__centro-4 al-attr__parti">
         {r.slots.map(({ kind: parte, filled }) => {
@@ -218,6 +220,40 @@ function sceltiDi(r: Setup, parte: Parte): Schema["RigPart"][] {
   return r.parts.filter((p) => p.chosen && p.id !== null && PARTI[parte].generi.includes(p.kind))
 }
 
+/** What the form opens on: the pieces chosen, or "Senza ruota" said of the wheel. */
+const ids = (r: Setup, parte: Parte, prima: Schema["RigPart"][]): number[] =>
+  parte === "filter_wheel" && r.no_wheel ? [SENZA] : prima.map((p) => p.id ?? 0)
+
+/** The wheel's one more voice: a setup may have none. */
+const senzaRuota = (parte: Parte) =>
+  parte === "filter_wheel" ? [{ valore: String(SENZA), l: t("gear.noWheel") }] : []
+
+/** Nothing of that kind to choose: the way to write one (board `soloAnnulla`, 243). */
+function Aggiungine({
+  id,
+  parte,
+  onAggiungi,
+}: {
+  id: string
+  parte: Parte
+  onAggiungi: (genere: Genere | null) => void
+}) {
+  const genere: Genere | null = parte === "guide" ? null : (parte as Genere)
+  return (
+    <CampoDelModulo id={id} etichetta="" largo>
+      <a
+        href="#"
+        role="button"
+        onClick={gesto(() => onAggiungi(genere))}
+        className="al-bottone al-bottone--contorno al-c-modulo__blocco-5 al-c-modulo__blocco-6"
+      >
+        <Icona nome="piu" />
+        {t("gear.part.addOne")}
+      </a>
+    </CampoDelModulo>
+  )
+}
+
 // dialog to choose a setup part's pieces, or the way to add one when none exists
 function Seleziona({
   pagina,
@@ -238,30 +274,22 @@ function Seleziona({
 }) {
   const voci = vociDi(pagina, parte)
   const prima = sceltiDi(r, parte)
-  const [scelti, setScelti] = useState<number[]>(
-    proposto !== undefined ? [proposto] : prima.map((p) => p.id ?? 0),
-  )
-  const cambiato = scelti.join(",") !== prima.map((p) => p.id).join(",")
+  const ruota = parte === "filter_wheel"
+  const gia = ids(r, parte, prima)
+  const [scelti, setScelti] = useState<number[]>(proposto !== undefined ? [proposto] : gia)
+  const cambiato = scelti.join(",") !== gia.join(",")
   const scrivi = useScrittura(() => manda(r, parte, scelti, prima, voci), onChiudi)
   const etichetta = maiuscola(t(PARTI[parte].nome))
   const titolo = t("gear.part.title", { parte: etichetta, nome: r.title })
   const id = `setup-${r.id}-${parte}`
-  if (voci.length === 0) {
-    // nothing of that kind to choose: the way to write one (board `soloAnnulla`, 243)
-    const genere: Genere | null = parte === "guide" ? null : (parte as Genere)
+  const aggiungine = voci.length === 0 && (
+    <Aggiungine id={`${id}-nuovo`} parte={parte} onAggiungi={onAggiungi} />
+  )
+  // without a wheel to choose there is still "Senza ruota"
+  if (aggiungine && !ruota) {
     return (
       <Modulo titolo={titolo} formato={formato} dentro salva={null} onAnnulla={onChiudi}>
-        <CampoDelModulo id={id} etichetta="" largo>
-          <a
-            href="#"
-            role="button"
-            onClick={gesto(() => onAggiungi(genere))}
-            className="al-bottone al-bottone--contorno al-c-modulo__blocco-5 al-c-modulo__blocco-6"
-          >
-            <Icona nome="piu" />
-            {t("gear.part.addOne")}
-          </a>
-        </CampoDelModulo>
+        {aggiungine}
       </Modulo>
     )
   }
@@ -312,12 +340,14 @@ function Seleziona({
             valore={String(scelti[0] ?? "")}
             voci={[
               { valore: "", l: "--" },
+              ...senzaRuota(parte),
               ...voci.map((p) => ({ valore: String(p.id), l: p.name })),
             ]}
             onValore={(v) => setScelti(v ? [Number(v)] : [])}
           />
         </CampoDelModulo>
       )}
+      {aggiungine}
     </Modulo>
   )
 }
@@ -344,7 +374,7 @@ async function manda(
   const kind = (nuovo?.kind ?? prima[0]?.kind ?? parte) as Sceglibile
   const { data, error } = await api.PUT("/api/v1/gear/rigs/{rig_id}/parts/{kind}", {
     params: { path: { rig_id: r.id, kind } },
-    body: { piece_id: nuovo?.id ?? null },
+    body: { piece_id: nuovo?.id ?? null, none: scelti[0] === SENZA },
   })
   if (error) throw error
   return data

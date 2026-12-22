@@ -4691,3 +4691,531 @@ backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/unfiltered
 backend/astrolog/spine/night_setup.py cools -> backend/astrolog/selection/starts.py known: diversa perche' altro fatto, le partenze della Selezione
 backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_setup.py cools: diversa perche' la chiama
 backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_setup.py automatic: diversa perche' il piano non prende le stagioni
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/api/models_gear.py GearList: diversa perche' la risposta intera della pagina, che compone le altre
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/plan_missing.py of_rigs: diversa perche' la risposta intera della pagina, che compone le altre
+backend/astrolog/api/gear.py gear_list -> frontend/src/api/tipi.ts GearList: diversa perche' la risposta intera della pagina, che compone le altre
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' la risposta intera della pagina, che compone le altre
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/declarations.py instrument_id: diversa perche' la risposta intera della pagina, che compone le altre
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' titolo e tacche della carta dell'indice, dalla riga gia' letta
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rig_numbers.py _carried: diversa perche' titolo e tacche della carta dell'indice, dalla riga gia' letta
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py _rig: diversa perche' titolo e tacche della carta dell'indice, dalla riga gia' letta
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py titles: diversa perche' titolo e tacche della carta dell'indice, dalla riga gia' letta
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' titolo e tacche della carta dell'indice, dalla riga gia' letta
+backend/astrolog/api/gear.py _missing -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' porta cosa manca ai piani su setup e pezzi, altro fatto
+backend/astrolog/api/gear.py _missing -> backend/astrolog/spine/plan_missing.py Missing: diversa perche' porta cosa manca ai piani su setup e pezzi, altro fatto
+backend/astrolog/api/gear.py _missing -> backend/astrolog/spine/rig_numbers.py _MissingError: diversa perche' porta cosa manca ai piani su setup e pezzi, altro fatto
+backend/astrolog/api/gear.py _missing -> backend/astrolog/spine/gear_delete.py InRigError.__init__: diversa perche' porta cosa manca ai piani su setup e pezzi, altro fatto
+backend/astrolog/api/gear.py _missing -> backend/astrolog/spine/plan_missing.py of_rigs: diversa perche' la chiama e porta il risultato sui pezzi
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' la chiama: la pagina vuole i posti, non quanti
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' i posti della ruota per la pagina, vuoti compresi
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/rig_filters.py read: diversa perche' la legge e aggiunge i posti vuoti e gli id per la pagina
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' i posti della ruota per la pagina, vuoti compresi
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' i posti della ruota per la pagina, vuoti compresi
+backend/astrolog/api/gear_write.py choose_rig_part -> backend/astrolog/spine/rigs.py declare_part: diversa perche' la rotta: la chiama e rimette in moto il lavoro
+backend/astrolog/api/gear_write.py choose_rig_part -> backend/astrolog/api/gear_write.py name_rig: diversa perche' la rotta di una parte del setup
+backend/astrolog/api/gear_write.py choose_rig_part -> backend/astrolog/api/gear_write.py choose_rig_filters: diversa perche' la rotta di una parte del setup
+backend/astrolog/api/gear_write.py choose_rig_part -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' la rotta: la chiama per «Senza ruota»
+backend/astrolog/api/gear_write.py choose_rig_part -> backend/astrolog/api/gear_write.py choose_rig_spacers: diversa perche' la rotta di una parte del setup
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/gear_write.py choose_rig_part: diversa perche' la rotta dei filtri di tutti i posti
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/gear.py _places: diversa perche' la rotta dei filtri di tutti i posti
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/gear_write.py name_rig: diversa perche' la rotta dei filtri di tutti i posti
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' la rotta: la chiama e traduce i rifiuti
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/models_gear.py RigPlaces: diversa perche' la rotta dei filtri di tutti i posti
+backend/astrolog/api/models_gear.py RigPartChoice -> backend/astrolog/api/models_gear.py PieceInRig: diversa perche' il corpo della scelta di una parte, un pezzo o nessuno
+backend/astrolog/api/models_gear.py RigPartChoice -> frontend/src/PartiDelSetup.tsx Scelta: diversa perche' il corpo della scelta di una parte, un pezzo o nessuno
+backend/astrolog/api/models_gear.py RigPartChoice -> backend/astrolog/spine/rigs.py NotOfKindError: diversa perche' il corpo della scelta di una parte, un pezzo o nessuno
+backend/astrolog/api/models_gear.py RigPartChoice -> backend/astrolog/spine/rigs.py declare_part: diversa perche' il corpo della scelta di una parte, un pezzo o nessuno
+backend/astrolog/api/models_gear.py RigPartChoice -> backend/astrolog/api/models_gear.py InstrumentOnPage: diversa perche' il corpo della scelta di una parte, un pezzo o nessuno
+backend/astrolog/api/models_gear.py InstrumentOnPage -> backend/astrolog/api/models_gear.py RigOnPage: diversa perche' un pezzo sulla pagina, con la scheda intera
+backend/astrolog/api/models_gear.py InstrumentOnPage -> backend/astrolog/api/models_gear.py FilterOnPage: diversa perche' un pezzo sulla pagina, con la scheda intera
+backend/astrolog/api/models_gear.py InstrumentOnPage -> backend/astrolog/api/models_search.py FoundPiece: diversa perche' un pezzo sulla pagina, con la scheda intera
+backend/astrolog/api/models_gear.py InstrumentOnPage -> backend/astrolog/api/models_gear.py GearList: diversa perche' un pezzo sulla pagina, con la scheda intera
+backend/astrolog/api/models_gear.py InstrumentOnPage -> backend/astrolog/api/models_gear.py PieceInRig: diversa perche' un pezzo sulla pagina, con la scheda intera
+backend/astrolog/api/models_gear.py RigPlace -> backend/astrolog/spine/rig_filters.py Place: diversa perche' la forma dell'API: id del filtro e posto da 1, non la riga scritta
+backend/astrolog/api/models_gear.py RigPlace -> backend/astrolog/api/models_gear.py RigOnPage: diversa perche' un posto della ruota sulla pagina
+backend/astrolog/api/models_gear.py RigPlace -> backend/astrolog/api/gear.py _places: diversa perche' un posto della ruota sulla pagina
+backend/astrolog/api/models_gear.py RigPlace -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' per la pagina, in inglese e con l'id; quella parla al plugin
+backend/astrolog/api/models_gear.py RigPlace -> backend/astrolog/api/models_gear.py RigPlaces: diversa perche' un posto della ruota sulla pagina
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/api/gear.py _places: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/api/gear_write.py choose_rig_filters: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/spine/rig_filters.py write: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/api/models_gear.py RigOnPage -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' un setup sulla pagina, con parti e posti
+backend/astrolog/api/models_gear.py RigOnPage -> backend/astrolog/api/models_gear.py RigPart: diversa perche' un setup sulla pagina, con parti e posti
+backend/astrolog/api/models_gear.py RigOnPage -> backend/astrolog/api/models_gear.py InstrumentOnPage: diversa perche' un setup sulla pagina, con parti e posti
+backend/astrolog/api/models_gear.py RigOnPage -> backend/astrolog/api/models_night_detail.py NightRig: diversa perche' un setup sulla pagina, con parti e posti
+backend/astrolog/api/models_gear.py RigOnPage -> backend/astrolog/api/models_gear_numbers.py RigPieces: diversa perche' un setup sulla pagina, con parti e posti
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' la richiesta coi limiti dei numeri; quella e' la riga letta
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' la notte di un setup come si scrive, coi limiti
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' la notte di un setup come si scrive, coi limiti
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py ListQuery: diversa perche' la notte di un setup come si scrive, coi limiti
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py ListRow: diversa perche' la notte di un setup come si scrive, coi limiti
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_setup.py Profile: diversa perche' la notte scritta e accanto cio' che il profilo dice
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' un posto della ruota detto al plugin
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_plan.py NinaFilter: diversa perche' quello che AstroLog risponde, non quello che N.I.N.A. manda
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' per il plugin, parole del contratto e nome del filtro; quella e' della pagina
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' un posto della ruota detto al plugin
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' un posto della ruota detto al plugin
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' un setup della tendina del plugin, non un suo posto
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/models_night_plan.py NinaFilter: diversa perche' un setup della tendina del plugin, non un suo posto
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' un setup della tendina del plugin, non un suo posto
+backend/astrolog/api/models_night_plan.py NinaFilter -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' quello che N.I.N.A. manda, non quello che AstroLog risponde
+backend/astrolog/api/models_night_plan.py NinaFilter -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' un posto della ruota mandato dal profilo
+backend/astrolog/api/models_night_plan.py NinaFilter -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' un posto della ruota mandato dal profilo
+backend/astrolog/api/models_night_plan.py NinaFilter -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' un posto della ruota mandato dal profilo
+backend/astrolog/api/models_night_plan.py NinaFilter -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' un posto della ruota mandato dal profilo
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py NinaFilter: diversa perche' tutto il profilo della richiesta, non un posto
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' tutto il profilo della richiesta, non un posto
+backend/astrolog/api/models_night_plan.py NinaProfile.wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' ordina i nomi della richiesta, non legge la ruota del setup
+backend/astrolog/api/models_night_plan.py NinaProfile.wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' ordina i nomi della richiesta, non legge la ruota del setup
+backend/astrolog/api/models_night_plan.py NinaProfile.wheel -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' ordina i nomi della richiesta, non legge la ruota del setup
+backend/astrolog/api/models_night_plan.py NinaProfile.wheel -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' ordina i nomi della richiesta, non legge la ruota del setup
+backend/astrolog/api/models_night_plan.py NinaProfile.wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' ordina i nomi della richiesta, non legge la ruota del setup
+backend/astrolog/api/models_night_plan.py NinaProfile.said -> backend/astrolog/api/night_setup.py _out: diversa perche' i valori portati dalla richiesta
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' la rotta del piano, che la chiama
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/gear.py _places: diversa perche' le righe della tendina del plugin
+backend/astrolog/api/rig_key.py rig_key_by_id -> backend/astrolog/spine/rigs.py key_of: diversa perche' la rotta: la chiama e la traduce in 404
+backend/astrolog/spine/backup.py summary -> backend/astrolog/api/models_site.py BackupCounts: diversa perche' quante risposte ha il file, per offrirlo
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' quante risposte ha il file, per offrirlo
+backend/astrolog/spine/backup.py summary -> frontend/src/api/tipi.ts ProjectOffer: diversa perche' quante risposte ha il file, per offrirlo
+backend/astrolog/spine/backup.py summary -> frontend/src/Backup.tsx Conti: diversa perche' quante risposte ha il file, per offrirlo
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/project_write.py answer: diversa perche' quante risposte ha il file, per offrirlo
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py learn: diversa perche' rimette tutte le risposte del file, non una
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py alias_target: diversa perche' rimette tutte le risposte del file, non una
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/backup.py collect: diversa perche' rimette tutte le risposte del file, non una
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py write_declaration: diversa perche' rimette tutte le risposte del file, non una
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/inventory.py _biases: diversa perche' rimette tutte le risposte del file, non una
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/frame_filter.py _served: diversa perche' la chiama per ogni posto
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/rig_filters.py owned: diversa perche' il nome di ogni filtro nella ruota
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/frame_filter.py _meant: diversa perche' dal vetro che il posto tiene; quella dal nome scritto
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/frame_filter.py wheel_names: diversa perche' un posto solo; quella li mette insieme
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/frame_filter.py on_colour: diversa perche' i filtri che un vetro serve su mono e a colori
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/gear.py declare_filter: diversa perche' i filtri che un vetro serve su mono e a colori
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/vocab/filters.py Passband: diversa perche' i filtri che un vetro serve su mono e a colori
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py _served: diversa perche' dal nome scritto; quella dal vetro che il posto tiene
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/camera_specs.py from_files: diversa perche' i filtri che un nome vuol dire
+backend/astrolog/spine/frame_filter.py name_of -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' il nome del filtro di una forma, senza farlo nascere
+backend/astrolog/spine/frame_filter.py name_of -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' il nome del filtro di una forma, senza farlo nascere
+backend/astrolog/spine/frame_filter.py name_of -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' il nome del filtro di una forma, senza farlo nascere
+backend/astrolog/spine/frame_filter.py name_of -> backend/astrolog/pipeline/filters.py meaning: diversa perche' il nome del filtro di una forma, senza farlo nascere
+backend/astrolog/spine/frame_filter.py name_of -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' il nome del filtro di una forma, senza farlo nascere
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py merge_instrument: diversa perche' unisce due filtri coi loro frame e nomi
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py filter_mergeable: diversa perche' unisce due filtri coi loro frame e nomi
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py mergeable: diversa perche' unisce due filtri coi loro frame e nomi
+backend/astrolog/spine/gear.py merge_filter -> frontend/src/ProgettiScheda.tsx Foto: diversa perche' unisce due filtri coi loro frame e nomi
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' unisce due filtri coi loro frame e nomi
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/rig_wheel.py _chosen: diversa perche' cancella il filtro; quella lo legge per metterlo in un posto
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/api/review_write.py _other_none_filter: diversa perche' cancella un filtro senza frame
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/normalize.py _no_filter: diversa perche' cancella un filtro senza frame
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' cancella un filtro senza frame
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/gear.py declare_filter: diversa perche' cancella un filtro senza frame
+backend/astrolog/spine/gear_usage.py _parts -> backend/astrolog/spine/rigs.py NotOfKindError: diversa perche' le righe delle parti di ogni setup, contate e scelte
+backend/astrolog/spine/gear_usage.py _parts -> backend/astrolog/spine/rigs.py declare_part: diversa perche' le righe delle parti di ogni setup, contate e scelte
+backend/astrolog/spine/gear_usage.py _parts -> backend/astrolog/spine/gear_numbers.py _used: diversa perche' le righe delle parti di ogni setup, contate e scelte
+backend/astrolog/spine/gear_usage.py _parts -> backend/astrolog/api/gear_write.py choose_rig_part: diversa perche' le righe delle parti di ogni setup, contate e scelte
+backend/astrolog/spine/gear_usage.py _parts -> backend/astrolog/spine/rigs.py chosen_parts: diversa perche' le righe delle parti di ogni setup, contate e scelte
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' una frase per il plugin
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/rig_wheel.py PlacesError: diversa perche' una frase per il plugin
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' una frase per il plugin
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/rig_wheel.py to_confirm: diversa perche' la frase per il plugin; quella i numeri
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/rig_filters.py read: diversa perche' una frase per il plugin
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' compone la notte, non un avviso
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_night_plan.py NightSetupIn: diversa perche' la riga letta; quella e' la richiesta coi limiti
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/night_setup.py Profile: diversa perche' la notte scritta di un setup
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' la notte scritta di un setup
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Card: diversa perche' la notte scritta di un setup
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/card.py Conditions: diversa perche' la notte scritta di un setup
+backend/astrolog/spine/night_setup.py read_profile -> backend/astrolog/api/models_night_plan.py NinaProfile.said: diversa perche' legge il profilo tenuto
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/api/models_night_plan.py NinaProfile.said: diversa perche' scrive il profilo tenuto
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/spine/night_setup.py _Wheel: diversa perche' tutto il setup della tendina, non la sola ruota
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' tutto il setup della tendina, non la sola ruota
+backend/astrolog/spine/night_setup.py Plannable.takes_wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' se il profilo puo' darne una, non se c'e' gia'
+backend/astrolog/spine/night_setup.py Plannable.takes_wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' se la ruota del profilo si prende per questo setup
+backend/astrolog/spine/night_setup.py Plannable.takes_wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' se la ruota del profilo si prende per questo setup
+backend/astrolog/spine/night_setup.py Plannable.takes_wheel -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' se la ruota del profilo si prende per questo setup
+backend/astrolog/spine/night_setup.py Plannable.takes_wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' se la ruota del profilo si prende per questo setup
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la chiama per comporre il setup
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' compone il setup della tendina
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py _Wheel -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' la ruota di un setup in tre fatti
+backend/astrolog/spine/night_setup.py wheel_piece -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' quale pezzo e' la ruota
+backend/astrolog/spine/night_setup.py wheel_piece -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' solo il pezzo; quella aggiunge «Senza ruota» e il profilo
+backend/astrolog/spine/night_setup.py wheel_piece -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' quale pezzo e' la ruota
+backend/astrolog/spine/night_setup.py wheel_piece -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' quale pezzo e' la ruota
+backend/astrolog/spine/night_setup.py wheel_piece -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' solo il pezzo; quella aggiunge «Senza ruota» e il profilo
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' la chiama: qui contano anche «Senza ruota» e il profilo
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la chiama e ne da' solo i posti
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' la chiama e ne da' solo i posti
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/api/gear.py _places: diversa perche' quanti posti ha la ruota
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/spine/rig_filters.py read: diversa perche' quanti posti ha la ruota
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' quanti posti ha la ruota
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' i tempi come girano, non i filtri
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' la chiama per azzerare il cambio filtro
+backend/astrolog/spine/plan_missing.py Where -> backend/astrolog/spine/plan_missing.py Missing: diversa perche' dove si scrive un dato che manca
+backend/astrolog/spine/plan_missing.py Where -> backend/astrolog/spine/rig_numbers.py _MissingError: diversa perche' dove si scrive un dato che manca
+backend/astrolog/spine/plan_missing.py Where -> frontend/src/MancaAlPiano.tsx Dove: diversa perche' il campo dell'API; quello sono le righe della carta
+backend/astrolog/spine/plan_missing.py Where -> backend/astrolog/spine/planner_setups.py NoFieldError.__init__: diversa perche' dove si scrive un dato che manca
+backend/astrolog/spine/plan_missing.py Where -> backend/astrolog/api/models_gear_numbers.py Missing: diversa perche' dove si scrive un dato che manca
+backend/astrolog/spine/plan_missing.py Missing -> backend/astrolog/spine/plan_missing.py Where: diversa perche' un dato che manca al piano
+backend/astrolog/spine/plan_missing.py Missing -> backend/astrolog/spine/rig_numbers.py _MissingError: diversa perche' un dato che manca al piano
+backend/astrolog/spine/plan_missing.py Missing -> backend/astrolog/api/gear.py _missing: diversa perche' un dato che manca al piano
+backend/astrolog/spine/plan_missing.py Missing -> backend/astrolog/api/models_gear_numbers.py Missing: diversa perche' un dato che manca al piano, con dove si scrive; quello manca a un conto
+backend/astrolog/spine/plan_missing.py Missing -> backend/astrolog/spine/rig_card.py short: diversa perche' un dato che manca al piano
+backend/astrolog/spine/plan_missing.py of_rigs -> backend/astrolog/api/gear.py gear_list: diversa perche' cosa manca ai piani di ogni setup
+backend/astrolog/spine/plan_missing.py of_rigs -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' cosa manca ai piani di ogni setup
+backend/astrolog/spine/plan_missing.py of_rigs -> backend/astrolog/api/gear.py _missing: diversa perche' cosa manca ai piani di ogni setup
+backend/astrolog/spine/plan_missing.py of_rigs -> backend/astrolog/spine/project_read.py _rigs: diversa perche' cosa manca ai piani di ogni setup
+backend/astrolog/spine/plan_missing.py of_rigs -> backend/astrolog/spine/inventory.py rigs: diversa perche' cosa manca ai piani di ogni setup
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/rig_numbers.py _field: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/rig_numbers.py _focal: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/night_setup.py _cooled: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' i dati vuoti della ruota
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/api/gear.py _places: diversa perche' i dati vuoti della ruota
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' cosa manca della ruota; quella com'e' la ruota
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' i dati vuoti della ruota
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/spine/rig_filters.py read: diversa perche' i dati vuoti della ruota
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' i dati vuoti della notte
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/spine/night_plan.py night: diversa perche' i dati vuoti della notte
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/api/night_setup.py _out: diversa perche' i dati vuoti della notte
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' i dati vuoti della notte
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/api/models_night_plan.py NightSetups: diversa perche' i dati vuoti della notte
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' i dati vuoti dei flat
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' cosa manca dei flat; quella li disegna sulla linea
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_flats.py sun_deg: diversa perche' i dati vuoti dei flat
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' i dati vuoti dei flat
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_plan.py night: diversa perche' i dati vuoti dei flat
+backend/astrolog/spine/planner_create.py rig_filters -> backend/astrolog/spine/planner_create.py RigFilters: diversa perche' camera e filtri per Crea
+backend/astrolog/spine/planner_create.py rig_filters -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' camera e filtri per Crea
+backend/astrolog/spine/planner_create.py rig_filters -> backend/astrolog/spine/rigs.py _rig: diversa perche' camera e filtri per Crea
+backend/astrolog/spine/planner_create.py rig_filters -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' camera e filtri per Crea
+backend/astrolog/spine/planner_create.py rig_filters -> backend/astrolog/api/gear.py _places: diversa perche' camera e filtri per Crea
+backend/astrolog/spine/rig_filters.py Place -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' la riga scritta, con la chiave del filtro; quella e' la forma dell'API
+backend/astrolog/spine/rig_filters.py Place -> backend/astrolog/api/gear.py _places: diversa perche' un posto come sta scritto
+backend/astrolog/spine/rig_filters.py Place -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' un posto come sta scritto
+backend/astrolog/spine/rig_filters.py Place -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' un posto come sta scritto
+backend/astrolog/spine/rig_filters.py Place -> backend/astrolog/spine/rig_wheel.py _place: diversa perche' un posto come sta scritto
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/api/gear.py _places: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/spine/rig_wheel.py names: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/api/gear.py _places: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/api/models_gear.py RigPlaces: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/spine/rig_wheel.py names: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/spine/rig_filters.py read: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/spine/rig_wheel.py PlacesError: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/api/sites.py search_places: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_filters.py carry -> backend/astrolog/spine/rig_filters.py read: diversa perche' la chiama per copiare i posti
+backend/astrolog/spine/rig_filters.py carry -> backend/astrolog/spine/rigs.py carry_declarations: diversa perche' i posti dei filtri; quella porta le dichiarazioni e chiama questa
+backend/astrolog/spine/rig_filters.py carry -> backend/astrolog/spine/rig_filters.py write: diversa perche' la chiama per copiare i posti
+backend/astrolog/spine/rig_filters.py carry -> backend/astrolog/spine/folder_move.py follow_answers: diversa perche' copia i posti su un'altra chiave
+backend/astrolog/spine/rig_filters.py carry -> backend/astrolog/db/config.py read: diversa perche' copia i posti su un'altra chiave
+backend/astrolog/spine/rig_filters.py forget_filter -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' toglie un filtro cancellato dai posti
+backend/astrolog/spine/rig_filters.py forget_filter -> backend/astrolog/spine/project_read.py filter_names: diversa perche' toglie un filtro cancellato dai posti
+backend/astrolog/spine/rig_filters.py forget_filter -> backend/astrolog/spine/gear_delete.py delete_filter: diversa perche' toglie il filtro dai posti; quella lo cancella e chiama questa
+backend/astrolog/spine/rig_filters.py forget_filter -> backend/astrolog/spine/project_read.py _filters: diversa perche' toglie un filtro cancellato dai posti
+backend/astrolog/spine/rig_filters.py forget_filter -> backend/astrolog/spine/declarations.py forget_filter: diversa perche' i posti delle ruote; quella le risposte sui nomi
+backend/astrolog/spine/rig_filters.py owned -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' i tuoi filtri per chiave, con id e nome
+backend/astrolog/spine/rig_filters.py owned -> backend/astrolog/spine/project_read.py filter_names: diversa perche' con l'id e senza «nessun filtro»; quella con la banda
+backend/astrolog/spine/rig_filters.py owned -> backend/astrolog/spine/declarations.py follow_filter_key: diversa perche' i tuoi filtri per chiave, con id e nome
+backend/astrolog/spine/rig_filters.py owned -> backend/astrolog/spine/planner_create.py owned: diversa perche' per chiave, con id e nome; quella una lista con la banda
+backend/astrolog/spine/rig_filters.py owned -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' i tuoi filtri per chiave, con id e nome
+backend/astrolog/spine/rig_filters.py held -> backend/astrolog/api/gear.py _places: diversa perche' i filtri nei posti di ogni setup, per le parti
+backend/astrolog/spine/rig_filters.py held -> backend/astrolog/spine/rig_filters.py read: diversa perche' i filtri nei posti di ogni setup, per le parti
+backend/astrolog/spine/rig_filters.py held -> backend/astrolog/spine/project_frames.py _open_held: diversa perche' i filtri nei posti di ogni setup, per le parti
+backend/astrolog/spine/rig_filters.py held -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' i filtri nei posti di ogni setup, per le parti
+backend/astrolog/spine/rig_filters.py held -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' i filtri nei posti di ogni setup, per le parti
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/spine/rig_filters.py read: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py _recognised -> backend/astrolog/spine/rig_wheel.py _learn: diversa perche' legge un nome; quella impara la risposta
+backend/astrolog/spine/rig_wheel.py _recognised -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' la chiama solo quando nessun filtro tuo ha quella banda
+backend/astrolog/spine/rig_wheel.py _recognised -> backend/astrolog/pipeline/filters.py meaning: diversa perche' la chiama, poi propone o fa nascere il filtro
+backend/astrolog/spine/rig_wheel.py _recognised -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' che filtro vuol dire il nome di un posto, e se e' sicuro
+backend/astrolog/spine/rig_wheel.py _recognised -> backend/astrolog/spine/frame_filter.py name_of: diversa perche' la chiama per la riga di una forma della lista
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/spine/rig_filters.py Place: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' un posto; quella tutta la ruota
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/pipeline/frame_card.py follow_moves: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py _place -> frontend/src/Backup.tsx quando: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/api/gear.py _places: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/spine/rig_filters.py Place: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' dal profilo; quella dalla mano dell'utente
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/spine/rig_wheel.py names: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' i numeri; quella la frase per il plugin
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/api/gear.py _places: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rig_filters.py write: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rig_filters.py read: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/api/gear.py _places: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rig_filters.py write: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/api/gear.py _places: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' dalla mano dell'utente; quella dal profilo
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rig_filters.py write: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/api/gear_write.py choose_rig_filters: diversa perche' la regola; quella e' la rotta che la chiama
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/spine/rig_wheel.py _chosen -> backend/astrolog/spine/gear_delete.py delete_filter: diversa perche' legge un filtro tuo o rifiuta
+backend/astrolog/spine/rig_wheel.py _chosen -> backend/astrolog/api/review_write.py _other_none_filter: diversa perche' legge un filtro tuo o rifiuta
+backend/astrolog/spine/rig_wheel.py _chosen -> backend/astrolog/spine/year.py _row: diversa perche' legge un filtro tuo o rifiuta
+backend/astrolog/spine/rig_wheel.py _chosen -> backend/astrolog/spine/rig_filters.py owned: diversa perche' legge un filtro tuo o rifiuta
+backend/astrolog/spine/rig_wheel.py _chosen -> frontend/src/api/tipi.ts FilterRowIn: diversa perche' legge un filtro tuo o rifiuta
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' la conferma di un nome vale anche per la scansione
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/spine/rig_wheel.py _recognised: diversa perche' impara la risposta; quella legge un nome
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' la conferma di un nome vale anche per la scansione
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/pipeline/filters.py meaning: diversa perche' la conferma di un nome vale anche per la scansione
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/spine/frame_filter.py name_of: diversa perche' la conferma di un nome vale anche per la scansione
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' i nomi dei campi dichiarati di un setup
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/rigs.py rig_names: diversa perche' i nomi dei campi dichiarati di un setup
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/rigs.py declare_rig: diversa perche' i nomi dei campi dichiarati di un setup
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' i nomi dei campi dichiarati di un setup
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' i nomi dei campi dichiarati di un setup
+backend/astrolog/spine/rigs.py carry_declarations -> backend/astrolog/spine/rigs.py follow_rename: diversa perche' copia su un'altra chiave; quella sposta per una rinomina
+backend/astrolog/spine/rigs.py carry_declarations -> backend/astrolog/spine/declarations.py write_declaration: diversa perche' copia le dichiarazioni di un setup sulla chiave nuova
+backend/astrolog/spine/rigs.py carry_declarations -> backend/astrolog/db/declared.py declared: diversa perche' copia le dichiarazioni di un setup sulla chiave nuova
+backend/astrolog/spine/rigs.py carry_declarations -> backend/astrolog/spine/declarations.py forget: diversa perche' copia le dichiarazioni di un setup sulla chiave nuova
+backend/astrolog/spine/rigs.py carry_declarations -> backend/astrolog/db/declared.py declared_by_key: diversa perche' copia le dichiarazioni di un setup sulla chiave nuova
+backend/astrolog/spine/rigs.py key_of -> backend/astrolog/spine/rigs.py _rig: diversa perche' la chiama e ne da' la chiave
+backend/astrolog/spine/rigs.py key_of -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' la chiave di un setup dal suo id
+backend/astrolog/spine/rigs.py key_of -> backend/astrolog/api/rig_key.py rig_key_by_id: diversa perche' la spina; quella la chiama e la traduce in 404
+backend/astrolog/spine/rigs.py key_of -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' la chiave di un setup dal suo id
+backend/astrolog/spine/rigs.py key_of -> backend/astrolog/spine/rigs.py rig_names: diversa perche' la chiave di un setup dal suo id
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/api/gear.py _places: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/rigs.py declare_no_wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' scrive «Senza ruota»
+backend/astrolog/spine/rigs.py declare_no_wheel -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' scrive «Senza ruota»
+backend/astrolog/spine/rigs.py declare_no_wheel -> backend/astrolog/api/gear.py _places: diversa perche' scrive «Senza ruota»
+backend/astrolog/spine/rigs.py declare_no_wheel -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' scrive «Senza ruota»
+backend/astrolog/spine/rigs.py declare_no_wheel -> backend/astrolog/spine/rigs.py declare_part: diversa perche' la chiama e scrive che la ruota non c'e'
+backend/astrolog/spine/rigs.py declare_part -> backend/astrolog/api/gear_write.py choose_rig_part: diversa perche' scrive un pezzo scelto per una parte
+backend/astrolog/spine/rigs.py declare_part -> backend/astrolog/spine/rigs.py NotOfKindError: diversa perche' scrive un pezzo scelto per una parte
+backend/astrolog/spine/rigs.py declare_part -> backend/astrolog/spine/gear_usage.py _parts: diversa perche' scrive un pezzo scelto per una parte
+backend/astrolog/spine/rigs.py declare_part -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' un pezzo scelto; quella dice che non c'e'
+backend/astrolog/spine/rigs.py declare_part -> backend/astrolog/spine/rigs.py declare_spacers: diversa perche' un pezzo per genere; quella tutti i distanziali
+backend/astrolog/spine/rigs.py follow_rename -> backend/astrolog/spine/rigs.py carry_declarations: diversa perche' sposta per una rinomina; quella copia su un'altra chiave
+backend/astrolog/spine/rigs.py follow_rename -> backend/astrolog/spine/rigs.py rig_names: diversa perche' le chiavi dei setup seguono il nome nuovo di un pezzo
+backend/astrolog/spine/rigs.py follow_rename -> backend/astrolog/spine/declarations.py write_declaration: diversa perche' le chiavi dei setup seguono il nome nuovo di un pezzo
+backend/astrolog/spine/rigs.py follow_rename -> backend/astrolog/spine/declarations.py forget: diversa perche' le chiavi dei setup seguono il nome nuovo di un pezzo
+backend/astrolog/spine/rigs.py follow_rename -> backend/astrolog/db/declared.py declared: diversa perche' le chiavi dei setup seguono il nome nuovo di un pezzo
+frontend/src/CampoDelSetup.tsx CampoDelSetup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' la colonna di Campo e Dati in Attrezzatura
+frontend/src/CampoDelSetup.tsx CampoDelSetup -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' la colonna di Campo e Dati in Attrezzatura
+frontend/src/CampoDelSetup.tsx CampoDelSetup -> frontend/src/SezioneAttrezzatura.tsx setupDi: diversa perche' la colonna di Campo e Dati in Attrezzatura
+frontend/src/CampoDelSetup.tsx CampoDelSetup -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' la colonna di Campo e Dati in Attrezzatura
+frontend/src/CampoDelSetup.tsx CampoDelSetup -> frontend/src/PlannerInquadraSetup.tsx RigaSetup: diversa perche' la colonna di Campo e Dati in Attrezzatura
+frontend/src/datiDelPiano.ts Manca -> frontend/src/contiDelSetup.ts Manca: diversa perche' un dato che manca al piano, dall'API
+frontend/src/datiDelPiano.ts Manca -> frontend/src/Wizard.tsx Manca: diversa perche' un dato che manca al piano, dall'API
+frontend/src/datiDelPiano.ts Manca -> backend/astrolog/spine/rig_numbers.py _one: diversa perche' un dato che manca al piano, dall'API
+frontend/src/datiDelPiano.ts Manca -> frontend/src/DashboardMeteo.tsx useMeteoDellaNotte: diversa perche' un dato che manca al piano, dall'API
+frontend/src/datiDelPiano.ts Manca -> frontend/src/contiDelSetup.ts mancanza: diversa perche' un dato che manca al piano, dall'API
+frontend/src/datiDelPiano.ts elencoDeiDati -> frontend/src/GruppoDellAttrezzatura.tsx Uso: diversa perche' le parole dei dati che mancano, in fila
+frontend/src/datiDelPiano.ts elencoDeiDati -> frontend/src/MeteoDati.ts cosaDelModello: diversa perche' le parole dei dati che mancano, in fila
+frontend/src/datiDelPiano.ts elencoDeiDati -> frontend/src/PianoDellaNotteLinea.tsx TempiMancanti: diversa perche' le parole dei dati che mancano, in fila
+frontend/src/datiDelPiano.ts elencoDeiDati -> frontend/src/DashboardLuna.tsx cosaRipreso: diversa perche' le parole dei dati che mancano, in fila
+frontend/src/datiDelPiano.ts elencoDeiDati -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' le parole dei dati che mancano, in fila
+frontend/src/DettaglioSetup.tsx Aperto -> frontend/src/FinestraDellOggetto.tsx Aperto: diversa perche' quale modulo e' aperto nel setup
+frontend/src/DettaglioSetup.tsx Aperto -> frontend/src/DettaglioSetup.tsx DettaglioSetup: diversa perche' quale modulo e' aperto nel setup
+frontend/src/DettaglioSetup.tsx Aperto -> frontend/src/FinestraDellOggetto.tsx FinestraDellOggetto: diversa perche' quale modulo e' aperto nel setup
+frontend/src/DettaglioSetup.tsx Aperto -> frontend/src/TelaioComune.tsx Comandi: diversa perche' quale modulo e' aperto nel setup
+frontend/src/DettaglioSetup.tsx Aperto -> frontend/src/Layout.tsx useComandi: diversa perche' quale modulo e' aperto nel setup
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/FiltriDelSetup.tsx FiltriDelSetup: diversa perche' la pagina intera di un setup, che compone le altre
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' la pagina intera di un setup, che compone le altre
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' la pagina intera di un setup, che compone le altre
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/DettaglioSetup.tsx Aperto: diversa perche' la pagina intera di un setup, che compone le altre
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/Attrezzatura.tsx Dettaglio: diversa perche' la pagina intera di un setup, che compone le altre
+frontend/src/FiltriDelSetup.tsx Posto -> backend/astrolog/spine/rig_filters.py read: diversa perche' il tipo di un posto dall'API
+frontend/src/FiltriDelSetup.tsx Posto -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' il tipo di un posto dall'API
+frontend/src/FiltriDelSetup.tsx Posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' il tipo di un posto dall'API
+frontend/src/FiltriDelSetup.tsx Posto -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' il tipo di un posto dall'API
+frontend/src/FiltriDelSetup.tsx Posto -> frontend/src/FiltriDelSetup.tsx Elenco: diversa perche' il tipo di un posto dall'API
+frontend/src/FiltriDelSetup.tsx Nome -> frontend/src/PlannerInquadraPose.tsx nomeDi: diversa perche' pallino e nome di un filtro
+frontend/src/FiltriDelSetup.tsx Nome -> frontend/src/bande.ts nomeDellaBanda: diversa perche' pallino e nome di un filtro
+frontend/src/FiltriDelSetup.tsx Nome -> frontend/src/SelezioneRiquadro.tsx Riga: diversa perche' pallino e nome di un filtro
+frontend/src/FiltriDelSetup.tsx Nome -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' pallino e nome di un filtro
+frontend/src/FiltriDelSetup.tsx Nome -> frontend/src/ImpostazioniNinaNotte.tsx Gruppo: diversa perche' pallino e nome di un filtro
+frontend/src/FiltriDelSetup.tsx FiltriDelSetup -> frontend/src/FiltriDelSetup.tsx Elenco: diversa perche' la carta Filtri di un setup
+frontend/src/FiltriDelSetup.tsx FiltriDelSetup -> frontend/src/DettaglioSetup.tsx DettaglioSetup: diversa perche' la carta Filtri di un setup
+frontend/src/FiltriDelSetup.tsx FiltriDelSetup -> frontend/src/GruppoDellAttrezzatura.tsx GruppoDellAttrezzatura: diversa perche' la carta Filtri di un setup
+frontend/src/FiltriDelSetup.tsx FiltriDelSetup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' la carta Filtri di un setup
+frontend/src/FiltriDelSetup.tsx FiltriDelSetup -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' la carta Filtri di un setup
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/FiltriDelSetup.tsx FiltriDelSetup: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/FiltriDelSetup.tsx RigaDelPosto: diversa perche' tutti i posti; quella una riga
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx Elenco -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' la riga di un posto della ruota
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' la riga di un posto della ruota
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/NottiCarte.tsx Riga: diversa perche' la riga di un posto della ruota
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' la riga di un posto della ruota
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' la riga di un posto della ruota
+frontend/src/FiltriDelSetup.tsx Scelta -> frontend/src/PartiDelSetup.tsx Seleziona: diversa perche' un filtro per posto; quella un pezzo per una parte
+frontend/src/FiltriDelSetup.tsx Scelta -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' il modulo dei filtri per posto
+frontend/src/FiltriDelSetup.tsx Scelta -> frontend/src/PartiDelSetup.tsx manda: diversa perche' il modulo dei filtri per posto
+frontend/src/FiltriDelSetup.tsx Scelta -> frontend/src/FramePerFrame.tsx FramePerFrame: diversa perche' il modulo dei filtri per posto
+frontend/src/FiltriDelSetup.tsx Scelta -> frontend/src/DettaglioSetup.tsx Rinomina: diversa perche' il modulo dei filtri per posto
+frontend/src/FiltriDelSetup.tsx Anello -> frontend/src/anelloDeiFiltri.ts spicchi: diversa perche' l'anello dei frame per filtro
+frontend/src/FiltriDelSetup.tsx Anello -> frontend/src/anelloDeiFiltri.ts anello: diversa perche' la chiama e disegna il cerchio col conto
+frontend/src/FiltriDelSetup.tsx Anello -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' l'anello dei frame per filtro
+frontend/src/FiltriDelSetup.tsx Anello -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' l'anello dei frame per filtro
+frontend/src/FiltriDelSetup.tsx Anello -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' l'anello dei frame per filtro
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/GruppoDellAttrezzatura.tsx GruppoDellAttrezzatura -> frontend/src/FiltriDelSetup.tsx FiltriDelSetup: diversa perche' gli strumenti di un genere, non i filtri di un setup
+frontend/src/ImpostazioniNinaNotte.tsx Campi -> frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat: diversa perche' tutta la notte di un setup, che la usa
+frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat -> frontend/src/ImpostazioniNinaNotte.tsx Campi: diversa perche' flat e pannello, si' o no
+frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat -> frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo: diversa perche' la usa per flat e pannello
+frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat -> backend/astrolog/spine/plan_missing.py _flats: diversa perche' flat e pannello, si' o no
+frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat -> backend/astrolog/pipeline/pixel_stats.py _valid: diversa perche' flat e pannello, si' o no
+frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' flat e pannello, si' o no
+frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo -> frontend/src/ImpostazioniNinaNotte.tsx SiNoDeiFlat: diversa perche' una riga sola; quella le due dei flat
+frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' un si' o no, non un numero
+frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo -> frontend/src/ImpostazioniNinaNotte.tsx Fila: diversa perche' la usa come cornice della riga
+frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' una riga si' o no della notte
+frontend/src/ImpostazioniNinaNotte.tsx RigaSiNo -> frontend/src/FramePerFrame.tsx framesDi: diversa perche' una riga si' o no della notte
+frontend/src/MancaAlPiano.tsx detto -> frontend/src/MancaAlPiano.tsx PallinoDelPiano: diversa perche' la frase col conto dei dati che mancano
+frontend/src/MancaAlPiano.tsx detto -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' la frase col conto dei dati che mancano
+frontend/src/MancaAlPiano.tsx detto -> frontend/src/DashboardLuna.tsx GiornoDetto: diversa perche' la frase col conto dei dati che mancano
+frontend/src/MancaAlPiano.tsx detto -> frontend/src/DashboardLuna.tsx eventoDetto: diversa perche' la frase col conto dei dati che mancano
+frontend/src/MancaAlPiano.tsx detto -> frontend/src/MeteoNotte.tsx spenta: diversa perche' la frase col conto dei dati che mancano
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> frontend/src/PianoDellaNotteLinea.tsx TempiMancanti: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> backend/astrolog/api/night_plan.py _setup: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx Riga -> frontend/src/MancaAlPiano.tsx MancaAlPiano: diversa perche' una riga della carta, coi dati e il gesto
+frontend/src/MancaAlPiano.tsx Riga -> backend/astrolog/pipeline/scan_history.py one: diversa perche' una riga della carta, coi dati e il gesto
+frontend/src/MancaAlPiano.tsx Riga -> backend/astrolog/pipeline/changes.py open_receipt: diversa perche' una riga della carta, coi dati e il gesto
+frontend/src/MancaAlPiano.tsx Riga -> frontend/src/GruppoDellAttrezzatura.tsx Uso: diversa perche' una riga della carta, coi dati e il gesto
+frontend/src/MancaAlPiano.tsx Riga -> frontend/src/DashboardMeteo.tsx useMeteoDellaNotte: diversa perche' una riga della carta, coi dati e il gesto
+frontend/src/MancaAlPiano.tsx Dove -> frontend/src/MancaAlPiano.tsx doveSiScrive: diversa perche' le righe della carta senza un pezzo
+frontend/src/MancaAlPiano.tsx Dove -> backend/astrolog/spine/plan_missing.py Where: diversa perche' le righe della carta; quello e' il campo dell'API, piu' largo
+frontend/src/MancaAlPiano.tsx Dove -> frontend/src/PlannerInquadraSalva.tsx doveDi: diversa perche' le righe della carta senza un pezzo
+frontend/src/MancaAlPiano.tsx Dove -> frontend/src/MancaAlPiano.tsx MancaAlPiano: diversa perche' le righe della carta senza un pezzo
+frontend/src/MancaAlPiano.tsx Dove -> backend/astrolog/spine/plan_missing.py Missing: diversa perche' le righe della carta senza un pezzo
+frontend/src/MancaAlPiano.tsx doveSiScrive -> frontend/src/MancaAlPiano.tsx Dove: diversa perche' da un dato alla sua riga della carta
+frontend/src/MancaAlPiano.tsx doveSiScrive -> frontend/src/MancaAlPiano.tsx MancaAlPiano: diversa perche' da un dato alla sua riga della carta
+frontend/src/MancaAlPiano.tsx doveSiScrive -> frontend/src/PlannerInquadraSalva.tsx doveDi: diversa perche' da un dato alla sua riga della carta
+frontend/src/MancaAlPiano.tsx doveSiScrive -> frontend/src/PianoDellaNotteLinea.tsx TempiMancanti: diversa perche' da un dato alla sua riga della carta
+frontend/src/MancaAlPiano.tsx doveSiScrive -> frontend/src/Notti.tsx vociFuori: diversa perche' da un dato alla sua riga della carta
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/PianoDellaNotteLinea.tsx TempiMancanti: diversa perche' tutti i dati del setup coi link; quella solo i tempi, nel piano
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' la carta di cosa manca ai piani
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/DettaglioSetup.tsx DettaglioSetup: diversa perche' la carta di cosa manca ai piani
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/MancaAlPiano.tsx Dove: diversa perche' la carta di cosa manca ai piani
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/Notti.tsx Righe: diversa perche' la carta di cosa manca ai piani
+frontend/src/PartiDelSetup.tsx nomiDi -> frontend/src/SezioneAttrezzatura.tsx Parte: diversa perche' i nomi scritti in una parte
+frontend/src/PartiDelSetup.tsx nomiDi -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' i nomi scritti in una parte
+frontend/src/PartiDelSetup.tsx nomiDi -> frontend/src/PartiDelSetup.tsx ids: diversa perche' i nomi scritti in una parte
+frontend/src/PartiDelSetup.tsx nomiDi -> frontend/src/PartiDelSetup.tsx senzaRuota: diversa perche' i nomi scritti in una parte
+frontend/src/PartiDelSetup.tsx nomiDi -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' i nomi scritti in una parte
+frontend/src/PartiDelSetup.tsx ids -> frontend/src/PartiDelSetup.tsx senzaRuota: diversa perche' da cosa parte il modulo di una parte
+frontend/src/PartiDelSetup.tsx ids -> frontend/src/PartiDelSetup.tsx nomiDi: diversa perche' da cosa parte il modulo di una parte
+frontend/src/PartiDelSetup.tsx ids -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' da cosa parte il modulo di una parte
+frontend/src/PartiDelSetup.tsx ids -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' da cosa parte il modulo di una parte
+frontend/src/PartiDelSetup.tsx ids -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' da cosa parte il modulo di una parte
+frontend/src/PartiDelSetup.tsx senzaRuota -> frontend/src/PartiDelSetup.tsx ids: diversa perche' la voce in piu' della tendina della ruota
+frontend/src/PartiDelSetup.tsx senzaRuota -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' la voce in piu' della tendina della ruota
+frontend/src/PartiDelSetup.tsx senzaRuota -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la voce in piu' della tendina della ruota
+frontend/src/PartiDelSetup.tsx senzaRuota -> frontend/src/PartiDelSetup.tsx nomiDi: diversa perche' la voce in piu' della tendina della ruota
+frontend/src/PartiDelSetup.tsx senzaRuota -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' la voce in piu' della tendina della ruota
+frontend/src/PartiDelSetup.tsx Aggiungine -> frontend/src/PartiDelSetup.tsx Genere: diversa perche' il gesto per scrivere un pezzo che non hai
+frontend/src/PartiDelSetup.tsx Aggiungine -> frontend/src/PartiDelSetup.tsx Seleziona: diversa perche' il gesto per scrivere un pezzo che non hai
+frontend/src/PartiDelSetup.tsx Aggiungine -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' il gesto per scrivere un pezzo che non hai
+frontend/src/PartiDelSetup.tsx Aggiungine -> frontend/src/PianoDellaNotteDati.ts titoloDellaParte: diversa perche' il gesto per scrivere un pezzo che non hai
+frontend/src/PartiDelSetup.tsx Aggiungine -> frontend/src/PianoDellaNotteDati.ts rigaDellaParte: diversa perche' il gesto per scrivere un pezzo che non hai
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/FiltriDelSetup.tsx Scelta: diversa perche' un pezzo per una parte; quella un filtro per posto
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' il modulo di una parte
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx Aggiungine: diversa perche' il modulo di una parte
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx manda: diversa perche' il modulo di una parte
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' il modulo di una parte
+frontend/src/PartiDelSetup.tsx manda -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' la scrittura di una parte
+frontend/src/PartiDelSetup.tsx manda -> backend/astrolog/spine/rigs.py NotOfKindError: diversa perche' la scrittura di una parte
+frontend/src/PartiDelSetup.tsx manda -> frontend/src/PartiDelSetup.tsx Seleziona: diversa perche' la scrittura di una parte
+frontend/src/PartiDelSetup.tsx manda -> frontend/src/FiltriDelSetup.tsx Scelta: diversa perche' la scrittura di una parte
+frontend/src/PartiDelSetup.tsx manda -> backend/astrolog/api/gear_write.py choose_rig_part: diversa perche' la scrittura di una parte
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/MancaAlPiano.tsx MancaAlPiano: diversa perche' solo i tempi, nella pagina del piano; quella tutti i dati, in Attrezzatura
+frontend/src/PianoDellaNotteLinea.tsx TempiMancanti -> frontend/src/MancaAlPiano.tsx PallinoDelPiano: diversa perche' i tempi per nome nel piano; quella il conto sulla carta del setup
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/spine/rig_filters.py read: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/gear_usage.py restore_rigs: diversa perche' la chiama dentro il ripristino intero
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_folder: diversa perche' la chiama per ogni cartella
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_config: diversa perche' la chiama per le impostazioni
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_filter: diversa perche' la chiama per ogni filtro
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py collect: diversa perche' rimette il file; quella lo scrive
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/rig_wheel.py Says: diversa perche' i filtri che un vetro serve su mono e a colori
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/rig_wheel.py _meaning: diversa perche' i filtri che un vetro serve su mono e a colori
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/rig_wheel.py _meaning: diversa perche' i filtri che un nome vuol dire
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' la chiama e tace la ruota che nessuno dice
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la riga sotto il nome del setup
+backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' la riga sotto il nome del setup
+backend/astrolog/spine/night_setup.py _wheel -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' la ruota di un setup da tutte le fonti
+backend/astrolog/spine/plan_missing.py _camera -> backend/astrolog/spine/rig_numbers.py _carried: diversa perche' i dati vuoti della camera, senza conti
+backend/astrolog/spine/plan_missing.py _wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' la chiama: qui contano anche «Senza ruota» e il profilo
+backend/astrolog/spine/rig_filters.py write -> backend/astrolog/spine/rig_filters.py read: diversa perche' scrive i posti, li decide chi chiama
+backend/astrolog/spine/rig_wheel.py PlacesError -> backend/astrolog/api/gear.py _places: diversa perche' il rifiuto di una lista che non sta nella ruota
+backend/astrolog/spine/rig_wheel.py Says -> backend/astrolog/spine/rig_wheel.py _says: diversa perche' i tre valori che quella torna
+backend/astrolog/spine/rig_wheel.py Says -> backend/astrolog/api/models_review_apply.py MosaicEdit.a_yes_says_what: diversa perche' cosa dice da solo il nome di un posto: vuoto, filtro, niente
+backend/astrolog/spine/rig_wheel.py Says -> backend/astrolog/spine/frame_filter.py _served: diversa perche' cosa dice da solo il nome di un posto: vuoto, filtro, niente
+backend/astrolog/spine/rig_wheel.py Says -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' cosa dice da solo il nome di un posto: vuoto, filtro, niente
+backend/astrolog/spine/rig_wheel.py Says -> backend/astrolog/spine/frame_filter.py by_name: diversa perche' cosa dice da solo il nome di un posto: vuoto, filtro, niente
+backend/astrolog/spine/rig_wheel.py _says -> backend/astrolog/spine/unfiltered.py says_no_filter: diversa perche' solo che genere di nome e', senza scrivere
+backend/astrolog/spine/rig_wheel.py _says -> backend/astrolog/spine/rig_wheel.py _recognised: diversa perche' che genere di nome e'; quella anche quale filtro, e lo fa nascere
+backend/astrolog/spine/rig_wheel.py _says -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' solo che genere di nome e', senza scrivere
+backend/astrolog/spine/rig_wheel.py _says -> backend/astrolog/spine/rig_wheel.py _learn: diversa perche' solo che genere di nome e', senza scrivere
+backend/astrolog/spine/rig_wheel.py _says -> backend/astrolog/pipeline/filters.py meaning: diversa perche' la usa e la riduce a tre casi
+backend/astrolog/spine/rig_wheel.py _meaning -> backend/astrolog/spine/frame_filter.py _meant: diversa perche' il significato di un nome di ruota, prima di decidere il filtro
+backend/astrolog/spine/rig_wheel.py _meaning -> backend/astrolog/pipeline/filters.py meaning: diversa perche' la chiama e aggiunge «Open» e «OSC»
+backend/astrolog/spine/rig_wheel.py _meaning -> backend/astrolog/spine/rig_wheel.py _says: diversa perche' il significato; quella lo riduce a tre casi
+backend/astrolog/spine/rig_wheel.py _meaning -> backend/astrolog/spine/rig_wheel.py _recognised: diversa perche' il significato; quella ne ricava il filtro
+backend/astrolog/spine/rig_wheel.py _meaning -> backend/astrolog/pipeline/filters.py resolve: diversa perche' il significato di un nome di ruota, prima di decidere il filtro
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/spine/rig_filters.py read: diversa perche' scrive la ruota del profilo sul setup
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' il nome in N.I.N.A. di ogni filtro, per il piano
+backend/astrolog/spine/rig_wheel.py names -> backend/astrolog/spine/frame_filter.py wheel_names: diversa perche' la chiama coi posti tenuti, nell'ordine giusto
+backend/astrolog/spine/rig_wheel.py _learn -> backend/astrolog/spine/backup.py _restore_filter: diversa perche' la conferma di un nome vale anche per la scansione
+backend/astrolog/spine/rigs.py RigField -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' i nomi dei campi dichiarati di un setup
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' la carta di un setup nell'indice
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx Elenco -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' la lista dei posti e dei filtri
+frontend/src/FiltriDelSetup.tsx RigaDelPosto -> frontend/src/FiltriDelSetup.tsx Elenco: diversa perche' la riga di un posto della ruota
+frontend/src/GruppoDellAttrezzatura.tsx Riga -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' la riga di un pezzo col suo modulo
+frontend/src/MancaAlPiano.tsx PallinoDelPiano -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' il segno sul setup, solo il conto
+frontend/src/MancaAlPiano.tsx MancaAlPiano -> frontend/src/MancaAlPiano.tsx doveSiScrive: diversa perche' la chiama per ogni dato
+frontend/src/PartiDelSetup.tsx ids -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' da cosa parte il modulo di una parte
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' i posti della ruota per la pagina, vuoti compresi
+backend/astrolog/api/models_gear.py RigPlaces -> backend/astrolog/spine/planner_create.py rig_filters: diversa perche' il corpo della scrittura dei filtri, solo gli id
+backend/astrolog/spine/night_answer.py confirm_places -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' una frase per il plugin
+backend/astrolog/spine/night_setup.py wheel_slots -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' quanti posti ha la ruota
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py read -> backend/astrolog/spine/rig_wheel.py _place: diversa perche' legge i posti scritti
+backend/astrolog/spine/rig_filters.py by_hand -> backend/astrolog/spine/rig_wheel.py from_nina: diversa perche' i posti senza i nomi di N.I.N.A.
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/spine/rig_filters.py read: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py from_nina -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' scrive la ruota del profilo sul setup
+frontend/src/FiltriDelSetup.tsx Posto -> frontend/src/Scansiona.tsx Posto: diversa perche' il tipo di un posto dall'API
+backend/astrolog/api/gear.py _places -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' i posti della ruota per la pagina, vuoti compresi
+backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/gear_write.py edit_filter: diversa perche' la rotta dei filtri di tutti i posti
+backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' decide un posto dal nome nuovo e da quello di prima
+backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' scrive i filtri scelti dall'utente
+backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/rigs.py RigField: diversa perche' solo la risposta «Senza ruota»

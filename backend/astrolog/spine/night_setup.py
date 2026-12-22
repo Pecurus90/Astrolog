@@ -60,6 +60,7 @@ class NightSetup:
     summer_temp_c: float | None = None
     autumn_temp_c: float | None = None
     sky_flat_sun_deg: float | None = None  # None: `night_flats.SUN_DEG`
+    flat_panel: bool | None = None  # by hand, until the profile says it
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
@@ -72,7 +73,7 @@ _WRITE = (
     + ", ".join(f"{f} = excluded.{f}" for f in FIELDS)
 )
 # Columns read back as an enum or a bool, not as SQLite stores them.
-_KINDS = {"start_event": StartEvent, "end_event": EndEvent, "flat_on": bool}
+_KINDS = {"start_event": StartEvent, "end_event": EndEvent, "flat_on": bool, "flat_panel": bool}
 
 
 def read(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
@@ -88,7 +89,7 @@ def read(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
 
 
 def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> None:
-    """Whole: a field not sent is cleared, but the flip the profile has said stays. ValueError for
+    """Whole: a field not sent is cleared, but what the profile has said stays. ValueError for
     an event without its offset."""
     values = values | from_profile(read(conn, rig_key), read_profile(conn, rig_key))
     for side in ("start", "end"):
@@ -103,7 +104,7 @@ def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> Non
 class Profile:
     """The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said."""
 
-    flat_panel: bool | None = None
+    panel_said: bool | None = None  # the flat panel in `rig_night` is the profile's
     flip_said: bool | None = None  # the flip in `rig_night` is the profile's
     focus_steps: float | None = None  # autofocus, initial offset steps
     focus_exposure_s: float | None = None
@@ -112,6 +113,7 @@ class Profile:
     camera_temp_c: float | None = None
     camera_cool_min: float | None = None
     camera_warm_min: float | None = None
+    wheel_positions: int | None = None  # 0: the profile has no wheel
 
 
 PROFILE_FIELDS = tuple(f.name for f in fields(Profile))  # the table's columns after `rig_key`
@@ -124,11 +126,11 @@ _WRITE_PROFILE = (
 )
 # The flip's numbers: the user's in `rig_night` until an ask says the profile's, written over them.
 FLIP_FIELDS = ("flip_pause_min", "flip_after_min", "flip_max_min")
-# One flip number of the profile, over the written one.
-_WRITE_FLIP = {
+# A flip number or the panel of the profile, over the written one.
+_WRITE_OVER = {
     f: f"INSERT INTO rig_night (rig_key, {f}) VALUES (?, ?)"  # noqa: S608 - constant columns
     f" ON CONFLICT (rig_key) DO UPDATE SET {f} = excluded.{f}"
-    for f in FLIP_FIELDS
+    for f in (*FLIP_FIELDS, "flat_panel")
 }
 # Frames of a centring: one to see where it points, one to check the correction.
 _CENTRING_FRAMES = 2  # [D notte-col-plugin.md par. 5: 2 frames, the slew itself not counted]
@@ -142,7 +144,7 @@ def read_profile(conn: sqlite3.Connection, rig_key: str) -> Profile:
     if row is None:
         return Profile()
     values = dict(zip(PROFILE_FIELDS, row, strict=True))
-    for name in ("flat_panel", "flip_said"):
+    for name in ("panel_said", "flip_said"):
         if values[name] is not None:
             values[name] = bool(values[name])
     return Profile(**values)
@@ -150,16 +152,19 @@ def read_profile(conn: sqlite3.Connection, rig_key: str) -> Profile:
 
 def write_profile(conn: sqlite3.Connection, rig_key: str, said: dict[str, Any]) -> None:
     """What an ask says, over the last words: a field not in `said` stays, a None clears it (a
-    flip's None says nothing). A negative number that is no temperature is no time: a None."""
+    flip's or panel's None says nothing). A negative number that is no temperature: a None."""
     clean = {
         k: None if v is not None and v < 0 and k != "camera_temp_c" else v for k, v in said.items()
     }
     flip = {f: v for f in FLIP_FIELDS if (v := clean.pop(f, None)) is not None}
     whole = len(flip) == len(FLIP_FIELDS)  # part of it would pass a written number off as its own
     for f, v in flip.items() if whole else ():
-        conn.execute(_WRITE_FLIP[f], (rig_key, v))
+        conn.execute(_WRITE_OVER[f], (rig_key, v))
     if whole:
         clean["flip_said"] = True
+    if (panel := clean.pop("flat_panel", None)) is not None:
+        conn.execute(_WRITE_OVER["flat_panel"], (rig_key, panel))
+        clean["panel_said"] = True
     p = replace(read_profile(conn, rig_key), **clean)
     conn.execute(_WRITE_PROFILE, (rig_key, *(getattr(p, f) for f in PROFILE_FIELDS)))
 
@@ -188,9 +193,10 @@ def automatic(p: Profile, cooled: bool) -> dict[str, float]:
     return _times(p) | ({} if temp is None else dict.fromkeys(SEASON_TEMPS, temp))
 
 
-def from_profile(ns: NightSetup, p: Profile) -> dict[str, float]:
-    """The flip's numbers once the profile has said them: read only on the card."""
-    said = {f: getattr(ns, f) for f in FLIP_FIELDS} if p.flip_said else {}
+def from_profile(ns: NightSetup, p: Profile) -> dict[str, float | bool]:
+    """The flip's numbers and the panel once the profile has said them: read only on the card."""
+    read_only = [*(FLIP_FIELDS if p.flip_said else ()), *(["flat_panel"] if p.panel_said else [])]
+    said = {f: getattr(ns, f) for f in read_only}
     return {k: v for k, v in said.items() if v is not None}
 
 
@@ -206,16 +212,26 @@ class Plannable:
     cooled: bool | None = None  # None: not known whether the camera cools
     camera: str | None = None  # its name, None without one
     slots_unknown: bool = False  # a wheel whose slots are not known
+    no_wheel: bool = False  # the user says there is none
+    wheel_unknown: bool = False  # nobody says whether there is one
 
     @property
     def wheel(self) -> bool:
-        """A wheel chosen for the setup, or seen in its frames."""
+        """A wheel chosen for the setup, seen in its frames, or in its N.I.N.A. profile."""
         return self.wheel_slots is not None or self.slots_unknown
 
     @property
+    def takes_wheel(self) -> bool:
+        """Whether a profile's wheel is this setup's: with none known, only on a mono camera; on
+        another the wrong setup may be asked (Issue #163)."""
+        return self.wheel or (self.colour is False and not self.no_wheel)
+
+    @property
     def sub_line(self) -> str:
-        """The line under the setup's name, in the plugin's dropdown and the page's."""
-        return sub_line(self.colour, self.wheel_slots, self.wheel)
+        """The line under the setup's name, in the plugin's dropdown and the page's; a wheel nobody
+        speaks of is not said."""
+        line = sub_line(self.colour, self.wheel_slots, self.wheel)
+        return line.split(" · ")[0] if self.wheel_unknown else line  # glifo-ok: board sep
 
 
 # Setup keys with at least one open project.
@@ -260,20 +276,55 @@ def every(conn: sqlite3.Connection) -> list[Plannable]:
 
 def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:
     """One setup's colour, cooling and wheel: the camera's card (written, else the files'), the
-    wheel the user chose for it, else the one most seen in its frames."""
-    wheel = rigs.chosen_for(conn, rig_id).get("filter_wheel")
-    if wheel is None:
-        seen = conn.execute(_SEEN_WHEEL, (rig_id,)).fetchone()
-        wheel = None if seen is None else seen[0]
-    slots = None if wheel is None else conn.execute(_SLOTS, (wheel,)).fetchone()[0]
+    wheel of its profile, else of `wheel_piece`; "Senza ruota" wins over both."""
+    w = _wheel(conn, rig_id, key)
     camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
     cam = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()
     kind = None if cam is None else unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
     colour = None if kind is None else kind == "color"
     cooled = None if cam is None else _cooled(conn, cam["name"])
-    unknown = wheel is not None and slots is None
     named = None if cam is None else cam["name"]
-    return Plannable(rig_id, key, name, colour, slots, cooled, named, unknown)
+    return Plannable(
+        rig_id, key, name, colour, w.slots, cooled, named,
+        slots_unknown=w.there and w.slots is None, no_wheel=w.none, wheel_unknown=w.unknown,
+    )  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class _Wheel:
+    """A setup's wheel: whether there is one, its places, "Senza ruota", whether nobody says."""
+
+    there: bool
+    slots: int | None = None
+    none: bool = False
+    unknown: bool = False
+
+
+def wheel_piece(conn: sqlite3.Connection, rig_id: int) -> int | None:
+    """The wheel the user chose for the setup, else the one most seen in its frames."""
+    wheel = rigs.chosen_for(conn, rig_id).get("filter_wheel")
+    if wheel is None:
+        seen = conn.execute(_SEEN_WHEEL, (rig_id,)).fetchone()
+        wheel = None if seen is None else seen[0]
+    return wheel
+
+
+def _wheel(conn: sqlite3.Connection, rig_id: int, key: str) -> _Wheel:
+    """The setup's wheel: "Senza ruota", then the profile's places, then the piece's slots."""
+    if rigs.says_no_wheel(conn, key):
+        return _Wheel(False, none=True)
+    piece = wheel_piece(conn, rig_id)
+    said = read_profile(conn, key).wheel_positions
+    if said:
+        return _Wheel(True, said)
+    if piece is None:
+        return _Wheel(False, unknown=said is None)
+    return _Wheel(True, conn.execute(_SLOTS, (piece,)).fetchone()[0])
+
+
+def wheel_slots(conn: sqlite3.Connection, rig_id: int, rig_key: str) -> int | None:
+    """The places of the setup's wheel; None: no wheel, or its places not known."""
+    return _wheel(conn, rig_id, rig_key).slots
 
 
 def _cooled(conn: sqlite3.Connection, camera: str) -> bool | None:
@@ -291,11 +342,13 @@ def cools(conn: sqlite3.Connection, rig_key: str) -> bool:
 
 
 def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
-    """The night as it runs: an empty time is the profile's automatic one; a camera not known to
-    cool has no cooling and no warming (zero: no such step)."""
+    """The night as it runs: an empty time is the profile's automatic one. Zero, no such step:
+    cooling and warming of a camera not known to cool, filter changes without a wheel."""
     ns = read(conn, rig_key)
     automatics = _times(read_profile(conn, rig_key))
     ns = replace(ns, **{k: v for k, v in automatics.items() if getattr(ns, k) is None})
+    if rigs.says_no_wheel(conn, rig_key):
+        ns = replace(ns, filter_s=0.0)
     if cools(conn, rig_key):
         return ns
     return replace(ns, cool_min=0.0, warm_min=0.0)

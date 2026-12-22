@@ -16,7 +16,16 @@ from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..selection import rewrite as selection_rewrite
-from . import declarations, gear, gear_usage, night_setup, previews, project_write, site_requeue
+from . import (
+    declarations,
+    gear,
+    gear_usage,
+    night_setup,
+    previews,
+    project_write,
+    rig_filters,
+    site_requeue,
+)
 
 log = logging.getLogger(__name__)
 
@@ -204,7 +213,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
-    "project_offer_answers", "nina_camera_start", "rig_night",
+    "project_offer_answers", "nina_camera_start", "rig_night", "rig_filters",
 )  # fmt: skip
 
 
@@ -228,6 +237,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "project_offer_answers",
                 "nina_camera_start",
                 "rig_night",
+                "rig_filters",
             )  # fmt: skip
         ),
     }
@@ -258,6 +268,7 @@ def restore(
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
         gear_usage.restore_rigs(conn, now)
+        gear_usage.write_parts(conn)  # chosen parts and filters show without waiting a scan
         project_write.follow(conn)  # the projects that came back hold their frames at once
     selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
     if db_path is not None:  # after the commit: a rolled-back import keeps its photos
@@ -301,7 +312,8 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
         conn.executemany(
             f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
-            [tuple(r[c] for c in columns) for r in data.get(table, [])],
+            # a file older than a column lacks it: not written
+            [tuple(r.get(c) for c in columns) for r in data.get(table, [])],
         )
     _restore_projects(conn, data.get("projects", []))
 
@@ -368,6 +380,8 @@ _SELECTION: Final = (
     ("rig_night", ("rig_key", *night_setup.FIELDS)),
     # the setup's N.I.N.A. profile as the plugin last said it: no user answer, so not counted
     ("rig_profile", ("rig_key", *night_setup.PROFILE_FIELDS)),
+    # the filters of the setup's wheel (attrezzatura.md)
+    ("rig_filters", rig_filters.COLUMNS),
 )  # fmt: skip
 
 

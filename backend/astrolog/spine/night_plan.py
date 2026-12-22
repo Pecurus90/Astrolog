@@ -116,8 +116,9 @@ def night(
     """The night's sky with its forecast, and the setup's candidates in the proposals' order;
     without `sky_flats` no flats and no end cut for them (they will not run)."""
     ns = night_setup.for_the_night(conn, rig_key)
-    panel = night_setup.read_profile(conn, rig_key).flat_panel
-    flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg) if sky_flats else None
+    flats_deg = (
+        night_flats.sun_deg(ns.flat_on, ns.flat_panel, ns.sky_flat_sun_deg) if sky_flats else None
+    )
     sky = night_sky.night_sky(site, night_frame.frame(site, day, ns, flats_deg))
     sky = replace(sky, weather=night_light.read(conn, site, day, sky.instants))
     cands = night_compose.ordered(night_sky.candidates(conn, sky, site, rig_key), sky)

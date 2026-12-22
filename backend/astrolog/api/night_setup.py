@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic.fields import FieldInfo
 
 from ..db.transaction import transaction
-from ..spine import night_flats, night_frame, night_setup
+from ..spine import night_flats, night_frame, night_setup, rig_filters
 from .deps import get_db
 from .models_night_plan import (
     NightAuto,
@@ -20,6 +20,7 @@ from .models_night_plan import (
     NightSetups,
     PlannableSetup,
     PlannableSetups,
+    WheelPlace,
 )
 from .rig_key import rig_key_by_id
 
@@ -28,6 +29,7 @@ router = APIRouter(prefix="/api/v1", tags=["night plan"])
 
 def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
     """The dropdown's rows; the 422 `setup_mancante` lists the same."""
+    owned = rig_filters.owned(conn)
     return [
         PlannableSetup(
             id=p.id,
@@ -36,6 +38,16 @@ def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
             colore=p.colour,
             ruota=p.wheel,
             ruota_posti=p.wheel_slots,
+            filtri=[
+                WheelPlace(
+                    posizione=x.position,
+                    nome=x.nina_name,
+                    filtro=owned.get(x.filter_key or "", (0, None))[1],
+                    da_confermare=not x.confirmed,
+                )
+                for x in rig_filters.read(conn, p.rig_key)
+                if x.nina_name is not None
+            ],
         )
         for p in night_setup.plannable(conn)
     ]

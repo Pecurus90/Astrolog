@@ -162,17 +162,17 @@ describe("la carta di un setup", () => {
     expect(vuoto).toEqual(["ottica non disponibile", "camera non disponibile"])
   })
 
-  it("la focale solo se c'e', le parti da indicare solo se mancano", () => {
+  it("la focale solo se c'e', il pallino del piano solo se manca qualcosa", () => {
     const tutte = SETUP.slots.map((s) => ({ ...s, filled: true }))
     const { nav } = indice(
-      pagina({ rigs: [SETUP, { ...ALTRO, focal_mm: null, slots: tutte, slots_missing: 0 }] }),
+      pagina({ rigs: [SETUP, { ...ALTRO, focal_mm: null, slots: tutte, plan_missing: [] }] }),
     )
     const grande = cartaDi(nav, /il grande/i)
     expect(grande.textContent).toContain("910 mm")
-    expect(grande.textContent).toContain("8 da indicare")
+    expect(grande.textContent).toContain("Mancano 2 dati al piano")
     const piccolo = cartaDi(nav, /il piccolo/i)
     expect(piccolo.textContent).not.toContain("mm")
-    expect(piccolo.textContent).not.toContain("da indicare")
+    expect(piccolo.textContent).not.toContain("al piano")
     expect(piccolo.querySelectorAll('[data-vuoto="true"]')).toHaveLength(0)
     expect(grande.querySelectorAll('[data-vuoto="true"]')).toHaveLength(8)
   })

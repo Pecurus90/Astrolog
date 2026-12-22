@@ -191,7 +191,7 @@ export const itImpostazioni = {
   "settings.night.auto.frames": "dal profilo di N.I.N.A., solo i frame",
   "settings.night.profile": "dal profilo di N.I.N.A.",
   "settings.night.roof": "0 se non c\u{2019}\u{00e8} il tetto",
-  "settings.night.focusEvery.hint": "stima",
+  "settings.night.focusEvery.hint": "stima; 0 = mai",
   "settings.night.panel": "Spostamento fra pannelli",
   "settings.night.flipAfter": "Minuti dopo il meridiano",
   "settings.night.flipMax": "Minuti massimi dopo il meridiano",
@@ -200,6 +200,7 @@ export const itImpostazioni = {
   "settings.night.flat.hint": "solo i filtri usati",
   "settings.night.flat.yes": "S\u{00ec}",
   "settings.night.flat.no": "No",
+  "settings.night.flatPanel": "Pannello flat",
   "settings.night.flatEach": "Flat per filtro",
   "settings.night.flatEach.hint":
     "al cielo: numero \u{00d7} (posa + 3 s) + fino a un minuto di ricerca",

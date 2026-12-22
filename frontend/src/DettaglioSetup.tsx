@@ -5,6 +5,8 @@ import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { CampoDelModulo, Modulo, TestoDelModulo } from "./componenti/Modulo"
 import type { Formato } from "./componenti/Tema"
+import { FiltriDelSetup } from "./FiltriDelSetup"
+import { MancaAlPiano } from "./MancaAlPiano"
 import { PartiDelSetup, type Parte } from "./PartiDelSetup"
 import { TrenoOttico, trenoDelSetup } from "./TrenoOttico"
 import { api, datiOppureRifiuto } from "./api/client"
@@ -15,8 +17,8 @@ import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { coppiaDelSetup } from "./misureDelSetup"
 import { inBreve } from "./vociDellaScheda"
 
-/** What is open in the rig's detail: its name, or one of its parts. */
-type Aperto = "nome" | Parte | null
+/** What is open in the rig's detail: its name, its filters, or one of its parts. */
+type Aperto = "nome" | "filtri" | Parte | null
 
 /**
  * Il **dettaglio di un setup** (tavola v139, 51-100): a sinistra la carta col nome, le ore e i due
@@ -48,6 +50,13 @@ export function DettaglioSetup({
     setProposto(undefined)
     setAperto(x)
   }
+  // from the missing data: the form opens further down the page, so it comes into view
+  const porta = (x: Aperto, dove: string) => {
+    apri(x)
+    requestAnimationFrame(() =>
+      document.querySelector(dove)?.scrollIntoView?.({ block: "center", behavior: "smooth" }),
+    )
+  }
   const treno = trenoDelSetup(pagina, setup)
   return (
     <div className="al-attr__centro-2">
@@ -59,12 +68,19 @@ export function DettaglioSetup({
           aperto={aperto === "nome"}
           onApri={(si) => apri(si ? "nome" : null)}
         />
+        <MancaAlPiano
+          pagina={pagina}
+          setup={setup}
+          onVai={onVai}
+          onParte={(p) => porta(p, `[data-parte="${p}"]`)}
+          onFiltri={() => porta("filtri", "#dt-filtri")}
+        />
         {treno && <TrenoOttico treno={treno} nome={setup.title} formato={formato} onVai={onVai} />}
         <PartiDelSetup
           pagina={pagina}
           setup={setup}
           formato={formato}
-          aperto={aperto === "nome" ? null : aperto}
+          aperto={aperto === "nome" || aperto === "filtri" ? null : aperto}
           onApri={apri}
           onVai={onVai}
           onAggiungi={onAggiungi}
@@ -73,6 +89,13 @@ export function DettaglioSetup({
       </div>
       <div className="al-attr__colonna-1 al-attr__stretto">
         <CampoDelSetup pagina={pagina} setup={setup} />
+        <FiltriDelSetup
+          pagina={pagina}
+          setup={setup}
+          formato={formato}
+          aperto={aperto === "filtri"}
+          onApri={(si) => apri(si ? "filtri" : null)}
+        />
       </div>
     </div>
   )

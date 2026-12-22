@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ..spine.plan_missing import Missing
 from ..spine.rig_card import Slot
 from .models_gear_numbers import PieceNumbers, RigNumbers, RigPieces
 from .models_review import BandOut, CameraType, CardField, FilterSize, InstrumentKind, OpticalDesign
@@ -124,6 +125,7 @@ class RigPartChoice(BaseModel):
     the files say."""
 
     piece_id: int | None
+    none: bool = Field(default=False, description='Only the wheel, "Senza ruota": it has none.')
 
 
 class RigSpacers(BaseModel):
@@ -229,6 +231,9 @@ class InstrumentOnPage(InstrumentCard):
         description="A mount no rig carries: the first rig still without a mount, where "
         '"Seleziona montatura" opens the choice. Null on any other piece.'
     )
+    plan_missing: list[str] = Field(
+        description="What its card lacks for the night plans of its rigs (`RigOnPage`)."
+    )
     biases: list[OffsetBias] = Field(
         description="A camera's offsets as its files write them, each with its bias; empty on "
         "the other pieces."
@@ -277,6 +282,23 @@ class RigSlot(BaseModel):
     filled: bool
 
 
+class RigPlace(BaseModel):
+    """A place of the rig's wheel, or one of its filters without a wheel."""
+
+    position: int = Field(description="From 1, as the page numbers them.")
+    nina_name: str | None = Field(description="Its name in N.I.N.A.; null: written by hand.")
+    nina_was: str | None = Field(description="Its name before, until you confirm the filter.")
+    filter_id: int | None = Field(description="Null: empty, or not known when to confirm.")
+    confirmed: bool
+
+
+class RigPlaces(BaseModel):
+    """The filters of a rig, place by place: the list replaces the one there is and confirms it.
+    One per position when N.I.N.A. named them; without a wheel only the filters."""
+
+    filter_ids: list[int | None] = Field(description="Null: an empty place.")
+
+
 class RigOnPage(BaseModel):
     """A rig: how it is made, how much it served, and **how much sky it really frames**."""
 
@@ -322,7 +344,14 @@ class RigOnPage(BaseModel):
         description="The ten parts of the card in its order, each held or still to say; the "
         "guide slot holds a guide scope or an OAG. Filters are not a slot."
     )
-    slots_missing: int = Field(description="How many of `slots` are still to say.")
+    plan_missing: list[Missing] = Field(
+        description="What its night plans lack, in the page's order; empty: nothing."
+    )
+    no_wheel: bool = Field(description='"Senza ruota": you said it has no filter wheel.')
+    wheel_slots: int | None = Field(description="Its wheel's places; null: none, or not known.")
+    places: list[RigPlace] = Field(
+        description="Its filters: the wheel's places, empty ones too; without a wheel, one each."
+    )
 
 
 class FilterOnPage(BaseModel):

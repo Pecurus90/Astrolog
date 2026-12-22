@@ -3,7 +3,7 @@ the one vocabulary, ADR 0031): standard row, your filter, or a row whose band is
 
 import logging
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
 from ..vocab.filters import SCREW_ON, Passband
@@ -36,12 +36,13 @@ BROAD_WORDS = frozenset(
 )
 # Standard form meaning "no filter".
 NONE = _S.NONE
+OPEN = "open"  # a position without glass, as wheels are often written
 # Wheel positions a colour matrix sees all its light through: luminance, UV/IR cut, an empty
 # slot. Not a bare digit: a frame's "1" says nothing, and a position "1" may hold anything.
 WHOLE_LIGHT = frozenset(
     {k for k, v in declarations.FORMS.items() if v in (_S.L, _S.UVIR, NONE)}
     | {declarations.answer_key("filter", STANDARD_ROWS[s][0]) for s in (_S.L, _S.UVIR)}
-    | {"open"}
+    | {OPEN}
 )
 _WHOLE_BANDS = (Passband.L, Passband.OSC_UVIR)  # The same, for a filter of yours.
 
@@ -131,26 +132,49 @@ def _said(
     return filter_id, band != Passband.UNKNOWN
 
 
-def wheel_names(conn: sqlite3.Connection, positions: Sequence[str], colour: bool) -> dict[str, str]:
-    """Filter key -> the wheel position that means that filter, as a frame's name would; the first
-    position wins, but the matrix prefers a position with its own name."""
+def wheel_names(
+    conn: sqlite3.Connection,
+    positions: Sequence[str],
+    colour: bool,
+    given: Mapping[str, str | None] | None = None,
+) -> dict[str, str]:
+    """Filter key -> its wheel position: the filter `given` to a name (None: empty), else what a
+    frame's name would mean. The first wins, but the matrix prefers a position with its name."""
+    given = given or {}
     names: dict[str, str] = {}
     own: dict[str, str] = {}  # a filter with its band still to ask: the name alone
     for written in positions:
-        own.setdefault(declarations.filter_key(written), written)
-        for name in _meant(conn, declarations.filter_key(written), colour):
+        key = declarations.filter_key(written)
+        glass = given.get(written)
+        if written not in given or declarations.answer_key("filter", glass) == key:
+            own.setdefault(key, written)
+        served = _served(conn, glass, colour) if written in given else _meant(conn, key, colour)
+        for name in served:
             names.setdefault(declarations.filter_key(name), written)
-    matrix = _name_of(conn, OSC)
+    matrix = name_of(conn, OSC)
     if matrix is not None and declarations.filter_key(matrix) in own:
         names[declarations.filter_key(matrix)] = own[declarations.filter_key(matrix)]
     return own | names
+
+
+def _served(conn: sqlite3.Connection, name: str | None, colour: bool) -> list[str]:
+    """The filters a place serves by the glass it holds (None: no glass): on a colour camera the
+    matrix through all the light, never through R, G or B; else the glass itself."""
+    if not colour:
+        return [] if name is None else [name]
+    band = None if name is None else conn.execute(_BY_NAME, (name,)).fetchone()[1]
+    if name is not None and band not in _WHOLE_BANDS:
+        return [name] if band in SCREW_ON or band in (Passband.OSC, Passband.UNKNOWN) else []
+    matrix = name_of(conn, OSC)
+    cut = [name] if name is not None and band == Passband.OSC_UVIR else []
+    return cut if matrix is None else [matrix, *cut]
 
 
 def _meant(conn: sqlite3.Connection, key: str, colour: bool) -> list[str]:
     """The filters a wheel position serves. On a colour camera R, G or B serves none: a past
     frame reads as OSC (`on_colour`), a new one would lose two thirds of the matrix."""
     standard, name = declarations.meaning(conn, key)
-    said = name if standard is None else _name_of(conn, standard)
+    said = name if standard is None else name_of(conn, standard)
     served = [] if said is None else [said]
     if not colour:
         return served
@@ -160,11 +184,11 @@ def _meant(conn: sqlite3.Connection, key: str, colour: bool) -> list[str]:
     )
     if not whole:
         return [] if key in BROAD_WORDS else served
-    matrix = _name_of(conn, OSC)
+    matrix = name_of(conn, OSC)
     return ([] if matrix is None else [matrix]) + (served if band == Passband.OSC_UVIR else [])
 
 
-def _name_of(conn: sqlite3.Connection, standard: str) -> str | None:
+def name_of(conn: sqlite3.Connection, standard: str) -> str | None:
     """The filter a standard form means, or the row `standard_row` would adopt; none: not born."""
     row = conn.execute(_NAME_OF_STANDARD, (standard,)).fetchone()
     if row is not None:

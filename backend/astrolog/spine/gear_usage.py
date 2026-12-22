@@ -11,7 +11,7 @@ from ..db import idlist
 from ..db.replace_table import replace_rows
 from ..units import MOON_DIAMETER_DEG, hundredths, median
 from ..vocab.instruments import InstrumentKind
-from . import counts, gear_numbers, project_frames, rig_card, rigs
+from . import counts, gear_numbers, project_frames, rig_card, rig_filters, rigs
 
 
 class UsageSubject(StrEnum):
@@ -235,18 +235,20 @@ def _parts(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
             part = (r["piece_id"], r["software"], r["frames"])
             counted.setdefault((r["rig_id"], kind), []).append(part)
     choices = rigs.chosen_parts(conn)
+    placed = rig_filters.held(conn)
     rows: list[tuple[Any, ...]] = []
     for key, rig in rigs.rigs_with_keys(conn):
-        mine = choices.get(key, {})
+        one = choices.get(key, {})
+        mine = {k: [piece] for k, piece in one.items()} | {"filter": placed.get(key, [])}
         position = 0
         for kind in PART_KINDS:
             listed = list(counted.get((rig["id"], kind), []))
-            if kind in mine and mine[kind] not in [piece for piece, _, _ in listed]:
-                listed.append((mine[kind], None, 0))
+            seen = {piece for piece, _, _ in listed}
+            listed += [(piece, None, 0) for piece in mine.get(kind, []) if piece not in seen]
             ring = _ring([f for _, _, f in listed]) if kind == "filter" else None
             for n, (piece, software, frames) in enumerate(listed):
                 # asked by kind first: the software has no id, and no id is not a choice
-                chosen = kind == InstrumentKind.SPACER or (kind in mine and mine[kind] == piece)
+                chosen = kind == InstrumentKind.SPACER or piece in mine.get(kind, [])
                 cut = ring[n] if ring else (None, None)
                 rows.append((rig["id"], kind, piece, software, frames, int(chosen), position, *cut))
                 position += 1

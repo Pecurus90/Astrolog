@@ -9,7 +9,8 @@ import { Luna } from "./componenti/Luna"
 import { ESITO, PAROLA, SEGNO, TINTA } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
 import { LIVELLO } from "./CieloFasce"
-import { type Chiave, giornoEMese, numero, t } from "./i18n"
+import { elencoDeiDati } from "./datiDelPiano"
+import { giornoEMese, numero, t } from "./i18n"
 import { BloccoDelPiano, EditorDelBlocco, PASSO_MIN, Strato } from "./PianoDellaNotteBlocco"
 import {
   adesso,
@@ -33,24 +34,6 @@ import {
   type Fai,
 } from "./PianoDellaNotteDati"
 import { TRASCINATA } from "./PianoDellaNotteProposte"
-
-// The step names of the setup's unwritten times, as Impostazioni > Planner calls them.
-const TEMPO: Record<string, Chiave> = {
-  cool_min: "plan.time.cool",
-  unpark_min: "plan.step.unpark",
-  open_min: "plan.time.open",
-  park_min: "plan.step.park",
-  close_min: "plan.time.close",
-  warm_min: "plan.time.warm",
-  slew_min: "plan.step.slew",
-  focus_min: "plan.step.focus",
-  filter_s: "plan.time.filter",
-  dither_s: "plan.time.dither",
-  download_s: "plan.time.download",
-  focus_every_h: "plan.time.focusEvery",
-  flip_min: "plan.time.flip",
-  flat_min: "plan.time.flat",
-}
 
 // [T] Piano della notte v100 `met.lab`: a Meteo stretch under 6% of the axis has no word
 const METEO_PAROLA_PCT = 6
@@ -558,7 +541,7 @@ function Legenda({ piano }: { piano: PianoPagina }) {
 function TempiMancanti({ piano, setup }: { piano: PianoPagina; setup: string }) {
   const vai = useNavigate()
   if (piano.missing_times.length === 0) return null
-  const elenco = piano.missing_times.map((k) => t(TEMPO[k] ?? "plan.time.other")).join(", ")
+  const elenco = elencoDeiDati(piano.missing_times.map((what) => ({ what, position: null })))
   // Impostazioni > N.I.N.A., the card of this setup's night (Marco 21/12)
   const dove = `/impostazioni/nina${piano.setup_id == null ? "" : `?setup=${piano.setup_id}`}`
   return (

@@ -40,7 +40,8 @@ Le prove nascono col porting, una per riga.
 - **Un piano per setup e sito** (Marco, 9/12/2026, supera «per postazione»;
   [`notte-col-plugin.md`](notte-col-plugin.md) §5): due setup, due
   piani della stessa notte. Il setup **si sceglie in tendina** (Marco, v26.1), con sotto in piccolo
-  «mono · ruota 7 filtri», «a colori · senza ruota» o, posti non noti, «mono · ruota» (Marco, 21/12/2026).
+  «mono · ruota 7 filtri», «a colori · senza ruota» o, posti non noti, «mono · ruota» (Marco, 21/12/2026);
+  se nessuno dice della ruota solo «mono» («senza ruota» e' una risposta, 44.4.2.4).
 - In testa: «Stanotte» di partenza, pillole per le notti dopo; il sito attivo e il verdetto della
   notte in una riga, col rimando «Meteo ↗».
 
@@ -331,6 +332,7 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
   modo dal profilo di N.I.N.A. (ADR-001 del plugin).
 - **Flat al cielo all'alba** (passo 44.4.5, Marco 18/12): con Flat si' e senza pannello nel profilo
   di N.I.N.A. (lo dice il plugin in `nina.pannello`, AstroLog tiene l'ultimo per setup; mai detto:
+  quello scritto a mano, «Pannello flat» accanto ai flat, passo 44.4.2.4; ne' l'uno ne' l'altro:
   senza pannello). Un campo nella sezione «Piano della notte» del setup, «Sole per i flat al cielo»
   (gradi, da -20 a meno di 0; vuoto: -10, i flat del mattino di GOTO, arXiv 2003.06317 par. 4.3.4).
   La notte finisce non oltre il Sole a quell'altezza («Fine anticipata»); i flat vanno da li' alla

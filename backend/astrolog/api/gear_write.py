@@ -7,7 +7,7 @@ from collections.abc import Callable, Collection
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..clock import now_iso
-from ..spine import gear, gear_create, gear_delete, gear_usage, rigs
+from ..spine import gear, gear_create, gear_delete, gear_usage, rig_wheel, rigs
 from ..spine.stages import StageName
 from ..vocab.instruments import InstrumentKind
 from . import instrument_answer, work
@@ -22,6 +22,7 @@ from .models_gear import (
     RigNaming,
     RigNew,
     RigPartChoice,
+    RigPlaces,
     RigSpacers,
 )
 from .models_review_apply import FilterCorrection
@@ -149,12 +150,32 @@ def choose_rig_part(
     the rig's frames go back to `normalize`, which writes it on each: the mount on all of them,
     any other kind where the file names none.
 
-    409 `worker_busy`; 404 `not_found`; 422 `not_of_kind`."""
+    409 `worker_busy`; 404 `not_found`; 422 `not_of_kind`, also for `none` on another part."""
     work.busy(request.app.state)
     with write.writing(conn):
-        requeued = rigs.declare_part(conn, rig_id, kind, body.piece_id, now_iso())
+        if body.none:
+            if kind != InstrumentKind.FILTER_WHEEL or body.piece_id is not None:
+                raise rigs.NotOfKindError(f"senza {kind} non si dice")
+            requeued = rigs.declare_no_wheel(conn, rig_id, now_iso())
+        else:
+            requeued = rigs.declare_part(conn, rig_id, kind, body.piece_id, now_iso())
         # the page shows the choice at once, before `normalize` has put it on the frames
         gear_usage.write_parts(conn)
+    return _written(request, rig_id, requeued)
+
+
+@router.put("/gear/rigs/{rig_id}/filters", response_model=GearWritten)
+def choose_rig_filters(
+    rig_id: int, body: RigPlaces, request: Request, conn: sqlite3.Connection = Depends(get_db)
+) -> GearWritten:
+    """A rig's filters, place by place, all confirmed. A name N.I.N.A. gives a place becomes an
+    answer: frames writing it go to that filter, and those already waiting go back to `normalize`.
+
+    409 `worker_busy`; 404 `not_found`; 422 `not_of_kind` for a filter you do not own; 422
+    `places_do_not_fit`: more than the wheel's places, or not one per position of N.I.N.A."""
+    work.busy(request.app.state)
+    with write.writing(conn):
+        requeued = rig_wheel.choose(conn, rig_id, body.filter_ids, now_iso())
     return _written(request, rig_id, requeued)
 
 

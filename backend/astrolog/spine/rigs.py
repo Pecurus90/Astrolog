@@ -4,15 +4,16 @@ can delete the row, so name and parts live among the declarations, on a key that
 import json
 import sqlite3
 from collections.abc import Mapping
+from dataclasses import replace
 from enum import StrEnum
 
 from ..clock import now_iso
-from ..db.declared import declared_by_key
+from ..db.declared import declared, declared_by_key
 from ..db.inserted import inserted_id
 from ..db.replace_table import replace_rows
 from ..units import same_focal
 from ..vocab.instruments import RIG_KINDS, InstrumentKind
-from . import counts, rig_card, signature
+from . import counts, rig_card, rig_filters, signature
 from .declarations import (
     EntityType,
     follow_key,
@@ -32,6 +33,7 @@ class RigField(StrEnum):
 
     NAME = "name"
     DECLARED = "declared"
+    NO_WHEEL = "no_filter_wheel"  # "Senza ruota"
 
 
 # A part you give a rig is a declaration too: the kind as field, the piece's name as value.
@@ -107,7 +109,7 @@ def find_rig(
 
 
 # What a rig carries to its frames' new key.
-CARRIED_FIELDS = (RigField.NAME, *PART_FIELDS)
+CARRIED_FIELDS = (RigField.NAME, RigField.NO_WHEEL, *PART_FIELDS)
 
 
 def optics_less_key(
@@ -130,6 +132,7 @@ def optics_less_key(
 
 def carry_declarations(conn: sqlite3.Connection, old_key: str, rig_id: int, now: str) -> None:
     """Copied, not moved: on a change of mind the new rig finds them there."""
+    rig_filters.carry(conn, old_key, key_of(conn, rig_id))
     conn.execute(
         "INSERT INTO declarations(entity_type, entity_key, field, value, created_at)"
         " SELECT entity_type, ?, field, value, ? FROM declarations"
@@ -236,6 +239,27 @@ def _rig(conn: sqlite3.Connection, rig_id: int) -> sqlite3.Row:
     return row
 
 
+def key_of(conn: sqlite3.Connection, rig_id: int) -> str:
+    """A rig's stable key from its id; LookupError if there is no such rig."""
+    return decl_key(_rig(conn, rig_id))
+
+
+def says_no_wheel(conn: sqlite3.Connection, rig_key: str) -> bool:
+    """Whether the user said the rig has no filter wheel."""
+    return declared(conn, EntityType.RIG, rig_key, RigField.NO_WHEEL) is not None
+
+
+def declare_no_wheel(conn: sqlite3.Connection, rig_id: int, now: str | None = None) -> list[int]:
+    """ "Senza ruota": a wheel chosen before goes, and so do N.I.N.A.'s places. Returns the frames
+    requeued, as `declare_part`."""
+    frames = declare_part(conn, rig_id, InstrumentKind.FILTER_WHEEL, None, now)
+    key = key_of(conn, rig_id)
+    write_declaration(conn, EntityType.RIG, key, RigField.NO_WHEEL, 1, now)
+    left = rig_filters.by_hand(rig_filters.read(conn, key))  # a plain list now, no places
+    rig_filters.write(conn, key, [replace(p, position=n) for n, p in enumerate(left)])
+    return frames
+
+
 def declare_part(
     conn: sqlite3.Connection, rig_id: int, kind: str, piece_id: int | None, now: str | None = None
 ) -> list[int]:
@@ -243,7 +267,9 @@ def declare_part(
     `normalize`, which writes the part on each: none if nothing changed."""
     if kind not in PART_FIELDS:
         raise NotOfKindError(f"{kind} non e' una parte che si sceglie")
-    key = decl_key(_rig(conn, rig_id))
+    key = key_of(conn, rig_id)
+    if kind == InstrumentKind.FILTER_WHEEL:
+        forget(conn, EntityType.RIG, key, RigField.NO_WHEEL)
     if piece_id is None:
         dropped = forget(conn, EntityType.RIG, key, kind)
         if not dropped:
@@ -405,25 +431,34 @@ def follow_piece(
         )
 
 
+# What a rig says of its wheel: the piece, or that there is none.
+_WHEEL_FIELDS = (InstrumentKind.FILTER_WHEEL, RigField.NO_WHEEL)
+
+
 def follow_rename(
     conn: sqlite3.Connection, old_name: str, new_name: str, now: str | None = None
 ) -> None:
     """The key carries the piece's name: without following it the rig's name would be orphaned and
     the rebuilt rig would come back nameless."""
-    declared = conn.execute(
+    rows = conn.execute(
         "SELECT entity_key, field, value FROM declarations WHERE entity_type = 'rig'"
     ).fetchall()
-    with_spacers = {r["entity_key"] for r in declared if r["field"].startswith(SPACER_FIELD)}
+    with_spacers = {r["entity_key"] for r in rows if r["field"].startswith(SPACER_FIELD)}
+    with_wheel = {r["entity_key"] for r in rows if r["field"] in _WHEEL_FIELDS}
     for key in name_keyed_rigs(conn):  # the selection's thresholds too (#125)
         if (moved := renamed_rig_key(key, old_name, new_name)) is not None:
+            if moved != key and rig_filters.read(conn, moved):
+                rig_filters.write(conn, key, [])  # the kept rig's places win whole
             follow_key(conn, "rig_key", key, moved)
-    for r in declared:
+    for r in rows:
         new_key = renamed_rig_key(r["entity_key"], old_name, new_name)
         if new_key is None:
             continue
         forget(conn, EntityType.RIG, r["entity_key"], r["field"])
         if r["field"].startswith(SPACER_FIELD) and new_key in with_spacers:
             continue  # the kept rig's spacers win whole, like its mount
+        if r["field"] in _WHEEL_FIELDS and new_key in with_wheel:
+            continue  # a wheel and "Senza ruota" never together
         conn.execute(
             "INSERT INTO declarations(entity_type, entity_key, field, value, created_at)"
             " VALUES(?, ?, ?, ?, ?) ON CONFLICT(entity_type, entity_key, field)"

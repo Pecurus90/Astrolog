@@ -47,7 +47,9 @@ class NightSetupIn(BaseModel):
     filter_s: float | None = _TIME
     dither_s: float | None = Field(default=None, ge=0, description="Dither col settle.")
     download_s: float | None = _TIME
-    focus_every_h: float | None = Field(default=None, gt=0, description="Un autofocus ogni.")
+    focus_every_h: float | None = Field(
+        default=None, ge=0, description="Un autofocus ogni; 0: mai."
+    )
     flip_min: float | None = _TIME
     panel_s: float | None = _TIME
     flat_min: float | None = Field(default=None, ge=0, description="Flat di un filtro.")
@@ -85,14 +87,16 @@ class NightSetupIn(BaseModel):
         lt=0,
         description="Sole dei flat al cielo all'alba, gradi; null: -10.",
     )
+    flat_panel: bool | None = Field(default=None, description="'Pannello flat', scritto a mano.")
 
 
 class NightSetupOut(NightSetupIn):
     """The setup's night as written, and what its N.I.N.A. profile says beside it."""
 
     rig_id: int
-    from_profile: dict[str, float] = Field(
-        description="The flip's fields the plugin has sent: they win over the written, read only."
+    from_profile: dict[str, float | bool] = Field(
+        description="The flip's fields and the flat panel the plugin has sent: they win over the "
+        "written, read only."
     )
     auto: dict[str, float] = Field(
         description="What an empty field stands for, from the profile: 'automatico (value)'. A "
@@ -133,6 +137,16 @@ class NightSetups(BaseModel):
     auto: NightAuto
 
 
+class WheelPlace(BaseModel):
+    """A position of the setup's wheel and its filter, which the plugin shows read only."""
+
+    model_config = _WIRE
+    position: int = Field(alias="posizione", description="From 0.")
+    name: str = Field(alias="nome", description="Its name in N.I.N.A.")
+    filter: str | None = Field(alias="filtro", description="Null: empty, or not known.")
+    to_confirm: bool = Field(alias="da_confermare", description="The user confirms it in Gear.")
+
+
 class PlannableSetup(BaseModel):
     """One setup of the dropdown: id to send back as `setup_id`, name, the line under it."""
 
@@ -145,12 +159,24 @@ class PlannableSetup(BaseModel):
     wheel_slots: int | None = Field(
         alias="ruota_posti", description="Null: no filter wheel, or its slots not known."
     )
+    places: list[WheelPlace] = Field(
+        alias="filtri", description="The wheel's positions as N.I.N.A. last said them."
+    )
 
 
 class PlannableSetups(BaseModel):
     """Answer of `/stanotte/setup`."""
 
     setup: list[PlannableSetup] = Field(description="Setups with an open project, by name.")
+
+
+class NinaFilter(BaseModel):
+    """A position of the profile's wheel (N.I.N.A.'s `FilterInfo`)."""
+
+    model_config = _WIRE
+    position: int = Field(alias="posizione", ge=0, description="From 0, as N.I.N.A. numbers them.")
+    name: str = Field(alias="nome")
+    focus_offset: float | None = Field(default=None, alias="offset_fuoco", description="Not used.")
 
 
 class NinaProfile(BaseModel):
@@ -161,7 +187,12 @@ class NinaProfile(BaseModel):
     model_config = _WIRE
     lat: float | None = None
     lon: float | None = None
-    filters: list[str] | None = Field(default=None, alias="filtri")
+    filters: list[str | NinaFilter] | None = Field(
+        default=None,
+        alias="filtri",
+        description="The wheel's positions; empty: no wheel. Strings, in order, until the plugin "
+        "sends the objects.",
+    )
     flat_panel: bool | None = Field(
         default=None, alias="pannello", description="Flat panel in the profile; null: the last one."
     )
@@ -176,16 +207,23 @@ class NinaProfile(BaseModel):
     camera_cool_min: float | None = Field(default=None, alias="camera_raffreddamento_min")
     camera_warm_min: float | None = Field(default=None, alias="camera_riscaldamento_min")
 
+    def wheel(self) -> list[str] | None:
+        """The wheel's names in the order of their positions; None: not said."""
+        if self.filters is None:
+            return None
+        placed = [
+            (n, f) if isinstance(f, str) else (f.position, f.name)
+            for n, f in enumerate(self.filters)
+        ]
+        return [name for _, name in sorted(placed, key=lambda p: p[0])]
+
     def said(self) -> dict[str, float | None]:
-        """The setup's values this ask carries; an unsaid panel is not one."""
-        said = {
+        """The setup's values this ask carries."""
+        return {
             k: getattr(self, k)
-            for k in (*PROFILE_FIELDS, *FLIP_FIELDS)
+            for k in (*PROFILE_FIELDS, *FLIP_FIELDS, "flat_panel")
             if k in self.model_fields_set
         }
-        if self.flat_panel is None:
-            said.pop("flat_panel", None)
-        return said
 
 
 class PluginAsk(BaseModel):

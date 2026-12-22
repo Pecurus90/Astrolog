@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 184, tipi 465, regole 5576).
+Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 186, tipi 469, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -99,6 +99,8 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 
 - `_card` funzione: The index card of a rig: title and slots, from the row it already has.
 - `_holds` funzione: Whether the rig's slot of that kind (optics, camera, mount...) is filled.
+- `_missing` funzione: What the night plans of each rig lack, and of each piece on its rigs.
+- `_places` funzione: The rig's filters place by place: the wheel's places, empty ones too, else the filters.
 - `gear_list` funzione: The pieces you own, by kind, with the rigs and the filters.
 
 ## backend/astrolog/api/gear_write.py
@@ -108,6 +110,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `add_filter` funzione: A filter you have not used yet, or that your files call in a way the app does not understand. A name you already own is a refusal, not a second filter.
 - `add_instrument` funzione: A piece your files do not name: a guide scope, a reducer, a mount.
 - `add_rig` funzione: A rig that has not imaged yet: its fingerprint, hence what the scan will find. One you already have, focal length within 5 %, is a refusal.
+- `choose_rig_filters` funzione: A rig's filters, place by place, all confirmed. A name N.I.N.A. gives a place becomes an answer: frames writing it go to that filter, and those already waiting go back to `normalize`.
 - `choose_rig_part` funzione: A part of a rig, chosen from its card. It is kept among the declarations like the name, and the rig's frames go back to `normalize`, which writes it on each: the mount on all of them, any other kind where the file names none.
 - `choose_rig_spacers` funzione: A rig's spacers, all of them: the list replaces the one there is, empty takes them off. Kept among the declarations by name, so they follow a rename. No frame carries a spacer: nothing is requeued, and a spacer's hours are its rigs'.
 - `delete_filter` funzione: A filter without frames. 409 `worker_busy`; 404 `not_found`, also for "no filter"; 409 `in_use` with `frames` and `rigs`.
@@ -227,6 +230,8 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `RigOnPage` classe: A rig: how it is made, how much it served, and **how much sky it really frames**.
 - `RigPart` classe: One thing a rig's frames used besides optics and camera.
 - `RigPartChoice` classe: The piece you use a rig with, among those you own of that kind; `None` goes back to what the files say.
+- `RigPlace` classe: A place of the rig's wheel, or one of its filters without a wheel.
+- `RigPlaces` classe: The filters of a rig, place by place: the list replaces the one there is and confirms it. One per position when N.I.N.A. named them; without a wheel only the filters.
 - `RigSlot` classe: One of the ten parts of a rig's card.
 - `RigSpacers` classe: The spacers of a rig, all of them: the list replaces the one there is, empty takes them off. No file names a spacer, so there is nothing to go back to.
 - `_MEASUREMENTS` costante: The card's measurements: valid only positive when written.
@@ -283,8 +288,10 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `NightSetupRow` classe: A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line.
 - `NightSetups` classe: Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields.
 - `NightVerdict` classe: 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
+- `NinaFilter` classe: A position of the profile's wheel (N.I.N.A.'s `FilterInfo`).
 - `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it (a panel: keeps it; the flip counts only whole).
-- `NinaProfile.said` metodo: The setup's values this ask carries; an unsaid panel is not one.
+- `NinaProfile.said` metodo: The setup's values this ask carries.
+- `NinaProfile.wheel` metodo: The wheel's names in the order of their positions; None: not said.
 - `PageAsk` classe: The page's ask: which plan, which action, and what the action needs.
 - `PagePlan` classe: The whole plan for the page; without open projects the night alone (sky, Moon, axis, bands, verdict) with the setups' dropdown, nothing saved.
 - `Part` classe: Start, a change before a block, closing: drawn dashed, with its steps.
@@ -311,6 +318,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `ToShoot` classe: A filter's seconds still to shoot, margin included.
 - `Totals` classe: Seconds of the night by part.
 - `WeatherStretch` classe: One stretch of the timeline's Meteo row: unbroken hours with one word.
+- `WheelPlace` classe: A position of the setup's wheel and its filter, which the plugin shows read only.
 - `Why` classe: A reason of the block's hour; the page words it.
 - `_COLDEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
@@ -618,7 +626,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list.
 - `_site` funzione: `site_id` wins; then the site within 1 km of the profile; else home, with a note (also without coordinates, or at 0, 0).
 - `page_plan` funzione: The plan for the page after its action, opened on the automatic one: the strip's nights, the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan` (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too short). Without open projects the setups stay in the dropdown and nothing is saved.
-- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
+- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
 
 ## backend/astrolog/api/night_setup.py
 
@@ -3793,6 +3801,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 
 - `BROAD_WORDS` costante: Words the app itself knows as a broad band: the list's forms and the rows' names. On colour they stay OSC even when a rename made them a rule (spina-normalize.md: colour camera).
 - `NONE` costante: Standard form meaning "no filter".
+- `OPEN` costante: a position without glass, as wheels are often written
 - `OSC` costante: Standard form of the colour matrix as filter: no header writes it, so not a `StandardFilter`.
 - `STANDARD_ROWS` costante: The row a standard form means, as it is born: the names the app showed before the one list.
 - `Spelled` classe: What the scan wrote of a filter name: standard form, name, and whether an answer said it.
@@ -3808,14 +3817,15 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `_WHOLE_BANDS` costante: The same, for a filter of yours.
 - `_adoptable` funzione: A row of `_TAKEN` with no standard and no other band: the same filter.
 - `_meant` funzione: The filters a wheel position serves. On a colour camera R, G or B serves none: a past frame reads as OSC (`on_colour`), a new one would lose two thirds of the matrix.
-- `_name_of` funzione: The filter a standard form means, or the row `standard_row` would adopt; none: not born.
 - `_said` funzione: Filter row of the spelling's standard or name, and whether its band is known.
+- `_served` funzione: The filters a place serves by the glass it holds (None: no glass): on a colour camera the matrix through all the light, never through R, G or B; else the glass itself.
 - `by_name` funzione: Standard row, your filter, else a row with the band unknown: the question. `raw` says something (`unfiltered.says_no_filter`).
 - `is_broad_word` funzione: On a matrix this is OSC, asked or not: no order of scans makes it a question.
+- `name_of` funzione: The filter a standard form means, or the row `standard_row` would adopt; none: not born.
 - `on_colour` funzione: The matrix is the filter: a broad band becomes OSC, a screw-on one stays itself, an answer on a word the app does not know stays yours (spina-normalize.md: colour camera).
 - `spelled` funzione: What the scan wrote of a filter name: standard form, name, whether an answer said it.
 - `standard_row` funzione: Found by `standard`, not by name: renamed, it is still the one. Born when first used; a row already called so, with no standard and no other band, is the same filter.
-- `wheel_names` funzione: Filter key -> the wheel position that means that filter, as a frame's name would; the first position wins, but the matrix prefers a position with its own name.
+- `wheel_names` funzione: Filter key -> its wheel position: the filter `given` to a name (None: empty), else what a frame's name would mean. The first wins, but the matrix prefers a position with its name.
 
 ## backend/astrolog/spine/frame_folder.py
 
@@ -3849,16 +3859,16 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 
 ## backend/astrolog/spine/gear.py
 
+- `FILTER_BY_ID` costante: A filter's row, by id.
 - `FILTER_FIELDS` costante: Every field a filter card accepts from the user.
 - `FILTER_FRAMES` costante: Frames shot through a filter.
 - `FILTER_SPECS` costante: A filter card's physical fields: size, thickness, mounted, made for fast optics.
 - `INSTRUMENT_FIELDS` costante: Closed like the preference keys: a field that is not here does not get in.
 - `MergeRefusedError` classe: A merge the spine refuses, with its reason: the route maps it to 422. Any other `ValueError` is a fault and stays one.
+- `STANDARD_MOVES` costante: Gives a filter a standard.
 - `_DELETE_FILTER` costante: Deletes a filter, by id.
-- `_FILTER_BY_ID` costante: A filter's row, by id.
 - `_FRAMES_OFF_FILTER` costante: Unlinks every frame from a filter (filter_id set NULL), by filter id.
 - `_SAVED_BANDS` costante: The bands saved on a filter.
-- `_STANDARD_MOVES` costante: Gives a filter a standard.
 - `_detach_from_frames` funzione: Without it the foreign key keeps the row from being deleted, and the whole Apply fails, taking the good answers with it.
 - `_detach_rigs` funzione: Rigs are detected: `normalize` remakes them, identical or better, on the next pass.
 - `_move_instrument_declarations` funzione: On a rename what moves wins: the new name holds only leftovers. On a merge the kept piece's card wins, and the absorbed one fills only what it left empty.
@@ -4310,6 +4320,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
+- `confirm_places` funzione: The warning for wheel places whose filter waits for the user.
 - `cooling_unknown` funzione: The warning for a camera nobody says cools: the plan leaves it warm.
 - `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
 - `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None.
@@ -4545,8 +4556,9 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
 - `PROFILE_FIELDS` costante: the table's columns after `rig_key`
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
-- `Plannable.sub_line` metodo: The line under the setup's name, in the plugin's dropdown and the page's.
-- `Plannable.wheel` metodo: A wheel chosen for the setup, or seen in its frames.
+- `Plannable.sub_line` metodo: The line under the setup's name, in the plugin's dropdown and the page's; a wheel nobody speaks of is not said.
+- `Plannable.takes_wheel` metodo: Whether a profile's wheel is this setup's: with none known, only on a mono camera; on another the wrong setup may be asked (Issue #163).
+- `Plannable.wheel` metodo: A wheel chosen for the setup, seen in its frames, or in its N.I.N.A. profile.
 - `Profile` classe: The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said.
 - `SEASON_TEMPS` costante: The camera's temperature fields, one per season.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
@@ -4561,23 +4573,27 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `_SEEN_WHEEL` costante: The wheel most seen in a setup's frames (FWHEEL), as the setup's card lists it.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
-- `_WRITE_FLIP` costante: One flip number of the profile, over the written one.
+- `_WRITE_OVER` costante: A flip number or the panel of the profile, over the written one.
 - `_WRITE_PROFILE` costante: The profile's words, written whole.
+- `_Wheel` classe: A setup's wheel: whether there is one, its places, "Senza ruota", whether nobody says.
 - `_cooled` funzione: Whether a camera cools: its card, else its files; None: not known.
-- `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it, else the one most seen in its frames.
+- `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel of its profile, else of `wheel_piece`; "Senza ruota" wins over both.
 - `_times` funzione: The night's times the profile gives: frames and waits alone, movements not counted.
+- `_wheel` funzione: The setup's wheel: "Senza ruota", then the profile's places, then the piece's slots.
 - `automatic` funzione: What an empty field of the card stands for: "automatico (value)"; seasons, the profile's temperature (the plan sends null for it). Nothing of cooling for a camera not known to cool.
 - `cools` funzione: Whether the setup has a camera known to cool.
 - `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
-- `for_the_night` funzione: The night as it runs: an empty time is the profile's automatic one; a camera not known to cool has no cooling and no warming (zero: no such step).
-- `from_profile` funzione: The flip's numbers once the profile has said them: read only on the card.
+- `for_the_night` funzione: The night as it runs: an empty time is the profile's automatic one. Zero, no such step: cooling and warming of a camera not known to cool, filter changes without a wheel.
+- `from_profile` funzione: The flip's numbers and the panel once the profile has said them: read only on the card.
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
 - `read_profile` funzione: The profile's last words for the setup; every field None before the first ask.
 - `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota", 'mono / ruota' (a wheel, slots not known): the plugin shows it. `wheel` None: a wheel when its slots are known.
-- `write` funzione: Whole: a field not sent is cleared, but the flip the profile has said stays. ValueError for an event without its offset.
-- `write_profile` funzione: What an ask says, over the last words: a field not in `said` stays, a None clears it (a flip's None says nothing). A negative number that is no temperature is no time: a None.
+- `wheel_piece` funzione: The wheel the user chose for the setup, else the one most seen in its frames.
+- `wheel_slots` funzione: The places of the setup's wheel; None: no wheel, or its places not known.
+- `write` funzione: Whole: a field not sent is cleared, but what the profile has said stays. ValueError for an event without its offset.
+- `write_profile` funzione: What an ask says, over the last words: a field not in `said` stays, a None clears it (a flip's or panel's None says nothing). A negative number that is no temperature: a None.
 
 ## backend/astrolog/spine/night_sky.py
 
@@ -4857,6 +4873,16 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `key_of` funzione: The catalog's key for a designation, else the header's spelling made plain: one home for the cache, the added objects and the page.
 - `read` funzione: Every written Sesame lookup, by its name key.
 
+## backend/astrolog/spine/plan_missing.py
+
+- `Missing` classe: One datum no plan can count on: a field of a piece's card or of the setup's night, or what the setup lacks. `piece_id`: the piece; `position`: the wheel's place to confirm, from 1.
+- `Where` classe: Where a missing datum is written: a piece's card, the setup, its night in Impostazioni.
+- `_camera` funzione: The camera itself, or the empty fields of its card a plan reads; the pixel and the sides give a mosaic its panels. Not the rig's focal: only files and sky give it, no page does.
+- `_flats` funzione: Flats yes or no; with flats, their minutes and whether there is a panel.
+- `_night` funzione: The night's times, the flip's numbers, the flats, and one temperature for the seasons.
+- `_wheel` funzione: Whether there is a wheel, its places, a filter at least, and the places to confirm.
+- `of_rigs` funzione: Per rig id, in the page's order: `rigs` and `pieces` as `inventory` reads them.
+
 ## backend/astrolog/spine/planner_create.py
 
 - `Ask` classe: What the user asks of a project proposal: scheme, light rows, star rows and panels.
@@ -4879,6 +4905,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
 - `_FOUND_DONE` costante: A rig with frames and no project (`project_offers`): the hours its project would start from
 - `_FOUND_PANELS` costante: and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
+- `_GLASS` costante: Broad glass a colour camera never shoots as a filter of its own (`frame_filter.on_colour`).
 - `_MONO` costante: Schemes a mono camera can shoot.
 - `_MULTI` costante: Passbands of dual, tri and quad band filters, the multiband scheme's one slot.
 - `_NONE` costante: Frames and rows without a filter: key '' as /projects writes filter null.
@@ -5302,6 +5329,26 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `title` funzione: The rig's one name (#141): yours, else its two pieces short, "?" for the missing one (board `corto`).
 - `title_of` funzione: The title of a rig row read with its name and its two pieces' brand and model.
 
+## backend/astrolog/spine/rig_filters.py
+
+- `COLUMNS` costante: the table's columns, for the backup
+- `Place` classe: One place of the wheel; without a wheel, one filter of the setup.
+- `_ADD` costante: One place of a setup.
+- `_CLEAR` costante: a setup's places
+- `_COLUMNS` costante: `Place`, in its order
+- `_DROP` costante: A deleted filter leaves the hand-written places, and N.I.N.A.'s go back to be confirmed.
+- `_HELD` costante: Every setup's places that hold a filter.
+- `_NAMES` costante: every filter, "no filter" too
+- `_READ` costante: A setup's places in order.
+- `_REOPEN` costante: N.I.N.A.'s places of a filter, unknown again.
+- `by_hand` funzione: The places without N.I.N.A.'s names: those holding a filter, as written by the user.
+- `carry` funzione: The setup's places copied to its new key; its own, if any, stay whole.
+- `forget_filter` funzione: A filter deleted from Gear leaves every setup.
+- `held` funzione: Rig key -> the ids of the filters its places hold, each once, in the wheel's order.
+- `owned` funzione: Filter key -> id and name of the filter you own.
+- `read` funzione: The setup's places, in the wheel's order.
+- `write` funzione: The whole list replaces the one there is.
+
 ## backend/astrolog/spine/rig_numbers.py
 
 - `DAWES_ARCSEC_MM` costante: Dawes resolution limit times aperture: arcsec x mm.
@@ -5339,6 +5386,23 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `piece_numbers` funzione: The numbers on a piece's own card: Dawes and the native focal ratio on an optics, the sensor on a camera.
 - `pieces` funzione: The pieces the numbers read, by id: the optical train draws the same ones.
 
+## backend/astrolog/spine/rig_wheel.py
+
+- `PlacesError` classe: The filters sent do not fit the wheel: more than its places, or not one per position.
+- `Says` classe: What a position's name says by itself: no glass, a filter, or nothing known.
+- `_HOLDS` costante: whether a filter holds a standard form
+- `_OF_BAND` costante: The filters you own of a band, with no standard form of their own.
+- `_chosen` funzione: The filter to put in a place, one you own.
+- `_learn` funzione: The frames shot from that position write its name as FILTER: they go to the same filter, unless the name is another filter's own. An answer given before changes only if `corrected`.
+- `_meaning` funzione: The scan's meaning of a name, and the two words no header writes: "Open", and "OSC" for the colour matrix.
+- `_place` funzione: One position of the profile over what the place held: the same name keeps it, a name already confirmed elsewhere brings its filter, a new name on a known place is asked.
+- `_recognised` funzione: The filter key a position's name means and whether it is sure; None and sure: empty. A standard form nobody owns is born, unless a filter of yours has its band: then it is asked.
+- `_says` funzione: The name read as a frame's FILTER; "Open" too, which only wheels write.
+- `choose` funzione: The user's filters, place by place, None empty: all confirmed. A name N.I.N.A. gives a place is learnt for the scan too. Returns the frames to requeue.
+- `from_nina` funzione: The profile's wheel over the setup's places; no names: a profile without a wheel, only what was written by hand or matched stays.
+- `names` funzione: Filter key -> its position's name in N.I.N.A., from `said` or the last names kept: confirmed places first, a filter only proposed last. None: N.I.N.A. never said its wheel.
+- `to_confirm` funzione: The places whose filter waits for the user, numbered from 1 as the page shows them.
+
 ## backend/astrolog/spine/rigs.py
 
 - `CARRIED_FIELDS` costante: What a rig carries to its frames' new key.
@@ -5357,6 +5421,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `WrongKindError` classe: A rig is made of an optics and a camera you own: another piece does not fit.
 - `_CHOSEN` costante: The field is the piece's kind, so a guide camera named like a camera is never taken for it.
 - `_SPACERS` costante: Spacers declared on each rig key, by name then id.
+- `_WHEEL_FIELDS` costante: What a rig says of its wheel: the piece, or that there is none.
 - `_rig` funzione: One rig's `RIG_ROWS` row; LookupError if there is no such rig.
 - `_rig_or_none` funzione: One rig's `RIG_ROWS` row, None if there is no such rig.
 - `carry_declarations` funzione: Copied, not moved: on a change of mind the new rig finds them there.
@@ -5364,6 +5429,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `chosen_parts` funzione: Per rig key, the piece you gave it for each kind.
 - `create_declared` funzione: Also written among the declarations: merging its optics or camera deletes the rigs, and `normalize` remakes them only from frames.
 - `decl_key` funzione: A rig's stable key from optics, camera and focal: what its declarations hang on.
+- `declare_no_wheel` funzione: "Senza ruota": a wheel chosen before goes, and so do N.I.N.A.'s places. Returns the frames requeued, as `declare_part`.
 - `declare_part` funzione: `None` drops the user's word and goes back to the files'. Returns the frames requeued to `normalize`, which writes the part on each: none if nothing changed.
 - `declare_rig` funzione: Among the declarations, not in the row a merge can delete: the name comes back by itself when `normalize` rebuilds the same rig.
 - `declare_spacers` funzione: The whole list replaces the one there is. No frame carries a spacer: nothing is requeued, and `write_spacers` gives them the rig's hours.
@@ -5371,11 +5437,13 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `find_rig` funzione: The unique index is on exact equality: the focal grouping lives here. With the archive's focal groups a rig joins only its own group: the first within tolerance chains 1000 to 1060.
 - `follow_piece` funzione: Optics and camera move the rig key and the gear answers, a chosen part the value naming it.
 - `follow_rename` funzione: The key carries the piece's name: without following it the rig's name would be orphaned and the rebuilt rig would come back nameless.
+- `key_of` funzione: A rig's stable key from its id; LookupError if there is no such rig.
 - `optics_less_key` funzione: The key the user named or mounted the optics-less rig on, focal by the rigs' rule: the rig may be gone, its declarations are not.
 - `restore_declared` funzione: Remakes your rigs a merge deleted: the key already followed the kept piece (`follow_rename`), here the row comes back. Returns the rigs remade.
 - `rig_for` funzione: (id, created?). `rigs.focal_mm` is fixed at creation: nearby focals join without moving it, which would rewrite a value the user has already seen.
 - `rig_names` funzione: Rig key -> the name the user gave it.
 - `rigs_with_keys` funzione: The key read and the key written both come from here, or a rig's name would land on another.
+- `says_no_wheel` funzione: Whether the user said the rig has no filter wheel.
 - `spacers` funzione: `{rig id: [spacer id]}` from the declarations: one home for parts, hours and numbers.
 - `titles` funzione: Each rig as Gear titles it (`rig_card.title`): where a page names a rig away from Gear.
 - `write_spacers` funzione: Before counting: the hours of a spacer are its rigs'.
@@ -6206,7 +6274,6 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `Gruppo` tipo: A group of the gear index: one per piece kind, plus the filters.
 - `Indice` componente: The index of the Gear page (board v139): *Setup* as cards, with hours, focal, bar and the ten parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen: the detail opens full page.
 - `Pagina` tipo: Answer of `GET /gear` that the index counts its groups and rigs from.
-- `PartiDaIndicare` componente: A setup's parts still to say, in the index and in the setup's own card.
 - `Pezzo` tipo: A piece of gear, counted into its kind's group in the index.
 - `Scelta` tipo: What the detail shows: a rig by id, or a group by kind (`filter` for the filters).
 - `Schema` tipo: Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
@@ -6229,11 +6296,9 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 
 - `ALTO_PX` costante: the frame's height: the sheet's `al-attr__riquadro-2` is 3/2
 - `Campo` componente: Field of view of a setup: sides and sky-measured scale, its frame beside the others and the Moon.
-- `CampoDelSetup` componente: La colonna destra del dettaglio di un setup (tavola v139, 77-97): il **Campo** misurato sul cielo col confronto fra i setup e la Luna, i **Dati del setup** dalle schede, l'anello dei **Filtri**. Riquadri, Luna e fette arrivano in percento dall'API: qui si disegnano.
+- `CampoDelSetup` componente: La colonna destra del dettaglio di un setup (tavola v139, 77-97): il **Campo** misurato sul cielo col confronto fra i setup e la Luna, i **Dati del setup** dalle schede. Riquadri e Luna arrivano in percento dall'API: qui si disegnano. I filtri stanno in `FiltriDelSetup`.
 - `Confronto` componente: The rigs' frames one over the other and the Moon; names too long for a frame go to a legend.
 - `Dati` componente: Numbers card of a setup: each measured value with its verdict pill, note or what is missing.
-- `FILO` costante: Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
-- `Filtri` componente: Filters card of a setup: the filters with their band colour and a ring of their share.
 - `LETTERA_PX` costante: Attrezzatura.dc.html `stretto` (330): one letter of a name, about, in px
 - `LINEA_PX` costante: one line of a name in the frame (`al-testo--nota`), about, in px: closer names overlap
 - `MARGINE_PX` costante: Attrezzatura.dc.html `stretto` (330): the box's margin around its name, in px
@@ -6480,7 +6545,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 
 ## frontend/src/DettaglioSetup.tsx
 
-- `Aperto` tipo: What is open in the rig's detail: its name, or one of its parts.
+- `Aperto` tipo: What is open in the rig's detail: its name, its filters, or one of its parts.
 - `Carta` componente: Head card of a setup's detail: name, rename, integration, focal length, ratio, mount, its pieces.
 - `DettaglioSetup` componente: Il **dettaglio di un setup** (tavola v139, 51-100): a sinistra la carta col nome, le ore e i due strumenti, poi il Treno ottico e le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
 - `Rinomina` componente: Form that renames a setup; an empty name is refused.
@@ -6518,6 +6583,18 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `Rifiuto` tipo: Why a piece cannot be deleted: in a rig, or with frames; the rigs it sits in.
 - `inFila` funzione: "a, b e c" (tavola `nomi`).
 - `percheNo` funzione: Il perche' di Elimina spento, dal rifiuto che l'API ha gia' letto (`delete_refused`).
+
+## frontend/src/FiltriDelSetup.tsx
+
+- `Anello` componente: the ring of the filters' share of the frames; without frames, none
+- `Elenco` componente: the wheel's places under their head, then the filters only the files name; none, "vuoto"
+- `FILO` costante: Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
+- `FiltriDelSetup` componente: The filters of a setup (Marco 22/12): the wheel's places with their name in N.I.N.A. and their filter, or only the filters without a wheel; under them the ring of the frames (board v139 `anello`).
+- `IGNOTO` costante: the drop-down's value while a place's filter is still to choose: no filter has this id
+- `Nome` componente: A filter's colour dot and its name.
+- `Posto` tipo: a place of the setup's wheel, as the API sends it
+- `RigaDelPosto` componente: a place: its number and its name in N.I.N.A., then its filter, or empty, or to confirm
+- `Scelta` componente: the form: a drop-down per place, or the filters to pick without a wheel; Salva confirms them all
 
 ## frontend/src/FiltriUsati.tsx
 
@@ -6699,8 +6776,10 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from.
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
 - `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.
+- `RigaSiNo` componente: A yes or no of the night; without `onScelta` it is the profile's, read only.
 - `SEC` costante: Seconds: filter change, dither, download, panels.
 - `STAGIONI` costante: Camera temperature per meteorological season; empty is N.I.N.A.'s profile.
+- `SiNoDeiFlat` componente: Flats at the end of the night, and with them the panel, read only once the profile says it.
 - `TEMPI` funzione: Every time of the night: all empty says "nothing written" (board `tempi-nota`).
 - `Unita` tipo: A unit: short beside the field, long for who listens ("min", "minuti").
 - `dentro` funzione: Whether a number sits inside its bounds.
@@ -6865,6 +6944,16 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
 - `TondoDelModo` componente: Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo.
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
+
+## frontend/src/MancaAlPiano.tsx
+
+- `CHI` costante: the name of each place, as its page or card calls itself
+- `Dove` tipo: Where a datum no piece's card holds is written.
+- `MancaAlPiano` componente: What the N.I.N.A. plans of a setup lack (Marco 21/12), each line leading where it is written: a piece's card, a part, the filters, the night in Impostazioni. Without anything missing, no card.
+- `PallinoDelPiano` componente: The warning sign of a setup whose night plans lack something; none when nothing does.
+- `Riga` tipo: one line of the card: whose data they are, which ones, and the gesture that leads there
+- `detto` funzione: "Mancano {n} dati al piano": the sign on a setup, in the index and in its own detail.
+- `doveSiScrive` funzione: The camera makes the setup: the files' silence on it is answered in Da confermare.
 
 ## frontend/src/Menu.tsx
 
@@ -7287,6 +7376,7 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 ## frontend/src/PartiDelSetup.tsx
 
 - `APRI` costante: glifo-ok: the board's arrow to a detail
+- `Aggiungine` componente: Nothing of that kind to choose: the way to write one (board `soloAnnulla`, 243).
 - `Genere` tipo: The kind of piece "Aggiungi" creates from a part; null for the guide, which has two.
 - `Nome` tipo: A name a part holds: the piece's name, its frames or "chosen by hand", the piece to open.
 - `PARTI` costante: Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws a part named as its kind reads the kind's word; guide, spacers and software have their own
@@ -7294,15 +7384,18 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `Parte` tipo: One of the ten parts of a rig (board v82 `PARTI`).
 - `PartiDelSetup` componente: Le **Parti** di un setup (tavola v82, 67-75): le dieci, ognuna con gli strumenti che i file nominano o che hai scelto, "da indicare" se vuota. Ogni strumento si apre fra i componenti; "Seleziona" apre il modulo nella riga. Il programma di ripresa lo dicono solo i file: non si seleziona.
 - `Pezzo` tipo: A piece that can fill a part, offered in the part's drop-down.
+- `SENZA` costante: "Senza ruota" in the wheel's drop-down: no piece has this id
 - `SENZA_DAI_FILE` costante: the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
 - `Sceglibile` tipo: The kinds `PUT /gear/rigs/{id}/parts/{kind}` takes: one piece each; spacers go apart.
 - `Scelta` tipo: The kind of a piece the files name or you chose in a rig: mount, wheel, focuser, spacer, ...
 - `Schema` tipo: The API shapes a rig's Parti read: gear page, rig, piece, the rig's named parts.
 - `Seleziona` componente: dialog to choose a setup part's pieces, or the way to add one when none exists
 - `Setup` tipo: The rig whose parts are shown and edited.
+- `ids` funzione: What the form opens on: the pieces chosen, or "Senza ruota" said of the wheel.
 - `manda` funzione: The write: the spacers as a list, one kind for the others. A guide is one, scope or OAG: the backend takes off the other kind (`rigs.declare_part`).
 - `nomiDi` funzione: The names a part holds: the files' ones with their frames, the ones you chose said so.
 - `sceltiDi` funzione: The pieces you chose for the part, by id.
+- `senzaRuota` funzione: The wheel's one more voice: a setup may have none.
 - `vociDi` funzione: The pieces you own that fit a part: a guide is a guide scope or an OAG.
 
 ## frontend/src/PianoDellaNotte.tsx
@@ -7401,7 +7494,6 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `Parti` componente: The dashed start, changes and closing, with their steps on hover; a change sits lower.
 - `PianoDellaNotteLinea` componente: "La notte" (board v100): the timeline from the app's night chart axis, with the Sun's bands, the "adesso" line, the Moon dashed where it counts and the shooting strip under it, the Meteo row, the dashed start, changes and closing, and the blocks; Annulla, Rifai, Completa; the legend, the times to write, the conflicts, the editor.
 - `RigaMeteo` componente: The Meteo row: the hours' word, or "Previsione non disponibile".
-- `TEMPO` costante: The step names of the setup's unwritten times, as Impostazioni > Planner calls them.
 - `Tacche` componente: The hour ticks above the track, each at its place.
 - `TempiMancanti` componente: "Scrivi i tempi di {setup} in Impostazioni: ...": a part without its time is not drawn.
 - `TestaDellaLinea` componente: Title, night, Annulla, Rifai il piano, Completa il piano, and how the plan places.
@@ -8929,6 +9021,12 @@ Voci: 13035 (funzioni 3315, componenti 553, costanti 2132, classi 810, metodi 18
 - `FRESCHI_MS` costante: Quanto un dato letto resta buono: una pagina riaperta entro questo tempo non lo richiede. Chi scrive dall'app invalida cio' che ha cambiato, e la fine di ogni corsa del lavoro di sottofondo invalida cio' che la corsa riscrive (`useFineDelLavoro`). Resta cio' che cambia da fuori, un'altra scheda o un altro dispositivo: lo stesso minuto del battito da fermo dello stato.
 - `PER_VOLTA` costante: Rows a list asks at a time (tavole: Archivio "Mostra altri 20", Notti "Carica altre", Scansioni)
 - `nuoviDati` funzione: La casa dei dati che arrivano dall'API: l'app ne ha una, ogni prova la sua con le stesse regole.
+
+## frontend/src/datiDelPiano.ts
+
+- `DATO_DEL_PIANO` costante: What the night plan reads of a setup, in words: the times' fields and the rest it may lack.
+- `Manca` tipo: One missing datum as the API sends it.
+- `elencoDeiDati` funzione: The words of some missing data, one after the other; a place to confirm with its number.
 
 ## frontend/src/disegnoDelTreno.ts
 

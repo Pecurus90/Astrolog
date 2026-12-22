@@ -187,7 +187,7 @@ export const enImpostazioni = {
   "settings.night.auto.frames": "from N.I.N.A.\u{2019}s profile, frames only",
   "settings.night.profile": "from N.I.N.A.\u{2019}s profile",
   "settings.night.roof": "0 if there is no roof",
-  "settings.night.focusEvery.hint": "estimate",
+  "settings.night.focusEvery.hint": "estimate; 0 = never",
   "settings.night.panel": "Move between panels",
   "settings.night.flipAfter": "Minutes after the meridian",
   "settings.night.flipMax": "Maximum minutes after the meridian",
@@ -196,7 +196,8 @@ export const enImpostazioni = {
   "settings.night.flat.hint": "only the filters used",
   "settings.night.flat.yes": "Yes",
   "settings.night.flat.no": "No",
-  "settings.night.flatEach": "Flats per filter",
+  "settings.night.flatPanel": "Flat panel",
+  "settings.night.flatEach":"Flats per filter",
   "settings.night.flatEach.hint":
     "sky flats: number \u{00d7} (exposure + 3 s) + up to a minute of search",
   "settings.night.skySun": "Sun for sky flats",

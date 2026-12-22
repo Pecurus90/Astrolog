@@ -1806,7 +1806,7 @@ CREATE TABLE rig_night (
   filter_s         REAL CHECK (filter_s >= 0),    -- un cambio filtro
   dither_s         REAL CHECK (dither_s >= 0),    -- un dither col settle
   download_s       REAL CHECK (download_s >= 0),  -- scaricamento di un frame
-  focus_every_h    REAL CHECK (focus_every_h > 0),
+  focus_every_h    REAL CHECK (focus_every_h >= 0),  -- 0: mai
   flip_min         REAL CHECK (flip_min >= 0),
   panel_s          REAL CHECK (panel_s >= 0),     -- spostamento fra pannelli
   flat_min         REAL CHECK (flat_min >= 0),    -- flat di un filtro
@@ -1822,6 +1822,7 @@ CREATE TABLE rig_night (
   autumn_temp_c    REAL CHECK (autumn_temp_c BETWEEN -50 AND 30),
   -- Sole dei flat al cielo all'alba (notte-col-plugin.md par. 6); NULL: -10 (`night_flats`)
   sky_flat_sun_deg REAL CHECK (sky_flat_sun_deg >= -20 AND sky_flat_sun_deg < 0),
+  flat_panel       INTEGER CHECK (flat_panel IN (0, 1)),  -- a mano, finche' il profilo non lo dice
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
 ) STRICT;
@@ -1830,7 +1831,7 @@ CREATE TABLE rig_night (
 -- par. 5), mandati in `nina` a ogni richiesta. NULL: nessuna richiesta lo ha detto.
 CREATE TABLE rig_profile (
   rig_key    TEXT PRIMARY KEY CHECK (rig_key <> ''),  -- come `projects.rig_key`
-  flat_panel INTEGER CHECK (flat_panel IN (0, 1)),    -- pannello flat nel profilo
+  panel_said INTEGER CHECK (panel_said IN (0, 1)),    -- `rig_night.flat_panel` viene dal profilo
   -- i tre numeri del flip in `rig_night` vengono dal profilo: in sola lettura
   flip_said        INTEGER CHECK (flip_said IN (0, 1)),
   -- da questi i tempi automatici della carta (`night_setup.automatic`)
@@ -1840,8 +1841,22 @@ CREATE TABLE rig_profile (
   guide_settle_s   REAL CHECK (guide_settle_s >= 0),    -- assestamento dopo un dither
   camera_temp_c    REAL,
   camera_cool_min  REAL CHECK (camera_cool_min >= 0),
-  camera_warm_min  REAL CHECK (camera_warm_min >= 0)
+  camera_warm_min  REAL CHECK (camera_warm_min >= 0),
+  wheel_positions  INTEGER CHECK (wheel_positions >= 0)  -- posti della ruota; 0: senza ruota
 ) STRICT;
+
+-- DICHIARATO. I filtri di un setup, posto per posto della ruota (attrezzatura.md, "I filtri del
+-- setup"); senza ruota i posti sono solo l'ordine. Le righe di N.I.N.A. portano il nome del profilo.
+CREATE TABLE rig_filters (
+  rig_key    TEXT NOT NULL CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  position   INTEGER NOT NULL CHECK (position >= 0),
+  nina_name  TEXT,     -- il nome del posto in N.I.N.A.; NULL: scritto a mano
+  nina_was   TEXT,     -- il nome di prima, finche' il filtro non si riconferma
+  filter_key TEXT,     -- `declarations.answer_key`; NULL: vuoto, o ignoto se da confermare
+  confirmed  INTEGER NOT NULL CHECK (confirmed IN (0, 1)),
+  CHECK (nina_name IS NOT NULL OR (confirmed = 1 AND nina_was IS NULL)),
+  PRIMARY KEY (rig_key, position)
+) STRICT, WITHOUT ROWID;
 
 -- DICHIARATO. Il piano di una notte per setup e sito (notte-col-plugin.md par. 1, 5): i blocchi
 -- messi dal piano o a mano; il resto (fasce, conto, conflitti) si ricalcola a ogni richiesta.

@@ -82,7 +82,6 @@ def test_the_ten_slots_come_in_the_card_order_and_say_what_is_missing(un_setup):
         "software",
     ]
     assert [s["filled"] for s in rig["slots"]] == [True, True] + [False] * 8
-    assert rig["slots_missing"] == 8
 
 
 def test_a_chosen_part_fills_its_slot(un_setup):
@@ -101,4 +100,3 @@ def test_a_chosen_part_fills_its_slot(un_setup):
     rig = _per_ottica(un_setup)["Askar FRA400"]
     pieni = {s["kind"] for s in rig["slots"] if s["filled"]}
     assert pieni == {"optics", "camera", "mount", "guide"}
-    assert rig["slots_missing"] == 6

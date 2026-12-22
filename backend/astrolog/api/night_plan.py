@@ -4,18 +4,18 @@ read, whose first ask makes and saves the plan, and the page's, which changes it
 import datetime as dt
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..clock import now_iso, parse_iso
 from ..db.transaction import transaction
 from ..site_of import Site, SiteMiss, home_site, known_sites, site_at
 from ..spine import (
-    frame_filter,
     night_answer,
     night_frame,
     night_plan,
     night_setup,
     night_timeline,
+    rig_wheel,
 )
 from . import weather
 from .deps import get_db
@@ -95,9 +95,12 @@ def _is_date(day: str) -> bool:
 
 # Unset out: a row without wheel has no `filtro` key at all (par. 6).
 @router.post("/stanotte/piano", response_model=PluginPlan, response_model_exclude_unset=True)
-def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+def plugin_plan(
+    ask: PluginAsk, request: Request, conn: sqlite3.Connection = Depends(get_db)
+) -> dict:
     """The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
+    `nina.filtri` is written on the setup, place by place, for Attrezzatura.
     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
     `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning.
@@ -109,8 +112,16 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     if ask.profile is not None and (said := ask.profile.said()):
         with transaction(conn):
             night_setup.write_profile(conn, p.rig_key, said)
-    filters = ask.profile.filters if ask.profile else None
-    wheel = p.wheel
+    filters = ask.profile.wheel() if ask.profile else None
+    # a running scan writes filters too: the names wait for the next ask
+    writable = not request.app.state.board.is_running()
+    if writable and filters is not None and (not filters or p.takes_wheel):
+        with transaction(conn):
+            rig_wheel.from_nina(conn, p.rig_key, filters, now_iso())
+        p = _setup(conn, p.id)
+    wheel = p.wheel or (p.takes_wheel and bool(filters))
+    if wheel and (asked := rig_wheel.to_confirm(conn, p.rig_key)):
+        notes.append(night_answer.confirm_places(asked))
     mismatch = not wheel and bool(filters)  # the plugin skips flats: no cut for them
     if mismatch:
         notes.append(night_answer.WHEEL_MISMATCH)
@@ -123,7 +134,7 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     else:
         with transaction(conn):
             saved = night_plan.for_plugin(conn, n)
-    names = None if filters is None else frame_filter.wheel_names(conn, filters, p.colour is True)
+    names = rig_wheel.names(conn, p.rig_key, p.colour is True, filters)
     return night_answer.plugin(n, saved, notes, names, wheel, p.cooled, ask.kind)
 
 

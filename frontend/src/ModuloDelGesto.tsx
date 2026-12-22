@@ -28,6 +28,7 @@ const RIFIUTI: Record<string, Chiave> = {
   rig_exists: "gear.write.rigExists",
   wrong_kind: "gear.write.wrongKind",
   spelling_taken: "gear.write.spellingTaken",
+  places_do_not_fit: "gear.places.tooMany",
 }
 
 /** Manda la scrittura, rilegge la pagina e chiude. La pagina si rilegge **dall'API**: cio' che si

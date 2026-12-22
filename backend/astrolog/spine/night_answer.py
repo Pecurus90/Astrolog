@@ -142,6 +142,14 @@ def _season_temp(n: Night) -> float | None:
     return getattr(n.setup, SEASON_TEMPS[month // 3 % 4])
 
 
+def confirm_places(places: Sequence[int]) -> str:
+    """The warning for wheel places whose filter waits for the user."""
+    which = ", ".join(str(n) for n in places)
+    return (
+        f"Ruota: conferma in Attrezzatura {'il posto' if len(places) == 1 else 'i posti'} {which}."
+    )
+
+
 def cooling_unknown(camera: str | None) -> str:
     """The warning for a camera nobody says cools: the plan leaves it warm."""
     return (

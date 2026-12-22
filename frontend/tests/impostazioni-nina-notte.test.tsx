@@ -36,7 +36,7 @@ const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile"> = {
   download_s: null, focus_every_h: null, flip_min: null, panel_s: null, flat_min: null,
   flat_on: null, flip_pause_min: null, flip_after_min: null, flip_max_min: null,
   winter_temp_c: null, spring_temp_c: null, summer_temp_c: null, autumn_temp_c: null,
-  sky_flat_sun_deg: null,
+  sky_flat_sun_deg: null, flat_panel: null,
 } // prettier-ignore
 
 // the same as the GET answers it, before any ask of the plugin
@@ -161,6 +161,23 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.blur(sole)
     expect(await within(carta).findByText(/da −20 a meno di 0/)).toBeTruthy()
     expect(messi()).toHaveLength(0)
+  })
+
+  it("il pannello flat si scrive a mano coi flat accesi, e detto dal profilo si legge e basta", async () => {
+    const carta = await vaiANotte({ flat_on: true })
+    const gruppo = await within(carta).findByRole("radiogroup", { name: "Pannello flat" })
+    fireEvent.click(within(gruppo).getByRole("radio", { name: "Sì" }))
+    await waitFor(() => expect(scritture()[0]?.corpo).toMatchObject({ flat_panel: true }))
+    pulisci()
+
+    const letta = await vaiANotte({
+      flat_on: true,
+      flat_panel: false,
+      from_profile: { flat_panel: false },
+    })
+    const riga = (await within(letta).findByText("Pannello flat")).parentElement
+    expect(riga?.textContent).toBe("Pannello flatNodal profilo di N.I.N.A.")
+    expect(within(letta).queryByRole("radiogroup", { name: "Pannello flat" })).toBeNull()
   })
 
   it("Flat a fine notte Si' mostra i flat per filtro e il Sole dei flat al cielo", async () => {

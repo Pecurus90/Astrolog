@@ -18,7 +18,7 @@ e stanno in `frontend/tests/attrezzatura.test.tsx` e, per il gesto *Aggiungi str
 | richiesta | prova |
 |---|---|
 | Apro Attrezzatura e vedo i pezzi che possiedo, raccolti per genere | `test_the_page_lists_the_gear_you_own`; *elenca gli strumenti che possiedi, raccolti per genere* |
-| In testa l'indice: i setup a carte con ore, focale, barra e le 10 parti a tacche ("{n} da indicare"), i componenti un gruppo per genere; sul telefono l'indice e' la prima schermata e il dettaglio si apre a pagina intera (tavola v82) | `test_a_rig_without_a_name_is_titled_by_its_pieces_without_the_brand`, `test_a_named_rig_is_titled_by_its_name`, `test_the_ten_slots_come_in_the_card_order_and_say_what_is_missing`, `test_a_chosen_part_fills_its_slot`; *l indice mostra i setup a carte, con ore, focale e le parti da indicare*, *prima l indice, poi il dettaglio a pagina intera e la via per tornare* |
+| In testa l'indice: i setup a carte con ore, focale, barra e le 10 parti a tacche, e cosa manca ai piani di N.I.N.A., i componenti un gruppo per genere; sul telefono l'indice e' la prima schermata e il dettaglio si apre a pagina intera (tavola v82) | `test_a_rig_without_a_name_is_titled_by_its_pieces_without_the_brand`, `test_a_named_rig_is_titled_by_its_name`, `test_the_ten_slots_come_in_the_card_order_and_say_what_is_missing`, `test_a_chosen_part_fills_its_slot`; *l indice mostra i setup a carte, con ore, focale e i dati che mancano al piano*, *prima l indice, poi il dettaglio a pagina intera e la via per tornare* |
 | Scelgo un setup e vedo com'e' fatto: le parti coi loro pezzi e «Seleziona», il campo a confronto con gli altri setup e la Luna, i nove conti o cio' che manca, l'anello dei filtri, il treno ottico che apre i suoi pezzi (tavola v82) | `test_the_train_draws_the_pieces_the_numbers_read`, `test_the_fields_come_widest_first_on_the_same_frame_with_the_moon`, `test_the_filter_ring_is_in_proportion_to_the_frames`, `test_the_backfocus_says_the_train_and_who_requires_it`, `test_the_load_says_the_weight_and_the_payload_it_divides`, `test_the_guide_scale_says_which_guide_it_used`; *il campo si confronta con gli altri setup e con la Luna, in percento dall'API*, *i dati del setup dicono ogni conto, o cosa gli manca*, *l anello dei filtri e' in proporzione ai frame, coi nomi accanto*, *i distanziali si scelgono insieme, e partono tutti*, *toccare uno strumento lo apre fra gli strumenti* |
 | Dopo un salvataggio che rimette dei frame in coda la pagina me lo dice ("{n} frame da rielaborare", Chiudi) | *dopo un salvataggio che rimette dei frame in coda, la pagina lo dice e si chiude* |
 | Di ogni setup, parte e filtro vedo **solo le ore** (Marco, 11/10 e 24/10/2026): l'API non manda notti ne' oggetti, e del setup nemmeno i frame; quelli di pezzi e filtri servono solo ai gesti Unisci ed Elimina, i frame accanto alle parti del setup restano (tavola v82) | `test_a_rig_a_piece_and_a_filter_say_only_their_hours`, `test_a_piece_says_how_much_you_shot_with_it`, `test_the_hours_of_a_piece_come_from_its_rigs` |
@@ -68,6 +68,8 @@ e stanno in `frontend/tests/attrezzatura.test.tsx` e, per il gesto *Aggiungi str
 | Il setup guida con un'ottica di guida **oppure** una guida fuori asse, e porta tutti i suoi distanziali, con le ore del setup | `test_a_rig_guides_with_a_guide_scope_or_an_oag_never_both`, `test_a_rig_has_all_its_spacers_with_the_rigs_hours`, `test_spacers_follow_a_rename_and_an_empty_list_takes_them_off`, `test_only_a_spacer_is_a_spacer` |
 | Il setup fa i suoi conti dalle schede, e dove manca un dato dice quale | `test_the_example_of_the_board_comes_back`, `test_each_number_names_the_first_datum_it_lacks`, `test_the_rig_says_what_it_lacks_then_its_number_once_written` e gli altri di `backend/tests/test_rig_numbers.py` |
 | La pagina legge i conti scritti, non li rifa' | `test_the_page_reads_the_numbers_and_never_computes_them` |
+| Un setup fatto a mano, senza frame ne' plugin, si completa qui e il suo piano della notte si scrive | `test_a_setup_made_by_hand_is_completed_in_gear_and_its_plan_is_written` e gli altri di `backend/tests/test_plan_missing.py`; `frontend/tests/attrezzatura-piano.test.tsx` |
+| Vedo quale filtro sta in ogni posto della ruota, e confermo i nomi che l'app non riconosce | `backend/tests/test_rig_wheel.py`; `frontend/tests/attrezzatura-piano.test.tsx` |
 | Il backup delle risposte porta la scheda intera | `test_the_backup_carries_the_new_fields` |
 
 ## Le decisioni
@@ -214,6 +216,36 @@ d'emissione di ogni banda (Hα, OIII, SII, Hβ) non si scrive: e' fisica, la ste
 quando un calcolo la leggera' verra' da una fonte pubblica citata accanto al numero (NIST), non
 dalla scheda di un produttore, il cui centro varia di qualche decimo da modello a modello.
 
+**I filtri del setup** (Marco 22/12/2026, passo 44.4.2.4; supera lo slot escluso): tabella
+`rig_filters`, un posto per riga, decisi in `spine/rig_wheel.py`. Carta «Filtri»: Posto · N.I.N.A. ·
+Filtro, «vuoto», «da confermare», «prima «Ha»».
+- *Dal profilo* (`nina.filtri`, a ogni richiesta che li porta; a scansione in corso aspettano la
+  prossima): stesso nome, il posto resta com'e'; un nome gia' confermato in un altro posto porta il
+  suo filtro; gli altri si leggono come il FILTER di un frame. Una forma della lista senza riga nasce
+  filtro, ma se hai solo filtri tuoi di quella banda si propone il primo, da confermare. Da confermare
+  anche: nome ignoto, secondo posto sullo stesso filtro, nome cambiato (resta quello di prima finche'
+  non rispondi). «None», «No filter», «Open»: posto vuoto. Il profilo vince su cio' che e' scritto a
+  mano, ma un nome ignoto prende il filtro scritto li'; `[]` toglie i nomi e tiene i filtri.
+- *Nel piano* vengono prima i posti confermati, poi quelli il cui nome dice il filtro, ultime le
+  proposte; un posto dal nome vuoto non manda mai un filtro.
+- *A mano* (`PUT /gear/rigs/{id}/filters`): tutti i posti insieme, tutti confermati; servono i posti
+  della ruota. Confermare un nome ignoto e' una risposta di *Da confermare*: vale per i frame nuovi e per gli
+  altri setup, e correggerla la cambia; confermare una forma della lista la da' al filtro, se e' della sua banda.
+- *Senza ruota*: voce nella scelta della ruota (`none`), scegliere una ruota la toglie; i filtri si
+  scelgono da un elenco. Se nessuno dice della ruota, si prende dal profilo solo su un setup mono: a colori puo'
+  essere il setup sbagliato (Issue #163).
+- Stanno in `rig_parts` accanto a quelli dei frame: li offre Crea (a colori non L, R, G, B: li' e' la
+  matrice). Rinomina, unione, cancellazione, backup li seguono; fra due setup uniti resta una ruota intera.
+
+**Cosa manca ai piani** (Marco 21 e 22/12/2026; `spine/plan_missing.py`): «Mancano {n} dati al piano»
+sul setup, nell'indice e in una carta coi link a dove si scrive; «Al piano manca: …» sul pezzo. Sempre,
+su ogni setup. Conta solo cio' a cui nessuno da' un valore, ne' tu ne' i file ne' il profilo: camera,
+mono o colore, raffreddata, pixel e risoluzione (mosaici); ruota, posti, un filtro almeno,
+posti da confermare; tempi della notte, tre numeri del flip, flat si' o no e coi flat minuti e pannello,
+temperatura se la camera raffredda. Avvio e fine no: vuoti valgono il crepuscolo civile. La focale del
+setup no: la danno i file o il cielo, nessuna pagina la scrive (sui mosaici lo dice il piano). Montatura,
+guida, focheggiatore, riduttore no: il piano non li legge (supera «{n} da indicare»).
+
 ## Cosa non fa ancora, e con cosa arrivera'
 
 **I suggerimenti sotto la larghezza** (passo 39): oggi c'e' il campo «Larghezza (nm)» e basta; i
@@ -226,7 +258,7 @@ e "niente campo disegnato ne' tessere"): in testa l'indice a carte, *Setup* (ore
 le 10 parti a tacche) e *Componenti* (un gruppo per genere), sotto il dettaglio di cio' che scegli;
 il titolo della pagina e' quello della cornice (la tavola lo nasconde col foglio). Un gruppo senza righe non compare. **Il guscio c'e'** (commit B,
 13/11): barra, indice, frame da rielaborare, stati, telefono. Il titolo di una carta senza nome
-e le 10 parti (`slots`, `slots_missing`) arrivano dall'API (`spine/rig_card.py`): il titolo e'
+e le 10 parti (`slots`) arrivano dall'API (`spine/rig_card.py`): il titolo e'
 il nome dato, se no ottica e camera col modello, o il nome senza la marca scritta sul pezzo, e
 «?» al posto del pezzo che manca (come la tavola); la
 guida e' una tacca, ottica o fuori asse. **Il dettaglio di un setup c'e'** (commit C1, 13/11):
@@ -288,7 +320,7 @@ e' una parte del setup coi suoi frame, senza ore e senza modulo. Le marche sono 
 - uso: solo le ore (sopra); i frame restano accanto alle parti del setup, i filtri del setup in
   proporzione, senza cifre;
 - parti: "{parte}: {nome}" coi frame se dai file, "{parte}: {nome} (scelta a mano)", "da
-  indicare" se i file tacciono, "{n} da indicare", "Parti", "Seleziona" su ogni parte; il gesto
+  indicare" se i file tacciono, "Parti", "Seleziona" su ogni parte; il gesto
   di scelta vale per tutte le parti; "aggiungine uno" apre *Aggiungi strumento* col tipo gia'
   scelto; rapporto focale "(calcolato)";
 - dettaglio del setup: "Dati del setup", "Treno ottico", "non in scala", "Campionamento",
@@ -362,7 +394,6 @@ marche gia' scritte su pezzi e filtri, una per nome senza badare alle maiuscole.
 
 Restano fuori per scelta: il **valore** dei pezzi e il **registro di manutenzione** (provati e
 scartati nel progetto di prima, e la ragione vale ancora: questa pagina dice come hai ripreso,
-non quanto hai speso); lo **slot** di un filtro nella ruota, che chiede un dato che oggi nessuno
-ha (il carico del setup invece entra, ADR 0021, 0033); e il **colore del setup**, che
+non quanto hai speso; il carico del setup invece entra, ADR 0021, 0033); e il **colore del setup**, che
 e' gia' deciso ([`ereditato.md`](ereditato.md)) e nascera' quando servira' a un grafico, non
 prima.

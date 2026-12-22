@@ -377,9 +377,33 @@ export interface paths {
          *     the rig's frames go back to `normalize`, which writes it on each: the mount on all of them,
          *     any other kind where the file names none.
          *
-         *     409 `worker_busy`; 404 `not_found`; 422 `not_of_kind`.
+         *     409 `worker_busy`; 404 `not_found`; 422 `not_of_kind`, also for `none` on another part.
          */
         put: operations["choose_rig_part"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gear/rigs/{rig_id}/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Rig Filters
+         * @description A rig's filters, place by place, all confirmed. A name N.I.N.A. gives a place becomes an
+         *     answer: frames writing it go to that filter, and those already waiting go back to `normalize`.
+         *
+         *     409 `worker_busy`; 404 `not_found`; 422 `not_of_kind` for a filter you do not own; 422
+         *     `places_do_not_fit`: more than the wheel's places, or not one per position of N.I.N.A.
+         */
+        put: operations["choose_rig_filters"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2288,6 +2312,7 @@ export interface paths {
          * Plugin Plan
          * @description The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
          *     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
+         *     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
          *     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
          *     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
          *     `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning.
@@ -2968,7 +2993,7 @@ export interface components {
              * @description Only with the maker's tolerance on the card: without it, the difference alone.
              */
             verdict: ("exact" | "in_tolerance" | "short" | "long") | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * BackupCounts
@@ -3504,7 +3529,7 @@ export interface components {
             circle_mm: number | null;
             /** Covers */
             covers: boolean | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * CreateFilter
@@ -5155,7 +5180,7 @@ export interface components {
             guide: ("guide_scope" | "oag") | null;
             /** Guide Name */
             guide_name: string | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -5475,6 +5500,11 @@ export interface components {
              */
             rig_for_mount: number | null;
             /**
+             * Plan Missing
+             * @description What its card lacks for the night plans of its rigs (`RigOnPage`).
+             */
+            plan_missing: string[];
+            /**
              * Biases
              * @description A camera's offsets as its files write them, each with its bias; empty on the other pieces.
              */
@@ -5684,7 +5714,7 @@ export interface components {
              * @description The highest of the mount's two payloads.
              */
             payload_kg: number | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * LookalikeEdit
@@ -5955,23 +5985,6 @@ export interface components {
             status: "ok" | "removed" | "refused" | "limited" | "unreachable" | "bad_answer";
             /** Hint */
             hint: string | null;
-        };
-        /**
-         * Missing
-         * @description The first datum a number lacks: which piece, rig or guide, and which card field the user
-         *     should write.
-         */
-        Missing: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "optics" | "camera" | "mount" | "reducer" | "filter_wheel" | "guide_scope" | "guide_camera" | "focuser" | "oag" | "spacer" | "rig" | "guide";
-            /**
-             * Field
-             * @description Null: the piece itself is missing from the rig.
-             */
-            field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
         };
         /**
          * MonthSum
@@ -6877,7 +6890,7 @@ export interface components {
             download_s?: number | null;
             /**
              * Focus Every H
-             * @description Un autofocus ogni.
+             * @description Un autofocus ogni; 0: mai.
              */
             focus_every_h?: number | null;
             /** Flip Min */
@@ -6925,6 +6938,11 @@ export interface components {
              * @description Sole dei flat al cielo all'alba, gradi; null: -10.
              */
             sky_flat_sun_deg?: number | null;
+            /**
+             * Flat Panel
+             * @description 'Pannello flat', scritto a mano.
+             */
+            flat_panel?: boolean | null;
         };
         /**
          * NightSetupOut
@@ -6975,7 +6993,7 @@ export interface components {
             download_s?: number | null;
             /**
              * Focus Every H
-             * @description Un autofocus ogni.
+             * @description Un autofocus ogni; 0: mai.
              */
             focus_every_h?: number | null;
             /** Flip Min */
@@ -7023,14 +7041,19 @@ export interface components {
              * @description Sole dei flat al cielo all'alba, gradi; null: -10.
              */
             sky_flat_sun_deg?: number | null;
+            /**
+             * Flat Panel
+             * @description 'Pannello flat', scritto a mano.
+             */
+            flat_panel?: boolean | null;
             /** Rig Id */
             rig_id: number;
             /**
              * From Profile
-             * @description The flip's fields the plugin has sent: they win over the written, read only.
+             * @description The flip's fields and the flat panel the plugin has sent: they win over the written, read only.
              */
             from_profile: {
-                [key: string]: number;
+                [key: string]: number | boolean;
             };
             /**
              * Auto
@@ -7177,6 +7200,24 @@ export interface components {
             object: string | null;
         };
         /**
+         * NinaFilter
+         * @description A position of the profile's wheel (N.I.N.A.'s `FilterInfo`).
+         */
+        NinaFilter: {
+            /**
+             * Posizione
+             * @description From 0, as N.I.N.A. numbers them.
+             */
+            posizione: number;
+            /** Nome */
+            nome: string;
+            /**
+             * Offset Fuoco
+             * @description Not used.
+             */
+            offset_fuoco?: number | null;
+        };
+        /**
          * NinaProfile
          * @description What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per
          *     setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it
@@ -7187,8 +7228,11 @@ export interface components {
             lat?: number | null;
             /** Lon */
             lon?: number | null;
-            /** Filtri */
-            filtri?: string[] | null;
+            /**
+             * Filtri
+             * @description The wheel's positions; empty: no wheel. Strings, in order, until the plugin sends the objects.
+             */
+            filtri?: (string | components["schemas"]["NinaFilter"])[] | null;
             /**
              * Pannello
              * @description Flat panel in the profile; null: the last one.
@@ -7229,7 +7273,7 @@ export interface components {
         Number: {
             /** Value */
             value: number | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * ObjectAnswer
@@ -8207,6 +8251,11 @@ export interface components {
              * @description Null: no filter wheel, or its slots not known.
              */
             ruota_posti: number | null;
+            /**
+             * Filtri
+             * @description The wheel's positions as N.I.N.A. last said them.
+             */
+            filtri: components["schemas"]["WheelPlace"][];
         };
         /**
          * PlannableSetups
@@ -9731,10 +9780,25 @@ export interface components {
              */
             slots: components["schemas"]["RigSlot"][];
             /**
-             * Slots Missing
-             * @description How many of `slots` are still to say.
+             * Plan Missing
+             * @description What its night plans lack, in the page's order; empty: nothing.
              */
-            slots_missing: number;
+            plan_missing: components["schemas"]["astrolog__spine__plan_missing__Missing"][];
+            /**
+             * No Wheel
+             * @description "Senza ruota": you said it has no filter wheel.
+             */
+            no_wheel: boolean;
+            /**
+             * Wheel Slots
+             * @description Its wheel's places; null: none, or not known.
+             */
+            wheel_slots: number | null;
+            /**
+             * Places
+             * @description Its filters: the wheel's places, empty ones too; without a wheel, one each.
+             */
+            places: components["schemas"]["RigPlace"][];
         };
         /**
          * RigPart
@@ -9784,6 +9848,12 @@ export interface components {
         RigPartChoice: {
             /** Piece Id */
             piece_id: number | null;
+            /**
+             * None
+             * @description Only the wheel, "Senza ruota": it has none.
+             * @default false
+             */
+            none: boolean;
         };
         /**
          * RigPieces
@@ -9812,6 +9882,46 @@ export interface components {
             mount: number | null;
             /** Spacers */
             spacers: number[];
+        };
+        /**
+         * RigPlace
+         * @description A place of the rig's wheel, or one of its filters without a wheel.
+         */
+        RigPlace: {
+            /**
+             * Position
+             * @description From 1, as the page numbers them.
+             */
+            position: number;
+            /**
+             * Nina Name
+             * @description Its name in N.I.N.A.; null: written by hand.
+             */
+            nina_name: string | null;
+            /**
+             * Nina Was
+             * @description Its name before, until you confirm the filter.
+             */
+            nina_was: string | null;
+            /**
+             * Filter Id
+             * @description Null: empty, or not known when to confirm.
+             */
+            filter_id: number | null;
+            /** Confirmed */
+            confirmed: boolean;
+        };
+        /**
+         * RigPlaces
+         * @description The filters of a rig, place by place: the list replaces the one there is and confirms it.
+         *     One per position when N.I.N.A. named them; without a wheel only the filters.
+         */
+        RigPlaces: {
+            /**
+             * Filter Ids
+             * @description Null: an empty place.
+             */
+            filter_ids: (number | null)[];
         };
         /**
          * RigSlot
@@ -9946,7 +10056,7 @@ export interface components {
             seeing_from: number | null;
             /** Seeing To */
             seeing_to: number | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * SamplingClass
@@ -10699,7 +10809,7 @@ export interface components {
             width: number | null;
             /** Height */
             height: number | null;
-            missing: components["schemas"]["Missing"] | null;
+            missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
          * SiteCandidate
@@ -12518,7 +12628,7 @@ export interface components {
              * @description F, the star the setup draws without seeing: diffraction and pixel, to a tenth. Null when a datum lacks: `floor_missing` names it.
              */
             floor_arcsec: number | null;
-            floor_missing: components["schemas"]["Missing"] | null;
+            floor_missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
             /** @description Marginal from seeing F, nogo from 1.73 F; null without a floor. */
             seeing_level: components["schemas"]["Verdict"] | null;
         };
@@ -12576,6 +12686,38 @@ export interface components {
              */
             verdict: "go" | "marginal" | "nogo" | "unknown";
         };
+        /**
+         * WheelPlace
+         * @description A position of the setup's wheel and its filter, which the plugin shows read only.
+         */
+        WheelPlace: {
+            /**
+             * Posizione
+             * @description From 0.
+             */
+            posizione: number;
+            /**
+             * Nome
+             * @description Its name in N.I.N.A.
+             */
+            nome: string;
+            /**
+             * Filtro
+             * @description Null: empty, or not known.
+             */
+            filtro: string | null;
+            /**
+             * Da Confermare
+             * @description The user confirms it in Gear.
+             */
+            da_confermare: boolean;
+        };
+        /**
+         * Where
+         * @description Where a missing datum is written: a piece's card, the setup, its night in Impostazioni.
+         * @enum {string}
+         */
+        Where: "piece" | "rig" | "night";
         /**
          * Why
          * @description A reason of the block's hour; the page words it.
@@ -12831,6 +12973,23 @@ export interface components {
             rows: components["schemas"]["YearFilterRowOut"][];
         };
         /**
+         * Missing
+         * @description The first datum a number lacks: which piece, rig or guide, and which card field the user
+         *     should write.
+         */
+        astrolog__api__models_gear_numbers__Missing: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "optics" | "camera" | "mount" | "reducer" | "filter_wheel" | "guide_scope" | "guide_camera" | "focuser" | "oag" | "spacer" | "rig" | "guide";
+            /**
+             * Field
+             * @description Null: the piece itself is missing from the rig.
+             */
+            field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
+        };
+        /**
          * Shooting
          * @description What the Moon left of the night's astronomical dark (`docs/domini/notti.md`). **Computed**
          *     like the Moon, with the calendar's threshold.
@@ -12847,6 +13006,20 @@ export interface components {
              * @description Seconds of astronomical dark.
              */
             dark_s: number;
+        };
+        /**
+         * Missing
+         * @description One datum no plan can count on: a field of a piece's card or of the setup's night, or what
+         *     the setup lacks. `piece_id`: the piece; `position`: the wheel's place to confirm, from 1.
+         */
+        astrolog__spine__plan_missing__Missing: {
+            /** What */
+            what: string;
+            where: components["schemas"]["Where"];
+            /** Piece Id */
+            piece_id?: number | null;
+            /** Position */
+            position?: number | null;
         };
         /**
          * Shooting
@@ -13309,6 +13482,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RigPartChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GearWritten"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_rig_filters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rig_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RigPlaces"];
             };
         };
         responses: {

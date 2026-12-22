@@ -6,7 +6,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from ..spine import gear, inventory, rig_card
+from ..spine import gear, inventory, night_setup, plan_missing, rig_card, rig_filters
+from ..spine import rigs as rigs_spine
 from ..units import MOON_DIAMETER_DEG
 from ..vocab.filters import band_passbands
 from . import instrument_answer
@@ -33,6 +34,9 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
     rigs = inventory.rigs(conn)
     for r in rigs:
         _card(r)
+    _missing(conn, rigs, pieces)
+    for r in rigs:
+        _places(conn, r)
     # the rig where "Seleziona montatura" opens: the most used still without a mount
     wanting = next((r["id"] for r in rigs if not _holds(r, "mount")), None)
     for p in pieces:
@@ -67,4 +71,44 @@ def _card(rig: dict[str, Any]) -> None:
     rig["title"] = rig_card.title_of(rig)
     held = rig_card.slots(rig["optics"], rig["camera"], (p["kind"] for p in rig["parts"]))
     rig["slots"] = [{"kind": k, "filled": v} for k, v in held.items()]
-    rig["slots_missing"] = sum(not v for v in held.values())
+
+
+def _missing(
+    conn: sqlite3.Connection, rigs: list[dict[str, Any]], pieces: list[dict[str, Any]]
+) -> None:
+    """What the night plans of each rig lack, and of each piece on its rigs."""
+    lacks = plan_missing.of_rigs(conn, rigs, {p["id"]: p for p in pieces})
+    of_piece: dict[int | None, list[str]] = {}
+    for r in rigs:
+        r["plan_missing"] = lacks[r["id"]]
+        for m in lacks[r["id"]]:
+            mine = of_piece.setdefault(m.piece_id, [])
+            if m.what not in mine:
+                mine.append(m.what)
+    for p in pieces:
+        p["plan_missing"] = of_piece.get(p["id"], [])
+
+
+def _places(conn: sqlite3.Connection, rig: dict[str, Any]) -> None:
+    """The rig's filters place by place: the wheel's places, empty ones too, else the filters."""
+    owned = rig_filters.owned(conn)
+    key = rigs_spine.key_of(conn, rig["id"])
+    written = {p.position: p for p in rig_filters.read(conn, key)}
+    slots = night_setup.wheel_slots(conn, rig["id"], key)
+    rig["no_wheel"] = rigs_spine.says_no_wheel(conn, key)
+    rig["wheel_slots"] = slots
+    # without a wheel's places the filters are a plain list, whatever gaps one left
+    shown = sorted(written) if slots is None else range(max(slots, max(written, default=-1) + 1))
+    rig["places"] = [
+        {
+            "position": n,
+            "nina_name": p.nina_name if p else None,
+            "nina_was": p.nina_was if p else None,
+            "filter_id": owned.get(p.filter_key or "", (None, ""))[0] if p else None,
+            "confirmed": p.confirmed if p else True,
+        }
+        for n, p in enumerate((written.get(k) for k in shown), 1)
+    ]
+    for s in rig["slots"]:
+        if s["kind"] == "filter_wheel" and rig["no_wheel"]:
+            s["filled"] = True  # none is an answer too

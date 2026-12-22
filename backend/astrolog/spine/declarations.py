@@ -305,6 +305,7 @@ NAME_KEYED: dict[str, tuple[str, ...]] = {
     "project_offer_answers": ("rig_key",),
     "rig_night": ("rig_key",),
     "rig_profile": ("rig_key",),
+    "rig_filters": _BOTH,
     "night_plans": ("rig_key",),
 }
 # Derived, keys written in: a rename requeues nothing, so they follow at once too.

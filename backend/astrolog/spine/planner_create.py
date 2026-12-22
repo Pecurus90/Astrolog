@@ -464,6 +464,8 @@ _RIG_FILTERS = """
 SELECT f.name, f.passband FROM rig_parts AS p JOIN filters AS f ON f.id = p.piece_id
 WHERE p.kind = 'filter' AND p.rig_id = ? ORDER BY p.position
 """
+# Broad glass a colour camera never shoots as a filter of its own (`frame_filter.on_colour`).
+_GLASS = frozenset({Passband.L, Passband.R, Passband.G, Passband.B})
 # Gear's "No filter" is no owned filter (inventory.py): filter null names it
 _OWNED = "SELECT name, passband FROM filters WHERE is_none = 0 ORDER BY id"
 # The project of an object and rig, with what `project_read.panels_of` counts its panels from.
@@ -500,7 +502,10 @@ def rig_filters(conn: sqlite3.Connection, rig_id: int) -> RigFilters | None:
         return None
     kind = unfiltered.camera_type(conn, row[0], row[1])
     mono = None if kind is None else kind == "mono"
-    return RigFilters(row[0], mono, [Filter(*r) for r in conn.execute(_RIG_FILTERS, (rig_id,))])
+    filters = [Filter(*r) for r in conn.execute(_RIG_FILTERS, (rig_id,))]
+    if mono is False:  # L, R, G or B in the wheel: a colour frame through them is the matrix
+        filters = [f for f in filters if f.passband not in _GLASS]
+    return RigFilters(row[0], mono, filters)
 
 
 def owned(conn: sqlite3.Connection) -> list[Filter]:

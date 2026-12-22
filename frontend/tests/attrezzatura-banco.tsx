@@ -43,6 +43,7 @@ export const OTTICA = {
   from_files: [] as string[],
   delete_refused: null as { code: string; frames: number; rigs: number[] } | null,
   rig_for_mount: null as number | null,
+  plan_missing: [] as string[],
   biases: [] as { offset: number | null; bias_adu: number | null; frames: number }[],
   bar_pct: 100,
   notes: null,
@@ -114,7 +115,20 @@ export const SETUP = {
   slots: ["optics", "camera", "reducer", "filter_wheel", "spacer", "mount", "focuser", "guide", "guide_camera", "software"].map(
     (kind, i) => ({ kind, filled: i < 2 }),
   ),
-  slots_missing: 8,
+  // l'autofocus della notte e il mono/colore della camera: due dati che il piano non ha
+  plan_missing: [
+    { what: "camera_type", where: "piece", piece_id: 1, position: null },
+    { what: "focus_min", where: "night", piece_id: null, position: null },
+  ] as { what: string; where: string; piece_id: number | null; position: number | null }[],
+  no_wheel: false,
+  wheel_slots: null as number | null,
+  places: [] as {
+    position: number
+    nina_name: string | null
+    nina_was: string | null
+    filter_id: number | null
+    confirmed: boolean
+  }[],
 }
 
 export const FILTRO = {

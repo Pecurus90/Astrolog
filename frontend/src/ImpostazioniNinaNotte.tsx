@@ -269,7 +269,7 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
   }
   const riga = (r: Riga) => {
     const letto = notte.from_profile[r.k]
-    if (letto !== undefined)
+    if (typeof letto === "number")
       return (
         <Fila key={r.k} tel={tel} etichetta={maiuscola(t(r.l))} nota={t("settings.night.profile")}>
           <span className="al-testo al-testo--testo">{`${numero(letto)} ${t(r.u.u)}`}</span>
@@ -326,23 +326,80 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       {PER_OGGETTO.map(riga)}
       <Gruppo t="settings.night.group.frames" u="settings.night.group.frames.u" />
       {DURANTE.map(riga)}
-      <Fila tel={tel} etichetta={t("settings.night.flat")} nota={t("settings.night.flat.hint")}>
-        <PillolaScelta
-          forma="segmentato"
-          ruolo="radio"
-          etichetta={t("settings.night.flat")}
-          classe="al-scelta--sottili"
-          opzioni={[true, false].map((v) => ({
-            l: t(v ? "settings.night.flat.yes" : "settings.night.flat.no"),
-            sel: notte.flat_on === v,
-            on: () => manda({ flat_on: v }),
-          }))}
-        />
-      </Fila>
+      <SiNoDeiFlat notte={notte} tel={tel} manda={manda} />
       {notte.flat_on && FLAT.map(riga)}
       <Gruppo t="settings.night.group.temp" u="settings.night.group.temp.u" />
       {STAGIONI.map(riga)}
     </>
+  )
+}
+
+/** Flats at the end of the night, and with them the panel, read only once the profile says it. */
+function SiNoDeiFlat({
+  notte,
+  tel,
+  manda,
+}: {
+  notte: Notte
+  tel: boolean
+  manda: (cambio: Partial<Corpo>) => void
+}) {
+  const dalProfilo = notte.from_profile.flat_panel !== undefined
+  return (
+    <>
+      <RigaSiNo
+        tel={tel}
+        l="settings.night.flat"
+        nota={t("settings.night.flat.hint")}
+        valore={notte.flat_on ?? null}
+        onScelta={(v) => manda({ flat_on: v })}
+      />
+      {notte.flat_on && (
+        <RigaSiNo
+          tel={tel}
+          l="settings.night.flatPanel"
+          nota={dalProfilo ? t("settings.night.profile") : ""}
+          valore={notte.flat_panel ?? null}
+          {...(dalProfilo ? {} : { onScelta: (v: boolean) => manda({ flat_panel: v }) })}
+        />
+      )}
+    </>
+  )
+}
+
+/** A yes or no of the night; without `onScelta` it is the profile's, read only. */
+function RigaSiNo({
+  tel,
+  l,
+  nota,
+  valore,
+  onScelta,
+}: {
+  tel: boolean
+  l: Chiave
+  nota: string
+  valore: boolean | null
+  onScelta?: (v: boolean) => void
+}) {
+  const parola = (v: boolean) => t(v ? "settings.night.flat.yes" : "settings.night.flat.no")
+  return (
+    <Fila tel={tel} etichetta={t(l)} nota={nota}>
+      {onScelta ? (
+        <PillolaScelta
+          forma="segmentato"
+          ruolo="radio"
+          etichetta={t(l)}
+          classe="al-scelta--sottili"
+          opzioni={[true, false].map((v) => ({
+            l: parola(v),
+            sel: valore === v,
+            on: () => onScelta(v),
+          }))}
+        />
+      ) : (
+        <span className="al-testo al-testo--testo">{parola(valore ?? false)}</span>
+      )}
+    </Fila>
   )
 }
 

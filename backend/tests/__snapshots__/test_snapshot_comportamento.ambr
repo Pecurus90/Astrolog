@@ -1417,6 +1417,10 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': 3.76,
+        'plan_missing': list([
+          'camera_type',
+          'cooled',
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1492,6 +1496,10 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': 3.76,
+        'plan_missing': list([
+          'camera_type',
+          'cooled',
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1569,6 +1577,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': 4.29,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1641,6 +1651,9 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+          'slots',
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1713,6 +1726,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1786,6 +1801,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1853,6 +1870,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -1920,6 +1939,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -2004,6 +2025,8 @@
         'payload_no_cw_kg': None,
         'pixel_from_sky_um': None,
         'pixel_size_um': None,
+        'plan_missing': list([
+        ]),
         'prism_mm': None,
         'reducer_factor': None,
         'required_backfocus_mm': None,
@@ -2031,6 +2054,7 @@
         'id': 2,
         'integration_s': 1140.0,
         'name': None,
+        'no_wheel': False,
         'numbers': dict({
           'backfocus': dict({
             'difference_mm': None,
@@ -2192,6 +2216,118 @@
           ]),
           'wheel': 7,
         }),
+        'places': list([
+        ]),
+        'plan_missing': list([
+          dict({
+            'piece_id': 6,
+            'position': None,
+            'what': 'camera_type',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': 6,
+            'position': None,
+            'what': 'cooled',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': 7,
+            'position': None,
+            'what': 'slots',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'unpark_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'open_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'park_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'close_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'slew_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'filter_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'dither_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'download_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_every_h',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_pause_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_after_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_max_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flat_on',
+            'where': 'night',
+          }),
+        ]),
         'scale_arcsec_px': None,
         'slots': list([
           dict({
@@ -2235,9 +2371,9 @@
             'kind': 'software',
           }),
         ]),
-        'slots_missing': 5,
         'title': 'Askar 103Apo · ATR2600M(USB2.0)',
         'untimed': 0,
+        'wheel_slots': None,
         'width_deg': None,
       }),
       dict({
@@ -2250,6 +2386,7 @@
         'id': 1,
         'integration_s': 660.0,
         'name': None,
+        'no_wheel': False,
         'numbers': dict({
           'backfocus': dict({
             'difference_mm': None,
@@ -2401,6 +2538,106 @@
           ]),
           'wheel': None,
         }),
+        'places': list([
+        ]),
+        'plan_missing': list([
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'filter_wheel',
+            'where': 'rig',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'unpark_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'open_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'park_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'close_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'slew_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'filter_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'dither_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'download_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_every_h',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_pause_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_after_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_max_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flat_on',
+            'where': 'night',
+          }),
+        ]),
         'scale_arcsec_px': None,
         'slots': list([
           dict({
@@ -2444,9 +2681,9 @@
             'kind': 'software',
           }),
         ]),
-        'slots_missing': 6,
         'title': '? · Canon EOS 700D',
         'untimed': 0,
+        'wheel_slots': None,
         'width_deg': None,
       }),
       dict({
@@ -2459,6 +2696,7 @@
         'id': 3,
         'integration_s': 120.0,
         'name': None,
+        'no_wheel': False,
         'numbers': dict({
           'backfocus': dict({
             'difference_mm': None,
@@ -2590,6 +2828,118 @@
           ]),
           'wheel': 7,
         }),
+        'places': list([
+        ]),
+        'plan_missing': list([
+          dict({
+            'piece_id': 9,
+            'position': None,
+            'what': 'camera_type',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': 9,
+            'position': None,
+            'what': 'cooled',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': 7,
+            'position': None,
+            'what': 'slots',
+            'where': 'piece',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'unpark_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'open_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'park_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'close_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'slew_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'filter_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'dither_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'download_s',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'focus_every_h',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_pause_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_after_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flip_max_min',
+            'where': 'night',
+          }),
+          dict({
+            'piece_id': None,
+            'position': None,
+            'what': 'flat_on',
+            'where': 'night',
+          }),
+        ]),
         'scale_arcsec_px': None,
         'slots': list([
           dict({
@@ -2633,9 +2983,9 @@
             'kind': 'software',
           }),
         ]),
-        'slots_missing': 5,
         'title': 'Askar 103Apo · ATR2600M',
         'untimed': 0,
+        'wheel_slots': None,
         'width_deg': None,
       }),
     ]),
