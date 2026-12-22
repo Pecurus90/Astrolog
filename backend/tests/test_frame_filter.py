@@ -21,7 +21,12 @@ ORA = "2026-11-29T12:00:00+00:00"
 def riletture(monkeypatch):
     """L'ora con cui le grafie si rileggono dopo un cambio di filtro (`filters_changed`)."""
     ore: list[str] = []
-    monkeypatch.setattr(declarations.filter_words, "refresh", lambda _conn, now: ore.append(now))
+
+    def rilegge(conn, now):
+        assert isinstance(conn, sqlite3.Connection)
+        ore.append(now)
+
+    monkeypatch.setattr(declarations.filter_words, "refresh", rilegge)
     return ore
 
 
