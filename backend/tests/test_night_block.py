@@ -131,6 +131,58 @@ def test_the_flip_in_the_pause_is_said_without_the_flip_s_own_minutes(db):
     assert [x.kind for x in night_block.conflicts(b, c, [], sky, regole)] == ["flip_pause"]
 
 
+def _fascia(da, secondi, *righe):
+    """Una fascia lunga `secondi` con righe (filtro, posa, frame per giro)."""
+    lunga = dt.timedelta(seconds=secondi)
+    linee = tuple((SimpleNamespace(filter_key=f, exposure_s=s), n) for f, s, n in righe)
+    return night_block.Band(da, da + lunga, linee)  # type: ignore[arg-type]
+
+
+def _conto(fasce, ns=None, *, transita=False, ruota=True):
+    b = Block("b", "oggetto", 1, 0, _t(18), _t(22))
+    c = SimpleNamespace(transits_in=lambda da, a: transita)
+    regole = SimpleNamespace(setup=ns or NightSetup(), prefs=SimpleNamespace(nina_dither_every=2))
+    return night_block.count(b, fasce, c, regole, ruota)  # type: ignore[arg-type]
+
+
+def test_the_count_adds_the_bands_up():
+    """Le stesse righe in due fasce si sommano; una fascia di un filtro solo non cambia filtro; una
+    senza righe o senza durata non riprende niente."""
+    due = (("l", 60.0, 1), ("ha", 60.0, 2))  # a round: 180 s and two changes of 10 s
+    fasce = [
+        _fascia(_t(18), 1080, *due),  # six rounds only without the changes
+        _fascia(_t(19), 600, *due),
+        _fascia(_t(20), 10, ("l", 1.0, 1)),
+        _fascia(_t(20), 0, ("l", 1.0, 1)),
+        _fascia(_t(21), 600),
+    ]
+    tempi = NightSetup(filter_s=10.0, focus_every_h=2.0, focus_min=1.0)
+    conto = _conto(fasce, tempi)
+    assert conto.frames == {"l": 5 + 3 + 10, "ha": 10 + 6}
+    assert (conto.downloads, conto.dithers) == (15 + 9 + 10, 7 + 4 + 5)
+    assert (conto.filter_changes, conto.focuses) == (10 + 6, 2)
+    assert _conto(fasce[:1], ruota=False).filter_changes == 0
+
+
+def test_a_flip_outside_the_block_or_without_minutes_costs_no_frame():
+    fascia = _fascia(_t(18), 600, ("l", 60.0, 1))
+    assert _conto([fascia], NightSetup(flip_min=5.0)).frames == {"l": 10}
+    assert _conto([fascia], NightSetup(flip_min=0.0), transita=True).frames == {"l": 10}
+
+
+def test_a_block_edge_right_at_the_pause_or_at_the_flip_s_end_is_no_conflict():
+    ns = NightSetup(flip_min=5.0, flip_pause_min=10.0, flip_after_min=5.0)
+    c = SimpleNamespace(transit=_t(20), transits_in=lambda da, a: True)
+
+    def cade(da, a):
+        b = Block("b", "oggetto", 1, 0, da, a)
+        return night_block._flip_in_pause(b, c, ns)  # type: ignore[arg-type]
+
+    assert not cade(_t(19, 50), _t(20, 10))  # from the pause to 5 min after plus 5 of flip
+    assert cade(_t(19, 51), _t(21))
+    assert cade(_t(19), _t(20, 9))
+
+
 def test_why_the_transit_or_leaving_and_nothing_by_hand(db):
     sky, c = _cand(db, centro=M42, righe=(("l", 10),), slug="m-42")
     prefs = config.read(db)

@@ -132,6 +132,14 @@ def test_a_profile_value_that_cannot_be_a_time_is_not_said_and_the_plan_is_made(
     assert (p.flip_said, p.focus_steps, p.camera_temp_c) == (None, 4.5, -15.5)
 
 
+@pytest.mark.parametrize(("detto", "tenuto"), [(-1.0, None), (0.0, 0.0), (0.5, 0.5)])
+def test_only_a_negative_time_is_not_said(app, detto, tenuto):
+    _, conn = app
+    _, key = setup(conn)
+    night_setup.write_profile(conn, key, {"guide_settle_s": detto})
+    assert night_setup.read_profile(conn, key).guide_settle_s == tenuto
+
+
 def test_a_camera_not_known_to_cool_has_no_cooling_automatic(app):
     """La carta non promette un raffreddamento che il piano non fa (Issue #168)."""
     client, conn = app
