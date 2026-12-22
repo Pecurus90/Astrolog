@@ -8,7 +8,14 @@ import sqlite3
 import pytest
 
 from astrolog.api.instrument_answer import CARD
-from astrolog.spine import camera_specs, gear, normalize, signature, unfiltered
+from astrolog.spine import (
+    camera_specs,
+    gear,
+    normalize,
+    normalize_store,
+    signature,
+    unfiltered,
+)
 from astrolog.spine import declarations as decl
 from astrolog.spine import signature_page as cards
 from astrolog.spine.normalize import normalize_frames
@@ -154,6 +161,15 @@ def test_the_votes_of_different_binnings_add_up():
     (detto,) = camera_specs._voted(righe).values()  # type: ignore[arg-type]
     assert (detto.camera_type, detto.pixel_size_um) == (None, 3.76)
     assert (detto.width_px, detto.height_px, detto.cooled) == (200, 100, None)
+
+
+@pytest.mark.parametrize("raffredda", [True, False, None])
+def test_the_cooling_written_from_the_files_reads_back(conn, tmp_path, raffredda):
+    """La colonna tiene 0, 1 o niente; chi la rilegge ha si', no o non so."""
+    pose(conn, tmp_path / "lib", BIN1)
+    detto = normalize_store.CameraFromFiles("mono", 3.76, 200, 100, raffredda)
+    normalize_store.set_camera_specs(conn, camera_id(conn), detto)
+    assert normalize_store.camera_cooling(conn, camera_id(conn)) is raffredda
 
 
 def test_your_word_on_cooling_beats_the_files(conn, tmp_path):
