@@ -5665,3 +5665,15 @@ backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planne
 backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py propose: diversa perche' una parte; quella compone tutta la proposta
 backend/astrolog/spine/planner_create.py _asked -> backend/astrolog/spine/planner_create.py _split_rows: diversa perche' le righe chieste contro le ore divise coi pesi
 backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' ripristina tutto il file; quella le sole risposte, e la chiama
+backend/astrolog/spine/night_answer.py Empty -> frontend/src/PlannerInquadraTelefono.tsx NIENTE: diversa perche' le frasi del piano vuoto per il plugin; quella e' una funzione che non fa niente
+backend/astrolog/spine/night_answer.py Empty -> frontend/src/DashboardLuna.tsx LunaStanotte: diversa perche' le frasi del piano vuoto per il plugin; quella disegna la Luna di stanotte
+backend/astrolog/spine/night_answer.py Empty -> frontend/src/Stanotte.tsx useStanotte: diversa perche' le frasi del piano vuoto per il plugin; quella legge il cielo di stanotte dall'API
+backend/astrolog/spine/night_answer.py Empty -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' le frasi del piano vuoto per il plugin; quella e' la forma del piano per la pagina
+backend/astrolog/spine/night_answer.py Empty -> frontend/src/DashboardDati.ts ripresaDiStanotte: diversa perche' le frasi del piano vuoto per il plugin; quella dice la Luna della notte in una riga
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_plan.py Night: diversa perche' dice il motivo del piano vuoto; quella e' il dato da cui lo legge
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' dice il motivo del piano vuoto; quella e' la forma del cielo di stanotte
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_plan.py night: diversa perche' dice il motivo del piano vuoto; quella compone la notte che questa legge
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' dice il motivo del piano vuoto; quella risponde col cielo di stanotte
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' prova il piano senza la Luna; quella divide il buio dove la Luna passa la soglia
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_setup.py read_profile: diversa perche' scrive gli avvisi del piano; quella legge i valori del profilo
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/api/night_setup.py _out: diversa perche' scrive gli avvisi del piano; quella risponde coi tempi scritti del setup

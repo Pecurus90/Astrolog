@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13180 (funzioni 3382, componenti 566, costanti 2166, classi 829, metodi 187, tipi 472, regole 5578).
+Voci: 13182 (funzioni 3383, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -4339,6 +4339,7 @@ Voci: 13180 (funzioni 3382, componenti 566, costanti 2166, classi 829, metodi 18
 
 ## backend/astrolog/spine/night_answer.py
 
+- `Empty` classe: Why a deep-sky plan has no blocks, the sentence the plugin shows (par. 6 `avvisi`).
 - `NightKind` classe: The night the plugin asks for (par. 6 `notte`); the answer says the same.
 - `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
@@ -4347,6 +4348,7 @@ Voci: 13180 (funzioni 3382, componenti 566, costanti 2166, classi 829, metodi 18
 - `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
+- `_empty_why` funzione: The main reason a night with a start has no blocks, one sentence; none when the projects left out already say theirs.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.

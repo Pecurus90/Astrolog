@@ -7,10 +7,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, replace
 from enum import StrEnum
 
+import numpy as np
+
 from ..clock import iso_z, parse_iso
 from ..db import config
 from ..vocab.filters import MoonBand
-from . import night_block, night_flats, night_timeline
+from . import night_block, night_compose, night_flats, night_timeline
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, Saved
 from .night_setup import SEASON_TEMPS
@@ -190,9 +192,12 @@ def plugin(  # noqa: PLR0913
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
     filters = list(wheel.values()) if has_wheel and wheel is not None else None
     left = [] if kind == NightKind.RESEARCH else _left_out(n, blocks, has_wheel)
+    # Ricerca, a night without start and dropped blocks have their own word
+    unsaid = kind == NightKind.DEEPSKY and f.start is not None and not (blocks or dropped)
     warnings = [
         *notes,
         *_warnings(n, blocks, dropped, filters),
+        *(_empty_why(n) if unsaid else []),
         *(_LACKS[x.kind].format(x.name) for x in left),
         *_mosaic_warnings(blocks),
         *_star_warnings(n, blocks),
@@ -326,6 +331,45 @@ def _plugin_row(ln: Line, frames: int, has_wheel: bool) -> dict:
     return row
 
 
+class Empty(StrEnum):
+    """Why a deep-sky plan has no blocks, the sentence the plugin shows (par. 6 `avvisi`)."""
+
+    NO_DARK = "Nessun buio stanotte: niente piano."
+    NONE_HIGH = "Nessun progetto alto più di {} gradi stanotte."  # glifo-ok
+    NO_HOURS = "Niente piano: nessun progetto ha ore da riprendere."
+    EMPTIED = (
+        "Il piano di stanotte è vuoto: in AstroLog premi Rifai il piano,"  # glifo-ok
+        " poi rigenera la sequenza."
+    )
+    MOON = (
+        "Niente piano: stanotte la Luna è troppo vicina ai progetti"  # glifo-ok
+        " per i loro filtri."
+    )
+    NO_WHOLE_PANEL = "Niente piano: stanotte nessun pannello del mosaico ci sta per intero."
+    TOO_SHORT = (
+        "Niente piano: stanotte nessun progetto ha abbastanza tempo per il tempo minimo di ripresa."
+    )
+
+
+def _empty_why(n: Night) -> list[str]:
+    """The main reason a night with a start has no blocks, one sentence; none when the projects
+    left out already say theirs."""
+    if not n.candidates:
+        return [] if n.left_out else [Empty.NO_HOURS]
+    if night_compose.fill(n.sky, n.candidates, [], n.rules):
+        return [Empty.EMPTIED]  # the rules would place something: taken out by hand
+    dark = np.array([k.value == "dark" for k in n.sky.sky])
+    if not dark.any():
+        return [Empty.NO_DARK]
+    if not any((c.up & dark).any() for c in n.candidates):
+        return [Empty.NONE_HIGH.format(n.prefs.planner_alt_deg)]
+    split = [replace(c, panel_count=1) for c in n.candidates]  # panels need not be whole (D9)
+    if night_compose.fill(n.sky, split, [], n.rules):
+        return [Empty.NO_WHOLE_PANEL]
+    moonless = [replace(c, allowed=c.allowed | (c.up & dark)[:, None]) for c in split]
+    return [Empty.MOON if night_compose.fill(n.sky, moonless, [], n.rules) else Empty.TOO_SHORT]
+
+
 # The plugin shows these as N.I.N.A. warnings: ready Italian sentences, the only words the
 # backend writes, because the plugin is not a page of the app.
 def _warnings(
@@ -336,7 +380,7 @@ def _warnings(
     f = n.sky.frame
     out = []
     if f.start is None:
-        out.append("Nessun buio stanotte: niente piano.")
+        out.append(Empty.NO_DARK)
         return out
     for edge, word in ((f.start, "avvio"), (f.end, "fine")):
         if edge is not None and edge.event != edge.asked:

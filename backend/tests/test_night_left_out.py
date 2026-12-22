@@ -87,7 +87,7 @@ def test_projects_with_their_hours_say_nothing(pronto):
     riga(conn, fatto, "l", 2)
     fatte(conn, fatto, "l", 3)
     avvisi, note, nessuno_alto = _detto(client, rig)
-    assert (avvisi, note, nessuno_alto) == ([], [], True)  # as before: nothing to propose
+    assert (avvisi, note, nessuno_alto) == ([night_answer.Empty.NO_HOURS], [], True)
     aperto = progetto(conn, key, M31, slug="m-31")
     riga(conn, aperto, "l", 2)
     vuoto = progetto(conn, key, M81, slug="m-81")
@@ -100,7 +100,8 @@ def test_one_left_out_and_the_others_low_are_both_said(pronto):
     riga(conn, progetto(conn, key, (83.6, -70.0), slug="ngc-2070"), "l", 2)  # never up from here
     p = _nominato(conn, key)
     riga(conn, p, "l", None)
-    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], True)
+    bassi = night_answer.Empty.NONE_HIGH.format(30)
+    assert _detto(client, rig) == ([bassi, ORE], [(p, "M 42", "no_goal")], True)
 
 
 def test_the_night_carries_who_it_leaves_out(pronto):
