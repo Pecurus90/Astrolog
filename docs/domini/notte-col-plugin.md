@@ -178,3 +178,4 @@ arrivate (domanda aperta del plugin a Marco). Flat: non si mandano, li trova la 
 | D15 | 12/12 | Cosa sa AstroLog della sequenza | l'ora della richiesta, e se il piano e' cambiato dopo | §5 |
 | D16 | 14/12 | Deep sky o Ricerca, chi sceglie | l'utente in N.I.N.A. col pulsante; AstroLog tiene pronti i due piani | §4, §5 |
 | D17 | 14/12 | Comete; flip e tempi | comete in tutte e due; flip e valori del profilo dal plugin, durate misurate dopo la Ricerca | §4, §5 |
+| D18 | 22/12 | Filtri con nomi diversi fra N.I.N.A. e AstroLog | si abbinano in AstroLog, in Attrezzatura sul setup, con un elenco posto · nome · filtro gia' compilato; il plugin lo mostra in sola lettura | passo 44.4.2.4 |
