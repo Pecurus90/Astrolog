@@ -207,8 +207,7 @@ def bounds(sky: NightSky, t: Timing) -> tuple[int, int] | None:
         return None
     first = f.start.at + dt.timedelta(minutes=t.start_min + t.change_min)
     last = f.end.at - dt.timedelta(minutes=LAST_FRAME_MIN)
-    lo = sky.index(first) + (0 if sky.at(sky.index(first)) == first else 1)
-    return lo, sky.index(last)
+    return sky.index_from(first), sky.index(last)  # steps longer than the day: no slot
 
 
 # Slots a block needs free and usable ahead to start.

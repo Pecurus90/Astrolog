@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13021 (funzioni 3308, componenti 553, costanti 2128, classi 809, metodi 182, tipi 465, regole 5576).
+Voci: 13023 (funzioni 3309, componenti 553, costanti 2128, classi 809, metodi 183, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4499,6 +4499,7 @@ Voci: 13021 (funzioni 3308, componenti 553, costanti 2128, classi 809, metodi 18
 - `_READ` costante: A saved plan by setup, site and night.
 - `_WRITE` costante: A changed plan, whole.
 - `_add` funzione: 'Aggiungi': the proposal where "Completa" would place it, the other blocks untouched.
+- `_after` funzione: The block once the start's steps are over at `first`: cut there; ending before it, moved whole (stars last minutes), or left where a hand put it.
 - `_asked` funzione: The candidates asked for; panel 0 of a mosaic is the whole project, all its panels: the page has one proposal per project.
 - `_block_json` funzione: A block as saved: instants in UTC.
 - `_block_of` funzione: A saved block back.
@@ -4517,7 +4518,7 @@ Voci: 13021 (funzioni 3308, componenti 553, costanti 2128, classi 809, metodi 18
 - `_why_not` funzione: Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed there but the free stretches are too short.
 - `act` funzione: Applies the page's action and saves; "apri" saves only the first automatic plan.
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
-- `live` funzione: Saved blocks still shot, cut at the last frame as `fill` places it (the end may move), and those dropped: project gone, finished or done, or no room before the end.
+- `live` funzione: Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped: project gone, finished or done, or no room before the end.
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order; without `sky_flats` no flats and no end cut for them (they will not run).
 - `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.
@@ -4579,6 +4580,7 @@ Voci: 13021 (funzioni 3308, componenti 553, costanti 2128, classi 809, metodi 18
 - `NightSky` classe: The night's grid: instants every `STEP_MIN`, Sun band, Moon altitude and position.
 - `NightSky.at` metodo: The instant of grid index `i`.
 - `NightSky.index` metodo: The grid index at or before `t`, clipped to the grid.
+- `NightSky.index_from` metodo: The grid index at or after `t`, clipped to the grid.
 - `STEP_MIN` costante: The grid of the night, in minutes.
 - `_CAMERA_OF` costante: The camera of a setup, by name; null without one.
 - `_OF_SETUP` costante: The setup's open projects.

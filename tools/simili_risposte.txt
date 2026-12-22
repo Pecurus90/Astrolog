@@ -4472,6 +4472,29 @@ backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/s
 backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/api/instrument_answer.py _pixel: diversa perche' _pixel controlla il pixel scritto dall'utente
 backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/rig_numbers.py _sensor_size: diversa perche' _sensor_size e' un conto per la pagina
 backend/astrolog/spine/normalize_store.py set_camera_specs -> backend/astrolog/spine/rig_numbers.py _field: diversa perche' _field calcola il campo del setup
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py _put: diversa perche' _put scrive un blocco messo a mano, live taglia a vista quelli salvati
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' _first_shot sposta l'avvio al primo blocco
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' _snapped accosta un blocco trascinato al vicino
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_timeline.py _part: diversa perche' _part disegna una parte della linea
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_timeline.py parts: diversa perche' parts disegna avvio, cambi e chiusura
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/api/models_night_detail.py NightDetail: diversa perche' la risposta di una notte passata
+backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' for_plugin la usa prima di rispondere
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_plan.py _after: diversa perche' _after sposta un blocco sul bordo che bounds da'
+backend/astrolog/spine/night_plan.py _after -> backend/astrolog/spine/night_compose.py bounds: diversa perche' bounds da' i bordi, _after sposta un blocco
+backend/astrolog/spine/night_plan.py _after -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' _block_of rilegge un blocco dal database
+backend/astrolog/spine/night_plan.py _after -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' _first_shot da' l'ora dell'avvio
+backend/astrolog/spine/night_plan.py _after -> backend/astrolog/spine/night_plan.py _put: diversa perche' _put scrive un blocco messo a mano
+backend/astrolog/spine/night_plan.py _after -> backend/astrolog/spine/night_timeline.py _part: diversa perche' _part disegna una parte della linea
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/group_store.py recut: diversa perche' recut rifa' i gruppi di una notte passata
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/group_store.py create_night: diversa perche' create_night scrive una notte dell'archivio
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/group_store.py night: diversa perche' night legge una notte dell'archivio
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py _after: diversa perche' _after sposta un blocco solo, live tutto il piano
+backend/astrolog/spine/night_sky.py NightSky.index_from -> backend/astrolog/spine/night_sky.py NightSky.index: diversa perche' index arrotonda indietro, index_from avanti
+backend/astrolog/spine/night_sky.py NightSky.index_from -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' at va dall'indice all'ora
+backend/astrolog/spine/night_sky.py NightSky.index_from -> backend/astrolog/spine/night_view.py _up_in_dark: diversa perche' _up_in_dark dice quando un progetto e' alto nel buio
+backend/astrolog/spine/night_sky.py NightSky.index_from -> backend/astrolog/spine/night_sky.py NightSky: diversa perche' la griglia che il metodo legge
+backend/astrolog/spine/night_sky.py NightSky.index_from -> backend/astrolog/weather/nights.py covered: diversa perche' covered dice se la previsione copre la notte
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' _block_of rilegge un blocco dal database
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened crea il primo piano, _in_shape rimette in forma quello salvato
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' _blocks_of conta i blocchi salvati per la tendina
 backend/astrolog/spine/night_plan.py _in_shape -> backend/astrolog/spine/planner_create.py project_of: diversa perche' project_of legge un progetto del Planner

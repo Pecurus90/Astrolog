@@ -406,16 +406,32 @@ def _new_id(blocks: list[Block], key: tuple[int, int]) -> str:
     return f"{key[0]}.{key[1]}.m{k}"
 
 
+def _after(b: Block, first: dt.datetime) -> Block:
+    """The block once the start's steps are over at `first`: cut there; ending before it, moved
+    whole (stars last minutes), or left where a hand put it."""
+    if b.start >= first:
+        return b
+    if b.end > first:
+        return replace(b, start=first)
+    return b if b.by_hand else replace(b, start=first, end=first + (b.end - b.start))
+
+
 def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
-    """Saved blocks still shot, cut at the last frame as `fill` places it (the end may move), and
-    those dropped: project gone, finished or done, or no room before the end."""
+    """Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped:
+    project gone, finished or done, or no room before the end."""
     edges = night_compose.bounds(n.sky, n.timing)
-    last = None if edges is None else n.sky.at(edges[1])
+    first, last = (None, None) if edges is None else (n.sky.at(edges[0]), n.sky.at(edges[1]))
     kept, dropped = [], []
     for b in saved.blocks:
-        cut = b if last is None or b.end <= last else replace(b, end=last)
-        if n.candidate(b) and cut.end > cut.start:
-            kept.append(cut)
-        else:
+        cut = b
+        if first is not None and last is not None:
+            cut = _after(b, first)
+            cut = replace(cut, end=min(cut.end, last))
+        if not n.candidate(b) or cut.end <= cut.start:
             dropped.append(b)
+            continue
+        kept.append(cut)
+        if cut.end > b.end:  # moved whole: the next one starts past it and its own change
+            change = dt.timedelta(minutes=n.timing.change_min)
+            first = n.sky.at(n.sky.index_from(cut.end + change))
     return kept, dropped

@@ -111,6 +111,11 @@ class NightSky:
         k = int((t - self.instants[0]).total_seconds() // (STEP_MIN * 60))
         return max(0, min(k, len(self.instants) - 1))
 
+    def index_from(self, t: dt.datetime) -> int:
+        """The grid index at or after `t`, clipped to the grid."""
+        k = self.index(t)
+        return k if self.at(k) >= t else min(k + 1, len(self.instants) - 1)
+
 
 def night_sky(site: Site, frame: NightFrame) -> NightSky:
     """The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each."""

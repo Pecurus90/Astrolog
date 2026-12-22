@@ -2,7 +2,9 @@
 (piano-della-notte.md, "Le proposte" e "La linea del tempo"): proposte, bande della Luna,
 estremi della notte, totali, timbri del piano salvato."""
 
+import datetime as dt
 from dataclasses import asdict, replace
+from itertools import pairwise
 
 import numpy as np
 import pytest
@@ -127,6 +129,134 @@ def test_the_cooling_counts_and_shows_only_when_the_camera_cools(conn, raffredda
     write_night(conn, key, {**tempi, "cool_min": None, "warm_min": None})
     _, _, mancano = pagina()
     assert mancano & {"cool_min", "warm_min"} == ({"cool_min", "warm_min"} if ci_sono else set())
+
+
+def test_a_saved_plan_leaves_room_for_start_steps_grown_since(conn):
+    """Issue #173: scritto che la camera raffredda, il primo blocco salvato parte quando l'avvio e'
+    finito; la sua fine non si muove, e gli altri blocchi neanche."""
+    _, key = setup(conn)
+    write_night(conn, key, {**TEMPI, "start_event": "astronomical", "start_offset_min": 0})
+    for centro, slug in ((M31, "m-31"), (M42, "m-42")):
+        riga(conn, progetto(conn, key, centro, slug=slug), "ha", 3)
+    site = home_site(conn)
+    assert site is not None
+
+    def vista(raffredda):
+        conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
+        n = night_plan.night(conn, key, site, NOTTE)
+        return night_answer.page(n, night_plan.opened(conn, n), True)
+
+    prima, dopo = vista(None), vista(1)
+    assert dopo["blocks"][0]["start"] > prima["blocks"][0]["start"]
+    assert dopo["blocks"][0]["end"] == prima["blocks"][0]["end"]
+    assert dopo["blocks"][1:] == prima["blocks"][1:]
+    avvio, cambio = dopo["parts"][:2]
+    assert (avvio["kind"], cambio["kind"]) == ("start", "change")
+    assert avvio["end"] <= cambio["start"]
+    assert dopo["dropped"] == 0
+
+
+def _con_stelle(conn):
+    """Un setup con l'avvio civile, M 31 con le stelle nel crepuscolo e M 42; la vista della notte
+    con `cool_min` scritto e la camera che raffredda o no."""
+    _, key = setup(conn)
+    tempi = {**TEMPI, "start_event": "civil", "start_offset_min": 0}
+    write_night(conn, key, tempi)
+    p = progetto(conn, key, M31, slug="m-31")
+    riga(conn, p, "ha", 3)
+    riga(conn, p, "l", 0.1, 10.0, ruolo="stars")
+    riga(conn, progetto(conn, key, M42, slug="m-42"), "ha", 3)
+    site = home_site(conn)
+    assert site is not None
+
+    def vista(raffredda, minuti=10):
+        write_night(conn, key, {**tempi, "cool_min": minuti})
+        conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
+        n = night_plan.night(conn, key, site, NOTTE)
+        return night_answer.page(n, night_plan.opened(conn, n), True)
+
+    return vista
+
+
+def test_a_short_block_before_the_grown_start_is_placed_again(conn):
+    """Le stelle durano minuti: tagliarle non lascia niente, quindi si rimettono dopo l'avvio; un
+    blocco messo a mano resta dov'e'."""
+    vista = _con_stelle(conn)
+    prima, dopo = vista(None), vista(1)
+    assert prima["blocks"][0]["kind"] == dopo["blocks"][0]["kind"] == "stelle"
+    avvio, cambio = dopo["parts"][:2]
+    assert avvio["end"] <= cambio["start"] <= dopo["blocks"][0]["start"]
+    assert [b for b in dopo["blocks"] if b["kind"] == "oggetto"] == [
+        b for b in prima["blocks"] if b["kind"] == "oggetto"
+    ]
+    assert dopo["dropped"] == 0
+    assert vista(None)["blocks"] == prima["blocks"]  # only the view moves: nothing is saved
+
+
+@pytest.mark.parametrize("minuti", [10, 15, 20, 30])
+@pytest.mark.parametrize("caso", ["stelle", "oggetto"])
+def test_a_moved_block_pushes_the_next_past_its_change(conn, caso, minuti):
+    """Due progetti con le stelle, o uno quasi finito per primo: spostato il primo, il secondo
+    parte finito quello e il cambio, a schermo e in N.I.N.A."""
+    _, key = setup(conn)
+    inizio = "civil" if caso == "stelle" else "astronomical"
+    tempi = {**TEMPI, "start_event": inizio, "start_offset_min": 0, "cool_min": minuti}
+    write_night(conn, key, tempi)
+    if caso == "stelle":
+        for centro, slug in ((M31, "m-31"), ((23.4621, 30.6599), "m-33")):
+            p = progetto(conn, key, centro, slug=slug)
+            riga(conn, p, "ha", 3)
+            riga(conn, p, "l", 0.1, 10.0, ruolo="stars")
+    else:
+        riga(conn, progetto(conn, key, (290.0, 30.0), slug="breve"), "ha", 0.25)
+        riga(conn, progetto(conn, key, M31, slug="m-31"), "ha", 3)
+    site = home_site(conn)
+    assert site is not None
+
+    def notte(raffredda):
+        conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
+        n = night_plan.night(conn, key, site, NOTTE)
+        return n, night_plan.live(n, night_plan.opened(conn, n))
+
+    _, (prima, _) = notte(None)
+    n, (dopo, tolti) = notte(1)
+    assert [b.id for b in dopo] == [b.id for b in prima] and tolti == []
+    cambio = dt.timedelta(minutes=n.timing.change_min)
+    assert all(b.start - cambio >= a.end for a, b in pairwise(dopo))
+    assert all(n.sky.at(n.sky.index(b.start)) == b.start for b in dopo)  # on the page's grid
+    assert dopo[-1].end == prima[-1].end
+
+
+def test_a_grown_start_brings_back_no_block_taken_out(conn):
+    """«Togli dal piano» vale: spostare le stelle non rimette l'oggetto tolto."""
+    vista = _con_stelle(conn)
+    via = next(b for b in vista(None)["blocks"] if b["kind"] == "oggetto")
+    conn.execute(
+        "UPDATE night_plans SET blocks_json = (SELECT json_group_array(json(value))"
+        " FROM json_each(blocks_json) WHERE value ->> 'id' <> ?)",
+        (via["id"],),
+    )
+    prima, dopo = vista(None)["blocks"], vista(1)["blocks"]
+    assert [b["id"] for b in dopo] == [b["id"] for b in prima]
+    assert via["id"] not in {b["id"] for b in dopo}
+
+
+def test_a_block_put_by_hand_before_the_grown_start_stays(conn):
+    vista = _con_stelle(conn)
+    stelle = vista(None)["blocks"][0]
+    conn.execute(
+        "UPDATE night_plans SET blocks_json = json_set(blocks_json, '$[0].by_hand', json('true'))"
+    )
+    resta = vista(1)["blocks"][0]
+    assert (resta["start"], resta["end"]) == (stelle["start"], stelle["end"])
+
+
+def test_start_steps_longer_than_the_day_break_and_lose_nothing(conn):
+    """1200 secondi scritti come minuti: nessun guasto, e corretto il numero il piano e' quello."""
+    vista = _con_stelle(conn)
+    prima = vista(1)["blocks"]
+    vista(1, 1200)
+    assert prima and vista(1)["blocks"] == prima
 
 
 def test_a_mosaic_proposal_adds_the_hours_to_shoot_of_its_panels(conn):

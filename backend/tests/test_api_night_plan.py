@@ -629,7 +629,7 @@ def test_live_cuts_at_the_last_frame_and_drops_what_has_no_room_left(monkeypatch
     senza progetto si tolgono; senza fine della notte niente si taglia."""
     istanti = [_ora(18, 0), _ora(19, 0)]
     n = replace(_notte_finta((1, 0, False)), sky=SimpleNamespace(at=istanti.__getitem__))
-    dentro = Block("a", "oggetto", 1, 0, _ora(17, 0), _ora(18, 0))
+    dentro = Block("a", "oggetto", 1, 0, _ora(17, 0), _ora(18, 0), by_hand=True)
     cavallo = Block("b", "oggetto", 1, 0, _ora(18, 30), _ora(19, 30))
     alle_19 = Block("c", "oggetto", 1, 0, _ora(19, 0), _ora(19, 30))
     orfano = Block("d", "oggetto", 9, 0, _ora(17, 0), _ora(17, 30))
@@ -637,6 +637,8 @@ def test_live_cuts_at_the_last_frame_and_drops_what_has_no_room_left(monkeypatch
     tenuti, tolti = night_plan.live(n, _salvato(dentro, cavallo, alle_19, orfano))
     assert tenuti == [dentro, replace(cavallo, end=_ora(19, 0))]
     assert tolti == [alle_19, orfano]
+    presto = Block("e", "oggetto", 1, 0, _ora(17, 30), _ora(18, 30))  # the start moved to 18
+    assert night_plan.live(n, _salvato(presto)) == ([replace(presto, start=_ora(18, 0))], [])
     monkeypatch.setattr(night_plan.night_compose, "bounds", lambda sky, t: None)
     assert night_plan.live(n, _salvato(cavallo)) == ([cavallo], [])
 
