@@ -156,6 +156,8 @@ def test_before_any_ask_the_flip_is_the_written_one(app):
     _, key = setup(conn)
     night_setup.write(conn, key, {"flip_pause_min": 7.0})
     assert night_setup.for_the_night(conn, key).flip_pause_min == 7.0
+    ns, p = night_setup.read(conn, key), night_setup.read_profile(conn, key)
+    assert night_setup.from_profile(ns, p) == {}  # the user's own: still written on the card
 
 
 def test_an_unwritten_season_stays_the_profile_s_in_the_plan(app):
@@ -209,6 +211,8 @@ def test_the_grown_change_leaves_a_hand_s_block_and_an_overlap_alone(monkeypatch
     a_mano = replace(attaccato, by_hand=True)
     assert vivi(primo, a_mano) == [primo, a_mano]
     assert vivi(primo, sopra) == [primo, sopra]  # the page says the overlap
+    giusto = replace(attaccato, start=_ora(19, 3))  # it starts as the change ends
+    assert vivi(primo, giusto) == [primo, giusto]
 
 
 @pytest.mark.parametrize(

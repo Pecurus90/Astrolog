@@ -91,6 +91,8 @@ def test_an_event_without_its_offset_is_refused(db):
     _, key = setup(db)
     with pytest.raises(ValueError, match="start"):
         night_setup.write(db, key, {"start_event": "nautical"})
+    with pytest.raises(ValueError, match="end"):
+        night_setup.write(db, key, {"end_offset_min": 5})
 
 
 def test_only_setups_with_open_projects_are_plannable(db):

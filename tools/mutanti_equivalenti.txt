@@ -54,7 +54,7 @@ astrolog.pipeline.reading.x_close__mutmut_31 223d40570e close runs on a result, 
 astrolog.spine.night_setup.x__plannable__mutmut_36 b089bd5dbf a setup without camera asks _CAMERA for id NULL, which finds no row: cam is None either way
 astrolog.spine.night_plan.x_act__mutmut_72 2fb69843e1 without a saved plan there are no blocks, and _rounds raises block_not_found before saved.before is read
 astrolog.spine.night_plan.x__after__mutmut_1 553bc09e60 a block starting exactly at first is given back as it is, or cut to start where it already starts
-astrolog.spine.night_plan.x_live__mutmut_16 43a00386bd first and last are set together from the edges: both None or neither
+astrolog.spine.night_plan.x_live__mutmut_19 ac3d7477e7 first and last are set together from the edges: both None or neither
 astrolog.spine.night_block.x_count__mutmut_49 147709f937 length and lap are positive: int() of a / b truncates to the same as a // b
 astrolog.spine.night_block.x_count__mutmut_57 147709f937 lap is zero only for a band without rows, and one lap of no rows shoots, dithers and changes nothing
 astrolog.spine.night_block.x_count__mutmut_89 147709f937 the hours are positive: int() of a / b truncates to the same as a // b
