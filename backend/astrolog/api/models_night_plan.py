@@ -187,11 +187,10 @@ class NinaProfile(BaseModel):
     model_config = _WIRE
     lat: float | None = None
     lon: float | None = None
-    filters: list[str | NinaFilter] | None = Field(
+    filters: list[NinaFilter] | None = Field(
         default=None,
         alias="filtri",
-        description="The wheel's positions; empty: no wheel. Strings, in order, until the plugin "
-        "sends the objects.",
+        description="The wheel's positions; empty: no wheel; null: as last said.",
     )
     flat_panel: bool | None = Field(
         default=None, alias="pannello", description="Flat panel in the profile; null: the last one."
@@ -211,11 +210,7 @@ class NinaProfile(BaseModel):
         """The wheel's names in the order of their positions; None: not said."""
         if self.filters is None:
             return None
-        placed = [
-            (n, f) if isinstance(f, str) else (f.position, f.name)
-            for n, f in enumerate(self.filters)
-        ]
-        return [name for _, name in sorted(placed, key=lambda p: p[0])]
+        return [f.name for f in sorted(self.filters, key=lambda f: f.position)]
 
     def said(self) -> dict[str, float | None]:
         """The setup's values this ask carries."""

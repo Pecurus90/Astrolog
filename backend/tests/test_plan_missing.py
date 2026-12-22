@@ -3,8 +3,17 @@ pallino sul setup e sul pezzo, e un setup fatto a mano che si completa da solo i
 
 import pytest
 
+from astrolog.api import gear as gear_page
 from astrolog.db.connect import connect
-from astrolog.spine import night_setup, rig_filters, rig_wheel, rigs
+from astrolog.spine import (
+    inventory,
+    night_setup,
+    plan_missing,
+    rig_filters,
+    rig_wheel,
+    rigs,
+)
+from astrolog.spine.plan_missing import Missing, Where
 from group_bench import attrezzo, luogo
 from night_bench import M42, progetto, riga, setup
 
@@ -153,6 +162,55 @@ def test_without_places_the_filters_are_a_plain_list(app):
         (1, ids["lum"][0]),
         (2, ids["r"][0]),
     ]
+
+
+def test_the_places_of_the_page_and_the_missing_data_in_full(app):
+    """La pagina e la regola dette per intero: posti da 1, nome di N.I.N.A., quello di prima; ogni
+    dato con dove si scrive, e sul pezzo solo i suoi, una volta anche con due setup."""
+    _, conn = app
+    rig, key = setup(conn)
+    conn.execute("UPDATE instruments SET cooled = NULL, width_px = NULL WHERE kind = 'camera'")
+    conn.execute("UPDATE instruments SET slots = NULL WHERE kind = 'filter_wheel'")
+    ottica = attrezzo(conn, "optics", "RedCat 51")
+    conn.execute(
+        "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+        " SELECT ?, camera_id, 250, 1, created_at FROM rigs",
+        (ottica,),
+    )
+    night_setup.write(conn, key, {**TEMPI, "flat_on": False})
+    camera, ruota = (
+        conn.execute("SELECT id FROM instruments WHERE kind = ?", (k,)).fetchone()[0]
+        for k in ("camera", "filter_wheel")
+    )
+    pezzi = {p["id"]: p for p in inventory.instruments(conn)}
+    primo = next(r for r in inventory.rigs(conn) if r["id"] == rig)
+    assert plan_missing.of_rigs(conn, [primo], pezzi) == {
+        rig: [
+            Missing("cooled", Where.PIECE, camera),
+            Missing("resolution", Where.PIECE, camera),
+            Missing("slots", Where.PIECE, ruota),
+            Missing("filters", Where.RIG),
+        ]
+    }
+    rig_wheel.from_nina(conn, key, ["L", "Boh"], ORA)
+    rig_wheel.from_nina(conn, key, ["Ha", "Boh"], ORA)
+    pagina = gear_page.gear_list(conn)
+    visto = next(r for r in pagina.rigs if r.id == rig)
+    ha = rig_filters.owned(conn)["hα"][0]  # glifo-ok
+    assert [p.model_dump() for p in visto.places] == [
+        {"position": 1, "nina_name": "Ha", "nina_was": "L", "filter_id": ha, "confirmed": False},
+        {
+            "position": 2,
+            "nina_name": "Boh",
+            "nina_was": None,
+            "filter_id": None,
+            "confirmed": False,
+        },
+    ]
+    assert (visto.wheel_slots, visto.no_wheel) == (2, False)
+    per_pezzo = {p.id: p.plan_missing for p in pagina.instruments}
+    assert per_pezzo[camera] == ["cooled", "resolution"]
+    assert per_pezzo[ottica] == []
 
 
 def test_the_filters_of_the_frames_are_enough(app):

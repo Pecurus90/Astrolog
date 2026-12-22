@@ -20,7 +20,7 @@ from astrolog.spine.gear_create import create_filter, filter_declared
 from astrolog.spine.rig_filters import Place
 from astrolog.vocab.instruments import InstrumentKind
 from group_bench import attrezzo, luogo
-from night_bench import M42, progetto, riga, setup
+from night_bench import M42, nella_ruota, progetto, riga, setup
 
 ORA = "2026-12-22T12:00:00+00:00"
 PIANO = "/api/v1/stanotte/piano"
@@ -83,7 +83,7 @@ def test_the_profile_s_names_become_the_setup_s_filters(db):
         ("None", None, True),
         ("Open", None, True),
     ]
-    assert rig_wheel.to_confirm(db, key) == [3]
+    assert rig_wheel.to_confirm(db, key) == [(3, "Boh")]
     assert night_setup.wheel_slots(db, rig, key) == 5  # the profile's, over the piece's 7
     crea = planner_create.rig_filters(db, rig)
     assert [f.name for f in crea.filters] == ["Lum", "Hα"]  # glifo-ok
@@ -298,7 +298,7 @@ def test_a_profile_s_wheel_is_taken_by_a_mono_setup_with_none_known(app, colore,
     client, conn = app
     rig, key = setup(conn, colore=colore, ruota=None)
     riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 5)
-    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": ["L"]}}
+    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": nella_ruota("L")}}
     avvisi = client.post(PIANO, json=corpo).json()["avvisi"]
     assert bool(_posti(conn, key)) is prende
     assert any("non ha ruota" in a for a in avvisi) is not prende
@@ -464,11 +464,13 @@ def test_the_backup_carries_the_places_and_reads_an_older_file(db):
 # ------------------------------------------------------------------ la richiesta del plugin
 
 
-def _oggetti(*nomi):
-    return [
-        {"posizione": n, "nome": nome, "offset_fuoco": 12}
-        for n, nome in reversed([*enumerate(nomi)])
-    ]
+def test_the_plugin_s_old_strings_are_refused(app):
+    """La forma a stringhe e' tolta (accordo 22/12, plugin 73c5e6a)."""
+    client, conn = app
+    rig, key = setup(conn)
+    progetto(conn, key, M42, slug="m-42")
+    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": ["L"]}}
+    assert client.post(PIANO, json=corpo).status_code == 422
 
 
 def test_an_ask_with_objects_writes_the_wheel_and_sends_its_names_back(app):
@@ -477,11 +479,12 @@ def test_an_ask_with_objects_writes_the_wheel_and_sends_its_names_back(app):
     p = progetto(conn, key, M42, slug="m-42")
     _filtro(conn, "Ha", "HA")
     riga(conn, p, "ha", 5)
-    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": _oggetti("L", "H", "Boh")}}
+    alla_rovescia = nella_ruota("L", "H", "Boh")[::-1]  # the position counts, not the order
+    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": alla_rovescia}}
     piano = client.post(PIANO, json=corpo).json()
     righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}
     assert righe == {"H"}
-    assert "Ruota: conferma in Attrezzatura il posto 3." in piano["avvisi"]
+    assert "Ruota: conferma in Attrezzatura il posto 3 (Boh)." in piano["avvisi"]
     (visto,) = client.get("/api/v1/stanotte/setup").json()["setup"]
     assert (visto["ruota"], visto["ruota_posti"]) == (True, 3)
     assert visto["filtri"] == [
@@ -493,7 +496,10 @@ def test_an_ask_with_objects_writes_the_wheel_and_sends_its_names_back(app):
     piano = client.post(PIANO, json={"setup_id": rig, "nina": CASA}).json()
     righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}
     assert righe == {"H"}
-    assert "Ruota: conferma in Attrezzatura il posto 3." in piano["avvisi"]
+    assert "Ruota: conferma in Attrezzatura il posto 3 (Boh)." in piano["avvisi"]
+    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": nella_ruota("L", "Hx", "Boh")}}
+    avvisi = client.post(PIANO, json=corpo).json()["avvisi"]
+    assert "Ruota: conferma in Attrezzatura i posti 2 (Hx), 3 (Boh)." in avvisi
 
 
 def test_during_a_scan_the_plan_is_made_and_the_names_wait(app, monkeypatch):
@@ -502,7 +508,7 @@ def test_during_a_scan_the_plan_is_made_and_the_names_wait(app, monkeypatch):
     riga(conn, progetto(conn, key, M42, slug="m-42"), "ha", 5)
     _filtro(conn, "Ha", "HA")
     monkeypatch.setattr(client.app.state.board, "is_running", lambda: True)
-    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": ["H"]}}
+    corpo = {"setup_id": rig, "nina": {**CASA, "filtri": nella_ruota("H")}}
     piano = client.post(PIANO, json=corpo).json()
     righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}
     assert righe == {"H"}

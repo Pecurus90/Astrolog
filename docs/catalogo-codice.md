@@ -4320,7 +4320,7 @@ Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 18
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
-- `confirm_places` funzione: The warning for wheel places whose filter waits for the user.
+- `confirm_places` funzione: The warning for wheel places whose filter waits for the user: with the name, because N.I.N.A. numbers its positions from 0.
 - `cooling_unknown` funzione: The warning for a camera nobody says cools: the plan leaves it warm.
 - `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
 - `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None.
@@ -5401,7 +5401,7 @@ Voci: 13115 (funzioni 3353, componenti 562, costanti 2149, classi 820, metodi 18
 - `choose` funzione: The user's filters, place by place, None empty: all confirmed. A name N.I.N.A. gives a place is learnt for the scan too. Returns the frames to requeue.
 - `from_nina` funzione: The profile's wheel over the setup's places; no names: a profile without a wheel, only what was written by hand or matched stays.
 - `names` funzione: Filter key -> its position's name in N.I.N.A., from `said` or the last names kept: confirmed places first, a filter only proposed last. None: N.I.N.A. never said its wheel.
-- `to_confirm` funzione: The places whose filter waits for the user, numbered from 1 as the page shows them.
+- `to_confirm` funzione: The places whose filter waits for the user: number, from 1 as the page shows them, and name in N.I.N.A.
 
 ## backend/astrolog/spine/rigs.py
 

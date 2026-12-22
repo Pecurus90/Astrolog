@@ -76,7 +76,7 @@ def _wheel(conn: sqlite3.Connection, rig: Mapping[str, Any], p: Plannable) -> li
     asked = rig_wheel.to_confirm(conn, p.rig_key)
     if not asked and not any(part["kind"] == "filter" for part in rig["parts"]):
         out.append(Missing("filters", Where.RIG))
-    return out + [Missing("place", Where.RIG, position=n) for n in asked]
+    return out + [Missing("place", Where.RIG, position=n) for n, _ in asked]
 
 
 def _night(conn: sqlite3.Connection, p: Plannable) -> list[Missing]:

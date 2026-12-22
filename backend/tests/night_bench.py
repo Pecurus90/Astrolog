@@ -43,6 +43,11 @@ def setup(
     return rig_id, f"{ottica}|{camera}|{focale}"
 
 
+def nella_ruota(*nomi):
+    """`nina.filtri` come lo manda il plugin: un oggetto per posto, da 0."""
+    return [{"posizione": n, "nome": nome, "offset_fuoco": 12} for n, nome in enumerate(nomi)]
+
+
 def sito(conn, posto=ROMA, *, casa=True):
     """Il sito di casa di `group_bench` (Arcugnano, Europe/Rome)."""
     return luogo(conn, posto, casa=casa)

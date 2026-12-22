@@ -18,7 +18,7 @@ from astrolog.site_of import home_site
 from astrolog.spine import gear_numbers, night_answer, night_frame, night_plan, night_setup
 from astrolog.spine.night_compose import Block
 from group_bench import luogo
-from night_bench import M31, M42, NGC7000, progetto, riga, setup
+from night_bench import M31, M42, NGC7000, nella_ruota, progetto, riga, setup
 
 ADESSO = "2026-12-12T15:00:00.000Z"  # pomeriggio a Roma: la notte del 12
 PIANO = "/api/v1/stanotte/piano"
@@ -85,7 +85,7 @@ def test_the_plugin_reads_a_plan_with_one_two_three_objects(app, quanti):
         json={
             "modo": "auto",
             "setup_id": rig,
-            "nina": {"lat": 45.5455, "lon": 11.5354, "filtri": ["L", "Ha"]},
+            "nina": {"lat": 45.5455, "lon": 11.5354, "filtri": nella_ruota("L", "Ha")},
         },
     )
     assert r.status_code == 200, r.text
@@ -215,11 +215,11 @@ def test_without_setup_id_the_only_setup_or_a_422_with_the_list(app):
 def test_far_from_every_site_home_with_a_warning_and_missing_filters_warned(app):
     client, conn = app
     rig, _ = _oggetti(conn, 1)
-    for corpo in ({"nina": {"lat": 0, "lon": 0, "filtri": ["L", "Ha"]}}, {}):
+    for corpo in ({"nina": {"lat": 0, "lon": 0, "filtri": nella_ruota("L", "Ha")}}, {}):
         avvisi = client.post(PIANO, json={"setup_id": rig, **corpo}).json()["avvisi"]
         assert len(avvisi) == 1 and "si usa Casa" in avvisi[0]
     r = client.post(
-        PIANO, json={"setup_id": rig, "nina": {"lat": 40.0, "lon": 9.0, "filtri": ["L"]}}
+        PIANO, json={"setup_id": rig, "nina": {"lat": 40.0, "lon": 9.0, "filtri": nella_ruota("L")}}
     )
     avvisi = r.json()["avvisi"]
     assert any("si usa Casa" in a for a in avvisi)
@@ -381,7 +381,7 @@ def test_rows_carry_the_wheel_s_own_filter_names(app):
     dove = {"lat": 45.5455, "lon": 11.5354}
 
     def chiesto(filtri):
-        corpo = {"setup_id": rig, "nina": {**dove, "filtri": filtri}}
+        corpo = {"setup_id": rig, "nina": {**dove, "filtri": nella_ruota(*filtri)}}
         piano = client.post(PIANO, json=corpo).json()
         righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}
         cielo = piano["flat_cielo"]
@@ -405,7 +405,7 @@ def test_a_setup_without_wheel_against_a_profile_with_one_cuts_nothing_for_flats
     dove = {"lat": 45.5455, "lon": 11.5354}
     giusto = client.post(PIANO, json={"setup_id": rig, "nina": {**dove, "filtri": []}}).json()
     assert giusto["flat_cielo"] is not None
-    corpo = {"setup_id": rig, "nina": {**dove, "filtri": ["L", "Ha"]}}
+    corpo = {"setup_id": rig, "nina": {**dove, "filtri": nella_ruota("L", "Ha")}}
     sbagliato = client.post(PIANO, json=corpo).json()
     assert sbagliato["flat_cielo"] is None
     assert sbagliato["notte"]["fine"]["ora_utc"] > giusto["notte"]["fine"]["ora_utc"]

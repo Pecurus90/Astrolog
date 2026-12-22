@@ -142,9 +142,10 @@ def _season_temp(n: Night) -> float | None:
     return getattr(n.setup, SEASON_TEMPS[month // 3 % 4])
 
 
-def confirm_places(places: Sequence[int]) -> str:
-    """The warning for wheel places whose filter waits for the user."""
-    which = ", ".join(str(n) for n in places)
+def confirm_places(places: Sequence[tuple[int, str]]) -> str:
+    """The warning for wheel places whose filter waits for the user: with the name, because
+    N.I.N.A. numbers its positions from 0."""
+    which = ", ".join(f"{n} ({name})" for n, name in places)
     return (
         f"Ruota: conferma in Attrezzatura {'il posto' if len(places) == 1 else 'i posti'} {which}."
     )

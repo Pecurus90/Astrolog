@@ -7230,9 +7230,9 @@ export interface components {
             lon?: number | null;
             /**
              * Filtri
-             * @description The wheel's positions; empty: no wheel. Strings, in order, until the plugin sends the objects.
+             * @description The wheel's positions; empty: no wheel; null: as last said.
              */
-            filtri?: (string | components["schemas"]["NinaFilter"])[] | null;
+            filtri?: components["schemas"]["NinaFilter"][] | null;
             /**
              * Pannello
              * @description Flat panel in the profile; null: the last one.

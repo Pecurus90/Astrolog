@@ -113,9 +113,11 @@ def from_nina(conn: sqlite3.Connection, rig_key: str, names: Sequence[str], now:
         gear_usage.write_parts(conn)  # the setup's filters: Crea offers them
 
 
-def to_confirm(conn: sqlite3.Connection, rig_key: str) -> list[int]:
-    """The places whose filter waits for the user, numbered from 1 as the page shows them."""
-    return [p.position + 1 for p in rig_filters.read(conn, rig_key) if not p.confirmed]
+def to_confirm(conn: sqlite3.Connection, rig_key: str) -> list[tuple[int, str]]:
+    """The places whose filter waits for the user: number, from 1 as the page shows them, and
+    name in N.I.N.A."""
+    waiting = [p for p in rig_filters.read(conn, rig_key) if not p.confirmed]
+    return [(p.position + 1, p.nina_name or "") for p in waiting]
 
 
 def names(

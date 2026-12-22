@@ -5219,3 +5219,6 @@ backend/astrolog/api/gear_write.py choose_rig_filters -> backend/astrolog/api/ge
 backend/astrolog/spine/rig_wheel.py _place -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' decide un posto dal nome nuovo e da quello di prima
 backend/astrolog/spine/rig_wheel.py choose -> backend/astrolog/spine/rigs.py declare_no_wheel: diversa perche' scrive i filtri scelti dall'utente
 backend/astrolog/spine/rigs.py says_no_wheel -> backend/astrolog/spine/rigs.py RigField: diversa perche' solo la risposta «Senza ruota»
+backend/astrolog/spine/night_answer.py confirm_places -> frontend/src/FiltriDelSetup.tsx Elenco: diversa perche' una frase per il plugin
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' i posti che aspettano l'utente
+backend/astrolog/spine/rig_wheel.py to_confirm -> backend/astrolog/spine/rigs.py rig_names: diversa perche' i posti che aspettano l'utente
