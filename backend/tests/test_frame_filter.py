@@ -33,6 +33,76 @@ def _riga(conn, filter_id):
     )
 
 
+def test_a_wheel_position_means_the_filter_a_frame_s_name_would(conn):
+    """Issue #166: forma della lista, nome tuo, risposta data; la prima posizione vince; un filtro
+    senza banda vale per nome; una forma senza riga non inventa filtri."""
+    create_filter(conn, "Lum", Passband.L, ORA, standard="l")
+    create_filter(conn, "Antlia 3nm", Passband.HA, ORA)
+    create_filter(conn, "Boh", Passband.UNKNOWN, ORA)
+    conn.execute(
+        "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
+        " VALUES('filter', 'pos 4', 'Antlia 3nm', ?)",
+        (ORA,),
+    )
+    posizioni = ["Luminance", "L", "Pos 4", "antlia  3NM", "BOH", "R"]
+    nomi = frame_filter.wheel_names(conn, posizioni, False)
+    assert (nomi["lum"], nomi["antlia 3nm"], nomi["boh"]) == ("Luminance", "Pos 4", "BOH")
+    assert nomi["r"] == "R"
+    assert conn.execute("SELECT COUNT(*) FROM filters").fetchone()[0] == 3
+
+
+@pytest.mark.parametrize(
+    ("posizioni", "osc"),
+    [
+        (["Dual-NB", "L"], "L"),
+        (["R", "G", "B", "L"], "L"),  # mai il rosso davanti alla matrice
+        (["R", "G", "B"], None),
+        (["L", "osc"], "osc"),  # il nome proprio vince
+        (["Dual-NB", "Open"], "Open"),
+        (["None", "L"], "None"),
+        (["Astrodon L"], "Astrodon L"),  # un filtro tuo di luminanza
+        (["1", "2"], None),
+        (["R", "UV/IR Cut", "L"], "UV/IR Cut"),  # il taglio lascia passare tutto il visibile
+    ],
+)
+def test_on_a_colour_camera_the_matrix_takes_a_position_with_all_the_light(conn, posizioni, osc):
+    create_filter(conn, "Lum", Passband.L, ORA, standard="l")
+    create_filter(conn, "R", Passband.R, ORA, standard="r")
+    create_filter(conn, "OSC", Passband.OSC, ORA, standard="osc")
+    create_filter(conn, "Dual-NB", Passband.DUO_HAOIII, ORA)
+    create_filter(conn, "Astrodon L", Passband.L, ORA)
+    nomi = frame_filter.wheel_names(conn, posizioni, True)
+    assert nomi.get("osc") == osc
+    assert nomi.get("dual-nb") == ("Dual-NB" if "Dual-NB" in posizioni else None)
+    assert "lum" not in nomi
+
+
+def test_on_a_colour_camera_a_uv_ir_cut_serves_its_own_row_and_the_matrix(conn):
+    create_filter(conn, "OSC", Passband.OSC, ORA, standard="osc")
+    create_filter(conn, "Taglio", Passband.OSC_UVIR, ORA, standard="uvir")  # renamed by the user
+    create_filter(conn, "Astronomik L-2", Passband.OSC_UVIR, ORA)
+    nomi = frame_filter.wheel_names(conn, ["Open", "UV/IR-Cut"], True)
+    assert (nomi["osc"], nomi["taglio"]) == ("Open", "UV/IR-Cut")
+    nomi = frame_filter.wheel_names(conn, ["Astronomik L-2"], True)
+    assert (nomi["osc"], nomi["astronomik l-2"]) == ("Astronomik L-2",) * 2
+
+
+def test_on_a_colour_camera_narrowband_is_itself_and_red_serves_nothing(conn):
+    create_filter(conn, "R", Passband.R, ORA, standard="r")
+    create_filter(conn, "Antlia", Passband.HA, ORA, standard="ha")
+    nomi = frame_filter.wheel_names(conn, ["Red", "H-alpha", "L"], True)  # no OSC row yet
+    assert nomi == {"red": "Red", "h-alpha": "H-alpha", "l": "L", "antlia": "H-alpha"}
+
+
+def test_a_row_the_scan_would_adopt_is_matched_before_its_first_frame(conn):
+    """«Lum» scritto a mano, senza forma: la stessa riga che `standard_row` adotterebbe."""
+    create_filter(conn, "Lum", Passband.UNKNOWN, ORA)
+    create_filter(conn, "G", Passband.G, ORA)
+    create_filter(conn, "OIII", Passband.HA, ORA)  # another band: not that filter
+    nomi = frame_filter.wheel_names(conn, ["L", "Green", "O"], False)
+    assert (nomi["lum"], nomi["g"], nomi.get("oiii")) == ("L", "Green", None)
+
+
 def _frame(conn: sqlite3.Connection, filter_id: int | None, nome: str) -> int:
     frame = insert_frame(conn, nome, created_at="prima", filter_id=filter_id)
     mark_pending(conn, frame, "prima")

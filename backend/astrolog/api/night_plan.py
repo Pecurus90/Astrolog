@@ -9,7 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..clock import now_iso, parse_iso
 from ..db.transaction import transaction
 from ..site_of import Site, SiteMiss, home_site, known_sites, site_at
-from ..spine import night_answer, night_frame, night_plan, night_setup, night_timeline
+from ..spine import (
+    frame_filter,
+    night_answer,
+    night_frame,
+    night_plan,
+    night_setup,
+    night_timeline,
+)
 from . import weather
 from .deps import get_db
 from .models_night_plan import NinaProfile, PageAsk, PagePlan, PluginAsk, PluginPlan
@@ -114,7 +121,8 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     else:
         with transaction(conn):
             saved = night_plan.for_plugin(conn, n)
-    return night_answer.plugin(n, saved, notes, filters, wheel, p.cooled, ask.kind)
+    names = None if filters is None else frame_filter.wheel_names(conn, filters, p.colour is True)
+    return night_answer.plugin(n, saved, notes, names, wheel, p.cooled, ask.kind)
 
 
 @router.post("/stanotte/piano/pagina", response_model=PagePlan)

@@ -72,17 +72,23 @@ def standard_of(written: str | None) -> StandardFilter | None:
     return FORMS.get(filter_key(written)) if written else None
 
 
+def meaning(conn: sqlite3.Connection, key: str) -> tuple[str | None, str | None]:
+    """Standard form, or your filter's name, that a key (`filter_key`) means; both None: to ask."""
+    standard = FORMS.get(key)
+    if standard is not None:
+        return standard, None
+    name = _filter_named(conn, key)
+    if name is not None:
+        return None, name
+    row = conn.execute(_ANSWER, (key,)).fetchone()
+    return (None, None) if row is None else (row["standard"], row["target_key"])
+
+
 def resolve(conn: sqlite3.Connection, written: str) -> None:
     """Writes what written name is: standard, then your filter's name, then answer; none: to ask.
     Name of your filter means that filter, whatever answer came first."""
     key = filter_key(written)
-    standard, name = FORMS.get(key), None
-    if standard is None:
-        name = _filter_named(conn, key)
-    if standard is None and name is None:
-        row = conn.execute(_ANSWER, (key,)).fetchone()
-        if row is not None:
-            standard, name = row["standard"], row["target_key"]
+    standard, name = meaning(conn, key)
     conn.execute(
         "INSERT OR REPLACE INTO pipeline_filter_spellings (written, key, standard, filter_name)"
         " VALUES (?, ?, ?, ?)",

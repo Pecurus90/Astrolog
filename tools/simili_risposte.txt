@@ -4339,6 +4339,59 @@ backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' sub_line scrive la riga
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/api/night_setup.py setups: diversa perche' setups porta le righe sul filo
 backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor legge il sensore per le cartelle
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/pipeline/filters.py resolve: diversa perche' resolve scrive cio' che meaning legge
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of guarda solo la lista, meaning anche i tuoi filtri e le risposte
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/frame_filter.py _name_of: diversa perche' _name_of parte dalla forma, meaning dal nome scritto
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row crea la riga di una forma, resolve scrive la grafia
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/frame_filter.py _meant: diversa perche' _meant legge una posizione, wheel_names tutta la ruota
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/project_read.py _filters: diversa perche' _filters da' i nomi di Attrezzatura, wheel_names quelli di N.I.N.A.
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/night_block.py _names: diversa perche' _names scrive i filtri di un blocco nel conto
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' la chiave di un solo filtro
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py wheel_names: diversa perche' wheel_names la chiama per ogni posizione
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py on_colour: diversa perche' on_colour legge un frame gia' fatto, _meant sceglie il filtro per uno nuovo
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py _said: diversa perche' _said trova o crea la riga di un frame, _meant non scrive
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader dice se la camera e' a colori
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py is_broad_word: diversa perche' is_broad_word legge un frame gia' fatto: R e' la matrice
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/pipeline/filters.py meaning: diversa perche' meaning non sa della camera a colori
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row crea la riga, _meant non scrive
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py _name_of: diversa perche' _name_of parte dalla forma gia' nota
+backend/astrolog/spine/frame_filter.py _name_of -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row scrive, _name_of legge soltanto
+backend/astrolog/spine/frame_filter.py _name_of -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of va dal nome alla forma, _name_of al contrario
+backend/astrolog/spine/frame_filter.py _name_of -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea una riga
+backend/astrolog/spine/frame_filter.py _name_of -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' filter_declared scrive un filtro di Attrezzatura
+backend/astrolog/spine/frame_filter.py _name_of -> backend/astrolog/pipeline/filters.py meaning: diversa perche' meaning parte dal nome scritto
+backend/astrolog/spine/frame_filter.py _adoptable -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row usa questa regola per adottare
+backend/astrolog/spine/frame_filter.py _adoptable -> backend/astrolog/spine/frame_filter.py _name_of: diversa perche' _name_of usa questa regola per leggere
+backend/astrolog/spine/frame_filter.py _adoptable -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' filter_declared scrive un filtro
+backend/astrolog/spine/frame_filter.py _adoptable -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' _new_id da' l'id di un blocco
+backend/astrolog/spine/frame_filter.py _adoptable -> frontend/src/ModuloDelFiltro.tsx rifiutoDelFiltro: diversa perche' rifiutoDelFiltro scrive un errore a schermo
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _name_of: diversa perche' _name_of legge soltanto
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' filter_declared vale per un filtro scritto da te
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea sempre, standard_row prima cerca
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of da' la forma di un nome, non la riga
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _said: diversa perche' _said sceglie fra forma e nome, poi chiama standard_row
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea una riga
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/declarations.py learn: diversa perche' learn scrive una risposta, meaning la legge
+backend/astrolog/pipeline/filters.py meaning -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row trova o crea la riga di una forma
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/pipeline/filters.py meaning: diversa perche' resolve usa meaning e ne scrive l'esito
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of guarda solo la lista e non scrive
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' filter_declared vale per un filtro scritto in Attrezzatura
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/spine/frame_filter.py wheel_names: diversa perche' wheel_names abbina la ruota del profilo e non scrive
+backend/astrolog/pipeline/filters.py resolve -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' create_filter crea una riga
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/pipeline/filters.py meaning: diversa perche' meaning legge un nome, wheel_names abbina tutta la ruota
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/pipeline/filters.py resolve: diversa perche' resolve scrive la grafia di un file
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' standard_of guarda solo la lista
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' standard_row crea la riga se manca, qui non si scrive
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/project_read.py filter_names: diversa perche' filter_names da' i nomi di Attrezzatura, wheel_names quelli di N.I.N.A.
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' wheel dice solo se la ruota c'e'
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' _plugin_row scrive una riga
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _on_wheel: diversa perche' _on_wheel cambia solo i nomi dei filtri
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' sub_line scrive la riga sotto il nome
+backend/astrolog/spine/night_answer.py _on_wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' wheel dice solo se la ruota c'e'
+backend/astrolog/spine/night_answer.py _on_wheel -> backend/astrolog/spine/night_answer.py plugin: diversa perche' plugin scrive la risposta intera
+backend/astrolog/spine/night_answer.py _on_wheel -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' sub_line scrive la riga sotto il nome
+backend/astrolog/spine/night_answer.py _on_wheel -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' _plugin_row scrive la riga col nome gia' giusto
+backend/astrolog/spine/night_answer.py _on_wheel -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' _plugin_block scrive il blocco sul filo
 backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' plannable_setups e' la rotta che la usa
 backend/astrolog/api/night_setup.py setups -> backend/astrolog/spine/night_setup.py listed: diversa perche' listed e' la lista del dominio per la pagina
 backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una proprieta' della riga
@@ -4346,12 +4399,12 @@ backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api
 backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/night_setup.py setups: diversa perche' setups la mette nella tendina
 backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' la forma della pagina la porta
 backend/astrolog/spine/night_setup.py Plannable.sub_line -> backend/astrolog/api/models_night_plan.py NightSetupRow: diversa perche' la riga di Impostazioni la porta
-backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable.wheel:diversa perche' wheel dice se c'e' la ruota, sub_line scrive la riga
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' wheel dice se c'e' la ruota, sub_line scrive la riga
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' la riga del setup
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/api/night_setup.py setups: diversa perche' setups porta la tendina sul filo
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' la forma sul filo
 backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py _plannable: diversa perche' _plannable riempie la riga del setup
-backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_plan.py night:diversa perche' _night controlla la data e i 422, night costruisce la notte
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_plan.py night: diversa perche' _night controlla la data e i 422, night costruisce la notte
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_block.py end_flats_min: diversa perche' end_flats_min conta i minuti dei flat a fine notte
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_frame.py frame: diversa perche' frame da' solo i bordi e il Sole, night aggiunge meteo e candidati
 backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_plan.py Night: diversa perche' Night e' la riga che night riempie

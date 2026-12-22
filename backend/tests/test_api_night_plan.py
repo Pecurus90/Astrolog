@@ -11,7 +11,7 @@ import pytest
 from fastapi import HTTPException
 
 from astrolog.api import night_plan as api_night_plan
-from astrolog.clock import iso_z
+from astrolog.clock import iso_z, now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
@@ -224,6 +224,38 @@ def test_a_colour_setup_without_wheel_sends_rows_without_filter(app):
     righe = [r for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]]
     assert righe and all("filtro" not in r for r in righe)
     assert piano["avvisi"] == []
+
+
+def test_rows_carry_the_wheel_s_own_filter_names(app):
+    """Issue #166 (accordo col plugin 21/12): `filtro` e' il nome della ruota di N.I.N.A. che vuol
+    dire lo stesso filtro, carattere per carattere; due posizioni uguali: la prima; nessuna: il
+    nome del progetto e l'avviso."""
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, {**TEMPI, "flat_on": True})
+    for nome, forma, banda in (("Lum", "l", "L"), ("Hα", "ha", "HA")):  # glifo-ok
+        conn.execute(
+            "INSERT INTO filters(name, standard, passband, created_at) VALUES(?, ?, ?, ?)",
+            (nome, forma, banda, now_iso()),
+        )
+    p = progetto(conn, key, M42, slug="m-42")
+    riga(conn, p, "lum", 5)
+    riga(conn, p, "hα", 5)  # glifo-ok
+    dove = {"lat": 45.5455, "lon": 11.5354}
+
+    def chiesto(filtri):
+        corpo = {"setup_id": rig, "nina": {**dove, "filtri": filtri}}
+        piano = client.post(PIANO, json=corpo).json()
+        righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}
+        cielo = piano["flat_cielo"]
+        serie = {s["filtro"] for s in cielo["serie"]} if cielo else set()
+        return righe, serie, [a for a in piano["avvisi"] if "ruota" in a]
+
+    assert chiesto(["R", "L", "Ha", "H-alpha"]) == ({"L", "Ha"}, {"L", "Ha"}, [])
+    assert chiesto(["H-alpha", "Luminance"]) == ({"Luminance", "H-alpha"},) * 2 + ([],)
+    righe, _, avvisi = chiesto(["H-alpha"])
+    assert righe == {"Lum", "H-alpha"}
+    assert avvisi == ["Il filtro Lum del piano non e' nella ruota del profilo di N.I.N.A."]
 
 
 def test_a_setup_without_wheel_against_a_profile_with_one_cuts_nothing_for_flats(app):

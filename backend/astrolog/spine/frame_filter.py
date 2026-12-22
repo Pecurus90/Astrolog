@@ -3,8 +3,10 @@ the one vocabulary, ADR 0031): standard row, your filter, or a row whose band is
 
 import logging
 import sqlite3
+from collections.abc import Sequence
 from typing import NamedTuple
 
+from ..pipeline import filters
 from ..vocab.filters import SCREW_ON, Passband
 from . import declarations, gear
 from .gear_create import create_filter, filter_id_by_name
@@ -35,6 +37,14 @@ BROAD_WORDS = frozenset(
 )
 # Standard form meaning "no filter".
 NONE = _S.NONE
+# Wheel positions a colour matrix sees all its light through: luminance, UV/IR cut, an empty
+# slot. Not a bare digit: a frame's "1" says nothing, and a position "1" may hold anything.
+WHOLE_LIGHT = frozenset(
+    {k for k, v in declarations.FORMS.items() if v in (_S.L, _S.UVIR, NONE)}
+    | {declarations.answer_key("filter", STANDARD_ROWS[s][0]) for s in (_S.L, _S.UVIR)}
+    | {"open"}
+)
+_WHOLE_BANDS = (Passband.L, Passband.OSC_UVIR)  # The same, for a filter of yours.
 
 # What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
 _SPELLING = (
@@ -46,6 +56,7 @@ _SPELLING = (
 
 _BY_NAME = "SELECT id, passband FROM filters WHERE name = ?"  # A filter and its band, by name.
 _BY_STANDARD = "SELECT id FROM filters WHERE standard = ?"  # The filter holding a standard.
+_NAME_OF_STANDARD = "SELECT name FROM filters WHERE standard = ?"  # Its name.
 # A filter already named so, with its band, standard and "no filter" mark.
 _TAKEN = "SELECT id, passband, standard, is_none FROM filters WHERE name = ?"
 _ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"  # Gives a filter a standard.
@@ -121,6 +132,56 @@ def _said(
     return filter_id, band != Passband.UNKNOWN
 
 
+def wheel_names(conn: sqlite3.Connection, positions: Sequence[str], colour: bool) -> dict[str, str]:
+    """Filter key -> the wheel position that means that filter, as a frame's name would; the first
+    position wins, but the matrix prefers a position with its own name."""
+    names: dict[str, str] = {}
+    own: dict[str, str] = {}  # a filter with its band still to ask: the name alone
+    for written in positions:
+        own.setdefault(filters.filter_key(written), written)
+        for name in _meant(conn, filters.filter_key(written), colour):
+            names.setdefault(filters.filter_key(name), written)
+    matrix = _name_of(conn, OSC)
+    if matrix is not None and filters.filter_key(matrix) in own:
+        names[filters.filter_key(matrix)] = own[filters.filter_key(matrix)]
+    return own | names
+
+
+def _meant(conn: sqlite3.Connection, key: str, colour: bool) -> list[str]:
+    """The filters a wheel position serves. On a colour camera R, G or B serves none: a past
+    frame reads as OSC (`on_colour`), a new one would lose two thirds of the matrix."""
+    standard, name = filters.meaning(conn, key)
+    said = name if standard is None else _name_of(conn, standard)
+    served = [] if said is None else [said]
+    if not colour:
+        return served
+    band = None if said is None else conn.execute(_BY_NAME, (said,)).fetchone()[1]
+    whole = key in WHOLE_LIGHT or (
+        said is not None and filters.filter_key(said) == key and band in _WHOLE_BANDS
+    )
+    if not whole:
+        return [] if key in BROAD_WORDS else served
+    matrix = _name_of(conn, OSC)
+    return ([] if matrix is None else [matrix]) + (served if band == Passband.OSC_UVIR else [])
+
+
+def _name_of(conn: sqlite3.Connection, standard: str) -> str | None:
+    """The filter a standard form means, or the row `standard_row` would adopt; none: not born."""
+    row = conn.execute(_NAME_OF_STANDARD, (standard,)).fetchone()
+    if row is not None:
+        return row[0]
+    if standard not in STANDARD_ROWS:
+        return None
+    name, passband = STANDARD_ROWS[standard]
+    taken = conn.execute(_TAKEN, (name,)).fetchone()
+    return name if taken is not None and _adoptable(taken, passband) else None
+
+
+def _adoptable(taken: sqlite3.Row, passband: Passband) -> bool:
+    """A row of `_TAKEN` with no standard and no other band: the same filter."""
+    return taken[2] is None and not taken[3] and taken[1] in (passband, Passband.UNKNOWN)
+
+
 def standard_row(
     conn: sqlite3.Connection, standard: str, now: str, counts: dict[str, int]
 ) -> tuple[int | None, bool]:
@@ -134,7 +195,7 @@ def standard_row(
     if taken is None:
         filter_id = create_filter(conn, name, passband, now, standard=standard)
         counts["filters"] += 1
-    elif taken[2] is None and not taken[3] and taken[1] in (passband, Passband.UNKNOWN):
+    elif _adoptable(taken, passband):
         filter_id = taken[0]  # id, passband, standard, is_none
         conn.execute(_ADOPT, (standard, passband, filter_id))
         # its frames were a question under that name: they read the known band again

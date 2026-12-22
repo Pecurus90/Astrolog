@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 181, tipi 465, regole 5576).
+Voci: 13002 (funzioni 3297, componenti 553, costanti 2124, classi 806, metodi 181, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -2006,6 +2006,7 @@ Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 18
 - `_NAMED` costante: Your filters a name means: band known, not "no filter". Standard rows too, by the name shown.
 - `_filter_named` funzione: Filter whose name has this key. Key from name every time: rename never stale.
 - `filter_key` funzione: No case, no blanks at ends, inner blanks one: 'Ha 7nm' is 'ha 7nm'.
+- `meaning` funzione: Standard form, or your filter's name, that a key (`filter_key`) means; both None: to ask.
 - `refresh` funzione: Every written name again, after a filter or an answer changed: few names, one per wheel slot, never per frame. An L answered later: its shots now count for the site's sky.
 - `resolve` funzione: Writes what written name is: standard, then your filter's name, then answer; none: to ask. Name of your filter means that filter, whatever answer came first.
 - `standard_of` funzione: The standard form a written name is, or None.
@@ -3793,19 +3794,26 @@ Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 18
 - `OSC` costante: Standard form of the colour matrix as filter: no header writes it, so not a `StandardFilter`.
 - `STANDARD_ROWS` costante: The row a standard form means, as it is born: the names the app showed before the one list.
 - `Spelled` classe: What the scan wrote of a filter name: standard form, name, and whether an answer said it.
+- `WHOLE_LIGHT` costante: Wheel positions a colour matrix sees all its light through: luminance, UV/IR cut, an empty slot. Not a bare digit: a frame's "1" says nothing, and a position "1" may hold anything.
 - `_ADOPT` costante: Gives a filter a standard.
 - `_BROAD` costante: Standard forms of the broad bands, which become OSC on a colour camera.
 - `_BY_NAME` costante: A filter and its band, by name.
 - `_BY_STANDARD` costante: The filter holding a standard.
+- `_NAME_OF_STANDARD` costante: Its name.
 - `_S` costante: The standard forms a header can write, as the spine reads them.
 - `_SPELLING` costante: What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
 - `_TAKEN` costante: A filter already named so, with its band, standard and "no filter" mark.
+- `_WHOLE_BANDS` costante: The same, for a filter of yours.
+- `_adoptable` funzione: A row of `_TAKEN` with no standard and no other band: the same filter.
+- `_meant` funzione: The filters a wheel position serves. On a colour camera R, G or B serves none: a past frame reads as OSC (`on_colour`), a new one would lose two thirds of the matrix.
+- `_name_of` funzione: The filter a standard form means, or the row `standard_row` would adopt; none: not born.
 - `_said` funzione: Filter row of the spelling's standard or name, and whether its band is known.
 - `by_name` funzione: Standard row, your filter, else a row with the band unknown: the question. `raw` says something (`unfiltered.says_no_filter`).
 - `is_broad_word` funzione: On a matrix this is OSC, asked or not: no order of scans makes it a question.
 - `on_colour` funzione: The matrix is the filter: a broad band becomes OSC, a screw-on one stays itself, an answer on a word the app does not know stays yours (spina-normalize.md: colour camera).
 - `spelled` funzione: What the scan wrote of a filter name: standard form, name, whether an answer said it.
 - `standard_row` funzione: Found by `standard`, not by name: renamed, it is still the one. Born when first used; a row already called so, with no standard and no other band, is the same filter.
+- `wheel_names` funzione: Filter key -> the wheel position that means that filter, as a frame's name would; the first position wins, but the matrix prefers a position with its own name.
 
 ## backend/astrolog/spine/frame_folder.py
 
@@ -4289,6 +4297,7 @@ Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 18
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
@@ -4297,7 +4306,7 @@ Voci: 12993 (funzioni 3291, componenti 553, costanti 2121, classi 806, metodi 18
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
 - `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
-- `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered.
+- `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None.
 
 ## backend/astrolog/spine/night_block.py
 

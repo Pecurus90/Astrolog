@@ -3,8 +3,8 @@ plugin's plan (notte-col-plugin.md par. 6: one answer, no gain, offset, dither o
 
 import datetime as dt
 import math
-from collections.abc import Sequence
-from dataclasses import asdict
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, replace
 from enum import StrEnum
 
 from ..clock import iso_z, parse_iso
@@ -159,18 +159,19 @@ def plugin(  # noqa: PLR0913
     n: Night,
     saved: Saved,
     notes: list[str],
-    profile_filters: Sequence[str] | None,
+    wheel: Mapping[str, str] | None,
     has_wheel: bool,
     cooled: bool | None = None,
     kind: NightKind = NightKind.DEEPSKY,
 ) -> dict:
     """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
-    with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered."""
+    with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None."""
     blocks, dropped = planned(n, saved)
+    blocks = [_on_wheel(p, wheel or {}) for p in blocks]
     f = n.sky.frame
     change = dt.timedelta(minutes=n.timing.change_min)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
-    filters = profile_filters if has_wheel else None
+    filters = list(wheel.values()) if has_wheel and wheel is not None else None
     warnings = [
         *notes,
         *_warnings(n, blocks, dropped, filters),
@@ -190,6 +191,19 @@ def plugin(  # noqa: PLR0913
         "flat_cielo": _flat_sky(n, blocks, has_wheel),
         "avvisi": warnings,
     }
+
+
+def _on_wheel(p: Planned, wheel: Mapping[str, str]) -> Planned:
+    """The block with each filter called as the profile's wheel calls it, character by character
+    (the plugin compares exactly); one the wheel lacks keeps its own name."""
+    bands = []
+    for x in p.bands:
+        rows = (
+            (replace(ln, filter_name=wheel.get(ln.filter_key, ln.filter_name)), k)
+            for ln, k in x.rows
+        )
+        bands.append(replace(x, rows=tuple(rows)))
+    return replace(p, bands=bands)
 
 
 def _flat_sky(n: Night, blocks: Sequence[Planned], has_wheel: bool) -> dict | None:
