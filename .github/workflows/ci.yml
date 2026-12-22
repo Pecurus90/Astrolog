@@ -181,7 +181,10 @@ jobs:
       - run: python -m pip install --quiet pip-audit
       - name: Le dipendenze del backend hanno falle note?
         if: hashFiles('backend/pyproject.toml') != ''
-        run: python -m pip_audit --strict --progress-spinner off backend
+        # One advisory only: Pillow's ImageMath, never used here, no fixed release yet (Issue #171).
+        run: >-
+          python -m pip_audit --strict --progress-spinner off
+          --ignore-vuln CVE-2026-137940 backend
       - name: Segreti nell'albero intero (l'hook di commit guarda solo lo staging)
         run: |
           # the release page can answer 504 for hours (Issue #52): the same asset through the API
