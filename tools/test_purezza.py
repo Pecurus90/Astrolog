@@ -228,6 +228,12 @@ def test_the_script_writes_only_custom_properties():
     ]
 
 
+def test_a_script_tag_in_capitals_is_code_too(tmp_path):
+    (tmp_path / "P.dc.html").write_text("<b></b><SCRIPT>let a = 1</SCRIPT>", encoding="utf-8")
+    (board,) = purezza_tavole.boards(tmp_path)
+    assert "let a" in board.code and "let a" not in board.markup
+
+
 def test_a_minified_library_is_not_a_board(tmp_path):
     (tmp_path / "componenti").mkdir()
     (tmp_path / "componenti" / "lib.min.js").write_text("a.style.top=0", encoding="utf-8")
