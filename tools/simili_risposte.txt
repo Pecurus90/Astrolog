@@ -4413,6 +4413,16 @@ backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/night_ligh
 backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/night_sky.py left_out: diversa perche' la funzione che le riempie
 backend/astrolog/spine/night_sky.py LeftOut -> backend/astrolog/spine/object_answer.py Answer: diversa perche' la risposta su un oggetto in dubbio
 backend/astrolog/spine/night_sky.py LeftOut -> frontend/src/DashboardProgetti.tsx tipoDi: diversa perche' tipoDi sceglie il disegno di un progetto
+backend/astrolog/spine/night_setup.py _cooled -> backend/astrolog/spine/normalize_store.py set_camera_specs: diversa perche' set_camera_specs scrive cio' che dicono i file
+backend/astrolog/spine/night_setup.py _cooled -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge solo i file; qui la scheda dell'utente vince
+backend/astrolog/spine/night_setup.py _cooled -> backend/astrolog/spine/camera_specs.py from_files: diversa perche' from_files conta i voti dei file
+backend/astrolog/spine/night_setup.py _cooled -> backend/astrolog/spine/normalize_store.py CameraFromFiles: diversa perche' la riga di cio' che dicono i file
+backend/astrolog/spine/night_setup.py _cooled -> backend/astrolog/spine/unfiltered.py camera_type: diversa perche' camera_type dice mono o colore
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera scrive il raffreddamento per N.I.N.A., for_the_night i tempi della notte
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' la forma della notte sul filo
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' rig_of_night trova il setup di una notte passata
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge un fatto della camera
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' la forma del raffreddamento sul filo
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader legge il colore gia' votato
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' camera_cooling legge cio' che from_files aveva scritto
 backend/astrolog/spine/camera_specs.py from_files -> backend/astrolog/spine/camera_specs.py ahead: diversa perche' ahead prevede solo il colore, prima del giro

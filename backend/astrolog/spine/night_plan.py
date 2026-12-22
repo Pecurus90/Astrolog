@@ -82,7 +82,7 @@ class Night:
 
     @property
     def setup(self) -> night_setup.NightSetup:
-        """The setup's written night."""
+        """The setup's night as it runs (`night_setup.for_the_night`)."""
         return self.rules.setup
 
     @property
@@ -115,7 +115,7 @@ def night(
 ) -> Night:
     """The night's sky with its forecast, and the setup's candidates in the proposals' order;
     without `sky_flats` no flats and no end cut for them (they will not run)."""
-    ns = night_setup.read(conn, rig_key)
+    ns = night_setup.for_the_night(conn, rig_key)
     panel = night_setup.read_panel(conn, rig_key)
     flats_deg = night_flats.sun_deg(ns.flat_on, panel, ns.sky_flat_sun_deg) if sky_flats else None
     sky = night_sky.night_sky(site, night_frame.frame(site, day, ns, flats_deg))

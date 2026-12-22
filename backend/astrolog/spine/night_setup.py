@@ -2,10 +2,11 @@
 the setups a night plan can be made for: the plugin's dropdown."""
 
 import sqlite3
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from enum import StrEnum
 from typing import Any
 
+from ..vocab.instruments import InstrumentKind
 from . import project_read, rigs, unfiltered
 
 
@@ -148,8 +149,10 @@ _SEEN_WHEEL = (
     "SELECT piece_id FROM rig_parts WHERE rig_id = ? AND kind = 'filter_wheel'"
     " AND piece_id IS NOT NULL ORDER BY position LIMIT 1"
 )
-# A camera's name, the type its files voted, whether it cools.
-_CAMERA = "SELECT name, camera_type, cooled FROM instruments WHERE id = ?"
+# A camera's name and the type its files voted.
+_CAMERA = "SELECT name, camera_type FROM instruments WHERE id = ?"
+# What the files say of a camera's cooling, by name.
+_COOLED = "SELECT cooled FROM instruments WHERE kind = ? AND name = ?"
 # A setup's camera.
 _RIG_CAMERA = "SELECT camera_id FROM rigs WHERE id = ?"
 
@@ -189,14 +192,29 @@ def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Pl
     camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
     cam = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()
     kind = None if cam is None else unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
-    cools = (
-        None if cam is None else unfiltered.camera_card(conn, cam["name"], "cooled", cam["cooled"])
-    )
     colour = None if kind is None else kind == "color"
-    cooled = None if cools is None else bool(cools)
+    cooled = None if cam is None else _cooled(conn, cam["name"])
     unknown = wheel is not None and slots is None
     named = None if cam is None else cam["name"]
     return Plannable(rig_id, key, name, colour, slots, cooled, named, unknown)
+
+
+def _cooled(conn: sqlite3.Connection, camera: str) -> bool | None:
+    """Whether a camera cools: its card, else its files; None: not known."""
+    files = conn.execute(_COOLED, (InstrumentKind.CAMERA, camera)).fetchone()[0]
+    said = unfiltered.camera_card(conn, camera, "cooled", files)
+    return None if said is None else bool(said)
+
+
+def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
+    """The written night as it runs: a camera not known to cool has no cooling and no warming, as
+    the plugin gets none (zero: the setup has no such step)."""
+    ns = read(conn, rig_key)
+    cameras = {key: r["camera"] for key, r in rigs.rigs_with_keys(conn)}
+    camera = cameras.get(rig_key)
+    if camera and _cooled(conn, camera):
+        return ns
+    return replace(ns, cool_min=0.0, warm_min=0.0)
 
 
 def sub_line(colour: bool | None, wheel_slots: int | None, wheel: bool | None = None) -> str:

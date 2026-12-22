@@ -101,6 +101,34 @@ def test_a_broadband_project_the_moon_stops_all_night_is_still_proposed_with_its
     assert p["narrow_from"] is not None
 
 
+@pytest.mark.parametrize(("raffredda", "ci_sono"), [(1, True), (0, False), (None, False)])
+def test_the_cooling_counts_and_shows_only_when_the_camera_cools(conn, raffredda, ci_sono):
+    """Issue #172: niente Cool ne' Warm in N.I.N.A., niente loro minuti nella notte ne' il passo a
+    schermo; e il tempo non scritto non si chiede."""
+    _, key = setup(conn)
+    tempi = {**TEMPI, "warm_min": 5, "park_min": 1, "close_min": 0}
+    write_night(conn, key, tempi)
+    conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
+    p = progetto(conn, key, M42, slug="m-42")
+    riga(conn, p, "l", 3)
+    site = home_site(conn)
+    assert site is not None
+
+    def pagina():
+        n = night_plan.night(conn, key, site, NOTTE)
+        vista = night_answer.page(n, _rifatto(conn, n), True)
+        passi = {s["step"] for x in vista["parts"] for s in x["steps"]}
+        return n.timing, passi & {"cool", "warm"}, set(vista["missing_times"])
+
+    somme, passi, _ = pagina()
+    freddo, caldo = (10, 5) if ci_sono else (0, 0)
+    assert (somme.start_min, somme.close_min) == (freddo + 1, caldo + 1)  # unpark, park
+    assert passi == ({"cool", "warm"} if ci_sono else set())
+    write_night(conn, key, {**tempi, "cool_min": None, "warm_min": None})
+    _, _, mancano = pagina()
+    assert mancano & {"cool_min", "warm_min"} == ({"cool_min", "warm_min"} if ci_sono else set())
+
+
 def test_a_mosaic_proposal_adds_the_hours_to_shoot_of_its_panels(conn):
     n, (p,) = _notte(conn, (M42, "m-42", "l"), colonne=2)
     pannelli = [c for c in n.candidates if c.project_id == p]

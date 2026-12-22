@@ -51,6 +51,20 @@ def test_a_wheel_seen_in_the_setup_s_frames_is_its_wheel(db):
     assert (p.wheel_slots, p.wheel) == (7, True)
 
 
+def test_a_chosen_wheel_without_its_slots_is_still_a_wheel(db):
+    """Issue #170: i posti non scritti non tolgono la ruota dal piano."""
+    rig, key = setup(db, ruota=None)
+    progetto(db, key, M31)
+    rigs.declare_part(db, rig, "filter_wheel", attrezzo(db, "filter_wheel", "Senza posti"))
+    (p,) = night_setup.plannable(db)
+    assert (p.wheel, p.wheel_slots, p.sub_line) == (True, None, "mono · ruota")
+
+
+def test_a_night_of_an_unknown_setup_has_no_cooling(db):
+    vuota = night_setup.for_the_night(db, "Mai|Vista|1.0")
+    assert (vuota.cool_min, vuota.warm_min, vuota.slew_min) == (0.0, 0.0, None)
+
+
 def test_a_setup_without_written_times_has_none(db):
     _, key = setup(db)
     got = night_setup.read(db, key)

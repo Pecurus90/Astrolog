@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13018 (funzioni 3306, componenti 553, costanti 2127, classi 809, metodi 182, tipi 465, regole 5576).
+Voci: 13021 (funzioni 3308, componenti 553, costanti 2128, classi 809, metodi 182, tipi 465, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4487,7 +4487,7 @@ Voci: 13018 (funzioni 3306, componenti 553, costanti 2127, classi 809, metodi 18
 - `Night.candidate` metodo: The candidate a block shoots; None if its project is gone, finished or done. A star block is the project's whole field, its first panel for a mosaic.
 - `Night.key` metodo: The saved plan's key.
 - `Night.prefs` metodo: The Planner's preferences.
-- `Night.setup` metodo: The setup's written night.
+- `Night.setup` metodo: The setup's night as it runs (`night_setup.for_the_night`).
 - `Night.timing` metodo: The sums of its written times.
 - `PlanError` classe: The page asked for something the plan cannot do: the code says what.
 - `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds, in_plan, not_up, no_room.
@@ -4544,7 +4544,8 @@ Voci: 13018 (funzioni 3306, componenti 553, costanti 2127, classi 809, metodi 18
 - `Plannable.sub_line` metodo: The line under the setup's name, in the plugin's dropdown and the page's.
 - `Plannable.wheel` metodo: A wheel chosen for the setup, or seen in its frames.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
-- `_CAMERA` costante: A camera's name, the type its files voted, whether it cools.
+- `_CAMERA` costante: A camera's name and the type its files voted.
+- `_COOLED` costante: What the files say of a camera's cooling, by name.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
@@ -4554,8 +4555,10 @@ Voci: 13018 (funzioni 3306, componenti 553, costanti 2127, classi 809, metodi 18
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
 - `_WRITE_PANEL` costante: The panel the plugin's ask said, over the last one.
+- `_cooled` funzione: Whether a camera cools: its card, else its files; None: not known.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it, else the one most seen in its frames.
 - `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
+- `for_the_night` funzione: The written night as it runs: a camera not known to cool has no cooling and no warming, as the plugin gets none (zero: the setup has no such step).
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.

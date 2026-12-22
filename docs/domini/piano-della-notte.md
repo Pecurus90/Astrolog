@@ -161,7 +161,8 @@ senza previsione niente.
   meridiano», coi numeri del profilo di N.I.N.A., scritti per setup in Impostazioni (Marco, 7/12/2026; doc
   N.I.N.A. Options › Imaging: il flip cade fra «Minutes after meridian» e «Max. minutes after
   meridian», la pausa ferma l'inseguimento prima): fascia grigia.
-- **Avvio** (raffreddamento, apertura, unpark), **cambio** fra due oggetti (puntamento e
+- **Avvio** (raffreddamento solo se la camera raffredda, come in `notte.camera`, e cosi' il
+  riscaldamento; apertura, unpark), **cambio** fra due oggetti (puntamento e
   centratura, autofocus), **chiusura** (park, chiusura, flat, riscaldamento) coi tempi del setup:
   i flat sono una parte della chiusura, non un blocco; blocchi «stelle» nel crepuscolo per i
   progetti che le chiedono (D4 di [`notte-col-plugin.md`](notte-col-plugin.md)).
