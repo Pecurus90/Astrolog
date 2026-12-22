@@ -14,8 +14,8 @@ from voce import Entry
 MARKUP = re.compile(r"<x-dc>(.*?)</x-dc>", re.S)
 # the board page's own tags: a frame class sits there, out of the runtime's markup
 PAGE_TAGS = re.compile(r"<(?:html|body)\b[^>]*>")
-SCRIPT = re.compile(r"<script[^>]*data-dc-script[^>]*>(.*?)</script>", re.S)
-PLAIN_SCRIPT = re.compile(r"<script([^>]*)>(.*?)</script>", re.S | re.I)
+SCRIPT = re.compile(r"<script[^>]*data-dc-script[^>]*>(.*?)</script[^>]*>", re.S)
+PLAIN_SCRIPT = re.compile(r"<script([^>]*)>(.*?)</script[^>]*>", re.S | re.I)
 STYLE_BLOCK = re.compile(r"<style>(.*?)</style>", re.S)
 STYLE_ATTR = re.compile(r'\bstyle="([^"]*)"')
 CLASS_ATTR = re.compile(r'\bclass(?:e)?="([^"]*)"')
