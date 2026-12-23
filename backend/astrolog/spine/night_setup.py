@@ -114,6 +114,7 @@ class Profile:
     camera_cool_min: float | None = None
     camera_warm_min: float | None = None
     wheel_positions: int | None = None  # 0: the profile has no wheel
+    frame_gap_s: float | None = None  # a download, from the announced frames: `download_times`
 
 
 PROFILE_FIELDS = tuple(f.name for f in fields(Profile))  # the table's columns after `rig_key`
@@ -170,11 +171,13 @@ def write_profile(conn: sqlite3.Connection, rig_key: str, said: dict[str, Any]) 
 
 
 def _times(p: Profile) -> dict[str, float]:
-    """The night's times the profile gives: frames and waits alone, movements not counted."""
+    """The night's times nobody has to write: the profile's frames and waits alone, movements not
+    counted, and the download the announced frames show."""
     out = {
         "cool_min": p.camera_cool_min,
         "warm_min": p.camera_warm_min,
         "dither_s": p.guide_settle_s,
+        "download_s": p.frame_gap_s,
     }
     if p.solve_exposure_s is not None:
         out["slew_min"] = round(_CENTRING_FRAMES * p.solve_exposure_s / 60, 2)

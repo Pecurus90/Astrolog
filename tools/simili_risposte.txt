@@ -6141,3 +6141,31 @@ backend/astrolog/spine/night_events.py arrive -> backend/astrolog/spine/night_fr
 backend/astrolog/spine/night_events.py arrive -> backend/astrolog/api/night_events.py take_event: diversa perche' salva dentro la transazione di chi chiama; quella e' la rotta, col log e la risposta
 backend/astrolog/spine/night_events.py arrive -> backend/astrolog/api/tonight.py _next: diversa perche' salva un evento del plugin; quella cerca un evento della Luna nel calendario
 backend/astrolog/spine/night_events.py arrive -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' completa e salva quella riga
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/api/backup.py _moon_follows: diversa perche' segue ogni chiave scritta dalla pagina; quella solo Luna e altezza lette da un file di backup
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/api/settings.py _after_commit: diversa perche' riscrive dentro la transazione; quella fa partire cio' che segue fuori
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/selection/gestures.py apply: diversa perche' riscrive cio' che dipende dalle impostazioni; quella le righe di un gruppo della selezione
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/selection/gestures.py key_text: diversa perche' le sue chiavi sono impostazioni; quella scrive la chiave di un gruppo come testo
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/selection/read.py GroupRow.keys: diversa perche' le sue chiavi sono impostazioni; quelle sono di un gruppo della selezione
+backend/astrolog/spine/announced_arrival.py arrive -> backend/astrolog/api/models_tonight.py MoonCalendarShotOut: diversa perche' salva un frame annunciato; quella e' la forma API di una notte del calendario della Luna
+backend/astrolog/spine/download_times.py _gap_s -> backend/astrolog/spine/announced_hours.py _end: diversa perche' da' i secondi fra due frame uguali; quella l'istante di fine di un frame, in testo, con la posa ignota a zero
+backend/astrolog/spine/download_times.py _gap_s -> backend/astrolog/clock.py elapsed_s: diversa perche' toglie la posa e scarta i cambi di filtro, blocco e oggetto; quella solo la durata fra due istanti
+backend/astrolog/spine/download_times.py _gap_s -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' misura la pausa fra due frame; quella l'istante a meta' di una posa
+backend/astrolog/spine/download_times.py _gap_s -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' misura la pausa fra due frame; quella i secondi di molti istanti dal primo, per le effemeridi
+backend/astrolog/spine/download_times.py _gap_s -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' misura la pausa fra due frame; quella aggancia un blocco trascinato al vicino
+backend/astrolog/spine/download_times.py _of_setup -> backend/astrolog/spine/download_times.py write: diversa perche' calcola il valore; quella decide se salvarlo e lo salva
+backend/astrolog/spine/download_times.py _of_setup -> backend/astrolog/api/settings.py _missing: diversa perche' ricava uno scaricamento; quella i codici delle impostazioni mancanti
+backend/astrolog/spine/download_times.py _of_setup -> backend/astrolog/api/models_night_plan.py Count: diversa perche' ricava lo scaricamento dai frame fatti; quella e' la forma API del conto di un blocco
+backend/astrolog/spine/download_times.py _of_setup -> backend/astrolog/spine/night_compose.py need_min: diversa perche' ricava lo scaricamento dai frame fatti; quella lo usa per i minuti da pianificare
+backend/astrolog/spine/download_times.py _of_setup -> backend/astrolog/spine/night_block.py Count: diversa perche' ricava lo scaricamento dai frame fatti; quella e' il conto di un blocco pianificato
+backend/astrolog/spine/download_times.py write -> backend/astrolog/spine/download_times.py _of_setup: diversa perche' decide se salvare il valore e lo salva; quella lo calcola
+backend/astrolog/spine/download_times.py write -> backend/astrolog/api/night_setup.py _out: diversa perche' scrive lo scaricamento nel profilo; quella legge la notte del setup per la risposta API
+backend/astrolog/spine/download_times.py write -> backend/astrolog/spine/night_setup.py every: diversa perche' scrive lo scaricamento di un setup; quella elenca i setup per nome
+backend/astrolog/spine/download_times.py write -> backend/astrolog/spine/download_times.py follow: diversa perche' fa un setup solo, al frame arrivato; quella la chiama per tutti
+backend/astrolog/spine/download_times.py write -> backend/astrolog/db/config.py read: diversa perche' scrive nel profilo di un setup; quella legge le impostazioni, e qui e' chiamata
+backend/astrolog/spine/download_times.py follow -> backend/astrolog/spine/download_times.py write: diversa perche' passa tutti i setup al cambio del dithering; quella ne fa uno, e qui e' chiamata
+backend/astrolog/spine/download_times.py follow -> backend/astrolog/spine/site_horizon.py remove: diversa perche' riscrive gli scaricamenti; quella toglie l'orizzonte di un sito
+backend/astrolog/spine/download_times.py follow -> backend/astrolog/spine/night_setup.py every: diversa perche' riscrive lo scaricamento di ogni setup; quella li elenca per nome
+backend/astrolog/spine/download_times.py follow -> backend/astrolog/spine/gear_usage.py write: diversa perche' riscrive gli scaricamenti; quella l'uso dell'attrezzatura, rifatto intero
+backend/astrolog/spine/download_times.py follow -> backend/astrolog/spine/identify.py _at_round_end: diversa perche' riscrive gli scaricamenti; quella cio' che cambia quando un nome si sposta
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_compose.py need_min: diversa perche' da' i tempi automatici di un setup; quella ne fa i minuti che servono a un blocco
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_view.py _count_view: diversa perche' da' i tempi automatici di un setup; quella il conto di un blocco per la pagina

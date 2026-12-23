@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 535; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 150.
+Valori: 536; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 151.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -990,6 +990,12 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | TOP_DEG | `80` | P docs/domini/planner.md, "Trova" |
 | SECTORS | `8` | P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north |
 | SECTOR_DEG | `360 / SECTORS` | P docs/domini/planner.md, "Trova" |
+
+### spine/download_times.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| NIGHTS | `10` | T |
 
 ### spine/gear_usage.py
 

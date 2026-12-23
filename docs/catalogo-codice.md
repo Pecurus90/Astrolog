@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13244 (funzioni 3413, componenti 566, costanti 2180, classi 841, metodi 194, tipi 472, regole 5578).
+Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 194, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -3893,6 +3893,16 @@ Voci: 13244 (funzioni 3413, componenti 566, costanti 2180, classi 841, metodi 19
 - `rig_key_parts` funzione: `None` when unreadable: a name with a bar in it makes more than three parts, and where to cut is not guessed.
 - `write_declaration` funzione: The one home for writes that replace the value; rewriting updates it.
 
+## backend/astrolog/spine/download_times.py
+
+- `NIGHTS` costante: the same window as the guiding limit (plan 44.5.2.2)
+- `_FRAMES` costante: The setup's frames of its last nights, in shooting order.
+- `_SAME` costante: What two frames in a row share when only the download, or a dither, lies between them.
+- `_gap_s` funzione: Seconds from the end of `a` to the start of `b`; None across a change, or not known.
+- `_of_setup` funzione: The slowest binning's download; None with under `MIN_VALUES` gaps. With a dither every N the (N - 1) / N shortest gaps hold none: their median, whatever a dither or autofocus takes.
+- `follow` funzione: Caller's transaction: every setup again, once "Dithering ogni" has changed.
+- `write` funzione: Caller's transaction. Too few gaps keep the last value known; a dither on every frame clears it, as no gap is the download alone.
+
 ## backend/astrolog/spine/filters_used.py
 
 - `_RANK` costante: SQL `CASE` arms: each passband's place in `DISPLAY_ORDER`.
@@ -4700,7 +4710,7 @@ Voci: 13244 (funzioni 3413, componenti 566, costanti 2180, classi 841, metodi 19
 - `_Wheel` classe: A setup's wheel: its places, or a wheel whose places are not known, "Senza ruota", or nobody says; all empty, a profile without one.
 - `_cooled` funzione: Whether a camera cools: its card, else its files; None: not known.
 - `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel of its profile, else of `wheel_piece`; "Senza ruota" wins over both.
-- `_times` funzione: The night's times the profile gives: frames and waits alone, movements not counted.
+- `_times` funzione: The night's times nobody has to write: the profile's frames and waits alone, movements not counted, and the download the announced frames show.
 - `_wheel` funzione: The setup's wheel: "Senza ruota", then the profile's places, then the piece's slots.
 - `automatic` funzione: What an empty field of the card stands for: "automatico (value)"; seasons, the profile's temperature (the plan sends null for it). Nothing of cooling for a camera not known to cool.
 - `cools` funzione: Whether the setup has a camera known to cool.

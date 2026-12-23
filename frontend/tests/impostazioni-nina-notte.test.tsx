@@ -211,7 +211,7 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     const carta = await vaiANotte({
       focus_min: 3, flip_pause_min: 9,
       from_profile: { flip_pause_min: 5, flip_after_min: 6 },
-      auto: { focus_min: 1.5, slew_min: 1, winter_temp_c: -10 },
+      auto: { focus_min: 1.5, slew_min: 1, download_s: 2.1, winter_temp_c: -10 },
     }) // prettier-ignore
     const campo = (l: string) => within(carta).getByLabelText(l) as HTMLInputElement
     expect(await within(carta).findByText("5 min")).toBeTruthy()
@@ -221,6 +221,7 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     expect(
       within(carta).getByText("automatico (1) · dal profilo di N.I.N.A., solo i frame"),
     ).toBeTruthy()
+    expect(within(carta).getByText("automatico (2,1) · dai frame annunciati")).toBeTruthy()
     expect(campo("Inverno, in °C").placeholder).toBe("−10")
     expect(campo("Autofocus, in minuti").value).toBe("3")
     expect(within(carta).getByText("vuoto: automatico (1,5)")).toBeTruthy()

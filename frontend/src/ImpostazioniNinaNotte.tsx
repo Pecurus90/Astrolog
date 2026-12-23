@@ -63,7 +63,7 @@ const PER_OGGETTO: Riga[] = [
 const DURANTE: Riga[] = [
   { k: "filter_s", l: "plan.time.filter", u: SEC },
   { k: "dither_s", l: "plan.time.dither", u: SEC },
-  { k: "download_s", l: "plan.time.download", u: SEC },
+  { k: "download_s", l: "plan.time.download", u: SEC, a: "settings.night.auto.announced" },
   { k: "focus_every_h", l: "plan.time.focusEvery", u: ORE, s: "settings.night.focusEvery.hint" },
   { k: "flip_min", l: "plan.time.flip", u: MIN },
   { k: "panel_s", l: "settings.night.panel", u: SEC },

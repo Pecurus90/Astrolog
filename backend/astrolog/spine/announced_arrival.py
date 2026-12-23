@@ -9,6 +9,7 @@ from ..site_of import night_said
 from . import (
     announced_frames,
     announced_hours,
+    download_times,
     planner_create,
     project_read,
     project_write,
@@ -34,6 +35,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
         shot = replace(shot, night_date=night, filter_key=key)
     if not keep_once(conn, "announced_frames", shot):
         return False
+    download_times.write(conn, shot.setup_id)
     if shot.block == announced_frames.STARS:  # announced late, its frame may count already
         project_write.follow(conn)
     else:

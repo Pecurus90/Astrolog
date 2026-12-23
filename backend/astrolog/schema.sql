@@ -1852,7 +1852,9 @@ CREATE TABLE rig_profile (
   camera_temp_c    REAL,
   camera_cool_min  REAL CHECK (camera_cool_min >= 0),
   camera_warm_min  REAL CHECK (camera_warm_min >= 0),
-  wheel_positions  INTEGER CHECK (wheel_positions >= 0)  -- posti della ruota; 0: senza ruota
+  wheel_positions  INTEGER CHECK (wheel_positions >= 0), -- posti della ruota; 0: senza ruota
+  -- RILEVATO, non dal profilo: dalle pause fra i frame annunciati (`spine/download_times.py`)
+  frame_gap_s      REAL CHECK (frame_gap_s >= 0)
 ) STRICT;
 
 -- DICHIARATO. I filtri di un setup, posto per posto della ruota (attrezzatura.md, "I filtri del

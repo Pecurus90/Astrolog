@@ -224,6 +224,7 @@ export const itImpostazioni = {
   "settings.night.auto.empty": "vuoto: automatico ({v})",
   "settings.night.auto.from": "automatico ({v}) \u{00b7} {da}",
   "settings.night.auto.frames": "dal profilo di N.I.N.A., solo i frame",
+  "settings.night.auto.announced": "dai frame annunciati",
   "settings.night.profile": "dal profilo di N.I.N.A.",
   "settings.night.roof": "0 se non c\u{2019}\u{00e8} il tetto",
   "settings.night.focusEvery.hint": "stima; 0 = mai",

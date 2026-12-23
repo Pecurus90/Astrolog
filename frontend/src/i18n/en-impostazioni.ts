@@ -218,6 +218,7 @@ export const enImpostazioni = {
   "settings.night.auto.empty": "empty: automatic ({v})",
   "settings.night.auto.from": "automatic ({v}) \u{00b7} {da}",
   "settings.night.auto.frames": "from N.I.N.A.\u{2019}s profile, frames only",
+  "settings.night.auto.announced": "from the announced frames",
   "settings.night.profile": "from N.I.N.A.\u{2019}s profile",
   "settings.night.roof": "0 if there is no roof",
   "settings.night.focusEvery.hint": "estimate; 0 = never",

@@ -714,7 +714,8 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   puntamento, autofocus e dither lasciati vuoti diventano *automatico*, col valore ricavato dal
   profilo di N.I.N.A. fra parentesi. Per puntamento e autofocus conta solo i frame, non i movimenti
   della montatura e del focheggiatore: se il tuo setup ci mette di piu', scrivi il tuo numero;
-  vuotando il campo torni all'automatico. Gli altri, se non li scrivi, nel piano valgono zero. Se
+  vuotando il campo torni all'automatico. Anche lo scaricamento diventa automatico, dalle pause fra i
+  frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Se
   durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.
 - **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi arrivano dal profilo di
   N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un

@@ -317,7 +317,7 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
   «nessuna convenzione: scegli tu» (nessuna fonte da' tempi standard; Target Scheduler non li
   stima); «Scrivi tempi larghi: il margine sta dentro il numero.». Raffreddamento, riscaldamento,
   puntamento, autofocus e dither lasciati vuoti prendono l'automatico dal profilo di N.I.N.A.
-  quando il plugin l'ha mandato (§5); un altro tempo non scritto vale zero nel piano e la pagina lo dice («Scrivi i tempi in Impostazioni»). Avvio e fine non scritti:
+  quando il plugin l'ha mandato, lo scaricamento dai frame annunciati (§5); un altro tempo non scritto vale zero nel piano e la pagina lo dice («Scrivi i tempi in Impostazioni»). Avvio e fine non scritti:
   fine del crepuscolo civile la sera, suo inizio la mattina.
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura» · «Park» ·
     «Chiusura» · «Riscaldamento della camera» (tetto o coperchio: 0 se non c'e');
