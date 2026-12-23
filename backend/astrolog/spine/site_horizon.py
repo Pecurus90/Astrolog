@@ -24,9 +24,10 @@ _BOMS = (
     (codecs.BOM_UTF16_LE, "utf-16"),
     (codecs.BOM_UTF16_BE, "utf-16"),
 )
-# A plain Excel CSV on a western Windows: only its heading has letters past ASCII.
-# [C Microsoft, "Save As CSV (Comma delimited)": the system's ANSI code page]
-_SHEET_CODEC = "cp1252"
+_PLAIN = "utf-8"  # a horizon file without a mark
+_STRICT = "strict"  # bytes that are not text: refused
+# A plain Excel CSV is in the system's code page: only its heading has letters past ASCII.
+_SHEET = "replace"  # [C Microsoft, "Save As CSV (Comma delimited)"]
 
 # What a site's window is made from.
 _SOURCES = (
@@ -59,18 +60,13 @@ class LastPointsError(ValueError):
     """An edge would be left with a single point: a line needs two."""
 
 
-def _text(raw: bytes, fallback: str | None = None) -> str:
-    """UTF-8, or UTF-16 with its mark as Windows Notepad saves it, else `fallback`."""
-    codec = next((name for bom, name in _BOMS if raw.startswith(bom)), "utf-8")
+def _text(raw: bytes, errors: str = _STRICT) -> str:
+    """UTF-8, or UTF-16 with its mark as Windows Notepad saves it; other bytes by `errors`."""
+    codec = next((name for bom, name in _BOMS if raw.startswith(bom)), _PLAIN)
     try:
-        text = raw.decode(codec)
+        return raw.decode(codec, errors)
     except UnicodeDecodeError as err:
-        if fallback is None:
-            raise HorizonError from err
-        text = raw.decode(fallback, errors="replace")
-    if "\x00" in text:
-        raise HorizonError
-    return text
+        raise HorizonError from err
 
 
 def points_of(written: str | None) -> tuple[EdgePoint, ...]:
@@ -122,7 +118,7 @@ def remove(conn: sqlite3.Connection, site_id: int) -> None:
 def put_table(conn: sqlite3.Connection, site_id: int, file_name: str, raw: bytes) -> None:
     """In the caller's transaction, on a site that exists. Raises `HorizonError` when no edge has
     two points, or one has a single point."""
-    points = edges.parse_table(_text(raw, _SHEET_CODEC))
+    points = edges.parse_table(_text(raw, _SHEET))
     conn.execute(_TABLE, (_written(points), file_name, now_iso(), site_id))
     _follow(conn, site_id)
 

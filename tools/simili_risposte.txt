@@ -6904,3 +6904,10 @@ backend/astrolog/spine/catalog_sky.py _tonight -> backend/astrolog/spine/planner
 frontend/src/ImpostazioniSitiOrizzonte.tsx nomeDelPunto -> frontend/src/ImpostazioniSitiOrizzonte.tsx ElencoDeiPunti: diversa perche' e' il nome di un punto a parole, le altre ne danno una parola o sono altri punti
 frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiBordi.tsx RigaOrizzonte: diversa perche' e' la carta intera del sito, quella la sua riga Orizzonte
 backend/astrolog/ephemeris/edges.py _cells -> backend/astrolog/ephemeris/edges.py _profile: diversa perche' spezza una riga di foglio di calcolo in celle, le altre leggono altri testi o usano le celle
+backend/astrolog/api/sites.py site_out -> frontend/src/api/tipi.ts SiteOut: diversa perche' e' la risposta di un sito dalla sua riga, le altre ne riempiono un pezzo o sono rotte
+backend/astrolog/ephemeris/edges.py _profile -> backend/astrolog/ephemeris/edges.py _around: diversa perche' legge una linea a ogni grado intero, le altre leggono il profilo di N.I.N.A., un file o mettono i vuoti
+backend/astrolog/ephemeris/edges.py _profile -> backend/astrolog/ephemeris/edges.py _cells: diversa perche' legge una linea a ogni grado intero, le altre leggono il profilo di N.I.N.A., un file o mettono i vuoti
+backend/astrolog/ephemeris/edges.py _profile -> backend/astrolog/ephemeris/mpc.py asteroid: diversa perche' legge una linea a ogni grado intero, le altre leggono il profilo di N.I.N.A., un file o mettono i vuoti
+backend/astrolog/ephemeris/edges.py _profile -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' legge una linea a ogni grado intero, le altre leggono il profilo di N.I.N.A., un file o mettono i vuoti
+backend/astrolog/ephemeris/horizon.py closed -> backend/astrolog/ephemeris/edges.py parse_table: diversa perche' chiude una linea a 0 e 360 come N.I.N.A., le altre la leggono, leggono una riga o scrivono i punti
+backend/astrolog/spine/site_horizon.py _text -> backend/astrolog/vocab/sensors.py _row: diversa perche' decodifica un file di orizzonte, UTF-16 e fogli di Windows compresi; le altre leggono altri file o sono la rotta

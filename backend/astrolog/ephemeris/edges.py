@@ -5,13 +5,12 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import pairwise
 
 from .horizon import FULL_TURN, MIN_POINTS, SPLIT, HorizonError, Point, altitude_at, number
 
 # The zenith: nothing is higher, so a high edge there covers nothing.
 FREE_DEG = 90.0  # [C altitude of the zenith]
-# One direction per degree: what the page draws and reads.
-PROFILE_STEP_DEG = 1  # [T]
 _ROUND = 2  # [T] hundredths of a degree: below what any horizon measure holds
 _BESIDE_DEG = 0.01  # [T] where an edge stops: a step this wide, below `_ROUND`
 
@@ -59,7 +58,7 @@ def parse_table(text: str) -> tuple[EdgePoint, ...]:
     """`azimuth; altitude; low|high` lines, or `azimuth lowest highest`; other lines skipped. An
     edge with a single point, or no edge: `HorizonError`."""
     found: dict[tuple[float, Edge], float] = {}
-    for raw in text.lstrip("\ufeff").splitlines():
+    for raw in text.removeprefix("\ufeff").splitlines():
         for p in _line(raw.strip()):
             found[p.azimuth, p.edge] = p.altitude  # the same point again: the last wins
     points = tuple(sorted(EdgePoint(az, alt, edge) for (az, edge), alt in found.items()))
@@ -77,8 +76,6 @@ def whole(points: Iterable[EdgePoint]) -> bool:
 def _cells(line: str) -> list[str]:
     """A line's cells: by semicolon or tab, or by spaces, with decimal commas; else as N.I.N.A.
     splits."""
-    if line.startswith("#"):
-        return []
     line = line.replace('"', "")
     if _SHEET.search(line):
         return [c.strip().replace(",", ".") for c in _SHEET.split(line.rstrip("; \t"))]
@@ -110,10 +107,9 @@ def _line(line: str) -> list[EdgePoint]:
 def _around(points: Iterable[Point], beyond: float | None) -> tuple[Point, ...]:
     """Points joined by straight lines around the turn, north included, from 0 to 360. A stretch
     wider than half a turn was not measured: `beyond` there, None joins it too."""
-    turn = sorted(points)
-    after = [*turn[1:], (turn[0][0] + FULL_TURN, turn[0][1])]
-    line = list(turn)
-    for (a, _), (b, _) in zip(turn, after, strict=True):
+    line = sorted(points)
+    azimuths = [az for az, _ in line]
+    for a, b in pairwise([*azimuths, azimuths[0] + FULL_TURN]):
         if beyond is not None and b - a > FULL_TURN / 2:
             line += [
                 ((a + _BESIDE_DEG) % FULL_TURN, beyond),
@@ -175,7 +171,7 @@ def _profile(line: Sequence[Point] | None) -> list[float] | None:
     """A line at each whole degree."""
     if line is None:
         return None
-    degrees = range(0, int(FULL_TURN), PROFILE_STEP_DEG)
+    degrees = range(int(FULL_TURN))
     return [round(altitude_at(line, az), _ROUND) for az in degrees]
 
 

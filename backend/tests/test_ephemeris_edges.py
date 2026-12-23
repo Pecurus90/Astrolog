@@ -77,13 +77,19 @@ def test_the_same_azimuth_and_edge_twice_keeps_the_last():
     assert EdgePoint(90, 60, ALTO) in letti
 
 
+def test_a_byte_order_mark_does_not_eat_the_first_point():
+    letti = edges.parse_table("﻿90;-90;basso\n180;5;basso")
+    assert letti == (EdgePoint(90, -90, BASSO), EdgePoint(180, 5, BASSO))
+
+
 def test_360_is_north():
     assert EdgePoint(0, 7, BASSO) in edges.parse_table("360;7;basso\n90;7;basso")
 
 
 @pytest.mark.parametrize(
     "riga", ["361;5;basso", "-1;5;basso", "50;91;alto", "50;-91;basso", "nan;5;basso", "50;x;alto",
-             "50;5;mezzo", "50;5", "# 50;5;basso", "50,5 30", "50,5,30,2,basso", "50 10 60 8"],
+             "50;5;mezzo", "50;5", "# 50;5;basso", "50,5 30", "50,5,30,2,basso", "50 10 60 8",
+             "50;10;60;X"],
 )  # fmt: skip
 def test_a_line_that_is_not_a_point_is_skipped(riga):
     """«50,5 30» e' un `.hrz` con la virgola decimale, non un tetto a 30 gradi."""
@@ -152,6 +158,31 @@ def test_the_file_alone_has_no_high_edge():
 
 def test_only_high_points_leave_no_low_edge():
     assert _finestra("10;50;alto\n30;50;alto").floor is None
+
+
+@pytest.mark.parametrize(
+    ("testo", "linea"),
+    [
+        ("0;10;b\n90;20;b\n180;10;b", ((0, 10), (90, 20), (180, 10), (360, 10))),
+        ("0.5;10;b\n90;10;b\n180;10;b", ((0, 10), (0.5, 10), (90, 10), (180, 10), (360, 10))),
+    ],
+)
+def test_the_line_goes_from_0_to_360_with_each_point_once(testo, linea):
+    assert _finestra(testo).floor == linea
+
+
+@pytest.mark.parametrize(
+    ("hrz", "linea"),
+    [
+        # si toccano in un punto, stanno insieme, corrono a mezzo grado: nessun incrocio in piu'
+        (((0.0, 5.0), (90.0, 5.0), (180.0, 9.0), (360.0, 5.0)), {0: 5, 90: 5, 180: 9, 360: 5}),
+        (((0.0, 5.0), (360.0, 5.0)), {0: 5, 90: 5, 180: 5, 360: 5}),
+        (((0.0, 5.5), (360.0, 5.5)), {0: 5.5, 90: 5.5, 180: 5.5, 360: 5.5}),
+    ],
+)
+def test_two_lines_that_do_not_cross_keep_only_their_points(hrz, linea):
+    f = _finestra("0;5;b\n90;5;b\n180;5;b", hrz=hrz)
+    assert f.floor == tuple(linea.items())
 
 
 # -- il bordo alto ------------------------------------------------------------------------------
@@ -228,6 +259,12 @@ def test_the_profiles_say_each_degree_with_and_without_the_margin():
     assert (low[135], da[135]) == (15, 17)
     assert (high[120], a[120]) == (55, 53)
     assert (high[99], a[99]) == (None, None)
+
+
+def test_the_profiles_keep_hundredths_of_a_degree():
+    low = edges.profiles(None, edges.parse_table("0;0;b\n90;10;b\n180;0;b"), 0)["low_deg"]
+    assert low is not None
+    assert low[:3] == [0, 0.11, 0.22]
 
 
 def test_a_high_edge_at_the_zenith_is_drawn_as_free():

@@ -9,7 +9,6 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import GRID_STEP_MIN, many
-from .edges import FREE_DEG
 from .grid import between, night_grid
 
 Span = tuple[dt.datetime, dt.datetime]
@@ -95,7 +94,7 @@ def _floor(minimum: float, horizon: Horizon | None, az: float) -> float:
 def _top(ceiling: Horizon | None, az: float) -> float:
     """Highest usable altitude at an azimuth: the site's roof there, else no limit."""
     roof = None if ceiling is None else ceiling(az)
-    return math.inf if roof is None or roof >= FREE_DEG else roof
+    return math.inf if roof is None else roof
 
 
 def _local(span: Span, start: dt.datetime) -> Span:

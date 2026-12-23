@@ -87,6 +87,19 @@ def test_the_nearer_edge_wins_from_the_high_side_too():
     assert punti[-1] == (360.0, 30.0)
 
 
+def test_at_the_same_distance_from_the_edges_the_first_point_closes_them():
+    punti = parse_hrz("100 10\n260 30\n").points
+    assert (punti[0], punti[-1]) == ((0.0, 10.0), (360.0, 10.0))
+
+
+def test_zero_and_360_both_written_stay_as_written():
+    assert parse_hrz("0 8\n360 20\n").points == ((0.0, 8.0), (360.0, 20.0))
+
+
+def test_the_nadir_and_the_zenith_are_altitudes():
+    assert parse_hrz("0 -90\n360 90\n45 -90.5").points == ((0.0, -90.0), (360.0, 90.0))
+
+
 def test_only_zero_gives_360_and_only_360_gives_zero():
     assert parse_hrz("0 8\n180 20\n").points[-1] == (360.0, 8.0)
     assert parse_hrz("180 20\n360 9\n").points[0] == (0.0, 9.0)

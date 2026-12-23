@@ -195,6 +195,22 @@ def test_without_dark_there_is_no_highest_point_nor_visible_hours():
     assert notte.transit is not None
 
 
+def test_every_instant_is_in_the_nights_own_zone_and_a_transit_outside_is_none():
+    """Un fuso che nessun computer ha: l'istante porta quello della notte, non quello locale."""
+    inizio, ore = night_window(NOTTE, FUSO)
+    lontano = dt.timezone(dt.timedelta(hours=5, minutes=17))
+    notte = Night(inizio.astimezone(lontano), ore, LAT, LON)
+    cielo = sky_spans(night_bands(inizio, LAT, LON, hours=ore), Sky.DARK)
+    uno = target_night(CAPELLA, notte, sky=cielo, min_altitude_deg=30.0, horizon=None)
+    assert uno.transit is not None and uno.highest is not None
+    assert {t.tzinfo for t in (uno.transit, uno.highest.at, *uno.visible[0])} == {lontano}
+
+    corta = Night(inizio, 1, LAT, LON)
+    assert (
+        target_night(CAPELLA, corta, sky=cielo, min_altitude_deg=30.0, horizon=None).transit is None
+    )
+
+
 def test_the_star_is_asked_once_for_the_whole_night(monkeypatch):
     chiamate = []
     vera = many.fixed_altaz

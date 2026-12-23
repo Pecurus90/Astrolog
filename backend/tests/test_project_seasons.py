@@ -177,6 +177,21 @@ def test_a_twilight_outside_the_two_choices_is_refused(client_vuoto):
     assert risposta.status_code == 422
 
 
+def test_the_months_are_nights_of_the_sites_own_zone(conn, monkeypatch):
+    chiesti = []
+    vera = project_seasons.night_window
+
+    def finestra(giorno, fuso):
+        chiesti.append((giorno, fuso))
+        return vera(giorno, fuso)
+
+    monkeypatch.setattr(project_seasons, "night_window", finestra)
+    _casa(conn, lat=-36.8, lon=174.7, tz="Pacific/Auckland")
+    _progetto(conn, (83.8221, -5.3911))
+    project_seasons.refresh(conn, dt.date(2026, 12, 6))
+    assert chiesti == [(f"2026-{m:02}-15", "Pacific/Auckland") for m in range(1, 13)]
+
+
 def test_a_removed_home_site_takes_the_months_away(conn):
     _casa(conn)
     p = _progetto(conn, M42)

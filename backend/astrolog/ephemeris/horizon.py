@@ -37,7 +37,7 @@ class HorizonFile:
 def parse_hrz(text: str) -> HorizonFile:
     """A `.hrz` horizon as azimuth-altitude points, edges 0 and 360 closed; too few: error."""
     by_azimuth: dict[float, float] = {}
-    for raw in text.lstrip("\ufeff").splitlines():
+    for raw in text.removeprefix("\ufeff").splitlines():
         pair = _pair(raw.strip())
         if pair is not None:
             by_azimuth[pair[0]] = pair[1]  # the same azimuth again: the last wins
@@ -53,8 +53,6 @@ def number(text: str) -> float | None:
 
 def _pair(line: str) -> Point | None:
     """One line as (azimuth, altitude) degrees; comment, wrong count or out of range: None."""
-    if not line or line.startswith("#"):
-        return None
     columns = [c for c in SPLIT.split(line) if c]
     if len(columns) != 2:
         return None
@@ -70,14 +68,10 @@ def closed(points: Mapping[float, float]) -> tuple[Point, ...]:
     """Altitude by azimuth as a line from 0 to 360. Both missing: the point nearer an edge stands
     for both; one of them: it copies."""
     by_azimuth = dict(points)
-    if 0.0 not in by_azimuth and FULL_TURN not in by_azimuth:
+    if 0.0 not in by_azimuth or FULL_TURN not in by_azimuth:
         low, high = min(by_azimuth), max(by_azimuth)
         edge = by_azimuth[high if FULL_TURN - high < low else low]
         by_azimuth[0.0] = by_azimuth[FULL_TURN] = edge
-    elif 0.0 not in by_azimuth:
-        by_azimuth[0.0] = by_azimuth[FULL_TURN]
-    elif FULL_TURN not in by_azimuth:
-        by_azimuth[FULL_TURN] = by_azimuth[0.0]
     return tuple(sorted(by_azimuth.items()))
 
 

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13346 (funzioni 3472, componenti 575, costanti 2199, classi 851, metodi 196, tipi 475, regole 5578).
+Voci: 13347 (funzioni 3472, componenti 575, costanti 2200, classi 851, metodi 196, tipi 475, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -1424,7 +1424,6 @@ Voci: 13346 (funzioni 3472, componenti 575, costanti 2199, classi 851, metodi 19
 - `Edge` classe: Which edge a point is on: the parapet below or the roof above.
 - `EdgePoint` classe: A measured point of an edge, in degrees; azimuth from north through east.
 - `FREE_DEG` costante: The zenith: nothing is higher, so a high edge there covers nothing.
-- `PROFILE_STEP_DEG` costante: One direction per degree: what the page draws and reads.
 - `Window` classe: The two lines an altitude is judged on, margin included, each closed from 0 to 360 for `horizon.altitude_at`; None without that edge.
 - `_BESIDE_DEG` costante: where an edge stops: a step this wide, below `_ROUND`
 - `_DECIMAL_MARK` costante: "120,5 14,2 basso": spaces separate and the comma, never beside one, is a decimal point.
@@ -5755,14 +5754,16 @@ Voci: 13346 (funzioni 3472, componenti 575, costanti 2199, classi 851, metodi 19
 - `_BOMS` costante: Byte order marks a horizon file may start with, and the codec each means.
 - `_FILE` costante: Writes the N.I.N.A. file's columns.
 - `_MARGIN` costante: Writes the margin.
+- `_PLAIN` costante: a horizon file without a mark
 - `_POINTS` costante: Writes the table's points, its name and day kept.
-- `_SHEET_CODEC` costante: A plain Excel CSV on a western Windows: only its heading has letters past ASCII.
+- `_SHEET` costante: A plain Excel CSV is in the system's code page: only its heading has letters past ASCII.
 - `_SOURCES` costante: What a site's window is made from.
+- `_STRICT` costante: bytes that are not text: refused
 - `_TABLE` costante: Writes the table's columns.
 - `_WINDOW` costante: Writes a site's window.
 - `_follow` funzione: The window, then the projects' hours on it.
 - `_table` funzione: The points of a site that has a table; else `NoSuchPointError`.
-- `_text` funzione: UTF-8, or UTF-16 with its mark as Windows Notepad saves it, else `fallback`.
+- `_text` funzione: UTF-8, or UTF-16 with its mark as Windows Notepad saves it; other bytes by `errors`.
 - `_written` funzione: A table's points as its column holds them, by azimuth.
 - `points_of` funzione: A table's points from its column; none without a table.
 - `put` funzione: In the caller's transaction, on a site that exists. Raises `HorizonError` when the file holds fewer than two azimuth-altitude pairs.

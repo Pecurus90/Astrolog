@@ -113,7 +113,6 @@ def _points(written: str) -> list[HorizonPoint]:
 def site_out(row: sqlite3.Row) -> SiteOut:
     """Bortle is derived here from the brightness and never stored: a convention, not a datum."""
     data = dict(row)
-    data["is_default"] = bool(data["is_default"])
     data["measured"] = _measured(data)
     data["horizon"] = _horizon(data)
     blanks: tuple[tuple[Unknown, object], ...] = (
