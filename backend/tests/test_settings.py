@@ -8,6 +8,8 @@ test-tolto: test_wizard_three_steps_and_the_stamp -- rinominata: il primo avvio 
 
 import pytest
 
+from astrolog.api import settings as settings_api
+
 ASIAGO = {"name": "Asiago", "latitude": 45.8667, "longitude": 11.5167}
 
 
@@ -107,6 +109,36 @@ def test_a_refused_write_leaves_the_good_keys_alone(client_vuoto):
     r = client_vuoto.patch("/api/v1/settings", json={"values": {"language": "en", "user_name": 7}})
     assert r.status_code == 422 and r.json()["detail"]["code"] == "wrong_type"
     assert settings(client_vuoto)["values"]["language"] == "it"  # la buona e' tornata indietro
+
+
+@pytest.mark.parametrize(
+    ("chiave", "segue"),
+    [
+        ("user_name", []),
+        ("moon_good_pct", ["_moon_rule_changed"]),
+        ("moon_above_deg", ["_moon_rule_changed", "project_ahead.follow"]),
+        ("planner_alt_deg", ["forecast_follows", "project_ahead.follow"]),
+        ("weather_model", ["project_tonight.refresh"]),
+        ("nina_dither_every", ["download_times.follow"]),
+        ("language", ["body_names.follow_language", "object_candidates.write"]),
+    ],
+)
+def test_each_key_rewrites_what_it_judged_and_nothing_else(monkeypatch, chiave, segue):
+    """Chi segue ogni chiave, con la connessione di chi scrive e la sera di casa dove serve."""
+    conn, fatti = object(), []
+    monkeypatch.setattr(settings_api, "home_tonight", lambda c: ("stasera", c))
+    for nome in (
+        "_moon_rule_changed", "forecast_follows", "project_ahead.follow",
+        "project_tonight.refresh", "download_times.follow", "body_names.follow_language",
+        "object_candidates.write",
+    ):  # fmt: skip
+        monkeypatch.setattr(
+            f"astrolog.api.settings.{nome}", lambda *a, nome=nome: fatti.append((nome, *a))
+        )
+    settings_api._what_follows(conn, {chiave: 1}.keys())
+    con_la_sera = {"project_ahead.follow", "project_tonight.refresh"}
+    sera = (("stasera", conn),)
+    assert fatti == [(n, conn, *(sera if n in con_la_sera else ())) for n in segue]
 
 
 def test_no_site_no_nights_and_it_says_so(client_vuoto):
