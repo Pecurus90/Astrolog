@@ -12,6 +12,7 @@ export const enPiano = {
   "plan.proposals.n": "What to do tonight · {n}", // glifo-ok: board glyph
   "plan.proposals.how": "What closes first. +{pct}% for rejects.",
   "plan.proposals.noneHigh": "No project higher than {n} degrees tonight.",
+  "plan.proposals.covered": "No project clear of the site\u2019s obstacles tonight.",
   "plan.proposals.noHours": "No project has hours left to shoot.",
   "plan.proposals.tooShort": "Tonight no project reaches the minimum time above the altitude.",
   "plan.left.no_goal": "{nome} is out of the plan: its goal hours are missing.",
@@ -65,12 +66,14 @@ export const enPiano = {
   "plan.why.transit": "at transit {ora}",
   "plan.why.setting": "sinks below {n}° at {ora}", // glifo-ok: board glyph
   "plan.why.horizon": "drops behind the horizon at {ora}",
+  "plan.why.ceiling": "rises above the high edge at {ora}",
   "plan.why.twilight": "{f} from nautical twilight, {ora}",
   "plan.why.moonFirst": "{f} before the Moon, {g} from {ora}",
   "plan.why.moonAfter": "{f} with the Moon, {g} after {ora}",
   "plan.conflict.overlap": "Overlaps {nome}.",
   "plan.conflict.below": "Below {n}° from {ora}.", // glifo-ok: board glyph
   "plan.conflict.horizon": "Behind the horizon from {ora}.",
+  "plan.conflict.ceiling": "Above the high edge from {ora}.",
   "plan.conflict.moon": "Moon at {n}°: broadband needs {m}°.", // glifo-ok: board glyph
   "plan.conflict.flipPause": "The flip falls in the pause before the meridian.",
   "plan.step.cool": "cooling",

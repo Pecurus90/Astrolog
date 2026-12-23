@@ -145,6 +145,7 @@ frontend/src/ImpostazioniServizi.tsx
 frontend/src/ImpostazioniSiti.tsx
 frontend/src/ImpostazioniSitiCielo.tsx
 frontend/src/ImpostazioniSitiNuovo.tsx
+frontend/src/ImpostazioniSitiBordi.tsx
 frontend/src/ImpostazioniSitiOrizzonte.tsx
 frontend/src/ImpostazioniSitiSito.tsx
 frontend/src/Backup.tsx

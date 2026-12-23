@@ -71,8 +71,9 @@ class Candidate:
     dec_deg: float
     lines: tuple[Line, ...]
     stars: tuple[Line, ...]
-    up: np.ndarray  # per instant: above the floor (minimum altitude or horizon)
+    up: np.ndarray  # per instant: above the floor (minimum altitude or low edge), under the roof
     walled: np.ndarray  # per instant: the floor there is the horizon, not the minimum
+    roofed: np.ndarray  # per instant: above the site's high edge
     allowed: np.ndarray  # instants x lines: up, sky dark enough for its band, Moon far enough
     transit: dt.datetime | None
     closes: bool  # its last good month is the night's (T8)
@@ -352,7 +353,10 @@ def _candidate(
     horizon = site.horizon_at()
     wall = np.array([np.nan if horizon is None else (horizon(a) or np.nan) for a in az])
     floor = np.fmax(float(prefs.planner_alt_deg), wall)
-    up = alt > floor
+    roofed = np.zeros(len(alt), dtype=bool)
+    if site.ceiling is not None:
+        roofed = alt > many.horizon_many(site.ceiling, az)
+    up = (alt > floor) & ~roofed
     walled = np.nan_to_num(wall, nan=-90.0) > prefs.planner_alt_deg
     sep = angular_separations_deg(ns.moon_ra, ns.moon_dec, ra, dec)
     moon_floor = config.moon_rule(prefs).floor_deg
@@ -365,5 +369,19 @@ def _candidate(
         allowed[:, j] = up & dark & moon_ok
     (transit,) = many.transits(ns.instants, sky.ha)
     return Candidate(
-        pid, panel, count, name, ra, dec, lines, stars, up, walled, allowed, transit, closes, alt
+        pid,
+        panel,
+        count,
+        name,
+        ra,
+        dec,
+        lines,
+        stars,
+        up,
+        walled,
+        roofed,
+        allowed,
+        transit,
+        closes,
+        alt,
     )

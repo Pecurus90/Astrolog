@@ -39,8 +39,8 @@ def _previsione(conn, seeing):
     """Ore di seeing attorno alla finestra di M 31 stanotte, tutte uguali."""
     notte = home_tonight(conn)
     card = planner_object.card(conn, "m-31", altitude_deg=30, moon="none", night=notte)
-    assert card is not None and card.window is not None and card.night is not None
-    inizio, fine = (dt.datetime.fromisoformat(t) for t in card.window)
+    assert card is not None and card.windows and card.night is not None
+    inizio, fine = (dt.datetime.fromisoformat(t) for t in card.windows[0])
     ore, t = [], inizio.replace(minute=0, second=0)
     while t <= fine + dt.timedelta(hours=1):
         ore.append({"at": t.isoformat(), "seeing_arcsec": seeing})

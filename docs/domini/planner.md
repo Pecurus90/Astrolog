@@ -286,7 +286,7 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Luna, OIII | 90° a Luna piena, meta' a 10 giorni | attribuito a Telescopius |
 | Luna, Hα, SII, dual band | 60° a Luna piena, meta' a 7 giorni | Target Scheduler |
 | Crepuscolo ammesso | larga: buio astronomico; stretta: buio astronomico o «crepuscolo nautico · Sole sotto -6°» | Target Scheduler |
-| Altezza massima | superata dal **bordo alto** del sito (Marco 9/12/2026, passo 44.5.1) | Target Scheduler |
+| Altezza massima | non c'e': la supera il **bordo alto** del sito (Marco 9/12/2026) | -- |
 | Mese buono | 3 h visibili il 15 del mese, e 67% del mese migliore | nessuna convenzione: scegli tu |
 | Progetto nuovo: ore in tutto, divise fra i filtri | 10 h | nessuna convenzione: scegli tu |
 | Progetto nuovo: posa in banda larga / stretta | 120 s / 300 s | nessuna convenzione: dipende da cielo e camera |
@@ -305,15 +305,13 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 
 ### L'orizzonte del sito (Marco, 19/10/2026)
 
-Si importa in Impostazioni, uno per sito (`sites.horizon_*`), e si legge come N.I.N.A. [C N.I.N.A.
-`CustomHorizon.cs`]: regole, righe saltate (NaN, esponente, fuori da 0-360 o ±90) e codifiche in
-`ephemeris/horizon.py` e `spine/site_horizon.py`, coi test. Disegno a 360° (N in alto, E a destra) con la sagoma e l'altezza minima tratteggiata. Caricato, vale ovunque
-conta l'altezza: ore visibili, momento migliore, mese buono, carta, Sistema solare, Eventi, Piano
-della notte; il minimo per direzione e' il piu' alto fra orizzonte e altezza minima. Meteo no: la
-Luna dietro un albero illumina lo stesso. Proposte: «Nessun orizzonte: conta solo l'altezza
-minima.», «Il file non si legge: servono almeno due righe azimut altezza.», «con l'orizzonte di
-{sito}». **Bordo alto** per direzione (finestra: terrazzo, pompeiana), segnato col telescopio dal
-plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
+Il cielo aperto del sito: **bordo basso** e **bordo alto** per direzione, da due fonti, col margine.
+Le regole, i formati e le fonti stanno in [`sito.md`](sito.md), *L'orizzonte*. Vale ovunque conta
+l'altezza: ore visibili (anche per verso), punto piu' alto, mese buono, Piano della notte; con la
+carta, il Sistema solare e gli Eventi (passo 45), dove la sfera segna i due bordi. Un oggetto conta
+fra max(altezza minima, bordo basso + margine) e bordo alto - margine; dietro un tetto a meta' notte
+ha due tratti, e la scheda li dice tutti e due. Meteo no: la Luna dietro un albero illumina lo stesso.
+
 ### La pagina Progetti
 
 - Nome: «oggetto · ottica · camera», come la produzione.

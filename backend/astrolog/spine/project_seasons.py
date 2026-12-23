@@ -116,7 +116,7 @@ def good_months(visible: Sequence[int], prefs: config.Preferences) -> list[bool]
 def _months(site: Site, year: int, projects: Sequence[_Project], alt: int) -> dict[int, list[int]]:
     """The night is the expensive part, shared: twelve per site, not twelve per project."""
     seconds: dict[int, list[int]] = {p.id: [] for p in projects}
-    wall = site.horizon_at()
+    low, high = site.horizon_at(), site.ceiling_at()
     for month in range(1, 13):
         start, hours = night_window(dt.date(year, month, MID_MONTH).isoformat(), site.timezone)
         night = Night(start, hours, site.latitude, site.longitude)
@@ -124,7 +124,12 @@ def _months(site: Site, year: int, projects: Sequence[_Project], alt: int) -> di
         spans = {sky: sun.sky_spans(bands, sky) for sky in {p.twilight for p in projects}}
         for p in projects:
             seen = target_night(
-                p.target, night, sky=spans[p.twilight], min_altitude_deg=alt, horizon=wall
+                p.target,
+                night,
+                sky=spans[p.twilight],
+                min_altitude_deg=alt,
+                horizon=low,
+                ceiling=high,
             )
             seconds[p.id].append(seen.visible_s)
     return seconds

@@ -231,6 +231,7 @@ backfocus, setup, Deep sky.
 | il seeing di Meteoblue in secondi d'arco, un valore per ora | `seeing_arcsec` | seeing | qualita' del cielo, fascia | `astrolog.weather.meteoblue.parse` |
 | i modi di restringere una ricerca, in Planner, Archivio e Notti: anche il pulsante che li apre (Marco, 19/10/2026) | `criteria` | Criteri | filtri (il filtro e' il vetro) | -- |
 | la linea di alberi e case attorno a un sito | `horizon` | orizzonte | maschera, profilo | -- |
+| dove il cielo comincia e dove finisce, in una direzione: parapetto e alberi sotto, tetto o gronda sopra (Marco, 9/12/2026) | `low_deg`, `high_deg` | bordo basso, bordo alto | altezza massima, soffitto | `astrolog.ephemeris.edges.window` |
 | i numeri di fabbrica di Planner e Piano della notte, con la fonte accanto: altezza minima, durata minima, Luna per filtro (tre righe), mese buono e gli altri di `planner.md` | `thresholds` | soglie | preferenze | -- |
 | la fonte scritta accanto a una soglia che nessuna convenzione fissa: sceglie l'utente (Marco, 20/10/2026) | -- | nessuna convenzione: scegli tu | scelta di Marco, il nome di chi ha deciso | -- |
 

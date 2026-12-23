@@ -136,6 +136,8 @@ export function perche(w: Perche): string {
       return t("plan.why.transit", { ora })
     case "setting":
       return t("plan.why.setting", { n: numero(w.altitude_deg ?? 0), ora })
+    case "ceiling":
+      return t("plan.why.ceiling", { ora })
     case "horizon":
       return t("plan.why.horizon", { ora })
     case "twilight":
@@ -163,6 +165,7 @@ const CONFLITTO: Record<Conflitto["kind"], Chiave> = {
   overlap: "plan.conflict.overlap",
   below: "plan.conflict.below",
   horizon: "plan.conflict.horizon",
+  ceiling: "plan.conflict.ceiling",
   moon: "plan.conflict.moon",
   flip_pause: "plan.conflict.flipPause",
 }

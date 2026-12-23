@@ -75,6 +75,9 @@ describe("la scheda dell'oggetto", () => {
       "01",
       "04",
     ])
+    // --piano-l is the variable the sheet's last rule on this class reads: another one piles them up
+    const posti = [...(curva.nextElementSibling?.children ?? [])] as HTMLElement[]
+    expect(new Set(posti.map((o) => o.style.getPropertyValue("--piano-l"))).size).toBe(4)
     const archivio = within(s).getByRole("link", { name: "Archivio ↗" })
     expect(archivio.getAttribute("href")).toBe("/archivio?q=M%2031")
     expect(archivio.className).toBe("al-bottone al-bottone--tenue")
@@ -91,7 +94,7 @@ describe("la scheda dell'oggetto", () => {
     await suM31({
       row: rigaDellaLista({ shot: null, magnitude: null, size_arcmin: 30, common_name: null }),
       highest: { at: "2026-10-01T01:10:00+02:00", altitude_deg: -4, azimuth_deg: 0, toward: "n" },
-      window: null,
+      windows: [],
       transit: null,
       track: [],
     })
@@ -106,8 +109,18 @@ describe("la scheda dell'oggetto", () => {
     expect(within(s).queryByRole("link")).toBeNull()
   })
 
+  it("dietro un tetto a meta' notte: i due tratti, uno dopo l'altro", async () => {
+    await suM31({
+      windows: [
+        ["2026-09-30T21:00:00+02:00", "2026-09-30T23:12:00+02:00"],
+        ["2026-10-01T02:30:00+02:00", "2026-10-01T04:00:00+02:00"],
+      ],
+    })
+    expect(valore(await scheda(), "Sopra i 30° col buio")).toBe("21:00–23:12, 02:30–04:00")
+  })
+
   it("il cielo in preparazione: trattini, non 'sotto l'orizzonte'", async () => {
-    await suM31({ state: "pending", highest: null, window: null, transit: null })
+    await suM31({ state: "pending", highest: null, windows: [], transit: null })
     const s = await scheda()
     expect(valore(s, "Più alto stanotte")).toBe("—")
     expect(valore(s, "Sopra i 30° col buio")).toBe("—")

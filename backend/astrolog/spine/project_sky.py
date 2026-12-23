@@ -40,12 +40,12 @@ class Nights:
     expensive part."""
 
     def __init__(self, site: Site, prefs: config.Preferences) -> None:
-        """Keeps the site, the Moon floor, the minimum altitude and the horizon; starts an empty
+        """Keeps the site, the Moon floor, the minimum altitude and the edges; starts an empty
         cache."""
         self.site = site
         self.floor = config.moon_rule(prefs).floor_deg
         self.min_alt = prefs.planner_alt_deg
-        self.horizon = site.horizon_at()
+        self.horizon, self.ceiling = site.horizon_at(), site.ceiling_at()
         self.cache: dict[str, tuple[Night, list[sun.SkyBand], moon.MoonNight, float]] = {}
 
     def of(self, day: str) -> tuple[Night, list[sun.SkyBand], moon.MoonNight, float]:
@@ -78,7 +78,12 @@ class Nights:
         if self.moon_apart_deg(ask.target, day) < ask.apart_deg(age):
             sky = moon.dark_spans(track, sky, self.floor).moonless
         return target_night(
-            ask.target, night, sky=sky, min_altitude_deg=self.min_alt, horizon=self.horizon
+            ask.target,
+            night,
+            sky=sky,
+            min_altitude_deg=self.min_alt,
+            horizon=self.horizon,
+            ceiling=self.ceiling,
         )
 
     def sun_down(self, day: str) -> list[Span]:

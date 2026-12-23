@@ -124,18 +124,18 @@ def test_the_seeing_is_the_mean_of_the_visible_hours_as_in_meteo():
     """Un'ora vale per la mezz'ora attorno al suo istante, come in Progetti; i vuoti si saltano.
     Ore 1, 1, 4": la media 2 come Meteo (meteo.md), non la mediana 1 (#141)."""
     finestra = ("2026-12-07T20:40:00+01:00", "2026-12-07T23:10:00+01:00")
-    assert seeing(ORE, finestra) == pytest.approx(1.5)  # 1 e 2; le 20 e le 24 fuori
+    assert seeing(ORE, [finestra]) == pytest.approx(1.5)  # 1 e 2; le 20 e le 24 fuori
     ore = [
         {"at": f"2026-12-07T2{i}:00:00+01:00", "seeing_arcsec": s} for i, s in enumerate((1, 1, 4))
     ]
-    assert seeing(ore, ("2026-12-07T20:00:00+01:00", "2026-12-07T22:00:00+01:00")) == 2.0
+    assert seeing(ore, [("2026-12-07T20:00:00+01:00", "2026-12-07T22:00:00+01:00")]) == 2.0
 
 
 def test_a_short_window_takes_the_hour_around_it():
     finestra = ("2026-12-07T21:10:00+01:00", "2026-12-07T21:20:00+01:00")
-    assert seeing(ORE, finestra) == pytest.approx(1.0)
+    assert seeing(ORE, [finestra]) == pytest.approx(1.0)
 
 
 def test_no_seeing_in_the_visible_hours_is_none():
     finestra = ("2026-12-07T21:45:00+01:00", "2026-12-07T22:15:00+01:00")
-    assert seeing(ORE[2:3], finestra) is None
+    assert seeing(ORE[2:3], [finestra]) is None

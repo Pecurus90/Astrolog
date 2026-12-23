@@ -173,7 +173,7 @@ def planner_object_card(
     key: str, q: Annotated[ObjectQuery, Query()], conn: sqlite3.Connection = Depends(get_db)
 ) -> PlannerObject:
     """One object's card tonight at home and over the year, read from what the sky round wrote:
-    its curve every 15 minutes with the site's horizon under it, the window above the altitude in
+    its curve every 15 minutes with the site's horizon under it, the stretches above the altitude in
     the dark, highest and culmination with their direction, which bands the Moon is near, the 12
     months with the good ones and the season. The dark and the Moon: `/tonight`.
 
@@ -196,7 +196,7 @@ def planner_object_card(
         size_minor_arcmin=c.entry.size_minor,
         angle_deg=c.entry.angle_deg,
         altitude_deg=c.altitude_deg,
-        window=None if c.window is None else list(c.window),
+        windows=[list(w) for w in c.windows],
         highest=None if c.highest is None else SkyWhere(**asdict(c.highest)),
         transit=None if c.transit is None else SkyWhere(**asdict(c.transit)),
         moon_near=c.moon_near,

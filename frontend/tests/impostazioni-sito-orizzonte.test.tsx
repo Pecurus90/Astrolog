@@ -30,11 +30,17 @@ const PROFILO = Array.from({ length: 360 }, (_, az) => (az >= 60 && az <= 120 ? 
 const CON: Sito = {
   ...SITO_DI_CASA,
   horizon: {
-    file: "Cima Ekar.hrz",
-    points: 7,
-    imported_at: "2026-10-19T20:00:00+00:00",
-    imported_day: null,
-    profile_deg: PROFILO,
+    file: {
+      name: "Cima Ekar.hrz",
+      points: 7,
+      imported_at: "2026-10-19T20:00:00+00:00",
+      imported_day: null,
+    },
+    table: null,
+    low_deg: PROFILO,
+    from_deg: PROFILO,
+    high_deg: null,
+    to_deg: null,
   },
 }
 
@@ -47,7 +53,14 @@ function app(sito: Sito, piu: Record<string, { stato: number; corpo: unknown }> 
     "/api/health": { stato: 200, corpo: SALUTE },
     "/api/v1/sites": {
       stato: 200,
-      corpo: { items: [sito], total: 1, limit: 100, offset: 0, sqm_range: { min: 7, max: 23 } },
+      corpo: {
+        items: [sito],
+        total: 1,
+        limit: 100,
+        offset: 0,
+        sqm_range: { min: 7, max: 23 },
+        margin_range: { min: 0, max: 45 },
+      },
     },
     ...SPINA,
   })
@@ -65,32 +78,31 @@ const file = (nome: string) => new File(["0 10\n90 45\n"], nome, { type: "text/p
 describe("Impostazioni / Siti / Orizzonte", () => {
   it("senza orizzonte: lo dice, e c'e' solo Importa file", async () => {
     const carta = await apri(SITO_DI_CASA)
-    expect(within(carta).getByText("Nessun orizzonte: conta solo l'altezza minima.")).toBeTruthy()
-    expect(within(carta).getByText("Importa file")).toBeTruthy()
-    expect(within(carta).queryByText("Togli")).toBeNull()
-    expect(
-      within(carta).getByText(
-        "File dell'orizzonte di N.I.N.A.: azimut e altezza in gradi, una coppia per riga.",
-      ),
-    ).toBeTruthy()
+    expect(within(carta).getByText("Nessun orizzonte.")).toBeTruthy()
+    expect(within(carta).getByText("Importa il .hrz")).toBeTruthy()
+    expect(within(carta).queryByText("Togli il .hrz")).toBeNull()
+    expect(within(carta).getByText(".hrz di N.I.N.A. · bordo basso")).toBeTruthy()
   })
 
   it("importato: il file, i punti e il giorno; Sostituisci e Togli", async () => {
     const carta = await apri(CON)
     expect(within(carta).getByText("Cima Ekar.hrz")).toBeTruthy()
-    expect(within(carta).getByText(/^7 punti · importato il 19 ott/)).toBeTruthy()
-    expect(within(carta).getByText("Sostituisci")).toBeTruthy()
-    expect(within(carta).getByText("Togli")).toBeTruthy()
+    expect(within(carta).getByText(/^7 righe · importato il 19 ott/)).toBeTruthy()
+    expect(within(carta).getByText("Sostituisci il .hrz")).toBeTruthy()
+    expect(within(carta).getByText("Togli il .hrz")).toBeTruthy()
   })
 
   it("importato oggi si dice oggi", async () => {
-    const carta = await apri({ ...CON, horizon: { ...CON.horizon!, imported_day: "today" } })
-    expect(within(carta).getByText("7 punti · importato oggi")).toBeTruthy()
+    const carta = await apri({
+      ...CON,
+      horizon: { ...CON.horizon!, file: { ...CON.horizon!.file!, imported_day: "today" } },
+    })
+    expect(within(carta).getByText("7 righe · importato oggi")).toBeTruthy()
   })
 
   it("il file scelto va al server col suo nome", async () => {
     await apri(SITO_DI_CASA, { "PUT /api/v1/sites/1/horizon": { stato: 200, corpo: CON } })
-    fireEvent.change(screen.getByLabelText("File dell'orizzonte del sito"), {
+    fireEvent.change(screen.getByLabelText("File .hrz dell'orizzonte del sito"), {
       target: { files: [file("Casa.hrz")] },
     })
     await waitFor(() =>
@@ -109,29 +121,27 @@ describe("Impostazioni / Siti / Orizzonte", () => {
         corpo: { detail: { code: "horizon_unreadable" } },
       },
     })
-    fireEvent.change(screen.getByLabelText("File dell'orizzonte del sito"), {
+    fireEvent.change(screen.getByLabelText("File .hrz dell'orizzonte del sito"), {
       target: { files: [file("Rotto.txt")] },
     })
     expect(
-      await within(carta).findByText(
-        "Il file non si legge: servono almeno due righe azimut altezza.",
-      ),
+      await within(carta).findByText("File non leggibile: servono righe «azimut altezza»."),
     ).toBeTruthy()
-    expect(within(carta).getByText("Importa file")).toBeTruthy()
+    expect(within(carta).getByText("Importa il .hrz")).toBeTruthy()
   })
 
   it("se AstroLog non risponde la colpa non e' del file", async () => {
     const carta = await apri(SITO_DI_CASA, {
       "PUT /api/v1/sites/1/horizon": { stato: 500, corpo: {} },
     })
-    fireEvent.change(screen.getByLabelText("File dell'orizzonte del sito"), {
+    fireEvent.change(screen.getByLabelText("File .hrz dell'orizzonte del sito"), {
       target: { files: [file("Casa.hrz")] },
     })
     expect(
       await screen.findByText("Impostazione non salvata: AstroLog non risponde, riprova."),
     ).toBeTruthy()
     expect(
-      within(carta).queryByText("Il file non si legge: servono almeno due righe azimut altezza."),
+      within(carta).queryByText("File non leggibile: servono righe «azimut altezza»."),
     ).toBeNull()
   })
 
@@ -142,21 +152,19 @@ describe("Impostazioni / Siti / Orizzonte", () => {
         corpo: { detail: { code: "horizon_unreadable" } },
       },
     })
-    fireEvent.change(screen.getByLabelText("File dell'orizzonte del sito"), {
+    fireEvent.change(screen.getByLabelText("File .hrz dell'orizzonte del sito"), {
       target: { files: [file("Rotto.txt")] },
     })
     expect(
-      await within(carta).findByText(
-        "Il file non si legge: servono almeno due righe azimut altezza.",
-      ),
+      await within(carta).findByText("File non leggibile: servono righe «azimut altezza»."),
     ).toBeTruthy()
     expect(within(carta).getByText("Cima Ekar.hrz")).toBeTruthy()
-    expect(within(carta).getByText("Sostituisci")).toBeTruthy()
+    expect(within(carta).getByText("Sostituisci il .hrz")).toBeTruthy()
   })
 
   it("Togli chiede al server di togliere l'orizzonte", async () => {
     await apri(CON, { "DELETE /api/v1/sites/1/horizon": { stato: 200, corpo: SITO_DI_CASA } })
-    fireEvent.click(await screen.findByText("Togli"))
+    fireEvent.click(await screen.findByText("Togli il .hrz"))
     await waitFor(() =>
       expect(
         scritture().some((s) => s.metodo === "DELETE" && s.url.endsWith("/api/v1/sites/1/horizon")),
@@ -169,13 +177,17 @@ describe("Impostazioni / Siti / Orizzonte", () => {
     const disegno = await screen.findByRole("slider", {
       name: "Orizzonte del sito a 360°. Frecce: un grado. Maiusc e frecce: 15°.",
     })
-    expect(disegno.getAttribute("aria-valuetext")).toBe("Est 90°: ostacolo fino a 45°")
+    expect(disegno.getAttribute("aria-valuetext")).toBe(
+      "Est 90°: bordo basso 45° · libero fino allo zenit",
+    )
     fireEvent.keyDown(disegno, { key: "ArrowRight", shiftKey: true })
     fireEvent.keyDown(disegno, { key: "ArrowRight", shiftKey: true })
-    expect(disegno.getAttribute("aria-valuetext")).toBe("Sud-est 120°: ostacolo fino a 45°")
+    expect(disegno.getAttribute("aria-valuetext")).toBe(
+      "Sud-est 120°: bordo basso 45° · libero fino allo zenit",
+    )
     fireEvent.keyDown(disegno, { key: "ArrowRight" })
     expect(disegno.getAttribute("aria-valuetext")).toBe(
-      "Sud-est 121°: ostacolo fino a 10° · conta l'altezza minima",
+      "Sud-est 121°: bordo basso 10° (conta l'altezza minima, 30°) · libero fino allo zenit",
     )
     expect(screen.getByText("altezza minima, deep sky: 30° · dal Planner")).toBeTruthy()
     expect(
@@ -186,9 +198,7 @@ describe("Impostazioni / Siti / Orizzonte", () => {
   it("senza orizzonte la carta lo dice e resta l'altezza minima", async () => {
     await apri(SITO_DI_CASA)
     const disegno = await screen.findByRole("slider")
-    expect(disegno.getAttribute("aria-valuetext")).toBe(
-      "Nessun orizzonte: conta solo l'altezza minima.",
-    )
+    expect(disegno.getAttribute("aria-valuetext")).toBe("Nessun orizzonte.")
     expect(screen.queryByText("sagoma degli ostacoli")).toBeNull()
     expect(chiamate().some((u) => u.includes("/api/v1/settings"))).toBe(true)
   })

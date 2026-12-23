@@ -70,6 +70,7 @@ from . import (
     services,
     settings,
     settings_nina,
+    site_horizon,
     sites,
     tonight,
     tonight_sky,
@@ -408,7 +409,7 @@ def create_app(  # noqa: PLR0913
                    selection,
                    selection_preview,
                    selection_starts,
-                   services, search, pipeline, review, review_online, sites, settings,
+                   services, search, pipeline, review, review_online, sites, site_horizon, settings,
                    settings_nina, nina_link, night_setup, night_plan, announced, night_events,
                    tonight, weather,
                    year):  # fmt: skip

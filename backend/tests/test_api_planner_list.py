@@ -125,7 +125,7 @@ def test_an_objects_card_is_ready_for_the_screen(client):
     same = [r for r in listed["rows"] if r["key"] == "m-42"]
     if same:
         assert same[0]["visible_min"] == body["row"]["visible_min"]
-    assert body["window"] is None or len(body["window"]) == 2
+    assert all(len(w) == 2 for w in body["windows"])
     assert all(b in ("broad", "oiii", "narrow") for b in body["moon_near"])
 
 

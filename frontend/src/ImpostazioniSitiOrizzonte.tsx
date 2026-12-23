@@ -1,12 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query"
-import {
-  type CSSProperties,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type PointerEvent,
-  useRef,
-  useState,
-} from "react"
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from "react"
 
 import { Carta } from "./componenti/Carta"
 import { puntoDellaLinea } from "./componenti/disegno"
@@ -14,17 +6,19 @@ import { gesto } from "./componenti/gesto"
 import { type Formato, useTema } from "./componenti/Tema"
 import { api } from "./api/client"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
-import { useScriviSito } from "./ImpostazioniSiti"
+import { type Orizzonte, useScriviOrizzonte } from "./ImpostazioniSitiBordi"
 import type { SiteOut as Sito } from "./api/tipi"
-import { type Chiave, giorno, maiuscola, numero, t } from "./i18n"
+import { type Chiave, gradi, maiuscola, numero, t } from "./i18n"
 import { DIREZIONI, verso } from "./PlannerDati"
 import { usePreferenze } from "./preferenze"
 
-// The site's imported N.I.N.A. horizon file: an altitude at each whole degree of azimuth.
-type Orizzonte = NonNullable<Sito["horizon"]>
+// A measured point of the low or the high edge.
+type Punto = NonNullable<Orizzonte["table"]>["points"][number]
+// One list of the horizon: an altitude per degree, null where free, null without that edge.
+type Profilo = readonly (number | null)[] | null
 
-/* The tavola's drawing (Impostazioni.dc.html 680-700): seen from above, the rim is 0 deg, the centre
-   the zenith, north up and east right. */
+/* The tavola's drawing (Impostazioni.dc.html v139 502-533): seen from above, the rim is 0 deg, the
+   centre the zenith, north up and east right. */
 const S = 400
 // Centre of the horizon drawing: the zenith.
 const C = S / 2
@@ -51,132 +45,50 @@ const PASSO = 1
 const GRADO = "°" // glifo-ok: the tavola's degree sign
 // Degrees an arrow key moves with Shift held.
 const PASSO_LUNGO = 15
-// [T] the API's cap on the file name (api/sites.py, _FILE_NAME)
-const NOME_MAX = 120
 
-// Horizon altitude at an azimuth in whole degrees, wrapped to 0-359; 0 where unknown.
-const altezzaA = (o: Orizzonte, az: number) => o.profile_deg[((az % 360) + 360) % 360] ?? 0
+// An azimuth in whole degrees, 0 to 359.
+const giro = (az: number) => ((az % 360) + 360) % 360
+// A profile's altitude at an azimuth; null where free or without that edge.
+const altezzaA = (p: Profilo | undefined, az: number) => p?.[giro(az)] ?? null
+// "Sud-est": the compass word of an azimuth.
+const direzione = (az: number) => maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
+// A point's identity: one per edge and direction.
+const chiaveDi = (p: Punto) => `${p.edge}-${p.azimuth_deg}`
+// The word of a point's edge, in "bordo {basso}".
+const bordo = (p: Punto) => t(p.edge === "low" ? "sites.horizon.low" : "sites.horizon.high")
 
-// "N points read today / yesterday / on day" under the horizon card's title.
-function sottotitolo(o: Orizzonte): string {
-  const n = numero(o.points)
-  if (o.imported_day === "today") return t("sites.horizon.read.today", { n })
-  if (o.imported_day === "yesterday") return t("sites.horizon.read.yesterday", { n })
-  return t("sites.horizon.read", { n, giorno: giorno(o.imported_at) })
-}
-
-/** **Orizzonte** in Il sito (tavola 51-58): the file and its points, or none, or the file that does
- *  not read; Importa file, or Sostituisci and Togli. */
-export function RigaOrizzonte({ sito }: { sito: Sito }) {
-  const scrivi = useScriviSito(sito.is_default)
-  const cache = useQueryClient()
-  const file = useRef<HTMLInputElement>(null)
-  const [illeggibile, setIlleggibile] = useState(false)
-  const o = sito.horizon
-  const dopo = async (data: unknown) => {
-    if (data) await cache.invalidateQueries({ queryKey: ["projects"] })
-  }
-  const importa = async (e: ChangeEvent<HTMLInputElement>) => {
-    const scelto = e.target.files?.[0]
-    e.target.value = "" // the same file can be chosen again
-    if (!scelto) return
-    const fatto = await scrivi(
-      () =>
-        api.PUT("/api/v1/sites/{site_id}/horizon", {
-          params: { path: { site_id: sito.id }, query: { name: scelto.name.slice(0, NOME_MAX) } },
-          body: scelto as unknown as string,
-          bodySerializer: (b: unknown) => b as BodyInit,
-          headers: { "Content-Type": "text/plain" },
-        }),
-      [413, 422],
-    )
-    setIlleggibile(fatto.status === 413 || fatto.status === 422)
-    await dopo(fatto.data)
-  }
-  const togli = gesto(async () => {
-    setIlleggibile(false)
-    const fatto = await scrivi(() =>
-      api.DELETE("/api/v1/sites/{site_id}/horizon", { params: { path: { site_id: sito.id } } }),
-    )
-    await dopo(fatto.data)
-  })
-  const apri = gesto(() => file.current?.click())
-  const azioni = o
-    ? [
-        { l: t("action.replace"), on: apri, pieno: false },
-        { l: t("action.remove"), on: togli, pieno: false },
-      ]
-    : [{ l: t("sites.horizon.import"), on: apri, pieno: true }]
-  return (
-    <div className="al-imp__griglia-4 al-separato">
-      <input
-        ref={file}
-        className="al-solo-voce"
-        type="file"
-        accept=".hrz,.txt,text/plain"
-        aria-label={t("sites.horizon.file")}
-        tabIndex={-1}
-        onChange={(e) => void importa(e)}
-      />
-      <span className="al-testo al-testo--testo al-testo--tenue">{t("sites.horizon")}</span>
-      <span className="al-colonna al-spazio-4 al-riducibile">
-        {o ? (
-          <span className="al-colonna al-spazio-1">
-            <b className="al-testo--forte">{o.file}</b>
-            <span className="al-testo al-testo--nota al-testo--tenue">{sottotitolo(o)}</span>
-          </span>
-        ) : null}
-        {!o && !illeggibile ? (
-          <span className="al-testo al-testo--testo">{t("sites.horizon.none")}</span>
-        ) : null}
-        {illeggibile ? (
-          <span
-            className="al-imp__riga-7 al-tinta--incerto-testo al-fondo--incerto-fondo"
-            role="alert"
-          >
-            <b className="al-segno al-segno--avviso" aria-hidden="true">
-              !
-            </b>
-            <span className="al-comune__testo-14">{t("sites.horizon.unreadable")}</span>
-          </span>
-        ) : null}
-        <span className="al-riga al-riga--estesa al-a-capo al-spazio-3">
-          {azioni.map((a) => (
-            <a
-              key={a.l}
-              className={
-                a.pieno ? "al-bottone al-bottone--pieno" : "al-bottone al-bottone--contorno"
-              }
-              href="#"
-              onClick={a.on}
-            >
-              {a.l}
-            </a>
-          ))}
-        </span>
-        <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.horizon.what")}</span>
-      </span>
-    </div>
-  )
-}
-
-// SVG path of the hidden sky: the rim circle and the horizon profile, filled even-odd between.
-function sagoma(o: Orizzonte): string {
-  const giro = `M${C} ${C - RR} A${RR} ${RR} 0 1 1 ${C} ${C + RR} A${RR} ${RR} 0 1 1 ${C} ${C - RR} Z `
-  const bordo = Array.from({ length: 361 }, (_, az) => {
-    const [x, y] = punto(az, altezzaA(o, az))
+// SVG path under the low edge: the rim circle and the profile, filled even-odd between.
+function sagoma(basso: Profilo): string {
+  const cerchio = `M${C} ${C - RR} A${RR} ${RR} 0 1 1 ${C} ${C + RR} A${RR} ${RR} 0 1 1 ${C} ${C - RR} Z `
+  const linea = Array.from({ length: 361 }, (_, az) => {
+    const [x, y] = punto(az, altezzaA(basso, az) ?? 0)
     return puntoDellaLinea(az > 0, x, y)
   })
-  return `${giro}${bordo.join(" ")} Z`
+  return `${cerchio}${linea.join(" ")} Z`
 }
 
-/** Where the shape rises past the minimum: the thick stroke of the tavola. */
+/** SVG path over the high edge, a slice from the centre for each stretch that has one. */
+function coperchio(alto: Profilo): string {
+  let d = ""
+  let dentro = false
+  for (let az = 0; az <= 360; az += 1) {
+    const h = altezzaA(alto, az)
+    if (h !== null) {
+      const [x, y] = punto(az, h)
+      d += `${dentro ? "" : `M${C} ${C} `}${puntoDellaLinea(true, x, y)} `
+    } else if (dentro) d += "Z "
+    dentro = h !== null
+  }
+  return dentro ? `${d}Z` : d
+}
+
+/** Where the low edge with its margin rises past the minimum: the thick stroke of the tavola. */
 function sopra(o: Orizzonte, minimo: number): string {
   let d = ""
   let dentro = false
   for (let az = 0; az <= 360; az += 1) {
-    const h = altezzaA(o, az)
-    if (h <= minimo) {
+    const h = altezzaA(o.low_deg, az)
+    if (h === null || (altezzaA(o.from_deg, az) ?? 0) <= minimo) {
       dentro = false
       continue
     }
@@ -187,50 +99,169 @@ function sopra(o: Orizzonte, minimo: number): string {
   return d
 }
 
-/** **L'orizzonte a 360** (tavola 79-90 and 282-288): the shape, the Planner's minimum dashed, the
- *  direction under the pointer or the arrows read aloud. */
-export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito }) {
-  const tel = formato === "telefono"
-  const scritto = usePreferenze().data?.values.planner_alt_deg
-  const minimo = typeof scritto === "number" ? scritto : null
-  const [az, setAz] = useState(90)
+// The lowest altitude that counts: the Planner's minimum, or the low edge with its margin.
+const daDove = (minimo: number | null, h: number) => Math.max(minimo ?? 0, h)
+
+// "bordo basso 40 deg", and when the minimum altitude counts instead.
+function letturaBasso(basso: number | null, da: number, minimo: number | null): string {
+  if (basso === null) return t("sites.horizon.reading.noLow")
+  const h = gradi(basso)
+  if (minimo === null || da > minimo) return t("sites.horizon.reading.low", { h })
+  return t("sites.horizon.reading.floor", { h, n: gradi(minimo) })
+}
+
+// "bordo alto 60 deg: il cielo utile va da 42 a 58", or free to the zenith.
+function letturaAlto(alto: number | null, da: number, a: number | null): string {
+  if (alto === null || a === null)
+    return t(da < ZENIT_DEG ? "sites.horizon.reading.free" : "sites.horizon.reading.walled")
+  const h = gradi(alto)
+  if (a <= da) return t("sites.horizon.reading.closed", { h })
+  return t("sites.horizon.reading.high", { h, da: gradi(da), a: gradi(a) })
+}
+
+/** What one direction says (tavola v139 515): the low edge, then the open sky under the high one. */
+function letturaDi(o: Orizzonte | null, az: number, minimo: number | null): string {
+  if (!o) return t("sites.horizon.none")
+  const da = daDove(minimo, altezzaA(o.from_deg, az) ?? 0)
+  const basso = letturaBasso(altezzaA(o.low_deg, az), da, minimo)
+  const alto = letturaAlto(altezzaA(o.high_deg, az), da, altezzaA(o.to_deg, az))
+  return `${direzione(az)} ${numero(az)}${GRADO}: ${basso} \u00b7 ${alto}`
+}
+
+/** The sky from above, the same for every site: rim, 60 degrees, zenith, a tick every 30. */
+function Cielo() {
+  return (
+    <>
+      <circle cx={C} cy={C} r={RR} fill="var(--carta-2)" />
+      <circle
+        cx={C}
+        cy={C}
+        r={raggio(60)}
+        fill="none"
+        stroke="var(--tenue)"
+        strokeOpacity={0.3}
+        strokeDasharray="2 4"
+      />
+      <circle cx={C} cy={C} r={2} fill="var(--tenue)" />
+      {Array.from({ length: 12 }, (_, k) => {
+        const a = k * 30
+        const [x1, y1] = punto(a, 0)
+        return (
+          <line
+            key={a}
+            x1={x1}
+            y1={y1}
+            x2={C + (RR + 6) * Math.sin(a * RAD)}
+            y2={C - (RR + 6) * Math.cos(a * RAD)}
+            stroke="var(--tenue)"
+            strokeOpacity={0.6}
+          />
+        )
+      })}
+    </>
+  )
+}
+
+/** The degrees of the circles and the cardinal points. */
+function Lettere({ minimo }: { minimo: number | null }) {
+  const vicino = minimo !== null && Math.abs(minimo - 60) <= 8
+  const cerchi = [...(minimo === null ? [] : [minimo]), ...(vicino ? [] : [60])]
+  return (
+    <>
+      {cerchi.map((a) => (
+        <text key={a} x={C + 5} y={C - raggio(a) - 4} fill="var(--tenue)" fontSize={11}>
+          {`${a}${GRADO}`}
+        </text>
+      ))}
+      {CARDINALI.map(([k, a]) => (
+        <text
+          key={k}
+          x={C + (RR + 18) * Math.sin(a * RAD)}
+          y={C - (RR + 18) * Math.cos(a * RAD) + 4.5}
+          fill="var(--testo)"
+          fontSize={13}
+          fontWeight={600}
+          textAnchor="middle"
+        >
+          {t(k)}
+        </text>
+      ))}
+    </>
+  )
+}
+
+/** The covered sky, under the low edge and over the high one. */
+function Coperto({ o }: { o: Orizzonte | null }) {
   const scuro = useTema().modo === "scuro"
-  const o = sito.horizon
-  const h = o ? altezzaA(o, az) : 0
-  const direzione = maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
-  const lettura = !o
-    ? t("sites.horizon.none")
-    : t(minimo !== null && h <= minimo ? "sites.horizon.reading.floor" : "sites.horizon.reading", {
-        direzione,
-        az: numero(az),
-        h: numero(Math.round(h)),
-      })
+  const veste = {
+    className: "al-imp__orizzonte-sagoma",
+    fillOpacity: scuro ? 0.42 : 0.32,
+    fill: "var(--tenue)",
+    stroke: "var(--testo)",
+    strokeOpacity: 0.55,
+    strokeWidth: 1,
+  }
+  return (
+    <>
+      {o?.low_deg && <path d={sagoma(o.low_deg)} fillRule="evenodd" {...veste} />}
+      {o?.high_deg && <path d={coperchio(o.high_deg)} {...veste} />}
+    </>
+  )
+}
+
+/** A measured point: filled on the low edge, hollow on the high one. */
+function Segnato({ p, suo, onScelto }: { p: Punto; suo: boolean; onScelto: (p: Punto) => void }) {
+  const [x, y] = punto(p.azimuth_deg, p.altitude_deg)
+  return (
+    <circle
+      cx={x}
+      cy={y}
+      r={suo ? 7 : 4.5}
+      fill={p.edge === "low" ? "var(--testo)" : "var(--carta-2)"}
+      stroke={suo ? "var(--accento)" : "var(--testo)"}
+      strokeWidth={suo ? 3 : 1.5}
+      className="al-imp__orizzonte-punto"
+      onClick={() => onScelto(p)}
+    >
+      <title>{nomeDelPunto(p)}</title>
+    </circle>
+  )
+}
+
+/** The horizon seen from above: a slider over the azimuth, the measured points to choose. */
+function Disegno({
+  o,
+  minimo,
+  az,
+  onAz,
+  scelto,
+  onScelto,
+  lettura,
+}: {
+  o: Orizzonte | null
+  minimo: number | null
+  az: number
+  onAz: (az: number) => void
+  scelto: string | null
+  onScelto: (p: Punto) => void
+  lettura: string
+}) {
   const scegli = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     const dx = e.clientX - (r.left + r.width / 2)
     const dy = e.clientY - (r.top + r.height / 2)
-    setAz(Math.round((Math.atan2(dx, -dy) / RAD + 360) % 360))
+    onAz(giro(Math.round(Math.atan2(dx, -dy) / RAD)))
   }
   const tasto = (e: KeyboardEvent<SVGSVGElement>) => {
     const passo = e.shiftKey ? PASSO_LUNGO : PASSO
     const verso = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
     if (!verso) return
     e.preventDefault()
-    setAz((a) => (((a + verso * passo) % 360) + 360) % 360)
+    onAz(giro(az + verso * passo))
   }
-  const conta = Math.max(minimo ?? 0, h)
-  const [px, py] = punto(az, conta)
+  const [px, py] = punto(az, daDove(minimo, altezzaA(o?.from_deg, az) ?? 0))
   const [ex, ey] = punto(az, 0)
-  const etichette: [string, number][] =
-    minimo === null
-      ? [[`60${GRADO}`, 60]]
-      : Math.abs(minimo - 60) > 8
-        ? [
-            [`${minimo}${GRADO}`, minimo],
-            [`60${GRADO}`, 60],
-          ]
-        : [[`${minimo}${GRADO}`, minimo]]
-  const disegno = (
+  return (
     <div className="al-imp__orizzonte-disegno">
       <svg
         viewBox={`0 0 ${S} ${S}`}
@@ -248,46 +279,9 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
         onKeyDown={tasto}
         className="al-imp__orizzonte"
       >
-        <circle cx={C} cy={C} r={RR} fill="var(--carta-2)" />
-        <circle
-          cx={C}
-          cy={C}
-          r={raggio(60)}
-          fill="none"
-          stroke="var(--tenue)"
-          strokeOpacity={0.3}
-          strokeDasharray="2 4"
-        />
-        <circle cx={C} cy={C} r={2} fill="var(--tenue)" />
-        {Array.from({ length: 12 }, (_, k) => {
-          const a = k * 30
-          const [x1, y1] = punto(a, 0)
-          return (
-            <line
-              key={a}
-              x1={x1}
-              y1={y1}
-              x2={C + (RR + 6) * Math.sin(a * RAD)}
-              y2={C - (RR + 6) * Math.cos(a * RAD)}
-              stroke="var(--tenue)"
-              strokeOpacity={0.6}
-            />
-          )
-        })}
-        {o ? (
-          <path
-            key={o.imported_at}
-            d={sagoma(o)}
-            fillRule="evenodd"
-            className="al-imp__orizzonte-sagoma"
-            fillOpacity={scuro ? 0.42 : 0.32}
-            fill="var(--tenue)"
-            stroke="var(--testo)"
-            strokeOpacity={0.55}
-            strokeWidth={1}
-          />
-        ) : null}
-        {minimo !== null ? (
+        <Cielo />
+        <Coperto o={o} />
+        {minimo !== null && (
           <circle
             cx={C}
             cy={C}
@@ -298,8 +292,11 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
             strokeDasharray="6 4"
             strokeOpacity={0.85}
           />
-        ) : null}
-        {o && minimo !== null ? (
+        )}
+        {o?.table?.points.map((p) => (
+          <Segnato key={chiaveDi(p)} p={p} suo={scelto === chiaveDi(p)} onScelto={onScelto} />
+        ))}
+        {o && minimo !== null && (
           <path
             d={sopra(o, minimo)}
             fill="none"
@@ -307,26 +304,10 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
             strokeWidth={3.5}
             strokeLinecap="round"
             strokeLinejoin="round"
+            pointerEvents="none"
           />
-        ) : null}
-        {etichette.map(([l, a]) => (
-          <text key={l} x={C + 5} y={C - raggio(a) - 4} fill="var(--tenue)" fontSize={11}>
-            {l}
-          </text>
-        ))}
-        {CARDINALI.map(([k, a]) => (
-          <text
-            key={k}
-            x={C + (RR + 18) * Math.sin(a * RAD)}
-            y={C - (RR + 18) * Math.cos(a * RAD) + 4.5}
-            fill="var(--testo)"
-            fontSize={13}
-            fontWeight={600}
-            textAnchor="middle"
-          >
-            {t(k)}
-          </text>
-        ))}
+        )}
+        <Lettere minimo={minimo} />
         <line
           x1={ex}
           y1={ey}
@@ -343,18 +324,148 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
           fill="var(--su-immagine)"
           stroke="var(--accento)"
           strokeWidth={2.5}
+          pointerEvents="none"
         />
       </svg>
     </div>
   )
+}
+
+// "Est 90 deg, bordo basso 12": a point in the list and on the drawing.
+function nomeDelPunto(p: Punto): string {
+  return t("sites.horizon.point", {
+    direzione: direzione(p.azimuth_deg),
+    az: numero(p.azimuth_deg),
+    bordo: bordo(p),
+    h: numero(p.altitude_deg),
+  })
+}
+
+/** The points under the drawing (tavola v139 98-99): one chosen is seen on it, a wrong one goes
+ *  with Togli and comes back with Annulla. */
+function ElencoDeiPunti({
+  sito,
+  punti,
+  scelto,
+  onScelto,
+}: {
+  sito: Sito
+  punti: readonly Punto[]
+  scelto: string | null
+  onScelto: (p: Punto) => void
+}) {
+  const scrivi = useScriviOrizzonte(sito)
+  const [tolto, setTolto] = useState<Punto | null>(null)
+  const rotta = "/api/v1/sites/{site_id}/horizon/point"
+  const path = { site_id: sito.id }
+  const togli = (p: Punto) =>
+    gesto(async () => {
+      if (!p.removable) return
+      const query = { azimuth_deg: p.azimuth_deg, edge: p.edge }
+      const fatto = await scrivi(() => api.DELETE(rotta, { params: { path, query } }))
+      if (fatto.data) setTolto(p)
+    })
+  const annulla = (p: Punto) =>
+    gesto(async () => {
+      const body = { azimuth_deg: p.azimuth_deg, altitude_deg: p.altitude_deg, edge: p.edge }
+      const fatto = await scrivi(() => api.PUT(rotta, { params: { path }, body }))
+      if (fatto.data) setTolto(null)
+    })
+  return (
+    <>
+      <div
+        className="al-imp__oz-lista al-separato"
+        role="list"
+        aria-label={t("sites.horizon.points")}
+      >
+        {punti.map((p) => (
+          <span
+            key={chiaveDi(p)}
+            className="al-imp__oz-voce"
+            role="listitem"
+            aria-current={scelto === chiaveDi(p) ? "true" : "false"}
+          >
+            <a
+              href="#"
+              onClick={gesto(() => onScelto(p))}
+              className="al-imp__oz-voce-t al-testo al-testo--piccolo"
+            >
+              {nomeDelPunto(p)}
+            </a>
+            <a
+              href="#"
+              onClick={togli(p)}
+              aria-disabled={p.removable ? "false" : "true"}
+              title={p.removable ? undefined : t("sites.horizon.point.last")}
+              aria-label={t("sites.horizon.point.remove", {
+                az: numero(p.azimuth_deg),
+                bordo: bordo(p),
+              })}
+              className="al-bottone al-bottone--testo"
+            >
+              {t("action.remove")}
+            </a>
+          </span>
+        ))}
+      </div>
+      {tolto && !punti.some((p) => chiaveDi(p) === chiaveDi(tolto)) && (
+        <span className="al-testo al-testo--piccolo" role="status">
+          {t("sites.horizon.point.removed")}{" "}
+          <a href="#" onClick={annulla(tolto)} className="al-bottone al-bottone--testo">
+            {t("sites.horizon.point.undo")}
+          </a>
+        </span>
+      )}
+    </>
+  )
+}
+
+/** **L'orizzonte a 360** (tavola v139 87-103): the two edges, the Planner's minimum dashed, the
+ *  direction under the pointer or the arrows read aloud, and the measured points. */
+export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito }) {
+  const tel = formato === "telefono"
+  const scritto = usePreferenze().data?.values.planner_alt_deg
+  const minimo = typeof scritto === "number" ? scritto : null
+  const [az, setAz] = useState(90)
+  const [scelto, setScelto] = useState<string | null>(null)
+  const scuro = useTema().modo === "scuro"
+  const o = sito.horizon
+  const punti = o?.table?.points ?? []
+  const lettura = letturaDi(o, az, minimo)
+  const scegli = (p: Punto) => {
+    setScelto((prima) => (prima === chiaveDi(p) ? null : chiaveDi(p)))
+    setAz(giro(Math.round(p.azimuth_deg)))
+  }
+  const disegno = (
+    <Disegno
+      o={o}
+      minimo={minimo}
+      az={az}
+      onAz={setAz}
+      scelto={scelto}
+      onScelto={scegli}
+      lettura={lettura}
+    />
+  )
   // [T] v139 534: the shape's swatch in its fill, the two lines by data-linea
   const sagomaFondo = `color-mix(in srgb, var(--tenue) ${scuro ? 42 : 32}%, transparent)`
   const legenda = [
-    o ? { n: t("sites.horizon.legend.shape"), fondo: sagomaFondo, linea: undefined } : null,
+    o
+      ? {
+          n: t(o.high_deg ? "sites.horizon.legend.covered" : "sites.horizon.legend.shape"),
+          fondo: sagomaFondo,
+          linea: undefined,
+        }
+      : null,
+    punti.length
+      ? { n: t("sites.horizon.legend.points"), fondo: "transparent", linea: undefined }
+      : null,
     minimo !== null
       ? { n: t("sites.horizon.legend.floor", { n: minimo }), fondo: "transparent", linea: "minima" }
       : null,
-    o ? { n: t("sites.horizon.legend.over"), fondo: "transparent", linea: "spessa" } : null,
+    o?.low_deg
+      ? { n: t("sites.horizon.legend.over"), fondo: "transparent", linea: "spessa" }
+      : null,
   ].filter((v) => v !== null)
   const voci = legenda.map((l) => (
     <span key={l.n} className="al-imp__riga-8">
@@ -366,6 +477,16 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
       <span>{l.n}</span>
     </span>
   ))
+  // keyed by the import: a new table drops the undo of the old one
+  const elenco = o?.table && punti.length > 0 && (
+    <ElencoDeiPunti
+      key={o.table.imported_at}
+      sito={sito}
+      punti={punti}
+      scelto={scelto}
+      onScelto={scegli}
+    />
+  )
   if (tel) {
     return (
       <Carta
@@ -383,9 +504,7 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
         <span className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
           {voci}
         </span>
-        <span className="al-testo al-testo--nota al-testo--tenue">
-          {t("sites.horizon.hint.phone")}
-        </span>
+        {elenco}
       </Carta>
     )
   }
@@ -415,7 +534,7 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
           <span className="al-colonna al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">
             {voci}
           </span>
-          <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.horizon.hint")}</span>
+          {elenco}
         </div>
       </div>
     </Carta>

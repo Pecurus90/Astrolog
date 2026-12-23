@@ -221,11 +221,13 @@ class PlannerObject(BaseModel):
     size_minor_arcmin: float | None
     angle_deg: float | None = Field(description="Position angle, north through east.")
     altitude_deg: int | None = Field(description="The written altitude read, nearest the asked.")
-    window: list[str] | None = Field(
-        description="First and last instant visible in the astronomical dark, to 3 minutes: "
-        "above the altitude and the site's horizon; null: none tonight."
+    windows: list[list[str]] = Field(
+        description="First and last instant of each stretch visible in the astronomical dark, to "
+        "3 minutes: above the altitude, inside the site's low and high edge; empty: none tonight."
     )
-    highest: SkyWhere | None = Field(description="Highest in the dark; below 0: never rises.")
+    highest: SkyWhere | None = Field(
+        description="Highest in the dark inside the site's edges; below 0: never rises."
+    )
     transit: SkyWhere | None = Field(description="Culmination with the Sun down; null: by day.")
     moon_near: list[MoonBand] = Field(
         description="Bands nearer the Moon than their rule (ADR 0034): only moonless dark counts."

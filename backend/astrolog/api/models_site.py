@@ -6,6 +6,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from ..clock import RelativeDay
+from ..ephemeris.edges import Edge
+from ..spine.site_horizon import MARGIN_MAX_DEG
 from ..units import SQM_MAX, SQM_MIN
 from .models_page import Page
 
@@ -86,23 +88,70 @@ class SiteOut(BaseModel):
     )
     unknown: list[Unknown] = Field(description="The empty fields, with their reason.")
     horizon: "SiteHorizon | None" = Field(
-        description="The imported N.I.N.A. horizon file; None: only the minimum altitude counts."
+        description="The site's edges from the N.I.N.A. file and the table of points; None: only"
+        " the minimum altitude counts."
+    )
+    horizon_margin_deg: float = Field(
+        description="Degrees kept above the low edge and under the high one, in every count."
     )
 
 
-class SiteHorizon(BaseModel):
-    """Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito")."""
+class HorizonFile(BaseModel):
+    """The N.I.N.A. horizon file, read once at import as N.I.N.A. reads it: low edge only."""
 
-    file: str = Field(description="The file's name as imported.")
+    name: str = Field(description="The file's name as imported.")
     points: int = Field(description="Azimuth-altitude pairs read from the file, at least 2.")
     imported_at: str = Field(description="ISO with the zone.")
     imported_day: RelativeDay | None = Field(
         description="Today or yesterday by the site's clock; None for older days or no zone."
     )
-    profile_deg: list[float] = Field(
-        description="The horizon's altitude at each whole degree of azimuth, from north (0)"
-        " through east (90): 360 values, in degrees."
+
+
+class HorizonPoint(BaseModel):
+    """A measured point of the site's low or high edge."""
+
+    azimuth_deg: float = Field(description="From north (0) through east (90), under 360.")
+    altitude_deg: float
+    edge: Edge
+    removable: bool = Field(description="False for the last two of an edge: a line needs them.")
+
+
+class HorizonTable(BaseModel):
+    """The imported table of points: low edge, high edge or both."""
+
+    name: str = Field(description="The file's name as imported.")
+    points: list[HorizonPoint] = Field(description="By azimuth; at least 2 per edge present.")
+    imported_at: str = Field(description="ISO with the zone.")
+    imported_day: RelativeDay | None
+
+
+class SiteHorizon(BaseModel):
+    """The open sky by direction (planner.md, "L'orizzonte del sito"): low edge the higher of the
+    two sources, high edge from the points. Each list has one value per whole degree of azimuth,
+    from north (0) through east (90)."""
+
+    file: HorizonFile | None
+    table: HorizonTable | None
+    low_deg: list[float] | None = Field(description="The low edge as measured; None without one.")
+    high_deg: list[float | None] | None = Field(
+        description="The high edge as measured, None where free to the zenith; None without one."
     )
+    from_deg: list[float] | None = Field(description="`low_deg` with the margin: what counts.")
+    to_deg: list[float | None] | None = Field(description="`high_deg` with the margin.")
+
+
+class PointPut(BaseModel):
+    """A point back in the table: the undo of a removal."""
+
+    azimuth_deg: float = Field(ge=0, lt=360)  # [C azimuth, a full turn]
+    altitude_deg: float = Field(ge=-90, le=90)  # [C altitude]
+    edge: Edge
+
+
+class MarginPut(BaseModel):
+    """The site's margin from its edges."""
+
+    margin_deg: float = Field(ge=0, le=MARGIN_MAX_DEG)
 
 
 class SiteList(Page[SiteOut]):
@@ -110,6 +159,9 @@ class SiteList(Page[SiteOut]):
 
     sqm_range: "Range" = Field(
         description="The believable sky brightness, both ends included: outside is a 422."
+    )
+    margin_range: "Range" = Field(
+        description="The margin from the horizon's edges a site may ask, both ends included."
     )
 
 

@@ -118,6 +118,13 @@ export function percorso(
     .join("")
 }
 
+/** "21:00-23:12, 02:30-04:00": the stretches an object is visible tonight. */
+export function trattiVisibili(tratti: PlannerObject["windows"]): string {
+  const uno = ([da = "", a = ""]: string[]) =>
+    t("frame.tonight.stretch", { da: oraDelSito(da), a: oraDelSito(a) })
+  return tratti.map(uno).join(", ")
+}
+
 /** The Criteri the user chose; null fields are the Impostazioni's (planner.md, "Trova"). */
 export type Criteri = {
   alt: number | null

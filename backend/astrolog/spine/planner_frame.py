@@ -116,15 +116,19 @@ def panels(f: Framing, width_deg: float, height_deg: float) -> list[list[tuple[f
     return shapes
 
 
-def seeing(hours: Sequence[dict], window: tuple[str, str]) -> float | None:
-    """Mean forecast seeing, as Meteo's night value, of the hours touching the visible window
-    (first to last visible instant, gaps included; planner.md:176); hours without it skipped."""
-    lo, hi = (dt.datetime.fromisoformat(t) for t in window)
+def seeing(hours: Sequence[dict], windows: Sequence[tuple[str, str]]) -> float | None:
+    """Mean forecast seeing, as Meteo's night value, of the hours touching a visible stretch
+    (planner.md, "I giudizi"); hours without it skipped."""
+    seen = [tuple(dt.datetime.fromisoformat(t) for t in w) for w in windows]
     values = [
         h["seeing_arcsec"]
         for h in hours
-        if h.get("seeing_arcsec") is not None
-        and (at := dt.datetime.fromisoformat(h["at"])) - HALF_HOUR < hi
-        and at + HALF_HOUR > lo
+        if h.get("seeing_arcsec") is not None and _touches(h["at"], seen)
     ]
     return statistics.fmean(values) if values else None
+
+
+def _touches(hour: str, spans: Sequence[tuple[dt.datetime, ...]]) -> bool:
+    """Half an hour around the instant overlaps one of the spans."""
+    at = dt.datetime.fromisoformat(hour)
+    return any(at - HALF_HOUR < hi and at + HALF_HOUR > lo for lo, hi in spans)

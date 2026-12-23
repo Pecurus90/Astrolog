@@ -1232,3 +1232,6 @@ stelle mono: i nomi da Crea, in parti uguali, gain della banda larga in sola let
 sotto la barra solo cio' che il piano dice: senza obiettivo i frame fatti, senza gain niente gain - 44.5, Marco 12/12: the plan has no gain; renamed ... senza posa niente posa
 test_on_this_pc_an_unknown_name_stays_refused_and_tailscale_enters - 44.5: *.ts.net is the NAS's alone; renamed test_on_this_pc_an_unknown_name_stays_refused
 test_a_mosaic_whose_panels_do_not_fit_whole_says_the_panel_or_the_moon - Issue #177, Marco 22/12: a long panel is planned; renamed test_a_mosaic_longer_than_the_night_is_planned_unless_the_moon_keeps_it_out
+sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce - 44.5.1: board v139 has no hint line; renamed sul desktop: titolo, sottotitolo, e legenda
+sul telefono: la carta stretta e il suggerimento del tocco - 44.5.1: board v139 has no hint line; renamed sul telefono: la carta stretta
+un file troppo grande non si legge: l'avviso prende il posto di Nessun orizzonte - 44.5.1: two sources, the none line stays beside the alert; renamed ... lo stesso avviso

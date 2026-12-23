@@ -140,7 +140,7 @@ def _round_s(part: Band, ns: NightSetup, every: int, wheel: bool) -> float:
 class Why:
     """One reason of a block's hour (PN, "Il perche' dell'ora"): the page words it."""
 
-    kind: str  # transit | setting | horizon | twilight | moon_first | moon_after
+    kind: str  # transit | setting | horizon | ceiling | twilight | moon_first | moon_after
     at: dt.datetime
     first: tuple[str, ...] = ()  # filter names shot first
     then: tuple[str, ...] = ()  # filter names from `at` on
@@ -183,20 +183,27 @@ def _moon_why(parts: Sequence[Band]) -> list[Why]:
 
 
 def _leaving(b: Block, c: Candidate, sky: NightSky, prefs: config.Preferences) -> list[Why]:
-    """'prima che scenda: sotto 30 deg alle 23:10', or behind the horizon: the block ends where the
-    object leaves the floor."""
+    """'prima che scenda: sotto 30 deg alle 23:10', behind the horizon or over the high edge: the
+    block ends where the object leaves the open sky."""
     e = sky.index(b.end)
     if e < len(c.up) and not c.up[e] and c.up[max(0, e - 1)]:
-        kind = "horizon" if c.walled[e] else "setting"
+        kind = _left_by(c, e) or "setting"
         return [Why(kind, b.end, altitude_deg=prefs.planner_alt_deg)]
     return []
+
+
+def _left_by(c: Candidate, i: int) -> str | None:
+    """The site's edge that hides the object at a cell; None: only the minimum altitude."""
+    if c.roofed[i]:
+        return "ceiling"
+    return "horizon" if c.walled[i] else None
 
 
 @dataclass(frozen=True, slots=True)
 class Conflict:
     """A broken rule on a block (PN, "Conflitti in rosso"): the page words it."""
 
-    kind: str  # overlap | below | horizon | moon | flip_pause
+    kind: str  # overlap | below | horizon | ceiling | moon | flip_pause
     at: dt.datetime | None = None
     other: str | None = None  # the other block's name
     moon_deg: int | None = None
@@ -222,7 +229,7 @@ def conflicts(
     s, e = sky.index(b.start), sky.index(b.end)
     down = [i for i in range(s, e) if not c.up[i]]
     if down:
-        kind = "horizon" if c.walled[down[0]] else "below"
+        kind = _left_by(c, down[0]) or "below"
         out.append(Conflict(kind, at=sky.at(down[0]), altitude_deg=prefs.planner_alt_deg))
     if _flip_in_pause(b, c, ns):
         out.append(Conflict("flip_pause"))

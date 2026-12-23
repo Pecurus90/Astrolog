@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from ..clock import night_date, night_window
 from ..ephemeris import bodies, sun
 from ..site_of import Site
-from .night_flats import SkyFlats, sky_flats
+from .night_flats import ALTITUDE_DEG, FlatMiss, SkyFlats, sky_flats
 from .night_setup import EndEvent, NightSetup, StartEvent
 
 # Unwritten: the end of civil twilight to its start in the morning. Nautical is the lightest sky
@@ -76,6 +76,8 @@ def frame(site: Site, day: str, ns: NightSetup, flats_deg: float | None = None) 
         return NightFrame(day, window_start, hours, bands, start, end, None)
     sunrise = events.sunrise or bands[-1].ends_at
     flats = sky_flats(instants, alts, flats_deg, start.at, sunrise, where)
+    if flats.miss is None and site.covers(flats.azimuth_deg, ALTITUDE_DEG):
+        flats = SkyFlats(flats_deg, None, None, 0.0, FlatMiss.COVERED)
     if flats.start is not None and flats.start < end.at:
         end = replace(end, at=flats.start, flat_cut=True)
     return NightFrame(day, window_start, hours, bands, start, end, None, flats)

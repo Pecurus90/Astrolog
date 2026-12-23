@@ -20,11 +20,12 @@ ALTITUDE_DEG = 80.0
 
 class FlatMiss(StrEnum):
     """Why tonight has no sky flats: the Sun never goes below the altitude, never rises above it,
-    or reaches it before the night starts."""
+    or reaches it before the night starts; the sky opposite it is behind the site's edges."""
 
     NEVER_BELOW = "never_below"
     NEVER_ABOVE = "never_above"
     BEFORE_START = "before_start"
+    COVERED = "covered"
 
 
 @dataclass(frozen=True, slots=True)

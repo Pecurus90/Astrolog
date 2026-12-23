@@ -202,15 +202,68 @@ Un sito che tiene delle notti **non si rimuove**: l'app te lo dice, e ti dice qu
 Aggiungerne uno lo cerchi per nome, oppure ne scrivi le coordinate a mano -- e la strada a mano e'
 sempre aperta, perche' dove si osserva la rete spesso non c'e'.
 
-**L'orizzonte del sito** -- alberi, case, montagne -- si importa dal file che usa N.I.N.A.: un
-testo con una coppia *azimut altezza* in gradi per riga (*Importa file*, poi *Sostituisci* o
-*Togli*). L'app lo legge come lo legge N.I.N.A.: dove il file non arriva a nord, chiude il giro
-col punto piu' vicino, e fra due punti traccia una retta. Se il file non ha almeno due righe
-buone te lo dice e tiene quello di prima. Sotto, **L'orizzonte a 360°** lo disegna visto
-dall'alto, nord in alto, con l'altezza minima del Planner tratteggiata: passando sul disegno, o
-con le frecce, leggi quanto e' alto l'ostacolo in ogni direzione. Dove l'ostacolo e' piu' alto del
-minimo conta lui: le ore visibili e i mesi buoni dei tuoi progetti si rifanno subito. Senza
-orizzonte conta solo l'altezza minima.
+**L'orizzonte del sito** e' il cielo che da li' si vede davvero. Ha un **bordo basso** -- alberi,
+case, montagne, il parapetto -- e, se riprendi da un balcone, da una finestra o sotto una gronda,
+un **bordo alto**. Puoi dirlo in due modi, anche insieme:
+
+- **il file `.hrz` di N.I.N.A.** (*Importa il .hrz*), un testo con una coppia *azimut altezza* in
+  gradi per riga: porta solo il bordo basso. L'app lo legge come lo legge N.I.N.A.;
+- **i punti dei bordi** (*Importa i punti*), una tabella con una riga per ogni punto che hai
+  misurato: *azimut; altezza; basso* oppure *alto*. Come si fa e' spiegato qui sotto.
+
+Se li hai tutti e due, in ogni direzione vale il bordo basso piu' alto. Un file che non si legge te
+lo dice e lascia quello di prima. Il **margine dai bordi** (parte da 2°) e' quanto stare lontani
+dagli ostacoli: alza il bordo basso e abbassa il bordo alto. Se i primi o gli ultimi frame vicino a
+un ostacolo escono scuri, alzalo.
+
+Sotto, **L'orizzonte a 360°** disegna il sito visto dall'alto, nord in alto: la parte grigia e'
+coperta, il tratteggio e' l'altezza minima del Planner. Passando sul disegno, o con le frecce, leggi
+per ogni direzione i due bordi e da che altezza a che altezza il cielo e' utile. Accanto c'e'
+l'elenco dei punti: *Togli* leva quello sbagliato, *Annulla* lo rimette. Le ore visibili e i mesi
+buoni dei tuoi progetti si rifanno subito, quelle del Planner entro poco; il Piano della notte
+mette ogni blocco dentro la finestra. Senza orizzonte conta solo l'altezza minima.
+
+### Come si misura la finestra
+
+Serve sapere, dal punto in cui sta il telescopio, a che direzione (azimut: 0 nord, 90 est, 180 sud,
+270 ovest) e a che altezza comincia e finisce il cielo.
+
+1. **Mettiti dove sta il telescopio**, con gli occhi all'altezza del tubo. Con un ostacolo vicino
+   spostarsi di mezzo metro cambia i gradi di molto.
+2. **Usa un'app che mostra azimut e altezza sull'immagine della fotocamera**, come Theodolite, e
+   scegli il **nord vero**, non quello magnetico. Il telefono vicino a una ringhiera di ferro o alla
+   montatura sbaglia la direzione: controllalo su un oggetto conosciuto, per esempio la Luna, di
+   cui l'app o un planetario ti dice l'azimut. Chi ha gia' allineato la montatura puo' puntare il
+   bordo col telescopio e leggere azimut e altezza da N.I.N.A.: e' piu' preciso.
+3. **Segna il bordo basso** (parapetto, tetti, alberi) da un lato all'altro della finestra, un punto
+   ogni 10-20 gradi e uno a ogni spigolo. Poi fai lo stesso col **bordo alto** (gronda, tetto,
+   tenda).
+4. **Chiudi i lati.** Il bordo basso continua oltre l'ultimo punto, quindi per dire «da qui in la' c'e'
+   il muro» aggiungi, appena fuori dalla finestra, un punto basso a **90**: uno a sinistra e uno a
+   destra. Tutto cio' che sta dietro risulta coperto.
+5. **Scrivi la tabella** in un foglio di calcolo o in un file di testo e salvala come CSV. Una
+   finestra che guarda da est a sud-ovest, con un parapetto a 20° e una gronda a 60°:
+
+   ```
+   azimut;altezza;bordo
+   99;90;basso
+   100;20;basso
+   170;18;basso
+   240;20;basso
+   241;90;basso
+   100;65;alto
+   170;58;alto
+   240;65;alto
+   ```
+
+6. **Importala e guarda il disegno**: la parte chiara deve somigliare al cielo che vedi. Un punto fuori
+   posto si vede subito, e si toglie dall'elenco.
+
+Dove non hai segnato un bordo alto il cielo e' libero fino allo zenit. Due punti alti si uniscono con
+una linea se distano fino a mezzo giro: se fra loro c'e' del cielo libero, dillo con un punto alto a
+**90**. Il bordo alto vale solo in AstroLog: N.I.N.A. non ce l'ha, ma non serve, perche' gli orari del
+piano sono gia' quelli giusti. Se la tabella ha tre numeri per riga (*azimut, altezza minima, altezza
+massima*) si legge lo stesso.
 
 Poi **Meteo**: su quale pagina si apre il Meteo -- oggi il deep sky; il Sole arriva insieme al
 Sistema solare -- e da dove vengono i dati: Open-Meteo per il meteo, Meteoblue per il seeing. La
@@ -573,8 +626,8 @@ la pagina te lo chiede (*Aggiungi sito*).
 
 **La scheda dell'oggetto.** Toccando un oggetto si apre la sua scheda: magnitudine, dimensione,
 fin dove sale stanotte e per quanto sta sopra la tua altezza minima col buio, la curva
-dell'altezza lungo la notte (con l'orizzonte del sito, se l'hai importato), le tue riprese
-(*Archivio ↗* le apre). **Stanotte** aggiunge la finestra utile, la Luna per ogni filtro, il
+dell'altezza lungo la notte, le tue riprese (*Archivio ↗* le apre). Le ore tengono conto
+dell'orizzonte del sito: un oggetto che passa dietro un tetto ha due tratti, scritti uno dopo l'altro. **Stanotte** aggiunge la finestra utile, la Luna per ogni filtro, il
 passaggio al meridiano (la montatura gira) e il rimando al *Meteo di stanotte*. **Periodo
 migliore** mostra le ore visibili il 15 di ogni mese, coi **mesi buoni** segnati: per partenza un
 mese e' buono se l'oggetto ha almeno 3 ore visibili e almeno due terzi delle ore del mese
@@ -736,7 +789,7 @@ per ogni filtro i **frame per giro** (da 1 a 20), che valgono solo per stanotte 
 cambiano il progetto. *Rifai il piano* lo ricompone da capo, *Completa il piano* riempie il tempo
 libero senza toccare cio' che hai messo tu, *Annulla* torna indietro di un passo. Se due blocchi si
 sovrappongono, se la Luna e' troppo vicina, se un oggetto scende sotto il minimo o dietro
-l'orizzonte, o se il flip cade nella pausa prima del meridiano, la pagina lo scrive sotto la linea.
+l'orizzonte, se sale sopra il bordo alto del sito, o se il flip cade nella pausa prima del meridiano, la pagina lo scrive sotto la linea.
 
 **I totali e N.I.N.A.** In fondo leggi le ore pianificate, il buio, il tempo di avvio, cambi e
 chiusura e quanto resta libero. N.I.N.A. legge questo piano quando premi *Genera sequenza* nel

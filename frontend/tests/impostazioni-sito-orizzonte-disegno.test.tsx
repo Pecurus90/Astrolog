@@ -33,11 +33,17 @@ afterEach(() => {
 const con = (profilo: number[], giorno: string | null = null): Sito => ({
   ...SITO_DI_CASA,
   horizon: {
-    file: "Cima Ekar.hrz",
-    points: 7,
-    imported_at: "2026-10-19T20:00:00+00:00",
-    imported_day: giorno as "today" | "yesterday" | null,
-    profile_deg: profilo,
+    file: {
+      name: "Cima Ekar.hrz",
+      points: 7,
+      imported_at: "2026-10-19T20:00:00+00:00",
+      imported_day: giorno as "today" | "yesterday" | null,
+    },
+    table: null,
+    low_deg: profilo,
+    from_deg: profilo,
+    high_deg: null,
+    to_deg: null,
   },
 })
 // a 45 deg wall to the east, 10 elsewhere
@@ -65,7 +71,14 @@ async function apri(
     "/api/health": { stato: 200, corpo: SALUTE },
     "/api/v1/sites": {
       stato: 200,
-      corpo: { items: [sito], total: 1, limit: 100, offset: 0, sqm_range: { min: 7, max: 23 } },
+      corpo: {
+        items: [sito],
+        total: 1,
+        limit: 100,
+        offset: 0,
+        sqm_range: { min: 7, max: 23 },
+        margin_range: { min: 0, max: 45 },
+      },
     },
     ...SPINA,
   })
@@ -185,7 +198,9 @@ describe("le misure del disegno", () => {
     fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true })
     fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true })
     fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true })
-    expect(svg.getAttribute("aria-valuetext")).toBe("Sud-est 135°: ostacolo fino a 10°")
+    expect(svg.getAttribute("aria-valuetext")).toBe(
+      "Sud-est 135°: bordo basso 10° · libero fino allo zenit",
+    )
     // the pointer sits on the shape's own height
     const punta = [...svg.querySelectorAll("circle")].at(-1) as Element
     expect(num(punta, "r")).toBe(6)
@@ -230,7 +245,7 @@ describe("leggere una direzione", () => {
     // south: the shape is under the minimum, the pointer sits on the minimum
     for (let i = 0; i < 6; i++) fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true })
     expect(svg.getAttribute("aria-valuetext")).toBe(
-      "Sud 180°: ostacolo fino a 10° · conta l'altezza minima",
+      "Sud 180°: bordo basso 10° (conta l'altezza minima, 30°) · libero fino allo zenit",
     )
     expect(num(punta(), "cx")).toBeCloseTo(200, 3)
     expect(num(punta(), "cy")).toBeCloseTo(313.333, 2)
@@ -251,7 +266,7 @@ describe("leggere una direzione", () => {
     for (let i = 0; i < 6; i++) fireEvent.keyDown(svg, { key: "ArrowLeft", shiftKey: true })
     expect(az()).toBe("359")
     expect(svg.getAttribute("aria-valuetext")).toBe(
-      "Nord 359°: ostacolo fino a 10° · conta l'altezza minima",
+      "Nord 359°: bordo basso 10° (conta l'altezza minima, 30°) · libero fino allo zenit",
     )
     fireEvent.keyDown(svg, { key: "ArrowRight" })
     expect(az()).toBe("0")
@@ -276,14 +291,14 @@ describe("leggere una direzione", () => {
     fireEvent.pointerMove(svg, { clientX: 100, clientY: 200 })
     expect(svg.getAttribute("aria-valuenow")).toBe("270")
     expect(svg.getAttribute("aria-valuetext")).toBe(
-      "Ovest 270°: ostacolo fino a 10° · conta l'altezza minima",
+      "Ovest 270°: bordo basso 10° (conta l'altezza minima, 30°) · libero fino allo zenit",
     )
     fireEvent.pointerDown(svg, { clientX: 200, clientY: 300 })
     expect(svg.getAttribute("aria-valuenow")).toBe("180")
     fireEvent.pointerMove(svg, { clientX: 300, clientY: 100 })
     expect(svg.getAttribute("aria-valuenow")).toBe("45")
     expect(svg.getAttribute("aria-valuetext")).toBe(
-      "Nord-est 45°: ostacolo fino a 10° · conta l'altezza minima",
+      "Nord-est 45°: bordo basso 10° (conta l'altezza minima, 30°) · libero fino allo zenit",
     )
   })
 
@@ -298,7 +313,7 @@ describe("leggere una direzione", () => {
 })
 
 describe("la carta, sul desktop e sul telefono", () => {
-  it("sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce", async () => {
+  it("sul desktop: titolo, sottotitolo, e legenda", async () => {
     const carta = await apri(con(MURO))
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("24px 28px")
     expect(carta.querySelector(".al-testo--titolo.al-testo--di-fila")?.textContent).toBe(
@@ -308,10 +323,7 @@ describe("la carta, sul desktop e sul telefono", () => {
       "visto dall'alto · N in alto, E a destra",
     )
     expect(carta.querySelector(".al-testo--grande[aria-live]")?.textContent).toBe(
-      "Est 90°: ostacolo fino a 45°",
-    )
-    expect(carta.querySelector(".al-imp__griglia-5 .al-testo--nota")?.textContent).toBe(
-      "Passa sul disegno, o usa le frecce, per leggere ogni direzione.",
+      "Est 90°: bordo basso 45° · libero fino allo zenit",
     )
     // [T] v139 534: the shape's swatch in its fill, the minimum dashed, the line over it thick
     const segni = [...carta.querySelectorAll<HTMLElement>(".al-imp__riga-8 i")]
@@ -325,14 +337,13 @@ describe("la carta, sul desktop e sul telefono", () => {
     )
   })
 
-  it("sul telefono: la carta stretta e il suggerimento del tocco", async () => {
+  it("sul telefono: la carta stretta", async () => {
     window.innerWidth = 500
     const carta = await apri(con(MURO))
     expect(carta.style.getPropertyValue("--carta-pad")).toBe("20px 12px")
     expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("L'orizzonte a 360°")
-    expect(carta.querySelector("[aria-live]")?.textContent).toBe("Est 90°: ostacolo fino a 45°")
-    expect(carta.querySelector(":scope > .al-testo--nota:last-child")?.textContent).toBe(
-      "Tocca il disegno per leggere ogni direzione.",
+    expect(carta.querySelector("[aria-live]")?.textContent).toBe(
+      "Est 90°: bordo basso 45° · libero fino allo zenit",
     )
     expect(carta.querySelectorAll(".al-imp__riga-8")).toHaveLength(3)
     expect(carta.querySelector(".al-testo--piccolo.al-testo--tenue")).toBeNull()
@@ -341,7 +352,7 @@ describe("la carta, sul desktop e sul telefono", () => {
 
 describe("la riga Orizzonte", () => {
   const riga = () => screen.findByRole("region", { name: "Il sito" })
-  const sceltaFile = () => screen.getByLabelText("File dell'orizzonte del sito")
+  const sceltaFile = () => screen.getByLabelText("File .hrz dell'orizzonte del sito")
   const file = (nome: string) => new File(["0 10\n90 45\n"], nome, { type: "text/plain" })
 
   it("le parole e i colori dei gesti: Importa pieno, Sostituisci e Togli di contorno", async () => {
@@ -350,7 +361,7 @@ describe("la riga Orizzonte", () => {
     expect(carta.querySelector(".al-imp__griglia-4 > .al-testo--tenue")?.textContent).toBe(
       "Orizzonte",
     )
-    const importa = within(carta).getByText("Importa file")
+    const importa = within(carta).getByText("Importa il .hrz")
     expect(importa.className).toBe("al-bottone al-bottone--pieno")
     const input = sceltaFile() as HTMLInputElement
     expect(input.getAttribute("accept")).toBe(".hrz,.txt,text/plain")
@@ -360,14 +371,14 @@ describe("la riga Orizzonte", () => {
     pulisci()
     await apri(con(MURO, "yesterday"))
     carta = await riga()
-    expect(within(carta).getByText("7 punti · importato ieri")).toBeDefined()
-    for (const nome of ["Sostituisci", "Togli"]) {
+    expect(within(carta).getByText("7 righe · importato ieri")).toBeDefined()
+    for (const nome of ["Sostituisci il .hrz", "Togli il .hrz"]) {
       expect(within(carta).getByText(nome).className).toBe("al-bottone al-bottone--contorno")
     }
     const clic2 = vi
       .spyOn(sceltaFile() as HTMLInputElement, "click")
       .mockImplementation(() => undefined)
-    fireEvent.click(within(carta).getByText("Sostituisci"))
+    fireEvent.click(within(carta).getByText("Sostituisci il .hrz"))
     expect(clic2).toHaveBeenCalledTimes(1)
   })
 
@@ -395,16 +406,13 @@ describe("la riga Orizzonte", () => {
     expect(scritture()).toEqual([])
   })
 
-  it("un file troppo grande non si legge: l'avviso prende il posto di Nessun orizzonte", async () => {
+  it("un file troppo grande non si legge: lo stesso avviso", async () => {
     await apri(SITO_DI_CASA, { piu: { "PUT /api/v1/sites/1/horizon": { stato: 413, corpo: {} } } })
     const carta = await riga()
     fireEvent.change(sceltaFile(), { target: { files: [file("Enorme.hrz")] } })
     const avviso = await within(carta).findByRole("alert")
-    expect(avviso.textContent).toBe(
-      "!Il file non si legge: servono almeno due righe azimut altezza.",
-    )
+    expect(avviso.textContent).toBe("!File non leggibile: servono righe «azimut altezza».")
     expect(avviso.className).toBe("al-imp__riga-7 al-tinta--incerto-testo al-fondo--incerto-fondo")
-    expect(within(carta).queryByText("Nessun orizzonte: conta solo l'altezza minima.")).toBeNull()
   })
 
   it("Togli dopo un file illeggibile toglie anche l'avviso", async () => {
@@ -420,7 +428,7 @@ describe("la riga Orizzonte", () => {
     const carta = await riga()
     fireEvent.change(sceltaFile(), { target: { files: [file("Rotto.txt")] } })
     expect(await within(carta).findByRole("alert")).toBeDefined()
-    fireEvent.click(within(carta).getByText("Togli"))
+    fireEvent.click(within(carta).getByText("Togli il .hrz"))
     await waitFor(() => expect(within(carta).queryByRole("alert")).toBeNull())
   })
 })

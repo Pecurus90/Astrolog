@@ -25,10 +25,11 @@ SAME_PLACE_KM = 1.0
 COORDINATES = "coordinates"
 COORDINATES_SITE = "site"  # field of that answer holding the site's name
 
-# Reads sites as `Site` wants them, the horizon's points as JSON.
+# Reads sites as `Site` wants them, the edges as JSON.
 _SITE = (
     "SELECT id, name, latitude, longitude, timezone, sky_sqm, elevation_m,"
-    " horizon_json ->> '$.points' AS horizon FROM sites"
+    " horizon_window_json ->> '$.floor' AS horizon,"
+    " horizon_window_json ->> '$.ceiling' AS ceiling FROM sites"
 )
 
 
@@ -50,13 +51,14 @@ class Site:
     timezone: str | None
     sky_sqm: float | None
     elevation_m: float | None = None
-    # the imported .hrz, edges closed (`ephemeris.horizon`); None: only the minimum altitude counts
+    # the low edge from 0 to 360, margin in (`ephemeris.edges`); None: the minimum altitude alone
     horizon: tuple[Point, ...] | None = None
+    # the high edge, margin in, the zenith where the sky is free; None: free everywhere
+    ceiling: tuple[Point, ...] | None = None
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> Self:
-        """A site from its database row, the horizon decoded from JSON."""
-        points = row["horizon"]
+        """A site from its database row, the edges decoded from JSON."""
         return cls(
             row["id"],
             row["name"],
@@ -65,19 +67,35 @@ class Site:
             row["timezone"],
             row["sky_sqm"],
             row["elevation_m"],
-            None if points is None else tuple((az, alt) for az, alt in json.loads(points)),
+            _line(row["horizon"]),
+            _line(row["ceiling"]),
         )
 
     def horizon_at(self) -> Horizon | None:
-        """The horizon as altitude by azimuth from the imported points, or None without a
-        horizon."""
-        points = self.horizon
-        return None if points is None else partial(altitude_at, points)
+        """The low edge as altitude by azimuth, or None without one."""
+        return None if self.horizon is None else partial(altitude_at, self.horizon)
+
+    def ceiling_at(self) -> Horizon | None:
+        """The high edge as altitude by azimuth, or None without one."""
+        return None if self.ceiling is None else partial(altitude_at, self.ceiling)
+
+    def covers(self, azimuth: float, altitude: float) -> bool:
+        """Whether that direction is behind the low edge or the high one."""
+        low, high = self.horizon_at(), self.ceiling_at()
+        return (low is not None and (low(azimuth) or 0) > altitude) or (
+            high is not None and (high(azimuth) or 0) < altitude
+        )
 
     def place(self) -> tuple[object, ...]:
         """What a night's sky here is computed from: a key for the rows written from it."""
-        drawn = None if self.horizon is None else hashlib.sha256(repr(self.horizon).encode())
-        return (self.latitude, self.longitude, self.timezone, drawn and drawn.hexdigest())
+        edges = (self.horizon, self.ceiling)
+        drawn = hashlib.sha256(repr(edges).encode()).hexdigest() if any(edges) else None
+        return (self.latitude, self.longitude, self.timezone, drawn)
+
+
+def _line(points: str | None) -> tuple[Point, ...] | None:
+    """An edge's points from JSON; None without that edge."""
+    return None if points is None else tuple((az, alt) for az, alt in json.loads(points))
 
 
 def _site(row: sqlite3.Row | None) -> Site | None:

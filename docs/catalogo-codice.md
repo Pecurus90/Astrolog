@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 194, tipi 472, regole 5578).
+Voci: 13345 (funzioni 3472, componenti 575, costanti 2198, classi 851, metodi 196, tipi 475, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -571,16 +571,21 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 
 - `BackupCounts` classe: How many of each thing the file carries, as the offer says them.
 - `BackupStatus` classe: The backup next to the database (ADR 0017) and whether to offer it.
+- `HorizonFile` classe: The N.I.N.A. horizon file, read once at import as N.I.N.A. reads it: low edge only.
+- `HorizonPoint` classe: A measured point of the site's low or high edge.
+- `HorizonTable` classe: The imported table of points: low edge, high edge or both.
+- `MarginPut` classe: The site's margin from its edges.
 - `PlaceList` classe: The search is an ACTION, not a list from the archive: no pages, at most a handful of candidates the service proposed.
 - `PlaceOut` classe: A place found by name. It is not a site of the archive: it is a candidate, and becomes a site only when the user creates it.
 - `PointOut` classe: What a point would be as a site, before it is saved: nothing is written.
+- `PointPut` classe: A point back in the table: the undo of a removal.
 - `Range` classe: A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`.
 - `SettingsOut` classe: Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now.
 - `SettingsPatch` classe: A write either passes whole or does not pass: half the preferences written would be worse.
 - `SiteCreate` classe: Request to add a site: name, coordinates, optional elevation and sky, whether it is home.
 - `SiteDeleted` classe: Answer of deleting a site with no nights: its id.
 - `SiteEdit` classe: What changes in a site. An absent field stays as it is; changed coordinates redo the time zone, because an old time zone on new coordinates is a silent error.
-- `SiteHorizon` classe: Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito").
+- `SiteHorizon` classe: The open sky by direction (planner.md, "L'orizzonte del sito"): low edge the higher of the two sources, high edge from the points. Each list has one value per whole degree of azimuth, from north (0) through east (90).
 - `SiteList` classe: The observing sites, paged, with the sky brightness range a site may be given.
 - `SiteOut` classe: An observing site: coordinates, elevation, time zone, sky, nights, horizon, empty fields.
 - `SiteSkyMeasured` classe: The site's sky from its frames (docs/domini/sito.md): the app proposes, the user chooses.
@@ -798,7 +803,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `create_setup` funzione: The setup, this object's project with it, the rig's title, and the panels the project or the frames without one hold (a confirmed mosaic's grid).
 - `planner_add_found` funzione: Fly there: the object Sesame found for `name` joins the added objects.
 - `planner_list_rows` funzione: A list of the Planner tonight at home, read from what the sky round wrote.
-- `planner_object_card` funzione: One object's card tonight at home and over the year, read from what the sky round wrote: its curve every 15 minutes with the site's horizon under it, the window above the altitude in the dark, highest and culmination with their direction, which bands the Moon is near, the 12 months with the good ones and the season. The dark and the Moon: `/tonight`.
+- `planner_object_card` funzione: One object's card tonight at home and over the year, read from what the sky round wrote: its curve every 15 minutes with the site's horizon under it, the stretches above the altitude in the dark, highest and culmination with their direction, which bands the Moon is near, the 12 months with the good ones and the season. The dark and the Moon: `/tonight`.
 - `planner_object_create` funzione: Crea's proposal for the object on a rig or the trial setup: a calculation on the gesture's input, nothing written; saving goes through `/projects` (planner.md, "Crea").
 - `planner_object_frame` funzione: The object in the field of each setup, at the angle, mosaic and centre asked: a calculation on the gesture's input, nothing written (planner.md, "Il setup", "I giudizi").
 - `planner_online` funzione: Asks Sesame of the CDS for a name the catalogue lacks, every gesture anew. Only the name leaves the app; the answer is written, nothing is added.
@@ -1042,33 +1047,46 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `starts` funzione: (camera name, band) -> binning: the start of Crea's rows.
 - `write_camera_start` funzione: Writes one camera's band: a null clears it. 404 `camera_not_found`.
 
-## backend/astrolog/api/sites.py
+## backend/astrolog/api/site_horizon.py
 
+- `_AZIMUTH` costante: A direction in a query, degrees.
 - `_FILE_NAME` costante: as a project name (models_projects)
 - `_HORIZON` costante: route of a site's horizon file
+- `_TEXT_BODY` costante: OpenAPI request body of an import: the file's raw text, required.
+- `_import` funzione: The body read up to the cap, then written off the event loop.
+- `_last_points` funzione: 409 `horizon_last_points`.
+- `_no_point` funzione: 404 `horizon_point_not_found`.
+- `_put` funzione: Its own connection, off the event loop, like every streamed body.
+- `delete_horizon` funzione: Takes the horizon file away; the table of points stays. Returns the site as it now is.
+- `delete_horizon_point` funzione: Takes one wrong point out of the site's table. Returns the site as it now is.
+- `delete_horizon_points` funzione: Takes the whole table of points away; the horizon file stays. Returns the site as it now is.
+- `put_horizon` funzione: Imports or replaces the site's horizon file: the body is the N.I.N.A. file itself (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. Returns the site as it now is.
+- `put_horizon_margin` funzione: The degrees kept above the site's low edge and under its high one. Returns the site as it now is.
+- `put_horizon_point` funzione: Puts one point in the site's table, in place of the one of its edge in that direction: the undo of a removal. Returns the site as it now is.
+- `put_horizon_points` funzione: Imports or replaces the site's table of points: the body is its text, `azimuth; altitude; low|high` lines (`basso|alto` too) or `azimuth lowest highest`, separated by semicolon, tab, comma or space. Returns the site as it now is.
+
+## backend/astrolog/api/sites.py
+
 - `_SELECT` costante: The nights shown: one all set aside is not (selezione.md, "Le ore").
-- `_TEXT_BODY` costante: OpenAPI request body of the horizon put: the file's raw text, required.
 - `_dew_follows` funzione: The dew threshold reads the home site's elevation: a new one rewrites its forecast.
 - `_enough_or_raise` funzione: Refuses a site whose sky the frames have not measured yet: 409 `site_sky_not_measured`.
-- `_horizon` funzione: A site's imported horizon, its columns taken out of the row: file, points, when, profile in degrees; None without one.
+- `_horizon` funzione: A site's horizon, its columns taken out of the row: the file, the table of points and the profiles of the window they make; None without either.
 - `_make_default` funzione: Taken from the others before it is given, in the caller's transaction: the unique index does not tolerate even an instant with two homes.
 - `_measured` funzione: Proposed when the measure is enough, of another class than the site's (none included), and not the class the user dismissed.
 - `_name_taken_or_raise` funzione: Only the name index is the user's 409; any other broken rule is a fault, and stays one.
-- `_out` funzione: Bortle is derived here from the brightness and never stored: a convention, not a datum.
-- `_put_horizon` funzione: Its own connection, off the event loop, like every streamed body.
-- `_row` funzione: A site's full row by id; 404 `site_not_found`.
+- `_points` funzione: A table's points as the page lists them; the last two of an edge stay.
 - `_sky_key` funzione: Without the sky service's key nobody is asked: the sky is measured or chosen.
 - `ask_service_sky` funzione: From the map (Dalla mappa): the sky service's brightness becomes the site's sky. Returns the site as it now is; on any refusal the sky stays as it was.
 - `create_site` funzione: A new site, enriched by what its coordinates can tell, returned as it is now saved.
-- `delete_horizon` funzione: Takes the horizon away: only the minimum altitude counts again. Returns the site as it now is.
 - `delete_site` funzione: A site that has nights is not lost by mistake: the app refuses and says how many. If it was the home one, the app does not elect another by itself: it asks.
 - `dismiss_measured_sky` funzione: Keep Bortle b0: the site stays as it is, and the measure is proposed again only when its class changes. Returns the site as it now is.
 - `edit_site` funzione: What is sent wins, even when empty: sending a field empty means deleting it, and a field not sent stays as it was. Returns the site as it now is.
 - `list_sites` funzione: The sites, the home one first and then by name, each with its number of nights and the codes of what is not known about it (`unknown`).
 - `preview_point` funzione: What a point would be as a site -- its zone, offset and terrain elevation -- for the New site card before saving. Writes nothing; without network the elevation is None.
-- `put_horizon` funzione: Imports or replaces the site's horizon: the body is the N.I.N.A. horizon file itself (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. The projects' hours, good months and next nights follow at once. Returns the site as it now is.
 - `search_places` funzione: The places bearing that name, to fill in the coordinates without typing them by hand. It does not touch the database: searching creates nothing, and without network it returns an empty list -- the manual way always stays open. No pages: the cap is `place.search`'s.
 - `set_default` funzione: "This is my home site": it decides the time zone of the nights. Returns the site as it now is.
+- `site_out` funzione: Bortle is derived here from the brightness and never stored: a convention, not a datum.
+- `site_row` funzione: A site's full row by id; 404 `site_not_found`.
 - `use_measured_sky` funzione: Use Bortle b: the sky measured on the frames becomes the site's, with its nights. Returns the site as it now is.
 
 ## backend/astrolog/api/tonight.py
@@ -1401,6 +1419,30 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `sampled_night` funzione: The grid of a night and the body's altitude on it, in UTC: the one costly step.
 - `tt_times` funzione: Julian days in TT, the scale of orbital elements: no zone to check.
 
+## backend/astrolog/ephemeris/edges.py
+
+- `Edge` classe: Which edge a point is on: the parapet below or the roof above.
+- `EdgePoint` classe: A measured point of an edge, in degrees; azimuth from north through east.
+- `FREE_DEG` costante: The zenith: nothing is higher, so a high edge there covers nothing.
+- `PROFILE_STEP_DEG` costante: One direction per degree: what the page draws and reads.
+- `Window` classe: The two lines an altitude is judged on, margin included, each closed from 0 to 360 for `horizon.altitude_at`; None without that edge.
+- `_BESIDE_DEG` costante: where an edge stops: a step this wide, below `_ROUND`
+- `_DECIMAL_COMMAS` costante: "120,5 14,2 basso": spaces separate and the comma, never beside one, is a decimal point.
+- `_ROUND` costante: hundredths of a degree: below what any horizon measure holds
+- `_SHEET` costante: A spreadsheet's own separators: with one of them on the line the comma is a decimal point.
+- `_WORDS` costante: The word of each edge in a table, whole or its first letter, Italian and English.
+- `_around` funzione: Points joined by straight lines around the turn, north included, from 0 to 360. A stretch wider than half a turn was not measured: `beyond` there, None joins it too.
+- `_cells` funzione: A line's cells: by semicolon or tab, or by spaces, with decimal commas; else as N.I.N.A. splits.
+- `_free` funzione: A high edge's profile, None where it covers nothing.
+- `_higher` funzione: The upper of two lines, bending also where they cross.
+- `_line` funzione: The points of one line: one with its word, two from azimuth, lowest and highest.
+- `_profile` funzione: A line at each whole degree.
+- `_under` funzione: A high edge less its margin; the zenith stays.
+- `parse_table` funzione: `azimuth; altitude; low|high` lines, or `azimuth lowest highest`; other lines skipped. An edge with a single point, or no edge: `HorizonError`.
+- `profiles` funzione: What the page draws and reads, per whole degree: `low_deg` and `high_deg` as measured, `from_deg` and `to_deg` with the margin; None where free or without that edge.
+- `whole` funzione: Every edge that is there has the two points a line needs.
+- `window` funzione: The lines the hours are counted on. Low: the higher of the file and the points, both all the way round, so jambs at 90 wall off what is behind. High: the points, free past their stretch.
+
 ## backend/astrolog/ephemeris/frames.py
 
 - `MoonAndSun` classe: Moon and Sun at a frame's time: Moon altitude, distance from the centre, lit fraction, Sun altitude.
@@ -1421,11 +1463,12 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `HorizonError` classe: Fewer than two azimuth-altitude pairs: the file says nothing about the horizon.
 - `HorizonFile` classe: A parsed horizon file: how many pairs it held and its points by azimuth, edges closed.
 - `MIN_POINTS` costante: Fewest azimuth-altitude pairs a horizon file needs.
+- `SPLIT` costante: Separators between azimuth and altitude on a horizon line.
 - `_NUMBER` costante: Plain decimals only: float() would also take nan, inf, 1_0 and non-ASCII digits.
-- `_SPLIT` costante: Separators between azimuth and altitude on a horizon line.
-- `_close_edges` funzione: Missing 0 and 360: the point nearer an edge stands for both; one of them: it copies.
 - `_pair` funzione: One line as (azimuth, altitude) degrees; comment, wrong count or out of range: None.
 - `altitude_at` funzione: On the straight line between the two points around `azimuth`, taken modulo a turn.
+- `closed` funzione: Altitude by azimuth as a line from 0 to 360. Both missing: the point nearer an edge stands for both; one of them: it copies.
+- `number` funzione: A plain decimal; None for anything else, nan and exponents included.
 - `parse_hrz` funzione: A `.hrz` horizon as azimuth-altitude points, edges 0 and 360 closed; too few: error.
 
 ## backend/astrolog/ephemeris/in_field.py
@@ -1611,7 +1654,8 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `_floor` funzione: Lowest usable altitude at an azimuth: the minimum, or the site horizon there if higher.
 - `_intersect` funzione: Overlaps of two lists of time spans, sorted.
 - `_local` funzione: A span moved into the zone of `start`.
-- `target_night` funzione: `sky` are the stretches the shooter accepts (`sun.sky_spans`). Visible means inside them and above the higher of the minimum and the horizon in that direction (planner.md).
+- `_top` funzione: Highest usable altitude at an azimuth: the site's roof there, else no limit.
+- `target_night` funzione: `sky` are the stretches the shooter accepts (`sun.sky_spans`). Visible means inside them, above the higher of the minimum and the horizon there, under the site's ceiling (planner.md).
 
 ## backend/astrolog/events.py
 
@@ -3458,11 +3502,14 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `COORDINATES_SITE` costante: field of that answer holding the site's name
 - `SAME_PLACE_KM` costante: Below this the header's coordinates and the site's are the same place: two decimals already move a coordinate by 1.1 km, and a consumer GPS errs by metres. Beyond it, ask.
 - `Site` classe: A declared site as the rules read it: the columns of `_SITE`.
-- `Site.horizon_at` metodo: The horizon as altitude by azimuth from the imported points, or None without a horizon.
-- `Site.of` metodo: A site from its database row, the horizon decoded from JSON.
+- `Site.ceiling_at` metodo: The high edge as altitude by azimuth, or None without one.
+- `Site.covers` metodo: Whether that direction is behind the low edge or the high one.
+- `Site.horizon_at` metodo: The low edge as altitude by azimuth, or None without one.
+- `Site.of` metodo: A site from its database row, the edges decoded from JSON.
 - `Site.place` metodo: What a night's sky here is computed from: a key for the rows written from it.
 - `SiteMiss` classe: Why a place has no site: the same codes the nights use.
-- `_SITE` costante: Reads sites as `Site` wants them, the horizon's points as JSON.
+- `_SITE` costante: Reads sites as `Site` wants them, the edges as JSON.
+- `_line` funzione: An edge's points from JSON; None without that edge.
 - `_said_name` funzione: A declared site name, only when it is a non-empty string.
 - `_site` funzione: A site from a `_SITE` row; None for no row.
 - `coordinates_answers` funzione: `site_for_coordinates` of every place at once, for a page that asks about many.
@@ -3763,12 +3810,15 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `_VERSION` costante: The bundled catalogue's version.
 - `_WRITE` costante: Writes one compressed part, replacing the old one.
 - `_basis_of` funzione: The basis a written part was computed from; None if not written.
+- `_between` funzione: Degrees inside the site's two edges, negative behind one; None without edges.
 - `_catalogue` funzione: Catalogue version, count and latest time of added objects: what makes a part stale.
 - `_cropped` funzione: Only the samples around the Sun under the horizon: day hours never count (a culmination by day is none, as on the Dashboard), and cost half. From a quarter hour, as the track.
 - `_floor` funzione: The site's horizon altitude at each azimuth, degrees; None without a horizon.
+- `_highest` funzione: Per object the highest in the dark as `target_night`; behind an edge of the site, the highest dark sample inside them, when there is one.
 - `_hours` funzione: Bands by directions by altitudes by objects, visible minutes.
+- `_in_dark` funzione: Per sample: inside the astronomical dark.
 - `_kind` funzione: The darkest sky a Moon band requires, per the settings.
-- `_margin` funzione: Above the higher of the minimum and the horizon in that direction (planner.md).
+- `_margin` funzione: Above the minimum and inside the site's edges in that direction (planner.md).
 - `_minutes` funzione: Skies by directions (all, then the eight sectors) by altitudes by objects. Each margin is made once and counted on every sky.
 - `_near` funzione: Nearer the Moon than the band's Lorentzian at midnight: only the moonless dark counts.
 - `_nearest` funzione: The sample closest to `at` on the even grid: enough to say a direction.
@@ -3777,10 +3827,11 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `_season` funzione: The night's month in each object's year, as a project's: last good month of the season it is in, and the first of the next one out of it (`project_ahead`); 0 for none.
 - `_sector_margin` funzione: Degrees inside the sector, negative outside: zero on its edges, like an altitude's.
 - `_skies` funzione: The allowed sky, whole and with the Moon under the rule's floor (ADR 0034).
+- `_stretches` funzione: Runs of true samples per object: runs by first and last by objects, -1 past the last run; at least one row.
 - `_tonight` funzione: Tonight's parts (hours, tracks, horizon, windows, points) if stale; whether it wrote.
-- `_windows` funzione: First and last sample above the minimum and the horizon in the astronomical dark, any direction, the Moon not counted (tavola Planner v84:1027); -1: none. On the 3-minute grid.
+- `_windows` funzione: Stretches above the minimum and inside the edges in the dark, the Moon not counted: by first and last sample by altitudes by objects; -1 past the last (tavola Planner v84:1027).
 - `_write_part` funzione: Stores a part, matrix compressed with its dtype and shape.
-- `_write_points` funzione: Per object: highest in the dark as `target_night`, the culmination with the Sun under the horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it.
+- `_write_points` funzione: Per object: highest in the dark inside the site's edges, the culmination with the Sun under the horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it.
 - `_year` funzione: The 15th of each month, the Moon not counted: as projects' months, astronomical dark, or the nautical twilight for an object whose projects all count it (#141).
 - `_year_basis` funzione: JSON of what the year's parts depend on: year, site, settings, catalogue, the objects counted in the nautical twilight.
 - `altitudes_of` funzione: The Criteri's steps and the Impostazioni's own altitude, which may sit between two.
@@ -4434,6 +4485,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_hidden` funzione: High enough in the dark, yet behind the site's edges.
 - `_idle` funzione: Why no project is proposed, for the page and the plugin: the last word is too little time. None when the projects left out already say theirs.
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
@@ -4460,7 +4512,8 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `Why` classe: One reason of a block's hour (PN, "Il perche' dell'ora"): the page words it.
 - `_fill_gaps` funzione: Empty stretches take the rows before them, or after them at the start; None: all empty.
 - `_flip_in_pause` funzione: The block crosses the meridian and starts or ends between the pause before it and the flip's end (tavola 506).
-- `_leaving` funzione: 'prima che scenda: sotto 30 deg alle 23:10', or behind the horizon: the block ends where the object leaves the floor.
+- `_leaving` funzione: 'prima che scenda: sotto 30 deg alle 23:10', behind the horizon or over the high edge: the block ends where the object leaves the open sky.
+- `_left_by` funzione: The site's edge that hides the object at a cell; None: only the minimum altitude.
 - `_moon_why` funzione: 'Ha con la Luna, RGB dopo le 01:30' / "LRGB prima della Luna, Ha dalle 23:40": the first change between broad and narrow rows.
 - `_names` funzione: The band's filter names, as the wheel carries them.
 - `_round_s` funzione: One round's seconds: frames and their download, dithers every N, filter changes.
@@ -4565,7 +4618,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 ## backend/astrolog/spine/night_flats.py
 
 - `ALTITUDE_DEG` costante: Pointing altitude, opposite the Sun: the flattest twilight sky.
-- `FlatMiss` classe: Why tonight has no sky flats: the Sun never goes below the altitude, never rises above it, or reaches it before the night starts.
+- `FlatMiss` classe: Why tonight has no sky flats: the Sun never goes below the altitude, never rises above it, or reaches it before the night starts; the sky opposite it is behind the site's edges.
 - `SUN_DEG` costante: Sun altitude the dawn flats start at, when the setup writes none.
 - `SkyFlats` classe: Tonight's sky flats: the setup's Sun altitude, from when to when, where; or why none.
 - `rise` funzione: The LAST rise through `deg` (dawn: a dark split far from solar noon rises twice), or why there is none.
@@ -5102,10 +5155,11 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `TURN_STEP_DEG` costante: whole degrees: the page turns by 1, a finer search finds nothing to show
 - `_inside` funzione: Whether the object's ellipse, at the framing's angle, lies within a w x h degree field.
 - `_screen` funzione: The framing unturned, angle 0: the screen's plane, North up.
+- `_touches` funzione: Half an hour around the instant overlaps one of the spans.
 - `fit` funzione: One panel's sides; the mosaic's whole field holds the object. "Se lo ruoti": another whole angle holds it with the same centre.
 - `outline` funzione: The ellipse around the object's place on the screen; empty without a size or on the far side of the centre. Major axis toward the angle: North (0, -1), East (-1, 0).
 - `panels` funzione: Each panel's four corners on the screen, panel 1 first: image corners to the sky with the project's angle, back to the screen with none (no hand-turned matrix).
-- `seeing` funzione: Mean forecast seeing, as Meteo's night value, of the hours touching the visible window (first to last visible instant, gaps included; planner.md:176); hours without it skipped.
+- `seeing` funzione: Mean forecast seeing, as Meteo's night value, of the hours touching a visible stretch (planner.md, "I giudizi"); hours without it skipped.
 
 ## backend/astrolog/spine/planner_list.py
 
@@ -5164,7 +5218,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `_months` funzione: Visible seconds and good flag per month, then the season's window-until and back months.
 - `_track` funzione: Tonight's path of the object: altitude, azimuth and horizon below, degrees, per instant.
 - `_where` funzione: A sky position at a time with its compass sector; None if any part is missing.
-- `_window` funzione: First and last instant tonight the object is above this written altitude; None: never.
+- `_windows` funzione: First and last instant of each stretch tonight above this written altitude and inside the site's edges.
 - `card` funzione: None: no such object. Without a home site, or before the sky round, only the catalogue and the archive.
 - `season_of` funzione: The season from what `_months` wrote, as `project_ahead` groups a project (#141).
 
@@ -5425,7 +5479,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `Ask` classe: What one project's night depends on.
 - `Ask.apart_deg` metodo: The most lenient band that night: one of its filters can shoot.
 - `Nights` classe: One site's nights, shared by every project of the round: the Sun and the Moon are the expensive part.
-- `Nights.__init__` metodo: Keeps the site, the Moon floor, the minimum altitude and the horizon; starts an empty cache.
+- `Nights.__init__` metodo: Keeps the site, the Moon floor, the minimum altitude and the edges; starts an empty cache.
 - `Nights._midnight` metodo: The site's midnight of a night date, or the window's start without a zone.
 - `Nights.moon_apart_deg` metodo: At local midnight: the instant the Moon's rule is read at.
 - `Nights.of` metodo: A night at the site, computed once: window, twilight bands, Moon track and Moon age.
@@ -5693,13 +5747,31 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 
 ## backend/astrolog/spine/site_horizon.py
 
+- `LastPointsError` classe: An edge would be left with a single point: a line needs two.
+- `MARGIN_MAX_DEG` costante: Widest margin a site may ask, degrees: past it no sky is left between the edges.
 - `MAX_BYTES` costante: a horizon is a few hundred short lines: N.I.N.A.'s own example is five
-- `PROFILE_STEP_DEG` costante: the page draws and reads one direction per degree
+- `NoSuchPointError` classe: No point of that edge in that direction, or no table at all.
 - `_BOMS` costante: Byte order marks a horizon file may start with, and the codec each means.
-- `_ROUND` costante: hundredths of a degree: below what any horizon measure holds
-- `_text` funzione: UTF-8, or UTF-16 with its mark as Windows Notepad saves it.
+- `_FILE` costante: Writes the N.I.N.A. file's columns.
+- `_MARGIN` costante: Writes the margin.
+- `_POINTS` costante: Writes the table's points, its name and day kept.
+- `_SHEET_CODEC` costante: A plain Excel CSV on a western Windows: only its heading has letters past ASCII.
+- `_SOURCES` costante: What a site's window is made from.
+- `_TABLE` costante: Writes the table's columns.
+- `_WINDOW` costante: Writes a site's window.
+- `_follow` funzione: The window, then the projects' hours on it.
+- `_table` funzione: The points of a site that has a table; else `NoSuchPointError`.
+- `_text` funzione: UTF-8, or UTF-16 with its mark as Windows Notepad saves it, else `fallback`.
+- `_written` funzione: A table's points as its column holds them, by azimuth.
+- `points_of` funzione: A table's points from its column; none without a table.
 - `put` funzione: In the caller's transaction, on a site that exists. Raises `HorizonError` when the file holds fewer than two azimuth-altitude pairs.
+- `put_point` funzione: A point back in the table, in place of the one of its edge in that direction. `LastPointsError` when it would be alone on its edge.
+- `put_table` funzione: In the caller's transaction, on a site that exists. Raises `HorizonError` when no edge has two points, or one has a single point.
+- `rebuild` funzione: The window from what the site holds now, for the counts and the page; none without edges.
 - `remove` funzione: In the caller's transaction.
+- `remove_point` funzione: One wrong point out of the table. `LastPointsError` when its edge has two.
+- `remove_table` funzione: In the caller's transaction.
+- `set_margin` funzione: In the caller's transaction.
 
 ## backend/astrolog/spine/site_requeue.py
 
@@ -7061,6 +7133,22 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `useScriviSito` funzione: A write of a site: the answer refreshes the list; a fault goes to the page's notice with its retry; expected refusals stay with the caller. `casa`: the write touches the home site, so tonight and the Moon calendar (which read home) are read again -- only then, because `GET /tonight` redoes the ephemerides and is the dearest route of the app.
 - `useSitoScelto` funzione: The chosen site lives in the address (`?sito=<id>`, `?sito=nuovo`): the shell's pills and the section read the same one, and the search opens a site by link.
 
+## frontend/src/ImpostazioniSitiBordi.tsx
+
+- `Fonte` componente: One source of the horizon (tavola v139 53-64): its file and what it read, or the file that does not read; Importa, or Sostituisci and Togli; the format under them.
+- `Margine` componente: **Margine dai bordi** (tavola v139 65): degrees above the low edge and under the high one, written on leaving the field.
+- `NOME_MAX` costante: the API's cap on the file name (api/site_horizon.py, _FILE_NAME)
+- `Nota` componente: How the two sources stand together, in one line.
+- `Orizzonte` tipo: The horizon of a site: its two sources, and per whole degree of azimuth the edges they make.
+- `RIFIUTI` costante: Statuses an import answers when the file is the trouble: too large, or it does not read.
+- `RigaOrizzonte` componente: **Orizzonte** in Il sito (tavola v139 51-66): the N.I.N.A. file, the points of the two edges, how they join, and the margin.
+- `Risposta` tipo: What every route of the horizon answers: the site as it now is.
+- `importato` funzione: "today / yesterday / on day" of an import, after how much it read.
+- `letta` funzione: The table of points as its row shows it; null without one.
+- `letto` funzione: The N.I.N.A. file as its row shows it; null without one.
+- `perBordo` funzione: "2 punti del bordo basso, 3 del bordo alto".
+- `useScriviOrizzonte` funzione: A write of the site's horizon: its projects' hours and the night's plan follow, so their pages read again.
+
 ## frontend/src/ImpostazioniSitiCielo.tsx
 
 - `CampoSqm` componente: SQM a mano: written when the field is left or Invio is pressed, if the number is believable (the range is the API's).
@@ -7086,22 +7174,36 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 
 - `C` costante: Centre of the horizon drawing: the zenith.
 - `CARDINALI` costante: Cardinal points around the horizon drawing, each with its azimuth.
+- `Cielo` componente: The sky from above, the same for every site: rim, 60 degrees, zenith, a tick every 30.
+- `Coperto` componente: The covered sky, under the low edge and over the high one.
+- `Disegno` componente: The horizon seen from above: a slider over the azimuth, the measured points to choose.
+- `ElencoDeiPunti` componente: The points under the drawing (tavola v139 98-99): one chosen is seen on it, a wrong one goes with Togli and comes back with Annulla.
 - `GRADO` costante: glifo-ok: the tavola's degree sign
-- `NOME_MAX` costante: the API's cap on the file name (api/sites.py, _FILE_NAME)
-- `Orizzonte` tipo: The site's imported N.I.N.A. horizon file: an altitude at each whole degree of azimuth.
-- `OrizzonteA360` componente: **L'orizzonte a 360** (tavola 79-90 and 282-288): the shape, the Planner's minimum dashed, the direction under the pointer or the arrows read aloud.
+- `Lettere` componente: The degrees of the circles and the cardinal points.
+- `OrizzonteA360` componente: **L'orizzonte a 360** (tavola v139 87-103): the two edges, the Planner's minimum dashed, the direction under the pointer or the arrows read aloud, and the measured points.
 - `PASSO` costante: the tavola's: one degree per arrow, fifteen with Shift
 - `PASSO_LUNGO` costante: Degrees an arrow key moves with Shift held.
+- `Profilo` tipo: One list of the horizon: an altitude per degree, null where free, null without that edge.
+- `Punto` tipo: A measured point of the low or the high edge.
 - `RAD` costante: Radians per degree.
 - `RR` costante: Radius of the horizon drawing's rim, altitude 0.
-- `RigaOrizzonte` componente: **Orizzonte** in Il sito (tavola 51-58): the file and its points, or none, or the file that does not read; Importa file, or Sostituisci and Togli.
-- `S` costante: The tavola's drawing (Impostazioni.dc.html 680-700): seen from above, the rim is 0 deg, the centre the zenith, north up and east right.
-- `altezzaA` funzione: Horizon altitude at an azimuth in whole degrees, wrapped to 0-359; 0 where unknown.
+- `S` costante: The tavola's drawing (Impostazioni.dc.html v139 502-533): seen from above, the rim is 0 deg, the centre the zenith, north up and east right.
+- `Segnato` componente: A measured point: filled on the low edge, hollow on the high one.
+- `altezzaA` funzione: A profile's altitude at an azimuth; null where free or without that edge.
+- `bordo` funzione: The word of a point's edge, in "bordo {basso}".
+- `chiaveDi` funzione: A point's identity: one per edge and direction.
+- `coperchio` funzione: SVG path over the high edge, a slice from the centre for each stretch that has one.
+- `daDove` funzione: The lowest altitude that counts: the Planner's minimum, or the low edge with its margin.
+- `direzione` funzione: "Sud-est": the compass word of an azimuth.
+- `giro` funzione: An azimuth in whole degrees, 0 to 359.
+- `letturaAlto` funzione: "bordo alto 60 deg: il cielo utile va da 42 a 58", or free to the zenith.
+- `letturaBasso` funzione: "bordo basso 40 deg", and when the minimum altitude counts instead.
+- `letturaDi` funzione: What one direction says (tavola v139 515): the low edge, then the open sky under the high one.
+- `nomeDelPunto` funzione: "Est 90 deg, bordo basso 12": a point in the list and on the drawing.
 - `punto` funzione: Point of the horizon drawing at an azimuth and altitude, north up and east right.
 - `raggio` funzione: Distance from the centre of an altitude in degrees, clamped between horizon and zenith.
-- `sagoma` funzione: SVG path of the hidden sky: the rim circle and the horizon profile, filled even-odd between.
-- `sopra` funzione: Where the shape rises past the minimum: the thick stroke of the tavola.
-- `sottotitolo` funzione: "N points read today / yesterday / on day" under the horizon card's title.
+- `sagoma` funzione: SVG path under the low edge: the rim circle and the profile, filled even-odd between.
+- `sopra` funzione: Where the low edge with its margin rises past the minimum: the thick stroke of the tavola.
 
 ## frontend/src/ImpostazioniSitiSito.tsx
 
@@ -7583,7 +7685,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `DueColonne` componente: Proposals on the left, the timeline and the totals on the right; the proposal being dragged shows as the timeline's ghost.
 - `IlPiano` componente: The plan of the chosen setup and night, opened, with its states.
 - `MODI` costante: The modes of the setup for the night: only Deep sky today (D7).
-- `PianoDellaNotte` componente: The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved, and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole plan again; nothing is counted here. - **Out until their step**: Sistema solare and Ricerca ("in arrivo"), Eventi di stanotte (45.2), comets, the upper edge (44.5.1), the phone (48).
+- `PianoDellaNotte` componente: The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved, and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole plan again; nothing is counted here. - **Out until their step**: Sistema solare and Ricerca ("in arrivo"), Eventi di stanotte (45.2), comets, the phone (48).
 - `PianoDesktop` componente: The page's desktop: the night card, then proposals beside the timeline and the totals.
 - `SCHELETRO` costante: Piano della notte v100 `skPiano`: the head, the timeline, the totals
 - `SenzaSito` componente: No site: the plan depends on where one is (board v100 `senzaSito`).
@@ -7751,6 +7853,7 @@ Voci: 13251 (funzioni 3417, componenti 566, costanti 2183, classi 841, metodi 19
 - `puntoDiAdesso` funzione: The track's point nearest the computer's clock, or null outside the night it covers.
 - `riassunto` funzione: The Criteri's one line under the list (Planner v84 874), without the Moon's degrees.
 - `tipoECostellazione` funzione: "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name.
+- `trattiVisibili` funzione: "21:00-23:12, 02:30-04:00": the stretches an object is visible tonight.
 - `verso` funzione: The word of the backend's sector ("sud-est").
 
 ## frontend/src/PlannerInquadra.tsx

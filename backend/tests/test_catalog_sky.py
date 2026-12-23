@@ -253,9 +253,8 @@ def test_a_site_horizon_counts_as_it_does_for_one_object(conn):
     _cielo(conn)
     punti = [[0.0, 10.0], [90.0, 40.0], [200.0, 5.0], [360.0, 10.0]]
     conn.execute(
-        "UPDATE sites SET horizon_json = json_object('points', json(?)), horizon_file = 'h.hrz',"
-        " horizon_read = 4, horizon_at = ?",
-        (json.dumps(punti), now_iso()),
+        "UPDATE sites SET horizon_window_json = json_object('floor', json(?))",
+        (json.dumps(punti),),
     )
     catalog_sky.follow(conn, NOTTE)
 

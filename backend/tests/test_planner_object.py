@@ -7,7 +7,7 @@ import json
 
 import numpy as np
 
-from astrolog.clock import night_window, now_iso
+from astrolog.clock import night_window
 from astrolog.ephemeris import many
 from astrolog.ephemeris.horizon import altitude_at
 from astrolog.ephemeris.sun import Sky, night_bands, sky_spans
@@ -39,9 +39,8 @@ def _da_solo(ra, dec, minima, orizzonte=None):
 
 def _muro(conn):
     conn.execute(
-        "UPDATE sites SET horizon_json = json_object('points', json(?)), horizon_file = 'h.hrz',"
-        " horizon_read = 4, horizon_at = ?",
-        (json.dumps(MURO), now_iso()),
+        "UPDATE sites SET horizon_window_json = json_object('floor', json(?))",
+        (json.dumps(MURO),),
     )
     catalog_sky.follow(conn, NOTTE)
 
@@ -51,8 +50,8 @@ def test_the_window_is_the_objects_own_visible_night_to_three_minutes(cielo):  #
     for minima in (0, 30, 55):
         s = _scheda(cielo, altezza=minima)
         uno = _da_solo(*M31, float(minima))
-        assert s.window is not None and uno.visible
-        inizio, fine = (dt.datetime.fromisoformat(t) for t in s.window)
+        assert len(s.windows) == len(uno.visible) == 1
+        inizio, fine = (dt.datetime.fromisoformat(t) for t in s.windows[0])
         assert abs((inizio - uno.visible[0][0]).total_seconds()) <= 180
         assert abs((fine - uno.visible[-1][1]).total_seconds()) <= 180
         assert s.visible_min == round(uno.visible_s / 60)
@@ -60,7 +59,7 @@ def test_the_window_is_the_objects_own_visible_night_to_three_minutes(cielo):  #
 
 def test_an_object_never_high_enough_has_no_window(cielo):  # noqa: F811
     s = _scheda(cielo, "ngc-2070")
-    assert s.window is None and s.visible_min == 0
+    assert s.windows == [] and s.visible_min == 0
     assert s.highest is not None and s.highest.altitude_deg < 0  # «resta sotto l'orizzonte»
 
 
@@ -86,9 +85,9 @@ def test_the_site_horizon_lies_under_each_point_and_closes_the_window(cielo):  #
     uno = _da_solo(*M31, 30.0, lambda az: altitude_at([(a, h) for a, h in MURO], az))
     assert s.visible_min == round(uno.visible_s / 60)
     if uno.visible:
-        assert s.window is not None
+        assert s.windows
         assert (
-            abs((dt.datetime.fromisoformat(s.window[1]) - uno.visible[-1][1]).total_seconds())
+            abs((dt.datetime.fromisoformat(s.windows[-1][1]) - uno.visible[-1][1]).total_seconds())
             <= 180
         )
 
@@ -205,7 +204,7 @@ def test_without_a_site_the_card_has_no_sky(conn, tmp_path):
     load.load_catalog(conn, file)
     s = planner_object.card(conn, "m-31", altitude_deg=30, moon="none", night=NOTTE)
     assert s is not None and s.state is SkyState.NO_SITE
-    assert s.track == [] and s.months == [] and s.window is None and s.visible_min is None
+    assert s.track == [] and s.months == [] and s.windows == [] and s.visible_min is None
     assert s.season is planner_object.Season.NO_SITE
 
 

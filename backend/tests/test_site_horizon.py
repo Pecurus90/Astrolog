@@ -45,14 +45,14 @@ def test_an_imported_file_reads_as_nina_with_its_profile(client_vuoto):
 
     assert r.status_code == 200, r.text
     oriz = r.json()["horizon"]
-    assert oriz["file"] == "Casa.hrz"
-    assert oriz["points"] == 5
-    assert dt.datetime.fromisoformat(oriz["imported_at"]).tzinfo is not None
-    assert oriz["imported_day"] == "today"
-    assert len(oriz["profile_deg"]) == 360
-    assert oriz["profile_deg"][0] == 10
-    assert oriz["profile_deg"][45] == pytest.approx(15)
-    assert oriz["profile_deg"][180] == 30
+    assert oriz["file"]["name"] == "Casa.hrz"
+    assert oriz["file"]["points"] == 5
+    assert dt.datetime.fromisoformat(oriz["file"]["imported_at"]).tzinfo is not None
+    assert oriz["file"]["imported_day"] == "today"
+    assert len(oriz["low_deg"]) == 360
+    assert oriz["low_deg"][0] == 10
+    assert oriz["low_deg"][45] == pytest.approx(15)
+    assert oriz["low_deg"][180] == 30
     assert client_vuoto.get("/api/v1/sites").json()["items"][0]["horizon"] == oriz
 
 
@@ -62,7 +62,11 @@ def test_a_second_file_replaces_the_first(client_vuoto):
 
     oriz = _importa(client_vuoto, sito, b"0 2\n180 4\n", "Nuovo.hrz").json()["horizon"]
 
-    assert (oriz["file"], oriz["points"], oriz["profile_deg"][90]) == ("Nuovo.hrz", 2, 3)
+    assert (oriz["file"]["name"], oriz["file"]["points"], oriz["low_deg"][90]) == (
+        "Nuovo.hrz",
+        2,
+        3,
+    )
 
 
 def test_taking_it_away_leaves_only_the_minimum(client_vuoto):
@@ -83,7 +87,10 @@ def test_a_file_without_two_pairs_is_refused_and_the_old_one_stays(client_vuoto)
 
     assert r.status_code == 422
     assert r.json()["detail"]["code"] == "horizon_unreadable"
-    assert client_vuoto.get("/api/v1/sites").json()["items"][0]["horizon"]["file"] == "Casa.hrz"
+    assert (
+        client_vuoto.get("/api/v1/sites").json()["items"][0]["horizon"]["file"]["name"]
+        == "Casa.hrz"
+    )
 
 
 @pytest.mark.parametrize("corpo", [b"\xff\xfe\x00\x00garbage", b"0 5\n\x9090 7\n", b"0\x005\n90 7"])
@@ -97,7 +104,7 @@ def test_a_utf16_file_as_notepad_saves_it_reads(client_vuoto):
     sito = create(client_vuoto)["id"]
     corpo = codecs.BOM_UTF16_LE + ESEMPIO.decode().encode("utf-16-le")
 
-    assert _importa(client_vuoto, sito, corpo).json()["horizon"]["points"] == 5
+    assert _importa(client_vuoto, sito, corpo).json()["horizon"]["file"]["points"] == 5
 
 
 def test_a_file_too_big_is_refused_before_it_is_read(client_vuoto):
@@ -175,6 +182,7 @@ def test_a_wall_to_the_south_shortens_tonight_and_not_the_northern_sky(conn):
     """Un muro a 38 gradi da sud-est a sud-ovest: M42 vi passa sopra appena; Capella, a nord,
     non lo incontra mai."""
     sito = _casa(conn)
+    site_horizon.set_margin(conn, sito, 0)
     site_horizon.put(conn, sito, "Sud.hrz", b"0 0\n89 0\n90 38\n270 38\n271 0\n")
     prefs = config.read(conn)
     casa, chiara = home_site(conn), dataclasses.replace(home_site(conn), horizon=None)

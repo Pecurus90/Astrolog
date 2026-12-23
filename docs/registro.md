@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 536; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 151.
+Valori: 542; senza fonte: 0.
+Fonti: C norma: 244; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 153.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -125,6 +125,8 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | SkyMonthMark.month | `Field(ge=1, le=12)` | C Gregorian calendar |
+| PointPut.azimuth_deg | `Field(ge=0, lt=360)` | C azimuth, a full turn |
+| PointPut.altitude_deg | `Field(ge=-90, le=90)` | C altitude |
 | SiteCreate.latitude | `Field(ge=-90, le=90)` | C geographic latitude |
 | SiteCreate.longitude | `Field(ge=-180, le=180)` | C geographic longitude |
 | SiteCreate.bortle | `Field(None, ge=1, le=9)` | C Bortle 2001: nine classes |
@@ -252,6 +254,13 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 |---|---|---|
 | Key | `Annotated[str, Query(max_length=500)]` | T |
 
+### api/site_horizon.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _FILE_NAME | `Query(min_length=1, max_length=120)` | T |
+| _AZIMUTH | `Query(ge=0, lt=360)` | C azimuth, a full turn |
+
 ### api/sites.py
 
 | simbolo | valore | fonte |
@@ -260,7 +269,6 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | preview_point(longitude=) | `Query(ge=-180, le=180)` | C geographic longitude |
 | list_sites(limit=) | `Query(100, ge=1, le=1000)` | T |
 | create_site@router.post | `router.post("/sites", response_model=SiteOut, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
-| _FILE_NAME | `Query(min_length=1, max_length=120)` | T |
 
 ### api/weather.py
 
@@ -352,6 +360,14 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | SYNODIC_MONTH_DAYS | `29.530588861` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 49 |
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
 | CEILING_STEP_DEG | `15` | T |
+
+### ephemeris/edges.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FREE_DEG | `90.0` | C altitude of the zenith |
+| _ROUND | `2` | T |
+| _BESIDE_DEG | `0.01` | T |
 
 ### ephemeris/horizon.py
 
@@ -985,7 +1001,7 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| VERSION | `3` | T |
+| VERSION | `4` | T |
 | STEP_DEG | `5` | P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5 |
 | TOP_DEG | `80` | P docs/domini/planner.md, "Trova" |
 | SECTORS | `8` | P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north |
@@ -1245,7 +1261,7 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | MAX_BYTES | `256 * 1024` | T |
-| _ROUND | `2` | T |
+| MARGIN_MAX_DEG | `45` | T |
 
 ### spine/year.py
 

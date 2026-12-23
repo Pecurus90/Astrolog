@@ -79,7 +79,7 @@ class Card:
     entry: Entry
     altitude_deg: int | None  # the written altitude read, the nearest to the one asked
     visible_min: int | None
-    window: tuple[str, str] | None  # first and last instant visible in the dark
+    windows: list[tuple[str, str]]  # each stretch visible in the dark, first and last instant
     highest: Where | None
     transit: Where | None
     moon_deg: int | None
@@ -119,17 +119,15 @@ def _track(conn: sqlite3.Connection, key: str) -> list[TrackPoint]:
     ]  # fmt: skip
 
 
-def _window(conn: sqlite3.Connection, key: str, altitude: int | None) -> tuple[str, str] | None:
-    """First and last instant tonight the object is above this written altitude; None: never."""
+def _windows(conn: sqlite3.Connection, key: str, altitude: int | None) -> list[tuple[str, str]]:
+    """First and last instant of each stretch tonight above this written altitude and inside the
+    site's edges."""
     found = _column(conn, "window", key)
     if found is None or altitude is None:
-        return None
+        return []
     part, k = found
-    j = part.grid["altitudes"].index(altitude)
-    first, last = int(part.data[0, j, k]), int(part.data[1, j, k])
-    if first < 0:
-        return None
-    return part.grid["instants"][first], part.grid["instants"][last]
+    j, at = part.grid["altitudes"].index(altitude), part.grid["instants"]
+    return [(at[first], at[last]) for first, last in part.data[:, :, j, k] if first >= 0]
 
 
 def _months(conn: sqlite3.Connection, key: str) -> tuple[list[Month], int | None, int | None]:
@@ -174,7 +172,7 @@ def card(
         entry=entry,
         altitude_deg=altitude,
         visible_min=None if sky.minutes is None else sky.minutes.get(key),
-        window=_window(conn, key, altitude) if ready else None,
+        windows=_windows(conn, key, altitude) if ready else [],
         highest=None if point is None else _where(point[1], point[0], point[2]),
         transit=None if point is None else _where(point[3], point[4], point[5]),
         moon_deg=None if point is None else point[6],

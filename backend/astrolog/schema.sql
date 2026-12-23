@@ -53,8 +53,9 @@ CREATE TABLE config (
 -- a una classe. `sky_source` e `elevation_source` dicono COME lo si sa, perche' una misura
 -- vale piu' di una stima -- e perche' spostando il sito si rifa' solo cio' che dalle
 -- coordinate veniva: cio' che l'utente ha scritto resta sua parola.
--- L'orizzonte e' il file .hrz letto come N.I.N.A. (ephemeris/horizon.py) all'import: in JSON
--- i punti coi bordi chiusi e il profilo a ogni grado che la pagina disegna; NULL = nessuno.
+-- L'orizzonte ha due fonti dette dall'utente, il file .hrz letto come N.I.N.A. (bordo basso) e
+-- la tabella dei punti (basso e alto), col margine; `horizon_window_json` e' derivato dalle tre
+-- (ephemeris/edges.py), riscritto da chi ne cambia una: lo leggono i conti e la pagina.
 CREATE TABLE sites (
   id           INTEGER PRIMARY KEY,
   name         TEXT NOT NULL,
@@ -72,16 +73,25 @@ CREATE TABLE sites (
   -- frames: il Bortle misurato sui frame, adottato con «Usa» (pipeline/site_sky.py)
   sky_source   TEXT CHECK (sky_source IN ('measured', 'service', 'scale', 'frames')),
   sky_nights   INTEGER CHECK (sky_nights > 0),  -- notti di quella misura, al momento di «Usa»
-  horizon_json TEXT CHECK (json_valid(horizon_json)),  -- {"points": [[az, alt]], "profile": [...]}
+  horizon_json TEXT CHECK (json_valid(horizon_json)),  -- {"points": [[az, alt]]}, da 0 a 360
   horizon_file TEXT,                    -- il nome del file importato, come la pagina lo mostra
   horizon_read INTEGER CHECK (horizon_read >= 2),  -- coppie lette, prima dei bordi
   horizon_at   TEXT,                    -- quando e' stato importato, ISO col fuso
+  horizon_points_json TEXT CHECK (json_valid(horizon_points_json)),  -- [[az, alt, "low"|"high"]]
+  horizon_points_file TEXT,             -- il nome della tabella importata
+  horizon_points_at   TEXT,             -- quando e' stata importata, ISO col fuso
+  -- gradi sopra il bordo basso e sotto l'alto; gli estremi di site_horizon.MARGIN_MAX_DEG
+  horizon_margin_deg  REAL NOT NULL DEFAULT 2 CHECK (horizon_margin_deg BETWEEN 0 AND 45),
+  -- {"floor": [[az, alt]]|null, "ceiling": idem, "profiles": le liste di SiteHorizon}
+  horizon_window_json TEXT CHECK (json_valid(horizon_window_json)),
   is_default   INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
   created_at   TEXT NOT NULL,
   CHECK ((elevation_m IS NULL) = (elevation_source IS NULL)),
   CHECK ((horizon_json IS NULL) = (horizon_file IS NULL)
      AND (horizon_json IS NULL) = (horizon_read IS NULL)
      AND (horizon_json IS NULL) = (horizon_at IS NULL)),
+  CHECK ((horizon_points_json IS NULL) = (horizon_points_file IS NULL)
+     AND (horizon_points_json IS NULL) = (horizon_points_at IS NULL)),
   CHECK ((sky_sqm IS NULL) = (sky_source IS NULL)),  -- un numero senza la sua provenienza
                                                      -- non si sa quanto valga
   CHECK ((sky_source IS 'frames') = (sky_nights IS NOT NULL))

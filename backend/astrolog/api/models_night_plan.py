@@ -397,7 +397,9 @@ class Count(BaseModel):
 class Why(BaseModel):
     """A reason of the block's hour; the page words it."""
 
-    kind: Literal["transit", "setting", "horizon", "twilight", "moon_first", "moon_after"]
+    kind: Literal[
+        "transit", "setting", "horizon", "ceiling", "twilight", "moon_first", "moon_after"
+    ]
     at: str | None
     first: list[str]
     then: list[str]
@@ -407,7 +409,7 @@ class Why(BaseModel):
 class Conflict(BaseModel):
     """A broken rule, in red; the page words it."""
 
-    kind: Literal["overlap", "below", "horizon", "moon", "flip_pause"]
+    kind: Literal["overlap", "below", "horizon", "ceiling", "moon", "flip_pause"]
     at: str | None
     other: str | None
     moon_deg: int | None
@@ -668,7 +670,7 @@ class PagePlan(BaseModel):
         description="A word per project, said by the page: `no_goal`, `no_framing` are out of the "
         "plan, `no_filter` is in it with a row without filter on a setup with a wheel."
     )
-    idle: Literal["no_dark", "no_hours", "none_high", "too_short"] | None = Field(
+    idle: Literal["no_dark", "no_hours", "none_high", "covered", "too_short"] | None = Field(
         description="Why there is no proposal, as the plugin's plan says it; null: there is one, "
         "or every project is in `left_out`."
     )

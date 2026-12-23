@@ -201,6 +201,19 @@ describe("il Piano della notte", () => {
     ).toBeGreaterThan(0)
   })
 
+  it("sopra il bordo alto del sito: il conflitto e il perche' dell'ora lo dicono", async () => {
+    const at = "2026-12-21T21:38:00+01:00"
+    const sopra = { kind: "ceiling" as const, at, altitude_deg: 30 }
+    const conflitto = { ...sopra, other: null, moon_deg: null, need_deg: null }
+    const perche = { ...sopra, first: [], then: [] }
+    rispondiPiano(piano({ blocks: [{ ...BLOCCO, conflicts: [conflitto], why: [perche] }] }))
+    await apri()
+    expect((await screen.findAllByText("Sopra il bordo alto dalle 21:38.")).length).toBeGreaterThan(
+      0,
+    )
+    expect(screen.getByText("sale sopra il bordo alto alle 21:38")).toBeTruthy()
+  })
+
   it("la linea del tempo: striscia della ripresa, legenda, colori dei filtri e del progetto", async () => {
     rispondiPiano(PIANO)
     await apri()
@@ -373,6 +386,7 @@ describe("il Piano della notte", () => {
     ["no_hours", "Nessun progetto ha ore da riprendere."],
     ["too_short", "Stanotte nessun progetto raggiunge la durata minima sopra l'altezza."],
     ["no_dark", "Nessun buio stanotte."],
+    ["covered", "Nessun progetto fuori dagli ostacoli del sito stanotte."],
   ] as const)("senza proposte dice il motivo vero: %s (Issue #178)", async (idle, frase) => {
     rispondiPiano(piano({ blocks: [], parts: [], proposals: [], idle }))
     await apri()

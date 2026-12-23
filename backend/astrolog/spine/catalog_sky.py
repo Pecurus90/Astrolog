@@ -21,7 +21,7 @@ from ..vocab.filters import MoonBand
 from . import project_ahead, project_seasons
 
 # Raised when a number here is computed another way: every part is rewritten.
-VERSION = 3  # [T]
+VERSION = 4  # [T]
 # Step between the Criteri's minimum altitudes, degrees.
 # [P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5]
 STEP_DEG = 5
@@ -138,10 +138,19 @@ def _floor(site: Site, az: np.ndarray) -> np.ndarray | None:
     return None if site.horizon is None else many.horizon_many(site.horizon, az)
 
 
-def _margin(alt: np.ndarray, floor: np.ndarray | None, minimum: float) -> np.ndarray:
-    """Above the higher of the minimum and the horizon in that direction (planner.md)."""
+def _between(site: Site, sky: many.Sky, floor: np.ndarray | None) -> np.ndarray | None:
+    """Degrees inside the site's two edges, negative behind one; None without edges."""
+    low = None if floor is None else sky.alt - floor
+    if site.ceiling is None:
+        return low
+    high = many.horizon_many(site.ceiling, sky.az) - sky.alt
+    return high if low is None else np.minimum(low, high)
+
+
+def _margin(alt: np.ndarray, between: np.ndarray | None, minimum: float) -> np.ndarray:
+    """Above the minimum and inside the site's edges in that direction (planner.md)."""
     low = alt - minimum
-    return low if floor is None else np.minimum(low, alt - floor)
+    return low if between is None else np.minimum(low, between)
 
 
 def _sector_margin(az: np.ndarray, sector: int) -> np.ndarray:
@@ -158,6 +167,7 @@ class _Night:
     instants: list[dt.datetime]
     sky: many.Sky
     floor: np.ndarray | None
+    between: np.ndarray | None  # degrees inside the site's edges
     bands: list[sun.SkyBand]
     moon: moon.MoonNight
     age: float
@@ -189,10 +199,12 @@ def _night(site: Site, night: str, objs: Objects) -> _Night:
     sky = many.fixed_altaz_many(objs.ra, objs.dec, instants, site.latitude, site.longitude)
     where = (site.latitude, site.longitude)
     midnight = midnight_of(night, site.timezone) or start
+    floor = _floor(site, sky.az)
     return _Night(
         instants,
         sky,
-        _floor(site, sky.az),
+        floor,
+        _between(site, sky, floor),
         bands,
         moon.night_track(start, site.latitude, site.longitude, hours=hours),
         moon.ages_days([midnight])[0],
@@ -224,12 +236,11 @@ def _minutes(n: _Night, skies: Sequence[Sequence], alts: list[int]) -> np.ndarra
     """Skies by directions (all, then the eight sectors) by altitudes by objects. Each margin
     is made once and counted on every sky."""
     out = np.empty((len(skies), SECTORS + 1, len(alts), n.sky.alt.shape[1]))
-    wall = None if n.floor is None else n.sky.alt - n.floor
     for i in range(SECTORS + 1):
-        cap = wall
+        cap = n.between
         if i:
             sector = _sector_margin(n.sky.az, i - 1)
-            cap = sector if wall is None else np.minimum(wall, sector)
+            cap = sector if n.between is None else np.minimum(n.between, sector)
         for j, minimum in enumerate(alts):
             margin = n.sky.alt - minimum
             if cap is not None:
@@ -291,8 +302,6 @@ def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Prefere
     objs = objects(conn)
     n = _night(site, night, objs)
     alts = altitudes_of(p)
-    grid = {"bands": list(BANDS), "sectors": SECTORS + 1, "altitudes": alts}
-    _write_part(conn, "hours", Part(basis, night, objs.keys, grid, _hours(n, p, alts)))
     times = [t.astimezone(n.zone).isoformat() for t in n.instants[::TRACK_EVERY]]
     tracks = {"track": n.sky.alt, "track_az": n.sky.az, "floor": n.floor}
     for part, values in tracks.items():
@@ -305,21 +314,41 @@ def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Prefere
     grid = {"altitudes": alts, "instants": every}
     _write_part(conn, "window", Part(basis, night, objs.keys, grid, _windows(n, alts)))
     _write_points(conn, n, objs, p)
+    # last: its basis says the whole night is written, a round cut short is done again
+    grid = {"bands": list(BANDS), "sectors": SECTORS + 1, "altitudes": alts}
+    _write_part(conn, "hours", Part(basis, night, objs.keys, grid, _hours(n, p, alts)))
     return True
 
 
 def _windows(n: _Night, alts: list[int]) -> np.ndarray:
-    """First and last sample above the minimum and the horizon in the astronomical dark, any
-    direction, the Moon not counted (tavola Planner v84:1027); -1: none. On the 3-minute grid."""
+    """Stretches above the minimum and inside the edges in the dark, the Moon not counted: by first
+    and last sample by altitudes by objects; -1 past the last (tavola Planner v84:1027)."""
+    dark = _in_dark(n)
+    found = [_stretches((_margin(n.sky.alt, n.between, m) >= 0) & dark[:, None]) for m in alts]
+    out = np.full((max(len(f) for f in found), 2, len(alts), n.sky.alt.shape[1]), -1, np.int16)
+    for j, stretches in enumerate(found):
+        out[: len(stretches), :, j] = stretches
+    return out
+
+
+def _in_dark(n: _Night) -> np.ndarray:
+    """Per sample: inside the astronomical dark."""
     dark = sun.sky_spans(n.bands, sun.Sky.DARK)
-    in_dark = np.array([any(a <= t <= b for a, b in dark) for t in n.instants])
-    last = len(n.instants) - 1
-    out = np.full((2, len(alts), n.sky.alt.shape[1]), -1, dtype=np.int16)
-    for j, minimum in enumerate(alts):
-        ok = (_margin(n.sky.alt, n.floor, minimum) >= 0) & in_dark[:, None]
-        seen = ok.any(axis=0)
-        out[0, j] = np.where(seen, np.argmax(ok, axis=0), -1)
-        out[1, j] = np.where(seen, last - np.argmax(ok[::-1], axis=0), -1)
+    return np.array([any(a <= t <= b for a, b in dark) for t in n.instants])
+
+
+def _stretches(ok: np.ndarray) -> np.ndarray:
+    """Runs of true samples per object: runs by first and last by objects, -1 past the last run;
+    at least one row."""
+    edge = np.zeros((1, ok.shape[1]), dtype=bool)
+    before, after = np.vstack([edge, ok[:-1]]), np.vstack([ok[1:], edge])
+    starts, ends = ok & ~before, ok & ~after
+    nth_start, nth_end = np.cumsum(starts, axis=0), np.cumsum(ends, axis=0)
+    out = np.full((max(1, int(nth_start[-1].max(initial=0))), 2, ok.shape[1]), -1)
+    for r in range(len(out)):
+        for side, marks, nth in ((0, starts, nth_start), (1, ends, nth_end)):
+            hit = marks & (nth == r + 1)
+            out[r, side] = np.where(hit.any(axis=0), np.argmax(hit, axis=0), -1)
     return out
 
 
@@ -329,12 +358,27 @@ def _nearest(n: _Night, at: dt.datetime) -> int:
     return min(max(i, 0), len(n.instants) - 1)
 
 
+def _highest(n: _Night) -> list[many.Top | None]:
+    """Per object the highest in the dark as `target_night`; behind an edge of the site, the
+    highest dark sample inside them, when there is one."""
+    tops = many.highest_many(n.instants, n.sky.alt, sun.sky_spans(n.bands, sun.Sky.DARK))
+    if n.between is None:
+        return tops
+    inside = np.where((n.between >= 0) & _in_dark(n)[:, None], n.sky.alt, -np.inf)
+    best = np.argmax(inside, axis=0)
+    for k, top in enumerate(tops):
+        i = int(best[k])
+        if top is not None and n.between[_nearest(n, top[0]), k] < 0 and inside[i, k] > -np.inf:
+            tops[k] = (n.instants[i], float(n.sky.alt[i, k]))
+    return tops
+
+
 def _write_points(
     conn: sqlite3.Connection, n: _Night, objs: Objects, p: config.Preferences
 ) -> None:
-    """Per object: highest in the dark as `target_night`, the culmination with the Sun under the
-    horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it."""
-    tops = many.highest_many(n.instants, n.sky.alt, sun.sky_spans(n.bands, sun.Sky.DARK))
+    """Per object: highest in the dark inside the site's edges, the culmination with the Sun under
+    the horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it."""
+    tops = _highest(n)
     sun_down = sun.sky_spans(n.bands, sun.Sky.CIVIL)
     near = [_near(n, b.value, p) for b in MoonBand]
     tz = n.zone
@@ -378,7 +422,8 @@ def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences
         widest = sun.sky_spans(bands, sun.Sky.NAUTICAL) if twilit else dark
         instants = _cropped(night_grid(start, hours=hours, step_min=GRID_STEP_MIN), widest)
         sky = many.fixed_altaz_many(objs.ra, objs.dec, instants, site.latitude, site.longitude)
-        margin = _margin(sky.alt, _floor(site, sky.az), p.planner_alt_deg)
+        between = _between(site, sky, _floor(site, sky.az))
+        margin = _margin(sky.alt, between, p.planner_alt_deg)
         months[m] = many.visible_s_many(instants, margin, dark)
         if twilit:
             months[m, twilit] = many.visible_s_many(instants, margin[:, twilit], widest)
@@ -387,8 +432,9 @@ def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences
         [project_seasons.good_months(seconds[:, k].tolist(), p) for k in range(len(objs.keys))]
     )
     grid = {"months": list(range(1, 13))}
-    _write_part(conn, "year", Part(basis, None, objs.keys, grid, seconds))
     _write_part(conn, "good", Part(basis, None, objs.keys, grid, good.T.astype(np.int8)))
+    # last, as tonight's hours: its basis says the year is written
+    _write_part(conn, "year", Part(basis, None, objs.keys, grid, seconds))
     return True
 
 

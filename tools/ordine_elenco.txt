@@ -6008,7 +6008,6 @@ limiti	frontend/src/PlannerInquadraColonna.tsx	complexity Function 'CartaDeiMesi
 limiti	frontend/src/PlannerInquadraPose.tsx	complexity Function 'CartaDellePose' has a complexity of N
 limiti	frontend/src/PlannerInquadraSalva.tsx	complexity Function 'bottoneDi' has a complexity of N
 limiti	frontend/src/PlannerInquadraSalva.tsx	complexity Function 'useSalva' has a complexity of N
-limiti	frontend/src/PlannerInquadraStanotte.tsx	complexity Function 'righeDiStanotte' has a complexity of N
 limiti	frontend/src/PlannerInquadraStato.ts	complexity Arrow function has a complexity of N
 limiti	frontend/src/PlannerInquadraStato.ts	complexity Function 'useInquadra' has a complexity of N
 limiti	frontend/src/PlannerInquadraStato.ts	max-statements Function 'useInquadra' has too many statements (N)

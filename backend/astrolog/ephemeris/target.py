@@ -2,12 +2,14 @@
 (contract: docs/domini/effemeridi.md, "Quanto sale un oggetto stanotte")."""
 
 import datetime as dt
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
 from . import GRID_STEP_MIN, many
+from .edges import FREE_DEG
 from .grid import between, night_grid
 
 Span = tuple[dt.datetime, dt.datetime]
@@ -53,24 +55,27 @@ class Night:
     longitude: float
 
 
-def target_night(
+def target_night(  # noqa: PLR0913
     target: Target,
     night: Night,
     *,
     sky: Sequence[Span],
     min_altitude_deg: float,
     horizon: Horizon | None,
+    ceiling: Horizon | None = None,
 ) -> TargetNight:
-    """`sky` are the stretches the shooter accepts (`sun.sky_spans`). Visible means inside them
-    and above the higher of the minimum and the horizon in that direction (planner.md)."""
+    """`sky` are the stretches the shooter accepts (`sun.sky_spans`). Visible means inside them,
+    above the higher of the minimum and the horizon there, under the site's ceiling (planner.md)."""
     start = night.start
     instants = night_grid(start, hours=night.hours, step_min=GRID_STEP_MIN)
     alts, azs, has = many.fixed_altaz(
         target.ra_deg, target.dec_deg, instants, night.latitude, night.longitude
     )
-    floors = [_floor(min_altitude_deg, horizon, az) for az in azs]
-    above = _above(instants, [a - f for a, f in zip(alts, floors, strict=True)])
-    visible = tuple(_local(s, start) for s in _intersect(above, sky))
+    margins = [
+        min(alt - _floor(min_altitude_deg, horizon, az), _top(ceiling, az) - alt)
+        for alt, az in zip(alts, azs, strict=True)
+    ]
+    visible = tuple(_local(s, start) for s in _intersect(_above(instants, margins), sky))
     (top,) = many.highest_many(instants, np.array(alts)[:, None], sky)
     (transit,) = many.transits(instants, np.array(has)[:, None])
     return TargetNight(
@@ -85,6 +90,12 @@ def _floor(minimum: float, horizon: Horizon | None, az: float) -> float:
     """Lowest usable altitude at an azimuth: the minimum, or the site horizon there if higher."""
     wall = None if horizon is None else horizon(az)
     return minimum if wall is None else max(minimum, wall)
+
+
+def _top(ceiling: Horizon | None, az: float) -> float:
+    """Highest usable altitude at an azimuth: the site's roof there, else no limit."""
+    roof = None if ceiling is None else ceiling(az)
+    return math.inf if roof is None or roof >= FREE_DEG else roof
 
 
 def _local(span: Span, start: dt.datetime) -> Span:

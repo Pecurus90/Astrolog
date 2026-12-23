@@ -11,7 +11,14 @@ import {
 } from "./componenti/Grafico"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { type Chiave, giornoEMese, gradi, numero, oraDelSito, t, maiuscola } from "./i18n"
-import { asseDellaNotte, buioSulGrafico, oreDellAsse, percorso, verso } from "./PlannerDati"
+import {
+  asseDellaNotte,
+  buioSulGrafico,
+  oreDellAsse,
+  percorso,
+  trattiVisibili,
+  verso,
+} from "./PlannerDati"
 
 // the common night chart's box (componenti/Grafico): 1000 x 200
 const W = 1000
@@ -116,8 +123,8 @@ function Curva({
         {oreDellAsse(oggetto.track, 2).map((o) => (
           <span
             key={o.x}
-            className="al-comune__strato-3 al-plan__blocco-6"
-            style={{ "--plan-left": o.x } as CSSProperties}
+            className="al-comune__strato-3"
+            style={{ "--piano-l": o.x } as CSSProperties}
           >
             {o.l}
           </span>
@@ -131,7 +138,6 @@ function Curva({
 function righeDiStanotte(oggetto: PlannerObject): Riga[] {
   const pronto = oggetto.state === "ready"
   const alto = oggetto.highest
-  const finestra = oggetto.window
   if (oggetto.state === "no_site")
     return [{ l: t("planner.frame.tonight.site"), v: t("planner.frame.tonight.site.v") }]
   if (alto && alto.altitude_deg < 0)
@@ -141,8 +147,8 @@ function righeDiStanotte(oggetto: PlannerObject): Riga[] {
       l: t("planner.night.window"),
       v: !pronto
         ? "\u{2014}"
-        : finestra && finestra.length === 2
-          ? `${oraDelSito(finestra[0] ?? "")} \u{2013} ${oraDelSito(finestra[1] ?? "")}`
+        : oggetto.windows.length
+          ? trattiVisibili(oggetto.windows)
           : t("planner.night.window.none"),
     },
     {

@@ -30,7 +30,7 @@ import { type Fai, type Proposta, verdettoDellaNotte } from "./PianoDellaNotteDa
  * plan again; nothing is counted here.
  *
  * - **Out until their step**: Sistema solare and Ricerca ("in arrivo"), Eventi di stanotte (45.2),
- *   comets, the upper edge (44.5.1), the phone (48).
+ *   comets, the phone (48).
  */
 export function PianoDellaNotte() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.plan" /> : <PianoDesktop />

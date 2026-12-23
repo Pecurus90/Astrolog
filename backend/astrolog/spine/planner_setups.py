@@ -107,12 +107,12 @@ def sky_seeing(conn: sqlite3.Connection, card: Card) -> tuple[float | None, Seei
     site = home_site(conn)
     if site is None or card.state not in (SkyState.READY, SkyState.STALE) or card.night is None:
         return None, SeeingState.NO_SKY
-    if card.window is None:
+    if not card.windows:
         return None, SeeingState.NOT_VISIBLE
     if not config.read(conn).meteoblue_key:
         return None, SeeingState.NO_KEY
     value = planner_frame.seeing(
-        project_tonight.forecast_hours(conn, site.id, card.night), card.window
+        project_tonight.forecast_hours(conn, site.id, card.night), card.windows
     )
     return (None, SeeingState.NO_FORECAST) if value is None else (value, SeeingState.KNOWN)
 

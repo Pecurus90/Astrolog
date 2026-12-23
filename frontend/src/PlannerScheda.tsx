@@ -11,6 +11,7 @@ import {
   datiDelCatalogo,
   oreDellAsse,
   percorso,
+  trattiVisibili,
   tipoECostellazione,
   verso,
 } from "./PlannerDati"
@@ -49,7 +50,6 @@ export function PlannerScheda({
   const { x } = asseDellaNotte(oggetto.track, W)
   const { bx, bw } = buioSulGrafico(notte, x)
   const s = r.shot
-  const finestra = oggetto.window
   const righe = [
     {
       l: t("planner.card.highest"),
@@ -59,12 +59,11 @@ export function PlannerScheda({
     },
     {
       l: t("planner.card.above", { alt: gradi(alt) }),
-      v:
-        finestra && finestra.length === 2
-          ? `${oraDelSito(finestra[0] ?? "")}\u2013${oraDelSito(finestra[1] ?? "")}`
-          : oggetto.state === "ready"
-            ? t("planner.card.never")
-            : "\u2014",
+      v: oggetto.windows.length
+        ? trattiVisibili(oggetto.windows)
+        : oggetto.state === "ready"
+          ? t("planner.card.never")
+          : "\u2014",
     },
   ]
   return (
@@ -152,8 +151,8 @@ export function PlannerScheda({
               {oreDellAsse(oggetto.track, 3).map((h) => (
                 <span
                   key={h.x}
-                  className="al-comune__strato-3 al-plan__blocco-6"
-                  style={{ "--plan-left": h.x } as CSSProperties}
+                  className="al-comune__strato-3"
+                  style={{ "--piano-l": h.x } as CSSProperties}
                 >
                   {h.l}
                 </span>

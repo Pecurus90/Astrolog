@@ -8,6 +8,7 @@ import datetime as dt
 import json
 
 import numpy as np
+import pytest
 
 from astrolog import units
 from astrolog.clock import now_iso
@@ -28,9 +29,8 @@ DI_GIORNO = ("di-giorno", 263.0, -10.0)
 def _muro(conn, alto):
     punti = [[0.0, alto], [360.0, alto]]
     conn.execute(
-        "UPDATE sites SET horizon_json = json_object('points', json(?)), horizon_file = 'h.hrz',"
-        " horizon_read = 2, horizon_at = ?",
-        (json.dumps(punti), now_iso()),
+        "UPDATE sites SET horizon_window_json = json_object('floor', json(?))",
+        (json.dumps(punti),),
     )
 
 
@@ -210,6 +210,31 @@ def test_nautical_twilight_counts_for_narrow_bands_only(conn):
     # la Polare, mai vicina alla Luna: il nautico aggiunge minuti alle strette, non alla larga
     assert _minuti(conn, "polaris", banda="narrow") > _minuti(conn, "polaris", banda="broad")
     assert _minuti(conn, "polaris", banda="broad") == _minuti(conn, "polaris")
+
+
+@pytest.mark.parametrize("ultima", ["points", "good"])
+def test_a_round_cut_short_is_done_again_by_the_next_one(conn, monkeypatch, ultima):
+    """La parte che porta la base si scrive per ultima: un giro interrotto non passa per fatto."""
+    _cielo(conn)
+    scrivi = catalog_sky._write_part
+
+    def cade(c, parte, valore):
+        if parte == ultima:
+            raise RuntimeError
+        scrivi(c, parte, valore)
+
+    def cade_sui_punti(*_a):
+        raise RuntimeError
+
+    with monkeypatch.context() as m:
+        m.setattr(catalog_sky, "_write_part", cade)
+        if ultima == "points":
+            m.setattr(catalog_sky, "_write_points", cade_sui_punti)
+        with pytest.raises(RuntimeError):
+            catalog_sky.follow(conn, NOTTE)
+    assert catalog_sky.follow(conn, NOTTE)
+    assert rows(conn, "SELECT 1 FROM catalog_tonight WHERE key = 'm-42'")
+    assert catalog_sky.read_part(conn, "good") is not None
 
 
 def test_the_parts_say_their_night_their_basis_and_their_grid(conn):

@@ -283,14 +283,45 @@ tabella `site_sky_measures`). L'app **propone**, l'utente sceglie; mai un cambio
 - Il giudizio di un frame «come / piu' chiaro del Bortle del sito» resta: una classe e' larga, e
   un frame che esce dal basso ha Luna, foschia o luci.
 
+## L'orizzonte
+
+Il cielo che dal sito si vede, per direzione: chi riprende da un balcone, da una finestra o sotto
+una gronda ha un bordo anche sopra (Marco, 9/12 e 11/12/2026). E' **tutto di AstroLog**: il plugin
+non ne legge ne' manda niente. Codice in `ephemeris/horizon.py`, `ephemeris/edges.py`,
+`spine/site_horizon.py`; dove conta, in [`planner.md`](planner.md).
+
+| richiesta | prova |
+|---|---|
+| Importo il `.hrz` di N.I.N.A. e si legge come la' [N.I.N.A. `CustomHorizon.cs`] | `test_the_example_in_the_nina_source_reads_as_written`, `test_an_imported_file_reads_as_nina_with_its_profile` |
+| Importo una tabella di punti misurati, anche salvata da un Excel italiano | `test_the_separators_and_the_words_of_a_spreadsheet_all_read`, `test_an_excel_csv_with_an_accented_heading_reads` |
+| Da una finestra a est, a ovest non vedo niente | `test_the_jambs_of_a_window_wall_off_everything_behind` |
+| Sopra il bordo alto un oggetto non si vede, e quando ridiscende si' | `test_over_the_high_edge_an_object_is_not_visible_and_comes_back_below_it`, `test_the_card_says_each_stretch_and_the_highest_inside_the_window` |
+| Il piano della notte sta dentro la finestra | `test_a_block_over_the_high_edge_is_a_conflict_and_a_reason` |
+| Tolgo un punto sbagliato e lo rimetto, ma non in una tabella dove sarebbe solo | `test_a_wrong_point_goes_and_comes_back`, `test_a_point_alone_on_its_edge_is_refused` |
+
+- **Due fonti che si uniscono**: il `.hrz` (solo bordo basso) e la **tabella dei punti** (basso e
+  alto). Bordo basso: il piu' alto dei due in ogni direzione. Bordo alto: solo dai punti.
+- **Tabella**: una riga per punto, `azimut; altezza; basso|alto` (anche b/a, low/high, l/h), o tre
+  numeri `azimut minimo massimo`. Separano `;`, tab, virgola o spazio; con `;`, tab, o spazi e
+  numeri come `120,5` la virgola e' decimale. Cio' che non e' un punto (l'intestazione) si salta; stesso
+  azimut e bordo: vale l'ultimo; 360 e' il nord. Un bordo ha almeno due punti, altrimenti il file si rifiuta,
+  e cosi' il punto rimesso da solo sul suo bordo: una tabella nuova fa sparire l'Annulla della vecchia.
+- **Fra due punti una retta**, anche attraverso il nord. Il **bordo basso** gira tutto intorno, come
+  in N.I.N.A.: oltre l'ultimo punto continua, quindi gli stipiti di una finestra sono punti bassi a
+  90°. Il **bordo alto** unisce due punti lontani fino a mezzo giro; un vuoto piu' largo e' cielo
+  libero fino allo zenit, e un punto alto a 90° dice «qui e' libero».
+- **Margine dai bordi**, per sito, da 0 a 45 gradi: si somma al bordo basso e si toglie dal bordo alto,
+  mai all'altezza minima. Partenza 2° (tavola v101; nessuna convenzione). Serve
+  perche' un bordo vicino vignetta a poco a poco e il campo ha una larghezza; il «Horizon Offset» di
+  N.I.N.A. e Target Scheduler alza solo il bordo basso.
+- **Fonti del bordo alto**: KStars/Ekos (regioni «ceiling»), Deep-Sky <!-- software-ok -->
+  Planner (`lower_altitude`, `upper_altitude` per azimut), plugin Maximum Horizon di N.I.N.A.
+  (`.maxalt`), `.hrz` a tre colonne `az min max` proposto in Target Scheduler (PR 6). N.I.N.A. 3.2 non ha un bordo alto.
+- Il backup porta le due fonti e il margine; la finestra (`horizon_window_json`) si rifa'.
+
 ## Cosa NON fa
 
 Non crea siti da solo. Non inventa un'altitudine, un fuso o un cielo. Non mostra un Bortle
 senza la misura accanto, tranne quello scelto a mano: nella carta *Il cielo del sito* (tavola v82)
 si legge «scritto a mano», perche' il suo SQM e' il rappresentante della classe, non una misura. Non chiede la chiave del servizio per far partire l'app. Non scarica, non installa e non
-lancia programmi di sua iniziativa: dice dove si prendono. L'orizzonte
-non e' di questa casella: si importa in Impostazioni, uno per sito (`planner.md`, *L'orizzonte del sito*).
-Il **bordo alto** per direzione (finestra fra un bordo basso e uno alto: terrazzo, pompeiana) lo
-segna il plugin col telescopio, punto per punto, e arriva al sito (Marco, 9/12/2026; passo 44.5.1,
-[`notte-col-plugin.md`](notte-col-plugin.md) §3 e §8): AstroLog interpola fra gli azimut, una
-direzione senza bordo alto e' libera fino allo zenit. Nessuna convenzione pubblica: e' una scelta.
+lancia programmi di sua iniziativa: dice dove si prendono.

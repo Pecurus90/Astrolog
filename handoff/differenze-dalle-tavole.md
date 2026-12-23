@@ -410,8 +410,7 @@ righe con separatore, pillole a scelta (`PillolaScelta`), `Pillola` dei catalogh
 campi standard; N.I.N.A., Servizi, Scansioni e Backup come `SezioneServizi`. Restano diversi:
 - **Sezioni che la tavola disegna e l'app non ha.** Diagnostica: simulata nella tavola (voce di
   Servizi, 14/11). Tempi della notte:
-  nella scheda N.I.N.A., non nel Planner (44.4.2.2, voce sopra). Punti dei bordi e
-  Margine nell'orizzonte: tabella dei punti e scarto dai bordi non sono nello schema, passo 44.5.1.
+  nella scheda N.I.N.A., non nel Planner (44.4.2.2, voce sopra).
   **Codice MPC** del sito (tavola: campo «K99» fra Notti e Predefinito, «Per ritrovare le misure
   nelle MPEC.»): non e' nello schema; arriva con le importazioni MPC dell'Archivio › Ricerca,
   passo 44.6.1.
@@ -1462,6 +1461,32 @@ Tavola `Impostazioni.dc.html` (riga di *Il sito* 51-58 e 254-261, carta 79-90 e 
 - **«Profilo d'esempio: dati simulati.»** fuori: il profilo e' quello del file.
 - **Senza altezza minima letta** (Impostazioni non ancora arrivate): niente cerchio tratteggiato
   ne' tratto spesso finche' non arriva.
+
+### Bordo basso e bordo alto (passo 44.5.1, tavola v139, 23/12)
+
+Tavola `Impostazioni.dc.html` 52-66, 87-103, 280-310, 500-534; `dati.js` 68-84.
+- **Arco del bordo alto.** Tavola: l'arco piu' corto che contiene i punti, il vuoto piu' largo e'
+  libero. App: due punti si uniscono fino a mezzo giro. Perche': con la tavola un cortile misurato
+  tutto intorno resta con un buco, e un balcone oltre 180° mette il tetto dalla parte opposta.
+- **Bordo basso a cavallo del nord.** Tavola: come il `.hrz`. App: la retta fra l'ultimo e il primo
+  punto. Perche': un parapetto a nord farebbe un gradino a 0°.
+- **Margine e altezza minima nella lettura.** Tavola: il margine si somma anche all'altezza minima
+  («va da 32°»), nei conti no. App: mai. Perche': la lettura dice cio' che i conti usano.
+- **«· bordo basso» accanto a «righe · importato»** fuori: la riga sotto lo dice gia'. Tabella
+  illeggibile: aggiunto «almeno due per bordo», il motivo piu' facile da sbagliare.
+- **Riga della tabella importata.** Tavola: chiude con «· N in uso». App: con la data, «· importato
+  oggi», come il `.hrz`. Perche': i punti di ogni bordo sono gia' scritti li' accanto.
+- **Avviso della tabella illeggibile.** Tavola: testo rosso senza fondo, e via la nota «Solo .hrz:
+  niente bordo alto.». App: il riquadro giallo del `.hrz` illeggibile, e la nota resta. Perche': lo
+  stesso errore ha un aspetto solo, e il `.hrz` conta ancora da solo.
+- **Margine fuori da 0-45°.** Tavola: nessun limite. App: «✕ Un numero da 0 a 45.» e non si salva.
+  Perche': il limite e' in `sito.md`.
+- **«segnato il {giorno}» di ogni punto** fuori: la tabella non porta la data.
+- **Togli spento sugli ultimi due punti di un bordo**, col perche' nel titolo. Tavola: il bordo sparisce.
+- **Nessun cielo utile** (bordo alto sotto il basso, o stipite a 90°): la tavola scrive un intervallo
+  rovesciato, o «libero fino allo zenit».
+- **Telefono**: gli stessi pezzi; la tavola v139 e' solo desktop.
+- **Cupola del Planner**: il bordo alto arriva con la cupola, passo 45.
 
 ## Planner -- Cielo profondo, il modo Cielo senza carta (passo 44.3 C6b, tavola v84, 7/12)
 

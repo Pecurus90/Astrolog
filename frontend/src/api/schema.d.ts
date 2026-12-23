@@ -910,7 +910,7 @@ export interface paths {
         /**
          * Planner Object Card
          * @description One object's card tonight at home and over the year, read from what the sky round wrote:
-         *     its curve every 15 minutes with the site's horizon under it, the window above the altitude in
+         *     its curve every 15 minutes with the site's horizon under it, the stretches above the altitude in
          *     the dark, highest and culmination with their direction, which bands the Moon is near, the 12
          *     months with the good ones and the season. The dark and the Moon: `/tonight`.
          *
@@ -2079,9 +2079,8 @@ export interface paths {
         get?: never;
         /**
          * Put Horizon
-         * @description Imports or replaces the site's horizon: the body is the N.I.N.A. horizon file itself
-         *     (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. The projects' hours, good
-         *     months and next nights follow at once. Returns the site as it now is.
+         * @description Imports or replaces the site's horizon file: the body is the N.I.N.A. file itself
+         *     (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. Returns the site as it now is.
          *
          *     413 `too_large` past 256 KiB; 422 `horizon_unreadable` with fewer than two azimuth-altitude
          *     pairs; 404 `site_not_found`.
@@ -2090,12 +2089,97 @@ export interface paths {
         post?: never;
         /**
          * Delete Horizon
-         * @description Takes the horizon away: only the minimum altitude counts again. Returns the site as it
-         *     now is.
+         * @description Takes the horizon file away; the table of points stays. Returns the site as it now is.
          *
          *     404 `site_not_found`.
          */
         delete: operations["delete_horizon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sites/{site_id}/horizon/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Horizon Points
+         * @description Imports or replaces the site's table of points: the body is its text, `azimuth; altitude;
+         *     low|high` lines (`basso|alto` too) or `azimuth lowest highest`, separated by semicolon, tab,
+         *     comma or space. Returns the site as it now is.
+         *
+         *     413 `too_large` past 256 KiB; 422 `horizon_unreadable` when no edge has two points or one has
+         *     a single point; 404 `site_not_found`.
+         */
+        put: operations["put_horizon_points"];
+        post?: never;
+        /**
+         * Delete Horizon Points
+         * @description Takes the whole table of points away; the horizon file stays. Returns the site as it now
+         *     is.
+         *
+         *     404 `site_not_found`.
+         */
+        delete: operations["delete_horizon_points"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sites/{site_id}/horizon/point": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Horizon Point
+         * @description Puts one point in the site's table, in place of the one of its edge in that direction: the
+         *     undo of a removal. Returns the site as it now is.
+         *
+         *     404 `site_not_found`; 404 `horizon_point_not_found` when the site has no table; 409
+         *     `horizon_last_points`: it would be alone on its edge, and a line needs two.
+         */
+        put: operations["put_horizon_point"];
+        post?: never;
+        /**
+         * Delete Horizon Point
+         * @description Takes one wrong point out of the site's table. Returns the site as it now is.
+         *
+         *     404 `site_not_found`, or `horizon_point_not_found`: no such point; 409
+         *     `horizon_last_points`: its edge has only two, and a line needs them.
+         */
+        delete: operations["delete_horizon_point"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sites/{site_id}/horizon/margin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Horizon Margin
+         * @description The degrees kept above the site's low edge and under its high one. Returns the site as it
+         *     now is.
+         *
+         *     404 `site_not_found`; 422 outside `margin_range` (`GET /sites`).
+         */
+        put: operations["put_horizon_margin"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3656,7 +3740,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "overlap" | "below" | "horizon" | "moon" | "flip_pause";
+            kind: "overlap" | "below" | "horizon" | "ceiling" | "moon" | "flip_pause";
             /** At */
             at: string | null;
             /** Other */
@@ -4140,23 +4224,10 @@ export interface components {
         };
         /**
          * Edge
-         * @description One end of the night: the event asked, the one used (null: the window's edge).
+         * @description Which edge a point is on: the parapet below or the roof above.
+         * @enum {string}
          */
-        Edge: {
-            /** Asked */
-            asked: string;
-            /** Event */
-            event: string | null;
-            /** Offset Min */
-            offset_min: number;
-            /** At */
-            at: string;
-            /**
-             * Flat Cut
-             * @description The end moved up to the dawn sky flats.
-             */
-            flat_cut: boolean;
-        };
+        "Edge-Input": "low" | "high";
         /**
          * EndEvent
          * @description What the night ends at, darkest first: astronomical dawn, nautical, civil, sunrise.
@@ -5405,6 +5476,74 @@ export interface components {
             catalog_version: string | null;
         };
         /**
+         * HorizonFile
+         * @description The N.I.N.A. horizon file, read once at import as N.I.N.A. reads it: low edge only.
+         */
+        HorizonFile: {
+            /**
+             * Name
+             * @description The file's name as imported.
+             */
+            name: string;
+            /**
+             * Points
+             * @description Azimuth-altitude pairs read from the file, at least 2.
+             */
+            points: number;
+            /**
+             * Imported At
+             * @description ISO with the zone.
+             */
+            imported_at: string;
+            /**
+             * Imported Day
+             * @description Today or yesterday by the site's clock; None for older days or no zone.
+             */
+            imported_day: ("today" | "yesterday") | null;
+        };
+        /**
+         * HorizonPoint
+         * @description A measured point of the site's low or high edge.
+         */
+        HorizonPoint: {
+            /**
+             * Azimuth Deg
+             * @description From north (0) through east (90), under 360.
+             */
+            azimuth_deg: number;
+            /** Altitude Deg */
+            altitude_deg: number;
+            edge: components["schemas"]["astrolog__ephemeris__edges__Edge"];
+            /**
+             * Removable
+             * @description False for the last two of an edge: a line needs them.
+             */
+            removable: boolean;
+        };
+        /**
+         * HorizonTable
+         * @description The imported table of points: low edge, high edge or both.
+         */
+        HorizonTable: {
+            /**
+             * Name
+             * @description The file's name as imported.
+             */
+            name: string;
+            /**
+             * Points
+             * @description By azimuth; at least 2 per edge present.
+             */
+            points: components["schemas"]["HorizonPoint"][];
+            /**
+             * Imported At
+             * @description ISO with the zone.
+             */
+            imported_at: string;
+            /** Imported Day */
+            imported_day: ("today" | "yesterday") | null;
+        };
+        /**
          * InstrumentCorrection
          * @description The card of a piece that already exists, or the merge with another (`merge_into`, "it is the
          *     same piece as", and then the rest does not count). Sending the name is renaming; not sending it
@@ -5958,6 +6097,14 @@ export interface components {
             height_px: number | null;
             /** Pixel Um */
             pixel_um: number | null;
+        };
+        /**
+         * MarginPut
+         * @description The site's margin from its edges.
+         */
+        MarginPut: {
+            /** Margin Deg */
+            margin_deg: number;
         };
         /**
          * Match
@@ -8170,8 +8317,8 @@ export interface components {
             nights: string[];
             /** @description Null without the night's forecast. */
             verdict: components["schemas"]["NightVerdict"] | null;
-            start: components["schemas"]["Edge"] | null;
-            end: components["schemas"]["Edge"] | null;
+            start: components["schemas"]["astrolog__api__models_night_plan__Edge"] | null;
+            end: components["schemas"]["astrolog__api__models_night_plan__Edge"] | null;
             /** Dark Returns */
             dark_returns: string | null;
             /** @description The timeline: the app's night chart; null, no night. */
@@ -8247,7 +8394,7 @@ export interface components {
              * Idle
              * @description Why there is no proposal, as the plugin's plan says it; null: there is one, or every project is in `left_out`.
              */
-            idle: ("no_dark" | "no_hours" | "none_high" | "too_short") | null;
+            idle: ("no_dark" | "no_hours" | "none_high" | "covered" | "too_short") | null;
             /** Revertible */
             revertible: boolean;
             /** Changed At */
@@ -8756,11 +8903,11 @@ export interface components {
              */
             altitude_deg: number | null;
             /**
-             * Window
-             * @description First and last instant visible in the astronomical dark, to 3 minutes: above the altitude and the site's horizon; null: none tonight.
+             * Windows
+             * @description First and last instant of each stretch visible in the astronomical dark, to 3 minutes: above the altitude, inside the site's low and high edge; empty: none tonight.
              */
-            window: string[] | null;
-            /** @description Highest in the dark; below 0: never rises. */
+            windows: string[][];
+            /** @description Highest in the dark inside the site's edges; below 0: never rises. */
             highest: components["schemas"]["SkyWhere"] | null;
             /** @description Culmination with the Sun down; null: by day. */
             transit: components["schemas"]["SkyWhere"] | null;
@@ -9019,6 +9166,17 @@ export interface components {
              * @description From the terrain model; None when the service is silent.
              */
             elevation_m: number | null;
+        };
+        /**
+         * PointPut
+         * @description A point back in the table: the undo of a removal.
+         */
+        PointPut: {
+            /** Azimuth Deg */
+            azimuth_deg: number;
+            /** Altitude Deg */
+            altitude_deg: number;
+            edge: components["schemas"]["Edge-Input"];
         };
         /**
          * PreviewOut
@@ -11299,34 +11457,33 @@ export interface components {
         };
         /**
          * SiteHorizon
-         * @description Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito").
+         * @description The open sky by direction (planner.md, "L'orizzonte del sito"): low edge the higher of the
+         *     two sources, high edge from the points. Each list has one value per whole degree of azimuth,
+         *     from north (0) through east (90).
          */
         SiteHorizon: {
+            file: components["schemas"]["HorizonFile"] | null;
+            table: components["schemas"]["HorizonTable"] | null;
             /**
-             * File
-             * @description The file's name as imported.
+             * Low Deg
+             * @description The low edge as measured; None without one.
              */
-            file: string;
+            low_deg: number[] | null;
             /**
-             * Points
-             * @description Azimuth-altitude pairs read from the file, at least 2.
+             * High Deg
+             * @description The high edge as measured, None where free to the zenith; None without one.
              */
-            points: number;
+            high_deg: (number | null)[] | null;
             /**
-             * Imported At
-             * @description ISO with the zone.
+             * From Deg
+             * @description `low_deg` with the margin: what counts.
              */
-            imported_at: string;
+            from_deg: number[] | null;
             /**
-             * Imported Day
-             * @description Today or yesterday by the site's clock; None for older days or no zone.
+             * To Deg
+             * @description `high_deg` with the margin.
              */
-            imported_day: ("today" | "yesterday") | null;
-            /**
-             * Profile Deg
-             * @description The horizon's altitude at each whole degree of azimuth, from north (0) through east (90): 360 values, in degrees.
-             */
-            profile_deg: number[];
+            to_deg: (number | null)[] | null;
         };
         /**
          * SiteList
@@ -11343,6 +11500,8 @@ export interface components {
             offset: number;
             /** @description The believable sky brightness, both ends included: outside is a 422. */
             sqm_range: components["schemas"]["Range"];
+            /** @description The margin from the horizon's edges a site may ask, both ends included. */
+            margin_range: components["schemas"]["Range"];
         };
         /**
          * SiteOut
@@ -11406,8 +11565,13 @@ export interface components {
              * @description The empty fields, with their reason.
              */
             unknown: ("site_no_timezone" | "site_no_elevation" | "site_no_sky")[];
-            /** @description The imported N.I.N.A. horizon file; None: only the minimum altitude counts. */
+            /** @description The site's edges from the N.I.N.A. file and the table of points; None: only the minimum altitude counts. */
             horizon: components["schemas"]["SiteHorizon"] | null;
+            /**
+             * Horizon Margin Deg
+             * @description Degrees kept above the low edge and under the high one, in every count.
+             */
+            horizon_margin_deg: number;
         };
         /**
          * SiteSkyMeasured
@@ -13133,7 +13297,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "transit" | "setting" | "horizon" | "twilight" | "moon_first" | "moon_after";
+            kind: "transit" | "setting" | "horizon" | "ceiling" | "twilight" | "moon_first" | "moon_after";
             /** At */
             at: string | null;
             /** First */
@@ -13396,6 +13560,25 @@ export interface components {
             field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
         };
         /**
+         * Edge
+         * @description One end of the night: the event asked, the one used (null: the window's edge).
+         */
+        astrolog__api__models_night_plan__Edge: {
+            /** Asked */
+            asked: string;
+            /** Event */
+            event: string | null;
+            /** Offset Min */
+            offset_min: number;
+            /** At */
+            at: string;
+            /**
+             * Flat Cut
+             * @description The end moved up to the dawn sky flats.
+             */
+            flat_cut: boolean;
+        };
+        /**
          * Shooting
          * @description What the Moon left of the night's astronomical dark (`docs/domini/notti.md`). **Computed**
          *     like the Moon, with the calendar's threshold.
@@ -13413,6 +13596,12 @@ export interface components {
              */
             dark_s: number;
         };
+        /**
+         * Edge
+         * @description Which edge a point is on: the parapet below or the roof above.
+         * @enum {string}
+         */
+        astrolog__ephemeris__edges__Edge: "low" | "high";
         /**
          * Missing
          * @description One datum no plan can count on: a field of a piece's card or of the setup's night, or what
@@ -16380,6 +16569,178 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_horizon_points: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/plain": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_horizon_points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_horizon_point: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PointPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_horizon_point: {
+        parameters: {
+            query: {
+                edge: components["schemas"]["Edge-Input"];
+                azimuth_deg: number;
+            };
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_horizon_margin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarginPut"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

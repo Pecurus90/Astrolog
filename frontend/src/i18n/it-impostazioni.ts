@@ -394,26 +394,54 @@ export const itImpostazioni = {
   "sites.delete.isDefault": "\u00c8 il sito predefinito: prima selezionane un altro.",
   "sites.delete.free": "Non ha notti: si elimina senza perdere niente.",
   "sites.delete.ask": "Eliminare {nome}? Non ha notti.",
-  // Impostazioni.dc.html, l'orizzonte (v82, 51-58 e 79-90)
+  // Impostazioni.dc.html, l'orizzonte (v139, 51-66 e 87-103)
   "sites.horizon": "Orizzonte",
-  "sites.horizon.none": "Nessun orizzonte: conta solo l'altezza minima.",
-  "sites.horizon.unreadable": "Il file non si legge: servono almeno due righe azimut altezza.",
-  "sites.horizon.read": "{n} punti · importato il {giorno}", // glifo-ok: testo della tavola
-  "sites.horizon.read.today": "{n} punti · importato oggi", // glifo-ok: testo della tavola
-  "sites.horizon.read.yesterday": "{n} punti · importato ieri", // glifo-ok: testo della tavola
-  "sites.horizon.import": "Importa file",
-  "sites.horizon.file": "File dell'orizzonte del sito",
-  "sites.horizon.what":
-    "File dell'orizzonte di N.I.N.A.: azimut e altezza in gradi, una coppia per riga.",
+  "sites.horizon.none": "Nessun orizzonte.",
+  "sites.horizon.today": "importato oggi",
+  "sites.horizon.yesterday": "importato ieri",
+  "sites.horizon.on": "importato il {giorno}",
+  "sites.horizon.file.lines": "{n} righe",
+  "sites.horizon.file.import": "Importa il .hrz",
+  "sites.horizon.file.replace": "Sostituisci il .hrz",
+  "sites.horizon.file.remove": "Togli il .hrz",
+  "sites.horizon.file.aria": "File .hrz dell'orizzonte del sito",
+  "sites.horizon.file.what": ".hrz di N.I.N.A. · bordo basso", // glifo-ok: testo della tavola
+  "sites.horizon.file.unreadable": "File non leggibile: servono righe «azimut altezza».", // glifo-ok: testo della tavola
+  "sites.horizon.fileOnly": "Solo .hrz: niente bordo alto.",
+  "sites.horizon.points": "Punti dei bordi",
+  "sites.horizon.points.count": "{b} punti del bordo basso, {a} del bordo alto",
+  "sites.horizon.points.import": "Importa i punti",
+  "sites.horizon.points.replace": "Sostituisci i punti",
+  "sites.horizon.points.remove": "Togli i punti",
+  "sites.horizon.points.aria": "Tabella dei punti dei bordi",
+  "sites.horizon.points.what": "azimut; altezza; basso|alto · una riga per punto", // glifo-ok: testo della tavola
+  "sites.horizon.points.unreadable":
+    "Tabella non leggibile: righe «azimut; altezza; basso|alto», almeno due per bordo.", // glifo-ok: testo della tavola
+  "sites.horizon.joined": ".hrz e punti uniti: bordo basso il più alto dei due.", // glifo-ok: testo della tavola
+  "sites.horizon.margin": "Margine dai bordi",
+  "sites.horizon.margin.aria": "Margine dai bordi, in gradi",
+  "sites.horizon.margin.start": "partenza 2°", // glifo-ok: testo della tavola
+  "sites.horizon.low": "basso",
+  "sites.horizon.high": "alto",
+  "sites.horizon.point": "{direzione} {az}° · bordo {bordo} {h}°", // glifo-ok: testo della tavola
+  "sites.horizon.point.remove": "Togli il punto {az}°, bordo {bordo}", // glifo-ok: testo della tavola
+  "sites.horizon.point.last": "A un bordo servono almeno due punti.",
+  "sites.horizon.point.removed": "Punto tolto.",
+  "sites.horizon.point.undo": "Annulla",
   "sites.horizon.card": "L'orizzonte a 360°", // glifo-ok: testo della tavola
   "sites.horizon.card.sub": "visto dall'alto · N in alto, E a destra", // glifo-ok: testo della tavola
-  "sites.horizon.reading": "{direzione} {az}°: ostacolo fino a {h}°", // glifo-ok: testo della tavola
-  "sites.horizon.reading.floor": "{direzione} {az}°: ostacolo fino a {h}° · conta l'altezza minima", // glifo-ok: testo della tavola
+  "sites.horizon.reading.low": "bordo basso {h}", // glifo-ok: testo della tavola
+  "sites.horizon.reading.floor": "bordo basso {h} (conta l'altezza minima, {n})", // glifo-ok: testo della tavola
+  "sites.horizon.reading.noLow": "nessun bordo basso",
+  "sites.horizon.reading.free": "libero fino allo zenit",
+  "sites.horizon.reading.walled": "nessun cielo utile",
+  "sites.horizon.reading.high": "bordo alto {h}: il cielo utile va da {da} a {a}", // glifo-ok: testo della tavola
+  "sites.horizon.reading.closed": "bordo alto {h}: nessun cielo utile", // glifo-ok: testo della tavola
   "sites.horizon.legend.shape": "sagoma degli ostacoli",
+  "sites.horizon.legend.covered": "sotto il bordo basso e sopra il bordo alto: coperto",
+  "sites.horizon.legend.points": "punti segnati: pieno = bordo basso, vuoto = bordo alto",
   "sites.horizon.legend.floor": "altezza minima, deep sky: {n}° · dal Planner", // glifo-ok: testo della tavola
   "sites.horizon.legend.over": "tratto spesso = la sagoma supera la linea: conta la sagoma",
-  "sites.horizon.hint": "Passa sul disegno, o usa le frecce, per leggere ogni direzione.",
-  "sites.horizon.hint.phone": "Tocca il disegno per leggere ogni direzione.",
   "sites.horizon.aria": "Orizzonte del sito a 360°. Frecce: un grado. Maiusc e frecce: 15°.", // glifo-ok: testo della tavola
   "sites.sky.card": "Il cielo del sito",
   "sites.sky.sub": "quattro vie, una alla volta",

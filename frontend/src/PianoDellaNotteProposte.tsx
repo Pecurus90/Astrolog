@@ -115,6 +115,7 @@ function NessunaProposta({
           no_dark: t("plan.noDark"),
           no_hours: t("plan.proposals.noHours"),
           none_high: t("plan.proposals.noneHigh", { n: numero(altezza) }),
+          covered: t("plan.proposals.covered"),
           too_short: t("plan.proposals.tooShort"),
         }[motivo]
       : t("projects.empty")

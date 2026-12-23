@@ -8,15 +8,13 @@ from datetime import UTC, datetime
 from typing import Any, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.concurrency import run_in_threadpool
 
 from .. import place
 from ..clock import now_iso, relative_day
 from ..db import config
-from ..db.connect import connect
 from ..db.inserted import inserted_id
 from ..db.transaction import transaction
-from ..ephemeris.horizon import HorizonError
+from ..ephemeris.horizon import MIN_POINTS
 from ..site_of import home_site
 from ..spine import counts, declarations, site_horizon, site_requeue
 from ..units import SQM_MAX, SQM_MIN, bortle_of
@@ -24,6 +22,9 @@ from ..weather import view
 from . import tonight_sky
 from .deps import get_db
 from .models_site import (
+    HorizonFile,
+    HorizonPoint,
+    HorizonTable,
     PlaceList,
     PlaceOut,
     PointOut,
@@ -45,8 +46,9 @@ router = APIRouter(prefix="/api/v1", tags=["sites"])
 _SELECT = f"""
 SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,
        s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,
-       s.horizon_json ->> '$.profile' AS h_profile, s.horizon_file AS h_file,
-       s.horizon_read AS h_read, s.horizon_at AS h_at,
+       s.horizon_window_json ->> '$.profiles' AS h_profiles, s.horizon_file AS h_file,
+       s.horizon_read AS h_read, s.horizon_at AS h_at, s.horizon_points_json AS t_points,
+       s.horizon_points_file AS t_file, s.horizon_points_at AS t_at, s.horizon_margin_deg,
        (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id AND {counts.SHOWN_NIGHT}) AS nights,
        m.nights AS m_nights, m.months AS m_months, m.sqm AS m_sqm, m.first_night AS m_first,
        m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed,
@@ -75,21 +77,39 @@ def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
 
 
 def _horizon(data: dict[str, Any]) -> SiteHorizon | None:
-    """A site's imported horizon, its columns taken out of the row: file, points, when, profile
-    in degrees; None without one."""
-    profile, file, read, at = (data.pop(k) for k in ("h_profile", "h_file", "h_read", "h_at"))
-    if profile is None:
+    """A site's horizon, its columns taken out of the row: the file, the table of points and the
+    profiles of the window they make; None without either."""
+    profiles, file, table = (data.pop(k) for k in ("h_profiles", "h_file", "t_file"))
+    read, file_at, points, table_at = (data.pop(k) for k in ("h_read", "h_at", "t_points", "t_at"))
+    if profiles is None:
         return None
+    zone = data["timezone"]
     return SiteHorizon(
-        file=file,
-        points=read,
-        imported_at=at,
-        imported_day=relative_day(at, data["timezone"]),
-        profile_deg=json.loads(profile),
-    )
+        file=None if file is None else HorizonFile(
+            name=file, points=read, imported_at=file_at, imported_day=relative_day(file_at, zone)
+        ),
+        table=None if table is None else HorizonTable(
+            name=table, points=_points(points), imported_at=table_at,
+            imported_day=relative_day(table_at, zone),
+        ),
+        **json.loads(profiles),
+    )  # fmt: skip
 
 
-def _out(row: sqlite3.Row) -> SiteOut:
+def _points(written: str) -> list[HorizonPoint]:
+    """A table's points as the page lists them; the last two of an edge stay."""
+    points = site_horizon.points_of(written)
+    edges = [p.edge for p in points]
+    return [
+        HorizonPoint(
+            azimuth_deg=p.azimuth, altitude_deg=p.altitude, edge=p.edge,
+            removable=edges.count(p.edge) > MIN_POINTS,
+        )
+        for p in points
+    ]  # fmt: skip
+
+
+def site_out(row: sqlite3.Row) -> SiteOut:
     """Bortle is derived here from the brightness and never stored: a convention, not a datum."""
     data = dict(row)
     data["is_default"] = bool(data["is_default"])
@@ -109,7 +129,7 @@ def _out(row: sqlite3.Row) -> SiteOut:
     )
 
 
-def _row(conn: sqlite3.Connection, site_id: int) -> sqlite3.Row:
+def site_row(conn: sqlite3.Connection, site_id: int) -> sqlite3.Row:
     """A site's full row by id; 404 `site_not_found`."""
     row = conn.execute(_SELECT + " WHERE s.id = ?", (site_id,)).fetchone()
     if row is None:
@@ -169,8 +189,9 @@ def list_sites(
         (limit, offset),
     ).fetchall()
     return SiteList(
-        items=[_out(r) for r in rows], total=total, limit=limit, offset=offset,
+        items=[site_out(r) for r in rows], total=total, limit=limit, offset=offset,
         sqm_range=Range(min=int(SQM_MIN), max=int(SQM_MAX)),
+        margin_range=Range(min=0, max=site_horizon.MARGIN_MAX_DEG),
     )  # fmt: skip
 
 
@@ -232,7 +253,7 @@ def create_site(
         _name_taken_or_raise(err)
     tonight_sky.follows(conn)
     sky_follows(request)
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 @router.patch("/sites/{site_id}", response_model=SiteOut)
@@ -251,7 +272,7 @@ def edit_site(
 
     404 `site_not_found`; 422 `field_required` with the `fields` among `name`, `latitude` and
     `longitude` sent empty; 409 `site_name_taken` if another site already has the new name."""
-    old = dict(_row(conn, site_id))
+    old = dict(site_row(conn, site_id))
     fields = body.model_dump(exclude_unset=True)
     blanks = [f for f in ("name", "latitude", "longitude") if f in fields and fields[f] is None]
     if blanks:
@@ -324,7 +345,7 @@ def edit_site(
     tonight_sky.follows(conn)
     _dew_follows(conn, site_id, moved=elevation_m != old["elevation_m"])
     sky_follows(request)
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 def _dew_follows(conn: sqlite3.Connection, site_id: int, *, moved: bool) -> None:
@@ -342,7 +363,7 @@ def set_default(
     is.
 
     404 `site_not_found`."""
-    row = _row(conn, site_id)
+    row = site_row(conn, site_id)
     with transaction(conn):
         no_home = conn.execute("SELECT 1 FROM sites WHERE is_default = 1").fetchone() is None
         _make_default(conn, site_id)
@@ -351,7 +372,7 @@ def set_default(
         )
     tonight_sky.follows(conn)
     sky_follows(request)
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 @router.delete("/sites/{site_id}", response_model=SiteDeleted)
@@ -362,7 +383,7 @@ def delete_site(
     the home one, the app does not elect another by itself: it asks.
 
     404 `site_not_found`; 409 `site_has_nights` with the number of `nights`."""
-    _row(conn, site_id)  # 404
+    site_row(conn, site_id)  # 404
     # every night, those set aside too: Riporta puts them back on this site
     nights = conn.execute("SELECT COUNT(*) FROM nights WHERE site_id = ?", (site_id,)).fetchone()[0]
     if nights:
@@ -387,14 +408,14 @@ def use_measured_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db)) -
     the site as it now is.
 
     404 `site_not_found`; 409 `site_sky_not_measured` while the frames are too few."""
-    row = _row(conn, site_id)
+    row = site_row(conn, site_id)
     _enough_or_raise(row)
     with transaction(conn):
         conn.execute(
             "UPDATE sites SET sky_sqm = ?, sky_source = ?, sky_nights = ? WHERE id = ?",
             (row["m_sqm"], place.SkySource.FRAMES, row["m_nights"], site_id),
         )
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 @router.post("/sites/{site_id}/sky/service", response_model=SiteOut)
@@ -404,7 +425,7 @@ def ask_service_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db)) ->
 
     404 `site_not_found`; 409 `sky_service_no_key` without the key (it lives in Servizi);
     503 `sky_service_unavailable` when the service is silent or answers nonsense."""
-    row = _row(conn, site_id)
+    row = site_row(conn, site_id)
     key = _sky_key(conn)
     if not key:
         raise HTTPException(status_code=409, detail={"code": "sky_service_no_key"})
@@ -417,7 +438,7 @@ def ask_service_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db)) ->
             "UPDATE sites SET sky_sqm = ?, sky_source = ?, sky_nights = NULL WHERE id = ?",
             (sqm, place.SkySource.SERVICE, site_id),
         )
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 @router.post("/sites/{site_id}/sky/dismiss", response_model=SiteOut)
@@ -426,65 +447,11 @@ def dismiss_measured_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db
     class changes. Returns the site as it now is.
 
     404 `site_not_found`; 409 `site_sky_not_measured` while the frames are too few."""
-    row = _row(conn, site_id)
+    row = site_row(conn, site_id)
     _enough_or_raise(row)
     with transaction(conn):
         conn.execute(
             "INSERT OR REPLACE INTO site_sky_dismissed (site_id, bortle) VALUES (?, ?)",
             (site_id, bortle_of(row["m_sqm"])),
         )
-    return _out(_row(conn, site_id))
-
-
-_HORIZON = "/sites/{site_id}/horizon"  # route of a site's horizon file
-_FILE_NAME = Query(min_length=1, max_length=120)  # [T] as a project name (models_projects)
-# OpenAPI request body of the horizon put: the file's raw text, required.
-_TEXT_BODY = {
-    "requestBody": {
-        "required": True,
-        "content": {"text/plain": {"schema": {"type": "string", "format": "binary"}}},
-    }
-}
-
-
-@router.put(_HORIZON, response_model=SiteOut, openapi_extra=_TEXT_BODY)
-async def put_horizon(site_id: int, request: Request, name: str = _FILE_NAME) -> SiteOut:
-    """Imports or replaces the site's horizon: the body is the N.I.N.A. horizon file itself
-    (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. The projects' hours, good
-    months and next nights follow at once. Returns the site as it now is.
-
-    413 `too_large` past 256 KiB; 422 `horizon_unreadable` with fewer than two azimuth-altitude
-    pairs; 404 `site_not_found`."""
-    raw = bytearray()
-    async for chunk in request.stream():
-        raw += chunk
-        if len(raw) > site_horizon.MAX_BYTES:
-            raise HTTPException(status_code=413, detail={"code": "too_large"})
-    db_path = request.app.state.db_path
-    return await run_in_threadpool(_put_horizon, db_path, site_id, name, bytes(raw))
-
-
-def _put_horizon(db_path: str, site_id: int, name: str, raw: bytes) -> SiteOut:
-    """Its own connection, off the event loop, like every streamed body."""
-    conn = connect(db_path)
-    try:
-        with transaction(conn):
-            row = _row(conn, site_id)
-            try:
-                site_horizon.put(conn, row["id"], name, raw)
-            except HorizonError as err:
-                raise HTTPException(status_code=422, detail={"code": "horizon_unreadable"}) from err
-        return _out(_row(conn, site_id))
-    finally:
-        conn.close()
-
-
-@router.delete(_HORIZON, response_model=SiteOut)
-def delete_horizon(site_id: int, conn: sqlite3.Connection = Depends(get_db)) -> SiteOut:
-    """Takes the horizon away: only the minimum altitude counts again. Returns the site as it
-    now is.
-
-    404 `site_not_found`."""
-    with transaction(conn):
-        site_horizon.remove(conn, _row(conn, site_id)["id"])
-    return _out(_row(conn, site_id))
+    return site_out(site_row(conn, site_id))

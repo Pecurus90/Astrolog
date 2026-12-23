@@ -430,7 +430,20 @@ def _finto(cielo, da, a, pid=7):
     usabile[da:a] = True
     riga_l = _linea("l", 1)
     return night_sky.Candidate(
-        pid, 0, 1, "finto", 0.0, 0.0, (riga_l,), (), usabile, usabile, usabile[:, None], None, False
+        pid,
+        0,
+        1,
+        "finto",
+        0.0,
+        0.0,
+        (riga_l,),
+        (),
+        usabile,
+        usabile,
+        ~usabile,
+        usabile[:, None],
+        None,
+        False,
     )
 
 

@@ -99,7 +99,7 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
 
 **Deep sky e Ricerca** — «Prima le ore fisse, poi chi scende prima, vicino al suo transito.»
 1. Prima gli eventi a ora fissa.
-2. Fra chi passa altezza minima (30°, massa d'aria 2: Telescope Live, LCO) e massima, durata
+2. Fra chi passa altezza minima (30°, massa d'aria 2: Telescope Live, LCO) e bordo alto, durata
    minima sopra soglia nel buio (Telescopius), crepuscolo e Luna: **chi scende prima** (Setting
    Soonest di Target Scheduler); a pari merito l'ordine delle proposte.
 3. Ogni blocco si sposta il piu' vicino possibile al suo transito, se c'e' spazio.
@@ -198,7 +198,7 @@ senza previsione niente.
 - Ogni blocco porta la curva d'altezza dell'oggetto sulla griglia di 5 minuti; la Luna la sua
   curva sull'asse, «conta» sopra il pavimento della regola della Luna (ADR 0034). Ogni proposta
   dice per banda «Luna a {n}°» (la distanza minima mentre la Luna conta) e «servono {n}°».
-- Non nella pagina per ora: «Sopra il bordo alto» e «Sopra {n}°» (col passo 44.5.1), le comete
+- Non nella pagina per ora: le comete
   (passo da aprire), i minuti per filtro dell'editor (il tempo di un filtro esce dalle fasce
   della Luna e dai frame per giro, D11: un ± in minuti li contraddirebbe).
 
@@ -255,7 +255,7 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
 
 Solo regole decise, sul blocco e nell'elenco sotto («{n} conflitti»):
 - «Si sovrappone a {oggetto}.»;
-- «Sotto 30° dalle 03:10.» / «Dietro l'orizzonte dalle 03:10.» / «Sopra 80° dalle 23:40.»;
+- «Sotto 30° dalle 03:10.» / «Dietro l'orizzonte dalle 03:10.» / «Sopra il bordo alto dalle 21:38.»;
 - «Luna a 38°: in banda larga servono 45°.»;
 - «Copre il transito della ISS delle 21:14.»;
 - «Base prima del transito sotto 30 min.»;
@@ -306,7 +306,7 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
 (accordo col plugin 14/12).
 
 - **Soglie** del Planner ([`planner.md`](planner.md)); «Altezza massima» superata dal bordo alto
-  del sito (Marco 9/12/2026, passo 44.5.1).
+  del sito (Marco 9/12/2026; `sito.md`, *L'orizzonte*).
 - **Flip, per setup**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
   «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano»: gli ultimi mandati dal plugin
   dal profilo di N.I.N.A., in sola lettura (Marco 14/12 e 21/12,
@@ -365,6 +365,7 @@ verdetto; senza alcun setup la notte si compone senza setup (chiave vuota), `set
 `setups` vuoto; un `setup_id` che non ha progetti apre il primo che ne ha (la pagina non riceve
 mai `setup_mancante`, il plugin si'); senza proposte, il motivo del piano per il plugin
 (`idle`, Issue #178): «Nessun buio stanotte.», «Nessun progetto alto piu' di {n} gradi stanotte.»,
+«Nessun progetto fuori dagli ostacoli del sito stanotte.» (alto, ma dietro un bordo),
 «Nessun progetto ha ore da riprendere.», «Stanotte nessun progetto raggiunge la durata minima sopra
 l'altezza.»; nessun pianeta alto: «Nessun pianeta alto piu' di {n} gradi stanotte.»; piano vuoto:
 «Trascina qui un progetto.»; valori fuori scala: «Un numero da {min} a {max}.», senza limiti «Un

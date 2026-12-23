@@ -24,6 +24,7 @@ from . import (
     previews,
     project_write,
     rig_filters,
+    site_horizon,
     site_requeue,
 )
 
@@ -42,7 +43,9 @@ _INSTRUMENT = ("kind", *gear.INSTRUMENT_FIELDS)
 _SITE = (
     "name", "latitude", "longitude", "coords_source", "elevation_m", "elevation_source",
     "sky_sqm", "sky_source",
-    "sky_nights", "horizon_json", "horizon_file", "horizon_read", "horizon_at", "is_default",
+    "sky_nights", "horizon_json", "horizon_file", "horizon_read", "horizon_at",
+    "horizon_points_json", "horizon_points_file", "horizon_points_at", "horizon_margin_deg",
+    "is_default",
 )  # fmt: skip
 # "Keep Bortle b0" travels with its site: the class not wanted, or nothing
 _SITES = (
@@ -446,6 +449,7 @@ def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> N
     site_id = _upsert(conn, _Table("sites", _SITE, ("name",)), site, now)
     timezone = place.timezone_of(site["latitude"], site["longitude"])
     conn.execute("UPDATE sites SET timezone = ? WHERE id = ?", (timezone, site_id))
+    site_horizon.rebuild(conn, site_id)
     near = [(site["latitude"], site["longitude"])]
     if old is not None and (old[0], old[1]) != near[0]:
         # moved, as PATCH /sites/{id} does: its nights cut again (#113), its "Keep" gone (#121)

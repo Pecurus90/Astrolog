@@ -122,7 +122,7 @@ export const OGGETTO = oggetto({
   night: "2026-09-30",
   row: M31,
   altitude_deg: 30,
-  window: [H("21:00"), D("04:00")],
+  windows: [[H("21:00"), D("04:00")]],
   highest: { at: D("01:10"), altitude_deg: 72, azimuth_deg: 180, toward: "s" },
   transit: { at: D("01:10"), altitude_deg: 72, azimuth_deg: 180, toward: "s" },
   moon_near: ["narrow"],

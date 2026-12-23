@@ -56,7 +56,9 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/componenti/Modulo.tsx",
     # the outcome of Apply in To confirm: board v82 draws it as its own block, not an Avviso
     "frontend/src/ConfermareGuscio.tsx",
-    # unreadable horizon file: board v82 (Impostazioni 55) draws its own al-imp__riga-7 alert row
+    # unreadable horizon file: board v139 (Impostazioni 56) draws its own al-imp__riga-7 alert row
+    "frontend/src/ImpostazioniSitiBordi.tsx",
+    # point removed: board v139 (Impostazioni 99) draws its status line with Annulla, no sign
     "frontend/src/ImpostazioniSitiOrizzonte.tsx",
     # folder over listed ones: board v139 (Primo avvio) draws al-avvio__sovra with its "!" Pillola
     "frontend/src/WizardFolders.tsx",

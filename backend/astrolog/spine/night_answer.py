@@ -16,7 +16,7 @@ from . import night_block, night_compose, night_flats, night_timeline
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, Saved
 from .night_setup import SEASON_TEMPS
-from .night_sky import Lack, LeftOut, Line
+from .night_sky import Candidate, Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
 
@@ -280,6 +280,7 @@ def _flat_warnings(n: Night) -> list[str]:
         night_flats.FlatMiss.NEVER_BELOW: f"Sole mai sotto {deg}",
         night_flats.FlatMiss.NEVER_ABOVE: f"Sole mai sopra {deg}",
         night_flats.FlatMiss.BEFORE_START: f"Sole a {deg} prima dell'avvio",
+        night_flats.FlatMiss.COVERED: "il cielo opposto al Sole sta dietro gli ostacoli del sito",
     }[f.miss]
     return [f"Niente flat al cielo: {why}."]
 
@@ -336,6 +337,7 @@ class Empty(StrEnum):
 
     NO_DARK = "Nessun buio stanotte: niente piano."
     NONE_HIGH = "Nessun progetto alto più di {} gradi stanotte."  # glifo-ok
+    COVERED = "Nessun progetto fuori dagli ostacoli del sito stanotte."
     NO_HOURS = "Niente piano: nessun progetto ha ore da riprendere."
     EMPTIED = (
         "Il piano di stanotte è vuoto: in AstroLog premi Rifai il piano,"  # glifo-ok
@@ -365,8 +367,16 @@ def _idle(n: Night) -> Empty | None:
     dark = _dark(n)
     if not dark.any():
         return Empty.NO_DARK
-    high = any((c.up & dark).any() for c in n.candidates)
-    return Empty.TOO_SHORT if high else Empty.NONE_HIGH
+    if any((c.up & dark).any() for c in n.candidates):
+        return Empty.TOO_SHORT
+    return (
+        Empty.COVERED if any(_hidden(c, dark, n.prefs) for c in n.candidates) else Empty.NONE_HIGH
+    )
+
+
+def _hidden(c: Candidate, dark: np.ndarray, prefs: config.Preferences) -> bool:
+    """High enough in the dark, yet behind the site's edges."""
+    return c.alt is not None and bool(((c.alt > prefs.planner_alt_deg) & dark).any())
 
 
 def _empty_why(n: Night) -> list[str]:

@@ -139,7 +139,7 @@ export function oggetto(o: Partial<PlannerObject> = {}): PlannerObject {
     size_minor_arcmin: 60,
     angle_deg: 35,
     altitude_deg: 30,
-    window: null,
+    windows: [],
     highest: null,
     transit: null,
     moon_near: [],

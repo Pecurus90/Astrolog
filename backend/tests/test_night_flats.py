@@ -221,6 +221,9 @@ def test_the_warnings_say_the_cut_and_why_no_flats_in_short():
         "Niente flat al cielo: Sole mai sotto -7,5°."
     ]
     assert avvisi(FlatMiss.NEVER_ABOVE, False) == ["Niente flat al cielo: Sole mai sopra -10°."]
+    assert avvisi(FlatMiss.COVERED, False) == [
+        "Niente flat al cielo: il cielo opposto al Sole sta dietro gli ostacoli del sito."
+    ]
     assert avvisi(FlatMiss.BEFORE_START, False) == [
         "Niente flat al cielo: Sole a -10° prima dell'avvio."
     ]

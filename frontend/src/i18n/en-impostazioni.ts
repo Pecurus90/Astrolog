@@ -384,24 +384,52 @@ export const enImpostazioni = {
   "sites.delete.free": "It has no nights: it can be deleted without losing anything.",
   "sites.delete.ask": "Delete {nome}? It has no nights.",
   "sites.horizon": "Horizon",
-  "sites.horizon.none": "No horizon: only the minimum altitude counts.",
-  "sites.horizon.unreadable": "The file cannot be read: it needs at least two azimuth altitude lines.",
-  "sites.horizon.read": "{n} points · imported on {giorno}", // glifo-ok: testo della tavola
-  "sites.horizon.read.today": "{n} points · imported today", // glifo-ok: testo della tavola
-  "sites.horizon.read.yesterday": "{n} points · imported yesterday", // glifo-ok: testo della tavola
-  "sites.horizon.import": "Import file",
-  "sites.horizon.file": "Site horizon file",
-  "sites.horizon.what":
-    "N.I.N.A. horizon file: azimuth and altitude in degrees, one pair per line.",
+  "sites.horizon.none": "No horizon.",
+  "sites.horizon.today": "imported today",
+  "sites.horizon.yesterday": "imported yesterday",
+  "sites.horizon.on": "imported on {giorno}",
+  "sites.horizon.file.lines": "{n} lines",
+  "sites.horizon.file.import": "Import the .hrz",
+  "sites.horizon.file.replace": "Replace the .hrz",
+  "sites.horizon.file.remove": "Remove the .hrz",
+  "sites.horizon.file.aria": "Site horizon .hrz file",
+  "sites.horizon.file.what": "N.I.N.A. .hrz · low edge", // glifo-ok: testo della tavola
+  "sites.horizon.file.unreadable": "File not readable: it needs “azimuth altitude” lines.", // glifo-ok: quotes
+  "sites.horizon.fileOnly": ".hrz only: no high edge.",
+  "sites.horizon.points": "Edge points",
+  "sites.horizon.points.count": "{b} points of the low edge, {a} of the high edge",
+  "sites.horizon.points.import": "Import the points",
+  "sites.horizon.points.replace": "Replace the points",
+  "sites.horizon.points.remove": "Remove the points",
+  "sites.horizon.points.aria": "Table of edge points",
+  "sites.horizon.points.what": "azimuth; altitude; low|high · one line per point", // glifo-ok: testo della tavola
+  "sites.horizon.points.unreadable":
+    "Table not readable: “azimuth; altitude; low|high” lines, at least two per edge.", // glifo-ok: quotes
+  "sites.horizon.joined": ".hrz and points joined: the low edge is the higher of the two.",
+  "sites.horizon.margin": "Margin from the edges",
+  "sites.horizon.margin.aria": "Margin from the edges, in degrees",
+  "sites.horizon.margin.start": "starts at 2°", // glifo-ok: testo della tavola
+  "sites.horizon.low": "low",
+  "sites.horizon.high": "high",
+  "sites.horizon.point": "{direzione} {az}° · {bordo} edge {h}°", // glifo-ok: testo della tavola
+  "sites.horizon.point.remove": "Remove the point at {az}°, {bordo} edge", // glifo-ok: testo della tavola
+  "sites.horizon.point.last": "An edge needs at least two points.",
+  "sites.horizon.point.removed": "Point removed.",
+  "sites.horizon.point.undo": "Undo",
   "sites.horizon.card": "The 360° horizon", // glifo-ok: testo della tavola
   "sites.horizon.card.sub": "seen from above · N at the top, E on the right", // glifo-ok: testo della tavola
-  "sites.horizon.reading": "{direzione} {az}°: obstacle up to {h}°", // glifo-ok: testo della tavola
-  "sites.horizon.reading.floor": "{direzione} {az}°: obstacle up to {h}° · the minimum altitude counts", // glifo-ok: testo della tavola
+  "sites.horizon.reading.low": "low edge {h}", // glifo-ok: testo della tavola
+  "sites.horizon.reading.floor": "low edge {h} (the minimum altitude counts, {n})", // glifo-ok: testo della tavola
+  "sites.horizon.reading.noLow": "no low edge",
+  "sites.horizon.reading.free": "open up to the zenith",
+  "sites.horizon.reading.walled": "no usable sky",
+  "sites.horizon.reading.high": "high edge {h}: usable sky from {da} to {a}", // glifo-ok: testo della tavola
+  "sites.horizon.reading.closed": "high edge {h}: no usable sky", // glifo-ok: testo della tavola
   "sites.horizon.legend.shape": "obstacle outline",
+  "sites.horizon.legend.covered": "below the low edge and above the high edge: covered",
+  "sites.horizon.legend.points": "marked points: filled = low edge, hollow = high edge",
   "sites.horizon.legend.floor": "minimum altitude, deep sky: {n}° · from the Planner", // glifo-ok: testo della tavola
   "sites.horizon.legend.over": "thick stroke = the outline exceeds the line: the outline counts",
-  "sites.horizon.hint": "Hover over the drawing, or use the arrow keys, to read each direction.",
-  "sites.horizon.hint.phone": "Tap the drawing to read each direction.",
   "sites.horizon.aria": "Site horizon, 360°. Arrows: one degree. Shift and arrows: 15°.", // glifo-ok: testo della tavola
   "sites.sky.card": "The site's sky",
   "sites.sky.sub": "four ways, one at a time",
