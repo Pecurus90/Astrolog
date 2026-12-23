@@ -23,7 +23,7 @@ from astrolog.spine import (
     project_ahead,
     site_horizon,
 )
-from astrolog.spine.night_flats import FlatMiss
+from astrolog.spine.night_flats import FlatMiss, SkyFlats
 from astrolog.spine.night_setup import NightSetup
 from astrolog.spine.project_sky import Nights, ask_of
 from conftest import rows
@@ -324,6 +324,46 @@ def test_the_catalogue_counts_under_the_high_edge_as_one_object_does(conn):
     assert ore < senza.seen(chiesto, NOTTE.isoformat()).visible_s
 
 
+def test_the_catalogue_counts_between_both_edges_as_one_object_does(conn):
+    """Bordo basso a 40 e alto a 60: ognuno dei due da solo lascerebbe piu' minuti."""
+    _cielo(conn)
+    giro = (0, 120, 240)
+    righe = [f"{az};{h};{b}" for az in giro for h, b in ((40, "basso"), (60, "alto"))]
+    _gronda(conn, "\n".join(righe).encode())
+    catalog_sky.follow(conn, NOTTE)
+
+    tutti = _da_solo(alto=lambda _az: 60.0, basso=lambda _az: 40.0).visible_s
+    soli = _da_solo(alto=lambda _az: 60.0).visible_s, _da_solo(basso=lambda _az: 40.0).visible_s
+    assert _minuti(conn, "m-31") == round(tutti / 60)
+    assert 0 < tutti < min(soli)
+
+
+def test_every_instant_is_written_in_the_sites_zone(conn):
+    """Un fuso che nessun computer di prova ha: +05:45."""
+    _cielo(conn)
+    conn.execute("UPDATE sites SET timezone = 'Asia/Kathmandu'")
+    catalog_sky.follow(conn, NOTTE)
+    parti = [catalog_sky.read_part(conn, p) for p in ("track", "window")]
+    istanti = [t for p in parti if p is not None for t in p.grid["instants"]]
+    for r in rows(conn, "SELECT highest_at, transit_at FROM catalog_tonight"):
+        istanti += [t for t in (r["highest_at"], r["transit_at"]) if t is not None]
+    assert len(istanti) > 100
+    assert {t[-6:] for t in istanti} == {"+05:45"}
+
+
+def test_the_stretches_of_each_object_first_and_last():
+    """Due corse, nessuna, una fino all'ultimo campione: una riga per corsa, -1 dove manca."""
+    si = np.array([[1, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1]], dtype=bool)
+    assert catalog_sky._stretches(si).tolist() == [
+        [[0, -1, 2], [1, -1, 3]],
+        [[3, -1, -1], [3, -1, -1]],
+    ]
+    niente = np.zeros((4, 2), dtype=bool)
+    assert catalog_sky._stretches(niente).tolist() == [[[-1, -1], [-1, -1]]]
+    # la seconda corsa e' solo l'ultimo campione
+    assert catalog_sky._stretches(si[:, :1]).shape == (2, 2, 1)
+
+
 def test_the_card_says_each_stretch_and_the_highest_inside_the_window(conn):
     """Un tetto a sud fra 150 e 210 gradi: l'oggetto ci passa dietro a meta' notte."""
     from test_catalog_sky import M42
@@ -403,6 +443,12 @@ def test_a_block_over_the_high_edge_is_a_conflict_and_a_reason(db):
     b = night_block.Block("b", "oggetto", 1, 0, cielo.at(fine - 4), cielo.at(fine))
     (perche,) = night_block._leaving(b, c, cielo, prefs)
     assert (perche.kind, perche.at) == ("ceiling", cielo.at(fine))
+    prima, dopo = (
+        dataclasses.replace(b, end=cielo.at(fine + passo))
+        for passo in (-2, 1)  # ancora in vista, e gia' nascosto da prima
+    )
+    assert night_block._leaving(prima, c, cielo, prefs) == []
+    assert night_block._leaving(dopo, c, cielo, prefs) == []
 
     regole = night_answer.night_compose.Rules.of(NightSetup(), prefs)
     lungo = dataclasses.replace(b, end=cielo.at(fine + 3))
@@ -432,7 +478,7 @@ def test_when_every_project_is_behind_the_edges_the_plan_does_not_say_low(db):
 def test_sky_flats_behind_the_high_edge_are_not_asked():
     f = night_frame.frame(TETTO, "2026-12-12", NightSetup(), -10.0)
     assert f.flats is not None and f.end is not None
-    assert (f.flats.miss, f.flats.start) == (FlatMiss.COVERED, None)
+    assert f.flats == SkyFlats(-10.0, None, None, 0.0, FlatMiss.COVERED)
     assert not f.end.flat_cut
     alto = dataclasses.replace(TETTO, ceiling=((0.0, 80.0), (360.0, 80.0)))
     f = night_frame.frame(alto, "2026-12-12", NightSetup(), -10.0)

@@ -136,6 +136,17 @@ def test_a_short_window_takes_the_hour_around_it():
     assert seeing(ORE, [finestra]) == pytest.approx(1.0)
 
 
+def test_two_stretches_leave_out_the_hours_between_them():
+    """Dietro un tetto dalle 21:30 alle 22:30: le 21 e le 23 contano, chi tocca solo il bordo no."""
+    tratti = [
+        ("2026-12-07T20:30:00+01:00", "2026-12-07T21:30:00+01:00"),
+        ("2026-12-07T22:30:00+01:00", "2026-12-07T23:30:00+01:00"),
+    ]
+    assert seeing(ORE, tratti) == pytest.approx(1.5)
+    piene = [{**h, "seeing_arcsec": 9.0 if "T22" in h["at"] else h["seeing_arcsec"]} for h in ORE]
+    assert seeing(piene, tratti) == pytest.approx(1.5)
+
+
 def test_no_seeing_in_the_visible_hours_is_none():
     finestra = ("2026-12-07T21:45:00+01:00", "2026-12-07T22:15:00+01:00")
     assert seeing(ORE[2:3], [finestra]) is None
