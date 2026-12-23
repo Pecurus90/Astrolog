@@ -383,7 +383,7 @@ def test_the_file_that_comes_back_is_confirmed_by_the_next_scan(banco):
 def test_a_scan_that_did_not_go_over_the_night_says_nothing(banco, giro):
     client, conn, rig, p = banco
     cartella = _due(client, conn, rig, p)
-    _letta(conn, cartella, giro.pop("quando"), **giro)
+    _letta(conn, cartella, **giro)  # the case is shared: a pop would empty it for a second run
     _riscrivi(conn)
     assert _ore(conn) == {("ha", "provisional"): (1, 300.0)}
 
