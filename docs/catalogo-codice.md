@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13239 (funzioni 3410, componenti 566, costanti 2182, classi 839, metodi 192, tipi 472, regole 5578).
+Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 192, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -208,7 +208,7 @@ Voci: 13239 (funzioni 3410, componenti 566, costanti 2182, classi 839, metodi 19
 - `AnnouncedFrame.shot` metodo: The row to keep, arrived now; its filter's key is still to tell.
 - `FrameTaken` classe: Answer of `POST /stanotte/pose`.
 - `_HUGE` costante: a guard
-- `_instant` funzione: An instant in the database's form; without an offset it is UTC, as DATE-OBS.
+- `_instant` funzione: An instant in the database's form; without its offset it is not one (the plugin sends Z).
 - `_number` funzione: A finite number, None for anything else.
 - `_positive` funzione: A number of zero or more, None for anything else.
 - `_text` funzione: Trimmed text, a character no file can hold replaced; None when blank or not a text.
@@ -3482,6 +3482,7 @@ Voci: 13239 (funzioni 3410, componenti 566, costanti 2182, classi 839, metodi 19
 ## backend/astrolog/spine/announced_arrival.py
 
 - `_RIG_KEY` costante: a project's setup; no row: no project
+- `_colour` funzione: Whether the setup's camera is known to be a colour one.
 - `_filter` funzione: The key of the plan's row: the project's filter the plan calls by this name of the wheel; without a name, the project's only one.
 - `_night` funzione: The plan's night; without one, the start's, noon to noon at home.
 - `arrive` funzione: Caller's transaction. `False` when its id had already arrived: nothing changes.
@@ -3512,7 +3513,7 @@ Voci: 13239 (funzioni 3410, componenti 566, costanti 2182, classi 839, metodi 19
 - `_READ` costante: When the user's scan last read each folder to the end, no file left as still being written (it is in the folder). Behind's own rounds keep no such count: they say nothing.
 - `_ROOTS` costante: The folders holding a file of each frame, or that held it.
 - `_ROW` costante: Columns of `project_announced`.
-- `_SHOTS` costante: Every announced frame with its project; no project: out of a plan.
+- `_SHOTS` costante: Every announced frame with its project; no project: out of a plan. Night '': not known.
 - `_end` funzione: When the exposure closed; '' without a start.
 - `write` funzione: Redone whole, after `project_frames`: a frame read counts there and no more here.
 

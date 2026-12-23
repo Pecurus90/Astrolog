@@ -27,7 +27,8 @@ from astrolog.spine import (
     project_write,
     rig_filters,
 )
-from astrolog.spine.declarations import follow_filter_key
+from astrolog.spine.declarations import answer_key, follow_filter_key
+from astrolog.spine.project_panels import Framing
 from astrolog.spine.rig_filters import Place
 from astrolog.spine.stages import STAGES, mark_pending, set_status
 from conftest import insert_frame, nina_light, one, put_file, rows
@@ -114,7 +115,7 @@ def _frame(conn, rig, cartella, nome, inizio=INIZIO, **altro):
     """Il frame come lo tiene l'archivio, gia' passato da `group`."""
     campi = {
         "date_obs": inizio[:23], "exposure_s": 300.0, "naxis1": 6248, "naxis2": 4176,
-        "rig_id": rig, "filter_id": 1, "object_id": _oggetto(conn), **altro,
+        "rig_id": rig, "filter_id": 1, "object_id": _oggetto(conn), "local_night": SERA, **altro,
     }  # fmt: skip
     f = insert_frame(conn, f"fp-{next(_id)}", **campi)
     put_file(conn, f, cartella, f"M31/{nome}")
@@ -425,6 +426,132 @@ def test_a_later_night_of_the_project_read_lets_the_not_found_go(banco):
     assert _ore(conn) == {}
 
 
+def test_only_the_nights_the_folder_got_to_are_over(banco):
+    """Letta la notte del 12, poi annunciate l'11: quella del 14 non e' ancora nella cartella."""
+    client, conn, rig, p = banco
+    altro = progetto(conn, one(conn, "SELECT rig_key FROM projects"), M31, slug="m-33")
+    cartella = _cartella(conn)
+    for n, sera in enumerate((SERA, "2026-12-10")):  # trovate: la piu' nuova per prima
+        inizio = f"{sera}T21:00:00.000Z"
+        _manda(client, _corpo(rig, p, night_id=sera, inizio_utc=inizio))
+        _frame(conn, rig, cartella, f"{n}.fits", inizio=inizio, local_night=sera)
+    for sera in ("2026-12-11", "2026-12-14"):  # perse
+        _manda(client, _corpo(rig, altro, night_id=sera, inizio_utc=f"{sera}T21:00:00.000Z"))
+    _letta(conn, cartella, "2026-12-15T08:00:00.000Z")
+    _riscrivi(conn)
+    stati = rows(conn, "SELECT night_date, state FROM project_announced ORDER BY night_date")
+    assert [tuple(r.values()) for r in stati] == [
+        ("2026-12-11", "not_found"),
+        ("2026-12-14", "provisional"),
+    ]
+
+
+def test_the_night_ends_with_its_last_frame_whatever_the_order(banco):
+    client, conn, rig, p = banco
+    cartella = _due(client, conn, rig, p)  # l'ultima chiude alle 22:05
+    _manda(client, _corpo(rig, p, inizio_utc="2026-12-12T20:00:00.000Z"))
+    _letta(conn, cartella, "2026-12-12T21:30:00.000Z")
+    _riscrivi(conn)
+    assert _ore(conn) == {("ha", "provisional"): (2, 600.0)}
+
+
+def test_the_frames_before_do_not_stop_the_ones_after(banco):
+    """Stelle, letta e non trovata superata: la posa annunciata dopo conta lo stesso."""
+    client, conn, rig, p = banco
+    _manda(client, _corpo(rig, p, blocco="stelle", inizio_utc="2026-12-12T18:00:00.000Z"))
+    cartella = _due(client, conn, rig, p)
+    dopo = {"night_id": "2026-12-14", "inizio_utc": "2026-12-14T21:00:00.000Z"}
+    _frame(conn, rig, cartella, "Dopo.fits", inizio=dopo["inizio_utc"], local_night="2026-12-14")
+    _letta(conn, cartella, MATTINA)
+    _manda(client, _corpo(rig, p, night_id="2026-12-20", inizio_utc="2026-12-20T21:00:00.000Z"))
+    _riscrivi(conn)
+    assert _ore(conn) == {("ha", "provisional"): (1, 300.0)}
+
+
+def test_a_frame_without_a_start_or_a_night_is_counted_with_no_night(banco):
+    client, conn, rig, p = banco
+    _manda(client, _corpo(rig, p, night_id=None, inizio_utc=None))
+    assert rows(conn, "SELECT night_date, state FROM project_announced") == [
+        {"night_date": "", "state": "provisional"}
+    ]
+    assert announced_hours._end({"start_utc": None, "exposure_s": 300}) == ""
+    assert announced_hours._end({"start_utc": INIZIO, "exposure_s": None}) == INIZIO
+    assert announced_hours._end({"start_utc": INIZIO, "exposure_s": 300}) == FINE
+
+
+def test_without_the_plan_s_night_the_start_s_at_home_from_noon(banco):
+    """Le 11:30 UTC sono le 12:30 a Roma: gia' la notte del 12, in UTC ancora quella dell'11."""
+    client, conn, rig, p = banco
+    _manda(client, _corpo(rig, p, night_id=None, inizio_utc="2026-12-12T11:30:00Z"))
+    assert one(conn, "SELECT night_date FROM announced_frames") == SERA
+    _manda(client, _corpo(rig, p, night_id="2026-12-14"))  # detta dal piano: vince
+    assert one(conn, "SELECT MAX(night_date) FROM announced_frames") == "2026-12-14"
+
+
+def test_the_wheel_s_name_on_a_colour_camera_is_the_matrix_s_row(banco):
+    """Il piano manda la matrice sul posto «L»: la posa che torna con «L» e' la riga OSC."""
+    client, conn, _, _ = banco
+    conn.execute(
+        "INSERT INTO filters(name, passband, standard, created_at)"
+        " VALUES('OSC', 'OSC', 'osc', 'ora')"
+    )
+    mono = one(conn, "SELECT rig_key FROM projects")
+    rig, key = setup(conn, colore=True, ottica="RedCat 51", camera="ASI533MC", focale=250.0)
+    assert [announced_arrival._colour(conn, k) for k in (mono, key, "via")] == [False, True, False]
+    p = progetto(conn, key, M31, slug="m-33")
+    riga(conn, p, "osc", 10)
+    rig_filters.write(conn, key, [Place(0, "L", None, "l", True)])
+    _manda(client, _corpo(rig, p, filtro="L"))
+    assert one(conn, "SELECT filter_key FROM announced_frames") == "osc"
+
+
+def test_a_name_keeps_its_dots_in_and_out_of_a_plan(banco):
+    """La chiave e' quella di un filtro, non di uno strumento, che i punti li perde."""
+    client, conn, rig, p = banco
+    for progetto_id in (p, None):
+        _manda(client, _corpo(rig, progetto_id, filtro="Ha 3.5nm"))
+    chiavi = {r["filter_key"] for r in rows(conn, "SELECT filter_key FROM announced_frames")}
+    assert chiavi == {answer_key("filter", "Ha 3.5nm")}
+    assert answer_key("filter", "Ha 3.5nm") != answer_key("camera", "Ha 3.5nm")
+
+
+def test_a_project_whose_setup_is_gone_still_takes_its_frames(banco):
+    client, conn, rig, _ = banco
+    p = progetto(conn, "Via|Via|100.0", M31, slug="m-33")
+    riga(conn, p, "ha", 10)
+    _manda(client, _corpo(rig, p, filtro="Ha"))
+    assert _ore(conn) == {("ha", "provisional"): (1, 300.0)}
+
+
+def test_the_edges_of_what_is_read_as_a_number_or_an_instant():
+    letto = AnnouncedFrame.model_validate(
+        {"id": " a ", "posa_s": 0, "gain": 1e15, "offset": -1e14, "hfr": -0.1,
+         "inizio_utc": "2026-12-12T22:00:00.1239+01:00", "meta_posa_utc": "2026-12-12T21:00:00"}
+    )  # fmt: skip
+    assert (letto.id, letto.exposure_s, letto.gain, letto.offset) == ("a", 0, None, -1e14)
+    assert (letto.hfr_px, letto.mid_utc) == (None, None)  # senza fuso non e' un istante
+    assert letto.start_utc == "2026-12-12T21:00:00.123Z"
+
+
+def test_the_hours_of_two_nights_add_up_beside_the_untimed_ones(banco):
+    client, conn, rig, p = banco
+    _manda(client, _corpo(rig, p))
+    _manda(client, _corpo(rig, p, night_id="2026-12-13"))
+    _frame(conn, rig, _cartella(conn), "Senza.fits", date_obs=None, exposure_s=None)
+    _riscrivi(conn)
+    (ha, _) = client.get(f"/api/v1/projects/{p}").json()["filters"]
+    assert (ha["filter_key"], ha["untimed"]) == ("ha", 1)
+    assert project_read.rows(conn, p)[0]["provisional_s"] == 600
+
+
+def test_half_a_position_tells_no_panel(banco):
+    _, conn, _, p = banco
+    conn.execute("UPDATE gear_usage SET width_deg = 2, height_deg = 1 WHERE subject = 'rig'")
+    fatto = project_frames._Project(p, Framing(*M31, 0, 2, 1, 10))
+    for ra, dec in ((M31[0], None), (None, M31[1])):
+        assert project_frames._panel_at(fatto, (2.0, 1.0), ra, dec) == project_frames.NO_PANEL
+
+
 def test_another_setup_s_night_says_nothing(banco):
     client, conn, rig, p = banco
     cartella = _due(client, conn, rig, p, perso={"setup_id": rig + 1})
@@ -555,6 +682,7 @@ def test_the_nights_not_found_say_each_filter_once_oldest_first(banco):
     conn.executemany(
         "INSERT INTO project_announced VALUES (?, ?, ?, ?, ?, 1, ?)",
         [
+            (p, 1, "ha", "2026-12-13", "provisional", 0),
             (p, 1, "ha", "2026-12-14", "not_found", 60),
             (p, 2, "ha", "2026-12-14", "not_found", 60),
             (p, 1, "oiii", "2026-12-14", "not_found", 60),

@@ -6056,3 +6056,12 @@ backend/astrolog/api/access.py refusal -> frontend/src/ImpostazioniNinaComputer.
 backend/astrolog/api/projects.py _counted -> backend/astrolog/spine/announced_hours.py write: diversa perche' legge i frame che contano prima di un cambio; quella scrive le ore annunciate
 backend/astrolog/spine/announced_hours.py write -> backend/astrolog/api/projects.py _counted: diversa perche' scrive le ore annunciate; quella legge i frame che contano
 backend/astrolog/spine/project_read.py announced_by_filter -> backend/astrolog/spine/announced_hours.py write: diversa perche' somma per filtro cio' che quella ha scritto
+backend/astrolog/spine/announced_hours.py _Passed.over -> backend/astrolog/spine/announced_hours.py _Passed: diversa perche' e' la domanda della classe su una posa
+backend/astrolog/api/models_announced.py _instant -> backend/astrolog/spine/night_view.py at: diversa perche' legge un'ora arrivata da fuori; quella ne scrive una nel fuso del sito
+backend/astrolog/api/models_announced.py _instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' legge un'ora arrivata da fuori; quella ne scrive una gia' buona
+backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/spine/night_setup.py cools: diversa perche' dice se la camera e' a colori; quella se raffredda
+backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' parte dalla chiave di un setup; quella da una risposta di Da confermare
+backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' parte dalla chiave di un setup; quella dal nome di una camera
+backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/spine/planner_create.py RigFilters: diversa perche' usa quel tipo e ne legge solo il colore
+backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/selection/starts.py known: diversa perche' dice il colore di una camera; quella se un gruppo e' noto
+backend/astrolog/spine/announced_arrival.py _filter -> backend/astrolog/spine/project_read.py slots_by_project: diversa perche' trova la riga di una posa; quella legge ore e obiettivi di tutti

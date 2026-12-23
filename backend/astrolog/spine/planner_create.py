@@ -443,10 +443,10 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
     picked = pick(scheme, setup.filters)
     ctx = _Ctx(setup, prefs, ask.panels, frozenset(f.key for f, _ in picked))
     rows = _light(ctx, ask, picked)
-    goals = [r for r in rows if r.goal_s is not None]
-    total = sum(r.goal_s or 0 for r in goals) * ask.panels if goals else None
-    left = sum(max(0.0, (r.goal_s or 0) * ask.panels - r.done_s) for r in goals)
-    shoot = sum(r.to_shoot_s or 0 for r in goals)
+    goals = [(r.goal_s * ask.panels, r.done_s) for r in rows if r.goal_s is not None]
+    total = sum(goal for goal, _ in goals) if goals else None
+    left = sum(max(0.0, goal - done) for goal, done in goals)
+    shoot = sum(r.to_shoot_s for r in rows if r.to_shoot_s is not None)
     sky, nights, best = _nights(setup.months, shoot)
     star_rows = _stars(ctx, ask)
     stars = bool(star_rows) or ask.stars is True

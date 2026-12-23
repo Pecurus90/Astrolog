@@ -1,7 +1,6 @@
 """The plugin's announce of a saved light frame (notte-col-plugin.md par. 8). Only `id` can refuse
 it: a 4xx would lose the frame, so a value that cannot be read is null."""
 
-from datetime import UTC
 from typing import Annotated
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
@@ -17,7 +16,7 @@ def _text(value: object) -> str | None:
     """Trimmed text, a character no file can hold replaced; None when blank or not a text."""
     if not isinstance(value, str):
         return None
-    return value.encode("utf-8", "replace").decode("utf-8").strip() or None
+    return value.encode(errors="replace").decode().strip() or None
 
 
 def _number(value: object) -> float | None:
@@ -40,12 +39,12 @@ def _positive(value: object) -> float | None:
 
 
 def _instant(value: object) -> str | None:
-    """An instant in the database's form; without an offset it is UTC, as DATE-OBS."""
+    """An instant in the database's form; without its offset it is not one (the plugin sends Z)."""
     moment = parse_iso(value)
-    if moment is None:
+    if moment is None or moment.tzinfo is None:
         return None
     try:
-        return iso_z(moment if moment.tzinfo else moment.replace(tzinfo=UTC))
+        return iso_z(moment)
     except OverflowError:  # year 1 or 9999 pushed past the calendar by its offset
         return None
 

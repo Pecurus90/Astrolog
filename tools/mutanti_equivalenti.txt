@@ -15,7 +15,6 @@ astrolog.spine.night_answer.x__season_temp__mutmut_8 55c8ca8ab7 month - 6 and mo
 astrolog.spine.night_answer.x__flat_sky__mutmut_2 169f02e41f night_flats.sky_flats sets start and end None together (a miss) or both as instants: or and and agree
 astrolog.spine.night_answer.x__flat_sky__mutmut_31 169f02e41f the window and the minutes are positive: int() of a / b truncates to the same as a // b
 astrolog.spine.night_flats.x_rise__mutmut_4 8270f84956 with max(alts) == deg no sample is above deg, so no crossing is found and the miss is NEVER_ABOVE either way
-astrolog.spine.night_sky.x__lines__mutmut_15 fae4ab75a0 with count == 1 the shared goal is divided by 1 and taken from panel 0, the field's own rows: the same rows
 astrolog.spine.night_flats.x_sky_flats__mutmut_34 425be39552 sun_az - 180 and sun_az + 180 differ by 360: % 360 makes them the same azimuth
 astrolog.api.review_page.x_filter_choices__mutmut_11 2304976c62 SQLite table aliases ignore case: "X" names the same alias "x" as the FROM clause
 astrolog.api.projects.x__picture__mutmut_2 9aba1e17fa a rig id NULL queries r.id = NULL, which finds no row: pieces is None either way
@@ -38,7 +37,7 @@ astrolog.spine.night_block.x__with_rounds__mutmut_26 eca2fd7207 a row is in mine
 astrolog.spine.night_block.x_moon_nearest_deg__mutmut_1 452355bf21 with e == s the slice is empty, up.any() is False and None comes back the same
 astrolog.spine.night_block.x_bands__mutmut_6 f2e86adae9 with e == s keys is empty, _fill_gaps gives None, filled is [] and the loop makes no band
 astrolog.spine.night_block.x_bands__mutmut_26 f2e86adae9 at i = 0 filled[0] is compared with itself (run_from 0) and len(filled) > 0: no band is cut there
-astrolog.spine.night_sky.x__lines__mutmut_15 e8dae84e1a with count 1 the panel is 0 and its goal divided by 1 is the panel-0 slots' own goal: same rows
+astrolog.spine.night_sky.x__lines__mutmut_10 0a586c6f01 with count 1 the panel is 0 and its goal divided by 1 is the panel-0 slots' own goal: same rows
 astrolog.spine.night_sky.x__candidate__mutmut_39 60f743e34b no wall reads 0 instead of -90, still not above planner_alt_deg, whose range is 0-90 (config.RANGES)
 astrolog.spine.night_sky.x__candidate__mutmut_41 60f743e34b no wall reads -91 instead of -90, still not above planner_alt_deg, whose range is 0-90 (config.RANGES)
 astrolog.ephemeris.moon.x_stretches__mutmut_3 409f01d7ca moonless and Moon-up spans are disjoint, so starts never tie: whole tuples sort as their starts

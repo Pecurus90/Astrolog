@@ -14,7 +14,7 @@ from astrolog.api.app import TOKEN_HEADER, create_app
 from astrolog.db.connect import connect
 from astrolog.spine import backup, night_setup, nina_computers, rigs
 from group_bench import luogo
-from night_bench import setup
+from night_bench import M31, progetto, riga, setup
 
 AVVIO = "chiave-di-avvio"
 SETUP = "/api/v1/stanotte/setup"
@@ -246,6 +246,19 @@ def test_a_locked_database_does_not_refuse_the_plugin(desktop, monkeypatch):
 
     monkeypatch.setattr(nina_computers, "_date", occupato)
     assert _da(app, IN_CASA).get(SETUP, headers={TOKEN_HEADER: chiave}).status_code == 200
+
+
+def test_the_plan_asked_with_its_key_writes_the_computer_s_setup(desktop, db_path):
+    app, c = desktop
+    chiave = _nuovo(c)
+    conn = connect(db_path)
+    luogo(conn)
+    _, key = setup(conn)
+    riga(conn, progetto(conn, key, M31), "l", 10)
+    conn.close()
+    r = _da(app, IN_CASA).post("/api/v1/stanotte/piano", json={}, headers={TOKEN_HEADER: chiave})
+    assert r.status_code == 200
+    assert c.get(CARTA).json()["computers"][0]["setup"] is not None
 
 
 def test_the_computers_come_back_from_the_answers_file(desktop, db_path):

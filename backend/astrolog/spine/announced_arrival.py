@@ -26,7 +26,7 @@ _RIG_KEY = "SELECT rig_key FROM projects WHERE id = ?"  # a project's setup; no 
 def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
     """Caller's transaction. `False` when its id had already arrived: nothing changes."""
     pid, night = shot.project_id, _night(conn, shot)
-    rig = None if pid is None else conn.execute(_RIG_KEY, (pid,)).fetchone()
+    rig = conn.execute(_RIG_KEY, (pid,)).fetchone()
     if pid is None or rig is None:  # out of the plan, or its project deleted since it was asked
         key = answer_key("filter", shot.filter_name)
         shot = replace(shot, project_id=None, night_date=night, filter_key=key)
@@ -45,9 +45,16 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
 def _night(conn: sqlite3.Connection, shot: Shot) -> str | None:
     """The plan's night; without one, the start's, noon to noon at home."""
     try:
-        return dt.date.fromisoformat(shot.night_date or "").isoformat()
+        return dt.date.fromisoformat(str(shot.night_date)).isoformat()
     except ValueError:
         return night_date(shot.start_utc, home_timezone(conn))
+
+
+def _colour(conn: sqlite3.Connection, rig_key: str) -> bool:
+    """Whether the setup's camera is known to be a colour one."""
+    cameras = [planner_create.rig_filters(conn, r["id"]) for k, r in rigs.rigs_with_keys(conn)
+               if k == rig_key]  # fmt: skip
+    return any(c is not None and c.mono is False for c in cameras)
 
 
 def _filter(conn: sqlite3.Connection, project_id: int, rig_key: str, written: str | None) -> str:
@@ -56,10 +63,7 @@ def _filter(conn: sqlite3.Connection, project_id: int, rig_key: str, written: st
     goals = project_read.planned_filters(conn, project_id)
     if written is None:
         return goals[0] if len(goals) == 1 else ""
-    ids = {key: r["id"] for key, r in rigs.rigs_with_keys(conn)}
-    found = planner_create.rig_filters(conn, ids.get(rig_key, 0))
-    colour = found is not None and found.mono is False
-    names = rig_wheel.names(conn, rig_key, colour, None) or {}
+    names = rig_wheel.names(conn, rig_key, _colour(conn, rig_key), None) or {}
     planned = next((k for k in goals if names.get(k) == written), None)
     if planned is not None:
         return planned

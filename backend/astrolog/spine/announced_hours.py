@@ -20,10 +20,11 @@ class Hours(StrEnum):
     NOT_FOUND = "not_found"
 
 
-# Every announced frame with its project; no project: out of a plan.
+# Every announced frame with its project; no project: out of a plan. Night '': not known.
 _SHOTS = """
-SELECT a.id, a.setup_id, a.night_date, a.block, a.filter_key, a.exposure_s, a.start_utc, a.ra_deg,
-       a.dec_deg, a.project_id, p.catalog_slug, p.rig_key, p.finished_at
+SELECT a.id, a.setup_id, COALESCE(a.night_date, '') AS night, a.block, a.filter_key,
+       a.exposure_s, a.start_utc, a.ra_deg, a.dec_deg, a.project_id,
+       p.catalog_slug, p.rig_key, p.finished_at
 FROM announced_frames a LEFT JOIN projects p ON p.id = a.project_id
 """
 # Frames the hours already know: in a project, or placed elsewhere. One still waiting in Da
@@ -62,14 +63,13 @@ class _Passed:
     ) -> None:
         """Each setup's newest night per folder, from the frames found, and when nights ended."""
         roots: dict[int, set[int]] = defaultdict(set)
-        if found:
-            for frame, root in conn.execute(_ROOTS):
-                roots[frame].add(root)
+        for frame, root in conn.execute(_ROOTS):
+            roots[frame].add(root)
         self._read = {r[0]: r[1] for r in conn.execute(_READ)}
         self._ends: dict[tuple[int | None, str], str] = {}
         self._newest: dict[int | None, dict[int, str]] = defaultdict(dict)
         for s in shots:
-            setup, night = s["setup_id"], s["night_date"] or ""
+            setup, night = s["setup_id"], s["night"]
             self._ends[(setup, night)] = max(self._ends.get((setup, night), ""), _end(s))
             newest = self._newest[setup]
             for root in {r for m in found.get(s["id"], ()) for r in roots[m.frame_id]}:
@@ -77,7 +77,7 @@ class _Passed:
 
     def over(self, shot: sqlite3.Row) -> bool:
         """Whether a file of this frame's night, missing now, was looked for."""
-        setup, night = shot["setup_id"], shot["night_date"] or ""
+        setup, night = shot["setup_id"], shot["night"]
         ended = self._ends[(setup, night)]
         return any(
             newest >= night and self._read.get(root, "") > ended
@@ -88,12 +88,11 @@ class _Passed:
 def write(conn: sqlite3.Connection) -> None:
     """Redone whole, after `project_frames`: a frame read counts there and no more here."""
     shots = conn.execute(_SHOTS).fetchall()
-    found = announced_frames.matches(conn) if shots else {}
-    done = (StageName.GROUP, StageStatus.DONE)
-    known = {r[0] for r in conn.execute(_KNOWN, done)} if found else set()
+    found = announced_frames.matches(conn)
+    known = {r[0] for r in conn.execute(_KNOWN, (StageName.GROUP, StageStatus.DONE))}
     passed = _Passed(conn, shots, found)
     panels = project_frames.Panels(conn)
-    last = {r[0]: r[1] for r in conn.execute(project_frames.LAST_NIGHTS)}
+    last = {r[0]: r[1] for r in conn.execute(project_frames.LAST_NIGHTS) if r[1]}
     rows: dict[tuple[int, int, str, str, str], list[float]] = defaultdict(lambda: [0, 0.0])
     for s in shots:
         if s["project_id"] is None or s["finished_at"] or s["block"] == announced_frames.STARS:
@@ -102,10 +101,10 @@ def write(conn: sqlite3.Connection) -> None:
         if any(m.aside or m.frame_id in known for m in frames):
             continue
         state = Hours.NOT_FOUND if not frames and passed.over(s) else Hours.PROVISIONAL
-        if state == Hours.NOT_FOUND and (last.get(s["project_id"]) or "") > (s["night_date"] or ""):
+        if state == Hours.NOT_FOUND and last.get(s["project_id"], "") > s["night"]:
             continue  # said until a later night of the project is read
         panel = panels.of(s["catalog_slug"], s["rig_key"], s["ra_deg"], s["dec_deg"])
-        row = rows[(s["project_id"], panel, s["filter_key"], s["night_date"] or "", state)]
+        row = rows[(s["project_id"], panel, s["filter_key"], s["night"], state)]
         row[0] += 1
         row[1] += s["exposure_s"] or 0.0
     replace_rows(conn, "project_announced", _ROW, [(*k, int(n), t) for k, (n, t) in rows.items()])

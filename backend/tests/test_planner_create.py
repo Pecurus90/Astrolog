@@ -172,6 +172,20 @@ def test_a_mosaic_counts_the_hours_per_panel():
     assert p.total_s == 4 * 36000 and p.rows[1].frames_left == 225  # 4 x 45 x 1,25
 
 
+def test_what_is_missing_counts_every_panel_and_no_filter_covers_another():
+    saved = {"ha": Saved(3600, 600, None), "r": Saved(3600, 60, None)}
+    p = propose(_setup(saved=saved, done={"ha": 99999.0, "l": 60.0}), "HII_REGION",
+                Ask(panels=3), PREFS)  # fmt: skip
+    assert (p.total_s, p.left_s, p.to_shoot_s) == (6 * 3600, 3 * 3600, 3 * 3600 * 1.25)
+
+
+def test_the_schemes_follow_the_type_and_the_camera_and_off_stars_miss_nothing():
+    ha = [Filter("Ha", P.HA)]
+    p = propose(_setup(filters=ha), "EMISSION_NEBULA", Ask(), PREFS)
+    assert [s for s, _ in p.schemes] == [Scheme.SHO, Scheme.HOO, Scheme.LRGB]
+    assert (p.stars, p.stars_missing) == (False, [])
+
+
 def test_the_announced_hours_leave_what_is_to_shoot_never_what_is_missing():
     """10 h, 4 h fatte, 2 h annunciate: mancano 6 h, se ne riprendono 5 h 30 (contratto, par. 2);
     le non trovate non contano, le stelle non hanno margine ne' annunci."""
