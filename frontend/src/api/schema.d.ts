@@ -2440,6 +2440,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stanotte/stato": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Event
+         * @description An error or a warning of the night: kept, and written in the app's log at its level.
+         *     Unknown or wrong values are kept as text or as null, never refused; the same `id` again
+         *     changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the
+         *     plugin tries again.
+         */
+        post: operations["take_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/moon/calendar": {
         parameters: {
             query?: never;
@@ -5056,19 +5079,6 @@ export interface components {
             camera: string | null;
             /** Frames */
             frames: number;
-        };
-        /**
-         * FrameTaken
-         * @description Answer of `POST /stanotte/pose`.
-         */
-        FrameTaken: {
-            /** Id */
-            id: string;
-            /**
-             * New
-             * @description False: this id had already arrived, nothing changed.
-             */
-            new: boolean;
         };
         /**
          * FramesIn
@@ -10958,6 +10968,67 @@ export interface components {
             url: string;
         };
         /**
+         * SentEvent
+         * @description Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
+         */
+        SentEvent: {
+            /**
+             * Id
+             * @description The plugin's uuid: sent twice, the event counts once.
+             */
+            id: string;
+            /** Setup Id */
+            setup_id?: number | null;
+            /**
+             * Night Id
+             * @description The plan's; null out of a plan.
+             */
+            night_id?: string | null;
+            /**
+             * Progetto Id
+             * @description The plan's.
+             */
+            progetto_id?: number | null;
+            /**
+             * Blocco
+             * @description The block's `tipo`.
+             */
+            blocco?: string | null;
+            /** Quando Utc */
+            quando_utc?: string | null;
+            /**
+             * Tipo
+             * @description `istruzione_fallita`, `dispositivo_scollegato`, ...: any text is kept.
+             */
+            tipo?: string | null;
+            /**
+             * Livello
+             * @description `info`, `avviso`, `errore`: any text is kept.
+             */
+            livello?: string | null;
+            /** Oggetto */
+            oggetto?: string | null;
+            /** Istruzione */
+            istruzione?: string | null;
+            /**
+             * Tentativi
+             * @description Set in the instruction, not those made.
+             */
+            tentativi?: number | null;
+            /**
+             * Motivo
+             * @description N.I.N.A.'s own message.
+             */
+            motivo?: string | null;
+            /** Dispositivo */
+            dispositivo?: string | null;
+            /**
+             * Esito
+             * @description Of a finished sequence: `completata`, `fermata`.
+             */
+            esito?: string | null;
+        };
+        /**
          * SettingsOut
          * @description Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now.
          */
@@ -11901,6 +11972,19 @@ export interface components {
              * @description The groups' keys, one per object and setup.
              */
             groups: string[];
+        };
+        /**
+         * Taken
+         * @description Answer to what the plugin sends back: taken, and whether it was the first time.
+         */
+        Taken: {
+            /** Id */
+            id: string;
+            /**
+             * New
+             * @description False: this id had already arrived, nothing changed.
+             */
+            new: boolean;
         };
         /**
          * ThemeNowOut
@@ -16793,7 +16877,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FrameTaken"];
+                    "application/json": components["schemas"]["Taken"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Taken"];
                 };
             };
             /** @description Validation Error */

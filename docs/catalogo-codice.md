@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 192, tipi 472, regole 5578).
+Voci: 13244 (funzioni 3413, componenti 566, costanti 2180, classi 841, metodi 194, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -206,13 +206,6 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 
 - `AnnouncedFrame` classe: Body of `POST /stanotte/pose`: what N.I.N.A. knows of a light frame it has just saved.
 - `AnnouncedFrame.shot` metodo: The row to keep, arrived now; its filter's key is still to tell.
-- `FrameTaken` classe: Answer of `POST /stanotte/pose`.
-- `_HUGE` costante: a guard
-- `_instant` funzione: An instant in the database's form; without its offset it is not one (the plugin sends Z).
-- `_number` funzione: A finite number, None for anything else.
-- `_positive` funzione: A number of zero or more, None for anything else.
-- `_text` funzione: Trimmed text, a character no file can hold replaced; None when blank or not a text.
-- `_whole` funzione: A whole number, None for anything else.
 
 ## backend/astrolog/api/models_archive.py
 
@@ -283,6 +276,11 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `NightObjectFacts` classe: An object of the night with what the catalog says and its project, if it has one.
 - `NightRig` classe: A setup that took the night: as the Gear page names it, with that night's frames.
 - `ObjectFacts` classe: What the catalog says of an object of the night; all null outside the catalog.
+
+## backend/astrolog/api/models_night_events.py
+
+- `SentEvent` classe: Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
+- `SentEvent.event` metodo: The row to keep, arrived now.
 
 ## backend/astrolog/api/models_night_measures.py
 
@@ -640,6 +638,11 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `YearMonthOut` classe: A month of the year's bars: its hours, the same month a year before, both bar heights.
 - `YearOut` classe: The year so far: what the Dashboard's year section shows, already counted.
 
+## backend/astrolog/api/night_events.py
+
+- `_LEVELS` costante: The plugin's `livello` in the log. A level it may add later is not to be missed: a warning.
+- `take_event` funzione: An error or a warning of the night: kept, and written in the app's log at its level. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again.
+
 ## backend/astrolog/api/night_measures.py
 
 - `measures_of_night` funzione: The night's frames measured, as the Nights page counts them: per set (the night, each object, each filter, each object in a filter) every measure's median and quartiles over the frames that have it, and the frames one by one in shooting order with their values.
@@ -806,6 +809,16 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 
 - `_OF` costante: A project's object and rig key.
 - `proposed_stars` funzione: The star rows Crea proposes for the project's object and rig, whole field; none without the rig or the filters ("mancano R, G, B").
+
+## backend/astrolog/api/plugin_values.py
+
+- `Taken` classe: Answer to what the plugin sends back: taken, and whether it was the first time.
+- `_HUGE` costante: a guard
+- `_instant` funzione: An instant in the database's form; without its offset it is not one (the plugin sends Z).
+- `_number` funzione: A finite number, None for anything else.
+- `_positive` funzione: A number of zero or more, None for anything else.
+- `_text` funzione: Trimmed text, a character no file can hold replaced; None when blank or not a text.
+- `_whole` funzione: A whole number, None for anything else.
 
 ## backend/astrolog/api/previews.py
 
@@ -1335,6 +1348,10 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 ## backend/astrolog/db/inserted.py
 
 - `inserted_id` funzione: The id of the row an INSERT just wrote; sqlite3 types `lastrowid` as optional.
+
+## backend/astrolog/db/keep_once.py
+
+- `keep_once` funzione: Writes `row`, a dataclass named as the columns; `False` when its id was already there. `table` is the code's own word, never a sender's.
 
 ## backend/astrolog/db/night_weather.py
 
@@ -3454,6 +3471,7 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `home_tonight` funzione: Tonight's date at home, noon to noon: at two in the morning it is still last night. Without a home or its zone, today in UTC: the archive does not depend on the site.
 - `known_sites` funzione: Home and all: read once per round, nobody writes sites during one.
 - `named` funzione: `site_by_name` among sites already read.
+- `night_said` funzione: The night a sender says it belongs to; without a real one, the instant's, noon to noon at home.
 - `site_at` funzione: Home within 1 km (or anywhere without coordinates), then the user's answer for those coordinates, then the nearest within 1 km. True: the user said it. `said`: answers read once.
 - `site_by_name` funzione: By NAME: the user's answer travels on it, because ids are reused.
 - `site_for_coordinates` funzione: Name of the site the user said these coordinates belong to; None without an answer.
@@ -3484,7 +3502,6 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `_RIG_KEY` costante: a project's setup; no row: no project
 - `_colour` funzione: Whether the setup's camera is known to be a colour one.
 - `_filter` funzione: The key of the plan's row: the project's filter the plan calls by this name of the wheel; without a name, the project's only one.
-- `_night` funzione: The plan's night; without one, the start's, noon to noon at home.
 - `arrive` funzione: Caller's transaction. `False` when its id had already arrived: nothing changes.
 
 ## backend/astrolog/spine/announced_frames.py
@@ -3493,13 +3510,9 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `NOT_STARS` costante: SQL: frame `f` was not announced from a star block.
 - `STARS` costante: The plan's block of star frames (D4): the project's, outside its hours.
 - `Shot` classe: One announced frame, in the table's column order; None: N.I.N.A. did not say it.
-- `_ADD` costante: An id already here is the plugin trying again: it counts once.
-- `_COLUMNS` costante: quoted: `offset` is a word of SQL
-- `_MARKS` costante: the columns
 - `_MATCHES` costante: Every announced frame with its frame of the archive, and whether the Selection put it out.
 - `_SAME` costante: Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header without fractions of a second is told by the file's name. The plugin sends no camera name.
 - `_STAR_FRAMES` costante: The star blocks' alone.
-- `add` funzione: `False` when its id had already arrived.
 - `matches` funzione: Announced id -> the archive's frames of the same shot (more than one: copies).
 - `star_frames` funzione: The archive's frames announced from a star block: no goal, so no hours (D4).
 
@@ -4532,6 +4545,12 @@ Voci: 13240 (funzioni 3411, componenti 566, costanti 2182, classi 839, metodi 19
 - `detail` funzione: None: no such night. `night` is left to the caller, who reads it as the list does.
 - `distance` funzione: Light years whole, or millions with a decimal up to ten million.
 - `rigs_with` funzione: The rig as the Gear page reads it, with what it took: rows of `rig_id`, `counts.AGGREGATE` and `counts.UNTIMED`, in the order to show.
+
+## backend/astrolog/spine/night_events.py
+
+- `NightEvent` classe: One event, its fields the table's columns; None: the plugin did not say it.
+- `NightEvent.said` metodo: Its fields without the ones nobody said.
+- `arrive` funzione: Caller's transaction. The event as kept, with its night and only a living project; None when its id had already arrived: nothing changes.
 
 ## backend/astrolog/spine/night_flats.py
 

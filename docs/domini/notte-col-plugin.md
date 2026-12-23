@@ -149,7 +149,7 @@ Mai le immagini. I campi stanno nell'accordo del plugin (docs/ACCORDO, `Pose ed 
 | cosa | rotta | serve a |
 |---|---|---|
 | ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato`. Un numero o un'ora che non si legge diventa null; solo senza `id` e' 422. Risposta 200 `{"id", "new"}`: lo stesso `id` di nuovo non cambia niente (`new` falso). Si scrive anche durante una scansione; database occupato = 5xx, il plugin riprova |
-| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | per ora il log del programma [M 22/12]; poi la Torre (44.7) e le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
+| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | tenuti in `night_events`, uno per `id`, e scritti nel log del programma (`astrolog.log`, `event` coi campi) al loro `livello`: `info`, `avviso`, `errore`; un livello che non si conosce e' un avviso; risposta, valori illeggibili e database occupato come per i frame light. Per ora niente a schermo [M 22/12]; poi la Torre (44.7) e le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12, passo 44.5.1].
 

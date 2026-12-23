@@ -1934,6 +1934,27 @@ CREATE TABLE announced_frames (
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
 
+-- DICHIARATO. Errori e avvisi della notte mandati dal plugin (notte-col-plugin.md par. 8), uno per
+-- evento: `POST /stanotte/stato`. Li dice il log, non ancora una pagina; fuori dal backup.
+CREATE TABLE night_events (
+  id           TEXT PRIMARY KEY CHECK (id <> ''),  -- uuid del plugin: due volte, conta uno
+  setup_id     INTEGER,          -- come `announced_frames`
+  project_id   INTEGER REFERENCES projects (id) ON DELETE SET NULL,  -- NULL: fuori da un blocco
+  night_date   TEXT,             -- la sera del piano, se no dall'ora nel fuso di casa
+  block        TEXT,             -- il `tipo` del blocco com'e' scritto
+  happened_at  TEXT,             -- UTC al millisecondo con la Z
+  kind         TEXT,             -- com'e' scritto: 'istruzione_fallita', 'sequenza_finita', ...
+  level        TEXT,             -- com'e' scritto: 'info', 'avviso', 'errore'
+  object_name  TEXT,
+  instruction  TEXT,             -- fallita, nella lingua di N.I.N.A.
+  attempts     INTEGER,          -- impostati nell'istruzione, non quelli fatti
+  reason       TEXT,             -- il messaggio di N.I.N.A.
+  device       TEXT,             -- scollegato: 'camera', 'montatura', ...
+  outcome      TEXT,             -- di una sequenza finita: 'completata', 'fermata'
+  arrived_at   TEXT NOT NULL
+) STRICT;
+CREATE INDEX night_events_project ON night_events (project_id);  -- DELETE di un progetto
+
 -- RILEVATO. Le ore annunciate dei progetti aperti che la scansione non ha letto, scritte con
 -- `project_hours` e a ogni annuncio (`spine/announced_hours.py`). Mai sommate a quelle fatte.
 CREATE TABLE project_announced (

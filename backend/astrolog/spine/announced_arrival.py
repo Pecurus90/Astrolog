@@ -1,12 +1,11 @@
 """A frame the plugin announces, taken in (notte-col-plugin.md par. 8): its night, its project and
 the filter of the plan's row it comes from; then the provisional hours."""
 
-import datetime as dt
 import sqlite3
 from dataclasses import replace
 
-from ..clock import night_date
-from ..site_of import home_timezone
+from ..db.keep_once import keep_once
+from ..site_of import night_said
 from . import (
     announced_frames,
     announced_hours,
@@ -25,7 +24,7 @@ _RIG_KEY = "SELECT rig_key FROM projects WHERE id = ?"  # a project's setup; no 
 
 def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
     """Caller's transaction. `False` when its id had already arrived: nothing changes."""
-    pid, night = shot.project_id, _night(conn, shot)
+    pid, night = shot.project_id, night_said(conn, shot.night_date, shot.start_utc)
     rig = conn.execute(_RIG_KEY, (pid,)).fetchone()
     if pid is None or rig is None:  # out of the plan, or its project deleted since it was asked
         key = answer_key("filter", shot.filter_name)
@@ -33,21 +32,13 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
     else:
         key = _filter(conn, pid, rig[0], shot.filter_name)
         shot = replace(shot, night_date=night, filter_key=key)
-    if not announced_frames.add(conn, shot):
+    if not keep_once(conn, "announced_frames", shot):
         return False
     if shot.block == announced_frames.STARS:  # announced late, its frame may count already
         project_write.follow(conn)
     else:
         announced_hours.write(conn)
     return True
-
-
-def _night(conn: sqlite3.Connection, shot: Shot) -> str | None:
-    """The plan's night; without one, the start's, noon to noon at home."""
-    try:
-        return dt.date.fromisoformat(str(shot.night_date)).isoformat()
-    except ValueError:
-        return night_date(shot.start_utc, home_timezone(conn))
 
 
 def _colour(conn: sqlite3.Connection, rig_key: str) -> bool:

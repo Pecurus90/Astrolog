@@ -45,12 +45,6 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | delete_instrument@router.delete | `router.delete("/gear/instruments/{instrument_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 | delete_filter@router.delete | `router.delete("/gear/filters/{filter_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 
-### api/models_announced.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| _HUGE | `1e15` | T |
-
 ### api/models_night_measures.py
 
 | simbolo | valore | fonte |
@@ -185,6 +179,12 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 |---|---|---|
 | planner_search_name(q=) | `Query("", max_length=200)` | T |
 | planner_search_name(limit=) | `Query(7, ge=1, le=20)` | D tavola v84 Planner:749: 7 on the desktop |
+
+### api/plugin_values.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _HUGE | `1e15` | T |
 
 ### api/previews.py
 

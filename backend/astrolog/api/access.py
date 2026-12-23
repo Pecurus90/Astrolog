@@ -21,6 +21,7 @@ PLUGIN_ROUTES = frozenset(
         ("GET", "/api/v1/stanotte/setup"),
         ("POST", "/api/v1/stanotte/piano"),
         ("POST", "/api/v1/stanotte/pose"),  # glossario-ok: the route agreed with the plugin
+        ("POST", "/api/v1/stanotte/stato"),  # glossario-ok: the route agreed with the plugin
     }
 )
 

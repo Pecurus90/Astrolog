@@ -6065,3 +6065,79 @@ backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/spine/un
 backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/spine/planner_create.py RigFilters: diversa perche' usa quel tipo e ne legge solo il colore
 backend/astrolog/spine/announced_arrival.py _colour -> backend/astrolog/selection/starts.py known: diversa perche' dice il colore di una camera; quella se un gruppo e' noto
 backend/astrolog/spine/announced_arrival.py _filter -> backend/astrolog/spine/project_read.py slots_by_project: diversa perche' trova la riga di una posa; quella legge ore e obiettivi di tutti
+backend/astrolog/api/announced.py announce -> backend/astrolog/api/night_events.py take_event: diversa perche' prende una posa e aggiorna le ore provvisorie; quella prende un evento e lo scrive nel log
+backend/astrolog/api/models_announced.py AnnouncedFrame -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' il corpo di una posa; quello di un evento, in comune solo id, setup, notte, progetto, blocco e oggetto
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' il corpo di un evento (tipo, livello, motivo); quello di una posa salvata
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' e' un evento della notte; quello un posto della ruota
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' e' un evento che arriva; quello un blocco del piano che AstroLog manda
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' e' un evento della notte; quello una voce della tendina dei setup
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' e' un evento della notte; quello i valori del profilo di N.I.N.A.
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' legge il corpo coi nomi dell'accordo e ne pulisce i valori; quello e' la riga della tabella
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/night_events.py arrive: diversa perche' traduce il corpo in riga senza database; quella risolve notte e progetto e salva
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/api/tonight.py _next: diversa perche' e' un evento del plugin; quella cerca la prossima notte con un evento della Luna
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/night_frame.py Edge: diversa perche' e' un evento del plugin; quello un estremo della notte
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' costruisce quella riga dal corpo della richiesta
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/pipeline/board.py Board._apply_progress: diversa perche' e' un evento del plugin; quella scrive l'avanzamento di uno stadio
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/api/announced.py announce: diversa perche' prende un evento e lo scrive nel log; quella una posa per le ore, valori e risposta gia' in comune
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/spine/night_events.py arrive: diversa perche' e' la rotta: transazione, log e risposta; chiama quella per salvare
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/selection/view.py _count: diversa perche' prende un evento del plugin; quella conta i frame della Selezione
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/selection/view.py _Row.kept: diversa perche' li' kept e' un frame tenuto nella Selezione, qui un evento salvato
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/selection/view.py _progress: diversa perche' prende un evento del plugin; quella fa l'anello delle ore di un progetto
+backend/astrolog/api/plugin_values.py _text -> backend/astrolog/pipeline/frame_row.py _text: diversa perche' un valore non testo diventa null; quella fa testo di qualsiasi valore dell'header
+backend/astrolog/api/plugin_values.py _text -> backend/astrolog/spine/signature.py _text: diversa perche' sostituisce i caratteri che SQLite non sa scrivere; quella legge risposte gia' nel database
+backend/astrolog/api/plugin_values.py _text -> backend/astrolog/pipeline/card.py _word: diversa perche' tiene il testo com'e' scritto; quella lo porta in minuscolo per confrontarlo
+backend/astrolog/api/plugin_values.py _text -> backend/astrolog/ephemeris/mpc.py _number: diversa perche' rende testo; quella un numero da una colonna MPC
+backend/astrolog/api/plugin_values.py _text -> backend/astrolog/catalog/sesame.py _number: diversa perche' rende testo; quella un numero dalla risposta di Sesame
+backend/astrolog/api/plugin_values.py _number -> backend/astrolog/fits/header_keys.py as_float: diversa perche' accetta solo numeri JSON sotto 1e15; quella converte anche i testi degli header
+backend/astrolog/api/plugin_values.py _number -> backend/astrolog/pipeline/psf_fit.py _finite: diversa perche' rende null cio' che non e' un numero; quella solleva un errore per fermare il fit
+backend/astrolog/api/plugin_values.py _number -> backend/astrolog/api/plugin_values.py _whole: diversa perche' prende ogni numero finito; quella la usa e tiene solo gli interi
+backend/astrolog/api/plugin_values.py _number -> backend/astrolog/spine/undated.py _night_said: diversa perche' tiene i numeri; quella solo i testi di una risposta salvata
+backend/astrolog/api/plugin_values.py _number -> backend/astrolog/api/plugin_values.py _positive: diversa perche' prende anche i negativi; quella la usa e li toglie
+backend/astrolog/api/plugin_values.py _whole -> backend/astrolog/spine/night_measures_read.py _whole: diversa perche' rende un numero intero; quella dice se un gruppo e' la notte intera
+backend/astrolog/api/plugin_values.py _whole -> backend/astrolog/api/plugin_values.py _number: diversa perche' la usa e tiene solo gli interi
+backend/astrolog/api/plugin_values.py _whole -> backend/astrolog/api/plugin_values.py _positive: diversa perche' chiede un intero, anche negativo; quella un numero da zero in su
+backend/astrolog/api/plugin_values.py _whole -> backend/astrolog/spine/search.py _whole: diversa perche' rende un numero intero; quella e' un pezzo di SQL per cercare il nome intero
+backend/astrolog/api/plugin_values.py _whole -> backend/astrolog/measure_read.py _value: diversa perche' legge un valore del plugin; quella una misura salvata o il motivo per cui manca
+backend/astrolog/api/plugin_values.py _positive -> backend/astrolog/api/plugin_values.py _number: diversa perche' la usa e toglie i negativi
+backend/astrolog/api/plugin_values.py _positive -> backend/astrolog/pipeline/values.py as_positive: diversa perche' qui lo zero e' un valore; li' vuol dire non noto
+backend/astrolog/api/plugin_values.py _positive -> backend/astrolog/api/plugin_values.py _whole: diversa perche' prende anche i decimali da zero in su; quella solo interi
+backend/astrolog/api/plugin_values.py _positive -> backend/astrolog/api/models_gear.py InstrumentCardIn._positive: diversa perche' un valore sbagliato diventa null e lo zero vale; quella vuole una misura sopra zero
+backend/astrolog/api/plugin_values.py _positive -> backend/astrolog/spine/undated.py _night_said: diversa perche' tiene numeri da zero in su; quella il testo di una risposta salvata
+backend/astrolog/api/plugin_values.py _instant -> backend/astrolog/clock.py _in_zone: diversa perche' senza fuso l'ora e' null; quella la legge come UTC
+backend/astrolog/api/plugin_values.py _instant -> backend/astrolog/clock.py local_iso: diversa perche' rende UTC con la Z per il database; quella l'ora locale per la pagina
+backend/astrolog/api/plugin_values.py _instant -> backend/astrolog/spine/night_view.py at: diversa perche' legge un testo di fuori; quella porta un istante gia' buono nel fuso del sito
+backend/astrolog/api/plugin_values.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' la usa, poi vuole il fuso e rende il testo del database
+backend/astrolog/api/plugin_values.py _instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' controlla un testo di fuori; quella scrive un istante gia' noto
+backend/astrolog/api/plugin_values.py Taken -> backend/astrolog/spine/frame_filter.py _adoptable: diversa perche' e' la risposta al plugin; quella dice se una riga di filtro si puo' prendere
+backend/astrolog/api/plugin_values.py Taken -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' e' la risposta al plugin con l'id suo; quella inventa l'id libero di un blocco
+backend/astrolog/api/plugin_values.py Taken -> frontend/src/ModuloDelFiltro.tsx rifiutoDelFiltro: diversa perche' e' la risposta al plugin; quella il messaggio di un filtro rifiutato
+backend/astrolog/api/plugin_values.py Taken -> backend/astrolog/spine/mosaic_split.py _taken: diversa perche' li' taken e' una chiave gia' occupata da un mosaico
+backend/astrolog/api/plugin_values.py Taken -> backend/astrolog/spine/night_compose.py _Run.free: diversa perche' e' la risposta al plugin; quella cerca un tratto libero della notte
+backend/astrolog/db/keep_once.py keep_once -> backend/astrolog/pipeline/scan.py _insert: diversa perche' tiene la prima riga e dice se era nuova; quella sostituisce la riga del file
+backend/astrolog/db/keep_once.py keep_once -> backend/astrolog/measure_read.py _rows: diversa perche' scrive una riga; quella legge le misure di un frame
+backend/astrolog/db/keep_once.py keep_once -> backend/astrolog/spine/backup.py _upsert: diversa perche' un doppione non cambia niente; quella aggiorna la riga gia' presente
+backend/astrolog/db/keep_once.py keep_once -> backend/astrolog/spine/backup.py _Table: diversa perche' scrive una riga; quello descrive una tabella del backup
+backend/astrolog/db/keep_once.py keep_once -> backend/astrolog/spine/gear.py _set_fields: diversa perche' inserisce una riga intera; quella aggiorna alcuni campi di una che c'e'
+backend/astrolog/site_of.py night_said -> backend/astrolog/clock.py night_date: diversa perche' prima vale la notte detta dal mittente; senza, chiama quella col fuso di casa
+backend/astrolog/site_of.py night_said -> backend/astrolog/site_of.py home_tonight: diversa perche' e' la notte di cio' che arriva; quella la notte di adesso a casa
+backend/astrolog/site_of.py night_said -> backend/astrolog/clock.py night_of: diversa perche' parte dai testi del plugin e dal fuso di casa; quella da un istante gia' nel fuso
+backend/astrolog/site_of.py night_said -> backend/astrolog/clock.py night_span: diversa perche' rende la data della notte; quella i suoi due mezzogiorni
+backend/astrolog/site_of.py night_said -> backend/astrolog/pipeline/frame_row.py night_columns: diversa perche' e' la notte detta dal plugin; quella le colonne della notte di un file
+backend/astrolog/spine/announced_arrival.py arrive -> backend/astrolog/api/models_announced.py AnnouncedFrame.shot: diversa perche' salva la posa con notte, progetto e filtro; quella fa solo la riga dal corpo
+backend/astrolog/spine/announced_arrival.py arrive -> backend/astrolog/api/models_search.py FoundNight: diversa perche' salva una posa annunciata; quella e' una notte trovata dalla ricerca
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' e' la riga di un evento; quella di una posa, 7 campi in comune su 33
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/weather/forecast.py NightRow: diversa perche' e' la riga di un evento del plugin; quella del meteo di una notte
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/night_events.py arrive: diversa perche' e' la riga; quella la completa e la salva
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' e' la riga; quella la costruisce dal corpo
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/night_frame.py Edge: diversa perche' e' un evento del plugin; quello un estremo astronomico della notte
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' la riga della tabella, senza dipendere dall'API; quello legge e pulisce il corpo
+backend/astrolog/spine/night_events.py NightEvent.said -> backend/astrolog/site_of.py _said_name: diversa perche' da' i campi detti di un evento; quella il nome dichiarato di un sito
+backend/astrolog/spine/night_events.py NightEvent.said -> backend/astrolog/spine/frame_filter.py _said: diversa perche' da' i campi detti di un evento; quella la riga di filtro di una grafia
+backend/astrolog/spine/night_events.py NightEvent.said -> backend/astrolog/api/models_review.py OnlineFound.of: diversa perche' da' i campi detti di un evento; quella la forma API di un oggetto trovato online
+backend/astrolog/spine/night_events.py NightEvent.said -> backend/astrolog/api/models_night_plan.py NinaProfile.said: diversa perche' toglie i null da una riga per il log; in quella un null conta
+backend/astrolog/spine/night_events.py NightEvent.said -> backend/astrolog/spine/night_setup.py from_profile: diversa perche' da' i campi detti di un evento; quella i valori del flip e del pannello di un setup
+backend/astrolog/spine/night_events.py arrive -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' risolve notte e progetto e salva; quella fa solo la riga dal corpo
+backend/astrolog/spine/night_events.py arrive -> backend/astrolog/spine/night_frame.py Edge: diversa perche' salva un evento del plugin; quello e' un estremo della notte
+backend/astrolog/spine/night_events.py arrive -> backend/astrolog/api/night_events.py take_event: diversa perche' salva dentro la transazione di chi chiama; quella e' la rotta, col log e la risposta
+backend/astrolog/spine/night_events.py arrive -> backend/astrolog/api/tonight.py _next: diversa perche' salva un evento del plugin; quella cerca un evento della Luna nel calendario
+backend/astrolog/spine/night_events.py arrive -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' completa e salva quella riga

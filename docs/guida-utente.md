@@ -665,6 +665,12 @@ con la sua chiave: le pagine di AstroLog si aprono solo sul PC dove gira, e da I
 nessuno. Sul NAS la chiave non serve, e il plugin puo' lasciarla vuota; se la metti, vedi quando
 quel PC si e' fatto sentire.
 
+**Errori e avvisi della notte.** Quando in N.I.N.A. un'istruzione fallisce, un dispositivo si
+scollega o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
+log: il file `astrolog.log` nella cartella `log`, dentro la cartella dei dati (*Dove stanno i tuoi
+dati*). Cerca `N.I.N.A.:`; accanto trovi l'ora, l'istruzione o il dispositivo e il messaggio di
+N.I.N.A. Per ora si leggono solo li', non nelle pagine dell'app.
+
 ## Piano della notte
 
 **Cosa riprendi stanotte, in che ordine, prima di aprire N.I.N.A.** La trovi nel menu, alla voce

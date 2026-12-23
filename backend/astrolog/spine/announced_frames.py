@@ -3,7 +3,7 @@ and the archive's frame each one became once a scan read its file."""
 
 import sqlite3
 from collections import defaultdict
-from dataclasses import astuple, dataclass, fields
+from dataclasses import dataclass
 from typing import NamedTuple
 
 # The plan's block of star frames (D4): the project's, outside its hours.
@@ -41,11 +41,6 @@ class Shot:
     arrived_at: str
 
 
-_COLUMNS = ", ".join(f'"{f.name}"' for f in fields(Shot))  # quoted: `offset` is a word of SQL
-_MARKS = ", ".join("?" * len(fields(Shot)))  # segnaposto-ok: the columns
-# An id already here is the plugin trying again: it counts once.
-_ADD = f"INSERT OR IGNORE INTO announced_frames ({_COLUMNS}) VALUES ({_MARKS})"  # noqa: S608
-
 # Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header
 # without fractions of a second is told by the file's name. The plugin sends no camera name.
 _SAME = """
@@ -63,11 +58,6 @@ _MATCHES = f"SELECT a.id, f.id, f.set_aside {_SAME}"
 _STAR_FRAMES = f"SELECT f.id {_SAME} WHERE a.block = '{STARS}'"  # The star blocks' alone.
 # SQL: frame `f` was not announced from a star block.
 NOT_STARS = f"f.id NOT IN ({_STAR_FRAMES})"
-
-
-def add(conn: sqlite3.Connection, shot: Shot) -> bool:
-    """`False` when its id had already arrived."""
-    return conn.execute(_ADD, astuple(shot)).rowcount == 1
 
 
 class Match(NamedTuple):

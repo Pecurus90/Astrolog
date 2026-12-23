@@ -99,6 +99,15 @@ def home_timezone(conn: sqlite3.Connection) -> str | None:
     return None if row is None else row["timezone"]
 
 
+def night_said(conn: sqlite3.Connection, said: str | None, instant: str | None) -> str | None:
+    """The night a sender says it belongs to; without a real one, the instant's, noon to noon at
+    home."""
+    try:
+        return dt.date.fromisoformat(str(said)).isoformat()
+    except ValueError:
+        return night_date(instant, home_timezone(conn))
+
+
 def home_tonight(conn: sqlite3.Connection) -> dt.date:
     """Tonight's date at home, noon to noon: at two in the morning it is still last night. Without
     a home or its zone, today in UTC: the archive does not depend on the site."""
