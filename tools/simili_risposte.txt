@@ -6903,3 +6903,4 @@ backend/astrolog/spine/catalog_sky.py _tonight -> backend/astrolog/spine/catalog
 backend/astrolog/spine/catalog_sky.py _tonight -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' scrive le parti di stanotte del catalogo, le altre le leggono, ne fanno un pezzo o scrivono l'anno
 frontend/src/ImpostazioniSitiOrizzonte.tsx nomeDelPunto -> frontend/src/ImpostazioniSitiOrizzonte.tsx ElencoDeiPunti: diversa perche' e' il nome di un punto a parole, le altre ne danno una parola o sono altri punti
 frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiBordi.tsx RigaOrizzonte: diversa perche' e' la carta intera del sito, quella la sua riga Orizzonte
+backend/astrolog/ephemeris/edges.py _cells -> backend/astrolog/ephemeris/edges.py _profile: diversa perche' spezza una riga di foglio di calcolo in celle, le altre leggono altri testi o usano le celle

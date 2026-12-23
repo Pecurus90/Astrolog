@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13345 (funzioni 3472, componenti 575, costanti 2198, classi 851, metodi 196, tipi 475, regole 5578).
+Voci: 13346 (funzioni 3472, componenti 575, costanti 2199, classi 851, metodi 196, tipi 475, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -1427,7 +1427,8 @@ Voci: 13345 (funzioni 3472, componenti 575, costanti 2198, classi 851, metodi 19
 - `PROFILE_STEP_DEG` costante: One direction per degree: what the page draws and reads.
 - `Window` classe: The two lines an altitude is judged on, margin included, each closed from 0 to 360 for `horizon.altitude_at`; None without that edge.
 - `_BESIDE_DEG` costante: where an edge stops: a step this wide, below `_ROUND`
-- `_DECIMAL_COMMAS` costante: "120,5 14,2 basso": spaces separate and the comma, never beside one, is a decimal point.
+- `_DECIMAL_MARK` costante: "120,5 14,2 basso": spaces separate and the comma, never beside one, is a decimal point.
+- `_LIST_MARK` costante: there the comma separates
 - `_ROUND` costante: hundredths of a degree: below what any horizon measure holds
 - `_SHEET` costante: A spreadsheet's own separators: with one of them on the line the comma is a decimal point.
 - `_WORDS` costante: The word of each edge in a table, whole or its first letter, Italian and English.

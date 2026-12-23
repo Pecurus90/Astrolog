@@ -33,7 +33,8 @@ _WORDS = {
 # A spreadsheet's own separators: with one of them on the line the comma is a decimal point.
 _SHEET = re.compile(r"[;\t]")
 # "120,5 14,2 basso": spaces separate and the comma, never beside one, is a decimal point.
-_DECIMAL_COMMAS = re.compile(r"(?!.*(,\s|\s,)).*\d,\d.*\s")
+_DECIMAL_MARK = re.compile(r"\d,\d")
+_LIST_MARK = re.compile(r",\s|\s,")  # there the comma separates
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -81,8 +82,9 @@ def _cells(line: str) -> list[str]:
     line = line.replace('"', "")
     if _SHEET.search(line):
         return [c.strip().replace(",", ".") for c in _SHEET.split(line.rstrip("; \t"))]
-    if _DECIMAL_COMMAS.match(line):
-        return line.replace(",", ".").split()
+    words = line.split()
+    if len(words) > 1 and _DECIMAL_MARK.search(line) and not _LIST_MARK.search(line):
+        return [w.replace(",", ".") for w in words]
     return [c for c in SPLIT.split(line) if c]
 
 

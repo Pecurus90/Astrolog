@@ -3,6 +3,7 @@ yield (zone, elevation, sky) is derived on write and saved, so an opening page n
 
 import json
 import sqlite3
+from collections import Counter
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any, NoReturn
@@ -99,11 +100,11 @@ def _horizon(data: dict[str, Any]) -> SiteHorizon | None:
 def _points(written: str) -> list[HorizonPoint]:
     """A table's points as the page lists them; the last two of an edge stay."""
     points = site_horizon.points_of(written)
-    edges = [p.edge for p in points]
+    counts = Counter(p.edge for p in points)
     return [
         HorizonPoint(
             azimuth_deg=p.azimuth, altitude_deg=p.altitude, edge=p.edge,
-            removable=edges.count(p.edge) > MIN_POINTS,
+            removable=counts[p.edge] > MIN_POINTS,
         )
         for p in points
     ]  # fmt: skip

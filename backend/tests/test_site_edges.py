@@ -5,6 +5,7 @@ punto sbagliato e lo si rimette, si sceglie il margine; conta ovunque conta l'al
 
 import dataclasses
 import datetime as dt
+import time
 
 import numpy as np
 import pytest
@@ -122,6 +123,21 @@ def test_a_table_too_big_is_refused(client_vuoto):
     sito = create(client_vuoto)["id"]
     r = _tabella(client_vuoto, sito, b"0;5;basso\n" * (site_horizon.MAX_BYTES // 10 + 1))
     assert (r.status_code, r.json()["detail"]["code"]) == (413, "too_large")
+
+
+@pytest.mark.parametrize(
+    "corpo",
+    [b"1," * 100_000, "\n".join(f"{k / 100:.2f};5;b" for k in range(20_000)).encode()],
+    ids=["una riga sola", "ventimila punti"],
+)
+def test_a_table_under_the_cap_never_holds_the_app(client_vuoto, corpo):
+    """Il tempo cresce col file, non col suo quadrato: prima erano decine di secondi."""
+    sito = create(client_vuoto)["id"]
+    assert len(corpo) <= site_horizon.MAX_BYTES
+    inizio = time.perf_counter()
+    _tabella(client_vuoto, sito, corpo)
+    client_vuoto.get("/api/v1/sites")
+    assert time.perf_counter() - inizio < 5
 
 
 def test_a_wrong_point_goes_and_comes_back(client_vuoto):
