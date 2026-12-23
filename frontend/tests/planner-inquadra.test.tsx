@@ -222,6 +222,21 @@ describe("Inquadratura, Pose e Salva", () => {
     expect(screen.queryByRole("region", { name: "Pose" })).toBeNull()
   })
 
+  it("sito appena aggiunto: mesi buoni in preparazione, mai «nessun sito» (Issue #176)", async () => {
+    await inquadra(oggetto({ state: "pending", season: "pending", months: [] }), {
+      "POST /api/v1/planner/object/m-31/create": {
+        stato: 200,
+        corpo: crea({ sky: "pending", nights: null, best_month: null }),
+      },
+    })
+    const mesi = screen.getByRole("region", { name: "Mesi buoni" })
+    expect(mesi.textContent).toContain("I mesi buoni sono in preparazione: arrivano fra poco.")
+    expect(mesi.textContent).toContain("In preparazione")
+    expect(mesi.textContent).not.toContain("Impostazioni")
+    expect(screen.getByRole("img", { name: "Mesi buoni in preparazione" })).toBeDefined()
+    expect(document.body.textContent).not.toMatch(/nessun sito|si contano col sito/i)
+  })
+
   it("senza sito e fuori stagione: il riassunto dice lo stato della stagione", async () => {
     await inquadra(oggetto({ state: "no_site", season: "no_site", months: [] }), {
       "POST /api/v1/planner/object/m-31/create": {

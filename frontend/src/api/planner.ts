@@ -92,7 +92,10 @@ export function useOggettoPlanner(key: string | null, altitudine: number | null,
     queryKey: ["planner", "object", key, altitudine, luna],
     enabled: key !== null,
     placeholderData: keepPreviousData,
-    refetchInterval: (q) => (inPreparazione(q.state.data?.state) ? MENTRE_LEGGE_MS : false),
+    refetchInterval: (q) =>
+      inPreparazione(q.state.data?.state) || q.state.data?.season === "pending"
+        ? MENTRE_LEGGE_MS
+        : false,
     queryFn: async () => {
       const { data, error, response } = await api.GET("/api/v1/planner/object/{key}", {
         params: { path: { key: key ?? "" }, query: { altitude_deg: altitudine, moon: luna } },
@@ -170,6 +173,7 @@ export function useCreaPlanner(key: string, domanda: CreateIn, attiva = true) {
     queryKey: ["planner", "create", key, domanda],
     enabled: attiva,
     placeholderData: keepPreviousData,
+    refetchInterval: (q) => (q.state.data?.sky === "pending" ? MENTRE_LEGGE_MS : false),
     queryFn: async () => {
       const { data, error } = await api.POST("/api/v1/planner/object/{key}/create", {
         params: { path: { key } },

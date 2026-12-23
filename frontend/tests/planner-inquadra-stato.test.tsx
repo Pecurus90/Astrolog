@@ -892,6 +892,7 @@ describe("In corso e il riassunto", () => {
     ["never", { season: "never", months: oggetto().months.map((m) => ({ ...m, good: false })) }],
     ["waiting", { season: "waiting", back_month: 3, window_until: null }],
     ["no_site", { season: "no_site", state: "no_site" as const }],
+    ["pending", { season: "pending", state: "pending" as const, months: [] }],
   ])("la stagione %s nel riassunto", async (stagione, o) => {
     const { h, t, nomeDelMese } = await monta(oggetto(o as Partial<PlannerObject>))
     await waitFor(() => expect(h.result.current.pc).toBeDefined())
@@ -900,6 +901,7 @@ describe("In corso e il riassunto", () => {
       never: t("planner.save.state.never", { sito: "Casa" }),
       waiting: t("planner.season.waiting", { mese: nomeDelMese(3) }),
       no_site: t("planner.save.state.noSite"),
+      pending: "mesi buoni in preparazione",
     }[stagione]
     expect(h.result.current.riassunto.endsWith(` \u{00b7} ${atteso}`)).toBe(true)
     expect(h.result.current.meseDiRitorno).toBe(stagione === "waiting" ? nomeDelMese(3) : "")

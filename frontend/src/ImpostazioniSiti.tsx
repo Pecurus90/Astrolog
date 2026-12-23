@@ -63,6 +63,8 @@ export function useScriviSito(casa: boolean) {
       if (casa) {
         void cache.invalidateQueries({ queryKey: ["tonight"] })
         void cache.invalidateQueries({ queryKey: ["moon-calendar"] })
+        // the Planner opened without a site kept saying so
+        void cache.invalidateQueries({ queryKey: ["planner"] })
         // Automatico follows the home site's sky (`theme_site`, `theme_now`)
         void cache.invalidateQueries({ queryKey: ["settings"] })
       }

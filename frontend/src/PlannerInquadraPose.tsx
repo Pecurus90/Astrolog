@@ -156,13 +156,15 @@ export function CartaDellePose({
     pannelli > 1 ? t("unit.panels", { n: numero(pannelli) }) : "",
     p.sky === "unknown"
       ? t("planner.crea.total.noSite")
-      : p.sky === "not_rising"
-        ? t("planner.save.state.never", { sito })
-        : daFare <= 0 || p.nights === null
-          ? ""
-          : p.nights <= 1
-            ? t("planner.crea.total.night", { mese })
-            : t("planner.crea.total.nights", { n: numero(p.nights), mese }),
+      : p.sky === "pending"
+        ? t("planner.season.pending")
+        : p.sky === "not_rising"
+          ? t("planner.save.state.never", { sito })
+          : daFare <= 0 || p.nights === null
+            ? ""
+            : p.nights <= 1
+              ? t("planner.crea.total.night", { mese })
+              : t("planner.crea.total.nights", { n: numero(p.nights), mese }),
   ]
     .filter(Boolean)
     .join(" \u{00b7} ")

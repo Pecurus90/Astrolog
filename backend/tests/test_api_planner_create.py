@@ -16,7 +16,7 @@ from astrolog.spine import gear_usage, rigs
 from astrolog.spine import planner_create as pc
 from astrolog.spine.project_panels import Framing, panel_centers
 from conftest import insert_frame, sky_solved
-from group_bench import attrezzo, filtro, prepara
+from group_bench import attrezzo, filtro, luogo, prepara
 
 URL = "/api/v1/planner/object/{}/create"
 PROVA = {"focal_mm": 530, "pixel_um": 3.76, "width_px": 6248, "height_px": 4176}
@@ -61,6 +61,23 @@ def test_a_galaxy_on_a_mono_rig_gets_lrgb_from_the_start_hours(banco):
     assert p["total_s"] == 36000 and p["can_save"] and p["project_id"] is None
     assert p["name_default"] == "M 31" and p["priority"] == "medium"
     assert p["start"] == {"hours_min": 600, "broad_s": 120, "narrow_s": 300}
+
+
+def test_a_new_home_site_waits_for_its_year_it_is_not_missing(banco, db_path_col_catalogo):
+    """Sito aggiunto, giro del cielo non ancora passato: in preparazione, non senza sito (#176)."""
+    client, rig, _ = banco
+
+    def detto():
+        carta = client.get("/api/v1/planner/object/m-31").json()
+        crea = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+        return carta["state"], carta["season"], crea["sky"]
+
+    c = connect(db_path_col_catalogo)
+    c.execute("DELETE FROM sites")
+    assert detto() == ("no_site", "no_site", "unknown")
+    luogo(c)
+    c.close()
+    assert detto() == ("pending", "pending", "pending")
 
 
 def test_the_camera_start_values_fill_the_rows(banco):

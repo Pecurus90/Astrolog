@@ -131,7 +131,9 @@ class PlannerCreate(BaseModel):
     left_s: float
     nights: int | None = Field(description="Nights of the best month for what is to do.")
     best_month: int | None
-    sky: Literal["known", "not_rising", "unknown"]
+    sky: Literal["known", "not_rising", "pending", "unknown"] = Field(
+        description="`pending`: the year at the site not written yet; `unknown`: no site."
+    )
     start: CreateStart
     name_default: str
     priority: Priority

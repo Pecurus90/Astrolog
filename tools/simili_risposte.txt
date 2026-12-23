@@ -5716,3 +5716,40 @@ backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/nigh
 backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' dice perche' il piano e' vuoto; quella compone e salva il piano
 frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/SelezioneDati.ts Motivo: diversa perche' disegna la carta senza proposte; quella e' il tipo del verdetto di un frame
 frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/SelezioneDati.ts motivo: diversa perche' disegna la carta senza proposte; quella scrive il verdetto di un frame
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/api/planner.py planner_object_create: diversa perche' la forma della risposta di Crea; quella la compone
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' una proposta non salvata; quella e' un progetto salvato
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/api/models_planner_create.py CreateRow: diversa perche' tutta la proposta; quella una sua riga
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/api/models_planner_create.py CreateIn: diversa perche' la risposta; quella e' la domanda
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/api/models_projects.py ProjectCreate: diversa perche' una proposta da leggere; quella e' il progetto da salvare
+backend/astrolog/api/models_planner_create.py PlannerCreate -> backend/astrolog/spine/planner_create.py Proposal: diversa perche' la forma dell'API, con oggetto e setup; quella e' il conto da cui nasce
+backend/astrolog/spine/planner_object.py Season -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' lo stato della stagione; quella da' il mese in cui torna buona
+backend/astrolog/spine/planner_object.py Season -> backend/astrolog/spine/planner_object.py season_of: diversa perche' l'insieme degli stati; quella ne sceglie uno
+backend/astrolog/spine/planner_object.py Season -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' lo stato; quella le sue parole a schermo
+backend/astrolog/spine/planner_object.py Season -> backend/astrolog/spine/planner_object.py _months: diversa perche' lo stato della stagione; quella legge i dodici mesi
+backend/astrolog/spine/planner_object.py Season -> backend/astrolog/spine/project_ahead.py window_until: diversa perche' lo stato della stagione; quella da' l'ultimo mese buono
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/planner_object.py _months: diversa perche' sceglie lo stato dai mesi; quella legge i mesi
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/catalog_sky.py _season: diversa perche' sceglie lo stato di un oggetto; quella scrive i mesi di fine e ritorno di tutto il catalogo
+backend/astrolog/spine/planner_object.py season_of -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' sceglie lo stato; quella lo scrive a schermo
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/planner_object.py Season: diversa perche' sceglie uno stato; quella e' l'insieme degli stati
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' sceglie lo stato; quella da' il mese in cui torna buona
+frontend/src/api/planner.ts useOggettoPlanner -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge un oggetto; quella una lista
+frontend/src/api/planner.ts useOggettoPlanner -> frontend/src/api/planner.ts useCreaPlanner: diversa perche' legge la scheda dell'oggetto; quella la proposta di Crea
+frontend/src/api/planner.ts useOggettoPlanner -> frontend/src/api/planner.ts useCampoPlanner: diversa perche' legge la scheda dell'oggetto; quella il campo dei setup
+frontend/src/api/planner.ts useOggettoPlanner -> frontend/src/TuttoDellOggetto.tsx misure: diversa perche' legge la scheda del Planner; quella le misure dei frame di un oggetto
+frontend/src/api/planner.ts useOggettoPlanner -> frontend/src/TuttoDellOggetto.tsx dettaglio: diversa perche' legge la scheda del Planner; quella il dettaglio dell'Archivio
+frontend/src/api/planner.ts useCreaPlanner -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge la proposta di Crea; quella una lista
+frontend/src/api/planner.ts useCreaPlanner -> frontend/src/api/planner.ts useCampoPlanner: diversa perche' legge la proposta di Crea; quella il campo dei setup
+frontend/src/api/planner.ts useCreaPlanner -> frontend/src/api/planner.ts useCampiDeiSetup: diversa perche' legge la proposta di Crea; quella un campo per ogni setup della tendina
+frontend/src/api/planner.ts useCreaPlanner -> frontend/src/api/planner.ts useOggettoPlanner: diversa perche' legge la proposta di Crea; quella la scheda dell'oggetto
+frontend/src/api/planner.ts useCreaPlanner -> frontend/src/api/planner.ts PlannerCreate: diversa perche' chiede la proposta; quella e' il suo tipo
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/salvataggio.ts useSalvaProgetto: diversa perche' scrive un sito; quella un progetto
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' scrive un sito; quella le Impostazioni
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/planner.ts useAggiungi: diversa perche' scrive un sito; quella aggiunge un oggetto trovato in rete
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/previsione.ts useRileggi: diversa perche' scrive un sito; quella fa rileggere la previsione
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/salvataggio.ts useAnnullaSalvataggio: diversa perche' scrive un sito; quella annulla il salvataggio di un progetto
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' la pillola; quella tutta la carta, e la usa
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/planner_object.py season_of: diversa perche' scrive lo stato a schermo; quella lo sceglie
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/planner_object.py Season: diversa perche' le parole; quella e' l'insieme degli stati
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' le parole dello stato; quella da' il mese in cui torna buona
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' la pillola della stagione; quella il verdetto della notte
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' una riga nella barra del telefono; quella la carta coi dodici mesi

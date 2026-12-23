@@ -141,7 +141,7 @@ Telescopius lasciano scegliere), legenda «mese buono: da 3 ore, cambia in Impos
 nel buio astronomico; un progetto di soli filtri stretti conta anche il crepuscolo nautico se
 l'Impostazione lo ammette, e allora il Planner conta nel crepuscolo i mesi di quell'oggetto, gli stessi di Progetti (Marco, Issue #141); senza progetto, o con un filtro largo, buio astronomico. Per i progetti li scrive `spine/project_seasons.py` (sito di casa; all'avvio,
 a ogni giro del cielo e subito dopo un gesto su siti e soglie); la Luna non sceglie i mesi. Il meteo
-non sta qui: rimando «Meteo di stanotte» (Marco). Senza sito: «Nessun sito» · «Aggiungi sito».
+non sta qui: rimando «Meteo di stanotte» (Marco). Senza sito: «Nessun sito» · «Aggiungi sito»; sito appena aggiunto, fino al giro del cielo (entro un minuto): «I mesi buoni sono in preparazione: arrivano fra poco.» (`pending`; Marco 23/12, Issue #176).
 Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; finestra a 3 min.
 
 ### Crea

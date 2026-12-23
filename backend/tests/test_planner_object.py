@@ -216,7 +216,9 @@ def test_the_season_is_written_by_the_backend_as_a_projects_group():
     mai = [m(i, 0, False) for i in range(1, 13)]
     pronto = SkyState.READY
     assert s(SkyState.NO_SITE, buoni, None, 11) == "no_site"
-    assert s(pronto, buoni[:6], None, 11) == "no_site"
+    assert s(pronto, buoni[:6], None, 11) == "pending"
+    assert s(SkyState.PENDING, [], None, None) == "pending"
     assert s(pronto, mai, None, None) == "never"
     assert s(pronto, buoni, 10, None) == "waiting"
     assert s(pronto, buoni, None, 11) == "good"
+    assert s(pronto, buoni, None, None) == "good"  # every month good: no end, no return

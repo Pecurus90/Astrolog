@@ -75,6 +75,7 @@ export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; te
   const back = oggetto.back_month
   return {
     no_site: { esito: "mancante" as const, testo: t("state.noSite.word") },
+    pending: { esito: "mancante" as const, testo: t("planner.season.pending.word") },
     never: { esito: "non adatta" as const, testo: t("planner.season.never") },
     good: { esito: "buona" as const, testo: t("planner.season.good") },
     waiting: {
@@ -87,7 +88,8 @@ export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; te
 /** The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito". */
 export function stagioneBreve(oggetto: PlannerObject): string {
   const stato = oggetto.season
-  if (stato === "no_site") return maiuscola(t("state.noSite.word"))
+  if (stato === "no_site" || stato === "pending")
+    return maiuscola(pillolaDellaStagione(oggetto).testo)
   if (stato === "never") return maiuscola(t("planner.card.never"))
   const f = oggetto.best_from
   const a = oggetto.best_to
@@ -123,8 +125,8 @@ export function CartaDeiMesi({
   const f = oggetto.best_from
   const a = oggetto.best_to
   const lungo =
-    stato === "no_site"
-      ? maiuscola(t("state.noSite.word"))
+    stato === "no_site" || stato === "pending"
+      ? maiuscola(pillola.testo)
       : stato === "never"
         ? nessuna
           ? t("planner.season.below", { sito, alt })
@@ -149,17 +151,19 @@ export function CartaDeiMesi({
   const sub =
     stato === "no_site"
       ? t("planner.season.sub.noSite")
-      : stato === "never"
-        ? nessuna
-          ? t("planner.season.sub.below", { alt })
-          : migliore && meseMigliore !== null
-            ? t("planner.season.sub.none", {
-                ore: oreEMinuti(migliore.visible_s),
-                mese: nomeDelMese(meseMigliore),
-                n: numero(oreMese),
-              })
-            : t("planner.season.sub", { alt })
-        : t("planner.season.sub", { alt })
+      : stato === "pending"
+        ? t("planner.season.pending.why")
+        : stato === "never"
+          ? nessuna
+            ? t("planner.season.sub.below", { alt })
+            : migliore && meseMigliore !== null
+              ? t("planner.season.sub.none", {
+                  ore: oreEMinuti(migliore.visible_s),
+                  mese: nomeDelMese(meseMigliore),
+                  n: numero(oreMese),
+                })
+              : t("planner.season.sub", { alt })
+          : t("planner.season.sub", { alt })
   const righe =
     stato === "no_site"
       ? [{ l: maiuscola(t("ui.word.site")), v: t("planner.season.otherSite.v") }]
@@ -170,6 +174,7 @@ export function CartaDeiMesi({
           : []
   const nota = {
     no_site: t("planner.season.note.noSite"),
+    pending: null, // the line above says it all
     never: t("planner.season.note.never"),
     good: t("planner.season.note.good"),
     waiting: t("planner.season.note.waiting", { mese: back ? nomeDelMese(back) : "" }),
@@ -177,23 +182,25 @@ export function CartaDeiMesi({
   const iniziali = mesiIniziali()
   const brevi = mesiBrevi()
   const qui = oggetto.night ? numeroDelMese(oggetto.night) : null
-  const acceso = (i: number) => stato !== "no_site" && (mesi[i]?.good ?? false)
+  const acceso = (i: number) => mesi[i]?.good ?? false // no months without a site or while pending
   // [T] Planner v139 881 `st`: good month and this month, as the sheet's data-stato words
   const statoDelMese = (i: number) =>
     [acceso(i) && "buono", qui === i + 1 && "ora"].filter(Boolean).join(" ") || undefined
   const aria =
     stato === "no_site"
       ? t("planner.season.aria.noSite")
-      : t("planner.season.aria", {
-          mesi: mesi
-            .map((m, i) =>
-              t("planner.season.aria.month", {
-                mese: brevi[i] ?? "",
-                ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("ui.word.noneF"),
-              }),
-            )
-            .join(", "),
-        })
+      : stato === "pending"
+        ? maiuscola(t("planner.season.pending"))
+        : t("planner.season.aria", {
+            mesi: mesi
+              .map((m, i) =>
+                t("planner.season.aria.month", {
+                  mese: brevi[i] ?? "",
+                  ore: m.visible_s > 0 ? oreEMinuti(m.visible_s) : t("ui.word.noneF"),
+                }),
+              )
+              .join(", "),
+          })
 
   return (
     <section aria-label={t("planner.season.title")} className="al-pannello al-pannello--in-colonna">
@@ -252,7 +259,7 @@ export function CartaDeiMesi({
           <span className="al-testo al-testo--a-destra">{r.v}</span>
         </span>
       ))}
-      <span className="al-testo al-testo--nota al-testo--tenue">{nota}</span>
+      {nota && <span className="al-testo al-testo--nota al-testo--tenue">{nota}</span>}
     </section>
   )
 }

@@ -8460,9 +8460,10 @@ export interface components {
             best_month: number | null;
             /**
              * Sky
+             * @description `pending`: the year at the site not written yet; `unknown`: no site.
              * @enum {string}
              */
-            sky: "known" | "not_rising" | "unknown";
+            sky: "known" | "not_rising" | "pending" | "unknown";
             start: components["schemas"]["CreateStart"];
             /** Name Default */
             name_default: string;
@@ -10511,7 +10512,7 @@ export interface components {
          * @description Where the object's season stands: Mesi buoni's pill, Salva's toast and summary.
          * @enum {string}
          */
-        Season: "no_site" | "never" | "good" | "waiting";
+        Season: "no_site" | "pending" | "never" | "good" | "waiting";
         /**
          * SeeingState
          * @description Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no

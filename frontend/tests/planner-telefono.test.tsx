@@ -154,6 +154,12 @@ describe("Inquadratura sul telefono", () => {
     expect(apri().textContent).toContain("Mesi buoni: nessun sito")
   })
 
+  it("col sito e l'anno non ancora scritto la barra dice in preparazione (Issue #176)", async () => {
+    await telefono(oggetto({ state: "pending", season: "pending", months: [] }))
+    expect(apri().textContent).toContain("Mesi buoni in preparazione")
+    expect(apri().textContent).not.toContain("nessun sito")
+  })
+
   it("il righello si piega dopo 4,5 s e si riapre dalla pillola; il Mosaico apre la sua carta", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await telefono(oggetto())

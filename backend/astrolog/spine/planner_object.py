@@ -51,7 +51,8 @@ class Month:
 class Season(StrEnum):
     """Where the object's season stands: Mesi buoni's pill, Salva's toast and summary."""
 
-    NO_SITE = "no_site"  # no site, or the year not written yet
+    NO_SITE = "no_site"  # no home site, or none with a zone
+    PENDING = "pending"  # the sky round has not written its year yet
     NEVER = "never"  # no good month
     GOOD = "good"
     WAITING = "waiting"  # out of its good months, back in `back_month`
@@ -59,8 +60,10 @@ class Season(StrEnum):
 
 def season_of(state: str, months: list[Month], back: int | None, until: int | None) -> Season:
     """The season from what `_months` wrote, as `project_ahead` groups a project (#141)."""
-    if state == SkyState.NO_SITE or len(months) != 12:  # [C Gregorian calendar]
+    if state == SkyState.NO_SITE:
         return Season.NO_SITE
+    if len(months) != 12:  # [C Gregorian calendar]
+        return Season.PENDING
     if not any(m.good for m in months):
         return Season.NEVER
     return Season.WAITING if back is not None and until is None else Season.GOOD

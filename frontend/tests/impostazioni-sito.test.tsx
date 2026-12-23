@@ -8,7 +8,8 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { SiteOut as Sito } from "../src/api/tipi"
@@ -155,6 +156,17 @@ describe("Impostazioni / Siti", () => {
     expect(stanotte()).toBe(prima)
     fireEvent.click(screen.getByText("Usa come predefinito"))
     await waitFor(() => expect(stanotte()).toBeGreaterThan(prima))
+  })
+
+  it.each([true, false])("il sito di casa scritto fa rileggere il Planner: %s (Issue #176)", async (casa) => {
+    const { useScriviSito } = await import("../src/ImpostazioniSiti")
+    const cache = new QueryClient()
+    cache.setQueryData(["planner", "object", "m-31"], { season: "no_site" })
+    const { result } = renderHook(() => useScriviSito(casa), {
+      wrapper: ({ children }) => <QueryClientProvider client={cache}>{children}</QueryClientProvider>,
+    })
+    await result.current(() => Promise.resolve({ data: CASA, response: new Response(null, { status: 201 }) }))
+    expect(cache.getQueryState(["planner", "object", "m-31"])?.isInvalidated).toBe(casa)
   })
 
   it("senza siti si apre Nuovo sito; per coordinate l'anteprima, e l'altitudine del modello non va come scritta a mano", async () => {

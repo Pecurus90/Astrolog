@@ -423,6 +423,7 @@ export function useInquadra({
       : null
   const statoL = {
     no_site: t("planner.save.state.noSite"),
+    pending: t("planner.season.pending"),
     good: t("planner.season.good"),
     never: t("planner.save.state.never", { sito }),
     waiting: t("planner.season.waiting", { mese: meseDiRitorno }),

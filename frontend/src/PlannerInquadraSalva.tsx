@@ -150,6 +150,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
 
   const dopo = {
     no_site: t("planner.save.toast.noSite"),
+    pending: t("planner.season.pending"),
     good: salvato?.aggiornato ? t("planner.save.toast.continue") : t("planner.save.toast.start"),
     never: t("planner.save.toast.never"),
     waiting: t("planner.season.waiting", { mese }),
