@@ -112,7 +112,7 @@ def page(n: Night, saved: Saved, has_wheel: bool, plans: bool = True) -> dict:
         "missing_times": list(n.timing.missing) if plans else [],
         "dropped": len(dropped),
         "left_out": [asdict(x) for x in _left_out(n, blocks, has_wheel)],
-        "none_high": not offered and (bool(n.candidates) or not n.left_out),
+        "idle": None if offered or (why := _idle(n)) is None else why.name.lower(),
         "revertible": saved.before is not None,
         "changed_at": saved.changed_at if saved.blocks or saved.before else None,
         "requested_at": at(n, parse_iso(saved.requested_at)),
@@ -345,25 +345,43 @@ class Empty(StrEnum):
         "Niente piano: stanotte la Luna è troppo vicina ai progetti"  # glifo-ok
         " per i loro filtri."
     )
-    TOO_SHORT = (
-        "Niente piano: stanotte nessun progetto ha abbastanza tempo per il tempo minimo di ripresa."
+    NO_ROOM = (
+        "Niente piano: tolti avvio e puntamento, stanotte non resta abbastanza tempo"
+        " per nessun progetto."
     )
+    TOO_SHORT = "Niente piano: stanotte nessun progetto raggiunge la durata minima sopra l'altezza."
+
+
+def _dark(n: Night) -> np.ndarray:
+    """Per instant of the night's grid: the Sun leaves it dark."""
+    return np.array([k.value == "dark" for k in n.sky.sky])
+
+
+def _idle(n: Night) -> Empty | None:
+    """Why no project is proposed, for the page and the plugin: the last word is too little time.
+    None when the projects left out already say theirs."""
+    if not n.candidates:
+        return None if n.left_out else Empty.NO_HOURS
+    dark = _dark(n)
+    if not dark.any():
+        return Empty.NO_DARK
+    high = any((c.up & dark).any() for c in n.candidates)
+    return Empty.TOO_SHORT if high else Empty.NONE_HIGH
 
 
 def _empty_why(n: Night) -> list[str]:
-    """The main reason a night with a start has no blocks, one sentence; none when the projects
-    left out already say theirs."""
-    if not n.candidates:
-        return [] if n.left_out else [Empty.NO_HOURS]
+    """The main reason a night with a start has no blocks, one sentence at most."""
     if night_compose.fill(n.sky, n.candidates, [], n.rules):
         return [Empty.EMPTIED]  # the rules would place something: taken out by hand
-    dark = np.array([k.value == "dark" for k in n.sky.sky])
-    if not dark.any():
-        return [Empty.NO_DARK]
-    if not any((c.up & dark).any() for c in n.candidates):
-        return [Empty.NONE_HIGH.format(n.prefs.planner_alt_deg)]
-    moonless = [replace(c, allowed=c.allowed | (c.up & dark)[:, None]) for c in n.candidates]
-    return [Empty.MOON if night_compose.fill(n.sky, moonless, [], n.rules) else Empty.TOO_SHORT]
+    why = _idle(n)
+    if why == Empty.TOO_SHORT:
+        dark = _dark(n)
+        moonless = [replace(c, allowed=c.allowed | (c.up & dark)[:, None]) for c in n.candidates]
+        if night_compose.fill(n.sky, moonless, [], n.rules):
+            why = Empty.MOON
+        elif proposals(n, []):  # up long enough: the start and the slew eat it
+            why = Empty.NO_ROOM
+    return [] if why is None else [why.format(n.prefs.planner_alt_deg)]
 
 
 # The plugin shows these as N.I.N.A. warnings: ready Italian sentences, the only words the

@@ -668,8 +668,9 @@ class PagePlan(BaseModel):
         description="A word per project, said by the page: `no_goal`, `no_framing` are out of the "
         "plan, `no_filter` is in it with a row without filter on a setup with a wheel."
     )
-    none_high: bool = Field(
-        description="No proposal because no project is high tonight, not because all are left out."
+    idle: Literal["no_dark", "no_hours", "none_high", "too_short"] | None = Field(
+        description="Why there is no proposal, as the plugin's plan says it; null: there is one, "
+        "or every project is in `left_out`."
     )
     revertible: bool
     changed_at: str | None

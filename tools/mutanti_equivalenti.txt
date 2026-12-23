@@ -1,7 +1,7 @@
 # Survivors of a changed function judged equivalent (ADR 0054 point 2): one per line,
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
-astrolog.spine.night_answer.x_page__mutmut_25 d87add0d00 the `or ""` is reached only when requested_at is falsy, and then the `and` is already False
+astrolog.spine.night_answer.x_page__mutmut_25 446dc10323 the `or ""` is reached only when requested_at is falsy, and then the `and` is already False
 astrolog.spine.night_compose.x_weighed_s__mutmut_2 b07e59d859 night_frame.frame sets start and end None together (no dark) or both as Edge (_edge never returns None): or and and agree
 astrolog.spine.night_view.x__band_spans__mutmut_2 17c40a3ce0 night_frame.frame sets start and end None together or both as Edge: or and and agree
 astrolog.spine.night_compose.x__place__mutmut_19 3da8ab63c5 the loop also needs free(t, gap_end + 1), false past t1: gap_end stops at t1 either way

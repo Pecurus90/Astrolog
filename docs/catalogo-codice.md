@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13183 (funzioni 3384, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
+Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -4346,13 +4346,15 @@ Voci: 13183 (funzioni 3384, componenti 566, costanti 2166, classi 830, metodi 18
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_LACKS` costante: What the plan says of a project it leaves out or shoots as it can.
 - `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
+- `_dark` funzione: Per instant of the night's grid: the Sun leaves it dark.
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
-- `_empty_why` funzione: The main reason a night with a start has no blocks, one sentence; none when the projects left out already say theirs.
+- `_empty_why` funzione: The main reason a night with a start has no blocks, one sentence at most.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_idle` funzione: Why no project is proposed, for the page and the plugin: the last word is too little time. None when the projects left out already say theirs.
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
 - `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
@@ -7589,7 +7591,7 @@ Voci: 13183 (funzioni 3384, componenti 566, costanti 2166, classi 830, metodi 18
 
 - `DaRiprendere` componente: A proposal's hours left per filter and its narrowband note (board v100 `metr`).
 - `ICONA_DEEP_SKY` costante: Piano della notte v100 `IC.ds`: the deep-sky object's ring
-- `NessunaProposta` componente: No proposal: no project yet (with the way to the Planner), no dark tonight, or no project high enough (board v100 `propVuote`).
+- `NessunaProposta` componente: No proposal: no project yet (with the way to the Planner), or the backend's reason (board v100 `propVuote`).
 - `PianoDellaNotteProposte` componente: "Cosa si fa stanotte" (board v100): the open projects of the setup, in the backend's order (si chiude, Ore di posa, ore da riprendere), each with its Moon, the hours still to shoot and Aggiungi, which places it where "Completa il piano" would (`add`).
 - `RigaProposta` componente: One proposal: name, Ore di posa, Moon and closing pills, hours to shoot, its blocks.
 - `TRASCINATA` costante: The dragged proposal's type on the timeline: its project and panel.

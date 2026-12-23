@@ -363,10 +363,21 @@ describe("il Piano della notte", () => {
   })
 
   it("piano vuoto e nessun progetto alto", async () => {
-    rispondiPiano(piano({ blocks: [], parts: [], proposals: [], none_high: true }))
+    rispondiPiano(piano({ blocks: [], parts: [], proposals: [], idle: "none_high" }))
     await apri()
     expect(await screen.findByText("Trascina qui un progetto.")).toBeTruthy()
     expect(screen.getByText(/^Nessun progetto alto più di \d+ gradi stanotte\.$/)).toBeTruthy()
+  })
+
+  it.each([
+    ["no_hours", "Nessun progetto ha ore da riprendere."],
+    ["too_short", "Stanotte nessun progetto raggiunge la durata minima sopra l'altezza."],
+    ["no_dark", "Nessun buio stanotte."],
+  ] as const)("senza proposte dice il motivo vero: %s (Issue #178)", async (idle, frase) => {
+    rispondiPiano(piano({ blocks: [], parts: [], proposals: [], idle }))
+    await apri()
+    expect(await screen.findByText(frase)).toBeTruthy()
+    expect(screen.queryByText(/^Nessun progetto alto/)).toBeNull()
   })
 
   it("un progetto fuori dal piano dice perche', e non passa per basso (Issue #169)", async () => {

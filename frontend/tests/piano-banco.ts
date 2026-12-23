@@ -219,7 +219,7 @@ export const PIANO: Piano = {
   totals: { dark_s: 32400, planned_s: 7200, overhead_s: 2700, free_s: 22500, flat: false },
   missing_times: [],
   left_out: [],
-  none_high: false,
+  idle: null,
   dropped: 0,
   revertible: false,
   changed_at: null,

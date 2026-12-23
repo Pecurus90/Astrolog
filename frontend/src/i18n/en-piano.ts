@@ -12,6 +12,8 @@ export const enPiano = {
   "plan.proposals.n": "What to do tonight · {n}", // glifo-ok: board glyph
   "plan.proposals.how": "What closes first. +{pct}% for rejects.",
   "plan.proposals.noneHigh": "No project higher than {n} degrees tonight.",
+  "plan.proposals.noHours": "No project has hours left to shoot.",
+  "plan.proposals.tooShort": "Tonight no project reaches the minimum time above the altitude.",
   "plan.left.no_goal": "{nome} is out of the plan: its goal hours are missing.",
   "plan.left.no_framing": "{nome} is out of the plan: its framing is missing.",
   "plan.left.no_filter":

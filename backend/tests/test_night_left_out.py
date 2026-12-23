@@ -44,7 +44,7 @@ def _detto(client, rig):
     avvisi = client.post(PIANO, json=corpo).json()["avvisi"]
     pagina = client.post(PAGINA, json={"setup_id": rig}).json()
     note = [(x["project_id"], x["name"], x["kind"]) for x in pagina["left_out"]]
-    return avvisi, note, pagina["none_high"]
+    return avvisi, note, pagina["idle"]
 
 
 @pytest.fixture
@@ -59,25 +59,25 @@ def test_a_goal_row_without_hours_leaves_the_project_out_and_says_it(pronto):
     client, conn, rig, key = pronto
     p = _nominato(conn, key)
     riga(conn, p, "l", None)
-    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], False)
+    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], None)
 
 
 def test_no_framing_is_said_and_a_project_says_one_thing(pronto):
     client, conn, rig, key = pronto
     p = _nominato(conn, key)
     conn.execute("UPDATE projects SET ra_deg = NULL, dec_deg = NULL, rotation_deg = NULL")
-    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], False)
+    assert _detto(client, rig) == ([ORE], [(p, "M 42", "no_goal")], None)
     riga(conn, p, "l", 5)
-    assert _detto(client, rig) == ([CENTRO], [(p, "M 42", "no_framing")], False)
+    assert _detto(client, rig) == ([CENTRO], [(p, "M 42", "no_framing")], None)
 
 
 def test_a_row_without_filter_is_said_only_with_a_wheel_and_when_it_is_shot(pronto):
     client, conn, rig, key = pronto
     p = _nominato(conn, key)
     riga(conn, p, "", 5)
-    assert _detto(client, rig) == ([FILTRO], [(p, "M 42", "no_filter")], False)
+    assert _detto(client, rig) == ([FILTRO], [(p, "M 42", "no_filter")], None)
     conn.execute("DELETE FROM declarations WHERE entity_type = 'rig'")
-    assert _detto(client, rig) == ([], [], False)
+    assert _detto(client, rig) == ([], [], None)
 
 
 def test_projects_with_their_hours_say_nothing(pronto):
@@ -86,13 +86,13 @@ def test_projects_with_their_hours_say_nothing(pronto):
     fatto = _nominato(conn, key)
     riga(conn, fatto, "l", 2)
     fatte(conn, fatto, "l", 3)
-    avvisi, note, nessuno_alto = _detto(client, rig)
-    assert (avvisi, note, nessuno_alto) == ([night_answer.Empty.NO_HOURS], [], True)
+    avvisi, note, fermo = _detto(client, rig)
+    assert (avvisi, note, fermo) == ([night_answer.Empty.NO_HOURS], [], "no_hours")
     aperto = progetto(conn, key, M31, slug="m-31")
     riga(conn, aperto, "l", 2)
     vuoto = progetto(conn, key, M81, slug="m-81")
     conn.execute("UPDATE projects SET finished_at = '2026-12-01T00:00:00Z' WHERE id = ?", (vuoto,))
-    assert _detto(client, rig) == ([], [], False)
+    assert _detto(client, rig) == ([], [], None)
 
 
 def test_one_left_out_and_the_others_low_are_both_said(pronto):
@@ -101,7 +101,7 @@ def test_one_left_out_and_the_others_low_are_both_said(pronto):
     p = _nominato(conn, key)
     riga(conn, p, "l", None)
     bassi = night_answer.Empty.NONE_HIGH.format(30)
-    assert _detto(client, rig) == ([bassi, ORE], [(p, "M 42", "no_goal")], True)
+    assert _detto(client, rig) == ([bassi, ORE], [(p, "M 42", "no_goal")], "none_high")
 
 
 def test_the_night_carries_who_it_leaves_out(pronto):
@@ -125,7 +125,7 @@ def test_another_setup_s_project_is_not_said_here(pronto):
     riga(conn, _nominato(conn, altra), "l", None)  # before this setup's, in Progetti' order
     mio = progetto(conn, key, M31, slug="m-31")
     detto = "m-31 è fuori dal piano: mancano le ore dell'obiettivo."
-    assert _detto(client, rig) == ([detto], [(mio, "m-31", "no_goal")], False)
+    assert _detto(client, rig) == ([detto], [(mio, "m-31", "no_goal")], None)
 
 
 def test_a_ricerca_ask_says_nothing_of_deep_sky_projects(pronto):

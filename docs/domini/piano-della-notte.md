@@ -363,8 +363,10 @@ riga restano («FRA400 ▾», «mono · ruota 7 filtri»: `setups` sono allora t
 salvato, nessun tempo chiesto, `has_projects` e `can_compose` falsi: cielo, Luna, asse, fasce,
 verdetto; senza alcun setup la notte si compone senza setup (chiave vuota), `setup_id` null e
 `setups` vuoto; un `setup_id` che non ha progetti apre il primo che ne ha (la pagina non riceve
-mai `setup_mancante`, il plugin si'); nessun progetto alto: «Nessun progetto alto piu' di {n} gradi
-stanotte.»; nessun pianeta alto: «Nessun pianeta alto piu' di {n} gradi stanotte.»; piano vuoto:
+mai `setup_mancante`, il plugin si'); senza proposte, il motivo del piano per il plugin
+(`idle`, Issue #178): «Nessun buio stanotte.», «Nessun progetto alto piu' di {n} gradi stanotte.»,
+«Nessun progetto ha ore da riprendere.», «Stanotte nessun progetto raggiunge la durata minima sopra
+l'altezza.»; nessun pianeta alto: «Nessun pianeta alto piu' di {n} gradi stanotte.»; piano vuoto:
 «Trascina qui un progetto.»; valori fuori scala: «Un numero da {min} a {max}.», senza limiti «Un
 numero.». Gli altri stati sono quelli della tavola v30.1.
 

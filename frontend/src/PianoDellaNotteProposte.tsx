@@ -87,10 +87,10 @@ export function PianoDellaNotteProposte({
           titolo={t(`plan.left.${x.kind}`, { nome: x.name })}
         />
       ))}
-      {prop.length === 0 && (piano.none_high || !piano.has_projects || !piano.has_dark) && (
+      {prop.length === 0 && (piano.idle || !piano.has_projects || !piano.has_dark) && (
         <NessunaProposta
           progetti={piano.has_projects}
-          buio={piano.has_dark}
+          motivo={piano.has_dark ? piano.idle : "no_dark"}
           altezza={Number(valori?.planner_alt_deg)}
         />
       )}
@@ -98,20 +98,26 @@ export function PianoDellaNotteProposte({
   )
 }
 
-// No proposal: no project yet (with the way to the Planner), no dark tonight, or no project
-// high enough (board v100 `propVuote`).
+// No proposal: no project yet (with the way to the Planner), or the backend's reason (board v100
+// `propVuote`).
 function NessunaProposta({
   progetti,
-  buio,
+  motivo,
   altezza,
 }: {
   progetti: boolean
-  buio: boolean
+  motivo: PianoPagina["idle"]
   altezza: number
 }) {
-  let testo = t("projects.empty")
-  if (progetti)
-    testo = buio ? t("plan.proposals.noneHigh", { n: numero(altezza) }) : t("plan.noDark")
+  const testo =
+    progetti && motivo
+      ? {
+          no_dark: t("plan.noDark"),
+          no_hours: t("plan.proposals.noHours"),
+          none_high: t("plan.proposals.noneHigh", { n: numero(altezza) }),
+          too_short: t("plan.proposals.tooShort"),
+        }[motivo]
+      : t("projects.empty")
   return (
     <div className="al-piano__colonna-11">
       <span className="al-testo al-testo--medio al-testo--forte">{testo}</span>

@@ -13,6 +13,8 @@ export const itPiano = {
   "plan.proposals.n": "Cosa si fa stanotte \u00b7 {n}",
   "plan.proposals.how": "Prima chi si chiude. +{pct}% per gli scarti.",
   "plan.proposals.noneHigh": "Nessun progetto alto pi\u00f9 di {n} gradi stanotte.",
+  "plan.proposals.noHours": "Nessun progetto ha ore da riprendere.",
+  "plan.proposals.tooShort": "Stanotte nessun progetto raggiunge la durata minima sopra l'altezza.",
   "plan.left.no_goal": "{nome} è fuori dal piano: mancano le ore dell’obiettivo.", // glifo-ok: testo
   "plan.left.no_framing": "{nome} è fuori dal piano: manca l’inquadratura.", // glifo-ok: testo
   "plan.left.no_filter":

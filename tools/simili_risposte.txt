@@ -5699,3 +5699,20 @@ backend/astrolog/spine/night_compose.py _place -> backend/astrolog/api/scan.py _
 backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py fill: diversa perche' un blocco a un istante; quella tutto il piano
 backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _pass: diversa perche' un blocco a un istante; quella scorre la notte e la chiama
 backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_block.py bands: diversa perche' mette un blocco; quella divide un blocco gia' messo in fasce di filtri
+backend/astrolog/spine/night_answer.py Empty -> backend/astrolog/spine/night_answer.py _empty_why: diversa perche' le frasi; quella sceglie quale dire
+backend/astrolog/spine/night_answer.py _dark -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' dice buio si' o no per istante della griglia; quella divide il buio dove passa la Luna
+backend/astrolog/spine/night_answer.py _dark -> backend/astrolog/weather/verdict.py Hour.dark_share: diversa perche' dice buio si' o no per istante della griglia; quella e' la quota di buio di un'ora del meteo
+backend/astrolog/spine/night_answer.py _dark -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' legge il cielo gia' calcolato di una notte; quella calcola buio e Luna di piu' notti
+backend/astrolog/spine/night_answer.py _dark -> backend/astrolog/ephemeris/sun.py ChartWindow: diversa perche' una maschera sulla griglia del piano; quella e' lo spazio che copre un grafico
+backend/astrolog/spine/night_answer.py _dark -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' dice buio si' o no per istante; quella dice quando la Luna e' alta nel buio
+backend/astrolog/spine/night_answer.py _idle -> backend/astrolog/spine/night_answer.py _empty_why: diversa perche' il motivo comune a pagina e plugin; quella lo usa e aggiunge Luna, posto e piano svuotato
+backend/astrolog/spine/night_answer.py _idle -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' dice perche' nessun progetto e' proposto; quella dice quando la Luna e' alta nel buio
+backend/astrolog/spine/night_answer.py _idle -> backend/astrolog/spine/nights.py _shooting: diversa perche' dice perche' nessun progetto e' proposto; quella conta il buio senza Luna di notti passate
+backend/astrolog/spine/night_answer.py _idle -> backend/astrolog/api/models_tonight.py TonightOut: diversa perche' dice perche' nessun progetto e' proposto; quella e' la forma del cielo di stanotte
+backend/astrolog/spine/night_answer.py _idle -> backend/astrolog/api/models_tonight.py ChartOut: diversa perche' dice perche' nessun progetto e' proposto; quella e' la forma del grafico della notte
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_answer.py _idle: diversa perche' la frase per il plugin, con Luna, posto e piano svuotato; quella il motivo comune, e la chiama
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_block.py why: diversa perche' dice perche' il piano e' vuoto; quella perche' un blocco sta a quell'ora
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_plan.py _why_not: diversa perche' dice perche' il piano e' vuoto; quella perche' «Aggiungi» non ha messo un progetto
+backend/astrolog/spine/night_answer.py _empty_why -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' dice perche' il piano e' vuoto; quella compone e salva il piano
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/SelezioneDati.ts Motivo: diversa perche' disegna la carta senza proposte; quella e' il tipo del verdetto di un frame
+frontend/src/PianoDellaNotteProposte.tsx NessunaProposta -> frontend/src/SelezioneDati.ts motivo: diversa perche' disegna la carta senza proposte; quella scrive il verdetto di un frame

@@ -8079,10 +8079,10 @@ export interface components {
              */
             left_out: components["schemas"]["LeftOut"][];
             /**
-             * None High
-             * @description No proposal because no project is high tonight, not because all are left out.
+             * Idle
+             * @description Why there is no proposal, as the plugin's plan says it; null: there is one, or every project is in `left_out`.
              */
-            none_high: boolean;
+            idle: ("no_dark" | "no_hours" | "none_high" | "too_short") | null;
             /** Revertible */
             revertible: boolean;
             /** Changed At */

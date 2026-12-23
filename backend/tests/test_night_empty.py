@@ -17,7 +17,11 @@ QUI = {"lat": 45.5455, "lon": 11.5354}
 BUIO = "Nessun buio stanotte: niente piano."
 BASSI = "Nessun progetto alto più di 30 gradi stanotte."
 LUNA = "Niente piano: stanotte la Luna è troppo vicina ai progetti per i loro filtri."
-CORTA = "Niente piano: stanotte nessun progetto ha abbastanza tempo per il tempo minimo di ripresa."
+CORTA = "Niente piano: stanotte nessun progetto raggiunge la durata minima sopra l'altezza."
+TOLTI = (
+    "Niente piano: tolti avvio e puntamento, stanotte non resta abbastanza tempo"
+    " per nessun progetto."
+)
 VUOTO = "Il piano di stanotte è vuoto: in AstroLog premi Rifai il piano, poi rigenera la sequenza."
 FATTI = "Niente piano: nessun progetto ha ore da riprendere."
 MOTIVI = {why.format(30) for why in Empty}
@@ -66,7 +70,8 @@ def test_high_without_moon_but_no_stretch_long_enough(pronto):
     riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 20)
     night_setup.write(conn, key, {**TEMPI, "open_min": 500})
     config.write(conn, "planner_min_min", 240)
-    assert _chiede(client, rig) == ([], [CORTA])
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["proposals"]
+    assert _chiede(client, rig) == ([], [TOLTI])
 
 
 def test_a_dark_shorter_than_the_minimum_is_not_a_low_project(pronto):
@@ -77,6 +82,17 @@ def test_a_dark_shorter_than_the_minimum_is_not_a_low_project(pronto):
     corpo = {"setup_id": rig, "night_id": "2027-06-20"}
     piano = client.post(PIANO, json=corpo).json()
     assert piano["blocchi"] == [] and CORTA in piano["avvisi"] and BASSI not in piano["avvisi"]
+    pagina = client.post(PAGINA, json=corpo).json()
+    assert (pagina["proposals"], pagina["idle"]) == ([], "too_short")
+
+
+def test_the_page_says_no_dark_and_nothing_when_it_has_proposals(pronto):
+    client, conn, rig, key = pronto
+    riga(conn, progetto(conn, key, M31, slug="m-31"), "l", 5)
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["idle"] is None
+    conn.execute("UPDATE sites SET latitude = 58.0")
+    corpo = {"setup_id": rig, "night_id": "2027-06-20"}
+    assert client.post(PAGINA, json=corpo).json()["idle"] == "no_dark"
 
 
 def test_a_mosaic_longer_than_the_night_is_planned_unless_the_moon_keeps_it_out(pronto):
