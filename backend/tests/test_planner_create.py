@@ -156,7 +156,8 @@ def test_a_new_project_gets_the_start_hours_split_and_the_poses_by_band():
         ("G", 5400, 120, "broad"), ("B", 5400, 120, "broad"),
     ]  # fmt: skip
     assert p.total_s == 36000 and p.left_s == 36000 and p.reason is None
-    assert p.rows[0].frames_left == 165  # 5,5 h di pose da 120 s
+    assert p.to_shoot_s == 45000  # 10 h col margine del 25%
+    assert p.rows[0].frames_left == 207  # 5,5 h x 1,25 di pose da 120 s, in su
 
 
 def test_narrowband_takes_the_narrow_pose_and_the_camera_start_values():
@@ -168,7 +169,26 @@ def test_narrowband_takes_the_narrow_pose_and_the_camera_start_values():
 
 def test_a_mosaic_counts_the_hours_per_panel():
     p = propose(_setup(), "GALAXY", Ask(panels=4), PREFS)
-    assert p.total_s == 4 * 36000 and p.rows[1].frames_left == 4 * 45
+    assert p.total_s == 4 * 36000 and p.rows[1].frames_left == 225  # 4 x 45 x 1,25
+
+
+def test_the_announced_hours_leave_what_is_to_shoot_never_what_is_missing():
+    """10 h, 4 h fatte, 2 h annunciate: mancano 6 h, se ne riprendono 5 h 30 (contratto, par. 2);
+    le non trovate non contano, le stelle non hanno margine ne' annunci."""
+    ore = 3600.0
+    s = _setup(
+        saved={"ha": Saved(10 * ore, 600, None), "r": Saved(ore, 60, None)},
+        saved_stars={"r": Saved(600, 30, None)},
+        done={"ha": 4 * ore}, provisional={"ha": 2 * ore, "r": 2 * ore}, not_found={"ha": ore},
+    )  # fmt: skip
+    p = propose(s, "EMISSION_NEBULA", Ask(), PREFS)
+    righe = {r.filter_key: r for r in p.rows}
+    ha = righe["ha"]
+    assert (ha.provisional_s, ha.not_found_s, ha.to_shoot_s) == (2 * ore, ore, 5.5 * ore)
+    assert (ha.frames_left, righe["r"].to_shoot_s, righe["r"].frames_left) == (33, 0.0, 0)
+    assert (p.left_s, p.provisional_s, p.to_shoot_s) == (7 * ore, 4 * ore, 5.5 * ore)
+    (stelle,) = p.star_rows
+    assert (stelle.provisional_s, stelle.to_shoot_s, stelle.frames_left) == (0.0, 600, 20)
 
 
 def test_a_running_project_shows_its_saved_rows_and_what_is_done():
@@ -333,6 +353,6 @@ def test_the_trial_setup_names_its_filters_by_passband():
 def test_the_nights_come_from_the_best_month():
     s = _setup(months=[0] * 9 + [14400, 18000, 3600])
     p = propose(s, "GALAXY", Ask(), PREFS)
-    assert p.best_month == 11 and p.nights == 2  # 10 h su 5 h la notte
+    assert p.best_month == 11 and p.nights == 3  # 12,5 h col margine su 5 h la notte
     assert propose(_setup(months=[0] * 12), "GALAXY", Ask(), PREFS).sky == "not_rising"
     assert propose(_setup(), "GALAXY", Ask(), PREFS).sky == "unknown"

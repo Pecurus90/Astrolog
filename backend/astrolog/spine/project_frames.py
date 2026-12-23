@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from ..frame_type import FrameType
-from . import archive_finished, counts, project_offers
+from . import announced_frames, archive_finished, counts, project_offers
 from .archive import OF_SLUG
 from .declarations import (  # the spine's door to the filter words (ADR 0030)
     MOSAIC_FIELD,
@@ -26,11 +26,11 @@ FRAMING_COLUMNS = ("ra_deg", "dec_deg", "rotation_deg", "cols", "rows", "overlap
 _NIGHT = "COALESCE(n.night_date, f.local_night)"
 # the session's night row that `_NIGHT` reads
 _NIGHT_JOIN = "LEFT JOIN nights n ON n.id = f.night_id"
-# each project's last night of a frame that counts (selezione.md, "Le ore")
+# each project's last night of a frame that counts (selezione.md, "Le ore"; D4)
 LAST_NIGHTS = f"""
 SELECT pf.project_id, MAX({_NIGHT}) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
 {_NIGHT_JOIN}
-WHERE {counts.COUNTED} GROUP BY pf.project_id
+WHERE {counts.COUNTED} AND {announced_frames.NOT_STARS} GROUP BY pf.project_id
 """  # noqa: S608 - constant fragments
 
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
@@ -107,13 +107,35 @@ def _seen(
 
 def _panel(project: _Project, field: tuple[float, float] | None, frame: sqlite3.Row) -> int | None:
     """The panel, `NO_PANEL` when it cannot be told, `None` when the frame is outside."""
+    return _panel_at(project, field, frame["ra_deg"], frame["dec_deg"])
+
+
+def _panel_at(
+    project: _Project, field: tuple[float, float] | None, ra: float | None, dec: float | None
+) -> int | None:
+    """`_panel` of a point of the sky, J2000."""
     f = project.framing
-    if f is None or field is None or frame["ra_deg"] is None:
+    if f is None or field is None or ra is None or dec is None:
         return NO_PANEL
-    n = panel_of(f, *field, frame["ra_deg"], frame["dec_deg"])
+    n = panel_of(f, *field, ra, dec)
     if n is None:
         return None
     return n if f.cols * f.rows > 1 else NO_PANEL
+
+
+class Panels:
+    """The projects' framings on their rigs' fields, read once: the panel of an announced frame."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        """Every project's framing and every rig's field."""
+        fields = {r[0]: (r[1], r[2]) for r in conn.execute(RIG_FIELDS)}
+        self._projects = _projects(conn)
+        self._fields = {key: fields.get(r["id"]) for key, r in rigs_with_keys(conn)}
+
+    def of(self, slug: str, rig_key: str, ra: float | None, dec: float | None) -> int:
+        """`NO_PANEL` also outside the framing: the plan says whose the frame is."""
+        project = self._projects[(slug, rig_key)]
+        return _panel_at(project, self._fields.get(rig_key), ra, dec) or NO_PANEL
 
 
 def _home(
@@ -152,6 +174,7 @@ def write(conn: sqlite3.Connection) -> None:
     nights: dict[tuple[int, int], list[float]] = defaultdict(project_offers.new_tally)
     pairs: dict[tuple[str, str], project_offers.Pair] = {}
     seen: list[archive_finished.Seen | None] = []
+    stars = announced_frames.star_frames(conn)
     for frame in conn.execute(_FRAMES):
         key = keys.get(frame["rig_id"], "")
         filter_key = answer_key("filter", frame["filter_name"])
@@ -166,8 +189,8 @@ def write(conn: sqlite3.Connection) -> None:
         if panel is None:
             continue
         owned.append((frame["id"], project.id, panel))
-        if frame["set_aside"] is not None:
-            continue  # it stays the project's, the hours leave it (selezione.md, "Le ore")
+        if frame["set_aside"] is not None or frame["id"] in stars:
+            continue  # it stays the project's, the hours leave it (selezione.md, "Le ore"; D4)
         project_offers.tally(hours[(project.id, panel, filter_key)], frame)
         if frame["night_id"] is not None:
             project_offers.tally(nights[(project.id, frame["night_id"])], frame)

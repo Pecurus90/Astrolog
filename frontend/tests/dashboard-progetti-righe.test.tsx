@@ -118,6 +118,21 @@ describe("una riga della Dashboard", () => {
     ])
   })
 
+  it("le ore annunciate stanno in due pillole accanto alle fatte, mai sommate", async () => {
+    await montaDashboard({
+      altre: progetti([riga({ provisional_s: 5400, not_found_s: 4800 })]),
+    })
+    const r = righe(await carta())[0] as HTMLElement
+    expect(testa(r)).toEqual([
+      "IC 1396",
+      "5 h 10 di 8 h",
+      "1 h 30 provvisorie",
+      "1 h 20 non trovate",
+    ])
+    expect(r.querySelector(".al-pillola--contorno")?.textContent).toBe("1 h 30 provvisorie")
+    expect(r.querySelector(".al-pillola--incerta")?.textContent).toBe("1 h 20 non trovate")
+  })
+
   it("la barra e' quota dell'obiettivo; oltre l'obiettivo la base sono le fatte", async () => {
     const ha = { filter_key: "ha", filter_name: "Hα", passband: "HA", goal_s: 36000 }
     const oiii = { filter_key: "oiii", filter_name: "OIII", passband: "OIII", goal_s: 36000 }

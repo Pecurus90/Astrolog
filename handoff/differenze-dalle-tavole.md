@@ -1907,9 +1907,10 @@ giudizio). In piu':
   `CalendarioDelProgettoTelefono.tsx`, `CartaPrimaLetturaTelefono.tsx`) fino al passo 48.
 - **«Prima di salvare» e' l'Avviso comune** (`role="status"`), come la tavola; prima era un
   `alertdialog` in linea. Il titolo e' quello del Planner, una casa sola.
-- **Niente ore «provvisorie»/«non trovate»** nelle righe e nella scheda. Perche': le provvisorie
-  le manda il plugin a ogni posa (`POST /api/v1/stanotte/pose`, notte-col-plugin.md §2), e
-  quella rotta nasce col passo 44.5: oggi nessuna ora e' provvisoria.
+- **Ore «provvisorie» e «non trovate»** (44.5.3): come la tavola in Progetti, Planner e Dashboard.
+  Sotto un'ora il plurale e' dei minuti («30 min provvisori», «20 min non trovati»). L'avviso
+  nella scheda elenca ogni notte coi suoi filtri. DECISIONI v96 diceva una riga per filtro e notte
+  anche per le provvisorie: la tavola ha solo la pillola, vale la tavola. Il telefono al passo 48.
 - **Sotto la barra del filtro solo la posa.** Tavola (246): «posa · gain · offset». App: «posa
   300 s». Perche': gain e offset li da' la camera in N.I.N.A., il piano non li tiene (Marco 12/12).
 
@@ -2087,7 +2088,8 @@ salvo quelle che questa cambia. In piu':
   - **Avviso dei frame** (rotazione misurata) e' Avviso riga; il segno ◎ diventa «?» (Avviso ha
     un insieme chiuso di segni).
   - **«Stelle»** e' l'etichetta corta della tavola: via «Frame per le stelle» e la riga sotto.
-  - **`Pose`, nota delle ore annunciate dal plugin e non trovate** (`nonTrov`): passo 44.5.
+  - **`Pose`, nota delle ore annunciate dal plugin e non trovate** (`nonTrov`, 44.5.3): le notti e
+    i filtri fra parentesi, perche' possono essere piu' d'uno; la tavola ne ha uno fisso nella frase.
   - **Popover Setup**: ogni setup e' una risposta di PillolaScelta, col campo, l'adattamento,
     il campionamento, il progetto e i frame in una riga sotto.
   - **Telefono** (passo 48): v139 non ha l'Inquadratura del telefono; i pezzi comuni passano al

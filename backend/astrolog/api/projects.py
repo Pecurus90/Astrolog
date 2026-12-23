@@ -10,7 +10,15 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import home_site, home_tonight
-from ..spine import archive, previews, project_ahead, project_frames, project_read, project_write
+from ..spine import (
+    announced_frames,
+    archive,
+    previews,
+    project_ahead,
+    project_frames,
+    project_read,
+    project_write,
+)
 from ..spine.declarations import answer_key
 from .archive import production_of, url_of
 from .deps import get_db
@@ -43,7 +51,8 @@ def _counted(conn: sqlite3.Connection, project_id: int) -> dict[int, float]:
         " WHERE pf.project_id = ? AND f.set_aside IS NULL AND f.copy_of IS NULL",
         (project_id,),
     )
-    return {fid: float(exp) for fid, exp in rows}
+    stars = announced_frames.star_frames(conn)
+    return {fid: float(exp) for fid, exp in rows if fid not in stars}
 
 
 # Frames, hours and medians in the write; group and next night after it (a slow search must not

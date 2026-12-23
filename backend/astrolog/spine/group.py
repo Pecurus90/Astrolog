@@ -15,7 +15,7 @@ from ..events import Event, receipt
 from ..pipeline import frame_judgments, night_measures
 from ..selection import rewrite as selection_rewrite
 from ..site_of import Site, Sites, known_sites, site_at
-from . import archive_criteria, gear_usage, mosaic, night_moons, undated
+from . import announced_hours, archive_criteria, gear_usage, mosaic, night_moons, undated
 from . import group_store as store
 from .stage_run import FrameError, frame_safely, watched
 from .stages import StageName, StageStatus, ready, set_status
@@ -55,8 +55,12 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
     seen = 0
 
     def at_end() -> None:
-        if seen:  # each piece's nights, only if some frame was worked
-            gear_usage.write(conn)
+        if not seen:  # a scan that found nothing new still tells the announced frames not found
+            with transaction(conn):
+                announced_hours.write(conn)
+        else:  # each piece's nights, only if some frame was worked
+            with transaction(conn):  # a frame announced between its reads would lose its hours
+                gear_usage.write(conn)
             with transaction(conn):  # a writer between its reads would leave stale counts fresh
                 archive_criteria.write(conn)
             night_measures.rebuild(conn)

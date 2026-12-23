@@ -23,6 +23,8 @@ export function RigaProgetto({
   tipo,
   fatte,
   finestra,
+  provvisorie,
+  nonTrovate,
   percento,
   anello,
   coloreAnello,
@@ -43,6 +45,10 @@ export function RigaProgetto({
   /** "14 h 20 di 20 h". */
   fatte: string
   finestra?: string
+  /** "1 h 30 provvisorie", announced and not read yet; empty: none. */
+  provvisorie?: string
+  /** "1 h 20 non trovate", announced and not in the files; empty: none. */
+  nonTrovate?: string
   /** The ring's filled part, 0-100. */
   percento: number
   /** The ring's text: the percentage, a tick, a dash. */
@@ -77,6 +83,10 @@ export function RigaProgetto({
               <span className="al-riga-progetto__finestra al-testo al-testo--piccolo al-testo--tenue">
                 {finestra}
               </span>
+            )}
+            {provvisorie && <Pillola esito="contorno" dimensione="piccola" testo={provvisorie} />}
+            {nonTrovate && (
+              <Pillola esito="incerta" segno="" dimensione="piccola" testo={nonTrovate} />
             )}
           </span>
           <span className="al-barra al-barra--spessa al-barra--a-pezzi" aria-hidden="true">

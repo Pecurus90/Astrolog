@@ -311,7 +311,13 @@ export const enPlanner = {
   "planner.crea.done": "{ore} done \u{00b7} {resto}",
   "planner.crea.noGoal": "no goal",
   "planner.crea.reached": "\u{2713} goal reached",
-  "planner.crea.left": "{ore} to go, {frame}",
+  "planner.crea.left": "{ore} to go \u{00b7} {riprese} to shoot, {frame}",
+  "planner.crea.left.covered": "{ore} to go \u{00b7} the provisional ones are enough",
+  "planner.crea.provisional": "{ore}, to confirm",
+  "planner.crea.notFound": "{ore} by the scan",
+  "planner.crea.withMargin": "{ore} with the margin, {frame}",
+  "planner.crea.notFound.why":
+    "{ore} by the scan ({notti}): the plugin announced the frames, but the files were moved or discarded. They do not count and are shot again; if the files come back, the next scan confirms them.",
   "planner.crea.frames.panels": "{n} frames over {p} panels",
   "planner.crea.byHand": "added by hand \u{00b7} {frame}",
   "planner.crea.start.found":
@@ -325,7 +331,10 @@ export const enPlanner = {
   "planner.crea.add": "+ Add a filter",
   "planner.crea.add.none": "Every filter of this setup is already here.",
   "planner.crea.total.toWrite": "goal to write \u{00b7} already done {ore}",
-  "planner.crea.total.toDo": "to do \u{00b7} goal {ob}, already done {fatte}",
+  "planner.crea.total.toDo": "to shoot \u{00b7} goal {ob}, already done {fatte} \u{00b7} +{pct}%",
+  "planner.crea.total.toDo.provisional":
+    "to shoot \u{00b7} goal {ob}, already done {fatte}, {prov} to confirm \u{00b7} +{pct}%",
+  "planner.crea.total.new": "to shoot \u{00b7} goal {ob} + {pct}%",
   "planner.crea.total.noSite": "nights are counted with the site",
   "planner.crea.total.night": "a night in {mese}",
   "planner.crea.total.nights": "about {n} nights of {mese}",

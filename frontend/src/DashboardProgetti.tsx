@@ -11,6 +11,7 @@ import {
   type OrdineStanotte,
   type Riga,
   anelloDi,
+  annunciateDi,
   nomeDi,
   ordinaStanotte,
   COLORE_ANELLO,
@@ -75,6 +76,7 @@ function RigaDesktop({ p, ferma }: { p: Riga; ferma: boolean }) {
           ? ""
           : t("dashboard.projects.window", { mese: nomeDelMese(p.window_until_month) })
       }
+      {...annunciateDi(p)}
       percento={p.done_pct ?? 0}
       anello={anelloDi(p)}
       coloreAnello={COLORE_ANELLO[p.group]}

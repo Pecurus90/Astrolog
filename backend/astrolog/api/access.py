@@ -16,7 +16,13 @@ from . import page
 
 OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")  # API docs paths served without the token
 # All a N.I.N.A. computer's key opens (notte-col-plugin.md par. 6, 8).
-PLUGIN_ROUTES = frozenset({("GET", "/api/v1/stanotte/setup"), ("POST", "/api/v1/stanotte/piano")})
+PLUGIN_ROUTES = frozenset(
+    {
+        ("GET", "/api/v1/stanotte/setup"),
+        ("POST", "/api/v1/stanotte/piano"),
+        ("POST", "/api/v1/stanotte/pose"),  # glossario-ok: the route agreed with the plugin
+    }
+)
 
 
 def _is_open(path: str) -> bool:
@@ -53,9 +59,12 @@ async def refusal(request: Request, given: str) -> JSONResponse | None:
         return _refused(403, "outside_home")
     elif not plugin:  # not even the page: it carries the start-up key
         return _refused(403, "plugin_only")
-    if plugin and given:
-        request.state.computer_id = await run_in_threadpool(_computer, request, given)
-        if request.state.computer_id is not None:
+    if given:
+        computer = await run_in_threadpool(_computer, request, given)
+        if computer is not None and not plugin:  # a 401 would stop the plugin's whole queue
+            return _refused(403, "plugin_only")
+        request.state.computer_id = computer
+        if computer is not None:
             return None
     return _refused(401, "token_required")
 

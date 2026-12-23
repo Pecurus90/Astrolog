@@ -15,6 +15,7 @@ def _slot(filtro, done, goal=None, panel=0, frames=1, untimed=0):
     return {
         "panel": panel, "filter_key": filtro, "filter_name": nome, "passband": banda,
         "done_s": done, "frames": frames, "untimed": untimed, "goal_s": goal, "exposure_s": None,
+        "provisional_s": 0.0, "not_found_s": 0.0,
     }  # fmt: skip
 
 

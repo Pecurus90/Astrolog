@@ -10,6 +10,7 @@ from typing import Any
 from ..db import config
 from ..vocab.bodies import ADDED_SLUG
 from . import project_offers, rigs
+from .announced_hours import Hours
 from .declarations import answer_key
 from .nights import shooting_of
 from .project_ahead import Group
@@ -56,6 +57,8 @@ OPEN = "finished_at IS NULL"
 _FILTERS = "SELECT name, passband FROM filters"  # Every filter's name and band.
 _HOURS = "SELECT * FROM project_hours WHERE {}"  # Projects' hours per filter, `{}` a condition.
 _GOALS = "SELECT * FROM project_goals WHERE role = 'light' AND {}"  # stars have no goal
+# Projects' announced hours no scan has read, per filter and night.
+_ANNOUNCED = "SELECT * FROM project_announced WHERE {} ORDER BY night_date"
 # A project's whole plan: every goal, by role, panel and filter.
 _PLAN = "SELECT * FROM project_goals WHERE project_id = ? ORDER BY role, panel, filter_key"
 _ONE = "project_id = ?"  # Condition: one project.
@@ -84,25 +87,25 @@ def _dicts(cursor: sqlite3.Cursor) -> list[dict[str, Any]]:
 
 
 def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[int, list[dict]]:
-    """Done and goals per (panel, filter), one list per project: a goal without frames shows."""
+    """Done, announced and goals per (panel, filter), one list per project: a goal without frames
+    shows."""
     rows: dict[int, dict[tuple[int, str], dict]] = defaultdict(dict)
-    for r in _dicts(conn.execute(_HOURS.format(where), args)):
-        rows[r["project_id"]][(r["panel"], r["filter_key"])] = {
-            "panel": r["panel"], "filter_key": r["filter_key"], "done_s": r["integration_s"],
-            "frames": r["frames"], "untimed": r["untimed"], "goal_s": None, "exposure_s": None,
+
+    def slot(r: dict[str, Any]) -> dict:
+        """The row's place, empty the first time."""
+        bare = {
+            "panel": r["panel"], "filter_key": r["filter_key"], "done_s": 0.0, "frames": 0,
+            "untimed": 0, "goal_s": None, "exposure_s": None, "provisional_s": 0.0,
+            "not_found_s": 0.0,
         }  # fmt: skip
+        return rows[r["project_id"]].setdefault((r["panel"], r["filter_key"]), bare)
+
+    for r in _dicts(conn.execute(_HOURS.format(where), args)):
+        slot(r).update(done_s=r["integration_s"], frames=r["frames"], untimed=r["untimed"])
     for r in _dicts(conn.execute(_GOALS.format(where), args)):
-        slot = rows[r["project_id"]].setdefault(
-            (r["panel"], r["filter_key"]),
-            {
-                "panel": r["panel"],
-                "filter_key": r["filter_key"],
-                "done_s": 0.0,
-                "frames": 0,
-                "untimed": 0,
-            },
-        )
-        slot["goal_s"], slot["exposure_s"] = r["goal_s"], r["exposure_s"]
+        slot(r).update(goal_s=r["goal_s"], exposure_s=r["exposure_s"])
+    for r in _dicts(conn.execute(_ANNOUNCED.format(where), args)):
+        slot(r)[f"{r['state']}_s"] += r["integration_s"]
     names = _filters(conn)
     out: dict[int, list[dict]] = {}
     for pid, slots in rows.items():
@@ -120,6 +123,12 @@ def slots_by_project(conn: sqlite3.Connection) -> dict[int, list[dict]]:
 def filter_names(conn: sqlite3.Connection) -> dict[str, tuple[str, str]]:
     """filter key -> (Gear's name, passband)."""
     return _filters(conn)
+
+
+def planned_filters(conn: sqlite3.Connection, project_id: int) -> list[str]:
+    """The filter keys of a project's light rows, each once."""
+    rows = _dicts(conn.execute(_GOALS.format(_ONE), (project_id,)))
+    return sorted({r["filter_key"] for r in rows})
 
 
 def goal_rows(slots: list[dict], panels: int) -> list[dict]:
@@ -156,6 +165,38 @@ def done_by_filter(conn: sqlite3.Connection, project_id: int) -> dict[str, float
         if s["frames"]:
             done[s["filter_key"]] = done.get(s["filter_key"], 0.0) + s["done_s"]
     return done
+
+
+def announced_by_filter(
+    conn: sqlite3.Connection, project_id: int, state: Hours
+) -> dict[str, float]:
+    """A project's announced seconds of one state per filter key, every panel."""
+    found: dict[str, float] = {}
+    for r in _dicts(conn.execute(_ANNOUNCED.format(_ONE), (project_id,))):
+        if r["state"] == state:
+            found[r["filter_key"]] = found.get(r["filter_key"], 0.0) + r["integration_s"]
+    return found
+
+
+def not_found(conn: sqlite3.Connection, project_id: int) -> list[dict]:
+    """The nights whose announced frames no scan found, oldest first, with their filters' names;
+    a filter Gear lost by its key."""
+    names = _filters(conn)
+    nights: dict[str, list[dict]] = defaultdict(list)
+    for r in _dicts(conn.execute(_ANNOUNCED.format(_ONE), (project_id,))):
+        if r["state"] != Hours.NOT_FOUND:
+            continue
+        name, passband = names.get(r["filter_key"], (r["filter_key"] or None, None))
+        said = {"filter_name": name, "passband": passband}
+        if said not in nights[r["night_date"]]:  # a mosaic's panels say the filter once
+            nights[r["night_date"]].append(said)
+    return [{"night_date": night or None, "filters": said} for night, said in nights.items()]
+
+
+def to_shoot_s(goal: float, done: float, provisional: float, margin_pct: float) -> float:
+    """What is left to shoot of a filter, never below zero (notte-col-plugin.md par. 2): the margin
+    covers the frames announced too, still to be discarded."""
+    return max(0.0, (goal - done) * (1 + margin_pct / 100) - provisional)
 
 
 def done_pct(done: float, goal: float | None) -> int | None:
@@ -252,6 +293,8 @@ def _row(
         "object_name": r["object_name"], "common_name": r["common_name"], "rig_id": rig[0],
         "rig_title": rig[1], "group": group, "done_s": done, "goal_s": goal,
         "untimed": sum(s["untimed"] for s in slots),
+        "provisional_s": sum(s["provisional_s"] for s in slots),
+        "not_found_s": sum(s["not_found_s"] for s in slots),
         "missing_s": missing, "over_s": done - goal if missing == 0 and goal is not None else 0.0,
         "done_pct": done_pct(done if missing == 0 else toward, goal), "goal_reached": missing == 0,
         "bar": bar,
@@ -301,6 +344,7 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
     unplaced = sum(s["frames"] for s in out["filters"] if s["panel"] == 0)
     out["unplaced_frames"] = unplaced if out["panel_count"] > 1 else 0
     out["nights"] = _nights(conn, project_id)
+    out["not_found"] = not_found(conn, project_id)
     out["plan"] = _plan(conn, project_id)
     out["months"] = [
         {"month": r[0], "visible_s": r[1], "good": bool(r[2])}

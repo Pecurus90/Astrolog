@@ -11,7 +11,7 @@ from ..db import idlist
 from ..db.replace_table import replace_rows
 from ..units import MOON_DIAMETER_DEG, hundredths, median
 from ..vocab.instruments import InstrumentKind
-from . import counts, gear_numbers, project_frames, rig_card, rig_filters, rigs
+from . import announced_hours, counts, gear_numbers, project_frames, rig_card, rig_filters, rigs
 
 
 class UsageSubject(StrEnum):
@@ -160,8 +160,8 @@ class UsageRow:
 
 
 def write(conn: sqlite3.Connection) -> None:
-    """Redone whole: a frame changing rig moves four rows, one by one would get one wrong. Only
-    rigs keep a position (`counts.ORDER_BY_TIME`); the page orders the rest on its own."""
+    """Caller's transaction. Redone whole: a frame changing rig moves four rows, one by one would
+    get one wrong. Only rigs keep a position (`counts.ORDER_BY_TIME`); the page orders the rest."""
     rigs.write_spacers(conn)
     rows = [(*astuple(r), None) for r in (*_instruments(conn), *_filters(conn))]
     rows += [(*astuple(r), n) for n, r in enumerate(_rigs(conn))]
@@ -170,6 +170,7 @@ def write(conn: sqlite3.Connection) -> None:
     write_fields(conn)
     write_parts(conn)
     project_frames.write(conn)  # the projects' hours, on the rigs' fields just written
+    announced_hours.write(conn)
 
 
 def write_fields(conn: sqlite3.Connection) -> None:

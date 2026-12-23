@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ..spine.planner_create import GOAL_STEP_S, Scheme
 from ..spine.project_panels import MOSAIC_MAX
 from .models_planner_frame import TrialIn
-from .models_projects import GoalRow, Priority
+from .models_projects import GoalRow, NotFound, Priority
 
 
 class FilterRowIn(GoalRow):
@@ -80,7 +80,15 @@ class CreateRow(BaseModel):
     exposure_s: float
     binning: int | None
     done_s: float = Field(description="Every panel; stars: 0, the hours count by filter.")
-    frames_left: int | None = Field(description="Frames still to shoot, every panel.")
+    provisional_s: float = Field(
+        description="Announced by the N.I.N.A. plugin, not read by a scan yet: never in `done_s`."
+    )
+    not_found_s: float = Field(description="Announced, and the scan did not find the files.")
+    to_shoot_s: float | None = Field(
+        description="'Se ne riprendono': what is missing with the margin for discards, less the"
+        " announced; null without a goal."
+    )
+    frames_left: int | None = Field(description="The frames of `to_shoot_s`, every panel.")
     done_pct: int | None = Field(
         description="Done over the goal of every panel, as the project's; null without a goal."
     )
@@ -128,8 +136,13 @@ class PlannerCreate(BaseModel):
     panels: int
     total_s: float | None = Field(description="Goal of every panel; null: none written.")
     done_s: float
+    provisional_s: float = Field(description="The rows' announced hours, summed.")
+    not_found_s: float = Field(description="The project's, its filters out of the rows too.")
     left_s: float
-    nights: int | None = Field(description="Nights of the best month for what is to do.")
+    to_shoot_s: float = Field(description="The rows' hours to shoot, summed: 'da riprendere'.")
+    margin_pct: int = Field(description="Impostazioni > Planner, 'Margine per gli scarti'.")
+    not_found: list[NotFound] = Field(description="The project's; [] when every file is there.")
+    nights: int | None = Field(description="Nights of the best month for what is to shoot.")
     best_month: int | None
     sky: Literal["known", "not_rising", "pending", "unknown"] = Field(
         description="`pending`: the year at the site not written yet; `unknown`: no site."

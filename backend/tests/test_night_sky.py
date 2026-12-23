@@ -249,8 +249,19 @@ def test_the_transit_is_on_the_night(db):
     assert c.transit.astimezone(ZoneInfo("Europe/Rome")).hour in (0, 1)
 
 
-def _slot(panel, key, goal_s=None, done_s=0.0, *, passband="L", exposure_s=None, binning=None):
+def _slot(
+    panel,
+    key,
+    goal_s=None,
+    done_s=0.0,
+    *,
+    passband="L",
+    exposure_s=None,
+    binning=None,
+    annunciate=0.0,
+):
     return {
+        "provisional_s": annunciate,
         "panel": panel,
         "filter_key": key,
         "filter_name": key.upper(),
@@ -290,6 +301,33 @@ def test_a_single_field_counts_frames_read_on_any_panel(db):
     slots = [_slot(0, "l", 7200.0, 600.0), _slot(1, "l", None, 300.0)]
     (riga_l,) = night_sky._lines(slots, 0, 1, config.read(db))
     assert riga_l.done_s == 900.0
+
+
+def test_the_announced_hours_leave_what_is_to_shoot_after_the_margin(db):
+    """10 h, 4 h fatte, 2 h annunciate, 25%: (10 - 4) x 1,25 - 2 = 5 h 30 (contratto, par. 2);
+    un campo unico le conta su ogni pannello, un mosaico pannello per pannello."""
+    prefs = config.read(db)
+    ore = 3600.0
+    slots = [
+        _slot(0, "l", 10 * ore, 4 * ore, annunciate=ore),
+        _slot(1, "l", None, annunciate=ore),
+        _slot(1, "r", None, annunciate=9 * ore),
+    ]
+    (riga_l,) = night_sky._lines(slots, 0, 1, prefs)
+    assert (riga_l.done_s, riga_l.to_shoot_s) == (4 * ore, 5.5 * ore)
+    mosaico = [
+        _slot(0, "l", 4 * ore),
+        _slot(1, "l", None, annunciate=ore),
+        _slot(2, "l", None, annunciate=9 * ore),
+    ]
+    resta = [night_sky._lines(mosaico, n, 2, prefs)[0].to_shoot_s for n in (1, 2)]
+    assert resta == [2 * ore * 1.25 - ore, 0.0]
+
+
+def test_a_mosaic_planned_as_one_field_counts_the_announced_hours_once():
+    ore = 3600.0
+    slots = [_slot(1, "l", 4 * ore, annunciate=ore), _slot(2, "l", 4 * ore, annunciate=ore)]
+    assert sum(s["provisional_s"] for s in night_sky._whole(slots)) == 2 * ore
 
 
 def test_a_mosaic_sharing_the_field_splits_its_goal_and_counts_each_panel_alone(db):

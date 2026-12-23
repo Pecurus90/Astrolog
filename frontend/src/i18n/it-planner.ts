@@ -313,7 +313,13 @@ export const itPlanner = {
   "planner.crea.done": "{ore} fatte \u{00b7} {resto}",
   "planner.crea.noGoal": "senza obiettivo",
   "planner.crea.reached": "\u{2713} obiettivo raggiunto",
-  "planner.crea.left": "mancano {ore}, {frame}",
+  "planner.crea.left": "mancano {ore} \u{00b7} se ne riprendono {riprese}, {frame}",
+  "planner.crea.left.covered": "mancano {ore} \u{00b7} bastano le provvisorie",
+  "planner.crea.provisional": "{ore}, da confermare",
+  "planner.crea.notFound": "{ore} dalla scansione",
+  "planner.crea.withMargin": "{ore} col margine, {frame}",
+  "planner.crea.notFound.why":
+    "{ore} dalla scansione ({notti}): il plugin ha annunciato i frame, ma i file sono spostati o scartati. Non contano e si riprendono; se i file tornano, la prossima scansione li conferma.",
   "planner.crea.frames.panels": "{n} frame su {p} pannelli",
   "planner.crea.byHand": "aggiunto a mano \u{00b7} {frame}",
   "planner.crea.start.found":
@@ -328,7 +334,11 @@ export const itPlanner = {
   "planner.crea.add": "+ Aggiungi un filtro",
   "planner.crea.add.none": "Ci sono gi\u{00e0} tutti i filtri di questo setup.",
   "planner.crea.total.toWrite": "obiettivo da scrivere \u{00b7} gi\u{00e0} fatte {ore}",
-  "planner.crea.total.toDo": "da fare \u{00b7} obiettivo {ob}, gi\u{00e0} fatte {fatte}",
+  "planner.crea.total.toDo":
+    "da riprendere \u{00b7} obiettivo {ob}, gi\u{00e0} fatte {fatte} \u{00b7} +{pct}%",
+  "planner.crea.total.toDo.provisional":
+    "da riprendere \u{00b7} obiettivo {ob}, gi\u{00e0} fatte {fatte}, {prov} da confermare \u{00b7} +{pct}%",
+  "planner.crea.total.new": "da riprendere \u{00b7} obiettivo {ob} + {pct}%",
   "planner.crea.total.noSite": "le notti si contano col sito",
   "planner.crea.total.night": "una notte di {mese}",
   "planner.crea.total.nights": "circa {n} notti di {mese}",

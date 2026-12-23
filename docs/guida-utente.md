@@ -337,7 +337,8 @@ La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
   valgono per tutto il cielo), l'ora del **transito** e quanti gradi e' lontano dalla **Luna** a
   mezzanotte. *Per ore* mette prima chi ne ha fatte di piu', *Meglio stanotte* chi ne posa di
   piu'. Senza previsione le ore dicono *?* e *serve la previsione*. Tocca una riga e apri il
-  progetto.
+  progetto. Se usi il plugin di N.I.N.A., accanto alle ore fatte possono comparire quelle
+  **provvisorie** e **non trovate**: cosa vogliono dire sta in *Le ore provvisorie*, nel Planner.
 - **Le prossime 3 notti**: il giorno, cosa permette la Luna, il verdetto, le ore di posa con le
   ore buone, il cielo in parole (*Sereno*, *Nuvole sparse*, *Nuvoloso*, *Coperto*, contati in
   ottavi di cielo come i bollettini meteo) con la pioggia, e una piccola curva della Trasparenza.
@@ -602,7 +603,10 @@ mosaico come li hai ripresi); se la cambi, *Torna ai frame* la rimette.
 
 **Ore e frame.** Nella carta *Pose* scegli lo **schema dei filtri** -- SHO, HOO, LRGB, Multibanda o <!-- glossario-ok: titolo della carta (Marco, 8/12/2026) -->
 Nessun filtro, con quello adatto al tipo dell'oggetto in testa -- e per ogni filtro le **ore**
-(a mezz'ore, coi pulsanti − e +), la **posa** di ogni frame e, sotto, quanti **frame** mancano.
+(a mezz'ore, coi pulsanti − e +), la **posa** di ogni frame e, sotto, quante ore e quanti
+**frame** riprendere. Qualche frame lo scarterai sempre, quindi se ne riprende un po' di piu' di
+quello che manca: il 25% per partenza, che cambi in *Impostazioni*, *Planner*, *Margine per gli
+scarti*.
 Per partenza un progetto nuovo ha 10 ore divise fra i filtri, la posa e' di 120 s in banda larga
 e di 300 s in banda stretta: tutti valori di *Impostazioni*, *Planner*, perche' non c'e' una
 convenzione e dipendono dal tuo cielo e dalla tua camera. Il binning parte da
@@ -613,6 +617,17 @@ immagini a banda stretta (per partenza 20 frame per filtro da 30 s), fuori dall'
 Scegli la **priorita'** (Alta, Media, Bassa), che ordina Progetti e Dashboard; in fondo leggi il
 totale e circa quante notti servono nel mese migliore. Se l'oggetto l'hai gia' ripreso con quel
 setup, accanto a ogni filtro vedi le ore fatte e l'obiettivo lo scrivi tu, partendo da quelle.
+
+**Le ore provvisorie.** Col plugin di N.I.N.A., AstroLog sa di ogni frame appena salvato, prima
+ancora di leggere il file: quelle ore compaiono subito come **provvisorie** in *Progetti*, nella
+*Dashboard* e qui, accanto alle ore fatte e mai sommate. Servono a non riprendere due volte la
+stessa cosa: il Piano della notte le toglie da cio' che resta da riprendere. Quando la scansione
+legge i file diventano ore fatte. Se dopo la notte la scansione legge la cartella e un file non
+c'e', le sue ore diventano **non trovate**: l'hai spostato o cancellato, non contano e si
+riprendono. Se il file torna, la prossima scansione lo conta; se no l'avviso sparisce da solo
+quando la scansione legge una notte successiva del progetto. I frame corti per le stelle non
+entrano in nessuna di queste ore. *Segnarlo come finito?* arriva solo quando l'obiettivo e'
+coperto dalle ore fatte.
 
 **Salvare.** *Salva il progetto* lo mette in *Progetti*; un messaggio ti dice se si puo' iniziare
 e ti lascia *Annulla*. Un oggetto ha **un progetto per setup**: se ne ha gia' uno con lo stesso

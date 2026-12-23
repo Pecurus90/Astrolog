@@ -62,6 +62,8 @@ OUT_OF_SCOPE = (
     "frontend/src/stili/vecchio/consegna.css",
     # generated from the code's comments, checked at their source, and from Design's sheet
     "docs/catalogo-codice.md",
+    # generated from the API, checked at its source in backend/astrolog
+    "frontend/src/api/schema.d.ts",
 )
 NOTE = re.compile(r"\([^)]*\)")
 OPEN, CLOSE = chr(0xAB), chr(0xBB)  # the Italian quotes of the messages

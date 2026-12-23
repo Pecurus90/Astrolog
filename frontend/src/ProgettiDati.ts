@@ -6,6 +6,7 @@ import { tintaDi } from "./MisureDati"
 import {
   type Chiave,
   decimali,
+  giornoDelMese,
   giornoEMese,
   giornoENumero,
   giornoMeseAnno,
@@ -21,6 +22,7 @@ import {
   giornoIso,
   numeroDelMese,
   maiuscola,
+  unite,
 } from "./i18n"
 
 // A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
@@ -120,6 +122,34 @@ const conSenzaDurata = (testo: string, senza: number): string =>
 /** A filter's done hours with its untimed frames after them; all untimed: "senza durata" (#141). */
 export const fatteDi = (secondi: number, senza: number): string =>
   nessunaDurata(secondi, senza) ? t("state.untimed") : conSenzaDurata(oreEMinuti(secondi), senza)
+
+/** Hours the N.I.N.A. plugin announced and no scan read, beside the done ones and never added to
+ *  them (notte-col-plugin.md par. 2): "1 h 30 provvisorie", "20 min non trovati"; empty: none. */
+export function annunciateDi(p: Pick<Riga, "provisional_s" | "not_found_s">): {
+  provvisorie: string
+  nonTrovate: string
+} {
+  const detta = (secondi: number, inOre: Chiave, inMinuti: Chiave): string => {
+    if (!(secondi > 0)) return ""
+    const ore = oreEMinuti(secondi)
+    return t(ore.endsWith("min") ? inMinuti : inOre, { ore })
+  }
+  return {
+    provvisorie: detta(p.provisional_s, "projects.provisional", "projects.provisional.minutes"),
+    nonTrovate: detta(p.not_found_s, "projects.notFound", "projects.notFound.minutes"),
+  }
+}
+
+/** The nights not found, each with its filters: "Ha e OIII, notte del 20 settembre; ...". */
+export const nottiNonTrovate = (notti: Scheda["not_found"]): string =>
+  notti
+    .map((n) => {
+      const filtri = unite(n.filters.map((f) => f.filter_name ?? t("ui.word.noFilter")))
+      return n.night_date === null
+        ? filtri
+        : t("projects.notFound.night", { filtri, data: giornoDelMese(n.night_date) })
+    })
+    .join("; ")
 
 /** The ring's text: the percentage, a tick from the goal on, a dash without one. */
 export const anelloDi = (p: Pick<Riga, "done_pct" | "goal_reached">): string =>

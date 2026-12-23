@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 534; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 535; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -44,6 +44,12 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | add_rig@router.post | `router.post("/gear/rigs", response_model=GearWritten, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
 | delete_instrument@router.delete | `router.delete("/gear/instruments/{instrument_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 | delete_filter@router.delete | `router.delete("/gear/filters/{filter_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
+
+### api/models_announced.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _HUGE | `1e15` | T |
 
 ### api/models_night_measures.py
 

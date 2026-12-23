@@ -151,7 +151,7 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Filtri** di Attrezzatura usati o scelti per il setup. Colore: nessun filtro, UV/IR, multibanda,
   anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
-- **Ore per filtro** (col mosaico «per pannello» e il totale); **posa**; **binning** da Impostazioni ›
+- **Ore per filtro** (col mosaico «per pannello» e il totale): fatte, provvisorie, non trovate, «mancano» (obiettivo − fatte) e «se ne riprendono», col margine per gli scarti e meno le provvisorie ([`notte-col-plugin.md`](notte-col-plugin.md) §2); frame, totale e notti contano quelle da riprendere; **posa**; **binning** da Impostazioni ›
   N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.), «cambiato per questo progetto»
   se diverso; Modifica non lo tocca. Gain e offset: dal profilo di N.I.N.A., non di qui (Marco, 12/12).
 - **Frame per le stelle** (tavola v93.2), interruttore anche in Modifica (`stars_on`): righe fuori da obiettivo e banda, coi nomi veri.
@@ -324,10 +324,10 @@ plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
   corso): la prima da stanotte, entro un anno, con la durata minima sopra l'altezza minima nel buio
   ammesso; con la Luna a mezzanotte piu' vicina della lorentziana della banda che chiede meno
   distanza fra i filtri del progetto conta solo il buio con la Luna sotto la sua altezza (ADR 0034). Gruppo e
-  notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore da riprendere zero (formula in [`notte-col-plugin.md`](notte-col-plugin.md) §2: «Obiettivo raggiunto. Segnarlo
+  notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a obiettivo coperto dalle ore lette, mai dalle provvisorie ([`notte-col-plugin.md`](notte-col-plugin.md) §2, Marco 23/12: «Obiettivo raggiunto. Segnarlo
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
 - **Scheda**: miniatura (da finito, la foto dell'Archivio di oggetto, ottica e camera, `picture`; se no il cielo), anello
-  (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141), barre per filtro con
+  (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141; provvisorie e non trovate a parte, mai nell'anello), barre per filtro con
   «{n} di {m} frame» e la posa del piano (nulla se i pannelli discordano), griglia dei pannelli col
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
   (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI

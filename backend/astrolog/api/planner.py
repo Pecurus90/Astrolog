@@ -67,7 +67,7 @@ from .models_planner_frame import (
     SensorOut,
     SetupFrame,
 )
-from .models_projects import ProjectRow
+from .models_projects import NotFound, ProjectRow
 from .models_review import OnlineFound
 from .rig_key import rig_key_by_id
 
@@ -339,6 +339,8 @@ def create_setup(
         rig.filters, pc.owned(conn), rig.mono, starts=nina,
         saved=project.saved if project else {}, saved_stars=project.saved_stars if project else {},
         done=project.done if project else pc.found_done(conn, slug, key),
+        provisional=project.provisional if project else {},
+        not_found=project.not_found if project else {},
     )  # fmt: skip
     panels = project.panels if project else pc.found_panels(conn, slug, key)
     return setup, project, rigs.titles(conn).get(body.rig_id), panels
@@ -376,6 +378,13 @@ def _create_row(r: pc.Row, panels: int) -> CreateRow:
     })  # fmt: skip
 
 
+def _not_found(conn: sqlite3.Connection, project: pc.Project | None) -> list[NotFound]:
+    """The nights whose announced frames no scan found; none without a project."""
+    if project is None:
+        return []
+    return [NotFound.model_validate(n) for n in project_read.not_found(conn, project.id)]
+
+
 def _star_frames(rows: list[pc.Row]) -> int | None:
     """The page moves the star rows together: the first one's frames per panel."""
     if not rows or rows[0].goal_s is None:
@@ -397,7 +406,9 @@ def planner_object_create(
       on a running project: its goals kept, a new filter without one (#141). Binning from
       Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
-    - **Nights**: what is to do over the visible hours of the best month.
+    - **To shoot** (`to_shoot_s`, `frames_left`): (goal - done) x (1 + margin) - announced, per
+      filter; `left_s` is goal less done alone (notte-col-plugin.md par. 2).
+    - **Nights**: what is to shoot over the visible hours of the best month.
 
     404 `not_found`: no object; 404 `no_rig`; 422 `unknown_filter`: a row names no Gear filter."""
     prefs = config.read(conn)
@@ -429,8 +440,11 @@ def planner_object_create(
         stars_missing=p.stars_missing,
         addable=[CreateFilter(**asdict(f)) for f in p.addable],
         others=[CreateFilter(**asdict(f)) for f in p.others], panels=panels,
-        total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,
-        best_month=p.best_month,
+        total_s=p.total_s, done_s=p.done_s, provisional_s=p.provisional_s, left_s=p.left_s,
+        to_shoot_s=p.to_shoot_s, margin_pct=prefs.planner_margin_pct,
+        not_found=_not_found(conn, project),
+        not_found_s=sum(setup.not_found.values()),
+        nights=p.nights, best_month=p.best_month,
         sky="pending" if card.season == planner_object.Season.PENDING else p.sky,
         start=CreateStart(hours_min=prefs.planner_new_min, broad_s=prefs.planner_broad_s,
                           narrow_s=prefs.planner_narrow_s),

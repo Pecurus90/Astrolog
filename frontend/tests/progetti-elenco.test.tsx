@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { chiamate, pulisci } from "./banco"
-import { type Campi, apri, cartaDi, progetti, riga } from "./progetti-banco"
+import { type Campi, apri, cartaDi, progetti, riga, scheda } from "./progetti-banco"
 
 afterEach(pulisci)
 
@@ -195,6 +195,40 @@ describe("i gruppi e le righe", () => {
       "Nessun progetto nei suoi mesi buoni.",
       "Nessun progetto fermo.",
     ])
+  })
+
+  it("le ore annunciate dal plugin: due pillole nella riga, la notte e i filtri nella scheda", async () => {
+    const r = riga({ provisional_s: 1800, not_found_s: 4800 })
+    const persa = {
+      night_date: "2026-09-20",
+      filters: [
+        { filter_name: "Hα", passband: "HA" },
+        { filter_name: "OIII", passband: "OIII" },
+      ],
+    }
+    progetti([r], { schede: { 1: scheda(r, { not_found: [persa] }) } })
+    await apri("/progetti?p=1")
+    const pillole = rigaDi(await elenco(), "M 42").querySelectorAll(".al-ore-provvisorie")
+    expect([...pillole].map((x) => x.textContent)).toEqual([
+      "30 min provvisori",
+      "1 h 20 non trovate",
+    ])
+    expect(pillole[1]?.className).toContain("al-ore-provvisorie--non-trovate")
+    const carta = await cartaDi()
+    expect(testoDi(carta.querySelector(".al-prog__provvisorie"))).toBe("30 min provvisori")
+    expect(
+      await within(carta).findByText("Hα e OIII, notte del 20 settembre: non sono nei file."),
+    ).toBeTruthy()
+    const apriNotti = within(carta).getByRole("link", { name: "Apri Notti" })
+    expect(apriNotti.getAttribute("href")).toBe("/notti")
+  })
+
+  it("senza ore annunciate nessuna pillola e nessun avviso", async () => {
+    progetti([riga({ provisional_s: 0, not_found_s: 0 })])
+    await apri("/progetti?p=1")
+    await cartaDi()
+    expect(document.querySelector(".al-ore-provvisorie")).toBeNull()
+    expect(screen.queryByRole("link", { name: "Apri Notti" })).toBeNull()
   })
 
   it("una riga: anello, nome, setup, barra dei filtri, stato e ore", async () => {

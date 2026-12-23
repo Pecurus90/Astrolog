@@ -34,16 +34,16 @@ Nella Ricerca un oggetto nasce e finisce nella sua notte: niente obiettivo, ore,
 | regola | fonte | chi |
 |---|---|---|
 | Progetto: obiettivo in ore **per filtro**, filtri, setup, posa, binning per riga; «stelle si'/no»; dalla prima scansione o creato nel Planner | [M 9/12], ADR 0052, [`planner.md`](planner.md) | AL, UT |
-| **Provvisorie** = frame annunciati dal plugin a ogni light salvata. Arrivano con la fase F5 del plugin: fino ad allora zero | [M 9/12]; Acquired di [TS] | AL |
+| **Provvisorie** = frame annunciati dal plugin a ogni light salvata (§8), tenuti in `announced_frames`; le ore per progetto, pannello, filtro e notte in `project_announced`, riscritte a ogni annuncio e con le ore fatte (`spine/announced_hours.py`). Contano solo i frame di un piano (`progetto_id`) e di un progetto aperto. Il filtro e' la riga del progetto che il piano chiama con quel nome della ruota; senza nome, l'unica riga | [M 9/12]; Acquired di [TS] | AL |
 | **Confermate** = solo dalla scansione: frame rimasti e non scartati | [M 9/12]; Accepted di [TS] | AL |
 | Due cifre separate, mai sommate a schermo | [M 9/12] | AL |
 | **Margine per gli scarti**: Impostazione in percentuale, una per l'app, su ogni filtro; partenza **25 %** | [M 9/12]; Exposure Throttle 125 % di [TS] | AL, UT |
-| **Ore da riprendere** = (obiettivo − confermate) × (1 + margine) − provvisorie delle notti non ancora scansionate, mai sotto zero. Le provvisorie di una notte spariscono quando la scansione la legge: un frame non conta due volte. Il margine copre proprio le provvisorie, ancora a rischio di scarto | [M 9/12]; throttle di [TS] (Desired × 1,25 − Acquired) | AL |
-| Provvisorie mai trovate dalla scansione della loro notte scadono con lei: «non trovate» | [Ded] | AL |
-| Righe «stelle» fuori dalle ore del progetto: non hanno obiettivo | [M 9/12, D4] | AL |
-| Ore da riprendere a zero: il progetto esce dalle proposte, «Segnarlo come finito?»; se la scansione toglie ore torna | [M 9/12]; [TS] smette al throttle | AL |
+| **Ore da riprendere** = (obiettivo − confermate) × (1 + margine) − provvisorie delle notti non ancora scansionate, mai sotto zero. Le provvisorie di una notte spariscono quando la scansione la legge: un frame non conta due volte; uno letto che aspetta una risposta in Da confermare resta provvisorio finche' le sue ore non sono di qualcuno. Lo stesso conto nel piano e in Crea (`project_read.to_shoot_s`). Il margine copre proprio le provvisorie, ancora a rischio di scarto | [M 9/12]; throttle di [TS] (Desired × 1,25 − Acquired) | AL |
+| Provvisorie mai trovate dalla scansione della loro notte scadono con lei: «non trovate», non contano e si riprendono; se il file torna, la scansione dopo le conferma. L'avviso sparisce da solo quando la scansione legge una notte successiva del progetto (Marco 23/12). La scansione e' «della loro notte» quando la cartella dove stanno i frame di quel setup, di quella notte o di una dopo, e' stata letta fino in fondo da una scansione dell'utente, senza file rimandati perche' appena scritti, dopo l'ultima posa annunciata della notte: una notte ancora da copiare aspetta | [Ded] | AL |
+| Righe «stelle» fuori dalle ore del progetto: non hanno obiettivo; un frame annunciato da un blocco `stelle` resta del progetto ma fuori dalle provvisorie e, letto, dalle ore, dalle notti (ultima compresa) e dalle mediane del progetto | [M 9/12, D4] | AL |
+| Ore da riprendere a zero: il progetto esce dalle proposte; se la scansione toglie ore torna. «Obiettivo raggiunto. Segnarlo come finito?» solo a ore **confermate**: con le provvisorie «bastano le provvisorie» (Marco 23/12, supera «a ore da riprendere zero») | [M 9/12, 23/12]; [TS] smette al throttle | AL |
 | Il finito lo segna **solo l'utente**; alzare l'obiettivo lo riapre | [M 9/12] | UT |
-| Abbinamento posa annunciata <-> file: camera (`INSTRUME`), `DATE-OBS` con le frazioni, `NAXIS1`×`NAXIS2`, `EXPTIME`; senza frazioni decide il nome del file (`pipeline/fingerprint.py:81`). La forma dei frame annunciati arriva col contratto dopo F5 | [M 9/12] | AL |
+| Abbinamento posa annunciata <-> file, come `_shot` di `pipeline/fingerprint.py`: `DATE-OBS` al millisecondo, `NAXIS1`×`NAXIS2` (se il plugin li dice), `EXPTIME`; senza frazioni nell'header decide il nome del file. La camera non serve: il plugin non la manda, e due camere non aprono la stessa posa nello stesso millisecondo con la stessa misura | [M 9/12] | AL |
 | Nessun voto automatico dei frame (il grader di [TS]: «inherently problematic») | [TS] | -- |
 
 ## 3. La notte Deep sky: composizione
@@ -113,7 +113,7 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 **La strada** (ADR 0055): ogni computer con N.I.N.A. ha la sua chiave (Impostazioni › N.I.N.A.,
 «Computer col plugin»), mandata in `X-AstroLog-Token` su ogni chiamata; apre solo le rotte del
 plugin. 401 `token_required`: chiave mancante, sbagliata o spenta (sul NAS si puo' non mandarla);
-403 `plugin_only`, `outside_home`. Ogni chiamata data il computer; il piano ne scrive setup e sito.
+403 `plugin_only` (chiave buona, rotta non del plugin o non ancora fatta: mai un 401, che fermerebbe tutta la coda del plugin), `outside_home`. Ogni chiamata data il computer; il piano ne scrive setup e sito.
 
 ## 6. Il piano che va al plugin
 
@@ -144,11 +144,11 @@ trigger, fine). Qui non si ripete.
 
 ## 8. Cosa torna ad AstroLog
 
-Mai le immagini. Dalla fase F5 del plugin, con un contratto che arriva dopo F5:
+Mai le immagini. I campi stanno nell'accordo del plugin (docs/ACCORDO, `Pose ed eventi`):
 
 | cosa | rotta | serve a |
 |---|---|---|
-| ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato` |
+| ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato`. Un numero o un'ora che non si legge diventa null; solo senza `id` e' 422. Risposta 200 `{"id", "new"}`: lo stesso `id` di nuovo non cambia niente (`new` falso). Si scrive anche durante una scansione; database occupato = 5xx, il plugin riprova |
 | errori e avvisi della notte | `POST /api/v1/stanotte/stato` | per ora il log del programma [M 22/12]; poi la Torre (44.7) e le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12, passo 44.5.1].

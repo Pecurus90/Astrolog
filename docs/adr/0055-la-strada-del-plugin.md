@@ -16,7 +16,8 @@ faceva ascoltare il desktop solo su `127.0.0.1`: il plugin da un altro PC non ar
 - **Chi entra lo decide un posto solo**, `api/access.py`, prima di servire qualunque cosa:
   - da questo PC, come ADR 0002: la chiave di avvio;
   - da un altro PC, solo le rotte del plugin (`PLUGIN_ROUTES`), con la chiave di un computer. La
-    pagina no: porta la chiave di avvio. 403 `plugin_only`;
+    pagina no: porta la chiave di avvio. 403 `plugin_only`, anche da questo PC con la chiave di un
+    computer: 401 vuol dire solo chiave mancante, sbagliata o spenta, e ferma la coda del plugin;
   - da fuori casa, niente: 403 `outside_home`. Casa = indirizzi privati (RFC 1918, 3927, 4193, 4291)
     e Tailscale (100.64.0.0/10, fd7a:115c:a1e0::/48).
 - **Una chiave per computer con N.I.N.A.** (Marco 22/12; supera la chiave unica del 13/12): 32 byte

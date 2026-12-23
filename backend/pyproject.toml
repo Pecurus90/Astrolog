@@ -343,7 +343,9 @@ ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap 
                   "astrolog.selection.hours -> astrolog.spine.archive_criteria",
                   "astrolog.selection.hours -> astrolog.spine.gear_usage",
                   "astrolog.selection.hours -> astrolog.spine.typeless_folders",
-                  "astrolog.pipeline.night_measures -> astrolog.spine.counts"]
+                  "astrolog.pipeline.night_measures -> astrolog.spine.counts",
+                  # le mediane di un progetto contano gli stessi frame delle sue ore: fuori le stelle (44.5.3)
+                  "astrolog.pipeline.night_measures -> astrolog.spine.announced_frames"]
 
 [[tool.importlinter.contracts]]
 name = "la vecchia non importa la nuova"
@@ -387,6 +389,8 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.api.scan_history -> astrolog.pipeline.scan_history",
                   "astrolog.api.pipeline -> astrolog.pipeline.scan_history",
                   "astrolog.spine.chain -> astrolog.pipeline.receipts",
+                  # "non trovate" solo a cartella letta fino in fondo: lo dice la ricevuta (44.5.3)
+                  "astrolog.spine.announced_hours -> astrolog.pipeline.receipts",
                   "astrolog.api.camera_bias -> astrolog.pipeline.sqm_measure",
                   "astrolog.api.folders -> astrolog.pipeline.roots",
                   "astrolog.api.folders -> astrolog.pipeline.recognise",

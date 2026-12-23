@@ -302,15 +302,19 @@ NAME_KEYED: dict[str, tuple[str, ...]] = {
     "projects": ("rig_key",),
     "project_goals": ("filter_key",),
     "project_hours": ("filter_key",),
+    "project_announced": ("filter_key",),
     "project_offer_answers": ("rig_key",),
     "rig_night": ("rig_key",),
     "rig_profile": ("rig_key",),
     "rig_filters": _BOTH,
     "night_plans": ("rig_key",),
 }
-# Derived, keys written in: a rename requeues nothing, so they follow at once too.
+# No key to collide: a rename requeues nothing, so every row follows at once.
 # `project_offers` is not here: a merge would collide on its key, and `project_frames` rewrites it.
-NAME_KEYED_DERIVED: dict[str, tuple[str, ...]] = {"selection_groups": _BOTH}
+NAME_KEYED_DERIVED: dict[str, tuple[str, ...]] = {
+    "selection_groups": _BOTH,
+    "announced_frames": ("filter_key",),
+}
 
 
 def renamed_rig_key(key: str, old_name: str, new_name: str) -> str | None:

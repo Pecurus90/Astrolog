@@ -11,6 +11,7 @@ from typing import Literal
 from ..db import config
 from ..vocab.filters import NARROWBAND, MoonBand, Passband
 from . import project_read, unfiltered
+from .announced_hours import Hours
 from .declarations import answer_key
 
 SkyKind = Literal["known", "not_rising", "unknown"]
@@ -110,6 +111,8 @@ class Setup:
     saved: dict[str, Saved] = field(default_factory=dict)  # light rows by filter key
     saved_stars: dict[str, Saved] = field(default_factory=dict)
     done: dict[str, float] = field(default_factory=dict)  # seconds by filter key, all panels
+    provisional: dict[str, float] = field(default_factory=dict)  # announced, no scan yet; the same
+    not_found: dict[str, float] = field(default_factory=dict)  # announced, no file; the same
     months: Sequence[int] | None = None  # visible seconds on the 15th, January first
 
 
@@ -138,7 +141,8 @@ class Ask:
 
 @dataclass(frozen=True, slots=True)
 class Row:
-    """One filter row of a proposal: goal, exposure, binning, time done and frames left."""
+    """One filter row of a proposal: goal, exposure, binning, time done and announced, and what to
+    shoot with the margin."""
 
     filter_name: str
     filter_key: str
@@ -148,7 +152,10 @@ class Row:
     exposure_s: float
     binning: int | None
     done_s: float
-    frames_left: int | None  # every panel; None without a goal
+    provisional_s: float
+    not_found_s: float
+    to_shoot_s: float | None  # every panel, `project_read.to_shoot_s`; None without a goal
+    frames_left: int | None  # the frames of `to_shoot_s`
     added_by_hand: bool
     start_binning: int | None = None  # Impostazioni > N.I.N.A.: "cambiato per questo progetto"
 
@@ -168,7 +175,9 @@ class Proposal:
     others: list[Filter]  # the other filters of Gear, closed under "Tutti i filtri"
     total_s: float | None
     done_s: float
+    provisional_s: float
     left_s: float
+    to_shoot_s: float
     nights: int | None
     best_month: int | None
     sky: SkyKind
@@ -288,19 +297,27 @@ class _Ctx:
         stars: bool = False,
     ) -> Row:
         """Exposure and binning as given (a saved or sent row), else the starts; the stars' hours
-        are not the project's (D4)."""
+        are not the project's and carry no margin (D4)."""
         exposure = (given.exposure_s if given else None) or start_exposure(f.band, self.prefs)
         if isinstance(given, RowAsk) and given.frames:
             goal = given.frames * exposure
         start = self.setup.starts.get(f.band)
         unsent = given is None or (isinstance(given, RowAsk) and not given.binning_sent)
         binning = start if given is None or unsent else given.binning
-        spent = 0.0 if stars else self.setup.done.get(f.key, 0.0)
-        left = None if goal is None else math.ceil(max(0.0, goal * self.panels - spent) / exposure)
+        s, margin = self.setup, self.prefs.planner_margin_pct
+        spent, said, lost = (
+            0.0 if stars else of.get(f.key, 0.0) for of in (s.done, s.provisional, s.not_found)
+        )
+        shoot = None
+        if goal is not None:
+            whole = goal * self.panels
+            shoot = project_read.to_shoot_s(whole, spent, said, 0 if stars else margin)
+        left = None if shoot is None else math.ceil(shoot / exposure)
         by_hand = f.key not in self.picked
         return Row(
-            f.name, f.key, f.passband, f.band, goal, exposure, binning, spent, left, by_hand, start
-        )
+            f.name, f.key, f.passband, f.band, goal, exposure, binning, spent, said, lost, shoot,
+            left, by_hand, start,
+        )  # fmt: skip
 
 
 def _owned(setup: Setup, name: str | None) -> Filter:
@@ -429,7 +446,8 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
     goals = [r for r in rows if r.goal_s is not None]
     total = sum(r.goal_s or 0 for r in goals) * ask.panels if goals else None
     left = sum(max(0.0, (r.goal_s or 0) * ask.panels - r.done_s) for r in goals)
-    sky, nights, best = _nights(setup.months, left)
+    shoot = sum(r.to_shoot_s or 0 for r in goals)
+    sky, nights, best = _nights(setup.months, shoot)
     star_rows = _stars(ctx, ask)
     stars = bool(star_rows) or ask.stars is True
     have = {r.filter_key for r in rows}
@@ -441,7 +459,8 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
         addable=[f for f in setup.filters if f.key not in have],
         others=[f for f in setup.owned
                 if f.key not in have and f not in setup.filters],  # fmt: skip
-        total_s=total, done_s=sum(r.done_s for r in rows), left_s=left,
+        total_s=total, done_s=sum(r.done_s for r in rows),
+        provisional_s=sum(r.provisional_s for r in rows), left_s=left, to_shoot_s=shoot,
         nights=nights, best_month=best, sky=sky, reason=reason, can_save=reason is None,
     )  # fmt: skip
 
@@ -524,6 +543,8 @@ class Project:
     saved: dict[str, Saved]
     saved_stars: dict[str, Saved]
     done: dict[str, float]
+    provisional: dict[str, float]
+    not_found: dict[str, float]
     panels: int
 
 
@@ -536,8 +557,9 @@ def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | N
     for role, key, *numbers in conn.execute(_SAVED, (row[0],)):
         saved[role][key] = Saved(*numbers)
     done = project_read.done_by_filter(conn, row["id"])
+    said, lost = (project_read.announced_by_filter(conn, row["id"], s) for s in Hours)
     return Project(
-        row["id"], row["priority"], saved["light"], saved["stars"], done,
+        row["id"], row["priority"], saved["light"], saved["stars"], done, said, lost,
         project_read.panels_of(row),
     )  # fmt: skip
 

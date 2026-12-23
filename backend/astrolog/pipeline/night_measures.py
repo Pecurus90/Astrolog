@@ -13,6 +13,7 @@ from ..frame_type import FrameType
 from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
+from ..spine.announced_frames import NOT_STARS
 from ..spine.counts import ALONE, COUNTED
 from ..units import median, median_of, quantile
 
@@ -122,11 +123,11 @@ GROUP BY g.camera_id, c.camera, c.offset
 
 # A project's four medians, every filter together (planner.md, "La pagina Progetti").
 _PROJECT_KEYS = ("fwhm_arcsec", "fwhm_px", "eccentricity", "sqm")
-# FWHM (arcsec, px), eccentricity and SQM of every project frame, originals only, not set aside.
+# FWHM (arcsec, px), eccentricity and SQM of the project frames its hours count.
 _PROJECT_FRAMES = f"""
 SELECT pf.project_id, k.fwhm_arcsec, m.fwhm_px, m.eccentricity, q.sqm
 FROM project_frames pf JOIN frames f ON f.id = pf.frame_id{JOINS}
-WHERE {COUNTED}
+WHERE {COUNTED} AND {NOT_STARS}
 """  # noqa: S608 - our constants
 
 

@@ -9,7 +9,7 @@ from ..clock import now_iso
 from ..db.inserted import inserted_id
 from ..pipeline import night_measures
 from ..vocab.bodies import added_of_slug, moves
-from . import project_frames, project_offers
+from . import announced_hours, project_frames, project_offers
 
 
 class Origin(StrEnum):
@@ -56,6 +56,7 @@ def insert(
 def follow(conn: sqlite3.Connection) -> None:
     """Frames, hours, the question and medians, inside the write."""
     project_frames.write(conn)
+    announced_hours.write(conn)
     night_measures.write(conn)  # medians and the Archive rows the project takes or gives back
 
 

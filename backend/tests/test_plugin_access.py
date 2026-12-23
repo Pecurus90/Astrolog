@@ -41,6 +41,21 @@ def _nuovo(c, nome="PC 1"):
     return r.json()["key"]
 
 
+@pytest.mark.parametrize("da", ["127.0.0.1", IN_CASA])
+def test_a_good_key_on_another_route_is_never_a_wrong_key(desktop, da):
+    """Un 401 ferma la coda del plugin finche' la chiave non cambia, pose comprese: con la chiave
+    buona una rotta che non e' sua, o non c'e' ancora, e' un 403, e il plugin scarta solo quella."""
+    app, c = desktop
+    chiave = _nuovo(c)
+    altro = _da(app, da)
+    for rotta in ("/api/v1/stanotte/una-di-domani", "/api/v1/projects"):
+        r = altro.post(rotta, json={}, headers={TOKEN_HEADER: chiave})
+        assert (r.status_code, r.json()["detail"]["code"]) == (403, "plugin_only")
+    if da == "127.0.0.1":
+        r = altro.post("/api/v1/projects", json={}, headers={TOKEN_HEADER: "sbagliata"})
+        assert (r.status_code, r.json()["detail"]["code"]) == (401, "token_required")
+
+
 @pytest.mark.parametrize(
     ("indirizzo", "in_casa"),
     [
@@ -132,7 +147,7 @@ def test_the_plugin_on_this_pc_enters_with_its_key_on_its_routes_alone(desktop):
     chiave = _nuovo(c)
     assert c.get(SETUP, headers={TOKEN_HEADER: chiave}).status_code == 200
     r = c.get("/api/health", headers={TOKEN_HEADER: chiave})
-    assert (r.status_code, r.json()["detail"]["code"]) == (401, "token_required")
+    assert (r.status_code, r.json()["detail"]["code"]) == (403, "plugin_only")
 
 
 def test_on_the_nas_no_key_enters_and_a_dead_one_does_not(db_path):

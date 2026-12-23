@@ -170,7 +170,8 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
     """Rewrites what a name move affects."""
     with transaction(conn):  # never a body object without its primary name
         body_names.follow_language(conn)  # a language changed mid-round: the bodies' names
-    gear_usage.write(conn)
+    with transaction(conn):  # a frame announced between its reads would lose its hours
+        gear_usage.write(conn)
     with transaction(conn):  # a writer between its reads would leave stale counts fresh
         archive_criteria.write(conn)
     with transaction(conn):

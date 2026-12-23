@@ -32,7 +32,10 @@ function riga(r: Partial<Riga> = {}): Riga {
     exposure_s: 300,
     binning: null,
     done_s: 0,
-    frames_left: 24,
+    provisional_s: 0,
+    not_found_s: 0,
+    to_shoot_s: 9000,
+    frames_left: 30,
     done_pct: 0,
     reached: false,
     left_s: 7200,
@@ -63,7 +66,12 @@ function proposta(p: Partial<PlannerCreate> = {}): PlannerCreate {
     panels: 1,
     total_s: 7200,
     done_s: 0,
+    provisional_s: 0,
+    not_found_s: 0,
     left_s: 7200,
+    to_shoot_s: 9000,
+    margin_pct: 25,
+    not_found: [],
     nights: 2,
     best_month: 10,
     sky: "known",
@@ -151,15 +159,66 @@ describe("Pose", () => {
   it("mancano le ore della riga, coi frame su piu' pannelli", () => {
     const { carta } = pose(
       proposta({
-        filters: [riga({ done_s: 3600, left_s: 10800, frames_left: 36, done_pct: 25 })],
+        filters: [
+          riga({ done_s: 3600, left_s: 10800, to_shoot_s: 13500, frames_left: 45, done_pct: 25 }),
+        ],
         panels: 2,
         total_s: 14400,
         done_s: 3600,
         left_s: 10800,
+        to_shoot_s: 13500,
       }),
     )
-    expect(carta.textContent).toContain(`mancano ${oreEMinuti(10800)}, 36 frame su 2 pannelli`)
-    expect(carta.textContent).toContain(`da fare \u{00b7} obiettivo ${oreEMinuti(14400)}`)
+    expect(carta.textContent).toContain(
+      "1 h fatte \u{00b7} mancano 3 h \u{00b7} se ne riprendono 3 h 45, 45 frame su 2 pannelli",
+    )
+    expect(carta.textContent).toContain(
+      "3 h 45da riprendere \u{00b7} obiettivo 4 h, gi\u{00e0} fatte 1 h \u{00b7} +25% \u{00b7} 2 pannelli",
+    )
+    expect(carta.querySelector("[role='note']")).toBeNull()
+  })
+
+  it("un progetto nuovo: le ore col margine, e il totale dice quanto", () => {
+    const { carta } = pose(proposta({ filters: [riga(), riga({ added_by_hand: true })] }))
+    expect(carta.textContent).toContain("2 h 30 col margine, 30 frame")
+    expect(carta.textContent).toContain("aggiunto a mano \u{00b7} 2 h 30 col margine, 30 frame")
+    expect(carta.textContent).toContain("2 h 30da riprendere \u{00b7} obiettivo 2 h + 25%")
+  })
+
+  it("le provvisorie e le non trovate accanto alle fatte, mai sommate", () => {
+    const { carta } = pose(
+      proposta({
+        filters: [
+          riga({ done_s: 3600, provisional_s: 1800, not_found_s: 4800, left_s: 3600 }),
+          riga({
+            filter_key: "oiii",
+            filter_name: "OIII",
+            provisional_s: 9000,
+            to_shoot_s: 0,
+            frames_left: 0,
+          }),
+        ],
+        done_s: 3600,
+        provisional_s: 10800,
+        not_found_s: 4800,
+        not_found: [
+          { night_date: "2026-12-08", filters: [{ filter_name: "Ha", passband: "HA" }] },
+          { night_date: null, filters: [{ filter_name: null, passband: null }] },
+        ],
+      }),
+    )
+    expect(carta.textContent).toContain(
+      "1 h fatte \u{00b7} 30 min provvisori, da confermare \u{00b7} 1 h 20 non trovate dalla scansione \u{00b7} mancano 1 h \u{00b7} se ne riprendono",
+    )
+    expect(carta.textContent).toContain(
+      "0 h fatte \u{00b7} 2 h 30 provvisorie, da confermare \u{00b7} mancano 2 h \u{00b7} bastano le provvisorie",
+    )
+    expect(carta.textContent).toContain(
+      "gi\u{00e0} fatte 1 h, 3 h provvisorie da confermare \u{00b7} +25%",
+    )
+    expect(carta.querySelector("[role='note']")?.textContent).toBe(
+      "! 1 h 20 non trovate dalla scansione (Ha, notte dell'8 dicembre; nessun filtro): il plugin ha annunciato i frame, ma i file sono spostati o scartati. Non contano e si riprendono; se i file tornano, la prossima scansione li conferma.",
+    )
   })
 
   it("mezz'ora senza frame: × la toglie; + aggiunge mezz'ora", () => {
@@ -243,7 +302,7 @@ describe("Pose", () => {
     const meno = screen.getAllByRole("button", { name: "Senza obiettivo: niente da togliere" })
     expect(meno.map((b) => b.getAttribute("aria-disabled"))).toEqual(["true"])
     expect(carta.textContent).toContain("senza obiettivo")
-    expect(carta.textContent).not.toContain("0 frame")
+    expect(carta.textContent).not.toMatch(/(^|\D)0 frame/)
   })
 
   it("la posa si scrive e va a Crea all'uscita dal campo", () => {

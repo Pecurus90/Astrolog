@@ -232,13 +232,13 @@ def _centres(
 
 def _whole(slots: list[dict]) -> list[dict]:
     """A mosaic's rows as one field: per filter, the goals its panels would have shot, summed;
-    hours done stay on every panel (`_all_done`)."""
+    hours done and announced stay on every panel (`_lines` sums them)."""
     shared = project_read.shares_field(slots)
     goals: dict[str, dict] = {}
     for s in slots:
         if s.get("goal_s") and (s["panel"] == 0) == shared:
-            first = goals.setdefault(s["filter_key"], {**s, "panel": 0, "goal_s": 0, "done_s": 0})
-            first["goal_s"] += s["goal_s"]
+            bare = {**s, "panel": 0, "goal_s": 0, "done_s": 0, "provisional_s": 0}
+            goals.setdefault(s["filter_key"], bare)["goal_s"] += s["goal_s"]
     return [{**s, "goal_s": None} for s in slots] + list(goals.values())
 
 
@@ -276,9 +276,8 @@ def _of_project(
 def _lines(
     slots: list[dict], panel: int, count: int, prefs: config.Preferences
 ) -> tuple[Line, ...]:
-    """The rows of a panel (0: the whole field). A mosaic's panels share the field's goal only when
-    none has its own (`project_read.panels`); done counts only the panel's own frames."""
-    margin = 1 + prefs.planner_margin_pct / 100
+    """The rows of a panel, on its own frames (0: the whole field, on every panel's). A mosaic's
+    panels share the field's goal only when none has its own (`project_read.panels`)."""
     own = [s for s in slots if s["panel"] == panel and s.get("goal_s")]
     if count > 1 and project_read.shares_field(slots):
         own = [
@@ -286,11 +285,13 @@ def _lines(
             for s in slots
             if s["panel"] == 0 and s.get("goal_s")
         ]
-    done = {s["filter_key"]: s["done_s"] for s in slots if s["panel"] == panel}
     out = []
     for s in own:
         band = moon_band(s["passband"])
-        made = done.get(s["filter_key"], 0.0) if count > 1 else _all_done(slots, s["filter_key"])
+        of_key = [x for x in slots if x["filter_key"] == s["filter_key"]]
+        counted = [x for x in of_key if count <= 1 or x["panel"] == panel]
+        made = sum(x["done_s"] for x in counted)
+        said = sum(x["provisional_s"] for x in counted)
         exposure = s["exposure_s"] or float(start_exposure(band, prefs))
         out.append(
             Line(
@@ -301,7 +302,7 @@ def _lines(
                 s.get("binning") or 1,
                 s["goal_s"],
                 made,
-                max(0.0, (s["goal_s"] - made) * margin),
+                project_read.to_shoot_s(s["goal_s"], made, said, prefs.planner_margin_pct),
                 _shown(s["passband"]),
                 s["passband"],
             )
@@ -315,11 +316,6 @@ def _shown(passband: str | None) -> int:
         return DISPLAY_ORDER.index(Passband(passband))
     except ValueError:
         return len(DISPLAY_ORDER)
-
-
-def _all_done(slots: list[dict], key: str) -> float:
-    """A single field's seconds done in a filter, every panel it was read on."""
-    return sum(s["done_s"] for s in slots if s["filter_key"] == key)
 
 
 def _stars(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, tuple[Line, ...]]:

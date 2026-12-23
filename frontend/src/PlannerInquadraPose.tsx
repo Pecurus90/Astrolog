@@ -1,5 +1,6 @@
 import { type CSSProperties, useState } from "react"
 
+import { PUNTO } from "./ArchivioDati"
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
 import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
@@ -8,6 +9,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { pallinoDi, tintaDi } from "./MisureDati"
 import { nomeDelMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
+import { annunciateDi, nottiNonTrovate } from "./ProgettiDati"
 
 // A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
 export type Schema = components["schemas"]["Scheme"]
@@ -48,24 +50,59 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
   return banda ? nomeDellaBanda(banda) : b
 }
 
-/** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */
+/** The line under a row's name (tavola v139 Planner 741-742): hours done, announced and not found,
+ *  what is missing, what is shot again with the margin and its frames. */
 function sottoDi(r: Riga, pannelli: number): string {
-  const frame =
-    pannelli > 1
-      ? t("planner.crea.frames.panels", { n: numero(r.frames_left ?? 0), p: numero(pannelli) })
-      : t("unit.frames", { n: numero(r.frames_left ?? 0) })
-  if (r.done_s > 0) {
-    const resto =
-      r.goal_s === null
-        ? t("planner.crea.noGoal")
-        : r.reached
-          ? t("planner.crea.reached")
-          : t("planner.crea.left", { ore: oreEMinuti(r.left_s ?? 0), frame })
+  const frame = frameDi(r, pannelli)
+  const { provvisorie, nonTrovate } = annunciateDi(r)
+  if (r.done_s > 0 || provvisorie || nonTrovate) {
+    const resto = [
+      provvisorie && t("planner.crea.provisional", { ore: provvisorie }),
+      nonTrovate && t("planner.crea.notFound", { ore: nonTrovate }),
+      restoDi(r, frame),
+    ]
+      .filter(Boolean)
+      .join(PUNTO)
     return t("planner.crea.done", { ore: oreEMinuti(r.done_s), resto })
   }
   // a scheme's filter beside the frames of others: no hours yet, no goal yet
   if (r.goal_s === null) return t("planner.crea.noGoal")
-  return r.added_by_hand ? t("planner.crea.byHand", { frame }) : frame
+  const col = t("planner.crea.withMargin", { ore: oreEMinuti(r.to_shoot_s ?? 0), frame })
+  return r.added_by_hand ? t("planner.crea.byHand", { frame: col }) : col
+}
+
+/** A row's frames to shoot: "45 frame", "45 frame su 2 pannelli". */
+function frameDi(r: Riga, pannelli: number): string {
+  const n = numero(r.frames_left ?? 0)
+  return pannelli > 1
+    ? t("planner.crea.frames.panels", { n, p: numero(pannelli) })
+    : t("unit.frames", { n })
+}
+
+/** Where a begun row stands on its goal: none, reached, covered by the announced hours, or what is
+ *  missing and what is shot again. */
+function restoDi(r: Riga, frame: string): string {
+  if (r.goal_s === null) return t("planner.crea.noGoal")
+  if (r.reached) return t("planner.crea.reached")
+  const ore = oreEMinuti(r.left_s ?? 0)
+  return r.to_shoot_s
+    ? t("planner.crea.left", { ore, riprese: oreEMinuti(r.to_shoot_s), frame })
+    : t("planner.crea.left.covered", { ore })
+}
+
+/** What the total says beside the hours to shoot (tavola v139 Planner 813): the goal, the hours
+ *  done and announced, the margin; empty without a goal and without hours. */
+function contoDi(p: PlannerCreate): string {
+  if (p.total_s === null)
+    return p.done_s > 0 ? t("planner.crea.total.toWrite", { ore: oreEMinuti(p.done_s) }) : ""
+  const ob = oreEMinuti(p.total_s)
+  const pct = numero(p.margin_pct)
+  const prov = annunciateDi(p).provvisorie
+  const fatte = oreEMinuti(p.done_s)
+  if (prov) return t("planner.crea.total.toDo.provisional", { ob, fatte, prov, pct })
+  return p.done_s > 0
+    ? t("planner.crea.total.toDo", { ob, fatte, pct })
+    : t("planner.crea.total.new", { ob, pct })
 }
 
 /**
@@ -141,18 +178,11 @@ export function CartaDellePose({
           })
 
   const senzaObiettivo = fatte && p.total_s === null
-  const totaleV = senzaObiettivo ? "\u{2014}" : oreEMinuti(fatte ? p.left_s : (p.total_s ?? 0))
-  const daFare = fatte ? p.left_s : (p.total_s ?? 0)
+  const totaleV = senzaObiettivo ? "\u{2014}" : oreEMinuti(p.to_shoot_s)
+  const { nonTrovate } = annunciateDi(p)
   const mese = p.best_month !== null ? nomeDelMese(p.best_month) : ""
   const totaleSub = [
-    senzaObiettivo
-      ? t("planner.crea.total.toWrite", { ore: oreEMinuti(p.done_s) })
-      : fatte
-        ? t("planner.crea.total.toDo", {
-            ob: oreEMinuti(p.total_s ?? 0),
-            fatte: oreEMinuti(p.done_s),
-          })
-        : "",
+    contoDi(p),
     pannelli > 1 ? t("unit.panels", { n: numero(pannelli) }) : "",
     p.sky === "unknown"
       ? t("planner.crea.total.noSite")
@@ -160,7 +190,7 @@ export function CartaDellePose({
         ? t("planner.season.pending")
         : p.sky === "not_rising"
           ? t("planner.save.state.never", { sito })
-          : daFare <= 0 || p.nights === null
+          : p.to_shoot_s <= 0 || p.nights === null
             ? ""
             : p.nights <= 1
               ? t("planner.crea.total.night", { mese })
@@ -240,6 +270,15 @@ export function CartaDellePose({
         <b className="al-testo al-testo--titolo-grande">{totaleV}</b>
         <span className="al-testo al-testo--nota al-testo--tenue">{totaleSub}</span>
       </span>
+      {nonTrovate && (
+        <span
+          className="al-legenda--piccola al-comune__testo-14 al-interlinea-ampia al-tinta--incerto-testo"
+          role="note"
+        >
+          <b aria-hidden="true">!</b>{" "}
+          {t("planner.crea.notFound.why", { ore: nonTrovate, notti: nottiNonTrovate(p.not_found) })}
+        </span>
+      )}
       <span className="al-plan__riga-52 al-separato">
         <span className="al-colonna">
           <span className="al-testo al-testo--testo">{t("planner.crea.priority")}</span>

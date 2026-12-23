@@ -1903,6 +1903,51 @@ CREATE TABLE project_hours (
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
+-- DICHIARATO. I frame light annunciati dal plugin (notte-col-plugin.md par. 8), uno per posa salvata,
+-- com'e' arrivato: `POST /stanotte/pose`. Fuori dal backup, come il piano: la scansione li rilegge.
+CREATE TABLE announced_frames (
+  id               TEXT PRIMARY KEY CHECK (id <> ''),  -- uuid del plugin: due volte, conta una
+  setup_id         INTEGER,          -- `rigs.id` scelto nel plugin; senza legame: i setup si uniscono
+  project_id       INTEGER REFERENCES projects (id) ON DELETE SET NULL,  -- NULL: fuori dal piano
+  night_date       TEXT,             -- la sera del piano, se no dall'inizio nel fuso di casa
+  block            TEXT,             -- il `tipo` del blocco com'e' scritto: 'oggetto', 'stelle', ...
+  file_path        TEXT,             -- sul computer di N.I.N.A.: non e' un percorso di AstroLog
+  file_name        TEXT,
+  object_name      TEXT,
+  ra_deg           REAL,             -- dell'oggetto o del pannello, J2000
+  dec_deg          REAL,
+  filter_name      TEXT,             -- il posto della ruota in N.I.N.A.
+  filter_key       TEXT NOT NULL,    -- come `project_goals`: la riga del piano da cui viene
+  exposure_s       REAL,
+  binning          INTEGER,
+  gain             REAL,
+  "offset"         REAL,
+  start_utc        TEXT,             -- come DATE-OBS, UTC al millisecondo con la Z
+  mid_utc          TEXT,             -- come DATE-AVG, uguale
+  width_px         INTEGER,
+  height_px        INTEGER,
+  sensor_temp_c    REAL,
+  hfr_px           REAL,             -- di N.I.N.A.
+  star_count       INTEGER,
+  guide_rms_arcsec REAL,
+  arrived_at       TEXT NOT NULL
+) STRICT;
+CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
+
+-- RILEVATO. Le ore annunciate dei progetti aperti che la scansione non ha letto, scritte con
+-- `project_hours` e a ogni annuncio (`spine/announced_hours.py`). Mai sommate a quelle fatte.
+CREATE TABLE project_announced (
+  project_id    INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  panel         INTEGER NOT NULL CHECK (panel >= 0),
+  filter_key    TEXT NOT NULL,    -- come `project_goals`
+  night_date    TEXT NOT NULL,    -- '' senza data
+  -- 'not_found': la scansione e' passata dopo la notte e il file non c'era
+  state         TEXT NOT NULL CHECK (state IN ('provisional', 'not_found')),
+  frames        INTEGER NOT NULL CHECK (frames > 0),
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  PRIMARY KEY (project_id, panel, filter_key, night_date, state)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. Le notti di un progetto, scritte con `project_hours`: i frame che contano, il tempo e
 -- quelli senza posa per notte; la scheda le legge (#141).
 CREATE TABLE project_nights (

@@ -72,7 +72,8 @@ def normalize_frames(conn: sqlite3.Connection) -> Iterator[Event]:
         # once per run and only if a frame moved: the votes and counts are costly
         if seen:
             _at_round_end(conn, context.colours if context else None)
-            gear_usage.write(conn)
+            with transaction(conn):  # a frame announced between its reads would lose its hours
+                gear_usage.write(conn)
 
     with watched(StageName.NORMALIZE, counts, at_end):
         header_asks.fill(conn)  # the scan's frames, judged before anyone asks

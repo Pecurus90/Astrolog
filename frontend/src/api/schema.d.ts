@@ -997,7 +997,9 @@ export interface paths {
          *       on a running project: its goals kept, a new filter without one (#141). Binning from
          *       Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
          *     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
-         *     - **Nights**: what is to do over the visible hours of the best month.
+         *     - **To shoot** (`to_shoot_s`, `frames_left`): (goal - done) x (1 + margin) - announced, per
+         *       filter; `left_s` is goal less done alone (notte-col-plugin.md par. 2).
+         *     - **Nights**: what is to shoot over the visible hours of the best month.
          *
          *     404 `not_found`: no object; 404 `no_rig`; 422 `unknown_filter`: a row names no Gear filter.
          */
@@ -2415,6 +2417,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stanotte/pose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Announce
+         * @description A light frame N.I.N.A. saved: provisional hours of its project until a scan reads the file.
+         *     Unknown or wrong values are kept as text or as null, never refused; the same `id` again
+         *     changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the
+         *     plugin tries again.
+         */
+        post: operations["announce"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/moon/calendar": {
         parameters: {
             query?: never;
@@ -2597,6 +2622,85 @@ export interface components {
             at: string;
             /** Deg */
             deg: number;
+        };
+        /**
+         * AnnouncedFrame
+         * @description Body of `POST /stanotte/pose`: what N.I.N.A. knows of a light frame it has just saved.
+         */
+        AnnouncedFrame: {
+            /**
+             * Id
+             * @description The plugin's uuid: sent twice, the frame counts once.
+             */
+            id: string;
+            /** Setup Id */
+            setup_id?: number | null;
+            /**
+             * Night Id
+             * @description The plan's; null out of a plan.
+             */
+            night_id?: string | null;
+            /**
+             * Progetto Id
+             * @description The plan's.
+             */
+            progetto_id?: number | null;
+            /**
+             * Blocco
+             * @description The block's `tipo`: any text is kept; `stelle` stays out of the hours.
+             */
+            blocco?: string | null;
+            /**
+             * File
+             * @description The path on N.I.N.A.'s computer.
+             */
+            file?: string | null;
+            /** Nome File */
+            nome_file?: string | null;
+            /** Oggetto */
+            oggetto?: string | null;
+            /**
+             * Ra Deg
+             * @description The target's, J2000.
+             */
+            ra_deg?: number | null;
+            /** Dec Deg */
+            dec_deg?: number | null;
+            /**
+             * Filtro
+             * @description The wheel's position name.
+             */
+            filtro?: string | null;
+            /** Posa S */
+            posa_s?: number | null;
+            /** Binning */
+            binning?: number | null;
+            /** Gain */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /**
+             * Inizio Utc
+             * @description As DATE-OBS.
+             */
+            inizio_utc?: string | null;
+            /**
+             * Meta Posa Utc
+             * @description As DATE-AVG.
+             */
+            meta_posa_utc?: string | null;
+            /** Larghezza Px */
+            larghezza_px?: number | null;
+            /** Altezza Px */
+            altezza_px?: number | null;
+            /** Temperatura Camera C */
+            temperatura_camera_c?: number | null;
+            /** Hfr */
+            hfr?: number | null;
+            /** Stelle */
+            stelle?: number | null;
+            /** Guida Rms Arcsec */
+            guida_rms_arcsec?: number | null;
         };
         /**
          * ArchiveChoice
@@ -3705,8 +3809,23 @@ export interface components {
              */
             done_s: number;
             /**
+             * Provisional S
+             * @description Announced by the N.I.N.A. plugin, not read by a scan yet: never in `done_s`.
+             */
+            provisional_s: number;
+            /**
+             * Not Found S
+             * @description Announced, and the scan did not find the files.
+             */
+            not_found_s: number;
+            /**
+             * To Shoot S
+             * @description 'Se ne riprendono': what is missing with the margin for discards, less the announced; null without a goal.
+             */
+            to_shoot_s: number | null;
+            /**
              * Frames Left
-             * @description Frames still to shoot, every panel.
+             * @description The frames of `to_shoot_s`, every panel.
              */
             frames_left: number | null;
             /**
@@ -4937,6 +5056,19 @@ export interface components {
             camera: string | null;
             /** Frames */
             frames: number;
+        };
+        /**
+         * FrameTaken
+         * @description Answer of `POST /stanotte/pose`.
+         */
+        FrameTaken: {
+            /** Id */
+            id: string;
+            /**
+             * New
+             * @description False: this id had already arrived, nothing changed.
+             */
+            new: boolean;
         };
         /**
          * FramesIn
@@ -7377,6 +7509,29 @@ export interface components {
          */
         NoFilter: "__no_filter__";
         /**
+         * NotFound
+         * @description A night whose announced frames no scan found, with their filters.
+         */
+        NotFound: {
+            /**
+             * Night Date
+             * @description Null: neither the plan nor the frame says it.
+             */
+            night_date: string | null;
+            /** Filters */
+            filters: components["schemas"]["NotFoundFilter"][];
+        };
+        /**
+         * NotFoundFilter
+         * @description A filter of the frames not found: Gear's name, its key without one; null: no filter.
+         */
+        NotFoundFilter: {
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+        };
+        /**
          * Number
          * @description A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks.
          */
@@ -8449,11 +8604,36 @@ export interface components {
             total_s: number | null;
             /** Done S */
             done_s: number;
+            /**
+             * Provisional S
+             * @description The rows' announced hours, summed.
+             */
+            provisional_s: number;
+            /**
+             * Not Found S
+             * @description The project's, its filters out of the rows too.
+             */
+            not_found_s: number;
             /** Left S */
             left_s: number;
             /**
+             * To Shoot S
+             * @description The rows' hours to shoot, summed: 'da riprendere'.
+             */
+            to_shoot_s: number;
+            /**
+             * Margin Pct
+             * @description Impostazioni > Planner, 'Margine per gli scarti'.
+             */
+            margin_pct: number;
+            /**
+             * Not Found
+             * @description The project's; [] when every file is there.
+             */
+            not_found: components["schemas"]["NotFound"][];
+            /**
              * Nights
-             * @description Nights of the best month for what is to do.
+             * @description Nights of the best month for what is to shoot.
              */
             nights: number | null;
             /** Best Month */
@@ -8997,6 +9177,16 @@ export interface components {
              */
             untimed: number;
             /**
+             * Provisional S
+             * @description Announced by the N.I.N.A. plugin, not read by a scan yet: never in `done_s`.
+             */
+            provisional_s: number;
+            /**
+             * Not Found S
+             * @description Announced, and the scan of their night did not find the files: to shoot again.
+             */
+            not_found_s: number;
+            /**
              * Goal S
              * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.
              */
@@ -9085,6 +9275,11 @@ export interface components {
             unplaced_frames: number;
             /** Nights */
             nights: components["schemas"]["ProjectNight"][];
+            /**
+             * Not Found
+             * @description Of `not_found_s`: which nights and filters.
+             */
+            not_found: components["schemas"]["NotFound"][];
             /**
              * Plan
              * @description Crea's rows as saved, light first.
@@ -9359,6 +9554,16 @@ export interface components {
              * @description Frames that count but do not say how long: `done_s` leaves them out (#141).
              */
             untimed: number;
+            /**
+             * Provisional S
+             * @description Announced by the N.I.N.A. plugin, not read by a scan yet: never in `done_s`.
+             */
+            provisional_s: number;
+            /**
+             * Not Found S
+             * @description Announced, and the scan of their night did not find the files: to shoot again.
+             */
+            not_found_s: number;
             /**
              * Goal S
              * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.
@@ -16556,6 +16761,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagePlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    announce: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncedFrame"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameTaken"];
                 };
             };
             /** @description Validation Error */

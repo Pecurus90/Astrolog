@@ -196,6 +196,20 @@ class Stalled(BaseModel):
     for_months: int = Field(description="Whole months from `since` to today: 'fermo da'.")
 
 
+class NotFoundFilter(BaseModel):
+    """A filter of the frames not found: Gear's name, its key without one; null: no filter."""
+
+    filter_name: str | None
+    passband: str | None
+
+
+class NotFound(BaseModel):
+    """A night whose announced frames no scan found, with their filters."""
+
+    night_date: str | None = Field(description="Null: neither the plan nor the frame says it.")
+    filters: list[NotFoundFilter]
+
+
 class ProjectRow(BaseModel):
     """A project in the Progetti list: object, rig, group, hours against goals, season, tonight."""
 
@@ -210,6 +224,12 @@ class ProjectRow(BaseModel):
     done_s: float = Field(description="Hours of frames that count, every panel and filter.")
     untimed: int = Field(
         description="Frames that count but do not say how long: `done_s` leaves them out (#141)."
+    )
+    provisional_s: float = Field(
+        description="Announced by the N.I.N.A. plugin, not read by a scan yet: never in `done_s`."
+    )
+    not_found_s: float = Field(
+        description="Announced, and the scan of their night did not find the files: to shoot again."
     )
     goal_s: float | None = Field(
         description="Sum of the goals per filter; a mosaic's panels replace it only when all are"
@@ -309,6 +329,7 @@ class ProjectDetail(ProjectRow):
         description="A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'"
     )
     nights: list[ProjectNight]
+    not_found: list[NotFound] = Field(description="Of `not_found_s`: which nights and filters.")
     plan: list[GoalOut] = Field(description="Crea's rows as saved, light first.")
     months: list[SkyMonth]
     measures: ProjectMeasures | None

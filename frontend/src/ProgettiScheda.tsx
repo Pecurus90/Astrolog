@@ -15,9 +15,11 @@ import {
   COLORE_ANELLO,
   type Riga,
   type Scheda,
+  annunciateDi,
   colonneDelMosaico,
   inquadratura,
   nomeDi,
+  nottiNonTrovate,
   pannelliDelMosaico,
   parte,
   sottoDelMosaico,
@@ -63,6 +65,7 @@ export function ProgettiScheda({
     tondi,
     vociDellaScheda,
   } = useAzioniDellaScheda(riga, onVia)
+  const { provvisorie, nonTrovate } = annunciateDi(riga)
   return (
     <div className="al-prog__colonna-6 al-entra">
       <Carta formato="desktop" padding={PAD} gap="s-5" etichetta={nomeDi(riga)}>
@@ -199,6 +202,28 @@ export function ProgettiScheda({
               {...anello}
               intera
             />
+            {provvisorie && (
+              <p
+                className="al-prog__provvisorie al-testo al-testo--piccolo al-testo--tenue al-prog__blocco-15"
+                data-vista="desktop"
+              >
+                <span className="al-ore-provvisorie al-testo al-testo--nota al-testo--forte al-testo--tenue">
+                  {provvisorie}
+                </span>
+              </p>
+            )}
+            {nonTrovate && s && (
+              <div className="al-prog__blocco-15" data-vista="desktop">
+                <Avviso
+                  tipo="blocco"
+                  segno="!"
+                  titolo={nonTrovate}
+                  testo={t("projects.notFound.why", { notti: nottiNonTrovate(s.not_found) })}
+                  azione={t("projects.notFound.how")}
+                  a="/notti"
+                />
+              </div>
+            )}
           </div>
         </div>
       </Carta>

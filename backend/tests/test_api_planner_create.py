@@ -11,6 +11,7 @@ from astrolog.api.models_planner_create import CreateIn
 from astrolog.api.planner_stars import proposed_stars
 from astrolog.api.rig_key import rig_key_by_id
 from astrolog.clock import now_iso
+from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage, rigs
 from astrolog.spine import planner_create as pc
@@ -274,7 +275,31 @@ def test_a_saved_row_without_a_filter_comes_back_and_goes_back_as_null(banco):
     assert p["can_save"]
     body = {"rig_id": rig, "filters": [{"filter": None, "goal_s": 3600, "exposure_s": 60}]}
     (row,) = client.post(URL.format("m-31"), json=body).json()["filters"]
-    assert row["filter_key"] == "" and row["frames_left"] == 60
+    assert row["filter_key"] == "" and row["frames_left"] == 75  # 60 col margine del 25%
+
+
+def test_crea_says_the_announced_hours_of_the_project(banco, db_path_col_catalogo):
+    """Le annunciate e le non trovate accanto al filtro, col margine di Impostazioni."""
+    client, rig, _ = banco
+    c = connect(db_path_col_catalogo)
+    config.write(c, "planner_margin_pct", 50)
+    goals = [{"filter": "Ha", "goal_s": 7200, "exposure_s": 300}]
+    corpo = {"catalog_slug": "m-31", "rig_id": rig, "goals": goals}
+    pid = client.post("/api/v1/projects", json=corpo).json()["id"]
+    c.executemany(
+        "INSERT INTO project_announced VALUES (?, 0, 'ha', '2026-12-12', ?, 1, ?)",
+        [(pid, "provisional", 1800), (pid, "not_found", 600)],
+    )
+    c.close()
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    (ha,) = p["filters"]
+    assert (ha["provisional_s"], ha["not_found_s"], ha["left_s"]) == (1800, 600, 7200)
+    assert (ha["to_shoot_s"], ha["frames_left"]) == (9000, 30)
+    assert (p["provisional_s"], p["to_shoot_s"], p["margin_pct"]) == (1800, 9000, 50)
+    trovato = {"night_date": "2026-12-12", "filters": [{"filter_name": "Ha", "passband": "HA"}]}
+    assert p["not_found"] == [trovato] and p["not_found_s"] == 600
+    altro = client.post(URL.format("m-42"), json={"rig_id": rig}).json()
+    assert altro["not_found"] == [] and altro["provisional_s"] == 0
 
 
 def test_the_rows_sent_are_recounted(banco):
@@ -282,7 +307,7 @@ def test_the_rows_sent_are_recounted(banco):
     body = {"rig_id": rig, "filters": [{"filter": "O3", "goal_s": 3600}], "cols": 2}
     p = client.post(URL.format("m-31"), json=body).json()
     (o3,) = p["filters"]
-    assert o3["added_by_hand"] and o3["exposure_s"] == 300 and o3["frames_left"] == 24
+    assert o3["added_by_hand"] and o3["exposure_s"] == 300 and o3["frames_left"] == 30
     assert p["total_s"] == 7200 and p["panels"] == 2
 
 

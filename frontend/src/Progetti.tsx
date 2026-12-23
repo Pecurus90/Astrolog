@@ -21,6 +21,7 @@ import {
   type Riga,
   VUOTO_GRUPPO,
   anelloDi,
+  annunciateDi,
   filtriDi,
   nomeDi,
   riempimento,
@@ -256,6 +257,7 @@ function RigaDelProgetto({
   nuovo: boolean
   onScegli: () => void
 }) {
+  const { provvisorie, nonTrovate } = annunciateDi(p)
   const grande = p.done_pct === null || p.goal_reached
   return (
     <RigaElenco
@@ -309,6 +311,16 @@ function RigaDelProgetto({
         >
           {sottoDi(p)}
         </span>
+        {provvisorie && (
+          <span className="al-ore-provvisorie al-testo al-testo--nota al-testo--forte al-testo--tenue">
+            {provvisorie}
+          </span>
+        )}
+        {nonTrovate && (
+          <span className="al-ore-provvisorie al-testo al-testo--nota al-testo--forte al-testo--tenue al-ore-provvisorie--non-trovate">
+            {nonTrovate}
+          </span>
+        )}
       </span>
     </RigaElenco>
   )

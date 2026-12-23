@@ -39,6 +39,7 @@ from ..startup import DEFAULT_PORT, LOCAL_HOSTS
 from ..weather import climate, forecast, history, setups
 from . import (
     access,
+    announced,
     archive,
     backup,
     camera_bias,
@@ -407,7 +408,7 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, settings,
-                   settings_nina, nina_link, night_setup, night_plan, tonight,
+                   settings_nina, nina_link, night_setup, night_plan, announced, tonight,
                    weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

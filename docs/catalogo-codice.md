@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 187, tipi 472, regole 5578).
+Voci: 13239 (funzioni 3410, componenti 566, costanti 2182, classi 839, metodi 192, tipi 472, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -24,6 +24,10 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_peer` funzione: The caller's address, None when the server does not know it.
 - `_refused` funzione: A refusal with its code, as every other error of the API.
 - `refusal` funzione: Why a request with the key `given` does not enter, or None; a plugin's computer is left in `request.state.computer_id`. 401 `token_required`; 403 `outside_home`, `plugin_only`.
+
+## backend/astrolog/api/announced.py
+
+- `announce` funzione: A light frame N.I.N.A. saved: provisional hours of its project until a scan reads the file. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again.
 
 ## backend/astrolog/api/app.py
 
@@ -197,6 +201,18 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `StageRecord` classe: One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped.
 - `WorkerOut` classe: Answer of stopping or running the pipeline: the worker after it, folders not read.
 - `WorkerSnapshot` classe: The background worker now: state, stage running, when it ran, every stage's record.
+
+## backend/astrolog/api/models_announced.py
+
+- `AnnouncedFrame` classe: Body of `POST /stanotte/pose`: what N.I.N.A. knows of a light frame it has just saved.
+- `AnnouncedFrame.shot` metodo: The row to keep, arrived now; its filter's key is still to tell.
+- `FrameTaken` classe: Answer of `POST /stanotte/pose`.
+- `_HUGE` costante: a guard
+- `_instant` funzione: An instant in the database's form; without an offset it is UTC, as DATE-OBS.
+- `_number` funzione: A finite number, None for anything else.
+- `_positive` funzione: A number of zero or more, None for anything else.
+- `_text` funzione: Trimmed text, a character no file can hold replaced; None when blank or not a text.
+- `_whole` funzione: A whole number, None for anything else.
 
 ## backend/astrolog/api/models_archive.py
 
@@ -418,6 +434,8 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `GoalOut` classe: A saved row of Crea, as written: the Planner opens the project with it.
 - `GoalRow` classe: One filter row of a project, as Crea and Progetti send it: one set of rules (#141).
 - `NextNight` classe: A running project's next night with its object visible, and the seconds it stays visible.
+- `NotFound` classe: A night whose announced frames no scan found, with their filters.
+- `NotFoundFilter` classe: A filter of the frames not found: Gear's name, its key without one; null: no filter.
 - `OffersLater` classe: Request to set 'Decido dopo' on the first reading's question (true) or reopen it (false).
 - `OffersOut` classe: The first reading's question, for the cards of Dashboard and Progetti (ADR 0052).
 - `PanelHours` classe: One mosaic panel's hours of a project, all filters: done, frames, goal, percent done.
@@ -769,6 +787,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_criteria` funzione: The Planner list's criteria from the query, settings filling altitude and duration; 409 `no_field` for a rig whose field is unknown.
 - `_known` funzione: Key of the object Sesame named, if the catalogue or the added objects hold it already.
 - `_list_row` funzione: A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project.
+- `_not_found` funzione: The nights whose announced frames no scan found; none without a project.
 - `_panels` funzione: Not sent: the panels held, as the hours done count every one.
 - `_setup_frame` funzione: One setup's framing of the object: field and mosaic size in degrees, scale, fit, panels and sampling for the seeing.
 - `_setups` funzione: The setups to frame with: the trial setup first if sent, then each rig asked; 404 `no_rig`, 409 `no_field`.
@@ -2216,7 +2235,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_NIGHT_KEY` costante: A night's set: the night, its object or all, its filter or all, frames naming no filter
 - `_OBJECT_KEY` costante: An Archive row (object outside mosaics, mosaic, or panel), its production or all, night, filter
 - `_OFFSETS` costante: A camera's offsets (ADR 0048, 0049): the bias belongs to the camera as the files write it, so a camera of the page reaches it through its frames' files.
-- `_PROJECT_FRAMES` costante: FWHM (arcsec, px), eccentricity and SQM of every project frame, originals only, not set aside.
+- `_PROJECT_FRAMES` costante: FWHM (arcsec, px), eccentricity and SQM of the project frames its hours count.
 - `_PROJECT_KEYS` costante: A project's four medians, every filter together (planner.md, "La pagina Progetti").
 - `_SETUP` costante: the same three, or background and noise do not compare
 - `_SQM_SET_SILENT` costante: Why a set has no sky brightness, in the board's order: no frame for it, then the bias
@@ -3460,6 +3479,43 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `entry` funzione: As a catalog entry by its designation: what the deciders read. No constellation, size or magnitude: Sesame does not give them.
 - `name_of` funzione: Name of the added object behind an `added:` slug; None for other slugs or unknown keys.
 
+## backend/astrolog/spine/announced_arrival.py
+
+- `_RIG_KEY` costante: a project's setup; no row: no project
+- `_filter` funzione: The key of the plan's row: the project's filter the plan calls by this name of the wheel; without a name, the project's only one.
+- `_night` funzione: The plan's night; without one, the start's, noon to noon at home.
+- `arrive` funzione: Caller's transaction. `False` when its id had already arrived: nothing changes.
+
+## backend/astrolog/spine/announced_frames.py
+
+- `Match` classe: A frame of the archive, and whether the Selection put it out of it.
+- `NOT_STARS` costante: SQL: frame `f` was not announced from a star block.
+- `STARS` costante: The plan's block of star frames (D4): the project's, outside its hours.
+- `Shot` classe: One announced frame, in the table's column order; None: N.I.N.A. did not say it.
+- `_ADD` costante: An id already here is the plugin trying again: it counts once.
+- `_COLUMNS` costante: quoted: `offset` is a word of SQL
+- `_MARKS` costante: the columns
+- `_MATCHES` costante: Every announced frame with its frame of the archive, and whether the Selection put it out.
+- `_SAME` costante: Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header without fractions of a second is told by the file's name. The plugin sends no camera name.
+- `_STAR_FRAMES` costante: The star blocks' alone.
+- `add` funzione: `False` when its id had already arrived.
+- `matches` funzione: Announced id -> the archive's frames of the same shot (more than one: copies).
+- `star_frames` funzione: The archive's frames announced from a star block: no goal, so no hours (D4).
+
+## backend/astrolog/spine/announced_hours.py
+
+- `Hours` classe: `project_announced.state`.
+- `_KNOWN` costante: Frames the hours already know: in a project, or placed elsewhere. One still waiting in Da confermare is not: its hours stay provisional.
+- `_Passed` classe: Which nights a scan went over: the folder that holds a setup's frames of that night, or of a later one, was read to the end after the night's last frame.
+- `_Passed.__init__` metodo: Each setup's newest night per folder, from the frames found, and when nights ended.
+- `_Passed.over` metodo: Whether a file of this frame's night, missing now, was looked for.
+- `_READ` costante: When the user's scan last read each folder to the end, no file left as still being written (it is in the folder). Behind's own rounds keep no such count: they say nothing.
+- `_ROOTS` costante: The folders holding a file of each frame, or that held it.
+- `_ROW` costante: Columns of `project_announced`.
+- `_SHOTS` costante: Every announced frame with its project; no project: out of a plan.
+- `_end` funzione: When the exposure closed; '' without a start.
+- `write` funzione: Redone whole, after `project_frames`: a frame read counts there and no more here.
+
 ## backend/astrolog/spine/archive.py
 
 - `BASE` costante: The row columns as a SELECT list on alias `r`.
@@ -3786,7 +3842,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `MOSAIC_FIELD` costante: Field of the user's answer on a proposed mosaic.
 - `MosaicAnswer` classe: A no is an answer, or accepting would silence a wrong proposal; a yes is written as the target (`object_answer.target_value`). Not in `mosaic`: proposals must not import geometry.
 - `NAME_KEYED` costante: Answer tables keyed by name, each with the key columns it carries.
-- `NAME_KEYED_DERIVED` costante: Derived, keys written in: a rename requeues nothing, so they follow at once too. `project_offers` is not here: a merge would collide on its key, and `project_frames` rewrites it.
+- `NAME_KEYED_DERIVED` costante: No key to collide: a rename requeues nothing, so every row follows at once. `project_offers` is not here: a merge would collide on its key, and `project_frames` rewrites it.
 - `NOT_SAME_AS` costante: The "not the same piece" answer on a camera: one field per other camera, its name in field and value, so it follows a rename or merge (`follow_not_same_as`).
 - `SIGNATURE_GEAR` costante: The field of each entity type's answer.
 - `SpellingTakenError` classe: That name is already a spelling of another filter of yours: the scan takes it there.
@@ -3996,7 +4052,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `add_new` funzione: A filter's or rig's hours are always known: the frame names its filter and its rig.
 - `add_piece` funzione: Only its own row: recounting the whole archive inside the request that creates it would cost seconds.
 - `restore_rigs` funzione: Your rigs a merge deleted come back with their usage row, or the page would not list them.
-- `write` funzione: Redone whole: a frame changing rig moves four rows, one by one would get one wrong. Only rigs keep a position (`counts.ORDER_BY_TIME`); the page orders the rest on its own.
+- `write` funzione: Caller's transaction. Redone whole: a frame changing rig moves four rows, one by one would get one wrong. Only rigs keep a position (`counts.ORDER_BY_TIME`); the page orders the rest.
 - `write_bars` funzione: After every write of the usage: one row moving changes the bars of its whole group.
 - `write_fields` funzione: The rigs' fields on the comparison frame: one rig measured anew moves every box.
 - `write_parts` funzione: Alone after a choice on a rig, so the page reads it before the frames are reworked. The rig's numbers come after: they read the parts.
@@ -4659,16 +4715,15 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_OF_SETUP` costante: The setup's open projects.
 - `_STARS` costante: The star rows (D4) of every open project.
 - `_Where` classe: The night, the site and the preferences every candidate is computed with.
-- `_all_done` funzione: A single field's seconds done in a filter, every panel it was read on.
 - `_band_at` funzione: The Sun band holding `t`; past the last, the last.
 - `_candidate` funzione: Floor, transit and each row's allowed instants: up, its twilight, its Moon distance.
 - `_centres` funzione: Each panel's centre; one centre for the whole field. A setup without its field has no panels (mosaico.md): one centre too, and what the field lacks.
-- `_lines` funzione: The rows of a panel (0: the whole field). A mosaic's panels share the field's goal only when none has its own (`project_read.panels`); done counts only the panel's own frames.
+- `_lines` funzione: The rows of a panel, on its own frames (0: the whole field, on every panel's). A mosaic's panels share the field's goal only when none has its own (`project_read.panels`).
 - `_name` funzione: A project's name in the plan: its own, else its object's.
 - `_of_project` funzione: One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out.
 - `_shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 - `_stars` funzione: Each project's star rows (D4): short frames outside the goal.
-- `_whole` funzione: A mosaic's rows as one field: per filter, the goals its panels would have shot, summed; hours done stay on every panel (`_all_done`).
+- `_whole` funzione: A mosaic's rows as one field: per filter, the goals its panels would have shot, summed; hours done and announced stay on every panel (`_lines` sums them).
 - `candidates` funzione: The setup's open projects with a centre, one per panel of a mosaic. A body that moves has no centre: it is not a deep-sky candidate (planner.md, Sistema solare).
 - `left_out` funzione: The setup's open projects no night can plan: no goal hours, else no framing.
 - `night_sky` funzione: The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each.
@@ -4955,7 +5010,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `Project` classe: The saved project of an object and rig: priority, saved rows, seconds done, panels.
 - `Proposal` classe: A project proposal: schemes, rows, star rows, filters to add, times, nights, best month. Also the sky kind and whether it can be saved, or why not.
 - `RigFilters` classe: A rig's camera, whether it is mono, and its filters.
-- `Row` classe: One filter row of a proposal: goal, exposure, binning, time done and frames left.
+- `Row` classe: One filter row of a proposal: goal, exposure, binning, time done and announced, and what to shoot with the margin.
 - `RowAsk` classe: One filter row as the user sends it: goal, exposure, binning, frames for star rows.
 - `Saved` classe: A saved row of the project: goal per panel (a mosaic's: their mean), exposure, binning.
 - `Scheme` classe: The filter scheme of a proposal: SHO, HOO, LRGB, multiband on colour, or no filter.
@@ -4963,7 +5018,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_CLEAR` costante: Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 - `_COLOUR` costante: Schemes a colour camera can shoot.
 - `_Ctx` classe: What every row of one proposal shares: setup, preferences, panels and picked filters.
-- `_Ctx.row` metodo: Exposure and binning as given (a saved or sent row), else the starts; the stars' hours are not the project's (D4).
+- `_Ctx.row` metodo: Exposure and binning as given (a saved or sent row), else the starts; the stars' hours are not the project's and carry no margin (D4).
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
 - `_FOUND_DONE` costante: A rig with frames and no project (`project_offers`): the hours its project would start from
 - `_FOUND_PANELS` costante: and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
@@ -5197,8 +5252,11 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 ## backend/astrolog/spine/project_frames.py
 
 - `FRAMING_COLUMNS` costante: a project's framing, as `projects` stores it
-- `LAST_NIGHTS` costante: each project's last night of a frame that counts (selezione.md, "Le ore")
+- `LAST_NIGHTS` costante: each project's last night of a frame that counts (selezione.md, "Le ore"; D4)
 - `NO_PANEL` costante: Panel of a frame in a one-panel project, or whose panel cannot be told.
+- `Panels` classe: The projects' framings on their rigs' fields, read once: the panel of an announced frame.
+- `Panels.__init__` metodo: Every project's framing and every rig's field.
+- `Panels.of` metodo: `NO_PANEL` also outside the framing: the plan says whose the frame is.
 - `RIG_FIELDS` costante: Each rig's measured field width and height, degrees (`gear_usage.write_fields` reads it too).
 - `_FRAMES` costante: A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 - `_NIGHT` costante: the frame's night: its session's, in the site's zone as Notti; before group, the scan's (#141)
@@ -5208,6 +5266,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_home` funzione: Project and panel, or the slug of the offer. Its object's project first (born before the mosaic's yes); then the mosaic's, if the frame is inside; else back to its object (C4c2a).
 - `_open_held` funzione: Ids of the frames unfinished projects hold.
 - `_panel` funzione: The panel, `NO_PANEL` when it cannot be told, `None` when the frame is outside.
+- `_panel_at` funzione: `_panel` of a point of the sky, J2000.
 - `_projects` funzione: Every project by (catalog slug, rig key), with its framing and whether it is finished.
 - `_seen` funzione: The frame as the Archive has it, with its holder (a closed project's even off its framing); None out of the Archive (set aside, or an open project's outside a mosaic: `counts.ALONE`).
 - `write` funzione: Redone whole, after the rigs' fields: a framing, an answer or a solve moves any frame. The frames no project takes make the first reading's question (`project_offers`).
@@ -5259,6 +5318,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 
 - `OPEN` costante: A project still being shot: the condition every reader of open projects composes.
 - `_ALL` costante: Condition: every project.
+- `_ANNOUNCED` costante: Projects' announced hours no scan has read, per filter and night.
 - `_BY_ID` costante: Narrows the projects read to one.
 - `_FILTERS` costante: Every filter's name and band.
 - `_FOUND` costante: Every pair of one object, most hours first (the Planner's "your frames").
@@ -5284,7 +5344,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_dicts` funzione: A query's rows as plain dicts, keys case-sensitive.
 - `_filters` funzione: filter key -> (Gear's name, passband).
 - `_framing` funzione: A row's framing (centre, angle, grid, overlap), None without a centre.
-- `_hours` funzione: Done and goals per (panel, filter), one list per project: a goal without frames shows.
+- `_hours` funzione: Done, announced and goals per (panel, filter), one list per project: a goal without frames shows.
 - `_nights` funzione: The night's kind of shooting, by the Nights page's own rule (`nights.shooting_of`).
 - `_offer_hours` funzione: Hours per filter of each (object, rig) with frames and no project, most done first.
 - `_plan` funzione: Crea's rows as saved, light first, with Gear's name of each filter.
@@ -5292,6 +5352,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `_row` funzione: A Progetti row: names, rig, group, hours done and goal, bar, nights, panels, tonight.
 - `_stalled` funzione: A stalled project's since date, first and last empty month, and months stalled.
 - `_tonight` funzione: A project's written tonight: state, transit, Moon, visible s, exposure; None if unwritten.
+- `announced_by_filter` funzione: A project's announced seconds of one state per filter key, every panel.
 - `detail` funzione: A project's row with its filters, nights, saved plan, months and measures; None if gone.
 - `done_by_filter` funzione: A project's seconds done per filter key, every panel; a filter only with frames.
 - `done_pct` funzione: Rounded, but never 100 before the goal: the ring's tick and the number agree.
@@ -5299,13 +5360,16 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `found` funzione: Each rig with frames of this object and no project, as written now: not waiting for the question, the frames still being read move it. A rig with a project is in `rows`.
 - `goal_of` funzione: A project's goal in seconds, summed over the rows that count; None without one.
 - `goal_rows` funzione: A mosaic's panel goals replace the whole only when every panel has one (planner.md).
+- `not_found` funzione: The nights whose announced frames no scan found, oldest first, with their filters' names; a filter Gear lost by its key.
 - `offers` funzione: Each pair still asked with its hours per filter; empty until the question is asked.
 - `offers_state` funzione: How many pairs wait, and whether "Decido dopo" hid the cards.
 - `panels` funzione: Panels 1..count. With no panel goal at all each takes an even share of the whole field's (tavola Progetti); else each its own, null where it has none.
 - `panels_of` funzione: A project's panel count: its grid's cells with a framing, else 1.
+- `planned_filters` funzione: The filter keys of a project's light rows, each once.
 - `rows` funzione: Progetti rows, all or one project's, by priority then creation.
 - `shares_field` funzione: No panel has a goal of its own: each panel takes an even share of the field's.
 - `slots_by_project` funzione: Every project's done and goals per (panel, filter), with the filter's name and band.
+- `to_shoot_s` funzione: What is left to shoot of a filter, never below zero (notte-col-plugin.md par. 2): the margin covers the frames announced too, still to be discarded.
 
 ## backend/astrolog/spine/project_seasons.py
 
@@ -7697,10 +7761,13 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `RigaDellaPosa` componente: One filter's row (tavola v139 Planner 200-205): dot, name and frames, exposure, the goal as the board's counter, N.I.N.A.'s numbers and the bar of what is done.
 - `SCHEMI` costante: text key of each filter scheme: SHO, HOO, LRGB, multiband, no filter
 - `Schema` tipo: A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
+- `contoDi` funzione: What the total says beside the hours to shoot (tavola v139 Planner 813): the goal, the hours done and announced, the margin; empty without a goal and without hours.
+- `frameDi` funzione: A row's frames to shoot: "45 frame", "45 frame su 2 pannelli".
 - `nomeDi` funzione: A row's name: Gear's; the trial setup's passband as the tavola writes it (tema.js `FD`).
 - `nomiDelPasso` funzione: The names of a goal's minus and plus: clear the goal, write one, or a step less or more.
+- `restoDi` funzione: Where a begun row stands on its goal: none, reached, covered by the announced hours, or what is missing and what is shot again.
 - `richiestaDi` funzione: A row as Crea takes it back: Gear's name, or the trial setup's passband.
-- `sottoDi` funzione: The line under a row's name (tavola v84 929-930): hours done, what is left, the frames.
+- `sottoDi` funzione: The line under a row's name (tavola v139 Planner 741-742): hours done, announced and not found, what is missing, what is shot again with the margin and its frames.
 
 ## frontend/src/PlannerInquadraSalva.tsx
 
@@ -7902,6 +7969,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `VUOTO_GRUPPO` costante: text of a project group with no projects
 - `Voce` tipo: A row of "Le notti" and "Le misure": label, value, the line under it.
 - `anelloDi` funzione: The ring's text: the percentage, a tick from the goal on, a dash without one.
+- `annunciateDi` funzione: Hours the N.I.N.A. plugin announced and no scan read, beside the done ones and never added to them (notte-col-plugin.md par. 2): "1 h 30 provvisorie", "20 min non trovati"; empty: none.
 - `ariaDellAnello` funzione: The ring's words for who listens: done over the goal, and past it.
 - `barreDelProgetto` funzione: Each filter's bar of the card (`fil`, 246-247): name, colour, part, done and goal, frames and plan.
 - `colonneDelMosaico` funzione: The mosaic's grid: its columns, at most `fino` (board `gc`, 297: 4 desktop, 2 phone).
@@ -7916,6 +7984,7 @@ Voci: 13185 (funzioni 3386, componenti 566, costanti 2166, classi 830, metodi 18
 - `mesiDelleNotti` funzione: The months with shot nights, oldest first (YYYY-MM).
 - `misureDette` funzione: The measures card's words: the sampling under the title, the way to the Archive, or why none.
 - `nomeDi` funzione: The project's name: the user's, or its object.
+- `nottiNonTrovate` funzione: The nights not found, each with its filters: "Ha e OIII, notte del 20 settembre; ...".
 - `obiettivoDellAnello` funzione: The goal under the ring: the hours, past it with the hours over, a dash without one.
 - `ordina` funzione: Order inside a group: last night first, most missing first, or by name.
 - `ordinaStanotte` funzione: projects sorted by hours done, or by tonight's exposure then earliest transit
