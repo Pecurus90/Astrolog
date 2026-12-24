@@ -1,7 +1,6 @@
 """Where frame points, J2000, from one header: solve, mount, or planned target."""
 
 import math
-import re
 import warnings
 from collections.abc import Callable
 from datetime import datetime
@@ -10,7 +9,7 @@ from enum import StrEnum
 import erfa
 from erfa import ErfaWarning
 
-from ..units import ARCMIN_PER_DEG, ARCSEC_PER_DEG
+from ..units import sexagesimal
 from .software import Software
 from .values import Value, as_count, as_number
 
@@ -99,22 +98,6 @@ def _target(values: dict[str, Value]) -> tuple[float, float] | None:
     if ra is None or dec is None or ra == dec == 0:
         return None
     return _sky(ra * 15, dec)
-
-
-# Sign, then degrees or hours, minutes and seconds apart by single spaces
-_SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3}) (\d{1,2}) (\d{1,2}(?:\.\d+)?)")
-
-
-def sexagesimal(written: Value | None) -> float | None:
-    """Sign on whole value: '-00 30 00' is -0.5."""
-    found = _SEXAGESIMAL.fullmatch(written.strip()) if isinstance(written, str) else None
-    if found is None:
-        return None
-    sign, whole, minutes, seconds = found.groups()
-    if int(minutes) >= 60 or float(seconds) >= 60:
-        return None
-    value = int(whole) + int(minutes) / ARCMIN_PER_DEG + float(seconds) / ARCSEC_PER_DEG
-    return -value if sign == "-" else value
 
 
 def pointing(

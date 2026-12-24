@@ -5,7 +5,7 @@ import math
 from collections.abc import Mapping
 
 from .. import net
-from ..pipeline.sky import sexagesimal
+from ..units import sexagesimal
 from . import lists
 from .lists import Star
 

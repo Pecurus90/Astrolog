@@ -2805,7 +2805,6 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 
 - `PointingSource` classe: Where a frame's pointing came from: a plate solve, the mount, or the planned target.
 - `_J2000_PRECESSION` costante: Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
-- `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
 - `_asiair_target` funzione: ASIAIR RA/DEC: 'Object Right Ascension', of date (JNow): 1.2' from its solve once precessed, 17.7' not. No date, no precession: not known.
 - `_sky` funzione: Degrees J2000 in range; RA 360 is 0.
 - `_solve_centre` funzione: Linear TAN at centre of solved image (Calabretta & Greisen 2002, sec. 5.1.3). SIP left out: few pixels, hint only. Solved image may be smaller than saved one.
@@ -2813,7 +2812,6 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 - `_written` funzione: RA/DEC as written; both zero: placeholder, as for target and site (archive: never).
 - `deproject` funzione: Gnomonic (TAN) inverse, Calabretta & Greisen 2002 sec. 5.1.3: radians off centre to RA, Dec degrees, RA in [0, 360).
 - `pointing` funzione: Where frame looks, J2000: solve, then mount, then target; each out of range falls to next. Computed in order, first found wins: target precession never paid for nothing.
-- `sexagesimal` funzione: Sign on whole value: '-00 30 00' is -0.5.
 
 ## backend/astrolog/pipeline/sky_measure.py
 
@@ -6314,6 +6312,7 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 - `SECONDS_PER_HOUR` costante: Seconds in an hour.
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `SQM_MIN` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
+- `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
 - `angular_separation_deg` funzione: Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a case to remember.
 - `angular_separations_deg` funzione: The same over numpy arrays, broadcast: one point against a catalogue or a night (#141).
 - `believable_sqm` funzione: An absurd estimate is neither saved nor shown: it is treated as no answer.
@@ -6336,6 +6335,7 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 - `scale_from_cd` funzione: Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not.
 - `sensor_side_mm` funzione: One side of the sensor: never written, always derived from pixel and count.
 - `separation_deg_from_cosine` funzione: The clamp is not caution: two parallel unit vectors give a dot product like `1.0000000000000002`, and `acos` of that raises.
+- `sexagesimal` funzione: Sign on whole value: '-00 30 00' is -0.5.
 - `sigma_from_mad` funzione: Robust sigma from a MAD already taken: one multiplication, one home (old/misura.py).
 - `sqm_from_brightness` funzione: From artificial light in millicandela per square metre, as the services give it, to magnitudes per square arcsecond. A negative value is not a brightness.
 - `sqm_of_bortle` funzione: Centre of class, so reading back gives same class. Class 1: natural sky, open above.

@@ -2,6 +2,7 @@
 the comparable number already."""
 
 import math
+import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from decimal import Decimal
@@ -263,3 +264,19 @@ def angular_separations_deg(ra1_deg: Any, dec1_deg: Any, ra2_deg: Any, dec2_deg:
     ra1, dec1, ra2, dec2 = (np.radians(v) for v in (ra1_deg, dec1_deg, ra2_deg, dec2_deg))
     cos_sep = np.sin(dec1) * np.sin(dec2) + np.cos(dec1) * np.cos(dec2) * np.cos(ra1 - ra2)
     return np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))
+
+
+# Sign, then degrees or hours, minutes and seconds apart by single spaces
+_SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3}) (\d{1,2}) (\d{1,2}(?:\.\d+)?)")
+
+
+def sexagesimal(written: object) -> float | None:
+    """Sign on whole value: '-00 30 00' is -0.5."""
+    found = _SEXAGESIMAL.fullmatch(written.strip()) if isinstance(written, str) else None
+    if found is None:
+        return None
+    sign, whole, minutes, seconds = found.groups()
+    if int(minutes) >= 60 or float(seconds) >= 60:
+        return None
+    value = int(whole) + int(minutes) / ARCMIN_PER_DEG + float(seconds) / ARCSEC_PER_DEG
+    return -value if sign == "-" else value

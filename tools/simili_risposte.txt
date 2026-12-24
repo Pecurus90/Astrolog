@@ -8843,3 +8843,9 @@ backend/astrolog/spine/research_minima.py _event -> backend/astrolog/spine/resea
 frontend/src/api/ricerca.ts useElencoBinarie -> frontend/src/api/ricerca.ts useInMoto: diversa perche' legge lo stato dell'elenco locale; le altre lo scaricano, cercano o leggono altro
 frontend/src/api/ricerca.ts useElencoBinarie -> frontend/src/TuttoDellOggetto.tsx misure: diversa perche' legge lo stato dell'elenco locale; le altre lo scaricano, cercano o leggono altro
 frontend/src/api/ricerca.ts useScaricaElenco -> frontend/src/api/ricerca.ts useScaricaInMoto: diversa perche' scarica l'elenco e fa rileggere la notte; le altre leggono lo stato o fanno altri salvataggi
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/units.py sexagesimal: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/units.py sexagesimal -> backend/astrolog/api/plugin_values.py _whole: diversa perche' legge un angolo sessagesimale scritto; le altre formattano o misurano angoli
+backend/astrolog/units.py sexagesimal -> backend/astrolog/measure_read.py _value: diversa perche' legge un angolo sessagesimale scritto; le altre formattano o misurano angoli
+backend/astrolog/units.py sexagesimal -> backend/astrolog/selection/trash.py _value: diversa perche' legge un angolo sessagesimale scritto; le altre formattano o misurano angoli
+backend/astrolog/units.py sexagesimal -> backend/astrolog/weather/score.py _seconds: diversa perche' legge un angolo sessagesimale scritto; le altre formattano o misurano angoli
+backend/astrolog/units.py sexagesimal -> backend/astrolog/api/plugin_values.py _number: diversa perche' legge un angolo sessagesimale scritto; le altre formattano o misurano angoli
