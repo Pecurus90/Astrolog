@@ -10,18 +10,18 @@ from .night_sky import Candidate, Event, Moving
 from .night_view import Planned, at, flip_view, planned
 
 
-def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
+def page(n: Night, saved: Saved) -> dict:
     """The whole answer: the night, the blocks, the proposals without those already shot."""
     blocks, dropped = planned(n, saved)
     lost = [b.kind in research_moving.KINDS for b in dropped]
     return {
         **shared_view(n, saved, blocks, bool(n.offered)),
         "gap": n.gap,
-        "blocks": [_series(n, p, has_wheel) for p in blocks if p.cand.event is not None],
+        "blocks": [_series(n, p) for p in blocks if p.cand.event is not None],
         "proposals": [proposal(n, c, blocks) for c in n.offered if c.event is not None],
         "dropped": lost.count(False),
         "moving_gap": n.moving_gap,
-        "moving_blocks": [_moving_block(n, p, has_wheel) for p in blocks if p.cand.moving],
+        "moving_blocks": [_moving_block(n, p) for p in blocks if p.cand.moving],
         "moving": [_moving(n, c, blocks) for c in n.offered if c.moving is not None],
         "moving_dropped": lost.count(True),
     }
@@ -33,7 +33,7 @@ def _event(c: Candidate) -> Event:
     return c.event
 
 
-def _series(n: Night, p: Planned, has_wheel: bool) -> dict:
+def _series(n: Night, p: Planned) -> dict:
     """One series: its minimum with the prediction's error, its block, exposure and frames."""
     c, e = p.cand, _event(p.cand)
     return {
@@ -41,22 +41,22 @@ def _series(n: Night, p: Planned, has_wheel: bool) -> dict:
         "cycle": c.panel,
         "minimum": at(n, e.at),
         "error_min": e.error.total_seconds() / 60,
-        **_block(n, p, has_wheel, e.computed),
+        **_block(n, p, e.computed),
         "flip": flip_view(n, p.block, c),
     }
 
 
-def _moving_block(n: Night, p: Planned, has_wheel: bool) -> dict:
+def _moving_block(n: Night, p: Planned) -> dict:
     """One planned NEO or comet: who it is, its block, exposure and frames."""
     m = _its_motion(p.cand)
-    return {**_of_moving(p.cand, m), **_block(n, p, has_wheel, m.computed)}
+    return {**_of_moving(p.cand, m), **_block(n, p, m.computed)}
 
 
-def _block(n: Night, p: Planned, has_wheel: bool, computed: bool) -> dict:
-    """What a block of any kind shows."""
+def _block(n: Night, p: Planned, computed: bool) -> dict:
+    """What a block of any kind shows; with one row a wheel costs its count nothing."""
     b, c = p.block, p.cand
     (line,) = c.lines
-    frames = night_block.count(b, p.bands, c, n.rules, has_wheel).frames
+    frames = night_block.count(b, p.bands, c, n.rules, wheel=False).frames
     return {
         "id": b.id,
         "name": c.name,
@@ -128,7 +128,7 @@ def _moving(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     m = _its_motion(c)
     planned_here = _in_plan(c, blocks)
     others = [p.block for p in blocks]
-    placed = others if planned_here else research_moving.fill(n.sky, [c], others, n.rules)
+    placed = research_moving.fill(n.sky, [c], others, n.rules)
     return {
         **_of_moving(c, m),
         "length_min": m.length.total_seconds() / 60,

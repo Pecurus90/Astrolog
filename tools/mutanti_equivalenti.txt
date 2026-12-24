@@ -79,3 +79,5 @@ astrolog.spine.research_moving.x__starts__mutmut_6 483218c509 with as many cells
 astrolog.spine.research_moving.x__placed__mutmut_2 d10778de53 candidates gives both to each: the assertion never fires
 astrolog.spine.night_plan.x__why_not__mutmut_23 d527267062 None written into a numpy bool array is stored as False
 astrolog.spine.night_plan.x__asked__mutmut_14 61078ec421 a candidate with one panel has panel 0, so with panel 0 asked the first test holds already
+astrolog.spine.research_view.x__block__mutmut_8 54b9b4643e a Ricerca block has one row: night_block.count reads the wheel only when a band has more than one
+astrolog.spine.research_view.x__block__mutmut_14 54b9b4643e a Ricerca block has one row: night_block.count reads the wheel only when a band has more than one

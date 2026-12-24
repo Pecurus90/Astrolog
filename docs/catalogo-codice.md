@@ -5788,7 +5788,7 @@ Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 20
 
 ## backend/astrolog/spine/research_view.py
 
-- `_block` funzione: What a block of any kind shows.
+- `_block` funzione: What a block of any kind shows; with one row a wheel costs its count nothing.
 - `_clash` funzione: The planned object in the way, and whether they overlap or only the change lacks.
 - `_event` funzione: A minimum always has its event.
 - `_exposure_from` funzione: Whose the exposure is: the user's, the setup's frames', or the starting one.

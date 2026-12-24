@@ -617,10 +617,10 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
         (["minimo"], 1, []),
         (["minimo", "minimo"], 1, ["Tipo di Ricerca sconosciuto: minimo."]),
         (
-            ["neo", "transito"],
+            ["neo", "transito", "variabile"],
             0,
             [
-                "Non ancora pronti in AstroLog: transiti.",
+                "Non ancora pronti in AstroLog: transiti, variabili.",
                 "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
             ],
         ),

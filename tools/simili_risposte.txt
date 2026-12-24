@@ -8426,3 +8426,8 @@ backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/api/mode
 backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/spine/research_view.py _its_motion: diversa perche' dice perche' non ci sono NEO ne' comete; le altre per i minimi o Deep sky
 backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/spine/research_view.py page: diversa perche' dice perche' non ci sono NEO ne' comete; le altre per i minimi o Deep sky
 backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/api/models_research.py MovingBlock: diversa perche' dice perche' non ci sono NEO ne' comete; le altre per i minimi o Deep sky
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/research_minima.py block_of: diversa perche' scrive un blocco per N.I.N.A.; le altre per la pagina o ne sono la forma
+backend/astrolog/spine/research_view.py page -> backend/astrolog/spine/research_words.py _no_moving: diversa perche' compone la risposta della Ricerca; le altre la Deep sky, il plugin o la parte comune
+backend/astrolog/spine/research_view.py _series -> backend/astrolog/spine/research_minima.py _same: diversa perche' compone una serie; le altre un oggetto in moto o ne sono la forma
+backend/astrolog/spine/research_view.py _moving_block -> backend/astrolog/api/models_research.py MovingProposal: diversa perche' compone un NEO o una cometa nel piano; le altre una serie, la proposta o la forma
+backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/spine/research_view.py _moving_block: diversa perche' dice perche' non ci sono NEO ne' comete; le altre per i minimi o Deep sky

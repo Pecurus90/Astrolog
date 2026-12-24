@@ -133,7 +133,7 @@ def test_a_proposal_says_who_keeps_it_out_and_whether_they_touch(db):
     n = _notte(db, _tre(db))
     a, b, c = n.candidates
     dentro = night_plan.Saved((minima.block_of(a), minima.block_of(c)), None, "ora", None)
-    righe = {r["name"]: r for r in research_view.page(n, dentro, True)["proposals"]}
+    righe = {r["name"]: r for r in research_view.page(n, dentro)["proposals"]}
     assert [righe[k]["planned"] for k in "ABC"] == [True, False, True]
     assert righe["B"]["clash"] == {"name": "A", "overlap": True}
     # si toccano appena, ma manca il cambio
@@ -150,7 +150,7 @@ def test_a_series_says_its_error_in_minutes_and_whose_exposure_it_has(db):
     dai_frame = replace(a, event=replace(a.event, computed=True, error=4 * MIN))
     n = replace(n, candidates=(dai_frame, *altri))
     piano = night_plan.Saved((minima.block_of(a), minima.block_of(altri[1])), None, "ora", None)
-    prima, seconda = research_view.page(n, piano, True)["blocks"]
+    prima, seconda = research_view.page(n, piano)["blocks"]
     assert (prima["error_min"], prima["exposure_from"]) == (4, "frames")
     assert (seconda["error_min"], seconda["exposure_from"]) == (0, "start")
 

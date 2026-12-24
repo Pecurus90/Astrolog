@@ -161,7 +161,7 @@ def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) 
     waiting = rig_wheel.to_confirm(conn, p.rig_key) if p and p.wheel else []
     return {
         **page_head(conn, n, p, listed, tonight),
-        **research_view.page(n, saved, p is not None and p.wheel),
+        **research_view.page(n, saved),
         "to_confirm": [{"position": k, "name": name} for k, name in waiting],
     }
 

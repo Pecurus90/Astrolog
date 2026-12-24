@@ -2,6 +2,7 @@
 (notte-col-plugin.md par. 4 e 6, blocchi `neo` e `cometa`)."""
 
 import datetime as dt
+from dataclasses import replace
 
 import pytest
 
@@ -36,7 +37,7 @@ def client(client_vuoto, monkeypatch):
 
 def _vista(n, blocchi=None):
     blocchi = n.fill(n.offered, []) if blocchi is None else blocchi
-    return research_view.page(n, night_plan.Saved(tuple(blocchi), None, "", ""), True)
+    return research_view.page(n, night_plan.Saved(tuple(blocchi), None, "", ""))
 
 
 def test_the_page_keeps_the_two_kinds_apart(db):
@@ -69,6 +70,15 @@ def test_a_planned_object_says_all_of_itself(db):
     assert fine - inizio == ORA
 
 
+def test_an_exposure_from_measured_frames_says_so(db, monkeypatch):
+    _, key = _setup(db)
+    _oggetto(db)
+    portata = moving.Reach(full_s=1.0, snr_1s=1e8, fwhm_px=3.0)
+    monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: portata)
+    (b,) = _vista(_notte(db, key))["moving_blocks"]
+    assert b["exposure_from"] == "frames"
+
+
 def test_a_proposal_says_whether_there_is_still_room(db):
     n = _notte(db, _insieme(db))
     (riga,) = [r for r in _vista(n, [])["moving"] if r["kind"] == "neo"]
@@ -85,8 +95,8 @@ def test_the_dropped_are_counted_by_kind(db):
     evento = n.candidates[0].event
     sparito = night_plan.Block("neo.9", "neo", 9, 0, evento.start, evento.start + ORA)
     altro = night_plan.Block("minimo.9.1", "minimo", 9, 1, evento.start, evento.end)
-    p = _vista(n, [sparito, altro])
-    assert (p["dropped"], p["moving_dropped"]) == (1, 1)
+    p = _vista(n, [sparito, altro, replace(altro, id="y", project_id=8)])
+    assert (p["dropped"], p["moving_dropped"]) == (2, 1)
 
 
 def test_the_plugin_reads_where_and_how_far_it_may_trail(db):
@@ -127,7 +137,7 @@ def test_the_words_for_who_lacks_what(db):
     n = _notte(db, _insieme(db))
 
     def dice(**campi):
-        return research_words._no_moving(night_plan.replace(n, **campi))
+        return research_words._no_moving(replace(n, **campi))
 
     assert dice() == []
     assert dice(moving_gap=moving.Gap.NOT_ASKED) == []
@@ -144,6 +154,8 @@ def test_the_words_for_who_lacks_what(db):
         "Niente NEO ne' comete: stanotte nessuno e' alla portata del setup."
     ]
     perso = [night_plan.Block("neo.9", "neo", 9, 0, MEZZANOTTE, MEZZANOTTE + ORA)]
+    persi = [*perso, *(minima.block_of(n.candidates[0]) for _ in range(2))]
+    assert research_words.warnings(n, [], persi)[0].startswith("Blocchi tolti: 2, il minimo")
     assert research_words.warnings(n, [], perso) == [
         "Blocchi tolti: 1, NEO o comete che a quell'ora non si riprendono piu'."
     ]
