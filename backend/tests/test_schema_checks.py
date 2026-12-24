@@ -9,6 +9,7 @@ from astrolog.db.connect import schema_sql
 from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
+from astrolog.research import binaries
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
 from astrolog.vocab.filters import Shooting
 from astrolog.vocab.instruments import FilterSize
@@ -29,6 +30,7 @@ HOMES: dict[str, set[str]] = {
     "object_measures.verdict": set(Verdict) | set(SamplingClass),
     "weather_fetches.status": _FETCH_WEATHER | set(net.Failure),
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
+    "binaries_fetch.status": set(binaries.Outcome) | set(net.Failure),
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
     "project_ahead.shooting": set(Shooting),

@@ -59,12 +59,27 @@ class FieldGap:
     camera: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class Event:
+    """A Ricerca event at a fixed hour, and the block that holds it whole."""
+
+    at: dt.datetime  # the minimum's middle
+    first: dt.datetime  # what must be shot, the prediction's error in: no flip in here
+    last: dt.datetime
+    start: dt.datetime  # its block, as long outside the event as the night allows
+    end: dt.datetime
+    flip: bool  # the flip's zone falls in the block or its change, outside the event
+    last_year: int  # of the last minimum measured
+    computed: bool  # its exposure comes from the setup's own frames
+    alt_deg: float  # at the event
+
+
 @dataclass(frozen=True)
 class Candidate:
-    """A project, or one panel of a mosaic, on the night's grid."""
+    """A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event."""
 
-    project_id: int
-    panel: int  # 0: the whole field
+    project_id: int  # Ricerca: the star's id in its list
+    panel: int  # 0: the whole field; Ricerca: the event's cycle
     panel_count: int
     name: str
     ra_deg: float
@@ -79,6 +94,7 @@ class Candidate:
     closes: bool  # its last good month is the night's (T8)
     alt: np.ndarray | None = None  # per instant, degrees: the block's curve on the page
     field_gap: FieldGap | None = None  # a mosaic planned as one field, and why
+    event: Event | None = None  # Ricerca: the hour is the event's, never moved
 
     @property
     def to_shoot_s(self) -> float:
@@ -304,14 +320,14 @@ def _lines(
                 s["goal_s"],
                 made,
                 project_read.to_shoot_s(s["goal_s"], made, said, prefs.planner_margin_pct),
-                _shown(s["passband"]),
+                shown(s["passband"]),
                 s["passband"],
             )
         )
     return tuple(sorted(out, key=lambda ln: (ln.shown, ln.filter_key)))
 
 
-def _shown(passband: str | None) -> int:
+def shown(passband: str | None) -> int:
     """A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest."""
     try:
         return DISPLAY_ORDER.index(Passband(passband))
@@ -330,10 +346,25 @@ def _stars(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, tup
         total = goal or prefs.planner_stars_frames * each_s
         out.setdefault(pid, []).append(
             Line(
-                key, name, band, each_s, binning or 1, total, 0.0, total, _shown(passband), passband
+                key, name, band, each_s, binning or 1, total, 0.0, total, shown(passband), passband
             )
         )
     return {p: tuple(v) for p, v in out.items()}
+
+
+def open_sky(
+    alt: np.ndarray, az: np.ndarray, site: Site, prefs: config.Preferences
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per instant of an object's path: above its floor and under the high edge; the floor there
+    is the horizon, not the minimum altitude; over the high edge."""
+    horizon = site.horizon_at()
+    wall = np.array([np.nan if horizon is None else (horizon(a) or np.nan) for a in az])
+    floor = np.fmax(float(prefs.planner_alt_deg), wall)
+    roofed = np.zeros(len(alt), dtype=bool)
+    if site.ceiling is not None:
+        roofed = alt > many.horizon_many(site.ceiling, az)
+    walled = np.nan_to_num(wall, nan=-90.0) > prefs.planner_alt_deg
+    return (alt > floor) & ~roofed, walled, roofed
 
 
 def _candidate(
@@ -349,15 +380,8 @@ def _candidate(
     sky = many.fixed_altaz_many(
         np.array([ra]), np.array([dec]), ns.instants, site.latitude, site.longitude
     )
-    alt, az = sky.alt[:, 0], sky.az[:, 0]
-    horizon = site.horizon_at()
-    wall = np.array([np.nan if horizon is None else (horizon(a) or np.nan) for a in az])
-    floor = np.fmax(float(prefs.planner_alt_deg), wall)
-    roofed = np.zeros(len(alt), dtype=bool)
-    if site.ceiling is not None:
-        roofed = alt > many.horizon_many(site.ceiling, az)
-    up = (alt > floor) & ~roofed
-    walled = np.nan_to_num(wall, nan=-90.0) > prefs.planner_alt_deg
+    alt = sky.alt[:, 0]
+    up, walled, roofed = open_sky(alt, sky.az[:, 0], site, prefs)
     sep = angular_separations_deg(ns.moon_ra, ns.moon_dec, ra, dec)
     moon_floor = config.moon_rule(prefs).floor_deg
     allowed = np.zeros((len(ns.instants), len(lines)), dtype=bool)

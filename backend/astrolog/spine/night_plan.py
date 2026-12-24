@@ -4,6 +4,7 @@ plan before the last fill, two stamps; the rest is computed on every ask, never 
 import datetime as dt
 import json
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
@@ -12,7 +13,16 @@ import numpy as np
 from ..clock import iso_z, now_iso, parse_iso
 from ..db import config
 from ..site_of import Site
-from . import night_compose, night_flats, night_frame, night_light, night_setup, night_sky
+from . import (
+    night_compose,
+    night_flats,
+    night_frame,
+    night_light,
+    night_setup,
+    night_sky,
+    research_minima,
+    rigs,
+)
 from .night_compose import Block
 from .night_sky import STEP_MIN, Candidate, NightSky
 
@@ -22,27 +32,40 @@ HAND_MIN = 15  # [D tavola v97 389: a block dragged or stretched by hand keeps a
 SNAP_MIN = 8  # [D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it]
 # The most frames per round the page's + reaches; more is refused (bad_rounds).
 ROUND_FRAMES = range(1, 21)  # [D tavola Piano della notte v100: `giri` Math.min(20, nv)]
-# A saved plan by setup, site and night.
+# A saved plan by setup, site, night and kind.
 _READ = (
     "SELECT blocks_json, before_json, changed_at, requested_at FROM night_plans"
-    " WHERE rig_key = ? AND site_id = ? AND night_date = ?"
+    " WHERE rig_key = ? AND site_id = ? AND night_date = ? AND kind = ?"
 )
 # The first plan of a night, written once: two first askers write one.
 _FIRST = (
-    "INSERT INTO night_plans (rig_key, site_id, night_date, blocks_json, changed_at)"
-    " VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING"
+    "INSERT INTO night_plans (rig_key, site_id, night_date, kind, blocks_json, changed_at)"
+    " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING"
 )
 # A changed plan, whole.
 _WRITE = (
-    "INSERT INTO night_plans (rig_key, site_id, night_date, blocks_json, before_json, changed_at)"
-    " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (rig_key, site_id, night_date) DO UPDATE SET"
+    "INSERT INTO night_plans"
+    " (rig_key, site_id, night_date, kind, blocks_json, before_json, changed_at)"
+    " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (rig_key, site_id, night_date, kind) DO UPDATE SET"
     " blocks_json = excluded.blocks_json, before_json = excluded.before_json,"
     " changed_at = excluded.changed_at"
 )
 # The plugin's ask, stamped alone.
 _ASKED = (
-    "UPDATE night_plans SET requested_at = ? WHERE rig_key = ? AND site_id = ? AND night_date = ?"
+    "UPDATE night_plans SET requested_at = ?"
+    " WHERE rig_key = ? AND site_id = ? AND night_date = ? AND kind = ?"
 )
+
+
+class NightKind(StrEnum):
+    """The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`."""
+
+    DEEPSKY = "deepsky"
+    RESEARCH = "ricerca"
+
+
+# A saved plan's key: setup, site, evening, kind.
+Key = tuple[str, int, str, NightKind]
 
 
 class Action(StrEnum):
@@ -79,6 +102,8 @@ class Night:
     sky: NightSky
     candidates: tuple[Candidate, ...]
     left_out: tuple[night_sky.LeftOut, ...] = ()  # its open projects no night can plan
+    kind: NightKind = NightKind.DEEPSKY
+    gap: research_minima.Gap | None = None  # Ricerca: why no event was looked for
 
     @property
     def setup(self) -> night_setup.NightSetup:
@@ -96,9 +121,14 @@ class Night:
         return self.rules.prefs
 
     @property
-    def key(self) -> tuple[str, int, str]:
+    def key(self) -> Key:
         """The saved plan's key."""
-        return self.rig_key, self.site.id, self.sky.frame.day
+        return self.rig_key, self.site.id, self.sky.frame.day, self.kind
+
+    def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
+        """The night's rules around `kept`: Deep sky's, or the events at their own hour."""
+        rules = research_minima if self.kind == NightKind.RESEARCH else night_compose
+        return rules.fill(self.sky, cands, kept, self.rules)
 
     def candidate(self, b: Block) -> Candidate | None:
         """The candidate a block shoots; None if its project is gone, finished or done. A star
@@ -125,6 +155,25 @@ def night(
     rules = night_compose.Rules.of(ns, config.read(conn))
     out = tuple(night_sky.left_out(conn, rig_key))
     return Night(rig_key, site, rules, sky, tuple(cands), out)
+
+
+def research(
+    conn: sqlite3.Connection, rig_key: str, site: Site, day: str, sky_flats: bool = True
+) -> Night:
+    """A Ricerca night: the same sky, no dither nor autofocus inside a series, the minima of
+    eclipsing binaries as candidates."""
+    n = night(conn, rig_key, site, day, sky_flats)
+    quiet = replace(n.setup, dither_s=None, focus_every_h=None)
+    missing = tuple(m for m in n.timing.missing if m not in ("dither_s", "focus_every_h"))
+    rules = replace(n.rules, setup=quiet, timing=replace(n.timing, missing=missing))
+    rig_id = {key: r["id"] for key, r in rigs.rigs_with_keys(conn)}.get(rig_key)
+    found = research_minima.Eclipses()
+    if rig_id is not None:
+        wheel = not rigs.says_no_wheel(conn, rig_key)
+        found = research_minima.candidates(conn, n.sky, site, (rig_id, rig_key, wheel), rules)
+    return replace(
+        n, rules=rules, candidates=found.found, left_out=(), kind=NightKind.RESEARCH, gap=found.gap
+    )
 
 
 def _block_json(b: Block) -> dict:
@@ -162,8 +211,8 @@ def _dump(blocks: tuple[Block, ...] | None) -> str | None:
     return None if blocks is None else json.dumps([_block_json(b) for b in blocks])
 
 
-def load(conn: sqlite3.Connection, key: tuple[str, int, str]) -> Saved | None:
-    """The saved plan, None if none was made for that setup, site and night."""
+def load(conn: sqlite3.Connection, key: Key) -> Saved | None:
+    """The saved plan, None if none was made for that setup, site, night and kind."""
     row = conn.execute(_READ, key).fetchone()
     if row is None:
         return None
@@ -200,10 +249,10 @@ def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
     now = now_iso()
     before = _in_shape(conn, n, now)
     if before is None:
-        blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+        blocks = n.fill(n.candidates, [])
         conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
     elif not before.blocks and before.changed_at == before.requested_at:
-        blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+        blocks = n.fill(n.candidates, [])
         conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), None, now))
     conn.execute(_ASKED, (now, *n.key))
     saved = load(conn, n.key)
@@ -229,7 +278,7 @@ class PlanError(ValueError):
 
     def __init__(self, code: str) -> None:
         """`code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds,
-        in_plan, not_up, no_room."""
+        in_plan, not_up, no_room, fixed_hour."""
         super().__init__(code)
         self.code = code
 
@@ -241,7 +290,7 @@ def opened(conn: sqlite3.Connection, n: Night) -> Saved:
     saved = _in_shape(conn, n, now)
     if saved is not None:
         return saved
-    blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+    blocks = n.fill(n.candidates, [])
     if not blocks:
         return Saved((), None, now, None)
     conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
@@ -262,7 +311,7 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
         _save(conn, n, list(saved.before), None)
     elif action in (Action.COMPLETE, Action.REDO):
         kept = [b for b in blocks if n.candidate(b)] if action == Action.COMPLETE else []
-        filled = night_compose.fill(n.sky, n.candidates, kept, n.rules)
+        filled = n.fill(n.candidates, kept)
         _save(conn, n, filled, tuple(blocks))
     elif action == Action.ROUNDS:
         _save(conn, n, _rounds(n, blocks, ask), saved.before if saved else None)
@@ -285,9 +334,9 @@ def _add(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     mine = _asked(n, ask)
     if not mine:
         raise PlanError("candidate_not_found")
-    out = night_compose.fill(n.sky, mine, blocks, n.rules)
+    out = n.fill(mine, blocks)
     keys = {(c.project_id, c.panel) for c in mine}
-    if not any(b.key in keys and b.kind == "oggetto" for b in out if b not in blocks):
+    if not any(b.key in keys and b.kind != "stelle" for b in out if b not in blocks):
         raise PlanError(_why_not(n, blocks, mine, keys))
     return out
 
@@ -359,6 +408,8 @@ def _rounds(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
 def _put(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     """Add, drag or stretch: on the grid, at least `HAND_MIN`, a drag snapped to a neighbour's
     change within `SNAP_MIN`; a star block stays one; placed by hand, so it loses the why."""
+    if n.kind == NightKind.RESEARCH:
+        raise PlanError("fixed_hour")  # an event has its own; "Aggiungi" puts it there
     if ask.start is None or ask.end is None:
         raise PlanError("bad_span")
     start, end = _on_grid(ask.start), _on_grid(ask.end)
@@ -419,7 +470,9 @@ def _after(b: Block, first: dt.datetime) -> Block:
 
 def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
     """Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped:
-    project gone, finished or done, or no room before the end."""
+    project gone, finished or done, or no room before the end. An event is never cut."""
+    if n.kind == NightKind.RESEARCH:
+        return research_minima.live(n.candidates, saved.blocks, n.timing.change_min)
     edges = night_compose.bounds(n.sky, n.timing)
     first, last = (None, None) if edges is None else (n.sky.at(edges[0]), n.sky.at(edges[1]))
     kept, dropped = [], []

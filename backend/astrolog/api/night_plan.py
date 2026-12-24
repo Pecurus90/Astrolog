@@ -16,6 +16,7 @@ from ..spine import (
     night_setup,
     night_timeline,
     nina_computers,
+    research_words,
     rig_wheel,
 )
 from . import weather
@@ -26,13 +27,15 @@ from .night_setup import setups
 router = APIRouter(prefix="/api/v1", tags=["night plan"])
 
 
-def _setup(conn: sqlite3.Connection, setup_id: int | None) -> night_setup.Plannable:
+def _setup(
+    conn: sqlite3.Connection, setup_id: int | None, *, projects: bool = True
+) -> night_setup.Plannable:
     """The setup asked, or the only one with open projects; else 422 `setup_mancante` with the
-    dropdown's list."""
+    dropdown's list. Without `projects` (Ricerca) any setup asked."""
     plannable = night_setup.plannable(conn)
     if setup_id is None and len(plannable) == 1:
         return plannable[0]
-    for p in plannable:
+    for p in plannable if projects else night_setup.every(conn):
         if p.id == setup_id:
             return p
     listed = [s.model_dump() for s in setups(conn)]
@@ -63,12 +66,13 @@ def _site(
     return home
 
 
-def _night(
+def _night(  # noqa: PLR0913
     conn: sqlite3.Connection,
     rig_key: str,
     site: Site,
     night_id: str | None,
     sky_flats: bool = True,
+    kind: night_plan.NightKind = night_plan.NightKind.DEEPSKY,
 ) -> tuple[night_plan.Night, str]:
     """The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`,
     `notte_passata`."""
@@ -82,6 +86,8 @@ def _night(
         raise HTTPException(status_code=422, detail={"code": "notte_non_valida"})
     if day < tonight:
         raise HTTPException(status_code=422, detail={"code": "notte_passata"})
+    if kind == night_plan.NightKind.RESEARCH:
+        return night_plan.research(conn, rig_key, site, day, sky_flats), tonight
     return night_plan.night(conn, rig_key, site, day, sky_flats), tonight
 
 
@@ -101,6 +107,7 @@ def plugin_plan(
 ) -> dict:
     """The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
+    `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked.
     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
@@ -108,7 +115,8 @@ def plugin_plan(
     404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`,
     `no_active_site`."""
     notes: list[str] = []
-    p = _setup(conn, ask.setup_id)
+    research = ask.kind == night_plan.NightKind.RESEARCH
+    p = _setup(conn, ask.setup_id, projects=not research)
     site = _site(conn, ask.site_id, ask.profile, notes)
     if ask.profile is not None and (said := ask.profile.said()):
         with transaction(conn):
@@ -119,7 +127,7 @@ def plugin_plan(
     if writable and filters is not None and (not filters or p.takes_wheel):
         with transaction(conn):
             rig_wheel.from_nina(conn, p.rig_key, filters, now_iso())
-        p = _setup(conn, p.id)
+        p = _setup(conn, p.id, projects=not research)
     wheel = p.wheel or (p.takes_wheel and bool(filters))
     if wheel and (asked := rig_wheel.to_confirm(conn, p.rig_key)):
         notes.append(night_answer.confirm_places(asked))
@@ -128,18 +136,16 @@ def plugin_plan(
         notes.append(night_answer.WHEEL_MISMATCH)
     if p.cooled is None:
         notes.append(night_answer.cooling_unknown(p.camera))
-    n, _ = _night(conn, p.rig_key, site, ask.night_id, sky_flats=not mismatch)
-    if ask.kind == night_answer.NightKind.RESEARCH:  # nothing composed, nothing saved
-        saved = night_plan.Saved((), None, now_iso(), None)
-        notes.append(night_answer.RESEARCH_NOT_READY)
-    else:
-        with transaction(conn):
-            saved = night_plan.for_plugin(conn, n)
+    n, _ = _night(conn, p.rig_key, site, ask.night_id, not mismatch, ask.kind)
+    with transaction(conn):
+        saved = night_plan.for_plugin(conn, n)
+    if research:
+        n, saved = research_words.asked(n, saved, ask.types, notes)
     computer = getattr(request.state, "computer_id", None)  # None: no key, as on the NAS
     if computer is not None and writable:
         nina_computers.uses(conn, computer, p.rig_key, site.id)
     names = rig_wheel.names(conn, p.rig_key, p.colour is True, filters)
-    return night_answer.plugin(n, saved, notes, names, wheel, p.cooled, ask.kind)
+    return night_answer.plugin(n, saved, notes, names, wheel, p.cooled)
 
 
 @router.post("/stanotte/piano/pagina", response_model=PagePlan)
@@ -189,7 +195,7 @@ _VERDICT = ("verdict", "exposure_s", "dark_s")
 def _blocks_of(conn: sqlite3.Connection, p: night_setup.Plannable, n: night_plan.Night) -> dict:
     """A setup of the dropdown, its line and its saved plan's blocks that night; None: none
     saved."""
-    saved = night_plan.load(conn, (p.rig_key, n.site.id, n.sky.frame.day))
+    saved = night_plan.load(conn, (p.rig_key, n.site.id, n.sky.frame.day, n.kind))
     return {
         "setup_id": p.id,
         "name": p.name,

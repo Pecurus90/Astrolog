@@ -155,6 +155,18 @@ def names(
     return frame_filter.wheel_names(conn, ordered, colour, given)
 
 
+def matrix(conn: sqlite3.Connection, rig_key: str) -> str | None:
+    """A colour camera's own filter when a place of the wheel, N.I.N.A.'s or written by hand, lets
+    it see all the light; else None."""
+    places = names(conn, rig_key, True, None)
+    if places is None:
+        owned = rig_filters.owned(conn)
+        held = [rig_filters.of_place(owned, p)[1] for p in rig_filters.read(conn, rig_key)]
+        places = frame_filter.wheel_names(conn, [n for n in held if n is not None], True)
+    name = frame_filter.matrix_name(conn)
+    return name if name is not None and declarations.filter_key(name) in places else None
+
+
 def choose(
     conn: sqlite3.Connection, rig_id: int, filter_ids: Sequence[int | None], now: str
 ) -> list[int]:

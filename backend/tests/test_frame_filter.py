@@ -95,8 +95,10 @@ def test_on_a_colour_camera_a_uv_ir_cut_serves_its_own_row_and_the_matrix(conn):
 def test_on_a_colour_camera_narrowband_is_itself_and_red_serves_nothing(conn):
     create_filter(conn, "R", Passband.R, ORA, standard="r")
     create_filter(conn, "Antlia", Passband.HA, ORA, standard="ha")
-    nomi = frame_filter.wheel_names(conn, ["Red", "H-alpha", "L"], True)  # no OSC row yet
-    assert nomi == {"red": "Red", "h-alpha": "H-alpha", "l": "L", "antlia": "H-alpha"}
+    nomi = frame_filter.wheel_names(conn, ["Red", "H-alpha", "L"], True)  # no OSC row yet: its name
+    assert nomi == {
+        "red": "Red", "h-alpha": "H-alpha", "l": "L", "antlia": "H-alpha", "osc": "L",
+    }  # fmt: skip
 
 
 def test_a_row_the_scan_would_adopt_is_matched_before_its_first_frame(conn):

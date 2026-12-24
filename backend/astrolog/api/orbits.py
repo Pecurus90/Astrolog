@@ -14,6 +14,7 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..db.transaction import transaction
 from ..orbits import fetch
+from ..research import binaries
 from ..spine import stages
 from ..spine.stages import StageName
 from ..units import SECONDS_PER_HOUR
@@ -108,10 +109,12 @@ def scheduler(state: State, stop_event: threading.Event) -> None:
 
 def round_once(state: State, *, forced: bool = False) -> int | None:
     """New or changed orbits send back every frame identify has passed: a comet may now be in
-    their field."""
+    their field. The Ricerca's binaries, once asked for, are read again in the same round."""
     conn = connect(state.db_path)
     try:
-        changed = fetch.step(conn, cache_dir(), datetime.now(UTC), forced=forced)
+        now = datetime.now(UTC)
+        binaries.step(conn, now)
+        changed = fetch.step(conn, cache_dir(), now, forced=forced)
         if changed:
             with transaction(conn):
                 stages.invalidate(

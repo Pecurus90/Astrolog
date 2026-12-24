@@ -6952,3 +6952,300 @@ backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_c
 backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _sweep: diversa perche' mette un blocco nuovo a un istante; quella scorre la notte o allunga un blocco gia' messo
 backend/astrolog/spine/night_compose.py _Run.look_ahead -> backend/astrolog/pipeline/stars.py _alone: diversa perche' scrive i tratti di cielo libero di ogni candidato; quella ne usa uno o lavora su altro
 backend/astrolog/spine/night_compose.py _Run.look_ahead -> backend/astrolog/spine/night_compose.py fill: diversa perche' scrive i tratti di cielo libero di ogni candidato; quella ne usa uno o lavora su altro
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/rig_wheel.py matrix: diversa perche' abbina tutti i posti ai filtri; quella chiede solo se la matrice ha un posto, e la usa
+backend/astrolog/spine/frame_filter.py wheel_names -> backend/astrolog/spine/frame_filter.py matrix_name: diversa perche' abbina i posti ai filtri; quella dice solo il nome del filtro della matrice, e la usa
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/frame_filter.py matrix_name: diversa perche' dice i filtri che un vetro serve; quella dice solo il nome del filtro della matrice, e la usa
+backend/astrolog/spine/frame_filter.py _served -> backend/astrolog/spine/rig_wheel.py matrix: diversa perche' guarda un vetro solo; quella tutta la ruota di un setup
+backend/astrolog/spine/frame_filter.py _meant -> backend/astrolog/spine/frame_filter.py matrix_name: diversa perche' dice i filtri che un nome serve; quella dice solo il nome del filtro della matrice, e la usa
+backend/astrolog/spine/frame_filter.py matrix_name -> backend/astrolog/spine/frame_filter.py _served: diversa perche' dice il nome del filtro della matrice; quella i filtri che un vetro serve
+backend/astrolog/spine/frame_filter.py matrix_name -> backend/astrolog/spine/rig_wheel.py _meaning: diversa perche' dice il nome del filtro della matrice; quella legge il nome di un posto
+backend/astrolog/spine/frame_filter.py matrix_name -> backend/astrolog/spine/frame_filter.py _meant: diversa perche' dice il nome del filtro della matrice; quella i filtri che il nome di un posto serve
+backend/astrolog/spine/frame_filter.py matrix_name -> backend/astrolog/spine/frame_filter.py wheel_names: diversa perche' dice il nome del filtro della matrice; quella abbina i posti ai filtri
+backend/astrolog/spine/frame_filter.py matrix_name -> backend/astrolog/spine/gear_create.py filter_id_by_name: diversa perche' trova un nome, anche non ancora nato; quella un id da un nome
+backend/astrolog/spine/rig_wheel.py matrix -> backend/astrolog/api/gear.py _places: diversa perche' dice se la matrice ha un posto; quella scrive i posti per la pagina
+backend/astrolog/spine/rig_wheel.py matrix -> backend/astrolog/spine/rig_wheel.py names: diversa perche' vale anche per i posti scritti a mano e guarda la sola matrice; usa quella
+backend/astrolog/spine/rig_wheel.py matrix -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' dice se la matrice ha un posto; quella conta i posti
+backend/astrolog/spine/rig_wheel.py matrix -> backend/astrolog/spine/research_minima.py series_filter: diversa perche' dice se la matrice ha un posto; quella sceglie il filtro di una serie, e la usa
+backend/astrolog/spine/rig_wheel.py matrix -> backend/astrolog/spine/announced_arrival.py _filter: diversa perche' dice se la matrice ha un posto; quella trova la riga del piano di un frame
+backend/astrolog/spine/research_minima.py series_filter -> backend/astrolog/spine/rig_wheel.py matrix: diversa perche' sceglie il filtro di una serie; quella dice solo se la matrice ha un posto, e la usa
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' il corpo che scrive la notte di un setup; quella e' una riga dell'elenco Progetti
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' e' la richiesta del plugin; quella un blocco della risposta
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' chiede il piano; quella annuncia un frame salvato
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' un blocco da riprendere; quella un frame gia' ripreso
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' un blocco del piano; quella un fatto della sequenza in corso
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' e' un blocco che AstroLog manda; quella il profilo che N.I.N.A. dice
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' risolve il setup chiesto; quella e' la forma dell'elenco
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' risolve il setup chiesto o da' 422; quella legge i tempi di una notte gia' composta
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/api/night_setup.py setups: diversa perche' risolve un setup solo; quella e' la rotta che li elenca
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/spine/night_setup.py listed: diversa perche' risolve un setup solo; quella elenca quelli della tendina
+backend/astrolog/api/night_plan.py _setup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' risolve il setup chiesto; quella disegna il suo campo
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_plan.py Night: diversa perche' legge il giorno chiesto o da' 422; quella tiene tutto il calcolo di una notte
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/gear.py _places: diversa perche' e' la rotta del piano; quella scrive i posti della ruota per Attrezzatura
+backend/astrolog/api/night_plan.py _blocks_of -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' da' i blocchi salvati di un setup alla tendina; quella rimette in forma il piano salvato
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/orbits/fetch.py step: diversa perche' e' il giro orario che chiama le due letture; quella e' la sola lettura delle orbite, e la usa
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/spine/declarations.py filters_changed: diversa perche' rimanda i frame dopo orbite nuove; quella dopo un filtro cambiato
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/api/orbits.py scheduler: diversa perche' e' un giro solo; quella e' il ciclo che lo ripete
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/research/binaries.py step: diversa perche' e' il giro orario di tutte le letture; quella la sola delle binarie, e la usa
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/spine/object_answer.py declare_not_an_object: diversa perche' rimanda i frame dopo orbite nuove; quella scrive una risposta dell'utente
+backend/astrolog/api/research.py BinariesOut -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' conta stelle e nasce da un pulsante; quella ha l'interruttore, le comete e gli asteroidi
+backend/astrolog/api/research.py BinariesOut -> backend/astrolog/api/research.py _out: diversa perche' e' la forma della risposta; quella la riempie
+backend/astrolog/api/research.py BinariesOut -> backend/astrolog/api/research.py read_binaries: diversa perche' e' la forma della risposta; quella la rotta che la da'
+backend/astrolog/api/research.py BinariesOut -> backend/astrolog/api/orbits.py _out: diversa perche' e' la forma della risposta sulle binarie; quella riempie lo stato delle orbite
+backend/astrolog/api/research.py BinariesOut -> backend/astrolog/api/research.py refresh_binaries: diversa perche' e' la forma della risposta; quella la rotta che scarica
+backend/astrolog/api/research.py _out -> backend/astrolog/api/research.py read_binaries: diversa perche' legge lo stato dal database; quella e' la rotta che la usa
+backend/astrolog/api/research.py _out -> backend/astrolog/api/research.py BinariesOut: diversa perche' riempie la risposta; quella ne e' la forma
+backend/astrolog/api/research.py _out -> backend/astrolog/api/orbits.py _out: diversa perche' legge binaries_fetch; quella orbits_fetch con l'interruttore e due conti
+backend/astrolog/api/research.py _out -> backend/astrolog/api/research.py refresh_binaries: diversa perche' legge lo stato; quella scarica, poi la usa
+backend/astrolog/api/research.py _out -> backend/astrolog/weather/fetches.py last: diversa perche' legge l'elenco delle binarie, uno solo; quella l'ultimo tentativo del meteo per sito
+backend/astrolog/api/research.py read_binaries -> backend/astrolog/api/research.py _out: diversa perche' e' la rotta; quella legge lo stato, e la usa
+backend/astrolog/api/research.py read_binaries -> backend/astrolog/api/research.py BinariesOut: diversa perche' e' la rotta; quella la forma della risposta
+backend/astrolog/api/research.py read_binaries -> backend/astrolog/api/research.py refresh_binaries: diversa perche' legge soltanto; quella scarica
+backend/astrolog/api/research.py read_binaries -> backend/astrolog/research/binaries.py Binary: diversa perche' e' la rotta dello stato della copia; quella una stella dell'elenco
+backend/astrolog/api/research.py read_binaries -> backend/astrolog/api/orbits.py read_orbits: diversa perche' dice lo stato delle binarie; quella delle orbite
+backend/astrolog/api/research.py refresh_binaries -> backend/astrolog/api/research.py read_binaries: diversa perche' scarica; quella legge soltanto
+backend/astrolog/api/research.py refresh_binaries -> backend/astrolog/api/research.py BinariesOut: diversa perche' e' la rotta che scarica; quella la forma della risposta
+backend/astrolog/api/research.py refresh_binaries -> backend/astrolog/api/models_weather.py WeatherRefreshOut: diversa perche' scarica le binarie; quella e' la forma dell'esito del meteo
+backend/astrolog/api/research.py refresh_binaries -> backend/astrolog/api/weather.py refresh: diversa perche' scarica le binarie; quella la previsione di un sito
+backend/astrolog/api/research.py refresh_binaries -> backend/astrolog/api/research.py _out: diversa perche' scarica; quella legge lo stato, e la usa
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/research/binaries.py elements: diversa perche' tiene gli elementi di una stella; quella li legge dalla pagina di Cracovia
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/spine/research_minima.py predicted: diversa perche' tiene gli elementi; quella ne calcola i minimi di una notte
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/research/binaries.py Binary: diversa perche' ha i soli elementi di Cracovia; quella la riga intera, col GCVS
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/pipeline/capacity.py cgroup_cpus: diversa perche' il periodo e' quello di una stella; quella legge la quota di processore di un contenitore
+backend/astrolog/research/binaries.py Elements -> frontend/src/TuttoDellOggetto.tsx periodo: diversa perche' il periodo e' quello di una stella; quella scrive le date di ripresa di un oggetto
+backend/astrolog/research/binaries.py Binary -> backend/astrolog/research/binaries.py Elements: diversa perche' e' la riga intera della tabella; quella i soli elementi di Cracovia
+backend/astrolog/research/binaries.py Binary -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' e' una stella dell'elenco; quella un frame annunciato da N.I.N.A.
+backend/astrolog/research/binaries.py Binary -> backend/astrolog/api/research.py read_binaries: diversa perche' e' una stella dell'elenco; quella la rotta dello stato della copia
+backend/astrolog/research/binaries.py Binary -> backend/astrolog/research/binaries.py _binary: diversa perche' e' la riga; quella la costruisce dai due elenchi
+backend/astrolog/research/binaries.py Binary -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' e' una stella dell'elenco; quella la notte scritta di un setup
+backend/astrolog/research/binaries.py star_key -> backend/astrolog/spine/announced_frames.py star_frames: diversa perche' unisce due nomi della stessa variabile; quella conta i frame dei blocchi stelle
+backend/astrolog/research/binaries.py star_key -> backend/astrolog/pipeline/detect.py selected: diversa perche' unisce due nomi della stessa variabile; quella sceglie le stelle trovate su un frame
+backend/astrolog/research/binaries.py star_key -> backend/astrolog/api/planner.py _star_frames: diversa perche' unisce due nomi della stessa variabile; quella legge i frame delle righe stelle
+backend/astrolog/research/binaries.py star_key -> backend/astrolog/pipeline/psf_flux.py tenth_flux: diversa perche' unisce due nomi della stessa variabile; quella misura il flusso delle stelle di un frame
+backend/astrolog/research/binaries.py star_key -> backend/astrolog/spine/research_minima.py predicted: diversa perche' unisce due nomi della stessa variabile; quella ne prevede i minimi
+backend/astrolog/research/binaries.py _last_digits -> backend/astrolog/pipeline/card.py iso: diversa perche' legge un errore sulle ultime cifre; quella l'ISO di un header
+backend/astrolog/research/binaries.py _last_digits -> backend/astrolog/catalog/designation.py sort_key: diversa perche' legge un errore sulle ultime cifre; quella ordina le sigle
+backend/astrolog/research/binaries.py _last_digits -> backend/astrolog/spine/search.py _year: diversa perche' legge un errore sulle ultime cifre; quella un anno scritto dall'utente
+backend/astrolog/research/binaries.py _last_digits -> backend/astrolog/pipeline/values.py _without_float32_tail: diversa perche' legge un errore sulle ultime cifre; quella toglie la coda di un float32
+backend/astrolog/research/binaries.py _last_digits -> backend/astrolog/units.py hundredths: diversa perche' legge un errore sulle ultime cifre; quella arrotonda per la pagina
+backend/astrolog/research/binaries.py elements -> backend/astrolog/research/binaries.py Elements: diversa perche' legge la pagina di Cracovia; quella tiene una sua riga
+backend/astrolog/research/binaries.py elements -> backend/astrolog/ephemeris/bodies.py tt_times: diversa perche' legge elementi di binarie; quella converte le date degli elementi orbitali
+backend/astrolog/research/binaries.py elements -> backend/astrolog/research/binaries.py joined: diversa perche' legge il solo elenco di Cracovia; quella lo unisce al GCVS, e la usa
+backend/astrolog/research/binaries.py elements -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' legge righe di Cracovia; quella righe a colonne fisse dell'MPC
+backend/astrolog/research/binaries.py elements -> backend/astrolog/research/binaries.py _last_digits: diversa perche' legge le righe intere; quella il solo errore, e la usa
+backend/astrolog/research/binaries.py gcvs -> backend/astrolog/ephemeris/edges.py _cells: diversa perche' legge la tabella di VizieR con la sua testata; quella una riga di orizzonte a separatore libero
+backend/astrolog/research/binaries.py gcvs -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' legge righe di testo di VizieR; quella la matrice Bayer di un frame
+backend/astrolog/research/binaries.py gcvs -> backend/astrolog/selection/view.py _blocks: diversa perche' legge righe di testo di VizieR; quella raggruppa i frame per la Selezione
+backend/astrolog/research/binaries.py gcvs -> backend/astrolog/astap.py read_ini_text: diversa perche' legge colonne separate da tabulazioni; quella righe chiave=valore di ASTAP
+backend/astrolog/research/binaries.py gcvs -> backend/astrolog/selection/view.py _tab_out: diversa perche' legge righe di testo di VizieR; quella scrive una scheda della Selezione
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/research/binaries.py Binary: diversa perche' costruisce la riga o la scarta; quella ne e' la forma
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/spine/research_minima.py predicted: diversa perche' unisce una stella dei due elenchi; quella ne prevede i minimi
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/spine/year.py _row: diversa perche' costruisce una stella dell'elenco; quella la quota di un filtro nell'anno
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/site_of.py Site.of: diversa perche' costruisce una stella dai due elenchi; quella un sito dalla sua riga
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/spine/inventory.py _row: diversa perche' costruisce una stella dai due elenchi; quella una riga dell'inventario
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/binaries.py refresh: diversa perche' unisce i due testi scaricati; quella scarica, scrive, e la usa
+backend/astrolog/research/binaries.py joined -> backend/astrolog/selection/gestures.py keys_of: diversa perche' unisce due elenchi di stelle; quella legge la chiave di una pagina
+backend/astrolog/research/binaries.py joined -> backend/astrolog/spine/added_objects.py OnlineNotFoundError: diversa perche' unisce due elenchi di stelle; quella dice che un nome non si e' trovato
+backend/astrolog/research/binaries.py joined -> backend/astrolog/db/config.py write: diversa perche' unisce due elenchi di stelle; quella scrive un'impostazione
+backend/astrolog/research/binaries.py joined -> backend/astrolog/spine/added_objects.py add: diversa perche' unisce due elenchi di stelle; quella aggiunge un oggetto trovato in rete
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/research/binaries.py refresh: diversa perche' chiede il solo GCVS, CDS poi specchio; quella fa il giro intero, e la usa
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/selection/disk.py DiskError.__init__: diversa perche' chiede un elenco in rete; quella tiene il codice di un errore del disco
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/catalog/sesame.py resolve: diversa perche' scarica il GCVS; quella risolve un nome con Sesame
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/weather/meteoblue.py check_key: diversa perche' scarica il GCVS; quella prova una chiave di Meteoblue
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/spine/online_names.py ask: diversa perche' scarica il GCVS; quella chiede in rete il nome di un oggetto
+backend/astrolog/research/binaries.py refresh -> backend/astrolog/research/binaries.py _ask_vizier: diversa perche' fa il giro intero e lo scrive; quella chiede il solo GCVS, e la usa
+backend/astrolog/research/binaries.py refresh -> backend/astrolog/research/binaries.py _record: diversa perche' fa il giro intero; quella ne scrive l'esito, e la usa
+backend/astrolog/research/binaries.py refresh -> backend/astrolog/selection/disk.py DiskError.__init__: diversa perche' scarica un elenco; quella tiene il codice di un errore del disco
+backend/astrolog/research/binaries.py refresh -> backend/astrolog/orbits/fetch.py refresh: diversa perche' unisce due testi tenuti in memoria; quella scarica i file dell'MPC in una cartella e conta le orbite cambiate
+backend/astrolog/research/binaries.py refresh -> backend/astrolog/research/binaries.py joined: diversa perche' scarica e scrive; quella unisce i due testi, e la usa
+backend/astrolog/research/binaries.py _record -> backend/astrolog/orbits/fetch.py _record: diversa perche' scrive binaries_fetch con un conto solo; quella orbits_fetch con comete e asteroidi
+backend/astrolog/research/binaries.py _record -> backend/astrolog/weather/forecast.py Cadence.done: diversa perche' scrive l'esito nel database, uno per l'app; quella tiene la cadenza di un sito in memoria
+backend/astrolog/research/binaries.py _record -> backend/astrolog/weather/meteoblue.py record: diversa perche' scrive l'esito dell'elenco delle binarie; quella una chiamata a Meteoblue per sito
+backend/astrolog/research/binaries.py _record -> backend/astrolog/research/binaries.py refresh: diversa perche' scrive l'esito del giro; quella fa il giro, e la usa
+backend/astrolog/research/binaries.py _record -> backend/astrolog/weather/history.py step: diversa perche' scrive l'esito di un giro; quella fa una chiamata dello storico meteo
+backend/astrolog/research/binaries.py step -> backend/astrolog/orbits/fetch.py step: diversa perche' parte solo se l'elenco e' stato chiesto una volta; quella segue l'interruttore delle orbite
+backend/astrolog/research/binaries.py step -> backend/astrolog/orbits/fetch.py due: diversa perche' mai scaricato vuol dire no, e fa il giro; per quella mai scaricato vuol dire si', e risponde soltanto
+backend/astrolog/research/binaries.py step -> backend/astrolog/api/orbits.py round_once: diversa perche' legge le sole binarie; quella e' il giro orario di tutto, e la usa
+backend/astrolog/research/binaries.py step -> backend/astrolog/research/binaries.py _record: diversa perche' decide se tocca al giro; quella ne scrive l'esito
+backend/astrolog/research/binaries.py step -> backend/astrolog/weather/forecast.py Cadence.due: diversa perche' guarda la data scritta dell'elenco; quella la cadenza del meteo di un sito
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_plan.py _dump: diversa perche' scrive il piano per N.I.N.A.; quella i blocchi per il database
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/research_words.py warnings: diversa perche' raccoglie gli avvisi di ogni piano; quella i soli della Ricerca, e la usa
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' e' il tipo del piano; quella l'inizio e la fine della notte
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' e' il tipo del piano; quella il piano intero
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' e' il tipo del piano; quella i flat del cielo all'alba
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' e' il tipo del piano; quella una riga di una fascia
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' e' il tipo del piano; quella un indirizzo da scrivere nel plugin
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py research: diversa perche' tiene il calcolo di una notte; quella ne costruisce una di Ricerca
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' e' la notte intera; quella ne legge i soli tempi del setup
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/db/config.py read: diversa perche' e' la chiave di un piano salvato; quella legge le impostazioni
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' e' la chiave di un piano; quella ne da' i blocchi alla tendina
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/night_plan.py load: diversa perche' e' la chiave; quella legge il piano che ha quella chiave
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/night_plan.py opened: diversa perche' e' la chiave; quella apre il piano, e la usa
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' e' la chiave di un piano salvato; quella di un filtro
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/night_compose.py fill: diversa perche' sceglie le regole del tipo di piano; quella e' la regola Deep sky, e la usa
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/night_plan.py Night: diversa perche' riempie il piano; quella e' la notte che la porta
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' riempie il piano; quella costruisce le regole dai tempi scritti
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/research_minima.py fill: diversa perche' sceglie le regole del tipo di piano; quella e' la regola della Ricerca, e la usa
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/night_plan.py research: diversa perche' riempie il piano; quella costruisce la notte di Ricerca
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/night_plan.py Night: diversa perche' costruisce la notte di Ricerca; quella ne e' la forma
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/night_plan.py night: diversa perche' cambia candidati e tempi per la Ricerca; quella compone la notte Deep sky, e la usa
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/research_minima.py candidates: diversa perche' costruisce la notte intera; quella i soli minimi, e la usa
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' costruisce la notte; quella ne riempie il piano
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/api/rig_key.py rig_key_by_id: diversa perche' costruisce la notte di Ricerca; quella da' la chiave di un setup o 404
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/night_plan.py opened: diversa perche' legge soltanto; quella compone e salva se il piano manca, e la usa
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/night_plan.py Night.key: diversa perche' legge il piano; quella ne da' la chiave
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/planner_create.py project_of: diversa perche' legge un piano salvato; quella il progetto di un oggetto e di un setup
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' legge il piano; quella ne fa la voce della tendina, e la usa
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/site_of.py _site: diversa perche' legge un piano salvato; quella un sito
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py _save: diversa perche' da' il piano al plugin e ne timbra la richiesta; quella scrive un cambio della pagina
+backend/astrolog/spine/night_plan.py _add -> backend/astrolog/spine/rig_filters.py of_place: diversa perche' mette un blocco nel piano; quella legge il filtro di un posto della ruota
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/research_minima.py live: diversa perche' taglia i blocchi Deep sky ai bordi della notte; quella non taglia mai un minimo, e la usa
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/night_block.py flip_lost_min: diversa perche' e' la notte scritta di un setup; quella ne calcola i minuti persi col flip
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' e' la notte scritta di un setup; quella la zona del flip di un blocco
+backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/night_frame.py Edge: diversa perche' e' un evento di una stella col suo blocco; quella un bordo della notte
+backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' e' il solo evento a ora fissa; quella il candidato che lo porta
+backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/research_minima.py block_of: diversa perche' e' l'evento previsto; quella ne fa il blocco del piano
+backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/research_minima.py _candidate: diversa perche' e' l'evento previsto; quella costruisce il candidato che lo porta
+backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/night_events.py arrive: diversa perche' e' un evento del cielo; quella tiene un fatto detto da N.I.N.A.
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py Event: diversa perche' e' il candidato intero; quella il suo evento a ora fissa
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_frame.py Edge: diversa perche' e' un oggetto da riprendere; quella un bordo della notte
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/research_minima.py _candidate: diversa perche' e' la forma; quella ne costruisce uno di Ricerca
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py open_sky: diversa perche' e' il candidato; quella calcola quando il suo cielo e' libero
+backend/astrolog/spine/night_sky.py shown -> backend/astrolog/spine/planner_create.py trial_filters: diversa perche' da' il posto di una banda nell'ordine; quella i filtri del setup di prova
+backend/astrolog/spine/night_sky.py shown -> backend/astrolog/pipeline/filters.py StandardFilter: diversa perche' da' il posto di una banda nell'ordine; quella e' l'insieme dei filtri standard
+backend/astrolog/spine/night_sky.py shown -> backend/astrolog/selection/view.py _order: diversa perche' ordina per la sola banda; quella ordina le schede anche per nome e posa
+backend/astrolog/spine/night_sky.py shown -> backend/astrolog/vocab/filters.py moon_band: diversa perche' da' il posto di una banda nell'ordine; quella la sua regola della Luna
+backend/astrolog/spine/night_sky.py shown -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' da' il posto di una banda sola; quella elenca i filtri di una notte
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' legge le righe stelle salvate; quella e' una riga chiesta da Crea
+backend/astrolog/spine/night_sky.py open_sky -> backend/astrolog/spine/catalog_sky.py _floor: diversa perche' dice istante per istante se un oggetto e' libero; quella da' il solo orizzonte del catalogo
+backend/astrolog/spine/night_sky.py open_sky -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' guarda un oggetto in una notte; quella prepara le notti di un sito per tutti i progetti
+backend/astrolog/spine/night_sky.py open_sky -> backend/astrolog/ephemeris/target.py _floor: diversa perche' lavora su tutta la griglia e dice chi copre; quella da' il pavimento a un azimut solo
+backend/astrolog/spine/night_sky.py open_sky -> backend/astrolog/spine/catalog_sky.py _between: diversa perche' dice libero, muro o tetto; quella i gradi dentro i bordi per tutto il catalogo
+backend/astrolog/spine/night_sky.py open_sky -> backend/astrolog/site_of.py Site.horizon_at: diversa perche' dice quando un oggetto e' libero; quella legge il bordo basso, e la usa
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/project_sky.py ask_of: diversa perche' costruisce il candidato di una notte; quella la domanda per le notti di un progetto
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/research_exposure.py reach: diversa perche' tiene cio' che il setup vede; quella lo misura dai frame
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/ephemeris/minor.py _Sky: diversa perche' dice cio' che un setup vede di una stella; quella il cielo dei corpi minori a un istante
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/pipeline/sqm.py Calibration: diversa perche' riassume molti frame per una posa; quella e' il punto zero di un frame solo
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/counts.py _piece: diversa perche' dice cio' che un setup vede; quella conta i frame di un pezzo
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/pipeline/psf_flux.py tenth_flux: diversa perche' dice cio' che un setup vede; quella misura il flusso delle stelle di un frame
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' misura dai frame; quella e' la forma del risultato
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/pipeline/background.py _excess: diversa perche' fa le mediane di misure gia' scritte; quella misura le righe di un frame
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/pipeline/detect.py _tops: diversa perche' fa le mediane di misure gia' scritte; quella cerca i massimi di un frame
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/pipeline/trails.py _Hough.examined: diversa perche' fa le mediane di misure gia' scritte; quella esamina una striscia di un frame
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/pipeline/background.py gradient: diversa perche' fa le mediane di misure gia' scritte; quella misura il gradiente di un frame
+backend/astrolog/spine/research_exposure.py start_exposure -> frontend/src/PlannerInquadraSetup.tsx PillolaDelCampo: diversa perche' calcola una posa; quella disegna una pillola
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/night_answer.py _flat_sky: diversa perche' calcola la posa di una stella; quella conta i flat all'alba
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/pipeline/transparency.py transparency: diversa perche' calcola una posa da fare; quella la trasparenza di una serie fatta
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/pipeline/transparency.py SeriesFrame: diversa perche' calcola una posa da fare; quella e' un frame di una serie fatta
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' calcola la posa; quella dice cio' che il setup vede, e la usa
+backend/astrolog/spine/research_minima.py Gap -> frontend/src/api/tipi.ts FilterOnPage: diversa perche' dice perche' non ci sono minimi; quella e' un filtro della pagina
+backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/spine/night_flats.py FlatMiss: diversa perche' dice perche' non ci sono minimi; quella perche' non ci sono flat del cielo
+backend/astrolog/spine/research_minima.py Gap -> frontend/src/api/tipi.ts TonightOut: diversa perche' dice perche' non ci sono minimi; quella e' la risposta di Stanotte
+backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/spine/research_minima.py Eclipses: diversa perche' e' il solo motivo; quella i minimi trovati o il motivo
+backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/api/models_gear.py FilterNew: diversa perche' dice perche' non ci sono minimi; quella e' un filtro da creare
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/research_minima.py candidates: diversa perche' e' la forma del risultato; quella lo calcola
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/night_plan.py Night: diversa perche' ha i soli minimi; quella tutto il calcolo di una notte
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/objects.py SkyVoid: diversa perche' ha i minimi di una notte; quella dice perche' il cielo non ha dato un nome a un frame
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/announced_hours.py _Passed.over: diversa perche' ha i minimi di una notte; quella dice se il file di un frame annunciato e' gia' stato cercato
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/research_minima.py Gap: diversa perche' ha i minimi trovati; quella il solo motivo quando mancano
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/selection/view.py _order: diversa perche' ordina per bonta' in fotometria e scarta la banda stretta; quella e' l'ordine a schermo
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/spine/planner_create.py trial_filters: diversa perche' ordina i filtri per la fotometria; quella da' quelli del setup di prova
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/spine/planner_create.py Filter.band: diversa perche' ordina i filtri per la fotometria; quella dice solo se un filtro e' a banda stretta o larga
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/vocab/filters.py passband_from_bands: diversa perche' ordina i filtri per la fotometria; quella legge la banda dalle righe scritte
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/spine/planner_create.py Filter: diversa perche' ordina i filtri per la fotometria; quella e' un filtro
+backend/astrolog/spine/research_minima.py series_filter -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' sceglie il filtro di una serie; quella dice solo se il setup e' senza ruota
+backend/astrolog/spine/research_minima.py series_filter -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' sceglie il filtro di una serie; quella conta i posti della ruota
+backend/astrolog/spine/research_minima.py series_filter -> backend/astrolog/api/gear.py _places: diversa perche' sceglie un filtro solo; quella scrive tutti i posti per la pagina
+backend/astrolog/spine/research_minima.py series_filter -> backend/astrolog/spine/planner_create.py rig_filters: diversa perche' sceglie un filtro solo; quella elenca quelli del setup, e la usa
+backend/astrolog/spine/research_minima.py _Predicted -> backend/astrolog/spine/research_minima.py predicted: diversa perche' e' la forma dei minimi previsti; quella li calcola
+backend/astrolog/spine/research_minima.py _Predicted -> backend/astrolog/pipeline/fingerprint.py _side: diversa perche' tiene minimi previsti; quella legge un lato di un frame
+backend/astrolog/spine/research_minima.py _Predicted -> backend/astrolog/spine/research_minima.py _seen: diversa perche' tiene tutti i minimi della notte; quella sceglie quelli abbastanza alti
+backend/astrolog/spine/research_minima.py _Predicted -> backend/astrolog/spine/research_minima.py _Seen: diversa perche' ha colonne di migliaia di stelle; quella un minimo solo col suo percorso
+backend/astrolog/spine/research_minima.py _Predicted -> backend/astrolog/pipeline/psf_fit.py region: diversa perche' tiene minimi previsti; quella ritaglia un frame attorno a una stella
+backend/astrolog/spine/research_minima.py _jd -> backend/astrolog/spine/research_minima.py _instant: diversa perche' va dall'istante al giorno giuliano; quella torna indietro
+backend/astrolog/spine/research_minima.py _jd -> backend/astrolog/ephemeris/mpc.py julian_day: diversa perche' parte da un istante UTC; quella da anno, mese e giorno con decimali degli elementi MPC, in TT
+backend/astrolog/spine/research_minima.py _jd -> backend/astrolog/clock.py iso_z: diversa perche' scrive un giorno giuliano; quella un testo ISO
+backend/astrolog/spine/research_minima.py _jd -> backend/astrolog/spine/search.py _day: diversa perche' converte un istante; quella legge un giorno scritto dall'utente
+backend/astrolog/spine/research_minima.py _jd -> backend/astrolog/ephemeris/grid.py require_zone: diversa perche' converte un istante; quella rifiuta chi non ha fuso
+backend/astrolog/spine/research_minima.py _instant -> backend/astrolog/spine/research_minima.py _jd: diversa perche' va dal giorno giuliano all'istante; quella torna indietro
+backend/astrolog/spine/research_minima.py _instant -> backend/astrolog/clock.py iso_z: diversa perche' legge un giorno giuliano; quella scrive un testo ISO
+backend/astrolog/spine/research_minima.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' legge un giorno giuliano; quella un testo ISO
+backend/astrolog/spine/research_minima.py _instant -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' legge un giorno giuliano; quella l'istante di una cella della griglia
+backend/astrolog/spine/research_minima.py _instant -> backend/astrolog/ephemeris/grid.py require_zone: diversa perche' legge un giorno giuliano; quella rifiuta chi non ha fuso
+backend/astrolog/spine/research_minima.py light_time_d -> backend/astrolog/ephemeris/many.py _unit: diversa perche' da' i giorni di luce fra Sole e Terra verso la stella; quella i soli versori
+backend/astrolog/spine/research_minima.py light_time_d -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' da' un tempo; quella uno scarto sul piano tangente
+backend/astrolog/spine/research_minima.py light_time_d -> backend/astrolog/ephemeris/minor.py _observers: diversa perche' da' un tempo per stella; quella la posizione di chi osserva
+backend/astrolog/spine/research_minima.py light_time_d -> backend/astrolog/units.py angular_separations_deg: diversa perche' da' un tempo; quella una distanza in gradi
+backend/astrolog/spine/research_minima.py light_time_d -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' da' un tempo; quella la distanza dalla Luna
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/research/binaries.py Elements: diversa perche' calcola i minimi di una notte; quella tiene gli elementi di una stella
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/spine/research_minima.py _Predicted: diversa perche' calcola i minimi; quella ne e' la forma
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/spine/announced_frames.py star_frames: diversa perche' prevede minimi; quella conta i frame dei blocchi stelle
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/pipeline/psf_flux.py tenth_flux: diversa perche' prevede minimi; quella misura il flusso delle stelle di un frame
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/research/binaries.py _binary: diversa perche' prevede minimi; quella costruisce una stella dai due elenchi
+backend/astrolog/spine/research_minima.py _Night -> backend/astrolog/spine/night_plan.py Night: diversa perche' ha solo cio' che serve a provare una stella, col buio gia' contato; quella la notte intera coi candidati
+backend/astrolog/spine/research_minima.py _Night -> backend/astrolog/spine/night_answer.py _dark: diversa perche' tiene la notte da provare; quella calcola il buio per la pagina
+backend/astrolog/spine/research_minima.py _Night -> backend/astrolog/spine/night_view.py _bands: diversa perche' tiene la notte da provare; quella le fasce di un blocco
+backend/astrolog/spine/research_minima.py _Night -> backend/astrolog/spine/night_plan.py night: diversa perche' tiene la notte da provare; quella compone la notte Deep sky
+backend/astrolog/spine/research_minima.py _Night -> backend/astrolog/spine/research_minima.py candidates: diversa perche' e' la forma; quella la riempie e cerca i minimi
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/night_plan.py research: diversa perche' cerca i soli minimi; quella costruisce la notte, e la usa
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/night_plan.py Night: diversa perche' cerca i minimi; quella tiene il calcolo di una notte
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/research_minima.py _candidate: diversa perche' cerca tutti i minimi in ordine; quella ne prova uno, e la usa
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/research_minima.py Eclipses: diversa perche' cerca i minimi; quella e' la forma del risultato
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/night_plan.py night: diversa perche' cerca i minimi; quella compone la notte coi progetti
+backend/astrolog/spine/research_minima.py _order -> backend/astrolog/api/models_year.py YearOut: diversa perche' ordina i minimi per ultimo anno misurato; quella e' l'anno della Dashboard
+backend/astrolog/spine/research_minima.py _order -> frontend/src/AnnoTelefono.tsx Anno: diversa perche' ordina i minimi per ultimo anno misurato; quella disegna l'anno sul telefono
+backend/astrolog/spine/research_minima.py _order -> backend/astrolog/spine/project_ahead.py _last_passed: diversa perche' ordina i minimi; quella cerca l'ultima stagione passata di un progetto
+backend/astrolog/spine/research_minima.py _order -> backend/astrolog/api/year.py this_year: diversa perche' ordina i minimi per ultimo anno misurato; quella e' la rotta dell'anno in corso
+backend/astrolog/spine/research_minima.py _order -> backend/astrolog/spine/night_compose.py _Run.least: diversa perche' ordina i minimi; quella da' il blocco minimo di un progetto
+backend/astrolog/spine/research_minima.py _Seen -> backend/astrolog/ephemeris/moon.py PhaseEvent: diversa perche' e' il minimo di una stella col suo percorso; quella una fase della Luna
+backend/astrolog/spine/research_minima.py _Seen -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' e' un minimo ancora da provare; quella un candidato gia' pronto per il piano
+backend/astrolog/spine/research_minima.py _Seen -> backend/astrolog/spine/catalog_sky.py _margin: diversa perche' tiene un minimo; quella calcola i gradi di margine del catalogo
+backend/astrolog/spine/research_minima.py _Seen -> backend/astrolog/spine/research_minima.py _seen: diversa perche' e' la forma; quella ne fa l'elenco
+backend/astrolog/spine/research_minima.py _Seen -> backend/astrolog/spine/research_minima.py predicted: diversa perche' e' un minimo abbastanza alto; quella li prevede tutti
+backend/astrolog/spine/research_minima.py _seen -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' sceglie i minimi alti quando accadono; quella calcola il cielo di tutto il catalogo
+backend/astrolog/spine/research_minima.py _seen -> backend/astrolog/spine/night_plan.py night: diversa perche' sceglie i minimi alti; quella compone la notte coi progetti
+backend/astrolog/spine/research_minima.py _seen -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' sceglie i minimi di una notte; quella le stelle dentro un campo
+backend/astrolog/spine/research_minima.py _seen -> backend/astrolog/spine/research_minima.py predicted: diversa perche' tiene i soli minimi interi e alti; quella li prevede tutti, e la usa
+backend/astrolog/spine/research_minima.py _seen -> backend/astrolog/ephemeris/target.py target_night: diversa perche' setaccia migliaia di stelle a un istante; quella segue un oggetto solo per la notte
+backend/astrolog/spine/research_minima.py _candidate -> backend/astrolog/spine/night_sky.py Event: diversa perche' costruisce il candidato; quella e' l'evento che porta
+backend/astrolog/spine/research_minima.py _candidate -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' costruisce il candidato; quella ne e' la forma
+backend/astrolog/spine/research_minima.py _candidate -> backend/astrolog/spine/research_minima.py candidates: diversa perche' prova un minimo solo; quella li cerca tutti, e la usa
+backend/astrolog/spine/research_minima.py _candidate -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' costruisce il candidato di una stella; quella la riga di un fatto di N.I.N.A.
+backend/astrolog/spine/research_minima.py _candidate -> backend/astrolog/spine/night_frame.py Edge: diversa perche' costruisce il candidato di una stella; quella e' un bordo della notte
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/api/models_night_plan.py Span: diversa perche' calcola il blocco intero di un minimo; quella e' un da-a della risposta
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/spine/night_compose.py bounds: diversa perche' calcola il blocco di un minimo; quella i bordi della notte per ogni blocco
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' calcola il blocco di un minimo; quella e' la zona del flip nella risposta
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/spine/night_plan.py _why_not: diversa perche' calcola il blocco di un minimo; quella dice perche' Aggiungi non mette niente
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/spine/night_view.py _flip: diversa perche' calcola il blocco di un minimo lontano dal flip; quella scrive la zona per la pagina
+backend/astrolog/spine/research_minima.py flip_zone -> backend/astrolog/spine/night_view.py _flip: diversa perche' da' la zona in istanti prima che il blocco esista; quella la scrive per la pagina, solo se il blocco passa il meridiano
+backend/astrolog/spine/research_minima.py flip_zone -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' calcola la zona; quella e' la forma della risposta alla pagina
+backend/astrolog/spine/research_minima.py flip_zone -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' calcola la zona; quella la disegna
+backend/astrolog/spine/research_minima.py flip_zone -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' da' i due istanti della zona; quella dice se un blocco comincia o finisce li' dentro
+backend/astrolog/spine/research_minima.py flip_zone -> backend/astrolog/spine/night_block.py flip_lost_min: diversa perche' da' i due istanti della zona; quella i minuti tolti ai frame
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/night_compose.py fill: diversa perche' mette eventi interi alla loro ora; quella divide la notte fra progetti che si allungano e si accorciano
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' e' la regola della Ricerca; quella sceglie la regola del tipo di piano, e la usa
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' riempie il piano di minimi; quella accosta un blocco trascinato
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/research_minima.py live: diversa perche' mette minimi nuovi; quella rilegge quelli salvati
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' riempie il piano di minimi; quella dice quando un progetto tramonta
+backend/astrolog/spine/research_minima.py block_of -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' fa il blocco da un minimo previsto; quella lo rilegge dal JSON salvato
+backend/astrolog/spine/research_minima.py block_of -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' fa il blocco da un minimo previsto; quella lo scrive in JSON
+backend/astrolog/spine/research_minima.py block_of -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' va dal candidato al blocco; quella dal blocco al candidato
+backend/astrolog/spine/research_minima.py block_of -> backend/astrolog/spine/night_compose.py Block: diversa perche' costruisce il blocco di un minimo; quella ne e' la forma
+backend/astrolog/spine/research_minima.py block_of -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' costruisce il blocco di un minimo; quella dice quale candidato riprende
+backend/astrolog/spine/research_minima.py live -> backend/astrolog/spine/night_plan.py live: diversa perche' segue la previsione e non taglia mai; quella taglia i blocchi Deep sky ai bordi, e la usa per la Ricerca
+backend/astrolog/spine/research_minima.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' rilegge i minimi salvati; quella mette le fasce a ogni blocco vivo
+backend/astrolog/spine/research_minima.py live -> backend/astrolog/spine/research_minima.py fill: diversa perche' rilegge i minimi salvati; quella ne mette di nuovi
+backend/astrolog/spine/research_minima.py live -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' rilegge i minimi salvati; quella accosta un blocco trascinato
+backend/astrolog/spine/research_minima.py live -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' rimette i minimi sulla previsione di oggi; quella legge un blocco dal JSON
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' tiene i soli tipi chiesti; quella e' la rotta, e la usa
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' tiene i soli tipi chiesti senza salvare; quella ricompone i progetti con altri pannelli
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py opened: diversa perche' tiene i soli tipi chiesti; quella apre o compone il piano
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' tiene i soli tipi chiesti; quella da' i blocchi di un setup alla tendina
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/gear.py _saved_band: diversa perche' tiene i soli tipi chiesti; quella legge la banda di un filtro
+backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/night_answer.py _warnings: diversa perche' dice i soli avvisi della Ricerca; quella raccoglie quelli di ogni piano, e la usa
+backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/night_view.py planned: diversa perche' scrive avvisi; quella mette le fasce ai blocchi
+backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/research_minima.py live: diversa perche' scrive avvisi; quella dice quali minimi salvati restano
+backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/identify.py _sweep: diversa perche' scrive avvisi; quella toglie gli oggetti rimasti senza frame
+backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/night_answer.py plugin: diversa perche' scrive avvisi; quella il piano intero per N.I.N.A.
+backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/spine/planner_list.py tonight_sky: diversa perche' e' l'elenco dei motivi; quella conta il cielo degli oggetti
+backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/api/app.py _tonight_step: diversa perche' e' l'elenco dei motivi; quella scrive Stanotte in un giro
+backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/night_answer.py _empty_why: diversa perche' porta i minimi trovati; quella dice perche' il Deep sky e' vuoto

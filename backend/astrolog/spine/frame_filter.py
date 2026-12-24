@@ -151,7 +151,7 @@ def wheel_names(
         served = _served(conn, glass, colour) if written in given else _meant(conn, key, colour)
         for name in served:
             names.setdefault(declarations.filter_key(name), written)
-    matrix = name_of(conn, OSC)
+    matrix = matrix_name(conn)
     if matrix is not None and declarations.filter_key(matrix) in own:
         names[declarations.filter_key(matrix)] = own[declarations.filter_key(matrix)]
     return own | names
@@ -165,7 +165,7 @@ def _served(conn: sqlite3.Connection, name: str | None, colour: bool) -> list[st
     band = None if name is None else conn.execute(_BY_NAME, (name,)).fetchone()[1]
     if name is not None and band not in _WHOLE_BANDS:
         return [name] if band in SCREW_ON or band in (Passband.OSC, Passband.UNKNOWN) else []
-    matrix = name_of(conn, OSC)
+    matrix = matrix_name(conn)
     cut = [name] if name is not None and band == Passband.OSC_UVIR else []
     return cut if matrix is None else [matrix, *cut]
 
@@ -184,7 +184,7 @@ def _meant(conn: sqlite3.Connection, key: str, colour: bool) -> list[str]:
     )
     if not whole:
         return [] if key in BROAD_WORDS else served
-    matrix = name_of(conn, OSC)
+    matrix = matrix_name(conn)
     return ([] if matrix is None else [matrix]) + (served if band == Passband.OSC_UVIR else [])
 
 
@@ -198,6 +198,14 @@ def name_of(conn: sqlite3.Connection, standard: str) -> str | None:
     name, passband = STANDARD_ROWS[standard]
     taken = conn.execute(_TAKEN, (name,)).fetchone()
     return name if taken is not None and _adoptable(taken, passband) else None
+
+
+def matrix_name(conn: sqlite3.Connection) -> str | None:
+    """The colour matrix's filter, or the name its first frame will give it; None: another
+    filter has that name."""
+    name = STANDARD_ROWS[OSC][0]
+    free = conn.execute(_BY_NAME, (name,)).fetchone() is None
+    return name_of(conn, OSC) or (name if free else None)
 
 
 def _adoptable(taken: sqlite3.Row, passband: Passband) -> bool:

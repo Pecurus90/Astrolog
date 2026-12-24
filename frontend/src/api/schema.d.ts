@@ -1194,6 +1194,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/binaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Binaries
+         * @description The state of the local copy of the eclipsing binaries. Always 200.
+         */
+        get: operations["read_binaries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/binaries/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Binaries
+         * @description Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also
+         *     when a service does not answer, `status` says why. From here on the app reads it again every
+         *     month by itself.
+         */
+        post: operations["refresh_binaries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -2462,6 +2504,7 @@ export interface paths {
          * Plugin Plan
          * @description The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
          *     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
+         *     `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked.
          *     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
          *     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
          *     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
@@ -3375,6 +3418,42 @@ export interface components {
              * @description Whole Moons with `more`, null otherwise.
              */
             moons: number | null;
+        };
+        /**
+         * BinariesOut
+         * @description The local copy of the eclipsing binaries: last and next try, how many, source.
+         */
+        BinariesOut: {
+            /**
+             * Status
+             * @description How the last download went; null: never asked, nothing to plan minima from.
+             */
+            status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+            /**
+             * Attempted At
+             * @description The last try, UTC with the Z.
+             */
+            attempted_at: string | null;
+            /**
+             * Succeeded At
+             * @description The last download that went through.
+             */
+            succeeded_at: string | null;
+            /**
+             * Next At
+             * @description When the app downloads again by itself: a month after a success, a day after a failure.
+             */
+            next_at: string | null;
+            /**
+             * Stars
+             * @description Stars in the local copy: a failed download leaves them.
+             */
+            stars: number;
+            /**
+             * Source
+             * @description Who the list comes from, for the credit.
+             */
+            source: string;
         };
         /**
          * Block
@@ -6907,7 +6986,7 @@ export interface components {
         };
         /**
          * NightKind
-         * @description The night the plugin asks for (par. 6 `notte`); the answer says the same.
+         * @description The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`.
          * @enum {string}
          */
         NightKind: "deepsky" | "ricerca";
@@ -7292,6 +7371,11 @@ export interface components {
              * @description 'Pannello flat', scritto a mano.
              */
             flat_panel?: boolean | null;
+            /**
+             * Research Flip
+             * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.
+             */
+            research_flip?: boolean | null;
         };
         /**
          * NightSetupOut
@@ -7395,6 +7479,11 @@ export interface components {
              * @description 'Pannello flat', scritto a mano.
              */
             flat_panel?: boolean | null;
+            /**
+             * Research Flip
+             * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.
+             */
+            research_flip?: boolean | null;
             /** Rig Id */
             rig_id: number;
             /**
@@ -9002,6 +9091,11 @@ export interface components {
             modo: "auto";
             /** @default deepsky */
             notte: components["schemas"]["NightKind"];
+            /**
+             * Tipi
+             * @description Ricerca: the kinds of block wanted; absent, all; an unknown one is warned.
+             */
+            tipi?: string[] | null;
             /** Setup Id */
             setup_id?: number | null;
             /** Sito Id */
@@ -9034,12 +9128,12 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle";
+            tipo: "oggetto" | "stelle" | "minimo";
             /**
              * Progetto Id
-             * @description The plugin sends it back.
+             * @description The plugin sends it back; null in Ricerca.
              */
-            progetto_id: number;
+            progetto_id: number | null;
             /** Nome */
             nome: string;
             /** Ra Deg */
@@ -9052,6 +9146,18 @@ export interface components {
             fine: string;
             /** Fasce */
             fasce: components["schemas"]["PluginBand"][];
+            /**
+             * Guida
+             * @description Ricerca only (par. 4).
+             * @default true
+             */
+            guida: boolean;
+            /**
+             * Flip
+             * @description Ricerca only: the flip may fall in it, outside the event.
+             * @default false
+             */
+            flip: boolean;
         };
         /**
          * PluginCamera
@@ -15324,6 +15430,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_binaries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BinariesOut"];
+                };
+            };
+        };
+    };
+    refresh_binaries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BinariesOut"];
                 };
             };
         };

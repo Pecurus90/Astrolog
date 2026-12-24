@@ -29,7 +29,7 @@ L = Line("l", "L", moon_band("L"), 300.0, 2, 3600.0, 0.0, 3600.0)
 def _notte(avvio: Edge | None, fine: Edge | None, mancano: bool = False) -> SimpleNamespace:
     frame = SimpleNamespace(start=avvio, end=fine)
     return SimpleNamespace(
-        sky=SimpleNamespace(frame=frame), timing=SimpleNamespace(missing=mancano)
+        sky=SimpleNamespace(frame=frame), timing=SimpleNamespace(missing=mancano), kind="deepsky"
     )
 
 
@@ -102,7 +102,7 @@ def test_only_the_first_band_starts_with_the_change():
     mezzo, fine = SERA + dt.timedelta(hours=1), SERA + dt.timedelta(hours=2)
     p = SimpleNamespace(
         block=SimpleNamespace(kind="oggetto", project_id=7, start=SERA, end=fine),
-        cand=SimpleNamespace(name="M 31", ra_deg=10.7, dec_deg=41.3),
+        cand=SimpleNamespace(name="M 31", ra_deg=10.7, dec_deg=41.3, event=None),
         bands=[Band(SERA, mezzo, ((L, 1),)), Band(mezzo, fine, ((L, 2),))],
     )
     n = SimpleNamespace(sky=SimpleNamespace(frame=SimpleNamespace(window_start=SERA)))

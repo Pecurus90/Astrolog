@@ -657,6 +657,36 @@ CREATE TABLE minor_bodies_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. Le binarie a eclisse della Ricerca (`astrolog.research.binaries`, piano-della-notte.md
+-- "Ricerca"): elementi del minimo primario da Cracovia, il resto dal GCVS. Si scarica col pulsante;
+-- l'`id` resta a ogni rilettura, perche' un piano salvato nomina la stella con quello.
+CREATE TABLE eclipsing_binaries (
+  id           INTEGER PRIMARY KEY,
+  name         TEXT NOT NULL UNIQUE,                   -- "RZ Cas", "V367 Cyg"
+  m0_hjd       REAL NOT NULL,                          -- minimo di partenza, giorno giuliano al Sole
+  m0_err_d     REAL NOT NULL CHECK (m0_err_d >= 0),
+  period_d     REAL NOT NULL CHECK (period_d > 0),
+  period_err_d REAL NOT NULL CHECK (period_err_d >= 0),
+  last_year    INTEGER NOT NULL,                       -- dell'ultimo minimo misurato: l'ordine
+  ra_deg       REAL NOT NULL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg      REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
+  type         TEXT NOT NULL,                          -- del GCVS: "EA/SD", "EW/KW"
+  mag_max      REAL NOT NULL,                          -- fuori eclisse, la piu' luminosa
+  mag_min      REAL NOT NULL,                          -- al minimo primario
+  eclipse_d    REAL CHECK (eclipse_d > 0)              -- durata; NULL: a contatto, varia sempre
+) STRICT;
+
+-- RILEVATO. L'ultimo scaricamento delle binarie, una riga sola come `minor_bodies_fetch`; nessuna
+-- riga: mai chiesto, e il giro non scarica da solo.
+CREATE TABLE binaries_fetch (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  succeeded_at TEXT,
+  stars        INTEGER NOT NULL DEFAULT 0,             -- righe in eclipsing_binaries, dopo
+  next_at      TEXT NOT NULL
+) STRICT;
+
 -- RILEVATO. Cio' che Sesame del CDS ha risposto per un nome che il catalogo non ha (passo 41.5:
 -- lo scrive `spine/online_names.py` a ogni clic su «Cerca online», Da confermare lo legge). `key`
 -- e' `online_names.key_of`; un guasto di rete non si scrive. `slug`: la voce del catalogo in cui
@@ -1843,6 +1873,7 @@ CREATE TABLE rig_night (
   -- Sole dei flat al cielo all'alba (notte-col-plugin.md par. 6); NULL: -10 (`night_flats`)
   sky_flat_sun_deg REAL CHECK (sky_flat_sun_deg >= -20 AND sky_flat_sun_deg < 0),
   flat_panel       INTEGER CHECK (flat_panel IN (0, 1)),  -- a mano, finche' il profilo non lo dice
+  research_flip    INTEGER CHECK (research_flip IN (0, 1)),  -- flip nelle serie di Ricerca; NULL: No
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
 ) STRICT;
@@ -1886,11 +1917,12 @@ CREATE TABLE night_plans (
   rig_key      TEXT NOT NULL,     -- come `projects.rig_key`
   site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
   night_date   TEXT NOT NULL,     -- la data della sera nel fuso del sito (`clock.night_date`)
+  kind         TEXT NOT NULL CHECK (kind IN ('deepsky', 'ricerca')),  -- due piani, sempre pronti
   blocks_json  TEXT NOT NULL CHECK (json_valid(blocks_json)),
   before_json    TEXT CHECK (before_json IS NULL OR json_valid(before_json)),  -- prima di Completa/Rifai
   changed_at   TEXT NOT NULL,     -- l'ultima modifica
   requested_at TEXT,              -- l'ultima richiesta del plugin; NULL: mai chiesto
-  PRIMARY KEY (rig_key, site_id, night_date)
+  PRIMARY KEY (rig_key, site_id, night_date, kind)
 ) STRICT;
 
 -- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):

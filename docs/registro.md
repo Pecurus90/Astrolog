@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 542; senza fonte: 0.
-Fonti: C norma: 244; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; T tecnico: 153.
+Valori: 561; senza fonte: 0.
+Fonti: C norma: 257; U usanza: 11; D metodo: 66; M misura: 24; P decisione: 54; T tecnico: 155.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -934,6 +934,12 @@ Fonti: C norma: 244; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 | _KM_PER_DEGREE | `111.2` | C IUGG mean radius R1 6371.0088 km: 2*pi*R1/360 = 111.195 |
 | search(limit=) | `5` | T |
 
+### research/binaries.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LEAST_STARS | `1000` | T |
+
 ### robust.py
 
 | simbolo | valore | fonte |
@@ -1226,6 +1232,34 @@ Fonti: C norma: 244; U usanza: 11; D metodo: 62; M misura: 24; P decisione: 54; 
 |---|---|---|
 | HALF_HOUR | `dt.timedelta(minutes=30)` | T |
 | _GAP_S | `60` | T |
+
+### spine/research_exposure.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| PEAK_SHARE | `0.65` | C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % of linearity |
+| SHORTEST_S | `10` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more |
+| LONGEST_S | `300` | C AAVSO Guide 2022: time series from 30 s to 5 min |
+| ERROR_MOST_MAG | `0.054` | C AAVSO Guide 2022 p. 99: signal to noise over 20 |
+| _MAG | `2.5 / math.log(10)` | C Pogson: m = -2.5 log10 F |
+| FRAMES_LEAST | `50` | D piano-della-notte.md: enough points on both branches |
+| START_S | `60` | C ExoClock I, Kokori et al. 2020: 60 s the reference exposure |
+| STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | D the usual dark lengths |
+| _FRAMES | `50` | T |
+| _PEAK | `4 * math.log(2) / math.pi` | C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma |
+| _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
+
+### spine/research_minima.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+| _UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
+| AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
+| BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
+| BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
+| BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
+| SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
 
 ### spine/rewrite.py
 

@@ -84,10 +84,12 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 | Tipi di blocco: `transito`, `minimo`, `variabile`, `campagna`, `supernova`, `neo`, `cometa`; il plugin li accende uno per uno, AstroLog manda solo quelli chiesti | ADR-002 plugin | PL, AL |
 | **Comete in tutte e due**, sceglie l'utente: nel Deep sky la foto a posa lunga, blocco `oggetto` (piano-della-notte); nella Ricerca `cometa` e' l'astrometria per l'MPC, ripresa come un NEO (sorgente MPC, NEOCP Helper); l'MPC tiene comete e NEO separati. Sempre inseguimento siderale: seguire il nucleo vorrebbe un'altra ADR del plugin | [M 14/12] | AL, UT |
 | Nella Ricerca un oggetto non ha progetto (§2): `progetto_id` null | [M 9/12] | AL |
-| `guida`: dal setup per tutti i blocchi finche' il 44.6 non decide per tipo | [Ded] | AL |
+| `guida`: per tipo; `minimo` sì (AAVSO, *Guide to CCD/CMOS Photometry* 2022, 3.1: utile nelle serie) | [Ded] | AL |
 | `flip: false` = il blocco non attraversa la zona del flip (pausa prima del meridiano -> massimo dopo), quindi finisce prima di `flip_minuti_max` dopo il meridiano; `flip: true` = la zona sta fuori dal tratto che conta (transito: prima del primo contatto o dopo il quarto), il flip di N.I.N.A. puo' cadere ovunque nel blocco | piano-della-notte *Ricerca* [M 7/12]; ADR-002 | AL |
 | Autofocus solo all'inizio del blocco, mai nella serie: lo fa sempre il plugin, quindi niente campo `fuoco.inizio_oggetto` (supera il punto 1 del 44.5.2) | ADR-002 | PL |
-| Finche' la composizione di Ricerca (44.6) non c'e': piano `tipo: "ricerca"` senza blocchi e l'avviso «La Ricerca non e' ancora pronta in AstroLog.» | [Ded] | AL |
+| **Oggi si compongono i `minimo`** (passo 44.6.2; regole in [`ricerca.md`](ricerca.md)); un altro tipo chiesto in `tipi` dà l'avviso «Non ancora pronti in AstroLog: transiti.». Senza elenco «Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Piano della notte, Ricerca.» | [M 24/12] | AL |
+| Un minimo non attraversa la zona del flip nemmeno col cambio che lo precede (`inizio` lo comprende), se il setup non dice Sì a «Flip al meridiano durante le serie di Ricerca» (`research_flip`, vuoto = No) | piano-della-notte *Il flip nelle serie* [M 7/12] | AL |
+| Il piano di Ricerca si fa per ogni setup, anche senza progetti aperti; la tendina del plugin resta quella del §5 | [Ded] | AL |
 | Campi dei passi dopo R1 (preparazione e posa massima dei transiti, cadenza, sorgente NEOCP/MPC, dither dei NEO, soglia del ricentro, dark dei frame a posa misurata): si scrivono qui coi nomi quando il plugin arriva a quel passo | ADR-002 | AL, PL |
 
 ## 5. Setup, sito, tempi, avvio e fine

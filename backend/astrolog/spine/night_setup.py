@@ -61,6 +61,7 @@ class NightSetup:
     autumn_temp_c: float | None = None
     sky_flat_sun_deg: float | None = None  # None: `night_flats.SUN_DEG`
     flat_panel: bool | None = None  # by hand, until the profile says it
+    research_flip: bool | None = None  # a flip inside a Ricerca series; None: no
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
@@ -73,7 +74,8 @@ _WRITE = (
     + ", ".join(f"{f} = excluded.{f}" for f in FIELDS)
 )
 # Columns read back as an enum or a bool, not as SQLite stores them.
-_KINDS = {"start_event": StartEvent, "end_event": EndEvent, "flat_on": bool, "flat_panel": bool}
+_KINDS = {"start_event": StartEvent, "end_event": EndEvent, "flat_on": bool, "flat_panel": bool,
+          "research_flip": bool}  # fmt: skip
 
 
 def read(conn: sqlite3.Connection, rig_key: str) -> NightSetup:

@@ -26,7 +26,7 @@ Le prove nascono col porting, una per riga.
 | Il plugin legge la notte intera e ne fa la sequenza di N.I.N.A. | -- |
 | Con due montature faccio due piani della stessa notte | -- |
 | Riprendo Luna, pianeti e Sole a video, coi pannelli calcolati dall'app | -- |
-| Metto in fila transiti di esopianeti, NEO, variabili, campagne AAVSO, supernove | -- |
+| Metto in fila transiti di esopianeti, NEO, variabili, campagne AAVSO, supernove | minimi: `test_research_minima.py` |
 
 ## Le decisioni
 
@@ -241,9 +241,9 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
   della zona (base sotto 30 min: il conflitto della base); zona nell'evento: l'oggetto non entra.
   Si': la zona sta nella base, fuori da ingresso-uscita (minimo: minimo ± durata/2); nell'evento
   l'oggetto non entra, conflitto in rosso.
-- **Variabile** («Algol»): binaria a eclisse col minimo a ora fissa («minimo 23:58»), le altre
-  blocchi brevi e flessibili. Da VizieR (B/vsx, J/AcA/54/207 Kreiner), non dall'API VSX non
-  ufficiale.
+- **Variabile** («Algol»): binaria a eclisse col minimo a ora fissa («minimo 23:58», sotto), le
+  altre blocchi brevi e flessibili, da VizieR (B/vsx), non dall'API VSX non ufficiale.
+- **I minimi**: fonti, ordine, blocco, filtro e posa in [`ricerca.md`](ricerca.md).
 - **NEO** («2026 TX»): flessibile, «posizione dal Minor Planet Center, serve la rete». NEOCP solo
   per uso personale, scaricato per l'utente, mai ripubblicato. Posa, durata e centro del blocco
   li calcola AstroLog; strisciata ammessa (px) e quota del sensore stanno nel setup, non nel

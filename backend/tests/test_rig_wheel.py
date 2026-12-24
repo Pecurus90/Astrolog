@@ -660,7 +660,7 @@ def test_a_uv_ir_cut_in_a_place_serves_itself_and_the_matrix_even_before_it_is_b
     db.execute("UPDATE filters SET passband = 'OSC_UVIR' WHERE id = ?", (taglio,))
     _nina(db, key, "P1", "P2")
     rig_wheel.choose(db, rig, [elle, taglio], ORA)
-    assert rig_wheel.names(db, key, True, None) == {"taglio": "P2"}  # no matrix yet
+    assert rig_wheel.names(db, key, True, None) == {"osc": "P1", "taglio": "P2"}
     create_filter(db, "OSC", "OSC", ORA, standard="osc")
     assert rig_wheel.names(db, key, True, None) == {"osc": "P1", "taglio": "P2"}
 

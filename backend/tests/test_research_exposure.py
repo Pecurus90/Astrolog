@@ -1,0 +1,127 @@
+"""La posa di partenza di una serie di Ricerca (passo 44.6.2): quanto regge la stella prima di
+arrivare al 65 % del tetto, e quanto segnale resta al minimo, dai frame misurati del setup."""
+
+import math
+
+import pytest
+
+from astrolog.db.connect import connect
+from astrolog.spine import research_exposure as exposure
+from conftest import insert_frame
+from night_bench import setup
+
+
+@pytest.fixture
+def db(db_path):
+    c = connect(db_path)
+    yield c
+    c.close()
+
+
+# Un frame da 100 s: stella di magnitudine 20 = 1 ADU, FWHM 3 px, 60.000 ADU fino al tetto.
+FRAME = {
+    "zero": 20.0,
+    "posa": 100.0,
+    "fwhm": 3.0,
+    "tetto": 65000.0,
+    "fondo": 5000.0,
+    "rumore": 20.0,
+}
+
+
+def _misurati(db, quanti, *, rig=None, binning=1, colore=0, esito="measured", giorno=10, **k):
+    """`quanti` frame col filtro L misurati come `FRAME`, tranne cio' che si dice."""
+    m = FRAME | k
+    if rig is None:
+        rig, _ = setup(db)
+    db.execute("INSERT OR IGNORE INTO filters(name, passband, created_at) VALUES('L', 'L', 'ora')")
+    filtro = db.execute("SELECT id FROM filters WHERE name = 'L'").fetchone()[0]
+    for n in range(quanti):
+        f = insert_frame(
+            db,
+            f"{rig}-{giorno}-{n}",
+            rig_id=rig,
+            filter_id=filtro,
+            exposure_s=m["posa"],
+            binning=binning,
+            date_obs=f"2026-12-{giorno:02d}T20:{n:02d}:00.000Z",
+        )
+        db.execute(
+            "INSERT INTO pipeline_measures(frame_id, outcome, stars, kept, hfd_px, background_adu,"
+            " noise_adu, shape, shape_stars, fwhm_px, eccentricity, sampling_class, ceiling_adu,"
+            " saturated, median_adu, sigma_adu, entropy_bits, noise_ratio, trails, measured_at,"
+            " version) VALUES(?, 'measured', 40, 40, 3, ?, ?, 'fitted', 40, ?, 0.1, 'ideal', ?, 0,"
+            " 1, 1, 1, 0.5, 0, 'ora', 1)",
+            (f, m["fondo"], m["rumore"], m["fwhm"], m["tetto"]),
+        )
+        db.execute(
+            "INSERT INTO pipeline_sky(frame_id, solved, computed_at) VALUES(?, 0, 'ora')", (f,)
+        )
+        buona = esito == "measured"
+        db.execute(
+            "INSERT INTO pipeline_sqm(frame_id, outcome, catalogue, zero_point_mag,"
+            " calibration_stars, sky_adu, colour, computed_at) VALUES(?, ?, 'd50', ?, ?, ?, ?,"
+            " 'ora')",
+            (f, esito, m["zero"] if buona else None, 9 if buona else None,
+             1.0 if buona else None, colore),
+        )  # fmt: skip
+    return rig
+
+
+def test_the_reach_is_the_time_to_65_per_cent_and_the_signal_of_a_second(db):
+    r = exposure.reach(db, _misurati(db, 10), "L")
+    assert r is not None
+    # magnitudine 0: 10^8 ADU in 100 s; il pixel piu' luminoso ne ha 4 ln2 / (pi FWHM^2)
+    al_secondo = 1e6
+    picco = al_secondo * 4 * math.log(2) / (math.pi * 9)
+    assert r.full_s == pytest.approx(0.65 * 60000 / picco)
+    rumore_1s = 20 / 10 * math.sqrt(math.pi * 4.5**2)
+    assert r.snr_1s == pytest.approx(al_secondo / rumore_1s)
+
+
+@pytest.mark.parametrize(
+    "altro", [{"binning": 2}, {"colore": 1}, {"esito": "calibration_failed"}, {"rumore": 0.0},
+              {"tetto": 5000.0}]
+)  # fmt: skip
+def test_frames_that_say_nothing_are_not_read(db, altro):
+    assert exposure.reach(db, _misurati(db, 12, **altro), "L") is None
+
+
+def test_ten_frames_of_this_setup_and_filter_are_needed(db):
+    rig = _misurati(db, 9)
+    assert exposure.reach(db, rig, "L") is None
+    altro, _ = setup(db, ottica="Altra", camera="Altra")
+    _misurati(db, 12, rig=altro)
+    assert exposure.reach(db, rig, "L") is None
+    _misurati(db, 1, rig=rig, giorno=11)
+    assert exposure.reach(db, rig, "L") is not None
+    assert exposure.reach(db, rig, "R") is None
+
+
+def test_the_newest_fifty_frames_count(db):
+    rig = _misurati(db, 50, giorno=20)
+    nuovo = exposure.reach(db, rig, "L")
+    _misurati(db, 55, rig=rig, giorno=1, zero=10.0)
+    assert exposure.reach(db, rig, "L") == nuovo
+
+
+# Magnitudine 0: satura in un centesimo di secondo; magnitudine 10: in 100 s.
+R = exposure.Reach(full_s=0.01, snr_1s=1e6)
+
+
+@pytest.mark.parametrize(
+    "r, massimo, minimo, serie_h, attesa",
+    [
+        (None, 10, 11, 4, 60),  # nessun frame misurato
+        (None, 2, 25, 4, 60),  # e nessun giudizio sulla stella
+        (None, 10, 11, 0.5, 30),  # 50 frame in mezz'ora
+        (R, 10, 11, 20, 90),  # satura a 100 s
+        (R, 7.51, 8, 20, 10),  # 10,09 s
+        (R, 7.49, 8, 20, None),  # 9,91 s: scintillazione
+        (R, 14, 14.83, 20, 300),  # SNR 20 in 300 s: magnitudine 14,84
+        (R, 14, 14.85, 20, None),
+        (R, 12, 13, 1, 60),  # 72 s di campionamento
+    ],
+)
+def test_the_exposure_neither_saturates_nor_drowns(r, massimo, minimo, serie_h, attesa):
+    assert exposure.start_exposure(r, massimo, minimo, serie_h * 3600) == attesa

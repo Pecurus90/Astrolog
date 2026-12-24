@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 200, tipi 475, regole 5578).
+Voci: 13437 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 201, tipi 475, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -659,10 +659,10 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_blocks_of` funzione: A setup of the dropdown, its line and its saved plan's blocks that night; None: none saved.
 - `_is_date` funzione: AAAA-MM-GG, a real day.
 - `_night` funzione: The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`.
-- `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list.
+- `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list. Without `projects` (Ricerca) any setup asked.
 - `_site` funzione: `site_id` wins; then the site within 1 km of the profile; else home, with a note (also without coordinates, or at 0, 0).
 - `page_plan` funzione: The plan for the page after its action, opened on the automatic one: the strip's nights, the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan` (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too short). Without open projects the setups stay in the dropdown and nothing is saved.
-- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
+- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked. `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
 
 ## backend/astrolog/api/night_setup.py
 
@@ -717,7 +717,7 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_out` funzione: The orbits' state for the API: switch, last download, next one, bodies in the local copy.
 - `read_orbits` funzione: The state of the local copy of the orbits, as the last round wrote it. Always 200.
 - `refresh_orbits` funzione: Asks the round to download now, without waiting for the month: 202, the download runs behind (95 MB). 409 `orbits_off` while `orbits_auto` is off: the app downloads only what the user turned on.
-- `round_once` funzione: New or changed orbits send back every frame identify has passed: a comet may now be in their field.
+- `round_once` funzione: New or changed orbits send back every frame identify has passed: a comet may now be in their field. The Ricerca's binaries, once asked for, are read again in the same round.
 - `scheduler` funzione: Background loop of the orbits download: a round, then an hour or a wake, until stop.
 - `wake` funzione: The switch turned on, or "download now": the round does not wait for its hour.
 
@@ -864,6 +864,14 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `offers_later` funzione: Decido dopo hides the cards and stops counting in Da confermare; the question stays there, closed, until "Riapri" (`later` false).
 - `project_detail` funzione: The card: hours per panel and filter, nights with their kind of shooting, good months, the three medians. 404 `project_not_found`.
 - `project_list` funzione: Every project with its group, hours and next night as the round wrote them. `home_site` null: no good months, so only running and finished.
+
+## backend/astrolog/api/research.py
+
+- `BinariesOut` classe: The local copy of the eclipsing binaries: last and next try, how many, source.
+- `_READ` costante: The last download's row, the only one.
+- `_out` funzione: The copy's state as the last round wrote it.
+- `read_binaries` funzione: The state of the local copy of the eclipsing binaries. Always 200.
+- `refresh_binaries` funzione: Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again every month by itself.
 
 ## backend/astrolog/api/review.py
 
@@ -1806,7 +1814,7 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `DEFAULT_G` costante: Asteroid phase slope G used when the MPC gives none.
 - `EVERY_DAYS` costante: once turned on, again every month
 - `NEAR_EARTH_Q_AU` costante: Near-Earth objects stay out: their brightness is in the encounter, not measured here.
-- `Outcome` classe: How a round of orbit downloads ended when no network failure stopped it: ok or a bad answer.
+- `Outcome` classe: How a round of downloads ended when no network failure stopped it: ok or a bad answer.
 - `RETRY_DAYS` costante: a failed round is not repeated every hour
 - `SETTING` costante: preference key that turns the orbit downloads on
 - `_COUNT` costante: stored bodies per kind
@@ -3135,6 +3143,33 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `utc_offset_minutes` funzione: The zone's offset on that day: summer time moves it, so it is never a column.
 - `valid_timezone` funzione: Looked up in the list, not opened: "Europe" (a folder of the zone database) and a made-up name fail with different exceptions, and a guard chasing them gets them wrong.
 
+## backend/astrolog/research/binaries.py
+
+- `Binary` classe: A row of `eclipsing_binaries`, in the table's order after `id`.
+- `ELEMENTS_URL` costante: Kreiner's elements as Krakow updates them; VizieR's J/AcA/54/207 stops at 2004.
+- `Elements` classe: A star's linear elements of its primary minimum: HJD = m0 + E x period, days.
+- `GCVS_QUERY` costante: The GCVS's eclipsing stars as tab-separated lines, positions in decimal degrees.
+- `LEAST_STARS` costante: some 2600 stars are in both lists
+- `SOURCE` costante: the credit
+- `VIZIER` costante: VizieR's servers, the CDS first, then its official mirror.
+- `_COUNT` costante: stars in the copy
+- `_DROP` costante: Takes out the stars the new lists no longer hold: their old hour would be planned for ever.
+- `_FIELDS` costante: Columns after `id`.
+- `_LINE` costante: Krakow's line: constellation, star, minima used, M0 and period with the error of their last digits, the counts, first and last year.
+- `_NEXT` costante: when the round is due
+- `_RECORD` costante: Writes the outcome of the last round, the count and when the next is due.
+- `_UPSERT` costante: Writes one star; its id stays, a saved plan names it.
+- `_ask_vizier` funzione: The GCVS from the first of VizieR's servers that answers.
+- `_binary` funzione: A GCVS star with its elements; None without them, a magnitude, a place, or the eclipse's length of a detached or semidetached pair (EA).
+- `_last_digits` funzione: '2452500.352' with '(3)' is 0.003: the error counts the last digits written.
+- `_record` funzione: Writes the round's outcome; next round in a month, or a day after a failure.
+- `elements` funzione: Krakow's stars with a primary minimum and known errors: a '(*)' error has no size, and elements of the secondary alone ('SEC') say nothing of the primary.
+- `gcvs` funzione: The rows of a VizieR tab-separated answer: names, units and dashes, then the data.
+- `joined` funzione: Every star both lists know. ValueError when too few: a changed format or a page that is not the list.
+- `refresh` funzione: One round, written and recorded: 'ok', or why it failed with the copy left as it was.
+- `star_key` funzione: One key for the two lists: 'V0367 Cyg' and 'CYG V367' are the same star.
+- `step` funzione: The monthly round, only once the user has asked for the list; None: not due.
+
 ## backend/astrolog/robust.py
 
 - `BIWEIGHT_C` costante: Biweight: values over 6 MAD from the centre weigh nothing, at most 20 steps.
@@ -3993,6 +4028,7 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_served` funzione: The filters a place serves by the glass it holds (None: no glass): on a colour camera the matrix through all the light, never through R, G or B; else the glass itself.
 - `by_name` funzione: Standard row, your filter, else a row with the band unknown: the question. `raw` says something (`unfiltered.says_no_filter`).
 - `is_broad_word` funzione: On a matrix this is OSC, asked or not: no order of scans makes it a question.
+- `matrix_name` funzione: The colour matrix's filter, or the name its first frame will give it; None: another filter has that name.
 - `name_of` funzione: The filter a standard form means, or the row `standard_row` would adopt; none: not born.
 - `on_colour` funzione: The matrix is the filter: a broad band becomes OSC, a screw-on one stays itself, an answer on a word the app does not know stays yours (spina-normalize.md: colour camera).
 - `spelled` funzione: What the scan wrote of a filter name: standard form, name, whether an answer said it.
@@ -4471,8 +4507,6 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 ## backend/astrolog/spine/night_answer.py
 
 - `Empty` classe: Why a deep-sky plan has no blocks, the sentence the plugin shows (par. 6 `avvisi`).
-- `NightKind` classe: The night the plugin asks for (par. 6 `notte`); the answer says the same.
-- `RESEARCH_NOT_READY` costante: Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_LACKS` costante: What the plan says of a project it leaves out or shoots as it can.
@@ -4689,18 +4723,20 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `HAND_MIN` costante: The shortest block the page lets a hand leave.
 - `Night` classe: Everything one plan is computed from: setup, site, night, sky and candidates in order.
 - `Night.candidate` metodo: The candidate a block shoots; None if its project is gone, finished or done. A star block is the project's whole field, its first panel for a mosaic.
+- `Night.fill` metodo: The night's rules around `kept`: Deep sky's, or the events at their own hour.
 - `Night.key` metodo: The saved plan's key.
 - `Night.prefs` metodo: The Planner's preferences.
 - `Night.setup` metodo: The setup's night as it runs (`night_setup.for_the_night`).
 - `Night.timing` metodo: The sums of its written times.
+- `NightKind` classe: The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`.
 - `PlanError` classe: The page asked for something the plan cannot do: the code says what.
-- `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds, in_plan, not_up, no_room.
+- `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds, in_plan, not_up, no_room, fixed_hour.
 - `ROUND_FRAMES` costante: The most frames per round the page's + reaches; more is refused (bad_rounds).
 - `SNAP_MIN` costante: How near an edge snaps to a neighbour's change.
 - `Saved` classe: A saved plan: its blocks, the blocks before the last fill, its two stamps.
 - `_ASKED` costante: The plugin's ask, stamped alone.
 - `_FIRST` costante: The first plan of a night, written once: two first askers write one.
-- `_READ` costante: A saved plan by setup, site and night.
+- `_READ` costante: A saved plan by setup, site, night and kind.
 - `_WRITE` costante: A changed plan, whole.
 - `_add` funzione: 'Aggiungi': the proposal where "Completa" would place it, the other blocks untouched.
 - `_after` funzione: The block once the start's steps are over at `first`: cut there; ending before it, moved whole (stars last minutes), or left where a hand put it.
@@ -4722,10 +4758,11 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_why_not` funzione: Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed there but the free stretches are too short.
 - `act` funzione: Applies the page's action and saves; "apri" saves only the first automatic plan.
 - `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
-- `live` funzione: Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped: project gone, finished or done, or no room before the end.
-- `load` funzione: The saved plan, None if none was made for that setup, site and night.
+- `live` funzione: Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped: project gone, finished or done, or no room before the end. An event is never cut.
+- `load` funzione: The saved plan, None if none was made for that setup, site, night and kind.
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order; without `sky_flats` no flats and no end cut for them (they will not run).
 - `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.
+- `research` funzione: A Ricerca night: the same sky, no dither nor autofocus inside a series, the minima of eclipsing binaries as candidates.
 
 ## backend/astrolog/spine/night_rig.py
 
@@ -4788,9 +4825,10 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 
 ## backend/astrolog/spine/night_sky.py
 
-- `Candidate` classe: A project, or one panel of a mosaic, on the night's grid.
+- `Candidate` classe: A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event.
 - `Candidate.to_shoot_s` metodo: Every row's seconds still to shoot.
 - `Candidate.transits_in` metodo: The object crosses the meridian strictly inside the span.
+- `Event` classe: A Ricerca event at a fixed hour, and the block that holds it whole.
 - `FieldGap` classe: Why a setup has no field: the datum missing (`rig_numbers`) and its camera's name.
 - `Lack` classe: What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a row of a setup with a wheel (it is shot through the one mounted).
 - `LeftOut` classe: A project the plan has a word about, and the word's kind.
@@ -4810,12 +4848,13 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_lines` funzione: The rows of a panel, on its own frames (0: the whole field, on every panel's). A mosaic's panels share the field's goal only when none has its own (`project_read.panels`).
 - `_name` funzione: A project's name in the plan: its own, else its object's.
 - `_of_project` funzione: One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out.
-- `_shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 - `_stars` funzione: Each project's star rows (D4): short frames outside the goal.
 - `_whole` funzione: A mosaic's rows as one field: per filter, the goals its panels would have shot, summed; hours done and announced stay on every panel (`_lines` sums them).
 - `candidates` funzione: The setup's open projects with a centre, one per panel of a mosaic. A body that moves has no centre: it is not a deep-sky candidate (planner.md, Sistema solare).
 - `left_out` funzione: The setup's open projects no night can plan: no goal hours, else no framing.
 - `night_sky` funzione: The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each.
+- `open_sky` funzione: Per instant of an object's path: above its floor and under the high edge; the floor there is the horizon, not the minimum altitude; over the high edge.
+- `shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 
 ## backend/astrolog/spine/night_timeline.py
 
@@ -5523,6 +5562,65 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `insert` funzione: Raises `sqlite3.IntegrityError` when the pair has one: one project per object and rig.
 - `refusal` funzione: Why `slug` cannot be a project, or None: a body or a comet moves; neither in the catalog nor added by hand. The Archive's 'in corso' label asks it too.
 
+## backend/astrolog/spine/research_exposure.py
+
+- `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
+- `FRAMES_LEAST` costante: Frames over the event, both branches: the timing fits a curve, not two points.
+- `LONGEST_S` costante: Over this a point of the curve is too wide.
+- `PEAK_SHARE` costante: The brightest pixel stays under this share of the camera's ceiling.
+- `Reach` classe: What a setup sees through a filter, for a star of magnitude zero.
+- `SHORTEST_S` costante: Under this the air's scintillation rules the error.
+- `START_S` costante: Without measured frames.
+- `STEPS_S` costante: A length the library of darks has.
+- `_APERTURE` costante: The star's aperture: its radius in FWHM.
+- `_FRAMES` costante: the setup's newest frames through the filter
+- `_MAG` costante: Magnitudes of a relative error of one.
+- `_MEASURED` costante: What the newest frames of a setup through a filter measured, mono and unbinned.
+- `_PEAK` costante: A Gaussian star's peak pixel over its flux, times FWHM squared.
+- `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
+- `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
+
+## backend/astrolog/spine/research_minima.py
+
+- `AU_LIGHT_D` costante: Days light takes over one astronomical unit.
+- `BASE_BEST_D` costante: The same, where night, sky and flip allow it.
+- `BASE_LEAST_D` costante: Out of eclipse before and after, at least.
+- `BRANCH_D` costante: Each branch of the light curve takes at least this.
+- `Eclipses` classe: A night's minima in the proposals' order, or why none was looked for.
+- `Gap` classe: Why a setup has no minima tonight, before looking at the sky.
+- `KIND` costante: the block's kind, the plugin's word for it
+- `SIGMAS` costante: How much of the prediction's error the block holds, each side.
+- `_CLEAR` costante: Filters of a series, best first: V, clear, then the green and red of a colour set.
+- `_DAY_S` costante: A day in seconds.
+- `_Night` classe: What every star of the night is tried against.
+- `_Predicted` classe: Minima predicted inside a span, arrays side by side; `star` indexes the list.
+- `_STARS` costante: Every star of the list, as arrays by column.
+- `_Seen` classe: A minimum of a star high enough when it happens, and its path over the whole grid.
+- `_UNIX_JD` costante: The Julian day the Unix clock starts from.
+- `_V` costante: A photometric V by its name: the app's passbands have none.
+- `_candidate` funzione: The minimum with its block and its row; None: it does not fit whole, or the setup cannot measure the star.
+- `_event` funzione: Its block: what must be shot and its base, longer where sky and night allow, clear of the flip's zone unless the setup lets a series flip; None when it does not fit whole.
+- `_instant` funzione: A Julian day as an instant, UTC.
+- `_jd` funzione: An instant as a Julian day, UTC.
+- `_order` funzione: Least followed first; the same year, the highest at its minimum.
+- `_rank` funzione: A filter's place for a series of minima; None: not for photometry (narrow, blue).
+- `_seen` funzione: The night's minima with what must be shot inside it and above the minimum altitude at both ends: a coarse sieve, thousands of stars down to the ones worth a path.
+- `block_of` funzione: The block of a minimum, at its own hour.
+- `candidates` funzione: The minima the setup (`rig`: id, key, whether it has a wheel) can shoot whole tonight, least followed star first, then the highest at its minimum.
+- `fill` funzione: 'Completa' around `kept`, 'Rifai' from none: in the proposals' order whoever fits whole with a change on both sides; first those clear of the poor hours, then the others (rule 6).
+- `flip_zone` funzione: From the pause before the meridian to the latest flip after it (PN, "Meridian flip"); a number nobody wrote is zero: the meridian alone.
+- `light_time_d` funzione: Days to add to a heliocentric instant for the Earth's: a star behind the Sun is seen later, one opposite sooner.
+- `live` funzione: The saved minima as tonight's prediction has them, and those dropped: no longer whole, or without room for the change after the one before. Never cut, never moved to another hour.
+- `predicted` funzione: Every primary minimum whose middle falls in [lo, hi].
+- `series_filter` funzione: The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the plugin refuses the whole night. Without a wheel nothing has to be named.
+
+## backend/astrolog/spine/research_words.py
+
+- `KINDS` costante: Every kind the plugin may ask (par. 4), with the word the user reads.
+- `_GAPS` costante: Why nothing was looked for.
+- `asked` funzione: The night and its plan with the kinds asked alone; unknown ones, doubles, those not composed yet and an empty ask are said in `notes`, never refused.
+- `warnings` funzione: Why there is no event, those dropped since the plan was saved, exposures not computed.
+
 ## backend/astrolog/spine/rewrite.py
 
 - `MARK_WEIGHT` costante: Calibrations applied: pixels changed. Two programs: header touched only, as solvers or metadata fixers do to a raw. Calibrated wins. order only
@@ -5619,6 +5717,7 @@ Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 20
 - `_says` funzione: The name read as a frame's FILTER; "Open" too, which only wheels write.
 - `choose` funzione: The user's filters, place by place, None empty: all confirmed. A name N.I.N.A. gives a place is learnt for the scan too. Returns the frames to requeue.
 - `from_nina` funzione: The profile's wheel over the setup's places; no names: a profile without a wheel, only what was written by hand or matched stays.
+- `matrix` funzione: A colour camera's own filter when a place of the wheel, N.I.N.A.'s or written by hand, lets it see all the light; else None.
 - `names` funzione: Filter key -> its position's name in N.I.N.A., from `said` or the last names kept: confirmed places first, a filter only proposed last. None: N.I.N.A. never said its wheel.
 - `to_confirm` funzione: The places whose filter waits for the user: number, from 1 as the page shows them, and name in N.I.N.A.
 

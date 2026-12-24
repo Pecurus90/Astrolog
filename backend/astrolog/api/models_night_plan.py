@@ -5,8 +5,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from ..spine.night_answer import NightKind
-from ..spine.night_plan import Action
+from ..spine.night_plan import Action, NightKind
 from ..spine.night_setup import FLIP_FIELDS, PROFILE_FIELDS, EndEvent, StartEvent
 from ..spine.night_sky import LeftOut
 from .models_nights import MoonThatNight
@@ -88,6 +87,10 @@ class NightSetupIn(BaseModel):
         description="Sole dei flat al cielo all'alba, gradi; null: -10.",
     )
     flat_panel: bool | None = Field(default=None, description="'Pannello flat', scritto a mano.")
+    research_flip: bool | None = Field(
+        default=None,
+        description="'Flip al meridiano durante le serie di Ricerca'; null: No.",
+    )
 
 
 class NightSetupOut(NightSetupIn):
@@ -227,6 +230,11 @@ class PluginAsk(BaseModel):
     model_config = _WIRE
     mode: Literal["auto"] = Field(default="auto", alias="modo")
     kind: NightKind = Field(default=NightKind.DEEPSKY, alias="notte")
+    types: list[str] | None = Field(
+        default=None,
+        alias="tipi",
+        description="Ricerca: the kinds of block wanted; absent, all; an unknown one is warned.",
+    )
     setup_id: int | None = Field(default=None, ge=1)
     site_id: int | None = Field(default=None, alias="sito_id")
     night_id: str | None = Field(default=None, description="AAAA-MM-GG; absent: tonight.")
@@ -257,14 +265,20 @@ class PluginBlock(BaseModel):
     """A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order."""
 
     model_config = _WIRE
-    kind: Literal["oggetto", "stelle"] = Field(alias="tipo")
-    project_id: int = Field(alias="progetto_id", description="The plugin sends it back.")
+    kind: Literal["oggetto", "stelle", "minimo"] = Field(alias="tipo")
+    project_id: int | None = Field(
+        alias="progetto_id", description="The plugin sends it back; null in Ricerca."
+    )
     name: str = Field(alias="nome")
     ra_deg: float
     dec_deg: float
     start: str = Field(alias="inizio")
     end: str = Field(alias="fine")
     bands: list[PluginBand] = Field(min_length=1, alias="fasce")
+    guide: bool = Field(default=True, alias="guida", description="Ricerca only (par. 4).")
+    flip: bool = Field(
+        default=False, description="Ricerca only: the flip may fall in it, outside the event."
+    )
 
 
 class PluginEdge(BaseModel):

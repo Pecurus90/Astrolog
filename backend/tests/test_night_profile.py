@@ -200,7 +200,12 @@ def test_the_grown_change_leaves_a_hand_s_block_and_an_overlap_alone(monkeypatch
         at=lambda i: griglia[i],
         index_from=lambda t: next(i for i, g in enumerate(griglia) if g >= t),
     )
-    n = SimpleNamespace(sky=cielo, timing=SimpleNamespace(change_min=3.0), candidate=lambda b: b)
+    n = SimpleNamespace(
+        sky=cielo,
+        timing=SimpleNamespace(change_min=3.0),
+        candidate=lambda b: b,
+        kind="deepsky",
+    )
     monkeypatch.setattr(night_plan.night_compose, "bounds", lambda sky, t: (0, 59))
     primo = Block("a", "oggetto", 1, 0, _ora(18), _ora(19))
     attaccato = Block("b", "oggetto", 2, 0, _ora(19), _ora(20))

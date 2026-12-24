@@ -12,23 +12,13 @@ import numpy as np
 from ..clock import iso_z, parse_iso
 from ..db import config
 from ..vocab.filters import MoonBand
-from . import night_block, night_compose, night_flats, night_timeline
+from . import night_block, night_compose, night_flats, night_timeline, research_words
 from .night_frame import Edge
-from .night_plan import ROUND_FRAMES, Night, Saved
+from .night_plan import ROUND_FRAMES, Night, NightKind, Saved
 from .night_setup import SEASON_TEMPS
 from .night_sky import Candidate, Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
-
-class NightKind(StrEnum):
-    """The night the plugin asks for (par. 6 `notte`); the answer says the same."""
-
-    DEEPSKY = "deepsky"
-    RESEARCH = "ricerca"
-
-
-# Until Ricerca composes (44.6): its plan has no blocks and says why (par. 5).
-RESEARCH_NOT_READY = "La Ricerca non e' ancora pronta in AstroLog."
 # A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 WHEEL_MISMATCH = (
     "Il setup scelto in AstroLog non ha ruota portafiltri, N.I.N.A. sì:"  # glifo-ok
@@ -181,7 +171,6 @@ def plugin(  # noqa: PLR0913
     wheel: Mapping[str, str] | None,
     has_wheel: bool,
     cooled: bool | None = None,
-    kind: NightKind = NightKind.DEEPSKY,
 ) -> dict:
     """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
     with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None."""
@@ -191,13 +180,15 @@ def plugin(  # noqa: PLR0913
     change = dt.timedelta(minutes=n.timing.change_min)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
     filters = list(wheel.values()) if has_wheel and wheel is not None else None
-    left = [] if kind == NightKind.RESEARCH else _left_out(n, blocks, has_wheel)
+    research = n.kind == NightKind.RESEARCH
+    left = [] if research else _left_out(n, blocks, has_wheel)
     # Ricerca, a night without start and dropped blocks have their own word
-    unsaid = kind == NightKind.DEEPSKY and f.start is not None and not (blocks or dropped)
+    unsaid = not research and f.start is not None and not (blocks or dropped)
     warnings = [
         *notes,
         *_warnings(n, blocks, dropped, filters),
         *(_empty_why(n) if unsaid else []),
+        *(research_words.warnings(n, blocks, dropped) if research and f.start else []),
         *(_LACKS[x.kind].format(x.name) for x in left),
         *_mosaic_warnings(blocks),
         *_star_warnings(n, blocks),
@@ -206,7 +197,7 @@ def plugin(  # noqa: PLR0913
     start = _first_shot(n, blocks)
     return {
         "notte": {
-            "tipo": kind,
+            "tipo": n.kind,
             "night_id": f.day,
             "avvio": _plugin_edge(f.start, start),
             "fine": _plugin_edge(f.end, None),
@@ -297,9 +288,12 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
                 "righe": _plugin_rows(x.rows, has_wheel),
             }
         )
+    e = p.cand.event
+    series = {} if e is None else {"guida": True, "flip": e.flip}  # [C AAVSO Guide 2022 3.1]
     return {
         "tipo": p.block.kind,
-        "progetto_id": p.block.project_id,
+        "progetto_id": p.block.project_id if e is None else None,
+        **series,
         "nome": p.cand.name,
         "ra_deg": p.cand.ra_deg,
         "dec_deg": p.cand.dec_deg,
@@ -411,7 +405,7 @@ def _warnings(
             out.append(f"L'evento di {word} non c'e' stanotte: si usa il successivo.")
     if n.timing.missing:
         out.append("Mancano dei tempi del setup in Impostazioni: nel piano valgono zero.")
-    if dropped:
+    if dropped and n.kind == NightKind.DEEPSKY:
         out.append(
             f"Blocchi tolti: {len(dropped)}, progetto finito, senza ore da riprendere"
             " o oltre la fine della notte."

@@ -34,6 +34,7 @@ from astrolog.db.transaction import transaction
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
+from astrolog.research import binaries
 from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
 from recinto import SQL_SEEN, SuiteInRete, sql_off_style, unwatched, watch_sql
@@ -49,7 +50,17 @@ iers.conf.auto_max_age = None
 
 # I moduli che scaricano, ognuno col suo `_fetch` che le prove sostituiscono. Che l'elenco sia
 # completo lo tiene `test_place.test_every_module_that_downloads_is_fenced`, dai sorgenti.
-SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch, sesame)
+SCARICANO = (
+    place,
+    climate,
+    forecast,
+    history,
+    meteoblue,
+    sky,
+    orbits_fetch,
+    sesame,
+    binaries,
+)
 
 
 @pytest.fixture(autouse=True)

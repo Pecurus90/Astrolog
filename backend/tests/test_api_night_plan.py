@@ -144,22 +144,6 @@ def test_the_computer_that_asks_is_shown_with_its_setup_and_site(app):
     assert (due["setup"], due["site"], due["heard_at"]) == (None, None, None)
 
 
-def test_the_plan_says_its_kind_the_ask_s_one(app):
-    """Issue #162 (par. 6, `notte.tipo`): sempre quello della richiesta, assente = deepsky. Finche'
-    la Ricerca non c'e' (par. 5): niente blocchi, l'avviso, e nessun piano Deep sky salvato."""
-    client, conn = app
-    rig, _ = _oggetti(conn, 1)
-    assert client.post(PIANO, json={"setup_id": rig}).json()["notte"]["tipo"] == "deepsky"
-    conn.execute("DELETE FROM night_plans")
-    r = client.post(PIANO, json={"setup_id": rig, "notte": "ricerca"})
-    assert r.status_code == 200, r.text
-    piano = r.json()
-    assert (piano["notte"]["tipo"], piano["blocchi"]) == ("ricerca", [])
-    assert "La Ricerca non e' ancora pronta in AstroLog." in piano["avvisi"]
-    assert conn.execute("SELECT COUNT(*) FROM night_plans").fetchone()[0] == 0
-    assert client.post(PIANO, json={"setup_id": rig, "notte": "boh"}).status_code == 422
-
-
 def test_the_plan_always_says_the_camera_cooling(app):
     client, conn = app
     rig, _ = _oggetti(conn, 1)
@@ -685,7 +669,9 @@ def test_the_plugin_warnings_say_which_edge_moved_and_why_blocks_went():
 
     spostato = SimpleNamespace(event="astronomical", asked="nautical")
     frame = SimpleNamespace(start=spostato, end=None)
-    n = SimpleNamespace(sky=SimpleNamespace(frame=frame), timing=SimpleNamespace(missing=()))
+    n = SimpleNamespace(
+        sky=SimpleNamespace(frame=frame), timing=SimpleNamespace(missing=()), kind="deepsky"
+    )
     assert night_answer._warnings(n, [], ["x"], None) == [  # type: ignore[arg-type]
         "L'evento di avvio non c'e' stanotte: si usa il successivo.",
         "Blocchi tolti: 1, progetto finito, senza ore da riprendere o oltre la fine della notte.",
@@ -924,6 +910,7 @@ def test_rounds_of_a_block_gone_or_without_frames_are_refused():
 def test_a_setup_of_the_dropdown_says_its_line_and_its_saved_blocks(app):
     _, conn = app
     n = SimpleNamespace(site=SimpleNamespace(id=1), sky=SimpleNamespace(frame=SimpleNamespace()))
+    n.kind = "deepsky"
     n.sky.frame.day = "2026-12-12"
     p = night_setup.Plannable(3, "k", "Esprit", False, 7)
     atteso = {"setup_id": 3, "name": "Esprit", "sub_line": "mono · ruota 7 filtri"}

@@ -1,0 +1,81 @@
+"""The starting exposure of a Ricerca series (piano-della-notte.md, "Ricerca"): as long as the star
+does not saturate, from what the setup's own measured frames say; the user changes it."""
+
+import math
+import sqlite3
+from dataclasses import dataclass
+
+import numpy as np
+
+from ..robust import MIN_VALUES
+
+# The brightest pixel stays under this share of the camera's ceiling.
+PEAK_SHARE = 0.65  # [C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % of linearity]
+# Under this the air's scintillation rules the error.
+SHORTEST_S = 10  # [C AAVSO Guide 2022 4.7.1: exposures of 10 s or more]
+# Over this a point of the curve is too wide.
+LONGEST_S = 300  # [C AAVSO Guide 2022: time series from 30 s to 5 min]
+# The error a frame may have at the star's faintest, in magnitudes.
+ERROR_MOST_MAG = 0.054  # [C AAVSO Guide 2022 p. 99: signal to noise over 20]
+# Magnitudes of a relative error of one.
+_MAG = 2.5 / math.log(10)  # [C Pogson: m = -2.5 log10 F]
+# Frames over the event, both branches: the timing fits a curve, not two points.
+FRAMES_LEAST = 50  # [D piano-della-notte.md: enough points on both branches]
+# Without measured frames.
+START_S = 60  # [C ExoClock I, Kokori et al. 2020: 60 s the reference exposure]
+# A length the library of darks has.
+STEPS_S = (10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)  # [D the usual dark lengths]
+_FRAMES = 50  # [T] the setup's newest frames through the filter
+# A Gaussian star's peak pixel over its flux, times FWHM squared.
+_PEAK = 4 * math.log(2) / math.pi  # [C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma]
+# The star's aperture: its radius in FWHM.
+_APERTURE = 1.5  # [D aperture radius in FWHM: the star's light whole]
+
+# What the newest frames of a setup through a filter measured, mono and unbinned.
+_MEASURED = """
+SELECT q.zero_point_mag, f.exposure_s, m.fwhm_px, m.ceiling_adu, m.background_adu, m.noise_adu
+FROM frames f JOIN filters x ON x.id = f.filter_id
+JOIN pipeline_sqm q ON q.frame_id = f.id JOIN pipeline_measures m ON m.frame_id = f.id
+WHERE f.rig_id = ? AND x.name = ? AND f.binning = 1 AND f.exposure_s > 0
+  AND q.zero_point_mag IS NOT NULL AND q.colour = 0 AND m.fwhm_px IS NOT NULL
+  AND m.ceiling_adu > m.background_adu AND m.noise_adu > 0
+ORDER BY f.date_obs DESC, f.id DESC LIMIT ?
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class Reach:
+    """What a setup sees through a filter, for a star of magnitude zero."""
+
+    full_s: float  # seconds until its brightest pixel reaches `PEAK_SHARE`
+    snr_1s: float  # signal over the sky's noise in one second
+
+
+def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | None:
+    """The medians of the setup's newest frames; None: fewer than ten were measured."""
+    rows = conn.execute(_MEASURED, (rig_id, filter_name, _FRAMES)).fetchall()
+    if len(rows) < MIN_VALUES:
+        return None
+    zero, exposure, fwhm, ceiling, sky, noise = np.array([tuple(r) for r in rows], dtype=float).T
+    rate = 10 ** (0.4 * zero) / exposure  # ADU per second of a star of magnitude zero
+    full = PEAK_SHARE * (ceiling - sky) / (rate * _PEAK / fwhm**2)
+    pixels = math.pi * (_APERTURE * fwhm) ** 2
+    snr = rate / (noise / np.sqrt(exposure) * np.sqrt(pixels))
+    return Reach(float(np.median(full)), float(np.median(snr)))
+
+
+def start_exposure(
+    r: Reach | None, brightest: float, faintest: float, series_s: float
+) -> int | None:
+    """Seconds of a frame for a star between two magnitudes over a series; None: too bright or
+    too faint for the setup."""
+    most = min(LONGEST_S, series_s / FRAMES_LEAST)
+    most = min(most, START_S if r is None else r.full_s * 10 ** (0.4 * brightest))
+    fit = [s for s in STEPS_S if s <= most]
+    if not fit or most < SHORTEST_S:
+        return None
+    if r is not None:
+        snr = r.snr_1s * 10 ** (-0.4 * faintest) * math.sqrt(fit[-1])
+        if _MAG / snr > ERROR_MOST_MAG:
+            return None
+    return fit[-1]
