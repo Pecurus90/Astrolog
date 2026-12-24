@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13627 (funzioni 3586, componenti 600, costanti 2302, classi 877, metodi 202, tipi 484, regole 5576).
+Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 202, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -3211,21 +3211,22 @@ Voci: 13627 (funzioni 3586, componenti 600, costanti 2302, classi 877, metodi 20
 - `WANTED_SIGMA` costante: arcsec: under it the orbit gains nothing from an amateur's position
 - `WANTED_URL` costante: The NEOs chosen by how little their orbit is known.
 - `ZENITH_MOST_DEG` costante: From the zenith to the lowest altitude asked for, 20 degrees.
+- `_CONFIRM_FORM` costante: What each page's form always says; the site, the date and the names are added to it.
 - `_DROP` costante: Takes out who the new round no longer has: confirmed elsewhere, faded, or gone down.
 - `_DUE` costante: The sites whose round is due.
+- `_PATHS_FORM` costante: Hourly rows, by night and over the horizon alone.
 - `_RECORD` costante: How the last round went, and when the next is due.
 - `_SCRIPTS` costante: Where the MPC keeps the pages that answer a form.
 - `_StoppedError` classe: A request failed: the round ends there, with its reason.
 - `_Target` classe: An object to follow: its block's kind and N.I.N.A.'s source, how little it is known.
 - `_UPSERT` costante: One target of a site, found again by its name: the saved plan names it by `id`.
+- `_WANTED_FORM` costante: Every NEO in reach whose orbit is not good, the worst known first.
+- `_WHOLE_SKY` costante: the sphere
 - `_ask` funzione: An answer of the MPC; `_StoppedError` with the reason when there is none.
-- `_bright_comets` funzione: The brightest comets of the MPC's list, by its own magnitude law, brightest first.
-- `_confirm_form` funzione: The confirmation page's query: half-hour rows, over the lowest altitude, "/min.
-- `_paths_form` funzione: The ephemeris service's query: hourly rows by night and over the horizon, "/min.
+- `_bright_comets` funzione: The names of the brightest comets, by the MPC's own magnitude law, brightest first.
 - `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
 - `_round` funzione: Everyone to follow with a path over the site's nights; nobody without one.
 - `_row` funzione: A target as its row: the path as instants, degrees, magnitude, motion and uncertainty.
-- `_wanted_form` funzione: The planning aid's query: every NEO in reach whose orbit is not good, the worst first.
 - `refresh` funzione: One round for a site, written and recorded: 'ok', or why it failed.
 - `step` funzione: The rounds due, of the sites whose user once asked for them.
 
@@ -3250,6 +3251,7 @@ Voci: 13627 (funzioni 3586, componenti 600, costanti 2302, classi 877, metodi 20
 - `_UNNEEDED` costante: how its answer begins when the orbit is good enough
 - `_WANTED` costante: One of its rows.
 - `_spots` funzione: The rows of a table, of either page; the others (headings, 'Suppressed') are passed over.
+- `comets` funzione: The orbits of the list of observable comets, its first line a heading. `ValueError` when none can be read.
 - `ephemerides` funzione: Every object of the page with its rows; an unknown name has no table, so it is not here.
 - `short_name` funzione: The name the MPC and NEOCP Helper find it by; under three characters the plugin breaks, so there the full name stays: '2P/Encke', '4 Vesta'.
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.

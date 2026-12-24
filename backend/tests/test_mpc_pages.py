@@ -47,7 +47,9 @@ def test_the_list_to_confirm_is_read_with_its_right_ascension_in_hours():
 
 @pytest.mark.parametrize("lista", ["<html>", {"a": 1}, [{"Temp_Desig": "ZZ00001"}], [3], None])
 def test_a_list_that_changed_its_shape_is_refused_whole(lista):
-    with pytest.raises(ValueError, match="NEOCP"):
+    with pytest.raises(
+        ValueError, match="^NEOCP: (the answer is not a list|a row is not the known one)$"
+    ):
         mpc_pages.to_confirm(lista)
 
 
@@ -126,10 +128,21 @@ def test_the_planning_aid_says_how_little_each_is_known():
     "pagina", ["Error from WebCS Script", AIUTO.replace("count = 2", "count = 3")]
 )
 def test_a_planning_aid_that_changed_is_refused(pagina):
-    with pytest.raises(ValueError, match="planning aid"):
+    with pytest.raises(ValueError, match="^NEA planning aid: (no count|rows not read)$"):
         mpc_pages.wanted(pagina)
 
 
 @pytest.mark.parametrize("pagina", ["", "I can find no record of an object designated ZZ99999."])
 def test_an_unknown_name_answers_200_and_gives_nothing(pagina):
     assert mpc_pages.ephemerides(pagina) == []
+
+
+def test_the_comets_come_after_a_heading_and_no_line_is_a_bad_answer():
+    encke = (
+        "0002P         2027 02  9.9885  0.339000  0.848300  187.3000  334.0000   11.4000"
+        "  20261224   5.0  6.0  2P/Encke"
+    )
+    assert [o.designation for o in mpc_pages.comets(f"{encke}\n{encke}\ncorta")] == ["2P"]
+    for pagina in ("<html>", "", encke):
+        with pytest.raises(ValueError, match="^MPC comets: no line read$"):
+            mpc_pages.comets(pagina)

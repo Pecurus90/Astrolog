@@ -47,6 +47,31 @@ HOURS = 8 * 24  # [D piano-della-notte.md: the strip's seven nights, whole]
 EVERY_H, RETRY_H = 6, 1  # [T] the confirmation page changes by the hour
 SOURCE = "Minor Planet Center"  # the credit
 
+# What each page's form always says; the site, the date and the names are added to it.
+# [C MPC, the three query forms, as a browser sends them; motions in "/min]
+_CONFIRM_FORM = {
+    "Parallax": "2", "int": "1", "raty": "h", "mot": "m", "dmot": "r", "out": "f", "sun": "x",
+    "oalt": str(90 - ZENITH_MOST_DEG), "W": "j",
+}  # fmt: skip
+# Hourly rows, by night and over the horizon alone.
+_PATHS_FORM = {
+    "ty": "e", "d": "", "l": str(HOURS), "i": "1", "u": "h", "uto": "0", "c": "", "raty": "a",
+    "s": "c", "m": "m", "igd": "y", "ibh": "y", "adir": "S", "oed": "", "e": "-2", "resoc": "",
+    "tit": "", "bu": "", "ch": "c", "ce": "f", "js": "f",
+}  # fmt: skip
+# Every NEO in reach whose orbit is not good, the worst known first.
+_WANTED_FORM = {
+    "ralo": "-120", "rahi": "+120", "declo": "-90", "dechi": "+90", "magbr": "1.0",
+    "magfa": str(FAINTEST), "motlo": "0.0", "mothi": "360", "mtype": "m", "elolo": "60",
+    "elohi": "180", "gallat": "0", "unclo": str(WANTED_SIGMA), "unchi": "1800", "uncsig": "1",
+    "dayssince": "1", "typ1": "V", "typ2": "P", "typ3": "t", "typ4": "p", "typ5": "m",
+    "stat1": "N", "stat2": "M", "stat3": "1", "stat4": "P", "bel": "100", "bmag": "21.0",
+    "sort": "2", "dirsort": "2", "oc": "", "ndate": "", "ephint": "1", "ephunit": "h",
+    "raty": "a", "motty": "t", "motun": "m",
+}  # fmt: skip
+# Every comet, wherever it is.
+_WHOLE_SKY = minor.Cone(0.0, 0.0, 180.0)  # [T] the sphere
+
 _fetch = net.fetch
 
 
@@ -149,27 +174,25 @@ def _round(site: Site, now: datetime) -> list[_Target]:
     listed.sort(key=lambda o: o.mag)
     neos = {
         w.name: w.sigma_arcsec
-        for w in mpc_pages.wanted(_ask(WANTED_URL, _wanted_form(now)))
+        for w in mpc_pages.wanted(_ask(WANTED_URL, _WANTED_FORM | {"date": f"{now:%Y%m%d}"}))
         if rises(w.dec_deg)
     }
     neos = dict(list(neos.items())[:MOST_NEOS])
-    comets = _bright_comets(str(_ask(COMETS_URL)), now)
-    out = []
-    for path in mpc_pages.ephemerides(str(_ask(PATHS_URL, _paths_form(site, [*neos, *comets])))):
+    comets = _bright_comets(mpc_pages.comets(_ask(COMETS_URL)), now)
+    place, out = _place(site), []
+    form = _PATHS_FORM | place | {"TextArea": "\r\n".join([*neos, *comets])}
+    for path in mpc_pages.ephemerides(str(_ask(PATHS_URL, form))):
         kind = "cometa" if path.name in comets else "neo"
         out.append(_Target(kind, "mpc", path, neos.get(path.name)))
     for o in listed[:MOST_TO_CONFIRM]:
-        for path in mpc_pages.ephemerides(str(_ask(CONFIRM_PATH_URL, _confirm_form(site, o.name)))):
-            out.append(_Target("neo", "neocp", path, None))
+        page = str(_ask(CONFIRM_PATH_URL, _CONFIRM_FORM | place | {"obj": o.name}))
+        out += [_Target("neo", "neocp", path, None) for path in mpc_pages.ephemerides(page)]
     return [t for t in out if t.path.spots]
 
 
-def _bright_comets(text: str, now: datetime) -> list[str]:
-    """The brightest comets of the MPC's list, by its own magnitude law, brightest first."""
-    orbits = [o for line in text.splitlines()[1:] if (o := mpc.comet(line)) is not None and o.h]
-    if not orbits:
-        raise ValueError("comets: no line read")
-    (seen,) = minor.minor_seen(orbits, [now], [None], [minor.Cone(0.0, 0.0, 180.0)])
+def _bright_comets(orbits: Sequence[mpc.Orbit], now: datetime) -> list[str]:
+    """The names of the brightest comets, by the MPC's own magnitude law, brightest first."""
+    (seen,) = minor.minor_seen(orbits, [now], [None], [_WHOLE_SKY])
     bright = [(s.magnitude, s.designation) for s in seen if s.magnitude is not None]
     names = {o.designation: mpc_pages.short_name(o.name) for o in orbits}
     return [names[d] for mag, d in sorted(bright)[:MOST_COMETS] if mag <= FAINTEST]
@@ -178,41 +201,10 @@ def _bright_comets(text: str, now: datetime) -> list[str]:
 def _place(site: Site) -> dict[str, str]:
     """Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it."""
     return {
-        "long": f"{site.longitude % 360:.2f}",
+        "long": f"{round(site.longitude, 2) % 360:.2f}",
         "lat": f"{site.latitude:.2f}",
         "alt": f"{site.elevation_m or 0:.0f}",
     }
-
-
-def _confirm_form(site: Site, name: str) -> dict[str, str]:
-    """The confirmation page's query: half-hour rows, over the lowest altitude, "/min."""
-    return {
-        "Parallax": "2", **_place(site), "int": "1", "raty": "h", "mot": "m", "dmot": "r",
-        "out": "f", "sun": "x", "oalt": str(90 - ZENITH_MOST_DEG), "W": "j", "obj": name,
-    }  # fmt: skip
-
-
-def _paths_form(site: Site, names: Sequence[str]) -> dict[str, str]:
-    """The ephemeris service's query: hourly rows by night and over the horizon, "/min."""
-    return {
-        "ty": "e", "TextArea": "\r\n".join(names), "d": "", "l": str(HOURS), "i": "1", "u": "h",
-        "uto": "0", "c": "", **_place(site), "raty": "a", "s": "c", "m": "m", "igd": "y",
-        "ibh": "y", "adir": "S", "oed": "", "e": "-2", "resoc": "", "tit": "", "bu": "",
-        "ch": "c", "ce": "f", "js": "f",
-    }  # fmt: skip
-
-
-def _wanted_form(now: datetime) -> dict[str, str]:
-    """The planning aid's query: every NEO in reach whose orbit is not good, the worst first."""
-    return {
-        "date": f"{now:%Y%m%d}", "ralo": "-120", "rahi": "+120", "declo": "-90", "dechi": "+90",
-        "magbr": "1.0", "magfa": str(FAINTEST), "motlo": "0.0", "mothi": "360", "mtype": "m",
-        "elolo": "60", "elohi": "180", "gallat": "0", "unclo": str(WANTED_SIGMA), "unchi": "1800",
-        "uncsig": "1", "dayssince": "1", "typ1": "V", "typ2": "P", "typ3": "t", "typ4": "p",
-        "typ5": "m", "stat1": "N", "stat2": "M", "stat3": "1", "stat4": "P", "bel": "100",
-        "bmag": "21.0", "sort": "2", "dirsort": "2", "oc": "", "ndate": "", "ephint": "1",
-        "ephunit": "h", "raty": "a", "motty": "t", "motun": "m",
-    }  # fmt: skip
 
 
 def _row(site_id: int, t: _Target) -> tuple[object, ...]:

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 572; senza fonte: 0.
-Fonti: C norma: 260; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; T tecnico: 160.
+Valori: 574; senza fonte: 0.
+Fonti: C norma: 261; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; T tecnico: 161.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -955,6 +955,8 @@ Fonti: C norma: 260; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; 
 | (MOST_TO_CONFIRM, MOST_NEOS, MOST_COMETS) | `10, 30, 20` | T |
 | HOURS | `8 * 24` | D piano-della-notte.md: the strip's seven nights, whole |
 | (EVERY_H, RETRY_H) | `6, 1` | T |
+| _CONFIRM_FORM | `"oalt": str(90 - ZENITH_MOST_DEG), "W": "j",` | C MPC, the three query forms, as a browser sends them; motions in "/min |
+| _WHOLE_SKY | `minor.Cone(0.0, 0.0, 180.0)` | T |
 
 ### research/mpc_pages.py
 

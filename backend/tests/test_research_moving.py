@@ -115,7 +115,9 @@ def test_the_site_goes_out_rounded_to_a_kilometre_and_to_the_paths_alone(db, mpc
     for url in (moving.PATHS_URL, moving.CONFIRM_PATH_URL):
         (modulo,) = mpc.moduli(url)
         assert modulo | posto == modulo
-    assert not {"lat", "long"} & set(mpc.moduli(moving.WANTED_URL)[0])
+    (aiuto,) = mpc.moduli(moving.WANTED_URL)
+    assert aiuto["date"] == "20261224"
+    assert not {"lat", "long"} & set(aiuto)
 
 
 def test_who_never_rises_or_is_too_faint_is_not_asked_for(db, mpc):
@@ -141,6 +143,27 @@ def test_a_comet_fainter_than_the_limit_is_left_out(db, mpc):
     mpc.comete = f"{TESTA}\n{COMETA.format(h=25.0)}\n"
     moving.refresh(db, home_site(db), ORA)
     assert [r[0] for r in _righe(db)] == ["neo", "neo"]
+
+
+def test_the_limits_are_in(db, mpc, monkeypatch):
+    """Chi sta proprio sul limite, di altezza o di luce, si segue."""
+    db.execute("UPDATE sites SET latitude = 45.5, elevation_m = NULL, elevation_source = NULL")
+    mpc.lista = [_listato("BORDO", -24.5, 21.0)]
+    moving.refresh(db, home_site(db), ORA)
+    (modulo,) = mpc.moduli(moving.CONFIRM_PATH_URL)
+    assert (modulo["obj"], modulo["alt"]) == ("BORDO", "0")
+    (orbita,) = moving.mpc_pages.comets(mpc.comete)
+    (vista,) = moving.minor.minor_seen([orbita], [ORA], [None], [moving._WHOLE_SKY])
+    monkeypatch.setattr(moving, "FAINTEST", vista[0].magnitude)
+    assert moving._bright_comets([orbita], ORA) == ["2P/Encke"]
+
+
+@pytest.mark.parametrize(
+    "longitudine, scritta", [(-0.001, "0.00"), (-0.01, "359.99"), (11, "11.00")]
+)
+def test_the_longitude_goes_east_from_zero(db, longitudine, scritta):
+    db.execute("UPDATE sites SET longitude = ?", (longitudine,))
+    assert moving._place(home_site(db))["long"] == scritta
 
 
 def test_the_id_stays_and_who_left_the_lists_goes(db, mpc):

@@ -8,6 +8,8 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from ..ephemeris import mpc
+from ..ephemeris.mpc import Orbit
 from ..units import ARCSEC_PER_DEG, SECONDS_PER_HOUR
 
 # What every row of the list must carry, as the MPC names it.
@@ -114,6 +116,16 @@ def wanted(page: str) -> list[Wanted]:
     ]
     if len(found) != int(said[1]):
         raise ValueError("NEA planning aid: rows not read")
+    return found
+
+
+def comets(text: object) -> list[Orbit]:
+    """The orbits of the list of observable comets, its first line a heading. `ValueError` when
+    none can be read."""
+    lines = str(text).splitlines()[1:]
+    found = [o for line in lines if (o := mpc.comet(line)) is not None]
+    if not found:
+        raise ValueError("MPC comets: no line read")
     return found
 
 

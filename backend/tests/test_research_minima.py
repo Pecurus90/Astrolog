@@ -26,7 +26,9 @@ from astrolog.spine import research_minima as minima
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_light import NightWeather
+from astrolog.spine.night_sky import Line, shown
 from astrolog.spine.night_view import planned
+from astrolog.vocab.filters import MoonBand
 from group_bench import luogo
 from night_bench import nella_ruota, setup
 from test_api_night_plan import ADESSO, PIANO, _istante, _oggetti
@@ -349,6 +351,39 @@ def test_why_no_minimum_was_looked_for(db):
     _stella(db, "RZ Cas", MEZZANOTTE)
     n = _notte(db, key)
     assert (n.gap, n.candidates) == (minima.Gap.NO_FILTER, ())
+
+
+def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatch):
+    _, key = _setup(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    portata, chieste = object(), []
+
+    def posa(*chiesta):
+        chieste.append(chiesta)
+        return 42
+
+    monkeypatch.setattr(minima.research_exposure, "reach", lambda *a: portata)
+    monkeypatch.setattr(minima.research_exposure, "start_exposure", posa)
+    (c,) = _notte(db, key).candidates
+    e, riga = c.event, c.lines[0]
+    evento_s, blocco_s = ((z - a).total_seconds() for a, z in ((e.first, e.last), (e.start, e.end)))
+    assert chieste == [(portata, *e.magnitudes, evento_s)]
+    assert e.computed is True
+    assert riga == Line(
+        riga.filter_key, "L", MoonBand.BROAD, 42.0, 1,
+        goal_s=blocco_s, done_s=0.0, to_shoot_s=blocco_s, shown=shown("L"), passband="L",
+    )  # fmt: skip
+
+
+def test_a_saved_block_holds_its_minimum_edges_in(db):
+    n = _notte(db, _tre(db))
+    a = n.candidates[0]
+    blocco, secondo = minima.block_of(a), dt.timedelta(seconds=1)
+    for campo, verso in (("start", 1), ("end", -1)):
+        sul_bordo = replace(blocco, **{campo: a.event.at})
+        assert minima.live([a], [sul_bordo], 0) == ([blocco], [])
+        fuori = replace(blocco, **{campo: a.event.at + verso * secondo})
+        assert minima.live([a], [fuori], 0) == ([], [fuori])
 
 
 def test_the_series_has_one_row_and_no_dither_nor_autofocus(db):
