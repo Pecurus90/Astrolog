@@ -65,3 +65,17 @@ astrolog.spine.research_done.x_arrive__mutmut_2 c87a71d522 a frame of another bl
 astrolog.net.x_fetch__mutmut_14 911668ef32 urllib capitalizes every header name: the request is the same
 astrolog.net.x_fetch__mutmut_15 911668ef32 urllib capitalizes every header name: the request is the same
 astrolog.net.x_fetch__mutmut_26 911668ef32 codec names ignore case: UTF-8 is utf-8
+astrolog.spine.research_moving.x_candidates__mutmut_6 dd5779af27 targets are written only by a round, which writes the fetch row too: rows without it never happen
+astrolog.spine.research_moving.x_candidates__mutmut_31 dd5779af27 night_of only carries the site along; edges and dark, the parts read here, do not use it
+astrolog.spine.research_moving.x_candidates__mutmut_38 dd5779af27 None written into a numpy bool array is stored as False
+astrolog.spine.research_moving.x_candidates__mutmut_92 dd5779af27 a computed separation never equals the setting to the last bit
+astrolog.spine.research_moving.x_candidates__mutmut_93 dd5779af27 a computed altitude of the Moon never equals the floor to the last bit
+astrolog.spine.research_moving.x_candidates__mutmut_139 dd5779af27 no altitude is under -90: the masked cells lose either way
+astrolog.spine.research_moving.x__track__mutmut_103 476152468f the MPC's rows are 30 or 60 minutes apart: a gap of exactly 61 never comes
+astrolog.spine.research_moving.x__moving__mutmut_90 00db3c0653 under five minutes both give no cell: 0 / 5 and 1 / 5 truncate to 0
+astrolog.spine.research_moving.x__starts__mutmut_3 483218c509 the array is read by truth alone: 0.0 and False are the same
+astrolog.spine.research_moving.x__starts__mutmut_5 483218c509 the array is read by truth alone: 0.0 and False are the same
+astrolog.spine.research_moving.x__starts__mutmut_6 483218c509 with as many cells as the grid both slices are empty and nothing is written
+astrolog.spine.research_moving.x__placed__mutmut_2 d10778de53 candidates gives both to each: the assertion never fires
+astrolog.spine.night_plan.x__why_not__mutmut_23 d527267062 None written into a numpy bool array is stored as False
+astrolog.spine.night_plan.x__asked__mutmut_14 61078ec421 a candidate with one panel has panel 0, so with panel 0 asked the first test holds already
