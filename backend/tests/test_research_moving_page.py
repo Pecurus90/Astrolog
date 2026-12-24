@@ -296,6 +296,17 @@ def test_the_block_given_to_the_plugin_counts_not_the_longer_one_saved(db, comet
     assert _ripresi(db) == [("cometa", "29P", GIORNO)]
 
 
+def test_a_block_shortened_for_the_plugin_keeps_the_undo(db, cometa):
+    _, key, _ = cometa
+    n = _notte(db, key)
+    night_plan.act(db, n, night_plan.Action.REDO, night_plan.Ask())
+    prima = night_plan.load(db, n.key)
+    assert prima.before
+    db.execute("UPDATE moving_targets SET path_json = ?", (_veloce(50.0),))
+    dopo = night_plan.for_plugin(db, _notte(db, key))
+    assert (dopo.blocks != prima.blocks, dopo.before) == (True, prima.before)
+
+
 def test_the_plugin_s_ask_keeps_what_tonight_does_not_shorten(db, cometa):
     """Un oggetto sparito da un elenco resta salvato, e una richiesta sola non e' una modifica."""
     _, key, _ = cometa
