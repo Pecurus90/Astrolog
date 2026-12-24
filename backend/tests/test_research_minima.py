@@ -26,6 +26,7 @@ from astrolog.spine import research_minima as minima
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_light import NightWeather
+from astrolog.spine.night_view import planned
 from group_bench import luogo
 from night_bench import nella_ruota, setup
 from test_api_night_plan import ADESSO, PIANO, _istante, _oggetti
@@ -432,6 +433,15 @@ def test_a_saved_minimum_follows_the_prediction_and_is_never_cut(db):
     assert len(dentro) == 2
     dentro, fuori = minima.live(n.candidates, saved.blocks, minuti + 1)
     assert (dentro, fuori) == ([minima.block_of(a)], [sparito, minima.block_of(c)])
+
+
+def test_the_plugin_is_told_of_an_exposure_not_computed_in_full(db):
+    n = _notte(db, _tre(db))
+    blocchi, tolti = planned(n, night_plan.Saved((minima.block_of(n.candidates[0]),), None, "", ""))
+    assert research_words.warnings(n, blocchi, tolti) == [
+        "Posa di partenza di 60 s al massimo, non calcolata: AstroLog non ha ancora misurato"
+        " abbastanza frame di questo setup con quel filtro. Prova la stella."
+    ]
 
 
 def test_an_event_is_added_at_its_hour_and_never_dragged(db):

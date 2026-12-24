@@ -57,3 +57,6 @@ astrolog.spine.night_block.x__flip_in_pause__mutmut_19 dc32e0fa4f past the guard
 astrolog.spine.gear_usage.x__parts__mutmut_4 862c9e517e the kinds and their queries are two constants of one length: strict never fires
 astrolog.spine.gear_usage.x__parts__mutmut_7 862c9e517e the kinds and their queries are two constants of one length: strict never fires
 astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their queries are two constants of one length: strict never fires
+astrolog.spine.night_plan.x__why_not__mutmut_22 055c168844 None written into a numpy bool array is stored as False
+astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: night_block.count reads the wheel only when a band has more than one
+astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one

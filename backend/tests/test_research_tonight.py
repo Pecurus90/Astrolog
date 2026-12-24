@@ -144,6 +144,44 @@ def test_a_proposal_says_who_keeps_it_out_and_whether_they_touch(db):
     assert minima.clash(vicino, [minima.block_of(a)], 0) is None
 
 
+def test_a_series_says_its_error_in_minutes_and_whose_exposure_it_has(db):
+    n = _notte(db, _tre(db))
+    a, *altri = n.candidates
+    dai_frame = replace(a, event=replace(a.event, computed=True, error=4 * MIN))
+    n = replace(n, candidates=(dai_frame, *altri))
+    piano = night_plan.Saved((minima.block_of(a), minima.block_of(altri[1])), None, "ora", None)
+    prima, seconda = research_view.page(n, piano, True)["blocks"]
+    assert (prima["error_min"], prima["exposure_from"]) == (4, "frames")
+    assert (seconda["error_min"], seconda["exposure_from"]) == (0, "start")
+
+
+def test_the_exposure_goes_from_one_second_to_half_an_hour_edges_in(db):
+    n = _notte(db, _tre(db))
+    a = n.candidates[0]
+    blocco = minima.block_of(a)
+
+    def chiedi(notte, s):
+        ask = night_plan.Ask(block_id=blocco.id, exposure_s=s)
+        return night_plan._exposure(notte, [blocco], ask)[0].exposure_s
+
+    assert [chiedi(n, s) for s in (1, 1800, None)] == [1, 1800, None]
+    fissa = replace(n, candidates=(replace(a, event=None),))  # un oggetto senza evento non ne ha
+    for notte, s in ((n, 0.9), (n, 1800.1), (fissa, 30)):
+        with pytest.raises(night_plan.PlanError, match="bad_exposure"):
+            chiedi(notte, s)
+
+
+def test_only_the_star_added_is_marked_as_the_user_s(db):
+    n = _notte(db, _tre(db))
+    a, b, c = n.candidates
+    ask = night_plan.Ask(project_id=c.project_id, panel=c.panel)
+    assert [x.by_hand for x in night_plan._add(n, [minima.block_of(a)], ask)] == [False, True]
+    ask = night_plan.Ask(project_id=b.project_id, panel=b.panel)
+    with pytest.raises(night_plan.PlanError) as detto:
+        night_plan._add(n, [minima.block_of(a)], ask)
+    assert detto.value.code == "no_room"
+
+
 def test_the_page_adds_takes_out_and_never_moves(app):
     client, db, _, _ = app
     _minimo(db)
@@ -281,6 +319,7 @@ def test_a_saved_block_never_jumps_to_another_minimum_of_the_star(db):
         ([(0, 40), (51, 100)], False),
         ([(0, 60), (10, 20), (70, 100)], True),  # una posa dentro l'altra non accorcia
         ([], False),
+        ([(0, 100), (130, 140)], True),  # finita la serie, una posa piu' tardi non e' un buco
     ],
 )
 def test_a_series_covers_its_event_without_a_hole_over_a_tenth(pose, fatta):
@@ -350,6 +389,24 @@ def test_a_star_done_leaves_the_automatic_plans_already_saved(app):
     assert client.post(PIANO, json=chiesta).json()["blocchi"] == []
     assert nomi(altro) == nomi(altro, **dopo) == []
     assert nomi() == nomi(**dopo) == ["RZ Cas"]
+
+
+@pytest.mark.parametrize("ripresa_da", ["suo", "ignoto"])
+def test_a_night_left_alone_does_not_stop_the_ones_after(db, ripresa_da):
+    key = _tre(db)
+    stella = db.execute("SELECT id FROM eclipsing_binaries WHERE name = 'A'").fetchone()[0]
+    db.execute("UPDATE eclipsing_binaries SET period_d = 1")
+    stanotte, domani = _notte(db, key), _notte(db, key, "2026-12-25")
+
+    def ha_la_stella(n):
+        salvato = night_plan.load(db, n.key)
+        return stella in [b.project_id for b in salvato.blocks]
+
+    for n in (stanotte, domani):
+        night_plan.opened(db, n)
+        assert ha_la_stella(n)
+    night_plan.take_out(db, stella, GIORNO, {key} if ripresa_da == "suo" else None)
+    assert (ha_la_stella(stanotte), ha_la_stella(domani)) == (True, False)
 
 
 def test_frames_without_a_setup_leave_that_nights_plans_alone(app):
