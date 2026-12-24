@@ -3,6 +3,7 @@ v97 `riempi`): chi scende prima fra chi e' su, mai sotto il tempo minimo, poi ve
 pose per giro dalle ore da riprendere (D11)."""
 
 import datetime as dt
+import math
 from dataclasses import replace
 from zoneinfo import ZoneInfo
 
@@ -17,7 +18,7 @@ from astrolog.spine.night_compose import Block
 from astrolog.spine.night_setup import NightSetup
 from astrolog.spine.night_sky import Line
 from astrolog.vocab.filters import MoonBand
-from night_bench import M31, M42, NGC7000, progetto, riga, setup
+from night_bench import M31, M42, M81, NGC7000, progetto, riga, setup
 
 ROMA = ZoneInfo("Europe/Rome")
 CASA = Site(1, "Casa", 45.5455, 11.5354, "Europe/Rome", None)
@@ -518,17 +519,194 @@ def test_a_pass_reaches_a_block_that_fits_the_last_slots_exactly():
     assert (cielo.index(b.start), cielo.index(b.end)) == (109, 112)
 
 
-def test_without_poor_hours_one_pass_as_the_board_room_freed_by_the_transit_stays_free(db):
-    """La tavola riempie in un giro solo: il posto lasciato da un blocco spostato verso il
-    transito non si riempie di nuovo senza ore non adatte (la seconda passata e' della regola 6)."""
+def test_room_freed_by_the_transit_stays_free(db):
+    """Il posto lasciato da un blocco spostato verso il transito non si riempie di nuovo: A,
+    all'ultimo mese buono, non cede a B; poi va al suo transito, e B resta fuori lo stesso."""
     cielo = _cielo()
     t0, _ = night_compose.bounds(cielo, night_compose.timing(TEMPI)) or (0, 0)
-    a = replace(_finto(cielo, t0, t0 + 100, pid=1), transit=cielo.at(t0 + 85))
+    a = replace(_finto(cielo, t0, t0 + 100, pid=1), transit=cielo.at(t0 + 85), closes=True)
     a = replace(a, lines=(_linea("l", 1.5),))
     b = replace(_finto(cielo, t0 + 5, t0 + 22, pid=2), lines=(_linea("l", 0.75),))
     piano = night_compose.fill(cielo, [a, b], [], night_compose.Rules.of(TEMPI, config.read(db)))
     assert [x.project_id for x in piano] == [1]
     assert cielo.index(piano[0].start) > t0 + 22
+
+
+def _scorri(cielo, *cands, taken=(), avoid=None, whole=()):
+    """Una passata da 0 a 120 slot, cambio 2, minimo 12: (oggetto, inizio, fine) in slot.
+    Ogni candidato: (pid, da, a, slot che gli servono) e i campi da cambiare."""
+    fatti, need = [], {}
+    for pid, da, a, serve, *altro in cands:
+        c = replace(_finto(cielo, 100 + da, 100 + a, pid=pid), **(altro[0] if altro else {}))
+        fatti.append(c)
+        need[c.project_id, c.panel] = serve
+    presi = [(100 + a, 100 + b) for a, b in taken]
+    run = night_compose._Run(cielo, 100, 220, 2, presi, 12, need=need, whole=set(whole))
+    fuori = None
+    if avoid is not None:
+        fuori = np.zeros(len(cielo.instants), dtype=bool)
+        fuori[100 + avoid[0] : 100 + avoid[1]] = True
+    piano = night_compose._pass(run, list(fatti), fatti, fuori)
+    return sorted(
+        ((b.project_id, cielo.index(b.start) - 100, cielo.index(b.end) - 100) for b in piano),
+        key=lambda x: x[1],
+    )
+
+
+LUNGO = (1, 0, 120, 200)  # up all night, with more hours left than the night has
+
+
+@pytest.mark.parametrize(
+    ("altri", "piano"),
+    [
+        # comes up later and sets first: the long one gives way, then goes on
+        ([(2, 30, 60, 200)], [(1, 0, 28), (2, 30, 60), (1, 62, 120)]),
+        # exactly the minimum before giving way, then one slot less: it waits
+        ([(2, 14, 60, 200)], [(1, 0, 12), (2, 14, 60), (1, 62, 120)]),
+        ([(2, 13, 60, 200)], [(2, 13, 60), (1, 62, 120)]),
+        # ahead of it the minimum, one slot less, or all the little it needs
+        ([(2, 30, 42, 200)], [(1, 0, 28), (2, 30, 42), (1, 44, 120)]),
+        ([(2, 30, 41, 200)], [(1, 0, 120)]),
+        ([(2, 30, 60, 5)], [(1, 0, 28), (2, 30, 35), (1, 37, 120)]),
+        # it does not set first: together, no giving way
+        ([(2, 30, 120, 200)], [(1, 0, 120)]),
+        # two give the earliest one
+        (
+            [(2, 60, 90, 200), (3, 30, 50, 200)],
+            [(1, 0, 28), (3, 30, 50), (2, 60, 90), (1, 92, 120)],
+        ),
+    ],
+)
+def test_who_stays_up_gives_way_to_who_comes_up_later_and_sets_first(altri, piano):
+    assert _scorri(_cielo(), LUNGO, *altri) == piano
+
+
+@pytest.mark.parametrize(
+    ("lungo", "piano"),
+    [
+        ((1, 0, 120, 40), [(1, 0, 28), (2, 30, 60), (1, 62, 74)]),
+        ((1, 0, 120, 39), [(1, 0, 28), (2, 30, 60)]),  # 11 slots left
+        ((1, 0, 74, 200), [(1, 0, 28), (2, 30, 60), (1, 62, 74)]),
+        ((1, 0, 73, 200), [(1, 0, 28), (2, 30, 60)]),  # 11 slots of sky
+    ],
+)
+def test_who_was_cut_goes_on_never_under_the_minimum(lungo, piano):
+    assert _scorri(_cielo(), lungo, (2, 30, 60, 200)) == piano
+
+
+@pytest.mark.parametrize(
+    ("altri", "presi"),
+    [([(2, 30, 50, 200), (3, 70, 90, 200)], []), ([], [(30, 50), (70, 90)])],
+)
+def test_who_is_cut_more_than_once_goes_on_every_time(altri, presi):
+    piano = _scorri(_cielo(), LUNGO, *altri, taken=presi)
+    assert [x for x in piano if x[0] == 1] == [(1, 0, 28), (1, 52, 68), (1, 92, 120)]
+
+
+def test_nobody_gives_way_to_who_a_block_by_hand_leaves_no_room_for():
+    """«Completa»: il 2 avrebbe un'ora e mezza di cielo, ma il blocco a mano gliene lascia meno
+    di una; il lungo si ferma al blocco a mano e riprende dopo."""
+    corto = (2, 30, 52, 200)
+    assert _scorri(_cielo(), LUNGO, corto, taken=[(40, 50)]) == [(1, 0, 38), (1, 52, 120)]
+    # 11 slots before the block by hand: waiting for them would lose the long one's start
+    presto = (2, 10, 32, 200)
+    assert _scorri(_cielo(), LUNGO, presto, taken=[(23, 30)]) == [(1, 0, 21), (1, 32, 120)]
+
+
+def test_gives_way_to_a_minimum_that_ends_with_the_night():
+    lungo = (1, 0, 130, 200)
+    assert _scorri(_cielo(), lungo, (2, 108, 120, 200)) == [(1, 0, 106), (2, 108, 120)]
+
+
+def test_who_sets_first_ahead_is_read_on_the_real_sky_too():
+    """Le ore non adatte fermano il lungo prima che l'altro tramonti, ma e' l'altro a tramontare."""
+    piano = _scorri(_cielo(), LUNGO, (2, 30, 70, 200), avoid=(50, 60))
+    assert piano == [(1, 0, 28), (2, 30, 50), (1, 60, 120)]
+    # the other stops at the poor hours too, but it does not set: no giving way
+    piano = _scorri(_cielo(), LUNGO, (2, 30, 120, 200), avoid=(60, 70))
+    assert piano == [(1, 0, 60), (1, 70, 120)]
+
+
+@pytest.mark.parametrize(
+    ("serve", "piano"),
+    [
+        (200, [(1, 0, 38), (3, 40, 60), (1, 62, 120)]),
+        (44, [(1, 0, 38), (3, 40, 60)]),  # 6 slots left after going on
+        (33, [(1, 0, 33), (3, 40, 60)]),
+    ],
+)
+def test_a_cut_block_goes_on_when_who_it_gave_way_to_has_to_wait(serve, piano):
+    """Il lungo cede al 2, che pero' cede al 3 prima del suo minimo e non parte: il posto fra il
+    lungo e il 3 torna al lungo, finche' ha ore da riprendere."""
+    lungo = (1, 0, 120, serve)
+    assert _scorri(_cielo(), lungo, (2, 30, 70, 200), (3, 40, 60, 200)) == piano
+
+
+@pytest.mark.parametrize(
+    ("cands", "whole", "piano"),
+    [
+        # the 2 is shot only whole and does not fit before the 3
+        (
+            [LUNGO, (2, 0, 70, 40, {"panel": 1, "panel_count": 2}), (3, 30, 60, 200)],
+            [(2, 1)],
+            [(1, 0, 28), (3, 30, 60), (1, 62, 120)],
+        ),
+        # the 2 has less than its minimum before the 3, the 1 has all the little it needs
+        ([(1, 0, 120, 5), (2, 0, 70, 200), (3, 10, 60, 200)], [], [(1, 0, 5), (3, 10, 60)]),
+    ],
+)
+def test_nobody_gives_way_to_who_is_already_up_and_waits(cands, whole, piano):
+    """Il 2 e' gia' su e scende prima dell'1, ma aspetta il 3: non si libera, e l'1 parte."""
+    assert _scorri(_cielo(), *cands, whole=whole) == piano
+
+
+def test_the_panels_of_one_mosaic_do_not_give_way_to_each_other():
+    due = (1, 30, 60, 200, {"panel": 2, "panel_count": 2})
+    uno = (1, 0, 120, 200, {"panel": 1, "panel_count": 2})
+    assert _scorri(_cielo(), uno, due) == [(1, 0, 120)]
+
+
+def test_a_panel_shot_only_whole_waits_instead_of_being_cut():
+    uno = (1, 0, 120, 50, {"panel": 1, "panel_count": 2})
+    assert _scorri(_cielo(), uno, (2, 30, 60, 200), whole=[(1, 1)]) == [(2, 30, 60), (1, 62, 112)]
+
+
+@pytest.mark.parametrize(("chiude", "cede"), [(False, False), (True, True)])
+def test_a_last_good_month_gives_way_only_to_another_one(chiude, cede):
+    lungo = (*LUNGO, {"closes": True})
+    piano = _scorri(_cielo(), lungo, (2, 30, 60, 200, {"closes": chiude}))
+    assert (piano != [(1, 0, 120)]) is cede
+
+
+def test_a_last_good_month_does_not_start_before_who_really_sets_first():
+    """Le ore non adatte fermano tutti e due insieme: scende prima chi tramonta, non il primo delle
+    proposte, anche se quello e' all'ultimo mese buono."""
+    piano = _scorri(_cielo(), (*LUNGO, {"closes": True}), (2, 0, 40, 200), avoid=(20, 30))
+    assert piano == [(2, 0, 20), (1, 30, 120)]
+
+
+def test_who_was_cut_goes_on_outside_the_poor_hours():
+    piano = _scorri(_cielo(), LUNGO, (2, 30, 60, 200), avoid=(80, 90))
+    assert piano == [(1, 0, 28), (2, 30, 60), (1, 62, 80), (1, 90, 120)]
+
+
+def test_under_a_roof_who_sets_first_is_no_more_left_out(db):
+    """29/12/2026, un cornicione a sud alto 63 gradi al centro e piu' basso ai lati: M81 e' su
+    tutta la notte e la prendeva intera; ora cede a M31 e M42 e chiude lui la notte."""
+    bordo = [
+        (float(az), math.degrees(math.atan(2 * math.cos(math.radians(az - 180)))))
+        for az in range(110, 251, 10)
+    ]
+    tetto = ((0.0, 90.0), (109.9, 90.0), *bordo, (250.1, 90.0), (360.0, 90.0))
+    _, key = setup(db)
+    ids = {}
+    for nome, dove in (("M42", M42), ("M31", M31), ("M81", M81), ("M45", (56.601, 24.114))):
+        ids[progetto(db, key, dove, slug=nome.lower())] = nome
+    for p in ids:
+        riga(db, p, "ha", 12)
+        riga(db, p, "l", 6)
+    _, piano = _piano(db, key, sito=replace(CASA, ceiling=tetto), giorno="2026-12-29")
+    assert [ids[b.project_id] for b in piano] == ["M31", "M42", "M81"]
 
 
 def test_weighed_seconds_without_a_forecast_are_the_cells_inside_the_night():

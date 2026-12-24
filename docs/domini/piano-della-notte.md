@@ -101,7 +101,15 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
 1. Prima gli eventi a ora fissa.
 2. Fra chi passa altezza minima (30°, massa d'aria 2: Telescope Live, LCO) e bordo alto, durata
    minima sopra soglia nel buio (Telescopius), crepuscolo e Luna: **chi scende prima** (Setting
-   Soonest di Target Scheduler); a pari merito l'ordine delle proposte.
+   Soonest di Target Scheduler); a pari merito l'ordine delle proposte. **Chi resta su cede** (Marco
+   23/12/2026, 44.5.6): il blocco finisce un cambio prima che si liberi un altro progetto che
+   scende prima di lui e ha davanti, nel posto libero, almeno la sua durata minima (chi e' gia' su e
+   aspetta non conta); se prima di cedere non ci sta il minimo (un pannello che si riprende solo intero: tutto), non parte e si
+   aspetta. Finito il giro, chi e' stato interrotto (da un altro o da un blocco a mano) va avanti
+   dove nessuno ha preso il posto, poi **riprende** nel posto libero, ogni volta che ci sta, mai
+   sotto il minimo: anche piu' blocchi dello stesso oggetto. Non si cede fra pannelli di un
+   mosaico, ne' da chi e' all'ultimo mese buono a chi non lo e'. Su 6056 notti simulate: uguali 78%; nelle 360 del difetto
+   le ore perse di chi tramonta da 4,37 a 2,07; in media 8 minuti pianificati in meno a notte.
 3. Ogni blocco si sposta il piu' vicino possibile al suo transito, se c'e' spazio.
 4. Un blocco non scende sotto la durata minima (meno cambi: Target Switch Penalty).
 5. Filtri **per fasce** (Marco, 7/12/2026; supera «a blocchi» del 19/10): ogni fascia oraria del
@@ -116,8 +124,8 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
    `weather_view`); incerta non si evita, un'ora senza previsione nemmeno. Due passate: prima tutti
    fuori dalle ore non adatte (anche lo spostamento verso il transito; «chi scende prima» si legge
    sul cielo vero, non sulle ore buone: chi resta su non ruba la finestra a chi tramonta); poi chi e' rimasto senza
-   blocco, nel posto libero, anche nelle ore non adatte. Chi ha gia' un blocco non ne prende un
-   secondo nelle ore non adatte (44.4.3).
+   blocco, nel posto libero, anche nelle ore non adatte. Chi ha un blocco
+   dalla prima passata non ne prende un altro nelle ore non adatte (44.4.3).
 7. Due eventi di ricerca sovrapposti: entra quello che ci sta tutto coi margini, a pari merito il
    piu' alto; l'altro resta fra le proposte con «Si sovrappone a {oggetto}: escluso.».
 
@@ -152,7 +160,7 @@ senza previsione niente.
   previsione «Previsione non disponibile»; nessun buio: «Nessun buio stanotte.». Nell'API:
   `forecast` (`known` · `no_forecast`) e `weather`, tratti di ore con la stessa parola (`go` ·
   `marginal` · `nogo` · `unknown`), da mezzogiorno a mezzogiorno; mai nel piano del plugin.
-- **Blocchi**, uno per oggetto: nome, filtri coi tempi («Hα 2 h · OIII 1 h»), curva d'altezza,
+- **Blocchi**, uno per oggetto (di piu' se riprende, regola 2): nome, filtri coi tempi («Hα 2 h · OIII 1 h»), curva d'altezza,
   «transita 01:15». Aperto, il **conto**: «Hα 12 × 300 s = 1 h · dither 4 × 34 s · filtro 8 s ·
   autofocus 1 × 3 min → 1 h 05».
 - **Mosaico Deep sky**: tutti i pannelli ogni notte, dal piu' indietro, e il primo cambia ogni

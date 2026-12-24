@@ -178,6 +178,8 @@ class _Run:
     need: dict[tuple[int, int], int] = field(default_factory=dict)
     whole: set[tuple[int, int]] = field(default_factory=set)  # panels shot only whole (D9)
     placed: list[Block] = field(default_factory=list)
+    ahead: dict[tuple[int, int], list[tuple[int, int]]] = field(default_factory=dict)  # stretches
+    cut: list[Candidate] = field(default_factory=list)  # out of the sweep before setting
 
     def free(self, s: int, e: int) -> bool:
         """[s, e) inside the night and clear of every taken span by the change gap."""
@@ -193,6 +195,37 @@ class _Run:
         while m + 1 < len(u) and u[m + 1]:
             m += 1
         return m + 1
+
+    def least(self, c: Candidate) -> int:
+        """Slots under which its block does not start: the minimum time, or all it needs."""
+        need = self.need[c.project_id, c.panel]
+        return need if (c.project_id, c.panel) in self.whole else min(self.minimum, need)
+
+    def look_ahead(self, rest: Sequence[Candidate]) -> None:
+        """Writes each candidate's stretches of usable sky in the room free now."""
+        room = np.array([self.free(i, i + 1) for i in range(len(self.sky.instants))])
+        for c in rest:
+            key = (c.project_id, c.panel)
+            edges = np.flatnonzero(np.diff(np.concatenate(([0], self.usable[key] & room, [0]))))
+            self.ahead[key] = [(int(a), int(b)) for a, b in edges.reshape(len(edges) // 2, 2)]
+
+    def comes_up(self, c: Candidate, t: int) -> int | None:
+        """The first slot from `t` on with at least its shortest block ahead."""
+        spans = ((max(a, t), b) for a, b in self.ahead[c.project_id, c.panel])
+        return next((a for a, b in spans if b - a >= self.least(c)), None)
+
+    def gives_way(self, c: Candidate, rest: Sequence[Candidate], t: int) -> int:
+        """Where a block started at `t` ends for another project that comes up later and sets
+        before it, a change earlier; a last good month gives way only to another one."""
+        sets = self.leaves(c, t, sky=True)
+        end = self.t1
+        for o in rest:
+            if o.project_id == c.project_id or (c.closes and not o.closes):
+                continue
+            up = self.comes_up(o, t)
+            if up is not None and up > t and self.leaves(o, up, sky=True) < sets:
+                end = min(end, up - self.gap)
+        return end
 
 
 def _longest(ok: np.ndarray) -> int:
@@ -257,16 +290,42 @@ def fill(
 def _pass(
     run: _Run, rest: list[Candidate], cands: Sequence[Candidate], avoid: np.ndarray | None
 ) -> list[Block]:
-    """One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks
-    moved toward the transit inside that same sky."""
+    """One sweep of the night for `rest`, its usable sky without the `avoid` cells, then more for
+    who was cut, while they place; its blocks moved toward the transit inside that same sky."""
     for c in rest:
         u = c.allowed.any(axis=1)
         run.usable[c.project_id, c.panel] = u if avoid is None else u & ~avoid
     first = len(run.placed)
+    _sweep(run, rest)
+    while run.cut:
+        again, run.cut = run.cut, []
+        for c in again:
+            _lengthen(run, c)
+        _sweep(run, [c for c in again if run.need[c.project_id, c.panel] >= run.minimum])
+    return [_toward_transit(run, b, cands) for b in run.placed[first:]]
+
+
+def _sweep(run: _Run, rest: list[Candidate]) -> None:
+    """The night from its first slot to its last, a block at a time."""
+    run.look_ahead(rest)
     tick = run.t0
     while tick + START_SLOTS <= run.t1 and rest:
         tick = _place(run, rest, tick)
-    return [_toward_transit(run, b, cands) for b in run.placed[first:]]
+
+
+def _lengthen(run: _Run, c: Candidate) -> None:
+    """A cut block goes on where nobody took the room it left: who it gave way to had to wait."""
+    n = max(i for i, b in enumerate(run.placed) if b.key == (c.project_id, c.panel))
+    b = run.placed[n]
+    s, e = run.sky.index(b.start), run.sky.index(b.end)
+    run.taken.remove((s, e))
+    last = min(run.leaves(c, s), e + run.need[b.key])
+    end = e
+    while end < last and run.free(s, end + 1):
+        end += 1
+    run.taken.append((s, end))
+    run.need[b.key] -= end - e
+    run.placed[n] = replace(b, end=run.sky.at(end))
 
 
 def stars_min(lines: Sequence[Line], ns: NightSetup) -> float:
@@ -309,8 +368,8 @@ def _stars(
 
 
 def _place(run: _Run, rest: list[Candidate], t: int) -> int:
-    """One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who
-    leaves first goes first; the block ends when its hours are shot, it leaves, or the next."""
+    """One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves
+    first goes first, until its hours are shot, it leaves, gives way or meets the next block."""
     if not run.free(t, t + START_SLOTS):
         return t + 1
     up_now = [c for c in rest if _ok(run.usable[c.project_id, c.panel], t, START_SLOTS)]
@@ -320,9 +379,8 @@ def _place(run: _Run, rest: list[Candidate], t: int) -> int:
     for c in sorted(up_now, key=lambda c: (run.leaves(c, t, sky=True), rest.index(c))):
         key = (c.project_id, c.panel)
         leaves = run.leaves(c, t)
-        end = min(t + run.need[key], leaves, gap_end)
-        whole = run.need[key] if key in run.whole else min(run.minimum, run.need[key])
-        if end > t and end - t >= whole:
+        end = min(t + run.need[key], leaves, gap_end, run.gives_way(c, rest, t))
+        if end > t and end - t >= run.least(c):
             block_id = f"{key[0]}.{key[1]}.{len(run.placed)}"
             sky = run.sky
             run.placed.append(Block(block_id, "oggetto", *key, sky.at(t), sky.at(end)))
@@ -330,6 +388,7 @@ def _place(run: _Run, rest: list[Candidate], t: int) -> int:
             run.need[key] -= end - t
             if run.need[key] <= 0 or end < leaves:
                 rest.remove(c)
+                run.cut.append(c)
             return end + run.gap
     return t + 1
 

@@ -744,6 +744,12 @@ stretta. *Aggiungi* lo mette nel piano dove lo metterebbe l'app; se non puo', ti
 piano, nel tempo libero non sale abbastanza, o il tempo libero e' troppo corto.
 Puoi anche trascinarlo sulla linea del tempo, all'ora che vuoi.
 
+**Come l'app sceglie l'ordine.** Comincia chi tramonta prima. Un oggetto che resta alto tutta la
+notte lascia il posto a chi sale piu' tardi e tramonta prima di lui, e poi riprende: per questo puoi
+trovare due blocchi dello stesso oggetto. Nessun blocco dura meno del tempo minimo di ripresa, se
+non quando all'oggetto manca meno di cosi'. Un progetto all'ultimo mese buono cede solo a un altro
+nella stessa situazione.
+
 **La linea del tempo.** Al centro c'e' la notte, dal tramonto all'alba: le fasce del crepuscolo e
 del buio, la Luna con la sua altezza, la previsione ora per ora e la striscia della ripresa, che
 dice quando la Luna lascia la banda larga, quando e' al limite e quando conviene la banda stretta.

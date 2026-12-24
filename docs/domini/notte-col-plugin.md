@@ -54,8 +54,8 @@ Regole del piano automatico, conflitti e Luna in [`piano-della-notte.md`](piano-
 | regola | fonte | chi |
 |---|---|---|
 | Proposte: si chiude stanotte -> ore di posa -> ore da riprendere | [M 19/10]; Percent Complete di [TS] | AL |
-| **Ordine**: all'avvio solo gli oggetti gia' fuori dall'orizzonte, fra questi **chi scende prima**; ogni blocco vicino al suo transito | [M 9/12, D5 rivista]; Setting Soonest di [TS] | AL |
-| Un blocco per oggetto (per **pannello**), mai sotto `min_block_s` («Tempo minimo di ripresa», 60 min) | [M 8/12]; Minimum time di [TS] | AL |
+| **Ordine**: all'avvio solo gli oggetti gia' fuori dall'orizzonte, fra questi **chi scende prima**; chi resta su cede a chi si libera dopo e scende prima ([`piano-della-notte.md`](piano-della-notte.md) regola 2); ogni blocco vicino al suo transito | [M 9/12, D5 rivista; M 23/12]; Setting Soonest di [TS] | AL |
+| Un blocco per oggetto (per **pannello**), due o piu' quando chi ha ceduto riprende: stesso progetto, `id` diversi; mai sotto `min_block_s` («Tempo minimo di ripresa», 60 min) | [M 8/12, 23/12]; Minimum time di [TS] | AL |
 | Mosaico: prima il pannello meno avanti; in una notte corta **i pannelli che ci stanno interi**, dal meno avanti; un pannello con piu' ore del suo tratto piu' lungo della notte si riprende su piu' notti, dal tempo minimo, come un campo solo | [M 9/12, D9; M 22/12, Issue #177]; Mosaic Completion di [TS] | AL |
 | Filtri **per fasce** della Luna e del crepuscolo, gia' dentro le ore del blocco: il plugin non aggiunge regole | [M 7/12]; ADR 0034 | AL |
 | **Frame per giro** di ogni riga: dalle ore da riprendere dei filtri della fascia, ridotte ai minimi interi (a progetto nuovo il rapporto degli obiettivi: L 30 h, R G B 10 h danno L 3 · R 1 · G 1 · B 1; un filtro indietro ne prende di piu'); l'utente le ritocca per quella notte. Il plugin ripete i giri fino alla fine del blocco | [M 12/12]; il filtro piu' indietro di [TS] | AL, UT |

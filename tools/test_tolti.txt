@@ -1235,3 +1235,4 @@ test_a_mosaic_whose_panels_do_not_fit_whole_says_the_panel_or_the_moon - Issue #
 sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce - 44.5.1: board v139 has no hint line; renamed sul desktop: titolo, sottotitolo, e legenda
 sul telefono: la carta stretta e il suggerimento del tocco - 44.5.1: board v139 has no hint line; renamed sul telefono: la carta stretta
 un file troppo grande non si legge: l'avviso prende il posto di Nessun orizzonte - 44.5.1: two sources, the none line stays beside the alert; renamed ... lo stesso avviso
+test_without_poor_hours_one_pass_as_the_board_room_freed_by_the_transit_stays_free - 44.5.6, Marco 23/12: the board's single pass gives way to who sets first; renamed test_room_freed_by_the_transit_stays_free

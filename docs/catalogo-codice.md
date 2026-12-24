@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13347 (funzioni 3472, componenti 575, costanti 2200, classi 851, metodi 196, tipi 475, regole 5578).
+Voci: 13353 (funzioni 3474, componenti 575, costanti 2200, classi 851, metodi 200, tipi 475, regole 5578).
 
 ## backend/astrolog/__main__.py
 
@@ -4555,15 +4555,21 @@ Voci: 13347 (funzioni 3472, componenti 575, costanti 2200, classi 851, metodi 19
 - `Timing` classe: The setup's written times in minutes, unwritten as zero (and listed as missing).
 - `_DURING` costante: Costs inside a block, counted with its frames.
 - `_Run` classe: The composition's state: the grid bounds, the taken spans (indices), the change gap, and per candidate its usable sky and the slots it still needs.
+- `_Run.comes_up` metodo: The first slot from `t` on with at least its shortest block ahead.
 - `_Run.free` metodo: [s, e) inside the night and clear of every taken span by the change gap.
+- `_Run.gives_way` metodo: Where a block started at `t` ends for another project that comes up later and sets before it, a change earlier; a last good month gives way only to another one.
+- `_Run.least` metodo: Slots under which its block does not start: the minimum time, or all it needs.
 - `_Run.leaves` metodo: The first slot from `t` on where the candidate can no longer shoot; with `sky`, on its real sky, poor hours ignored (who sets first, rule 2).
+- `_Run.look_ahead` metodo: Writes each candidate's stretches of usable sky in the room free now.
 - `_SETTINGS` costante: The times a plan needs, in Impostazioni's order (board v100 `tempi`).
+- `_lengthen` funzione: A cut block goes on where nobody took the room it left: who it gave way to had to wait.
 - `_longest` funzione: Slots of the longest stretch without a break.
 - `_ok` funzione: Usable for `span` slots from `t`.
-- `_pass` funzione: One sweep of the night for `rest`, its usable sky without the `avoid` cells; its blocks moved toward the transit inside that same sky.
-- `_place` funzione: One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves first goes first; the block ends when its hours are shot, it leaves, or the next.
+- `_pass` funzione: One sweep of the night for `rest`, its usable sky without the `avoid` cells, then more for who was cut, while they place; its blocks moved toward the transit inside that same sky.
+- `_place` funzione: One step of the board's loop: a block at `t` and the next free slot, or `t` + 1. Who leaves first goes first, until its hours are shot, it leaves, gives way or meets the next block.
 - `_slots` funzione: Minutes as grid slots, rounded up: a block never ends before its frames.
 - `_stars` funzione: A "stelle" block for each planned project that asks for stars, in the evening twilight where it is up, else the morning's (D4); outside the minimum time. No room: no block.
+- `_sweep` funzione: The night from its first slot to its last, a block at a time.
 - `_toward_transit` funzione: The block as near its transit as the free room and its usable sky allow (rule 3).
 - `bounds` funzione: First and past-last slot a block may use: after the start's steps and a change, until the end minus the last frame's save. None: the night has no start or end.
 - `exposure_s` funzione: The proposal's "ore di posa": its usable seconds by the forecast's light; None where a usable second has no light, or without a forecast.
