@@ -127,6 +127,11 @@ KEYS: dict[str, Key] = {
         " di fabbrica, l'app scarica da sola solo cio' che l'utente accende (ADR 0003)",
     ),
     "research_on": Key(int, 1, "la voce Ricerca nel menu, accesa finche' non la si spegne"),
+    "research_moon_deg": Key(
+        int,
+        20,  # [U MPC WhatsUp: the default least distance from the Moon]
+        "la distanza minima dalla Luna di NEO e comete, quella di partenza di WhatsUp (MPC)",
+    ),
     "theme_mode": Key(str, "scuro", "il modo di partenza del foglio v58: scuro, per la notte"),
     "theme_accent": Key(str, "ambra", "l'accento di partenza del foglio v58 (AL.PREDEFINITO)"),
 }
@@ -175,6 +180,7 @@ class Preferences:
     nina_dither_every: int
     orbits_auto: int
     research_on: int
+    research_moon_deg: int
     theme_mode: str
     theme_accent: str
 
@@ -238,6 +244,7 @@ RANGES = {
     "moon_oiii_deg": (0, 180),
     "moon_oiii_days": (1, 15),
     "moon_narrow_deg": (0, 180),
+    "research_moon_deg": (0, 180),
     "moon_narrow_days": (1, 15),
     "nina_dither_every": (1, 100),
 }

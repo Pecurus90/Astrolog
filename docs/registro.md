@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 574; senza fonte: 0.
-Fonti: C norma: 261; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; T tecnico: 161.
+Valori: 581; senza fonte: 0.
+Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 163.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -333,6 +333,7 @@ Fonti: C norma: 261; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; 
 | KEYS | `"moon_oiii_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"moon_narrow_deg": Key(int, 60, "Target Scheduler"),` | C Target Scheduler |
 | KEYS | `"moon_narrow_days": Key(int, 7, "Target Scheduler"),` | C Target Scheduler |
+| KEYS | `20,` | U MPC WhatsUp: the default least distance from the Moon |
 | MOON_FLOORS | `(-5, 0, 5, 10)` | C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt |
 | RANGES | `"moon_good_pct": (0, 100),` | T |
 | RANGES | `"moon_limit_pct": (0, 100),` | T |
@@ -352,6 +353,7 @@ Fonti: C norma: 261; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; 
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |
 | RANGES | `"moon_oiii_days": (1, 15),` | T |
 | RANGES | `"moon_narrow_deg": (0, 180),` | T |
+| RANGES | `"research_moon_deg": (0, 180),` | T |
 | RANGES | `"moon_narrow_days": (1, 15),` | T |
 | RANGES | `"nina_dither_every": (1, 100),` | T |
 | STEPS | `{"planner_new_min": 30}` | D tavola v84 Planner:922 |
@@ -1290,6 +1292,18 @@ Fonti: C norma: 261; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; 
 | BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
 | BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
 | SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
+
+### spine/research_moving.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| STREAK_ARCSEC | `6.0` | D notte-col-plugin.md, R4 blocks: about six arcseconds |
+| FIELD_SHARE | `0.8` | U NEOCP Helper, SensorAreaUsage: 0.8 |
+| POSITIONS | `3` | C MPC, Reporting Observations: at least three observations a night |
+| ARC_MIN | `60` | C MPC, Reporting Observations: over a period of an hour or so |
+| SNR_LEAST | `5` | T |
+| START_MAG | `18.0` | T |
+| _GAP | `dt.timedelta(minutes=61)` | D research/moving.py: hourly rows at the widest |
 
 ### spine/research_search.py
 

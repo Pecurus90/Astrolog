@@ -98,10 +98,30 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
 - **Il blocco salvato** si ritrova per stella e ora, non per numero di ciclo: un elenco nuovo conta
   i cicli da un altro minimo.
 
+## NEO e comete, i blocchi (passo 44.6.8)
+
+`spine/research_moving.py`, `spine/research_plan.py`; prove: `backend/tests/test_research_blocks.py`. A
+schermo e per il plugin: da costruire.
+
+- **Posa**: finche' l'oggetto non lascia una scia di 6" o larga come una stella dei frame misurati, la
+  minore; mai oltre 5 minuti, o 1 minuto senza frame misurati. Il numero di pixel e' intero, almeno uno.
+- **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile, 80% del
+  lato corto (NEOCP Helper). Contano il cambio e due deviazioni della sua posizione. Un oggetto veloce
+  ha un blocco piu' corto, non piu' blocchi. Sotto 3 frame non si propone.
+- **Chi e' troppo debole** resta fuori: tre posizioni nel blocco, ognuna a segnale 5 volte il rumore coi
+  frame sommati; senza frame misurati, fino a mag 18.
+- **Cielo**: buio della banda larga, altezza minima e bordi del sito, solo le ore date dall'MPC; dalla
+  Luna sopra l'orizzonte almeno `research_moon_deg` gradi (20, Impostazione).
+- **Filtro**: prima quelli trasparenti, poi V, G, R. Nessuna convenzione trovata: conta la luce.
+- **Ordine**: prima chi serve misurare (da confermare, o utile per l'MPC), poi chi tramonta prima.
+- **Posto**: i minimi tengono la loro ora; ogni oggetto prende l'ora libera in cui e' piu' alto, col
+  cambio dai vicini e fuori dalla zona del flip. Si trascina intero. Un blocco salvato resta alla sua
+  ora finche' il percorso di oggi lo permette; se un minimo gli cresce sopra, cade l'oggetto.
+
 ## NEO e comete, i dati (passo 44.6.8)
 
 `research/moving.py` scarica, `research/mpc_pages.py` legge; tabella `moving_targets`, una copia per
-sito; `GET /research/moving`, `POST /research/moving/refresh`. Blocchi e pagina: da costruire.
+sito; `GET /research/moving`, `POST /research/moving/refresh`.
 
 - **Tutto dal Minor Planet Center** (Marco, 24/12/2026), le pagine che usa NEOCP Helper: lista NEOCP,
   Planning Aid per i NEO confermati, comete osservabili, `confirmeph2` e `mpeph2` per i percorsi.

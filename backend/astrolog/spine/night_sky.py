@@ -77,6 +77,24 @@ class Event:
     done: str | None = None  # the last night its series was shot whole: no more proposed
 
 
+@dataclass(frozen=True, slots=True)
+class Moving:
+    """What a NEO or a comet asks of its block: it may stand at any hour it is up, no longer."""
+
+    source: str  # "neocp" | "mpc": where N.I.N.A. finds its place
+    title: str  # as the MPC writes it: "29P/Schwassmann-Wachmann"
+    rate_arcsec_min: float  # at its fastest over the usable hours
+    sigma_arcsec: float | None  # one standard deviation of its place; None: not said
+    streak_px: int  # how far it may trail on a frame
+    exposure_s: float
+    length: dt.timedelta
+    magnitude: float | None
+    wanted: bool | None  # the MPC asks for observations; None: it does not say
+    computed: bool  # frame and limit come from the setup's own frames
+    ra: np.ndarray  # per instant, degrees
+    dec: np.ndarray
+
+
 @dataclass(frozen=True)
 class Candidate:
     """A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event."""
@@ -99,6 +117,7 @@ class Candidate:
     field_gap: FieldGap | None = None  # a mosaic planned as one field, and why
     event: Event | None = None  # Ricerca: the hour is the event's, never moved
     kind: str = "oggetto"  # its blocks' kind: each kind numbers its own objects
+    moving: Moving | None = None  # Ricerca: it has no centre of its own
 
     @property
     def to_shoot_s(self) -> float:
@@ -122,6 +141,13 @@ class NightSky:
     moon_dec: np.ndarray
     moon_age: float
     weather: NightWeather | None = None  # the forecast on the grid; None without one
+
+    @property
+    def passes(self) -> tuple[np.ndarray, np.ndarray]:
+        """The cells a plan avoids at its first pass, the forecast's poor ones, and at its second:
+        none (rule 6)."""
+        none = np.zeros(len(self.instants), dtype=bool)
+        return (none if self.weather is None else self.weather.poor), none
 
     def at(self, i: int) -> dt.datetime:
         """The instant of grid index `i`."""

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 202, tipi 484, regole 5576).
+Voci: 13659 (funzioni 3600, componenti 600, costanti 2316, classi 880, metodi 203, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -4812,7 +4812,7 @@ Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 20
 - `HAND_MIN` costante: The shortest block the page lets a hand leave.
 - `Night` classe: Everything one plan is computed from: setup, site, night, sky and candidates in order.
 - `Night.candidate` metodo: The candidate a block shoots; None if its project is gone, finished or done. A star block is the project's whole field, its first panel for a mosaic.
-- `Night.fill` metodo: The night's rules around `kept`: Deep sky's, or the events at their own hour.
+- `Night.fill` metodo: The night's rules around `kept`: Deep sky's, or the Ricerca's.
 - `Night.key` metodo: The saved plan's key.
 - `Night.offered` metodo: The candidates the rules may place by themselves: not an event already shot.
 - `Night.prefs` metodo: The Planner's preferences.
@@ -4841,6 +4841,7 @@ Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 20
 - `_exposure` funzione: A series' exposure for this night only; none, or the computed one, goes back to it.
 - `_find` funzione: The index of the block asked for; PlanError if there is none.
 - `_in_shape` funzione: The saved plan; a project saved with other panels than today's (its setup's field written or lost) is composed again around the other blocks, and saved.
+- `_moved` funzione: A NEO or a comet dragged whole to another hour, where the sky and the others leave it; an event has its own hour, and "Aggiungi" puts it there.
 - `_new_id` funzione: A block id not taken: the candidate and a counter.
 - `_new_panel` funzione: The panel of a dropped block: on a mosaic asked whole, its first panel not yet planned.
 - `_on_grid` funzione: To the nearest five minutes, as the page's arrows move.
@@ -4930,10 +4931,12 @@ Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 20
 - `Lack` classe: What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a row of a setup with a wheel (it is shot through the one mounted).
 - `LeftOut` classe: A project the plan has a word about, and the word's kind.
 - `Line` classe: One filter row of a candidate: what N.I.N.A. shoots and the seconds still to shoot.
+- `Moving` classe: What a NEO or a comet asks of its block: it may stand at any hour it is up, no longer.
 - `NightSky` classe: The night's grid: instants every `STEP_MIN`, Sun band, Moon altitude and position.
 - `NightSky.at` metodo: The instant of grid index `i`.
 - `NightSky.index` metodo: The grid index at or before `t`, clipped to the grid.
 - `NightSky.index_from` metodo: The grid index at or after `t`, clipped to the grid.
+- `NightSky.passes` metodo: The cells a plan avoids at its first pass, the forecast's poor ones, and at its second: none (rule 6).
 - `STEP_MIN` costante: The grid of the night, in minutes.
 - `_CAMERA_OF` costante: The camera of a setup, by name; null without one.
 - `_OF_SETUP` costante: The setup's open projects.
@@ -5712,9 +5715,8 @@ Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 20
 - `_event` funzione: Its block: what must be shot and its base, longer where sky and night allow, clear of the flip's zone unless the setup lets a series flip; or why it does not fit whole.
 - `_instant` funzione: A Julian day as an instant, UTC.
 - `_jd` funzione: An instant as a Julian day, UTC.
-- `_night_of` funzione: What a star is tried against; None: no room for a block tonight.
 - `_order` funzione: Least followed first; the same year, the highest at its minimum.
-- `_rank` funzione: A filter's place for a series of minima; None: not for photometry (narrow, blue).
+- `_rank` funzione: A filter's place for a series, V or the clear ones first; None: narrow or blue.
 - `_same` funzione: The candidate is the saved block's star, at a minimum inside the block; not by its cycle, which a new list counts from another minimum.
 - `_seen` funzione: The night's minima with what must be shot inside it and above the minimum altitude at both ends: a coarse sieve, thousands of stars down to the ones worth a path.
 - `_short` funzione: What cuts a minimum that does not fit whole: the day, the horizon, or its base alone.
@@ -5727,10 +5729,44 @@ Voci: 13629 (funzioni 3584, componenti 600, costanti 2306, classi 877, metodi 20
 - `least_half` funzione: Half of the shortest block around a minimum: what must be shot and its base, never under an hour a branch; in contact there is no base.
 - `light_time_d` funzione: Days to add to a heliocentric instant for the Earth's: a star behind the Sun is seen later, one opposite sooner.
 - `live` funzione: The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no longer whole, or without room for the change after the one before.
+- `night_of` funzione: What a star is tried against; None: no room for a block tonight.
 - `predicted` funzione: Every primary minimum whose middle falls in [lo, hi].
 - `series_filter` funzione: The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the plugin refuses the whole night. Without a wheel nothing has to be named.
 - `stars` funzione: Every star of the list; empty: never downloaded.
 - `why_not` funzione: Why a star `candidates` left out is not there tonight, and its minimum of the night.
+
+## backend/astrolog/spine/research_moving.py
+
+- `ARC_MIN` costante: Minutes they are spread over.
+- `FIELD_SHARE` costante: The part of the field the object may cross.
+- `Gap` classe: Why a setup has no moving object tonight, before looking at the sky.
+- `KINDS` costante: the blocks' kinds, the plugin's words for them
+- `POSITIONS` costante: Positions a night needs of an object.
+- `SNR_LEAST` costante: a detection at five sigma
+- `START_MAG` costante: a small telescope with a minute's frame
+- `STREAK_ARCSEC` costante: How long an object may trail on a frame, unless the star's own width is smaller.
+- `_ASKED` costante: whether the user ever asked
+- `_GAP` costante: Two rows of a path this far apart hold no position between them: the MPC left the hours out.
+- `_TARGETS` costante: The site's targets, by name.
+- `_Track` classe: A path on the night's grid; `known`: the instants the MPC gave positions around.
+- `_cells` funzione: A block's length in cells of the grid.
+- `_known` funzione: The least of the values the MPC gives; None when it gives none.
+- `_moving` funzione: Its frame and its block at its fastest over the usable hours; None: too fast, too little known or too faint for the setup.
+- `_order` funzione: Who needs observations first (to confirm, or said by the MPC), then who sets first.
+- `_placed` funzione: The object's block at its best free hour; None: no room for it.
+- `_starts` funzione: The cells a block of that length may start at, every one of its own usable, edges in.
+- `_too_faint` funzione: Whether the setup cannot see it in a third of the block's frames together.
+- `_track` funzione: The path's rows on the grid, between two of them along the great circle's chord: angles would break where the right ascension starts again.
+- `candidates` funzione: The objects the setup can follow tonight: who needs observations first, then who sets first.
+- `clear` funzione: A change apart from every other block, and the flip's zone out of it, its change too.
+- `fill` funzione: Each object where it stands highest in what `kept` leaves free, a change on both sides and clear of the flip; first in the hours fit for it, then in the poor ones (rule 6).
+- `held` funzione: A saved block on tonight's path: same hour, no longer than the object allows; None: there it is no longer up, known or clear of the Moon.
+- `in_block` funzione: The candidate where it is at the middle of its block: the plugin reads one place.
+
+## backend/astrolog/spine/research_plan.py
+
+- `fill` funzione: 'Completa' around `kept`, 'Rifai' from none.
+- `live` funzione: The saved blocks as tonight has them, and those dropped. An event keeps its hour, so it is the other that goes when the two no longer fit.
 
 ## backend/astrolog/spine/research_search.py
 

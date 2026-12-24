@@ -1,0 +1,295 @@
+"""NEOs and comets on a setup's night (ricerca.md, "NEO e comete"): how long a frame before the
+object trails, how long a block before it leaves the field, and where in the night it goes."""
+
+import datetime as dt
+import json
+import math
+import sqlite3
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+import numpy as np
+
+from ..clock import parse_iso
+from ..db import config
+from ..ephemeris import many
+from ..site_of import Site
+from ..units import ARCSEC_PER_DEG, angular_separations_deg
+from ..vocab.filters import MoonBand
+from . import research_exposure
+from .night_block import flip_zone
+from .night_compose import Block, Rules
+from .night_sky import STEP_MIN, Candidate, Line, Moving, NightSky, open_sky, shown
+from .planner_setups import NoFieldError, Setup, rig_setup
+from .research_exposure import LONGEST_S, START_S, Reach
+from .research_minima import SIGMAS, Rig, night_of, series_filter
+
+KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
+# How long an object may trail on a frame, unless the star's own width is smaller.
+STREAK_ARCSEC = 6.0  # [D notte-col-plugin.md, R4 blocks: about six arcseconds]
+# The part of the field the object may cross.
+FIELD_SHARE = 0.8  # [U NEOCP Helper, SensorAreaUsage: 0.8]
+# Positions a night needs of an object.
+POSITIONS = 3  # [C MPC, Reporting Observations: at least three observations a night]
+# Minutes they are spread over.
+ARC_MIN = 60  # [C MPC, Reporting Observations: over a period of an hour or so]
+# Signal over noise of one position, its frames stacked along the motion.
+SNR_LEAST = 5  # [T] a detection at five sigma
+# The faintest object proposed to a setup without measured frames.
+START_MAG = 18.0  # [T] a small telescope with a minute's frame
+# Two rows of a path this far apart hold no position between them: the MPC left the hours out.
+_GAP = dt.timedelta(minutes=61)  # [D research/moving.py: hourly rows at the widest]
+
+# The site's targets, by name.
+_TARGETS = (
+    "SELECT id, kind, source, name, title, sigma_arcsec, wanted, path_json FROM moving_targets"
+    " WHERE site_id = ? ORDER BY id"
+)
+_ASKED = "SELECT 1 FROM moving_targets_fetch WHERE site_id = ?"  # whether the user ever asked
+
+
+class Gap(StrEnum):
+    """Why a setup has no moving object tonight, before looking at the sky."""
+
+    NO_LIST = "no_list"  # never downloaded for this site
+    NO_FILTER = "no_filter"  # no filter that lets a broad band through
+    NO_FIELD = "no_field"  # no pixel, sensor or focal length: neither streak nor field
+
+
+@dataclass(frozen=True, slots=True)
+class _Track:
+    """A path on the night's grid; `known`: the instants the MPC gave positions around."""
+
+    ra: np.ndarray
+    dec: np.ndarray
+    rate: np.ndarray
+    sigma: np.ndarray  # arcsec, one standard deviation; NaN: the MPC gives none
+    mag: np.ndarray  # NaN: the MPC gives none
+    known: np.ndarray
+
+
+def candidates(
+    conn: sqlite3.Connection, sky: NightSky, site: Site, rig: Rig, rules: Rules
+) -> tuple[tuple[Candidate, ...], Gap | None]:
+    """The objects the setup can follow tonight: who needs observations first, then who sets
+    first."""
+    rows = conn.execute(_TARGETS, (site.id,)).fetchall()
+    if not rows and conn.execute(_ASKED, (site.id,)).fetchone() is None:
+        return (), Gap.NO_LIST
+    glass = series_filter(conn, *rig, clear_first=True)
+    if glass is None:
+        return (), Gap.NO_FILTER
+    try:
+        setup = rig_setup(conn, rig[0])
+    except NoFieldError:
+        setup = None
+    if setup is None:
+        return (), Gap.NO_FIELD
+    night = night_of(sky, site, rules)
+    if night is None:
+        return (), None
+    dark = night.dark.copy()
+    dark[: night.edges[0]] = dark[night.edges[1] :] = False
+    reach = research_exposure.reach(conn, rig[0], glass.name)
+    moon_floor = config.moon_rule(rules.prefs).floor_deg
+    out = []
+    for r in rows:
+        track = _track(json.loads(r["path_json"]), sky.instants)
+        path = many.fixed_altaz_paired(
+            track.ra, track.dec, sky.instants, site.latitude, site.longitude
+        )
+        up, walled, roofed = open_sky(path.alt, path.az, site, rules.prefs)
+        apart = angular_separations_deg(sky.moon_ra, sky.moon_dec, track.ra, track.dec)
+        far = (apart >= rules.prefs.research_moon_deg) | (sky.moon_alt <= moon_floor)
+        ok = up & track.known & dark & far
+        moving = _moving(r, track, ok, setup, reach, rules) if ok.any() else None
+        if moving is None or not _starts(ok, _cells(moving.length)).any():
+            continue
+        exposure, length_s = moving.exposure_s, moving.length.total_seconds()
+        line = Line(
+            glass.key, glass.name or None, MoonBand.BROAD, exposure, 1, length_s, 0.0, length_s,
+            shown(glass.passband), glass.passband,
+        )  # fmt: skip
+        best = int(np.argmax(np.where(ok, path.alt, -90.0)))
+        (transit,) = many.transits(sky.instants, path.ha[:, None])
+        out.append(
+            Candidate(
+                r["id"],
+                0,
+                1,
+                r["name"],
+                float(track.ra[best]),
+                float(track.dec[best]),
+                (line,),
+                (),
+                up,
+                walled,
+                roofed,
+                ok[:, None],
+                transit,
+                closes=False,
+                alt=path.alt,
+                kind=r["kind"],
+                moving=moving,
+            )  # fmt: skip
+        )
+    return tuple(sorted(out, key=_order)), None
+
+
+def _order(c: Candidate) -> tuple[bool, int, int]:
+    """Who needs observations first (to confirm, or said by the MPC), then who sets first."""
+    m = c.moving
+    assert m is not None  # `candidates` gives one to each
+    last = int(np.flatnonzero(c.allowed[:, 0])[-1])
+    return not (m.source == "neocp" or m.wanted), last, c.project_id
+
+
+def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
+    """The path's rows on the grid, between two of them along the great circle's chord: angles
+    would break where the right ascension starts again."""
+    times = [t for row in path if (t := parse_iso(row[0])) is not None]
+    at = np.array([t.timestamp() for t in times])
+    grid = np.array([t.timestamp() for t in instants])
+    ra, dec = (np.radians([row[k] for row in path]) for k in (1, 2))
+    xyz = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
+    x, y, z = (np.interp(grid, at, v) for v in xyz)
+    after = np.clip(np.searchsorted(at, grid), 1, len(at) - 1) if len(at) > 1 else None
+    known = np.isin(grid, at)
+    if after is not None:
+        near = at[after] - at[after - 1] <= _GAP.total_seconds()
+        known |= near & (grid >= at[0]) & (grid <= at[-1])
+    mag, sigma = (np.array([row[k] for row in path], dtype=float) for k in (3, 5))
+    return _Track(
+        np.degrees(np.arctan2(y, x)) % 360,
+        np.degrees(np.arctan2(z, np.hypot(x, y))),
+        np.interp(grid, at, [row[4] for row in path]),
+        np.interp(grid, at, sigma),
+        np.interp(grid, at, mag),
+        known,
+    )
+
+
+def _moving(  # noqa: PLR0913
+    r: sqlite3.Row, track: _Track, ok: np.ndarray, setup: Setup, reach: Reach | None, rules: Rules
+) -> Moving | None:
+    """Its frame and its block at its fastest over the usable hours; None: too fast, too little
+    known or too faint for the setup."""
+    scale, rate = setup.scale_arcsec_px, float(track.rate[ok].max())
+    streak = min(STREAK_ARCSEC, STREAK_ARCSEC if reach is None else reach.fwhm_px * scale)
+    streak_px = max(1, int(streak / scale))
+    most = START_S if reach is None else LONGEST_S
+    exposure = min(most, math.inf if rate == 0 else streak_px * scale / rate * 60)
+    if exposure < 1:
+        return None
+    exposure = float(int(exposure))
+    mag, spread = _known(track.mag[ok]), _known(-track.sigma[ok])
+    said = [s for s in (r["sigma_arcsec"], spread and -spread) if s is not None]
+    sigma = max(said, default=None)
+    half = min(setup.width_deg, setup.height_deg) * ARCSEC_PER_DEG * FIELD_SHARE / 2
+    room = half - SIGMAS * (sigma or 0.0)
+    crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
+    minutes = min(ARC_MIN, crossing - rules.timing.change_min)
+    length = dt.timedelta(minutes=STEP_MIN * int(max(0.0, minutes) // STEP_MIN))
+    frames = int(length.total_seconds() // (exposure + (rules.setup.download_s or 0.0)))
+    if frames < POSITIONS or _too_faint(mag, reach, frames * exposure):
+        return None
+    wanted = None if r["wanted"] is None else bool(r["wanted"])
+    return Moving(
+        r["source"], r["title"], rate, sigma, streak_px, exposure, length, mag, wanted,
+        reach is not None, track.ra, track.dec,
+    )  # fmt: skip
+
+
+def _known(values: np.ndarray) -> float | None:
+    """The least of the values the MPC gives; None when it gives none."""
+    given = values[~np.isnan(values)]
+    return float(given.min()) if len(given) else None
+
+
+def _too_faint(mag: float | None, reach: Reach | None, shot_s: float) -> bool:
+    """Whether the setup cannot see it in a third of the block's frames together."""
+    if mag is None:
+        return True
+    if reach is None:
+        return mag > START_MAG
+    return reach.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(shot_s / POSITIONS) < SNR_LEAST
+
+
+def _cells(length: dt.timedelta) -> int:
+    """A block's length in cells of the grid."""
+    return int(length.total_seconds() // (STEP_MIN * 60))
+
+
+def _starts(ok: np.ndarray, cells: int) -> np.ndarray:
+    """The cells a block of that length may start at, every one of its own usable, edges in."""
+    out = np.zeros(len(ok), dtype=bool)
+    if cells < len(ok):
+        held = np.concatenate(([0], np.cumsum(ok)))
+        out[: len(ok) - cells] = held[cells + 1 :] - held[: len(ok) - cells] == cells + 1
+    return out
+
+
+def fill(
+    sky: NightSky, cands: Sequence[Candidate], kept: Sequence[Block], rules: Rules
+) -> list[Block]:
+    """Each object where it stands highest in what `kept` leaves free, a change on both sides and
+    clear of the flip; first in the hours fit for it, then in the poor ones (rule 6)."""
+    out = list(kept)
+    for avoid in sky.passes:
+        for c in cands:
+            if any((b.kind, b.project_id) == (c.kind, c.project_id) for b in out):
+                continue
+            block = _placed(sky, c, out, rules, avoid)
+            if block is not None:
+                out.append(block)
+    return sorted(out, key=lambda b: b.start)
+
+
+def _placed(
+    sky: NightSky, c: Candidate, others: Sequence[Block], rules: Rules, avoid: np.ndarray
+) -> Block | None:
+    """The object's block at its best free hour; None: no room for it."""
+    m = c.moving
+    assert m is not None and c.alt is not None  # `candidates` gives both to each
+    cells = _cells(m.length)
+    free = [
+        k
+        for k in np.flatnonzero(_starts(c.allowed[:, 0] & ~avoid, cells)).tolist()
+        if clear(sky.at(k), sky.at(k) + m.length, c, others, rules)
+    ]
+    if not free:
+        return None
+    alt = c.alt
+    k = max(free, key=lambda k: float(min(alt[k], alt[k + cells])))
+    start = sky.at(k)
+    return Block(f"{c.kind}.{c.project_id}", c.kind, c.project_id, 0, start, start + m.length)
+
+
+def clear(
+    start: dt.datetime, end: dt.datetime, c: Candidate, others: Sequence[Block], rules: Rules
+) -> bool:
+    """A change apart from every other block, and the flip's zone out of it, its change too."""
+    change = dt.timedelta(minutes=rules.timing.change_min)
+    zone = flip_zone(rules.setup, c.transit)
+    if zone is not None and start - change < zone[1] and end > zone[0]:
+        return False
+    return all(end + change <= o.start or o.end + change <= start for o in others)
+
+
+def held(sky: NightSky, c: Candidate, b: Block) -> Block | None:
+    """A saved block on tonight's path: same hour, no longer than the object allows; None: there
+    it is no longer up, known or clear of the Moon."""
+    m = c.moving
+    assert m is not None  # `candidates` gives one to each
+    end = min(b.end, b.start + m.length)
+    usable = c.allowed[sky.index(b.start) : sky.index_from(end) + 1, 0]
+    return replace(b, end=end) if usable.all() else None
+
+
+def in_block(sky: NightSky, c: Candidate, b: Block) -> Candidate:
+    """The candidate where it is at the middle of its block: the plugin reads one place."""
+    m = c.moving
+    assert m is not None  # `candidates` gives one to each
+    k = sky.index(b.start + (b.end - b.start) / 2)
+    return replace(c, ra_deg=float(m.ra[k]), dec_deg=float(m.dec[k]))

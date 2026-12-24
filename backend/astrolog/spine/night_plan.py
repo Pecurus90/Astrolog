@@ -21,6 +21,8 @@ from . import (
     night_setup,
     night_sky,
     research_minima,
+    research_moving,
+    research_plan,
     rigs,
 )
 from .night_compose import Block
@@ -113,6 +115,7 @@ class Night:
     left_out: tuple[night_sky.LeftOut, ...] = ()  # its open projects no night can plan
     kind: NightKind = NightKind.DEEPSKY
     gap: research_minima.Gap | None = None  # Ricerca: why no event was looked for
+    moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
     def setup(self) -> night_setup.NightSetup:
@@ -140,8 +143,8 @@ class Night:
         return tuple(c for c in self.candidates if c.event is None or c.event.done is None)
 
     def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
-        """The night's rules around `kept`: Deep sky's, or the events at their own hour."""
-        rules = research_minima if self.kind == NightKind.RESEARCH else night_compose
+        """The night's rules around `kept`: Deep sky's, or the Ricerca's."""
+        rules = research_plan if self.kind == NightKind.RESEARCH else night_compose
         return rules.fill(self.sky, cands, kept, self.rules)
 
     def candidate(self, b: Block) -> Candidate | None:
@@ -199,9 +202,15 @@ def research(  # noqa: PLR0913
     rules = replace(n.rules, setup=quiet, timing=replace(n.timing, missing=missing))
     rig = rig_of(conn, rig_key)
     found = research_minima.Eclipses()
+    moving, moving_gap = (), None
     if rig is not None:
         found = research_minima.candidates(conn, n.sky, site, rig, rules, stars)
-    return replace(n, rules=rules, candidates=found.found, kind=NightKind.RESEARCH, gap=found.gap)
+        if stars is None:
+            moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
+    return replace(
+        n, rules=rules, candidates=(*found.found, *moving), kind=NightKind.RESEARCH,
+        gap=found.gap, moving_gap=moving_gap,
+    )  # fmt: skip
 
 
 def _block_json(b: Block) -> dict:
@@ -329,6 +338,7 @@ class Ask:
     filter_key: str | None = None
     frames: int | None = None
     exposure_s: float | None = None
+    kind: str | None = None  # Ricerca: each kind numbers its own objects
 
 
 class PlanError(ValueError):
@@ -407,7 +417,7 @@ def _add(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
 def _why_not(n: Night, blocks: list[Block], mine: list[Candidate], keys: set) -> str:
     """Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed
     there but the free stretches are too short."""
-    if keys <= {b.key for b in blocks}:
+    if keys <= {b.key for b in blocks if b.kind in {c.kind for c in mine}}:
         return "in_plan"
     if n.kind == NightKind.RESEARCH:
         return "no_room"  # an event is a candidate only when whole: another block is in the way
@@ -431,7 +441,9 @@ def _asked(n: Night, ask: Ask) -> list[Candidate]:
     return [
         c
         for c in n.candidates
-        if c.project_id == pid and (c.panel == panel or (whole and c.panel_count > 1))
+        if c.project_id == pid
+        and ask.kind in (None, c.kind)
+        and (c.panel == panel or (whole and c.panel_count > 1))
     ]
 
 
@@ -475,7 +487,9 @@ def _exposure(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     i = _find(blocks, ask.block_id)
     c, s = n.candidate(blocks[i]), ask.exposure_s
     low, high = config.RANGES["planner_broad_s"]
-    if c is None or c.event is None or (s is not None and not low <= s <= high):
+    if c is not None and c.moving is not None:
+        high = c.moving.exposure_s  # over it the object trails
+    if c is None or not (c.event or c.moving) or (s is not None and not low <= s <= high):
         raise PlanError("bad_exposure")
     blocks[i] = replace(blocks[i], exposure_s=None if s == c.lines[0].exposure_s else s)
     return blocks
@@ -485,7 +499,7 @@ def _put(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     """Add, drag or stretch: on the grid, at least `HAND_MIN`, a drag snapped to a neighbour's
     change within `SNAP_MIN`; a star block stays one; placed by hand, so it loses the why."""
     if n.kind == NightKind.RESEARCH:
-        raise PlanError("fixed_hour")  # an event has its own; "Aggiungi" puts it there
+        return _moved(n, blocks, ask)
     if ask.start is None or ask.end is None:
         raise PlanError("bad_span")
     start, end = _on_grid(ask.start), _on_grid(ask.end)
@@ -501,6 +515,25 @@ def _put(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     new_id = old.id if old else _new_id(blocks, put.key)
     blocks.append(replace(put, id=new_id, start=start, end=end, by_hand=True))
     return sorted(blocks, key=lambda b: b.start)
+
+
+def _moved(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
+    """A NEO or a comet dragged whole to another hour, where the sky and the others leave it; an
+    event has its own hour, and "Aggiungi" puts it there."""
+    old = blocks.pop(_find(blocks, ask.block_id))
+    c = n.candidate(old)
+    if c is None or c.moving is None:
+        raise PlanError("fixed_hour")
+    if ask.start is None:
+        raise PlanError("bad_span")
+    length = old.end - old.start
+    start, end = _snapped(n, blocks, (first := _on_grid(ask.start)), first + length)
+    new = replace(old, start=start, end=end, by_hand=True)
+    if research_moving.held(n.sky, c, new) is None:
+        raise PlanError("not_up")
+    if not research_moving.clear(start, end, c, blocks, n.rules):
+        raise PlanError("no_room")
+    return sorted([*blocks, new], key=lambda b: b.start)
 
 
 def _on_grid(t: dt.datetime) -> dt.datetime:
@@ -548,7 +581,7 @@ def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
     """Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped:
     project gone, finished or done, or no room before the end. An event is never cut."""
     if n.kind == NightKind.RESEARCH:
-        return research_minima.live(n.candidates, saved.blocks, n.timing.change_min)
+        return research_plan.live(n.sky, n.candidates, saved.blocks, n.timing.change_min)
     edges = night_compose.bounds(n.sky, n.timing)
     first, last = (None, None) if edges is None else (n.sky.at(edges[0]), n.sky.at(edges[1]))
     kept, dropped = [], []

@@ -1,0 +1,40 @@
+"""A Ricerca night with every kind in it (ricerca.md): the events at their own hour first, then the
+objects that may stand at any hour in what is left."""
+
+import datetime as dt
+from collections.abc import Sequence
+
+from . import research_minima, research_moving
+from .night_compose import Block, Rules
+from .night_sky import Candidate, NightSky
+
+
+def fill(
+    sky: NightSky, cands: Sequence[Candidate], kept: Sequence[Block], rules: Rules
+) -> list[Block]:
+    """'Completa' around `kept`, 'Rifai' from none."""
+    fixed = [c for c in cands if c.event is not None]
+    free = [c for c in cands if c.moving is not None]
+    out = research_minima.fill(sky, fixed, kept, rules)
+    return research_moving.fill(sky, free, out, rules)
+
+
+def live(
+    sky: NightSky, cands: Sequence[Candidate], saved: Sequence[Block], change_min: float
+) -> tuple[list[Block], list[Block]]:
+    """The saved blocks as tonight has them, and those dropped. An event keeps its hour, so it is
+    the other that goes when the two no longer fit."""
+    change = dt.timedelta(minutes=change_min)
+    events = [b for b in saved if b.kind not in research_moving.KINDS]
+    kept, dropped = research_minima.live(cands, events, change_min)
+    moving = {(c.kind, c.project_id): c for c in cands if c.moving is not None}
+    for b in saved:
+        if b.kind not in research_moving.KINDS:
+            continue
+        c = moving.get((b.kind, b.project_id))
+        x = None if c is None else research_moving.held(sky, c, b)
+        if x is None or any(x.end + change > o.start and o.end + change > x.start for o in kept):
+            dropped.append(b)
+        else:
+            kept.append(x)
+    return sorted(kept, key=lambda b: b.start), dropped

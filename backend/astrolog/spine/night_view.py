@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, replace
 from ..db import config
 from ..ephemeris import moon
 from ..vocab.filters import MoonBand
-from . import night_block, night_compose
+from . import night_block, night_compose, research_moving
 from .night_compose import Block
 from .night_plan import Night, Saved, live
 from .night_sky import STEP_MIN, Candidate, Line
@@ -47,6 +47,8 @@ def planned(n: Night, saved: Saved) -> tuple[list[Planned], list[Block]]:
         if b.exposure_s is not None:  # the user's, for this night
             rows = tuple(replace(ln, exposure_s=b.exposure_s) for ln in c.lines)
             c = replace(c, lines=rows)
+        if c.moving is not None:
+            c = research_moving.in_block(n.sky, c, b)
         out.append(Planned(b, c, _bands(n, b, c)))
     return out, dropped
 

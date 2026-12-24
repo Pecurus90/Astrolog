@@ -49,6 +49,7 @@ class Reach:
 
     full_s: float  # seconds until its brightest pixel reaches `PEAK_SHARE`
     snr_1s: float  # signal over the sky's noise in one second
+    fwhm_px: float  # how wide a star is
 
 
 def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | None:
@@ -61,7 +62,7 @@ def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | No
     full = PEAK_SHARE * (ceiling - sky) / (rate * _PEAK / fwhm**2)
     pixels = math.pi * (_APERTURE * fwhm) ** 2
     snr = rate / (noise / np.sqrt(exposure) * np.sqrt(pixels))
-    return Reach(float(np.median(full)), float(np.median(snr)))
+    return Reach(*(float(np.median(v)) for v in (full, snr, fwhm)))
 
 
 def start_exposure(

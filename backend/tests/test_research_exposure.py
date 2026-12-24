@@ -106,7 +106,7 @@ def test_the_newest_fifty_frames_count(db):
 
 
 # Magnitudine 0: satura in un centesimo di secondo; magnitudine 10: in 100 s.
-R = exposure.Reach(full_s=0.01, snr_1s=1e6)
+R = exposure.Reach(full_s=0.01, snr_1s=1e6, fwhm_px=3.0)
 
 
 @pytest.mark.parametrize(

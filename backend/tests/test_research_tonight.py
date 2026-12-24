@@ -619,7 +619,7 @@ def test_a_minimum_without_room_for_its_base_says_the_base(db):
 def test_a_star_too_bright_for_the_setup_says_the_exposure(db, monkeypatch):
     _, key = _setup(db)
     _stella(db, "A", MEZZANOTTE, dove=CIRCOMPOLARE)
-    pieno = minima.research_exposure.Reach(1e-6, 1e9)
+    pieno = minima.research_exposure.Reach(1e-6, 1e9, 3.0)
     monkeypatch.setattr(minima.research_exposure, "reach", lambda *_: pieno)
     assert _cerca(db, key, "A")["miss"] == "exposure"
 

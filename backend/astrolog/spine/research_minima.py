@@ -80,16 +80,16 @@ _V = re.compile(r"\bV\b", re.IGNORECASE)
 _CLEAR = frozenset({Passband.L, Passband.OSC, Passband.OSC_UVIR, Passband.NO_FILTER})
 
 
-def _rank(f: Filter) -> int | None:
-    """A filter's place for a series of minima; None: not for photometry (narrow, blue)."""
+def _rank(f: Filter, clear_first: bool) -> int | None:
+    """A filter's place for a series, V or the clear ones first; None: narrow or blue."""
     if _V.search(f.name):
-        return 0
+        return 2 if clear_first else 0
     order = (_CLEAR, {Passband.G}, {Passband.R})
     return next((k + 1 for k, bands in enumerate(order) if f.passband in bands), None)
 
 
 def series_filter(
-    conn: sqlite3.Connection, rig_id: int, rig_key: str, wheel: bool
+    conn: sqlite3.Connection, rig_id: int, rig_key: str, wheel: bool, clear_first: bool = False
 ) -> Filter | None:
     """The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the
     plugin refuses the whole night. Without a wheel nothing has to be named."""
@@ -102,7 +102,7 @@ def series_filter(
     filters = [f for f in mine.filters if names is None or f.key in names]
     if matrix is not None:  # shot through L or an empty place, even before its first frame
         filters.append(Filter(matrix, Passband.OSC))
-    ranked = [(k, i, f) for i, f in enumerate(filters) if (k := _rank(f)) is not None]
+    ranked = [(k, i, f) for i, f in enumerate(filters) if (k := _rank(f, clear_first)) is not None]
     return min(ranked, default=(0, 0, None), key=lambda x: x[:2])[2]
 
 
@@ -217,7 +217,7 @@ def candidates(  # noqa: PLR0913
     if glass is None:
         waits = rig[2] and rig_wheel.to_confirm(conn, rig[1])
         return Eclipses(gap=Gap.WAITING if waits else Gap.NO_FILTER)
-    night = _night_of(sky, site, rules)
+    night = night_of(sky, site, rules)
     if night is None:
         return Eclipses()
     reach = research_exposure.reach(conn, rig[0], glass.name)
@@ -230,7 +230,7 @@ def candidates(  # noqa: PLR0913
     return Eclipses(tuple(sorted(out, key=_order)))
 
 
-def _night_of(sky: NightSky, site: Site, rules: Rules) -> _Night | None:
+def night_of(sky: NightSky, site: Site, rules: Rules) -> _Night | None:
     """What a star is tried against; None: no room for a block tonight."""
     edges = night_compose.bounds(sky, rules.timing)
     if edges is None or edges[0] >= edges[1]:
@@ -251,7 +251,7 @@ def why_not(  # noqa: PLR0913
         return Miss.NO_MINIMUM, None
     k = int(np.argmin(np.abs(p.at_jd - _jd(midnight))))
     nearest, half = _instant(float(p.at_jd[k])), dt.timedelta(days=float(p.half_d[k]))
-    night = _night_of(sky, site, rules)
+    night = night_of(sky, site, rules)
     if night is None:
         return Miss.DAY, nearest
     glass = series_filter(conn, *rig)
@@ -391,8 +391,7 @@ def fill(
     """'Completa' around `kept`, 'Rifai' from none: in the proposals' order whoever fits whole
     with a change on both sides; first those clear of the poor hours, then the others (rule 6)."""
     out = list(kept)
-    poor = sky.weather.poor if sky.weather is not None else np.zeros(len(sky.instants), dtype=bool)
-    for avoid in (poor, np.zeros_like(poor)):
+    for avoid in sky.passes:
         for c in cands:
             e = c.event
             assert e is not None  # `candidates` gives one to each

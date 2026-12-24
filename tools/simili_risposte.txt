@@ -8172,3 +8172,133 @@ backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/spine/identify
 backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/orbits/fetch.py refresh: diversa perche' legge l'elenco delle comete osservabili; le altre leggono una riga, un altro file o altre pagine
 backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/place.py Place: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
 backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py _bare: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/research.py _night: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/research_plan.py fill: diversa perche' sceglie le regole del tipo di piano; le altre sono quelle regole
+backend/astrolog/spine/night_plan.py Night.fill -> backend/astrolog/spine/research_moving.py fill: diversa perche' sceglie le regole del tipo di piano; le altre sono quelle regole
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/research_moving.py candidates: diversa perche' e' la notte di Ricerca coi minimi; le altre sono la notte vuota, la Deep sky o i soli candidati
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/api/research.py _moving: diversa perche' e' la notte di Ricerca coi minimi; le altre sono la notte vuota, la Deep sky o i soli candidati
+backend/astrolog/spine/night_plan.py _why_not -> backend/astrolog/spine/research_moving.py _placed: diversa perche' dice perche' un progetto aggiunto non e' entrato; le altre mettono blocchi o parlano della notte vuota
+backend/astrolog/spine/night_plan.py _asked -> backend/astrolog/spine/project_frames.py _panel_at: diversa perche' trova i candidati chiesti; le altre mettono, tolgono o cercano un blocco
+backend/astrolog/spine/night_plan.py _exposure -> backend/astrolog/spine/night_plan.py _moved: diversa perche' cambia la posa di una serie per la notte; le altre cambiano i giri, tolgono, mostrano o salvano
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _moved: diversa perche' mette o tira un blocco Deep sky; le altre lo spostano intero o ne fanno un pezzo
+backend/astrolog/spine/night_plan.py _moved -> backend/astrolog/spine/night_plan.py _put: diversa perche' sposta intero un oggetto che si muove, provando cielo e vicini; le altre spostano un progetto o provano una cosa sola
+backend/astrolog/spine/night_plan.py _moved -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' sposta intero un oggetto che si muove, provando cielo e vicini; le altre spostano un progetto o provano una cosa sola
+backend/astrolog/spine/night_plan.py _moved -> backend/astrolog/spine/night_plan.py _remove: diversa perche' sposta intero un oggetto che si muove, provando cielo e vicini; le altre spostano un progetto o provano una cosa sola
+backend/astrolog/spine/night_plan.py _moved -> backend/astrolog/spine/night_plan.py _exposure: diversa perche' sposta intero un oggetto che si muove, provando cielo e vicini; le altre spostano un progetto o provano una cosa sola
+backend/astrolog/spine/night_plan.py _moved -> backend/astrolog/spine/night_plan.py _add: diversa perche' sposta intero un oggetto che si muove, provando cielo e vicini; le altre spostano un progetto o provano una cosa sola
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/research_plan.py live: diversa perche' ritrova i blocchi salvati per tipo di piano; le altre lo fanno per un tipo solo
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/research/mpc_pages.py Path: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/spine/research_moving.py _moving: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/spine/research_moving.py _Track: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/research/mpc_pages.py Wanted: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py NightSky.passes -> backend/astrolog/spine/research_moving.py _starts: diversa perche' dice le celle da evitare a ogni passata; le altre altre maschere
+backend/astrolog/spine/night_sky.py NightSky.passes -> backend/astrolog/spine/night_light.py of: diversa perche' dice le celle da evitare a ogni passata; le altre altre maschere
+backend/astrolog/spine/night_sky.py NightSky.passes -> backend/astrolog/spine/night_compose.py fill: diversa perche' dice le celle da evitare a ogni passata; le altre altre maschere
+backend/astrolog/spine/night_sky.py NightSky.passes -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' dice le celle da evitare a ogni passata; le altre altre maschere
+backend/astrolog/spine/night_sky.py NightSky.passes -> backend/astrolog/spine/night_view.py weather: diversa perche' dice le celle da evitare a ogni passata; le altre altre maschere
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/research_plan.py live: diversa perche' da' i blocchi vivi con le bande per la vista; le altre li ritrovano nella notte o ne scrivono gli avvisi
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/pipeline/detect.py selected: diversa perche' e' cio' che il setup vede per filtro; le altre sono altri conti
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/pipeline/stars.py Across: diversa perche' e' cio' che il setup vede per filtro; le altre sono altri conti
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/spine/research_moving.py _moving: diversa perche' legge i frame misurati del setup; le altre usano il risultato o leggono altro
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/pipeline/night_measures.py _project_rows: diversa perche' legge i frame misurati del setup; le altre usano il risultato o leggono altro
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/api/models_projects.py ProjectMeasures: diversa perche' legge i frame misurati del setup; le altre usano il risultato o leggono altro
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/weather/verdict.py is_clear: diversa perche' ordina i filtri di una serie; le altre ordinano altro
+backend/astrolog/spine/research_minima.py _rank -> backend/astrolog/spine/planner_create.py pick: diversa perche' ordina i filtri di una serie; le altre ordinano altro
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/research_moving.py candidates: diversa perche' compone i candidati della notte in ordine; le altre fanno la notte, un candidato solo o il perche'
+backend/astrolog/spine/research_minima.py night_of -> backend/astrolog/spine/research_minima.py _Night: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_minima.py night_of -> backend/astrolog/spine/night_plan.py _bare: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_minima.py night_of -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_minima.py night_of -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_minima.py night_of -> backend/astrolog/ephemeris/sun.py at_least: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/research_moving.py fill: diversa perche' mette gli eventi interi alla loro ora; le altre riempiono con blocchi che si allungano o fanno altro
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/research_plan.py fill: diversa perche' mette gli eventi interi alla loro ora; le altre riempiono con blocchi che si allungano o fanno altro
+backend/astrolog/spine/research_minima.py fill -> backend/astrolog/spine/research_moving.py clear: diversa perche' mette gli eventi interi alla loro ora; le altre riempiono con blocchi che si allungano o fanno altro
+backend/astrolog/spine/research_moving.py Gap -> backend/astrolog/spine/research_minima.py Gap: diversa perche' dice cosa manca per gli oggetti in moto; le altre per i minimi o altrove
+backend/astrolog/spine/research_moving.py Gap -> backend/astrolog/api/research.py _moving: diversa perche' dice cosa manca per gli oggetti in moto; le altre per i minimi o altrove
+backend/astrolog/spine/research_moving.py Gap -> backend/astrolog/spine/research_moving.py candidates: diversa perche' dice cosa manca per gli oggetti in moto; le altre per i minimi o altrove
+backend/astrolog/spine/research_moving.py Gap -> backend/astrolog/api/models_review.py OfferFilter: diversa perche' dice cosa manca per gli oggetti in moto; le altre per i minimi o altrove
+backend/astrolog/spine/research_moving.py Gap -> backend/astrolog/spine/night_sky.py FieldGap: diversa perche' dice cosa manca per gli oggetti in moto; le altre per i minimi o altrove
+backend/astrolog/spine/research_moving.py _Track -> backend/astrolog/spine/research_moving.py _known: diversa perche' e' il percorso sulla griglia della notte; le altre sono righe dell'MPC o percorsi di altro
+backend/astrolog/spine/research_moving.py _Track -> backend/astrolog/spine/night_sky.py Moving: diversa perche' e' il percorso sulla griglia della notte; le altre sono righe dell'MPC o percorsi di altro
+backend/astrolog/spine/research_moving.py _Track -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' e' il percorso sulla griglia della notte; le altre sono righe dell'MPC o percorsi di altro
+backend/astrolog/spine/research_moving.py _Track -> backend/astrolog/research/mpc_pages.py Path: diversa perche' e' il percorso sulla griglia della notte; le altre sono righe dell'MPC o percorsi di altro
+backend/astrolog/spine/research_moving.py _Track -> backend/astrolog/spine/night_sky.py NightSky: diversa perche' e' il percorso sulla griglia della notte; le altre sono righe dell'MPC o percorsi di altro
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/research_minima.py _candidate: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/research_minima.py candidates: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/night_plan.py research: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/night_plan.py Night: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/planner_object.py _track: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/research/mpc_pages.py Path: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_moving.py candidates: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/night_sky.py Moving: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/archive_finished.py Seen: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/research/moving.py _row: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/ephemeris/many.py _unit: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/spine/research_moving.py _Track: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/spine/planner_object.py _track: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/night_sky.py Moving: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_moving.py candidates: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_exposure.py reach: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/research/mpc_pages.py _spots: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _known -> backend/astrolog/spine/research_moving.py _Track: diversa perche' prende il minore dei valori dati; le altre altre statistiche
+backend/astrolog/spine/research_moving.py _known -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' prende il minore dei valori dati; le altre altre statistiche
+backend/astrolog/spine/research_moving.py _known -> backend/astrolog/weather/verdict.py _values: diversa perche' prende il minore dei valori dati; le altre altre statistiche
+backend/astrolog/spine/research_moving.py _known -> backend/astrolog/robust.py qn: diversa perche' prende il minore dei valori dati; le altre altre statistiche
+backend/astrolog/spine/research_moving.py _known -> backend/astrolog/pipeline/card.py read_card: diversa perche' prende il minore dei valori dati; le altre altre statistiche
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' prova la magnitudine con le pose sommate; le altre una stella su una posa
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_moving.py _moving: diversa perche' prova la magnitudine con le pose sommate; le altre una stella su una posa
+backend/astrolog/spine/research_moving.py _too_faint -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' prova la magnitudine con le pose sommate; le altre una stella su una posa
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/pipeline/trails.py _Hough.examined: diversa perche' prova la magnitudine con le pose sommate; le altre una stella su una posa
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_exposure.py reach: diversa perche' prova la magnitudine con le pose sommate; le altre una stella su una posa
+backend/astrolog/spine/research_moving.py _cells -> backend/astrolog/spine/research_moving.py _starts: diversa perche' dice quante celle e' lungo un blocco; le altre cercano o contano altro
+backend/astrolog/spine/research_moving.py _cells -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' dice quante celle e' lungo un blocco; le altre cercano o contano altro
+backend/astrolog/spine/research_moving.py _cells -> backend/astrolog/spine/research_moving.py _placed: diversa perche' dice quante celle e' lungo un blocco; le altre cercano o contano altro
+backend/astrolog/spine/research_moving.py _cells -> backend/astrolog/spine/project_read.py panels_of: diversa perche' dice quante celle e' lungo un blocco; le altre cercano o contano altro
+backend/astrolog/spine/research_moving.py _cells -> backend/astrolog/spine/project_offers.py _holds: diversa perche' dice quante celle e' lungo un blocco; le altre cercano o contano altro
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/spine/research_moving.py _cells: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/ephemeris/edges.py _line: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/spine/project_offers.py _holds: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/spine/project_read.py panels_of: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py fill -> backend/astrolog/spine/research_minima.py fill: diversa perche' mette gli oggetti in moto nei buchi; le altre gli eventi o i progetti
+backend/astrolog/spine/research_moving.py fill -> backend/astrolog/spine/night_compose.py fill: diversa perche' mette gli oggetti in moto nei buchi; le altre gli eventi o i progetti
+backend/astrolog/spine/research_moving.py fill -> backend/astrolog/spine/research_plan.py fill: diversa perche' mette gli oggetti in moto nei buchi; le altre gli eventi o i progetti
+backend/astrolog/spine/research_moving.py fill -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' mette gli oggetti in moto nei buchi; le altre gli eventi o i progetti
+backend/astrolog/spine/research_moving.py fill -> backend/astrolog/spine/research_moving.py _placed: diversa perche' mette gli oggetti in moto nei buchi; le altre gli eventi o i progetti
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/research_moving.py _cells: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/night_plan.py _why_not: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/research_moving.py fill: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/research_moving.py _starts: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/research_minima.py block_of: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/research_minima.py _event: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/night_view.py flip_view: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/research_minima.py clash: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/api/models_night_plan.py Span: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/research_moving.py in_block: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/research_minima.py block_of: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/night_compose.py bounds: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/research_plan.py live: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_moving.py in_block -> backend/astrolog/spine/research_minima.py block_of: diversa perche' da' la posizione a meta' blocco; le altre fanno altro col blocco
+backend/astrolog/spine/research_moving.py in_block -> backend/astrolog/spine/night_view.py Planned: diversa perche' da' la posizione a meta' blocco; le altre fanno altro col blocco
+backend/astrolog/spine/research_moving.py in_block -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' da' la posizione a meta' blocco; le altre fanno altro col blocco
+backend/astrolog/spine/research_moving.py in_block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' da' la posizione a meta' blocco; le altre fanno altro col blocco
+backend/astrolog/spine/research_moving.py in_block -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' da' la posizione a meta' blocco; le altre fanno altro col blocco
+backend/astrolog/spine/research_plan.py fill -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' unisce eventi e oggetti in moto; le altre fanno una parte sola
+backend/astrolog/spine/research_plan.py fill -> backend/astrolog/spine/research_minima.py fill: diversa perche' unisce eventi e oggetti in moto; le altre fanno una parte sola
+backend/astrolog/spine/research_plan.py fill -> backend/astrolog/spine/research_moving.py fill: diversa perche' unisce eventi e oggetti in moto; le altre fanno una parte sola
+backend/astrolog/spine/research_plan.py fill -> backend/astrolog/spine/night_compose.py fill: diversa perche' unisce eventi e oggetti in moto; le altre fanno una parte sola
+backend/astrolog/spine/research_plan.py fill -> backend/astrolog/spine/research_plan.py live: diversa perche' unisce eventi e oggetti in moto; le altre fanno una parte sola
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_minima.py live: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/night_plan.py live: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_plan.py fill: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_minima.py clash: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
