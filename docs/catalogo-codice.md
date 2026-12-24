@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13564 (funzioni 3567, componenti 600, costanti 2265, classi 870, metodi 202, tipi 484, regole 5576).
+Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 202, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -831,7 +831,9 @@ Voci: 13564 (funzioni 3567, componenti 600, costanti 2265, classi 870, metodi 20
 ## backend/astrolog/api/plugin_values.py
 
 - `Taken` classe: Answer to what the plugin sends back: taken, and whether it was the first time.
+- `_DAY` costante: a guard
 - `_HUGE` costante: a guard
+- `_exposure` funzione: Seconds of an exposure, None past a day: no night holds it.
 - `_instant` funzione: An instant in the database's form; without its offset it is not one (the plugin sends Z).
 - `_number` funzione: A finite number, None for anything else.
 - `_positive` funzione: A number of zero or more, None for anything else.
@@ -5592,7 +5594,7 @@ Voci: 13564 (funzioni 3567, componenti 600, costanti 2265, classi 870, metodi 20
 
 - `HOLE_MOST` costante: A hole this long, as a share of what must be shot, interrupts a series.
 - `_KNOWN` costante: Whether the star already has a row that night.
-- `_SERIES` costante: The frames of one series: same setup, star and night, by start.
+- `_SERIES` costante: The frames of one series: same setup, star and night, by start; not those a wrong clock puts far from their night.
 - `_SHOT_BY` costante: The setups that shot the star that night, even in part.
 - `_STAR` costante: A star of the list by its name.
 - `_WRITE` costante: One event, once: two setups on it write the same row.
@@ -5641,7 +5643,6 @@ Voci: 13564 (funzioni 3567, componenti 600, costanti 2265, classi 870, metodi 20
 - `_event` funzione: Its block: what must be shot and its base, longer where sky and night allow, clear of the flip's zone unless the setup lets a series flip; or why it does not fit whole.
 - `_instant` funzione: A Julian day as an instant, UTC.
 - `_jd` funzione: An instant as a Julian day, UTC.
-- `_least` funzione: Half of the shortest block around a minimum: what must be shot and its base, never under an hour a branch; in contact there is no base.
 - `_night_of` funzione: What a star is tried against; None: no room for a block tonight.
 - `_order` funzione: Least followed first; the same year, the highest at its minimum.
 - `_rank` funzione: A filter's place for a series of minima; None: not for photometry (narrow, blue).
@@ -5652,8 +5653,9 @@ Voci: 13564 (funzioni 3567, componenti 600, costanti 2265, classi 870, metodi 20
 - `candidates` funzione: The minima the setup can shoot whole tonight, least followed star first, then the highest at its minimum; those already shot are marked. `rows`: only these stars.
 - `clash` funzione: The first block of the plan that keeps this minimum out, and whether they overlap or only the change between them lacks; None: there is room.
 - `done` funzione: Star -> the last night its series was shot whole, on any setup.
-- `eclipses_between` funzione: One star's minima whose middle falls in [lo, hi], each with half of its shortest block.
+- `eclipses_between` funzione: One star's minima whose middle falls in [lo, hi], each with half of what must be shot, the prediction's error in and the base out.
 - `fill` funzione: 'Completa' around `kept`, 'Rifai' from none: in the proposals' order whoever fits whole with a change on both sides; first those clear of the poor hours, then the others (rule 6).
+- `least_half` funzione: Half of the shortest block around a minimum: what must be shot and its base, never under an hour a branch; in contact there is no base.
 - `light_time_d` funzione: Days to add to a heliocentric instant for the Earth's: a star behind the Sun is seen later, one opposite sooner.
 - `live` funzione: The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no longer whole, or without room for the change after the one before.
 - `predicted` funzione: Every primary minimum whose middle falls in [lo, hi].

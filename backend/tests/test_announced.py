@@ -531,6 +531,13 @@ def test_the_edges_of_what_is_read_as_a_number_or_an_instant():
     assert (letto.id, letto.exposure_s, letto.gain, letto.offset) == ("a", 0, None, -1e14)
     assert (letto.hfr_px, letto.mid_utc) == (None, None)  # senza fuso non e' un istante
     assert letto.start_utc == "2026-12-12T21:00:00.123Z"
+    # nessuna notte tiene una posa piu' lunga di un giorno, ne' l'ultimo del calendario
+    lunga = {"id": "a", "posa_s": 86400, "inizio_utc": "9999-12-30T23:59:59Z"}
+    letto = AnnouncedFrame.model_validate(lunga)
+    assert (letto.exposure_s, letto.start_utc) == (86400, "9999-12-30T23:59:59.000Z")
+    fuori = {"id": "a", "posa_s": 86400.1, "inizio_utc": "9999-12-31T00:00:00Z"}
+    letto = AnnouncedFrame.model_validate(fuori)
+    assert (letto.exposure_s, letto.start_utc) == (None, None)
 
 
 def test_the_hours_of_two_nights_add_up_beside_the_untimed_ones(banco):

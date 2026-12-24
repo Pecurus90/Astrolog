@@ -380,6 +380,45 @@ def test_an_interrupted_series_leaves_the_star_where_it_was(app):
     assert _apri(client)["proposals"] == []
 
 
+def test_the_eclipse_alone_makes_it_done_its_base_may_lack(db):
+    """Le nuvole sulla base non tolgono il minimo: conta l'eclisse con l'errore della previsione."""
+    _stella(db, "A", MEZZANOTTE, dove=CIRCOMPOLARE, eclisse_h=3)
+    assert announced_arrival.arrive(db, _posa(MEZZANOTTE - 92 * MIN, exposure_s=184 * 60.0))
+    assert db.execute("SELECT name FROM research_done").fetchone()[0] == "A"
+
+
+@pytest.mark.parametrize(
+    "campi",
+    [
+        {"posa_s": 9e14},
+        {"posa_s": 86401},
+        {"posa_s": 86400, "inizio_utc": "9999-12-31T12:00:00Z"},
+        {"inizio_utc": "9999-12-31T23:00:00Z"},
+        {"inizio_utc": "0001-01-01T00:00:00Z"},
+        {"inizio_utc": "9999-12-31T23:00:00Z", "night_id": "9999-12-31"},
+        {"inizio_utc": "0001-01-02T00:00:00Z", "night_id": "0001-01-01"},
+    ],
+)
+def test_a_frame_no_night_can_hold_is_kept_and_makes_nothing_done(app, campi):
+    """Un rifiuto bloccherebbe la coda del plugin: la posa resta scritta, la stella non e' fatta."""
+    client, db, rig, _ = app
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    corpo = {
+        "id": "u",
+        "setup_id": rig,
+        "night_id": GIORNO,
+        "blocco": "minimo",
+        "oggetto": "RZ Cas",
+        "posa_s": 300,
+        "inizio_utc": iso_z(MEZZANOTTE - 300 * MIN),
+    }
+    assert client.post(POSE, json=corpo | campi).status_code == 200
+    # una posa vera accanto non riapre il conto lungo secoli
+    assert client.post(POSE, json=corpo | {"id": "v"}).status_code == 200
+    assert db.execute("SELECT COUNT(*) FROM announced_frames").fetchone()[0] == 2
+    assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 0
+
+
 def test_frames_that_are_not_a_minimum_of_the_list_change_nothing(db):
     _stella(db, "A", MEZZANOTTE, dove=CIRCOMPOLARE, eclisse_h=1)
     prima = MEZZANOTTE - 60 * MIN

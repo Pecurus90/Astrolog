@@ -156,7 +156,7 @@ def predicted(
     return _Predicted(star, cycle, m0[star] + cycle * period[star], half + SIGMAS * sigma, sigma)
 
 
-def _least(star: sqlite3.Row, half: dt.timedelta) -> dt.timedelta:
+def least_half(star: sqlite3.Row, half: dt.timedelta) -> dt.timedelta:
     """Half of the shortest block around a minimum: what must be shot and its base, never under
     an hour a branch; in contact there is no base."""
     base = dt.timedelta(days=0.0 if star["eclipse_d"] is None else BASE_LEAST_D)
@@ -166,10 +166,11 @@ def _least(star: sqlite3.Row, half: dt.timedelta) -> dt.timedelta:
 def eclipses_between(
     star: sqlite3.Row, lo: dt.datetime, hi: dt.datetime
 ) -> list[tuple[dt.datetime, dt.timedelta]]:
-    """One star's minima whose middle falls in [lo, hi], each with half of its shortest block."""
+    """One star's minima whose middle falls in [lo, hi], each with half of what must be shot, the
+    prediction's error in and the base out."""
     p = predicted([star], lo, hi, lo)
     return [
-        (_instant(float(at)), _least(star, dt.timedelta(days=float(half))))
+        (_instant(float(at)), dt.timedelta(days=float(half)))
         for at, half in zip(p.at_jd, p.half_d, strict=True)
     ]
 
@@ -347,7 +348,7 @@ def _event(night: _Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | M
     """Its block: what must be shot and its base, longer where sky and night allow, clear of the
     flip's zone unless the setup lets a series flip; or why it does not fit whole."""
     sky, (first, last) = night.sky, night.edges
-    least = _least(x.row, x.half)
+    least = least_half(x.row, x.half)
     base = 0.0 if x.row["eclipse_d"] is None else BASE_BEST_D
     best = max(least, x.half + dt.timedelta(days=base))
     start, end = sky.index(x.at - least), sky.index_from(x.at + least)

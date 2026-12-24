@@ -100,14 +100,15 @@ def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidat
     start, tried = n.sky.instants[-1], set()
     for k in range(0, _AHEAD_DAYS, _STRETCH_DAYS):
         lo = start + dt.timedelta(days=k)
-        coming = research_minima.eclipses_between(row, lo, lo + dt.timedelta(days=_STRETCH_DAYS))
+        found = research_minima.eclipses_between(row, lo, lo + dt.timedelta(days=_STRETCH_DAYS))
+        coming = [(t, research_minima.least_half(row, half)) for t, half in found]
         for moment in _dark_and_up(conn, n, row, coming):
             day = night_date(iso_z(moment), n.site.timezone)
             if day is None or day in tried:
                 continue
             tried.add(day)
-            found = night_plan.research(conn, n.rig_key, n.site, day, stars=[row]).candidates
-            whole = [c for c in found if c.event is not None]
+            shot = night_plan.research(conn, n.rig_key, n.site, day, stars=[row]).candidates
+            whole = [c for c in shot if c.event is not None]
             if whole:
                 return min(whole, key=lambda c: c.event.at if c.event else start)
     return None

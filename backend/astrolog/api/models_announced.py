@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..clock import now_iso
 from ..spine.announced_frames import Shot
-from .plugin_values import Id, Instant, Number, Positive, Text, Whole
+from .plugin_values import Exposure, Id, Instant, Number, Positive, Text, Whole
 
 
 class AnnouncedFrame(BaseModel):
@@ -27,7 +27,7 @@ class AnnouncedFrame(BaseModel):
     ra_deg: Number = Field(default=None, description="The target's, J2000.")
     dec_deg: Number = None
     filter: Text = Field(default=None, alias="filtro", description="The wheel's position name.")
-    exposure_s: Positive = Field(default=None, alias="posa_s")
+    exposure_s: Exposure = Field(default=None, alias="posa_s")
     binning: Whole = None
     gain: Number = None
     offset: Number = None

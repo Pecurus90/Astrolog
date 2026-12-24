@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
+from ..ephemeris import bodies
 from . import night_plan, research_minima, rigs
 from .announced_frames import Shot
 
@@ -13,11 +14,13 @@ from .announced_frames import Shot
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
 # A star of the list by its name.
 _STAR = "SELECT * FROM eclipsing_binaries WHERE name = ?"
-# The frames of one series: same setup, star and night, by start.
+# The frames of one series: same setup, star and night, by start; not those a wrong clock puts far
+# from their night.
 _SERIES = (
     "SELECT start_utc, exposure_s FROM announced_frames WHERE setup_id IS ? AND block = ?"
-    " AND object_name = ? AND night_date IS ? AND start_utc IS NOT NULL AND exposure_s > 0"
-    " ORDER BY start_utc"
+    " AND object_name = ? AND night_date = ? AND exposure_s > 0"
+    " AND start_utc BETWEEN date(night_date, '-1 day')"
+    " AND date(night_date, '+3 days') ORDER BY start_utc"
 )
 # One event, once: two setups on it write the same row.
 _WRITE = (
@@ -49,7 +52,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     frames = [
         (start, start + dt.timedelta(seconds=r[1])) for r in rows if (start := parse_iso(r[0]))
     ]
-    if star is None or not frames:
+    if star is None or not frames or not bodies.covers(frames[0][0]):
         return
     events = research_minima.eclipses_between(star, frames[0][0], frames[-1][1])
     whole = [at for at, half in events if covered((at - half, at + half), frames)]
