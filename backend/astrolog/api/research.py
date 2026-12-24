@@ -10,7 +10,14 @@ from pydantic import BaseModel, Field
 
 from ..clock import now_iso
 from ..research import binaries, moving
-from ..spine import night_plan, night_setup, research_search, research_view, rig_wheel
+from ..spine import (
+    night_plan,
+    night_setup,
+    research_minima,
+    research_search,
+    research_view,
+    rig_wheel,
+)
 from .deps import get_db
 from .models_research import ResearchAsk, ResearchPlan, StarFound
 from .night_plan import BARE, acted, asked_night, asked_site, page_head
@@ -139,9 +146,17 @@ def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) 
     proposed, the series at their hour, the night. Every setup, open projects or not. 404
     `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`,
     `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure`
-    (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`."""
+    (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`,
+    `no_room`."""
     n, p, listed, tonight = _night(conn, ask.setup_id, ask.site_id, ask.night_id)
-    detail = night_plan.Ask(ask.block_id, ask.star_id, ask.cycle, exposure_s=ask.exposure_s)
+    detail = night_plan.Ask(
+        ask.block_id,
+        ask.star_id if ask.kind == research_minima.KIND else ask.target_id,
+        ask.cycle,
+        ask.start,
+        exposure_s=ask.exposure_s,
+        kind=ask.kind,
+    )
     saved = acted(conn, n, ask.action, detail, plans=p is not None)
     waiting = rig_wheel.to_confirm(conn, p.rig_key) if p and p.wheel else []
     return {

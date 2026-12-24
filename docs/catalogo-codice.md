@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 203, tipi 484, regole 5576).
+Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 203, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -455,6 +455,9 @@ Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 20
 
 - `Clash` classe: What keeps a proposal out: 'Si sovrappone a U Cep: escluso.'
 - `Minimum` classe: A proposal: a star's minimum tonight.
+- `MovingBlock` classe: A planned NEO or comet: it may be dragged, whole.
+- `MovingObject` classe: What a NEO or a comet says of itself, planned or proposed.
+- `MovingProposal` classe: A NEO or a comet within the setup's reach tonight.
 - `ResearchAsk` classe: The page's ask: which plan, which action, and what the action needs.
 - `ResearchPlan` classe: The Ricerca night for the page: the plan made and saved when first opened.
 - `Series` classe: A planned series: one star's minimum at its predicted hour, never moved.
@@ -894,7 +897,7 @@ Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 20
 - `read_moving` funzione: The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`.
 - `refresh_binaries` funzione: Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again every month by itself.
 - `refresh_moving` funzione: Downloads them now for the site (some ten seconds), sending the Minor Planet Center its coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
-- `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`.
+- `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`, `no_room`.
 - `search_binary` funzione: 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'), its minimum that night or why there is none, the last night it was done, the next minimum. Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
 
 ## backend/astrolog/api/review.py
@@ -5785,10 +5788,16 @@ Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 20
 
 ## backend/astrolog/spine/research_view.py
 
-- `_block` funzione: One series: its minimum with the prediction's error, its block, exposure and frames.
-- `_clash` funzione: The planned star in the way, and whether they overlap or only the change lacks.
-- `_event` funzione: A Ricerca candidate always has its event.
+- `_block` funzione: What a block of any kind shows.
+- `_clash` funzione: The planned object in the way, and whether they overlap or only the change lacks.
+- `_event` funzione: A minimum always has its event.
 - `_exposure_from` funzione: Whose the exposure is: the user's, the setup's frames', or the starting one.
+- `_in_plan` funzione: Whether the plan already has it.
+- `_its_motion` funzione: A NEO or a comet always has its motion.
+- `_moving` funzione: One NEO or comet proposed: in the plan, or whether there is still room for it.
+- `_moving_block` funzione: One planned NEO or comet: who it is, its block, exposure and frames.
+- `_of_moving` funzione: What a NEO or a comet says of itself, planned or proposed.
+- `_series` funzione: One series: its minimum with the prediction's error, its block, exposure and frames.
 - `page` funzione: The whole answer: the night, the blocks, the proposals without those already shot.
 - `proposal` funzione: One star: its minimum, magnitudes, last minimum measured; in the plan, or what is in the way of it.
 
@@ -5796,8 +5805,12 @@ Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 20
 
 - `KINDS` costante: Every kind the plugin may ask (par. 4), with the word the user reads.
 - `_GAPS` costante: Why nothing was looked for.
-- `asked` funzione: The night and its plan with the kinds asked alone; unknown ones, doubles, those not composed yet and an empty ask are said in `notes`, never refused.
-- `warnings` funzione: Why there is no event, those dropped since the plan was saved, exposures not computed.
+- `_MOVING_GAPS` costante: The same for NEOs and comets.
+- `_READY` costante: the kinds AstroLog composes
+- `_no_minimum` funzione: Why there is no minimum; nothing when some can be shot, or nobody asked.
+- `_no_moving` funzione: Why there is no NEO nor comet; nothing when some can be shot, or nobody asked.
+- `asked` funzione: The night and its plan with the kinds asked alone; what cannot be served is said in `notes`, never refused. A list never downloaded is said only to who names its kinds.
+- `warnings` funzione: Why a kind has nobody, those dropped since the plan was saved, exposures not computed.
 
 ## backend/astrolog/spine/rewrite.py
 

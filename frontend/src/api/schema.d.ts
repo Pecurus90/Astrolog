@@ -1293,7 +1293,8 @@ export interface paths {
          *     proposed, the series at their hour, the night. Every setup, open projects or not. 404
          *     `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`,
          *     `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure`
-         *     (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`.
+         *     (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`,
+         *     `no_room`.
          */
         post: operations["research_plan"];
         delete?: never;
@@ -6941,6 +6942,83 @@ export interface components {
             root_path: string;
         };
         /**
+         * MovingBlock
+         * @description A planned NEO or comet: it may be dragged, whole.
+         */
+        MovingBlock: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "neo" | "cometa";
+            /** Target Id */
+            target_id: number;
+            /**
+             * Name
+             * @description The name the Minor Planet Center and N.I.N.A. find it by.
+             */
+            name: string;
+            /**
+             * Title
+             * @description '29P/Schwassmann-Wachmann'; the same as `name` without one.
+             */
+            title: string;
+            /**
+             * Source
+             * @description `neocp`: still to confirm, for the user's eyes alone.
+             * @enum {string}
+             */
+            source: "neocp" | "mpc";
+            /** Magnitude */
+            magnitude: number | null;
+            /**
+             * Rate Arcsec Min
+             * @description Its motion at its fastest over the usable hours.
+             */
+            rate_arcsec_min: number;
+            /**
+             * Sigma Arcsec
+             * @description How little its place is known, one standard deviation; null: not said.
+             */
+            sigma_arcsec: number | null;
+            /**
+             * Wanted
+             * @description More positions are useful for its orbit; null: the MPC does not say.
+             */
+            wanted: boolean | null;
+            /**
+             * Exposure Most S
+             * @description Over it the object trails.
+             */
+            exposure_most_s: number;
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Null: a setup without a filter to name.
+             */
+            filter: string | null;
+            /** Exposure S */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /** Frames */
+            frames: number;
+        };
+        /**
          * MovingOut
          * @description A site's copy of the NEOs and comets: last and next try, how many, source.
          */
@@ -6985,6 +7063,69 @@ export interface components {
              * @description Who the paths come from, for the credit.
              */
             source: string;
+        };
+        /**
+         * MovingProposal
+         * @description A NEO or a comet within the setup's reach tonight.
+         */
+        MovingProposal: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "neo" | "cometa";
+            /** Target Id */
+            target_id: number;
+            /**
+             * Name
+             * @description The name the Minor Planet Center and N.I.N.A. find it by.
+             */
+            name: string;
+            /**
+             * Title
+             * @description '29P/Schwassmann-Wachmann'; the same as `name` without one.
+             */
+            title: string;
+            /**
+             * Source
+             * @description `neocp`: still to confirm, for the user's eyes alone.
+             * @enum {string}
+             */
+            source: "neocp" | "mpc";
+            /** Magnitude */
+            magnitude: number | null;
+            /**
+             * Rate Arcsec Min
+             * @description Its motion at its fastest over the usable hours.
+             */
+            rate_arcsec_min: number;
+            /**
+             * Sigma Arcsec
+             * @description How little its place is known, one standard deviation; null: not said.
+             */
+            sigma_arcsec: number | null;
+            /**
+             * Wanted
+             * @description More positions are useful for its orbit; null: the MPC does not say.
+             */
+            wanted: boolean | null;
+            /**
+             * Exposure Most S
+             * @description Over it the object trails.
+             */
+            exposure_most_s: number;
+            /**
+             * Length Min
+             * @description Its block: an hour, or until it leaves the field.
+             */
+            length_min: number;
+            /** Planned */
+            planned: boolean;
+            /**
+             * Room
+             * @description The plan still has a free stretch for it.
+             */
+            room: boolean;
         };
         /**
          * NameRow
@@ -9312,7 +9453,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle" | "minimo";
+            tipo: "oggetto" | "stelle" | "minimo" | "neo" | "cometa";
             /**
              * Progetto Id
              * @description The plugin sends it back; null in Ricerca.
@@ -9342,6 +9483,16 @@ export interface components {
              * @default false
              */
             flip: boolean;
+            /**
+             * Sorgente
+             * @description `neo` and `cometa` only: where the plugin reads the place of that instant; the coordinates here are the block's middle.
+             */
+            sorgente?: ("neocp" | "mpc") | null;
+            /**
+             * Strisciata Max Px
+             * @description `neo` and `cometa` only: how far it may trail, pixels at the row's binning.
+             */
+            strisciata_max_px?: number | null;
         };
         /**
          * PluginCamera
@@ -10263,26 +10414,43 @@ export interface components {
              */
             night_id?: string | null;
             /**
-             * @description `put` is refused, 422 `fixed_hour`: an event has its own.
+             * @description `put` moves a NEO or a comet; a minimum has its own hour, 422 `fixed_hour`.
              * @default open
              */
             action: components["schemas"]["Action"];
             /**
              * Block Id
-             * @description remove, exposure.
+             * @description remove, exposure, put.
              */
             block_id?: string | null;
             /**
+             * Kind
+             * @description add: the proposal's kind; each numbers its own objects.
+             * @default minimo
+             * @enum {string}
+             */
+            kind: "minimo" | "neo" | "cometa";
+            /**
              * Star Id
-             * @description add: the proposal's star.
+             * @description add a `minimo`: its star.
              */
             star_id?: number | null;
             /**
              * Cycle
-             * @description add: the proposal's minimum.
+             * @description add a `minimo`: which of the star's.
              * @default 0
              */
             cycle: number;
+            /**
+             * Target Id
+             * @description add a `neo` or a `cometa`.
+             */
+            target_id?: number | null;
+            /**
+             * Start
+             * @description put: the new start.
+             */
+            start?: string | null;
             /**
              * Exposure S
              * @description exposure: for this night; null: back to the computed one.
@@ -10407,6 +10575,23 @@ export interface components {
              * @description Saved minima no longer whole tonight.
              */
             dropped: number;
+            /**
+             * Moving Gap
+             * @description Why no NEO nor comet was looked for: never downloaded for this site, no broad filter, or the setup lacks a datum of its field.
+             */
+            moving_gap: ("no_list" | "no_filter" | "no_field") | null;
+            /** Moving Blocks */
+            moving_blocks: components["schemas"]["MovingBlock"][];
+            /**
+             * Moving
+             * @description Who needs observations first, then who sets first.
+             */
+            moving: components["schemas"]["MovingProposal"][];
+            /**
+             * Moving Dropped
+             * @description Saved NEOs and comets the night no longer allows.
+             */
+            moving_dropped: number;
         };
         /**
          * Resolver

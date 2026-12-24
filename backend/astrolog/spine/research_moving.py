@@ -55,6 +55,7 @@ class Gap(StrEnum):
     NO_LIST = "no_list"  # never downloaded for this site
     NO_FILTER = "no_filter"  # no filter that lets a broad band through
     NO_FIELD = "no_field"  # no pixel, sensor or focal length: neither streak nor field
+    NOT_ASKED = "not_asked"  # the plugin wants other kinds tonight
 
 
 @dataclass(frozen=True, slots=True)

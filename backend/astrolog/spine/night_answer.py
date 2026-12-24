@@ -298,12 +298,16 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
                 "righe": _plugin_rows(x.rows, has_wheel),
             }
         )
-    e = p.cand.event
-    series = {} if e is None else {"guida": True, "flip": e.flip}  # [C AAVSO Guide 2022 3.1]
+    e, m = p.cand.event, p.cand.moving
+    own: dict = {}
+    if e is not None:
+        own = {"guida": True, "flip": e.flip}  # [C AAVSO Guide 2022 3.1]
+    if m is not None:
+        own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}
     return {
         "tipo": p.block.kind,
-        "progetto_id": p.block.project_id if e is None else None,
-        **series,
+        "progetto_id": None if own else p.block.project_id,
+        **own,
         "nome": p.cand.name,
         "ra_deg": p.cand.ra_deg,
         "dec_deg": p.cand.dec_deg,

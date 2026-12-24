@@ -17,6 +17,7 @@ from astrolog.spine import (
     night_block,
     night_plan,
     night_setup,
+    research_moving,
     research_words,
     rig_filters,
     rig_wheel,
@@ -37,6 +38,7 @@ from test_api_night_plan import TEMPI as TEMPI_PIENI
 GIORNO = "2026-12-24"
 TEMPI = {"cool_min": 10, "slew_min": 3, "focus_min": 3, "flip_pause_min": 5, "flip_max_min": 10}
 MEZZANOTTE = dt.datetime(2026, 12, 24, 23, 0, tzinfo=dt.UTC)
+NON_CHIESTI = research_moving.Gap.NOT_ASKED
 # Al meridiano di Arcugnano a mezzanotte circa, alta: il transito cade nel mezzo del buio.
 RA, DEC = 88.0, 50.0
 CIRCOMPOLARE = (300.0, 80.0)  # transita di giorno: alta tutta la notte, senza zona del flip
@@ -484,7 +486,7 @@ def test_a_saved_minimum_follows_the_prediction_and_is_never_cut(db):
 
 
 def test_the_plugin_is_told_of_an_exposure_not_computed_in_full(db):
-    n = _notte(db, _tre(db))
+    n = replace(_notte(db, _tre(db)), moving_gap=NON_CHIESTI)
     blocchi, tolti = planned(n, night_plan.Saved((minima.block_of(n.candidates[0]),), None, "", ""))
     assert research_words.warnings(n, blocchi, tolti) == [
         "Posa di partenza di 60 s al massimo, non calcolata: AstroLog non ha ancora misurato"
@@ -614,7 +616,14 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
     [
         (["minimo"], 1, []),
         (["minimo", "minimo"], 1, ["Tipo di Ricerca sconosciuto: minimo."]),
-        (["neo", "transito"], 0, ["Non ancora pronti in AstroLog: NEO, transiti."]),
+        (
+            ["neo", "transito"],
+            0,
+            [
+                "Non ancora pronti in AstroLog: transiti.",
+                "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
+            ],
+        ),
         (
             ["boh", "minimo", "boh"],
             1,
@@ -653,11 +662,15 @@ def test_the_kinds_asked_are_the_contract_s_and_the_night_keeps_its_own(db):
     n = _notte(db, _tre(db))
     saved = night_plan.Saved(tuple(n.fill(n.candidates, [])), None, "ora", None)
     note: list[str] = []
-    assert research_words.asked(n, saved, None, note) == (n, saved) and note == []
+    muta = replace(n, moving_gap=NON_CHIESTI)  # mai scaricati, e nessuno li ha chiesti
+    assert research_words.asked(n, saved, None, note) == (muta, saved) and note == []
     altra, vuoto = research_words.asked(n, saved, ["neo"], note)
-    assert (altra.gap, vuoto.blocks, len(note)) == (minima.Gap.NOT_ASKED, (), 1)
-    assert research_words.warnings(altra, [], [1]) == []
-    assert research_words.warnings(n, [], [1, 2]) == [
+    assert (altra.gap, vuoto.blocks, note) == (minima.Gap.NOT_ASKED, (), [])
+    assert research_words.warnings(altra, [], []) == [
+        "Mancano NEO e comete: scaricali in AstroLog, Ricerca."
+    ]
+    persi = [minima.block_of(c) for c in n.candidates[:2]]
+    assert research_words.warnings(replace(n, moving_gap=NON_CHIESTI), [], persi) == [
         "Blocchi tolti: 2, il minimo non si riprende per intero."
     ]
 

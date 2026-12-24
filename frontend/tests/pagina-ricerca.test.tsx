@@ -69,6 +69,10 @@ const RICERCA: PianoRicerca = {
   blocks: [SERIE],
   proposals: [MINIMO, COPERTO, LIBERO],
   dropped: 0,
+  moving_gap: null,
+  moving_blocks: [],
+  moving: [],
+  moving_dropped: 0,
 }
 
 const LETTO = {

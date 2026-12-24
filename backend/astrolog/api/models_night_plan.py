@@ -265,7 +265,7 @@ class PluginBlock(BaseModel):
     """A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order."""
 
     model_config = _WIRE
-    kind: Literal["oggetto", "stelle", "minimo"] = Field(alias="tipo")
+    kind: Literal["oggetto", "stelle", "minimo", "neo", "cometa"] = Field(alias="tipo")
     project_id: int | None = Field(
         alias="progetto_id", description="The plugin sends it back; null in Ricerca."
     )
@@ -278,6 +278,18 @@ class PluginBlock(BaseModel):
     guide: bool = Field(default=True, alias="guida", description="Ricerca only (par. 4).")
     flip: bool = Field(
         default=False, description="Ricerca only: the flip may fall in it, outside the event."
+    )
+    source: Literal["neocp", "mpc"] | None = Field(
+        default=None,
+        alias="sorgente",
+        description="`neo` and `cometa` only: where the plugin reads the place of that instant; "
+        "the coordinates here are the block's middle.",
+    )
+    streak_px: int | None = Field(
+        default=None,
+        ge=1,
+        alias="strisciata_max_px",
+        description="`neo` and `cometa` only: how far it may trail, pixels at the row's binning.",
     )
 
 

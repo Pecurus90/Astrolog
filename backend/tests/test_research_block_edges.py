@@ -10,7 +10,7 @@ import pytest
 
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
-from astrolog.spine import gear_numbers, night_plan, night_setup, rigs
+from astrolog.spine import gear_numbers, night_plan, night_setup, research_plan, rigs
 from astrolog.spine import research_minima as minima
 from astrolog.spine import research_moving as moving
 from astrolog.spine.night_view import planned
@@ -162,6 +162,20 @@ def test_a_saved_block_beside_a_minimum_keeps_the_change(db):
     assert resta(evento.end + cambio) and not resta(evento.end + cambio - ATTIMO)
     prima = evento.start - cambio - ORA
     assert resta(prima) and not resta(prima + ATTIMO)
+
+
+def test_the_two_kinds_are_filled_and_found_again_together(db):
+    n = _notte(db, _insieme(db))
+    blocchi = research_plan.fill(n.sky, n.offered, [], n.rules)
+    assert [b.start for b in blocchi] == sorted(b.start for b in blocchi)
+    assert {b.kind for b in blocchi} == {"minimo", "neo", "cometa"}
+    cambio = n.timing.change_min
+    assert research_plan.live(n.sky, n.candidates, blocchi, cambio) == (blocchi, [])
+    # in qualunque ordine siano salvati, tornano per ora
+    girati = blocchi[::-1]
+    assert research_plan.live(n.sky, n.candidates, girati, cambio) == (blocchi, [])
+    ignoto = replace(blocchi[0], id="x", project_id=99)
+    assert research_plan.live(n.sky, n.candidates, [ignoto], cambio) == ([], [ignoto])
 
 
 def test_a_saved_block_is_held_up_to_its_last_usable_cell(db):

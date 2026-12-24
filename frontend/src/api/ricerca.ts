@@ -29,7 +29,7 @@ const ELENCO = ["research", "binaries"] as const
 // One ask of the page's route; a refusal keeps its code.
 async function chiedi(q: QualeRicerca, domanda: AzioneRicerca): Promise<PianoRicerca> {
   const { data, error } = await api.POST("/api/v1/research/tonight", {
-    body: { cycle: 0, ...q, ...domanda },
+    body: { kind: "minimo", cycle: 0, ...q, ...domanda },
   })
   if (error) throw new RifiutoDelPiano(codiceDi(error))
   return data
