@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 583; senza fonte: 0.
-Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 165.
+Valori: 587; senza fonte: 0.
+Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 167.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -950,6 +950,15 @@ Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | LEAST_STARS | `1000` | T |
+
+### research/exoplanets.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| EVERY_DAYS | `7` | T |
+| LEAST_PLANETS | `300` | T |
+| _DAY_H | `24` | C ISO 8601: a day is 24 hours |
+| _MMAG | `1000` | C SI: milli |
 
 ### research/moving.py
 

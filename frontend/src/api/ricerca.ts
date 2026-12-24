@@ -81,7 +81,9 @@ export function useElencoBinarie() {
   return useQuery({
     queryKey: ELENCO,
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/research/binaries")
+      const { data, error } = await api.GET("/api/v1/research/lists/{key}", {
+        params: { path: { key: "binaries" } },
+      })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
@@ -125,7 +127,9 @@ export function useScaricaElenco() {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: async () => {
-      const { data, error } = await api.POST("/api/v1/research/binaries/refresh")
+      const { data, error } = await api.POST("/api/v1/research/lists/{key}/refresh", {
+        params: { path: { key: "binaries" } },
+      })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },

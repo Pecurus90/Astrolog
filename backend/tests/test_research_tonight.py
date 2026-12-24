@@ -285,7 +285,7 @@ def test_a_saved_block_is_found_again_when_the_list_counts_from_another_minimum(
     key = _tre(db)
     prima = night_plan.opened(db, _notte(db, key))
     messi = [replace(b, exposure_s=20.0) for b in prima.blocks]
-    db.execute("UPDATE eclipsing_binaries SET m0_hjd = m0_hjd + 10 * period_d")
+    db.execute("UPDATE periodic_stars SET t0_jd = t0_jd + 10 * period_d")
     n = _notte(db, key)
     assert {b.panel for b in messi}.isdisjoint({c.panel for c in n.candidates})
     tenuti, tolti = night_plan.live(n, replace(prima, blocks=tuple(messi)))
@@ -366,7 +366,7 @@ def test_a_star_done_leaves_the_automatic_plans_already_saved(app):
         (altro,),
     )
     _minimo(db)
-    db.execute("UPDATE eclipsing_binaries SET period_d = 1")  # un minimo ogni mezzanotte
+    db.execute("UPDATE periodic_stars SET period_d = 1")  # un minimo ogni mezzanotte
     domani, dopo = {"night_id": "2026-12-13"}, {"night_id": "2026-12-14"}
 
     def nomi(setup_id=rig, **campi):
@@ -410,8 +410,8 @@ def test_two_kinds_with_the_same_number_are_two_objects(db):
 @pytest.mark.parametrize("ripresa_da", ["suo", "ignoto"])
 def test_a_night_left_alone_does_not_stop_the_ones_after(db, ripresa_da):
     key = _tre(db)
-    stella = db.execute("SELECT id FROM eclipsing_binaries WHERE name = 'A'").fetchone()[0]
-    db.execute("UPDATE eclipsing_binaries SET period_d = 1")
+    stella = db.execute("SELECT id FROM periodic_stars WHERE name = 'A'").fetchone()[0]
+    db.execute("UPDATE periodic_stars SET period_d = 1")
     stanotte, domani = _notte(db, key), _notte(db, key, "2026-12-25")
 
     def ha_la_stella(n):
@@ -429,7 +429,7 @@ def test_frames_without_a_setup_leave_that_nights_plans_alone(app):
     """Il plugin puo' non dire il setup: la serie in corso non sparisce dal suo piano."""
     client, db, _, _ = app
     _minimo(db)
-    db.execute("UPDATE eclipsing_binaries SET period_d = 1")
+    db.execute("UPDATE periodic_stars SET period_d = 1")
     domani = {"night_id": "2026-12-13"}
     (b,) = _apri(client)["blocks"]
     assert _apri(client, **domani)["blocks"]

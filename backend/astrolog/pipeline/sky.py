@@ -95,7 +95,7 @@ def _written(values: dict[str, Value]) -> tuple[float, float] | None:
 
 def _target(values: dict[str, Value]) -> tuple[float, float] | None:
     """OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS'; both zero: N.I.N.A. placeholder."""
-    ra, dec = _sexagesimal(values.get("OBJCTRA")), _sexagesimal(values.get("OBJCTDEC"))
+    ra, dec = sexagesimal(values.get("OBJCTRA")), sexagesimal(values.get("OBJCTDEC"))
     if ra is None or dec is None or ra == dec == 0:
         return None
     return _sky(ra * 15, dec)
@@ -105,7 +105,7 @@ def _target(values: dict[str, Value]) -> tuple[float, float] | None:
 _SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3}) (\d{1,2}) (\d{1,2}(?:\.\d+)?)")
 
 
-def _sexagesimal(written: Value | None) -> float | None:
+def sexagesimal(written: Value | None) -> float | None:
     """Sign on whole value: '-00 30 00' is -0.5."""
     found = _SEXAGESIMAL.fullmatch(written.strip()) if isinstance(written, str) else None
     if found is None:

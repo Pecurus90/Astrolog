@@ -68,8 +68,8 @@ class Eclipses:
 
 # Every star of the list, as arrays by column.
 _STARS = (
-    "SELECT id, name, m0_hjd, m0_err_d, period_d, period_err_d, last_year, ra_deg, dec_deg,"
-    " mag_max, mag_min, eclipse_d FROM eclipsing_binaries ORDER BY id"
+    "SELECT id, name, t0_jd, t0_err_d, period_d, period_err_d, last_year, ra_deg, dec_deg,"
+    " mag_max, mag_min, duration_d FROM periodic_stars WHERE kind = 'minimo' ORDER BY id"
 )
 # The last night each star's series was shot whole, on any setup (`research_done`).
 _DONE = "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? GROUP BY name"
@@ -152,15 +152,15 @@ def predicted(
     def column(name: str) -> np.ndarray:
         return np.array([r[name] for r in rows], dtype=float)
 
-    period, m0 = column("period_d"), column("m0_hjd")
+    period, m0 = column("period_d"), column("t0_jd")
     m0 = m0 + light_time_d(column("ra_deg"), column("dec_deg"), midnight)
     first = np.ceil((_jd(lo) - m0) / period).astype(int)
     last = np.floor((_jd(hi) - m0) / period).astype(int)
     many_of = np.maximum(0, last - first + 1)
     star = np.repeat(np.arange(len(rows)), many_of)
     cycle = first[star] + np.arange(len(star)) - (np.cumsum(many_of) - many_of)[star]
-    sigma = np.hypot(column("m0_err_d")[star], cycle * column("period_err_d")[star])
-    eclipse = column("eclipse_d")[star]  # NaN in contact: from one maximum to the next
+    sigma = np.hypot(column("t0_err_d")[star], cycle * column("period_err_d")[star])
+    eclipse = column("duration_d")[star]  # NaN in contact: from one maximum to the next
     half = np.where(np.isnan(eclipse), np.maximum(BRANCH_D, period[star] / 4), eclipse / 2)
     return _Predicted(star, cycle, m0[star] + cycle * period[star], half + SIGMAS * sigma, sigma)
 
@@ -168,7 +168,7 @@ def predicted(
 def least_half(star: sqlite3.Row, half: dt.timedelta) -> dt.timedelta:
     """Half of the shortest block around a minimum: what must be shot and its base, never under
     an hour a branch; in contact there is no base."""
-    base = dt.timedelta(days=0.0 if star["eclipse_d"] is None else BASE_LEAST_D)
+    base = dt.timedelta(days=0.0 if star["duration_d"] is None else BASE_LEAST_D)
     return max(half + base, dt.timedelta(days=BRANCH_D))
 
 
@@ -354,7 +354,7 @@ def _event(night: _Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | M
     flip's zone unless the setup lets a series flip; or why it does not fit whole."""
     sky, (first, last) = night.sky, night.edges
     least = least_half(x.row, x.half)
-    base = 0.0 if x.row["eclipse_d"] is None else BASE_BEST_D
+    base = 0.0 if x.row["duration_d"] is None else BASE_BEST_D
     best = max(least, x.half + dt.timedelta(days=base))
     start, end = sky.index(x.at - least), sky.index_from(x.at + least)
     free = up & night.dark

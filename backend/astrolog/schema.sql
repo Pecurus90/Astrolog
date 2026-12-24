@@ -22,7 +22,7 @@
 --
 -- Le quattro tabelle i cui NUMERI DI RIGA viaggiano nelle risposte di Da confermare --
 -- instruments, filters, rigs, objects -- hanno l'id AUTOINCREMENT; oltre a loro solo
--- `pipeline_frames` e `moving_targets`, ognuna col suo perche' (lo prova
+-- `pipeline_frames` e gli elenchi della Ricerca, ognuna col suo perche' (lo prova
 -- `backend/tests/test_db.py`): una risposta porta l'id dello strumento, e tre di loro l'Applica le
 -- conferma dicendo "ho visto fin qui" col numero (`backend/astrolog/api/review_write.py`). Tutte e
 -- quattro perdono righe (le unioni, la spazzata di identify, i setup rimasti senza frame).
@@ -658,35 +658,45 @@ CREATE TABLE minor_bodies_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
--- RILEVATO. Le binarie a eclisse della Ricerca (`astrolog.research.binaries`, piano-della-notte.md
--- "Ricerca"): elementi del minimo primario da Cracovia, il resto dal GCVS. Si scarica col pulsante;
--- l'`id` resta a ogni rilettura, perche' un piano salvato nomina la stella con quello.
-CREATE TABLE eclipsing_binaries (
-  id           INTEGER PRIMARY KEY,
-  name         TEXT NOT NULL UNIQUE,                   -- "RZ Cas", "V367 Cyg"
-  m0_hjd       REAL NOT NULL,                          -- minimo di partenza, giorno giuliano al Sole
-  m0_err_d     REAL NOT NULL CHECK (m0_err_d >= 0),
+-- RILEVATO. Le stelle della Ricerca con un evento periodico (`astrolog.research.lists.Star`,
+-- ricerca.md): binarie a eclisse da Cracovia e dal GCVS, transiti di pianeti da ExoClock. L'`id`
+-- resta a ogni rilettura e non si riusa, perche' un piano salvato nomina la stella con quello.
+CREATE TABLE periodic_stars (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind         TEXT NOT NULL CHECK (kind IN ('minimo', 'transito')),  -- il `tipo` del blocco
+  name         TEXT NOT NULL,                          -- "RZ Cas", "HAT-P-32b"
+  t0_jd        REAL NOT NULL,                          -- un evento: HJD, o BJD_TDB per un transito
+  t0_err_d     REAL NOT NULL CHECK (t0_err_d >= 0),
   period_d     REAL NOT NULL CHECK (period_d > 0),
   period_err_d REAL NOT NULL CHECK (period_err_d >= 0),
-  last_year    INTEGER NOT NULL,                       -- dell'ultimo minimo misurato: l'ordine
   ra_deg       REAL NOT NULL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg      REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
-  type         TEXT NOT NULL,                          -- del GCVS: "EA/SD", "EW/KW"
-  mag_max      REAL NOT NULL,                          -- fuori eclisse, la piu' luminosa
-  mag_min      REAL NOT NULL,                          -- al minimo primario
-  eclipse_d    REAL CHECK (eclipse_d > 0)              -- durata; NULL: a contatto, varia sempre
+  mag_max      REAL NOT NULL,                          -- fuori dall'evento, la piu' luminosa
+  mag_min      REAL NOT NULL,                          -- a meta' evento
+  duration_d   REAL CHECK (duration_d > 0),            -- NULL: a contatto, varia sempre
+  type         TEXT,                                   -- minimi, del GCVS: "EA/SD", "EW/KW"
+  last_year    INTEGER,                                -- minimi, dell'ultimo misurato: l'ordine
+  -- transiti, da ExoClock:
+  priority     TEXT CHECK (priority IN ('alert', 'high', 'medium', 'low')),
+  recent       INTEGER CHECK (recent >= 0),            -- osservazioni recenti: l'ordine
+  oc_min       REAL,                                   -- quanto le ultime misure lo spostano, col segno
+  aperture_in  REAL CHECK (aperture_in > 0),           -- diametro minimo per misurarlo, pollici
+  UNIQUE (kind, name),
+  CHECK (kind <> 'minimo' OR (type IS NOT NULL AND last_year IS NOT NULL)),
+  CHECK (kind <> 'transito' OR (duration_d IS NOT NULL AND priority IS NOT NULL
+         AND recent IS NOT NULL AND oc_min IS NOT NULL AND aperture_in IS NOT NULL))
 ) STRICT;
 
--- RILEVATO. L'ultimo scaricamento delle binarie, una riga sola come `minor_bodies_fetch`; nessuna
--- riga: mai chiesto, e il giro non scarica da solo.
-CREATE TABLE binaries_fetch (
-  id           INTEGER PRIMARY KEY CHECK (id = 1),
+-- RILEVATO. L'ultimo scaricamento di ogni elenco intero della Ricerca (`astrolog.research.lists`);
+-- nessuna riga: mai chiesto, e il giro non scarica da solo.
+CREATE TABLE research_lists (
+  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
-  stars        INTEGER NOT NULL DEFAULT 0,             -- righe in eclipsing_binaries, dopo
+  rows         INTEGER NOT NULL DEFAULT 0,             -- righe nella copia, dopo
   next_at      TEXT NOT NULL
-) STRICT;
+) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col
 -- percorso calcolato dal Minor Planet Center. NEOCP: uso personale, mai fuori di qui. L'`id` resta a
@@ -2012,7 +2022,7 @@ CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELE
 -- «Gia' fatta»): la stella esce dalle proposte di ogni setup, un NEO o una cometa va in fondo.
 CREATE TABLE research_done (
   kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'neo', 'cometa')),  -- il `tipo` del blocco
-  name       TEXT NOT NULL,            -- come `eclipsing_binaries.name` o `moving_targets.name`
+  name       TEXT NOT NULL,            -- come `periodic_stars.name` o `moving_targets.name`
   event_at   TEXT NOT NULL,            -- UTC: il minimo previsto; NEO e comete: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
   PRIMARY KEY (kind, name, night_date, event_at)

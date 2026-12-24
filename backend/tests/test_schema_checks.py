@@ -9,7 +9,7 @@ from astrolog.db.connect import schema_sql
 from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
-from astrolog.research import binaries
+from astrolog.research import exoplanets, known_lists
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
 from astrolog.vocab.filters import Shooting
 from astrolog.vocab.instruments import FilterSize
@@ -30,7 +30,10 @@ HOMES: dict[str, set[str]] = {
     "object_measures.verdict": set(Verdict) | set(SamplingClass),
     "weather_fetches.status": _FETCH_WEATHER | set(net.Failure),
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
-    "binaries_fetch.status": set(binaries.Outcome) | set(net.Failure),
+    "research_lists.status": set(orbits_fetch.Outcome) | set(net.Failure),
+    "periodic_stars.kind": {x.kind for x in known_lists.LISTS.values()},
+    "research_lists.key": set(known_lists.LISTS),
+    "periodic_stars.priority": set(exoplanets.PRIORITIES),
     "moving_targets_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
@@ -49,6 +52,9 @@ _MARKERS = (
         "nogo",
         "ideal",
         "bad_answer",
+        "alert",
+        "transito",
+        "binaries",
         "limited",
         "ha_oiii",
         "sii_oiii",

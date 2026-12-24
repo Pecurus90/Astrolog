@@ -155,6 +155,20 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 - **Nome** come lo trova N.I.N.A., almeno tre caratteri: «433», «29P», «2P/Encke», «C/2023 A3»,
   «C/2026 X2-B» per un frammento.
 
+## Gli elenchi interi e gli esopianeti, i dati (passo 44.6.4)
+
+`research/lists.py`, `research/exoplanets.py`, `research/binaries.py`; tabelle `periodic_stars` e
+`research_lists`; `GET /research/lists/{binaries|exoplanets}`, `POST .../refresh`.
+
+- **Una tabella sola** per chi ha un evento periodico: minimi e transiti hanno istante, periodo ed errori
+  uguali; il `kind` e' il tipo del blocco. Si scarica quando l'utente lo chiede, poi da solo. Un numero
+  non si riusa: il piano salvato nomina la stella con quello.
+- **Esopianeti: ExoClock** (`planets_json`, 776 pianeti il 24/12/2026), ogni settimana: le priorita'
+  seguono le ultime osservazioni. Fuori chi non ha periodo, durata, profondita' o diametro minimo.
+  Istanti in BJD_TDB. Nessuna licenza scritta sulla pagina; credito a Kokori et al. 2025.
+- **Diametro minimo**: il numero di ExoClock, non una formula nostra. Quella pubblicata nel 2020
+  (ExoClock I, eq. 2) non riproduce i loro valori di oggi: rapporto fra 0,62 e 2,36 (25/12/2026).
+
 ## I minimi delle binarie a eclisse
 
 Passo 44.6.2, `spine/research_minima.py`, `spine/research_exposure.py`, `research/binaries.py`.

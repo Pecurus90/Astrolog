@@ -13,7 +13,7 @@ from .announced_frames import Shot
 # A hole this long, as a share of what must be shot, interrupts a series.
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
 # A star of the list by its name.
-_STAR = "SELECT * FROM eclipsing_binaries WHERE name = ?"
+_STAR = "SELECT * FROM periodic_stars WHERE kind = 'minimo' AND name = ?"
 # A NEO or a comet by its name, one row per site.
 _TARGETS = "SELECT id FROM moving_targets WHERE kind = ? AND name = ?"
 # The frames of one series: same setup, object and night, by start; not those a wrong clock puts far

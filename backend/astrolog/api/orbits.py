@@ -14,7 +14,8 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..db.transaction import transaction
 from ..orbits import fetch
-from ..research import binaries, moving
+from ..research import lists, moving
+from ..research.known_lists import LISTS
 from ..spine import stages
 from ..spine.stages import StageName
 from ..units import SECONDS_PER_HOUR
@@ -113,7 +114,8 @@ def round_once(state: State, *, forced: bool = False) -> int | None:
     conn = connect(state.db_path)
     try:
         now = datetime.now(UTC)
-        binaries.step(conn, now)
+        for what in LISTS.values():
+            lists.step(conn, what, now)
         moving.step(conn, now)
         changed = fetch.step(conn, cache_dir(), now, forced=forced)
         if changed:

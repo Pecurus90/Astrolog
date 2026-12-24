@@ -7,7 +7,7 @@ import { PIANO, rispondiPiano } from "./piano-banco"
 
 export const PAGINA = "/api/v1/research/tonight"
 export const CERCA = "GET /api/v1/research/binaries/search"
-export const ELENCO = "/api/v1/research/binaries"
+export const ELENCO = "/api/v1/research/lists/binaries"
 
 export const SERIE: Serie = {
   id: "minimo.3.100",
@@ -66,7 +66,8 @@ export const LETTO = {
   attempted_at: "2026-12-01T10:00:00Z",
   succeeded_at: "2026-12-01T10:00:00Z",
   next_at: null,
-  stars: 2591,
+  key: "binaries",
+  rows: 2591,
   source: "x",
 }
 

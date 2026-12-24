@@ -77,8 +77,9 @@ def _stella(db, nome, minimo, *, dove=(RA, DEC), eclisse_h=3.0, periodo=5.0, ann
     luce = float(minima.light_time_d(np.array([dove[0]]), np.array([dove[1]]), MEZZANOTTE)[0])
     riga = {
         "name": nome,
-        "m0_hjd": _jd(minimo) - luce - 1000 * periodo,
-        "m0_err_d": 0.0,
+        "kind": "minimo",
+        "t0_jd": _jd(minimo) - luce - 1000 * periodo,
+        "t0_err_d": 0.0,
         "period_d": periodo,
         "period_err_d": 0.0,
         "last_year": anno,
@@ -87,10 +88,10 @@ def _stella(db, nome, minimo, *, dove=(RA, DEC), eclisse_h=3.0, periodo=5.0, ann
         "type": "EA",
         "mag_max": 10.0,
         "mag_min": 11.0,
-        "eclipse_d": None if eclisse_h is None else eclisse_h / 24,
+        "duration_d": None if eclisse_h is None else eclisse_h / 24,
     } | altro
     return db.execute(
-        f"INSERT INTO eclipsing_binaries ({', '.join(riga)})"  # noqa: S608 - nostre colonne
+        f"INSERT INTO periodic_stars ({', '.join(riga)})"  # noqa: S608 - nostre colonne
         f" VALUES ({', '.join(':' + k for k in riga)})",
         riga,
     ).lastrowid
@@ -123,7 +124,7 @@ def test_the_light_time_from_the_sun_agrees_with_astropy(dove, mese):
 
 def test_every_cycle_of_a_short_period_is_predicted_with_its_growing_error(db):
     _stella(db, "corta", MEZZANOTTE, periodo=0.25, eclisse_h=None)
-    _stella(db, "incerta", MEZZANOTTE, m0_err_d=0.003, period_err_d=4e-6)
+    _stella(db, "incerta", MEZZANOTTE, t0_err_d=0.003, period_err_d=4e-6)
     _stella(db, "fuori", MEZZANOTTE + dt.timedelta(days=2))
     righe = db.execute(minima._STARS).fetchall()
     ore = dt.timedelta(hours=7)
@@ -173,7 +174,7 @@ def test_near_the_end_the_base_shrinks_to_half_an_hour_then_the_star_is_out(db, 
 
 def test_the_prediction_s_error_widens_what_must_be_shot(db):
     _, key = _setup(db)
-    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE, m0_err_d=20 / 1440)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE, t0_err_d=20 / 1440)
     e = _solo(db, key)
     assert _min(e.at - e.first) == pytest.approx(130)
     assert _min(e.at - e.start) >= 190
@@ -184,7 +185,7 @@ def test_a_short_eclipse_takes_an_hour_per_branch_at_least(db):
     fine = _fine_del_buio(_notte(db, key))
     _stella(db, "corta", fine - dt.timedelta(minutes=55), dove=CIRCOMPOLARE, eclisse_h=0.5)
     assert _notte(db, key).candidates == ()
-    db.execute("DELETE FROM eclipsing_binaries")
+    db.execute("DELETE FROM periodic_stars")
     _stella(db, "corta", fine - dt.timedelta(minutes=65), dove=CIRCOMPOLARE, eclisse_h=0.5)
     assert _solo(db, key).end == fine
 
@@ -200,7 +201,7 @@ def _transito(db, key):
     """Il transito della stella al meridiano di mezzanotte, da una sua riga di prova."""
     _stella(db, "prova", MEZZANOTTE + dt.timedelta(hours=3), eclisse_h=1.0)
     (c,) = _notte(db, key).candidates
-    db.execute("DELETE FROM eclipsing_binaries")
+    db.execute("DELETE FROM periodic_stars")
     return c.transit
 
 
@@ -553,9 +554,9 @@ def app(client_vuoto, db, monkeypatch):
 def _minimo(conn, nome="RZ Cas", ora="2026-12-12T23:00:00+00:00", anno=2008):
     """Una binaria sempre alta, col minimo primario all'ora data (a meno della luce, 8 minuti)."""
     return conn.execute(
-        "INSERT INTO eclipsing_binaries (name, m0_hjd, m0_err_d, period_d, period_err_d, last_year,"
-        " ra_deg, dec_deg, type, mag_max, mag_min, eclipse_d)"
-        " VALUES (?, ?, 0, 5, 0, ?, 300, 80, 'EA', 10, 11, 0.125)",
+        "INSERT INTO periodic_stars (kind, name, t0_jd, t0_err_d, period_d, period_err_d,"
+        " last_year, ra_deg, dec_deg, type, mag_max, mag_min, duration_d)"
+        " VALUES ('minimo', ?, ?, 0, 5, 0, ?, 300, 80, 'EA', 10, 11, 0.125)",
         (nome, _jd(dt.datetime.fromisoformat(ora)) - 5000, anno),
     ).lastrowid
 
@@ -691,7 +692,7 @@ def test_the_research_plan_says_what_it_lacks_and_what_it_lost(app):
     assert avvisi() == ["Niente minimi: stanotte nessuno si riprende per intero."]
     _minimo(conn, "U Cep")  # il piano vuoto e mai toccato si ricompone
     assert len(client.post(PIANO, json=chiesta).json()["blocchi"]) == 1
-    conn.execute("DELETE FROM eclipsing_binaries WHERE name = 'U Cep'")
+    conn.execute("DELETE FROM periodic_stars WHERE name = 'U Cep'")
     assert "Blocchi tolti: 1, il minimo non si riprende per intero." in avvisi()
     conn.execute(
         "INSERT INTO rig_parts(rig_id, kind, position, piece_id, frames)"

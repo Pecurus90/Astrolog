@@ -9,7 +9,7 @@ import pytest
 from astrolog.api import research as api_research
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
-from astrolog.research import binaries
+from astrolog.research import binaries, lists
 
 ORA = datetime(2026, 12, 24, 20, 0, tzinfo=UTC)
 CRACOVIA = """STAR             M0     (ERR)        Period (ERR)           NUMBER OF MINIMA
@@ -78,8 +78,8 @@ def test_the_elements_read_the_error_on_the_last_digits_and_leave_out_unknown_on
     letti = dict(binaries.elements(CRACOVIA))
     assert set(letti) == {"RT AND", "BS AND", "RZ CAS", "V367 CYG", "W UMA"}  # no (*), no SEC
     rt = letti["RT AND"]
-    assert (rt.m0_hjd, rt.period_d, rt.last_year) == (2452500.352, 0.6289287, 2021)
-    assert rt.m0_err_d == pytest.approx(0.003)
+    assert (rt.t0_jd, rt.period_d, rt.last_year) == (2452500.352, 0.6289287, 2021)
+    assert rt.t0_err_d == pytest.approx(0.003)
     assert rt.period_err_d == pytest.approx(3e-7)
 
 
@@ -100,9 +100,9 @@ def test_joined_stars_carry_place_magnitudes_and_the_length_of_the_eclipse():
     assert set(stelle) == {"RT And", "BS And", "RZ Cas", "V367 Cyg", "W UMa"}
     rz = stelle["RZ Cas"]
     assert (rz.ra_deg, rz.dec_deg, rz.mag_max, rz.mag_min) == (42.2312917, 69.6342778, 6.18, 7.72)
-    assert rz.eclipse_d == pytest.approx(0.17 * 1.195233)  # D del GCVS: percento del periodo
+    assert rz.duration_d == pytest.approx(0.17 * 1.195233)  # D del GCVS: percento del periodo
     assert stelle["BS And"].mag_min == pytest.approx(12.1)  # «(» e' un'ampiezza
-    assert stelle["V367 Cyg"].eclipse_d is None and stelle["W UMa"].eclipse_d is None
+    assert stelle["V367 Cyg"].duration_d is None and stelle["W UMa"].duration_d is None
 
 
 @pytest.mark.parametrize(
@@ -134,15 +134,15 @@ def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
 def _giro(conn, monkeypatch, quando=ORA, **risposte):
     rete = Rete(**(BUONA | risposte))
     monkeypatch.setattr(binaries, "_fetch", rete)
-    return binaries.refresh(conn, quando), rete
+    return lists.refresh(conn, binaries.LIST, quando), rete
 
 
 def _righe(conn):
-    return dict(conn.execute("SELECT name, id FROM eclipsing_binaries").fetchall())
+    return dict(conn.execute("SELECT name, id FROM periodic_stars").fetchall())
 
 
 def _ultimo(conn):
-    return dict(conn.execute("SELECT * FROM binaries_fetch").fetchone())
+    return dict(conn.execute("SELECT * FROM research_lists").fetchone())
 
 
 def test_a_download_writes_the_stars_and_when_it_reads_them_again(conn, monkeypatch):
@@ -153,11 +153,11 @@ def test_a_download_writes_the_stars_and_when_it_reads_them_again(conn, monkeypa
         (True, False),
     ]
     assert _ultimo(conn) == {
-        "id": 1,
+        "key": "binaries",
         "attempted_at": iso_z(ORA),
         "status": "ok",
         "succeeded_at": iso_z(ORA),
-        "stars": 5,
+        "rows": 5,
         "next_at": iso_z(ORA + timedelta(days=30)),
     }
 
@@ -174,7 +174,7 @@ def test_a_star_out_of_the_lists_leaves_the_copy_and_the_others_keep_their_id(co
     senza = "\n".join(r for r in CRACOVIA.splitlines() if not r.startswith("CAS RZ"))
     _giro(conn, monkeypatch, krakow=senza)
     assert _righe(conn) == {k: v for k, v in prima.items() if k != "RZ Cas"}
-    assert _ultimo(conn)["stars"] == 4
+    assert _ultimo(conn)["rows"] == 4
 
 
 def test_a_star_keeps_its_id_and_takes_the_new_elements(conn, monkeypatch):
@@ -182,7 +182,7 @@ def test_a_star_keeps_its_id_and_takes_the_new_elements(conn, monkeypatch):
     prima = _righe(conn)
     _giro(conn, monkeypatch, krakow=CRACOVIA.replace("2452500.68 ", "2452500.71 "))
     assert _righe(conn) == prima
-    m0 = conn.execute("SELECT m0_hjd FROM eclipsing_binaries WHERE name = 'RZ Cas'").fetchone()[0]
+    m0 = conn.execute("SELECT t0_jd FROM periodic_stars WHERE name = 'RZ Cas'").fetchone()[0]
     assert m0 == 2452500.71
 
 
@@ -201,7 +201,7 @@ def test_a_failed_download_leaves_the_copy_and_tries_tomorrow(conn, monkeypatch,
     assert _giro(conn, monkeypatch, dopo, **risposte)[0] == esito
     assert _righe(conn) == prima
     ultimo = _ultimo(conn)
-    assert (ultimo["status"], ultimo["stars"]) == (esito, 5)
+    assert (ultimo["status"], ultimo["rows"]) == (esito, 5)
     assert ultimo["succeeded_at"] == iso_z(ORA)
     assert ultimo["next_at"] == iso_z(dopo + timedelta(days=1))
 
@@ -209,40 +209,42 @@ def test_a_failed_download_leaves_the_copy_and_tries_tomorrow(conn, monkeypatch,
 def test_the_round_downloads_only_what_the_user_once_asked_and_once_a_month(conn, monkeypatch):
     rete = Rete(**BUONA)
     monkeypatch.setattr(binaries, "_fetch", rete)
-    assert binaries.step(conn, ORA) is None and rete.chiesti == []  # mai chiesto
-    binaries.refresh(conn, ORA)
+    assert lists.step(conn, binaries.LIST, ORA) is None and rete.chiesti == []  # mai chiesto
+    lists.refresh(conn, binaries.LIST, ORA)
     quante = len(rete.chiesti)
-    assert binaries.step(conn, ORA + timedelta(days=29, hours=23)) is None
+    assert lists.step(conn, binaries.LIST, ORA + timedelta(days=29, hours=23)) is None
     assert len(rete.chiesti) == quante
-    assert binaries.step(conn, ORA + timedelta(days=30)) == "ok"
+    assert lists.step(conn, binaries.LIST, ORA + timedelta(days=30)) == "ok"
 
 
 def test_the_route_answers_with_the_round_as_written(conn, monkeypatch):
-    vuoto = api_research.read_binaries(conn)
+    vuoto = api_research.read_list("binaries", conn)
     assert vuoto.model_dump() == {
+        "key": "binaries",
         "status": None,
         "attempted_at": None,
         "succeeded_at": None,
         "next_at": None,
-        "stars": 0,
-        "source": binaries.SOURCE,
+        "rows": 0,
+        "source": binaries.LIST.credit,
     }
     _giro(conn, monkeypatch)
     ultimo = _ultimo(conn)
-    del ultimo["id"]
-    assert api_research.read_binaries(conn).model_dump() == ultimo | {"source": binaries.SOURCE}
+    assert api_research.read_list("binaries", conn).model_dump() == ultimo | {
+        "source": binaries.LIST.credit
+    }
 
 
 def test_the_route_says_never_asked_then_how_it_went(client_vuoto, monkeypatch):
-    via = "/api/v1/research/binaries"
+    via = "/api/v1/research/lists/binaries"
     mai = client_vuoto.get(via).json()
-    assert (mai["status"], mai["stars"], mai["next_at"]) == (None, 0, None)
+    assert (mai["status"], mai["rows"], mai["next_at"]) == (None, 0, None)
     assert "Kreiner" in mai["source"] and "GCVS" in mai["source"]
     monkeypatch.setattr(binaries, "_fetch", Rete(**BUONA))
     fatto = client_vuoto.post(f"{via}/refresh").json()
-    assert (fatto["status"], fatto["stars"]) == ("ok", 5)
+    assert (fatto["status"], fatto["rows"]) == ("ok", 5)
     assert client_vuoto.get(via).json() == fatto
     monkeypatch.setattr(binaries, "_fetch", Rete(krakow=OSError("giu'")))
     r = client_vuoto.post(f"{via}/refresh")
     assert r.status_code == 200
-    assert (r.json()["status"], r.json()["stars"]) == ("unreachable", 5)
+    assert (r.json()["status"], r.json()["rows"]) == ("unreachable", 5)

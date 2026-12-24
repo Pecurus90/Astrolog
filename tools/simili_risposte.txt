@@ -8735,3 +8735,111 @@ backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/spine/gear.py
 backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/weather/view.py _agreement: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
 backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/research/mpc_pages.py Path: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
 backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/pipeline/scan.py _count_unknown: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/research/lists.py step: diversa perche' e' il giro orario che chiama tutti gli scarichi; le altre sono uno di quelli o altro
+backend/astrolog/api/research.py ListOut -> backend/astrolog/api/research.py MovingOut: diversa perche' e' lo stato di un elenco intero, senza sito; le altre sono NEO e comete di un sito, le orbite o una scheda
+backend/astrolog/api/research.py ListOut -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' e' lo stato di un elenco intero, senza sito; le altre sono NEO e comete di un sito, le orbite o una scheda
+backend/astrolog/api/research.py ListOut -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' lo stato di un elenco intero, senza sito; le altre sono NEO e comete di un sito, le orbite o una scheda
+backend/astrolog/api/research.py ListOut -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' lo stato di un elenco intero, senza sito; le altre sono NEO e comete di un sito, le orbite o una scheda
+backend/astrolog/api/research.py ListOut -> backend/astrolog/api/orbits.py _out: diversa perche' e' lo stato di un elenco intero, senza sito; le altre sono NEO e comete di un sito, le orbite o una scheda
+backend/astrolog/api/research.py _list -> backend/astrolog/api/research.py read_list: diversa perche' compone lo stato di un elenco dal suo ultimo giro; le altre sono la rotta che lo usa o altri dati
+backend/astrolog/api/research.py _list -> backend/astrolog/spine/research_search.py star_named: diversa perche' compone lo stato di un elenco dal suo ultimo giro; le altre sono la rotta che lo usa o altri dati
+backend/astrolog/api/research.py _list -> backend/astrolog/api/research.py _moving: diversa perche' compone lo stato di un elenco dal suo ultimo giro; le altre sono la rotta che lo usa o altri dati
+backend/astrolog/api/research.py _list -> backend/astrolog/api/orbits.py read_orbits: diversa perche' compone lo stato di un elenco dal suo ultimo giro; le altre sono la rotta che lo usa o altri dati
+backend/astrolog/api/research.py _list -> backend/astrolog/api/research.py ListOut: diversa perche' compone lo stato di un elenco dal suo ultimo giro; le altre sono la rotta che lo usa o altri dati
+backend/astrolog/api/research.py read_list -> backend/astrolog/api/research.py _list: diversa perche' e' la rotta che legge lo stato di un elenco; le altre lo compongono o sono altre copie
+backend/astrolog/api/research.py read_list -> backend/astrolog/api/orbits.py read_orbits: diversa perche' e' la rotta che legge lo stato di un elenco; le altre lo compongono o sono altre copie
+backend/astrolog/api/research.py read_list -> frontend/src/api/planner.ts PlannerList: diversa perche' e' la rotta che legge lo stato di un elenco; le altre lo compongono o sono altre copie
+backend/astrolog/api/research.py read_list -> backend/astrolog/api/research.py refresh_list: diversa perche' e' la rotta che legge lo stato di un elenco; le altre lo compongono o sono altre copie
+backend/astrolog/api/research.py read_list -> backend/astrolog/api/research.py ListOut: diversa perche' e' la rotta che legge lo stato di un elenco; le altre lo compongono o sono altre copie
+backend/astrolog/api/research.py refresh_list -> backend/astrolog/api/research.py refresh_moving: diversa perche' e' la rotta che scarica un elenco intero; le altre scaricano per un sito o le previsioni
+backend/astrolog/api/research.py refresh_list -> backend/astrolog/api/weather.py refresh: diversa perche' e' la rotta che scarica un elenco intero; le altre scaricano per un sito o le previsioni
+backend/astrolog/api/research.py refresh_list -> backend/astrolog/api/models_weather.py WeatherRefreshOut: diversa perche' e' la rotta che scarica un elenco intero; le altre scaricano per un sito o le previsioni
+backend/astrolog/api/research.py refresh_list -> backend/astrolog/api/research.py read_list: diversa perche' e' la rotta che scarica un elenco intero; le altre scaricano per un sito o le previsioni
+backend/astrolog/api/research.py refresh_list -> backend/astrolog/api/research.py ListOut: diversa perche' e' la rotta che scarica un elenco intero; le altre scaricano per un sito o le previsioni
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/pipeline/sky.py _written: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/pipeline/sky.py _sky: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/pipeline/sky.py sexagesimal: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/units.py angular_separations_deg: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/pipeline/sky.py _target -> backend/astrolog/pipeline/card.py read_card: diversa perche' legge le due coordinate del bersaglio da un header; le altre un angolo solo o altro
+backend/astrolog/pipeline/sky.py sexagesimal -> backend/astrolog/api/plugin_values.py _whole: diversa perche' legge un angolo sessagesimale; le altre leggono coordinate o tempi
+backend/astrolog/pipeline/sky.py sexagesimal -> backend/astrolog/measure_read.py _value: diversa perche' legge un angolo sessagesimale; le altre leggono coordinate o tempi
+backend/astrolog/pipeline/sky.py sexagesimal -> backend/astrolog/selection/trash.py _value: diversa perche' legge un angolo sessagesimale; le altre leggono coordinate o tempi
+backend/astrolog/pipeline/sky.py sexagesimal -> backend/astrolog/spine/unnamed.py _written: diversa perche' legge un angolo sessagesimale; le altre leggono coordinate o tempi
+backend/astrolog/pipeline/sky.py sexagesimal -> backend/astrolog/api/plugin_values.py _number: diversa perche' legge un angolo sessagesimale; le altre leggono coordinate o tempi
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/research/lists.py Star: diversa perche' sono i soli elementi di Cracovia; le altre sono la stella intera o un pianeta
+backend/astrolog/research/binaries.py Elements -> backend/astrolog/research/exoplanets.py _planet: diversa perche' sono i soli elementi di Cracovia; le altre sono la stella intera o un pianeta
+backend/astrolog/research/binaries.py _binary -> backend/astrolog/api/models_research.py Minimum: diversa perche' compone una binaria dalle due righe; le altre un pianeta o la forma
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/exoplanets.py planets: diversa perche' unisce i due elenchi; le altre leggono i pianeti o una riga
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/binaries.py _read: diversa perche' unisce i due elenchi; le altre leggono i pianeti o una riga
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' unisce i due elenchi; le altre leggono i pianeti o una riga
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/binaries.py _ask_vizier: diversa perche' unisce i due elenchi; le altre leggono i pianeti o una riga
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/research/binaries.py _read: diversa perche' prova i due server di VizieR in fila; le altre leggono o uniscono gli elenchi
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/research/binaries.py joined: diversa perche' prova i due server di VizieR in fila; le altre leggono o uniscono gli elenchi
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/research/binaries.py gcvs: diversa perche' prova i due server di VizieR in fila; le altre leggono o uniscono gli elenchi
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/net.py ask: diversa perche' prova i due server di VizieR in fila; le altre leggono o uniscono gli elenchi
+backend/astrolog/research/binaries.py _ask_vizier -> backend/astrolog/research/lists.py ask: diversa perche' prova i due server di VizieR in fila; le altre leggono o uniscono gli elenchi
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/binaries.py joined: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/binaries.py _ask_vizier: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/exoplanets.py _read: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/moving.py _ask: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/binaries.py elements: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/research/lists.py Star: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/research/binaries.py Elements: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/spine/research_minima.py predicted: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/pipeline/capacity.py cgroup_cpus: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> frontend/src/TuttoDellOggetto.tsx periodo: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py planets -> backend/astrolog/research/binaries.py joined: diversa perche' legge l'elenco di ExoClock; le altre leggono binarie o pagine dell'MPC
+backend/astrolog/research/exoplanets.py planets -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' legge l'elenco di ExoClock; le altre leggono binarie o pagine dell'MPC
+backend/astrolog/research/exoplanets.py planets -> backend/astrolog/research/exoplanets.py _read: diversa perche' legge l'elenco di ExoClock; le altre leggono binarie o pagine dell'MPC
+backend/astrolog/research/exoplanets.py planets -> backend/astrolog/db/config.py write: diversa perche' legge l'elenco di ExoClock; le altre leggono binarie o pagine dell'MPC
+backend/astrolog/research/exoplanets.py planets -> backend/astrolog/selection/gestures.py keys_of: diversa perche' legge l'elenco di ExoClock; le altre leggono binarie o pagine dell'MPC
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/research/exoplanets.py planets: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/research/binaries.py _read: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/pipeline/scan.py _young: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/net.py ask: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/ephemeris/nbody.py _accel: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/lists.py Star -> backend/astrolog/research/exoplanets.py _planet: diversa perche' e' una stella con un evento periodico, riga di periodic_stars; le altre sono elementi, eventi o altre righe
+backend/astrolog/research/lists.py Star -> backend/astrolog/research/binaries.py Elements: diversa perche' e' una stella con un evento periodico, riga di periodic_stars; le altre sono elementi, eventi o altre righe
+backend/astrolog/research/lists.py Star -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' e' una stella con un evento periodico, riga di periodic_stars; le altre sono elementi, eventi o altre righe
+backend/astrolog/research/lists.py Star -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' e' una stella con un evento periodico, riga di periodic_stars; le altre sono elementi, eventi o altre righe
+backend/astrolog/research/lists.py Star -> backend/astrolog/catalog/__init__.py CatalogEntry: diversa perche' e' una stella con un evento periodico, riga di periodic_stars; le altre sono elementi, eventi o altre righe
+backend/astrolog/research/lists.py Listed -> backend/astrolog/spine/signature_page.py _Read: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py Listed -> backend/astrolog/spine/gear_usage.py _parts: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py Listed -> backend/astrolog/research/lists.py Star: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py Listed -> backend/astrolog/spine/object_answer.py Answer: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py Listed -> backend/astrolog/spine/research_minima.py stars: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py StoppedError -> backend/astrolog/research/lists.py ask: diversa perche' ferma un giro col suo motivo; le altre chiedono o chiudono altro
+backend/astrolog/research/lists.py StoppedError -> backend/astrolog/pipeline/reading.py _close_stopped: diversa perche' ferma un giro col suo motivo; le altre chiedono o chiudono altro
+backend/astrolog/research/lists.py StoppedError -> backend/astrolog/spine/coordinates.py _rows: diversa perche' ferma un giro col suo motivo; le altre chiedono o chiudono altro
+backend/astrolog/research/lists.py StoppedError -> backend/astrolog/pipeline/behind.py Behind.kick: diversa perche' ferma un giro col suo motivo; le altre chiedono o chiudono altro
+backend/astrolog/research/lists.py StoppedError -> backend/astrolog/pipeline/receipts.py ScanStatus: diversa perche' ferma un giro col suo motivo; le altre chiedono o chiudono altro
+backend/astrolog/research/lists.py ask -> backend/astrolog/net.py ask: diversa perche' alza l'errore col motivo, sopra net.ask_why; le altre tornano None o la coppia
+backend/astrolog/research/lists.py ask -> backend/astrolog/place.py _ask: diversa perche' alza l'errore col motivo, sopra net.ask_why; le altre tornano None o la coppia
+backend/astrolog/research/lists.py ask -> backend/astrolog/net.py ask_why: diversa perche' alza l'errore col motivo, sopra net.ask_why; le altre tornano None o la coppia
+backend/astrolog/research/lists.py ask -> backend/astrolog/research/moving.py _ask: diversa perche' alza l'errore col motivo, sopra net.ask_why; le altre tornano None o la coppia
+backend/astrolog/research/lists.py ask -> backend/astrolog/catalog/sesame.py resolve: diversa perche' alza l'errore col motivo, sopra net.ask_why; le altre tornano None o la coppia
+backend/astrolog/research/lists.py refresh -> backend/astrolog/research/moving.py refresh: diversa perche' scrive un elenco intero senza sito; le altre un sito dell'MPC o le orbite
+backend/astrolog/research/lists.py refresh -> backend/astrolog/orbits/fetch.py _record: diversa perche' scrive un elenco intero senza sito; le altre un sito dell'MPC o le orbite
+backend/astrolog/research/lists.py refresh -> backend/astrolog/spine/stages.py set_status: diversa perche' scrive un elenco intero senza sito; le altre un sito dell'MPC o le orbite
+backend/astrolog/research/lists.py refresh -> backend/astrolog/research/lists.py step: diversa perche' scrive un elenco intero senza sito; le altre un sito dell'MPC o le orbite
+backend/astrolog/research/lists.py refresh -> backend/astrolog/api/weather.py refresh: diversa perche' scrive un elenco intero senza sito; le altre un sito dell'MPC o le orbite
+backend/astrolog/research/lists.py step -> backend/astrolog/research/moving.py step: diversa perche' fa il giro di un elenco solo quando tocca; le altre per sito o per le orbite
+backend/astrolog/research/lists.py step -> backend/astrolog/orbits/fetch.py step: diversa perche' fa il giro di un elenco solo quando tocca; le altre per sito o per le orbite
+backend/astrolog/research/lists.py step -> backend/astrolog/api/orbits.py round_once: diversa perche' fa il giro di un elenco solo quando tocca; le altre per sito o per le orbite
+backend/astrolog/research/lists.py step -> backend/astrolog/orbits/fetch.py due: diversa perche' fa il giro di un elenco solo quando tocca; le altre per sito o per le orbite
+backend/astrolog/research/lists.py step -> backend/astrolog/weather/forecast.py Cadence.due: diversa perche' fa il giro di un elenco solo quando tocca; le altre per sito o per le orbite
+backend/astrolog/research/lists.py state -> backend/astrolog/api/research.py _moving: diversa perche' legge l'ultimo giro di un elenco; le altre leggono altre tabelle
+backend/astrolog/research/lists.py state -> backend/astrolog/api/research.py ListOut: diversa perche' legge l'ultimo giro di un elenco; le altre leggono altre tabelle
+backend/astrolog/research/lists.py state -> backend/astrolog/weather/fetches.py last: diversa perche' legge l'ultimo giro di un elenco; le altre leggono altre tabelle
+backend/astrolog/research/lists.py state -> backend/astrolog/api/orbits.py _out: diversa perche' legge l'ultimo giro di un elenco; le altre leggono altre tabelle
+backend/astrolog/research/lists.py state -> backend/astrolog/orbits/fetch.py due: diversa perche' legge l'ultimo giro di un elenco; le altre leggono altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/research/lists.py refresh: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/api/tonight_sky.py step: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py _ask -> backend/astrolog/spine/archive_criteria.py _form: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/research/lists.py ask: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/research/moving.py _paths: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/spine/research_minima.py predicted -> backend/astrolog/research/exoplanets.py _planet: diversa perche' calcola i minimi di tutto l'elenco in un tratto; le altre sono gli elementi, una stella sola o la forma
+backend/astrolog/spine/research_minima.py _event -> backend/astrolog/spine/research_moving.py clear: diversa perche' calcola inizio e fine del blocco attorno al minimo; le altre mostrano il flip o sono forme
+frontend/src/api/ricerca.ts useElencoBinarie -> frontend/src/api/ricerca.ts useInMoto: diversa perche' legge lo stato dell'elenco locale; le altre lo scaricano, cercano o leggono altro
+frontend/src/api/ricerca.ts useElencoBinarie -> frontend/src/TuttoDellOggetto.tsx misure: diversa perche' legge lo stato dell'elenco locale; le altre lo scaricano, cercano o leggono altro
+frontend/src/api/ricerca.ts useScaricaElenco -> frontend/src/api/ricerca.ts useScaricaInMoto: diversa perche' scarica l'elenco e fa rileggere la notte; le altre leggono lo stato o fanno altri salvataggi

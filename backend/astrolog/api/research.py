@@ -1,4 +1,4 @@
-"""The Ricerca section's routes (ricerca.md): the list of eclipsing binaries and its download, the
+"""The Ricerca section's routes (ricerca.md): the lists it keeps and their download, the
 night's plan of their minima, a star looked for by name."""
 
 import sqlite3
@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from ..clock import now_iso
-from ..research import binaries, moving
+from ..research import lists, moving
+from ..research.known_lists import LISTS
 from ..spine import (
     night_plan,
     night_setup,
@@ -25,48 +26,46 @@ from .night_plan import BARE, acted, asked_night, asked_site, page_head
 router = APIRouter(prefix="/api/v1/research", tags=["night plan"])
 
 
-class BinariesOut(BaseModel):
-    """The local copy of the eclipsing binaries: last and next try, how many, source."""
+# The lists the Ricerca keeps whole, as the routes name them.
+ListKey = Literal["binaries", "exoplanets"]
 
+
+class ListOut(BaseModel):
+    """The local copy of a list the Ricerca keeps whole: last and next try, how many, source."""
+
+    key: ListKey
     status: Literal["ok", "refused", "limited", "unreachable", "bad_answer"] | None = Field(
-        description="How the last download went; null: never asked, nothing to plan minima from."
+        description="How the last download went; null: never asked, nothing to plan from."
     )
     attempted_at: str | None = Field(description="The last try, UTC with the Z.")
     succeeded_at: str | None = Field(description="The last download that went through.")
     next_at: str | None = Field(
-        description="When the app downloads again by itself: a month after a success, a day after "
-        "a failure."
+        description="When the app downloads again by itself: a month after a success for the "
+        "binaries, a week for the exoplanets, a day after a failure."
     )
-    stars: int = Field(description="Stars in the local copy: a failed download leaves them.")
+    rows: int = Field(description="Stars or planets in the copy: a failed download leaves them.")
     source: str = Field(description="Who the list comes from, for the credit.")
 
 
-# The last download's row, the only one.
-_READ = "SELECT status, attempted_at, succeeded_at, next_at, stars FROM binaries_fetch"
-
-
-def _out(conn: sqlite3.Connection) -> BinariesOut:
+def _list(conn: sqlite3.Connection, key: ListKey) -> ListOut:
     """The copy's state as the last round wrote it."""
-    row = conn.execute(_READ).fetchone()
-    last = dict(row) if row else dict.fromkeys(("status", "attempted_at", "succeeded_at"))
-    return BinariesOut.model_validate(
-        {"next_at": None, "stars": 0, **last, "source": binaries.SOURCE}
-    )
+    what = LISTS[key]
+    return ListOut.model_validate({"key": key, **lists.state(conn, what), "source": what.credit})
 
 
-@router.get("/binaries", response_model=BinariesOut)
-def read_binaries(conn: sqlite3.Connection = Depends(get_db)) -> BinariesOut:
-    """The state of the local copy of the eclipsing binaries. Always 200."""
-    return _out(conn)
+@router.get("/lists/{key}", response_model=ListOut)
+def read_list(key: ListKey, conn: sqlite3.Connection = Depends(get_db)) -> ListOut:
+    """The state of the local copy of a list. Always 200 for a list the app keeps."""
+    return _list(conn, key)
 
 
-@router.post("/binaries/refresh", response_model=BinariesOut)
-def refresh_binaries(conn: sqlite3.Connection = Depends(get_db)) -> BinariesOut:
-    """Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also
-    when a service does not answer, `status` says why. From here on the app reads it again every
-    month by itself."""
-    binaries.refresh(conn, datetime.now(UTC))
-    return _out(conn)
+@router.post("/lists/{key}/refresh", response_model=ListOut)
+def refresh_list(key: ListKey, conn: sqlite3.Connection = Depends(get_db)) -> ListOut:
+    """Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets)
+    and answers with how it went: 200 also when a service does not answer, `status` says why. From
+    here on the app reads it again by itself."""
+    lists.refresh(conn, LISTS[key], datetime.now(UTC))
+    return _list(conn, key)
 
 
 class MovingOut(BaseModel):

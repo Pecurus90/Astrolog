@@ -1,22 +1,14 @@
-"""Eclipsing binaries into `eclipsing_binaries`: Kreiner's elements kept current at Krakow, with
-place, magnitudes and eclipse length from the GCVS. A failed round leaves the copy as it was."""
+"""Eclipsing binaries into `periodic_stars`: Kreiner's elements kept current at Krakow, with
+place, magnitudes and eclipse length from the GCVS."""
 
-import json
-import logging
 import re
-import sqlite3
 from collections.abc import Iterator
-from dataclasses import asdict, dataclass, fields
-from datetime import datetime, timedelta
+from dataclasses import asdict, dataclass
 
 from .. import net
-from ..clock import iso_z
-from ..db.transaction import transaction
-
-# One pace and one set of outcomes for the lists from the network.
-from ..orbits.fetch import EVERY_DAYS, RETRY_DAYS, Outcome
-
-log = logging.getLogger(__name__)
+from ..orbits.fetch import EVERY_DAYS
+from . import lists
+from .lists import Star
 
 # Kreiner's elements as Krakow updates them; VizieR's J/AcA/54/207 stops at 2004.
 # [C Kreiner 2004, Acta Astronomica 54, 207: linear elements; the page asks for the citation]
@@ -29,7 +21,8 @@ GCVS_QUERY = (
     "/viz-bin/asu-tsv?-source=B/gcvs/gcvs_cat&-out.max=unlimited&-oc.form=dec"
     "&-out=GCVS,VarType,magMax,l_Min1,Min1,M-m/D,_RAJ2000,_DEJ2000&VarType=E*"
 )
-SOURCE = "Kreiner, Acta Astronomica 54, 207 (Cracovia); GCVS, VizieR"  # the credit
+_CREDIT = "Kreiner, Acta Astronomica 54, 207 (Cracovia); GCVS, VizieR"  # the credit
+KIND = "minimo"  # the event's kind, the plugin's word for it
 # A page of apology is an answer too: fewer stars than this is not the list.
 LEAST_STARS = 1000  # [T] some 2600 stars are in both lists
 
@@ -40,29 +33,11 @@ _fetch = net.fetch
 class Elements:
     """A star's linear elements of its primary minimum: HJD = m0 + E x period, days."""
 
-    m0_hjd: float
-    m0_err_d: float
+    t0_jd: float
+    t0_err_d: float
     period_d: float
     period_err_d: float
     last_year: int  # of the last minimum used
-
-
-@dataclass(frozen=True, slots=True)
-class Binary:
-    """A row of `eclipsing_binaries`, in the table's order after `id`."""
-
-    name: str  # "RZ Cas", "bet Per", "V367 Cyg"
-    m0_hjd: float
-    m0_err_d: float
-    period_d: float
-    period_err_d: float
-    last_year: int
-    ra_deg: float
-    dec_deg: float
-    type: str
-    mag_max: float
-    mag_min: float
-    eclipse_d: float | None  # None: in contact, it varies all the time
 
 
 # Krakow's line: constellation, star, minima used, M0 and period with the error of their last
@@ -73,26 +48,6 @@ _LINE = re.compile(
     r".*?\b\d{4}-(?P<last>\d{4})\b",
     re.IGNORECASE,
 )
-# Columns after `id`.
-_FIELDS = tuple(f.name for f in fields(Binary))
-# Writes one star; its id stays, a saved plan names it.
-_UPSERT = (
-    f"INSERT INTO eclipsing_binaries ({', '.join(_FIELDS)})"  # noqa: S608 - constant columns
-    f" VALUES ({', '.join(f':{f}' for f in _FIELDS)}) ON CONFLICT (name) DO UPDATE SET "
-    + ", ".join(f"{f} = excluded.{f}" for f in _FIELDS[1:])
-)
-# Takes out the stars the new lists no longer hold: their old hour would be planned for ever.
-_DROP = "DELETE FROM eclipsing_binaries WHERE name NOT IN (SELECT value FROM json_each(?))"
-# Writes the outcome of the last round, the count and when the next is due.
-_RECORD = """
-INSERT INTO binaries_fetch(id, attempted_at, status, succeeded_at, stars, next_at)
-VALUES(1, :at, :status, :ok_at, :stars, :next)
-ON CONFLICT(id) DO UPDATE SET attempted_at = excluded.attempted_at, status = excluded.status,
-  succeeded_at = COALESCE(excluded.succeeded_at, binaries_fetch.succeeded_at),
-  stars = excluded.stars, next_at = excluded.next_at
-"""
-_COUNT = "SELECT COUNT(*) FROM eclipsing_binaries"  # stars in the copy
-_NEXT = "SELECT next_at FROM binaries_fetch"  # when the round is due
 
 
 def star_key(designation: str, constellation: str) -> str:
@@ -137,7 +92,7 @@ def gcvs(text: str) -> Iterator[dict[str, str]]:
             yield dict(zip(head, cells, strict=True))
 
 
-def _binary(row: dict[str, str], known: dict[str, Elements]) -> Binary | None:
+def _binary(row: dict[str, str], known: dict[str, Elements]) -> Star | None:
     """A GCVS star with its elements; None without them, a magnitude, a place, or the eclipse's
     length of a detached or semidetached pair (EA)."""
     star, _, constellation = row["GCVS"].rpartition(" ")
@@ -156,19 +111,20 @@ def _binary(row: dict[str, str], known: dict[str, Elements]) -> Binary | None:
     elif not row["VarType"].startswith(("EB", "EW")):
         return None  # 'E': nobody says whether it is ever out of eclipse
     name = f"{re.sub(r'^V0+(?=[0-9])', 'V', star.strip())} {constellation}"
-    return Binary(
+    return Star(
+        kind=KIND,
         name=name,
         ra_deg=float(row["_RAJ2000"]),
         dec_deg=float(row["_DEJ2000"]),
         type=row["VarType"],
         mag_max=brightest,
         mag_min=faintest,
-        eclipse_d=eclipse,
+        duration_d=eclipse,
         **asdict(el),
     )
 
 
-def joined(krakow: str, vizier: str) -> list[Binary]:
+def joined(krakow: str, vizier: str) -> list[Star]:
     """Every star both lists know. ValueError when too few: a changed format or a page that is
     not the list."""
     known = dict(elements(krakow))
@@ -181,57 +137,20 @@ def joined(krakow: str, vizier: str) -> list[Binary]:
     return found
 
 
-def _ask_vizier() -> tuple[object, net.Failure | None]:
+def _ask_vizier() -> object:
     """The GCVS from the first of VizieR's servers that answers."""
-    answer, failure = None, None
-    for server in VIZIER:
-        answer, failure = net.ask_why(_fetch, server + GCVS_QUERY)
-        if failure is None:
-            break
-    return answer, failure
+    first, last = VIZIER
+    try:
+        return lists.ask(lambda u: _fetch(u), first + GCVS_QUERY)
+    except lists.StoppedError:
+        return lists.ask(lambda u: _fetch(u), last + GCVS_QUERY)
 
 
-def refresh(conn: sqlite3.Connection, now: datetime) -> str:
-    """One round, written and recorded: 'ok', or why it failed with the copy left as it was."""
-    krakow, failure = net.ask_why(_fetch, ELEMENTS_URL)
-    vizier = None
-    if failure is None:
-        vizier, failure = _ask_vizier()
-    status: str = failure or Outcome.OK
-    if failure is None:
-        try:
-            found = joined(str(krakow), str(vizier))
-        except ValueError:
-            log.warning("binarie: gli elenchi non si leggono, la copia resta", exc_info=True)
-            status = Outcome.BAD_ANSWER
-        else:
-            with transaction(conn):
-                conn.executemany(_UPSERT, [asdict(b) for b in found])
-                conn.execute(_DROP, (json.dumps([b.name for b in found]),))
-    _record(conn, now, status)
-    return status
+def _read() -> list[Star]:
+    """The stars of the two lists as they are now."""
+    krakow = lists.ask(lambda u: _fetch(u), ELEMENTS_URL)
+    return joined(str(krakow), str(_ask_vizier()))
 
 
-def _record(conn: sqlite3.Connection, now: datetime, status: str) -> None:
-    """Writes the round's outcome; next round in a month, or a day after a failure."""
-    ok = status == Outcome.OK
-    wait = EVERY_DAYS if ok else RETRY_DAYS
-    with transaction(conn):
-        conn.execute(
-            _RECORD,
-            {
-                "at": iso_z(now),
-                "status": status,
-                "ok_at": iso_z(now) if ok else None,
-                "stars": conn.execute(_COUNT).fetchone()[0],
-                "next": iso_z(now + timedelta(days=wait)),
-            },
-        )
-
-
-def step(conn: sqlite3.Connection, now: datetime) -> str | None:
-    """The monthly round, only once the user has asked for the list; None: not due."""
-    row = conn.execute(_NEXT).fetchone()
-    if row is None or row[0] > iso_z(now):
-        return None
-    return refresh(conn, now)
+# The binaries as `research.lists` downloads them.
+LIST = lists.Listed("binaries", KIND, _CREDIT, EVERY_DAYS, _read)

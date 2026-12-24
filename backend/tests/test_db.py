@@ -134,6 +134,13 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
         # passo 40.4: il suo numero e' anche `frames.id`, e le risposte di un frame tolto non
         # passano a quello nuovo
         ("pipeline_frames", "INSERT INTO pipeline_frames(fingerprint, created_at) VALUES(?, 'x')"),
+        # passo 44.6.4: come sotto, per una stella
+        (
+            "periodic_stars",
+            "INSERT INTO periodic_stars(kind, name, t0_jd, t0_err_d, period_d, period_err_d,"
+            " ra_deg, dec_deg, mag_max, mag_min, type, last_year)"
+            " VALUES('minimo', ?, 1, 0, 1, 0, 0, 0, 1, 2, 'EA', 2020)",
+        ),
         # passo 44.6.8: il piano salvato nomina un NEO col numero, e il blocco di chi e' uscito
         # dalle liste non passa al primo nuovo
         (

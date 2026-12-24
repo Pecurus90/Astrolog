@@ -15,7 +15,7 @@ from ..db.transaction import transaction
 from ..ephemeris import minor, mpc
 from ..orbits.fetch import Outcome
 from ..site_of import Site, sites
-from . import mpc_pages
+from . import lists, mpc_pages
 from .mpc_pages import Path
 
 log = logging.getLogger(__name__)
@@ -85,10 +85,6 @@ class _Target:
     sigma_arcsec: float | None
 
 
-class _StoppedError(Exception):
-    """A request failed: the round ends there, with its reason."""
-
-
 # One target of a site, found again by its name: the saved plan names it by `id`.
 _UPSERT = """
 INSERT INTO moving_targets (site_id, kind, source, name, title, sigma_arcsec, wanted, path_json)
@@ -119,7 +115,7 @@ def refresh(conn: sqlite3.Connection, site: Site, now: datetime) -> str:
     status: str = Outcome.OK
     try:
         found = _round(site, now)
-    except _StoppedError as e:
+    except lists.StoppedError as e:
         status = str(e)
     except ValueError:
         log.warning("MPC: una risposta non si legge, la copia resta", exc_info=True)
@@ -152,11 +148,8 @@ def step(conn: sqlite3.Connection, now: datetime) -> None:
 
 
 def _ask(url: str, form: Mapping[str, str] | None = None) -> Any:
-    """An answer of the MPC; `_StoppedError` with the reason when there is none."""
-    answer, failure = net.ask_why(lambda u: _fetch(u, form), url)
-    if failure is not None:
-        raise _StoppedError(failure)
-    return answer
+    """An answer of the MPC, to a form when there is one."""
+    return lists.ask(lambda u: _fetch(u, form), url)
 
 
 def _round(site: Site, now: datetime) -> list[_Target]:

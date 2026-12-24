@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 203, tipi 490, regole 5577).
+Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 203, tipi 490, regole 5577).
 
 ## backend/astrolog/__main__.py
 
@@ -885,17 +885,16 @@ Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 20
 
 ## backend/astrolog/api/research.py
 
-- `BinariesOut` classe: The local copy of the eclipsing binaries: last and next try, how many, source.
+- `ListOut` classe: The local copy of a list the Ricerca keeps whole: last and next try, how many, source.
 - `MovingOut` classe: A site's copy of the NEOs and comets: last and next try, how many, source.
 - `_MOVING` costante: A site's last download.
 - `_MOVING_COUNT` costante: Its copy counted by kind.
-- `_READ` costante: The last download's row, the only one.
+- `_list` funzione: The copy's state as the last round wrote it.
 - `_moving` funzione: The copy's state as the last round wrote it.
 - `_night` funzione: The Ricerca night asked, its setup (the first by name when none is asked; None: no setup), every setup, and tonight.
-- `_out` funzione: The copy's state as the last round wrote it.
-- `read_binaries` funzione: The state of the local copy of the eclipsing binaries. Always 200.
+- `read_list` funzione: The state of the local copy of a list. Always 200 for a list the app keeps.
 - `read_moving` funzione: The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`.
-- `refresh_binaries` funzione: Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again every month by itself.
+- `refresh_list` funzione: Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again by itself.
 - `refresh_moving` funzione: Downloads them now for the site (some ten seconds), sending the Minor Planet Center its coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
 - `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`, `no_room`.
 - `search_binary` funzione: 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'), its minimum that night or why there is none, the last night it was done, the next minimum. Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
@@ -2808,13 +2807,13 @@ Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 20
 - `_J2000_PRECESSION` costante: Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
 - `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
 - `_asiair_target` funzione: ASIAIR RA/DEC: 'Object Right Ascension', of date (JNow): 1.2' from its solve once precessed, 17.7' not. No date, no precession: not known.
-- `_sexagesimal` funzione: Sign on whole value: '-00 30 00' is -0.5.
 - `_sky` funzione: Degrees J2000 in range; RA 360 is 0.
 - `_solve_centre` funzione: Linear TAN at centre of solved image (Calabretta & Greisen 2002, sec. 5.1.3). SIP left out: few pixels, hint only. Solved image may be smaller than saved one.
 - `_target` funzione: OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS'; both zero: N.I.N.A. placeholder.
 - `_written` funzione: RA/DEC as written; both zero: placeholder, as for target and site (archive: never).
 - `deproject` funzione: Gnomonic (TAN) inverse, Calabretta & Greisen 2002 sec. 5.1.3: radians off centre to RA, Dec degrees, RA in [0, 360).
 - `pointing` funzione: Where frame looks, J2000: solve, then mount, then target; each out of range falls to next. Computed in order, first found wins: target precession never paid for nothing.
+- `sexagesimal` funzione: Sign on whole value: '-00 30 00' is -0.5.
 
 ## backend/astrolog/pipeline/sky_measure.py
 
@@ -3172,30 +3171,59 @@ Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 20
 
 ## backend/astrolog/research/binaries.py
 
-- `Binary` classe: A row of `eclipsing_binaries`, in the table's order after `id`.
 - `ELEMENTS_URL` costante: Kreiner's elements as Krakow updates them; VizieR's J/AcA/54/207 stops at 2004.
 - `Elements` classe: A star's linear elements of its primary minimum: HJD = m0 + E x period, days.
 - `GCVS_QUERY` costante: The GCVS's eclipsing stars as tab-separated lines, positions in decimal degrees.
+- `KIND` costante: the event's kind, the plugin's word for it
 - `LEAST_STARS` costante: some 2600 stars are in both lists
-- `SOURCE` costante: the credit
+- `LIST` costante: The binaries as `research.lists` downloads them.
 - `VIZIER` costante: VizieR's servers, the CDS first, then its official mirror.
-- `_COUNT` costante: stars in the copy
-- `_DROP` costante: Takes out the stars the new lists no longer hold: their old hour would be planned for ever.
-- `_FIELDS` costante: Columns after `id`.
+- `_CREDIT` costante: the credit
 - `_LINE` costante: Krakow's line: constellation, star, minima used, M0 and period with the error of their last digits, the counts, first and last year.
-- `_NEXT` costante: when the round is due
-- `_RECORD` costante: Writes the outcome of the last round, the count and when the next is due.
-- `_UPSERT` costante: Writes one star; its id stays, a saved plan names it.
 - `_ask_vizier` funzione: The GCVS from the first of VizieR's servers that answers.
 - `_binary` funzione: A GCVS star with its elements; None without them, a magnitude, a place, or the eclipse's length of a detached or semidetached pair (EA).
 - `_last_digits` funzione: '2452500.352' with '(3)' is 0.003: the error counts the last digits written.
-- `_record` funzione: Writes the round's outcome; next round in a month, or a day after a failure.
+- `_read` funzione: The stars of the two lists as they are now.
 - `elements` funzione: Krakow's stars with a primary minimum and known errors: a '(*)' error has no size, and elements of the secondary alone ('SEC') say nothing of the primary.
 - `gcvs` funzione: The rows of a VizieR tab-separated answer: names, units and dashes, then the data.
 - `joined` funzione: Every star both lists know. ValueError when too few: a changed format or a page that is not the list.
-- `refresh` funzione: One round, written and recorded: 'ok', or why it failed with the copy left as it was.
 - `star_key` funzione: One key for the two lists: 'V0367 Cyg' and 'CYG V367' are the same star.
-- `step` funzione: The monthly round, only once the user has asked for the list; None: not due.
+
+## backend/astrolog/research/exoplanets.py
+
+- `EVERY_DAYS` costante: a planet turns to alert when somebody measures it late
+- `KIND` costante: the event's kind, the plugin's word for it
+- `LEAST_PLANETS` costante: less than half of what ExoClock holds
+- `LIST` costante: The planets as `research.lists` downloads them.
+- `PLANETS_URL` costante: The whole list, one JSON object per planet.
+- `PRIORITIES` costante: How much ExoClock wants a planet, most first.
+- `_CREDIT` costante: Who the list comes from.
+- `_DAY_H` costante: Hours of a day.
+- `_MMAG` costante: Thousandths in a magnitude.
+- `_planet` funzione: A planet with all a plan needs; None when a number is missing or cannot be.
+- `_read` funzione: The list as ExoClock has it now.
+- `planets` funzione: Every planet of the list that can be planned. ValueError when too few: a changed format or a page that is not the list.
+
+## backend/astrolog/research/known_lists.py
+
+- `LISTS` costante: What the routes and the round go through.
+
+## backend/astrolog/research/lists.py
+
+- `Listed` classe: A list: its key, the kind of its stars, who it comes from, how often it is read again and what reads it.
+- `Star` classe: A row of `periodic_stars`: an event that comes back, and what its kind says of it.
+- `StoppedError` classe: A request failed: the round ends there, with its reason.
+- `_COUNT` costante: stars in the copy
+- `_DROP` costante: Takes out the stars the list no longer holds: their old hour would be planned for ever.
+- `_DUE` costante: whether the round is due
+- `_FIELDS` costante: Columns after `id`.
+- `_RECORD` costante: Writes the outcome of a list's last round, its rows and when the next is due.
+- `_STATE` costante: How the last round went.
+- `_UPSERT` costante: Writes one star; its id stays, a saved plan names it.
+- `ask` funzione: A service's answer; `StoppedError` with the reason when there is none.
+- `refresh` funzione: One round, written and recorded: 'ok', or why it failed with the copy left as it was.
+- `state` funzione: How the last round went and when the next is; every field null when never asked.
+- `step` funzione: The round, only when due and once the user has asked for the list; None: not now.
 
 ## backend/astrolog/research/moving.py
 
@@ -3220,12 +3248,11 @@ Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 20
 - `_PATHS_FORM` costante: Hourly rows, by night and over the horizon alone.
 - `_RECORD` costante: How the last round went, and when the next is due.
 - `_SCRIPTS` costante: Where the MPC keeps the pages that answer a form.
-- `_StoppedError` classe: A request failed: the round ends there, with its reason.
 - `_Target` classe: An object to follow: its block's kind and N.I.N.A.'s source, how little it is known.
 - `_UPSERT` costante: One target of a site, found again by its name: the saved plan names it by `id`.
 - `_WANTED_FORM` costante: Every NEO in reach whose orbit is not good, the worst known first.
 - `_WHOLE_SKY` costante: the sphere
-- `_ask` funzione: An answer of the MPC; `_StoppedError` with the reason when there is none.
+- `_ask` funzione: An answer of the MPC, to a form when there is one.
 - `_bright_comets` funzione: The names of the brightest comets that rise at the site, by the MPC's own magnitude law, brightest first.
 - `_paths` funzione: The paths of all the names in one request, asked again without a name the MPC does not know: for one of them it answers nothing at all.
 - `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
