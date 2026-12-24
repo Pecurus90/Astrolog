@@ -818,6 +818,16 @@ def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:
     return night_plan.Night("r", None, regole, None, cands)  # type: ignore[arg-type]
 
 
+def test_a_star_block_finds_its_own_project_s_first_field_with_stars():
+    n = _notte_finta((5, 0, True), (7, 1, False), (7, 2, True), (8, 0, False))
+
+    def di(progetto):
+        return n.candidate(Block("s", "stelle", progetto, 0, _ora(17, 0), _ora(17, 30)))
+
+    assert di(7) is n.candidates[2]  # non le stelle di un altro, ne' il pannello senza
+    assert di(8) is None and di(9) is None
+
+
 def _ora(h: int, m: int) -> dt.datetime:
     giorno = 13 if h < 12 else 12
     return dt.datetime(2026, 12, giorno, h, m, tzinfo=dt.UTC)
