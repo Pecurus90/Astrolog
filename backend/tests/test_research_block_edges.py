@@ -157,19 +157,28 @@ def test_only_a_filter_in_the_wheel_gives_the_automatic_streak(client_vuoto, db,
     monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: portata)
     via = f"/api/v1/settings/setup/{rig}/night"
     assert client_vuoto.get(via).json()["auto"]["streak_px"] == 4
-    rigs.declare_no_wheel(db, rig)
+    rig_wheel.from_nina(db, key, ["L", "Ha"], "ora")
     db.commit()
     assert client_vuoto.get(via).json()["auto"]["streak_px"] == 2
 
 
-def test_the_clear_filter_s_frames_give_the_automatic_streak(db, monkeypatch):
+def test_the_clear_filter_s_frames_give_the_automatic_streak(client_vuoto, db, monkeypatch):
     rig, key = _setup(db, ("V", "OTHER"), ("Luminanza", "L"))
+    db.commit()
     chieste = []
     monkeypatch.setattr(
         moving.research_exposure, "reach", lambda c, *chi: chieste.append(chi) or None
     )
-    moving.automatic(db, rig, key)
+    filtri, scelta = [], moving.series_filter
+    monkeypatch.setattr(
+        moving, "series_filter", lambda c, *chi: filtri.append(chi) or scelta(c, *chi)
+    )
+    client_vuoto.get(f"/api/v1/settings/setup/{rig}/night")
     assert chieste == [(rig, "Luminanza")]
+    rigs.declare_no_wheel(db, rig)
+    db.commit()
+    client_vuoto.get(f"/api/v1/settings/setup/{rig}/night")
+    assert filtri == [(rig, key, True, True), (rig, key, False, True)]
 
 
 def test_five_times_the_noise_is_enough():
