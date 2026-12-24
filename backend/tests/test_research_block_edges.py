@@ -10,7 +10,14 @@ import pytest
 
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
-from astrolog.spine import gear_numbers, night_plan, night_setup, research_plan, rigs
+from astrolog.spine import (
+    gear_numbers,
+    night_plan,
+    night_setup,
+    research_plan,
+    rig_wheel,
+    rigs,
+)
 from astrolog.spine import research_minima as minima
 from astrolog.spine import research_moving as moving
 from astrolog.spine.night_view import planned
@@ -140,6 +147,19 @@ def test_what_the_two_empty_fields_stand_for(db, monkeypatch):
     db.execute("UPDATE rigs SET focal_mm = NULL")
     gear_numbers.write(db)
     assert moving.automatic(db, rig, rigs.key_of(db, rig)) == {"field_pct": 80}
+
+
+def test_only_a_filter_in_the_wheel_gives_the_automatic_streak(client_vuoto, db, monkeypatch):
+    rig, key = _setup(db, ("L", "L"))
+    rig_wheel.from_nina(db, key, ["Ha"], "ora")  # L non e' nella ruota di N.I.N.A.
+    db.commit()
+    portata = moving.Reach(full_s=1.0, snr_1s=1.0, fwhm_px=2.9)
+    monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: portata)
+    via = f"/api/v1/settings/setup/{rig}/night"
+    assert client_vuoto.get(via).json()["auto"]["streak_px"] == 4
+    rigs.declare_no_wheel(db, rig)
+    db.commit()
+    assert client_vuoto.get(via).json()["auto"]["streak_px"] == 2
 
 
 def test_the_clear_filter_s_frames_give_the_automatic_streak(db, monkeypatch):

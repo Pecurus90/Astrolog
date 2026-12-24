@@ -22,13 +22,6 @@ astrolog.api.projects.x__picture__mutmut_20 9aba1e17fa only whether the page has
 astrolog.api.projects.x__picture__mutmut_22 9aba1e17fa the page's count of the rows of that key is above 0 exactly when its first page at offset 0 has a row
 astrolog.api.planner_stars.x_proposed_stars__mutmut_36 7ff8299766 panels enter only frames_left and the totals; a star row's filter, goal, exposure and N.I.N.A. numbers do not read them
 astrolog.selection.view.x_view__mutmut_113 645888a1fd _folders reads aside only by truth: None is falsy like False, same folder and same "to" key
-astrolog.spine.night_plan.x__put__mutmut_21 39ccc89e92 panel is read only by the new Block, built only when old is None; _new_panel has no side effect
-astrolog.spine.night_plan.x__put__mutmut_29 39ccc89e92 panel is read only by the new Block, built only when old is None, and then panel is _new_panel's
-astrolog.spine.night_plan.x__put__mutmut_32 39ccc89e92 the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
-astrolog.spine.night_plan.x__put__mutmut_44 39ccc89e92 the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
-astrolog.spine.night_plan.x__put__mutmut_36 39ccc89e92 the new Block's start is read by nobody (candidate reads kind and key): replace(start=start) overwrites it
-astrolog.spine.night_plan.x__put__mutmut_37 39ccc89e92 the new Block's end is read by nobody (candidate reads kind and key): replace(end=end) overwrites it
-astrolog.spine.night_plan.x__put__mutmut_69 39ccc89e92 at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
 astrolog.spine.night_plan.x__asked__mutmut_12 0eb87ebf8d a candidate with panel_count <= 1 has panel 0 (night_sky._of_project), so with panel 0 asked c.panel == panel holds already
 astrolog.spine.night_plan.x__why_not__mutmut_19 bd42ceea48 None written into a numpy bool array is stored as False
 astrolog.spine.night_block.x__with_rounds__mutmut_23 eca2fd7207 a row is in mine or in rounds: mine.get answers the first, rounds.get finds the second, its default is never read
@@ -72,7 +65,7 @@ astrolog.spine.research_moving.x_candidates__mutmut_92 dd5779af27 a computed sep
 astrolog.spine.research_moving.x_candidates__mutmut_93 dd5779af27 a computed altitude of the Moon never equals the floor to the last bit
 astrolog.spine.research_moving.x_candidates__mutmut_139 dd5779af27 no altitude is under -90: the masked cells lose either way
 astrolog.spine.research_moving.x__track__mutmut_103 476152468f the MPC's rows are 30 or 60 minutes apart: a gap of exactly 61 never comes
-astrolog.spine.research_moving.x__moving__mutmut_90 00db3c0653 under five minutes both give no cell: 0 / 5 and 1 / 5 truncate to 0
+astrolog.spine.research_moving.x__moving__mutmut_83 339e5d79df under five minutes both give no cell: 0 / 5 and 1 / 5 truncate to 0
 astrolog.spine.research_moving.x__starts__mutmut_3 483218c509 the array is read by truth alone: 0.0 and False are the same
 astrolog.spine.research_moving.x__starts__mutmut_5 483218c509 the array is read by truth alone: 0.0 and False are the same
 astrolog.spine.research_moving.x__starts__mutmut_6 483218c509 with as many cells as the grid both slices are empty and nothing is written
@@ -81,3 +74,10 @@ astrolog.spine.night_plan.x__why_not__mutmut_23 d527267062 None written into a n
 astrolog.spine.night_plan.x__asked__mutmut_14 61078ec421 a candidate with one panel has panel 0, so with panel 0 asked the first test holds already
 astrolog.spine.research_view.x__block__mutmut_8 54b9b4643e a Ricerca block has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_view.x__block__mutmut_14 54b9b4643e a Ricerca block has one row: night_block.count reads the wheel only when a band has more than one
+astrolog.spine.night_plan.x__put__mutmut_28 42c313c8dd panel is read only by the new Block, built only when old is None; _new_panel has no side effect
+astrolog.spine.night_plan.x__put__mutmut_36 42c313c8dd panel is read only by the new Block, built only when old is None, and then panel is _new_panel's
+astrolog.spine.night_plan.x__put__mutmut_39 42c313c8dd the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
+astrolog.spine.night_plan.x__put__mutmut_51 42c313c8dd the new Block's id is read by nobody: replace(put, id=new_id) overwrites it before the append
+astrolog.spine.night_plan.x__put__mutmut_43 42c313c8dd the new Block's start is read by nobody (candidate reads kind and key): replace(start=start) overwrites it
+astrolog.spine.night_plan.x__put__mutmut_44 42c313c8dd the new Block's end is read by nobody (candidate reads kind and key): replace(end=end) overwrites it
+astrolog.spine.night_plan.x__put__mutmut_76 42c313c8dd at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
