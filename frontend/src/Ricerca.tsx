@@ -18,6 +18,8 @@ import type { RigaDelModulo } from "./componenti/Modulo"
 import { Pillola } from "./componenti/Pillola"
 import { RigaElenco } from "./componenti/RigaElenco"
 import { type Chiave, numero, t, maiuscola, minuscola } from "./i18n"
+import { pagineAccese } from "./pagine"
+import { usePreferenze } from "./preferenze"
 import { type Voce, SEGNI, contoDi, gruppiDi } from "./ricercaVoci"
 import { percentualeDi, statoDi, useStato } from "./Scansiona"
 
@@ -121,7 +123,8 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   const cerco = scritto && (chiesto !== testo.trim() || risposta.isFetching)
   // v60: mentre cerca o se AstroLog non risponde, niente righe
   const ferma = cerco || risposta.isError
-  const gruppi = scritto && !ferma ? gruppiDi(risposta.data, chiesto) : []
+  const pagine = pagineAccese(usePreferenze().data?.values)
+  const gruppi = scritto && !ferma ? gruppiDi(risposta.data, chiesto, pagine) : []
   const voci = gruppi.flatMap((g) => g.voci)
   const sel = Math.min(scelta, Math.max(0, voci.length - 1))
   const niente = scritto && !ferma && voci.length === 0

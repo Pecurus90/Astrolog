@@ -17,6 +17,8 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 |---|---|
 | Da qualunque pagina vedo dove sono e dove posso andare | *le pillole stanno nell'ordine di pagine.tsx, e la pagina aperta e' accesa*, *la testa dice la pagina e porta a Da confermare e a Cerca* |
 | Le pagine meno usate stanno in Altro, coi loro sottotitoli | *Altro apre le quattro pagine coi loro sottotitoli, col fuoco sulla prima; le frecce girano* |
+| Le due pagine per pianificare stanno insieme; la Ricerca la tolgo dal menu se non la uso | *Pianifica sta dopo Dashboard, apre Piano della notte e Planner, ed e' accesa sulle sue pagine*, *spenta in Impostazioni la Ricerca non ha la voce; il suo indirizzo si apre lo stesso*, *l'interruttore Ricerca e' acceso di fabbrica ...* (`impostazioni-generale.test.tsx`) |
+| Vedo chi fa i dati e i programmi che l'app usa | *dice chi fa cio' che l'app usa, col collegamento, Cracovia e GCVS compresi* (`impostazioni-generale.test.tsx`) |
 | Una voce senza pagina mi dice che arriva, invece di sparire | *una voce senza pagina apre la pagina che dice che sta arrivando* |
 | Un indirizzo che non esiste me lo dice e mi riporta alla Dashboard | *lo dice, e porta alla Dashboard* (`navigazione.test.tsx`), *la Carta del cielo non e' piu' una pagina: vive nel Planner* |
 | Vedo quante domande aspettano e arrivo alla sezione giusta | *la pillola dice quante domande aspettano e apre le sezioni con Rispondi*, *dalla barra si arriva a Da confermare, e l indirizzo cambia*, *quando il lavoro finisce, il conto si rilegge* |
@@ -45,27 +47,26 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 
 ## Le decisioni
 
-**Le pagine, in un posto solo** (`frontend/src/pagine.tsx`): sul desktop sei **pillole** --
-Dashboard, Notti, Archivio, Progetti, Statistiche, Meteo -- e **Altro** con Piano della notte,
-Planner, Selezione dei frame e Attrezzatura, ognuna col suo sottotitolo. Da confermare ha la sua
-pillola, Impostazioni l'ingranaggio. La **Carta del cielo non e' una pagina**: vive nel Planner
-(Marco, 10/11/2026). La prima pagina si chiama **Dashboard** (glossario del disegno).
-
-**Il menu nuovo** (Marco, 24/12/2026, tavole `Telaio` e `Menu`; in codice al passo 44.6.3): prima
-cio' che si usa ogni notte. Dashboard, **Pianifica** (Piano della notte e Planner, che da soli si
-confondevano), **Ricerca** se accesa in Impostazioni ([`ricerca.md`](ricerca.md)), Progetti, Notti,
-Meteo; in **Altro** Archivio, Statistiche, Selezione dei frame, Attrezzatura. La **Torre di
-controllo** e' un tondo sempre in vista nella testa, solo se un computer col plugin e' collegato,
-con l'anello che gira mentre un setup riprende (passo 44.7); accanto a lei Cerca resta la sola
-lente. I **Crediti** sono una sezione di Impostazioni.
+**Le pagine, in un posto solo** (`frontend/src/pagine.tsx`; Marco, 24/12/2026, tavole `Telaio` e
+`Menu`): prima cio' che si usa ogni notte. Sul desktop **pillole** e due menu, con ogni pagina
+di un menu col suo sottotitolo: Dashboard, **Pianifica** (Piano della notte e Planner, che da soli
+si confondevano), **Ricerca** se accesa in Impostazioni, Generale (`research_on`, accesa di
+fabbrica; spenta, l'indirizzo si apre lo stesso; [`ricerca.md`](ricerca.md)), Progetti, Notti,
+Meteo; in **Altro** Archivio, Statistiche, Selezione dei frame, Attrezzatura. Un menu e' acceso
+quando la pagina aperta e' sua. Da confermare ha la sua pillola, Impostazioni l'ingranaggio. La
+**Carta del cielo non e' una pagina**: vive nel Planner (Marco, 10/11/2026). La prima pagina si
+chiama **Dashboard** (glossario del disegno). La **Torre di controllo** sara' un tondo sempre in
+vista nella testa, solo se un computer col plugin e' collegato, con l'anello che gira mentre un
+setup riprende (passo 44.7); accanto a lei Cerca restera' la sola lente. I **Crediti** sono una
+sezione di Impostazioni: solo cio' che l'app usa gia'.
 
 **Ogni voce si vede, anche senza la sua pagina** (Marco, 7/10/2026): apre una pagina che dice che
-sta arrivando (Progetti, Statistiche, Piano della notte, Planner, Selezione dei frame). I
+sta arrivando (oggi Statistiche). I
 **rimandi dentro le pagine** invece restano spenti finche' la pagina che aprirebbero non esiste.
 
-**Impostazioni e' una pagina con dentro le sue sezioni** (Marco, 16/9/2026). Oggi in codice:
-Cartelle, Sito, Luna, ASTAP, Servizi, Scansioni, Backup (`Impostazioni.tsx`); col porting Planner
-(soglie), N.I.N.A. (piano della notte per setup, camere: Marco 21/12) e Diagnostica (ADR 0008). Ogni sezione ha
+**Impostazioni e' una pagina con dentro le sue sezioni** (Marco, 16/9/2026). L'elenco e' `SEZIONI`
+in `Impostazioni.tsx`; manca Diagnostica (ADR 0008). N.I.N.A. tiene il piano della notte per setup e
+le camere (Marco 21/12), Crediti sta in fondo (Marco 24/12). Ogni sezione ha
 il suo indirizzo, in parole che l'utente legge (`/impostazioni/cartelle`); il tasto indietro
 funziona e il collegamento si manda. **Tutto cio' che il primo avvio chiede sta anche in
 Impostazioni** (Marco, 21/10/2026). **Servizi** tiene le chiavi in un posto solo. **Luna**: la
@@ -81,7 +82,7 @@ contenitore `telaio` che la copia misura, e rimette i suoi bersagli da 44 px. Un
 sta sotto `componenti/Pagina` (il suo `Tema` e il formato) e mette le carte direttamente nella
 colonna del telaio.
 
-**La testa del desktop** (Telaio v76): il logo, le pillole e Altro; a destra la pastiglia di
+**La testa del desktop** (Telaio, 24/12): il logo, le pillole, Pianifica e Altro; a destra la pastiglia di
 Stanotte, Da confermare, Cerca e l'ingranaggio. La pagina non ripete il suo titolo a schermo; per
 chi usa un lettore di schermo il corpo porta un titolo nascosto.
 - **Da confermare** dice il conto col battito della tavola e apre un pannello: il numero, e le

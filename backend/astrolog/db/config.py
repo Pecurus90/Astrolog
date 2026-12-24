@@ -126,6 +126,7 @@ KEYS: dict[str, Key] = {
         "le orbite di comete e asteroidi dal Minor Planet Center, riscaricate ogni mese: spente"
         " di fabbrica, l'app scarica da sola solo cio' che l'utente accende (ADR 0003)",
     ),
+    "research_on": Key(int, 1, "la voce Ricerca nel menu, accesa finche' non la si spegne"),
     "theme_mode": Key(str, "scuro", "il modo di partenza del foglio v58: scuro, per la notte"),
     "theme_accent": Key(str, "ambra", "l'accento di partenza del foglio v58 (AL.PREDEFINITO)"),
 }
@@ -173,6 +174,7 @@ class Preferences:
     moon_narrow_days: int
     nina_dither_every: int
     orbits_auto: int
+    research_on: int
     theme_mode: str
     theme_accent: str
 
@@ -201,6 +203,7 @@ CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "theme_mode": THEME_MODES,
     "theme_accent": THEME_ACCENTS,
     "orbits_auto": (0, 1),  # off, on: a switch, stored as the integer the key's type reads
+    "research_on": (0, 1),
     "planner_twilight": TWILIGHTS,
 }
 # A number outside its range would make every night good, or none; the planner's are the

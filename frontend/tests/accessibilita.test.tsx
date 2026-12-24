@@ -21,6 +21,7 @@ import {
   STANOTTE,
   cartellaSenzaData,
   cartellaSenzaTipo,
+  daAltro,
   daConfermare,
   disegna,
   doppione,
@@ -375,7 +376,7 @@ describe("l accessibilita della prima pagina", () => {
       ...SPINA,
     })
     const { container } = await disegna()
-    fireEvent.click(await screen.findByRole("link", { name: /archivio/i }))
+    await daAltro(/^archivio/i)
     await screen.findByRole("link", { name: /mostra altri/i })
 
     expect(await violazioni(container)).toEqual([])

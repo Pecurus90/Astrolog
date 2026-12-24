@@ -1,0 +1,154 @@
+import { useFormato } from "./componenti/formato"
+import { type Chiave, minuscola, t } from "./i18n"
+
+/** One credit: a name with its site, who makes it, what the app uses it for. */
+type Credito = { nome: string; chi: string; uso: Chiave; href: string }
+
+/** Only what the app uses today: a source not read yet has no row (the board lists some to come).
+ *  Names and wordings as each source asks them, not translated. */
+const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
+  {
+    titolo: "settings.credits.sky",
+    voci: [
+      {
+        nome: "OpenNGC",
+        chi: "Mattia Verga \u{00b7} CC BY-SA 4.0",
+        uso: "credits.openngc",
+        href: "https://github.com/mattiaverga/OpenNGC",
+      },
+      {
+        nome: "VizieR",
+        chi: "CDS, Strasbourg",
+        uso: "credits.vizier",
+        href: "https://vizier.cds.unistra.fr/",
+      },
+      {
+        nome: "Stellarium",
+        chi: "Stellarium developers \u{00b7} GPL-2.0-or-later",
+        uso: "credits.stellarium",
+        href: "https://stellarium.org/",
+      },
+      {
+        nome: "Sesame, SIMBAD",
+        chi: "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France.",
+        uso: "credits.sesame",
+        href: "https://simbad.cds.unistra.fr/",
+      },
+      {
+        nome: "DE421",
+        chi: "Jet Propulsion Laboratory, NASA",
+        uso: "credits.de421",
+        href: "https://ssd.jpl.nasa.gov/planets/eph_export.html",
+      },
+      {
+        nome: "Gaia DR3",
+        chi: "ESA/Gaia/DPAC",
+        uso: "credits.gaia",
+        href: "https://www.cosmos.esa.int/gaia",
+      },
+    ],
+  },
+  {
+    titolo: "settings.credits.data",
+    voci: [
+      {
+        nome: "Up-to-date linear elements of close binaries",
+        chi: "J. M. Kreiner, 2004, Acta Astronomica 54, 207",
+        uso: "credits.cracow",
+        href: "https://www.as.up.krakow.pl/ephem/",
+      },
+      {
+        nome: "General Catalogue of Variable Stars",
+        chi: "N. N. Samus et al. \u{00b7} VizieR B/gcvs",
+        uso: "credits.gcvs",
+        href: "https://cdsarc.cds.unistra.fr/viz-bin/cat/B/gcvs",
+      },
+      {
+        nome: "Minor Planet Center",
+        chi: "International Astronomical Union",
+        uso: "credits.mpc",
+        href: "https://www.minorplanetcenter.net/",
+      },
+      {
+        nome: "Open-Meteo",
+        chi: "Weather data by Open-Meteo.com \u{00b7} CC BY 4.0",
+        uso: "credits.openmeteo",
+        href: "https://open-meteo.com/",
+      },
+      {
+        nome: "meteoblue",
+        chi: "meteoblue AG",
+        uso: "credits.meteoblue",
+        href: "https://www.meteoblue.com/",
+      },
+      {
+        nome: "Copernicus Atmosphere Monitoring Service",
+        chi: "Generated using Copernicus Atmosphere Monitoring Service information. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
+        uso: "credits.cams",
+        href: "https://atmosphere.copernicus.eu/",
+      },
+      {
+        nome: "lightpollutionmap.info",
+        chi: "Jurij Stare",
+        uso: "sites.sky.card",
+        href: "https://www.lightpollutionmap.info/",
+      },
+      {
+        nome: "OpenStreetMap, Nominatim",
+        chi: "\u{00a9} OpenStreetMap contributors \u{00b7} ODbL",
+        uso: "credits.osm",
+        href: "https://www.openstreetmap.org/copyright",
+      },
+    ],
+  },
+  {
+    titolo: "settings.credits.programs",
+    voci: [
+      {
+        nome: "ASTAP",
+        chi: "Han Kleijn, hnsky.org",
+        uso: "credits.astap",
+        href: "https://www.hnsky.org/astap.htm",
+      },
+      {
+        nome: "Skyfield",
+        chi: "Brandon Rhodes \u{00b7} MIT",
+        uso: "credits.skyfield",
+        href: "https://rhodesmill.org/skyfield/",
+      },
+    ],
+  },
+]
+
+/** **Crediti** (tavola `SezioneCrediti`, 24/12): who makes the data and programs the app uses. */
+export function Crediti() {
+  const formato = useFormato()
+  return (
+    <div className="al-imp__tutta">
+      <div className="al-crediti" data-formato={formato}>
+        <p className="al-testo al-testo--testo al-testo--tenue">{t("settings.credits.intro")}</p>
+        {GRUPPI.map((g) => (
+          <section
+            key={g.titolo}
+            className="al-pannello al-crediti__gruppo"
+            aria-label={t(g.titolo)}
+          >
+            <h2 className="al-pannello__titolo">{t(g.titolo)}</h2>
+            {g.voci.map((v) => (
+              <div
+                key={v.nome}
+                className="al-crediti__voce al-separato al-separato--riga al-testo al-testo--testo"
+              >
+                <span className="al-testo al-testo--forte">
+                  <a href={v.href} target="_blank" rel="noopener">{`${v.nome} \u{2197}`}</a>
+                </span>
+                <span className="al-tinta--tenue">{v.chi}</span>
+                <span className="al-tinta--testo">{minuscola(t(v.uso))}</span>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}

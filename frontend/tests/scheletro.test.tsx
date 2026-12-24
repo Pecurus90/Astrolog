@@ -117,7 +117,7 @@ describe("le pillole e il menu Altro", () => {
     const barra = await pillole()
     const voci = within(barra).getAllByRole("link").filter((a) => a.getAttribute("aria-haspopup") === null)
     expect(voci.map((a) => a.getAttribute("href"))).toEqual(PAGINE.filter((p) => p.posto === "pillole").map((p) => p.a))
-    expect(voci.map((a) => a.textContent)).toEqual(["Dashboard", "Notti", "Archivio", "Progetti", "Statistiche", "Meteo"])
+    expect(voci.map((a) => a.textContent)).toEqual(["Dashboard", "Ricerca", "Progetti", "Notti", "Meteo"])
     expect(voci.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href"))).toEqual(["/"])
   })
 
@@ -132,8 +132,8 @@ describe("le pillole e il menu Altro", () => {
     expect(altro.getAttribute("aria-expanded")).toBe("true")
     const menu = await screen.findByRole("menu", { name: "Altre pagine" })
     const voci = within(menu).getAllByRole("menuitem")
-    expect(voci.map((v) => v.getAttribute("href"))).toEqual(["/piano-della-notte", "/planner", "/selezione-dei-frame", "/attrezzatura"])
-    expect(voci[0]?.textContent).toBe("Piano della nottecosa si fa stanotte, in che ordine")
+    expect(voci.map((v) => v.getAttribute("href"))).toEqual(["/archivio", "/statistiche", "/selezione-dei-frame", "/attrezzatura"])
+    expect(voci[0]?.textContent).toBe("Archiviogli oggetti che hai ripreso")
     await waitFor(() => expect(document.activeElement).toBe(voci[0]))
 
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" })
@@ -141,6 +141,40 @@ describe("le pillole e il menu Altro", () => {
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" })
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" })
     expect(document.activeElement).toBe(voci[3])
+  })
+
+  it("Pianifica sta dopo Dashboard, apre Piano della notte e Planner, ed e' accesa sulle sue pagine", async () => {
+    app()
+    await disegna()
+    const barra = await pillole()
+    expect(within(barra).getAllByRole("link").map((a) => a.textContent)).toEqual(["Dashboard", "Pianifica", "Ricerca", "Progetti", "Notti", "Meteo", "Altro"])
+    const pianifica = within(barra).getByRole("link", { name: "Pianifica" })
+    expect(pianifica.getAttribute("aria-current")).toBeNull()
+
+    fireEvent.click(pianifica)
+    expect(pianifica.getAttribute("aria-expanded")).toBe("true")
+    const voci = within(await screen.findByRole("menu", { name: "Altre pagine" })).getAllByRole("menuitem")
+    expect(voci.map((v) => v.textContent)).toEqual(["Piano della nottein che ordine, stanotte", "Plannercosa c’è da riprendere"])
+    await waitFor(() => expect(document.activeElement).toBe(voci[0]))
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" })
+    expect(screen.queryByRole("menu")).toBeNull()
+    expect(document.activeElement).toBe(pianifica)
+
+    vai("/planner")
+    await waitFor(() => expect(pianifica.getAttribute("aria-current")).toBe("page"))
+    expect(within(barra).getByRole("link", { name: "Altro" }).getAttribute("aria-current")).toBeNull()
+  })
+
+  it("spenta in Impostazioni la Ricerca non ha la voce; il suo indirizzo si apre lo stesso", async () => {
+    const prima = impostazioni(true)
+    const corpo = { ...prima, values: { ...prima.values, research_on: 0 } }
+    rispondi({ ...mappa(), "/api/v1/settings": { stato: 200, corpo } })
+    await disegna()
+    const barra = await pillole()
+    expect(within(barra).getByRole("link", { name: "Progetti" })).toBeDefined()
+    expect(within(barra).queryByRole("link", { name: "Ricerca" })).toBeNull()
+    vai("/ricerca")
+    await waitFor(() => expect(within(barra).getByRole("link", { name: "Ricerca" }).getAttribute("aria-current")).toBe("page"))
   })
 
   it("Esc chiude il menu e riporta il fuoco su Altro; un clic fuori lo chiude", async () => {
@@ -165,7 +199,7 @@ describe("le pillole e il menu Altro", () => {
     app()
     await disegna()
     const senza = PAGINE.filter((p) => p.elemento === undefined)
-    expect(senza.map((p) => p.a)).toEqual(["/statistiche"])
+    expect(senza.map((p) => p.a)).toEqual(["/ricerca", "/statistiche"])
     for (const p of senza) {
       if (p.posto === "altro") {
         fireEvent.click(within(await pillole()).getByRole("link", { name: "Altro" }))

@@ -7249,3 +7249,85 @@ backend/astrolog/spine/research_words.py warnings -> backend/astrolog/spine/nigh
 backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/spine/planner_list.py tonight_sky: diversa perche' e' l'elenco dei motivi; quella conta il cielo degli oggetti
 backend/astrolog/spine/research_minima.py Gap -> backend/astrolog/api/app.py _tonight_step: diversa perche' e' l'elenco dei motivi; quella scrive Stanotte in un giro
 backend/astrolog/spine/research_minima.py Eclipses -> backend/astrolog/spine/night_answer.py _empty_why: diversa perche' porta i minimi trovati; quella dice perche' il Deep sky e' vuoto
+backend/astrolog/db/config.py Preferences -> frontend/src/pagine.tsx Planner: diversa perche' e' la riga delle impostazioni salvate; quella carica la pagina Planner
+backend/astrolog/db/config.py Preferences -> frontend/src/Impostazioni.tsx Planner: diversa perche' e' la riga delle impostazioni salvate; quella carica la sezione Planner
+backend/astrolog/db/config.py Preferences -> backend/astrolog/api/models_planner_create.py CreateStart: diversa perche' porta tutte le impostazioni; quella i soli valori di partenza di un progetto
+backend/astrolog/db/config.py Preferences -> backend/astrolog/spine/night_compose.py _Run: diversa perche' porta le impostazioni salvate; quella lo stato di una composizione della notte
+backend/astrolog/db/config.py Preferences -> backend/astrolog/api/models.py ScanEvent: diversa perche' porta le impostazioni salvate; quella l'avanzamento di una scansione
+frontend/src/Impostazioni.tsx Crediti -> frontend/src/ImpostazioniCrediti.tsx Crediti: diversa perche' carica la sezione alla prima apertura; quella e' la sezione, e la usa
+frontend/src/Impostazioni.tsx Crediti -> frontend/src/Impostazioni.tsx Meteo: diversa perche' carica la sezione Crediti; quella la sezione Meteo
+frontend/src/Impostazioni.tsx Crediti -> frontend/src/Impostazioni.tsx Planner: diversa perche' carica la sezione Crediti; quella la sezione Planner
+frontend/src/Impostazioni.tsx Crediti -> frontend/src/Impostazioni.tsx Luna: diversa perche' carica la sezione Crediti; quella la sezione Luna
+frontend/src/Impostazioni.tsx Crediti -> frontend/src/Impostazioni.tsx Nina: diversa perche' carica la sezione Crediti; quella la sezione N.I.N.A.
+frontend/src/ImpostazioniCrediti.tsx Credito -> backend/astrolog/spine/nina_computers.py uses: diversa perche' e' la forma di una fonte citata; quella salva setup e sito di un computer
+frontend/src/ImpostazioniCrediti.tsx Credito -> frontend/src/ImpostazioniCrediti.tsx Crediti: diversa perche' e' la forma di una riga; quella disegna la sezione, e la usa
+frontend/src/ImpostazioniCrediti.tsx Credito -> backend/astrolog/vocab/sensors.py _row: diversa perche' e' la forma di una fonte citata; quella legge un sensore da una riga del file
+frontend/src/ImpostazioniCrediti.tsx Credito -> backend/astrolog/vocab/sensors.py Sensor: diversa perche' e' una fonte citata; quella un sensore con pixel e risoluzione
+frontend/src/ImpostazioniCrediti.tsx Credito -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' e' la forma di una fonte citata; quella da' il nome di un progetto
+frontend/src/ImpostazioniCrediti.tsx Crediti -> frontend/src/Impostazioni.tsx Crediti: diversa perche' e' la sezione; quella la carica alla prima apertura
+frontend/src/ImpostazioniCrediti.tsx Crediti -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' elenca le fonti dell'app; quella disegna la carta della Luna
+frontend/src/ImpostazioniCrediti.tsx Crediti -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' elenca le fonti dell'app; quella e' la testa del dettaglio di un setup
+frontend/src/ImpostazioniCrediti.tsx Crediti -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' elenca le fonti dell'app; quella i numeri di un Riepilogo
+frontend/src/ImpostazioniCrediti.tsx Crediti -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' elenca le fonti dell'app; quella disegna la notte protagonista
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca: diversa perche' e' la sezione intera; quella una sua carta, e la usa
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/componenti/Pagina.tsx Pagina: diversa perche' e' la sezione Generale; quella la cornice di ogni pagina
+frontend/src/ImpostazioniGenerale.tsx Generale -> frontend/src/ImpostazioniGenerale.tsx SceltaTemaScritta: diversa perche' e' la sezione intera; quella la sola scelta del tema che si salva da se'
+frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' e' una carta; quella la sezione che la contiene
+frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca -> frontend/src/ImpostazioniGenerale.tsx Lingua: diversa perche' accende o spegne la voce Ricerca; quella sceglie la lingua
+frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' accende o spegne la voce Ricerca; quella scrive il nome dell'utente
+frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca -> frontend/src/ImpostazioniGenerale.tsx Tema: diversa perche' accende o spegne la voce Ricerca; quella sceglie modo e accento
+frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca -> frontend/src/ImpostazioniComune.tsx CartaImpostazioni: diversa perche' e' la carta della Ricerca; quella la carta vuota di ogni impostazione, e la usa
+frontend/src/Layout.tsx useComandi -> frontend/src/componenti/menuAperto.ts useMenuAperto: diversa perche' tiene tutti i menu del telaio, uno alla volta, con frecce, Ctrl K e fuoco; quella un menu solo di una pagina
+frontend/src/Layout.tsx useComandi -> frontend/src/TelaioComune.tsx Comandi: diversa perche' tiene lo stato e i tasti; quella e' la forma di cio' che rende, e la usa
+frontend/src/Layout.tsx useComandi -> frontend/src/FinestraDellOggetto.tsx FinestraDellOggetto: diversa perche' tiene i menu del telaio; quella apre la finestra di un oggetto
+frontend/src/Layout.tsx useComandi -> frontend/src/FinestraDellOggetto.tsx Aperto: diversa perche' tiene i menu del telaio; quella dice quale oggetto e' aperto
+frontend/src/Layout.tsx useComandi -> frontend/src/Meteo.tsx MenuDelModello: diversa perche' tiene i menu del telaio; quella disegna la scelta del modello meteo
+frontend/src/Layout.tsx TestaDesktop -> frontend/src/TelaioTelefono.tsx TestaTelefono: diversa perche' e' la testa del desktop con pillole e menu; quella la testa del telefono, col suo foglio
+frontend/src/Layout.tsx TestaDesktop -> frontend/src/Layout.tsx VoceColMenu: diversa perche' e' la testa intera; quella una sua pillola col menu, e la usa
+frontend/src/Layout.tsx TestaDesktop -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' e' la testa del desktop; quella sceglie il modello meteo sul telefono
+frontend/src/Layout.tsx TestaDesktop -> frontend/src/PannelloDaConfermare.tsx PannelloDaConfermare: diversa perche' e' la testa del desktop; quella il pannello delle domande aperte
+frontend/src/Layout.tsx TestaDesktop -> frontend/src/Layout.tsx Pastiglia: diversa perche' e' la testa intera; quella la sola pastiglia di Stanotte
+frontend/src/Layout.tsx PillolaDellaPagina -> frontend/src/ModuloDellaRiga.tsx DaPagina: diversa perche' disegna il link a una pagina; quella e' la forma dei dati dati a un modulo
+frontend/src/Layout.tsx PillolaDellaPagina -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' disegna il link a una pagina; quella e' la forma del piano della notte
+frontend/src/Layout.tsx PillolaDellaPagina -> frontend/src/TelaioComune.tsx titoloDi: diversa perche' disegna il link a una pagina; quella da' il titolo della pagina aperta
+frontend/src/Layout.tsx PillolaDellaPagina -> frontend/src/AttrezzaturaIndice.tsx esiste: diversa perche' disegna il link a una pagina; quella dice se una scelta dell'Attrezzatura c'e' ancora
+frontend/src/Layout.tsx PillolaDellaPagina -> frontend/src/ComingSoon.tsx ComingSoon: diversa perche' disegna il link a una pagina; quella e' la pagina non ancora disponibile
+frontend/src/Layout.tsx VoceColMenu -> frontend/src/Layout.tsx TestaDesktop: diversa perche' e' una pillola col suo menu; quella la testa che la contiene
+frontend/src/Layout.tsx VoceColMenu -> frontend/src/Menu.tsx TipoMenu: diversa perche' disegna pillola e menu; quella nomina i menu del desktop
+frontend/src/Layout.tsx VoceColMenu -> frontend/src/TelaioTelefono.tsx CodaTelefono: diversa perche' e' una pillola del desktop; quella mette menu e bolla sotto il corpo del telefono
+frontend/src/Layout.tsx VoceColMenu -> frontend/src/TelaioTelefono.tsx Bolla: diversa perche' e' una pillola del desktop; quella la bolla delle schede del telefono
+frontend/src/Layout.tsx VoceColMenu -> frontend/src/Menu.tsx Menu: diversa perche' e' la pillola che apre; quella il menu aperto, e la usa
+frontend/src/Menu.tsx TipoMenu -> frontend/src/Menu.tsx Menu: diversa perche' nomina i menu; quella ne disegna uno, e la usa
+frontend/src/Menu.tsx TipoMenu -> frontend/src/Layout.tsx VoceColMenu: diversa perche' nomina i menu; quella disegna la pillola che ne apre uno
+frontend/src/Menu.tsx TipoMenu -> frontend/src/TelaioTelefono.tsx MenuTelefono: diversa perche' nomina i menu del desktop; quella disegna il menu del telefono
+frontend/src/Menu.tsx TipoMenu -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' nomina i menu; quella mostra il tipo scelto in un modulo
+frontend/src/Menu.tsx TipoMenu -> frontend/src/TelaioTelefono.tsx Tratto: diversa perche' nomina i menu; quella disegna un'icona del telefono
+frontend/src/Menu.tsx Menu -> frontend/src/Menu.tsx TipoMenu: diversa perche' disegna un menu; quella ne nomina i tipi
+frontend/src/Menu.tsx Menu -> frontend/src/TelaioTelefono.tsx MenuTelefono: diversa perche' disegna i menu del desktop; quella il menu del telefono, col foglio vecchio fino al passo 48
+frontend/src/Menu.tsx Menu -> frontend/src/Layout.tsx VoceColMenu: diversa perche' e' il menu aperto; quella la pillola che lo apre
+frontend/src/Menu.tsx Menu -> frontend/src/Layout.tsx TestaDesktop: diversa perche' e' un menu; quella la testa del desktop che lo ospita
+frontend/src/Menu.tsx Menu -> frontend/src/TelaioTelefono.tsx Tratto: diversa perche' disegna un menu; quella un'icona del telefono
+frontend/src/pagine.tsx Posto -> frontend/src/Menu.tsx TipoMenu: diversa perche' dice dove sta la voce di una pagina, anche fra le pillole; quella nomina i menu, ingranaggio compreso
+frontend/src/pagine.tsx Posto -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' e' il posto di una voce nel telaio; quella un posto della ruota portafiltri
+frontend/src/pagine.tsx Posto -> frontend/src/Layout.tsx VoceColMenu: diversa perche' dice dove sta una voce; quella disegna la pillola col menu
+frontend/src/pagine.tsx Pagina -> frontend/src/pagine.tsx Sezione: diversa perche' e' una voce del telaio col suo posto; quella una sezione dentro una pagina, e la usa
+frontend/src/pagine.tsx Pagina -> frontend/src/pagine.tsx paginaDi: diversa perche' e' la forma di una voce; quella trova la voce di un indirizzo
+frontend/src/pagine.tsx Pagina -> frontend/src/PaginaCheNonCe.tsx PaginaCheNonCe: diversa perche' e' la forma di una voce; quella disegna la pagina di un indirizzo che non esiste
+frontend/src/pagine.tsx Pagina -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' e' la forma di una voce; quella tiene lo stato di una pagina nell'indirizzo
+frontend/src/pagine.tsx Pagina -> frontend/src/pagine.tsx sezioniAperte: diversa perche' e' la forma di una voce; quella da' le sezioni che esistono in una pagina
+frontend/src/pagine.tsx pagineAccese -> frontend/src/MeteoNotte.tsx contoDelleAccese: diversa perche' toglie le pagine spente in Impostazioni; quella conta le misure accese del grafico
+frontend/src/pagine.tsx pagineAccese -> frontend/src/PlannerInquadraTelefonoPagine.tsx PillolaDellePagine: diversa perche' sceglie le pagine con una voce; quella disegna la bolla sopra il cielo
+frontend/src/pagine.tsx pagineAccese -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' sceglie le pagine con una voce; quella disegna le cartelle osservate
+frontend/src/pagine.tsx pagineAccese -> frontend/src/PannelloDaConfermare.tsx SezioneAperta: diversa perche' sceglie le pagine con una voce; quella e' una sezione con domande aperte
+frontend/src/pagine.tsx pagineAccese -> frontend/src/MeteoNotteTelefono.tsx ScalaTelefono: diversa perche' sceglie le pagine con una voce; quella disegna la legenda del meteo sul telefono
+frontend/src/Ricerca.tsx Ricerca -> frontend/src/WizardSite.tsx CercaPerNome: diversa perche' cerca in tutta l'app; quella cerca un luogo per nome per creare un sito
+frontend/src/TelaioComune.tsx Aperto -> frontend/src/TelaioComune.tsx Comandi: diversa perche' nomina cio' che il telaio apre; quella porta anche i gesti, e la usa
+frontend/src/TelaioComune.tsx Aperto -> frontend/src/Layout.tsx useComandi: diversa perche' nomina cio' che il telaio apre; quella ne tiene lo stato
+frontend/src/TelaioComune.tsx Aperto -> frontend/src/FinestraDellOggetto.tsx Aperto: diversa perche' nomina i menu e i pannelli del telaio; quella porta l'oggetto della finestra aperta
+frontend/src/TelaioComune.tsx Aperto -> frontend/src/Layout.tsx TestaDesktop: diversa perche' nomina cio' che il telaio apre; quella disegna la testa
+frontend/src/TelaioComune.tsx Aperto -> frontend/src/DettaglioSetup.tsx Aperto: diversa perche' nomina i menu e i pannelli del telaio; quella cosa si modifica nel dettaglio di un setup
+frontend/src/TelaioTelefono.tsx schedeDelTelefono -> frontend/src/TelaioTelefono.tsx Bolla: diversa perche' sceglie le schede; quella le disegna, e la usa
+frontend/src/TelaioTelefono.tsx schedeDelTelefono -> frontend/src/PlannerInquadraTelefonoPagine.tsx PillolaDellePagine: diversa perche' sceglie le schede; quella le disegna sopra il cielo, e la usa
+frontend/src/TelaioTelefono.tsx schedeDelTelefono -> frontend/src/TelaioComune.tsx titoloDi: diversa perche' sceglie le schede; quella da' il titolo della pagina aperta
+frontend/src/TelaioTelefono.tsx schedeDelTelefono -> frontend/src/ArchivioRighe.tsx mostrate: diversa perche' sceglie le schede del telefono; quella le carte dell'Archivio da mostrare
+frontend/src/TelaioTelefono.tsx schedeDelTelefono -> frontend/src/Layout.tsx PillolaDellaPagina: diversa perche' sceglie le schede del telefono; quella disegna una pillola del desktop

@@ -75,6 +75,7 @@ describe("Impostazioni, il guscio", () => {
       "Servizi",
       "Scansioni",
       "Backup",
+      "Crediti",
     ])
     expect(
       within(linguette).getByRole("tab", { name: "ASTAP" }).getAttribute("aria-selected"),
@@ -337,8 +338,8 @@ describe("Impostazioni, Generale", () => {
       pulisci()
     }
     // 44.3.2.5: SceltaTema on the board v139; its PillolaScelta on its own board (Da confermare);
-    // Carta on its board (Dashboard)
-    expect(visti).toEqual(["9262dbe1", "2b2527d9"])
+    // Carta on its board (Dashboard); 44.6.3: the Ricerca card, board of 24/12
+    expect(visti).toEqual(["c7a1b569", "6e05f0cb"])
   })
 
   it("un salvataggio non riuscito lo dice in testa, e Riprova riscrive", async () => {
@@ -356,5 +357,42 @@ describe("Impostazioni, Generale", () => {
 
     fireEvent.click(screen.getByText("Riprova"))
     await waitFor(() => expect(scritture().filter((s) => s.metodo === "PATCH")).toHaveLength(2))
+  })
+
+  it("l'interruttore Ricerca e' acceso di fabbrica; spento salva 0 e toglie la voce dal menu", async () => {
+    window.history.pushState({}, "", "/impostazioni/generale")
+    await app({ "PATCH /api/v1/settings": scritte({ research_on: 0 }) })
+    const carta = await screen.findByRole("region", { name: "Ricerca" })
+    const interruttore = () => within(carta).getByRole("switch", { name: "Ricerca" })
+    expect(interruttore().getAttribute("aria-checked")).toBe("true")
+    expect(carta.textContent).toContain("Spenta sparisce dal menu; i dati restano.")
+    const barra = screen.getByRole("navigation", { name: "Navigazione principale" })
+    expect(within(barra).getByRole("link", { name: "Ricerca" })).toBeDefined()
+
+    fireEvent.click(interruttore())
+    await waitFor(() =>
+      expect(scritture().map((s) => s.corpo)).toEqual([{ values: { research_on: 0 } }]),
+    )
+    await waitFor(() => expect(within(barra).queryByRole("link", { name: "Ricerca" })).toBeNull())
+    expect(interruttore().getAttribute("aria-checked")).toBe("false")
+  })
+})
+
+describe("Crediti", () => {
+  it("dice chi fa cio' che l'app usa, col collegamento, Cracovia e GCVS compresi", async () => {
+    window.history.pushState({}, "", "/impostazioni/crediti")
+    await app()
+    const dati = await screen.findByRole("region", { name: "Dati e servizi" })
+    const cracovia = within(dati).getByRole("link", { name: /^Up-to-date linear elements/ })
+    expect(cracovia.getAttribute("href")).toBe("https://www.as.up.krakow.pl/ephem/")
+    expect(dati.textContent).toContain("J. M. Kreiner, 2004, Acta Astronomica 54, 207")
+    expect(
+      within(dati).getByRole("link", { name: /^General Catalogue of Variable Stars/ }),
+    ).toBeDefined()
+    const programmi = screen.getByRole("region", { name: "Programmi" })
+    expect(programmi.textContent).toContain("Han Kleijn")
+    expect(programmi.textContent).toContain("l’identificazione del campo e la classe del cielo")
+    expect(dati.textContent).toContain("Weather data by Open-Meteo.com · CC BY 4.0")
+    expect(document.querySelector(".al-crediti")?.textContent).not.toMatch(/·\S/)
   })
 })

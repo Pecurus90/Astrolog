@@ -12,8 +12,28 @@ Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nel
 ## Menu nuovo e Ricerca (tavola del passo 44.6.9, Marco 24/12)
 
 Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ricerca.dc.html`.
-- **Menu.** Tavola: Pianifica, Ricerca, Archivio e Statistiche in Altro, Crediti e l'interruttore
-  Ricerca in Impostazioni. App: il menu di prima. Perche': arriva col passo 44.6.3.
+- **Altro acceso.** Tavola: solo Pianifica si accende sulle sue pagine. App: anche Altro. Perche':
+  con Archivio e Statistiche li' dentro la testa non direbbe dove sei.
+- **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche Aladin, NSNS, d3-celestial, LROC, SDO, GONG,
+  AAVSO, TNS, NOAA, three.js, Leaflet. App: solo cio' che usa gia', con VizieR, Stellarium, DE421,
+  Gaia DR3 (come il README), Kreiner (Cracovia), GCVS e Skyfield in piu'. Perche': un credito a una fonte mai letta e' falso;
+  le altre entrano col passo che le usa.
+- **Crediti, testi legati alle fonti in uso.** Tavola: «I dati, le immagini e i programmi», «Il cielo
+  e le immagini»; OpenStreetMap per «le mappe»; Open-Meteo per «le previsioni del meteo». App: «I
+  dati e i programmi», «Il cielo e i cataloghi»; «OpenStreetMap, Nominatim» per «la ricerca di un
+  sito per nome»; Open-Meteo «... e l'altitudine dei siti». Perche': niente immagini ne' mappe da
+  fuori, per ora; il credito dice l'uso vero.
+- **Crediti, OpenNGC.** Tavola: «Mattia Verga», «i 22 080 oggetti del catalogo, Sh2 compreso». App:
+  anche la licenza, «gli oggetti del catalogo». Perche': il numero invecchia, e una parte viene da
+  VizieR.
+- **Crediti, nomi e diciture.** Tavola: in italiano («Sesame e SIMBAD» di «CDS, Strasburgo», «Unione
+  Astronomica Internazionale», «© i contributori di OpenStreetMap»). App: «Sesame, SIMBAD» con la
+  frase inglese per SIMBAD, «International Astronomical Union», «© OpenStreetMap contributors».
+  Perche': la dicitura della fonte non si traduce, uguale in ogni lingua.
+- **Crediti sul telefono, fino al passo 48.** Tavola: tre colonne anche a 390 px, coi testi uno
+  sull'altro. App: una colonna (`vecchio/telefono.css`). Perche': difetto della tavola corretto.
+- **Ricerca sul telefono.** Tavola: nessuna voce nel menu Altro del telefono. App: uguale, la pagina
+  si apre dal suo indirizzo. Perche': il telefono e' il passo 48.
 - **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: niente tondo,
   Cerca con la parola. Perche': arriva col passo 44.7.
 
@@ -139,8 +159,7 @@ resta v76 col foglio vecchio fino al passo 48 (solo cio' che si rompe).
   le voci del menu, e un bottone resterebbe fuori dal giro.
 - **I saltati di una cartella.** Tavola: «8 saltati senza data» (Menu 50). App: «8 saltati».
   Perche': il motivo e' uno per file (calibrazione, gia' elaborato, programma non letto, ancora
-  in scrittura, solo in rete); i motivi uno per uno li dice Impostazioni › Scansioni.- **Torre di controllo e Crediti in Altro.** Tavola: due voci in piu'. App: fuori. Perche':
-  nessuna delle due pagine c'e' nell'app.
+  in scrittura, solo in rete); i motivi uno per uno li dice Impostazioni › Scansioni.
 - **La barra della scansione non e' un `progressbar`.** Come la voce del passo 33 qui sotto.
 - **Il nome del sito in Stanotte.** Tavola: in testa al pannello, a destra. App: come la tavola
   (prima non c'era).

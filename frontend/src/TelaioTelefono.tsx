@@ -16,7 +16,7 @@ import { gesto } from "./componenti/gesto"
 import { IconaATratto } from "./componenti/IconaATratto"
 import { Tema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
-import { ALTRO_TELEFONO, PAGINE, type Pagina, paginaDi, pagineDi } from "./pagine"
+import { ALTRO_TELEFONO, type Pagina, SCHEDE_TELEFONO, paginaDi, pagineDi } from "./pagine"
 
 /**
  * Il telaio del telefono (Telaio v76, righe 42-68): la testa col titolo e il sito che apre
@@ -72,8 +72,8 @@ export function schedeDelTelefono(qui: Pagina | undefined): {
   corrente: string
   fuori: boolean
 } {
-  const cinque = [...PAGINE.filter((p) => p.telefono).map((p) => p.a), "altro"]
-  const fuori = qui !== undefined && !qui.telefono
+  const cinque = [...SCHEDE_TELEFONO, "altro"]
+  const fuori = qui !== undefined && !SCHEDE_TELEFONO.includes(qui.a)
   const corrente = qui?.a ?? "altro"
   return { schede: fuori ? [corrente, ...cinque] : cinque, corrente, fuori }
 }

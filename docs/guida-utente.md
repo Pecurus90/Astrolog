@@ -112,12 +112,15 @@ te le richiede.
 
 ## Come ci si muove
 
-A sinistra c'e' il **binario**: le pagine, ognuna con la sua icona e il nome sotto. In cima la
-**Dashboard**, poi Notti, Archivio, Progetti, Statistiche e Attrezzatura; dopo uno stacco le
-pagine per pianificare -- Planner, Carta del cielo, Meteo -- e in fondo, staccate, *Da confermare*
-e le **Impostazioni**. Accanto a *Da confermare* leggi quante cose aspettano una risposta, senza
-aprirla. Alcune pagine non ci sono ancora: la loro voce c'e' gia', al suo posto, e aprendola
-leggi che la pagina sta arrivando. Se apri un indirizzo che non porta a nessuna pagina -- scritto
+In alto c'e' il menu delle pagine: la **Dashboard**; **Pianifica**, che apre *Piano della notte*
+(in che ordine riprendere, stanotte) e *Planner* (cosa c'e' da riprendere); la **Ricerca**, per
+chi misura variabili, esopianeti e asteroidi; poi *Progetti*, *Notti* e *Meteo*. **Altro** tiene le
+pagine che si aprono meno spesso: *Archivio*, *Statistiche*, *Selezione dei frame* e
+*Attrezzatura*. Se la Ricerca non ti serve la spegni in *Impostazioni*, *Generale*: sparisce dal
+menu e i suoi dati restano. A destra ci sono *Da confermare*, dove leggi quante cose aspettano una
+risposta senza aprirla, e l'ingranaggio delle **Impostazioni**, che in fondo hanno i **Crediti**:
+chi fa i dati, i servizi e i programmi che l'app usa. Una pagina che non c'e' ancora ha gia' la sua
+voce, e aprendola leggi che sta arrivando. Se apri un indirizzo che non porta a nessuna pagina -- scritto
 male, o tenuto nei preferiti da una pagina che non c'e' piu' -- l'app te lo dice e ti riporta alla
 Dashboard.
 
@@ -133,7 +136,7 @@ hai ripreso quella notte. Ogni voce dice quanti frame e quante ore porta; se i f
 durata leggi "senza durata", mai zero ore. Con le frecce scegli e con Invio apri, oppure tocchi la
 voce: un oggetto apre l'Archivio su di lui solo, una notte la sua notte, uno strumento la sua riga in
 Attrezzatura, un sito il suo posto nelle Impostazioni. Esc chiude; sul telefono c'e' *Annulla*.
-Se non trova niente te lo dice. Le pagine dell'app non si cercano qui: stanno nel binario.
+Se non trova niente te lo dice. Trova anche le pagine dell'app e le voci delle Impostazioni.
 
 La scansione dice com'e' messa: inattiva ti dice quando e' stata l'ultima (*Ultima scansione*)
 e ti offre *Scansiona*; in corso ti dice cosa sta facendo, con i numeri e una
@@ -328,10 +331,6 @@ Poi **Backup**: il file delle tue risposte, dove sta, quando l'app l'ha scritto 
 quanto pesa. *Esporta* ne scarica una copia da portare su un altro computer, *Importa* rimette le
 risposte di un file esportato. Se il file non si legge, o un'importazione non arriva all'app, la
 sezione te lo dice in testa.
-
-Nella barra compaiono **solo le pagine che esistono**: l'app cresce una pagina alla volta, e una
-voce che si apre su una pagina vuota sarebbe una promessa non mantenuta. Quando una pagina nasce,
-la sua voce compare al posto che ha gia'.
 
 Ogni pagina ha il suo indirizzo, quindi il tasto indietro del browser o del telefono funziona come
 ti aspetti, e puoi **ricaricare** la pagina o tenerne l'indirizzo nei preferiti: riapri, e sei

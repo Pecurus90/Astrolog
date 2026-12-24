@@ -81,6 +81,7 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
       moon_limit_pct: 65,
       moon_above_deg: 0,
       ...PLANNER,
+      research_on: 1,
       theme_mode: "scuro",
       theme_accent: "ambra",
     },
@@ -352,6 +353,12 @@ export async function disegna() {
 export function vai(percorso: string) {
   window.history.pushState({}, "", percorso)
   fireEvent.popState(window)
+}
+
+/** Opens a page from the Altro menu, the user's way: it also proves its entry is there. */
+export async function daAltro(voce: RegExp) {
+  fireEvent.click(await screen.findByRole("link", { name: "Altro" }))
+  fireEvent.click(await screen.findByRole("menuitem", { name: voce }))
 }
 
 /** Apre le Impostazioni dall'ingranaggio, come chi usa l'app: il menu, poi *Tutte le impostazioni*. */

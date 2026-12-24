@@ -315,6 +315,9 @@ a {
 [data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1 { grid-template-columns: minmax(0, 1fr); }
 /* A whole key has no spaces: it wraps, else it leaves the card. */
 [data-formato="telefono"] .al-imp-chiave { overflow-wrap: anywhere; }
+/* Settings › credits on the phone, till step 48: name, author and use in one column; the v139
+   three columns (72-86 px) print one over the other. */
+[data-formato="telefono"] .al-crediti__voce { grid-template-columns: minmax(0, 1fr); }
 /* Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the
    frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line). */
 [data-formato="telefono"] .al-sel__griglia-1 {

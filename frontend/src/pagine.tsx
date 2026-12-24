@@ -29,8 +29,9 @@ const Selezione = pigra(() => import("./Selezione"), "Selezione")
  * Le pagine dell'app in un posto solo: il telaio le legge da qui, e le rotte pure. Due elenchi
  * che possono divergere sono il modo in cui una voce porta a una pagina che non c'e'.
  *
- * - **L'ordine e' quello del telaio v76** (`docs/domini/navigazione.md`): le pillole, poi il menu
- *   Altro, poi le due che hanno un posto loro (Da confermare e l'ingranaggio).
+ * - **L'ordine e' quello del menu del 24/12** (`docs/domini/navigazione.md`): Dashboard, il menu
+ *   Pianifica, le altre pillole, il menu Altro, poi le due che hanno un posto loro (Da confermare e
+ *   l'ingranaggio).
  * - **Ogni voce si vede, anche senza pagina** (Marco, 7/10/2026): una voce senza `elemento` apre
  *   la pagina "in arrivo", che lo dice, invece di sparire.
  */
@@ -47,19 +48,19 @@ export type Sezione = {
   testa?: ReactElement
 }
 
-/** Dove sta la voce sul desktop: fra le pillole, nel menu Altro, o in un posto suo (la pillola
- *  Da confermare, l'ingranaggio). */
-type Posto = "pillole" | "altro" | "suo"
+/** Dove sta la voce sul desktop: fra le pillole, nel menu Pianifica o Altro, o in un posto suo (la
+ *  pillola Da confermare, l'ingranaggio). */
+type Posto = "pillole" | "pianifica" | "altro" | "suo"
 
 /** A page of the app's menu: address, name, place on desktop and phone, element, sections. */
 export type Pagina = {
   a: string
   chiave: Chiave
   posto: Posto
-  /** Fra le schede della bolla del telefono; le altre stanno nel menu Altro. */
-  telefono?: boolean
-  /** La riga sotto il nome nel menu Altro del desktop. */
+  /** La riga sotto il nome nei menu del desktop. */
   sotto?: Chiave
+  /** The setting that switches the page's entry off (0); its address keeps working. */
+  interruttore?: string
   /** Manca finche' la pagina non esiste: la voce apre "in arrivo". */
   elemento?: ReactElement
   /** Le sezioni che hanno un indirizzo loro. La **prima aperta** e' anche cio' che si vede
@@ -69,20 +70,21 @@ export type Pagina = {
 
 // every app page in shell order, with address, nav place and sections; shell and routes read it
 export const PAGINE: readonly Pagina[] = [
-  { a: "/", chiave: "nav.home", posto: "pillole", telefono: true, elemento: <Dashboard /> },
-  { a: "/notti", chiave: "nav.nights", posto: "pillole", telefono: true, elemento: <Notti /> },
-  { a: "/archivio", chiave: "nav.archive", posto: "pillole", telefono: true, elemento: <Archivio /> },
-  { a: "/progetti", chiave: "nav.projects", posto: "pillole", elemento: <Progetti /> },
-  { a: "/statistiche", chiave: "nav.stats", posto: "pillole" },
-  { a: "/meteo", chiave: "nav.weather", posto: "pillole", telefono: true, elemento: <Meteo /> },
+  { a: "/", chiave: "nav.home", posto: "pillole", elemento: <Dashboard /> },
   {
     a: "/piano-della-notte",
     chiave: "nav.plan",
-    posto: "altro",
+    posto: "pianifica",
     sotto: "nav.plan.sub",
     elemento: <PianoDellaNotte />,
   },
-  { a: "/planner", chiave: "nav.planner", posto: "altro", sotto: "nav.planner.sub", elemento: <Planner /> },
+  { a: "/planner", chiave: "nav.planner", posto: "pianifica", sotto: "nav.planner.sub", elemento: <Planner /> },
+  { a: "/ricerca", chiave: "nav.research", posto: "pillole", interruttore: "research_on" },
+  { a: "/progetti", chiave: "nav.projects", posto: "pillole", elemento: <Progetti /> },
+  { a: "/notti", chiave: "nav.nights", posto: "pillole", elemento: <Notti /> },
+  { a: "/meteo", chiave: "nav.weather", posto: "pillole", elemento: <Meteo /> },
+  { a: "/archivio", chiave: "nav.archive", posto: "altro", sotto: "nav.archive.sub", elemento: <Archivio /> },
+  { a: "/statistiche", chiave: "nav.stats", posto: "altro", sotto: "nav.stats.sub" },
   { a: "/selezione-dei-frame", chiave: "nav.selection", posto: "altro", sotto: "nav.selection.sub", elemento: <Selezione /> },
   {
     a: "/attrezzatura",
@@ -96,6 +98,9 @@ export const PAGINE: readonly Pagina[] = [
   // (`/impostazioni/cartelle`); sul desktop la apre l'ingranaggio.
   { a: "/impostazioni", chiave: "nav.settings", posto: "suo", elemento: <Impostazioni />, sezioni: SEZIONI },
 ]
+
+/** The phone bubble's tabs, in its order (Telaio v76); the rest is in its Altro menu. */
+export const SCHEDE_TELEFONO: readonly string[] = ["/", "/notti", "/archivio", "/meteo"]
 
 /** Il menu Altro del telefono, nell'ordine della tavola (Menu v76, `altro telefono`): non e'
  *  quello del desktop, e Da confermare ha la sua icona nella testa. */
@@ -112,6 +117,16 @@ export const ALTRO_TELEFONO: readonly string[] = [
 /** Le pagine di un indirizzo dell'elenco, nell'ordine dato. */
 export function pagineDi(indirizzi: readonly string[]): Pagina[] {
   return indirizzi.flatMap((a) => PAGINE.filter((p) => p.a === a))
+}
+
+/** The pages with an entry: one switched off in Impostazioni has none, except while it is open. */
+export function pagineAccese(
+  valori: Readonly<Record<string, unknown>> | undefined,
+  aperta?: string,
+): Pagina[] {
+  return PAGINE.filter(
+    (p) => p.interruttore === undefined || valori?.[p.interruttore] !== 0 || p.a === aperta,
+  )
 }
 
 /** Scarica il file della pagina di un indirizzo, e della sua sezione, prima che si monti: l'App lo

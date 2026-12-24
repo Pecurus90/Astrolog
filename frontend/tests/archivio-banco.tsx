@@ -6,7 +6,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { expect } from "vitest"
 
-import { SALUTE, SPINA, STANOTTE, type Voce, disegna, impostazioni, rispondi } from "./banco"
+import { SALUTE, SPINA, STANOTTE, type Voce, daAltro, disegna, impostazioni, rispondi } from "./banco"
 
 /** Un oggetto pieno: catalogo, costellazione, tipo, nome comune e due filtri in ordine di tempo. */
 export const M31 = {
@@ -143,10 +143,10 @@ export function archivio(items: unknown[], extra: Record<string, unknown> = {}) 
   rispondi(conArchivio(voceArchivio(items, extra)))
 }
 
-/** Apre l'app e va sull'Archivio dalla barra: e' la strada che fa l'utente. */
+/** Apre l'app e va sull'Archivio dal menu Altro: e' la strada che fa l'utente. */
 export async function apriArchivio() {
   const reso = await disegna()
-  fireEvent.click(await screen.findByRole("link", { name: /archivio/i }))
+  await daAltro(/^archivio/i)
   await waitFor(() => expect(window.location.pathname).toBe("/archivio"))
   return reso
 }

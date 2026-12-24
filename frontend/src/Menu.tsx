@@ -9,18 +9,20 @@ import { t } from "./i18n"
 import { PAGINE, paginaDi } from "./pagine"
 
 /**
- * I menu del telaio sul desktop (tavola `Menu` v139): *Altro* (le pagine meno usate, coi
+ * I menu del telaio sul desktop (tavola `Menu`, 24/12): *Pianifica* e *Altro* (le loro pagine, coi
  * sottotitoli) e l'ingranaggio (la scansione e la sua ricevuta, *Modo automatico* e *Tutte le impostazioni*). Quello del telefono sta
  * in `TelaioComune`, col foglio vecchio, finche' il telefono non si rifa'.
  *
  * Il fuoco, le frecce, Esc e il clic fuori li tiene il telaio: qui solo cio' che si vede.
  */
 
-/** I due menu del desktop (`tipo` della tavola). */
-export type TipoMenu = "altro" | "impostazioni"
+/** I menu del desktop (`tipo` della tavola). */
+export type TipoMenu = "altro" | "pianifica" | "impostazioni"
 
 // [T] Menu.dc.html `IC`: each page's sprite icon, by address
 const ICONE: Record<string, string> = {
+  "/archivio": "griglia",
+  "/statistiche": "statistiche",
   "/piano-della-notte": "piano",
   "/planner": "oggetto",
   "/selezione-dei-frame": "selezione",
@@ -63,7 +65,7 @@ export function Menu({ tipo }: { tipo: TipoMenu }) {
       data-menu="1"
       role="menu"
       aria-label={t(impostazioni ? "nav.settings" : "frame.more.menu")}
-      data-posto={tipo}
+      data-posto={impostazioni ? tipo : "altro"}
     >
       {impostazioni ? (
         <>
@@ -80,7 +82,7 @@ export function Menu({ tipo }: { tipo: TipoMenu }) {
           />
         </>
       ) : (
-        PAGINE.filter((p) => p.posto === "altro").map((p) => (
+        PAGINE.filter((p) => p.posto === tipo).map((p) => (
           <RigaElenco
             key={p.a}
             a={p.a}

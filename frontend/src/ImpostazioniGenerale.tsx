@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react"
 import { CartaImpostazioni } from "./ImpostazioniComune"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { SceltaTema } from "./componenti/SceltaTema"
 import { type Formato, type ModoScelto, sceltaDa } from "./componenti/Tema"
 import { api } from "./api/client"
@@ -81,6 +82,7 @@ export function Generale() {
         <>
           <Nome formato={formato} salvato={salvato} />
           <Lingua formato={formato} lingua={String(valori.language)} />
+          <InterruttoreRicerca formato={formato} accesa={valori.research_on !== 0} />
           {tema}
         </>
       ) : (
@@ -88,6 +90,7 @@ export function Generale() {
           <div className="al-imp__pila">
             <Nome formato={formato} salvato={salvato} />
             <Lingua formato={formato} lingua={String(valori.language)} />
+            <InterruttoreRicerca formato={formato} accesa={valori.research_on !== 0} />
           </div>
           {tema}
         </>
@@ -182,6 +185,29 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
           {t("settings.general.language.why")}
         </span>
       )}
+    </CartaImpostazioni>
+  )
+}
+
+// Card of the Ricerca switch: off, its menu entry goes away, its data stay.
+function InterruttoreRicerca({ formato, accesa }: { formato: Formato; accesa: boolean }) {
+  const scrivi = useScriviImpostazioni()
+  return (
+    <CartaImpostazioni formato={formato} ritardo={45} etichetta={t("nav.research")}>
+      <PillolaScelta
+        forma="interruttore"
+        formato={formato}
+        opzioni={[
+          {
+            l: t("nav.research"),
+            sel: accesa,
+            on: () => scrivi.mutate({ research_on: accesa ? 0 : 1 }),
+          },
+        ]}
+      />
+      <span className="al-testo al-testo--piccolo al-testo--tenue">
+        {t("settings.general.research.why")}
+      </span>
     </CartaImpostazioni>
   )
 }

@@ -9,7 +9,7 @@ import { paginaDi } from "./pagine"
  */
 
 /** Cio' che il telaio apre, uno alla volta. */
-export type Aperto = "altro" | "imp" | "todo" | "notte" | "cerca"
+export type Aperto = "altro" | "pian" | "imp" | "todo" | "notte" | "cerca"
 
 /** Il telaio condiviso fra desktop e telefono: cosa e' aperto, come si apre, a chi torna il fuoco. */
 export type Comandi = {

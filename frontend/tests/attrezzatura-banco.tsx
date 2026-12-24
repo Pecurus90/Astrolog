@@ -4,7 +4,7 @@
  */
 import { fireEvent, screen, within } from "@testing-library/react"
 
-import { SALUTE, SCHEDE, SPINA, STANOTTE, disegna, impostazioni, rispondi } from "./banco"
+import { SALUTE, SCHEDE, SPINA, STANOTTE, daAltro, disegna, impostazioni, rispondi } from "./banco"
 
 export const OTTICA = {
   id: 1,
@@ -203,8 +203,7 @@ export async function parte(genere: string): Promise<HTMLElement> {
  *  che la voce ci sia -- una pagina raggiungibile solo scrivendo l'indirizzo non esiste. */
 export async function apriAttrezzatura() {
   const reso = await disegna()
-  fireEvent.click(await screen.findByRole("link", { name: "Altro" }))
-  fireEvent.click(await screen.findByRole("menuitem", { name: /^attrezzatura/i }))
+  await daAltro(/^attrezzatura/i)
   await screen.findByRole("heading", { name: /attrezzatura/i })
   return reso
 }

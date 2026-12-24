@@ -32,6 +32,8 @@ const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
 // Frame selection settings section, loaded when opened.
 const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
+// Credits section, loaded when opened.
+const Crediti = pigra(() => import("./ImpostazioniCrediti"), "Crediti")
 // Sites settings section, loaded when opened.
 const Siti = pigra(() => import("./ImpostazioniSiti"), "Siti")
 // Site pills and "Add site" of the Sites section, loaded when opened.
@@ -122,6 +124,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.backup",
     sotto: "settings.backup.sub",
     elemento: <ImpostazioniBackup />,
+  },
+  {
+    a: "/impostazioni/crediti",
+    chiave: "settings.credits",
+    sotto: "settings.credits.sub",
+    elemento: <Crediti />,
   },
 ]
 

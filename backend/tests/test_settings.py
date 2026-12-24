@@ -86,6 +86,14 @@ def test_theme_and_language_are_closed_choices(client_vuoto):
         assert r.status_code == 422 and r.json()["detail"]["code"] == "wrong_type", key
 
 
+def test_research_is_on_until_switched_off(client_vuoto):
+    """Impostazioni > Generale: one switch for the whole Ricerca section, 0 or 1 alone."""
+    assert settings(client_vuoto)["values"]["research_on"] == 1
+    assert patch(client_vuoto, research_on=0)["values"]["research_on"] == 0
+    r = client_vuoto.patch("/api/v1/settings", json={"values": {"research_on": 2}})
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "wrong_type"
+
+
 def test_automatic_without_a_site_does_not_know_the_hour(client_vuoto):
     """Automatico si scrive; senza sito ne' calendario il modo di adesso e' «non so» (null), mai
     inventato; con un modo fisso il campo non c'e' (lo dice theme_mode)."""

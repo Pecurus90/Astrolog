@@ -9,7 +9,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { IGNOTO, INTERO, M31, conArchivio, voceArchivio } from "./archivio-banco"
-import { FERMO, cambia, chiamate, disegna, pulisci, rispondi, violazioni } from "./banco"
+import { FERMO, cambia, chiamate, daAltro, disegna, pulisci, rispondi, violazioni } from "./banco"
 
 afterEach(pulisci)
 
@@ -334,7 +334,7 @@ describe("Cerca, la finestra", () => {
     fireEvent.click(await screen.findByRole("option", { name: /Velo intero/ }))
     expect(await screen.findByRole("dialog", { name: "Riepilogo: Velo intero" })).toBeTruthy()
     // la pagina cambia sotto la finestra: una finestra rimasta aperta coprirebbe la pagina chiesta
-    fireEvent.click(await screen.findByRole("link", { name: /^archivio$/i }))
+    await daAltro(/^archivio/i)
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
@@ -442,7 +442,7 @@ describe("l'Archivio aperto dalla ricerca", () => {
   it("con ?key= chiede quell'oggetto solo, dice che e' ristretto e come tornare", async () => {
     conRicerca(NIENTE)
     await disegna()
-    fireEvent.click(await screen.findByRole("link", { name: /archivio/i }))
+    await daAltro(/^archivio/i)
     await waitFor(() => expect(window.location.pathname).toBe("/archivio"))
     window.history.replaceState(null, "", "/archivio?key=m-31")
     fireEvent.popState(window)
@@ -460,7 +460,7 @@ describe("l'Archivio aperto dalla ricerca", () => {
     // durante l'attesa, e la prima di quelle non e' l'oggetto chiesto.
     rispondi({ ...conArchivio(voceArchivio([IGNOTO, M31])), "/api/v1/search": { stato: 200, corpo: NIENTE } })
     await disegna()
-    fireEvent.click(await screen.findByRole("link", { name: /archivio/i }))
+    await daAltro(/^archivio/i)
     await screen.findByLabelText(/cerca un oggetto/i)
 
     let liberala = () => {}
@@ -481,7 +481,7 @@ describe("l'Archivio aperto dalla ricerca", () => {
   it("una chiave che non trova niente lo dice, e non sembra un archivio vuoto", async () => {
     rispondi({ ...conArchivio(voceArchivio([], { whole: INTERO })), "/api/v1/search": { stato: 200, corpo: NIENTE } })
     await disegna()
-    fireEvent.click(await screen.findByRole("link", { name: /archivio/i }))
+    await daAltro(/^archivio/i)
     await waitFor(() => expect(window.location.pathname).toBe("/archivio"))
     window.history.replaceState(null, "", "/archivio?key=non-c-e")
     fireEvent.popState(window)

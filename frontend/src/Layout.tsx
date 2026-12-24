@@ -25,7 +25,8 @@ import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
 import { Tema, useTema } from "./componenti/Tema"
 import { numero, t, maiuscola } from "./i18n"
-import { PAGINE, paginaDi } from "./pagine"
+import { type Pagina, pagineAccese, paginaDi } from "./pagine"
+import { usePreferenze } from "./preferenze"
 
 /**
  * Il telaio (tavola `Telaio` v139; contratto in `docs/domini/navigazione.md`): sul desktop la
@@ -110,7 +111,7 @@ function useComandi(): Comandi {
   }, [aperto, torna])
   // un menu appena aperto porta il fuoco alla sua prima voce
   useEffect(() => {
-    if (aperto !== "altro" && aperto !== "imp") return
+    if (aperto !== "altro" && aperto !== "pian" && aperto !== "imp") return
     document
       .querySelector<HTMLElement>(".al-c-menu__colonna-1[role=menu] [role=menuitem]")
       ?.focus({ preventScroll: true })
@@ -199,7 +200,8 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
   const scansione = statoDi(useStato().data)
   const { aperto, tocca, segna } = comandi
   const nomeImp = nomeConScansione(t("nav.settings"), scansione)
-  const altro = aperto === "altro"
+  const pagine = pagineAccese(usePreferenze().data?.values, qui?.a)
+  const [casa, ...pillole] = pagine.filter((p) => p.posto === "pillole")
   return (
     <header className="al-c-telaio__riga-1">
       <div className="al-c-telaio__testa">
@@ -217,30 +219,12 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
           className="al-scelta al-scelta--segmentato al-c-telaio__riga-3"
           aria-label={t("frame.nav.label")}
         >
-          {PAGINE.filter((p) => p.posto === "pillole").map((p) => (
-            <Link
-              key={p.a}
-              className="al-scelta__voce"
-              to={p.a}
-              aria-current={p.a === qui?.a ? "page" : undefined}
-            >
-              {t(p.chiave)}
-            </Link>
+          {casa && <PillolaDellaPagina p={casa} qui={qui} />}
+          <VoceColMenu tipo="pianifica" quale="pian" qui={qui} comandi={comandi} />
+          {pillole.map((p) => (
+            <PillolaDellaPagina key={p.a} p={p} qui={qui} />
           ))}
-          <span className="al-comune__riga-34" data-menu="1">
-            <a
-              className="al-scelta__voce"
-              href="#"
-              onClick={tocca("altro")}
-              ref={segna("altro")}
-              aria-haspopup="menu"
-              aria-expanded={altro}
-            >
-              {t("frame.more")}
-              <Icona nome={altro ? "su" : "giu"} piccola />
-            </a>
-            {altro && <Menu tipo="altro" />}
-          </span>
+          <VoceColMenu tipo="altro" quale="altro" qui={qui} comandi={comandi} />
         </nav>
         <div className="al-c-telaio__riga-6">
           <span className="al-c-telaio__notte-ancora" data-menu="1">
@@ -318,6 +302,48 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
         </div>
       </div>
     </header>
+  )
+}
+
+/** A page's pill in the head; the open page's is lit. */
+function PillolaDellaPagina({ p, qui }: { p: Pagina; qui: Pagina | undefined }) {
+  return (
+    <Link className="al-scelta__voce" to={p.a} aria-current={p.a === qui?.a ? "page" : undefined}>
+      {t(p.chiave)}
+    </Link>
+  )
+}
+
+/** Pianifica and Altro (Telaio 24/12): a pill that opens its menu of pages, lit when one of them
+ *  is the open page. */
+function VoceColMenu({
+  tipo,
+  quale,
+  qui,
+  comandi,
+}: {
+  tipo: "pianifica" | "altro"
+  quale: Aperto
+  qui: Pagina | undefined
+  comandi: Comandi
+}) {
+  const aperta = comandi.aperto === quale
+  return (
+    <span className="al-comune__riga-34" data-menu="1">
+      <a
+        className="al-scelta__voce"
+        href="#"
+        onClick={comandi.tocca(quale)}
+        ref={comandi.segna(quale)}
+        aria-haspopup="menu"
+        aria-expanded={aperta}
+        aria-current={qui?.posto === tipo ? "page" : undefined}
+      >
+        {t(tipo === "altro" ? "frame.more" : "frame.plan")}
+        <Icona nome={aperta ? "su" : "giu"} piccola />
+      </a>
+      {aperta && <Menu tipo={tipo} />}
+    </span>
   )
 }
 

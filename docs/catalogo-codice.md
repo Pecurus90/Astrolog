@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 201, tipi 475, regole 5575).
+Voci: 13444 (funzioni 3512, componenti 579, costanti 2239, classi 861, metodi 201, tipi 476, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -7018,6 +7018,7 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 ## frontend/src/Impostazioni.tsx
 
 - `Cartelle` funzione: Downloaded when opened; Generale, Scansioni, Servizi and Backup stay, the frame imports them.
+- `Crediti` funzione: Credits section, loaded when opened.
 - `Impostazioni` componente: Settings page: one section at a time, tabs on desktop, an index of sections on phone.
 - `Indice` componente: The phone's first screen: every section with its line, Generale and Siti with what they hold (tavola `RIAS`).
 - `Luna` funzione: Moon settings section, loaded when opened.
@@ -7052,9 +7053,16 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 - `Errore` componente: Error under a settings field, the board's cross first and announced; nothing when there is none.
 - `GrigliaImpostazioni` componente: A settings section's cards: two columns on desktop (`al-imp__griglia-2`), one pile on phone.
 
+## frontend/src/ImpostazioniCrediti.tsx
+
+- `Crediti` componente: **Crediti** (tavola `SezioneCrediti`, 24/12): who makes the data and programs the app uses.
+- `Credito` tipo: One credit: a name with its site, who makes it, what the app uses it for.
+- `GRUPPI` costante: Only what the app uses today: a source not read yet has no row (the board lists some to come). Names and wordings as each source asks them, not translated.
+
 ## frontend/src/ImpostazioniGenerale.tsx
 
 - `Generale` componente: **Generale** (tavola Impostazioni v82): the user's name, the language, the theme. The name lives here too, because the first start does not reopen (Marco 21/10/2026, Issue #19).
+- `InterruttoreRicerca` componente: Card of the Ricerca switch: off, its menu entry goes away, its data stay.
 - `Lingua` componente: Card of the app language in General settings, a choice saved at once.
 - `Nome` componente: Card of the user's name in General settings, saved when changed and not empty.
 - `SCRITTURA` costante: Key of every settings write, so a gesture can see one already in flight
@@ -7327,10 +7335,12 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 - `Layout` componente: The app's frame around every page: desktop head (v139) or phone head and bubble (v76).
 - `PIENO` costante: Telaio 104-110, Planner 969 `pienoD`: the Inquadratura fills the window, no margins
 - `Pastiglia` componente: La pastiglia di Stanotte (Telaio v139 25): il sito, che apre il pannello; senza sito porta ad aggiungerlo.
+- `PillolaDellaPagina` componente: A page's pill in the head; the open page's is lit.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 - `SaltaAlContenuto` componente: "Vai al contenuto" (WCAG 2.4.1): hidden until focused, then a full button (2.4.7). The sheet has no focus-revealed class: the focus swaps the delivery's classes. Desktop only.
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
 - `TondoDelModo` componente: Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo.
+- `VoceColMenu` componente: Pianifica and Altro (Telaio 24/12): a pill that opens its menu of pages, lit when one of them is the open page.
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
 
 ## frontend/src/MancaAlPiano.tsx
@@ -7347,7 +7357,7 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 
 - `ICONE` costante: Menu.dc.html `IC`: each page's sprite icon, by address
 - `Menu` componente: Un menu del telaio, col suo posto e le sue voci.
-- `TipoMenu` tipo: I due menu del desktop (`tipo` della tavola).
+- `TipoMenu` tipo: I menu del desktop (`tipo` della tavola).
 - `VoceModoAutomatico` componente: *Modo automatico* (tavola `Menu` 53): salva il modo che segue tramonto e alba del sito predefinito. Senza sito e' spenta e dice perche', come in `SceltaTema` (DECISIONI v82).
 
 ## frontend/src/Meteo.tsx
@@ -9758,11 +9768,13 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 - `Pagina` tipo: A page of the app's menu: address, name, place on desktop and phone, element, sections.
 - `PianoDellaNotte` funzione: Night plan page, loaded on first open
 - `Planner` funzione: Planner page, loaded on first open
-- `Posto` tipo: Dove sta la voce sul desktop: fra le pillole, nel menu Altro, o in un posto suo (la pillola Da confermare, l'ingranaggio).
+- `Posto` tipo: Dove sta la voce sul desktop: fra le pillole, nel menu Pianifica o Altro, o in un posto suo (la pillola Da confermare, l'ingranaggio).
 - `Progetti` funzione: Projects page, loaded on first open
+- `SCHEDE_TELEFONO` costante: The phone bubble's tabs, in its order (Telaio v76); the rest is in its Altro menu.
 - `Selezione` funzione: frame selection page, loaded on first open
 - `Sezione` tipo: Una sezione dentro una pagina: ha il suo indirizzo, come una pagina. Senza elemento non esiste: non e' una rotta e la navigazione a sezioni non la mostra.
 - `paginaDi` funzione: La pagina a cui appartiene un indirizzo, **sezioni comprese**: la chiedono le rotte, il titolo del telefono e la voce accesa, e scritta tre volte divergerebbe.
+- `pagineAccese` funzione: The pages with an entry: one switched off in Impostazioni has none, except while it is open.
 - `pagineDi` funzione: Le pagine di un indirizzo dell'elenco, nell'ordine dato.
 - `precaricaPagina` funzione: Scarica il file della pagina di un indirizzo, e della sua sezione, prima che si monti: l'App lo chiede mentre aspetta le impostazioni, invece che dopo.
 - `sezioniAperte` funzione: Le sezioni di una pagina che esistono davvero, nell'ordine del contratto.
@@ -9802,7 +9814,7 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 - `Voce` tipo: Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra e porta anche al Planner.
 - `contoDi` funzione: Quante voci il gruppo mostra su quante ne ha: "2 di 7", o il numero solo se le mostra tutte.
 - `gruppiDellArchivio` funzione: search groups from the archive's answer: objects, nights, gear, projects, sites
-- `gruppiDi` funzione: I gruppi con voci, nell'ordine della tavola.
+- `gruppiDi` funzione: I gruppi con voci, nell'ordine della tavola; `aperte` le pagine che hanno una voce.
 - `gruppo` funzione: a search results group: title, icon, first rows up to the cap, and the total found
 - `percheDi` funzione: Perche' quelle notti: le date lette, l'oggetto ripreso, o piu' oggetti. Lo decide il backend.
 - `piega` funzione: Senza accenti, minuscolo, solo lettere, cifre e `/`: "NGC 7000" e "ngc7000" si equivalgono.
@@ -15386,6 +15398,7 @@ Voci: 13434 (funzioni 3510, componenti 575, costanti 2237, classi 861, metodi 20
 - `[data-formato="telefono"] .al-c-misure-frame__colonna-11` regola: A confronto on the phone: the name and its frames take the whole first line (v76).
 - `[data-formato="telefono"] .al-c-striscia__testo-8` regola: A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column, it ran over the padding to the border; it wraps instead.
 - `[data-formato="telefono"] .al-c-telaio__notte` regola: The phone keeps tonight's panel under its head, not dropped from a button.
+- `[data-formato="telefono"] .al-crediti__voce` regola: Settings › credits on the phone, till step 48: name, author and use in one column; the v139 three columns (72-86 px) print one over the other.
 - `[data-formato="telefono"] .al-imp-chiave` regola: A whole key has no spaces: it wraps, else it leaves the card.
 - `[data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1` regola: Settings › N.I.N.A. on the phone, till step 48: a computer and its address in one column, as v76; the 240 px label sends the address and «Spegni» out of the 390 screen.
 - `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.

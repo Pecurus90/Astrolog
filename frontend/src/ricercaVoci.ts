@@ -11,7 +11,7 @@ import {
   maiuscola,
 } from "./i18n"
 import { SEZIONI } from "./Impostazioni"
-import { PAGINE } from "./pagine"
+import { type Pagina } from "./pagine"
 
 // Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
 type Trovati = components["schemas"]["SearchResult"]
@@ -84,6 +84,8 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
     sezione: "/impostazioni/servizi",
   },
   { nome: "settings.backup", sezione: "/impostazioni/backup" },
+  { nome: "nav.research", sezione: "/impostazioni/generale" },
+  { nome: "settings.credits", sezione: "/impostazioni/crediti" },
 ]
 
 /** Senza accenti, minuscolo, solo lettere, cifre e `/`: "NGC 7000" e "ngc7000" si equivalgono. */
@@ -120,14 +122,20 @@ function gruppo(
   return { titolo, segno, perche, voci: tutte.slice(0, PER_GRUPPO), totale }
 }
 
-/** I gruppi con voci, nell'ordine della tavola. */
-export function gruppiDi(trovati: Trovati | undefined, scritto: string): Gruppo[] {
-  const pagine = PAGINE.filter((p) => prende(scritto, [t(p.chiave)])).map((p) => ({
-    a: p.a,
-    nome: t(p.chiave),
-    accanto: null,
-    dice: "",
-  }))
+/** I gruppi con voci, nell'ordine della tavola; `aperte` le pagine che hanno una voce. */
+export function gruppiDi(
+  trovati: Trovati | undefined,
+  scritto: string,
+  aperte: readonly Pagina[],
+): Gruppo[] {
+  const pagine = aperte
+    .filter((p) => prende(scritto, [t(p.chiave)]))
+    .map((p) => ({
+      a: p.a,
+      nome: t(p.chiave),
+      accanto: null,
+      dice: "",
+    }))
   const sezioni = new Map(
     SEZIONI.filter((s) => s.elemento).map((s) => [s.a, maiuscola(t(s.chiave))]),
   )
