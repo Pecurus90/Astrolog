@@ -49,7 +49,8 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 Dashboard, Notti, Archivio, Progetti, Statistiche, Meteo -- e **Altro** con Piano della notte,
 Planner, Selezione dei frame e Attrezzatura, ognuna col suo sottotitolo. Da confermare ha la sua
 pillola, Impostazioni l'ingranaggio. La **Carta del cielo non e' una pagina**: vive nel Planner
-(Marco, 10/11/2026). La prima pagina si chiama **Dashboard** (glossario del disegno).
+(Marco, 10/11/2026). La prima pagina si chiama **Dashboard** (glossario del disegno). La **Ricerca**
+avra' una voce sua (Marco, 24/12/2026, [`ricerca.md`](ricerca.md)): il posto lo decide la tavola, passo 44.6.9.
 
 **Ogni voce si vede, anche senza la sua pagina** (Marco, 7/10/2026): apre una pagina che dice che
 sta arrivando (Progetti, Statistiche, Piano della notte, Planner, Selezione dei frame). I

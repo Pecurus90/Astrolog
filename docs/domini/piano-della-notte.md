@@ -45,9 +45,9 @@ Le prove nascono col porting, una per riga.
 - In testa: «Stanotte» di partenza, pillole per le notti dopo; il sito attivo e il verdetto della
   notte in una riga, col rimando «Meteo ↗».
 
-### Tre linguette per tecnica (Marco, 19/10/2026)
+### Le linguette per tecnica (Marco, 19/10 e 24/12/2026)
 
-**«Deep sky» · «Sistema solare» · «Ricerca»**: deep sky fa solo deep sky, ricerca solo ricerca.
+**«Deep sky» · «Sistema solare»**; la Ricerca e' una sezione a se' ([`ricerca.md`](ricerca.md)).
 Deep sky e Ricerca hanno ognuna il suo piano, sempre pronto per notte e setup: quale si esegue lo
 sceglie l'utente in N.I.N.A. col pulsante del plugin (Marco, 14/12/2026, supera «una linguetta per
 notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta non svuota nulla.
@@ -59,7 +59,7 @@ notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta n
   tramonto ad alba, Giorno da alba a tramonto (Sole), con la striscia del Meteo di giorno e la riga
   fissa «Filtro solare sempre davanti all'ottica. Tetto e sicurezza li gestisce N.I.N.A.». Come e
   con che cosa si riprende: da decidere di nuovo con Marco (7/12/2026, niente export).
-- **Ricerca**: un elenco solo, Criteri «Esopianeti · NEO · Variabili · Campagne AAVSO ·
+- **Ricerca › Stanotte**: un elenco solo, Criteri «Esopianeti · NEO · Variabili · Campagne AAVSO ·
   Supernove», accesi di partenza; i tipi sono Criteri, non pagine. Export per N.I.N.A.
 - In tutte, sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
   occultazioni lunari): **solo informazione** (Marco, 7/12/2026), fuori dal piano che legge N.I.N.A.:

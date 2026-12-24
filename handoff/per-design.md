@@ -84,14 +84,6 @@ fatta. `tools/stato.py` non vede l'artefatto.
   (3) le quasi uguali ridotte a una base e varianti. L'elenco intero lo stampa
   `python tools/catalogo_css.py --design`: Marco lo allega alla richiesta.
 
-- [data 12/12] Archivio › **Ricerca** accanto a Deep sky (Marco, 9/12 e 11/12/2026; passo 44.6.1). Oggi
-  l'Archivio mostra le foto finite con le metriche (Deep sky). Ricerca mostra invece la lista degli
-  oggetti fatti per la ricerca coi loro dati: curva di luce dove c'e' (variabili, transiti, minimi),
-  misure astrometriche e MPEC per comete e asteroidi, citazioni (cos'era, chi altro, cosa hai
-  aggiunto). Serve anche dove l'utente scrive il suo codice d'osservatorio MPC e vede le
-  importazioni dai servizi (MPC, AAVSO, ExoClock, TNS): cosa e' arrivato e quando. Pieno, vuoto
-  (nessun oggetto di ricerca, nessun codice), telefono dopo.
-
 - [data 12/12] Flat e stelle (Marco, 9/12/2026, `docs/domini/notte-col-plugin.md`). (1) Impostazioni ›
   Piano della notte, Flat: restano solo i flat col pannello a fine notte, dei soli set usati
   (filtro + gain + offset + binning), «Flat per set» 25 e «Dark-flat» Si'/No; via la riga

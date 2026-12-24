@@ -1,9 +1,29 @@
-# La Ricerca: le regole di ogni tipo -- contratto
+# La Ricerca: la sezione e le regole di ogni tipo -- contratto
 
-Il dettaglio di cio' che il Piano della notte propone nella linguetta Ricerca. Le regole comuni
-(linguette, flip nelle serie, conflitti, fonti) stanno in
+La sezione Ricerca e il dettaglio di cio' che propone per la notte. Le regole comuni (flip nelle
+serie, conflitti, fonti) stanno in
 [`piano-della-notte.md`](piano-della-notte.md); cio' che va al plugin in
 [`notte-col-plugin.md`](notte-col-plugin.md) par. 4 e 6.
+
+## La sezione, sei schede (Marco, 24/12/2026)
+
+Una voce sua nel menu, separata da Deep sky: Deep sky finisce con una foto, la Ricerca con una
+misura confermata. Supera la linguetta nel Piano della notte (19/10) e quella nell'Archivio
+(9/12 e 11/12). Le voci partono dal registro di un osservatorio vero, nel nostro stile.
+
+| Scheda | Cosa c'e' | Passo |
+|---|---|---|
+| Panoramica | conteggi, ultime notti, da osservare, novita' dai controlli | 44.6.1 |
+| Stanotte | proposte, linea del tempo, altezze, piano per N.I.N.A.; comincia dai minimi | 44.6.3 |
+| Oggetti | sigla, tipo, osservazioni, prima e ultima, magnitudine, stato | 44.6.1 |
+| Misure | astrometria, residui, curve di luce importate | 44.6.1 |
+| Invii | ricevute degli enti e controllo della pubblicazione | 44.6.1 |
+| Statistiche | per mese, per tipo, report del periodo | 44.6.1 |
+
+- Siti, orizzonte, camera e focale vengono da siti e setup: qui non si riscrivono. Le soglie
+  stanno in Impostazioni; «Importa» e' un pulsante di Misure e Invii, non una scheda.
+- Il telescopio e' uno: se la stessa notte ha un piano Deep sky e uno di Ricerca sullo stesso
+  setup, tutte e due le pagine lo dicono.
 
 ## I minimi delle binarie a eclisse
 
