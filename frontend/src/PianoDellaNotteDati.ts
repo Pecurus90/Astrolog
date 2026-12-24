@@ -206,14 +206,18 @@ export const rigaDellaParte = (p: Parte): string =>
     ...p.steps.map(nomeDelPasso),
   ].join(" \u00b7 ")
 
-/** The block's altitude as a path in its own 100 x 100 box (board v100 `curva`). */
-export function curvaDelBlocco(b: Blocco): string {
+/** The block's altitude as a path in its own 100 x 100 box (board v100 `curva`); `scala`: percent
+ *  of the box per degree, the zenith at its top without one. */
+export function curvaDelBlocco(
+  b: Pick<Blocco, "start" | "end" | "altitude">,
+  scala = 100 / ZENIT_DEG,
+): string {
   const da = Date.parse(b.start)
   const lungo = Date.parse(b.end) - da || 1
   return b.altitude
     .map((p, i) => {
       const x = ((Date.parse(p.at) - da) / lungo) * 100
-      const y = Math.max(0, 100 - (p.deg / ZENIT_DEG) * 100)
+      const y = Math.max(0, 100 - p.deg * scala)
       return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`
     })
     .join("")

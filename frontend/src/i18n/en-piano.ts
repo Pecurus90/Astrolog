@@ -22,7 +22,6 @@ export const enPiano = {
   "plan.noDark": "No dark tonight.",
   "plan.night.label": "The night and the setup",
   "plan.mode": "Setup mode for this night",
-  "plan.mode.research": "Research",
   "plan.add": "Add",
   "plan.add.aria": "Add {nome} to the plan",
   "plan.add.noRoom": "There is no room for {nome} tonight: remove or shorten a block.",

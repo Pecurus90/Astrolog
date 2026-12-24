@@ -81,6 +81,7 @@ class Block:
     end: dt.datetime
     by_hand: bool = False
     per_round: tuple[tuple[str, int], ...] = ()  # the user's frames per round for this night
+    exposure_s: float | None = None  # Ricerca: the user's exposure for this night
 
     @property
     def key(self) -> tuple[int, int]:

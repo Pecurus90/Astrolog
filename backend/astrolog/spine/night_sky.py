@@ -72,6 +72,9 @@ class Event:
     last_year: int  # of the last minimum measured
     computed: bool  # its exposure comes from the setup's own frames
     alt_deg: float  # at the event
+    error: dt.timedelta  # one standard deviation of the prediction
+    magnitudes: tuple[float, float]  # out of the event and at its faintest
+    done: str | None = None  # the last night its series was shot whole: no more proposed
 
 
 @dataclass(frozen=True)

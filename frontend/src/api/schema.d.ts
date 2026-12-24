@@ -1236,6 +1236,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Research Plan
+         * @description The setup's Ricerca plan after the page's action, opened on the automatic one: the minima
+         *     proposed, the series at their hour, the night. Every setup, open projects or not. 404
+         *     `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`,
+         *     `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure`
+         *     (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`.
+         */
+        post: operations["research_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/binaries/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Binary
+         * @description 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'),
+         *     its minimum that night or why there is none, the last night it was done, the next minimum.
+         *     Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
+         */
+        get: operations["search_binary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -2758,11 +2804,11 @@ export interface components {
     schemas: {
         /**
          * Action
-         * @description What the page asks: open, Completa, Rifai, Annulla, Aggiungi where the rules place it,
-         *     put (drop, drag, stretch), take out, a row's frames per round for the night.
+         * @description What the page asks: open, Completa, Rifai, Annulla, Aggiungi, put (drop, drag, stretch), take
+         *     out; for the night alone, a row's frames per round or a Ricerca series' exposure.
          * @enum {string}
          */
-        Action: "open" | "complete" | "redo" | "revert" | "add" | "put" | "remove" | "rounds";
+        Action: "open" | "complete" | "redo" | "revert" | "add" | "put" | "remove" | "rounds" | "exposure";
         /**
          * AltitudePoint
          * @description The block's object at one instant of its curve.
@@ -3777,6 +3823,19 @@ export interface components {
              * @enum {string}
              */
             state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
+        };
+        /**
+         * Clash
+         * @description What keeps a proposal out: 'Si sovrappone a U Cep: escluso.'
+         */
+        Clash: {
+            /** Name */
+            name: string;
+            /**
+             * Overlap
+             * @description False: they do not touch, only the change lacks.
+             */
+            overlap: boolean;
         };
         /**
          * Comparison
@@ -6409,6 +6468,38 @@ export interface components {
             hint: string | null;
         };
         /**
+         * Minimum
+         * @description A proposal: a star's minimum tonight.
+         */
+        Minimum: {
+            /** Star Id */
+            star_id: number;
+            /** Cycle */
+            cycle: number;
+            /** Name */
+            name: string;
+            /** Minimum */
+            minimum: string;
+            /**
+             * Mag Max
+             * @description Out of eclipse, the brightest.
+             */
+            mag_max: number;
+            /**
+             * Mag Min
+             * @description At the minimum.
+             */
+            mag_min: number;
+            /**
+             * Last Year
+             * @description Of the last minimum measured: the oldest come first.
+             */
+            last_year: number;
+            /** Planned */
+            planned: boolean;
+            clash: components["schemas"]["Clash"] | null;
+        };
+        /**
          * MonthSum
          * @description A month of the list: every night that passes the criteria, not only the loaded ones.
          */
@@ -8371,8 +8462,8 @@ export interface components {
         };
         /**
          * PagePlan
-         * @description The whole plan for the page; without open projects the night alone (sky, Moon, axis,
-         *     bands, verdict) with the setups' dropdown, nothing saved.
+         * @description The whole Deep sky plan for the page; without open projects the night alone (sky, Moon,
+         *     axis, bands, verdict) with the setups' dropdown, nothing saved.
          */
         PagePlan: {
             /**
@@ -8382,14 +8473,14 @@ export interface components {
             setup_id: number | null;
             /**
              * Setups
-             * @description The dropdown: the setups with open projects; with none, every setup.
+             * @description The dropdown. Deep sky: the setups with open projects, with none every setup; Ricerca: every setup.
              */
             setups: components["schemas"]["SetupBlocks"][];
             /**
-             * Has Projects
-             * @description The plan's setup has open projects; false: 'Nessun progetto ancora'.
+             * Other Site Id
+             * @description The site where the same setup and night have blocks in the other plan too, Deep sky or Ricerca, this site first: the telescope is one. Null without, and on the Deep sky page with Ricerca switched off.
              */
-            has_projects: boolean;
+            other_site_id: number | null;
             /** Site Id */
             site_id: number;
             /**
@@ -8428,10 +8519,6 @@ export interface components {
              * @description Steps not zero, unwritten without minutes; none empty.
              */
             parts: components["schemas"]["Part"][];
-            /** Blocks */
-            blocks: components["schemas"]["Block"][];
-            /** Proposals */
-            proposals: components["schemas"]["Proposal"][];
             /**
              * Has Dark
              * @description Whether the night has dark: no proposal says 'niente buio' or 'nessuno alto'.
@@ -8442,16 +8529,6 @@ export interface components {
              * @description Whether 'Rifai' and 'Completa il piano' do anything: dark and proposals.
              */
             can_compose: boolean;
-            /**
-             * Rounds Min
-             * @description Where the editor's - stops; less is `bad_rounds`.
-             */
-            rounds_min: number;
-            /**
-             * Rounds Max
-             * @description Where the editor's + stops; more is `bad_rounds`.
-             */
-            rounds_max: number;
             /**
              * Forecast
              * @description Whether the site has a forecast for the night: without, the Meteo row says 'Previsione non disponibile' and no proposal has Ore di posa.
@@ -8469,6 +8546,39 @@ export interface components {
              * @description Setup fields not written: 'Scrivi i tempi'.
              */
             missing_times: string[];
+            /** Revertible */
+            revertible: boolean;
+            /** Changed At */
+            changed_at: string | null;
+            /**
+             * Requested At
+             * @description 'Chiesto dal plugin alle', in the site's zone as every instant of the plan.
+             */
+            requested_at: string | null;
+            /**
+             * Changed After Request
+             * @description 'Cambiato dopo la richiesta'.
+             */
+            changed_after_request: boolean;
+            /**
+             * Has Projects
+             * @description The plan's setup has open projects; false: 'Nessun progetto ancora'.
+             */
+            has_projects: boolean;
+            /** Blocks */
+            blocks: components["schemas"]["Block"][];
+            /** Proposals */
+            proposals: components["schemas"]["Proposal"][];
+            /**
+             * Rounds Min
+             * @description Where the editor's - stops; less is `bad_rounds`.
+             */
+            rounds_min: number;
+            /**
+             * Rounds Max
+             * @description Where the editor's + stops; more is `bad_rounds`.
+             */
+            rounds_max: number;
             /**
              * Dropped
              * @description Saved blocks of projects finished or done, or past the night's end.
@@ -8484,20 +8594,6 @@ export interface components {
              * @description Why there is no proposal, as the plugin's plan says it; null: there is one, or every project is in `left_out`.
              */
             idle: ("no_dark" | "no_hours" | "none_high" | "covered" | "too_short") | null;
-            /** Revertible */
-            revertible: boolean;
-            /** Changed At */
-            changed_at: string | null;
-            /**
-             * Requested At
-             * @description 'Chiesto dal plugin alle', in the site's zone as every instant of the plan.
-             */
-            requested_at: string | null;
-            /**
-             * Changed After Request
-             * @description 'Cambiato dopo la richiesta'.
-             */
-            changed_after_request: boolean;
         };
         /**
          * PanelHours
@@ -10065,6 +10161,166 @@ export interface components {
             not_measured: number;
         };
         /**
+         * ResearchAsk
+         * @description The page's ask: which plan, which action, and what the action needs.
+         */
+        ResearchAsk: {
+            /** Setup Id */
+            setup_id?: number | null;
+            /** Site Id */
+            site_id?: number | null;
+            /**
+             * Night Id
+             * @description AAAA-MM-GG; absent: tonight.
+             */
+            night_id?: string | null;
+            /**
+             * @description `put` is refused, 422 `fixed_hour`: an event has its own.
+             * @default open
+             */
+            action: components["schemas"]["Action"];
+            /**
+             * Block Id
+             * @description remove, exposure.
+             */
+            block_id?: string | null;
+            /**
+             * Star Id
+             * @description add: the proposal's star.
+             */
+            star_id?: number | null;
+            /**
+             * Cycle
+             * @description add: the proposal's minimum.
+             * @default 0
+             */
+            cycle: number;
+            /**
+             * Exposure S
+             * @description exposure: for this night; null: back to the computed one.
+             */
+            exposure_s?: number | null;
+        };
+        /**
+         * ResearchPlan
+         * @description The Ricerca night for the page: the plan made and saved when first opened.
+         */
+        ResearchPlan: {
+            /**
+             * Setup Id
+             * @description The plan's setup: the one asked, else the dropdown's first; null without any setup.
+             */
+            setup_id: number | null;
+            /**
+             * Setups
+             * @description The dropdown. Deep sky: the setups with open projects, with none every setup; Ricerca: every setup.
+             */
+            setups: components["schemas"]["SetupBlocks"][];
+            /**
+             * Other Site Id
+             * @description The site where the same setup and night have blocks in the other plan too, Deep sky or Ricerca, this site first: the telescope is one. Null without, and on the Deep sky page with Ricerca switched off.
+             */
+            other_site_id: number | null;
+            /** Site Id */
+            site_id: number;
+            /**
+             * Site
+             * @description The site's name for the night's line.
+             */
+            site: string;
+            /** Night */
+            night: string;
+            /**
+             * Nights
+             * @description The strip: tonight and the Meteo's nights after.
+             */
+            nights: string[];
+            /** @description Null without the night's forecast. */
+            verdict: components["schemas"]["NightVerdict"] | null;
+            start: components["schemas"]["astrolog__api__models_night_plan__Edge"] | null;
+            end: components["schemas"]["astrolog__api__models_night_plan__Edge"] | null;
+            /** Dark Returns */
+            dark_returns: string | null;
+            /** @description The timeline: the app's night chart; null, no night. */
+            axis: components["schemas"]["Span"] | null;
+            /**
+             * Sky Bands
+             * @description The Sun's bands cut to the axis.
+             */
+            sky_bands: components["schemas"]["SkyBandOut"][];
+            moon: components["schemas"]["PlanMoon"] | null;
+            /**
+             * Shooting
+             * @description The dark only; none without a night.
+             */
+            shooting: components["schemas"]["ShootingSpan"][];
+            /**
+             * Parts
+             * @description Steps not zero, unwritten without minutes; none empty.
+             */
+            parts: components["schemas"]["Part"][];
+            /**
+             * Has Dark
+             * @description Whether the night has dark: no proposal says 'niente buio' or 'nessuno alto'.
+             */
+            has_dark: boolean;
+            /**
+             * Can Compose
+             * @description Whether 'Rifai' and 'Completa il piano' do anything: dark and proposals.
+             */
+            can_compose: boolean;
+            /**
+             * Forecast
+             * @description Whether the site has a forecast for the night: without, the Meteo row says 'Previsione non disponibile' and no proposal has Ore di posa.
+             * @enum {string}
+             */
+            forecast: "known" | "no_forecast";
+            /**
+             * Weather
+             * @description The Meteo row, noon to noon; the page draws the part on its timeline. Never a conflict, and never in the plugin's plan.
+             */
+            weather: components["schemas"]["WeatherStretch"][];
+            totals: components["schemas"]["Totals"];
+            /**
+             * Missing Times
+             * @description Setup fields not written: 'Scrivi i tempi'.
+             */
+            missing_times: string[];
+            /** Revertible */
+            revertible: boolean;
+            /** Changed At */
+            changed_at: string | null;
+            /**
+             * Requested At
+             * @description 'Chiesto dal plugin alle', in the site's zone as every instant of the plan.
+             */
+            requested_at: string | null;
+            /**
+             * Changed After Request
+             * @description 'Cambiato dopo la richiesta'.
+             */
+            changed_after_request: boolean;
+            /**
+             * Gap
+             * @description Why nothing was looked for: the list was never downloaded, no filter for photometry, or one may wait in `to_confirm`.
+             */
+            gap: ("no_list" | "no_filter" | "waiting") | null;
+            /** To Confirm */
+            to_confirm: components["schemas"]["WheelQuestion"][];
+            /** Blocks */
+            blocks: components["schemas"]["Series"][];
+            /**
+             * Proposals
+             * @description The least followed star first; without those already shot whole.
+             */
+            proposals: components["schemas"]["Minimum"][];
+            /**
+             * Dropped
+             * @description Saved minima no longer whole tonight.
+             */
+            dropped: number;
+        };
+        /**
          * Resolver
          * @description The Sesame service that answered a name: SIMBAD, NED or VizieR.
          * @enum {string}
@@ -11293,6 +11549,53 @@ export interface components {
             esito?: string | null;
         };
         /**
+         * Series
+         * @description A planned series: one star's minimum at its predicted hour, never moved.
+         */
+        Series: {
+            /** Id */
+            id: string;
+            /** Star Id */
+            star_id: number;
+            /** Cycle */
+            cycle: number;
+            /** Name */
+            name: string;
+            /** Minimum */
+            minimum: string;
+            /**
+             * Error Min
+             * @description One standard deviation of the prediction, minutes.
+             */
+            error_min: number;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Null: a setup without a filter to name.
+             */
+            filter: string | null;
+            /** Exposure S */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description Computed from the setup's measured frames, the starting one, or the user's.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /** Frames */
+            frames: number;
+            /** @description The flip's zone when it falls in the block's base. */
+            flip: components["schemas"]["Flip"] | null;
+        };
+        /**
          * SettingsOut
          * @description Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now.
          */
@@ -11978,6 +12281,39 @@ export interface components {
              * @description Whole months from `since` to today: 'fermo da'.
              */
             for_months: number;
+        };
+        /**
+         * StarFound
+         * @description 'Aggiungi oggetto': what the list says of a name.
+         */
+        StarFound: {
+            /**
+             * Name
+             * @description As the list writes it; null: not in the list.
+             */
+            name: string | null;
+            /**
+             * Done
+             * @description The last night its series was shot whole.
+             */
+            done: string | null;
+            /** @description Its minimum of tonight, whole. */
+            tonight: components["schemas"]["Minimum"] | null;
+            /**
+             * Miss
+             * @description Why it is not there tonight: none that night, not all in the dark, too low, under half an hour of base, the flip in it, too bright or too faint.
+             */
+            miss: ("no_minimum" | "day" | "low" | "base" | "flip" | "exposure") | null;
+            /**
+             * Minimum
+             * @description With `miss`, the minimum it speaks of.
+             */
+            minimum: string | null;
+            /**
+             * Next
+             * @description Its next minimum this setup can shoot whole from here, when tonight's cannot; null: tonight's can, or none found in a year.
+             */
+            next: string | null;
         };
         /**
          * Start
@@ -13387,6 +13723,16 @@ export interface components {
              * @description The user confirms it in Gear.
              */
             da_confermare: boolean;
+        };
+        /**
+         * WheelQuestion
+         * @description A place of the wheel whose filter waits for the user, as Attrezzatura numbers it.
+         */
+        WheelQuestion: {
+            /** Position */
+            position: number;
+            /** Name */
+            name: string;
         };
         /**
          * Where
@@ -15470,6 +15816,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BinariesOut"];
+                };
+            };
+        };
+    };
+    research_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_binary: {
+        parameters: {
+            query: {
+                name: string;
+                setup_id?: number | null;
+                site_id?: number | null;
+                night_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarFound"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

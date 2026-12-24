@@ -78,6 +78,7 @@ export const SOTTO = "mono · ruota 7 filtri"
 export const PIANO: Piano = {
   setup_id: 7,
   setups: [{ setup_id: 7, blocks: 1, name: "Rifrattore 80", sub_line: SOTTO }],
+  other_site_id: null,
   has_projects: true,
   site_id: 1,
   site: "Casa",

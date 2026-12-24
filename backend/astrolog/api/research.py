@@ -1,15 +1,19 @@
-"""The list of eclipsing binaries the Ricerca nights plan from (piano-della-notte.md, "Ricerca"):
-what the last download did, and the download the user asks for."""
+"""The Ricerca section's routes (ricerca.md): the list of eclipsing binaries and its download, the
+night's plan of their minima, a star looked for by name."""
 
 import sqlite3
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
+from ..clock import now_iso
 from ..research import binaries
+from ..spine import night_plan, night_setup, research_search, research_view, rig_wheel
 from .deps import get_db
+from .models_research import ResearchAsk, ResearchPlan, StarFound
+from .night_plan import BARE, acted, asked_night, asked_site, page_head
 
 router = APIRouter(prefix="/api/v1/research", tags=["night plan"])
 
@@ -56,3 +60,50 @@ def refresh_binaries(conn: sqlite3.Connection = Depends(get_db)) -> BinariesOut:
     month by itself."""
     binaries.refresh(conn, datetime.now(UTC))
     return _out(conn)
+
+
+def _night(
+    conn: sqlite3.Connection, setup_id: int | None, site_id: int | None, night_id: str | None
+) -> tuple[night_plan.Night, night_setup.Plannable | None, list[night_setup.Plannable], str]:
+    """The Ricerca night asked, its setup (the first by name when none is asked; None: no setup),
+    every setup, and tonight."""
+    listed = night_setup.every(conn)
+    p = next((x for x in listed if x.id == setup_id), listed[0] if listed else None)
+    site = asked_site(conn, site_id, None, [])
+    key = p.rig_key if p else BARE
+    n, tonight = asked_night(conn, key, site, night_id, kind=night_plan.NightKind.RESEARCH)
+    return n, p, listed, tonight
+
+
+@router.post("/tonight", response_model=ResearchPlan)
+def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+    """The setup's Ricerca plan after the page's action, opened on the automatic one: the minima
+    proposed, the series at their hour, the night. Every setup, open projects or not. 404
+    `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`,
+    `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure`
+    (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`."""
+    n, p, listed, tonight = _night(conn, ask.setup_id, ask.site_id, ask.night_id)
+    detail = night_plan.Ask(ask.block_id, ask.star_id, ask.cycle, exposure_s=ask.exposure_s)
+    saved = acted(conn, n, ask.action, detail, plans=p is not None)
+    waiting = rig_wheel.to_confirm(conn, p.rig_key) if p and p.wheel else []
+    return {
+        **page_head(conn, n, p, listed, tonight),
+        **research_view.page(n, saved, p is not None and p.wheel),
+        "to_confirm": [{"position": k, "name": name} for k, name in waiting],
+    }
+
+
+@router.get("/binaries/search", response_model=StarFound)
+def search_binary(
+    name: str = Query(min_length=1, max_length=40),  # [T]
+    setup_id: int | None = None,
+    site_id: int | None = None,
+    night_id: str | None = None,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict:
+    """'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'),
+    its minimum that night or why there is none, the last night it was done, the next minimum.
+    Changes nothing. 200 also for a name not in the list. The night's 404 and 422."""
+    n, _, _, _ = _night(conn, setup_id, site_id, night_id)
+    saved = night_plan.load(conn, n.key) or night_plan.Saved((), None, now_iso(), None)
+    return research_search.search(conn, n, saved, name)

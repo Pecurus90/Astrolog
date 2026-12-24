@@ -23,7 +23,6 @@ export const itPiano = {
   "plan.noDark": "Nessun buio stanotte.",
   "plan.night.label": "La notte e il setup",
   "plan.mode": "Modo del setup per questa notte",
-  "plan.mode.research": "Ricerca",
   "plan.add": "Aggiungi",
   "plan.add.aria": "Aggiungi {nome} al piano",
   "plan.add.noRoom": "Stanotte non c\u2019\u00e8 posto per {nome}: togli o accorcia un blocco.",

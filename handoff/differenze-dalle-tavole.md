@@ -37,6 +37,35 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: niente tondo,
   Cerca con la parola. Perche': arriva col passo 44.7.
 
+## Ricerca, la scheda Stanotte (passo 44.6.3, tavola `Ricerca.dc.html` righe 24-90)
+
+- **Le sei linguette e «vale per tutte le schede e per il report».** App: assenti. Perche': c'e' una
+  scheda sola; tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
+- **La scelta dei tipi** (Binarie, Esopianeti, Asteroidi...). App: assente. Perche': un tipo solo;
+  arriva col secondo (44.6.8).
+- **Il codice accanto alla stazione** («Cima Ekar · QA7»). App: il nome solo. Perche': il codice MPC
+  non e' ancora nello schema (44.6.1).
+- **Il verdetto in testa.** Tavola: «buio 18:23–05:58». App: le ore di posa sulle ore di buio, come
+  il Piano della notte. Perche': stessa riga, un pezzo solo; il buio si vede sulla linea.
+- **«Stanotte questo setup ha anche un piano...».** App: «Questa notte il setup ha anche...».
+  Perche': la striscia va avanti di sei notti.
+- **La linea del tempo**: la testata, il «adesso», la fase della Luna e i tempi da scrivere sono
+  quelli del Piano della notte, tavola v100. Perche': la stessa notte, disegnata in un modo solo.
+- **«Annulla»** dopo Rifai e Completa. Tavola: non c'e'. App: c'e'. Perche': come il Piano della notte.
+- **Il pulsante del plugin.** Tavola: «Genera sequenza». App: «Genera sequenza Ricerca». Perche': i
+  pulsanti del plugin sono due (`docs/domini/notte-col-plugin.md`).
+- **Il conto della serie.** Tavola: il plurale di posa. App: «256 frame in V». Perche': glossario,
+  una posa e' una durata.
+- **La riga sotto la posa** cambia con la sua origine (frame misurati, di partenza, scritta a mano).
+  Tavola: solo la prima. Perche': senza frame misurati la frase sarebbe falsa.
+- **La risposta di «Aggiungi oggetto»**: le parole della tavola per «gia' fatta» e la sovrapposizione,
+  piu' un perche' per ogni altro caso e «nei prossimi dodici mesi nessuno». Tavola: testo nudo.
+  App: la riga di `Avviso`, «✓» se e' nel piano, «?» altrimenti. Perche': un avviso ha un pezzo solo.
+- **Stati che la tavola non ha**: senza filtro adatto, posto della ruota da confermare, senza setup,
+  scarico non riuscito, minimi tolti, notte senza minimi.
+- **Piano della notte**: «Ricerca in arrivo» tolta dai modi, avviso del piano di Ricerca. Perche': la
+  Ricerca ha la sua pagina (Marco 24/12).
+
 ## Computer col plugin (passo 44.5, Marco 22/12)
 
 Tavola: `handoff/desktop/pagine/componenti/SezioneServizi.dc.html` 33-39 (v99).

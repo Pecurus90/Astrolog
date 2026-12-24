@@ -630,19 +630,21 @@ class Part(BaseModel):
     steps: list[PartStep]
 
 
-class PagePlan(BaseModel):
-    """The whole plan for the page; without open projects the night alone (sky, Moon, axis,
-    bands, verdict) with the setups' dropdown, nothing saved."""
+class SharedPlan(BaseModel):
+    """What the Deep sky and the Ricerca page both show: setup, site, night, timeline, stamps."""
 
     setup_id: int | None = Field(
         description="The plan's setup: the one asked, else the dropdown's first; null without "
         "any setup."
     )
     setups: list[SetupBlocks] = Field(
-        description="The dropdown: the setups with open projects; with none, every setup."
+        description="The dropdown. Deep sky: the setups with open projects, with none every "
+        "setup; Ricerca: every setup."
     )
-    has_projects: bool = Field(
-        description="The plan's setup has open projects; false: 'Nessun progetto ancora'."
+    other_site_id: int | None = Field(
+        description="The site where the same setup and night have blocks in the other plan too, "
+        "Deep sky or Ricerca, this site first: the telescope is one. Null without, and on the "
+        "Deep sky page with Ricerca switched off."
     )
     site_id: int
     site: str = Field(description="The site's name for the night's line.")
@@ -657,16 +659,12 @@ class PagePlan(BaseModel):
     moon: PlanMoon | None
     shooting: list[ShootingSpan] = Field(description="The dark only; none without a night.")
     parts: list[Part] = Field(description="Steps not zero, unwritten without minutes; none empty.")
-    blocks: list[Block]
-    proposals: list[Proposal]
     has_dark: bool = Field(
         description="Whether the night has dark: no proposal says 'niente buio' or 'nessuno alto'."
     )
     can_compose: bool = Field(
         description="Whether 'Rifai' and 'Completa il piano' do anything: dark and proposals."
     )
-    rounds_min: int = Field(description="Where the editor's - stops; less is `bad_rounds`.")
-    rounds_max: int = Field(description="Where the editor's + stops; more is `bad_rounds`.")
     forecast: Literal["known", "no_forecast"] = Field(
         description="Whether the site has a forecast for the night: without, the Meteo row says "
         "'Previsione non disponibile' and no proposal has Ore di posa."
@@ -677,6 +675,25 @@ class PagePlan(BaseModel):
     )
     totals: Totals
     missing_times: list[str] = Field(description="Setup fields not written: 'Scrivi i tempi'.")
+    revertible: bool
+    changed_at: str | None
+    requested_at: str | None = Field(
+        description="'Chiesto dal plugin alle', in the site's zone as every instant of the plan."
+    )
+    changed_after_request: bool = Field(description="'Cambiato dopo la richiesta'.")
+
+
+class PagePlan(SharedPlan):
+    """The whole Deep sky plan for the page; without open projects the night alone (sky, Moon,
+    axis, bands, verdict) with the setups' dropdown, nothing saved."""
+
+    has_projects: bool = Field(
+        description="The plan's setup has open projects; false: 'Nessun progetto ancora'."
+    )
+    blocks: list[Block]
+    proposals: list[Proposal]
+    rounds_min: int = Field(description="Where the editor's - stops; less is `bad_rounds`.")
+    rounds_max: int = Field(description="Where the editor's + stops; more is `bad_rounds`.")
     dropped: int = Field(
         description="Saved blocks of projects finished or done, or past the night's end."
     )
@@ -688,9 +705,3 @@ class PagePlan(BaseModel):
         description="Why there is no proposal, as the plugin's plan says it; null: there is one, "
         "or every project is in `left_out`."
     )
-    revertible: bool
-    changed_at: str | None
-    requested_at: str | None = Field(
-        description="'Chiesto dal plugin alle', in the site's zone as every instant of the plan."
-    )
-    changed_after_request: bool = Field(description="'Cambiato dopo la richiesta'.")

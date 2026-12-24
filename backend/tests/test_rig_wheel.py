@@ -189,6 +189,20 @@ def test_a_new_name_in_a_place_is_asked_and_remembers_the_old_one(db):
     assert rig_filters.read(db, key)[1] == Place(1, "Narrow 2", None, "r", True)
 
 
+def test_a_place_renamed_to_the_same_filter_stays_confirmed(db):
+    """Prova del plugin del 24/12: da «Ha» a «H», sicuro lo stesso filtro. Uno ancora da
+    confermare resta da confermare, e un nome solo suggerito si chiede."""
+    _, key = setup(db)
+    _filtro(db, "Ha", "HA")
+    _nina(db, key, "Ha", "Open")
+    assert _posti(db, key) == [("Ha", "ha", True), ("Open", None, True)]
+    _nina(db, key, "H", "None")
+    assert _posti(db, key) == [("H", "ha", True), ("None", None, True)]
+    _nina(db, key, "Boh", "None")
+    _nina(db, key, "Ha", "None")
+    assert _posti(db, key)[0] == ("Ha", "ha", False)
+
+
 def test_two_known_names_swapped_bring_their_filters(db):
     """F1 e F2 confermati e poi scambiati in N.I.N.A.: il filtro segue il nome, mai il posto."""
     rig, key = setup(db)

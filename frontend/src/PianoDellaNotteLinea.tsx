@@ -1,42 +1,30 @@
-import { type CSSProperties, type DragEvent, useEffect, useRef, useState } from "react"
+import { type DragEvent, useRef, useState } from "react"
 import { useNavigate } from "react-router"
 
 import type { PianoPagina } from "./api/pianoDellaNotte"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
-import { Luna } from "./componenti/Luna"
-import { ESITO, PAROLA, SEGNO, TINTA } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
-import { LIVELLO } from "./CieloFasce"
 import { elencoDeiDati } from "./datiDelPiano"
 import { giornoEMese, numero, t } from "./i18n"
 import { BloccoDelPiano, EditorDelBlocco, PASSO_MIN, Strato } from "./PianoDellaNotteBlocco"
 import {
-  adesso,
   conflittiDelPiano,
-  curveDellaLuna,
   daA,
-  larghezza,
-  MINUTO_MS,
   minutiDellAsse,
-  percento,
   type Proposta,
-  quota,
   RIFIUTO,
   AGGIUNTA,
   RIPRESA,
   rigaDellaParte,
   spostaIso,
-  tacche,
   titoloDellaParte,
   type Asse,
   type Fai,
 } from "./PianoDellaNotteDati"
 import { TRASCINATA } from "./PianoDellaNotteProposte"
-
-// [T] Piano della notte v100 `met.lab`: a Meteo stretch under 6% of the axis has no word
-const METEO_PAROLA_PCT = 6
+import { TracciaDellaNotte } from "./PianoDellaNotteTraccia"
 
 /**
  * "La notte" (board v100): the timeline from the app's night chart axis, with the Sun's bands,
@@ -67,7 +55,13 @@ export function PianoDellaNotteLinea({
   const blocco = piano.blocks.find((b) => b.id === scelto) ?? null
   return (
     <Carta formato="desktop" padding="s-6 s-6" gap="s-4" etichetta={t("plan.timeline.label")}>
-      <TestaDellaLinea piano={piano} fai={fai} occupato={occupato} setup={setup} />
+      <TestaDellaLinea
+        piano={piano}
+        gesti={(action) => fai({ action })}
+        occupato={occupato}
+        setup={setup}
+        come={t("plan.help")}
+      />
       {piano.axis ? (
         <Traccia
           piano={piano}
@@ -107,18 +101,22 @@ export function PianoDellaNotteLinea({
   )
 }
 
-// Title, night, Annulla, Rifai il piano, Completa il piano, and how the plan places.
-function TestaDellaLinea({
+/** Title, night, Annulla, Rifai il piano, Completa il piano, and how the plan places: the same
+ *  head on the Deep sky and the Ricerca timeline. */
+export function TestaDellaLinea({
   piano,
-  fai,
+  gesti,
   occupato,
   setup,
+  come,
 }: {
-  piano: PianoPagina
-  fai: Fai
+  piano: Pick<PianoPagina, "can_compose" | "revertible" | "night">
+  gesti: (azione: "revert" | "redo" | "complete") => void
   occupato: boolean
   /** The setup named in the subtitle (board v100 `notteT`); empty without one. */
   setup: string
+  /** The line under the title: the rule the plan places by. */
+  come: string
 }) {
   const puo = piano.can_compose && !occupato
   return (
@@ -128,14 +126,14 @@ function TestaDellaLinea({
           <span className="al-testo al-testo--grande al-testo--forte">{t("plan.timeline")}</span>
           <span className="al-finestra__sottotitolo">
             {giornoEMese(piano.night)}
-            {setup && ` \u00b7 ${setup}`}
+            {setup && ` \u{00b7} ${setup}`}
           </span>
         </span>
         <span className="al-riga al-a-capo al-spazio-3 al-a-destra">
           {piano.revertible && (
             <a
               href="#"
-              onClick={gesto(() => fai({ action: "revert" }))}
+              onClick={gesto(() => gesti("revert"))}
               className="al-bottone al-bottone--testo al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra al-piano__blocco-13"
             >
               {t("selection.undo")}
@@ -143,7 +141,7 @@ function TestaDellaLinea({
           )}
           <a
             href="#"
-            onClick={gesto(puo ? () => fai({ action: "redo" }) : undefined)}
+            onClick={gesto(puo ? () => gesti("redo") : undefined)}
             aria-disabled={!puo}
             className="al-bottone al-bottone--contorno al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra"
           >
@@ -151,7 +149,7 @@ function TestaDellaLinea({
           </a>
           <a
             href="#"
-            onClick={gesto(puo ? () => fai({ action: "complete" }) : undefined)}
+            onClick={gesto(puo ? () => gesti("complete") : undefined)}
             aria-disabled={!puo}
             className={`al-bottone ${puo ? "al-bottone--pieno" : "al-bottone--tenue"} al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra`}
           >
@@ -159,7 +157,7 @@ function TestaDellaLinea({
           </a>
         </span>
       </div>
-      <span className="al-testo al-testo--nota al-testo--tenue">{t("plan.help")}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{come}</span>
     </div>
   )
 }
@@ -200,22 +198,12 @@ function Conflitti({ piano, scegli }: { piano: PianoPagina; scegli: (id: string)
           onClick={gesto(() => scegli(c.b.id))}
         >
           <b className="al-testo al-testo--forte">{c.b.name}</b>
-          {" \u00b7 "}
+          {" \u{00b7} "}
           {c.s}
         </a>
       ))}
     </div>
   )
-}
-
-// The browser's clock, again each minute: where the "adesso" line stands.
-function useOra(): number {
-  const [ora, setOra] = useState(() => Date.now())
-  useEffect(() => {
-    const giro = window.setInterval(() => setOra(Date.now()), MINUTO_MS)
-    return () => window.clearInterval(giro)
-  }, [])
-  return ora
 }
 
 // Where a pointer over the track falls, on the five-minute grid of the axis.
@@ -225,7 +213,7 @@ function inizioSotto(e: DragEvent, traccia: HTMLDivElement, asse: Asse): string 
   return spostaIso(asse.start, Math.round(min / PASSO_MIN) * PASSO_MIN)
 }
 
-// The timeline itself: labels on the left, ticks, the sky, the Moon, the Meteo row, the plan.
+// The track with the plan's row: the dashed parts, the ghost of a dragged proposal, the blocks.
 function Traccia({
   piano,
   asse,
@@ -259,214 +247,39 @@ function Traccia({
     fai({ action: "put", project_id: id, panel: 0, start, end: spostaIso(start, p.drop_s / 60) })
   }
   return (
-    <div className="al-piano__griglia-3">
-      <span />
-      <Tacche asse={asse} />
-      <EtichetteDellaTraccia piano={piano} />
-      <div
-        className="al-piano__colonna-15"
-        ref={traccia}
-        onDragOver={sopra}
-        onDragLeave={() => setFantasma(null)}
-        onDrop={cade}
-      >
-        <Cielo piano={piano} asse={asse} />
-        <Adesso asse={asse} />
-        <div className="al-comune__blocco-13">
-          {piano.moon && <CurvaDellaLuna luna={piano.moon} asse={asse} />}
-          {piano.shooting.map((s) => (
-            <Strato
-              key={s.start}
-              className="al-piano__strato-7"
-              data-k={RIPRESA[s.kind].k}
-              aria-hidden="true"
-              da={s.start}
-              a={s.end}
-              su={asse}
-            />
-          ))}
-        </div>
-        <RigaMeteo piano={piano} asse={asse} />
-        <div className="al-piano__blocco-18">
-          <Parti piano={piano} asse={asse} />
-          {fantasma && trascinata && (
-            <Strato
-              className="al-piano__strato-12"
-              aria-hidden="true"
-              da={fantasma}
-              a={spostaIso(fantasma, trascinata.drop_s / 60)}
-              su={asse}
-            />
-          )}
-          {piano.blocks.map((b) => (
-            <BloccoDelPiano
-              key={b.id}
-              b={b}
-              asse={asse}
-              larga={larga}
-              scelto={scelto === b.id}
-              scegli={() => scegli(scelto === b.id ? null : b.id)}
-              fai={fai}
-            />
-          ))}
-          {piano.blocks.length === 0 && (
-            <span className="al-piano__strato-20 al-testo al-testo--testo al-testo--tenue">
-              {t("plan.empty")}
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// The rows' names on the left: Luna with its phase, Meteo, Piano.
-function EtichetteDellaTraccia({ piano }: { piano: PianoPagina }) {
-  const luna = piano.moon
-  return (
-    <div className="al-colonna al-testo al-testo--nota al-testo--tenue">
-      <span className="al-piano__colonna-14">
-        <span>{t("ui.word.moon")}</span>
-        {luna && (
-          <span className="al-riga al-spazio-2 al-testo al-testo--micro al-testo--pieno">
-            <span className="al-piano__blocco-15">
-              <Luna
-                percento={luna.illumination_pct}
-                lato={luna.lit_side === "left" ? "sinistra" : "destra"}
-                misura={13}
-                piena
-              />
-            </span>
-            {numero(luna.illumination_pct)}%
-          </span>
-        )}
-      </span>
-      <span className="al-piano__riga-33">{t("nav.weather")}</span>
-      <span className="al-piano__riga-34">{t("plan.row.plan")}</span>
-    </div>
-  )
-}
-
-// The hour ticks above the track, each at its place.
-function Tacche({ asse }: { asse: Asse }) {
-  return (
-    <div className="al-piano__blocco-14 al-testo al-testo--micro al-testo--tenue">
-      {tacche(asse).map((o) => (
-        <span
-          key={o.l}
-          className="al-comune__strato-3"
-          style={{ "--piano-l": percento(o.l) } as CSSProperties}
-        >
-          {o.s}
-        </span>
+    <TracciaDellaNotte
+      piano={piano}
+      asse={asse}
+      rif={traccia}
+      gesti={{ onDragOver: sopra, onDragLeave: () => setFantasma(null), onDrop: cade }}
+    >
+      <Parti piano={piano} asse={asse} />
+      {fantasma && trascinata && (
+        <Strato
+          className="al-piano__strato-12"
+          aria-hidden="true"
+          da={fantasma}
+          a={spostaIso(fantasma, trascinata.drop_s / 60)}
+          su={asse}
+        />
+      )}
+      {piano.blocks.map((b) => (
+        <BloccoDelPiano
+          key={b.id}
+          b={b}
+          asse={asse}
+          larga={larga}
+          scelto={scelto === b.id}
+          scegli={() => scegli(scelto === b.id ? null : b.id)}
+          fai={fai}
+        />
       ))}
-    </div>
-  )
-}
-
-// The Sun's bands behind the whole track.
-function Cielo({ piano, asse }: { piano: PianoPagina; asse: Asse }) {
-  return piano.sky_bands.map((f) => (
-    <Strato
-      key={f.starts_at}
-      className="al-piano__strato-4"
-      data-livello={LIVELLO[f.kind]}
-      aria-hidden="true"
-      da={f.starts_at}
-      a={f.ends_at}
-      su={asse}
-    />
-  ))
-}
-
-// "adesso 22:40": the browser's now, only while it falls inside the axis (tonight).
-function Adesso({ asse }: { asse: Asse }) {
-  const ora = adesso(asse, useOra())
-  if (!ora) return null
-  return (
-    <span
-      className="al-piano__strato-5"
-      aria-hidden="true"
-      style={{ "--piano-l": percento(ora.l) } as CSSProperties}
-    >
-      <span className="al-piano__strato-6 al-testo al-testo--micro al-testo--tenue">
-        {t("plan.now", { ora: ora.s })}
-      </span>
-    </span>
-  )
-}
-
-// The Moon: thin whole curve, dashed where it counts.
-function CurvaDellaLuna({ luna, asse }: { luna: NonNullable<PianoPagina["moon"]>; asse: Asse }) {
-  const c = curveDellaLuna(luna, asse)
-  return (
-    <svg
-      className="al-piano__grafico-1"
-      aria-hidden="true"
-      viewBox="0 0 1000 100"
-      preserveAspectRatio="none"
-    >
-      {c.tutta && (
-        <path
-          d={c.tutta}
-          fill="none"
-          stroke="var(--luna-linea)"
-          strokeWidth="1"
-          opacity=".55"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-      {c.conta && (
-        <path
-          d={c.conta}
-          fill="none"
-          stroke="var(--luna-linea)"
-          strokeWidth="2"
-          strokeDasharray="5 3"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-    </svg>
-  )
-}
-
-// The Meteo row: the hours' word, or "Previsione non disponibile".
-function RigaMeteo({ piano, asse }: { piano: PianoPagina; asse: Asse }) {
-  if (piano.forecast === "no_forecast")
-    return (
-      <div className="al-piano__blocco-17">
-        <span className="al-piano__strato-10 al-testo al-testo--nota al-testo--tenue">
-          {t("weather.failed")}
+      {piano.blocks.length === 0 && (
+        <span className="al-piano__strato-20 al-testo al-testo--testo al-testo--tenue">
+          {t("plan.empty")}
         </span>
-      </div>
-    )
-  return (
-    <div className="al-piano__blocco-17" role="img" aria-label={t("plan.row.weather")}>
-      {piano.weather.map((w) => {
-        if (w.verdict === "unknown" || larghezza(w.start, w.end, asse) <= 0) return null
-        const e = ESITO[w.verdict]
-        const l = percento(quota(w.start, asse))
-        return (
-          <span key={w.start}>
-            <Strato
-              className="al-piano__strato-8"
-              da={w.start}
-              a={w.end}
-              su={asse}
-              sfondo={TINTA[e].fondo}
-            />
-            {larghezza(w.start, w.end, asse) > METEO_PAROLA_PCT && (
-              <span
-                className="al-piano__strato-9 al-testo al-testo--micro al-testo--forte"
-                style={{ "--piano-l": l } as CSSProperties}
-              >
-                {SEGNO[e]} {t(PAROLA[e])}
-              </span>
-            )}
-          </span>
-        )
-      })}
-    </div>
+      )}
+    </TracciaDellaNotte>
   )
 }
 
@@ -537,8 +350,14 @@ function Legenda({ piano }: { piano: PianoPagina }) {
   )
 }
 
-// "Scrivi i tempi di {setup} in Impostazioni: ...": a part without its time is not drawn.
-function TempiMancanti({ piano, setup }: { piano: PianoPagina; setup: string }) {
+/** "Scrivi i tempi di {setup} in Impostazioni: ...": a part without its time is not drawn. */
+export function TempiMancanti({
+  piano,
+  setup,
+}: {
+  piano: Pick<PianoPagina, "missing_times" | "setup_id">
+  setup: string
+}) {
   const vai = useNavigate()
   if (piano.missing_times.length === 0) return null
   const elenco = elencoDeiDati(piano.missing_times.map((what) => ({ what, position: null })))

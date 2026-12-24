@@ -1,76 +1,46 @@
-import { useState } from "react"
-import { useNavigate } from "react-router"
+import { useEffect, useState } from "react"
+import { useSearchParams } from "react-router"
 
 import {
   type AzionePiano,
+  codiceDelRifiuto,
+  notteSuperata,
   type PianoPagina,
-  RifiutoDelPiano,
   useAzioneSulPiano,
   usePianoDellaNotte,
 } from "./api/pianoDellaNotte"
 import { ComingSoon } from "./ComingSoon"
-import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Pagina as Cornice } from "./componenti/Pagina"
-import { Pillola } from "./componenti/Pillola"
-import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
+import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
-import { giornoENumero, maiuscola, notte, numero, t } from "./i18n"
+import { numero, t } from "./i18n"
 import { PianoDellaNotteLinea } from "./PianoDellaNotteLinea"
 import { PianoDellaNotteProposte } from "./PianoDellaNotteProposte"
+import {
+  AltroPiano,
+  PianoNonLetto,
+  SCHELETRO_DEL_PIANO,
+  SitoDellaNotte,
+  StrisciaDelleNotti,
+} from "./PianoDellaNotteTesta"
 import { PianoDellaNotteTotali } from "./PianoDellaNotteTotali"
-import { type Fai, type Proposta, verdettoDellaNotte } from "./PianoDellaNotteDati"
+import type { Fai, Proposta } from "./PianoDellaNotteDati"
 
 /**
  * The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before
  * N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved,
  * and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole
- * plan again; nothing is counted here.
+ * plan again; nothing is counted here. `?setup=` and `?notte=` open one plan.
  *
- * - **Out until their step**: Sistema solare and Ricerca ("in arrivo"), Eventi di stanotte (45.2),
- *   comets, the phone (48).
+ * - **Out until their step**: Sistema solare ("in arrivo"), Eventi di stanotte (45.2), comets, the
+ *   phone (48). The Ricerca has its own page.
  */
 export function PianoDellaNotte() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.plan" /> : <PianoDesktop />
 }
-
-// [T] Piano della notte v100 `skPiano`: the head, the timeline, the totals
-const SCHELETRO: CartaScheletro[] = [
-  {
-    col: "span 12",
-    h: "var(--z-56)",
-    pad: "0",
-    gap: "var(--s-3)",
-    blocchi: [
-      { h: "var(--z-18)", w: "40%" },
-      { h: "var(--z-14)", w: "60%" },
-    ],
-  },
-  {
-    col: "span 12",
-    h: "var(--z-220)",
-    pad: "var(--s-5)",
-    gap: "var(--s-4)",
-    blocchi: [
-      { h: "var(--z-14)", w: "30%" },
-      { h: "var(--z-120)", w: "100%" },
-      { h: "var(--z-14)", w: "70%" },
-    ],
-  },
-  {
-    col: "span 12",
-    h: "var(--z-160)",
-    pad: "var(--s-5)",
-    gap: "var(--s-4)",
-    blocchi: [
-      { h: "var(--z-14)", w: "50%" },
-      { h: "var(--z-40)", w: "100%" },
-      { h: "var(--z-40)", w: "100%" },
-    ],
-  },
-]
 
 // The page's desktop: the night card, then proposals beside the timeline and the totals.
 function PianoDesktop() {
@@ -129,87 +99,43 @@ function DueColonne({
 
 // The plan of the chosen setup and night, opened, with its states.
 function IlPiano() {
-  const [scelto, setScelto] = useState<number | null>(null)
-  const [notteScelta, setNotte] = useState<string | null>(null)
+  const [indirizzo] = useSearchParams()
+  const [scelto, setScelto] = useState<number | null>(Number(indirizzo.get("setup")) || null)
+  const [notteScelta, setNotte] = useState<string | null>(indirizzo.get("notte"))
   // no setup chosen yet: the backend opens the first of its dropdown
   const q = { setup_id: scelto, night_id: notteScelta }
   const piano = usePianoDellaNotte(q, true)
   const azione = useAzioneSulPiano(q)
-  let corpo
-  if (piano.isPending) {
-    corpo = <Scheletro carte={SCHELETRO} testo={t("plan.loading")} />
-  } else if (piano.error instanceof RifiutoDelPiano && piano.error.codice === "no_active_site") {
-    corpo = <SenzaSito />
-  } else if (!piano.data) {
-    corpo = (
-      <Avviso
-        tipo="blocco"
-        formato="desktop"
-        segno="!"
-        titolo={t("plan.failed")}
-        testo={t("plan.failed.why")}
-        azione={t("action.retry")}
-        onAzione={() => void piano.refetch()}
-      />
-    )
-  } else {
-    const p = piano.data
-    const fai = (d: AzionePiano) => azione.mutate(d)
-    corpo = (
-      <>
-        <CartaDellaNotte
-          piano={p}
-          scegliSetup={(id) => {
-            azione.reset()
-            setScelto(id)
-          }}
-          scegliNotte={(n) => {
-            azione.reset()
-            setNotte(n)
-          }}
-        />
-        <DueColonne
-          piano={p}
-          fai={fai}
-          rifiuto={codiceDel(azione.error)}
-          occupato={azione.isPending}
-        />
-      </>
-    )
-  }
-  return corpo
-}
-
-// The code of a refused action, for the line that says it.
-const codiceDel = (e: unknown): string | null =>
-  e instanceof RifiutoDelPiano ? (e.codice ?? "") : e ? "" : null
-
-// No site: the plan depends on where one is (board v100 `senzaSito`).
-function SenzaSito() {
-  const vai = useNavigate()
+  const codice = codiceDelRifiuto(piano.error)
+  const superata = notteSuperata(codice)
+  useEffect(() => {
+    if (superata) setNotte(null)
+  }, [superata])
+  if (piano.isPending || superata)
+    return <Scheletro carte={SCHELETRO_DEL_PIANO} testo={t("plan.loading")} />
+  if (!piano.data || codice === "no_active_site")
+    return <PianoNonLetto codice={codice} riprova={() => void piano.refetch()} />
+  const p = piano.data
   return (
-    <Carta
-      formato="desktop"
-      padding="var(--z-36) var(--s-7)"
-      gap="s-4"
-      allinea="flex-start"
-      etichetta={t("plan.noSite.label")}
-    >
-      <span
-        className="al-comune__tondo-12 al-testo al-testo--titolo al-testo--tenue"
-        aria-hidden="true"
-      >
-        ◎{/* glifo-ok: segno della tavola */}
-      </span>
-      <span className="al-testo al-testo--titolo al-testo--forte">{t("plan.noSite")}</span>
-      <a
-        href="/impostazioni/siti"
-        onClick={gesto(() => void vai("/impostazioni/siti"))}
-        className="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra"
-      >
-        {t("dashboard.start.site.how")}
-      </a>
-    </Carta>
+    <>
+      <CartaDellaNotte
+        piano={p}
+        scegliSetup={(id) => {
+          azione.reset()
+          setScelto(id)
+        }}
+        scegliNotte={(n) => {
+          azione.reset()
+          setNotte(n)
+        }}
+      />
+      <DueColonne
+        piano={p}
+        fai={(d: AzionePiano) => azione.mutate(d)}
+        rifiuto={codiceDelRifiuto(azione.error)}
+        occupato={azione.isPending}
+      />
+    </>
   )
 }
 
@@ -222,15 +148,10 @@ const voceDelSetup = (nome: string, blocchi: number | null | undefined): string 
     : t("plan.setup.blocks", { setup: nome, n: numero(blocchi) })
 }
 
-// The night strip's label: Stanotte, then the weekday with its number.
-const nomeDellaNotte = (n: string, i: number): string =>
-  i === 0 ? maiuscola(t("ui.word.tonight")) : giornoENumero(n, true)
-
 // The modes of the setup for the night: only Deep sky today (D7).
 const MODI = [
   { l: "ui.word.deepSky", on: true },
   { l: "ui.word.solarSystem", on: false },
-  { l: "plan.mode.research", on: false },
 ] as const
 
 // The night card: the strip, the setup, the mode, the site with the Meteo's verdict.
@@ -243,32 +164,12 @@ function CartaDellaNotte({
   scegliSetup: (id: number) => void
   scegliNotte: (n: string) => void
 }) {
-  const vai = useNavigate()
   const setup = piano.setups
   const questo = setup.find((s) => s.setup_id === piano.setup_id)
-  const v = verdettoDellaNotte(piano.verdict)
   return (
     <Carta formato="desktop" padding="s-6" gap="s-4" etichetta={t("plan.night.label")}>
       <div className="al-colonna al-spazio-4">
-        <div
-          role="tablist"
-          aria-label={t("review.proof.night")}
-          className="al-scelta al-scelta--linguette al-scelta--sottili al-scelta--scorre al-piano__testo-8"
-        >
-          {piano.nights.map((n, i) => (
-            <a
-              key={n}
-              href="#"
-              role="tab"
-              aria-selected={n === piano.night}
-              aria-label={t("review.undated.night", { notte: notte(n) })}
-              onClick={gesto(() => scegliNotte(n))}
-              className="al-scelta__voce"
-            >
-              {nomeDellaNotte(n, i)}
-            </a>
-          ))}
-        </div>
+        <StrisciaDelleNotti piano={piano} scegli={scegliNotte} />
         <div className="al-piano__riga-7">
           <div className="al-piano__riga-8">
             {setup.length > 0 && (
@@ -316,25 +217,9 @@ function CartaDellaNotte({
               </span>
             )}
           </div>
-          <span className="al-riga al-a-capo al-spazio-3 al-testo al-testo--testo">
-            <b className="al-testo al-testo--forte al-testo--di-fila">{piano.site}</b>
-            <Pillola
-              esito={v.esito === -1 ? "mancante" : v.esito}
-              testo={v.parola}
-              dimensione="piccola"
-            />
-            {v.sotto && <span className="al-piano__testo-15">{v.sotto}</span>}
-            <a
-              className="al-bottone al-bottone--tenue al-bottone--icona al-piano__blocco-20"
-              href="/meteo"
-              onClick={gesto(() => void vai("/meteo"))}
-              aria-label={t("dashboard.weather.open")}
-              title={t("nav.weather")}
-            >
-              ↗{/* glifo-ok: segno della tavola */}
-            </a>
-          </span>
+          <SitoDellaNotte piano={piano} />
         </div>
+        <AltroPiano piano={piano} verso="ricerca" />
       </div>
     </Carta>
   )

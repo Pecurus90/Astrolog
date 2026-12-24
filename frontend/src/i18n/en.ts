@@ -19,6 +19,7 @@ import { enParole } from "./en-parole"
 import { enPiano } from "./en-piano"
 import { enPlanner } from "./en-planner"
 import { enProgetti } from "./en-progetti"
+import { enRicerca } from "./en-ricerca"
 import { enSelezione } from "./en-selezione"
 import { enSito } from "./en-sito"
 import { enSolver } from "./en-solver"
@@ -49,6 +50,7 @@ export const en = {
   ...enPlanner,
   ...enParole,
   ...enPiano,
+  ...enRicerca,
   "scan.start": "Scan",
   "scan.stop": "Stop",
   "scan.resume": "Resume",

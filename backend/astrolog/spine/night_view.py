@@ -4,7 +4,7 @@ instants in the site's zone, with the offset, or the plugin refuses the plan."""
 import calendar
 import datetime as dt
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from ..db import config
 from ..ephemeris import moon
@@ -44,6 +44,9 @@ def planned(n: Night, saved: Saved) -> tuple[list[Planned], list[Block]]:
     for b in kept:
         c = n.candidate(b)
         assert c is not None  # `live` kept only these
+        if b.exposure_s is not None:  # the user's, for this night
+            rows = tuple(replace(ln, exposure_s=b.exposure_s) for ln in c.lines)
+            c = replace(c, lines=rows)
         out.append(Planned(b, c, _bands(n, b, c)))
     return out, dropped
 
@@ -97,7 +100,7 @@ def block_view(
         "count": _count_view(cnt, p, n),
         "why": [{**_fields(w), "at": at(n, w.at)} for w in why],
         "conflicts": [{**_fields(x), "at": at(n, x.at)} for x in clash],
-        "flip": _flip(n, b, c),
+        "flip": flip_view(n, b, c),
     }
 
 
@@ -150,20 +153,16 @@ def _count_view(cnt: night_block.Count, p: Planned, n: Night) -> dict:
     }
 
 
-def _flip(n: Night, b: Block, c: Candidate) -> dict | None:
-    """The flip zone when the block crosses the meridian (PN, "Meridian flip"): from the pause
-    before the transit to the latest flip after it."""
-    t = c.transit
-    if t is None or not c.transits_in(b.start, b.end):
+def flip_view(n: Night, b: Block, c: Candidate) -> dict | None:
+    """The flip zone when the block crosses the meridian, for the page."""
+    zone = night_block.flip_zone(n.setup, c.transit)
+    if zone is None or not c.transits_in(b.start, b.end):
         return None
-    s = n.setup
-    pause = dt.timedelta(minutes=s.flip_pause_min or 0)
-    late = dt.timedelta(minutes=s.flip_max_min or 0)
     return {
-        "transit": at(n, t),
-        "start": at(n, t - pause),
-        "end": at(n, t + late),
-        "length_min": s.flip_min,
+        "transit": at(n, c.transit),
+        "start": at(n, zone[0]),
+        "end": at(n, zone[1]),
+        "length_min": n.setup.flip_min,
     }
 
 

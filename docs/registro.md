@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 561; senza fonte: 0.
-Fonti: C norma: 257; U usanza: 11; D metodo: 66; M misura: 24; P decisione: 54; T tecnico: 155.
+Valori: 566; senza fonte: 0.
+Fonti: C norma: 258; U usanza: 11; D metodo: 67; M misura: 24; P decisione: 54; T tecnico: 158.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -201,6 +201,12 @@ Fonti: C norma: 257; U usanza: 11; D metodo: 66; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | create_project@router.post | `router.post("/projects", response_model=ProjectDetail, status_code=...` | C RFC 9110 15.3.2: 201 Created |
+
+### api/research.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| search_binary(name=) | `Query(min_length=1, max_length=40)` | T |
 
 ### api/review.py
 
@@ -1233,6 +1239,12 @@ Fonti: C norma: 257; U usanza: 11; D metodo: 66; M misura: 24; P decisione: 54; 
 | HALF_HOUR | `dt.timedelta(minutes=30)` | T |
 | _GAP_S | `60` | T |
 
+### spine/research_done.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| HOLE_MOST | `0.1` | D ricerca.md, "Gia' fatta": a tenth of it, edges too |
+
 ### spine/research_exposure.py
 
 | simbolo | valore | fonte |
@@ -1260,6 +1272,15 @@ Fonti: C norma: 257; U usanza: 11; D metodo: 66; M misura: 24; P decisione: 54; 
 | BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
 | BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
 | SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
+
+### spine/research_search.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_AHEAD_DAYS, _STRETCH_DAYS) | `366, 10` | T |
+| _DRIFT | `dt.timedelta(minutes=2)` | T |
+| _GREEK | `ch: "alf" if name.endswith("ALPHA") else name.rpartition(" ")[2][:3...` | C GCVS: three letters, alpha is `alf` |
+| _GREEK | `for ch in map(chr, range(0x3B1, 0x3CA))` | C GCVS: three letters, alpha is `alf` |
 
 ### spine/rewrite.py
 

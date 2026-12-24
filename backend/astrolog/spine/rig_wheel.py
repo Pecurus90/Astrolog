@@ -77,8 +77,8 @@ def _recognised(conn: sqlite3.Connection, written: str, now: str) -> tuple[str |
 def _place(
     conn: sqlite3.Connection, written: str, was: Place, known: Mapping[str, Place], now: str
 ) -> Place:
-    """One position of the profile over what the place held: the same name keeps it, a name
-    already confirmed elsewhere brings its filter, a new name on a known place is asked."""
+    """One position of the profile over what the place held: the same name keeps it, one confirmed
+    elsewhere brings its filter, a new one is asked unless it surely means the filter there."""
     if was.nina_name == written:
         return was
     if written in known:
@@ -90,6 +90,8 @@ def _place(
         # written by hand: it names a position nobody recognises
         same = guess == was.filter_key or (guess is None and not sure)
         return Place(was.position, written, None, guess or was.filter_key, same)
+    if was.confirmed and sure and guess == was.filter_key:  # renamed, surely the same filter
+        return Place(was.position, written, None, guess, True)
     before = was.nina_was or was.nina_name  # changed again before the answer: the confirmed one
     kept = guess if guess is not None or sure else was.filter_key
     return Place(was.position, written, before, kept, False)

@@ -1,5 +1,5 @@
 """A frame the plugin announces, taken in (notte-col-plugin.md par. 8): its night, its project and
-the filter of the plan's row it comes from; then the provisional hours."""
+the filter of the plan's row it comes from; then the provisional hours, or a Ricerca event done."""
 
 import sqlite3
 from dataclasses import replace
@@ -13,6 +13,7 @@ from . import (
     planner_create,
     project_read,
     project_write,
+    research_done,
     rig_filters,
     rig_wheel,
     rigs,
@@ -40,6 +41,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> bool:
         project_write.follow(conn)
     else:
         announced_hours.write(conn)
+    research_done.arrive(conn, shot)
     return True
 
 

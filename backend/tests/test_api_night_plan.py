@@ -931,7 +931,7 @@ def test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends(app, m
     adesso = fine.at + dt.timedelta(minutes=10)
     assert adesso < civile.at
     monkeypatch.setattr("astrolog.api.night_plan.now_iso", lambda: iso_z(adesso))
-    n, stanotte = api_night_plan._night(conn, key, site, None)
+    n, stanotte = api_night_plan.asked_night(conn, key, site, None)
     assert (stanotte, n.sky.frame.day, n.rig_key) == ("2026-12-13", "2026-12-13", key)
     for sito, giorno, codice in (
         (replace(site, timezone=None), None, "sito_senza_fuso"),
@@ -939,7 +939,7 @@ def test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends(app, m
         (site, "2026-12-12", "notte_passata"),
     ):
         with pytest.raises(HTTPException) as e:
-            api_night_plan._night(conn, key, sito, giorno)
+            api_night_plan.asked_night(conn, key, sito, giorno)
         assert (e.value.status_code, e.value.detail) == (422, {"code": codice})
 
 
@@ -952,7 +952,7 @@ def test_a_night_takes_sky_flats_unless_told_they_will_not_run(app):
     riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 5)
     site = home_site(conn)
     assert site is not None
-    n, stanotte = api_night_plan._night(conn, key, site, None)
+    n, stanotte = api_night_plan.asked_night(conn, key, site, None)
     assert n.sky.frame.end is not None and n.sky.frame.end.flat_cut
     assert night_plan.night(conn, key, site, stanotte).sky.frame.flats is not None
     pagina = client.post(PAGINA, json={"setup_id": rig, "action": "open"}).json()

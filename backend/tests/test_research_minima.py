@@ -13,7 +13,15 @@ from astropy.time import Time
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import night_plan, night_setup, research_words, rig_filters, rig_wheel, rigs
+from astrolog.spine import (
+    night_block,
+    night_plan,
+    night_setup,
+    research_words,
+    rig_filters,
+    rig_wheel,
+    rigs,
+)
 from astrolog.spine import research_minima as minima
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.night_compose import Block
@@ -234,8 +242,8 @@ def test_unwritten_flip_numbers_leave_the_meridian_alone(db):
     _, key = _setup(db)
     night_setup.write(db, key, {})
     regole = _notte(db, key).rules
-    assert minima.flip_zone(regole, MEZZANOTTE) == (MEZZANOTTE, MEZZANOTTE)
-    assert minima.flip_zone(regole, None) is None
+    assert night_block.flip_zone(regole.setup, MEZZANOTTE) == (MEZZANOTTE, MEZZANOTTE)
+    assert night_block.flip_zone(regole.setup, None) is None
 
 
 def test_the_least_followed_first_then_the_highest(db):
@@ -431,7 +439,7 @@ def test_an_event_is_added_at_its_hour_and_never_dragged(db):
     a, b, c = n.candidates
     act, ask = night_plan.act, night_plan.Ask
     messo = act(db, n, night_plan.Action.ADD, ask(project_id=b.project_id, panel=b.panel))
-    assert messo.blocks == (minima.block_of(b),)
+    assert messo.blocks == (replace(minima.block_of(b), by_hand=True),)
     with pytest.raises(night_plan.PlanError, match="no_room"):
         act(db, n, night_plan.Action.ADD, ask(project_id=a.project_id, panel=a.panel))
     ora = {"start": c.event.start, "end": c.event.end}
@@ -607,9 +615,7 @@ def test_the_research_plan_says_what_it_lacks_and_what_it_lost(app):
     def avvisi():
         return client.post(PIANO, json=chiesta).json()["avvisi"]
 
-    assert avvisi() == [
-        "Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Piano della notte, Ricerca."
-    ]
+    assert avvisi() == ["Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Ricerca."]
     _minimo(conn, ora="2026-12-12T11:30:00+00:00")
     assert avvisi() == ["Niente minimi: stanotte nessuno si riprende per intero."]
     _minimo(conn, "U Cep")  # il piano vuoto e mai toccato si ricompone

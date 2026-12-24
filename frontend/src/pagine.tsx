@@ -20,6 +20,8 @@ const Notti = pigra(() => import("./Notti"), "Notti")
 const Planner = pigra(() => import("./Planner"), "Planner")
 // Night plan page, loaded on first open
 const PianoDellaNotte = pigra(() => import("./PianoDellaNotte"), "PianoDellaNotte")
+// Ricerca section, loaded on first open
+const PaginaRicerca = pigra(() => import("./PaginaRicerca"), "PaginaRicerca")
 // Projects page, loaded on first open
 const Progetti = pigra(() => import("./Progetti"), "Progetti")
 // frame selection page, loaded on first open
@@ -79,7 +81,7 @@ export const PAGINE: readonly Pagina[] = [
     elemento: <PianoDellaNotte />,
   },
   { a: "/planner", chiave: "nav.planner", posto: "pianifica", sotto: "nav.planner.sub", elemento: <Planner /> },
-  { a: "/ricerca", chiave: "nav.research", posto: "pillole", interruttore: "research_on" },
+  { a: "/ricerca", chiave: "nav.research", posto: "pillole", interruttore: "research_on", elemento: <PaginaRicerca /> },
   { a: "/progetti", chiave: "nav.projects", posto: "pillole", elemento: <Progetti /> },
   { a: "/notti", chiave: "nav.nights", posto: "pillole", elemento: <Notti /> },
   { a: "/meteo", chiave: "nav.weather", posto: "pillole", elemento: <Meteo /> },

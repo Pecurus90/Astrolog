@@ -727,8 +727,10 @@ N.I.N.A. Per ora si leggono solo li', non nelle pagine dell'app.
 
 **Cosa riprendi stanotte, in che ordine, prima di aprire N.I.N.A.** La trovi nel menu, alla voce
 *Piano della notte*. Quando la apri il piano c'e' gia': l'app lo compone da sola coi progetti aperti
-del setup e lo salva, e tu lo ritocchi. Per ora fa il **Deep sky**; *Sistema solare* e *Ricerca*
-sono in testa e dicono che arrivano.
+del setup e lo salva, e tu lo ritocchi. Per ora fa il **Deep sky**; *Sistema solare* e' in testa e
+dice che arriva. Variabili e minimi hanno la loro pagina, la [Ricerca](#ricerca): se per la stessa
+notte lo stesso setup ha tutti e due i piani, le due pagine te lo dicono, perche' il telescopio e'
+uno.
 
 **La notte.** In alto scegli la notte, fra stanotte e le sei dopo, ognuna col verdetto del
 *Meteo*, e il setup, se ne hai piu' d'uno: accanto a ogni setup leggi quanti blocchi ha gia' il
@@ -778,7 +780,8 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
 - **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi arrivano dal profilo di
   N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un
   piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
-  aggiunge l'app.
+  aggiunge l'app. *Flip al meridiano durante le serie di Ricerca* parte da No: la serie di un minimo
+  si ferma prima del flip; col Si' il flip puo' cadere nella serie, ma mai dentro l'eclisse.
 - **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro e se hai un
   *Pannello flat* (dopo la prima richiesta del plugin lo dice il profilo di N.I.N.A.). Senza
   pannello i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
@@ -805,6 +808,39 @@ mentre la notte va.
 **Quando non c'e' niente.** Senza un sito la pagina ti manda a sceglierlo; senza progetti aperti ti
 mostra la notte vuota, col setup scelto, e ti porta al *Planner*; se stanotte non c'e' buio, o nessun progetto sale
 abbastanza, lo dice.
+
+## Ricerca
+
+**Per chi misura, non per chi fotografa.** Oggi la pagina fa una cosa: i **minimi delle binarie a
+eclisse**, stelle doppie che calano di luce quando una passa davanti all'altra. L'ora esatta del
+minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. Esopianeti,
+asteroidi e le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
+*Generale*.
+
+**La prima volta** premi *Scarica l'elenco*: arriva dall'Osservatorio di Cracovia e dal catalogo
+GCVS, poi si aggiorna da solo ogni mese. Serve anche un filtro adatto nella ruota: V, oppure L, G o R.
+
+**Cosa si fa stanotte.** In alto scegli stazione, setup e notte. A sinistra ci sono le stelle col
+minimo che quel setup riprende **per intero**: tutta l'eclisse, col margine di errore della
+previsione, nel buio e abbastanza in alto. Prima chi ha l'ultimo minimo misurato piu' vecchio. Se
+una non ci sta, la riga dice con quale si sovrappone.
+
+**La linea del tempo.** Ogni stella ha il suo blocco col lucchetto: l'ora la decide il cielo, quindi
+non si trascina. La linea tratteggiata e' il minimo previsto. Toccando un blocco leggi l'errore della
+previsione, quanti frame ci stanno e la **posa**, che puoi cambiare per quella notte; svuota il campo e
+torna quella dell'app. *Rifai il piano*, *Completa il piano* e *Togli dal piano* fanno come nel
+Piano della notte.
+
+**Aggiungi oggetto.** Scrivi un nome, come *Algol* o *U Cep*. Se stanotte il suo minimo ci sta entra
+nel piano; se no la pagina ti dice perche' e quando capita il prossimo che riesci a riprendere
+intero.
+
+**Gia' fatta.** Quando il plugin di N.I.N.A. annuncia i frame di tutta l'eclisse, la stella e' fatta:
+esce dalle proposte, su ogni setup, e dai piani gia' pronti delle notti dopo, tranne quelli dove
+l'hai aggiunta tu. Se la serie si interrompe, resta fra le proposte. Una stella gia' fatta la puoi
+rifare cercandola per nome.
+
+**In N.I.N.A.** il piano si legge col pulsante *Genera sequenza Ricerca* del plugin.
 
 ## Meteo
 
@@ -1039,7 +1075,8 @@ nome che quel posto ha in N.I.N.A. e il filtro che c'e' dentro. I nomi arrivano 
 volta che generi la sequenza, e quelli che l'app riconosce (*L*, *Ha*, *OIII*, il nome di un tuo
 filtro) sono gia' abbinati. Gli altri dicono *da confermare*: premi *Modifica*, scegli il filtro e
 salva. La risposta vale anche per le foto riprese con quel nome. Se in N.I.N.A. cambi il nome di un
-posto, l'app te lo segnala e ti chiede di confermarlo. Il piano manda sempre a N.I.N.A. il nome che
+posto, l'app te lo segnala e ti chiede di confermarlo, a meno che il nome nuovo dica lo stesso
+filtro (da *Ha* a *H*). Il piano manda sempre a N.I.N.A. il nome che
 usa lei, quindi un filtro che da te si chiama *Ha* e nella ruota *H* va bene cosi'. Senza plugin i
 posti li compili tu, dopo aver scritto nella scheda della ruota quante posizioni ha. Se il setup non
 ha ruota, scegli *Senza ruota* fra le parti: i filtri si scelgono da un elenco semplice.

@@ -60,9 +60,43 @@ Provato il 24/12/2026 su oggetti pubblici.
 | Esopianeti da ExoClock | `planets_json` | provato; la singola osservazione chiede l'accesso | curva attesa; i punti dal file dell'utente |
 | Minimi e transiti da VarAstro (ex ETD, O-C Gateway) | pagine web | nessuna API trovata | file dell'utente |
 | Supernove | TNS `get/object` con `photometry` | solo dal manuale, serve la chiave bot | da provare |
+| Supernove, l'elenco | TNS, CSV di ogni giorno (`tns_public_objects`), anche da ospite senza account: la pagina lo dice, scarico da provare nel 44.6.7 | letto, non provato | nome, posto, magnitudine, data, tipo |
+
+Campagne AAVSO: il Target Tool ha un account suo, separato da AAVSO; chiave in HTTP Basic (utente la
+chiave, password `api_token`), 1000 richieste l'ora ([API](https://targettool.aavso.org/TargetTool/api)).
 
 AAVSO ha anche un'API ufficiale con chiave (`docs.aavso.org`): quale delle due si usa si decide nel
 passo, con le regole d'uso alla mano.
+
+## Stanotte (passo 44.6.3)
+
+`PaginaRicerca.tsx`, `POST /research/tonight`, `GET /research/binaries/search`; `spine/research_view.py`,
+`research_search.py`, `research_done.py`. Aperta, compone e salva il piano automatico come il Piano
+della notte. Stazione, setup e notte stanno nell'indirizzo; una notte passata torna a stanotte (anche
+nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche senza progetti. Prove:
+`backend/tests/test_research_tonight.py`, `frontend/tests/pagina-ricerca.test.tsx`.
+
+- **Proposte**: tutte, dieci alla volta. Chi non ci sta dice perche': «Si sovrappone a {nome}» o
+  «Manca il tempo del cambio con {nome}». I blocchi hanno il lucchetto: niente trascinamento.
+- **Conflitti**: base sotto mezz'ora, flip nel minimo e cambio mancante non diventano mai un blocco
+  in rosso, perche' la stella non entra: il perche' lo dice «Aggiungi oggetto».
+- **«Aggiungi oggetto»**: il nome comunque scritto («Algol», «beta Per», «U Cep»; nomi propri IAU,
+  lettere greche come il GCVS). Libera entra subito; se no il perche' (nessun minimo, non tutto nel
+  buio, troppo basso, base, flip, troppo luminosa o debole) e il **prossimo minimo che il setup
+  riprende intero**, provato con la notte vera, entro un anno. Un'eclisse di 8 h (U Cep) puo' non
+  averne nessuno.
+- **«Gia' fatta»** (Marco, 24/12/2026): i frame annunciati di una serie (stesso setup, stella e
+  notte) coprono l'evento, errore della previsione compreso, senza un buco sopra un decimo, bordi
+  compresi: la stella esce da proposte e piano automatico di ogni setup, anche dai piani gia'
+  salvati da quella notte in poi (il posto resta libero, lo riempie «Completa»). Serie interrotta:
+  resta. La tengono il piano di quella notte del setup che l'ha ripresa (frame senza setup: i piani
+  di quella notte di tutti) e quelli dove l'ha aggiunta l'utente; cercata per nome si puo' rifare, con la data. Conferma e rifiuto dell'ente, che la
+  chiudono o la riaprono, arrivano con le schede (44.6.1).
+- **Posa**: da 1 s a 30 min, scritta sul blocco per quella notte; vuota torna quella calcolata.
+- **I due piani**: l'avviso conta i blocchi salvati dello stesso setup e notte, su qualunque sito, e
+  porta alla Ricerca su quella stazione; con la Ricerca spenta il Piano della notte non ne parla.
+- **Il blocco salvato** si ritrova per stella e ora, non per numero di ciclo: un elenco nuovo conta
+  i cicli da un altro minimo.
 
 ## I minimi delle binarie a eclisse
 

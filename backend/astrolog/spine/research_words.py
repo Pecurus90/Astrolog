@@ -21,9 +21,10 @@ KINDS = {
 }
 # Why nothing was looked for.
 _GAPS = {
-    Gap.NO_LIST: "Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Piano della notte,"
-    " Ricerca.",
+    Gap.NO_LIST: "Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Ricerca.",
     Gap.NO_FILTER: "Niente minimi: serve un filtro V, L, G o R nella ruota del setup.",
+    Gap.WAITING: "Niente minimi: serve un filtro V, L, G o R, e nella ruota c'e' un posto da"
+    " confermare in Attrezzatura.",
 }
 
 
@@ -56,9 +57,14 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
         out.append(_GAPS[n.gap])
     elif not n.candidates:
         out.append("Niente minimi: stanotte nessuno si riprende per intero.")
+    elif not n.offered and not blocks:
+        out.append("Niente minimi: quelli di stanotte sono gia' fatti.")
     if dropped:
         out.append(f"Blocchi tolti: {len(dropped)}, il minimo non si riprende per intero.")
-    if any(p.cand.event is not None and not p.cand.event.computed for p in blocks):
+    if any(
+        p.cand.event is not None and not p.cand.event.computed and p.block.exposure_s is None
+        for p in blocks
+    ):
         out.append(
             f"Posa di partenza di {START_S} s al massimo, non calcolata: AstroLog non ha ancora"
             " misurato abbastanza frame di questo setup con quel filtro. Prova la stella."

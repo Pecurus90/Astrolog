@@ -71,20 +71,12 @@ def page(n: Night, saved: Saved, has_wheel: bool, plans: bool = True) -> dict:
     """Everything the page shows; the page writes the words. With nothing to plan (no setup or
     no open project) no times are missing: nobody asks for them."""
     blocks, dropped = planned(n, saved)
-    f = n.sky.frame
-    tot = night_block.totals(
-        [p.block for p in blocks], n.sky, n.timing, n.setup, _filters_used(blocks)
-    )
-    changed_after = bool(saved.requested_at) and saved.changed_at > (saved.requested_at or "")
-    first = _first_shot(n, blocks)
     offered = proposals(n, blocks)
     colour = {x["project_id"]: x["colour"] for x in offered}
+    shared = shared_view(n, saved, blocks, bool(offered))
     return {
-        "night": f.day,
-        "start": _edge(n, f.start, first),
-        "end": _edge(n, f.end, None),
-        "dark_returns": f.dark_returns,
-        **_timeline(n, blocks, first),
+        **shared,
+        "missing_times": shared["missing_times"] if plans else [],
         "blocks": [
             {
                 **block_view(n, p, blocks, has_wheel, colour.get(p.block.project_id, 0)),
@@ -93,16 +85,34 @@ def page(n: Night, saved: Saved, has_wheel: bool, plans: bool = True) -> dict:
             for p in blocks
         ],
         "proposals": offered,
-        "has_dark": tot.dark_s > 0,
-        "can_compose": tot.dark_s > 0 and bool(offered),
         "rounds_min": ROUND_FRAMES[0],
         "rounds_max": ROUND_FRAMES[-1],
-        **weather(n),
-        "totals": asdict(tot),
-        "missing_times": list(n.timing.missing) if plans else [],
         "dropped": len(dropped),
         "left_out": [asdict(x) for x in _left_out(n, blocks, has_wheel)],
         "idle": None if offered or (why := _idle(n)) is None else why.name.lower(),
+    }
+
+
+def shared_view(n: Night, saved: Saved, blocks: Sequence[Planned], offered: bool) -> dict:
+    """What the Deep sky and the Ricerca page share: the night's ends, the timeline, the totals
+    and the plan's stamps; `offered`: somebody to compose with."""
+    f = n.sky.frame
+    tot = night_block.totals(
+        [p.block for p in blocks], n.sky, n.timing, n.setup, _filters_used(blocks)
+    )
+    changed_after = bool(saved.requested_at) and saved.changed_at > (saved.requested_at or "")
+    first = _first_shot(n, blocks)
+    return {
+        "night": f.day,
+        "start": _edge(n, f.start, first),
+        "end": _edge(n, f.end, None),
+        "dark_returns": f.dark_returns,
+        **_timeline(n, blocks, first),
+        "has_dark": tot.dark_s > 0,
+        "can_compose": tot.dark_s > 0 and offered,
+        **weather(n),
+        "totals": asdict(tot),
+        "missing_times": list(n.timing.missing),
         "revertible": saved.before is not None,
         "changed_at": saved.changed_at if saved.blocks or saved.before else None,
         "requested_at": at(n, parse_iso(saved.requested_at)),

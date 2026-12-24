@@ -1978,6 +1978,16 @@ CREATE TABLE announced_frames (
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
 
+-- RILEVATO. Gli eventi di Ricerca coperti per intero dai frame annunciati (ricerca.md, «Gia'
+-- fatta»; `spine/research_done.py`): la loro stella esce dalle proposte di ogni setup.
+CREATE TABLE research_done (
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo')),  -- il `tipo` del blocco
+  name       TEXT NOT NULL,            -- come `eclipsing_binaries.name`
+  event_at   TEXT NOT NULL,            -- il minimo previsto, UTC
+  night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
+  PRIMARY KEY (kind, name, night_date, event_at)
+) STRICT, WITHOUT ROWID;
+
 -- DICHIARATO. Errori e avvisi della notte mandati dal plugin (notte-col-plugin.md par. 8), uno per
 -- evento: `POST /stanotte/stato`. Li dice il log, non ancora una pagina; fuori dal backup.
 CREATE TABLE night_events (

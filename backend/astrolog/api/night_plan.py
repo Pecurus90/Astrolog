@@ -3,6 +3,7 @@ read, whose first ask makes and saves the plan, and the page's, which changes it
 
 import datetime as dt
 import sqlite3
+from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -42,7 +43,7 @@ def _setup(
     raise HTTPException(status_code=422, detail={"code": "setup_mancante", "setup": listed})
 
 
-def _site(
+def asked_site(
     conn: sqlite3.Connection, site_id: int | None, profile: NinaProfile | None, notes: list[str]
 ) -> Site:
     """`site_id` wins; then the site within 1 km of the profile; else home, with a note (also
@@ -66,7 +67,7 @@ def _site(
     return home
 
 
-def _night(  # noqa: PLR0913
+def asked_night(  # noqa: PLR0913
     conn: sqlite3.Connection,
     rig_key: str,
     site: Site,
@@ -117,7 +118,7 @@ def plugin_plan(
     notes: list[str] = []
     research = ask.kind == night_plan.NightKind.RESEARCH
     p = _setup(conn, ask.setup_id, projects=not research)
-    site = _site(conn, ask.site_id, ask.profile, notes)
+    site = asked_site(conn, ask.site_id, ask.profile, notes)
     if ask.profile is not None and (said := ask.profile.said()):
         with transaction(conn):
             night_setup.write_profile(conn, p.rig_key, said)
@@ -136,7 +137,7 @@ def plugin_plan(
         notes.append(night_answer.WHEEL_MISMATCH)
     if p.cooled is None:
         notes.append(night_answer.cooling_unknown(p.camera))
-    n, _ = _night(conn, p.rig_key, site, ask.night_id, not mismatch, ask.kind)
+    n, _ = asked_night(conn, p.rig_key, site, ask.night_id, not mismatch, ask.kind)
     with transaction(conn):
         saved = night_plan.for_plugin(conn, n)
     if research:
@@ -159,30 +160,59 @@ def page_plan(ask: PageAsk, conn: sqlite3.Connection = Depends(get_db)) -> dict:
     listed = night_setup.listed(conn)
     open_ids = {x.id for x in night_setup.plannable(conn)}
     p = next((x for x in listed if x.id == ask.setup_id), listed[0] if listed else None)
-    site = _site(conn, ask.site_id, None, [])
-    n, tonight = _night(conn, p.rig_key if p else BARE, site, ask.night_id)
+    site = asked_site(conn, ask.site_id, None, [])
+    n, tonight = asked_night(conn, p.rig_key if p else BARE, site, ask.night_id)
     projects = p is not None and p.id in open_ids
-    if not projects:
-        saved = night_plan.Saved((), None, now_iso(), None)  # nothing to plan, nothing saved
-    else:
-        detail = night_plan.Ask(
-            ask.block_id, ask.project_id, ask.panel, ask.start, ask.end, ask.filter_key, ask.frames
-        )
-        try:
-            with transaction(conn):
-                saved = night_plan.act(conn, n, ask.action, detail)
-        except night_plan.PlanError as e:
-            raise HTTPException(status_code=422, detail={"code": e.code}) from e
-    summary = weather.summary_of(conn, site.id, n.sky.frame.day) or {}
+    detail = night_plan.Ask(
+        ask.block_id, ask.project_id, ask.panel, ask.start, ask.end, ask.filter_key, ask.frames
+    )
+    saved = acted(conn, n, ask.action, detail, plans=projects)
+    head = page_head(conn, n, p, listed, tonight)
+    return {
+        **head,
+        "other_site_id": head["other_site_id"] if n.prefs.research_on else None,
+        "has_projects": projects,
+        **night_answer.page(n, saved, p is not None and p.wheel, projects),
+    }
+
+
+def acted(
+    conn: sqlite3.Connection,
+    n: night_plan.Night,
+    action: night_plan.Action,
+    ask: night_plan.Ask,
+    *,
+    plans: bool,
+) -> night_plan.Saved:
+    """The plan after the page's action, 422 with its code when refused; without `plans` (no
+    setup, no open project) an empty one, never saved."""
+    if not plans:
+        return night_plan.Saved((), None, now_iso(), None)
+    try:
+        with transaction(conn):
+            return night_plan.act(conn, n, action, ask)
+    except night_plan.PlanError as e:
+        raise HTTPException(status_code=422, detail={"code": e.code}) from e
+
+
+def page_head(
+    conn: sqlite3.Connection,
+    n: night_plan.Night,
+    p: night_setup.Plannable | None,
+    listed: Sequence[night_setup.Plannable],
+    tonight: str,
+) -> dict:
+    """What the night card says on both pages: setups, site, the strip, the Meteo's verdict,
+    whether the other plan has blocks too."""
+    summary = weather.summary_of(conn, n.site.id, n.sky.frame.day) or {}
     return {
         "setup_id": p.id if p else None,
         "setups": [_blocks_of(conn, x, n) for x in listed],
-        "site_id": site.id,
-        "site": site.name,
+        "other_site_id": night_plan.other_plan(conn, n),
+        "site_id": n.site.id,
+        "site": n.site.name,
         "nights": night_timeline.nights(tonight, weather.MAX_NIGHTS),
         "verdict": {k: summary.get(k) for k in _VERDICT} if summary else None,
-        "has_projects": projects,
-        **night_answer.page(n, saved, p is not None and p.wheel, projects),
     }
 
 

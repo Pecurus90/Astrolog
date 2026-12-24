@@ -326,6 +326,14 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       {PER_OGGETTO.map(riga)}
       <Gruppo t="settings.night.group.frames" u="settings.night.group.frames.u" />
       {DURANTE.map(riga)}
+      <RigaSiNo
+        tel={tel}
+        l="settings.night.researchFlip"
+        nota={t("settings.night.researchFlip.hint")}
+        // unwritten is a No (piano-della-notte.md, "Il flip nelle serie")
+        valore={notte.research_flip ?? false}
+        onScelta={(v) => manda({ research_flip: v })}
+      />
       <SiNoDeiFlat notte={notte} tel={tel} manda={manda} />
       {notte.flat_on && FLAT.map(riga)}
       <Gruppo t="settings.night.group.temp" u="settings.night.group.temp.u" />

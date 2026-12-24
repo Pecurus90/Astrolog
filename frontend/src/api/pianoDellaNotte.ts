@@ -19,11 +19,22 @@ export class RifiutoDelPiano extends Error {
   }
 }
 
+/** The code of a refused ask, for the line that says it: "" without a code, null when none was. */
+export const codiceDelRifiuto = (e: unknown): string | null =>
+  e instanceof RifiutoDelPiano ? (e.codice ?? "") : e ? "" : null
+
+/** The address asks a night gone by (an old tab, a bookmark) or no date: tonight's instead. */
+export const notteSuperata = (codice: string | null): boolean =>
+  codice === "notte_passata" || codice === "notte_non_valida"
+
+/** The night's plans in the cache, Deep sky and Ricerca: the settings that move them say this. */
+export const PIANI = "night-plan"
+
 /** Which plan: the setup chosen in the dropdown and the night of the strip. */
 export type QualePiano = { setup_id: number | null; night_id: string | null }
 
 // The cache key of one plan: setup and night.
-const chiave = (q: QualePiano) => ["night-plan", q.setup_id, q.night_id]
+const chiave = (q: QualePiano) => [PIANI, "deepsky", q.setup_id, q.night_id]
 
 // One ask of the page's route; a refusal keeps its code.
 async function chiedi(q: QualePiano, domanda: AzionePiano): Promise<PianoPagina> {
@@ -42,6 +53,8 @@ export function usePianoDellaNotte(q: QualePiano, attiva: boolean) {
     queryFn: () => chiedi(q, { action: "open" }),
     enabled: attiva,
     placeholderData: keepPreviousData,
+    // the Ricerca page may have made its own plan since: `other_site_id` is read again
+    staleTime: 0,
     retry: false,
   })
 }

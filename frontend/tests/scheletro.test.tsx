@@ -199,7 +199,7 @@ describe("le pillole e il menu Altro", () => {
     app()
     await disegna()
     const senza = PAGINE.filter((p) => p.elemento === undefined)
-    expect(senza.map((p) => p.a)).toEqual(["/ricerca", "/statistiche"])
+    expect(senza.map((p) => p.a)).toEqual(["/statistiche"])
     for (const p of senza) {
       if (p.posto === "altro") {
         fireEvent.click(within(await pillole()).getByRole("link", { name: "Altro" }))

@@ -86,6 +86,19 @@ def _with_rounds(
     ), changed
 
 
+def flip_zone(
+    ns: NightSetup, transit: dt.datetime | None
+) -> tuple[dt.datetime, dt.datetime] | None:
+    """From the pause before the meridian to the latest flip after it (PN, "Meridian flip"); a
+    number nobody wrote is zero: the meridian alone."""
+    if transit is None:
+        return None
+    return (
+        transit - dt.timedelta(minutes=ns.flip_pause_min or 0),
+        transit + dt.timedelta(minutes=ns.flip_max_min or 0),
+    )
+
+
 def flip_lost_min(ns: NightSetup) -> float | None:
     """Minutes a flip takes from the frames: itself, and with a pause the wait from it to the flip
     [C N.I.N.A. docs, Automated Meridian Flip: no imaging from the pause to 'Minutes after']."""

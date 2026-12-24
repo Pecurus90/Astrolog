@@ -1,0 +1,77 @@
+"""The Ricerca events shot whole (ricerca.md, "Gia' fatta"): written as the plugin announces the
+frames of a series, read by the night's proposals."""
+
+import datetime as dt
+import sqlite3
+from collections.abc import Sequence
+
+from ..clock import iso_z, parse_iso
+from . import night_plan, research_minima, rigs
+from .announced_frames import Shot
+
+# A hole this long, as a share of what must be shot, interrupts a series.
+HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
+# A star of the list by its name.
+_STAR = "SELECT * FROM eclipsing_binaries WHERE name = ?"
+# The frames of one series: same setup, star and night, by start.
+_SERIES = (
+    "SELECT start_utc, exposure_s FROM announced_frames WHERE setup_id IS ? AND block = ?"
+    " AND object_name = ? AND night_date IS ? AND start_utc IS NOT NULL AND exposure_s > 0"
+    " ORDER BY start_utc"
+)
+# One event, once: two setups on it write the same row.
+_WRITE = (
+    "INSERT INTO research_done (kind, name, event_at, night_date) VALUES (?, ?, ?, ?)"
+    " ON CONFLICT DO NOTHING"
+)
+# The setups that shot the star that night, even in part.
+_SHOT_BY = (
+    "SELECT DISTINCT setup_id FROM announced_frames"
+    " WHERE block = ? AND object_name = ? AND night_date = ?"
+)
+# Whether the star already has a row that night.
+_KNOWN = "SELECT 1 FROM research_done WHERE kind = ? AND name = ? AND night_date = ?"
+
+# From and to of a frame, or of an event.
+Span = tuple[dt.datetime, dt.datetime]
+
+
+def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
+    """After a frame of a minimum is kept: its event is done once the series' frames cover it, and
+    the star leaves the automatic plans already saved. Caller's transaction."""
+    if shot.block != research_minima.KIND or shot.object_name is None or shot.night_date is None:
+        return
+    name, night = shot.object_name, shot.night_date
+    if conn.execute(_KNOWN, (research_minima.KIND, name, night)).fetchone():
+        return
+    star = conn.execute(_STAR, (name,)).fetchone()
+    rows = conn.execute(_SERIES, (shot.setup_id, research_minima.KIND, name, night)).fetchall()
+    frames = [
+        (start, start + dt.timedelta(seconds=r[1])) for r in rows if (start := parse_iso(r[0]))
+    ]
+    if star is None or not frames:
+        return
+    events = research_minima.eclipses_between(star, frames[0][0], frames[-1][1])
+    whole = [at for at, half in events if covered((at - half, at + half), frames)]
+    for at in whole:
+        conn.execute(_WRITE, (research_minima.KIND, name, iso_z(at), night))
+    if whole:
+        ids = {r[0] for r in conn.execute(_SHOT_BY, (research_minima.KIND, name, night))}
+        shot_by = {key for key, r in rigs.rigs_with_keys(conn) if r["id"] in ids}
+        # frames of a setup unnamed or gone: whose plan is still running is not known
+        known = shot_by if len(shot_by) == len(ids) else None
+        night_plan.take_out(conn, star["id"], night, known)
+
+
+def covered(event: Span, frames: Sequence[Span]) -> bool:
+    """Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too."""
+    first, last = event
+    most = (last - first) * HOLE_MOST
+    seen = first
+    for start, end in frames:
+        if start - seen > most:
+            return False
+        seen = max(seen, end)
+        if seen >= last:
+            return True
+    return last - seen <= most

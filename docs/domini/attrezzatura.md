@@ -224,7 +224,7 @@ Filtro, «vuoto», «da confermare», «prima «Ha»».
   suo filtro; gli altri si leggono come il FILTER di un frame. Una forma della lista senza riga nasce
   filtro, ma se hai solo filtri tuoi di quella banda si propone il primo, da confermare. Da confermare
   anche: nome ignoto, secondo posto sullo stesso filtro, nome cambiato (resta quello di prima finche'
-  non rispondi). «None», «No filter», «Open»: posto vuoto. Il profilo vince su cio' che e' scritto a
+  non rispondi), salvo che dica con certezza il filtro gia' confermato li' (da «Ha» a «H»). «None», «No filter», «Open»: posto vuoto. Il profilo vince su cio' che e' scritto a
   mano, ma un nome ignoto prende il filtro scritto li'; `[]` toglie i nomi e tiene i filtri.
 - *Nel piano* vengono prima i posti confermati, poi quelli il cui nome dice il filtro, ultime le
   proposte; un posto dal nome vuoto non manda mai un filtro.

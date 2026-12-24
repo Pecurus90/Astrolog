@@ -186,7 +186,8 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
 
   it("Flat a fine notte Si' mostra i flat per filtro e il Sole dei flat al cielo", async () => {
     const carta = await vaiANotte({ flat_on: false })
-    const si = await within(carta).findByRole("radio", { name: "Sì" })
+    const flat = await within(carta).findByRole("radiogroup", { name: "Flat a fine notte" })
+    const si = within(flat).getByRole("radio", { name: "Sì" })
     expect(within(carta).queryByLabelText("Flat per filtro, in minuti")).toBeNull()
     const scritta = { ...VUOTA, flat_on: true, rig_id: 1 }
     cambia({ "PUT /api/v1/settings/setup/1/night": { stato: 200, corpo: scritta }, ...adesso() })
@@ -196,6 +197,19 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     expect((sole as HTMLInputElement).placeholder).toBe("−10")
     expect(within(carta).getByText(/^automatico \(−10\) · senza pannello/)).toBeTruthy()
     expect(within(carta).getByText(/numero × \(posa \+ 3 s\)/)).toBeTruthy()
+  })
+
+  it("il flip nelle serie di Ricerca: non scritto e' No, Si' si salva", async () => {
+    const carta = await vaiANotte({})
+    const nome = "Flip al meridiano durante le serie di Ricerca"
+    const gruppo = await within(carta).findByRole("radiogroup", { name: nome })
+    const voce = (v: string) => within(gruppo).getByRole("radio", { name: v })
+    expect([voce("Sì"), voce("No")].map((r) => r.getAttribute("aria-checked"))).toEqual([
+      "false",
+      "true",
+    ])
+    fireEvent.click(voce("Sì"))
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ research_flip: true }))
   })
 
   it("un campo vuotato manda null", async () => {
