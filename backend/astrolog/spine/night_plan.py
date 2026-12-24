@@ -261,9 +261,8 @@ def take_out(
 
     for rig_key, site_id, day in conn.execute(_FROM, (night, NightKind.RESEARCH)).fetchall():
         key: Key = (rig_key, site_id, day, NightKind.RESEARCH)
-        if day == night and (shot_by is None or rig_key in shot_by):
-            continue
-        if (saved := load(conn, key)) is None:
+        left_alone = day == night and (shot_by is None or rig_key in shot_by)
+        if left_alone or (saved := load(conn, key)) is None:
             continue
         blocks, before = left(saved.blocks), None if saved.before is None else left(saved.before)
         if (blocks, before) != (saved.blocks, saved.before):

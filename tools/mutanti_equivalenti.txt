@@ -60,3 +60,5 @@ astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their quer
 astrolog.spine.night_plan.x__why_not__mutmut_22 055c168844 None written into a numpy bool array is stored as False
 astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one
+astrolog.spine.research_done.x_arrive__mutmut_1 774af712f8 without a name no star is found, without a night no frame of the series is: arrive returns either way
+astrolog.spine.research_done.x_arrive__mutmut_2 774af712f8 a frame of another block adds nothing to the series read by kind, already judged when its last frame came

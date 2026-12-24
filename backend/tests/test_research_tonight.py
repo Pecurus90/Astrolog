@@ -451,6 +451,8 @@ def test_the_eclipse_alone_makes_it_done_its_base_may_lack(db):
         {"posa_s": 86401},
         {"posa_s": 86400, "inizio_utc": "9999-12-31T12:00:00Z"},
         {"inizio_utc": "9999-12-31T23:00:00Z"},
+        # comincia prima delle effemeridi e ci finisce dentro, col minimo di ogni notte
+        {"inizio_utc": "1899-07-29T12:00:00Z", "night_id": "1899-07-29", "posa_s": 86400},
         {"inizio_utc": "0001-01-01T00:00:00Z"},
         {"inizio_utc": "9999-12-31T23:00:00Z", "night_id": "9999-12-31"},
         {"inizio_utc": "0001-01-02T00:00:00Z", "night_id": "0001-01-01"},
@@ -459,7 +461,7 @@ def test_the_eclipse_alone_makes_it_done_its_base_may_lack(db):
 def test_a_frame_no_night_can_hold_is_kept_and_makes_nothing_done(app, campi):
     """Un rifiuto bloccherebbe la coda del plugin: la posa resta scritta, la stella non e' fatta."""
     client, db, rig, _ = app
-    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE, periodo=1.0)
     corpo = {
         "id": "u",
         "setup_id": rig,
