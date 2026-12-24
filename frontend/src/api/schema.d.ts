@@ -6988,7 +6988,7 @@ export interface components {
             wanted: boolean | null;
             /**
              * Exposure Most S
-             * @description Over it the object trails.
+             * @description The longest by hand: over it the object trails, or three frames do not fit.
              */
             exposure_most_s: number;
             /** Id */
@@ -7111,7 +7111,7 @@ export interface components {
             wanted: boolean | null;
             /**
              * Exposure Most S
-             * @description Over it the object trails.
+             * @description The longest by hand: over it the object trails, or three frames do not fit.
              */
             exposure_most_s: number;
             /**
@@ -7119,6 +7119,11 @@ export interface components {
              * @description Its block: an hour, or until it leaves the field.
              */
             length_min: number;
+            /**
+             * Done
+             * @description The last night it was shot well, on any setup: it stands at the bottom.
+             */
+            done: string | null;
             /** Planned */
             planned: boolean;
             /**
@@ -10476,6 +10481,11 @@ export interface components {
              * @description exposure: for this night; null: back to the computed one.
              */
             exposure_s?: number | null;
+            /**
+             * Kinds
+             * @description complete, redo: only these are placed; null: all.
+             */
+            kinds?: ("minimo" | "neo" | "cometa")[] | null;
         };
         /**
          * ResearchPlan

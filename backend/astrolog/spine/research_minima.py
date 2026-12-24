@@ -204,9 +204,9 @@ def stars(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     return conn.execute(_STARS).fetchall()
 
 
-def done(conn: sqlite3.Connection) -> dict[str, str]:
-    """Star -> the last night its series was shot whole, on any setup."""
-    return dict(tuple(r) for r in conn.execute(_DONE, (KIND,)))
+def done(conn: sqlite3.Connection, kind: str = KIND) -> dict[str, str]:
+    """Star, or object of another kind -> the last night it was shot whole, on any setup."""
+    return dict(tuple(r) for r in conn.execute(_DONE, (kind,)))
 
 
 def candidates(  # noqa: PLR0913

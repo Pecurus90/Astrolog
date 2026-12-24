@@ -87,10 +87,12 @@ class Moving:
     sigma_arcsec: float | None  # one standard deviation of its place; None: not said
     streak_px: int  # how far it may trail on a frame
     exposure_s: float
+    most_s: float  # the longest by hand: over it the object trails, or three frames do not fit
     length: dt.timedelta
     magnitude: float | None
     wanted: bool | None  # the MPC asks for observations; None: it does not say
     computed: bool  # frame and limit come from the setup's own frames
+    done: str | None  # the last night it was shot well, on any setup
     ra: np.ndarray  # per instant, degrees
     dec: np.ndarray
 

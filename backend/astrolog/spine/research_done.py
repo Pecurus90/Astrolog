@@ -7,14 +7,16 @@ from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
 from ..ephemeris import bodies
-from . import night_plan, research_minima, rigs
+from . import night_plan, research_minima, research_moving, rigs
 from .announced_frames import Shot
 
 # A hole this long, as a share of what must be shot, interrupts a series.
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
 # A star of the list by its name.
 _STAR = "SELECT * FROM eclipsing_binaries WHERE name = ?"
-# The frames of one series: same setup, star and night, by start; not those a wrong clock puts far
+# A NEO or a comet by its name, one row per site.
+_TARGETS = "SELECT id FROM moving_targets WHERE kind = ? AND name = ?"
+# The frames of one series: same setup, object and night, by start; not those a wrong clock puts far
 # from their night.
 _SERIES = (
     "SELECT start_utc, exposure_s FROM announced_frames WHERE setup_id IS ? AND block = ?"
@@ -40,19 +42,29 @@ Span = tuple[dt.datetime, dt.datetime]
 
 
 def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
-    """After a frame of a minimum is kept: its event is done once the series' frames cover it, and
-    the star leaves the automatic plans already saved. Caller's transaction."""
-    if shot.block != research_minima.KIND or shot.object_name is None or shot.night_date is None:
+    """After a frame of a series is kept: its event, or its NEO or comet, is done once the series'
+    frames cover it. Caller's transaction."""
+    kind, name, night = shot.block, shot.object_name, shot.night_date
+    if name is None or night is None or kind not in (research_minima.KIND, *research_moving.KINDS):
         return
-    name, night = shot.object_name, shot.night_date
-    if conn.execute(_KNOWN, (research_minima.KIND, name, night)).fetchone():
+    if conn.execute(_KNOWN, (kind, name, night)).fetchone():
         return
-    star = conn.execute(_STAR, (name,)).fetchone()
-    rows = conn.execute(_SERIES, (shot.setup_id, research_minima.KIND, name, night)).fetchall()
+    rows = conn.execute(_SERIES, (shot.setup_id, kind, name, night)).fetchall()
     frames = [
         (start, start + dt.timedelta(seconds=r[1])) for r in rows if (start := parse_iso(r[0]))
     ]
-    if star is None or not frames or not bodies.covers(frames[0][0]):
+    if not frames:
+        return
+    if kind == research_minima.KIND:
+        _minimum(conn, name, night, frames)
+    elif _followed(conn, shot.setup_id, (kind, name, night), frames):
+        conn.execute(_WRITE, (kind, name, iso_z(frames[0][0]), night))
+
+
+def _minimum(conn: sqlite3.Connection, name: str, night: str, frames: Sequence[Span]) -> None:
+    """Writes the eclipses the frames cover; the star leaves the automatic plans already saved."""
+    star = conn.execute(_STAR, (name,)).fetchone()
+    if star is None or not bodies.covers(frames[0][0]):
         return
     events = research_minima.eclipses_between(star, frames[0][0], frames[-1][1])
     whole = [at for at, half in events if covered((at - half, at + half), frames)]
@@ -60,10 +72,30 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
         conn.execute(_WRITE, (research_minima.KIND, name, iso_z(at), night))
     if whole:
         ids = {r[0] for r in conn.execute(_SHOT_BY, (research_minima.KIND, name, night))}
-        shot_by = {key for key, r in rigs.rigs_with_keys(conn) if r["id"] in ids}
         # frames of a setup unnamed or gone: whose plan is still running is not known
-        known = shot_by if len(shot_by) == len(ids) else None
-        night_plan.take_out(conn, research_minima.KIND, star["id"], night, known)
+        night_plan.take_out(conn, research_minima.KIND, star["id"], night, _keys(conn, ids))
+
+
+def _followed(
+    conn: sqlite3.Connection, setup_id: int | None, what: tuple[str, str, str],
+    frames: Sequence[Span],
+) -> bool:  # fmt: skip
+    """Whether a NEO's or comet's frames make its positions: enough of them, without a hole, as
+    long as the block planned for that setup. Its hour does not count: N.I.N.A. may start late."""
+    kind, name, night = what
+    ids = [r[0] for r in conn.execute(_TARGETS, (kind, name))]
+    blocks = night_plan.planned(conn, kind, ids, night, _keys(conn, {setup_id}))
+    if not blocks or len(frames) < research_moving.POSITIONS:
+        return False
+    asked = min(b.end - b.start for b in blocks)
+    span = (frames[0][0], max(end for _, end in frames))
+    return span[1] - span[0] >= asked * (1 - HOLE_MOST) and covered(span, frames)
+
+
+def _keys(conn: sqlite3.Connection, ids: set[int | None]) -> set[str] | None:
+    """The setups' keys; None: one is unnamed or gone, and may be any."""
+    keys = {key for key, r in rigs.rigs_with_keys(conn) if r["id"] in ids}
+    return keys if len(keys) == len(ids) else None
 
 
 def covered(event: Span, frames: Sequence[Span]) -> bool:

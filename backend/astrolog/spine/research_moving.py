@@ -22,7 +22,7 @@ from .night_compose import Block, Rules
 from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
 from .planner_setups import NoFieldError, Setup, rig_setup
 from .research_exposure import LONGEST_S, START_S, Reach
-from .research_minima import SIGMAS, Rig, night_of, one_row, series_filter
+from .research_minima import SIGMAS, Rig, done, night_of, one_row, series_filter
 
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
 # How long an object may trail on a frame, unless the star's own width is smaller.
@@ -94,6 +94,7 @@ def candidates(
     dark[: night.edges[0]] = dark[night.edges[1] :] = False
     reach = research_exposure.reach(conn, rig[0], glass.name)
     moon_floor = config.moon_rule(rules.prefs).floor_deg
+    shot = {kind: done(conn, kind) for kind in KINDS}
     out = []
     for r in rows:
         track = _track(json.loads(r["path_json"]), sky.instants)
@@ -104,7 +105,8 @@ def candidates(
         apart = angular_separations_deg(sky.moon_ra, sky.moon_dec, track.ra, track.dec)
         far = (apart >= rules.prefs.research_moon_deg) | (sky.moon_alt <= moon_floor)
         ok = up & track.known & dark & far
-        moving = _moving(r, track, ok, setup, reach, rules) if ok.any() else None
+        last = shot[r["kind"]].get(r["name"])
+        moving = _moving(r, last, track, ok, setup, reach, rules) if ok.any() else None
         if moving is None or not _starts(ok, moving.length // _CELL).any():
             continue
         line = one_row(glass, moving.exposure_s, moving.length)
@@ -134,12 +136,13 @@ def candidates(
     return tuple(sorted(out, key=_order)), None
 
 
-def _order(c: Candidate) -> tuple[bool, int, int]:
-    """Who needs observations first (to confirm, or said by the MPC), then who sets first."""
+def _order(c: Candidate) -> tuple[str, bool, int, int]:
+    """Those already shot last, the oldest before; then who needs observations (to confirm, or said
+    by the MPC), then who sets first."""
     m = c.moving
     assert m is not None  # `candidates` gives one to each
     last = int(np.flatnonzero(c.allowed[:, 0])[-1])
-    return not (m.source == "neocp" or m.wanted), last, c.project_id
+    return m.done or "", not (m.source == "neocp" or m.wanted), last, c.project_id
 
 
 def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
@@ -166,14 +169,21 @@ def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
 
 
 def _moving(  # noqa: PLR0913
-    r: sqlite3.Row, track: _Track, ok: np.ndarray, setup: Setup, reach: Reach | None, rules: Rules
+    r: sqlite3.Row,
+    shot: str | None,
+    track: _Track,
+    ok: np.ndarray,
+    setup: Setup,
+    reach: Reach | None,
+    rules: Rules,
 ) -> Moving | None:
     """Its frame and its block at its fastest over the usable hours; None: too fast, too little
     known or too faint for the setup."""
     scale, rate = setup.scale_arcsec_px, float(track.rate[ok].max())
     streak_px = rules.setup.streak_px or _streak_px(setup, reach)
     most = START_S if reach is None else LONGEST_S
-    exposure = min(most, math.inf if rate == 0 else streak_px * scale / rate * 60)
+    trailing = math.inf if rate == 0 else streak_px * scale / rate * 60
+    exposure = min(most, trailing)
     if exposure < 1:
         return None
     exposure = float(int(exposure))
@@ -186,13 +196,15 @@ def _moving(  # noqa: PLR0913
     crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
     minutes = min(ARC_MIN, crossing - rules.timing.change_min)
     length = _CELL * int(max(0.0, minutes) / STEP_MIN)
-    frames = int(length / dt.timedelta(seconds=exposure + (rules.setup.download_s or 0.0)))
+    download = rules.setup.download_s or 0.0
+    frames = int(length / dt.timedelta(seconds=exposure + download))
     if frames < POSITIONS or _too_faint(mag, reach, frames * exposure):
         return None
+    by_hand = float(int(min(trailing, length.total_seconds() / POSITIONS - download)))
     wanted = None if r["wanted"] is None else bool(r["wanted"])
     return Moving(
-        r["source"], r["title"], rate, sigma, streak_px, exposure, length, mag, wanted,
-        reach is not None, track.ra, track.dec,
+        r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, length, mag,
+        wanted, reach is not None, shot, track.ra, track.dec,
     )  # fmt: skip
 
 

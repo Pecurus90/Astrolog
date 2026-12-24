@@ -1,4 +1,4 @@
-import type { Minimo, Serie, StellaTrovata } from "./api/ricerca"
+import type { InMoto, Minimo, Proposto, Serie, StellaTrovata } from "./api/ricerca"
 import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
 import { daA } from "./PianoDellaNotteDati"
 
@@ -36,8 +36,75 @@ export function rigaDellaSerie(b: Serie): string {
   })
 }
 
+/** The two families of kinds the page lets one tick, with the kinds of each. */
+export const FAMIGLIE = {
+  binarie: { l: "research.kind.binaries", kinds: ["minimo"] },
+  mobili: { l: "research.kind.moving", kinds: ["neo", "cometa"] },
+} as const satisfies Record<string, { l: Chiave; kinds: readonly string[] }>
+/** A family of kinds. */
+export type Famiglia = keyof typeof FAMIGLIE
+/** Every family, in the page's order. */
+export const TUTTE: readonly Famiglia[] = ["binarie", "mobili"]
+
+/** The families of the address (`?tipi=mobili`): none written, all of them. */
+export function famiglieDette(scritto: string | null): Famiglia[] {
+  if (scritto === null) return [...TUTTE]
+  const dette = scritto.split(",")
+  return TUTTE.filter((f) => dette.includes(f))
+}
+
+// [T] Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
+export const SCALA_ALTEZZA = 0.7
+/** The kinds' tints of the sheet. */
+export const TINTA_IN_MOTO: Record<InMoto["kind"], string> = {
+  neo: "var(--tipo-neo)",
+  cometa: "var(--tipo-cometa)",
+}
+// The kinds' names in a line.
+const TIPO: Record<InMoto["kind"], Chiave> = {
+  neo: "research.moving.neo",
+  cometa: "research.moving.comet",
+}
+
+/** "cometa / mag 14,9 / 1,9"/min". */
+export function rigaDellOggetto(m: Proposto): string {
+  const parti = [t(TIPO[m.kind])]
+  if (m.magnitude !== null) parti.push(t("research.moving.mag", { mag: decimali(m.magnitude, 1) }))
+  parti.push(t("research.moving.rate", { moto: decimali(m.rate_arcsec_min, 1) }))
+  return parti.join(" \u00b7 ")
+}
+
+/** Already shot, why it is worth it, or what must not leave the page; empty: nothing to say. */
+export function notaDellOggetto(m: Proposto): string {
+  if (m.done !== null) return t("research.moving.done", { giorno: giornoDelMese(m.done) })
+  if (m.source === "neocp") return t("research.moving.toConfirm")
+  return m.wanted ? t("research.moving.wanted") : ""
+}
+
+/** Tonight's NEO or comet by name or by title, as written; null: none has it. */
+export function inMotoDetto(scritto: string, stanotte: readonly Proposto[]): Proposto | null {
+  const detto = scritto.toLowerCase()
+  return stanotte.find((m) => [m.name, m.title].some((n) => n.toLowerCase() === detto)) ?? null
+}
+
+/** What the page answers of a NEO or a comet looked for: in the plan, or no room left. */
+export const rispostaInMoto = (m: Proposto): string =>
+  t(m.planned ? "research.moving.planned" : "research.moving.noRoomFor", {
+    nome: m.title,
+  })
+
+/** "blocco 21:05-22:05 / altezza 58-44 / 1,9"/min". */
+export function rigaDelMobile(b: InMoto): string {
+  return t("research.moving.editor", {
+    blocco: daA(b.start, b.end),
+    da: numero(Math.round(b.altitude[0]?.deg ?? 0)),
+    a: numero(Math.round(b.altitude[b.altitude.length - 1]?.deg ?? 0)),
+    moto: decimali(b.rate_arcsec_min, 1),
+  })
+}
+
 /** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone. */
-export const frameDellaSerie = (b: Serie): string =>
+export const frameDellaSerie = (b: Serie | InMoto): string =>
   b.filter
     ? t("research.series", { n: numero(b.frames), filtro: b.filter })
     : t("research.series.bare", { n: numero(b.frames) })
@@ -50,7 +117,7 @@ const DA_DOVE: Record<Serie["exposure_from"], Chiave> = {
 }
 
 /** Where a series' exposure comes from, and that a change holds for the night. */
-export const origineDellaPosa = (b: Serie): string =>
+export const origineDellaPosa = (b: Serie | InMoto): string =>
   t(DA_DOVE[b.exposure_from], { filtro: b.filter ?? "" })
 
 // Why a star is not there tonight.
@@ -110,7 +177,17 @@ export const siAggiunge = (r: StellaTrovata): r is StellaTrovata & { tonight: Mi
 // The refusals of the page's actions that have words of their own; the others are the plan's.
 export const RIFIUTO_RICERCA: Record<string, Chiave> = {
   bad_exposure: "research.exposure.refused",
+  no_room: "research.refused.noRoom",
+  not_up: "research.refused.notUp",
 }
+
+// The same for the NEOs and comets.
+export const SCARICO_IN_MOTO_FALLITO = {
+  unreachable: "research.moving.failed.unreachable",
+  limited: "research.moving.failed.limited",
+  refused: "research.moving.failed.refused",
+  bad_answer: "research.moving.failed.bad_answer",
+} as const satisfies Record<string, Chiave>
 
 // What a failed download says, by the service's outcome.
 export const SCARICO_FALLITO = {

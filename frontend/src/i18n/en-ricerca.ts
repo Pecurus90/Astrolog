@@ -28,16 +28,18 @@ export const enRicerca = {
   "research.gear": "Open Gear",
   "research.how": "First the star whose last measured minimum is the oldest.",
   "research.none": "No minimum can be shot whole tonight.",
+  "research.empty": "Tonight's plan is empty.",
   "research.none.why": "Try another night, or look for a star by name.",
   "research.add": "Add object",
-  "research.add.placeholder": "Algol, U Cep…", // glifo-ok: text
+  "research.add.placeholder": "Algol, 29P…", // glifo-ok: text
   "research.minimum": "minimum {ora} · eclipsing binary", // glifo-ok: text
   "research.star": "mag {da}–{a} · last minimum measured in {anno}", // glifo-ok: text
   "research.planned": "✓ in the plan", // glifo-ok: board sign
   "research.clash": "Overlaps {nome}: left out.",
   "research.clash.change": "No time to change over with {nome}: left out.",
   "research.more": "Load more",
-  "research.found.none": "“{nome}” is not in the list of eclipsing binaries.", // glifo-ok: text
+  "research.found.none":
+    "“{nome}” is neither an eclipsing binary nor one of tonight’s asteroids and comets.", // glifo-ok: text
   "research.found.done": "{nome} is already done, on {giorno}: it can be shot again.",
   "research.found.planned": "{nome} is in the plan, minimum at {ora}.",
   "research.found.tonight": "The minimum of {nome} is at {ora}.",
@@ -72,6 +74,52 @@ export const enRicerca = {
   "research.exposure.refused": "The exposure goes from 1 second to 30 minutes.",
   "research.dropped.one": "1 minimum that can no longer be shot whole left the plan.",
   "research.dropped": "{n} minima that can no longer be shot whole left the plan.",
+  "research.timeline.howMoving": "Minima keep their hour. NEOs and comets can be dragged.",
+  "research.kind.binaries": "Eclipsing binaries",
+  "research.kind.moving": "Asteroids and comets",
+  "research.kinds": "Kinds",
+  "research.kinds.none": "No kind chosen.",
+  "research.kinds.none.why": "Tick at least one kind above.",
+  "research.moving.how": "First who needs measuring, then who sets first.",
+  "research.moving.neo": "asteroid",
+  "research.moving.comet": "comet",
+  "research.moving.mag": "mag {mag}",
+  "research.moving.rate": "{moto}\u{2033}/min",
+  "research.moving.wanted": "More positions are useful for its orbit.",
+  "research.moving.done": "Already shot on {giorno}: still useful, after the others.",
+  "research.moving.toConfirm": "To confirm: data for personal use only, not to be published.",
+  "research.moving.noRoom": "It cannot be shot in the hours the plan leaves free.",
+  "research.moving.planned": "{nome} is in the plan.",
+  "research.moving.noRoomFor": "{nome} cannot be shot in the hours the plan leaves free.",
+  "research.moving.none": "No asteroid nor comet is within this setup's reach tonight.",
+  "research.moving.none.why": "Try another night.",
+  "research.moving.noFilter": "NEOs and comets need an L, V, G or R filter in the wheel.",
+  "research.moving.noField": "NEOs and comets need this setup's focal length and camera.",
+  "research.moving.missing": "NEOs and comets are missing.",
+  "research.moving.missing.why":
+    "They come from the Minor Planet Center, then update by themselves every 6 hours. To compute the positions it receives the station's coordinates, rounded to about 1 km.",
+  "research.moving.download": "Download NEOs and comets",
+  "research.moving.downloading": "Downloading NEOs and comets\u{2026}",
+  "research.moving.failed.unreachable":
+    "NEOs and comets not downloaded: the service does not answer. Check the network and retry.",
+  "research.moving.failed.limited":
+    "NEOs and comets not downloaded: the service got too many requests. Retry later.",
+  "research.moving.failed.refused":
+    "NEOs and comets not downloaded: the service refused the request.",
+  "research.moving.failed.bad_answer":
+    "NEOs and comets not downloaded: the answer is not the expected one. Retry later.",
+  "research.moving.credit": "NEOs and comets read {quando} \u{00b7} Minor Planet Center",
+  "research.moving.stale": "(the last try failed)",
+  "research.moving.aria": "{nome}, {ore}",
+  "research.moving.editor":
+    "block {blocco} \u{00b7} altitude {da}\u{00b0}\u{2013}{a}\u{00b0} \u{00b7} {moto}\u{2033}/min",
+  "research.moving.most": "At most {s} s: over it the object trails, or three frames do not fit.",
+  "research.moving.exposure": "The exposure of {nome} goes from 1 to {s} seconds.",
+  "research.moving.dropped":
+    "{n} NEOs and comets left the plan: they can no longer be shot at that hour.",
+  "research.refused.noRoom": "No room there: the change needs its time too, clear of the flip.",
+  "research.refused.notUp":
+    "The object cannot be shot at that hour: it is low, near the Moon, or it is not dark.",
   "research.total": "planned out of {buio} of dark",
   "research.nina": "N.I.N.A. reads this plan with the plugin’s Generate Research sequence button.", // glifo-ok: text
   "research.nina.label": "The plan for N.I.N.A.",

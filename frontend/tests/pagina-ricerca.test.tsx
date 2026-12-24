@@ -7,116 +7,32 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { Minimo, PianoRicerca, Serie, StellaTrovata } from "../src/api/ricerca"
+import type { Serie, StellaTrovata } from "../src/api/ricerca"
 import {
   motivoDellEscluso,
   rigaDellaSerie,
   rispostaDellaStella,
   siAggiunge,
 } from "../src/RicercaDati"
-import { type Voce, adesso, cambia, disegna, pulisci, scritture, vai, violazioni } from "./banco"
-import { PIANO, piano, rispondiPiano } from "./piano-banco"
+import { adesso, cambia, pulisci, scritture, vai, violazioni } from "./banco"
+import { PIANO, piano } from "./piano-banco"
+import {
+  apri,
+  CERCA,
+  cerca,
+  chieste,
+  COPERTO,
+  ELENCO,
+  LETTO,
+  LIBERO,
+  MINIMO,
+  NESSUNA,
+  PAGINA,
+  RICERCA,
+  SERIE,
+} from "./ricerca-banco"
 
 afterEach(pulisci)
-
-const PAGINA = "/api/v1/research/tonight"
-const CERCA = "GET /api/v1/research/binaries/search"
-const ELENCO = "/api/v1/research/binaries"
-
-const SERIE: Serie = {
-  id: "minimo.3.100",
-  star_id: 3,
-  cycle: 100,
-  name: "U Cep",
-  minimum: "2026-12-21T22:51:00+01:00",
-  error_min: 4.2,
-  start: "2026-12-21T21:05:00+01:00",
-  end: "2026-12-22T00:35:00+01:00",
-  altitude: [
-    { at: "2026-12-21T21:05:00+01:00", deg: 58.3 },
-    { at: "2026-12-22T00:35:00+01:00", deg: 43.6 },
-  ],
-  filter: "V",
-  exposure_s: 45,
-  exposure_from: "frames",
-  frames: 256,
-  flip: null,
-}
-
-const MINIMO: Minimo = {
-  star_id: 3,
-  cycle: 100,
-  name: "U Cep",
-  minimum: SERIE.minimum,
-  mag_max: 6.8,
-  mag_min: 9.4,
-  last_year: 2013,
-  planned: true,
-  clash: null,
-}
-const LIBERO: Minimo = { ...MINIMO, star_id: 5, name: "Z Dra", planned: false }
-const COPERTO: Minimo = {
-  ...LIBERO,
-  star_id: 4,
-  name: "RW Tau",
-  clash: { name: "U Cep", overlap: true },
-}
-
-const RICERCA: PianoRicerca = {
-  ...PIANO,
-  gap: null,
-  to_confirm: [],
-  blocks: [SERIE],
-  proposals: [MINIMO, COPERTO, LIBERO],
-  dropped: 0,
-  moving_gap: null,
-  moving_blocks: [],
-  moving: [],
-  moving_dropped: 0,
-}
-
-const LETTO = {
-  status: "ok",
-  attempted_at: "2026-12-01T10:00:00Z",
-  succeeded_at: "2026-12-01T10:00:00Z",
-  next_at: null,
-  stars: 2591,
-  source: "x",
-}
-
-const NESSUNA: StellaTrovata = {
-  name: "TV Cas",
-  done: null,
-  tonight: null,
-  miss: null,
-  minimum: null,
-  next: null,
-}
-
-async function apri(
-  campi: Partial<PianoRicerca> = {},
-  porte: Record<string, Voce> = {},
-  indirizzo = "/ricerca",
-) {
-  window.history.pushState({}, "", indirizzo)
-  rispondiPiano(PIANO, {
-    [`POST ${PAGINA}`]: { stato: 200, corpo: { ...RICERCA, ...campi } },
-    [ELENCO]: { stato: 200, corpo: LETTO },
-    ...porte,
-  })
-  return disegna()
-}
-
-const chieste = () =>
-  scritture()
-    .filter((s) => s.url.endsWith(PAGINA))
-    .map((s) => s.corpo as Record<string, unknown>)
-
-function cerca(nome: string) {
-  const campo = screen.getByRole("textbox", { name: "Aggiungi oggetto" })
-  fireEvent.change(campo, { target: { value: nome } })
-  fireEvent.submit(campo)
-}
 
 describe("la Ricerca, Stanotte", () => {
   it("si apre sul piano: proposte, serie alla sua ora, posa, ore pianificate, elenco", async () => {
@@ -299,7 +215,7 @@ describe("la Ricerca, cosa manca", () => {
       { [`POST ${ELENCO}/refresh`]: { stato: 200, corpo: LETTO } },
     )
     const scarica = await screen.findByRole("button", { name: "Scarica l’elenco" })
-    expect(screen.queryByText(/Cosa si fa stanotte/)).toBeNull()
+    expect(screen.queryByText(/Cosa si fa stanotte ·/)).toBeNull()
     cambia({ ...adesso(), [`POST ${PAGINA}`]: { stato: 200, corpo: RICERCA } })
     fireEvent.click(scarica)
     expect(await screen.findByText("Cosa si fa stanotte · 3")).toBeDefined()
@@ -359,7 +275,8 @@ describe("la Ricerca, cosa manca", () => {
     expect(
       await screen.findByText("Tolti dal piano 2 minimi che non si riprendono più per intero."),
     ).toBeDefined()
-    expect(screen.getAllByText("Stanotte nessun minimo si riprende per intero.")).toHaveLength(2)
+    expect(screen.getByText("Stanotte nessun minimo si riprende per intero.")).toBeDefined()
+    expect(screen.getByText("Il piano di stanotte è vuoto.")).toBeDefined()
   })
 })
 
@@ -470,7 +387,9 @@ describe("le frasi della Ricerca", () => {
   })
 
   it("un nome che non e' nell'elenco, e un minimo coperto", () => {
-    expect(con({ name: null })).toBe("«tv cas» non è nell’elenco delle binarie a eclisse.")
+    expect(con({ name: null })).toBe(
+      "«tv cas» non è fra le binarie a eclisse, né fra asteroidi e comete di stanotte.",
+    )
     const next = "2027-01-31T23:27:00+01:00"
     expect(con({ tonight: COPERTO, next })).toBe(
       "Il minimo delle 22:51 si sovrappone a U Cep. Il prossimo che si riprende intero è il 31 gennaio alle 23:27.",

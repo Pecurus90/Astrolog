@@ -814,10 +814,11 @@ abbastanza, lo dice.
 
 ## Ricerca
 
-**Per chi misura, non per chi fotografa.** Oggi la pagina fa una cosa: i **minimi delle binarie a
+**Per chi misura, non per chi fotografa.** Oggi la pagina fa due cose. La prima sono i **minimi delle binarie a
 eclisse**, stelle doppie che calano di luce quando una passa davanti all'altra. L'ora esatta del
-minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. Esopianeti,
-asteroidi e le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
+minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. La seconda sono
+gli **asteroidi vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Esopianeti
+e le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
 *Generale*.
 
 **La prima volta** premi *Scarica l'elenco*: arriva dall'Osservatorio di Cracovia e dal catalogo
@@ -841,7 +842,18 @@ intero.
 **Gia' fatta.** Quando il plugin di N.I.N.A. annuncia i frame di tutta l'eclisse, la stella e' fatta:
 esce dalle proposte, su ogni setup, e dai piani gia' pronti delle notti dopo, tranne quelli dove
 l'hai aggiunta tu. Se la serie si interrompe, resta fra le proposte. Una stella gia' fatta la puoi
-rifare cercandola per nome.
+rifare cercandola per nome. Un asteroide o una cometa ripresi bene invece tornano la notte dopo, in fondo
+all'elenco: la loro posizione serve piu' volte.
+
+**Asteroidi e comete.** Le spunte *Binarie a eclisse* e *Asteroidi e comete* scelgono cosa
+guardare, e cosa mettono nel piano *Rifai* e *Completa*. La prima volta premi *Scarica NEO e comete*:
+gli elenchi arrivano dal **Minor Planet Center** e si aggiornano da soli ogni 6 ore. Per calcolare
+dove saranno gli oggetti, il servizio riceve le coordinate della stazione arrotondate a circa 1 km;
+nessun altro servizio le riceve. Ogni riga dice magnitudine, velocita' e se servono altre misure
+per l'orbita. Un asteroide *da confermare* e' appena stato scoperto: i suoi dati sono per uso
+personale, non si pubblicano. Il suo blocco dura al massimo un'ora e **si trascina**, col mouse o con le
+frecce. La posa e' corta quanto basta perche' l'oggetto non lasci la scia. In *Impostazioni*, *Luna*,
+scegli quanto lontano dalla Luna deve stare (di fabbrica 20 gradi).
 
 **In N.I.N.A.** il piano si legge col pulsante *Genera sequenza Ricerca* del plugin.
 

@@ -71,6 +71,8 @@ export const enImpostazioni = {
   "settings.moon.good": "Broadband good up to",
   "settings.moon.limit": "Broadband marginal up to",
   "settings.moon.aria": "{riga}, in percent",
+  "settings.moon.aria.deg": "{riga}, in degrees",
+  "settings.moon.moving": "NEOs and comets: least distance from the Moon",
   "settings.moon.good.source": "ING rule: dark under 0.25",
   "settings.moon.limit.source": "ING rule: grey up to 0.65",
   "settings.moon.above": "The Moon counts above",

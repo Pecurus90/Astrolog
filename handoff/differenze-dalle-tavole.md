@@ -41,8 +41,12 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 - **Le sei linguette e «vale per tutte le schede e per il report».** App: assenti. Perche': c'e' una
   scheda sola; tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
-- **La scelta dei tipi** (Binarie, Esopianeti, Asteroidi...). App: assente. Perche': un tipo solo;
-  arriva col secondo (44.6.8).
+- **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Asteroidi e
+  comete, accese tutte e due, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
+  fonte (44.6.4-44.6.7), e ogni tipo ha una regola d'ordine sua.
+- **NEO e comete sulla linea** senza lucchetto, si trascinano; tinte `--tipo-neo` e `--tipo-cometa`. Tavola:
+  solo serie ferme. Perche': la loro ora non la decide il cielo (contratto ricerca.md).
+- **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.
 - **Il codice accanto alla stazione** («Cima Ekar · QA7»). App: il nome solo. Perche': il codice MPC
   non e' ancora nello schema (44.6.1).
 - **Il verdetto in testa.** Tavola: «buio 18:23–05:58». App: le ore di posa sulle ore di buio, come

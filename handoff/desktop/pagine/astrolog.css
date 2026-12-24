@@ -3113,6 +3113,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-planner-solare__strato-13, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 { user-select: none; }
 .al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 { bottom: var(--z-18); }
 .al-piano__colonna-16, .al-plan__colonna-19 { padding: var(--s-3) var(--s-4) var(--s-3); }
+.al-piano__colonna-16[data-stretto="si"] { writing-mode: vertical-rl; }
 .al-arch__foto-tasto, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-41, .al-notti__foglio-dentro, .al-piano__blocco-21, .al-plan__colonna-14, .al-plan__riga-20, .al-plan__riga-28, .al-plan__strato-31, .al-plan__strato-5 > *, .al-sel__sugg, .al-cupola__etichetta[data-clic="si"] { pointer-events: auto; }
 .al-piano__strato-19 { min-width: var(--z-6); }
 .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 { padding-left: var(--s-9); }

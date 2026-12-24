@@ -12,6 +12,10 @@ export type PianoRicerca = components["schemas"]["ResearchPlan"]
 export type Serie = components["schemas"]["Series"]
 /** A proposal: a star's minimum tonight. */
 export type Minimo = components["schemas"]["Minimum"]
+/** A planned NEO or comet. */
+export type InMoto = components["schemas"]["MovingBlock"]
+/** A NEO or a comet within the setup's reach tonight. */
+export type Proposto = components["schemas"]["MovingProposal"]
 /** What the list says of a star looked for by name. */
 export type StellaTrovata = components["schemas"]["StarFound"]
 // What the page asks: setup, site, night, an action and what it needs.
@@ -25,6 +29,8 @@ export type QualeRicerca = QualePiano & { site_id: number | null }
 const chiave = (q: QualeRicerca) => [PIANI, "ricerca", q.setup_id, q.site_id, q.night_id]
 // The cache key of the binaries' list.
 const ELENCO = ["research", "binaries"] as const
+// The cache key of the NEOs and comets, a copy per site.
+const MOBILI = ["research", "moving"] as const
 
 // One ask of the page's route; a refusal keeps its code.
 async function chiedi(q: QualeRicerca, domanda: AzioneRicerca): Promise<PianoRicerca> {
@@ -78,6 +84,38 @@ export function useElencoBinarie() {
       const { data, error } = await api.GET("/api/v1/research/binaries")
       if (error) throw new Error(t("state.serviceFailed"))
       return data
+    },
+  })
+}
+
+/** A site's copy of the NEOs and comets: how the last download went, and when. */
+export function useInMoto(site_id: number) {
+  return useQuery({
+    queryKey: [...MOBILI, site_id],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/moving", {
+        params: { query: { site_id } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** Downloads a site's NEOs and comets; the night is read again with them. */
+export function useScaricaInMoto(site_id: number) {
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.POST("/api/v1/research/moving/refresh", {
+        params: { query: { site_id } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    onSuccess: async (stato) => {
+      cache.setQueryData([...MOBILI, site_id], stato)
+      if (stato.status === "ok") await cache.invalidateQueries({ queryKey: [PIANI, "ricerca"] })
     },
   })
 }

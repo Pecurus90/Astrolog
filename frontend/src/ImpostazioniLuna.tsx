@@ -6,12 +6,14 @@ import { useFormato } from "./componenti/formato"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { PillolaScelta } from "./componenti/PillolaScelta"
+import { PIANI } from "./api/pianoDellaNotte"
 import type { Range } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
-// The Moon rule's saved values: good and limit lit percent, the altitude from which it counts.
-type Valori = { buona: number; limite: number; sopra: number }
+// The saved values: good and limit lit percent, the altitude the Moon counts from, and how far from
+// it a NEO or a comet must be.
+type Valori = { buona: number; limite: number; sopra: number; mobili: number }
 
 /** The altitude as the board writes it: the horizon in words, the others in degrees. */
 export function altezza(a: number): string {
@@ -40,11 +42,13 @@ export function Luna() {
     buona: Number(v.moon_good_pct),
     limite: Number(v.moon_limit_pct),
     sopra: Number(v.moon_above_deg),
+    mobili: Number(v.research_moon_deg),
   }
   // the ranges come from the backend (`config.RANGES`), the altitudes too (`CHOICES`)
   const misure = {
     buona: preferenze.ranges.moon_good_pct ?? { min: 0, max: 100 },
     limite: preferenze.ranges.moon_limit_pct ?? { min: 0, max: 100 },
+    mobili: preferenze.ranges.research_moon_deg ?? { min: 0, max: 180 },
   }
   const scelte = (preferenze.choices.moon_above_deg ?? []).map(Number)
   return (
@@ -57,6 +61,34 @@ export function Luna() {
 }
 
 
+// A whole number as written; anything else is NaN, outside every range.
+const intero = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN)
+// Whether a number stands inside its range.
+const dentro = (n: number, m: Range) => n >= m.min && n <= m.max
+// What to write instead, for a number outside its range.
+const fuori = (m: Range) =>
+  t("settings.moon.range", { min: numero(m.min), max: numero(m.max) })
+
+// How far from the Moon a NEO or a comet must be: a row that is saved by itself.
+function useRigaMobili(salvato: number, misura: Range, scrivi: (n: number) => void): Riga {
+  const [v, set] = useState(String(salvato))
+  const n = intero(v)
+  const ok = dentro(n, misura)
+  return {
+    k: "mobili",
+    l: t("settings.moon.moving"),
+    v,
+    set,
+    ph: String(salvato),
+    err: ok ? "" : fuori(misura),
+    s: t("ui.noConvention"),
+    u: "°", // glifo-ok: unita'
+    salva: () => {
+      if (ok && n !== salvato) scrivi(n)
+    },
+  }
+}
+
 // Moon card in Settings: broadband good and marginal illumination, altitude the Moon counts above.
 function CartaLuna({
   formato,
@@ -66,23 +98,23 @@ function CartaLuna({
 }: {
   formato: Formato
   salvati: Valori
-  misure: { buona: Range; limite: Range }
+  misure: { buona: Range; limite: Range; mobili: Range }
   scelte: readonly number[]
 }) {
   const tel = formato === "telefono"
   const cache = useQueryClient()
   const scrivi = useScriviImpostazioni(() => {
-    for (const k of ["moon-calendar", "weather", "tonight", "nights", "year", "selection"]) {
+    for (const k of ["moon-calendar", "weather", "tonight", "nights", "year", "selection", PIANI]) {
       void cache.invalidateQueries({ queryKey: [k] })
     }
   })
   const [buona, setBuona] = useState(String(salvati.buona))
   const [limite, setLimite] = useState(String(salvati.limite))
-  const intero = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN)
+  const mobili = useRigaMobili(salvati.mobili, misure.mobili, (n) =>
+    scrivi.mutate({ research_moon_deg: n }),
+  )
   const nb = intero(buona)
   const nl = intero(limite)
-  const dentro = (n: number, m: Range) => n >= m.min && n <= m.max
-  const fuori = (m: Range) => t("settings.moon.range", { min: numero(m.min), max: numero(m.max) })
   const okB = dentro(nb, misure.buona)
   const inL = dentro(nl, misure.limite)
   const okL = inL && (!okB || nl >= nb)
@@ -102,6 +134,8 @@ function CartaLuna({
       ph: String(salvati.buona),
       err: errB,
       s: t("settings.moon.good.source"),
+      u: "%",
+      salva,
     },
     {
       k: "limite",
@@ -111,7 +145,10 @@ function CartaLuna({
       ph: String(salvati.limite),
       err: errL,
       s: t("settings.moon.limit.source"),
+      u: "%",
+      salva,
     },
+    mobili,
   ]
   const pillole = (
     <span className="al-riga al-riga--estesa al-a-capo al-spazio-2">
@@ -145,49 +182,9 @@ function CartaLuna({
           <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.sub")}</span>
         </span>
       )}
-      {righe.map((r) => {
-        const campo = (
-          <span className="al-riga al-spazio-3">
-            <input
-              type="text"
-              inputMode="numeric"
-              value={r.v}
-              onChange={(e) => r.set(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
-              onBlur={salva}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") salva()
-              }}
-              placeholder={r.ph}
-              aria-label={t("settings.moon.aria", { riga: r.l })}
-              aria-invalid={r.err ? "true" : "false"}
-              className="al-campo al-campo--numero al-imp__blocco-19"
-            />
-            <span className="al-testo al-testo--testo al-testo--tenue">{"%"}</span>
-          </span>
-        )
-        const errore = r.err && (
-          <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
-            {`✕ ${r.err}` /* glifo-ok: segno della tavola */}
-          </span>
-        )
-        return tel ? (
-          <div key={r.k} className="al-colonna al-spazio-3 al-separato">
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{r.l}</span>
-            {campo}
-            {errore}
-            <span className="al-testo al-testo--nota al-testo--tenue">{r.s}</span>
-          </div>
-        ) : (
-          <div key={r.k} className="al-imp__griglia-8 al-separato al-separato--riga">
-            <span className="al-testo al-testo--testo al-testo--tenue">{r.l}</span>
-            <span className="al-colonna al-spazio-2 al-riducibile">
-              {campo}
-              {errore}
-            </span>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{r.s}</span>
-          </div>
-        )
-      })}
+      {righe.map((r) => (
+        <RigaNumero key={r.k} r={r} tel={tel} />
+      ))}
       {tel ? (
         <div className="al-colonna al-spazio-3 al-separato">
           <span className="al-testo al-testo--piccolo al-testo--tenue">{t("settings.moon.above")}</span>
@@ -215,5 +212,63 @@ function CartaLuna({
         </span>
       )}
     </CartaImpostazioni>
+  )
+}
+
+// One number of the card, saved when its field is left, with where it comes from.
+type Riga = {
+  k: string
+  l: string
+  v: string
+  set: (v: string) => void
+  ph: string
+  err: string
+  s: string
+  u: string
+  salva: () => void
+}
+
+// A row of the card: the field, its error, its source; on the phone one under the other.
+function RigaNumero({ r, tel }: { r: Riga; tel: boolean }) {
+  const campo = (
+    <span className="al-riga al-spazio-3">
+      <input
+        type="text"
+        inputMode="numeric"
+        value={r.v}
+        onChange={(e) => r.set(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+        onBlur={r.salva}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") r.salva()
+        }}
+        placeholder={r.ph}
+        aria-label={t(r.k === "mobili" ? "settings.moon.aria.deg" : "settings.moon.aria", { riga: r.l })}
+        aria-invalid={r.err ? "true" : "false"}
+        className="al-campo al-campo--numero al-imp__blocco-19"
+      />
+      <span className="al-testo al-testo--testo al-testo--tenue">{r.u}</span>
+    </span>
+  )
+  const errore = r.err && (
+    <span className="al-imp__testo-20 al-tinta--male al-peso-600" aria-live="polite">
+      {`✕ ${r.err}` /* glifo-ok: segno della tavola */}
+    </span>
+  )
+  return tel ? (
+    <div className="al-colonna al-spazio-3 al-separato">
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{r.l}</span>
+      {campo}
+      {errore}
+      <span className="al-testo al-testo--nota al-testo--tenue">{r.s}</span>
+    </div>
+  ) : (
+    <div className="al-imp__griglia-8 al-separato al-separato--riga">
+      <span className="al-testo al-testo--testo al-testo--tenue">{r.l}</span>
+      <span className="al-colonna al-spazio-2 al-riducibile">
+        {campo}
+        {errore}
+      </span>
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{r.s}</span>
+    </div>
   )
 }

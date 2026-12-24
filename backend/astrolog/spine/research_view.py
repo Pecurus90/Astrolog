@@ -119,7 +119,7 @@ def _of_moving(c: Candidate, m: Moving) -> dict:
         "rate_arcsec_min": m.rate_arcsec_min,
         "sigma_arcsec": m.sigma_arcsec,
         "wanted": m.wanted,
-        "exposure_most_s": m.exposure_s,
+        "exposure_most_s": m.most_s,
     }
 
 
@@ -132,6 +132,7 @@ def _moving(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     return {
         **_of_moving(c, m),
         "length_min": m.length.total_seconds() / 60,
+        "done": m.done,
         "planned": planned_here,
         "room": len(placed) > len(others),
     }

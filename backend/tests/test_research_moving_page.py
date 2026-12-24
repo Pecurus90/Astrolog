@@ -7,13 +7,21 @@ from dataclasses import replace
 import pytest
 
 from astrolog.db.connect import connect
-from astrolog.spine import night_answer, night_plan, research_view, research_words
+from astrolog.spine import (
+    announced_arrival,
+    night_answer,
+    night_plan,
+    research_view,
+    research_words,
+)
 from astrolog.spine import research_minima as minima
 from astrolog.spine import research_moving as moving
 from group_bench import luogo
+from night_bench import setup
 from test_api_night_plan import PIANO
-from test_research_blocks import ORA, _insieme, _notte, _oggetto
+from test_research_blocks import MIN, ORA, _insieme, _notte, _oggetto
 from test_research_minima import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup
+from test_research_tonight import _posa
 
 RICERCA = "/api/v1/research/tonight"
 
@@ -195,3 +203,85 @@ def test_the_plugin_s_route_sends_them(client, db):
     assert (b["tipo"], b["nome"], b["sorgente"]) == ("cometa", "29P", "mpc")
     assert not any("NEO" in a for a in piano["avvisi"])
     assert client.post(PIANO, json={**chiesta, "tipi": ["minimo"]}).json()["blocchi"] == []
+
+
+# ---------------------------------------------------------------- gia' ripresi
+
+
+def _serie(db, rig, inizio, *, uno_su=1, minuti=60, posa=5, nome="29P", kind="cometa"):
+    """Il plugin annuncia pose da cinque minuti, una dietro l'altra."""
+    for k in range(0, minuti, posa * uno_su):
+        campi = {"setup_id": rig, "block": kind, "object_name": nome, "exposure_s": posa * 60.0}
+        assert announced_arrival.arrive(
+            db, _posa(inizio + k * MIN, id=f"{rig}{inizio}{k}", **campi)
+        )
+
+
+def _ripresi(db):
+    return [tuple(r) for r in db.execute("SELECT kind, name, night_date FROM research_done")]
+
+
+@pytest.fixture
+def cometa(db):
+    """Una cometa nel piano aperto e salvato: setup, chiave, blocco di un'ora."""
+    rig, key = _setup(db)
+    _oggetto(db, "29P", kind="cometa")
+    (b,) = night_plan.opened(db, _notte(db, key)).blocks
+    assert b.end - b.start == ORA
+    return rig, key, b
+
+
+def test_an_object_shot_well_goes_to_the_bottom_with_its_night(db, cometa):
+    rig, key, b = cometa
+    _oggetto(db, "433", wanted=0)
+    _serie(db, rig, b.start)
+    assert _ripresi(db) == [("cometa", "29P", GIORNO)]
+    p = _vista(_notte(db, key), [])
+    assert [(r["name"], r["done"]) for r in p["moving"]] == [("433", None), ("29P", GIORNO)]
+
+
+def test_among_those_already_shot_the_oldest_comes_first(db):
+    _, key = _setup(db)
+    for nome, sera in (("29P", "2026-12-20"), ("433", "2026-12-10")):
+        _oggetto(db, nome, wanted=1)
+        db.execute("INSERT INTO research_done VALUES ('neo', ?, 'x', ?)", (nome, sera))
+    _oggetto(db, "2026 AB1")
+    assert [c.name for c in _notte(db, key).candidates] == ["2026 AB1", "433", "29P"]
+
+
+@pytest.mark.parametrize(
+    "come, fatta",
+    [
+        ({"minuti": 55}, True),  # nove decimi dell'ora bastano
+        ({"minuti": 54, "posa": 18}, True),  # tre pose: nove decimi esatti
+        ({"minuti": 50}, False),
+        ({"posa": 30}, False),  # due pose non sono tre posizioni
+        ({"uno_su": 3}, False),  # un buco oltre un decimo
+        ({"nome": "433"}, False),  # un altro oggetto, senza blocco nel piano
+        ({"kind": "neo"}, False),
+        ({"kind": "oggetto"}, False),
+    ],
+)
+def test_half_a_series_leaves_the_object_where_it_was(db, cometa, come, fatta):
+    rig, _, b = cometa
+    _serie(db, rig, b.start, **come)
+    assert bool(_ripresi(db)) is fatta
+
+
+def test_the_hour_may_be_another_and_the_setup_unsaid(db, cometa):
+    """N.I.N.A. puo' partire tardi, e il plugin non dire il setup."""
+    _, _, b = cometa
+    _serie(db, None, b.start + 2 * ORA)
+    assert _ripresi(db) == [("cometa", "29P", GIORNO)]
+
+
+def test_the_plan_of_another_setup_or_night_does_not_count(db, cometa):
+    rig, _, b = cometa
+    _serie(db, rig + 100, b.start)
+    db.execute("DELETE FROM research_done")  # un setup che non c'e' piu' puo' essere chiunque
+    altro, _ = setup(db, ottica="RedCat 51", camera="ASI294MM Pro")
+    _serie(db, altro, b.start)
+    assert _ripresi(db) == []
+    db.execute("UPDATE night_plans SET night_date = '2026-12-30'")
+    _serie(db, rig, b.start)
+    assert _ripresi(db) == []

@@ -2,13 +2,7 @@ import { useEffect } from "react"
 import { useSearchParams } from "react-router"
 
 import { codiceDelRifiuto, notteSuperata } from "./api/pianoDellaNotte"
-import {
-  type PianoRicerca,
-  type QualeRicerca,
-  useAzioneRicerca,
-  useRicerca,
-  useScaricaElenco,
-} from "./api/ricerca"
+import { type PianoRicerca, type QualeRicerca, useAzioneRicerca, useRicerca } from "./api/ricerca"
 import { useSiti } from "./api/siti"
 import { ComingSoon } from "./ComingSoon"
 import { Avviso } from "./componenti/Avviso"
@@ -25,18 +19,19 @@ import {
   SitoDellaNotte,
   StrisciaDelleNotti,
 } from "./PianoDellaNotteTesta"
-import { SCARICO_FALLITO } from "./RicercaDati"
+import { type Famiglia, famiglieDette, TUTTE } from "./RicercaDati"
+import { MancanoInMoto, MancanoLeBinarie } from "./RicercaMancanze"
 import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
 import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for
- * now: the minima of eclipsing binaries of a setup's night and their plan for N.I.N.A.
+ * now: a setup's night of eclipsing binaries, NEOs and comets, and their plan for N.I.N.A.
  *
- * - **Station, setup and night live in the address** (`?sito=&setup=&notte=`): the section's one
- *   filter, that the other tabs will keep.
- * - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds' filter (a
- *   second kind), the phone (48).
+ * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
+ *   section's one filter, that the other tabs will keep.
+ * - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds without a
+ *   source yet, the phone (48).
  */
 export function PaginaRicerca() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.research" /> : <RicercaDesktop />
@@ -57,7 +52,7 @@ function RicercaDesktop() {
 
 // The night of the address: station, setup and night, null where the address says nothing; a
 // null change takes that part out of it.
-function useFiltro(): [QualeRicerca, (cambio: Record<string, string | null>) => void] {
+function useFiltro(): [QualeRicerca, (cambio: Record<string, string | null>) => void, Famiglia[]] {
   const [indirizzo, cambia] = useSearchParams()
   const q = {
     setup_id: Number(indirizzo.get("setup")) || null,
@@ -75,7 +70,7 @@ function useFiltro(): [QualeRicerca, (cambio: Record<string, string | null>) => 
       },
       { replace: true },
     )
-  return [q, scegli]
+  return [q, scegli, famiglieDette(indirizzo.get("tipi"))]
 }
 
 // The part of the address that no longer holds: a night gone by, a site deleted; null: none.
@@ -86,7 +81,7 @@ function parteSuperata(codice: string | null): "notte" | "sito" | null {
 
 // The night opened, with its states: no site, no setup, no list, no filter.
 function Stanotte() {
-  const [q, scegli] = useFiltro()
+  const [q, scegli, famiglie] = useFiltro()
   const ricerca = useRicerca(q)
   const azione = useAzioneRicerca(q)
   const codice = codiceDelRifiuto(ricerca.error)
@@ -123,6 +118,10 @@ function Stanotte() {
             piano={p}
             q={q}
             fai={(d) => azione.mutate(d)}
+            famiglie={famiglie}
+            scegli={(f) =>
+              scegli({ tipi: f.length === TUTTE.length ? null : f.join(",") || "nessuno" })
+            }
           />
           <div className="al-colonna al-spazio-5 al-riducibile">
             <RicercaNotte
@@ -130,6 +129,7 @@ function Stanotte() {
               fai={(d) => azione.mutate(d)}
               occupato={azione.isPending}
               setup={setup}
+              famiglie={famiglie}
               rifiuto={codiceDelRifiuto(azione.error)}
             />
             <RicercaPerNina piano={p} />
@@ -151,17 +151,18 @@ function cosaManca(p: PianoRicerca) {
         a="/attrezzatura"
       />
     )
-  if (p.gap === "no_list") return <MancaLElenco />
-  if (p.gap !== null)
-    return (
-      <Vuoto
-        titolo={t("research.filterNeeded")}
-        testo={t(p.gap === "waiting" ? "research.waiting.why" : "research.filterNeeded.why")}
-        azione={t("research.gear")}
-        a="/attrezzatura"
-      />
-    )
-  return null
+  // one family short leaves the other its plan, and says so among the proposals
+  if (p.gap === null || p.moving_gap === null) return null
+  return (
+    <>
+      <Carta formato="desktop" etichetta={t("research.kind.binaries")}>
+        <MancanoLeBinarie gap={p.gap} />
+      </Carta>
+      <Carta formato="desktop" etichetta={t("research.kind.moving")}>
+        <MancanoInMoto gap={p.moving_gap} sito={p.site_id} />
+      </Carta>
+    </>
+  )
 }
 
 // A card with what is missing and the way to it.
@@ -231,28 +232,5 @@ function DaConfermareNellaRuota({ piano }: { piano: PianoRicerca }) {
       azione={t("research.gear")}
       a="/attrezzatura"
     />
-  )
-}
-
-// No list yet: the download, what it is doing and how it went.
-function MancaLElenco() {
-  const scarica = useScaricaElenco()
-  const esito = scarica.data?.status
-  const fallito = scarica.isError ? "unreachable" : esito && esito !== "ok" ? esito : null
-  return (
-    <Carta formato="desktop" etichetta={t("research.list.missing")}>
-      <Avviso
-        tipo="vuoto"
-        titolo={t("research.list.missing")}
-        testo={t("research.list.missing.why")}
-        azione={t(scarica.isPending ? "research.list.downloading" : "research.list.download")}
-        onAzione={() => {
-          if (!scarica.isPending) scarica.mutate()
-        }}
-      />
-      {fallito && !scarica.isPending && (
-        <Avviso tipo="riga" segno="!" titolo={t(SCARICO_FALLITO[fallito])} />
-      )}
-    </Carta>
   )
 }

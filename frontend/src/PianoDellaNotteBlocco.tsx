@@ -1,10 +1,4 @@
-import {
-  type CSSProperties,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type PointerEvent,
-  useState,
-} from "react"
+import { type CSSProperties, type HTMLAttributes } from "react"
 
 import { coloreDelFiltro } from "./componenti/BarraFiltri"
 import { quote } from "./componenti/formato"
@@ -21,38 +15,22 @@ import {
   daA,
   filtriDelBlocco,
   larghezza,
-  minutiDellAsse,
   nomeDelFiltro,
-  percento,
   perche,
   posto,
   quota,
-  spostaIso,
   type Asse,
   type Fai,
 } from "./PianoDellaNotteDati"
 import { ICONA_DEEP_SKY } from "./PianoDellaNotteProposte"
+import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
+import { useTrascina } from "./PianoDellaNotteTrascina"
 
-// What the pointer holds: the block, its left edge, its right edge.
-type Presa = "m" | "l" | "r"
-
-/** The night's grid: drags and keys move by five minutes (piano-della-notte.md, NightSky). */
-export const PASSO_MIN = 5
-// [T] Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
-const PASSO_LUNGO_MIN = 3 * PASSO_MIN
 // [T] v100 `largo` 9% crushed a 1 h 35 block on the 1440 desktop; 12% of the 760 px track holds
 // icon, wrapped name and duration. Narrower blocks show icon and name
-const LARGO_PCT = 12
+export const LARGO_PCT = 12
 // [T] Piano della notte v100 `mark`: a block of two hours or more says "transita" before the hour
 const TRANSITA_S = 2 * 3600
-
-// The block's span after a drag of `m` minutes, by the handle held.
-function spanDopo(b: Blocco, presa: Presa, m: number): { start: string; end: string } {
-  return {
-    start: presa === "r" ? b.start : spostaIso(b.start, m),
-    end: presa === "l" ? b.end : spostaIso(b.end, m),
-  }
-}
 
 /**
  * A block on the timeline (board v100 `blocchi`): its place from the sheet's `--piano-l` and
@@ -75,70 +53,33 @@ export function BloccoDelPiano({
   scegli: () => void
   fai: Fai
 }) {
-  const [drag, setDrag] = useState<{ presa: Presa; m: number } | null>(null)
-  const span = drag ? spanDopo(b, drag.presa, drag.m) : b
+  const { span, trascinato, inizia, tasto } = useTrascina({
+    b,
+    asse,
+    larga,
+    sposta: (dopo) => fai({ action: "put", block_id: b.id, ...dopo }),
+    togli: () => fai({ action: "remove", block_id: b.id }),
+    scegli,
+  })
   const w = larghezza(span.start, span.end, asse)
-  const inizia = (e: PointerEvent, presa: Presa) => {
-    if (e.button !== 0) return
-    e.stopPropagation()
-    const x0 = e.clientX
-    const perPx = minutiDellAsse(asse) / larga()
-    let m = 0
-    setDrag({ presa, m })
-    const muovi = (ev: globalThis.PointerEvent) => {
-      m = Math.round(((ev.clientX - x0) * perPx) / PASSO_MIN) * PASSO_MIN
-      setDrag({ presa, m })
-    }
-    const lascia = () => {
-      window.removeEventListener("pointermove", muovi)
-      window.removeEventListener("pointerup", lascia)
-      setDrag(null)
-      if (m === 0) {
-        if (presa === "m") scegli()
-        return
-      }
-      fai({ action: "put", block_id: b.id, ...spanDopo(b, presa, m) })
-    }
-    window.addEventListener("pointermove", muovi)
-    window.addEventListener("pointerup", lascia)
-  }
-  const tasto = (e: KeyboardEvent) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      e.preventDefault()
-      const m = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? PASSO_LUNGO_MIN : PASSO_MIN)
-      fai({ action: "put", block_id: b.id, ...spanDopo(b, "m", m) })
-    } else if (e.key === "Delete" || e.key === "Backspace") {
-      e.preventDefault()
-      fai({ action: "remove", block_id: b.id })
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault()
-      scegli()
-    }
-  }
   const conf = b.conflicts.map(conflitto)
   const perch = b.why.map(perche).join(" \u00b7 ")
   const filtri = filtriDelBlocco(b)
   const ore = daA(span.start, span.end)
   const colore = coloreDelProgetto(b.colour)
   return (
-    <div
-      className="al-piano__strato-13 al-interno"
-      role="button"
-      tabIndex={0}
+    <RiquadroDelBlocco
+      da={span.start}
+      a={span.end}
+      asse={asse}
+      colore={colore}
+      scelto={scelto}
       title={[b.name, ore, filtri, perch].filter(Boolean).join(" \u00b7 ")}
       aria-label={[`${b.name}, ${ore}, ${filtri}`, ...conf].join(". ")}
-      aria-pressed={scelto}
       data-conflitto={conf.length > 0}
-      data-attuale={drag !== null}
+      data-attuale={trascinato}
       onPointerDown={(e) => inizia(e, "m")}
       onKeyDown={tasto}
-      style={
-        {
-          "--piano-l": percento(quota(span.start, asse)),
-          "--piano-w": percento(w),
-          "--piano-colore": colore,
-        } as CSSProperties
-      }
     >
       <DentroDelBlocco b={b} colore={colore} />
       <div className="al-piano__colonna-16">
@@ -179,7 +120,7 @@ export function BloccoDelPiano({
         aria-hidden="true"
         onPointerDown={(e) => inizia(e, "r")}
       />
-    </div>
+    </RiquadroDelBlocco>
   )
 }
 

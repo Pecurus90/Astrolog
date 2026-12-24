@@ -85,7 +85,7 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
   buio, troppo basso, base, flip, troppo luminosa o debole) e il **prossimo minimo che il setup
   riprende intero**, provato con la notte vera, entro un anno. Un'eclisse di 8 h (U Cep) puo' non
   averne nessuno.
-- **«Gia' fatta»** (Marco, 24/12/2026): i frame annunciati di una serie (stesso setup, stella e
+- **«Gia' fatta»**, i minimi (Marco, 24/12/2026): i frame annunciati di una serie (stesso setup, stella e
   notte) coprono l'evento, errore della previsione compreso, senza un buco sopra un decimo, bordi
   compresi: la stella esce da proposte e piano automatico di ogni setup, anche dai piani gia'
   salvati da quella notte in poi (il posto resta libero, lo riempie «Completa»). Serie interrotta:
@@ -101,7 +101,7 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
 ## NEO e comete, i blocchi (passo 44.6.8)
 
 `spine/research_moving.py`, `spine/research_plan.py`; prove: `backend/tests/test_research_blocks.py`. A
-schermo e per il plugin: da costruire.
+schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 
 - **Posa**: finche' l'oggetto non lascia la scia ammessa (setup, `streak_px`). Vuota: 6" o la larghezza di
   una stella dei frame misurati, la
@@ -119,6 +119,14 @@ schermo e per il plugin: da costruire.
 - **Posto**: i minimi tengono la loro ora; ogni oggetto prende l'ora libera in cui e' piu' alto, col
   cambio dai vicini e fuori dalla zona del flip. Si trascina intero. Un blocco salvato resta alla sua
   ora finche' il percorso di oggi lo permette; se un minimo gli cresce sopra, cade l'oggetto.
+- **«Gia' ripreso»** (Marco, 24/12/2026): un NEO o una cometa ripresi bene tornano, in fondo all'elenco, il
+  piu' vecchio per primo; un NEO esce del tutto quando lascia le liste dell'MPC. Bene: i frame annunciati
+  sono almeno tre, senza un buco sopra un decimo, lunghi nove decimi del blocco che il piano di quella
+  notte gli dava; l'ora non conta. Il piano di quella notte resta com'e'.
+- **A schermo**: i tipi sono spunte nell'indirizzo (`?tipi=`), accesi tutti di partenza; decidono cosa si
+  propone e cosa mettono «Rifai» e «Completa» (`kinds`); la spunta tolta non toglie i blocchi, «Rifai» si'. A un tipo
+  manca l'elenco o il filtro: lo dice lui, l'altro tiene il suo piano. «Aggiungi oggetto» trova anche i
+  NEO e le comete di stanotte.
 
 ## NEO e comete, i dati (passo 44.6.8)
 

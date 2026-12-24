@@ -30,6 +30,9 @@ class ResearchAsk(BaseModel):
     exposure_s: float | None = Field(
         default=None, description="exposure: for this night; null: back to the computed one."
     )
+    kinds: list[Literal["minimo", "neo", "cometa"]] | None = Field(
+        default=None, description="complete, redo: only these are placed; null: all."
+    )
 
 
 class Series(BaseModel):
@@ -92,7 +95,9 @@ class MovingObject(BaseModel):
     wanted: bool | None = Field(
         description="More positions are useful for its orbit; null: the MPC does not say."
     )
-    exposure_most_s: float = Field(description="Over it the object trails.")
+    exposure_most_s: float = Field(
+        description="The longest by hand: over it the object trails, or three frames do not fit."
+    )
 
 
 class MovingBlock(MovingObject):
@@ -112,6 +117,9 @@ class MovingProposal(MovingObject):
     """A NEO or a comet within the setup's reach tonight."""
 
     length_min: float = Field(description="Its block: an hour, or until it leaves the field.")
+    done: str | None = Field(
+        description="The last night it was shot well, on any setup: it stands at the bottom."
+    )
     planned: bool
     room: bool = Field(description="The plan still has a free stretch for it.")
 

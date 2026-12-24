@@ -79,6 +79,7 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
       weather_model: "best_match",
       moon_good_pct: 25,
       moon_limit_pct: 65,
+      research_moon_deg: 20,
       moon_above_deg: 0,
       ...PLANNER,
       research_on: 1,
@@ -93,6 +94,7 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
     ranges: {
       moon_good_pct: { min: 0, max: 100 },
       moon_limit_pct: { min: 0, max: 100 },
+      research_moon_deg: { min: 0, max: 180 },
       planner_alt_deg: { min: 0, max: 90 },
       planner_min_min: { min: 15, max: 720 },
       planner_season_pct: { min: 10, max: 100 },

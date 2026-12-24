@@ -8,7 +8,8 @@ import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { elencoDeiDati } from "./datiDelPiano"
 import { giornoEMese, numero, t } from "./i18n"
-import { BloccoDelPiano, EditorDelBlocco, PASSO_MIN, Strato } from "./PianoDellaNotteBlocco"
+import { BloccoDelPiano, EditorDelBlocco, Strato } from "./PianoDellaNotteBlocco"
+import { PASSO_MIN } from "./PianoDellaNotteTrascina"
 import {
   conflittiDelPiano,
   daA,

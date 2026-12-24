@@ -2007,12 +2007,12 @@ CREATE TABLE announced_frames (
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
 
--- RILEVATO. Gli eventi di Ricerca coperti per intero dai frame annunciati (ricerca.md, «Gia'
--- fatta»; `spine/research_done.py`): la loro stella esce dalle proposte di ogni setup.
+-- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
+-- «Gia' fatta»): la stella esce dalle proposte di ogni setup, un NEO o una cometa va in fondo.
 CREATE TABLE research_done (
-  kind       TEXT NOT NULL CHECK (kind IN ('minimo')),  -- il `tipo` del blocco
-  name       TEXT NOT NULL,            -- come `eclipsing_binaries.name`
-  event_at   TEXT NOT NULL,            -- il minimo previsto, UTC
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'neo', 'cometa')),  -- il `tipo` del blocco
+  name       TEXT NOT NULL,            -- come `eclipsing_binaries.name` o `moving_targets.name`
+  event_at   TEXT NOT NULL,            -- UTC: il minimo previsto; NEO e comete: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
   PRIMARY KEY (kind, name, night_date, event_at)
 ) STRICT, WITHOUT ROWID;

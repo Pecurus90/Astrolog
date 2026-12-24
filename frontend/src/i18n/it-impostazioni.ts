@@ -74,6 +74,8 @@ export const itImpostazioni = {
   "settings.moon.good": "Banda larga buona fino a",
   "settings.moon.limit": "Banda larga al limite fino a",
   "settings.moon.aria": "{riga}, in percento",
+  "settings.moon.aria.deg": "{riga}, in gradi",
+  "settings.moon.moving": "NEO e comete: distanza minima dalla Luna",
   "settings.moon.good.source": "regola di ING: buio sotto 0,25",
   "settings.moon.limit.source": "regola di ING: grigio fino a 0,65",
   "settings.moon.above": "La Luna conta sopra",

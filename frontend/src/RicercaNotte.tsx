@@ -1,29 +1,32 @@
-import { type CSSProperties, type KeyboardEvent, useState } from "react"
+import { type CSSProperties, type KeyboardEvent, useRef, useState } from "react"
 
-import type { AzioneRicerca, PianoRicerca, Serie } from "./api/ricerca"
+import type { AzioneRicerca, InMoto, PianoRicerca, Serie } from "./api/ricerca"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
 import { type Chiave, numero, numeroNelCampo, oraDelSito, oreEMinuti, t } from "./i18n"
-import {
-  type Asse,
-  curvaDelBlocco,
-  larghezza,
-  percento,
-  quota,
-  RIFIUTO,
-} from "./PianoDellaNotteDati"
+import { type Asse, curvaDelBlocco, quota, RIFIUTO } from "./PianoDellaNotteDati"
 import { TempiMancanti, TestaDellaLinea } from "./PianoDellaNotteLinea"
+import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
 import { TracciaDellaNotte } from "./PianoDellaNotteTraccia"
-import { origineDellaPosa, frameDellaSerie, RIFIUTO_RICERCA, rigaDellaSerie } from "./RicercaDati"
+import {
+  type Famiglia,
+  FAMIGLIE,
+  frameDellaSerie,
+  origineDellaPosa,
+  RIFIUTO_RICERCA,
+  rigaDellaSerie,
+  rigaDelMobile,
+  SCALA_ALTEZZA,
+  TINTA_IN_MOTO,
+} from "./RicercaDati"
+import { BloccoInMoto } from "./RicercaInMoto"
 import { numeroScritto } from "./scritto"
 
 // [T] Ricerca 24/12 `BLU`: the eclipsing binaries' tint
 const TINTA_DELLA_SERIE = "var(--tipo-ecl)"
-// [T] Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
-const SCALA_ALTEZZA = 0.7
 
 /**
  * "La notte" of the Ricerca (board 24/12): each series at its predicted hour, with the star's
@@ -35,49 +38,68 @@ export function RicercaNotte({
   fai,
   occupato,
   setup,
+  famiglie,
   rifiuto,
 }: {
   piano: PianoRicerca
   fai: (d: AzioneRicerca) => void
   occupato: boolean
   setup: string
+  /** The families ticked: Rifai and Completa place only these. */
+  famiglie: Famiglia[]
   /** The code of the last refused action, null when none was. */
   rifiuto: string | null
 }) {
   const [scelto, setScelto] = useState<string | null>(null)
-  // the board opens on a series: the first one, until another is chosen
-  const serie = piano.blocks.find((b) => b.id === scelto) ?? piano.blocks[0]
+  const traccia = useRef<HTMLDivElement>(null)
+  const mobili = piano.moving_blocks
+  // the board opens on a block: the first series, else the first object, until another is chosen
+  const tutti = [...piano.blocks, ...mobili]
+  const aperto = tutti.find((b) => b.id === scelto) ?? tutti[0]
+  const larga = () => traccia.current?.getBoundingClientRect().width ?? 1
+  const kinds = famiglie.flatMap((f) => [...FAMIGLIE[f].kinds])
   return (
     <Carta formato="desktop" gap="s-4" etichetta={t("plan.timeline.label")}>
       <TestaDellaLinea
         piano={piano}
-        gesti={(action) => fai({ action })}
+        gesti={(action) => fai({ action, kinds })}
         occupato={occupato}
         setup={setup}
-        come={t("research.timeline.how")}
+        come={t(mobili.length ? "research.timeline.howMoving" : "research.timeline.how")}
       />
       {piano.axis ? (
-        <TracciaDellaNotte piano={piano} asse={piano.axis} strisce={false}>
+        <TracciaDellaNotte piano={piano} asse={piano.axis} strisce={false} rif={traccia}>
           {piano.blocks.map((b) => (
             <BloccoDellaSerie
               key={b.id}
               b={b}
               asse={piano.axis as Asse}
-              scelto={b.id === serie?.id}
+              scelto={b.id === aperto?.id}
               scegli={() => setScelto(b.id)}
               togli={() => fai({ action: "remove", block_id: b.id })}
             />
           ))}
-          {piano.blocks.length === 0 && (
+          {mobili.map((b) => (
+            <BloccoInMoto
+              key={b.id}
+              b={b}
+              asse={piano.axis as Asse}
+              larga={larga}
+              scelto={b.id === aperto?.id}
+              scegli={() => setScelto(b.id)}
+              fai={fai}
+            />
+          ))}
+          {tutti.length === 0 && (
             <span className="al-piano__strato-20 al-testo al-testo--testo al-testo--tenue">
-              {t("research.none")}
+              {t("research.empty")}
             </span>
           )}
         </TracciaDellaNotte>
       ) : (
         <span className="al-testo al-testo--testo al-testo--tenue">{t("plan.noDark")}</span>
       )}
-      <LegendaDellaRicerca luna={piano.moon !== null} />
+      <LegendaDellaRicerca piano={piano} />
       <TempiMancanti piano={piano} setup={setup} />
       {piano.dropped > 0 && (
         <Avviso
@@ -91,15 +113,25 @@ export function RicercaNotte({
         />
       )}
       {rifiuto !== null && (
+        <Avviso tipo="riga" segno="!" titolo={paroleDelRifiuto(rifiuto, aperto)} />
+      )}
+      {piano.moving_dropped > 0 && (
         <Avviso
           tipo="riga"
           segno="!"
-          titolo={t(RIFIUTO_RICERCA[rifiuto] ?? RIFIUTO[rifiuto] ?? "plan.refused")}
+          titolo={t("research.moving.dropped", { n: numero(piano.moving_dropped) })}
         />
       )}
-      {serie && <EditorDellaSerie key={serie.id} b={serie} fai={fai} />}
+      {aperto && <EditorDelBlocco key={aperto.id} b={aperto} fai={fai} />}
     </Carta>
   )
+}
+
+// Why the last action was refused; a NEO or a comet has an exposure limit of its own.
+function paroleDelRifiuto(codice: string, b: Serie | InMoto | undefined): string {
+  if (codice === "bad_exposure" && b && "kind" in b)
+    return t("research.moving.exposure", { nome: b.title, s: numero(b.exposure_most_s) })
+  return t(RIFIUTO_RICERCA[codice] ?? RIFIUTO[codice] ?? "plan.refused")
 }
 
 // A series on the track: name and lock, its minimum, the altitude curve with the dashed minimum.
@@ -129,26 +161,21 @@ function BloccoDellaSerie({
     }
   }
   return (
-    <div
-      className="al-piano__strato-13 al-interno"
-      role="button"
-      tabIndex={0}
+    <RiquadroDelBlocco
+      da={b.start}
+      a={b.end}
+      asse={asse}
+      colore={TINTA_DELLA_SERIE}
+      scelto={scelto}
       aria-label={t("research.block.aria", {
         nome: b.name,
         ora,
         da: oraDelSito(b.start),
         a: oraDelSito(b.end),
       })}
-      aria-pressed={scelto}
+      data-presa="fermo"
       onClick={scegli}
       onKeyDown={tasto}
-      style={
-        {
-          "--piano-l": percento(quota(b.start, asse)),
-          "--piano-w": percento(larghezza(b.start, b.end, asse)),
-          "--piano-colore": TINTA_DELLA_SERIE,
-        } as CSSProperties
-      }
     >
       <svg
         className="al-piano__grafico-2"
@@ -181,16 +208,25 @@ function BloccoDellaSerie({
           {t("research.block.minimum", { ora })}
         </span>
       </div>
-    </div>
+    </RiquadroDelBlocco>
   )
 }
 
-// The three lines of the track: the star's altitude, the predicted minimum, the Moon.
-function LegendaDellaRicerca({ luna }: { luna: boolean }) {
+// The lines of the track: altitude and minimum of a series, altitude of who moves, the Moon.
+function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
+  const tipi = new Set(piano.moving_blocks.map((b) => b.kind))
+  // an empty plan keeps the board's lines
+  const serie = piano.blocks.length > 0 || tipi.size === 0
   const voci: { l: Chiave; colore: string; tratto?: "dashed" }[] = [
-    { l: "research.legend.altitude", colore: TINTA_DELLA_SERIE },
-    { l: "research.legend.minimum", colore: TINTA_DELLA_SERIE, tratto: "dashed" },
-    ...(luna ? [{ l: "ui.word.moon", colore: "var(--tenue)" } as const] : []),
+    ...(serie ? [{ l: "research.legend.altitude", colore: TINTA_DELLA_SERIE } as const] : []),
+    ...(serie
+      ? [{ l: "research.legend.minimum", colore: TINTA_DELLA_SERIE, tratto: "dashed" } as const]
+      : []),
+    ...(tipi.has("neo") ? [{ l: "research.moving.neo", colore: TINTA_IN_MOTO.neo } as const] : []),
+    ...(tipi.has("cometa")
+      ? [{ l: "research.moving.comet", colore: TINTA_IN_MOTO.cometa } as const]
+      : []),
+    ...(piano.moon ? [{ l: "ui.word.moon", colore: "var(--tenue)" } as const] : []),
   ]
   return (
     <div className="al-legenda">
@@ -209,8 +245,9 @@ function LegendaDellaRicerca({ luna }: { luna: boolean }) {
   )
 }
 
-// The chosen series: its line, the exposure for the night, the frames, Togli dal piano.
-function EditorDellaSerie({ b, fai }: { b: Serie; fai: (d: AzioneRicerca) => void }) {
+// The chosen block: its line, the exposure for the night, the frames, Togli dal piano.
+function EditorDelBlocco({ b, fai }: { b: Serie | InMoto; fai: (d: AzioneRicerca) => void }) {
+  const mobile = "kind" in b
   const [scritto, setScritto] = useState<string | null>(null)
   const salva = () => {
     if (scritto === null) return
@@ -224,8 +261,10 @@ function EditorDellaSerie({ b, fai }: { b: Serie; fai: (d: AzioneRicerca) => voi
     <div className="al-colonna al-spazio-4 al-separato">
       <div className="al-riga al-a-capo al-tra al-spazio-4">
         <span className="al-colonna al-spazio-1">
-          <b className="al-testo al-testo--medio al-testo--forte">{b.name}</b>
-          <span className="al-testo al-testo--piccolo al-testo--tenue">{rigaDellaSerie(b)}</span>
+          <b className="al-testo al-testo--medio al-testo--forte">{mobile ? b.title : b.name}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">
+            {mobile ? rigaDelMobile(b) : rigaDellaSerie(b)}
+          </span>
         </span>
         <a
           href="#"
@@ -254,6 +293,11 @@ function EditorDellaSerie({ b, fai }: { b: Serie; fai: (d: AzioneRicerca) => voi
         <span className="al-testo al-testo--testo">{frameDellaSerie(b)}</span>
       </div>
       <span className="al-testo al-testo--nota al-testo--tenue">{origineDellaPosa(b)}</span>
+      {mobile && (
+        <span className="al-testo al-testo--nota al-testo--tenue">
+          {t("research.moving.most", { s: numero(b.exposure_most_s) })}
+        </span>
+      )}
     </div>
   )
 }

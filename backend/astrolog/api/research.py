@@ -156,6 +156,7 @@ def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) 
         ask.start,
         exposure_s=ask.exposure_s,
         kind=ask.kind,
+        kinds=ask.kinds,
     )
     saved = acted(conn, n, ask.action, detail, plans=p is not None)
     waiting = rig_wheel.to_confirm(conn, p.rig_key) if p and p.wheel else []

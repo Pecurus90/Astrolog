@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 203, tipi 484, regole 5576).
+Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 203, tipi 490, regole 5577).
 
 ## backend/astrolog/__main__.py
 
@@ -4861,6 +4861,7 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order; without `sky_flats` no flats and no end cut for them (they will not run).
 - `opened` funzione: The saved plan, or the automatic one made and saved first (the page comes before N.I.N.A.); an empty one is not saved, so it is made again once there is something.
 - `other_plan` funzione: The site where the same setup and night have blocks in the other plan, Deep sky or Ricerca, this one first; None: nowhere.
+- `planned` funzione: That night's Ricerca blocks for an object, by its id at each site; `rig_keys` None: on every setup.
 - `research` funzione: A Ricerca night: the same sky, no dither nor autofocus inside a series, the minima of eclipsing binaries as candidates (`stars`: only of these).
 - `rig_of` funzione: The setup as the minima ask it; None: no longer there.
 - `take_out` funzione: A star just done leaves the Ricerca plans saved from `night` on, but where a hand put it and that night's of the setups that shot it (None: unknown, all). Caller's transaction.
@@ -5669,11 +5670,15 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 
 - `HOLE_MOST` costante: A hole this long, as a share of what must be shot, interrupts a series.
 - `_KNOWN` costante: Whether the star already has a row that night.
-- `_SERIES` costante: The frames of one series: same setup, star and night, by start; not those a wrong clock puts far from their night.
+- `_SERIES` costante: The frames of one series: same setup, object and night, by start; not those a wrong clock puts far from their night.
 - `_SHOT_BY` costante: The setups that shot the star that night, even in part.
 - `_STAR` costante: A star of the list by its name.
+- `_TARGETS` costante: A NEO or a comet by its name, one row per site.
 - `_WRITE` costante: One event, once: two setups on it write the same row.
-- `arrive` funzione: After a frame of a minimum is kept: its event is done once the series' frames cover it, and the star leaves the automatic plans already saved. Caller's transaction.
+- `_followed` funzione: Whether a NEO's or comet's frames make its positions: enough of them, without a hole, as long as the block planned for that setup. Its hour does not count: N.I.N.A. may start late.
+- `_keys` funzione: The setups' keys; None: one is unnamed or gone, and may be any.
+- `_minimum` funzione: Writes the eclipses the frames cover; the star leaves the automatic plans already saved.
+- `arrive` funzione: After a frame of a series is kept: its event, or its NEO or comet, is done once the series' frames cover it. Caller's transaction.
 - `covered` funzione: Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too.
 
 ## backend/astrolog/spine/research_exposure.py
@@ -5726,7 +5731,7 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `block_of` funzione: The block of a minimum, at its own hour.
 - `candidates` funzione: The minima the setup can shoot whole tonight, least followed star first, then the highest at its minimum; those already shot are marked. `rows`: only these stars.
 - `clash` funzione: The first block of the plan that keeps this minimum out, and whether they overlap or only the change between them lacks; None: there is room.
-- `done` funzione: Star -> the last night its series was shot whole, on any setup.
+- `done` funzione: Star, or object of another kind -> the last night it was shot whole, on any setup.
 - `eclipses_between` funzione: One star's minima whose middle falls in [lo, hi], each with half of what must be shot, the prediction's error in and the base out.
 - `fill` funzione: 'Completa' around `kept`, 'Rifai' from none: in the proposals' order whoever fits whole with a change on both sides; first those clear of the poor hours, then the others (rule 6).
 - `least_half` funzione: Half of the shortest block around a minimum: what must be shot and its base, never under an hour a branch; in contact there is no base.
@@ -5756,7 +5761,7 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `_Track` classe: A path on the night's grid; `known`: the instants the MPC gave positions around.
 - `_known` funzione: The least of the values the MPC gives; None when it gives none.
 - `_moving` funzione: Its frame and its block at its fastest over the usable hours; None: too fast, too little known or too faint for the setup.
-- `_order` funzione: Who needs observations first (to confirm, or said by the MPC), then who sets first.
+- `_order` funzione: Those already shot last, the oldest before; then who needs observations (to confirm, or said by the MPC), then who sets first.
 - `_placed` funzione: The object's block at its best free hour; None: no room for it.
 - `_starts` funzione: The cells a block of that length may start at, every one of its own usable, edges in.
 - `_streak_px` funzione: Pixels an object may trail when the setup says nothing: six arcseconds, or a star's own width when the measured frames show it smaller.
@@ -7270,8 +7275,14 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `CartaLuna` componente: Moon card in Settings: broadband good and marginal illumination, altitude the Moon counts above.
 - `FONTI` costante: Where each altitude comes from (tavola `lunaR`); the registry holds the same sources.
 - `Luna` componente: **Luna** (tavola Impostazioni v82, 183-189 and 392-398): the Moon's rule for broadband, read by every page (ADR 0034). The backend rewrites calendar, forecast and nights on a change; the second percentage cannot sit under the first, so a wrong number is not sent.
-- `Valori` tipo: The Moon rule's saved values: good and limit lit percent, the altitude from which it counts.
+- `Riga` tipo: One number of the card, saved when its field is left, with where it comes from.
+- `RigaNumero` componente: A row of the card: the field, its error, its source; on the phone one under the other.
+- `Valori` tipo: The saved values: good and limit lit percent, the altitude the Moon counts from, and how far from it a NEO or a comet must be.
 - `altezza` funzione: The altitude as the board writes it: the horizon in words, the others in degrees.
+- `dentro` funzione: Whether a number stands inside its range.
+- `fuori` funzione: What to write instead, for a number outside its range.
+- `intero` funzione: A whole number as written; anything else is NaN, outside every range.
+- `useRigaMobili` funzione: How far from the Moon a NEO or a comet must be: a row that is saved by itself.
 
 ## frontend/src/ImpostazioniMeteo.tsx
 
@@ -7966,8 +7977,7 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 
 - `DaConfermareNellaRuota` componente: "Da confermare nella ruota: posto 3 (V).": a filter still asked may be the one for photometry.
 - `Filtro` componente: The section's filter: station and setup, each a dropdown (board `filtro`).
-- `MancaLElenco` componente: No list yet: the download, what it is doing and how it went.
-- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for now: the minima of eclipsing binaries of a setup's night and their plan for N.I.N.A. - **Station, setup and night live in the address** (`?sito=&setup=&notte=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds' filter (a second kind), the phone (48).
+- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for now: a setup's night of eclipsing binaries, NEOs and comets, and their plan for N.I.N.A. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds without a source yet, the phone (48).
 - `RicercaDesktop` componente: The page's desktop frame.
 - `Stanotte` componente: The night opened, with its states: no site, no setup, no list, no filter.
 - `Vuoto` componente: A card with what is missing and the way to it.
@@ -8023,15 +8033,11 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `EditorDelBlocco` componente: The chosen block opened (board v100 `ed`): its hours, the count, frames per round, Togli.
 - `Giro` tipo: A filter's frames per round in the block: key, name, the value.
 - `LARGO_PCT` costante: v100 `largo` 9% crushed a 1 h 35 block on the 1440 desktop; 12% of the 760 px track holds icon, wrapped name and duration. Narrower blocks show icon and name
-- `PASSO_LUNGO_MIN` costante: Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
-- `PASSO_MIN` costante: The night's grid: drags and keys move by five minutes (piano-della-notte.md, NightSky).
-- `Presa` tipo: What the pointer holds: the block, its left edge, its right edge.
 - `Strato` componente: A board layer placed from `da` to `a` on a span (`su`): the sheet's `--piano-l` and `--piano-w`; `sfondo`, `top` and `colore` are the tint, the inset and the ring when the layer takes them.
 - `TRANSITA_S` costante: Piano della notte v100 `mark`: a block of two hours or more says "transita" before the hour
 - `Transito` componente: The transit's dashed line in the project's tint, with its hour on the roomier side.
 - `ZonaDelFlip` componente: The pause before the meridian, grey, and the flip zone, dashed, after the transit.
 - `giriDi` funzione: Each filter's frames per round in the block, from its first band that shoots it.
-- `spanDopo` funzione: The block's span after a drag of `m` minutes, by the handle held.
 
 ## frontend/src/PianoDellaNotteDati.ts
 
@@ -8106,6 +8112,10 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `RigaProposta` componente: One proposal: name, Ore di posa, Moon and closing pills, hours to shoot, its blocks.
 - `TRASCINATA` costante: The dragged proposal's type on the timeline: its project and panel.
 
+## frontend/src/PianoDellaNotteRiquadro.tsx
+
+- `RiquadroDelBlocco` componente: A block's box on the night's track, Deep sky and Ricerca alike: a button placed from `da` to `a` with its tint; what it says and what moves it are the caller's.
+
 ## frontend/src/PianoDellaNotteTesta.tsx
 
 - `AltroPiano` componente: "Questa notte il setup ha anche un piano Deep sky: il telescopio e' uno.", with the way to that plan on the same setup and night; nothing when there is one plan alone.
@@ -8132,6 +8142,14 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `Tacche` componente: The hour ticks above the track, each at its place.
 - `TracciaDellaNotte` componente: The night's track (board v100 `La notte`): the hour ticks and the rows' names, the Sun's bands, the "adesso" line, the Moon, the Meteo row; the plan's row is the page's own.
 - `useOra` funzione: The browser's clock, again each minute: where the "adesso" line stands.
+
+## frontend/src/PianoDellaNotteTrascina.ts
+
+- `PASSO_LUNGO_MIN` costante: Piano della notte v100 `key`: Shift moves by fifteen minutes, three steps of the grid
+- `PASSO_MIN` costante: The night's grid: drags and keys move by five minutes (piano-della-notte.md, NightSky).
+- `Presa` tipo: What the pointer holds: the block, its left edge, its right edge.
+- `spanDopo` funzione: The block's span after a drag of `m` minutes, by the handle held.
+- `useTrascina` funzione: A block moved by pointer or by keys, on both timelines: the span while it is dragged, what the pointer starts, what the keys do. Arrows move it, Canc takes it out, Enter or a click opens it.
 
 ## frontend/src/Pigre.tsx
 
@@ -8540,37 +8558,69 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 ## frontend/src/RicercaDati.ts
 
 - `DA_DOVE` costante: Whose the exposure is, in words.
+- `FAMIGLIE` costante: The two families of kinds the page lets one tick, with the kinds of each.
+- `Famiglia` tipo: A family of kinds.
 - `MANCA` costante: Why a star is not there tonight.
 - `RIFIUTO_RICERCA` costante: The refusals of the page's actions that have words of their own; the others are the plan's.
+- `SCALA_ALTEZZA` costante: Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
 - `SCARICO_FALLITO` costante: What a failed download says, by the service's outcome.
+- `SCARICO_IN_MOTO_FALLITO` costante: The same for the NEOs and comets.
+- `TINTA_IN_MOTO` costante: The kinds' tints of the sheet.
+- `TIPO` costante: The kinds' names in a line.
+- `TUTTE` costante: Every family, in the page's order.
 - `diceNelPiano` funzione: Whether the answer says "e' nel piano": already there, or free and going in at once.
+- `famiglieDette` funzione: The families of the address (`?tipi=mobili`): none written, all of them.
 - `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone.
+- `inMotoDetto` funzione: Tonight's NEO or comet by name or by title, as written; null: none has it.
 - `motivoDellEscluso` funzione: What keeps a proposal out: another block over it, or no time to change; empty, there is room.
+- `notaDellOggetto` funzione: Already shot, why it is worth it, or what must not leave the page; empty: nothing to say.
 - `origineDellaPosa` funzione: Where a series' exposure comes from, and that a change holds for the night.
+- `rigaDelMobile` funzione: "blocco 21:05-22:05 / altezza 58-44 / 1,9"/min".
+- `rigaDellOggetto` funzione: "cometa / mag 14,9 / 1,9"/min".
 - `rigaDellaSerie` funzione: "minimo 22:51 +- 4 min / blocco 21:05-00:35, ora fissa / altezza 58-44".
 - `rigaDellaStella` funzione: "mag 7,1-8,8 / ultimo minimo misurato nel 2011".
 - `rispostaDellaStella` funzione: The answer to "Aggiungi oggetto": already done, tonight's minimum or why there is none, and the next one when tonight's cannot be shot.
+- `rispostaInMoto` funzione: What the page answers of a NEO or a comet looked for: in the plan, or no room left.
 - `siAggiunge` funzione: Whether the star found can be added now: its minimum is tonight, free, not planned yet.
 - `stanotteDi` funzione: Tonight's minimum of a star found: in the plan (a free one goes in at once, unless already done), or what is in its way.
 - `valeAncora` funzione: Whether the answer still holds: "e' nel piano" only while the star has its series there.
 
+## frontend/src/RicercaInMoto.tsx
+
+- `BloccoInMoto` componente: A NEO or a comet on the track: it moves whole, by pointer or by arrows; Canc takes it out.
+- `CreditoInMoto` componente: "Letti 2 ore fa / Minor Planet Center": the credit, the copy's age, a failed last try.
+- `RigaInMoto` componente: One NEO or comet: how bright, how fast, whether more positions help; in the plan, or free.
+
+## frontend/src/RicercaMancanze.tsx
+
+- `DaScaricare` componente: A list never downloaded: the button, what it is doing and how it went.
+- `Fallito` tipo: How a download ends, in the service's own words.
+- `MancanoInMoto` componente: The NEOs' and comets' half: never downloaded for this site, no filter, no focal length.
+- `MancanoLeBinarie` componente: The binaries' half: no list, or no filter for photometry.
+
 ## frontend/src/RicercaNotte.tsx
 
 - `BloccoDellaSerie` componente: A series on the track: name and lock, its minimum, the altitude curve with the dashed minimum. Enter opens it, Canc takes it out.
-- `EditorDellaSerie` componente: The chosen series: its line, the exposure for the night, the frames, Togli dal piano.
-- `LegendaDellaRicerca` componente: The three lines of the track: the star's altitude, the predicted minimum, the Moon.
+- `EditorDelBlocco` componente: The chosen block: its line, the exposure for the night, the frames, Togli dal piano.
+- `LegendaDellaRicerca` componente: The lines of the track: altitude and minimum of a series, altitude of who moves, the Moon.
 - `RicercaNotte` componente: "La notte" of the Ricerca (board 24/12): each series at its predicted hour, with the star's altitude and the minimum dashed; a click opens its line, the exposure for the night and Togli. A block has a lock: nothing drags it.
 - `RicercaPerNina` componente: "8 h 35 pianificate su 11 h 35 di buio", how N.I.N.A. reads it, when the plugin asked.
-- `SCALA_ALTEZZA` costante: Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
 - `TINTA_DELLA_SERIE` costante: Ricerca 24/12 `BLU`: the eclipsing binaries' tint
+- `paroleDelRifiuto` funzione: Why the last action was refused; a NEO or a comet has an exposure limit of its own.
 
 ## frontend/src/RicercaProposte.tsx
 
-- `AggiungiOggetto` componente: "Aggiungi oggetto": a star by name goes into the plan at once when it can; else the answer says why, and a star already done waits for a second click.
+- `AggiungiOggetto` componente: "Aggiungi oggetto": tonight's NEO or comet, else a star by name, goes into the plan at once when it can; else the answer says why, and a star already done waits for a second click.
+- `Binarie` componente: The night's minima, or what they lack.
 - `CreditoDellElenco` componente: "Elenco del 1 dicembre / Osservatorio di Cracovia, GCVS": the credit and the list's age.
+- `Elenco` componente: One family's proposals: its order in words, ten rows at a time, its source; or what it lacks.
+- `Famigliare` tipo: What a family's list takes: the plan, the page's action, whether it says its own name.
+- `Mobili` componente: The night's NEOs and comets, or what they lack.
 - `PER_VOLTA` costante: Proposals shown at first and added by "Carica altre": a night has some sixty.
-- `RicercaProposte` componente: "Cosa si fa stanotte" of the Ricerca (board 24/12): the night's minima, the least followed star first, ten at a time; a star looked for by name says whether tonight has it, and why not.
-- `RigaMinimo` componente: One star: its minimum, magnitudes, last minimum measured; in the plan, free, or left out.
+- `RicercaProposte` componente: "Cosa si fa stanotte" of the Ricerca (board 24/12): the kinds to look at, each with its own order, ten at a time, or what it lacks; an object looked for by name says why it is not there.
+- `RigaMinimo` componente: One star: its minimum, magnitudes,last minimum measured; in the plan, free, or left out.
+- `RispostaDellaStella` componente: The answer for a star, and the second click for one already done.
+- `RispostaInMoto` componente: The answer for tonight's NEO or comet; without the binaries' list, that the name is unknown.
 
 ## frontend/src/RicevutaScansione.tsx
 
@@ -9177,8 +9227,11 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `AzioneRicerca` tipo: An action and what it needs; setup, site and night come from the open plan.
 - `DomandaRicerca` tipo: What the page asks: setup, site, night, an action and what it needs.
 - `ELENCO` costante: The cache key of the binaries' list.
+- `InMoto` tipo: A planned NEO or comet.
+- `MOBILI` costante: The cache key of the NEOs and comets, a copy per site.
 - `Minimo` tipo: A proposal: a star's minimum tonight.
 - `PianoRicerca` tipo: The Ricerca night as the page reads it (`POST /research/tonight`).
+- `Proposto` tipo: A NEO or a comet within the setup's reach tonight.
 - `QualeRicerca` tipo: Which night of Ricerca: setup, site and night of the section's filter.
 - `Serie` tipo: A planned series of one star's minimum.
 - `StellaTrovata` tipo: What the list says of a star looked for by name.
@@ -9187,8 +9240,10 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `useAzioneRicerca` funzione: An action on the plan: the answer is the whole night, written over the open one.
 - `useCercaStella` funzione: A star looked for by name: changes nothing, says whether tonight has its minimum.
 - `useElencoBinarie` funzione: The local copy of the binaries' list: how the last download went, and when.
+- `useInMoto` funzione: A site's copy of the NEOs and comets: how the last download went, and when.
 - `useRicerca` funzione: The night opened: the saved plan, or the automatic one composed and saved.
 - `useScaricaElenco` funzione: Downloads the list; the night is read again with it.
+- `useScaricaInMoto` funzione: Downloads a site's NEOs and comets; the night is read again with them.
 
 ## frontend/src/api/rilettura.ts
 
@@ -11194,6 +11249,7 @@ Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 20
 - `.al-piano__centro-2[data-vis="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16, .al-plan__colonna-19 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__colonna-16[data-stretto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-22, .al-plan__riga-28 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__giro-filtro b @layer pagine` regola: Night plan · b in filter round · default

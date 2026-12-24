@@ -259,6 +259,21 @@ def load(conn: sqlite3.Connection, key: Key) -> Saved | None:
     return Saved(tuple(_block_of(d) for d in json.loads(row[0])), before, row[2], row[3])
 
 
+def planned(
+    conn: sqlite3.Connection,
+    kind: str,
+    ids: Collection[int],
+    night: str,
+    rig_keys: Collection[str] | None,
+) -> list[Block]:
+    """That night's Ricerca blocks for an object, by its id at each site; `rig_keys` None:
+    on every setup."""
+    rows = conn.execute(_FROM, (night, NightKind.RESEARCH)).fetchall()
+    keys = [(r, s, d, NightKind.RESEARCH) for r, s, d in rows if d == night]
+    saved = [load(conn, k) for k in keys if rig_keys is None or k[0] in rig_keys]
+    return [b for s in saved if s for b in s.blocks if b.kind == kind and b.project_id in ids]
+
+
 def take_out(
     conn: sqlite3.Connection, kind: str, star_id: int, night: str, shot_by: Collection[str] | None
 ) -> None:
@@ -339,6 +354,7 @@ class Ask:
     frames: int | None = None
     exposure_s: float | None = None
     kind: str | None = None  # Ricerca: each kind numbers its own objects
+    kinds: Collection[str] | None = None  # Ricerca: whom a fill may place; None: all
 
 
 class PlanError(ValueError):
@@ -381,7 +397,8 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
         _save(conn, n, list(saved.before), None)
     elif action in (Action.COMPLETE, Action.REDO):
         kept = [b for b in blocks if n.candidate(b)] if action == Action.COMPLETE else []
-        filled = n.fill(n.offered, kept)
+        wanted = [c for c in n.offered if ask.kinds is None or c.kind in ask.kinds]
+        filled = n.fill(wanted, kept)
         _save(conn, n, filled, tuple(blocks))
     elif action in (Action.ROUNDS, Action.EXPOSURE):
         change = _rounds if action == Action.ROUNDS else _exposure
@@ -488,7 +505,7 @@ def _exposure(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     c, s = n.candidate(blocks[i]), ask.exposure_s
     low, high = config.RANGES["planner_broad_s"]
     if c is not None and c.moving is not None:
-        high = c.moving.exposure_s  # over it the object trails
+        high = c.moving.most_s
     if c is None or not (c.event or c.moving) or (s is not None and not low <= s <= high):
         raise PlanError("bad_exposure")
     blocks[i] = replace(blocks[i], exposure_s=None if s == c.lines[0].exposure_s else s)

@@ -73,6 +73,26 @@ describe("Impostazioni, la Luna", () => {
     expect(patch()).toEqual([])
   })
 
+  it("la distanza di NEO e comete dalla Luna si salva da sola, in gradi", async () => {
+    const sezione = await vaiAllaLuna()
+
+    const gradi = within(sezione).getByLabelText(
+      "NEO e comete: distanza minima dalla Luna, in gradi",
+    ) as HTMLInputElement
+    expect(gradi.value).toBe("20")
+    fireEvent.change(gradi, { target: { value: "200" } })
+    fireEvent.blur(gradi)
+    expect(await within(sezione).findByText(/Un numero da 0 a 180\./)).toBeTruthy()
+    expect(patch()).toEqual([])
+    fireEvent.change(gradi, { target: { value: "30" } })
+    fireEvent.blur(gradi)
+    await waitFor(() =>
+      expect(patch()).toContainEqual(
+        expect.objectContaining({ corpo: { values: { research_moon_deg: 30 } } }),
+      ),
+    )
+  })
+
   it("la misura di ogni soglia la manda il backend", async () => {
     const corpo = { ...impostazioni(true), ranges: { moon_good_pct: { min: 0, max: 100 }, moon_limit_pct: { min: 0, max: 80 } } }
     const sezione = await vaiAllaLuna(corpo)

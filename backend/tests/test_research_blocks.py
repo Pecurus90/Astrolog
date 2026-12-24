@@ -319,6 +319,19 @@ def test_a_moving_object_is_dragged_whole_and_a_minimum_never(db):
         assert detto.value.code == codice
 
 
+def test_only_the_kinds_ticked_are_placed(db):
+    """Tolta la spunta alle binarie, «Rifai» da' la notte a NEO e comete; «Completa» non toglie."""
+    n = _notte(db, _insieme(db))
+
+    def tipi(azione, *scelti):
+        return sorted(b.kind for b in _chiedi(db, n, azione, kinds=scelti))
+
+    assert tipi("redo", "neo", "cometa") == ["cometa", "neo"]
+    assert tipi("complete", "minimo") == ["cometa", "minimo", "neo"]
+    assert tipi("redo", "minimo") == ["minimo"]
+    assert tipi("redo") == []
+
+
 def test_the_exposure_by_hand_never_trails(db):
     _, key = _setup(db)
     _oggetto(db, moto=10.0)
@@ -328,6 +341,14 @@ def test_the_exposure_by_hand_never_trails(db):
     assert _chiedi(db, n, "exposure", block_id=b.id, exposure_s=20)[0].exposure_s == 20
     with pytest.raises(night_plan.PlanError, match="bad_exposure"):
         _chiedi(db, n, "exposure", block_id=b.id, exposure_s=34)
+
+
+def test_a_slow_one_may_be_exposed_by_hand_until_three_frames_fit(db):
+    """Senza frame misurati l'app si ferma a un minuto, ma la mano puo' andare oltre."""
+    _, key = _setup(db)
+    _oggetto(db, moto=0.1)
+    m = _solo(db, key).moving
+    assert (m.exposure_s, m.most_s) == (60, 1200)
 
 
 def test_added_by_name_the_kind_says_which(db):
