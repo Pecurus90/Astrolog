@@ -290,8 +290,8 @@ poi si genera la sequenza; in N.I.N.A. si ritocca solo durante la notte.
 «Annulla» torna al piano prima dell'ultimo «Completa» o «Rifai»; un cambio a mano lo chiude. Forma della risposta, frame per giro, ore da riprendere, provvisorie e «Segnarlo come
 finito?»: [`notte-col-plugin.md`](notte-col-plugin.md) §2, §3, §6. Crepuscolo e Luna per filtro li
 applica AstroLog (soglie di [`planner.md`](planner.md), ADR 0034): ogni filtro arriva gia' nelle sue
-ore. Per la Ricerca (44.6, quando il plugin la fara'): transiti e minimi con posa di AstroLog,
-comete con punti (UTC, RA, Dec) ogni 10 min, cadenza AAVSO con `cadence_s` e una tacca persa che
+ore. Per la Ricerca (44.6): transiti e minimi con posa di AstroLog,
+NEO e comete con la sigla dell'MPC (posizione e moto li rilegge il plugin), cadenza AAVSO con `cadence_s` e una tacca persa che
 non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 
 ### La Luna
