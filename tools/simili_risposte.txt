@@ -8170,3 +8170,5 @@ backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/research/movin
 backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/orbits/fetch.py asteroids: diversa perche' legge l'elenco delle comete osservabili; le altre leggono una riga, un altro file o altre pagine
 backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/spine/identify_store.py minor_orbits: diversa perche' legge l'elenco delle comete osservabili; le altre leggono una riga, un altro file o altre pagine
 backend/astrolog/research/mpc_pages.py comets -> backend/astrolog/orbits/fetch.py refresh: diversa perche' legge l'elenco delle comete osservabili; le altre leggono una riga, un altro file o altre pagine
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/place.py Place: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' legge il Planning Aid; le altre leggono altre pagine

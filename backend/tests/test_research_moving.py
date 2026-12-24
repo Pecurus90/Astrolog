@@ -252,7 +252,13 @@ def test_the_routes_say_never_asked_then_how_it_went(client_vuoto, db, mpc):
     assert client_vuoto.get(f"{via}?site_id=999").json()["detail"]["code"] == "site_not_found"
 
 
-def test_the_hourly_loop_takes_them_along(db, db_path, mpc):
+def test_the_hourly_loop_takes_them_along(db, db_path, mpc, monkeypatch):
+    db.execute(
+        "INSERT INTO binaries_fetch (id, attempted_at, status, next_at)"
+        " VALUES (1, 'x', 'ok', '2000')"
+    )
+    binarie = []
+    monkeypatch.setattr(api_orbits.binaries, "refresh", lambda c, now: binarie.append(now))
     db.execute(
         "INSERT INTO moving_targets_fetch (site_id, attempted_at, status, next_at)"
         " VALUES (?, 'x', 'ok', '2000')",
@@ -261,3 +267,4 @@ def test_the_hourly_loop_takes_them_along(db, db_path, mpc):
     db.commit()
     api_orbits.round_once(SimpleNamespace(db_path=db_path))  # type: ignore[arg-type]
     assert len(_righe(db)) == 3
+    assert [type(t) for t in binarie] == [datetime]

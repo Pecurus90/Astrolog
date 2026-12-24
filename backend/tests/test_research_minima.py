@@ -375,6 +375,19 @@ def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatc
     )  # fmt: skip
 
 
+def test_a_candidate_carries_its_sky_and_no_star_frames(db):
+    _, key = _setup(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    n = _notte(db, key)
+    (c,) = n.candidates
+    celle = len(n.sky.instants)
+    assert c.stars == ()
+    assert c.up.all() and [len(x) for x in (c.up, c.walled, c.roofed)] == [celle] * 3
+    assert not c.walled.any() and not c.roofed.any()  # nessun orizzonte ne' bordo alto scritti
+    assert not c.allowed.all() and c.allowed.any()  # alta sempre, ma di giorno non si riprende
+    assert (type(c.panel), c.panel_count, c.closes, len(c.alt)) == (int, 1, False, celle)
+
+
 def test_a_saved_block_holds_its_minimum_edges_in(db):
     n = _notte(db, _tre(db))
     a = n.candidates[0]

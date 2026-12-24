@@ -62,3 +62,6 @@ astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: 
 astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_done.x_arrive__mutmut_1 c87a71d522 without a name no star is found, without a night no frame of the series is: arrive returns either way
 astrolog.spine.research_done.x_arrive__mutmut_2 c87a71d522 a frame of another block adds nothing to the series read by kind, already judged when its last frame came
+astrolog.net.x_fetch__mutmut_14 911668ef32 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_15 911668ef32 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_26 911668ef32 codec names ignore case: UTF-8 is utf-8
