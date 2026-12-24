@@ -8302,3 +8302,13 @@ backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/night_pla
 backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_plan.py fill: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
 backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_minima.py clash: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
 backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_minima.py one_row -> backend/astrolog/spine/frame_filter.py _served: diversa perche' fa la riga unica di un blocco di Ricerca; le altre fanno le righe di un progetto o ne sono la forma
+backend/astrolog/spine/research_minima.py one_row -> backend/astrolog/spine/night_view.py _row: diversa perche' fa la riga unica di un blocco di Ricerca; le altre fanno le righe di un progetto o ne sono la forma
+backend/astrolog/spine/research_minima.py one_row -> backend/astrolog/spine/rig_wheel.py Says: diversa perche' fa la riga unica di un blocco di Ricerca; le altre fanno le righe di un progetto o ne sono la forma
+backend/astrolog/spine/research_minima.py one_row -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' fa la riga unica di un blocco di Ricerca; le altre fanno le righe di un progetto o ne sono la forma
+backend/astrolog/spine/research_minima.py one_row -> backend/astrolog/spine/research_minima.py _candidate: diversa perche' fa la riga unica di un blocco di Ricerca; le altre fanno le righe di un progetto o ne sono la forma
+backend/astrolog/spine/research_minima.py candidates -> backend/astrolog/spine/research_search.py next_whole: diversa perche' compone i candidati della notte in ordine; le altre fanno la notte, un candidato solo o il perche'
+backend/astrolog/spine/research_moving.py _track -> backend/astrolog/pipeline/trails.py _chord: diversa perche' mette il percorso sulla griglia; le altre leggono le righe o altri percorsi
+backend/astrolog/spine/research_moving.py _starts -> backend/astrolog/spine/night_compose.py weighed_s: diversa perche' dice dove un blocco intero puo' cominciare; le altre cercano tratti di altro
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/night_timeline.py altitude: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/ephemeris/many.py highest_many: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa

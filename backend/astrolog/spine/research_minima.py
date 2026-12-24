@@ -106,6 +106,15 @@ def series_filter(
     return min(ranked, default=(0, 0, None), key=lambda x: x[:2])[2]
 
 
+def one_row(glass: Filter, exposure_s: float, length: dt.timedelta) -> Line:
+    """A Ricerca block's only row: the same frame through one filter, unbinned, to its end."""
+    length_s = length.total_seconds()
+    return Line(
+        glass.key, glass.name or None, MoonBand.BROAD, exposure_s, 1, length_s, 0.0, length_s,
+        shown(glass.passband), glass.passband,
+    )  # fmt: skip
+
+
 @dataclass(frozen=True, slots=True)
 class _Predicted:
     """Minima predicted inside a span, arrays side by side; `star` indexes the list."""
@@ -331,11 +340,7 @@ def _candidate(
     exposure = research_exposure.start_exposure(reach, x.row["mag_max"], x.row["mag_min"], series_s)
     if exposure is None:
         return Miss.EXPOSURE
-    length = (event.end - event.start).total_seconds()  # one row: its share of the round is one
-    line = Line(
-        glass.key, glass.name or None, MoonBand.BROAD, float(exposure), 1,
-        length, 0.0, length, shown(glass.passband), glass.passband,
-    )  # fmt: skip
+    line = one_row(glass, float(exposure), event.end - event.start)
     row = x.row
     return Candidate(
         row["id"], x.cycle, 1, row["name"], row["ra_deg"], row["dec_deg"], (line,), (),

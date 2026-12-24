@@ -16,14 +16,13 @@ from ..db import config
 from ..ephemeris import many
 from ..site_of import Site
 from ..units import ARCSEC_PER_DEG, angular_separations_deg
-from ..vocab.filters import MoonBand
 from . import research_exposure
 from .night_block import flip_zone
 from .night_compose import Block, Rules
-from .night_sky import STEP_MIN, Candidate, Line, Moving, NightSky, open_sky, shown
+from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
 from .planner_setups import NoFieldError, Setup, rig_setup
 from .research_exposure import LONGEST_S, START_S, Reach
-from .research_minima import SIGMAS, Rig, night_of, series_filter
+from .research_minima import SIGMAS, Rig, night_of, one_row, series_filter
 
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
 # How long an object may trail on a frame, unless the star's own width is smaller.
@@ -38,6 +37,7 @@ ARC_MIN = 60  # [C MPC, Reporting Observations: over a period of an hour or so]
 SNR_LEAST = 5  # [T] a detection at five sigma
 # The faintest object proposed to a setup without measured frames.
 START_MAG = 18.0  # [T] a small telescope with a minute's frame
+_CELL = dt.timedelta(minutes=STEP_MIN)  # of the grid blocks stand on
 # Two rows of a path this far apart hold no position between them: the MPC left the hours out.
 _GAP = dt.timedelta(minutes=61)  # [D research/moving.py: hourly rows at the widest]
 
@@ -104,13 +104,9 @@ def candidates(
         far = (apart >= rules.prefs.research_moon_deg) | (sky.moon_alt <= moon_floor)
         ok = up & track.known & dark & far
         moving = _moving(r, track, ok, setup, reach, rules) if ok.any() else None
-        if moving is None or not _starts(ok, _cells(moving.length)).any():
+        if moving is None or not _starts(ok, moving.length // _CELL).any():
             continue
-        exposure, length_s = moving.exposure_s, moving.length.total_seconds()
-        line = Line(
-            glass.key, glass.name or None, MoonBand.BROAD, exposure, 1, length_s, 0.0, length_s,
-            shown(glass.passband), glass.passband,
-        )  # fmt: skip
+        line = one_row(glass, moving.exposure_s, moving.length)
         best = int(np.argmax(np.where(ok, path.alt, -90.0)))
         (transit,) = many.transits(sky.instants, path.ha[:, None])
         out.append(
@@ -154,11 +150,9 @@ def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
     ra, dec = (np.radians([row[k] for row in path]) for k in (1, 2))
     xyz = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
     x, y, z = (np.interp(grid, at, v) for v in xyz)
-    after = np.clip(np.searchsorted(at, grid), 1, len(at) - 1) if len(at) > 1 else None
-    known = np.isin(grid, at)
-    if after is not None:
-        near = at[after] - at[after - 1] <= _GAP.total_seconds()
-        known |= near & (grid >= at[0]) & (grid <= at[-1])
+    ends = np.concatenate(([-np.inf], at, [np.inf]))
+    before = ends[np.searchsorted(ends, grid, "right") - 1]
+    after = ends[np.searchsorted(ends, grid)]
     mag, sigma = (np.array([row[k] for row in path], dtype=float) for k in (3, 5))
     return _Track(
         np.degrees(np.arctan2(y, x)) % 360,
@@ -166,7 +160,7 @@ def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
         np.interp(grid, at, [row[4] for row in path]),
         np.interp(grid, at, sigma),
         np.interp(grid, at, mag),
-        known,
+        after - before <= _GAP.total_seconds(),
     )
 
 
@@ -190,8 +184,8 @@ def _moving(  # noqa: PLR0913
     room = half - SIGMAS * (sigma or 0.0)
     crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
     minutes = min(ARC_MIN, crossing - rules.timing.change_min)
-    length = dt.timedelta(minutes=STEP_MIN * int(max(0.0, minutes) // STEP_MIN))
-    frames = int(length.total_seconds() // (exposure + (rules.setup.download_s or 0.0)))
+    length = _CELL * int(max(0.0, minutes) / STEP_MIN)
+    frames = int(length / dt.timedelta(seconds=exposure + (rules.setup.download_s or 0.0)))
     if frames < POSITIONS or _too_faint(mag, reach, frames * exposure):
         return None
     wanted = None if r["wanted"] is None else bool(r["wanted"])
@@ -214,11 +208,6 @@ def _too_faint(mag: float | None, reach: Reach | None, shot_s: float) -> bool:
     if reach is None:
         return mag > START_MAG
     return reach.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(shot_s / POSITIONS) < SNR_LEAST
-
-
-def _cells(length: dt.timedelta) -> int:
-    """A block's length in cells of the grid."""
-    return int(length.total_seconds() // (STEP_MIN * 60))
 
 
 def _starts(ok: np.ndarray, cells: int) -> np.ndarray:
@@ -252,7 +241,7 @@ def _placed(
     """The object's block at its best free hour; None: no room for it."""
     m = c.moving
     assert m is not None and c.alt is not None  # `candidates` gives both to each
-    cells = _cells(m.length)
+    cells = m.length // _CELL
     free = [
         k
         for k in np.flatnonzero(_starts(c.allowed[:, 0] & ~avoid, cells)).tolist()

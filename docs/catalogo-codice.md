@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13659 (funzioni 3600, componenti 600, costanti 2316, classi 880, metodi 203, tipi 484, regole 5576).
+Voci: 13660 (funzioni 3600, componenti 600, costanti 2317, classi 880, metodi 203, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -5730,6 +5730,7 @@ Voci: 13659 (funzioni 3600, componenti 600, costanti 2316, classi 880, metodi 20
 - `light_time_d` funzione: Days to add to a heliocentric instant for the Earth's: a star behind the Sun is seen later, one opposite sooner.
 - `live` funzione: The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no longer whole, or without room for the change after the one before.
 - `night_of` funzione: What a star is tried against; None: no room for a block tonight.
+- `one_row` funzione: A Ricerca block's only row: the same frame through one filter, unbinned, to its end.
 - `predicted` funzione: Every primary minimum whose middle falls in [lo, hi].
 - `series_filter` funzione: The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the plugin refuses the whole night. Without a wheel nothing has to be named.
 - `stars` funzione: Every star of the list; empty: never downloaded.
@@ -5746,10 +5747,10 @@ Voci: 13659 (funzioni 3600, componenti 600, costanti 2316, classi 880, metodi 20
 - `START_MAG` costante: a small telescope with a minute's frame
 - `STREAK_ARCSEC` costante: How long an object may trail on a frame, unless the star's own width is smaller.
 - `_ASKED` costante: whether the user ever asked
+- `_CELL` costante: of the grid blocks stand on
 - `_GAP` costante: Two rows of a path this far apart hold no position between them: the MPC left the hours out.
 - `_TARGETS` costante: The site's targets, by name.
 - `_Track` classe: A path on the night's grid; `known`: the instants the MPC gave positions around.
-- `_cells` funzione: A block's length in cells of the grid.
 - `_known` funzione: The least of the values the MPC gives; None when it gives none.
 - `_moving` funzione: Its frame and its block at its fastest over the usable hours; None: too fast, too little known or too faint for the setup.
 - `_order` funzione: Who needs observations first (to confirm, or said by the MPC), then who sets first.
