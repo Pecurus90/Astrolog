@@ -63,7 +63,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
         shot_by = {key for key, r in rigs.rigs_with_keys(conn) if r["id"] in ids}
         # frames of a setup unnamed or gone: whose plan is still running is not known
         known = shot_by if len(shot_by) == len(ids) else None
-        night_plan.take_out(conn, star["id"], night, known)
+        night_plan.take_out(conn, research_minima.KIND, star["id"], night, known)
 
 
 def covered(event: Span, frames: Sequence[Span]) -> bool:

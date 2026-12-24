@@ -806,6 +806,7 @@ def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:
     pannelli = [p for p, k, _ in candidati if k > 0]
     cands = tuple(
         SimpleNamespace(
+            kind="oggetto",
             project_id=p,
             panel=k,
             stars=(SimpleNamespace(filter_key="l"),) if s else (),

@@ -151,7 +151,8 @@ class Night:
             return next(
                 (c for c in self.candidates if c.project_id == b.project_id and c.stars), None
             )
-        return next((c for c in self.candidates if (c.project_id, c.panel) == b.key), None)
+        mine = (c for c in self.candidates if (c.kind, c.project_id, c.panel) == (b.kind, *b.key))
+        return next(mine, None)
 
 
 def night(
@@ -250,14 +251,14 @@ def load(conn: sqlite3.Connection, key: Key) -> Saved | None:
 
 
 def take_out(
-    conn: sqlite3.Connection, star_id: int, night: str, shot_by: Collection[str] | None
+    conn: sqlite3.Connection, kind: str, star_id: int, night: str, shot_by: Collection[str] | None
 ) -> None:
     """A star just done leaves the Ricerca plans saved from `night` on, but where a hand put it and
     that night's of the setups that shot it (None: unknown, all). Caller's transaction."""
 
     def left(blocks: Sequence[Block]) -> tuple[Block, ...]:
         """The blocks without the star's automatic ones."""
-        return tuple(b for b in blocks if b.project_id != star_id or b.by_hand)
+        return tuple(b for b in blocks if (b.kind, b.project_id) != (kind, star_id) or b.by_hand)
 
     for rig_key, site_id, day in conn.execute(_FROM, (night, NightKind.RESEARCH)).fetchall():
         key: Key = (rig_key, site_id, day, NightKind.RESEARCH)

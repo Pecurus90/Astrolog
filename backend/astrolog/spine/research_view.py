@@ -62,7 +62,8 @@ def proposal(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     """One star: its minimum, magnitudes, last minimum measured; in the plan, or what is in the
     way of it."""
     e = _event(c)
-    planned_here = any(p.block.key == (c.project_id, c.panel) for p in blocks)
+    mine = (c.kind, c.project_id, c.panel)
+    planned_here = any((p.block.kind, *p.block.key) == mine for p in blocks)
     return {
         "star_id": c.project_id,
         "cycle": c.panel,

@@ -340,7 +340,7 @@ def _candidate(
     return Candidate(
         row["id"], x.cycle, 1, row["name"], row["ra_deg"], row["dec_deg"], (line,), (),
         up, walled, roofed, (up & night.dark)[:, None], x.transit, closes=False, alt=x.alt,
-        event=event,
+        event=event, kind=KIND,
     )  # fmt: skip
 
 
@@ -431,7 +431,9 @@ def live(
 def _same(c: Candidate, b: Block) -> bool:
     """The candidate is the saved block's star, at a minimum inside the block; not by its cycle,
     which a new list counts from another minimum."""
-    return c.project_id == b.project_id and c.event is not None and b.start <= c.event.at <= b.end
+    if (c.kind, c.project_id) != (b.kind, b.project_id) or c.event is None:
+        return False
+    return b.start <= c.event.at <= b.end
 
 
 def clash(c: Candidate, blocks: Sequence[Block], change_min: float) -> tuple[Block, bool] | None:

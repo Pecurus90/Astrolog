@@ -98,6 +98,7 @@ class Candidate:
     alt: np.ndarray | None = None  # per instant, degrees: the block's curve on the page
     field_gap: FieldGap | None = None  # a mosaic planned as one field, and why
     event: Event | None = None  # Ricerca: the hour is the event's, never moved
+    kind: str = "oggetto"  # its blocks' kind: each kind numbers its own objects
 
     @property
     def to_shoot_s(self) -> float:

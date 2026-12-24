@@ -391,6 +391,22 @@ def test_a_star_done_leaves_the_automatic_plans_already_saved(app):
     assert nomi() == nomi(**dopo) == ["RZ Cas"]
 
 
+def test_two_kinds_with_the_same_number_are_two_objects(db):
+    """Ogni tipo conta i suoi oggetti da uno: la stella 1 e il NEO 1 non sono la stessa cosa."""
+    n = _notte(db, _tre(db))
+    a = n.candidates[0]
+    stella = minima.block_of(a)
+    neo = replace(stella, id="neo.1", kind="neo")
+    assert (n.candidate(stella), n.candidate(neo)) == (a, None)
+    assert minima.live(n.candidates, [neo], 0) == ([], [neo])
+    for notte in (n, _notte(db, n.rig_key, "2026-12-25")):
+        night_plan._save(db, notte, [stella, neo], None)
+    night_plan.take_out(db, minima.KIND, a.project_id, GIORNO, set())
+    for giorno in (GIORNO, "2026-12-25"):
+        salvato = night_plan.load(db, (n.rig_key, n.site.id, giorno, n.kind))
+        assert [b.kind for b in salvato.blocks] == ["neo"]
+
+
 @pytest.mark.parametrize("ripresa_da", ["suo", "ignoto"])
 def test_a_night_left_alone_does_not_stop_the_ones_after(db, ripresa_da):
     key = _tre(db)
@@ -405,7 +421,7 @@ def test_a_night_left_alone_does_not_stop_the_ones_after(db, ripresa_da):
     for n in (stanotte, domani):
         night_plan.opened(db, n)
         assert ha_la_stella(n)
-    night_plan.take_out(db, stella, GIORNO, {key} if ripresa_da == "suo" else None)
+    night_plan.take_out(db, minima.KIND, stella, GIORNO, {key} if ripresa_da == "suo" else None)
     assert (ha_la_stella(stanotte), ha_la_stella(domani)) == (True, False)
 
 
