@@ -103,9 +103,11 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
 `spine/research_moving.py`, `spine/research_plan.py`; prove: `backend/tests/test_research_blocks.py`. A
 schermo e per il plugin: da costruire.
 
-- **Posa**: finche' l'oggetto non lascia una scia di 6" o larga come una stella dei frame misurati, la
+- **Posa**: finche' l'oggetto non lascia la scia ammessa (setup, `streak_px`). Vuota: 6" o la larghezza di
+  una stella dei frame misurati, la
   minore; mai oltre 5 minuti, o 1 minuto senza frame misurati. Il numero di pixel e' intero, almeno uno.
-- **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile, 80% del
+- **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile: la parte
+  scritta nel setup (`field_pct`), vuota 80% del
   lato corto (NEOCP Helper). Contano il cambio e due deviazioni della sua posizione. Un oggetto veloce
   ha un blocco piu' corto, non piu' blocchi. Sotto 3 frame non si propone.
 - **Chi e' troppo debole** resta fuori: tre posizioni nel blocco, ognuna a segnale 5 volte il rumore coi

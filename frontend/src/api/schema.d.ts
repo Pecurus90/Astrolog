@@ -7692,6 +7692,16 @@ export interface components {
              */
             flat_panel?: boolean | null;
             /**
+             * Streak Px
+             * @description NEO e comete: scia ammessa su un frame, pixel; null: automatica.
+             */
+            streak_px?: number | null;
+            /**
+             * Field Pct
+             * @description NEO e comete: parte del lato corto del campo che possono attraversare.
+             */
+            field_pct?: number | null;
+            /**
              * Research Flip
              * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.
              */
@@ -7799,6 +7809,16 @@ export interface components {
              * @description 'Pannello flat', scritto a mano.
              */
             flat_panel?: boolean | null;
+            /**
+             * Streak Px
+             * @description NEO e comete: scia ammessa su un frame, pixel; null: automatica.
+             */
+            streak_px?: number | null;
+            /**
+             * Field Pct
+             * @description NEO e comete: parte del lato corto del campo che possono attraversare.
+             */
+            field_pct?: number | null;
             /**
              * Research Flip
              * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.

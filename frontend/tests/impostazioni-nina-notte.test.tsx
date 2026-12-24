@@ -212,6 +212,20 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ research_flip: true }))
   })
 
+  it("scia e parte del campo per NEO e comete: vuote dicono l'automatico, scritte si salvano", async () => {
+    const carta = await vaiANotte({ auto: { streak_px: 4, field_pct: 80 } })
+    const scia = await within(carta).findByLabelText("Scia ammessa su un frame, in pixel")
+    const campo = within(carta).getByLabelText("Parte del campo che può attraversare, in per cento")
+    expect(within(carta).getByText("automatico (4) · dalla scala e dai tuoi frame")).toBeTruthy()
+    expect(within(carta).getByText("automatico (80) · del lato corto")).toBeTruthy()
+    fireEvent.change(scia, { target: { value: "2" } })
+    fireEvent.blur(scia)
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ streak_px: 2 }))
+    fireEvent.change(campo, { target: { value: "60" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(messi()[1]?.corpo).toMatchObject({ field_pct: 60 }))
+  })
+
   it("un campo vuotato manda null", async () => {
     const carta = await vaiANotte({ slew_min: 2 })
     const campo = await within(carta).findByLabelText("Puntamento e centratura, in minuti")

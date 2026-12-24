@@ -782,6 +782,9 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
   aggiunge l'app. *Flip al meridiano durante le serie di Ricerca* parte da No: la serie di un minimo
   si ferma prima del flip; col Si' il flip puo' cadere nella serie, ma mai dentro l'eclisse.
+- **NEO e comete**: *Scia ammessa su un frame*, in pixel, decide la posa; *Parte del campo che puo'
+  attraversare*, in per cento del lato corto, decide quanto dura il blocco. Vuoti, l'app usa 6 secondi
+  d'arco (o la larghezza delle stelle nei tuoi frame, se e' minore) e l'80%.
 - **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro e se hai un
   *Pannello flat* (dopo la prima richiesta del plugin lo dice il profilo di N.I.N.A.). Senza
   pannello i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice

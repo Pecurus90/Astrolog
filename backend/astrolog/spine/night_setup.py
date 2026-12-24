@@ -62,6 +62,8 @@ class NightSetup:
     sky_flat_sun_deg: float | None = None  # None: `night_flats.SUN_DEG`
     flat_panel: bool | None = None  # by hand, until the profile says it
     research_flip: bool | None = None  # a flip inside a Ricerca series; None: no
+    streak_px: int | None = None  # how far a NEO may trail on a frame; None: `research_moving`
+    field_pct: int | None = None  # the part of the field it may cross; None: the same
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 203, tipi 484, regole 5576).
+Voci: 13678 (funzioni 3610, componenti 600, costanti 2322, classi 883, metodi 203, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -5742,7 +5742,7 @@ Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 20
 ## backend/astrolog/spine/research_moving.py
 
 - `ARC_MIN` costante: Minutes they are spread over.
-- `FIELD_SHARE` costante: The part of the field the object may cross.
+- `FIELD_PCT` costante: The part of the field the object may cross, unless the setup says another.
 - `Gap` classe: Why a setup has no moving object tonight, before looking at the sky.
 - `KINDS` costante: the blocks' kinds, the plugin's words for them
 - `POSITIONS` costante: Positions a night needs of an object.
@@ -5759,8 +5759,10 @@ Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 20
 - `_order` funzione: Who needs observations first (to confirm, or said by the MPC), then who sets first.
 - `_placed` funzione: The object's block at its best free hour; None: no room for it.
 - `_starts` funzione: The cells a block of that length may start at, every one of its own usable, edges in.
+- `_streak_px` funzione: Pixels an object may trail when the setup says nothing: six arcseconds, or a star's own width when the measured frames show it smaller.
 - `_too_faint` funzione: Whether the setup cannot see it in a third of the block's frames together.
 - `_track` funzione: The path's rows on the grid, between two of them along the great circle's chord: angles would break where the right ascension starts again.
+- `automatic` funzione: What the setup's two empty fields stand for: "automatico (value)"; no streak for a setup without its scale.
 - `candidates` funzione: The objects the setup can follow tonight: who needs observations first, then who sets first.
 - `clear` funzione: A change apart from every other block, and the flip's zone out of it, its change too.
 - `fill` funzione: Each object where it stands highest in what `kept` leaves free, a change on both sides and clear of the flip; first in the hours fit for it, then in the poor ones (rule 6).
@@ -7329,7 +7331,10 @@ Voci: 13673 (funzioni 3608, componenti 600, costanti 2319, classi 883, metodi 20
 - `NotteDelSetup` componente: The chosen setup's night: from `?setup=`, else the first by name.
 - `Numero` tipo: The night's number fields.
 - `ORE` costante: Hours: an autofocus every.
+- `PCT` costante: Per cent: the part of the field.
 - `PER_OGGETTO` costante: Per object: slew and centre, autofocus.
+- `PX` costante: Pixels: the streak of a NEO.
+- `RICERCA` costante: NEOs and comets: how far one may trail, how much of the field it may cross.
 - `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from.
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
 - `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.

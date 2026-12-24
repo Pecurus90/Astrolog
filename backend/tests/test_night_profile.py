@@ -32,6 +32,8 @@ NINA = {
     "camera_raffreddamento_min": 8,
     "camera_riscaldamento_min": 2.5,
 }
+# NEO e comete: automatici anche prima di ogni richiesta del plugin.
+SENZA_PROFILO = {"field_pct": 80, "streak_px": 4}
 AUTOMATICI = {
     "focus_min": 1.5,  # (2 x 4 + 1) x 10 s
     "slew_min": 1.0,  # 2 x 30 s
@@ -66,15 +68,15 @@ def test_an_ask_with_the_profile_fills_the_card(app):
     progetto(conn, key, M31)
     notte = f"/api/v1/settings/setup/{rig}/night"
     prima = client.get(notte).json()
-    assert (prima["from_profile"], prima["auto"]) == ({}, {})
+    assert (prima["from_profile"], prima["auto"]) == ({}, SENZA_PROFILO)
     assert client.post(PIANO, json={"setup_id": rig, "nina": NINA}).status_code == 200
     dopo = client.get(notte).json()
     flip = {"flip_pause_min": 5, "flip_after_min": 6, "flip_max_min": 10}
     assert dopo["from_profile"] == {**flip, "flat_panel": True}
-    assert dopo["auto"] == AUTOMATICI
+    assert dopo["auto"] == AUTOMATICI | SENZA_PROFILO
     assert dopo["focus_min"] is None  # written by nobody: the automatic stays beside it
     scritta = client.put(notte, json={"focus_min": 3}).json()
-    assert (scritta["focus_min"], scritta["auto"]) == (3, AUTOMATICI)
+    assert (scritta["focus_min"], scritta["auto"]) == (3, AUTOMATICI | SENZA_PROFILO)
 
 
 def test_the_plan_runs_on_the_automatic_times_and_a_written_one_wins(app):
@@ -150,7 +152,7 @@ def test_a_camera_not_known_to_cool_has_no_cooling_automatic(app):
     conn.execute("UPDATE instruments SET cooled = NULL WHERE kind = 'camera'")
     client.post(PIANO, json={"setup_id": rig, "nina": NINA})
     auto = client.get(f"/api/v1/settings/setup/{rig}/night").json()["auto"]
-    assert set(auto) == {"focus_min", "slew_min", "dither_s"}
+    assert set(auto) == {"focus_min", "slew_min", "dither_s", *SENZA_PROFILO}
 
 
 def test_before_any_ask_the_flip_is_the_written_one(app):

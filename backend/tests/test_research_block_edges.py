@@ -115,6 +115,43 @@ def test_the_edges_of_frame_and_block(db, monkeypatch):
     assert con(1.0, (meta - 16) / 2) == []  # con lo scaricamento sono due
 
 
+def test_the_setup_s_own_streak_and_field_win(db):
+    _, key = _setup(db, slew_min=0, focus_min=0, streak_px=2, field_pct=40)
+    _oggetto(db, moto=50.0)
+    m = _solo(db, key).moving
+    # meta' scia, meta' campo: 1173" a 50"/min sono 23 minuti
+    assert (m.streak_px, m.exposure_s, m.length) == (2, 3, 20 * MIN)
+
+
+def test_what_the_two_empty_fields_stand_for(db, monkeypatch):
+    rig, key = _setup(db)
+    assert moving.automatic(db, rig, key) == {"field_pct": 80, "streak_px": 4}
+    chieste = []
+
+    def portata(_, *chi):
+        chieste.append(chi)
+        return moving.Reach(full_s=1.0, snr_1s=1.0, fwhm_px=2.9)
+
+    monkeypatch.setattr(moving.research_exposure, "reach", portata)
+    assert moving.automatic(db, rig, key) == {"field_pct": 80, "streak_px": 2}
+    assert chieste == [(rig, "L")]
+    db.execute("UPDATE filters SET passband = 'HA'")  # senza filtro adatto niente frame misurati
+    assert moving.automatic(db, rig, key)["streak_px"] == 4
+    db.execute("UPDATE rigs SET focal_mm = NULL")
+    gear_numbers.write(db)
+    assert moving.automatic(db, rig, rigs.key_of(db, rig)) == {"field_pct": 80}
+
+
+def test_the_clear_filter_s_frames_give_the_automatic_streak(db, monkeypatch):
+    rig, key = _setup(db, ("V", "OTHER"), ("Luminanza", "L"))
+    chieste = []
+    monkeypatch.setattr(
+        moving.research_exposure, "reach", lambda c, *chi: chieste.append(chi) or None
+    )
+    moving.automatic(db, rig, key)
+    assert chieste == [(rig, "Luminanza")]
+
+
 def test_five_times_the_noise_is_enough():
     portata = moving.Reach(full_s=1.0, snr_1s=5.0, fwhm_px=3.0)
     assert not moving._too_faint(0.0, portata, 3.0)

@@ -80,6 +80,15 @@ export const itRicerca = {
   "research.total": "pianificate su {buio} di buio",
   "research.nina": "N.I.N.A. legge questo piano col pulsante Genera sequenza Ricerca del plugin.",
   "research.nina.label": "Il piano per N.I.N.A.",
+  "settings.night.group.research.u": "NEO e comete, serie",
+  "settings.night.streak": "Scia ammessa su un frame",
+  "settings.night.auto.streak": "dalla scala e dai tuoi frame",
+  "settings.night.field": "Parte del campo che può attraversare", // glifo-ok: testo
+  "settings.night.auto.field": "del lato corto",
+  "settings.night.unit.px": "px",
+  "settings.night.unit.px.long": "pixel",
+  "settings.night.unit.pct": "%",
+  "settings.night.unit.pct.long": "per cento",
   "settings.night.researchFlip": "Flip al meridiano durante le serie di Ricerca",
   "settings.night.researchFlip.hint":
     "No: la serie si ferma prima del flip. Sì: il flip può cadere fuori dall’eclisse, mai dentro.", // glifo-ok: testo

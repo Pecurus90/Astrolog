@@ -1900,6 +1900,9 @@ CREATE TABLE rig_night (
   sky_flat_sun_deg REAL CHECK (sky_flat_sun_deg >= -20 AND sky_flat_sun_deg < 0),
   flat_panel       INTEGER CHECK (flat_panel IN (0, 1)),  -- a mano, finche' il profilo non lo dice
   research_flip    INTEGER CHECK (research_flip IN (0, 1)),  -- flip nelle serie di Ricerca; NULL: No
+  -- NEO e comete (ricerca.md): la scia ammessa e la parte del campo che possono attraversare
+  streak_px        INTEGER CHECK (streak_px BETWEEN 1 AND 50),   -- NULL: automatica
+  field_pct        INTEGER CHECK (field_pct BETWEEN 10 AND 100),  -- del lato corto; NULL: 80
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
 ) STRICT;

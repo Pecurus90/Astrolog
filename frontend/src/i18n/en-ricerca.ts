@@ -75,6 +75,15 @@ export const enRicerca = {
   "research.total": "planned out of {buio} of dark",
   "research.nina": "N.I.N.A. reads this plan with the plugin’s Generate Research sequence button.", // glifo-ok: text
   "research.nina.label": "The plan for N.I.N.A.",
+  "settings.night.group.research.u": "NEOs and comets, series",
+  "settings.night.streak": "Trail allowed on a frame",
+  "settings.night.auto.streak": "from the scale and your frames",
+  "settings.night.field": "Part of the field it may cross",
+  "settings.night.auto.field": "of the short side",
+  "settings.night.unit.px": "px",
+  "settings.night.unit.px.long": "pixels",
+  "settings.night.unit.pct": "%",
+  "settings.night.unit.pct.long": "per cent",
   "settings.night.researchFlip": "Meridian flip during Research series",
   "settings.night.researchFlip.hint":
     "No: the series stops before the flip. Yes: the flip may fall outside the eclipse, never inside.",

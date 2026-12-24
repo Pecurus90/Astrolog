@@ -57,10 +57,11 @@ def test_the_card_shows_the_download_and_a_written_number_wins(banco):
     notte = f"/api/v1/settings/setup/{rig}/night"
     assert "download_s" not in client.get(notte).json()["auto"]
     _serie(client, rig, [2.1, 2.0, 25, 2.2, 2.1, 27, 2.0, 2.2, 24, 180, 2.1, 2.1])
-    assert client.get(notte).json()["auto"] == {"download_s": 2.1}
+    assert client.get(notte).json()["auto"] == {"download_s": 2.1, "field_pct": 80, "streak_px": 4}
     assert night_setup.for_the_night(conn, key).download_s == 2.1
     scritta = client.put(notte, json={"download_s": 5}).json()
-    assert (scritta["download_s"], scritta["auto"]) == (5, {"download_s": 2.1})
+    assert scritta["download_s"] == 5
+    assert scritta["auto"]["download_s"] == 2.1
     assert night_setup.for_the_night(conn, key).download_s == 5
 
 

@@ -87,6 +87,18 @@ class NightSetupIn(BaseModel):
         description="Sole dei flat al cielo all'alba, gradi; null: -10.",
     )
     flat_panel: bool | None = Field(default=None, description="'Pannello flat', scritto a mano.")
+    streak_px: int | None = Field(
+        default=None,
+        ge=1,
+        le=50,  # [T] wide against typos
+        description="NEO e comete: scia ammessa su un frame, pixel; null: automatica.",
+    )
+    field_pct: int | None = Field(
+        default=None,
+        ge=10,  # [T] under it no block is left
+        le=100,  # [T] the whole of it
+        description="NEO e comete: parte del lato corto del campo che possono attraversare.",
+    )
     research_flip: bool | None = Field(
         default=None,
         description="'Flip al meridiano durante le serie di Ricerca'; null: No.",

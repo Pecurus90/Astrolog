@@ -41,6 +41,10 @@ const SEC: Unita = { u: "settings.night.unit.s", a: "settings.night.unit.s.long"
 const ORE: Unita = { u: "settings.night.unit.h", a: "settings.night.unit.h.long" }
 // Degrees: the Sun of the sky flats.
 const GRADI: Unita = { u: "settings.night.unit.deg", a: "settings.night.unit.deg.long" }
+// Pixels: the streak of a NEO.
+const PX: Unita = { u: "settings.night.unit.px", a: "settings.night.unit.px.long" }
+// Per cent: the part of the field.
+const PCT: Unita = { u: "settings.night.unit.pct", a: "settings.night.unit.pct.long" }
 // Degrees Celsius: the camera's temperature.
 const C: Unita = { u: "settings.night.unit.c", a: "settings.night.unit.c" }
 
@@ -75,6 +79,11 @@ const DURANTE: Riga[] = [
 const FLAT: Riga[] = [
   { k: "flat_min", l: "settings.night.flatEach", u: MIN, s: "settings.night.flatEach.hint" },
   { k: "sky_flat_sun_deg", l: "settings.night.skySun", u: GRADI, s: "settings.night.skySun.hint" },
+]
+// NEOs and comets: how far one may trail, how much of the field it may cross.
+const RICERCA: Riga[] = [
+  { k: "streak_px", l: "settings.night.streak", u: PX, a: "settings.night.auto.streak" },
+  { k: "field_pct", l: "settings.night.field", u: PCT, a: "settings.night.auto.field" },
 ]
 // Camera temperature per meteorological season; empty is N.I.N.A.'s profile.
 const STAGIONI: Riga[] = [
@@ -326,6 +335,10 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       {PER_OGGETTO.map(riga)}
       <Gruppo t="settings.night.group.frames" u="settings.night.group.frames.u" />
       {DURANTE.map(riga)}
+      <SiNoDeiFlat notte={notte} tel={tel} manda={manda} />
+      {notte.flat_on && FLAT.map(riga)}
+      <Gruppo t="nav.research" u="settings.night.group.research.u" />
+      {RICERCA.map(riga)}
       <RigaSiNo
         tel={tel}
         l="settings.night.researchFlip"
@@ -334,8 +347,6 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
         valore={notte.research_flip ?? false}
         onScelta={(v) => manda({ research_flip: v })}
       />
-      <SiNoDeiFlat notte={notte} tel={tel} manda={manda} />
-      {notte.flat_on && FLAT.map(riga)}
       <Gruppo t="settings.night.group.temp" u="settings.night.group.temp.u" />
       {STAGIONI.map(riga)}
     </>

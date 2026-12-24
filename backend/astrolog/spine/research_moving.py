@@ -16,7 +16,7 @@ from ..db import config
 from ..ephemeris import many
 from ..site_of import Site
 from ..units import ARCSEC_PER_DEG, angular_separations_deg
-from . import research_exposure
+from . import research_exposure, rigs
 from .night_block import flip_zone
 from .night_compose import Block, Rules
 from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
@@ -27,8 +27,8 @@ from .research_minima import SIGMAS, Rig, night_of, one_row, series_filter
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
 # How long an object may trail on a frame, unless the star's own width is smaller.
 STREAK_ARCSEC = 6.0  # [D notte-col-plugin.md, R4 blocks: about six arcseconds]
-# The part of the field the object may cross.
-FIELD_SHARE = 0.8  # [U NEOCP Helper, SensorAreaUsage: 0.8]
+# The part of the field the object may cross, unless the setup says another.
+FIELD_PCT = 80  # [U NEOCP Helper, SensorAreaUsage: 0.8]
 # Positions a night needs of an object.
 POSITIONS = 3  # [C MPC, Reporting Observations: at least three observations a night]
 # Minutes they are spread over.
@@ -171,8 +171,7 @@ def _moving(  # noqa: PLR0913
     """Its frame and its block at its fastest over the usable hours; None: too fast, too little
     known or too faint for the setup."""
     scale, rate = setup.scale_arcsec_px, float(track.rate[ok].max())
-    streak = min(STREAK_ARCSEC, STREAK_ARCSEC if reach is None else reach.fwhm_px * scale)
-    streak_px = max(1, int(streak / scale))
+    streak_px = rules.setup.streak_px or _streak_px(setup, reach)
     most = START_S if reach is None else LONGEST_S
     exposure = min(most, math.inf if rate == 0 else streak_px * scale / rate * 60)
     if exposure < 1:
@@ -181,7 +180,8 @@ def _moving(  # noqa: PLR0913
     mag, spread = _known(track.mag[ok]), _known(-track.sigma[ok])
     said = [s for s in (r["sigma_arcsec"], spread and -spread) if s is not None]
     sigma = max(said, default=None)
-    half = min(setup.width_deg, setup.height_deg) * ARCSEC_PER_DEG * FIELD_SHARE / 2
+    share = (rules.setup.field_pct or FIELD_PCT) / 100
+    half = min(setup.width_deg, setup.height_deg) * ARCSEC_PER_DEG * share / 2
     room = half - SIGMAS * (sigma or 0.0)
     crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
     minutes = min(ARC_MIN, crossing - rules.timing.change_min)
@@ -194,6 +194,28 @@ def _moving(  # noqa: PLR0913
         r["source"], r["title"], rate, sigma, streak_px, exposure, length, mag, wanted,
         reach is not None, track.ra, track.dec,
     )  # fmt: skip
+
+
+def _streak_px(setup: Setup, reach: Reach | None) -> int:
+    """Pixels an object may trail when the setup says nothing: six arcseconds, or a star's own
+    width when the measured frames show it smaller."""
+    scale = setup.scale_arcsec_px
+    streak = min(STREAK_ARCSEC, STREAK_ARCSEC if reach is None else reach.fwhm_px * scale)
+    return max(1, int(streak / scale))
+
+
+def automatic(conn: sqlite3.Connection, rig_id: int, rig_key: str) -> dict[str, float]:
+    """What the setup's two empty fields stand for: "automatico (value)"; no streak for a setup
+    without its scale."""
+    out: dict[str, float] = {"field_pct": FIELD_PCT}
+    glass = series_filter(conn, rig_id, rig_key, not rigs.says_no_wheel(conn, rig_key), True)
+    reach = None if glass is None else research_exposure.reach(conn, rig_id, glass.name)
+    try:
+        setup = rig_setup(conn, rig_id)
+    except NoFieldError:
+        return out
+    assert setup is not None  # the caller's setup exists
+    return {**out, "streak_px": _streak_px(setup, reach)}
 
 
 def _known(values: np.ndarray) -> float | None:

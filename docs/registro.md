@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 581; senza fonte: 0.
-Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 163.
+Valori: 583; senza fonte: 0.
+Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 165.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -58,6 +58,9 @@ Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
 | (_COLDEST_C, _WARMEST_C) | `-50, 30` | C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient |
 | _SUN_LOWEST_DEG | `-20` | D notte-col-plugin.md par. 6: -20 <= sole_deg < 0 |
+| NightSetupIn.streak_px | `le=50,` | T |
+| NightSetupIn.field_pct | `ge=10,` | T |
+| NightSetupIn.field_pct | `le=100,` | T |
 | PluginFlatSky.altitude_deg | `Field(gt=0, le=90, alias="altezza_deg")` | D notte-col-plugin.md par. 6 |
 | PluginFlatSky.azimuth_deg | `Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")` | D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360 |
 
@@ -1298,7 +1301,7 @@ Fonti: C norma: 263; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | STREAK_ARCSEC | `6.0` | D notte-col-plugin.md, R4 blocks: about six arcseconds |
-| FIELD_SHARE | `0.8` | U NEOCP Helper, SensorAreaUsage: 0.8 |
+| FIELD_PCT | `80` | U NEOCP Helper, SensorAreaUsage: 0.8 |
 | POSITIONS | `3` | C MPC, Reporting Observations: at least three observations a night |
 | ARC_MIN | `60` | C MPC, Reporting Observations: over a period of an hour or so |
 | SNR_LEAST | `5` | T |

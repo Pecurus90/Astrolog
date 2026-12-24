@@ -8431,3 +8431,17 @@ backend/astrolog/spine/research_view.py page -> backend/astrolog/spine/research_
 backend/astrolog/spine/research_view.py _series -> backend/astrolog/spine/research_minima.py _same: diversa perche' compone una serie; le altre un oggetto in moto o ne sono la forma
 backend/astrolog/spine/research_view.py _moving_block -> backend/astrolog/api/models_research.py MovingProposal: diversa perche' compone un NEO o una cometa nel piano; le altre una serie, la proposta o la forma
 backend/astrolog/spine/research_words.py _no_moving -> backend/astrolog/spine/research_view.py _moving_block: diversa perche' dice perche' non ci sono NEO ne' comete; le altre per i minimi o Deep sky
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' e' la notte di un setup come scritta; le altre il profilo, la risposta o cio' che si calcola
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/research_view.py _moving_block: diversa perche' da' i blocchi vivi con le bande per la vista; le altre li ritrovano nella notte o ne scrivono gli avvisi
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_moving.py _streak_px: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_moving.py automatic: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/spine/research_moving.py automatic: diversa perche' da' la scia automatica dalla scala; le altre la usano o calcolano altro
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/spine/research_moving.py _moving: diversa perche' da' la scia automatica dalla scala; le altre la usano o calcolano altro
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/units.py in_arcsec: diversa perche' da' la scia automatica dalla scala; le altre la usano o calcolano altro
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/pipeline/sqm.py Wcs.scale_arcsec: diversa perche' da' la scia automatica dalla scala; le altre la usano o calcolano altro
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' da' la scia automatica dalla scala; le altre la usano o calcolano altro
+backend/astrolog/spine/research_moving.py automatic -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' dice cosa valgono i due campi vuoti; le altre i tempi dal profilo
+backend/astrolog/spine/research_moving.py automatic -> backend/astrolog/spine/research_moving.py _streak_px: diversa perche' dice cosa valgono i due campi vuoti; le altre i tempi dal profilo
+backend/astrolog/spine/research_moving.py automatic -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' dice cosa valgono i due campi vuoti; le altre i tempi dal profilo
+backend/astrolog/spine/research_moving.py automatic -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' dice cosa valgono i due campi vuoti; le altre i tempi dal profilo
+backend/astrolog/spine/research_moving.py automatic -> backend/astrolog/api/night_setup.py _out: diversa perche' dice cosa valgono i due campi vuoti; le altre i tempi dal profilo
