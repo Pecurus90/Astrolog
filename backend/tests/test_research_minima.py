@@ -13,7 +13,7 @@ from astropy.time import Time
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import night_plan, night_setup, rig_filters, rig_wheel, rigs
+from astrolog.spine import night_plan, night_setup, research_words, rig_filters, rig_wheel, rigs
 from astrolog.spine import research_minima as minima
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.night_compose import Block
@@ -271,6 +271,28 @@ def test_a_filter_n_i_n_a_does_not_have_is_never_chosen(db):
     assert f is not None and f.name == "R"
 
 
+def test_a_mono_camera_never_takes_the_colour_matrix(db):
+    """Anche con un posto vuoto nella ruota, dove una camera a colori riprenderebbe."""
+    rig, key = setup(db)
+    rig_wheel.from_nina(db, key, ["Open", "Ha"], "ora")
+    assert minima.series_filter(db, rig, key, True) is None
+
+
+def test_a_setup_said_without_wheel_does_not_ask_n_i_n_a_s_places(db):
+    """«Senza ruota» vince sui posti detti prima dal profilo: resta il filtro del setup."""
+    rig, key = _setup(db, ("L", "L"))
+    rig_wheel.from_nina(db, key, ["Ha"], "ora")
+    db.execute(
+        "INSERT INTO rig_parts(rig_id, kind, position, piece_id, frames)"
+        " SELECT ?, 'filter', 9, id, 0 FROM filters WHERE name = 'L'"
+        " AND id NOT IN (SELECT piece_id FROM rig_parts WHERE rig_id = ? AND kind = 'filter')",
+        (rig, rig),
+    )
+    assert minima.series_filter(db, rig, key, True) is None
+    f = minima.series_filter(db, rig, key, False)
+    assert f is not None and f.name == "L"
+
+
 @pytest.mark.parametrize("nata", [False, True])
 @pytest.mark.parametrize(
     "ruota, posto",
@@ -306,7 +328,7 @@ def test_a_filter_of_another_band_called_osc_is_never_the_matrix(db):
 def test_a_setup_nobody_gave_a_filter_shoots_without_naming_one(db):
     rig, key = setup(db, ruota=None)
     f = minima.series_filter(db, rig, key, False)
-    assert f is not None and (f.key, f.name) == ("", "")
+    assert f is not None and (f.key, f.name, f.passband) == ("", "", "NONE")
     luogo_ = _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
     (c,) = _notte(db, key).candidates
     assert (c.project_id, c.lines[0].filter_key, c.lines[0].filter_name) == (luogo_, "", None)
@@ -555,6 +577,23 @@ def test_the_lacks_of_the_minima_are_said_only_to_who_asks_for_them(app, tipi, d
     chiesta = {"setup_id": rig, "notte": "ricerca"} | ({} if tipi is None else {"tipi": tipi})
     avvisi = client.post(PIANO, json=chiesta).json()["avvisi"]
     assert any("binarie a eclisse" in a for a in avvisi) is dice
+
+
+def test_the_kinds_asked_are_the_contract_s_and_the_night_keeps_its_own(db):
+    """notte-col-plugin.md par. 4: i sette tipi; senza `tipi` niente cambia."""
+    assert list(research_words.KINDS) == [
+        "transito", "minimo", "variabile", "campagna", "supernova", "neo", "cometa"
+    ]  # fmt: skip
+    n = _notte(db, _tre(db))
+    saved = night_plan.Saved(tuple(n.fill(n.candidates, [])), None, "ora", None)
+    note: list[str] = []
+    assert research_words.asked(n, saved, None, note) == (n, saved) and note == []
+    altra, vuoto = research_words.asked(n, saved, ["neo"], note)
+    assert (altra.gap, vuoto.blocks, len(note)) == (minima.Gap.NOT_ASKED, (), 1)
+    assert research_words.warnings(altra, [], [1]) == []
+    assert research_words.warnings(n, [], [1, 2]) == [
+        "Blocchi tolti: 2, il minimo non si riprende per intero."
+    ]
 
 
 def test_the_research_plan_says_what_it_lacks_and_what_it_lost(app):

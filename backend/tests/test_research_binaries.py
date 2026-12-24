@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from astrolog.api import research as api_research
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.research import binaries
@@ -214,6 +215,22 @@ def test_the_round_downloads_only_what_the_user_once_asked_and_once_a_month(conn
     assert binaries.step(conn, ORA + timedelta(days=29, hours=23)) is None
     assert len(rete.chiesti) == quante
     assert binaries.step(conn, ORA + timedelta(days=30)) == "ok"
+
+
+def test_the_route_answers_with_the_round_as_written(conn, monkeypatch):
+    vuoto = api_research.read_binaries(conn)
+    assert vuoto.model_dump() == {
+        "status": None,
+        "attempted_at": None,
+        "succeeded_at": None,
+        "next_at": None,
+        "stars": 0,
+        "source": binaries.SOURCE,
+    }
+    _giro(conn, monkeypatch)
+    ultimo = _ultimo(conn)
+    del ultimo["id"]
+    assert api_research.read_binaries(conn).model_dump() == ultimo | {"source": binaries.SOURCE}
 
 
 def test_the_route_says_never_asked_then_how_it_went(client_vuoto, monkeypatch):
