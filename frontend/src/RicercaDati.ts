@@ -76,15 +76,23 @@ export function rigaDellOggetto(m: Proposto): string {
 
 /** Already shot, why it is worth it, or what must not leave the page; empty: nothing to say. */
 export function notaDellOggetto(m: Proposto): string {
-  if (m.done !== null) return t("research.moving.done", { giorno: giornoDelMese(m.done) })
-  if (m.source === "neocp") return t("research.moving.toConfirm")
-  return m.wanted ? t("research.moving.wanted") : ""
+  const note = []
+  if (m.done !== null) note.push(t("research.moving.done", { giorno: giornoDelMese(m.done) }))
+  if (m.source === "neocp") note.push(t("research.moving.toConfirm"))
+  if (m.wanted && note.length === 0) note.push(t("research.moving.wanted"))
+  return note.join(" ")
 }
 
-/** Tonight's NEO or comet by name or by title, as written; null: none has it. */
+/** Tonight's NEO or comet by name or title, else by a part of the title ("2P", "Encke"); the first
+ *  of the list when more share it; null: none has it. */
 export function inMotoDetto(scritto: string, stanotte: readonly Proposto[]): Proposto | null {
   const detto = scritto.toLowerCase()
-  return stanotte.find((m) => [m.name, m.title].some((n) => n.toLowerCase() === detto)) ?? null
+  // a letter alone is the comet's kind ("C/"), not a name
+  const parti = (m: Proposto) => m.title.split(/[/()]/).filter((p) => p.trim().length > 1)
+  const dice = (nomi: string[]) => nomi.some((n) => n.trim().toLowerCase() === detto)
+  return (
+    stanotte.find((m) => dice([m.name, m.title])) ?? stanotte.find((m) => dice(parti(m))) ?? null
+  )
 }
 
 /** What the page answers of a NEO or a comet looked for: in the plan, or no room left. */

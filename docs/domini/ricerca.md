@@ -106,6 +106,7 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 - **Posa**: finche' l'oggetto non lascia la scia ammessa (setup, `streak_px`). Vuota: 6" o la larghezza di
   una stella dei frame misurati, la
   minore; mai oltre 5 minuti, o 1 minuto senza frame misurati. Il numero di pixel e' intero, almeno uno.
+  Una posa a mano oltre la scia di oggi (setup cambiato, moto riscaricato) scende al massimo di oggi.
 - **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile: la parte
   scritta nel setup (`field_pct`), vuota 80% del
   lato corto (NEOCP Helper). Contano il cambio e due deviazioni della sua posizione. Un oggetto veloce
@@ -122,11 +123,13 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 - **«Gia' ripreso»** (Marco, 24/12/2026): un NEO o una cometa ripresi bene tornano, in fondo all'elenco, il
   piu' vecchio per primo; un NEO esce del tutto quando lascia le liste dell'MPC. Bene: i frame annunciati
   sono almeno tre, senza un buco sopra un decimo, lunghi nove decimi del blocco che il piano di quella
-  notte gli dava; l'ora non conta. Il piano di quella notte resta com'e'.
+  notte gli dava; l'ora non conta. Se il moto o il setup di oggi accorciano il blocco, la richiesta del
+  plugin salva quello corto, che e' cio' che riprende. Ripreso, il piano di quella notte resta com'e'.
 - **A schermo**: i tipi sono spunte nell'indirizzo (`?tipi=`), accesi tutti di partenza; decidono cosa si
   propone e cosa mettono «Rifai» e «Completa» (`kinds`); la spunta tolta non toglie i blocchi, «Rifai» si'. A un tipo
   manca l'elenco o il filtro: lo dice lui, l'altro tiene il suo piano. «Aggiungi oggetto» trova anche i
-  NEO e le comete di stanotte.
+  NEO e le comete di stanotte, anche con la sigla o il nome soli («2P», «Encke»); fra piu' comete dello
+  stesso scopritore, la prima dell'elenco.
 
 ## NEO e comete, i dati (passo 44.6.8)
 
@@ -137,6 +140,7 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
   Planning Aid per i NEO confermati, comete osservabili, `confirmeph2` e `mpeph2` per i percorsi.
   Un giro: una decina di richieste, 8 secondi. Sono pagine per il browser: l'MPC non le garantisce ai
   programmi, quindi una risposta di altra forma e' `bad_answer`, mai una notte vuota.
+  Vuoto e' solo cio' che l'MPC dice: ore soppresse, oggetto sotto l'orizzonte, sigla uscita dal NEOCP.
 - **Chi**: fino a mag 21 e sopra 20 gradi dal sito (valori dei moduli dell'MPC); i 10 da confermare
   piu' luminosi, i 30 NEO dall'orbita piu' incerta (almeno 1"), le 20 comete piu' luminose. L'MPC
   dice se altre misure sono utili (`wanted`).
@@ -145,8 +149,9 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
   lo avra' (44.6.1).
 - **NEOCP: uso personale**, mai ripubblicato: niente sigle vere in repo, test, report.
 - **Moto**: l'MPC da' quello di coordinata; AstroLog lo riduce col coseno della declinazione.
+- **Un nome che l'MPC non conosce** gli fa rifiutare tutta la lista: si richiede senza quello.
 - **Giro**: ogni 6 ore, ogni ora dopo un fallimento; un errore a meta' lascia la copia com'era. Chi
-  esce dalle liste esce dalla copia.
+  esce dalle liste esce dalla copia, e il suo numero non passa a un altro: i blocchi salvati cadono.
 - **Nome** come lo trova N.I.N.A., almeno tre caratteri: «433», «29P», «2P/Encke», «C/2023 A3»,
   «C/2026 X2-B» per un frammento.
 

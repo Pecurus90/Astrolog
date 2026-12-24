@@ -335,10 +335,21 @@ def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
     elif not before.blocks and before.changed_at == before.requested_at:
         blocks = n.fill(n.offered, [])
         conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), None, now))
+    elif n.kind == NightKind.RESEARCH:
+        _as_given(conn, n, before, now)
     conn.execute(_ASKED, (now, *n.key))
     saved = load(conn, n.key)
     assert saved is not None  # written just above
     return saved
+
+
+def _as_given(conn: sqlite3.Connection, n: Night, saved: Saved, now: str) -> None:
+    """Saves the NEO and comet blocks as long as the plugin gets them tonight: `research_done`
+    measures the frames on them. Those dropped tonight stay as they are."""
+    given = {b.id: b for b in live(n, saved)[0] if b.kind in research_moving.KINDS}
+    blocks = tuple(given.get(b.id, b) for b in saved.blocks)
+    if blocks != saved.blocks:
+        conn.execute(_WRITE, (*n.key, _dump(blocks), _dump(saved.before), now))
 
 
 @dataclass(frozen=True, slots=True)

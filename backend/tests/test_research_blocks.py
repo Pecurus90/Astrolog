@@ -10,7 +10,7 @@ import pytest
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
-from astrolog.spine import gear_numbers, night_plan, night_setup, rigs
+from astrolog.spine import gear_numbers, night_plan, night_setup, night_view, rigs
 from astrolog.spine import research_minima as minima
 from astrolog.spine import research_moving as moving
 from group_bench import luogo
@@ -343,12 +343,50 @@ def test_the_exposure_by_hand_never_trails(db):
         _chiedi(db, n, "exposure", block_id=b.id, exposure_s=34)
 
 
+@pytest.mark.parametrize(
+    "dopo, posa",
+    [
+        ("UPDATE rig_night SET streak_px = 2", 16),
+        ("UPDATE moving_targets SET path_json = replace(path_json, '10.0', '20.0')", 42),
+        ("UPDATE rig_night SET streak_px = 20", 80),
+    ],
+)
+def test_a_saved_exposure_by_hand_follows_the_streak_of_today(db, dopo, posa):
+    """Scritta quando valeva: scesa la scia ammessa o salito il moto, il plugin ne ha una minore."""
+    _, key = _setup(db, streak_px=10)
+    _oggetto(db, moto=10.0)
+    n = _notte(db, key)
+    (b,) = _chiedi(db, n, "redo")
+    (b,) = _chiedi(db, n, "exposure", block_id=b.id, exposure_s=80)
+    db.execute(dopo)
+    salvato = night_plan.Saved((b,), None, "ora", None)
+    (p,), _ = night_view.planned(_notte(db, key), salvato)
+    assert p.cand.lines[0].exposure_s == posa
+
+
 def test_a_slow_one_may_be_exposed_by_hand_until_three_frames_fit(db):
     """Senza frame misurati l'app si ferma a un minuto, ma la mano puo' andare oltre."""
     _, key = _setup(db)
     _oggetto(db, moto=0.1)
     m = _solo(db, key).moving
     assert (m.exposure_s, m.most_s) == (60, 1200)
+
+
+def test_the_download_takes_its_part_of_the_three_frames(db):
+    _, key = _setup(db, download_s=20)
+    _oggetto(db, moto=0.1)
+    assert _solo(db, key).moving.most_s == 1180
+
+
+def test_an_exposure_by_hand_leaves_the_undo_of_the_last_fill(db):
+    _, key = _setup(db)
+    _oggetto(db)
+    n = _notte(db, key)
+    (b,) = _chiedi(db, n, "redo")
+    _chiedi(db, n, "remove", block_id=b.id)
+    (b,) = _chiedi(db, n, "complete")
+    _chiedi(db, n, "exposure", block_id=b.id, exposure_s=20)
+    assert _chiedi(db, n, "revert") == ()
 
 
 def test_added_by_name_the_kind_says_which(db):

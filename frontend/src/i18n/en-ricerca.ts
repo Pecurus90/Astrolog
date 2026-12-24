@@ -115,6 +115,8 @@ export const enRicerca = {
     "block {blocco} \u{00b7} altitude {da}\u{00b0}\u{2013}{a}\u{00b0} \u{00b7} {moto}\u{2033}/min",
   "research.moving.most": "At most {s} s: over it the object trails, or three frames do not fit.",
   "research.moving.exposure": "The exposure of {nome} goes from 1 to {s} seconds.",
+  "research.moving.dropped.one":
+    "1 NEO or comet left the plan: it can no longer be shot at that hour.",
   "research.moving.dropped":
     "{n} NEOs and comets left the plan: they can no longer be shot at that hour.",
   "research.refused.noRoom": "No room there: the change needs its time too, clear of the flip.",

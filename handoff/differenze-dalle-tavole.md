@@ -46,6 +46,13 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   fonte (44.6.4-44.6.7), e ogni tipo ha una regola d'ordine sua.
 - **NEO e comete sulla linea** senza lucchetto, si trascinano; tinte `--tipo-neo` e `--tipo-cometa`. Tavola:
   solo serie ferme. Perche': la loro ora non la decide il cielo (contratto ricerca.md).
+- **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
+  App: nome in verticale, senza seconda riga; la curva dell'altezza puo' attraversare il nome. Le ore
+  stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta.
+- **Editor di NEO e comete.** Tavola: la posa e la sua origine. App: una riga in piu', «Al massimo N s:
+  oltre, l'oggetto lascia la scia o non ci stanno tre frame.». Perche': oltre, la posa e' rifiutata.
+- **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, 29P…». Perche': trova anche
+  NEO e comete.
 - **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.
 - **Il codice accanto alla stazione** («Cima Ekar · QA7»). App: il nome solo. Perche': il codice MPC
   non e' ancora nello schema (44.6.1).
@@ -68,7 +75,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Setup in Impostazioni, N.I.N.A.** Tavola `Impostazioni` v139: niente Ricerca. App: gruppo *Ricerca* con
   scia ammessa, parte del campo e flip nelle serie. Perche': i numeri del setup stanno in un posto (Marco 7/12).
 - **Stati che la tavola non ha**: senza filtro adatto, posto della ruota da confermare, senza setup,
-  scarico non riuscito, minimi tolti, notte senza minimi.
+  scarico non riuscito, minimi tolti, notte senza minimi. Per NEO e comete: «Mancano NEO e comete.» con lo
+  scarico, filtro mancante, focale o camera mancanti, tolti dal piano («Tolti dal piano N fra NEO e comete»).
 - **Piano della notte**: «Ricerca in arrivo» tolta dai modi, avviso del piano di Ricerca. Perche': la
   Ricerca ha la sua pagina (Marco 24/12).
 

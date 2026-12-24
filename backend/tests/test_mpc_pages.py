@@ -132,9 +132,38 @@ def test_a_planning_aid_that_changed_is_refused(pagina):
         mpc_pages.wanted(pagina)
 
 
-@pytest.mark.parametrize("pagina", ["", "I can find no record of an object designated ZZ99999."])
-def test_an_unknown_name_answers_200_and_gives_nothing(pagina):
+def test_a_name_gone_from_the_confirmation_page_gives_nothing():
+    pagina = "I can find no record of an object designated <b>ZZ99999</b>.\n<p><hr>"
     assert mpc_pages.ephemerides(pagina) == []
+
+
+@pytest.mark.parametrize(
+    "tabella",
+    [
+        "... &lt;suppressed&gt; ...",
+        "... Suppressed ...",
+        "*** The object was in daylight or below your horizon for every ephemeris date ***",
+    ],
+)
+def test_an_object_never_up_says_so_and_has_no_rows(tabella):
+    (o,) = mpc_pages.ephemerides(f"<b>ZZ00001</b><pre>\nDate       UT\n{tabella}\n</pre>")
+    assert o.spots == ()
+
+
+@pytest.mark.parametrize(
+    "pagina",
+    [
+        "",
+        "Error from WebCS Script",
+        # l'MPC lascia cadere tutta la risposta per un nome solo che non conosce
+        "No object found with the name</a> 2026 ZZ99, please reenter it",
+        "<b>ZZ00001</b><pre>\nDate       UT\n</pre>",
+        "<b>ZZ00001</b><pre>\n... Suppressed ...\n2026 12 24 2030  altre colonne\n</pre>",
+    ],
+)
+def test_a_path_page_that_changed_is_refused(pagina):
+    with pytest.raises(ValueError, match="^MPC ephemerides: (no object|rows not) read$"):
+        mpc_pages.ephemerides(pagina)
 
 
 def test_the_comets_come_after_a_heading_and_no_line_is_a_bad_answer():

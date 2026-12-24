@@ -21,7 +21,8 @@
 --   `pending` per il lavoro per frame della spina.
 --
 -- Le quattro tabelle i cui NUMERI DI RIGA viaggiano nelle risposte di Da confermare --
--- instruments, filters, rigs, objects -- hanno l'id AUTOINCREMENT, e sono le sole (lo prova
+-- instruments, filters, rigs, objects -- hanno l'id AUTOINCREMENT; oltre a loro solo
+-- `pipeline_frames` e `moving_targets`, ognuna col suo perche' (lo prova
 -- `backend/tests/test_db.py`): una risposta porta l'id dello strumento, e tre di loro l'Applica le
 -- conferma dicendo "ho visto fin qui" col numero (`backend/astrolog/api/review_write.py`). Tutte e
 -- quattro perdono righe (le unioni, la spazzata di identify, i setup rimasti senza frame).
@@ -689,9 +690,9 @@ CREATE TABLE binaries_fetch (
 
 -- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col
 -- percorso calcolato dal Minor Planet Center. NEOCP: uso personale, mai fuori di qui. L'`id` resta a
--- ogni rilettura, perche' un piano salvato nomina l'oggetto con quello.
+-- ogni rilettura e non si riusa, perche' un piano salvato nomina l'oggetto con quello.
 CREATE TABLE moving_targets (
-  id           INTEGER PRIMARY KEY,
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
   site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
   kind         TEXT NOT NULL CHECK (kind IN ('neo', 'cometa')),    -- il `tipo` del blocco
   source       TEXT NOT NULL CHECK (source IN ('neocp', 'mpc')),   -- la `sorgente` del plugin

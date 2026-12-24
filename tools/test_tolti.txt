@@ -1236,3 +1236,4 @@ sul desktop: titolo, sottotitolo, legenda e il suggerimento delle frecce - 44.5.
 sul telefono: la carta stretta e il suggerimento del tocco - 44.5.1: board v139 has no hint line; renamed sul telefono: la carta stretta
 un file troppo grande non si legge: l'avviso prende il posto di Nessun orizzonte - 44.5.1: two sources, the none line stays beside the alert; renamed ... lo stesso avviso
 test_without_poor_hours_one_pass_as_the_board_room_freed_by_the_transit_stays_free - 44.5.6, Marco 23/12: the board's single pass gives way to who sets first; renamed test_room_freed_by_the_transit_stays_free
+test_an_unknown_name_answers_200_and_gives_nothing - 44.6.8: an empty or unread page is refused, not read as nothing; renamed test_a_name_gone_from_the_confirmation_page_gives_nothing

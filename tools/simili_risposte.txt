@@ -1,4 +1,11 @@
 
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py _as_given: diversa perche' risponde al plugin e scrive anche il primo piano; per i blocchi in moto chiama _as_given
+backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
+backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/spine/night_plan.py take_out: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
+backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/spine/research_view.py page: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
+backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/spine/night_plan.py _in_shape: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
+backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' riscrive i soli blocchi in moto accorciati; for_plugin la usa e scrive anche il primo piano
+frontend/src/RicercaDati.ts inMotoDetto -> backend/astrolog/research/mpc_pages.py short_name: diversa perche' cerca fra gli oggetti di stanotte cio' che l'utente scrive; quella da' il nome breve per il plugin
 backend/astrolog/api/archive.py _previews -> backend/astrolog/api/archive.py items_of: diversa perche' fa i posti foto di una riga dell'Archivio, uno per produzione; quella cerca la sola foto del rig di un progetto
 backend/astrolog/api/archive.py _previews -> backend/astrolog/api/projects.py _picture: diversa perche' fa i posti foto di una riga dell'Archivio, uno per produzione; quella cerca la sola foto del rig di un progetto
 backend/astrolog/api/archive.py _previews -> backend/astrolog/api/previews.py slot_of: diversa perche' fa i posti foto di una riga dell'Archivio, uno per produzione; quella cerca la sola foto del rig di un progetto
@@ -8162,6 +8169,9 @@ backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/spine/rig_
 backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/spine/identify_decide.py _the_minor: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
 backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/mpc_pages.py wanted: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
 backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/moving.py _row: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' legge le tabelle di una pagina dell'MPC; le altre leggono altre pagine o sono altre forme
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/api/models_page.py page_of: diversa perche' legge le tabelle di una pagina dell'MPC; le altre leggono altre pagine o sono altre forme
+backend/astrolog/research/mpc_pages.py ephemerides -> frontend/src/api/tipi.ts FilterOnPage: diversa perche' legge le tabelle di una pagina dell'MPC; le altre leggono altre pagine o sono altre forme
 backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
 backend/astrolog/research/moving.py _round -> backend/astrolog/research/mpc_pages.py comets: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
 backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/research/mpc_pages.py comets: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
@@ -8695,3 +8705,33 @@ frontend/src/RicercaProposte.tsx RispostaDellaStella -> frontend/src/api/ricerca
 frontend/src/RicercaProposte.tsx RispostaDellaStella -> frontend/src/RicercaDati.ts valeAncora: diversa perche' risponde su una stella cercata, col secondo clic; le altre sono la frase o gli oggetti in moto
 frontend/src/ImpostazioniLuna.tsx dentro -> frontend/src/ImpostazioniLuna.tsx fuori: diversa perche' confronta un numero coi limiti del backend; le altre sono altre prove o altri dati
 frontend/src/ImpostazioniLuna.tsx fuori -> backend/astrolog/api/models_site.py Range: diversa perche' e' la frase di un numero fuori dai limiti della Luna; le altre dicono altro
+backend/astrolog/research/moving.py _rises -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' dice se una declinazione passa i 20 gradi da un sito; le altre misurano altezze o notti
+backend/astrolog/research/moving.py _rises -> backend/astrolog/site_of.py _site: diversa perche' dice se una declinazione passa i 20 gradi da un sito; le altre misurano altezze o notti
+backend/astrolog/research/moving.py _rises -> backend/astrolog/api/tonight_sky.py _written: diversa perche' dice se una declinazione passa i 20 gradi da un sito; le altre misurano altezze o notti
+backend/astrolog/research/moving.py _rises -> backend/astrolog/spine/backup.py _restore_site: diversa perche' dice se una declinazione passa i 20 gradi da un sito; le altre misurano altezze o notti
+backend/astrolog/research/moving.py _rises -> backend/astrolog/api/site_horizon.py put_horizon_margin: diversa perche' dice se una declinazione passa i 20 gradi da un sito; le altre misurano altezze o notti
+backend/astrolog/spine/night_plan.py _exposure -> backend/astrolog/spine/night_view.py planned: diversa perche' cambia la posa di una serie per la notte; le altre cambiano i giri, tolgono, mostrano o salvano
+backend/astrolog/spine/research_view.py _moving -> backend/astrolog/spine/night_plan.py _moved: diversa perche' compone la proposta di un NEO o di una cometa; le altre un minimo, il blocco o la forma
+frontend/src/RicercaDati.ts rigaDellOggetto -> frontend/src/PlannerDati.ts riassunto: diversa perche' e' la riga di un oggetto proposto con magnitudine e moto; le altre sono stelle, serie o blocchi
+frontend/src/RicercaDati.ts notaDellOggetto -> frontend/src/MeteoNotte.tsx legendaDi: diversa perche' e' la nota di un oggetto proposto; le altre sono la sua riga o altre frasi
+frontend/src/RicercaDati.ts notaDellOggetto -> frontend/src/MeteoNotte.tsx VoceDellaLegenda: diversa perche' e' la nota di un oggetto proposto; le altre sono la sua riga o altre frasi
+frontend/src/RicercaDati.ts notaDellOggetto -> frontend/src/RicercaDati.ts rispostaDellaStella: diversa perche' e' la nota di un oggetto proposto; le altre sono la sua riga o altre frasi
+frontend/src/RicercaDati.ts notaDellOggetto -> frontend/src/DashboardNotte.tsx legendaDi: diversa perche' e' la nota di un oggetto proposto; le altre sono la sua riga o altre frasi
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> backend/astrolog/spine/research_plan.py live: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> frontend/src/RicercaProposte.tsx Mobili: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> backend/astrolog/spine/identify.py _sweep: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> backend/astrolog/spine/night_view.py planned: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> backend/astrolog/spine/research_view.py page: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaProposte.tsx Mobili -> frontend/src/RicercaInMoto.tsx CreditoInMoto: diversa perche' e' l'elenco di NEO e comete proposti; le altre sono i minimi o il pezzo comune
+frontend/src/RicercaProposte.tsx AggiungiOggetto -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' cerca una stella per nome e la aggiunge; le altre altri campi o l'elenco
+backend/astrolog/research/moving.py _round -> backend/astrolog/research/moving.py _paths: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _paths -> backend/astrolog/research/mpc_pages.py unknown: diversa perche' chiede i percorsi di tutti i nomi, di nuovo senza quello ignoto; le altre leggono una pagina o fanno il giro intero
+backend/astrolog/research/moving.py _paths -> backend/astrolog/pipeline/changes.py _left_out: diversa perche' chiede i percorsi di tutti i nomi, di nuovo senza quello ignoto; le altre leggono una pagina o fanno il giro intero
+backend/astrolog/research/moving.py _paths -> backend/astrolog/research/moving.py _round: diversa perche' chiede i percorsi di tutti i nomi, di nuovo senza quello ignoto; le altre leggono una pagina o fanno il giro intero
+backend/astrolog/research/moving.py _paths -> backend/astrolog/spine/gear_numbers.py _labels: diversa perche' chiede i percorsi di tutti i nomi, di nuovo senza quello ignoto; le altre leggono una pagina o fanno il giro intero
+backend/astrolog/research/moving.py _paths -> backend/astrolog/spine/night_block.py _names: diversa perche' chiede i percorsi di tutti i nomi, di nuovo senza quello ignoto; le altre leggono una pagina o fanno il giro intero
+backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/research/moving.py _paths: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
+backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/spine/gear.py band_unknown: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
+backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/weather/view.py _agreement: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
+backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/research/mpc_pages.py Path: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi
+backend/astrolog/research/mpc_pages.py unknown -> backend/astrolog/pipeline/scan.py _count_unknown: diversa perche' dice il nome per cui l'MPC ha rifiutato la lista; le altre leggono elenchi o percorsi

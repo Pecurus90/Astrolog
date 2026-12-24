@@ -161,27 +161,21 @@ def _ask(url: str, form: Mapping[str, str] | None = None) -> Any:
 
 def _round(site: Site, now: datetime) -> list[_Target]:
     """Everyone to follow with a path over the site's nights; nobody without one."""
-
-    def rises(dec_deg: float) -> bool:
-        """It passes over the lowest altitude at the site."""
-        return abs(dec_deg - site.latitude) <= ZENITH_MOST_DEG
-
     listed = [
         o
         for o in mpc_pages.to_confirm(_ask(TO_CONFIRM_URL))
-        if o.mag <= FAINTEST and rises(o.dec_deg)
+        if o.mag <= FAINTEST and _rises(o.dec_deg, site)
     ]
     listed.sort(key=lambda o: o.mag)
     neos = {
         w.name: w.sigma_arcsec
         for w in mpc_pages.wanted(_ask(WANTED_URL, _WANTED_FORM | {"date": f"{now:%Y%m%d}"}))
-        if rises(w.dec_deg)
+        if _rises(w.dec_deg, site)
     }
     neos = dict(list(neos.items())[:MOST_NEOS])
-    comets = _bright_comets(mpc_pages.comets(_ask(COMETS_URL)), now)
+    comets = _bright_comets(mpc_pages.comets(_ask(COMETS_URL)), now, site)
     place, out = _place(site), []
-    form = _PATHS_FORM | place | {"TextArea": "\r\n".join([*neos, *comets])}
-    for path in mpc_pages.ephemerides(str(_ask(PATHS_URL, form))):
+    for path in _paths([*neos, *comets], place):
         kind = "cometa" if path.name in comets else "neo"
         out.append(_Target(kind, "mpc", path, neos.get(path.name)))
     for o in listed[:MOST_TO_CONFIRM]:
@@ -190,10 +184,30 @@ def _round(site: Site, now: datetime) -> list[_Target]:
     return [t for t in out if t.path.spots]
 
 
-def _bright_comets(orbits: Sequence[mpc.Orbit], now: datetime) -> list[str]:
-    """The names of the brightest comets, by the MPC's own magnitude law, brightest first."""
+def _paths(names: list[str], place: dict[str, str]) -> list[mpc_pages.Path]:
+    """The paths of all the names in one request, asked again without a name the MPC does not know:
+    for one of them it answers nothing at all."""
+    while names:
+        form = _PATHS_FORM | place | {"TextArea": "\r\n".join(names)}
+        page = str(_ask(PATHS_URL, form))
+        lost = mpc_pages.unknown(page)
+        if lost not in names:
+            return mpc_pages.ephemerides(page)
+        names = [n for n in names if n != lost]
+    return []
+
+
+def _rises(dec_deg: float, site: Site) -> bool:
+    """It passes over the lowest altitude at the site."""
+    return abs(dec_deg - site.latitude) <= ZENITH_MOST_DEG
+
+
+def _bright_comets(orbits: Sequence[mpc.Orbit], now: datetime, site: Site) -> list[str]:
+    """The names of the brightest comets that rise at the site, by the MPC's own magnitude law,
+    brightest first."""
     (seen,) = minor.minor_seen(orbits, [now], [None], [_WHOLE_SKY])
-    bright = [(s.magnitude, s.designation) for s in seen if s.magnitude is not None]
+    up = [s for s in seen if _rises(s.dec_deg, site)]
+    bright = [(s.magnitude, s.designation) for s in up if s.magnitude is not None]
     names = {o.designation: mpc_pages.short_name(o.name) for o in orbits}
     return [names[d] for mag, d in sorted(bright)[:MOST_COMETS] if mag <= FAINTEST]
 

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 203, tipi 490, regole 5577).
+Voci: 13731 (funzioni 3632, componenti 613, costanti 2333, classi 883, metodi 203, tipi 490, regole 5577).
 
 ## backend/astrolog/__main__.py
 
@@ -3226,8 +3226,10 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 - `_WANTED_FORM` costante: Every NEO in reach whose orbit is not good, the worst known first.
 - `_WHOLE_SKY` costante: the sphere
 - `_ask` funzione: An answer of the MPC; `_StoppedError` with the reason when there is none.
-- `_bright_comets` funzione: The names of the brightest comets, by the MPC's own magnitude law, brightest first.
+- `_bright_comets` funzione: The names of the brightest comets that rise at the site, by the MPC's own magnitude law, brightest first.
+- `_paths` funzione: The paths of all the names in one request, asked again without a name the MPC does not know: for one of them it answers nothing at all.
 - `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
+- `_rises` funzione: It passes over the lowest altitude at the site.
 - `_round` funzione: Everyone to follow with a path over the site's nights; nobody without one.
 - `_row` funzione: A target as its row: the path as instants, degrees, magnitude, motion and uncertainty.
 - `refresh` funzione: One round for a site, written and recorded: 'ok', or why it failed.
@@ -3240,10 +3242,13 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 - `ToConfirm` classe: An object of the confirmation page: where it is now, how bright, days since last seen.
 - `Wanted` classe: A NEO of the observation planning aid, and how little its place is known.
 - `_COMET` costante: "C/2026 X2 (Liao-Gao) B": a comet by its designation, and the piece that broke off it.
+- `_DATED` costante: how every row begins
 - `_DESIGNATED` costante: One row of a designated object: date, UT, RA, Dec, four numbers, magnitude, the two motions.
 - `_FURTHER` costante: Whether the MPC asks for more observations; it says so of asteroids alone.
+- `_GONE` costante: What the confirmation page says of a name it no longer has.
 - `_HOW_MANY` costante: The planning aid: how many it chose, then a row each with number or name, Dec, one sigma.
 - `_LISTED` costante: What every row of the list must carry, as the MPC names it.
+- `_NOT_UP` costante: What a table says when it leaves out hours, or all of them, with the object down or by day.
 - `_NUMBERED` costante: "(433) Eros"
 - `_OBJECT` costante: An object's part of a page: its name in bold, then its table.
 - `_PERIODIC` costante: "29P/Schwassmann-Wachmann"
@@ -3251,13 +3256,15 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 - `_TAG` costante: HTML left inside a line
 - `_THREE_SIGMA` costante: Its uncertainty at the end of the row, three standard deviations and an angle.
 - `_TO_CONFIRM` costante: One row to confirm: date, UT, RA in h m, Dec in deg min, elongation, V if any, the two motions.
+- `_UNKNOWN` costante: How the paths' page refuses a whole list for one name.
 - `_UNNEEDED` costante: how its answer begins when the orbit is good enough
 - `_WANTED` costante: One of its rows.
 - `_spots` funzione: The rows of a table, of either page; the others (headings, 'Suppressed') are passed over.
 - `comets` funzione: The orbits of the list of observable comets, its first line a heading. `ValueError` when none can be read.
-- `ephemerides` funzione: Every object of the page with its rows; an unknown name has no table, so it is not here.
+- `ephemerides` funzione: Every object of the page with its rows, none when it is never up; one gone from the confirmation page is not here. `ValueError` when the page is neither: an error answers 200.
 - `short_name` funzione: The name the MPC and NEOCP Helper find it by; under three characters the plugin breaks, so there the full name stays: '2P/Encke', '4 Vesta'.
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.
+- `unknown` funzione: The name the MPC does not know, for which it refused the whole list; None: none.
 - `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
 
 ## backend/astrolog/robust.py
@@ -4835,6 +4842,7 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 - `_WRITE` costante: A changed plan, whole.
 - `_add` funzione: 'Aggiungi': the proposal where "Completa" would place it, the other blocks untouched.
 - `_after` funzione: The block once the start's steps are over at `first`: cut there; ending before it, moved whole (stars last minutes), or left where a hand put it.
+- `_as_given` funzione: Saves the NEO and comet blocks as long as the plugin gets them tonight: `research_done` measures the frames on them. Those dropped tonight stay as they are.
 - `_asked` funzione: The candidates asked for; panel 0 of a mosaic is the whole project, all its panels: the page has one proposal per project.
 - `_bare` funzione: The setup's night with nobody in it yet: its sky, forecast and rules.
 - `_block_json` funzione: A block as saved: instants in UTC.
@@ -8571,7 +8579,7 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 - `diceNelPiano` funzione: Whether the answer says "e' nel piano": already there, or free and going in at once.
 - `famiglieDette` funzione: The families of the address (`?tipi=mobili`): none written, all of them.
 - `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone.
-- `inMotoDetto` funzione: Tonight's NEO or comet by name or by title, as written; null: none has it.
+- `inMotoDetto` funzione: Tonight's NEO or comet by name or title, else by a part of the title ("2P", "Encke"); the first of the list when more share it; null: none has it.
 - `motivoDellEscluso` funzione: What keeps a proposal out: another block over it, or no time to change; empty, there is room.
 - `notaDellOggetto` funzione: Already shot, why it is worth it, or what must not leave the page; empty: nothing to say.
 - `origineDellaPosa` funzione: Where a series' exposure comes from, and that a change holds for the night.
@@ -8600,6 +8608,7 @@ Voci: 13722 (funzioni 3628, componenti 612, costanti 2329, classi 883, metodi 20
 
 ## frontend/src/RicercaNotte.tsx
 
+- `AvvisiDelPiano` componente: What left the plan by itself, and why the last action was refused.
 - `BloccoDellaSerie` componente: A series on the track: name and lock, its minimum, the altitude curve with the dashed minimum. Enter opens it, Canc takes it out.
 - `EditorDelBlocco` componente: The chosen block: its line, the exposure for the night, the frames, Togli dal piano.
 - `LegendaDellaRicerca` componente: The lines of the track: altitude and minimum of a series, altitude of who moves, the Moon.

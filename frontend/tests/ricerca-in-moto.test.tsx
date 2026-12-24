@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { InMoto, Proposto } from "../src/api/ricerca"
-import { famiglieDette } from "../src/RicercaDati"
+import { famiglieDette, inMotoDetto } from "../src/RicercaDati"
 import { adesso, cambia, pulisci } from "./banco"
 import { apri, cerca, chieste, PAGINA, RICERCA } from "./ricerca-banco"
 
@@ -128,6 +128,13 @@ describe("le proposte di NEO e comete", () => {
     )
   })
 
+  it("uno da confermare gia' ripreso tiene l'avviso sull'uso personale", async () => {
+    await conMobili({ moving: [{ ...NEO, wanted: true, done: "2026-12-20" }] })
+    const nota = await screen.findByText(/^Già ripreso il 20 dicembre/)
+    expect(nota.textContent).toContain("solo per uso personale")
+    expect(nota.textContent).not.toContain("Altre misure")
+  })
+
   it("una cercata per nome entra nel piano senza chiedere alle binarie", async () => {
     await conMobili()
     await screen.findByText("Cosa si fa stanotte · 2")
@@ -138,6 +145,26 @@ describe("le proposte di NEO e comete", () => {
       expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "cometa", target_id: 9 }),
     )
     expect(await screen.findByText("29P/Schwassmann-Wachmann è nel piano.")).toBeDefined()
+  })
+
+  it("si trova con la sigla sola o col nome solo; il nome intero vince", () => {
+    const uno = (target_id: number, name: string, title: string) => ({
+      ...COMETA,
+      target_id,
+      name,
+      title,
+    })
+    const elenco = [
+      uno(1, "2P/Encke", "2P/Encke"),
+      uno(2, "C/2099 A1", "C/2099 A1 (Encke)"),
+      uno(3, "433", "(433) Eros"),
+      uno(4, "Eros", "Eros"),
+    ]
+    const chi = (scritto: string) => inMotoDetto(scritto, elenco)?.target_id
+    expect(["2p", "Encke", "2P/Encke"].map(chi)).toEqual([1, 1, 1])
+    expect(["C/2099 A1", "2099 a1", "C/2099 A1 (Encke)"].map(chi)).toEqual([2, 2, 2])
+    expect(["433", "eros"].map(chi)).toEqual([3, 4])
+    expect(["C", "P", "", "Enc", "Algol"].map(chi)).toEqual(Array(5).fill(undefined))
   })
 
   it("senza posto lo dice, e senza l'elenco delle binarie un nome ignoto non si chiede", async () => {
@@ -218,6 +245,9 @@ describe("il blocco di un NEO o di una cometa", () => {
   it("chi e' uscito dal piano da solo si conta", async () => {
     await conMobili({ moving_blocks: [], moving_dropped: 2 })
     expect(await screen.findByText(/^Tolti dal piano 2 fra NEO e comete/)).toBeDefined()
+    pulisci()
+    await conMobili({ moving_blocks: [], moving_dropped: 1 })
+    expect(await screen.findByText(/^Tolto dal piano 1 fra NEO e comete/)).toBeDefined()
   })
 })
 

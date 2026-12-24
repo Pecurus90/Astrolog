@@ -120,6 +120,8 @@ export const itRicerca = {
   "research.moving.most":
     "Al massimo {s} s: oltre, l’oggetto lascia la scia o non ci stanno tre frame.", // glifo-ok: testo
   "research.moving.exposure": "La posa di {nome} va da 1 a {s} secondi.",
+  "research.moving.dropped.one":
+    "Tolto dal piano 1 fra NEO e comete: a quell’ora non si riprende più.", // glifo-ok: testo
   "research.moving.dropped":
     "Tolti dal piano {n} fra NEO e comete: a quell’ora non si riprendono più.", // glifo-ok: testo
   "research.refused.noRoom": "Lì non c’è posto: serve anche il tempo del cambio, fuori dal flip.", // glifo-ok: testo

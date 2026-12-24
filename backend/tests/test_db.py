@@ -13,6 +13,7 @@ from astrolog.db.connect import (
     schema_sql,
 )
 from conftest import add_folder
+from group_bench import luogo
 
 
 def test_database_is_created_from_the_single_schema(tmp_path):
@@ -133,7 +134,15 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
         # passo 40.4: il suo numero e' anche `frames.id`, e le risposte di un frame tolto non
         # passano a quello nuovo
         ("pipeline_frames", "INSERT INTO pipeline_frames(fingerprint, created_at) VALUES(?, 'x')"),
+        # passo 44.6.8: il piano salvato nomina un NEO col numero, e il blocco di chi e' uscito
+        # dalle liste non passa al primo nuovo
+        (
+            "moving_targets",
+            "INSERT INTO moving_targets(site_id, kind, source, name, title, path_json)"
+            " VALUES(1, 'neo', 'mpc', 'ZZ0000' || ?, 'x', '[]')",
+        ),
     ]
+    luogo(conn)
     con_autoincrement = {
         r[0]
         for r in conn.execute(
@@ -141,8 +150,8 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
         )
     }
     assert con_autoincrement == {t for t, _ in casi}, (
-        "AUTOINCREMENT costa una scrittura in piu' per riga e serve solo dove Da confermare"
-        " risponde col numero: una quinta tabella o e' una svista, o e' una decisione da scrivere"
+        "AUTOINCREMENT costa una scrittura in piu' per riga e serve solo dove un numero salvato"
+        " nomina la riga: un'altra tabella o e' una svista, o e' una decisione da scrivere"
     )
 
     for tabella, insert in casi:

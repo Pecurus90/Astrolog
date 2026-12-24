@@ -56,9 +56,12 @@ class Mpc:
         self.comete = f"{TESTA}\n{COMETA.format(h=5.0)}\n"
         self.chieste = []
         self.guasto = None
+        self.pagine = {}
 
     def __call__(self, url, form=None):
         self.chieste.append((url, form))
+        if url in self.pagine:
+            return self.pagine[url]
         if self.guasto and self.guasto[0] in url:
             raise self.guasto[1]
         if url == moving.TO_CONFIRM_URL:
@@ -145,6 +148,38 @@ def test_a_comet_fainter_than_the_limit_is_left_out(db, mpc):
     assert [r[0] for r in _righe(db)] == ["neo", "neo"]
 
 
+def test_a_name_the_mpc_does_not_know_does_not_lose_the_others(db, mpc, monkeypatch):
+    """Per un nome solo l'MPC rifiuta tutta la lista: si richiede senza quello."""
+
+    def risponde(url, form=None):
+        if url == moving.PATHS_URL and "2026 AB1" in form["TextArea"]:
+            mpc.chieste.append((url, form))
+            return "No object found with the name</a> 2026 AB1, please reenter it"
+        return mpc(url, form)
+
+    monkeypatch.setattr(moving, "_fetch", risponde)
+    assert moving.refresh(db, home_site(db), ORA) == "ok"
+    assert [f["TextArea"] for f in mpc.moduli(moving.PATHS_URL)] == [
+        "2026 AB1\r\n2P/Encke", "2P/Encke",
+    ]  # fmt: skip
+    assert [r[2] for r in _righe(db)] == ["2P/Encke", "ZZ00001"]
+
+
+def test_a_list_of_unknown_names_alone_gives_no_path(mpc):
+    mpc.pagine[moving.PATHS_URL] = "No object found with the name</a> 433, please reenter it"
+    assert moving._paths(["433"], {}) == []
+    assert len(mpc.chieste) == 1
+
+
+def test_a_comet_that_never_rises_leaves_its_place(db, mpc):
+    """Da un sito dell'altro emisfero la cometa del banco non passa mai i 20 gradi."""
+    (orbita,) = moving.mpc_pages.comets(mpc.comete)
+    (vista,) = moving.minor.minor_seen([orbita], [ORA], [None], [moving._WHOLE_SKY])
+    lontano = vista[0].dec_deg - 71 if vista[0].dec_deg > 0 else vista[0].dec_deg + 71
+    db.execute("UPDATE sites SET latitude = ?", (lontano,))
+    assert moving._bright_comets([orbita], ORA, home_site(db)) == []
+
+
 def test_the_limits_are_in(db, mpc, monkeypatch):
     """Chi sta proprio sul limite, di altezza o di luce, si segue."""
     db.execute("UPDATE sites SET latitude = 45.5, elevation_m = NULL, elevation_source = NULL")
@@ -155,7 +190,7 @@ def test_the_limits_are_in(db, mpc, monkeypatch):
     (orbita,) = moving.mpc_pages.comets(mpc.comete)
     (vista,) = moving.minor.minor_seen([orbita], [ORA], [None], [moving._WHOLE_SKY])
     monkeypatch.setattr(moving, "FAINTEST", vista[0].magnitude)
-    assert moving._bright_comets([orbita], ORA) == ["2P/Encke"]
+    assert moving._bright_comets([orbita], ORA, home_site(db)) == ["2P/Encke"]
 
 
 @pytest.mark.parametrize(
@@ -217,6 +252,42 @@ def test_a_service_that_changed_is_a_bad_answer_not_an_empty_night(db, mpc, camp
     setattr(mpc, campo, risposta)
     assert moving.refresh(db, casa, ORA) == "bad_answer"
     assert _righe(db) == prima
+
+
+@pytest.mark.parametrize("via", [moving.PATHS_URL, moving.CONFIRM_PATH_URL])
+def test_a_path_page_that_changed_is_a_bad_answer_too(db, mpc, via):
+    casa = home_site(db)
+    moving.refresh(db, casa, ORA)
+    prima = _righe(db)
+    mpc.pagine[via] = "Error from WebCS Script"
+    assert moving.refresh(db, casa, ORA) == "bad_answer"
+    assert _righe(db) == prima
+
+
+def test_one_gone_from_the_page_since_the_list_does_not_stop_the_round(db, mpc):
+    mpc.pagine[moving.CONFIRM_PATH_URL] = (
+        "I can find no record of an object designated <b>ZZ00001</b>."
+    )
+    assert moving.refresh(db, home_site(db), ORA) == "ok"
+    assert [r[2] for r in _righe(db)] == ["2026 AB1", "2P/Encke"]
+
+
+def test_nobody_designated_asks_for_no_path(db, mpc):
+    mpc.aiuto, mpc.comete = _aiuto(), f"{TESTA}\n{COMETA.format(h=25.0)}\n"
+    assert moving.refresh(db, home_site(db), ORA) == "ok"
+    assert mpc.moduli(moving.PATHS_URL) == []
+    assert [r[2] for r in _righe(db)] == ["ZZ00001"]
+
+
+def test_a_new_object_never_takes_the_id_of_one_gone(db, mpc):
+    """Il piano salvato nomina l'oggetto col numero: il blocco di chi e' uscito cadra'."""
+    casa = home_site(db)
+    moving.refresh(db, casa, ORA)
+    (vecchio,) = db.execute("SELECT id FROM moving_targets WHERE name = 'ZZ00001'").fetchone()
+    for mpc.lista in ([], [_listato("ZZ00002", 10, 19.0)]):
+        moving.refresh(db, casa, ORA)
+    (nuovo,) = db.execute("SELECT id FROM moving_targets WHERE name = 'ZZ00002'").fetchone()
+    assert nuovo > vecchio
 
 
 def test_the_round_goes_by_itself_only_for_the_sites_once_asked(db, mpc):

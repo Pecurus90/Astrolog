@@ -17,6 +17,13 @@ _LISTED = ("Temp_Desig", "R.A.", "Decl.", "V", "Not_Seen_dys")
 _TAG = re.compile(r"<[^>]*>")  # HTML left inside a line
 # An object's part of a page: its name in bold, then its table.
 _OBJECT = re.compile(r"<b>([^<]+)</b>(.*?)<pre>(.*?)</pre>", re.DOTALL)
+# What the confirmation page says of a name it no longer has.
+_GONE = "no record of an object designated"
+# How the paths' page refuses a whole list for one name.
+_UNKNOWN = re.compile(r"No object found with the name(?:</a>)? (.+?), please reenter")
+# What a table says when it leaves out hours, or all of them, with the object down or by day.
+_NOT_UP = re.compile(r"suppressed|below your horizon", re.IGNORECASE)
+_DATED = re.compile(r"^\d{4} \d\d \d\d ", re.MULTILINE)  # how every row begins
 # Whether the MPC asks for more observations; it says so of asteroids alone.
 _FURTHER = re.compile(r"Further observations\?\s*(.+)")
 _UNNEEDED = "not necessary"  # how its answer begins when the orbit is good enough
@@ -142,13 +149,26 @@ def short_name(title: str) -> str:
     return title
 
 
+def unknown(page: str) -> str | None:
+    """The name the MPC does not know, for which it refused the whole list; None: none."""
+    m = _UNKNOWN.search(page)
+    return m[1] if m else None
+
+
 def ephemerides(page: str) -> list[Path]:
-    """Every object of the page with its rows; an unknown name has no table, so it is not here."""
+    """Every object of the page with its rows, none when it is never up; one gone from the
+    confirmation page is not here. `ValueError` when the page is neither: an error answers 200."""
+    found = _OBJECT.findall(page)
+    if not found and _GONE not in page:
+        raise ValueError("MPC ephemerides: no object read")
     out = []
-    for name, between, table in _OBJECT.findall(page):
+    for name, between, table in found:
         said = _FURTHER.search(_TAG.sub("", between))
         wanted = None if said is None else not said[1].lower().startswith(_UNNEEDED)
-        spots = tuple(_spots(html.unescape(_TAG.sub("", table))))
+        rows = html.unescape(_TAG.sub("", table))
+        spots = tuple(_spots(rows))
+        if not spots and (_DATED.search(rows) or not _NOT_UP.search(rows)):
+            raise ValueError("MPC ephemerides: rows not read")
         title = html.unescape(name).strip()
         out.append(Path(short_name(title), title, wanted, spots))
     return out

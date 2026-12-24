@@ -2,10 +2,12 @@
 (notte-col-plugin.md par. 4 e 6, blocchi `neo` e `cometa`)."""
 
 import datetime as dt
+import json
 from dataclasses import replace
 
 import pytest
 
+from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.spine import (
     announced_arrival,
@@ -19,7 +21,7 @@ from astrolog.spine import research_moving as moving
 from group_bench import luogo
 from night_bench import setup
 from test_api_night_plan import PIANO
-from test_research_blocks import MIN, ORA, _insieme, _notte, _oggetto
+from test_research_blocks import MIN, ORA, _insieme, _notte, _oggetto, _percorso
 from test_research_minima import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup
 from test_research_tonight import _posa
 
@@ -217,6 +219,10 @@ def _serie(db, rig, inizio, *, uno_su=1, minuti=60, posa=5, nome="29P", kind="co
         )
 
 
+def _veloce(moto):
+    return json.dumps(_percorso(CIRCOMPOLARE, moto=moto))
+
+
 def _ripresi(db):
     return [tuple(r) for r in db.execute("SELECT kind, name, night_date FROM research_done")]
 
@@ -236,6 +242,8 @@ def test_an_object_shot_well_goes_to_the_bottom_with_its_night(db, cometa):
     _oggetto(db, "433", wanted=0)
     _serie(db, rig, b.start)
     assert _ripresi(db) == [("cometa", "29P", GIORNO)]
+    (quando,) = db.execute("SELECT event_at FROM research_done").fetchone()
+    assert quando == iso_z(b.start)
     p = _vista(_notte(db, key), [])
     assert [(r["name"], r["done"]) for r in p["moving"]] == [("433", None), ("29P", GIORNO)]
 
@@ -273,6 +281,29 @@ def test_the_hour_may_be_another_and_the_setup_unsaid(db, cometa):
     _, _, b = cometa
     _serie(db, None, b.start + 2 * ORA)
     assert _ripresi(db) == [("cometa", "29P", GIORNO)]
+
+
+def test_the_block_given_to_the_plugin_counts_not_the_longer_one_saved(db, cometa):
+    """Un moto riscaricato accorcia il blocco: il plugin riceve quello corto e lo fa intero."""
+    rig, key, b = cometa
+    db.execute("UPDATE moving_targets SET path_json = ?", (_veloce(50.0),))
+    n = _notte(db, key)
+    dato = night_plan.live(n, night_plan.for_plugin(db, n))[0]
+    assert [x.end - x.start for x in dato] == [40 * MIN]
+    _serie(db, rig, b.start, minuti=30)
+    assert _ripresi(db) == []
+    _serie(db, rig, b.start + 30 * MIN, minuti=10)
+    assert _ripresi(db) == [("cometa", "29P", GIORNO)]
+
+
+def test_the_plugin_s_ask_keeps_what_tonight_does_not_shorten(db, cometa):
+    """Un oggetto sparito da un elenco resta salvato, e una richiesta sola non e' una modifica."""
+    _, key, _ = cometa
+    n = _notte(db, key)
+    prima = night_plan.load(db, n.key)
+    dopo = night_plan.for_plugin(db, n)
+    assert (dopo.blocks, dopo.changed_at) == (prima.blocks, prima.changed_at)
+    assert night_plan.for_plugin(db, replace(n, candidates=())).blocks == prima.blocks
 
 
 def test_the_plan_of_another_setup_or_night_does_not_count(db, cometa):

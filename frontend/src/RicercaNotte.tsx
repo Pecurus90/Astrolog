@@ -101,30 +101,25 @@ export function RicercaNotte({
       )}
       <LegendaDellaRicerca piano={piano} />
       <TempiMancanti piano={piano} setup={setup} />
-      {piano.dropped > 0 && (
-        <Avviso
-          tipo="riga"
-          segno="!"
-          titolo={
-            piano.dropped === 1
-              ? t("research.dropped.one")
-              : t("research.dropped", { n: numero(piano.dropped) })
-          }
-        />
-      )}
-      {rifiuto !== null && (
-        <Avviso tipo="riga" segno="!" titolo={paroleDelRifiuto(rifiuto, aperto)} />
-      )}
-      {piano.moving_dropped > 0 && (
-        <Avviso
-          tipo="riga"
-          segno="!"
-          titolo={t("research.moving.dropped", { n: numero(piano.moving_dropped) })}
-        />
-      )}
+      <AvvisiDelPiano
+        piano={piano}
+        rifiuto={rifiuto === null ? null : paroleDelRifiuto(rifiuto, aperto)}
+      />
       {aperto && <EditorDelBlocco key={aperto.id} b={aperto} fai={fai} />}
     </Carta>
   )
+}
+
+// What left the plan by itself, and why the last action was refused.
+function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: string | null }) {
+  const righe: string[] = []
+  if (piano.dropped === 1) righe.push(t("research.dropped.one"))
+  if (piano.dropped > 1) righe.push(t("research.dropped", { n: numero(piano.dropped) }))
+  if (piano.moving_dropped === 1) righe.push(t("research.moving.dropped.one"))
+  if (piano.moving_dropped > 1)
+    righe.push(t("research.moving.dropped", { n: numero(piano.moving_dropped) }))
+  if (rifiuto !== null) righe.push(rifiuto)
+  return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)
 }
 
 // Why the last action was refused; a NEO or a comet has an exposure limit of its own.
