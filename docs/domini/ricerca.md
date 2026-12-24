@@ -98,6 +98,28 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
 - **Il blocco salvato** si ritrova per stella e ora, non per numero di ciclo: un elenco nuovo conta
   i cicli da un altro minimo.
 
+## NEO e comete, i dati (passo 44.6.8)
+
+`research/moving.py` scarica, `research/mpc_pages.py` legge; tabella `moving_targets`, una copia per
+sito; `GET /research/moving`, `POST /research/moving/refresh`. Blocchi e pagina: da costruire.
+
+- **Tutto dal Minor Planet Center** (Marco, 24/12/2026), le pagine che usa NEOCP Helper: lista NEOCP,
+  Planning Aid per i NEO confermati, comete osservabili, `confirmeph2` e `mpeph2` per i percorsi.
+  Un giro: una decina di richieste, 8 secondi. Sono pagine per il browser: l'MPC non le garantisce ai
+  programmi, quindi una risposta di altra forma e' `bad_answer`, mai una notte vuota.
+- **Chi**: fino a mag 21 e sopra 20 gradi dal sito (valori dei moduli dell'MPC); i 10 da confermare
+  piu' luminosi, i 30 NEO dall'orbita piu' incerta (almeno 1"), le 20 comete piu' luminose. L'MPC
+  dice se altre misure sono utili (`wanted`).
+- **Del sito escono le coordinate a 2 decimali**, circa 1 km, solo verso l'MPC e solo dopo che
+  l'utente l'ha chiesto (Marco, 24/12/2026). Il codice osservatorio al loro posto: quando lo schema
+  lo avra' (44.6.1).
+- **NEOCP: uso personale**, mai ripubblicato: niente sigle vere in repo, test, report.
+- **Moto**: l'MPC da' quello di coordinata; AstroLog lo riduce col coseno della declinazione.
+- **Giro**: ogni 6 ore, ogni ora dopo un fallimento; un errore a meta' lascia la copia com'era. Chi
+  esce dalle liste esce dalla copia.
+- **Nome** come lo trova N.I.N.A., almeno tre caratteri: «433», «29P», «2P/Encke», «C/2023 A3»,
+  «C/2026 X2-B» per un frammento.
+
 ## I minimi delle binarie a eclisse
 
 Passo 44.6.2, `spine/research_minima.py`, `spine/research_exposure.py`, `research/binaries.py`.

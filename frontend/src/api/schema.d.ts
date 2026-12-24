@@ -1236,6 +1236,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/moving": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Moving
+         * @description The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`.
+         */
+        get: operations["read_moving"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/moving/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Moving
+         * @description Downloads them now for the site (some ten seconds), sending the Minor Planet Center its
+         *     coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on
+         *     the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
+         */
+        post: operations["refresh_moving"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tonight": {
         parameters: {
             query?: never;
@@ -6897,6 +6939,52 @@ export interface components {
             id: number;
             /** Root Path */
             root_path: string;
+        };
+        /**
+         * MovingOut
+         * @description A site's copy of the NEOs and comets: last and next try, how many, source.
+         */
+        MovingOut: {
+            /**
+             * Site Id
+             * @description The site asked, else home.
+             */
+            site_id: number;
+            /**
+             * Status
+             * @description How the last download went; null: never asked for this site.
+             */
+            status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+            /**
+             * Attempted At
+             * @description The last try, UTC with the Z.
+             */
+            attempted_at: string | null;
+            /**
+             * Succeeded At
+             * @description The last download that went through.
+             */
+            succeeded_at: string | null;
+            /**
+             * Next At
+             * @description When the app downloads again by itself: six hours after a success, an hour after a failure.
+             */
+            next_at: string | null;
+            /**
+             * Neos
+             * @description Near-Earth objects in the copy, to confirm or confirmed.
+             */
+            neos: number;
+            /**
+             * Comets
+             * @description Comets in the copy.
+             */
+            comets: number;
+            /**
+             * Source
+             * @description Who the paths come from, for the credit.
+             */
+            source: string;
         };
         /**
          * NameRow
@@ -15816,6 +15904,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BinariesOut"];
+                };
+            };
+        };
+    };
+    read_moving: {
+        parameters: {
+            query?: {
+                site_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_moving: {
+        parameters: {
+            query?: {
+                site_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 566; senza fonte: 0.
-Fonti: C norma: 258; U usanza: 11; D metodo: 67; M misura: 24; P decisione: 54; T tecnico: 158.
+Valori: 572; senza fonte: 0.
+Fonti: C norma: 260; U usanza: 11; D metodo: 69; M misura: 24; P decisione: 54; T tecnico: 160.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -945,6 +945,22 @@ Fonti: C norma: 258; U usanza: 11; D metodo: 67; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | LEAST_STARS | `1000` | T |
+
+### research/moving.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FAINTEST | `21.0` | C MPC NEA Observation Planning Aid: the form's own faint limit |
+| ZENITH_MOST_DEG | `70` | C MPC, NEOCP query form: `oalt` 20, the lowest altitude it proposes |
+| (MOST_TO_CONFIRM, MOST_NEOS, MOST_COMETS) | `10, 30, 20` | T |
+| HOURS | `8 * 24` | D piano-della-notte.md: the strip's seven nights, whole |
+| (EVERY_H, RETRY_H) | `6, 1` | T |
+
+### research/mpc_pages.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
 
 ### robust.py
 

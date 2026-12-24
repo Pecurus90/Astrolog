@@ -34,7 +34,7 @@ from astrolog.db.transaction import transaction
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
-from astrolog.research import binaries
+from astrolog.research import binaries, moving
 from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
 from recinto import SQL_SEEN, SuiteInRete, sql_off_style, unwatched, watch_sql
@@ -60,6 +60,7 @@ SCARICANO = (
     orbits_fetch,
     sesame,
     binaries,
+    moving,
 )
 
 

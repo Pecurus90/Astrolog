@@ -687,6 +687,32 @@ CREATE TABLE binaries_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col
+-- percorso calcolato dal Minor Planet Center. NEOCP: uso personale, mai fuori di qui. L'`id` resta a
+-- ogni rilettura, perche' un piano salvato nomina l'oggetto con quello.
+CREATE TABLE moving_targets (
+  id           INTEGER PRIMARY KEY,
+  site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
+  kind         TEXT NOT NULL CHECK (kind IN ('neo', 'cometa')),    -- il `tipo` del blocco
+  source       TEXT NOT NULL CHECK (source IN ('neocp', 'mpc')),   -- la `sorgente` del plugin
+  name         TEXT NOT NULL CHECK (length(name) >= 3),            -- la sigla: "433", "29P", "2P/Encke"
+  title        TEXT NOT NULL,                                      -- "29P/Schwassmann-Wachmann"
+  sigma_arcsec REAL,             -- incertezza dell'orbita, una deviazione; NULL: l'MPC non la da'
+  wanted       INTEGER CHECK (wanted IN (0, 1)),  -- l'MPC: altre misure sono utili; NULL: non lo dice
+  path_json    TEXT NOT NULL CHECK (json_valid(path_json)),
+    -- [UTC, AR e Dec in gradi, magnitudine, moto in "/min, una deviazione in "], per ora crescente
+  UNIQUE (site_id, name)
+) STRICT;
+
+-- RILEVATO. L'ultimo scaricamento di NEO e comete, uno per sito; nessuna riga: mai chiesto.
+CREATE TABLE moving_targets_fetch (
+  site_id      INTEGER PRIMARY KEY REFERENCES sites (id) ON DELETE CASCADE,
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  succeeded_at TEXT,
+  next_at      TEXT NOT NULL
+) STRICT;
+
 -- RILEVATO. Cio' che Sesame del CDS ha risposto per un nome che il catalogo non ha (passo 41.5:
 -- lo scrive `spine/online_names.py` a ogni clic su «Cerca online», Da confermare lo legge). `key`
 -- e' `online_names.key_of`; un guasto di rete non si scrive. `slug`: la voce del catalogo in cui

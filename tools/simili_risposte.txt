@@ -8021,3 +8021,145 @@ backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/n
 backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/night_plan.py _asked: diversa perche' trova fra i candidati della notte quello di un blocco salvato; le altre sono la chiave, il blocco, l'evento o la forma
 backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/project_frames.py _home: diversa perche' trova fra i candidati della notte quello di un blocco salvato; le altre sono la chiave, il blocco, l'evento o la forma
 backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/research_view.py _event: diversa perche' e' un oggetto sulla griglia della notte, col suo cielo; le altre sono risposte dell'API, candidati di un'altra domanda o chi lo costruisce
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/research/binaries.py Binary: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/weather/judge.py Span: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/pipeline/star_catalogue.py Stars: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/research/mpc_pages.py _spots: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/spine/planner_object.py Where: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/research/binaries.py Binary: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/pipeline/star_catalogue.py Stars: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/api/review.py _stages_touched: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/research/mpc_pages.py ephemerides: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/spine/previews.py of: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/ephemeris/nbody.py at_instants: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/spine/unnamed.py _shown: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/research/binaries.py joined: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/db/config.py write: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/weather/openmeteo.py BadAnswerError: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/catalog/sesame.py _number: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/measure_read.py _rows: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/mpc_pages.py Path: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/spine/backup.py _Table: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/spine/night_sky.py _name: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/spine/archive_rows.py write: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/research/binaries.py Binary: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/catalog/load.py unit_vector: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati
+backend/astrolog/api/research.py MovingOut -> backend/astrolog/api/orbits.py OrbitsOut: diversa perche' e' lo stato della copia di NEO e comete di un sito; le altre sono altri stati o altre risposte
+backend/astrolog/api/research.py MovingOut -> backend/astrolog/api/research.py BinariesOut: diversa perche' e' lo stato della copia di NEO e comete di un sito; le altre sono altri stati o altre risposte
+backend/astrolog/api/research.py MovingOut -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' lo stato della copia di NEO e comete di un sito; le altre sono altri stati o altre risposte
+backend/astrolog/api/research.py MovingOut -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' lo stato della copia di NEO e comete di un sito; le altre sono altri stati o altre risposte
+backend/astrolog/api/research.py MovingOut -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' e' lo stato della copia di NEO e comete di un sito; le altre sono altri stati o altre risposte
+backend/astrolog/api/research.py _moving -> backend/astrolog/api/research.py read_moving: diversa perche' legge lo stato della copia di un sito; le altre altre tabelle o la rotta
+backend/astrolog/api/research.py _moving -> backend/astrolog/api/research.py _out: diversa perche' legge lo stato della copia di un sito; le altre altre tabelle o la rotta
+backend/astrolog/api/research.py _moving -> backend/astrolog/api/research.py refresh_moving: diversa perche' legge lo stato della copia di un sito; le altre altre tabelle o la rotta
+backend/astrolog/api/research.py _moving -> backend/astrolog/api/research.py MovingOut: diversa perche' legge lo stato della copia di un sito; le altre altre tabelle o la rotta
+backend/astrolog/api/research.py _moving -> backend/astrolog/weather/fetches.py last: diversa perche' legge lo stato della copia di un sito; le altre altre tabelle o la rotta
+backend/astrolog/api/research.py read_moving -> backend/astrolog/api/research.py refresh_moving: diversa perche' e' la rotta che legge lo stato; le altre scaricano o leggono altro
+backend/astrolog/api/research.py read_moving -> backend/astrolog/api/research.py _moving: diversa perche' e' la rotta che legge lo stato; le altre scaricano o leggono altro
+backend/astrolog/api/research.py read_moving -> backend/astrolog/api/sites.py site_row: diversa perche' e' la rotta che legge lo stato; le altre scaricano o leggono altro
+backend/astrolog/api/research.py read_moving -> backend/astrolog/api/site_horizon.py put_horizon_margin: diversa perche' e' la rotta che legge lo stato; le altre scaricano o leggono altro
+backend/astrolog/api/research.py read_moving -> backend/astrolog/api/sites.py set_default: diversa perche' e' la rotta che legge lo stato; le altre scaricano o leggono altro
+backend/astrolog/api/research.py refresh_moving -> backend/astrolog/api/research.py read_moving: diversa perche' e' la rotta che scarica per un sito; le altre leggono o scaricano altro
+backend/astrolog/api/research.py refresh_moving -> backend/astrolog/api/research.py refresh_binaries: diversa perche' e' la rotta che scarica per un sito; le altre leggono o scaricano altro
+backend/astrolog/api/research.py refresh_moving -> backend/astrolog/api/research.py _moving: diversa perche' e' la rotta che scarica per un sito; le altre leggono o scaricano altro
+backend/astrolog/api/research.py refresh_moving -> backend/astrolog/api/sites.py dismiss_measured_sky: diversa perche' e' la rotta che scarica per un sito; le altre leggono o scaricano altro
+backend/astrolog/api/research.py refresh_moving -> backend/astrolog/api/sites.py delete_site: diversa perche' e' la rotta che scarica per un sito; le altre leggono o scaricano altro
+backend/astrolog/net.py fetch -> backend/astrolog/net.py download: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/net.py fetch -> backend/astrolog/weather/nights.py hours_json: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/net.py fetch -> backend/astrolog/spine/archive_criteria.py _form: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/net.py fetch -> backend/astrolog/spine/backup.py json_text: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/net.py fetch -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/research/moving.py _Target -> backend/astrolog/research/mpc_pages.py Wanted: diversa perche' e' un oggetto da seguire col suo tipo e la sua fonte; le altre sono righe di una pagina o altre forme
+backend/astrolog/research/moving.py _Target -> backend/astrolog/research/moving.py _row: diversa perche' e' un oggetto da seguire col suo tipo e la sua fonte; le altre sono righe di una pagina o altre forme
+backend/astrolog/research/moving.py _Target -> backend/astrolog/spine/object_answer.py TargetKind: diversa perche' e' un oggetto da seguire col suo tipo e la sua fonte; le altre sono righe di una pagina o altre forme
+backend/astrolog/research/moving.py _Target -> backend/astrolog/spine/unnamed.py named_by_group: diversa perche' e' un oggetto da seguire col suo tipo e la sua fonte; le altre sono righe di una pagina o altre forme
+backend/astrolog/research/moving.py _Target -> backend/astrolog/weather/fetches.py last: diversa perche' e' un oggetto da seguire col suo tipo e la sua fonte; le altre sono righe di una pagina o altre forme
+backend/astrolog/research/moving.py _StoppedError -> backend/astrolog/research/moving.py _ask: diversa perche' ferma il giro col motivo; le altre sono altri errori o esiti
+backend/astrolog/research/moving.py _StoppedError -> backend/astrolog/pipeline/reading.py _close_stopped: diversa perche' ferma il giro col motivo; le altre sono altri errori o esiti
+backend/astrolog/research/moving.py _StoppedError -> backend/astrolog/spine/coordinates.py _rows: diversa perche' ferma il giro col motivo; le altre sono altri errori o esiti
+backend/astrolog/research/moving.py _StoppedError -> backend/astrolog/pipeline/receipts.py ScanStatus: diversa perche' ferma il giro col motivo; le altre sono altri errori o esiti
+backend/astrolog/research/moving.py _StoppedError -> backend/astrolog/pipeline/behind.py Behind.kick: diversa perche' ferma il giro col motivo; le altre sono altri errori o esiti
+backend/astrolog/research/moving.py refresh -> backend/astrolog/research/binaries.py refresh: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/research/binaries.py _record: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/weather/meteoblue.py record: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/orbits/fetch.py _record: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py refresh -> backend/astrolog/api/sites.py set_default: diversa perche' fa e scrive un giro di NEO e comete per sito; le altre scaricano altri elenchi, con altre tabelle
+backend/astrolog/research/moving.py step -> backend/astrolog/research/binaries.py step: diversa perche' fa i giri dovuti dei siti gia' chiesti; le altre di altri elenchi
+backend/astrolog/research/moving.py step -> backend/astrolog/orbits/fetch.py step: diversa perche' fa i giri dovuti dei siti gia' chiesti; le altre di altri elenchi
+backend/astrolog/research/moving.py step -> backend/astrolog/weather/forecast.py Cadence.due: diversa perche' fa i giri dovuti dei siti gia' chiesti; le altre di altri elenchi
+backend/astrolog/research/moving.py step -> backend/astrolog/weather/history.py step: diversa perche' fa i giri dovuti dei siti gia' chiesti; le altre di altri elenchi
+backend/astrolog/research/moving.py step -> backend/astrolog/weather/climate.py step: diversa perche' fa i giri dovuti dei siti gia' chiesti; le altre di altri elenchi
+backend/astrolog/research/moving.py _ask -> backend/astrolog/net.py ask: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/net.py ask_why: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/research/moving.py _StoppedError: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/research/binaries.py _ask_vizier: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _ask -> backend/astrolog/place.py _ask: diversa perche' chiede all'MPC e ferma il giro al primo guasto; le altre chiedono ad altri o tengono il guasto
+backend/astrolog/research/moving.py _round -> backend/astrolog/research/moving.py _row: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _round -> backend/astrolog/research/moving.py _bright_comets: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _round -> backend/astrolog/research/mpc_pages.py Path: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _round -> backend/astrolog/research/moving.py _ask: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _round -> backend/astrolog/api/research.py MovingOut: diversa perche' mette insieme le liste e i percorsi; le altre ne sono un pezzo o un altro giro
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/spine/identify_store.py minor_orbits: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/research/moving.py _round: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/ephemeris/minor.py comet_magnitude: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/ephemeris/minor.py MinorSeen: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _place -> backend/astrolog/api/tonight_sky.py _written: diversa perche' scrive il sito come lo vuole l'MPC; le altre sono altri posti o altre forme
+backend/astrolog/research/moving.py _place -> backend/astrolog/site_of.py _site: diversa perche' scrive il sito come lo vuole l'MPC; le altre sono altri posti o altre forme
+backend/astrolog/research/moving.py _place -> backend/astrolog/spine/backup.py _restore_site: diversa perche' scrive il sito come lo vuole l'MPC; le altre sono altri posti o altre forme
+backend/astrolog/research/moving.py _place -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' scrive il sito come lo vuole l'MPC; le altre sono altri posti o altre forme
+backend/astrolog/research/moving.py _place -> backend/astrolog/spine/nights.py _site_from: diversa perche' scrive il sito come lo vuole l'MPC; le altre sono altri posti o altre forme
+backend/astrolog/research/moving.py _confirm_form -> backend/astrolog/research/moving.py _paths_form: diversa perche' e' il modulo per un oggetto da confermare; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _confirm_form -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' e' il modulo per un oggetto da confermare; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _confirm_form -> backend/astrolog/research/moving.py _round: diversa perche' e' il modulo per un oggetto da confermare; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _confirm_form -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' e' il modulo per un oggetto da confermare; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _confirm_form -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' e' il modulo per un oggetto da confermare; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _paths_form -> backend/astrolog/research/moving.py _confirm_form: diversa perche' e' il modulo per piu' oggetti designati; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _paths_form -> backend/astrolog/weather/openmeteo.py url: diversa perche' e' il modulo per piu' oggetti designati; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _paths_form -> backend/astrolog/spine/catalog_sky.py _floor: diversa perche' e' il modulo per piu' oggetti designati; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _paths_form -> backend/astrolog/weather/openmeteo.py _hourly: diversa perche' e' il modulo per piu' oggetti designati; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _paths_form -> backend/astrolog/api/site_horizon.py delete_horizon: diversa perche' e' il modulo per piu' oggetti designati; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _wanted_form -> backend/astrolog/research/mpc_pages.py Wanted: diversa perche' e' il modulo del Planning Aid; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _wanted_form -> backend/astrolog/research/mpc_pages.py wanted: diversa perche' e' il modulo del Planning Aid; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _wanted_form -> backend/astrolog/spine/previews.py of: diversa perche' e' il modulo del Planning Aid; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _wanted_form -> backend/astrolog/research/moving.py _row: diversa perche' e' il modulo del Planning Aid; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _wanted_form -> backend/astrolog/ephemeris/nbody.py at_instants: diversa perche' e' il modulo del Planning Aid; le altre sono altri moduli o chi legge
+backend/astrolog/research/moving.py _row -> backend/astrolog/selection/files.py _File.path: diversa perche' fa la riga da scrivere; le altre sono altre righe o le forme lette
+backend/astrolog/research/moving.py _row -> backend/astrolog/spine/backup.py path_for: diversa perche' fa la riga da scrivere; le altre sono altre righe o le forme lette
+backend/astrolog/research/moving.py _row -> backend/astrolog/pipeline/roots.py _unquoted: diversa perche' fa la riga da scrivere; le altre sono altre righe o le forme lette
+backend/astrolog/research/moving.py _row -> backend/astrolog/research/moving.py _round: diversa perche' fa la riga da scrivere; le altre sono altre righe o le forme lette
+backend/astrolog/research/moving.py _row -> backend/astrolog/pipeline/roots.py ignores_case: diversa perche' fa la riga da scrivere; le altre sono altre righe o le forme lette
+backend/astrolog/research/mpc_pages.py ToConfirm -> backend/astrolog/research/moving.py _confirm_form: diversa perche' e' una riga della pagina NEOCP dell'MPC; le altre sono altri oggetti o altre fonti
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/research/mpc_pages.py wanted: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/research/moving.py _Target: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/research/moving.py _wanted_form: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py Wanted -> backend/astrolog/research/moving.py _row: diversa perche' e' un NEO del Planning Aid con la sua incertezza; le altre sono righe di altre pagine
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/research/mpc_pages.py Wanted: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Spot -> backend/astrolog/research/moving.py _Target: diversa perche' e' un punto dell'effemeride dell'MPC col moto; le altre sono posizioni calcolate da noi o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/spine/identify_store.py minor_orbits: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/research/moving.py _row: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py Path -> backend/astrolog/research/moving.py _round: diversa perche' e' l'effemeride di un oggetto come la da' l'MPC; le altre sono altri dati della notte o altre forme
+backend/astrolog/research/mpc_pages.py to_confirm -> backend/astrolog/research/mpc_pages.py wanted: diversa perche' legge la lista NEOCP; le altre leggono altri elenchi o altre domande
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/research/mpc_pages.py Wanted: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/research/moving.py _wanted_form: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/research/mpc_pages.py ephemerides: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/spine/previews.py of: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/research/mpc_pages.py wanted -> backend/astrolog/api/models_archive.py ArchiveFound: diversa perche' legge il Planning Aid; le altre leggono altre pagine
+backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/vocab/moving.py designation_of: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
+backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/ephemeris/mpc.py Kind: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
+backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
+backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/spine/rig_card.py title_of: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
+backend/astrolog/research/mpc_pages.py short_name -> backend/astrolog/spine/identify_decide.py _the_minor: diversa perche' fa la sigla che N.I.N.A. trova; le altre leggono nomi di altri cataloghi
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/mpc_pages.py wanted: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py ephemerides -> backend/astrolog/research/moving.py _row: diversa perche' legge le tabelle di una pagina dell'MPC; le altre calcolano posizioni o leggono altri file
+backend/astrolog/research/mpc_pages.py _spots -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' legge le righe di una tabella dell'MPC; le altre leggono altri formati

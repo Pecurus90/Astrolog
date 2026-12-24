@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 202, tipi 484, regole 5576).
+Voci: 13627 (funzioni 3586, componenti 600, costanti 2302, classi 877, metodi 202, tipi 484, regole 5576).
 
 ## backend/astrolog/__main__.py
 
@@ -730,7 +730,7 @@ Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 20
 - `_out` funzione: The orbits' state for the API: switch, last download, next one, bodies in the local copy.
 - `read_orbits` funzione: The state of the local copy of the orbits, as the last round wrote it. Always 200.
 - `refresh_orbits` funzione: Asks the round to download now, without waiting for the month: 202, the download runs behind (95 MB). 409 `orbits_off` while `orbits_auto` is off: the app downloads only what the user turned on.
-- `round_once` funzione: New or changed orbits send back every frame identify has passed: a comet may now be in their field. The Ricerca's binaries, once asked for, are read again in the same round.
+- `round_once` funzione: New or changed orbits send back every frame identify has passed: a comet may now be in their field. What the Ricerca once asked for is read again in the same round.
 - `scheduler` funzione: Background loop of the orbits download: a round, then an hour or a wake, until stop.
 - `wake` funzione: The switch turned on, or "download now": the round does not wait for its hour.
 
@@ -883,11 +883,17 @@ Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 20
 ## backend/astrolog/api/research.py
 
 - `BinariesOut` classe: The local copy of the eclipsing binaries: last and next try, how many, source.
+- `MovingOut` classe: A site's copy of the NEOs and comets: last and next try, how many, source.
+- `_MOVING` costante: A site's last download.
+- `_MOVING_COUNT` costante: Its copy counted by kind.
 - `_READ` costante: The last download's row, the only one.
+- `_moving` funzione: The copy's state as the last round wrote it.
 - `_night` funzione: The Ricerca night asked, its setup (the first by name when none is asked; None: no setup), every setup, and tonight.
 - `_out` funzione: The copy's state as the last round wrote it.
 - `read_binaries` funzione: The state of the local copy of the eclipsing binaries. Always 200.
+- `read_moving` funzione: The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`.
 - `refresh_binaries` funzione: Downloads the list now (1.4 MB, some ten seconds) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again every month by itself.
+- `refresh_moving` funzione: Downloads them now for the site (some ten seconds), sending the Minor Planet Center its coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
 - `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min), `fixed_hour`, `in_plan`, `no_room`.
 - `search_binary` funzione: 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'), its minimum that night or why there is none, the last night it was done, the next minimum. Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
 
@@ -1813,7 +1819,7 @@ Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 20
 - `ask` funzione: A service's answer; None when it fails, the reason only in the log.
 - `ask_why` funzione: Of a refusal only the code is logged: the text is the service's, and may repeat the request with the key inside.
 - `download` funzione: To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is per socket read, not for the whole file.
-- `fetch` funzione: GET with the app's User-Agent: the body as JSON, or as text when it is not JSON.
+- `fetch` funzione: GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when it is not JSON.
 - `service_of` funzione: The query may carry the user's personal key, and the log is the file attached to a report.
 
 ## backend/astrolog/optics_limits.py
@@ -3187,6 +3193,67 @@ Voci: 13566 (funzioni 3568, componenti 600, costanti 2266, classi 870, metodi 20
 - `refresh` funzione: One round, written and recorded: 'ok', or why it failed with the copy left as it was.
 - `star_key` funzione: One key for the two lists: 'V0367 Cyg' and 'CYG V367' are the same star.
 - `step` funzione: The monthly round, only once the user has asked for the list; None: not due.
+
+## backend/astrolog/research/moving.py
+
+- `COMETS_URL` costante: Elements of the comets observable now.
+- `CONFIRM_PATH_URL` costante: one object a request
+- `EVERY_H` costante: the confirmation page changes by the hour
+- `FAINTEST` costante: The faintest object followed.
+- `HOURS` costante: How long a path is asked for.
+- `MOST_COMETS` costante: some ten requests a round
+- `MOST_NEOS` costante: some ten requests a round
+- `MOST_TO_CONFIRM` costante: some ten requests a round
+- `PATHS_URL` costante: many a request
+- `RETRY_H` costante: the confirmation page changes by the hour
+- `SOURCE` costante: the credit
+- `TO_CONFIRM_URL` costante: Objects still to confirm.
+- `WANTED_SIGMA` costante: arcsec: under it the orbit gains nothing from an amateur's position
+- `WANTED_URL` costante: The NEOs chosen by how little their orbit is known.
+- `ZENITH_MOST_DEG` costante: From the zenith to the lowest altitude asked for, 20 degrees.
+- `_DROP` costante: Takes out who the new round no longer has: confirmed elsewhere, faded, or gone down.
+- `_DUE` costante: The sites whose round is due.
+- `_RECORD` costante: How the last round went, and when the next is due.
+- `_SCRIPTS` costante: Where the MPC keeps the pages that answer a form.
+- `_StoppedError` classe: A request failed: the round ends there, with its reason.
+- `_Target` classe: An object to follow: its block's kind and N.I.N.A.'s source, how little it is known.
+- `_UPSERT` costante: One target of a site, found again by its name: the saved plan names it by `id`.
+- `_ask` funzione: An answer of the MPC; `_StoppedError` with the reason when there is none.
+- `_bright_comets` funzione: The brightest comets of the MPC's list, by its own magnitude law, brightest first.
+- `_confirm_form` funzione: The confirmation page's query: half-hour rows, over the lowest altitude, "/min.
+- `_paths_form` funzione: The ephemeris service's query: hourly rows by night and over the horizon, "/min.
+- `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
+- `_round` funzione: Everyone to follow with a path over the site's nights; nobody without one.
+- `_row` funzione: A target as its row: the path as instants, degrees, magnitude, motion and uncertainty.
+- `_wanted_form` funzione: The planning aid's query: every NEO in reach whose orbit is not good, the worst first.
+- `refresh` funzione: One round for a site, written and recorded: 'ok', or why it failed.
+- `step` funzione: The rounds due, of the sites whose user once asked for them.
+
+## backend/astrolog/research/mpc_pages.py
+
+- `Path` classe: One object's ephemeris; `wanted`: the MPC asks for observations (None: it does not say).
+- `Spot` classe: Where an object is at an instant, how fast it moves and how well that is known.
+- `ToConfirm` classe: An object of the confirmation page: where it is now, how bright, days since last seen.
+- `Wanted` classe: A NEO of the observation planning aid, and how little its place is known.
+- `_COMET` costante: "C/2026 X2 (Liao-Gao) B": a comet by its designation, and the piece that broke off it.
+- `_DESIGNATED` costante: One row of a designated object: date, UT, RA, Dec, four numbers, magnitude, the two motions.
+- `_FURTHER` costante: Whether the MPC asks for more observations; it says so of asteroids alone.
+- `_HOW_MANY` costante: The planning aid: how many it chose, then a row each with number or name, Dec, one sigma.
+- `_LISTED` costante: What every row of the list must carry, as the MPC names it.
+- `_NUMBERED` costante: "(433) Eros"
+- `_OBJECT` costante: An object's part of a page: its name in bold, then its table.
+- `_PERIODIC` costante: "29P/Schwassmann-Wachmann"
+- `_SHORTEST` costante: Characters of the shortest name NEOCP Helper takes.
+- `_TAG` costante: HTML left inside a line
+- `_THREE_SIGMA` costante: Its uncertainty at the end of the row, three standard deviations and an angle.
+- `_TO_CONFIRM` costante: One row to confirm: date, UT, RA in h m, Dec in deg min, elongation, V if any, the two motions.
+- `_UNNEEDED` costante: how its answer begins when the orbit is good enough
+- `_WANTED` costante: One of its rows.
+- `_spots` funzione: The rows of a table, of either page; the others (headings, 'Suppressed') are passed over.
+- `ephemerides` funzione: Every object of the page with its rows; an unknown name has no table, so it is not here.
+- `short_name` funzione: The name the MPC and NEOCP Helper find it by; under three characters the plugin breaks, so there the full name stays: '2P/Encke', '4 Vesta'.
+- `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.
+- `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
 
 ## backend/astrolog/robust.py
 

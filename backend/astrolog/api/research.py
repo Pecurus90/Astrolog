@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from ..clock import now_iso
-from ..research import binaries
+from ..research import binaries, moving
 from ..spine import night_plan, night_setup, research_search, research_view, rig_wheel
 from .deps import get_db
 from .models_research import ResearchAsk, ResearchPlan, StarFound
@@ -60,6 +60,64 @@ def refresh_binaries(conn: sqlite3.Connection = Depends(get_db)) -> BinariesOut:
     month by itself."""
     binaries.refresh(conn, datetime.now(UTC))
     return _out(conn)
+
+
+class MovingOut(BaseModel):
+    """A site's copy of the NEOs and comets: last and next try, how many, source."""
+
+    site_id: int = Field(description="The site asked, else home.")
+    status: Literal["ok", "refused", "limited", "unreachable", "bad_answer"] | None = Field(
+        description="How the last download went; null: never asked for this site."
+    )
+    attempted_at: str | None = Field(description="The last try, UTC with the Z.")
+    succeeded_at: str | None = Field(description="The last download that went through.")
+    next_at: str | None = Field(
+        description="When the app downloads again by itself: six hours after a success, an hour "
+        "after a failure."
+    )
+    neos: int = Field(description="Near-Earth objects in the copy, to confirm or confirmed.")
+    comets: int = Field(description="Comets in the copy.")
+    source: str = Field(description="Who the paths come from, for the credit.")
+
+
+# A site's last download.
+_MOVING = (
+    "SELECT status, attempted_at, succeeded_at, next_at FROM moving_targets_fetch WHERE site_id = ?"
+)
+# Its copy counted by kind.
+_MOVING_COUNT = (
+    "SELECT COUNT(*) FILTER (WHERE kind = 'neo') AS neos,"
+    " COUNT(*) FILTER (WHERE kind = 'cometa') AS comets FROM moving_targets WHERE site_id = ?"
+)
+
+
+def _moving(conn: sqlite3.Connection, site_id: int) -> MovingOut:
+    """The copy's state as the last round wrote it."""
+    row = conn.execute(_MOVING, (site_id,)).fetchone()
+    never = dict.fromkeys(("status", "attempted_at", "succeeded_at", "next_at"))
+    counts = dict(conn.execute(_MOVING_COUNT, (site_id,)).fetchone())
+    last = dict(row) if row else never
+    return MovingOut.model_validate({"site_id": site_id, **last, **counts, "source": moving.SOURCE})
+
+
+@router.get("/moving", response_model=MovingOut)
+def read_moving(
+    site_id: int | None = None, conn: sqlite3.Connection = Depends(get_db)
+) -> MovingOut:
+    """The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`."""
+    return _moving(conn, asked_site(conn, site_id, None, []).id)
+
+
+@router.post("/moving/refresh", response_model=MovingOut)
+def refresh_moving(
+    site_id: int | None = None, conn: sqlite3.Connection = Depends(get_db)
+) -> MovingOut:
+    """Downloads them now for the site (some ten seconds), sending the Minor Planet Center its
+    coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on
+    the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`."""
+    site = asked_site(conn, site_id, None, [])
+    moving.refresh(conn, site, datetime.now(UTC))
+    return _moving(conn, site.id)
 
 
 def _night(

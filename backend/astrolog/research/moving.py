@@ -1,0 +1,226 @@
+"""NEOs and comets of a site's next nights into `moving_targets`, all from the Minor Planet Center:
+who asks for observations, and the path of each. A failed round leaves the copy as it was."""
+
+import json
+import logging
+import sqlite3
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from .. import net
+from ..clock import iso_z
+from ..db.transaction import transaction
+from ..ephemeris import minor, mpc
+from ..orbits.fetch import Outcome
+from ..site_of import Site, sites
+from . import mpc_pages
+from .mpc_pages import Path
+
+log = logging.getLogger(__name__)
+
+# Objects still to confirm. [C MPC, NEO Confirmation Page, "Extended files"]
+TO_CONFIRM_URL = "https://www.minorplanetcenter.net/Extended_Files/neocp.json"
+# Elements of the comets observable now. [C MPC, Orbital Elements for Software: Soft00Cmt]
+COMETS_URL = "https://www.minorplanetcenter.net/iau/Ephemerides/Comets/Soft00Cmt.txt"
+# Where the MPC keeps the pages that answer a form.
+_SCRIPTS = "https://cgi.minorplanetcenter.net/cgi-bin/"
+# The path of an object to confirm.
+CONFIRM_PATH_URL = _SCRIPTS + "confirmeph2.cgi"  # [C MPC, NEOCP query form] one object a request
+# The paths of designated objects.
+PATHS_URL = _SCRIPTS + "mpeph2.cgi"  # [C MPC, Minor Planet Ephemeris Service] many a request
+# The NEOs chosen by how little their orbit is known.
+WANTED_URL = _SCRIPTS + "neaobs_getlist.cgi"  # [C MPC, NEA Observation Planning Aid]
+
+# The faintest object followed.
+FAINTEST = 21.0  # [C MPC NEA Observation Planning Aid: the form's own faint limit]
+# The least uncertainty of a NEO worth following.
+WANTED_SIGMA = 1.0  # [T] arcsec: under it the orbit gains nothing from an amateur's position
+# From the zenith to the lowest altitude asked for, 20 degrees.
+ZENITH_MOST_DEG = 70  # [C MPC, NEOCP query form: `oalt` 20, the lowest altitude it proposes]
+# How many of each are followed: the brightest, or for the NEOs the least known.
+MOST_TO_CONFIRM, MOST_NEOS, MOST_COMETS = 10, 30, 20  # [T] some ten requests a round
+# How long a path is asked for.
+HOURS = 8 * 24  # [D piano-della-notte.md: the strip's seven nights, whole]
+# Hours to the next round, after a success and after a failure.
+EVERY_H, RETRY_H = 6, 1  # [T] the confirmation page changes by the hour
+SOURCE = "Minor Planet Center"  # the credit
+
+_fetch = net.fetch
+
+
+@dataclass(frozen=True, slots=True)
+class _Target:
+    """An object to follow: its block's kind and N.I.N.A.'s source, how little it is known."""
+
+    kind: str
+    source: str
+    path: Path
+    sigma_arcsec: float | None
+
+
+class _StoppedError(Exception):
+    """A request failed: the round ends there, with its reason."""
+
+
+# One target of a site, found again by its name: the saved plan names it by `id`.
+_UPSERT = """
+INSERT INTO moving_targets (site_id, kind, source, name, title, sigma_arcsec, wanted, path_json)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (site_id, name) DO UPDATE SET kind = excluded.kind, source = excluded.source,
+  title = excluded.title, sigma_arcsec = excluded.sigma_arcsec, wanted = excluded.wanted,
+  path_json = excluded.path_json
+"""
+# Takes out who the new round no longer has: confirmed elsewhere, faded, or gone down.
+_DROP = """
+DELETE FROM moving_targets
+WHERE site_id = ? AND name NOT IN (SELECT value FROM json_each(?))
+"""
+# How the last round went, and when the next is due.
+_RECORD = """
+INSERT INTO moving_targets_fetch (site_id, attempted_at, status, succeeded_at, next_at)
+VALUES (:site, :at, :status, :ok_at, :next)
+ON CONFLICT (site_id) DO UPDATE SET attempted_at = excluded.attempted_at,
+  status = excluded.status, next_at = excluded.next_at,
+  succeeded_at = COALESCE(excluded.succeeded_at, moving_targets_fetch.succeeded_at)
+"""
+# The sites whose round is due.
+_DUE = "SELECT site_id FROM moving_targets_fetch WHERE next_at <= ? ORDER BY site_id"
+
+
+def refresh(conn: sqlite3.Connection, site: Site, now: datetime) -> str:
+    """One round for a site, written and recorded: 'ok', or why it failed."""
+    status: str = Outcome.OK
+    try:
+        found = _round(site, now)
+    except _StoppedError as e:
+        status = str(e)
+    except ValueError:
+        log.warning("MPC: una risposta non si legge, la copia resta", exc_info=True)
+        status = Outcome.BAD_ANSWER
+    else:
+        with transaction(conn):
+            conn.executemany(_UPSERT, [_row(site.id, t) for t in found])
+            conn.execute(_DROP, (site.id, json.dumps([t.path.name for t in found])))
+    ok = status == Outcome.OK
+    with transaction(conn):
+        conn.execute(
+            _RECORD,
+            {
+                "site": site.id,
+                "at": iso_z(now),
+                "status": status,
+                "ok_at": iso_z(now) if ok else None,
+                "next": iso_z(now + timedelta(hours=EVERY_H if ok else RETRY_H)),
+            },
+        )
+    return status
+
+
+def step(conn: sqlite3.Connection, now: datetime) -> None:
+    """The rounds due, of the sites whose user once asked for them."""
+    due = {r[0] for r in conn.execute(_DUE, (iso_z(now),))}
+    for site in sites(conn):
+        if site.id in due:
+            refresh(conn, site, now)
+
+
+def _ask(url: str, form: Mapping[str, str] | None = None) -> Any:
+    """An answer of the MPC; `_StoppedError` with the reason when there is none."""
+    answer, failure = net.ask_why(lambda u: _fetch(u, form), url)
+    if failure is not None:
+        raise _StoppedError(failure)
+    return answer
+
+
+def _round(site: Site, now: datetime) -> list[_Target]:
+    """Everyone to follow with a path over the site's nights; nobody without one."""
+
+    def rises(dec_deg: float) -> bool:
+        """It passes over the lowest altitude at the site."""
+        return abs(dec_deg - site.latitude) <= ZENITH_MOST_DEG
+
+    listed = [
+        o
+        for o in mpc_pages.to_confirm(_ask(TO_CONFIRM_URL))
+        if o.mag <= FAINTEST and rises(o.dec_deg)
+    ]
+    listed.sort(key=lambda o: o.mag)
+    neos = {
+        w.name: w.sigma_arcsec
+        for w in mpc_pages.wanted(_ask(WANTED_URL, _wanted_form(now)))
+        if rises(w.dec_deg)
+    }
+    neos = dict(list(neos.items())[:MOST_NEOS])
+    comets = _bright_comets(str(_ask(COMETS_URL)), now)
+    out = []
+    for path in mpc_pages.ephemerides(str(_ask(PATHS_URL, _paths_form(site, [*neos, *comets])))):
+        kind = "cometa" if path.name in comets else "neo"
+        out.append(_Target(kind, "mpc", path, neos.get(path.name)))
+    for o in listed[:MOST_TO_CONFIRM]:
+        for path in mpc_pages.ephemerides(str(_ask(CONFIRM_PATH_URL, _confirm_form(site, o.name)))):
+            out.append(_Target("neo", "neocp", path, None))
+    return [t for t in out if t.path.spots]
+
+
+def _bright_comets(text: str, now: datetime) -> list[str]:
+    """The brightest comets of the MPC's list, by its own magnitude law, brightest first."""
+    orbits = [o for line in text.splitlines()[1:] if (o := mpc.comet(line)) is not None and o.h]
+    if not orbits:
+        raise ValueError("comets: no line read")
+    (seen,) = minor.minor_seen(orbits, [now], [None], [minor.Cone(0.0, 0.0, 180.0)])
+    bright = [(s.magnitude, s.designation) for s in seen if s.magnitude is not None]
+    names = {o.designation: mpc_pages.short_name(o.name) for o in orbits}
+    return [names[d] for mag, d in sorted(bright)[:MOST_COMETS] if mag <= FAINTEST]
+
+
+def _place(site: Site) -> dict[str, str]:
+    """Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it."""
+    return {
+        "long": f"{site.longitude % 360:.2f}",
+        "lat": f"{site.latitude:.2f}",
+        "alt": f"{site.elevation_m or 0:.0f}",
+    }
+
+
+def _confirm_form(site: Site, name: str) -> dict[str, str]:
+    """The confirmation page's query: half-hour rows, over the lowest altitude, "/min."""
+    return {
+        "Parallax": "2", **_place(site), "int": "1", "raty": "h", "mot": "m", "dmot": "r",
+        "out": "f", "sun": "x", "oalt": str(90 - ZENITH_MOST_DEG), "W": "j", "obj": name,
+    }  # fmt: skip
+
+
+def _paths_form(site: Site, names: Sequence[str]) -> dict[str, str]:
+    """The ephemeris service's query: hourly rows by night and over the horizon, "/min."""
+    return {
+        "ty": "e", "TextArea": "\r\n".join(names), "d": "", "l": str(HOURS), "i": "1", "u": "h",
+        "uto": "0", "c": "", **_place(site), "raty": "a", "s": "c", "m": "m", "igd": "y",
+        "ibh": "y", "adir": "S", "oed": "", "e": "-2", "resoc": "", "tit": "", "bu": "",
+        "ch": "c", "ce": "f", "js": "f",
+    }  # fmt: skip
+
+
+def _wanted_form(now: datetime) -> dict[str, str]:
+    """The planning aid's query: every NEO in reach whose orbit is not good, the worst first."""
+    return {
+        "date": f"{now:%Y%m%d}", "ralo": "-120", "rahi": "+120", "declo": "-90", "dechi": "+90",
+        "magbr": "1.0", "magfa": str(FAINTEST), "motlo": "0.0", "mothi": "360", "mtype": "m",
+        "elolo": "60", "elohi": "180", "gallat": "0", "unclo": str(WANTED_SIGMA), "unchi": "1800",
+        "uncsig": "1", "dayssince": "1", "typ1": "V", "typ2": "P", "typ3": "t", "typ4": "p",
+        "typ5": "m", "stat1": "N", "stat2": "M", "stat3": "1", "stat4": "P", "bel": "100",
+        "bmag": "21.0", "sort": "2", "dirsort": "2", "oc": "", "ndate": "", "ephint": "1",
+        "ephunit": "h", "raty": "a", "motty": "t", "motun": "m",
+    }  # fmt: skip
+
+
+def _row(site_id: int, t: _Target) -> tuple[object, ...]:
+    """A target as its row: the path as instants, degrees, magnitude, motion and uncertainty."""
+    path = [
+        [iso_z(s.at), s.ra_deg, s.dec_deg, s.mag, s.rate_arcsec_min, s.sigma_arcsec]
+        for s in t.path.spots
+    ]
+    wanted = None if t.path.wanted is None else int(t.path.wanted)
+    return (site_id, t.kind, t.source, t.path.name, t.path.title, t.sigma_arcsec, wanted,
+            json.dumps(path))  # fmt: skip

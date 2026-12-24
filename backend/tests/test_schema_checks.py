@@ -31,6 +31,7 @@ HOMES: dict[str, set[str]] = {
     "weather_fetches.status": _FETCH_WEATHER | set(net.Failure),
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "binaries_fetch.status": set(binaries.Outcome) | set(net.Failure),
+    "moving_targets_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
     "project_ahead.shooting": set(Shooting),

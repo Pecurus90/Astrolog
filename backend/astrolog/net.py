@@ -5,8 +5,9 @@ import json
 import logging
 import shutil
 import urllib.error
+import urllib.parse
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -50,10 +51,12 @@ def service_of(url: str) -> str:
     return url.split("?", 1)[0]
 
 
-def fetch(url: str, *, timeout_s: float = TIMEOUT_S) -> Any:
-    """GET with the app's User-Agent: the body as JSON, or as text when it is not JSON."""
+def fetch(url: str, form: Mapping[str, str] | None = None, *, timeout_s: float = TIMEOUT_S) -> Any:
+    """GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when it is
+    not JSON."""
+    data = None if form is None else urllib.parse.urlencode(form).encode()
     # S310: https only, and the URLs are the callers' constants.
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    req = urllib.request.Request(url, data, headers={"User-Agent": USER_AGENT})  # noqa: S310
     with urllib.request.urlopen(req, timeout=timeout_s) as r:  # noqa: S310 - same as above
         body = r.read().decode("utf-8", "replace")
     try:
