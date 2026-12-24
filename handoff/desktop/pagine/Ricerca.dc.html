@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+</helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Ricerca" etichetta="Ricerca" sito="Cima Ekar" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
+<div class="al-colonna al-spazio-5">
+<h1 class="al-solo-voce">Ricerca</h1>
+<dc-import name="componenti/PillolaScelta" forma="linguette" classe="al-plan--inizio" opzioni="{{ schede }}" etichetta="Ricerca" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="640px,40px"></dc-import>
+<div class="al-riga al-a-capo al-spazio-3"><sc-for list="{{ filtro }}" as="f" hint-placeholder-count="2"><select key="{{ f.k }}" value="{{ f.v }}" onChange="{{ f.on }}" aria-label="{{ f.l }}" class="al-tendina al-tendina--tondo"><sc-for list="{{ f.o }}" as="x" hint-placeholder-count="3"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-for><span class="al-testo al-testo--piccolo al-testo--tenue">vale per tutte le schede e per il report</span></div>
+
+<sc-if value="{{ nulla }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="{{ nulla.t }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="{{ nulla.t }}" testo="{{ nulla.x }}" azione="{{ nulla.a }}" on-azione="{{ nulla.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,160px"></dc-import></dc-import></sc-if>
+
+<sc-if value="{{ pan }}" hint-placeholder-val="{{ true }}"><div class="al-stat__centro-1" data-formato="desktop">
+<dc-import name="componenti/Carta" colonne="12" etichetta="Le tue misure" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px">
+<span class="al-riga al-riga--in-basso al-a-capo al-spazio-4"><span class="al-testo al-testo--numero-enorme">{{ pan.conf }}</span><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">misure confermate</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ pan.su }}</span></span></span>
+<div class="al-tessere"><sc-for list="{{ pan.tess }}" as="x" hint-placeholder-count="4"><dc-import name="componenti/TesseraMisura" nome="{{ x.n }}" valore="{{ x.v }}" sotto="{{ x.s }}" on-premi="{{ x.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></sc-for></div>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="7" etichetta="Novità dai controlli" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,340px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Novità dai controlli</h2><span class="al-testo al-testo--piccolo al-testo--tenue">ultimo controllo oggi alle 07:12</span></span><a href="#" onClick="{{ pan.lette }}" class="al-bottone al-bottone--testo">Segna come lette</a></div>
+<div class="al-colonna al-spazio-4"><sc-for list="{{ pan.nov }}" as="x" hint-placeholder-count="4"><div class="al-riga al-riga--in-alto al-separato al-spazio-4"><span class="al-colonna al-spazio-1 al-flessibile al-riducibile"><a href="#" onClick="{{ x.on }}" aria-haspopup="dialog" class="al-testo al-testo--testo al-testo--forte">{{ x.t }}</a><span class="al-testo al-testo--piccolo al-testo--tenue">{{ x.s }}</span></span><sc-if value="{{ x.nuova }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="scelta" testo="nuova" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="60px,24px"></dc-import></sc-if><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">{{ x.q }}</span></div></sc-for></div>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="5" etichetta="Da osservare" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,340px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Da osservare</h2><span class="al-testo al-testo--piccolo al-testo--tenue">quelli che hai segnato tu</span></span>
+<div class="al-colonna"><sc-for list="{{ pan.oss }}" as="x" hint-placeholder-count="4"><dc-import name="componenti/RigaElenco" icona="{{ x.ic }}" titolo="{{ x.n }}" info="{{ x.s }}" valore="{{ x.v }}" sotto="{{ x.vs }}" on-scegli="{{ x.on }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,56px"></dc-import></sc-for></div>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="12" etichetta="Ultime notti" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
+<h2 class="al-testo al-testo--grande al-testo--forte">Ultime notti</h2>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Notte</th><th scope="col">Setup</th><th scope="col">Oggetti</th><th scope="col">Misure</th></tr></thead><tbody><sc-for list="{{ pan.notti }}" as="n" hint-placeholder-count="4"><tr><td><a href="Notti.dc.html"><b>{{ n.d }}</b></a></td><td>{{ n.s }}</td><td>{{ n.o }}</td><td>{{ n.m }}</td></tr></sc-for></tbody></table>
+</dc-import>
+</div></sc-if>
+
+<sc-if value="{{ sta }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-5">
+<dc-import name="componenti/Carta" etichetta="La notte e il setup" padding="s-6 s-7" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,130px">
+<dc-import name="componenti/PillolaScelta" forma="linguette" classe="al-plan--inizio" opzioni="{{ sta.giorni }}" etichetta="Notte" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="520px,40px"></dc-import>
+<div class="al-riga al-a-capo al-tra al-spazio-4"><b class="al-testo al-testo--medio al-testo--forte">{{ sta.setup }}</b><span class="al-riga al-a-capo al-spazio-3 al-testo al-testo--testo"><b class="al-testo al-testo--forte">{{ sta.sito }}</b><dc-import name="componenti/Pillola" esito="buona" testo="notte buona" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,28px"></dc-import><span class="al-testo al-testo--tenue">buio 18:23–05:58</span><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Meteo.dc.html" aria-label="Apri Meteo" title="Meteo">↗</a></span></div>
+<sc-if value="{{ sta.doppio }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Avviso" tipo="riga" segno="!" titolo="Stanotte questo setup ha anche un piano Deep sky: il telescopio è uno." azione="Apri il Deep sky" on-azione="{{ sta.vai }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-if>
+</dc-import>
+<sc-if value="{{ sta.senza }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="Manca l’elenco delle binarie" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="Manca l’elenco delle binarie a eclisse." testo="Si scarica da Cracovia e dal GCVS, poi si aggiorna da solo ogni mese." azione="Scarica l’elenco" on-azione="{{ sta.scarica }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,160px"></dc-import></dc-import></sc-if>
+<sc-if value="{{ sta.piano }}" hint-placeholder-val="{{ true }}"><div class="al-piano__griglia-2">
+<dc-import name="componenti/Carta" etichetta="Cosa si fa stanotte" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,760px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Cosa si fa stanotte · 58</h2><span class="al-testo al-testo--piccolo al-testo--tenue">Prima chi ha l’ultimo minimo misurato più vecchio.</span></span>
+<dc-import name="componenti/PillolaScelta" forma="spunta" misura="piccola" opzioni="{{ sta.crit }}" etichetta="Tipi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import>
+<div class="al-riga al-riga--estesa al-spazio-3"><input key="{{ sta.cerca }}" defaultValue="{{ sta.cerca }}" aria-label="Aggiungi oggetto" placeholder="Algol, U Cep…" class="al-campo al-campo--tondo al-flessibile al-riducibile"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno">Aggiungi oggetto</a></div>
+<sc-if value="{{ sta.risposta }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo" role="status">{{ sta.risposta }}</span></sc-if>
+<div class="al-colonna al-spazio-4"><sc-for list="{{ sta.prop }}" as="r" hint-placeholder-count="10"><div class="al-riga al-riga--in-alto al-separato al-spazio-3"><span class="al-colonna al-spazio-1 al-flessibile al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--piccolo">{{ r.min }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span><sc-if value="{{ r.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota">{{ r.nota }}</span></sc-if></span><sc-if value="{{ r.nel }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">✓ nel piano</span></sc-if><sc-if value="{{ r.puo }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--tenue">Aggiungi</a></sc-if></div></sc-for></div>
+<a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Carica altre</a>
+<span class="al-testo al-testo--nota al-testo--tenue">Elenco del 1 dicembre · Osservatorio di Cracovia, GCVS</span>
+</dc-import>
+<div class="al-colonna al-spazio-5">
+<dc-import name="componenti/Carta" etichetta="La notte" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,460px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">La notte</h2><span class="al-testo al-testo--piccolo al-testo--tenue">giovedì 24 dicembre · {{ sta.setup }}</span></span><span class="al-riga al-spazio-3"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Rifai il piano</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno">Completa il piano</a></span></div>
+<div class="al-piano__griglia-3">
+<span></span>
+<div class="al-piano__blocco-14 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ sta.ore }}" as="o" hint-placeholder-count="13"><span class="al-comune__strato-3" style="--piano-l:{{ o.l }}">{{ o.s }}</span></sc-for></div>
+<div class="al-colonna al-testo al-testo--nota al-testo--tenue"><span class="al-piano__colonna-14"><span>Luna</span><span class="al-testo al-testo--nota al-testo--pieno">100%</span></span><span class="al-piano__riga-33">Meteo</span><span class="al-piano__riga-34">Piano</span></div>
+<div class="al-piano__colonna-15">
+<sc-for list="{{ sta.cielo }}" as="f" hint-placeholder-count="3"><span class="al-piano__strato-4" data-livello="{{ f.k }}" aria-hidden="true" style="--piano-l:{{ f.l }};--piano-w:{{ f.w }}"></span></sc-for>
+<div class="al-comune__blocco-13">{{ sta.luna }}</div>
+<div class="al-piano__blocco-17"><span class="al-piano__strato-9 al-testo al-testo--nota al-testo--forte" style="--piano-l:{{ sta.met }}">✓ buona tutta la notte</span></div>
+<div class="al-piano__blocco-18"><sc-for list="{{ sta.blocchi }}" as="b" hint-placeholder-count="4"><div class="al-piano__strato-13 al-interno" role="button" tabindex="0" aria-label="{{ b.aria }}" aria-pressed="{{ b.sel }}" onClick="{{ b.on }}" style="--piano-l:{{ b.l }};--piano-w:{{ b.w }};--piano-colore:{{ sta.col }}">
+<svg class="al-piano__grafico-2" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="al-curva" sc-camel-d="{{ b.curva }}" style="--curva-colore:{{ sta.col }}"></path><path sc-camel-d="{{ b.m }}" fill="none" stroke="{{ sta.col }}" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path></svg>
+<div class="al-piano__colonna-16"><span class="al-piano__riga-36"><b class="al-piano__blocco-19 al-testo al-testo--testo al-testo--forte">{{ b.n }}</b><svg class="al-icona al-icona--piccola" aria-hidden="true"><use href="#ico-lucchetto"></use></svg></span><span class="al-testo al-testo--nota al-testo--una-riga">minimo {{ b.min }}</span></div>
+</div></sc-for></div>
+</div>
+</div>
+<div class="al-legenda"><sc-for list="{{ sta.leg }}" as="l" hint-placeholder-count="3"><span class="al-legenda__voce"><i class="al-legenda__linea" data-tratto="{{ l.st }}" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i>{{ l.l }}</span></sc-for></div>
+<div class="al-colonna al-spazio-4 al-separato">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--medio al-testo--forte">{{ sta.ed.n }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ sta.ed.s }}</span></span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Togli dal piano</a></div>
+<div class="al-riga al-a-capo al-spazio-4"><label class="al-riga al-spazio-2 al-testo al-testo--testo">Posa <input key="{{ sta.ed.n }}" defaultValue="{{ sta.ed.posa }}" inputmode="numeric" class="al-campo al-campo--numero"> s</label><span class="al-testo al-testo--testo">{{ sta.ed.serie }}</span></div>
+<span class="al-testo al-testo--nota al-testo--tenue">Posa dai tuoi frame in V: punto zero, FWHM e rumore. Vale per questa notte.</span>
+</div>
+</dc-import>
+<dc-import name="componenti/Carta" etichetta="Il piano per N.I.N.A." gap="s-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,130px">
+<span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero-grande">8 h 35</span><span class="al-testo al-testo--piccolo al-testo--tenue">pianificate su 11 h 35 di buio</span></span>
+<div class="al-riga al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--piccolo al-testo--tenue">N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin.</span><dc-import name="componenti/Pillola" esito="buona" testo="Chiesto dal plugin alle 17:40" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="220px,24px"></dc-import></div>
+</dc-import>
+</div>
+</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ ogg }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="Gli oggetti" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
+<div class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5"><span class="al-riga al-riga--in-basso al-spazio-4"><span class="al-testo al-testo--numero-enorme">{{ ogg.n }}</span><span class="al-testo al-testo--medio">{{ ogg.l }}</span></span><input value="{{ ogg.q }}" onInput="{{ ogg.cerca }}" aria-label="Cerca un oggetto" placeholder="Cerca: AR Lac, 2026 XA912…" class="al-campo al-campo--tondo al-arch__blocco-5"></div>
+<div class="al-riga al-a-capo al-tra al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="pillole" misura="piccola" fondo="carta2" opzioni="{{ ogg.tipi }}" etichetta="Tipo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="620px,40px"></dc-import><dc-import name="componenti/PillolaScelta" forma="pillole" misura="piccola" fondo="carta2" opzioni="{{ ogg.stati }}" etichetta="Stato" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="380px,40px"></dc-import></div>
+<sc-if value="{{ ogg.r.length }}" hint-placeholder-val="{{ true }}"><table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><sc-for list="{{ ogg.th }}" as="h" hint-placeholder-count="8"><th scope="col" aria-sort="{{ h.s }}"><a href="#" onClick="{{ h.on }}">{{ h.l }}</a></th></sc-for></tr></thead><tbody><sc-for list="{{ ogg.r }}" as="o" hint-placeholder-count="9"><tr><td><a href="#" onClick="{{ o.on }}" aria-haspopup="dialog"><b>{{ o.n }}</b></a></td><td>{{ o.tl }}</td><td>{{ o.m }}</td><td>{{ o.p }}</td><td>{{ o.u }}</td><td>{{ o.mag }}</td><td><sc-if value="{{ o.qe }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ o.qe }}" testo="{{ o.qe }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,24px"></dc-import></sc-if></td><td><dc-import name="componenti/Pillola" esito="{{ o.es }}" testo="{{ o.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,24px"></dc-import></td></tr></sc-for></tbody></table>
+<div class="al-riga"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Esporta in CSV</a></div></sc-if>
+<sc-if value="{{ ogg.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="?" titolo="Nessun oggetto con questi criteri" testo="" azione="Togli i criteri" on-azione="{{ ogg.togli }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import></sc-if>
+</dc-import></sc-if>
+
+<sc-if value="{{ mis }}" hint-placeholder-val="{{ false }}"><div class="al-stat__centro-1" data-formato="desktop">
+<dc-import name="componenti/Carta" colonne="12" etichetta="Le misure" padding="s-6 s-7" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="segmentato" opzioni="{{ mis.gen }}" etichetta="Genere di misura" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="300px,44px"></dc-import><span class="al-riga al-a-capo al-spazio-3"><select value="{{ mis.solo }}" onChange="{{ mis.scegli }}" aria-label="Oggetto" class="al-tendina al-tendina--tondo"><sc-for list="{{ mis.nomi }}" as="x" hint-placeholder-count="4"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select><select aria-label="Periodo" class="al-tendina al-tendina--tondo"><option>Tutto il 2026</option></select><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Esporta in CSV</a><a href="#" onClick="{{ mis.imp }}" aria-haspopup="dialog" class="al-bottone al-bottone--pieno">Importa</a></span></div>
+</dc-import>
+<sc-if value="{{ mis.astro }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="5" etichetta="Residui" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,460px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Residui</h2><span class="al-testo al-testo--piccolo al-testo--tenue">posizione misurata meno orbita, in secondi d’arco</span></span>
+<span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero-grande">{{ mis.rms }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ mis.quante }}</span></span>
+{{ mis.res }}
+<div class="al-legenda"><sc-for list="{{ mis.leg }}" as="l" hint-placeholder-count="2"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i>{{ l.l }}</span></sc-for></div>
+<dl class="al-ric__cit al-testo al-testo--piccolo"><sc-for list="{{ mis.medie }}" as="c" hint-placeholder-count="3"><dt>{{ c.k }}</dt><dd>{{ c.v }}</dd></sc-for></dl>
+<span class="al-testo al-testo--nota al-testo--tenue">Residui da NEODyS e AstDyS.</span>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="7" etichetta="Astrometria" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,460px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Astrometria</h2><span class="al-testo al-testo--piccolo al-testo--tenue">{{ mis.conta }}</span></span>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Oggetto</th><th scope="col">Data UTC</th><th scope="col">AR</th><th scope="col">Dec</th><th scope="col">Mag</th><th scope="col">Residuo</th><th scope="col">Orbita</th><th scope="col">Stato</th></tr></thead><tbody><sc-for list="{{ mis.righe }}" as="r" hint-placeholder-count="10"><tr><td><b>{{ r.o }}</b></td><td>{{ r.d }}</td><td>{{ r.a }}</td><td>{{ r.c }}</td><td>{{ r.m }}</td><td>{{ r.r }}</td><td>{{ r.orb }}</td><td><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,24px"></dc-import></td></tr></sc-for></tbody></table>
+<a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Carica altre</a>
+</dc-import></sc-if>
+<sc-if value="{{ mis.foto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" etichetta="Curve di luce" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Curve di luce</h2><span class="al-testo al-testo--piccolo al-testo--tenue">una riga per serie; la curva si apre dall’oggetto</span></span>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Oggetto</th><th scope="col">Notte</th><th scope="col">Filtro</th><th scope="col">Punti</th><th scope="col">Errore tipico</th><th scope="col">Risultato</th><th scope="col">Da dove</th><th scope="col">Stato</th></tr></thead><tbody><sc-for list="{{ mis.curve }}" as="r" hint-placeholder-count="6"><tr><td><a href="#" onClick="{{ r.on }}" aria-haspopup="dialog"><b>{{ r.o }}</b></a></td><td>{{ r.d }}</td><td>{{ r.f }}</td><td>{{ r.p }}</td><td>{{ r.e }}</td><td>{{ r.r }}</td><td>{{ r.da }}</td><td><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,24px"></dc-import></td></tr></sc-for></tbody></table>
+</dc-import></sc-if>
+<sc-if value="{{ mis.file }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" colonne="12" etichetta="File importati" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,320px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">File importati</h2><span class="al-testo al-testo--piccolo al-testo--tenue">eliminare un file toglie le sue misure</span></span>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Importato</th><th scope="col">File</th><th scope="col">Formato</th><th scope="col">Oggetto</th><th scope="col">Contiene</th><th scope="col"></th></tr></thead><tbody><sc-for list="{{ mis.lotti }}" as="r" hint-placeholder-count="4"><tr><td><b>{{ r.d }}</b></td><td>{{ r.f }}</td><td>{{ r.t }}</td><td>{{ r.o }}</td><td>{{ r.m }}</td><td><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--tenue">Elimina</a></td></tr></sc-for></tbody></table>
+</dc-import></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ inv }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-5">
+<dc-import name="componenti/Carta" etichetta="Gli enti" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Gli enti</h2><span class="al-testo al-testo--piccolo al-testo--tenue">AstroLog controlla ogni mattina cosa hanno pubblicato di tuo</span></span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Controlla ora</a></div>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Ente</th><th scope="col">Il tuo codice</th><th scope="col">Ultimo controllo</th><th scope="col">Esito</th></tr></thead><tbody><sc-for list="{{ inv.enti }}" as="e" hint-placeholder-count="4"><tr><td><b>{{ e.n }}</b></td><td>{{ e.c }}</td><td>{{ e.q }}</td><td><dc-import name="componenti/Pillola" esito="{{ e.es }}" testo="{{ e.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,24px"></dc-import></td></tr></sc-for></tbody></table>
+<a href="Impostazioni.dc.html?sezione=servizi" class="al-bottone al-bottone--testo al-bottone--a-sinistra">Codici e chiavi in Impostazioni ↗</a>
+</dc-import>
+<dc-import name="componenti/Carta" etichetta="Ricevute" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Ricevute</h2><span class="al-testo al-testo--piccolo al-testo--tenue">l’invio lo fai tu, dal tuo programma o dal sito dell’ente</span></span><a href="#" onClick="{{ inv.imp }}" aria-haspopup="dialog" class="al-bottone al-bottone--pieno">Importa</a></div>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Inviata</th><th scope="col">Ente</th><th scope="col">Oggetti</th><th scope="col">Confermate</th><th scope="col">Pubblicata in</th><th scope="col">Stato</th><th scope="col"></th></tr></thead><tbody><sc-for list="{{ inv.ric }}" as="r" hint-placeholder-count="7"><tr><td><a href="#" onClick="{{ r.on }}" aria-haspopup="dialog"><b>{{ r.d }}</b></a></td><td>{{ r.e }}</td><td>{{ r.o }}</td><td>{{ r.c }}</td><td>{{ r.p }}</td><td><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,24px"></dc-import></td><td><sc-if value="{{ r.mano }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--tenue">Segna pubblicata</a></sc-if></td></tr></sc-for></tbody></table>
+</dc-import>
+</div></sc-if>
+
+<sc-if value="{{ stat }}" hint-placeholder-val="{{ false }}"><div class="al-stat__centro-1" data-formato="desktop">
+<dc-import name="componenti/Carta" colonne="8" etichetta="Misure per mese" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,360px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><h2 class="al-testo al-testo--grande al-testo--forte">Misure per mese</h2><dc-import name="componenti/PillolaScelta" forma="linguette" opzioni="{{ stat.anni }}" etichetta="Anno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,40px"></dc-import></div>
+<dc-import name="componenti/Mesi" mesi="{{ stat.mesi }}" max="44" anno="2026" anno-prima="2025" confronto="sul 2025" diff="{{ stat.diff }}" aria="Misure per mese nel 2026" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px"></dc-import>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="4" etichetta="Per tipo" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,360px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Per tipo</h2><span class="al-testo al-testo--piccolo al-testo--tenue">oggetti del 2026</span></span>
+<sc-for list="{{ stat.tipi }}" as="x" hint-placeholder-count="6"><div class="al-colonna al-spazio-2"><span class="al-riga al-riga--estesa al-tra al-testo al-testo--piccolo"><span>{{ x.l }}</span><b class="al-testo al-testo--forte">{{ x.n }}</b></span><span class="al-barra" aria-hidden="true"><i class="al-barra__pieno" style="--barra-parte:{{ x.w }}"></i></span></div></sc-for>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="12" etichetta="Qualità delle misure" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,340px">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Da cosa dipende la qualità</h2><span class="al-testo al-testo--piccolo al-testo--tenue">scarto quadratico medio dei residui, in secondi d’arco</span></span><dc-import name="componenti/PillolaScelta" forma="segmentato" opzioni="{{ stat.qual }}" etichetta="Da cosa dipende" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="480px,44px"></dc-import></div>
+<sc-for list="{{ stat.fasce }}" as="x" hint-placeholder-count="4"><div class="al-colonna al-spazio-2"><span class="al-riga al-riga--estesa al-tra al-testo al-testo--piccolo"><span>{{ x.l }}</span><b class="al-testo al-testo--forte">{{ x.n }}</b></span><span class="al-barra" aria-hidden="true"><i class="al-barra__pieno" style="--barra-parte:{{ x.w }}"></i></span></div></sc-for>
+<span class="al-testo al-testo--testo">{{ stat.dice }}</span>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="7" etichetta="Il tuo posto fra gli altri" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Il tuo posto fra gli altri</h2><span class="al-testo al-testo--piccolo al-testo--tenue">{{ stat.cosa }}</span></span>
+<div class="al-riga al-a-capo al-tra al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="segmentato" opzioni="{{ stat.enti }}" etichetta="Quale classifica" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="320px,44px"></dc-import><dc-import name="componenti/PillolaScelta" forma="segmentato" opzioni="{{ stat.dove }}" etichetta="Dove" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="200px,44px"></dc-import></div>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Posto</th><th scope="col">Codice</th><th scope="col">{{ stat.chi }}</th><th scope="col">{{ stat.conta }}</th></tr></thead><tbody><sc-for list="{{ stat.staz }}" as="s" hint-placeholder-count="5"><tr><td>{{ s.p }}</td><td>{{ s.c }}</td><td><sc-if value="{{ s.tu }}" hint-placeholder-val="{{ false }}"><b>{{ s.n }}</b></sc-if><sc-if value="{{ s.altra }}" hint-placeholder-val="{{ true }}"><span>{{ s.n }}</span></sc-if></td><td>{{ s.m }}</td></tr></sc-for></tbody></table>
+<span class="al-testo al-testo--nota al-testo--tenue">{{ stat.fonte }}</span>
+</dc-import>
+<dc-import name="componenti/Carta" colonne="5" etichetta="Report del periodo" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<span class="al-colonna al-spazio-1"><h2 class="al-testo al-testo--grande al-testo--forte">Report del periodo</h2><span class="al-testo al-testo--piccolo al-testo--tenue">un PDF coi tuoi colori, stazione per stazione</span></span>
+<dc-import name="componenti/PillolaScelta" forma="pillole" misura="piccola" fondo="carta2" opzioni="{{ stat.per }}" etichetta="Periodo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import>
+<div class="al-riga al-a-capo al-spazio-3 al-testo al-testo--testo"><label class="al-riga al-spazio-2">Dal <input type="date" key="{{ stat.da }}" defaultValue="{{ stat.da }}" class="al-campo"></label><label class="al-riga al-spazio-2">al <input type="date" key="{{ stat.a }}" defaultValue="{{ stat.a }}" class="al-campo"></label></div>
+<a href="#" onClick="{{ stat.apri }}" aria-haspopup="dialog" class="al-bottone al-bottone--pieno">Apri il report</a>
+</dc-import>
+</div></sc-if>
+</div>
+</dc-import>
+
+<sc-if value="{{ D }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="{{ D.n }}" sottotitolo="{{ D.tl }}" larghezza="larga" on-chiudi="{{ chiudi }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px">
+<div class="al-ric__dettaglio">
+<span class="al-riga al-riga--in-alto al-tra al-spazio-4"><span class="al-testo al-testo--testo">{{ D.riga }}</span><dc-import name="componenti/Pillola" esito="{{ D.es }}" testo="{{ D.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,24px"></dc-import></span>
+<sc-if value="{{ D.doppia }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" segno="?" titolo="{{ D.doppia }}" azione="{{ D.unisciT }}" on-azione="{{ D.unisci }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-if>
+<div class="al-stat__centro-1" data-formato="desktop">
+<dc-import name="componenti/Carta" colonne="7" etichetta="{{ D.gt }}" padding="s-6 s-5" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,520px"><span class="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">{{ D.gt }}</span><div class="al-ric__grafico al-interno">{{ D.g }}</div><sc-if value="{{ D.tempo }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-spazio-3"><sc-for list="{{ D.tempo }}" as="b" hint-placeholder-count="3"><a href="#" onClick="{{ b.on }}" class="al-bottone al-bottone--contorno">{{ b.l }}</a></sc-for></div></sc-if><span class="al-legenda"><sc-for list="{{ D.leg }}" as="l" hint-placeholder-count="2"><span class="al-legenda__voce"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ l.c }}"></i>{{ l.l }}</span></sc-for></span><span class="al-testo al-testo--nota al-testo--tenue">{{ D.fonte }}</span></dc-import>
+<dc-import name="componenti/Carta" colonne="5" etichetta="Spiegazioni" padding="s-6 s-5" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,520px"><div class="al-ric__blocco"><dl class="al-ric__cit al-testo al-testo--testo"><sc-for list="{{ D.dati }}" as="c" hint-placeholder-count="4"><dt>{{ c.k }}</dt><dd>{{ c.v }}</dd></sc-for></dl></div>
+<sc-if value="{{ D.tabella }}" hint-placeholder-val="{{ false }}"><div class="al-ric__blocco al-separato"><span class="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">{{ D.tabella.t }}</span><table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><sc-for list="{{ D.tabella.h }}" as="h" hint-placeholder-count="4"><th scope="col">{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ D.tabella.r }}" as="q" hint-placeholder-count="3"><tr><sc-for list="{{ q }}" as="c" hint-placeholder-count="4"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></div></sc-if>
+<sc-if value="{{ D.qual }}" hint-placeholder-val="{{ false }}"><div class="al-ric__blocco al-separato"><span class="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">Qualità delle tue misure</span><sc-for list="{{ D.qual }}" as="c" hint-placeholder-count="4"><div class="al-riga al-spazio-3"><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.p }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,24px"></dc-import><span class="al-testo al-testo--piccolo">{{ c.t }}</span></div></sc-for></div></sc-if>
+</dc-import></div>
+<div class="al-ric__blocco"><span class="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">I tuoi appunti</span><div class="al-riga al-riga--estesa al-spazio-3"><input aria-label="Note" placeholder="Note" class="al-campo al-flessibile al-riducibile"><input key="{{ D.n }}" defaultValue="{{ D.alias }}" aria-label="Altre sigle" placeholder="Altre sigle" class="al-campo"></div><div class="al-riga al-a-capo al-spazio-5"><sc-for list="{{ D.scelte }}" as="s" hint-placeholder-count="4"><dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ s.o }}" etichetta="{{ s.l }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,40px"></dc-import></sc-for></div></div>
+<div class="al-riga al-a-capo al-tra al-spazio-3 al-separato"><span class="al-riga al-spazio-3"><a href="#" onClick="{{ D.mis }}" class="al-bottone al-bottone--contorno">Le sue misure</a><a href="#" onClick="{{ D.inv }}" class="al-bottone al-bottone--contorno">I suoi invii</a></span><span class="al-riga"><sc-for list="{{ D.link }}" as="l" hint-placeholder-count="3"><a href="{{ l.h }}" target="_blank" rel="noopener" class="al-bottone al-bottone--testo">{{ l.l }} ↗</a></sc-for></span></div>
+</div>
+</dc-import></sc-if>
+
+<sc-if value="{{ I }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="{{ I.t }}" sottotitolo="{{ I.s }}" larghezza="media" on-chiudi="{{ chiudi }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px">
+<div class="al-ric__dettaglio">
+<a href="#" onClick="{{ I.scegli }}" class="al-bottone al-bottone--contorno al-bottone--blocco">Scegli i file</a>
+<sc-if value="{{ I.letti }}" hint-placeholder-val="{{ false }}"><div class="al-ric__blocco al-separato"><b class="al-testo al-testo--medio al-testo--forte">{{ I.letti.t }}</b><table class="al-ric__tabella al-testo al-testo--piccolo"><tbody><sc-for list="{{ I.letti.r }}" as="q" hint-placeholder-count="2"><tr><sc-for list="{{ q }}" as="c" hint-placeholder-count="3"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table><a href="#" onClick="{{ chiudi }}" class="al-bottone al-bottone--pieno">{{ I.letti.b }}</a></div></sc-if>
+<sc-if value="{{ I.testo }}" hint-placeholder-val="{{ false }}"><textarea aria-label="Testo della mail" placeholder="Oppure incolla qui la mail di ricevuta" rows="5" class="al-campo al-campo--piena"></textarea></sc-if>
+<dl class="al-ric__cit al-testo al-testo--testo"><sc-for list="{{ I.r }}" as="c" hint-placeholder-count="3"><dt>{{ c.k }}</dt><dd>{{ c.v }}</dd></sc-for></dl>
+<span class="al-testo al-testo--nota al-testo--tenue">Una misura già in archivio non si ripete.</span>
+</div>
+</dc-import></sc-if>
+
+<sc-if value="{{ R }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="Report di ricerca" sottotitolo="{{ R.per }}" larghezza="larga" on-chiudi="{{ chiudi }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px">
+<div class="al-ric__dettaglio">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-riga al-a-capo al-spazio-4 al-testo al-testo--testo"><label class="al-riga al-spazio-2">Titoli {{ R.campo1 }}</label><label class="al-riga al-spazio-2">Evidenza {{ R.campo2 }}</label><label class="al-riga al-spazio-2">Carattere <select value="{{ R.font }}" onChange="{{ R.onF }}" class="al-tendina"><option>Outfit</option><option>Space Grotesk</option><option>Work Sans</option></select></label></span><span class="al-riga al-spazio-3"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Scegli il logo</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Importa modello</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Salva modello</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno">Salva in PDF</a></span></div>
+<div class="al-carattere" data-modo="chiaro" style="--carattere:{{ R.font }}"><dc-import name="componenti/Carta" etichetta="Anteprima del report" padding="s-7" gap="s-5" modo="chiaro" accento="{{ accento }}" hint-size="100%,700px">
+<div class="al-riga al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--titolo-grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">Associazione Astrofili Esempio</b><span class="al-testo al-testo--testo">Ricerca · {{ R.per }} · {{ R.dove }}</span></span><span class="al-testo al-testo--testo al-testo--tenue">il tuo logo</span></div>
+<span class="al-barra al-sfondo" aria-hidden="true" style="--sfondo:{{ R.c2 }}"></span>
+<span class="al-testo al-testo--medio">{{ R.frase }}</span>
+<sc-for list="{{ R.parti }}" as="b" hint-placeholder-count="3"><div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">{{ b.t }}</b><table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><sc-for list="{{ b.h }}" as="h" hint-placeholder-count="6"><th scope="col">{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ b.r }}" as="q" hint-placeholder-count="3"><tr><sc-for list="{{ q }}" as="c" hint-placeholder-count="6"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></div></sc-for>
+<div class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">Da sapere</b><sc-for list="{{ R.note }}" as="n" hint-placeholder-count="3"><span class="al-testo al-testo--testo">{{ n }}</span></sc-for></div>
+<span class="al-testo al-testo--nota al-testo--tenue">Fonti: MPC, NEODyS, AstDyS, AAVSO, ExoClock · fatto con AstroLog</span>
+</dc-import></div>
+</div>
+</dc-import></sc-if>
+
+<sc-if value="{{ C }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="{{ C.t }}" sottotitolo="{{ C.s }}" larghezza="media" on-chiudi="{{ chiudi }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px">
+<div class="al-ric__dettaglio">
+<dl class="al-ric__cit al-testo al-testo--testo"><sc-for list="{{ C.d }}" as="c" hint-placeholder-count="4"><dt>{{ c.k }}</dt><dd>{{ c.v }}</dd></sc-for></dl>
+<table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><th scope="col">Misura</th><th scope="col">Stato</th></tr></thead><tbody><sc-for list="{{ C.r }}" as="q" hint-placeholder-count="6"><tr><td>{{ q.m }}</td><td><dc-import name="componenti/Pillola" esito="{{ q.es }}" testo="{{ q.st }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,24px"></dc-import></td></tr></sc-for></tbody></table>
+</div>
+</dc-import></sc-if>
+</sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;scheda&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Panoramica&quot;, &quot;Stanotte&quot;, &quot;Oggetti&quot;, &quot;Misure&quot;, &quot;Invii&quot;, &quot;Statistiche&quot;], &quot;default&quot;: &quot;Panoramica&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;pieno&quot;, &quot;vuoto&quot;, &quot;oggetto cercato&quot;], &quot;default&quot;: &quot;pieno&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Aspetto&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Aspetto&quot;}}">
+// Ricerca, sei schede (piano 44.6.9, docs/domini/ricerca.md). Ogni fatto sta in una scheda sola; le altre portano li'.
+// Tutto inventato: codici, sigle, misure, stazioni. Indirizzo: ?scheda=Stanotte&stato=vuoto&oggetto=AR Lac&finestra=importa|report&modo=chiaro
+const CONF = { st: 'confermata', es: 0 }, PROV = { st: 'provvisoria', es: 1 }, RIF = { st: 'rifiutata', es: 2 };
+const NOMI = ['Panoramica', 'Stanotte', 'Oggetti', 'Misure', 'Invii', 'Statistiche'];
+const TIPI = { ecl: ['Binarie a eclisse', '#ico-variabile'], exo: ['Esopianeti', '#ico-esopianeta'], neo: ['Asteroidi', '#ico-neo'], com: ['Comete', '#ico-cometa'], variab: ['Variabili', '#ico-variabile'], sn: ['Supernove', '#ico-supernova'] };
+// e: elementi dell'orbita (q ua, e, nodo, argomento del perielio in gradi, giorni dal perielio, inclinazione)
+const OGG = [
+  { n: 'AR Lac', k: 'ecl', tl: 'binaria a eclisse', m: '3 minimi', p: '14 ago', u: '21 dic', mag: '6,1–6,8 V', s: CONF, riga: '3 minimi in 3 notti · l’ultimo il 21 dicembre', g: 'minimo', fonte: 'Punti da AAVSO, letti oggi alle 07:12.', dati: [['Minimo misurato', '21 dicembre, 20:14:06 ± 40 s'], ['O−C', '+0,0021 d (3 min dopo la previsione)'], ['Periodo', '1,983 giorni'], ['Prossimo da qui', '25 dicembre alle 19:28']] },
+  { n: 'WASP-912 b', k: 'exo', tl: 'esopianeta', m: '1 transito', p: '3 dic', u: '3 dic', mag: '11,3 R', s: CONF, riga: '1 transito, il 3 dicembre · 212 pose da 45 s in R', g: 'transito', fonte: 'Punti dal file importato il 4 dicembre; modello da ExoClock.', dati: [['Metà transito', '3 dicembre, 23:41:20 ± 35 s'], ['O−C', '−1,8 ± 0,6 min'], ['Profondità', '2,3%'], ['Durata', '3 h 06']] },
+  { n: '2026 XA912', k: 'neo', tl: 'asteroide · NEO · Apollo', m: '12 misure', p: '5 dic', u: '9 dic', mag: '18,4 G', s: CONF, riga: '12 misure in 3 notti, dal 5 al 9 dicembre', orb: [0.86, 0.47, 72, 305, 75, 11], fonte: 'Orbita da JPL SBDB, letta oggi alle 07:12.', dati: [['Oggi', '0,15 ua dalla Terra · 1,13 ua dal Sole'], ['Velocità in cielo', '3,2″/min'], ['Grandezza', 'H 22,1 · circa 130 m'], ['Distanza minima fra le orbite', '0,012 ua'], ['Orbita', 'periodo 2,07 anni · inclinazione 11° · eccentricità 0,47'], ['MPEC con le tue misure', '2026-X908, 2026-Y901, 2026-Y914']] },
+  { n: '(999123)', k: 'neo', tl: 'asteroide · fascia principale', m: '8 misure', p: '2 nov', u: '18 nov', mag: '17,2 G', s: PROV, doppia: '2015 TQ990 è lo stesso oggetto, con la sigla provvisoria.', riga: '8 misure in 2 notti, dal 2 al 18 novembre', orb: [2.31, 0.14, 210, 40, 320, 6], fonte: 'Orbita da JPL SBDB, letta oggi alle 07:12.', dati: [['Oggi', '2,98 ua dalla Terra · 2,38 ua dal Sole'], ['Orbita', 'periodo 4,40 anni · inclinazione 6° · eccentricità 0,14'], ['MPEC con le tue misure', 'nessuna: i numerati escono nelle circolari mensili']] },
+  { n: 'C/2026 X99', k: 'com', tl: 'cometa', m: '9 misure', p: '8 dic', u: '22 dic', mag: '13,1 T', s: PROV, riga: '9 misure in 3 notti, dall’8 al 22 dicembre', orb: [1.42, 1, 305, 95, -61, 64], fonte: 'Orbita da JPL SBDB, letta oggi alle 07:12.', dati: [['Oggi', '2,61 ua dalla Terra · 1,91 ua dal Sole'], ['Perielio', '25 marzo 2027, a 1,42 ua'], ['Orbita', 'parabolica · inclinazione 64°'], ['MPEC con le tue misure', 'nessuna, ancora']] },
+  { n: 'SS Cyg', k: 'variab', tl: 'variabile · nova nana', m: '38 stime', p: '22 nov', u: '20 dic', mag: '8,4–12,0 V', s: CONF, riga: '38 stime in 6 notti, dal 22 novembre al 20 dicembre', g: 'outburst', fonte: 'Punti da AAVSO, letti oggi alle 07:12.', dati: [['Ultima stima', '11,8 V, il 20 dicembre'], ['Outburst', 'dal 29 novembre al 9 dicembre, massimo 8,4'], ['Chi altro', '64 osservatori nello stesso periodo']] },
+  { n: 'SN 2026zzz', k: 'sn', tl: 'supernova · Ia', m: '3 stime', p: '27 nov', u: '6 dic', mag: '15,6 V', s: RIF, riga: '3 stime in 3 notti · rifiutate dal TNS: stelle di confronto mancanti', g: 'sn', fonte: 'Punti dal file importato il 7 dicembre.', dati: [['Ultima stima', '15,9 V, il 6 dicembre'], ['Scoperta', '25 novembre'], ['Perché rifiutate', 'mancano le stelle di confronto']] },
+  { n: 'R Leo', k: 'variab', tl: 'variabile · Mira', m: '22 stime', p: '9 gen', u: '4 giu', mag: '5,6–9,1 V', s: CONF, riga: '22 stime in 9 notti, dal 9 gennaio al 4 giugno', g: 'mira', fonte: 'Punti da AAVSO, letti oggi alle 07:12.', dati: [['Ultima stima', '8,7 V, il 4 giugno'], ['Periodo', '310 giorni'], ['Chi altro', '112 osservatori nello stesso periodo']] },
+  { n: '(999456)', k: 'neo', tl: 'asteroide · fascia principale', m: '14 misure', p: '18 mar', u: '22 apr', mag: '16,8 G', s: CONF, riga: '14 misure in 3 notti, dal 18 marzo al 22 aprile', orb: [2.05, 0.21, 80, 200, 50, 9], fonte: 'Orbita da JPL SBDB, letta oggi alle 07:12.', dati: [['Oggi', '2,84 ua dalla Terra · 2,19 ua dal Sole'], ['Orbita', 'periodo 4,18 anni · inclinazione 9° · eccentricità 0,21'], ['MPEC con le tue misure', 'nessuna: i numerati escono nelle circolari mensili']] },
+  { n: 'BX And', k: 'ecl', tl: 'binaria a eclisse', m: '2 minimi', p: '14 feb', u: '3 mar', mag: '8,9–9,6 V', s: CONF, riga: '2 minimi in 2 notti · l’ultimo il 3 marzo', g: 'minimoBX', fonte: 'Punti da AAVSO, letti oggi alle 07:12.', dati: [['Minimo misurato', '3 marzo, 21:02:41 ± 55 s'], ['O−C', '−0,0008 d (1 min prima della previsione)'], ['Periodo', '0,610 giorni'], ['Prossimo da qui', '26 dicembre alle 18:52']] },
+];
+const DEG = Math.PI / 180, ASSE0 = 17, ASSE = 14, BLU = 'var(--tipo-ecl)';
+const PIANETI = [['Mercurio', 0.387, 40, 'var(--corpo-mercurio)', 2.5], ['Venere', 0.723, 250, 'var(--corpo-venere)', 4], ['Terra', 1, 92, 'var(--corpo-nettuno)', 4.5], ['Marte', 1.524, 128, 'var(--corpo-marte)', 3.5], ['Giove', 5.203, 143, 'var(--corpo-giove)', 7]];
+const min = s => { const [h, m] = s.split(':').map(Number); return (h < 12 ? h + 24 : h) + m / 60; };
+const pct = v => (v / ASSE * 100).toFixed(2) + '%';
+const disturbo = i => ((i * 37) % 23 - 11) / 11;
+
+class Component extends DCLogic {
+  state = { modo: null, scheda: null, det: undefined, fin: undefined, tipo: 'tutti', st: 'tutti', q: '', gen: 'astro', blocco: 1, lette: false, dove: 'paese', per: 2, segnati: ['C/2026 X99', '2026 XA912', 'AR Lac', 'WASP-912 b', 'SS Cyg'] };
+  renderVals() {
+    if (!ALpronto(this, ['dati-ricerca.js'])) return { pronto: false };
+    const p = this.props, u = new URLSearchParams(location.search), modo = this.scelta('modo', u) || 'scuro', t = AL.tema(modo, p.accento), scheda = this.scelta('scheda', u) || 'Panoramica', stato = u.get('stato') || p.stato || 'pieno';
+    const no = e => e && e.preventDefault && e.preventDefault(), fai = o => e => { no(e); this.setState(o); }, vai = k => fai({ scheda: k, det: null, fin: null });
+    return { pronto: true, t, modo, accento: p.accento, no, setModo: m => this.setState({ modo: m }), chiudi: () => this.setState({ det: null, fin: null, ric: null, letti: false, giorno: 0, unione: 0 }),
+      filtro: ALricerca.filtro(this.zona(), zona => this.setState({ zona }), scheda === 'Stanotte'), C: this.state.ric ? ALricerca.ricevuta(this.state.ric, CONF, RIF) : null, schede: NOMI.map(k => ({ l: k, sel: k === scheda, on: vai(k) })), ...this.aperta(scheda, stato, vai, fai, no), ...this.finestre(scheda, u, vai) };
+  }
+  // Cio' che si e' scelto a schermo, poi l'indirizzo, poi il parametro della tavola
+  scelta(k, u) { return this.state[k] || u.get(k) || this.props[k]; }
+  zona() { return this.state.zona || new URLSearchParams(location.search).get('zona') || 'tutte'; }
+  miei() { return ALricerca.dellaZona(OGG, this.zona()); }
+  mio(nome) { return this.miei().some(x => nome.includes(x.n)); }
+  aperta(scheda, stato, vai, fai, no) {
+    const chiuse = { nulla: null, pan: null, sta: null, ogg: null, mis: null, inv: null, stat: null };
+    if (stato === 'vuoto' && scheda !== 'Stanotte') return { ...chiuse, nulla: this.nulla(scheda, vai, fai) };
+    const [k, dati] = { Panoramica: ['pan', () => this.panoramica(vai, fai)], Stanotte: ['sta', () => this.stanotte(stato, fai, no)], Oggetti: ['ogg', () => this.oggetti(fai)],
+      Misure: ['mis', () => this.misure(fai)], Invii: ['inv', () => this.invii(fai)], Statistiche: ['stat', () => this.statistiche(fai)] }[scheda];
+    return { ...chiuse, [k]: dati() };
+  }
+  finestre(scheda, u, vai) {
+    const { det, fin } = this.state, nome = det === undefined ? u.get('oggetto') : det, quale = fin === undefined ? u.get('finestra') : fin, o = OGG.find(x => x.n === nome);
+    return { D: o ? this.dettaglio(o, vai) : null, I: quale === 'importa' ? this.importa(scheda) : null, R: quale === 'report' ? this.report() : null };
+  }
+  report() {
+    const { c1, c2, font } = { ...ALricerca.modello(),...this.state }, cambia = k => e => this.setState({ [k]: e.target.value }), campo = (k, value) => React.createElement('input', { type: 'color', value, onChange: cambia(k), className: 'al-campo al-campo--stretto' });
+    return { ...ALricerca.report(OGG, this.zona()), per: 'gennaio–dicembre 2026', c1, c2, font, campo1: campo('c1', c1), campo2: campo('c2', c2), onF: cambia('font') };
+  }
+  nulla(k, vai, fai) {
+    const imp = { a: 'Importa', on: fai({ fin: 'importa' }) };
+    return { Panoramica: { t: 'Nessuna misura di ricerca, ancora.', x: 'Riprendi un oggetto stanotte, o importa le misure che hai già fatto.', a: 'Vai a Stanotte', on: vai('Stanotte') },
+      Oggetti: { t: 'Nessun oggetto di ricerca, ancora.', x: 'Un oggetto compare qui dopo la prima ripresa o la prima misura importata.', a: 'Vai a Stanotte', on: vai('Stanotte') },
+      Misure: { t: 'Nessuna misura, ancora.', x: 'Misuri col tuo programma, poi importi qui il file.', ...imp },
+      Invii: { t: 'Nessun invio, ancora.', x: 'Coi tuoi codici in Impostazioni, AstroLog trova da solo ciò che gli enti hanno pubblicato di tuo.', ...imp },
+      Statistiche: { t: 'Nessuna statistica, ancora.', x: 'I conteggi nascono con la prima misura.', a: 'Vai a Stanotte', on: vai('Stanotte') } }[k] || null;
+  }
+  panoramica(vai, fai) {
+    const N = [['2026 XA912 pubblicato', '5 misure nella MPEC 2026-Y914', 'oggi, 07:12', true], ['AR Lac in AAVSO', 'il minimo del 21 dicembre, 148 punti', 'oggi, 07:12', true], ['SS Cyg in AAVSO', '6 stime del 20 dicembre', 'oggi, 07:12', true], ['WASP-912 b accettato', 'ExoClock, O−C −1,8 min', '5 dicembre', false], ['SN 2026zzz rifiutata', 'TNS: mancano le stelle di confronto', '8 dicembre', false]];
+    const L = this.miei(), tot = k => String(ALricerca.somma(L, k));
+    return { conf: tot('si'), su: 'su ' + ALricerca.misure(L) + ' fatte nel 2026' + (this.mio('2026 XA912') ? ' · in 3 MPEC' : ''), tess: [['Provvisorie', tot('att'), 'aspettano l’ente', 'Invii'], ['Rifiutate', tot('no'), 'da rivedere', 'Misure'], ['Oggetti', String(L.length), 'ripresi nel 2026', 'Oggetti'], ['Notti', tot('notti'), 'di ricerca nel 2026', 'Statistiche']].map(([n, v, x, k]) => ({ n, v, s: x, on: vai(k) })),
+      nov: N.filter(x => this.mio(x[0])).map(([a, b, q, nuova]) => ({ on: fai({ det: OGG.find(x => a.startsWith(x.n)).n }), t: a, s: b, q, nuova: nuova && !this.state.lette })), lette: fai({ lette: true }),
+      oss: [['C/2026 X99', 'cometa', '18:30–20:10', 'stanotte'], ['2026 XA912', 'asteroide', '01:20–04:40', 'stanotte'], ['AR Lac', 'binaria a eclisse', '25 dicembre', 'prossimo minimo'], ['WASP-912 b', 'esopianeta', '2 gennaio', 'prossimo transito'], ['SS Cyg', 'variabile', '18:30–21:40', 'stanotte']].filter(x => this.mio(x[0])).map(([n, x, v, vs]) => ({ n, s: x, v, vs, ic: TIPI[OGG.find(q => q.n === n).k][1], on: fai({ det: n }) })),
+      notti: [['22 dicembre', 'FRA400 · ASI2600MM Pro', 'C/2026 X99', '3'], ['21 dicembre', 'FRA400 · ASI2600MM Pro', 'AR Lac', '1 minimo'], ['20 dicembre', 'RedCat 51 · ASI294MC Pro', 'SS Cyg', '6'], ['9 dicembre', 'FRA400 · ASI2600MM Pro', '2026 XA912', '6']].filter(x => this.mio(x[2])).map(([d, x, q, m]) => ({ d, s: x, o: q, m })) };
+  }
+  stanotte(stato, fai, no) {
+    const vuoto = stato === 'vuoto', cercato = stato === 'oggetto cercato', senza = vuoto && !this.state.elenco, ce = React.createElement;
+    // nome, inizio, minimo, fine, altezze all'inizio e alla fine, errore della previsione, posa, pose
+    const B = [['TX UMa', '18:35', '19:42', '20:50', 31, 38, 6, 40, 184], ['U Cep', '21:05', '22:51', '00:35', 58, 44, 4, 45, 256], ['RZ Cas', '00:50', '02:14', '03:40', 47, 33, 3, 20, 443]];
+    const P = [['TX UMa', '19:42', '7,1–8,8', 2011, 1], ['U Cep', '22:51', '6,8–9,4', 2013, 1], ['RW Tau', '23:20', '8,0–11,6', 2014, 'Si sovrappone a U Cep: escluso.'], ['RZ Cas', '02:14', '6,2–7,7', 2016, 1], ['Z Dra', '04:58', '10,8–14,1', 2017, 2], ['Y Leo', '03:31', '10,1–13,2', 2017, 'Si sovrappone a RZ Cas: escluso.'], ['TV Cas', '19:05', '7,2–8,2', 2018, 'Si sovrappone a TX UMa: escluso.'], ['X Tri', '20:26', '8,6–11,3', 2019, 'Si sovrappone a TX UMa: escluso.'], ['WY Tau', '21:48', '10,6–12,1', 2019, 'Si sovrappone a U Cep: escluso.'], ['BM Ori', '05:12', '7,9–8,6', 2020, 2]];
+    const b = B[this.state.blocco], alt = h => (100 - h * 0.7).toFixed(1);
+    const { crit = ['Binarie a eclisse'] } = this.state, qui = ALricerca.STAZIONI[this.zona() === '1' ? 1 : 0];
+    const tipi = ['Binarie a eclisse', 'Esopianeti', 'Asteroidi e comete', 'Variabili', 'Campagne AAVSO', 'Supernove'];
+    return { setup: qui.s, sito: qui.n, crit: tipi.map(l => ({ l, sel: crit.includes(l), on: () => this.setState({ crit: crit.includes(l) ? crit.filter(x => x !== l) : [...crit, l] }) })), senza, piano: !senza, doppio: !senza, vai: no, scarica: fai({ elenco: true }), col: BLU, met: '0.8%', cerca: cercato ? 'TV Cas' : '', risposta: cercato ? 'TV Cas è già fatta, il 18 dicembre: si può rifare. Il minimo delle 19:05 si sovrappone a TX UMa; il prossimo da qui è il 27 dicembre alle 20:31.' : '',
+      giorni: ['Stanotte', 'ven 25', 'sab 26', 'dom 27', 'lun 28', 'mar 29', 'mer 30'].map((l, i) => ({ l, sel: !i, on: no })),
+      ore: Array.from({ length: ASSE - 1 }, (_, i) => ({ l: pct(i + 1), s: String((ASSE0 + i + 1) % 24).padStart(2, '0') })),
+      cielo: [[0, 17, 17.4], [2, 17.4, 18.38], [4, 18.38, 29.97], [2, 29.97, 31]].map(([k, a, z]) => ({ k, l: pct(a - ASSE0), w: pct(z - a) })),
+      luna: ce('svg', { className: 'al-piano__grafico-1', viewBox: '0 0 1000 100', preserveAspectRatio: 'none', 'aria-hidden': true }, ce('path', { d: 'M0 88 Q500 -70 1000 78', fill: 'none', stroke: 'var(--tenue)', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' })),
+      blocchi: B.map(([n, a, m, z, h1, h2], i) => { const x = min(a), y = min(z); return { n, min: m, aria: n + ', minimo ' + m + ', dalle ' + a + ' alle ' + z, sel: this.state.blocco === i ? 'true' : 'false', on: fai({ blocco: i }), l: pct(x - ASSE0), w: pct(y - x), m: 'M' + [((min(m) - x) / (y - x) * 100).toFixed(1), 48].join(' ') + 'V100', curva: 'M0 ' + alt(h1) + ' Q50 ' + alt(Math.max(h1, h2) + 4) + ' 100 ' + alt(h2) }; }),
+      leg: [{ l: 'altezza sull’orizzonte', c: BLU }, { l: 'minimo previsto', c: BLU, st: 'dashed' }, { l: 'Luna', c: 'var(--tenue)' }],
+      ed: { n: b[0], s: 'minimo ' + b[2] + ' ± ' + b[6] + ' min · blocco ' + b[1] + '–' + b[3] + ', ora fissa · altezza ' + b[4] + '°–' + b[5] + '°', posa: String(b[7]), serie: b[8] + ' pose in V, senza dither' },
+      prop: P.map(([n, m, mag, anno, x]) => ({ n, min: 'minimo ' + m + ' · binaria a eclisse', s: 'mag ' + mag + ' · ultimo minimo misurato nel ' + anno, nel: x === 1, puo: x === 2, nota: x.length ? x : '' })) };
+  }
+  oggetti(fai) {
+    const { tipo, st, q } = this.state, tutti = this.miei(), testo = q.trim().toLowerCase(), conta = (k, v) => tutti.filter(x => v === 'tutti' || (k === 'tipo' ? x.k : x.s.st) === v).length;
+    const scelte = (k, L, ora) => L.map(([v, l]) => ({ l, c: String(conta(k, v)), sel: ora === v, on: fai({ [k]: v }) }));
+    const r = this.ordina(tutti.filter(x => (tipo === 'tutti' || x.k === tipo) && (st === 'tutti' || x.s.st === st) && (x.n + ' ' + x.tl + ' ' + (x.doppia || '')).toLowerCase().includes(testo)));
+    return { n: String(r.length), l: r.length === 1 ? 'oggetto' : 'oggetti', q, cerca: e => this.setState({ q: e.target.value }), no: !r.length, togli: fai({ tipo: 'tutti', st: 'tutti', q: '' }),
+      tipi: scelte('tipo', [['tutti', 'Tutti'], ...Object.keys(TIPI).map(k => [k, TIPI[k][0]])], tipo), stati: scelte('st', [['tutti', 'Ogni stato'], ['confermata', 'Confermate'], ['provvisoria', 'Provvisorie'], ['rifiutata', 'Rifiutate']], st),
+      th: this.testa(), r: r.map(x => ({ ...x, ...x.s, qe: (ALricerca.QUALITA[x.n] || [''])[0], on: fai({ det: x.n }) })) };
+  }
+  testa() {
+    const [k, giu] = this.state.ord || ['u', true];
+    return [['n', 'Oggetto'], ['tl', 'Tipo'], ['m', 'Misure'], ['p', 'Prima'], ['u', 'Ultima'], ['mag', 'Mag'], ['q', 'Qualità'], ['st', 'Stato']].map(([c, l]) => ({ l: l + (c === k ? (giu ? ' ↓' : ' ↑') : ''), s: c === k ? (giu ? 'descending' : 'ascending') : undefined, on: e => { e.preventDefault(); this.setState({ ord: [c, c === k && !giu] }); } }));
+  }
+  ordina(L) {
+    const [k, giu] = this.state.ord || ['u', true], { quando, QUALITA } = ALricerca, verso = giu ? -1 : 1;
+    const val = { m: x => parseInt(x.m, 10), p: x => quando(x.p), u: x => quando(x.u), mag: x => parseFloat(x.mag.replace(',', '.')), q: x => (QUALITA[x.n] || [''])[0], st: x => x.s.st }[k] || (x => x[k]);
+    return [...L].sort((a, b) => verso * (Number(val(a) > val(b)) - Number(val(a) < val(b))));
+  }
+  misure(fai) {
+    const { gen, solo = 'tutti' } = this.state, z = this.zona(), passa = n => this.mio(n) && (solo === 'tutti' || n === solo);
+    const A = [['C/2026 X99', '22 dic 18:41:07', '22 21 14,83', '+16 02 11,4', '12,9 T', '—', PROV], ['C/2026 X99', '22 dic 18:26:30', '22 21 13,90', '+16 02 20,1', '13,0 T', '—', PROV], ['C/2026 X99', '22 dic 18:12:02', '22 21 12,97', '+16 02 28,9', '12,9 T', '—', PROV], ['2026 XA912', '9 dic 02:55:18', '03 12 40,07', '+19 44 08,3', '18,3 G', '0,31″', CONF], ['2026 XA912', '9 dic 02:31:44', '03 12 36,51', '+19 44 39,0', '18,4 G', '0,22″', CONF], ['2026 XA912', '9 dic 02:08:11', '03 12 32,96', '+19 45 09,6', '18,4 G', '1,36″', RIF], ['2026 XA912', '7 dic 01:47:52', '02 58 03,18', '+20 21 55,2', '18,5 G', '0,28″', CONF], ['2026 XA912', '7 dic 01:20:09', '02 57 59,44', '+20 22 31,7', '18,4 G', '0,40″', CONF], ['(999123)', '18 nov 22:15:36', '04 41 09,72', '+22 10 47,5', '17,2 G', '0,19″', PROV], ['(999123)', '18 nov 21:40:01', '04 41 11,30', '+22 10 48,8', '17,2 G', '0,25″', PROV], ['(999456)', '22 apr 20:58:12', '11 20 45,03', '+08 12 30,6', '16,8 G', '0,52″', CONF], ['(999456)', '22 apr 20:31:47', '11 20 45,88', '+08 12 25,1', '16,8 G', '0,88″', CONF]], ORBITA = { '—': '—', '1,36″': 'scartata', '0,88″': 'al limite' };
+    const F = [['AR Lac', '21 dicembre', 'V', '148', '0,006', 'minimo 20:14:06', 'AAVSO', CONF], ['SS Cyg', '20 dicembre', 'V', '6', '0,02', '11,8', 'AAVSO', CONF], ['SN 2026zzz', '6 dicembre', 'V', '1', '0,08', '15,9', 'file importato', RIF], ['WASP-912 b', '3 dicembre', 'R', '212', '0,003', 'metà 23:41:20', 'file importato', CONF], ['AR Lac', '2 ottobre', 'V', '131', '0,007', 'minimo 21:36:40', 'AAVSO', CONF]];
+    return { astro: gen === 'astro', foto: gen === 'foto', file: gen === 'file', ...ALricerca.residui(z), res: this.residui(z), lotti: ALricerca.LOTTI.filter(x => passa(x.o)), solo, scegli: e => this.setState({ solo: e.target.value }), nomi: [{ v: 'tutti', l: 'Tutti gli oggetti' }, ...this.miei().map(x => ({ v: x.n, l: x.n }))],
+      imp: fai({ fin: 'importa' }), gen: [['astro', 'Astrometria'], ['foto', 'Curve di luce'], ['file', 'File importati']].map(([k, l]) => ({ l, sel: this.state.gen === k, on: fai({ gen: k }) })),
+      leg: [{ l: 'usate nell’orbita', c: 'var(--accento)' }, { l: 'scartate', c: 'var(--male)' }],
+      righe: A.filter(x => passa(x[0])).map(([q, d, a, c, m, r, x]) => ({ o: q, d, a, c, m, r, orb: ORBITA[r] || 'usata', ...x })), curve: F.filter(x => passa(x[0])).map(([q, d, f, n, e, r, da, x]) => ({ o: q, d, f, p: n, e, r, da, ...x, on: fai({ det: q }) })) };
+  }
+  // Bersaglio dei residui: 20 punti di una stazione, 14 dell'altra; oltre 1″ la misura e' scartata
+  residui(z) {
+    const ce = React.createElement, L = 470, C = L / 2, K = 145;
+    const pt = Array.from({ length: 33 }, (_, i) => { const a = i * 2.4, r = 0.62 * Math.sqrt((i + 1) / 33) * (0.75 + 0.25 * disturbo(i * 3)); return [r * Math.cos(a) + 0.05, r * Math.sin(a) - 0.03, i < 19 ? '0' : '1']; }).concat([[0.98, 0.94, '0']]).filter(x => z === 'tutte' || x[2] === z);
+    const testo = (x, y, s, a) => ce('text', { key: s + x + y, x, y, fontSize: 'var(--t-nota)', fill: 'var(--tenue)', textAnchor: a || 'middle' }, s);
+    return ce('svg', { viewBox: '0 0 ' + L + ' ' + L, width: '100%', role: 'img', 'aria-label': 'Residui in ascensione retta e declinazione' },
+      ce('line', { x1: 10, x2: L - 10, y1: C, y2: C, stroke: 'var(--linea)' }), ce('line', { y1: 10, y2: L - 10, x1: C, x2: C, stroke: 'var(--linea)' }),
+      ...[0.5, 1].map(r => ce('circle', { key: r, cx: C, cy: C, r: r * K, fill: 'none', stroke: 'var(--linea)', strokeDasharray: '3 4' })),
+      ...pt.map(([x, y], i) => ce('circle', { key: i, cx: C + x * K, cy: C - y * K, r: 3.5, fill: Math.hypot(x, y) > 1 ? 'var(--male)' : 'var(--accento)', opacity: 0.85 })),
+      testo(C + K * 0.5 + 4, C + 16, '0,5″'), testo(C + K + 4, C + 16, '1″'), testo(L - 8, C - 8, 'AR', 'end'), testo(C + 8, 18, 'Dec', 'start'));
+  }
+  invii(fai) {
+    const R = [['22 dic', 'MPC', 'C/2026 X99', '0 di 9', '—', PROV], ['21 dic', 'AAVSO', 'AR Lac', '1 di 1', 'AAVSO', CONF], ['9 dic', 'MPC', '2026 XA912', '5 di 6', 'MPEC 2026-Y914', { st: 'confermata in parte', es: 0, parte: true }], ['20 dic', 'AAVSO', 'SS Cyg', '38 di 38', 'AAVSO', CONF], ['23 apr', 'MPC', '(999456)', '14 di 14', 'MPS 999001', CONF], ['7 dic', 'MPC', '2026 XA912', '6 di 6', 'MPEC 2026-X908', CONF], ['7 dic', 'TNS', 'SN 2026zzz', '0 di 3', '—', RIF], ['4 dic', 'ExoClock', 'WASP-912 b', '1 di 1', 'ExoClock', CONF], ['19 nov', 'MPC', '(999123)', '0 di 8', '—', PROV], ['3 ott', 'VarAstro', 'AR Lac', '0 di 1', '—', PROV, true]];
+    return { imp: fai({ fin: 'importa' }), enti: [['Minor Planet Center', 'QA7, QF8', 'oggi, 07:12', 'letto', 0], ['ESA NEOCC', 'QA7, QF8', 'oggi, 07:12', 'letto', 0], ['AAVSO', 'XYZA', 'oggi, 07:12', 'letto', 0], ['ExoClock', 'cimaekar', 'ieri, 07:12', 'non risponde', 1], ['Transient Name Server', 'chiave scritta', 'oggi, 07:12', 'letto', 0], ['VarAstro', '—', '—', 'si segna a mano', 'neutra']].map(([n, c, q, st, es]) => ({ n, c, q, st, es })),
+      ric: R.filter(x => this.mio(x[2])).sort((a, b) => ALricerca.quando(b[0]) - ALricerca.quando(a[0])).map(([d, e, q, c, x, k, mano]) => ({ d, e, o: q, c, p: x, ...k, mano: !!mano })).map(r => ({ ...r, on: fai({ ric: r }) })) };
+  }
+  statistiche(fai) {
+    const L = this.miei(), M = ALricerca.perMese(L), prima = [3, 4, 6, 9, 8, 3, 2, 5, 10, 9, 7, 5].map(x => (this.zona() === 'tutte' ? x : Math.round(x / 2))), diff = [...M, ...prima.map(x => -x)].reduce((a, b) => a + b, 0);
+    const { ente = 'mpc', qual = 'Magnitudine', dove } = this.state;
+    const P = [['Mese scorso', '2026-11-01', '2026-11-30'], ['Ultimi 3 mesi', '2026-09-24', '2026-12-24'], ['Quest’anno', '2026-01-01', '2026-12-24'], ['Anno scorso', '2025-01-01', '2025-12-31']], per = P[this.state.per];
+    const T = Object.keys(TIPI).map(k => [k, L.filter(x => x.k === k).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), scelte = (k, V, ora) => V.map(([v, l]) => ({ l, sel: v === ora, on: fai({ [k]: v }) }));
+    return { diff: (diff < 0 ? '−' : '+') + Math.abs(diff), anni: ['2025', '2026'].map(l => ({ l, sel: l === '2026', on: fai({}) })), mesi: M.map((n, i) => ({ l: ALricerca.MESI[i][0].toUpperCase() + ALricerca.MESI[i].slice(1), ore: n, prima: prima[i], corrente: i === 11, tag: i === 11 ? String(n) : '' })),
+      tipi: T.map(([k, n]) => ({ l: TIPI[k][0], n: String(n), w: n / T[0][1] * 100 + '%' })), ...ALricerca.fasce(qual), qual: scelte('qual', Object.keys(ALricerca.FASCE).map(k => [k, k]), qual),
+      ...ALricerca.posto(ente, dove), enti: scelte('ente', [['mpc', 'Asteroidi e comete'], ['aavso', 'Variabili']], ente), dove: scelte('dove', [['paese', 'Italia'], ['mondo', 'Mondo']], dove), per: P.map(([l], i) => ({ l, sel: i === this.state.per, on: fai({ per: i }) })), da: per[1], a: per[2], apri: fai({ fin: 'report' }) };
+  }
+  dettaglio(o, vai) {
+    const curva = o.orb ? null : this.curva(o), giorno = this.state.giorno || 0, oggi = new Date(Date.UTC(2026, 11, 24 + giorno)).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const salta = (l, g) => ({ l, on: e => { e.preventDefault(); this.setState({ giorno: g }); } }), chiusa = o.orb && o.orb[1] < 1;
+    return { ...o, ...o.s, ...this.unione(o), ...this.appunti(o), tabella: ALricerca.TABELLE[o.n] || null, link: ALricerca.link(o),
+      tempo: chiusa ? [salta('‹ Un mese prima', giorno - 30), salta('Oggi', 0), salta('Un mese dopo ›', giorno + 30)] : null, gt: o.orb ? 'Il Sistema solare · ' + oggi : curva.t, g: o.orb ? this.sistema(o) : curva.el, dati: o.dati.map(([k, v]) => ({ k, v })), mis: vai('Misure'), inv: vai('Invii'),
+      leg: o.orb ? [{ l: o.n, c: 'var(--testo)' }, { l: 'Terra', c: 'var(--corpo-nettuno)' }] : [{ l: 'le tue misure', c: 'var(--accento)' }, ...(o.k === 'variab' ? [{ l: 'gli altri osservatori', c: 'var(--tenue)' }] : [])] };
+  }
+  // Due sigle, un oggetto: prima si dice cosa succede, poi si unisce
+  unione(o) {
+    const n = this.state.unione || 0;
+    return { doppia: o.doppia && [o.doppia, 'Le misure restano tutte sotto (999123), 2015 TQ990 diventa un’altra sigla. Unisco?', ''][n], unisciT: n ? 'Sì, unisci' : 'Unisci', unisci: e => { e.preventDefault(); this.setState({ unione: n + 1 }); }, alias: o.doppia ? '2015 TQ990' : '' };
+  }
+  appunti(o) {
+    const scelta = l => { const k = l + o.n, si = this.state[k] ?? (l === 'Da osservare' && this.state.segnati.includes(o.n)); return { l, o: [{ l, titolo: l, sel: si, on: () => this.setState({ [k]: !si }) }] }; };
+    const [, righe] = ALricerca.QUALITA[o.n] || ['', null];
+    return { scelte: ['Da osservare', 'Priorità alta', 'Archiviato', 'Fuori dalle statistiche'].map(scelta), qual: righe && righe.map(([e, q, t]) => ({ e, p: q, t })) };
+  }
+  // Vista dall'alto sull'eclittica, in scala; pianeti su cerchi, l'oggetto sulla sua conica
+  sistema(o) {
+    const ce = React.createElement, [q, e, nodo, arg, nu0, inc] = o.orb, W = 620, H = 470, max = Math.max(1.9, Math.min(q * (1 + e) / (1 - Math.min(e, 0.6)), 5.6)) * 1.08, K = H / 2 / max, cx = W / 2, cy = H / 2;
+    const punto = g => { const r = q * (1 + e) / (1 + e * Math.cos(g * DEG)), v = (arg + g) * DEG, a = nodo * DEG, x = r * (Math.cos(a) * Math.cos(v) - Math.sin(a) * Math.sin(v) * Math.cos(inc * DEG)), y = r * (Math.sin(a) * Math.cos(v) + Math.cos(a) * Math.sin(v) * Math.cos(inc * DEG)); return [cx + x * K, cy - y * K]; };
+    const lim = e < 1 ? 180 : 140, orbita = Array.from({ length: 181 }, (_, i) => punto(-lim + i * lim / 90)).map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join(''), g = this.state.giorno || 0, [ox, oy] = punto(this.anomalia(nu0, q, e, g));
+    const nome = (x, y, s, forte) => ce('text', { key: 'n' + s, x: x + 10, y: y + 4, fontSize: 'var(--t-nota)', fill: forte ? 'var(--testo)' : 'var(--tenue)' }, s);
+    const vicini = PIANETI.filter(x => x[1] < max);
+    return ce('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Orbita di ' + o.n + ' e posizione di oggi, vista dall’alto' },
+      ...vicini.map(([n, a]) => ce('circle', { key: 'o' + n, cx, cy, r: a * K, fill: 'none', stroke: 'var(--linea)' })),
+      ce('path', { d: orbita, fill: 'none', stroke: 'var(--testo)', strokeWidth: 1.5 }), ce('circle', { cx, cy, r: 6, fill: 'var(--sole)' }),
+      ...vicini.flatMap(([n, a, l0, c, r]) => { const l = l0 + g * 0.9856 / Math.pow(a, 1.5), x = cx + a * K * Math.cos(l * DEG), y = cy - a * K * Math.sin(l * DEG); return [ce('circle', { key: n, cx: x, cy: y, r, fill: c }), ...(a * K > 40 ? [nome(x, y + 6, n)] : [])]; }),
+      ce('circle', { cx: ox, cy: oy, r: 5.5, fill: 'var(--testo)' }), nome(ox, oy - 8, o.n, true));
+  }
+  // Anomalia vera dopo g giorni, dall'equazione di Keplero (solo orbite chiuse)
+  anomalia(nu0, q, e, g) {
+    if (e >= 1 || !g) return nu0;
+    const k = Math.sqrt((1 - e) / (1 + e)), E0 = 2 * Math.atan(k * Math.tan(nu0 * DEG / 2)), M = E0 - e * Math.sin(E0) + g * 0.9856 * DEG / Math.pow(q / (1 - e), 1.5);
+    let E = M;
+    for (let i = 0; i < 30; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    return 2 * Math.atan(Math.tan(E / 2) / k) / DEG;
+  }
+  curva(o) {
+    const ce = React.createElement, W = 620, H = 340, X = v => 46 + v * (W - 60), Y = v => 14 + v * (H - 44);
+    const G = { minimo: ['Il minimo del 21 dicembre · magnitudine V', x => 0.15 + 0.68 * Math.exp(-Math.pow((x - 0.5) / 0.13, 2)), '18:30', '22:00', '6,1', '6,8', 74],
+      minimoBX: ['Il minimo del 3 marzo · magnitudine V', x => 0.15 + 0.68 * Math.exp(-Math.pow((x - 0.5) / 0.18, 2)), '19:30', '22:40', '8,9', '9,6', 66],
+      mira: ['Curva di luce · magnitudine V', x => 0.48 - 0.36 * Math.cos((x - 0.42) * 5.2), '9 gennaio', '4 giugno', '5,6', '9,1', 88],
+      transito: ['Il transito del 3 dicembre · flusso relativo', x => 0.2 + 0.55 * Math.min(1, Math.max(0, (0.24 - Math.abs(x - 0.5)) / 0.05)), '21:10', '02:10', '1,00', '0,98', 90],
+      outburst: ['Curva di luce · magnitudine V', x => (x > 0.25 && x < 0.62 ? 0.1 + 1.6 * Math.pow(x - 0.36, 2) * (x < 0.36 ? 4 : 4.5) : 0.8), '22 novembre', '20 dicembre', '8,4', '12,0', 96],
+      sn: ['Curva di luce · magnitudine V', x => 0.2 + 0.9 * Math.pow(x - 0.35, 2), '27 novembre', '6 dicembre', '15,5', '16,0', 3] }[o.g];
+    const [t, f, a, z, su, giu, n] = G, pochi = n < 5, altri = o.k === 'variab';
+    const punti = Array.from({ length: n }, (_, i) => { const x = pochi ? [0.02, 0.35, 0.97][i] : i / (n - 1); return [X(x), Y(f(x) + (pochi ? 0 : disturbo(i * 7) * 0.035)), altri && i % 3 !== 0]; });
+    const testo = (x, y, s, an) => ce('text', { key: s, x, y, fontSize: 'var(--t-nota)', fill: 'var(--tenue)', textAnchor: an }, s);
+    const modello = Array.from({ length: 121 }, (_, i) => (i ? 'L' : 'M') + X(i / 120).toFixed(1) + ' ' + Y(f(i / 120)).toFixed(1)).join('');
+    return { t, el: ce('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': t },
+      ...[0.1, 0.85].map(v => ce('line', { key: v, x1: 46, x2: W - 14, y1: Y(v), y2: Y(v), stroke: 'var(--linea)' })),
+      ...(altri || pochi ? [] : [ce('path', { key: 'm', d: modello, fill: 'none', stroke: 'var(--tenue)', strokeWidth: 1.5 })]),
+      ...punti.map(([x, y, loro], i) => ce('circle', { key: i, cx: x, cy: y, r: loro ? 2.5 : pochi ? 5 : 3, fill: loro ? 'var(--tenue)' : 'var(--accento)' })),
+      testo(38, Y(0.1) + 4, su, 'end'), testo(38, Y(0.85) + 4, giu, 'end'), testo(46, H - 6, a, 'start'), testo(W - 14, H - 6, z, 'end')) };
+  }
+  importa(scheda) {
+    const inv = scheda === 'Invii';
+    return { scegli: e => { e.preventDefault(); this.setState({ letti: true }); }, letti: this.state.letti ? ALricerca.letti(inv) : null, t: inv ? 'Importa una ricevuta' : 'Importa misure', s: inv ? 'la mail o il file che l’ente ti ha mandato' : 'dal programma con cui misuri', testo: inv,
+      r: (inv ? [['Asteroidi, comete', 'mail di ricevuta del Minor Planet Center'], ['Altri enti', 'il file o il testo della conferma']] : [['Asteroidi, comete', 'MPC 80 colonne, ADES (PSV, XML)'], ['Residui', 'NEODyS e AstDyS (.rwo)'], ['Curve di luce', 'file AAVSO Extended, tabelle di testo'], ['Immagini', 'il grafico del tuo programma, PNG o JPG']]).map(([k, v]) => ({ k, v })) };
+  }
+}
+</script>
+</body>
+</html>

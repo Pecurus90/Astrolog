@@ -49,8 +49,15 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 Dashboard, Notti, Archivio, Progetti, Statistiche, Meteo -- e **Altro** con Piano della notte,
 Planner, Selezione dei frame e Attrezzatura, ognuna col suo sottotitolo. Da confermare ha la sua
 pillola, Impostazioni l'ingranaggio. La **Carta del cielo non e' una pagina**: vive nel Planner
-(Marco, 10/11/2026). La prima pagina si chiama **Dashboard** (glossario del disegno). La **Ricerca**
-avra' una voce sua (Marco, 24/12/2026, [`ricerca.md`](ricerca.md)): il posto lo decide la tavola, passo 44.6.9.
+(Marco, 10/11/2026). La prima pagina si chiama **Dashboard** (glossario del disegno).
+
+**Il menu nuovo** (Marco, 24/12/2026, tavole `Telaio` e `Menu`; in codice al passo 44.6.3): prima
+cio' che si usa ogni notte. Dashboard, **Pianifica** (Piano della notte e Planner, che da soli si
+confondevano), **Ricerca** se accesa in Impostazioni ([`ricerca.md`](ricerca.md)), Progetti, Notti,
+Meteo; in **Altro** Archivio, Statistiche, Selezione dei frame, Attrezzatura. La **Torre di
+controllo** e' un tondo sempre in vista nella testa, solo se un computer col plugin e' collegato,
+con l'anello che gira mentre un setup riprende (passo 44.7); accanto a lei Cerca resta la sola
+lente. I **Crediti** sono una sezione di Impostazioni.
 
 **Ogni voce si vede, anche senza la sua pagina** (Marco, 7/10/2026): apre una pagina che dice che
 sta arrivando (Progetti, Statistiche, Piano della notte, Planner, Selezione dei frame). I

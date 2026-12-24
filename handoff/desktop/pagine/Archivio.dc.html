@@ -20,8 +20,6 @@
 <sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ fmt }}" segno="?" titolo="{{ av.t }}" testo="{{ av.x }}" azione="{{ av.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import></sc-if>
 
 <sc-if value="{{ S.main }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-arch__pagina">
-<dc-import name="componenti/PillolaScelta" forma="linguette" classe="al-plan--inizio" opzioni="{{ sezioniA }}" etichetta="Archivio" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="200px,40px"></dc-import>
-
 <dc-import name="componenti/Carta" formato="{{ fmt }}" etichetta="L'archivio" colonne="12" ritardo="0" padding="{{ L.pad }}" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-5">
 <div class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
@@ -176,7 +174,7 @@ class Component extends ALpagina(DCLogic) {
     return { pronto: true, vOrd: F.desk, H, rifR: this.rifR, modo, accento: p.accento, setModo: m => set({ modo: m }), t, F, S, SK, L, V, av, fl, viste, ordini, carte,
       // v56.11: ordine in tendina e vista a due icone, desktop e telefono (via il «⋯» del telefono)
       ordT: (() => { const c = ordini.find(o => o.sel === true || o.sel === 'true') || ordini[0]; return { v: c.l, o: ordini.map(o => ({ v: o.l, l: o.l })), on: e => { const o = ordini.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; })(),
-      sezioniA: [{ l: 'Deep sky', sel: true, href: '#' }, { l: 'Ricerca', href: 'Archivio Ricerca.dc.html' }], visS: [['carte', 'Carte', '#ico-griglia'], ['elenco', 'Elenco', '#ico-elenco']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })), vuota: S.main && H.deep && !visti.length, altre: S.main && H.deep && visti.length && !attivi ? '15 di 240' : '', D, fmt: tel ? 'telefono' : 'desktop' };
+      visS: [['carte', 'Carte', '#ico-griglia'], ['elenco', 'Elenco', '#ico-elenco']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })), vuota: S.main && H.deep && !visti.length, altre: S.main && H.deep && visti.length && !attivi ? '15 di 240' : '', D, fmt: tel ? 'telefono' : 'desktop' };
   }
 }
 </script>

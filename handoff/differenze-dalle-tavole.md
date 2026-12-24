@@ -9,6 +9,14 @@ dopo. Quando la tavola si allinea o l'app la raggiunge, la voce esce.
 Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nelle voci di
 `per-design.md`; da qui in poi stanno qui.
 
+## Menu nuovo e Ricerca (tavola del passo 44.6.9, Marco 24/12)
+
+Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ricerca.dc.html`.
+- **Menu.** Tavola: Pianifica, Ricerca, Archivio e Statistiche in Altro, Crediti e l'interruttore
+  Ricerca in Impostazioni. App: il menu di prima. Perche': arriva col passo 44.6.3.
+- **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: niente tondo,
+  Cerca con la parola. Perche': arriva col passo 44.7.
+
 ## Computer col plugin (passo 44.5, Marco 22/12)
 
 Tavola: `handoff/desktop/pagine/componenti/SezioneServizi.dc.html` 33-39 (v99).

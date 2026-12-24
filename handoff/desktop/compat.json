@@ -11,8 +11,8 @@
       "kind": "page"
     },
     {
-      "path": "pagine/Archivio Ricerca.dc.html",
-      "title": "Archivio Ricerca",
+      "path": "pagine/Ricerca.dc.html",
+      "title": "Ricerca",
       "kind": "page"
     },
     {
@@ -119,11 +119,6 @@
       "path": "pagine/Attrezzatura.dc.html",
       "title": "Attrezzatura",
       "kind": "component"
-    },
-    {
-      "path": "pagine/Crediti.dc.html",
-      "title": "Crediti",
-      "kind": "page"
     },
     {
       "path": "pagine/Da confermare.dc.html",

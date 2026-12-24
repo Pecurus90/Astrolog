@@ -17,11 +17,15 @@
 <header class="al-c-telaio__riga-1"><div class="al-c-telaio__testa">
 <div class="al-riga al-spazio-3 al-testo al-testo--titolo al-testo--forte" aria-label="AstroLog"><span class="al-c-telaio__tondo-1"><span class="al-c-telaio__tondo-2"></span></span><span>AstroLog</span></div>
 <nav class="al-scelta al-scelta--segmentato al-c-telaio__riga-3" aria-label="Navigazione principale">
-<sc-for list="{{ nav }}" as="n" hint-placeholder-count="6"><a class="al-scelta__voce" href="{{ n.href }}" aria-current="{{ n.cur }}">{{ n.l }}</a></sc-for>
+<a class="al-scelta__voce" href="{{ casa.href }}" aria-current="{{ casa.cur }}">Dashboard</a>
+<span class="al-comune__riga-34" data-menu="1"><a class="al-scelta__voce" href="#" onClick="{{ m.pianToggle }}" aria-haspopup="menu" aria-expanded="{{ m.pian }}" aria-current="{{ pianCur }}">Pianifica<svg class="al-icona al-icona--piccola" aria-hidden="true"><use sc-camel-href="{{ m.pianChev }}"></use></svg></a>
+<sc-if value="{{ m.pian }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="pianifica" pagina="{{ pagina }}" sito="{{ sito }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="260px,120px"></dc-import></sc-if></span>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="4"><a class="al-scelta__voce" href="{{ n.href }}" aria-current="{{ n.cur }}">{{ n.l }}</a></sc-for>
 <span class="al-comune__riga-34" data-menu="1"><a class="al-scelta__voce" href="#" onClick="{{ m.altroToggle }}" aria-haspopup="menu" aria-expanded="{{ m.altro }}">Altro<svg class="al-icona al-icona--piccola" aria-hidden="true"><use sc-camel-href="{{ m.altroChev }}"></use></svg></a>
 <sc-if value="{{ m.altro }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="altro" pagina="{{ pagina }}" sito="{{ sito }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="260px,190px"></dc-import></sc-if></span>
 </nav>
 <div class="al-c-telaio__riga-6">
+<sc-if value="{{ torre }}" hint-placeholder-val="{{ true }}"><a class="al-bottone al-bottone--tenue al-bottone--icona al-c-telaio__tondo-4" href="Torre di controllo.dc.html" title="{{ torre.l }}" aria-label="{{ torre.l }}" aria-current="{{ torre.cur }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-torre"></use></svg>{{ torre.segno }}</a></sc-if>
 <span class="al-c-telaio__notte-ancora" data-menu="1"><a class="al-bottone al-bottone--tenue al-c-telaio__riga-7" href="{{ sn.href }}" onClick="{{ sn.on }}" aria-haspopup="dialog" aria-expanded="{{ m.notte }}" aria-label="{{ sn.aria }}"><span class="al-testo--nota al-testo--forte al-c-telaio__stanotte-t">{{ sn.etic }}</span><span class="al-c-telaio__stanotte-sito al-puntini" title="{{ sito }}">{{ sitoT }}</span><span class="al-c-telaio__stanotte-giu" aria-hidden="true">{{ sitoF }}</span></a>
 <sc-if value="{{ m.notte }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__notte al-fondo--carta al-tinta--testo" role="dialog" aria-label="Stanotte" data-menu="1">
 <span class="al-c-telaio__notte-testa"><b class="al-testo al-testo--medio al-testo--forte">{{ sn.tit }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ sn.luogo }}</span></span>
@@ -30,7 +34,7 @@
 </div></sc-if></span>
 <sc-if value="{{ daConf }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-8" data-menu="1"><a class="al-bottone al-bottone--tenue" href="#" onClick="{{ m.todoToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.todo }}" aria-label="{{ todoAria }}"><svg class="al-icona al-c-telaio__todo-segno" aria-hidden="true"><use href="#ico-cerchio-spunta"></use></svg><span class="al-c-telaio__todo-t">Da confermare</span><dc-import name="componenti/Pillola" esito="incerta" segno="" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" testo="{{ nDom }}"></dc-import></a>
 <sc-if value="{{ m.todo }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/DaConfermare" modo="{{ modo }}" accento="{{ accento }}" hint-size="320px,330px"></dc-import></sc-if></span></sc-if>
-<a class="al-bottone al-bottone--tenue al-c-telaio__riga-9" href="#" onClick="{{ m.cercaToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.cerca }}" title="Cerca · Ctrl K" aria-label="Cerca oggetto, notte, attrezzatura, sito o pagina"><svg class="al-icona" aria-hidden="true"><use href="#ico-lente"></use></svg><span class="al-c-telaio__cerca-t">Cerca</span></a>
+<a class="al-bottone al-bottone--tenue al-c-telaio__riga-9" href="#" onClick="{{ m.cercaToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.cerca }}" title="Cerca · Ctrl K" aria-label="Cerca oggetto, notte, attrezzatura, sito o pagina"><svg class="al-icona" aria-hidden="true"><use href="#ico-lente"></use></svg><sc-if value="{{ cercaT }}" hint-placeholder-val="{{ false }}"><span class="al-c-telaio__cerca-t">Cerca</span></sc-if></a>
 <a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" onClick="{{ m.modeToggle }}" title="{{ m.modeL }}" aria-label="{{ m.modeL }}"><svg class="al-icona" aria-hidden="true"><use sc-camel-href="{{ m.modeIcon }}"></use></svg></a>
 <span class="al-c-telaio__riga-10" data-menu="1"><a class="al-bottone al-bottone--tenue al-bottone--icona al-c-telaio__tondo-4" href="#" onClick="{{ m.impToggle }}" aria-haspopup="menu" aria-expanded="{{ m.imp }}" title="{{ scanL }}" aria-label="{{ scanL }}"><svg class="al-icona" aria-hidden="true"><use href="#ico-impostazioni"></use></svg>{{ scanSegno }}</a>
 <sc-if value="{{ m.imp }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="impostazioni" scansione="{{ scan }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="290px,190px"></dc-import></sc-if></span>
@@ -61,11 +65,11 @@ class Component extends DCLogic {
   componentWillUnmount() { document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
   componentDidUpdate(pp, ps) {
     const now = this.cur();
-    if ((now === 'altro' || now === 'imp') && this._prevMenu !== now) { let n = 0; const go = () => { const m = this._root && this._root.querySelector('[role=menu]'); const f = m && m.querySelector('[role=menuitem]'); if (f) f.focus({ preventScroll: true }); else if (n++ < 30) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    if (['altro', 'imp', 'pian'].includes(now) && this._prevMenu !== now) { let n = 0; const go = () => { const m = this._root && this._root.querySelector('[role=menu]'); const f = m && m.querySelector('[role=menuitem]'); if (f) f.focus({ preventScroll: true }); else if (n++ < 30) requestAnimationFrame(go); }; requestAnimationFrame(go); }
     this._prevMenu = now;
   }
   // Menu aperto: dallo stato; all'inizio dal parametro (per le tavole).
-  cur() { if (this.state.menu !== undefined) return this.state.menu; const M = { altro: 'altro', impostazioni: 'imp', 'da confermare': 'todo', cerca: 'cerca', stanotte: 'notte' }; return M[this.props.menu] || null; }
+  cur() { if (this.state.menu !== undefined) return this.state.menu; const M = { altro: 'altro', pianifica: 'pian', impostazioni: 'imp', 'da confermare': 'todo', cerca: 'cerca', stanotte: 'notte' }; return M[this.props.menu] || null; }
   renderVals() {
     if (!ALpronto(this)) return { pronto: false };
     const ce = React.createElement, p = this.props;
@@ -77,13 +81,19 @@ class Component extends DCLogic {
     const cambiaModo = m => { if (p.onModo) p.onModo(m); else this.setState({ modo: m }); };
     const toggle = id => e => { e && e.preventDefault(); this.setState({ menu: this.cur() === id ? null : id }); };
     const m = { notte: mn === 'notte', cerca: mn === 'cerca', cercaToggle: toggle('cerca'), cercaChiudi: () => this.setState({ menu: null }), altro: mn === 'altro', imp: mn === 'imp', todo: mn === 'todo', altroToggle: toggle('altro'), impToggle: toggle('imp'), todoToggle: toggle('todo'),
-      altroChev: mn === 'altro' ? '#ico-su' : '#ico-giu',
+      altroChev: mn === 'altro' ? '#ico-su' : '#ico-giu', pian: mn === 'pian', pianToggle: toggle('pian'), pianChev: mn === 'pian' ? '#ico-su' : '#ico-giu',
       modeL: dk ? 'Passa al modo chiaro' : 'Passa al modo scuro',
       modeIcon: dk ? '#ico-sole' : '#ico-notte',
       modeToggle: e => { e.preventDefault(); cambiaModo(dk ? 'chiaro' : 'scuro'); } };
-    const HREF = { Dashboard: 'Dashboard.dc.html', Notti: 'Notti.dc.html', Archivio: 'Archivio.dc.html', Progetti: 'Progetti.dc.html', Statistiche: 'Statistiche.dc.html', Meteo: 'Meteo.dc.html' };
-    const nav = ['Dashboard', 'Notti', 'Archivio', 'Progetti', 'Statistiche', 'Meteo'].map(l => { const on = l === pagina;
-      return { l, href: on ? '#' : (HREF[l] || '#'), cur: on ? 'page' : undefined }; });
+    // 24/12 (piano 44.6.9): prima cio' che si usa ogni notte; Archivio e Statistiche in Altro; Pianifica apre Piano della notte e Planner
+    // La Ricerca c'e' solo se accesa in Impostazioni, Generale (Marco 24/12)
+    const conRicerca = ALsoglie.imp.get('generale.ricerca') || pagina === 'Ricerca';
+    const [casa, ...nav] = ['Dashboard', 'Ricerca', 'Progetti', 'Notti', 'Meteo'].filter(l => l !== 'Ricerca' || conRicerca).map(l => { const on = l === pagina;
+      return { l, href: on ? '#' : l + '.dc.html', cur: on ? 'page' : undefined }; });
+    const pianCur = ['Piano della notte', 'Planner'].includes(pagina) ? 'page' : undefined;
+    // Torre di controllo (Marco 24/12): sempre in vista se un computer col plugin e' collegato; l'anello gira mentre un setup riprende
+    const riprese = p.riprese ?? 2, torre = p.torre === false ? null : { l: 'Torre di controllo · ' + (riprese ? riprese + ' setup al lavoro' : 'nessun setup al lavoro'), cur: pagina === 'Torre di controllo' ? 'page' : undefined,
+      segno: riprese ? ce('span', { 'aria-hidden': true, className: 'al-c-telaio__segno-giro' }) : null };
     const nDom = String(p.domande ?? 4);
     // Scansione al lavoro: anello che gira sull'ingranaggio (e su Altro sul telefono); interrotta o bloccata: "!" ambra
     const scan = p.scansione || 'ferma', scanOn = scan === 'in corso', scanNo = scan === 'interrotta' || scan === 'bloccata';
@@ -105,7 +115,7 @@ class Component extends DCLogic {
     // Stato dell'app (v60): la pagina dice se sta caricando o se AstroLog non risponde; il telaio resta, il contenuto lascia il posto allo Scheletro o all'Avviso.
     const appS = p.app || 'normale', app = { ok: appS === 'normale', car: appS === 'caricamento', err: appS === 'errore', fmt: tel ? 'telefono' : 'desktop', testo: p.appTesto || 'Nessun dato è cambiato. Se non torna, riavvia AstroLog.', riprova: p.onRiprova || (e => e && e.preventDefault()),
       sk: tel ? [{ h: 'var(--z-320)', blocchi: [{ h: 'var(--s-7)', w: '60%' }, 'Caricamento…', { flex: '1' }] }, { h: 'var(--z-220)', blocchi: [{ h: 'var(--s-6)', w: '45%' }, { flex: '1' }] }] : [{ col: 'span 8', h: 'var(--z-380)', blocchi: [{ h: 'var(--z-36)', w: '40%' }, 'Caricamento…', { flex: '1' }] }, { col: 'span 4', h: 'var(--z-380)', blocchi: [{ h: 'var(--s-6)', w: '60%' }, { flex: '1' }] }, { col: 'span 12', h: 'var(--z-240)', blocchi: [{ h: 'var(--s-6)', w: '30%' }, { flex: '1' }] }] };
-    return { pagina, sn, app, pronto: true, t, modo, accento, solo, scan, scanL, scanSegno: segno(), desk: !tel && !solo, tel: tel && !solo, m, nav, nDom, cambiaModo, rif: this.rif, contenuto: p.children ?? '', cercaQ: p.cerca ?? '', cercaStato: p.cercaStato || 'normale',
+    return { pagina, sn, app, pronto: true, t, modo, accento, solo, scan, scanL, scanSegno: segno(), desk: !tel && !solo, tel: tel && !solo, m, torre, cercaT: !torre, casa, pianCur, nav, nDom, cambiaModo, rif: this.rif, contenuto: p.children ?? '', cercaQ: p.cerca ?? '', cercaStato: p.cercaStato || 'normale',
       etichetta: p.etichetta, sito: sito || '', sitoT: sito || 'Aggiungi sito', sitoF: sito ? '▾' : '', daConf: p.daConfermare !== false && pagina !== 'Da confermare', todoAria: 'Da confermare, ' + (p.domande ?? 4),
       altoA: cornice || pieno ? 'si' : 'no', pienoA: pieno ? 'si' : 'no', sfondo: pieno ? 'telaio' : cornice ? 'pagina' : '', corniceA: cornice && !pieno ? 'si' : 'no' };
     // v77: fra 700 e 1440 px la testa si stringe a fasce (astrolog.css, «Telaio, le fasce della testa»); i margini di lato li da' il foglio (data-cornice)

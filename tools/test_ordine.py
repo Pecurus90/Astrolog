@@ -239,7 +239,7 @@ def test_a_stylelint_finding_has_no_line_and_no_scoped_form():
 
 
 def test_a_style_on_a_board_names_its_text_without_the_line():
-    board = "handoff/desktop/pagine/Crediti.dc.html"
+    board = "handoff/desktop/pagine/componenti/SezioneCrediti.dc.html"
     line = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()[0]
     column = line.find("<") + 1
     message = {"ruleId": "no-inline-style", "line": 1, "column": column, "size": 5}

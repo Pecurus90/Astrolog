@@ -12,6 +12,7 @@
   // Nell'app sono le impostazioni salvate; qui si tengono nel browser (localStorage «astrolog-impostazioni»).
   const IMP0 = {
     'generale.nome': { v: '', sez: 'Generale', legge: ['Statistiche: intestazione'] },
+    'generale.ricerca': { v: true, sez: 'Generale', legge: ['Telaio: la voce Ricerca'] },
     'siti.predefinito': { v: 'Cima Ekar', sez: 'Siti', legge: ['conti delle notti senza sito', 'Da confermare'] },
     'meteo.obiettivo': { v: 'Deep sky', sez: 'Meteo', legge: ['Meteo: vista di partenza (Deep sky · Sole)'] },
     'luna.buona': { v: 25, u: '%', sez: 'Luna', fonte: 'regola di ING: buio sotto 0,25', legge: ['soglie.ripresa: Meteo, Dashboard, Notti, Planner, Piano della notte'] },

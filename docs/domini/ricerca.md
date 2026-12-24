@@ -9,16 +9,36 @@ serie, conflitti, fonti) stanno in
 
 Una voce sua nel menu, separata da Deep sky: Deep sky finisce con una foto, la Ricerca con una
 misura confermata. Supera la linguetta nel Piano della notte (19/10) e quella nell'Archivio
-(9/12 e 11/12). Le voci partono dal registro di un osservatorio vero, nel nostro stile.
+(9/12 e 11/12). Le voci partono dal registro di un osservatorio vero, nel nostro stile. Tavola
+approvata il 24/12/2026: `handoff/desktop/pagine/Ricerca.dc.html`, dati inventati in
+`componenti/dati-ricerca.js`.
 
 | Scheda | Cosa c'e' | Passo |
 |---|---|---|
 | Panoramica | conteggi, ultime notti, da osservare, novita' dai controlli | 44.6.1 |
 | Stanotte | proposte, linea del tempo, altezze, piano per N.I.N.A.; comincia dai minimi | 44.6.3 |
-| Oggetti | sigla, tipo, osservazioni, prima e ultima, magnitudine, stato | 44.6.1 |
-| Misure | astrometria, residui, curve di luce importate | 44.6.1 |
-| Invii | ricevute degli enti e controllo della pubblicazione | 44.6.1 |
-| Statistiche | per mese, per tipo, report del periodo | 44.6.1 |
+| Oggetti | sigla, tipo, osservazioni, prima e ultima, magnitudine, qualita', stato | 44.6.1 |
+| Misure | astrometria, residui, errore dei tempi, curve di luce, file importati (si eliminano) | 44.6.1 |
+| Invii | gli enti e i loro controlli, ricevute anche confermate in parte | 44.6.1 |
+| Statistiche | per mese, per tipo, da cosa dipende la qualita', il tuo posto fra gli altri, report | 44.6.1 |
+
+Marco, 24/12/2026, sulla tavola:
+
+- **Si accende in Impostazioni, Generale**: un interruttore solo, «Ricerca». Spenta, la voce non
+  c'e' e i dati restano.
+- **Un filtro solo per tutta la sezione**, stazione (sito) e setup, resta fisso fra le schede e
+  vale per il report; Stanotte lavora su un setup alla volta.
+- **La finestra di un oggetto**: disegno a sinistra (orbita o curva di luce), spiegazioni a destra
+  (dati, passaggi o minimi, qualita'); sotto note, altre sigle, da osservare, priorita',
+  archiviato, fuori dalle statistiche. L'orbita si sposta di un mese alla volta. Due sigle dello
+  stesso oggetto: si dice cosa succede, poi si unisce.
+- **Qualita'**: residui, tempi, misure scartate, confronto con le altre stazioni sugli stessi
+  oggetti. I residui di tutte le stazioni si leggono da NEODyS e AstDyS: da provare nel passo.
+- **Il tuo posto fra gli altri**, dove un conto pubblico c'e': MPEC Watch per stazione (asteroidi e
+  comete), totali annuali AAVSO per osservatore (un PDF l'anno). Per ExoClock nessuna classifica
+  trovata, per il TNS non ancora cercato. Solo a chi ha scritto il suo codice.
+- **Report in PDF**, per esempio mensile: una riga per stazione e il totale. Il modello e' uno;
+  titoli, evidenza, carattere e logo li sceglie l'utente, si salva e si importa.
 
 - Siti, orizzonte, camera e focale vengono da siti e setup: qui non si riscrivono. Le soglie
   stanno in Impostazioni; «Importa» e' un pulsante di Misure e Invii, non una scheda.

@@ -33,6 +33,10 @@
 <span role="radiogroup" aria-label="Lingua" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ lingua }}" as="o" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.on }}" class="al-scelta__voce">{{ o.l }}</a></sc-for></span>
 
 </dc-import>
+<dc-import name="componenti/Carta" ritardo="45" padding="s-6 s-7" gap="s-4" modo="{{ modo }}" accento="{{ accento }}" etichetta="Ricerca" hint-size="100%,150px">
+<dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ ricercaSw }}" etichetta="Ricerca" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="190px,44px"></dc-import>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Variabili, esopianeti, asteroidi e comete. Spenta sparisce dal menu; i dati restano.</span>
+</dc-import>
 </div>
 <dc-import name="componenti/Carta" colonne="8" ritardo="60" padding="s-6 s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" etichetta="Tema" hint-size="100%,320px">
 <span class="al-riga al-riga--base al-a-capo al-tra al-spazio-4"><span class="al-testo al-testo--titolo al-testo--forte">Tema</span></span>
@@ -214,6 +218,7 @@
 </dc-import>
 </div></sc-if>
 <sc-if value="{{ nuova }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/SezioneServizi" sezione="{{ nuovaK }}" stato="{{ statoN }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if>
+<sc-if value="{{ tab.crediti }}" hint-placeholder-val="{{ false }}"><div class="al-imp__tutta"><dc-import name="componenti/SezioneCrediti" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></div></sc-if>
 </div>
 </dc-import></sc-if>
 
@@ -252,7 +257,7 @@ class Component extends DCLogic {
     // Sezioni a linguette: una alla volta
     const SEZ = [['generale', 'Generale', ''], ['siti', 'Siti', ''], ['cartelle', 'Cartelle e scansione', ''], ['meteo', 'Meteo', ''], ['astap', 'ASTAP', ''],
       ['luna', 'Luna', ''], ['planner', 'Planner', ''], ['selezione', 'Selezione dei frame', ''],
-      ['nina', 'N.I.N.A.', ''], ['servizi', 'Servizi', ''], ['scansioni', 'Scansioni', ''], ['diagnostica', 'Diagnostica', ''], ['backup', 'Backup', '']];
+      ['nina', 'N.I.N.A.', ''], ['servizi', 'Servizi', ''], ['scansioni', 'Scansioni', ''], ['diagnostica', 'Diagnostica', ''], ['backup', 'Backup', ''], ['crediti', 'Crediti', '']];
     const NOMI = Object.fromEntries(SEZ.map(([k, l]) => [l, k])), Qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
     const tw = Qs.get('sezione') || NOMI[this.props.sezione] || 'generale';
     if (this.state.tabK !== tw) { if (this.state.tabK === undefined) Object.assign(this.state, { tabK: tw, sez: tw }); else setTimeout(() => this.setState({ tabK: tw, sez: tw })); }
@@ -403,6 +408,7 @@ class Component extends DCLogic {
     const obiettivo = [{ l: 'Deep sky', sel: 'true', dis: 'false', on: prev }, { l: 'Sole', sel: 'false', dis: 'true', on: prev }];
     const vaiServizi = e => { prev(e); set({ sez: 'servizi', ind: false }); };
     // Lingua (v67, brief 9.4)
+    const ricAcc = !!ALsoglie.imp.get('generale.ricerca'), ricercaSw = [{ l: 'Ricerca', titolo: 'Ricerca', sel: ricAcc, on: () => { ALsoglie.imp.set('generale.ricerca', !ricAcc); this.forceUpdate(); } }];
     const lingua = ['Italiano', 'English'].map(l => ({ l, sel: (this.state.lingua || 'Italiano') === l ? 'true' : 'false', on: e => { prev(e); set({ lingua: l }); } }));
 
     // ASTAP (v67, brief 9.2): da dove viene, «Cercalo tu» (propone, non scrive), cataloghi dai nomi trovati; consigliato D50 (ADR 0036), D80 per i campi molto stretti
@@ -553,7 +559,7 @@ class Component extends DCLogic {
         ['=', 'qui: partenze per tutti i gruppi'],
         ['ƒ', 'formula: tutte le misure'], ['?', 'non misurati: fuori']].map(([s, t]) => ({ s, t })) };
     return { SEL, pronto: true, t, F: { tel, desk: !tel }, modo, modoSc, accento, setModo: m => set({ modo: m, modoSc: m }), setModoSc: m => set({ modoSc: m }), setAccento: a => set({ accento: a }),
-      tabs, tab: indOn ? {} : TB, nuova: !indOn && ['nina', 'servizi', 'scansioni', 'diagnostica', 'backup'].includes(sez), nuovaK: sez, statoN: this.props.stato || 'normale', ind, tabSub, nome, tempiS, mpc, fileRefP: this.fileRefP, onFileP, puntiL, tolto, ptOn: PT.length > 0, fileRef: this.fileRef, onFile, oz: ozV, siti, sitoN: sito.nome, righe, pred, car, scan, obiettivo, ast, aggiungi, cielo, rin, del, NV, vSito, lingua, vaiServizi, lunaR, lunaOra, sogR, sogRip, plCarte, tempiG, disegno, lettura, leg };
+      ricercaSw, tabs, tab: indOn ? {} : TB, nuova: !indOn && ['nina', 'servizi', 'scansioni', 'diagnostica', 'backup'].includes(sez), nuovaK: sez, statoN: this.props.stato || 'normale', ind, tabSub, nome, tempiS, mpc, fileRefP: this.fileRefP, onFileP, puntiL, tolto, ptOn: PT.length > 0, fileRef: this.fileRef, onFile, oz: ozV, siti, sitoN: sito.nome, righe, pred, car, scan, obiettivo, ast, aggiungi, cielo, rin, del, NV, vSito, lingua, vaiServizi, lunaR, lunaOra, sogR, sogRip, plCarte, tempiG, disegno, lettura, leg };
   }
 }
 // v67: siti d'esempio (dati simulati). mesi: gli ultimi 12 fino all'ultima notte misurata (novembre 2025 – ottobre 2026), 1 = mese con notti misurate

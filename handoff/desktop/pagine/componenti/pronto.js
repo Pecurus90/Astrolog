@@ -75,7 +75,7 @@ window.ALpronto = (() => {
   const BASE = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
   const GLOBALS = {
     'tema.js': ['AL'], 'soglie.js': ['ALsoglie'], 'catalogo.js': ['ALcat', 'ALnome'], 'dati.js': ['ALdati'],
-    'dati-cielo.js': ['ALcielo'], 'cupola.js': ['ALcupola'], 'grafico.js': ['ALgrafico'], 'dati-statistiche.js': ['ALstat'],
+    'dati-cielo.js': ['ALcielo'], 'cupola.js': ['ALcupola'], 'grafico.js': ['ALgrafico'], 'dati-statistiche.js': ['ALstat'], 'dati-ricerca.js': ['ALricerca'],
   };
   const COMMON = ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'];
   const ready = (files) => files.every((f) => GLOBALS[f].every((g) => window[g]));
