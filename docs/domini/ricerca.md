@@ -25,6 +25,25 @@ misura confermata. Supera la linguetta nel Piano della notte (19/10) e quella ne
 - Il telescopio e' uno: se la stessa notte ha un piano Deep sky e uno di Ricerca sullo stesso
   setup, tutte e due le pagine lo dicono.
 
+## Cosa si riprende dagli enti (Marco, 24/12/2026)
+
+Prima si riprende da solo cio' che l'utente ha gia' inviato, col suo codice; l'import a mano resta
+dove l'ente non lo da'. Il grafico lo disegna AstroLog dai dati, mai un'immagine dell'ente.
+Provato il 24/12/2026 su oggetti pubblici.
+
+| Cosa | Fonte | Esito | Si ricostruisce |
+|---|---|---|---|
+| Variabili, minimi | AAVSO, `vsx.aavso.org` `api.delim` con `obscode` | provato, senza chiave | curva intera, punto per punto |
+| Asteroidi, comete | MPC `get-obs`, campi `stn`, `ref`; `get-orb` | provato, senza chiave; stazione filtrata da noi | misure, MPEC o circolare |
+| Orbita, passaggi | JPL SBDB, CAD, Horizons | provato, senza chiave | Sistema solare con la posizione di oggi |
+| Esopianeti da AAVSO | Exoplanet Watch (epw.ipac.caltech.edu), risultati in JSON | provato: parametri, istante, `obscode`; i punti rispondono 404 | curva del modello, O-C |
+| Esopianeti da ExoClock | `planets_json` | provato; la singola osservazione chiede l'accesso | curva attesa; i punti dal file dell'utente |
+| Minimi e transiti da VarAstro (ex ETD, O-C Gateway) | pagine web | nessuna API trovata | file dell'utente |
+| Supernove | TNS `get/object` con `photometry` | solo dal manuale, serve la chiave bot | da provare |
+
+AAVSO ha anche un'API ufficiale con chiave (`docs.aavso.org`): quale delle due si usa si decide nel
+passo, con le regole d'uso alla mano.
+
 ## I minimi delle binarie a eclisse
 
 Passo 44.6.2, `spine/research_minima.py`, `spine/research_exposure.py`, `research/binaries.py`.
