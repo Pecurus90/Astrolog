@@ -15,6 +15,7 @@ import {
   etichettaDellaSerie,
   type Famiglia,
   FAMIGLIE,
+  fileDeiCorti,
   frameDellaSerie,
   type Libero,
   massimoDellaPosa,
@@ -61,6 +62,7 @@ export function RicercaNotte({
   // the board opens on a block: the first series, else the first object, until another is chosen
   const tutti = [...piano.blocks, ...liberi]
   const aperto = tutti.find((b) => b.id === scelto) ?? tutti[0]
+  const file = piano.axis ? fileDeiCorti(liberi, piano.axis) : null
   const larga = () => traccia.current?.getBoundingClientRect().width ?? 1
   const kinds = famiglie.flatMap((f) => [...FAMIGLIE[f].kinds])
   return (
@@ -89,6 +91,7 @@ export function RicercaNotte({
               key={b.id}
               b={b}
               asse={piano.axis as Asse}
+              fila={file?.get(b.id)}
               larga={larga}
               scelto={b.id === aperto?.id}
               scegli={() => setScelto(b.id)}

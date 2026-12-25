@@ -12980,7 +12980,7 @@ export interface components {
             next: string | null;
             /**
              * Due
-             * @description A `variabile` or a `campagna` due tonight: its `star_id`.
+             * @description A `variabile` or a `campagna` due tonight: its `star_id`; with a minimum or a transit that cannot be shot tonight, the star's campaign.
              */
             due: number | null;
             /**

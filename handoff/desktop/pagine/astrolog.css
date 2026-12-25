@@ -2389,7 +2389,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="su"] { width: var(--z-1-5); height: calc(var(--z-6) + var(--z-1)); }
 /* v139 · Design system: bottone col colore del cielo, campo stretto, tendina piena, cliccabile sopra uno strato */
 .al-cupola__nome-campo, .al-cupola__numero, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="sinistra"], .al-cupola__tacca[data-lato="su"], .al-mappa__posto[data-scelto="si"], .al-fondo--cielo-accento { background: var(--cielo-accento); }
-.al-attr__strato-1, .al-attr__strato-3, .al-c-planner-eventi__strato-6, .al-prog__strato-1, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"] { top: 50%; }
+.al-attr__strato-1, .al-attr__strato-3, .al-c-planner-eventi__strato-6, .al-prog__strato-1, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"], .al-piano__strato-13[data-fila="2-2"] { top: 50%; }
 .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"] { width: calc(var(--z-6) + var(--z-1)); height: var(--z-1-5); }
 .al-cupola__tacca[data-lato="su"] { top: calc(-1 * (var(--s-3) + var(--z-1))); }
 .al-cupola__tacca[data-lato="giu"] { bottom: calc(-1 * (var(--s-3) + var(--z-1))); }
@@ -3114,9 +3114,14 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 { bottom: var(--z-18); }
 .al-piano__colonna-16, .al-plan__colonna-19 { padding: var(--s-3) var(--s-4) var(--s-3); }
 .al-piano__colonna-16[data-stretto="si"] { writing-mode: vertical-rl; }
-.al-piano__colonna-16[data-stretto="corto"] { writing-mode: vertical-rl; width: 100%; padding: var(--s-3) 0; align-items: center; justify-content: center; }
+.al-piano__colonna-16[data-stretto="corto"] { writing-mode: vertical-rl; width: 100%; padding: var(--s-1) 0; align-items: center; justify-content: center; }
 .al-piano__strato-13[data-corto="si"] { min-width: var(--z-10); border-radius: var(--r-1); }
+.al-piano__strato-13[data-fila$="-2"] { height: 50%; }
+.al-piano__strato-13[data-fila$="-3"] { height: calc(100% / 3); }
+.al-piano__strato-13[data-fila="2-3"] { top: calc(100% / 3); }
+.al-piano__strato-13[data-fila="3-3"] { top: calc(200% / 3); }
 .al-arch__foto-tasto, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-41, .al-notti__foglio-dentro, .al-piano__blocco-21, .al-plan__colonna-14, .al-plan__riga-20, .al-plan__riga-28, .al-plan__strato-31, .al-plan__strato-5 > *, .al-sel__sugg, .al-cupola__etichetta[data-clic="si"] { pointer-events: auto; }
+.al-piano__colonna-16[data-stretto="corto"] > * { max-height: 100%; }
 .al-piano__strato-19 { min-width: var(--z-6); }
 .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 { padding-left: var(--s-9); }
 .al-piano__colonna-22, .al-plan__riga-28 { max-width: var(--z-480); }

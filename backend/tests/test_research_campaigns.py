@@ -3,6 +3,7 @@ chi aspetta, i filtri della ruota, il blocco, la pagina e il plugin. Righe e chi
 
 import datetime as dt
 from dataclasses import replace
+from zlib import crc32
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,6 +30,7 @@ from test_api_night_plan import PIANO
 from test_research_binaries import _http
 from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup, _stella
 from test_research_tonight import _posa
+from test_research_visits import _mira
 
 MIN = dt.timedelta(minutes=1)
 GIORNI = dt.timedelta(days=1)
@@ -44,7 +46,8 @@ def _riga(nome="CH Cyg", filtro="V", *, giorni=6.0, **altro):
     """Una riga del Target Tool, con l'ultima osservazione tanti giorni prima della notte."""
     quando = None if giorni is None else (MEZZOGIORNO - giorni * GIORNI).timestamp()
     return {
-        "star_name": nome, "ra": CIRCOMPOLARE[0], "dec": CIRCOMPOLARE[1], "constellation": "Cyg",
+        "star_name": nome, "ra": CIRCOMPOLARE[0] + crc32(nome.encode()) % 1000 / 1e6,
+        "dec": CIRCOMPOLARE[1], "constellation": "Cyg",
         "var_type": "ZAND+SR", "min_mag": 14.0, "min_mag_band": "V", "max_mag": 10.0,
         "max_mag_band": "V", "period": None, "obs_cadence": 3.0, "obs_mode": "All",
         "obs_section": ["Alerts / Campaigns"], "filter": filtro, "other_info": "",
@@ -120,6 +123,58 @@ def test_a_star_only_for_the_eye_or_without_a_number_stays_out():
     ]
     (c,) = campaigns.campaigns({"targets": righe})
     assert (c.name, c.mag_min, c.type, c.note, c.notice) == ("nuova", None, "", "", None)
+
+
+def test_a_star_under_two_names_is_one_campaign(db):
+    """Una sera la chiude per tutt'e due i nomi; quello di variabile resta, l'altro la trova."""
+    doppia = {"ra": 10.5, "dec": 80.0}
+    _, key = _setup(db, *RUOTA)
+    _elenco(
+        db,
+        _riga("HD 1", giorni=9.0, other_info="= V452 Cyg (host)", **doppia),
+        _riga("V452 Cyg", giorni=2.0, other_info="= HD 1 (host)", priority=True, **doppia),
+        _riga("V452 Cyg", "B", ra=10.5, dec=80.001),
+        _riga("N Cyg 2023", ra=10.5, dec=80.001),
+        _riga("Q  Cyg", giorni=1.0),
+        _riga("Q Cyg", "B", ra=_riga("Q  Cyg")["ra"]),
+    )
+    una, altra = research_campaigns.named(db)
+    assert (una["name"], una["priority"]) == ("V452 Cyg", 1)
+    assert una["note"] == "= HD 1 (host) = N Cyg 2023"
+    assert (altra["name"], altra["note"]) == ("Q Cyg", "")
+    ultima = "SELECT last_at FROM campaign_filters WHERE campaign_id = ? AND band = 'V'"
+    assert db.execute(ultima, (una["id"],)).fetchone()[0] == iso_z(MEZZOGIORNO - 2 * GIORNI)
+    for nome in ("HD 1", "hd1", "n cyg 2023", "V452 Cyg"):
+        assert _detta(db, key, nome)["name"] == "V452 Cyg"
+    assert _detta(db, key, "HD")["kind"] is None
+    _fatta(db, "V452 Cyg", GIORNO)
+    domani = (dt.date.fromisoformat(GIORNO) + GIORNI).isoformat()
+    assert _nomi(db, key, domani) == ["Q Cyg"]
+
+
+def _avviso(n):
+    return f"[[Alert Notice {n} https://www.aavso.org/aavso-alert-notice-{n}]]"
+
+
+@pytest.mark.parametrize(
+    ("testo", "nota"),
+    [
+        (f"CV too\n{_avviso(716)}\nnot active {_avviso(656)}\nnot active {_avviso(654)}", "CV too"),
+        (f"{_avviso(796)}\nnot active:\n{_avviso(758)}", ""),
+        (f"{_avviso(845)}\r\nthe following are no longer active:\r\n{_avviso(810)}", ""),
+        (f"also CV\n{_avviso(832)}\ncompleted/postponed\n{_avviso(795)}", "also CV"),
+        (f"also g\n{_avviso(723)}\n{_avviso(710)} not current", "also g"),
+        (f"{_avviso(858)} - not active\r\n{_avviso(730)} - not active", "not active"),
+        (f"green\nnot active - {_avviso(840)}\nnot active - {_avviso(791)}", "green; not active"),
+        ("not active", "not active"),
+        ("[[Alert Notice 771 https:www.aavso.org/x]]\nnot active:\n[[A https:b]]", ""),
+        (f"but the campaign in AN 440 is concluded\n{_avviso(440)}",
+         "but the campaign in AN 440 is concluded"),
+    ],
+)  # fmt: skip
+def test_not_active_is_said_of_the_old_notices_not_of_the_campaign(testo, nota):
+    (c,) = campaigns.campaigns({"targets": [_riga(other_info=testo)]})
+    assert c.note == nota
 
 
 def test_what_is_not_the_list_is_refused(monkeypatch):
@@ -264,7 +319,7 @@ def test_every_filter_asked_that_the_wheel_has_gets_its_frames(db):
     (c,) = _notte(db, key).candidates
     x = c.campaign
     assert (x.bands, [ln.filter_name for ln in c.lines]) == (("V", "B"), ["V", "B"])
-    assert (x.exposure_s, x.length, x.most_s) == (60, 10 * MIN, 90)  # tre giri da 150 secondi
+    assert (x.exposure_s, x.length, x.most_s) == (60, 10 * MIN, 85)  # tre giri da 150 secondi
     assert c.allowed.shape[1] == 2 and (c.allowed[:, 0] == c.allowed[:, 1]).all()
     n = _notte(db, key)
     (b,) = research_view.page(n, night_plan.opened(db, n))["campaign_blocks"]
@@ -451,6 +506,63 @@ def test_the_page_adds_one_and_the_plugin_gets_a_row_a_filter(client_vuoto, db, 
     assert [(r["filtro"], r["posa_s"], r["pose_per_giro"]) for r in fascia["righe"]] == [
         ("V", 60, 1), ("B", 60, 1),
     ]  # fmt: skip
+
+
+def test_the_longest_exposure_by_hand_leaves_three_rounds(client_vuoto, db, monkeypatch):
+    """Il cambio filtro e' nel conto: alla posa massima i giri restano tre."""
+    for modulo in ("api", "spine"):
+        monkeypatch.setattr(f"astrolog.{modulo}.night_plan.now_iso", lambda: iso_z(ORA))
+    rig, _ = _setup(db, *RUOTA, download_s=3, filter_s=10)
+    _elenco(db, _riga(), _riga(filtro="B"))
+    chiesta = {"setup_id": rig, "night_id": GIORNO}
+    (b,) = client_vuoto.post(RICERCA, json=chiesta).json()["campaign_blocks"]
+    posa = {"action": "exposure", "block_id": b["id"], "exposure_s": b["exposure_most_s"]}
+    (b,) = client_vuoto.post(RICERCA, json=chiesta | posa).json()["campaign_blocks"]
+    assert (b["exposure_s"], b["frames"]) == (posa["exposure_s"], 6)
+
+
+def _detta(db, key, nome="RZ Cas"):
+    vuoto = night_plan.Saved((), None, "x", None)
+    return research_search.search(db, _notte(db, key), vuoto, nome)
+
+
+def test_a_minimum_answers_before_the_campaign_of_its_star(db):
+    """La campagna non nasconde perche' il minimo non c'e' ne' il prossimo."""
+    _, key = _setup(db, *RUOTA)
+    _stella(db, "RZ Cas", MEZZANOTTE + 2 * GIORNI, dove=CIRCOMPOLARE)
+    da_solo = _detta(db, key)
+    assert (da_solo["kind"], da_solo["miss"], da_solo["due"]) == ("minimo", "no_minimum", None)
+    assert da_solo["next"] is not None
+    _elenco(db, _riga("RZ Cas", giorni=800.0))
+    assert _detta(db, key) == da_solo  # campagna finita
+    _elenco(db, _riga("RZ Cas"))
+    (c,) = research_campaigns.named(db)
+    assert _detta(db, key) == da_solo | {"due": c["id"]}
+    db.execute("DELETE FROM periodic_stars")
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    r = _detta(db, key)
+    assert (r["kind"], r["tonight"]["clash"], r["due"]) == ("minimo", None, None)
+
+
+def test_a_minimum_without_its_filter_leaves_the_answer_to_the_campaign(db):
+    _, key = _setup(db, ("B", "B"))
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    assert _notte(db, key).gap is not None
+    r = _detta(db, key)
+    assert (r["kind"], r["name"], r["miss"]) == ("minimo", "RZ Cas", None)
+    _elenco(db, _riga("RZ Cas", "B"))
+    r = _detta(db, key)
+    assert r["kind"] == "campagna" and r["due"] is not None
+
+
+def test_a_variable_due_answers_before_a_campaign_that_is_not(db):
+    _, key = _setup(db, *RUOTA)
+    chi = _mira(db, "R Leo")
+    _elenco(db, _riga("R Leo", giorni=800.0))
+    r = _detta(db, key, "R Leo")
+    assert (r["kind"], r["due"]) == ("variabile", chi)
+    _elenco(db, _riga("R Leo"))
+    assert _detta(db, key, "R Leo")["kind"] == "campagna"
 
 
 def test_one_already_shot_asks_again_on_the_night_its_cadence_ends(db):

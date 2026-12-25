@@ -413,6 +413,12 @@ function RispostaDellaStella({
           titolo={rispostaDellaStella(nome, r)}
         />
       )}
+      {r.due !== null && (
+        <RispostaDellaVariabile
+          r={{ ...r, name: `${r.name} (${t("research.legend.campaign")})` }}
+          piano={piano}
+        />
+      )}
       {r.done && siAggiunge(r) && (
         <button
           type="button"
@@ -426,14 +432,14 @@ function RispostaDellaStella({
   )
 }
 
-// The variable or the campaign found, when it is due tonight.
+// The variable or the campaign found, when it is due tonight; an event's `due` is its campaign.
 const daRiprendere = (r: StellaTrovata, piano: PianoRicerca) =>
-  (r.kind === "campagna" ? piano.campaigns : piano.visits).find((x) => x.star_id === r.due)
+  (r.kind === "variabile" ? piano.visits : piano.campaigns).find((x) => x.star_id === r.due)
 
 // The answer for a pulsating variable or a campaign; what the setup lacks is said by the family itself.
 function RispostaDellaVariabile({ r, piano }: { r: StellaTrovata; piano: PianoRicerca }) {
   const v = daRiprendere(r, piano)
-  const gap = r.kind === "campagna" ? piano.campaign_gap : piano.visit_gap
+  const gap = r.kind === "variabile" ? piano.visit_gap : piano.campaign_gap
   const detto = gap ? null : rispostaDellaVariabile(r, v)
   if (detto === null) return null
   return (

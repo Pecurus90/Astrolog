@@ -16,9 +16,9 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   con Archivio e Statistiche li' dentro la testa non direbbe dove sei.
 - **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche Aladin, NSNS, d3-celestial, LROC, SDO, GONG,
   TNS, NOAA, three.js, Leaflet; AAVSO per «variabili e campagne». App: solo cio' che usa gia', con VizieR,
-  Stellarium, DE421, Gaia DR3 (come il README), Kreiner (Cracovia), GCVS, ExoClock e Skyfield in piu'; AAVSO
-  per «le variabili pulsanti», col VSX. Perche': un credito a una fonte mai letta e' falso; le altre, e le
-  campagne, entrano col passo che le usa.
+  Stellarium, DE421, Gaia DR3 (come il README), Kreiner (Cracovia), GCVS, ExoClock, NASA Exoplanet Archive e
+  Skyfield in piu'; AAVSO per «le variabili pulsanti e le campagne», col VSX e il Target Tool. Perche': un
+  credito a una fonte mai letta e' falso; le altre entrano col passo che le usa.
 - **Crediti, testi legati alle fonti in uso.** Tavola: «I dati, le immagini e i programmi», «Il cielo
   e le immagini»; OpenStreetMap per «le mappe»; Open-Meteo per «le previsioni del meteo». App: «I
   dati e i programmi», «Il cielo e i cataloghi»; «OpenStreetMap, Nominatim» per «la ricerca di un
@@ -50,7 +50,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
   App: nome in verticale, senza seconda riga; la curva dell'altezza puo' attraversare il nome. Le ore
   stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta. Sotto la mezz'ora circa: una
-  barra di 10 px col solo nome, senza curva; due visite vicine si accavallavano (`data-corto`, 44.6.5).
+  barra di 10 px col solo nome, senza curva; barre che si toccherebbero stanno su righe diverse e si dividono l'altezza; un nome lungo finisce coi puntini,
+  intero nel suggerimento (`data-corto`, `fileDeiCorti`, 44.6.5 e 44.6.6).
 - **Editor di NEO e comete.** Tavola: la posa e la sua origine. App: una riga in piu', «Al massimo N s:
   oltre, l'oggetto lascia la scia o non ci stanno tre frame.». Perche': oltre, la posa e' rifiutata.
 - **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, HAT-P-32b, 29P…». Perche':

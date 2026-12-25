@@ -213,6 +213,32 @@ describe("il blocco di una visita", () => {
   })
 })
 
+describe("i blocchi di cinque minuti vicini", () => {
+  const alle = (id: number, ora: string, fine: string): Visita => ({
+    ...BLOCCO,
+    id: `variabile.${id}`,
+    name: `Stella ${id}`,
+    start: `2026-12-22T${ora}:00+01:00`,
+    end: `2026-12-22T${fine}:00+01:00`,
+  })
+  const posto = (id: number) =>
+    screen.getByRole("button", { name: new RegExp(`^Stella ${id}, `) }).dataset.fila
+
+  it("stanno su righe loro, chi e' solo tiene tutta l'altezza", async () => {
+    await conVariabili({
+      visit_blocks: [
+        alle(3, "01:10", "01:15"),
+        alle(1, "01:00", "01:05"),
+        alle(2, "01:05", "01:10"),
+        alle(4, "01:15", "01:20"),
+        alle(5, "03:00", "03:05"),
+      ],
+    })
+    await screen.findByRole("button", { name: /^Stella 1, / })
+    expect([1, 2, 3, 4, 5].map(posto)).toEqual(["1-3", "2-3", "3-3", "1-3", "1-1"])
+  })
+})
+
 describe("una variabile cercata per nome", () => {
   it("che aspetta entra subito", async () => {
     await conVariabili({}, { ...TROVATA, due: 61 })

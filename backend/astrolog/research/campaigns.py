@@ -31,7 +31,13 @@ BANDS = ("U", "B", "V", "R", "I")  # [C AAVSO Target Tool API: filter]
 # A page of apology is an answer too: fewer stars than this is not the list.
 LEAST_STARS = 80  # [T] a fifth of what it holds
 # A notice in the text: its title and its address. [C AAVSO Target Tool API: other_info]
-_LINK = re.compile(r"\[\[(.*?)\s+(https?://\S+?)\]\]")
+_LINK = re.compile(r"\[\[(.*?)\s+(https?:\S+?)\]\]")  # one is written without its slashes
+# Said of the older notices linked after it, or on its line: not of the campaign.
+_OLD = re.compile(
+    r"\s*-?\s*(?:(?:the following are )?(?:not|no longer) (?:active|current)|completed/postponed)"
+    r"\b\s*[:-]?\s*",
+    re.IGNORECASE,
+)
 # Only these are shown as links: the text is written by hand, by anybody of the service.
 _OWN = re.compile(r"https?://(?:www\.)?aavso\.org/")
 
@@ -75,19 +81,56 @@ def _instant(seconds: object) -> str | None:
 
 
 def _said(text: str) -> tuple[str, str | None, str | None]:
-    """The text without its links, in one line, and the first link of the AAVSO: title, address."""
+    """The text without its links, in one line, and the first link of the AAVSO: title, address.
+    Not active is kept only when the first notice, the newest, is."""
     title, url = next(((t, u) for t, u in _LINK.findall(text) if _OWN.match(u)), (None, None))
-    return " ".join(_LINK.sub(" ", text).split()), title, url
+    first = _LINK.search(text)
+    head = text if first is None else text[: first.end()] + text[first.end() :].partition("\n")[0]
+    note = " ".join(_OLD.sub(" ", _LINK.sub(" ", text)).split())
+    if _OLD.search(head):
+        note = f"{note}; not active" if note else "not active"
+    return note, title, url
+
+
+def _name(r: Mapping[str, object]) -> str:
+    """The star's name as a row has it, one space between its words."""
+    return " ".join(str(r["star_name"]).split())
+
+
+def _known(r: Mapping[str, object]) -> tuple[bool, bool, str]:
+    """First the name a variable star is known by, 'V452 Vul', then a nova's or a survey's."""
+    name, sky = _name(r), str(r.get("constellation"))
+    return not name.endswith(f" {sky}"), sky not in name.split(), name
+
+
+def _stars(rows: Sequence[Mapping[str, object]]) -> list[list[Mapping[str, object]]]:
+    """The rows of each star: the service has some under two names, at the same place."""
+    named: dict[str, list[Mapping[str, object]]] = {}
+    for r in rows:
+        named.setdefault(str(r.get("star_name")), []).append(r)
+    out: list[tuple[set[tuple[str, str]], list[Mapping[str, object]]]] = []
+    for mine in named.values():
+        places = {(str(r.get("ra")), str(r.get("dec"))) for r in mine}
+        twin = next((o for o in out if o[0] & places), None)
+        if twin is None:
+            out.append((places, mine))
+        else:
+            twin[0].update(places)
+            twin[1].extend(mine)
+    return [mine for _, mine in out]
 
 
 def _campaign(rows: Sequence[Mapping[str, object]]) -> Campaign:
     """One star from its rows, one a filter: the shortest cadence, wanted first if any row is.
     KeyError, TypeError or ValueError: a row without what a plan needs."""
-    one = rows[0]
+    one = min(rows, key=_known)
+    name = _name(one)
     note, title, url = _said(str(one["other_info"] or ""))
+    others = dict.fromkeys(_name(r) for r in rows if _name(r) != name)
+    note = " ".join([note, *(f"= {o}" for o in others if o.lower() not in note.lower())]).strip()
     faint = one["min_mag"]
     return Campaign(
-        name=" ".join(str(one["star_name"]).split()),
+        name=name,
         ra_deg=float(str(one["ra"])) % 360,
         dec_deg=float(str(one["dec"])),
         type=str(one["var_type"] or ""),
@@ -98,7 +141,12 @@ def _campaign(rows: Sequence[Mapping[str, object]]) -> Campaign:
         note=note,
         notice=title,
         notice_url=url,
-        last={str(r["filter"]): _instant(r["last_data_point"]) for r in rows},
+        last={
+            b: _instant(
+                max(float(str(r["last_data_point"] or 0)) for r in rows if r["filter"] == b)
+            )
+            for b in dict.fromkeys(str(r["filter"]) for r in rows)
+        },
     )
 
 
@@ -108,12 +156,9 @@ def campaigns(answer: object) -> list[Campaign]:
     rows = answer.get("targets") if isinstance(answer, dict) else None
     if not isinstance(rows, list):
         raise ValueError("AAVSO: non e' l'elenco")
-    stars: dict[str, list[Mapping[str, object]]] = {}
-    for r in rows:
-        if isinstance(r, dict) and r.get("filter") in BANDS:
-            stars.setdefault(str(r.get("star_name")), []).append(r)
+    asked = [r for r in rows if isinstance(r, dict) and r.get("filter") in BANDS]
     found = []
-    for mine in stars.values():
+    for mine in _stars(asked):
         try:
             found.append(_campaign(mine))
         except (KeyError, TypeError, ValueError):

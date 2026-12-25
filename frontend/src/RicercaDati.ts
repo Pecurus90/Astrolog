@@ -10,7 +10,7 @@ import type {
   Visita,
 } from "./api/ricerca"
 import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
-import { daA } from "./PianoDellaNotteDati"
+import { type Asse, daA, larghezza, quota } from "./PianoDellaNotteDati"
 
 // [T] minutes a planet must be early or late for its row to say so
 const OC_DETTO_MIN = 5
@@ -142,6 +142,38 @@ export function famiglieDette(scritto: string | null): Famiglia[] {
 export const SCALA_ALTEZZA = 0.7
 /** A block that stands at any hour: it may be dragged. */
 export type Libero = InMoto | Visita | Campagna
+
+// [T] Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits
+// of five minutes stand a quarter of an hour apart
+export const CORTO_PCT = 4
+// [T] What a thin bar takes of the track, 10 px of some 700: closer than this, two would overlap
+const BARRA_PCT = 1.4
+// The rows the sheet has: a third of the track still holds a short name.
+const FILE = 3
+
+/** The row of each thin bar, "1-3" the first of three: those too close share the track's height. */
+export function fileDeiCorti(liberi: Libero[], asse: Asse): Map<string, string> {
+  const corti = liberi
+    .filter((b) => larghezza(b.start, b.end, asse) < CORTO_PCT)
+    .map((b) => ({ id: b.id, da: quota(b.start, asse), a: quota(b.end, asse) }))
+    .sort((x, y) => x.da - y.da)
+  const out = new Map<string, string>()
+  let vicini: { id: string; n: number }[] = []
+  let fine: number[] = [] // where each row of the group is free again
+  for (const { id, da, a } of corti) {
+    if (fine.every((f) => f <= da)) {
+      vicini = []
+      fine = []
+    }
+    let n = fine.findIndex((f) => f <= da)
+    if (n < 0) n = fine.length < FILE ? fine.length : fine.indexOf(Math.min(...fine))
+    fine[n] = Math.max(a, da + BARRA_PCT)
+    vicini.push({ id, n })
+    for (const v of vicini) out.set(v.id, `${v.n + 1}-${fine.length}`)
+  }
+  return out
+}
+
 /** The kinds' tints of the sheet. */
 export const TINTA_LIBERI: Record<Libero["kind"], string> = {
   variabile: "var(--tipo-var)",

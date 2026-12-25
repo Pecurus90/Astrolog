@@ -81,8 +81,8 @@ def star_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
 
 def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> dict:
     """The answer to a name: tonight's minimum as a proposal, or why there is none; the last night
-    it was done; the next minimum when tonight's cannot be shot."""
-    campaign = _campaign_named(conn, written)
+    it was done; the next minimum when tonight's cannot be shot, and the campaign due instead."""
+    row, asked = star_named(conn, written), _campaign_named(conn, written)
     out: dict = {
         "kind": None,
         "name": None,
@@ -94,21 +94,31 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         "due": None,
         "back": None,
     }
-    if campaign is not None:  # the AAVSO asks for it: that says more than its variable
-        return out | _of_campaign(conn, n, campaign)
-    row = star_named(conn, written)
-    if row is None:
-        return out
-    out |= {
-        "kind": row["kind"],
-        "name": row["name"],
-        "done": research_events.done(conn, row["kind"]).get(row["name"]),
-    }
-    if row["kind"] == research_visits.KIND:
-        return out | _of_visit(conn, n, row)
-    transit = row["kind"] == research_events.TRANSIT
-    if (n.transit_gap if transit else n.gap) is not None:
-        return out  # the page already says what the setup lacks
+    few = [] if asked is None else [_of_campaign(conn, n, asked)]
+    if row is not None:  # a campaign over, or out of reach, leaves the word to the star
+        few = [a for a in few if a["due"] is not None or a["back"] is not None]
+    if row is not None and row["kind"] == research_visits.KIND:
+        few.append(_of_visit(conn, n, row))
+    elif row is not None:
+        gap = n.transit_gap if row["kind"] == research_events.TRANSIT else n.gap
+        if gap is None:
+            out |= _head(conn, row) | _of_event(conn, n, saved, row)
+            shot = out["tonight"] is not None and out["tonight"]["clash"] is None
+            return out if shot or not few else out | {"due": few[0]["due"]}
+        few = few or [_head(conn, row)]  # the page already says what the setup lacks
+    # who is due answers first; the campaign says more than its variable
+    return out | min(few, key=lambda a: a.get("due") is None, default={})
+
+
+def _head(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
+    """A star of the lists: its kind, its name, the last night it was done."""
+    done = research_events.done(conn, row["kind"]).get(row["name"])
+    return {"kind": row["kind"], "name": row["name"], "done": done}
+
+
+def _of_event(conn: sqlite3.Connection, n: Night, saved: Saved, row: sqlite3.Row) -> dict:
+    """A binary or a planet: tonight's event, or why there is none and the next one."""
+    out: dict = {"tonight": None}
     blocks, _ = planned(n, saved)
     mine = [
         proposal(n, c, blocks)
@@ -130,8 +140,17 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
 
 def _campaign_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
     """The campaign the user wrote; None: the AAVSO does not ask for it."""
-    key = key_of(written)
-    return next((r for r in research_campaigns.named(conn) if key_of(r["name"]) == key), None)
+    key, every = key_of(written), research_campaigns.named(conn)
+    mine = next((r for r in every if key_of(r["name"]) == key), None)
+    return mine or next((r for r in every if key in _aliases(r["note"])), None)
+
+
+def _aliases(note: str) -> set[str]:
+    """The keys of a star's other names, as the AAVSO writes them: '= HD 189733 (host of ...)'."""
+    whole, *rest = note.split("=")
+    words = [p.split() for p in rest]
+    starts = {key_of(" ".join(w[:i])) for w in words for i in range(min(2, len(w)), len(w) + 1)}
+    return (starts | {key_of(whole)}) - {""}  # a note without names is nobody's
 
 
 def _of_campaign(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
@@ -151,7 +170,7 @@ def _of_visit(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
     """A pulsating variable: whether it is due tonight, or the night it asks for a visit again."""
     due = any((c.kind, c.project_id) == (row["kind"], row["id"]) for c in n.candidates)
     back = research_visits.back(conn, row, n.sky.frame.day)
-    return {"due": row["id"] if due else None, "back": back}
+    return _head(conn, row) | {"due": row["id"] if due else None, "back": back}
 
 
 def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidate | None:

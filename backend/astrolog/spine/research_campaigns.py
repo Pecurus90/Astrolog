@@ -147,9 +147,10 @@ def _campaign(  # noqa: PLR0913
         return None
     exposure = float(min(exposures.values()))  # one for all: no filter fills its pixels
     download, change = rules.setup.download_s or 0.0, rules.setup.filter_s or 0.0
-    lap = sum(exposure + download + (change if len(exposures) > 1 else 0.0) for _ in exposures)
+    around = download + (change if len(exposures) > 1 else 0.0)  # what each frame takes besides
+    lap = len(exposures) * (exposure + around)
     length = CELL * math.ceil(FRAMES * lap / CELL.total_seconds())
-    most = length.total_seconds() / (FRAMES * len(exposures)) - download
+    most = length.total_seconds() / (FRAMES * len(exposures)) - around
     now = sky.frame.window_start
     late = max(min(LATEST, _days(a.last[b], now) / r["cadence_d"]) for b in exposures)
     lately = max((at for at in a.last.values() if at), default=None)

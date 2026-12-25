@@ -143,6 +143,27 @@ describe("una campagna cercata per nome", () => {
     )
   })
 
+  it("di una binaria dice anche perche' il minimo non c'e' e il prossimo", async () => {
+    const binaria = {
+      ...TROVATA, kind: "minimo" as const, miss: "no_minimum" as const, due: 7,
+      next: "2026-12-27T20:31:00+01:00",
+    } // prettier-ignore
+    await conCampagne({}, binaria)
+    await screen.findByText("CH Cyg")
+    cerca("CH Cyg")
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "campagna", star_id: 7 }),
+    )
+    const minimo = /^CH Cyg non ha un minimo questa notte\. Il prossimo .* 27 dicembre/
+    expect(await screen.findByText(minimo)).toBeDefined()
+    pulisci()
+    await conCampagne({ campaigns: [{ ...SOLA, planned: true }] }, binaria)
+    await screen.findByText("CH Cyg")
+    cerca("CH Cyg")
+    expect(await screen.findByText("CH Cyg (campagna AAVSO) è nel piano.")).toBeDefined() // glifo-ok: testo
+    expect(screen.getByText(minimo)).toBeDefined()
+  })
+
   it("gia' ripresa dice quando torna; senza chiave la risposta la da' il tipo", async () => {
     const ripresa = { ...TROVATA, done: "2026-12-20", back: "2026-12-23" }
     await conCampagne({ campaigns: [] }, ripresa)

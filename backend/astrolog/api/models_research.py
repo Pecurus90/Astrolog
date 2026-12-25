@@ -337,5 +337,8 @@ class StarFound(BaseModel):
         description="Its next minimum this setup can shoot whole from here, when tonight's "
         "cannot; null: tonight's can, or none found in a year."
     )
-    due: int | None = Field(description="A `variabile` or a `campagna` due tonight: its `star_id`.")
+    due: int | None = Field(
+        description="A `variabile` or a `campagna` due tonight: its `star_id`; with a minimum or a "
+        "transit that cannot be shot tonight, the star's campaign."
+    )
     back: str | None = Field(description="The same, already visited: when it asks again.")

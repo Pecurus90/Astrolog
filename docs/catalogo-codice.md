@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 205, tipi 497, regole 5579).
+Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 205, tipi 497, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -3211,15 +3211,19 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `_API` costante: The service, for programs, version 1.
 - `_DROP` costante: Takes out those the service no longer asks for, their filters with them.
 - `_FILTER` costante: The filters of every campaign, written again whole.
-- `_LINK` costante: A notice in the text: its title and its address.
+- `_LINK` costante: one is written without its slashes
+- `_OLD` costante: Said of the older notices linked after it, or on its line: not of the campaign.
 - `_OWN` costante: Only these are shown as links: the text is written by hand, by anybody of the service.
 - `_PASSWORD` costante: The service's fixed password: the key is the user name.
 - `_UPSERT` costante: Writes one campaign; its id stays, a saved plan names it.
 - `_asked` funzione: An answer of the service to a key.
 - `_campaign` funzione: One star from its rows, one a filter: the shortest cadence, wanted first if any row is. KeyError, TypeError or ValueError: a row without what a plan needs.
 - `_instant` funzione: A Unix time as the app writes an instant; None: nobody ever observed it.
+- `_known` funzione: First the name a variable star is known by, 'V452 Vul', then a nova's or a survey's.
+- `_name` funzione: The star's name as a row has it, one space between its words.
 - `_read` funzione: The list as the service has it now; without a key it is refused.
-- `_said` funzione: The text without its links, in one line, and the first link of the AAVSO: title, address.
+- `_said` funzione: The text without its links, in one line, and the first link of the AAVSO: title, address. Not active is kept only when the first notice, the newest, is.
+- `_stars` funzione: The rows of each star: the service has some under two names, at the same place.
 - `campaigns` funzione: Every star asked in a filter of a camera. ValueError when too few: a changed format or a page that is not the list.
 - `check_key` funzione: Whether the service knows the key: 'ok', or how the call failed.
 - `forget` funzione: Without a key the list goes too: nobody would read it again. Caller's transaction.
@@ -5964,13 +5968,16 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `_PROPER` costante: Proper names of the list's stars.
 - `_SKIPPED` costante: What people write or leave out of a name: 'HAT-P-32 b', 'HATP32b'.
 - `_STRETCH_DAYS` costante: a year of seasons; the light time moves 2 min in ten
+- `_aliases` funzione: The keys of a star's other names, as the AAVSO writes them: '= HD 189733 (host of ...)'.
 - `_campaign_named` funzione: The campaign the user wrote; None: the AAVSO does not ask for it.
 - `_dark_and_up` funzione: The eclipses (middle, half of the block) dark and in the open sky at both ends and in the middle: on the night's own grid, so none that a whole night would offer is lost.
+- `_head` funzione: A star of the lists: its kind, its name, the last night it was done.
 - `_of_campaign` funzione: A campaign: whether it is due tonight, or the night it asks for more.
+- `_of_event` funzione: A binary or a planet: tonight's event, or why there is none and the next one.
 - `_of_visit` funzione: A pulsating variable: whether it is due tonight, or the night it asks for a visit again.
 - `key_of` funzione: One key for a star however written: 'beta per', 'bet Per', 'Algol', 'V0367 cyg'.
 - `next_whole` funzione: The star's first minimum after this night that the setup can shoot whole; None: none found in a year.
-- `search` funzione: The answer to a name: tonight's minimum as a proposal, or why there is none; the last night it was done; the next minimum when tonight's cannot be shot.
+- `search` funzione: The answer to a name: tonight's minimum as a proposal, or why there is none; the last night it was done; the next minimum when tonight's cannot be shot, and the campaign due instead.
 - `star_named` funzione: The star or the planet the user wrote; None: in no list.
 
 ## backend/astrolog/spine/research_view.py
@@ -8814,9 +8821,12 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 
 ## frontend/src/RicercaDati.ts
 
+- `BARRA_PCT` costante: What a thin bar takes of the track, 10 px of some 700: closer than this, two would overlap
+- `CORTO_PCT` costante: Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits of five minutes stand a quarter of an hour apart
 - `DA_DOVE` costante: Whose the exposure is, in words.
 - `EVENTO` costante: An event's name in a sentence, by its kind.
 - `FAMIGLIE` costante: The families of kinds the page lets one tick, with the kinds of each.
+- `FILE` costante: The rows the sheet has: a third of the track still holds a short name.
 - `Famiglia` tipo: A family of kinds.
 - `Libero` tipo: A block that stands at any hour: it may be dragged.
 - `MANCA` costante: Why a star is not there tonight.
@@ -8836,6 +8846,7 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `diceNelPiano` funzione: Whether the answer says "e' nel piano": already there, or free and going in at once.
 - `etichettaDellaSerie` funzione: The block said whole: who, what and when, from when to when.
 - `famiglieDette` funzione: The families of the address (`?tipi=mobili`): none written, all of them.
+- `fileDeiCorti` funzione: The row of each thin bar, "1-3" the first of three: those too close share the track's height.
 - `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone, and pixels put together are said.
 - `inMotoDetto` funzione: Tonight's NEO or comet by name or title, else by a part of the title ("2P", "Encke"); the first of the list when more share it; null: none has it.
 - `luminosita` funzione: Between which magnitudes a slow one is tonight.
@@ -8868,7 +8879,6 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 ## frontend/src/RicercaInMoto.tsx
 
 - `BloccoLibero` componente: A NEO, a comet, a visit or a campaign on the track: it moves whole, by pointer or by arrows; Canc takes it out.
-- `CORTO_PCT` costante: Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits of five minutes stand a quarter of an hour apart
 - `CreditoInMoto` componente: "Letti 2 ore fa / Minor Planet Center": the credit, the copy's age, a failed last try.
 - `Fai` tipo: The page's one action on the plan.
 - `RigaCampagna` componente: One star the AAVSO asks for: its range and filters, how long it waits, the notice that asks.
@@ -8915,7 +8925,7 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `RispostaDellaVariabile` componente: The answer for a pulsating variable or a campaign; what the setup lacks is said by the family itself.
 - `RispostaInMoto` componente: The answer for tonight's NEO or comet; without the binaries' list, that the name is unknown.
 - `Variabili` componente: The pulsating variables due tonight, or what they lack.
-- `daRiprendere` funzione: The variable or the campaign found, when it is due tonight.
+- `daRiprendere` funzione: The variable or the campaign found, when it is due tonight; an event's `due` is its campaign.
 - `diUnEvento` funzione: The night's proposals of one kind of event.
 - `righeDi` funzione: The rows of the proposals of one kind of event, in the API's order.
 - `senzaElenchi` funzione: No list of stars was ever downloaded.
@@ -10642,7 +10652,7 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `.al-attr__setup, .al-avvio__centro-1, .al-avvio__riquadro-1, .al-c-card-meteo__ora, .al-c-misure-frame__riquadro-1, .al-c-modulo__conferma-testo, .al-c-modulo__riga-4, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__blocco-20, .al-c-planner-solare__colonna-22, .al-c-telaio__testa, .al-comune__testo-74, .al-dash__centro-1, .al-dash__colonna-9, .al-dash__griglia-9, .al-meteo__eventi, .al-notti__colonna-2, .al-nuvoletta-grafico-nome, .al-piano__blocco-26, .al-plan__blocco-15, .al-plan__colonna-5, .al-prog__blocco-10, .al-prog__colonna-9, .al-sel__riga-40, .al-sel__riquadro-1, .al-stat__blocco-17, .al-stat__colonna-14, .al-treno__voce-tasto, .al-c-carta__blocco-1[data-flex="1"], .al-campo.al-arch__blocco-5, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-imp__blocco-13, .al-campo.al-imp__blocco-4, .al-campo.al-imp__blocco-9, .al-campo.al-piano__blocco-9, .al-campo.al-sel__blocco-19, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-flex="1"] @layer pagine` regola: Planner events component · text "Meteo all'ora" · default
 - `.al-attr__strato-1, .al-attr__strato-3, .al-attr__strato-4, .al-c-planner-eventi__strato-6, .al-c-planner-eventi__strato-8, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-20, .al-c-planner-solare__strato-26, .al-dash__kp-segno, .al-plan__strato-36, .al-plan__strato-38, .al-plan__strato-45, .al-prog__strato-1, .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="su"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1, .al-attr__strato-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__strato-6, .al-plan__strato-32, .al-plan__tondo-9 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__strato-1, .al-attr__strato-3, .al-c-planner-eventi__strato-6, .al-prog__strato-1, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"] @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__strato-1, .al-attr__strato-3, .al-c-planner-eventi__strato-6, .al-prog__strato-1, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"], .al-piano__strato-13[data-fila="2-2"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before, .al-bordo--tenue @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1[data-on="true"], .al-c-telaio__segno-giro @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1[data-on="true"], [aria-pressed="true"] .al-c-misure-frame__colonna-14, .al-c-misure-frame__strato-3 @layer pagine` regola: (di Design, senza commento)
@@ -11552,6 +11562,7 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `.al-piano__centro-2[data-vis="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16, .al-plan__colonna-19 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__colonna-16[data-stretto="corto"] > * @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16[data-stretto="corto"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16[data-stretto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 @layer pagine` regola: (di Design, senza commento)
@@ -11573,6 +11584,10 @@ Voci: 13997 (funzioni 3739, componenti 620, costanti 2457, classi 900, metodi 20
 - `.al-piano__strato-13, .al-piano__strato-7[data-k="limite"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13[data-conflitto="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13[data-corto="si"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-13[data-fila$="-2"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-13[data-fila$="-3"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-13[data-fila="2-3"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-13[data-fila="3-3"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-16 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)

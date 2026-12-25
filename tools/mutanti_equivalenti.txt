@@ -53,9 +53,9 @@ astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their quer
 astrolog.spine.night_plan.x__why_not__mutmut_22 055c168844 None written into a numpy bool array is stored as False
 astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one
-astrolog.net.x_fetch__mutmut_14 911668ef32 urllib capitalizes every header name: the request is the same
-astrolog.net.x_fetch__mutmut_15 911668ef32 urllib capitalizes every header name: the request is the same
-astrolog.net.x_fetch__mutmut_26 911668ef32 codec names ignore case: UTF-8 is utf-8
+astrolog.net.x_fetch__mutmut_14 5aeae320f3 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_15 5aeae320f3 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_26 5aeae320f3 urllib capitalizes every header name: the request is the same
 astrolog.spine.research_moving.x_candidates__mutmut_6 528ddf83bb targets are written only by a round, which writes the fetch row too: rows without it never happen
 astrolog.spine.research_moving.x_candidates__mutmut_31 528ddf83bb night_of only carries the site along; edges and dark, the parts read here, do not use it
 astrolog.spine.research_moving.x_candidates__mutmut_38 528ddf83bb None written into a numpy bool array is stored as False
@@ -119,7 +119,7 @@ astrolog.spine.research_events.x_order__mutmut_19 0dae46f046 the constant only k
 astrolog.spine.research_events.x_order__mutmut_21 0dae46f046 the constant only keeps the groups apart, and it still does
 astrolog.spine.research_done.x_arrive__mutmut_2 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_done.x_arrive__mutmut_3 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
-astrolog.spine.night_answer.x__measured__mutmut_30 dc6980fab5 computed instants never meet to the microsecond
+astrolog.spine.night_answer.x__measured__mutmut_30 fbddaa0810 computed instants never meet to the microsecond
 astrolog.spine.research_done.x_arrive__mutmut_2 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_done.x_arrive__mutmut_3 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_search.x_key_of__mutmut_38 dfe0257a41 the pattern is its only group
@@ -147,3 +147,9 @@ astrolog.spine.research_visits.x__around__mutmut_4 458aaba34b an hour later move
 astrolog.spine.research_visits.x__around__mutmut_16 458aaba34b a maximum at the grid's ends has no hours of night around it
 astrolog.spine.research_visits.x__around__mutmut_18 458aaba34b a maximum at the grid's ends has no hours of night around it
 astrolog.spine.research_visits.x__around__mutmut_36 458aaba34b two computed altitudes are never equal to the last bit
+astrolog.net.x_fetch__mutmut_27 5aeae320f3 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_38 5aeae320f3 codec names ignore case: UTF-8 is utf-8
+astrolog.research.campaigns.x__instant__mutmut_5 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
+astrolog.research.campaigns.x__instant__mutmut_7 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
+astrolog.spine.research_campaigns.x__campaign__mutmut_71 5398cf6d20 a campaign alive has an observation: never empty
+astrolog.spine.research_search.x__aliases__mutmut_19 292f47b24f a slice past the end is the whole list

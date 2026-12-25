@@ -13,6 +13,7 @@ import { LARGO_PCT } from "./PianoDellaNotteBlocco"
 import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
 import { useTrascina } from "./PianoDellaNotteTrascina"
 import {
+  CORTO_PCT,
   type Libero,
   nomeDi,
   notaDellOggetto,
@@ -31,9 +32,6 @@ import {
  * be dragged, the download from the Minor Planet Center.
  */
 
-// [T] Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits
-// of five minutes stand a quarter of an hour apart
-const CORTO_PCT = 4
 // The page's one action on the plan.
 type Fai = (d: AzioneRicerca) => void
 
@@ -142,12 +140,15 @@ function RigaLibera({
 export function BloccoLibero({
   b,
   asse,
+  fila,
   larga,
   scelto,
   scegli,
   fai,
 }: {
   b: Libero
+  /** Its row, '1-2' is the first of two, when it is a thin bar. */
+  fila?: string | undefined
   asse: Asse
   larga: () => number
   scelto: boolean
@@ -178,6 +179,7 @@ export function BloccoLibero({
       aria-label={t("research.moving.aria", { nome: nomeDi(b), ore })}
       data-attuale={trascinato}
       data-corto={corto ? "si" : undefined}
+      data-fila={fila}
       onPointerDown={(e) => inizia(e, "m")}
       onKeyDown={tasto}
     >

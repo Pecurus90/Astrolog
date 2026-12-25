@@ -42,7 +42,7 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
       },
       {
         nome: "Gaia DR3",
-        chi: "ESA/Gaia/DPAC",
+        chi: "ESA/Gaia/DPAC \u{00b7} Clementini et al. 2023",
         uso: "credits.gaia",
         href: "https://www.cosmos.esa.int/gaia",
       },
@@ -70,8 +70,14 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://www.exoclock.space/",
       },
       {
+        nome: "NASA Exoplanet Archive",
+        chi: "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.",
+        uso: "credits.nasa",
+        href: "https://exoplanetarchive.ipac.caltech.edu/",
+      },
+      {
         nome: "AAVSO",
-        chi: "American Association of Variable Star Observers \u{00b7} VSX, Watson et al. 2006 \u{00b7} VizieR B/vsx",
+        chi: "American Association of Variable Star Observers \u{00b7} VSX, Watson et al. 2006 \u{00b7} VizieR B/vsx \u{00b7} Target Tool",
         uso: "credits.vsx",
         href: "https://www.aavso.org/",
       },

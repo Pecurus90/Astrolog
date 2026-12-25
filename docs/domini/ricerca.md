@@ -234,16 +234,22 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
 Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 
 - **Fonte**: il Target Tool, `GET targets`, con la chiave dell'utente nell'intestazione (HTTP Basic), mai nell'indirizzo.
-  Nessuna coordinata inviata: il cielo lo calcola AstroLog. Ogni giorno. 409 stelle il 25/12/2026, 390 in un filtro da
-  camera (U, B, V, R, I); occhio e spettroscopio no.
+  Nessuna coordinata inviata: il cielo lo calcola AstroLog. Ogni giorno. 409 nomi il 25/12/2026, 390 in un filtro da
+  camera (U, B, V, R, I), 373 stelle; occhio e spettroscopio no.
 - **Chiave**: Impostazioni, Servizi; si prova prima di salvarla, tolta porta via l'elenco. Senza, gli altri tipi restano.
 - **Viva**: qualcuno l'ha osservata nell'ultimo anno, in un filtro qualunque: 221 su 409.
+- **Una stella, una campagna**: 17 il 25/12/2026 stavano sotto due nomi, allo stesso posto. Resta quello di variabile (V452
+  Vul, non HD 189733); l'altro sta nella nota e la trova per nome.
+- **«not active»** nelle note parla degli avvisi vecchi, scritti dopo quello che vale: si toglie. Resta se lo e' anche il
+  primo avviso (b Per, SS Cyg, ASAS J190559-2109.4): l'AAVSO a quelle non da' priorita', quindi stanno gia' dietro.
 - **Filtri**: V per nome o il verde, B, R; I e U solo per nome (i filtri a colori valgono TB, TG, TR, AAVSO Guide 2022 p. 109).
 - **Blocco**: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
   una per tutti, la piu' corta fra i filtri, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
 - **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
   luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
 - **Gia' ripresa**: 3 frame annunciati; torna passata la sua cadenza.
+- **Cercata per nome**, una stella che e' anche una binaria o un pianeta: risponde prima il suo minimo; se stanotte non si
+  riprende si legge perche' e il prossimo, e la campagna, se aspetta, entra al suo posto.
 - **La pagina** riporta cio' che l'AAVSO scrive, in inglese, col collegamento all'avviso: solo indirizzi aavso.org.
 
 ## I minimi delle binarie a eclisse
