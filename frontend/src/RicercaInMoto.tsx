@@ -162,7 +162,7 @@ export function BloccoLibero({
       )}
       <div className="al-piano__colonna-16" data-stretto={largo ? "no" : corto ? "corto" : "si"}>
         <b
-          className={`al-piano__blocco-19 al-testo al-testo--${corto ? "nota" : "testo"} al-testo--forte al-testo--una-riga`}
+          className={`al-piano__blocco-19 al-testo al-testo--forte al-testo--una-riga ${corto ? "al-testo--nota" : "al-testo--testo"}`}
         >
           {b.name}
         </b>

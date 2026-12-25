@@ -11429,8 +11429,8 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 - `.al-piano__centro-2[data-vis="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16, .al-plan__colonna-19 @layer pagine` regola: (di Design, senza commento)
-- `.al-piano__colonna-16:is([data-stretto="si"], [data-stretto="corto"]) @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16[data-stretto="corto"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__colonna-16[data-stretto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-22, .al-plan__riga-28 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__giro-filtro b @layer pagine` regola: Night plan · b in filter round · default
