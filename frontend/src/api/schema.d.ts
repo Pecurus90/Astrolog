@@ -1374,6 +1374,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Check
+         * @description How the last question to the Minor Planet Center went, and when the next is.
+         */
+        get: operations["read_check"];
+        put?: never;
+        /**
+         * Check Now
+         * @description Asks the Center now of the measures not confirmed yet of the user's stations: 200 also when
+         *     it does not answer, `status` says why.
+         */
+        post: operations["check_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/files/{file_id}": {
         parameters: {
             query?: never;
@@ -2174,6 +2199,27 @@ export interface paths {
          *     `longitude` sent empty; 409 `site_name_taken` if another site already has the new name.
          */
         patch: operations["edit_site"];
+        trace?: never;
+    };
+    "/api/v1/sites/{site_id}/mpc-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Mpc Code
+         * @description The site's observatory code of the Minor Planet Center; null takes it away. With one the app
+         *     asks every day what the Center did of the measures of that station. 404 `site_not_found`.
+         */
+        put: operations["set_mpc_code"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/sites/{site_id}/default": {
@@ -7422,6 +7468,14 @@ export interface components {
             room: boolean;
         };
         /**
+         * MpcCodeIn
+         * @description A site's observatory code; null takes it away.
+         */
+        MpcCodeIn: {
+            /** Code */
+            code: string | null;
+        };
+        /**
          * NameRow
          * @description An object the Planner's name search found: designations, type, position, how found.
          */
@@ -10751,6 +10805,28 @@ export interface components {
          */
         Refusal: "not_in_selection" | "not_moved";
         /**
+         * RegisterCheck
+         * @description The last question to the Minor Planet Center about the user's measures.
+         */
+        RegisterCheck: {
+            /**
+             * Attempted At
+             * @description null: never asked.
+             */
+            attempted_at: string | null;
+            /** Status */
+            status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+            /** Succeeded At */
+            succeeded_at: string | null;
+            /**
+             * Changed
+             * @description Measures it confirmed or rejected that time.
+             */
+            changed: number;
+            /** Next At */
+            next_at: string | null;
+        };
+        /**
          * RegisterFile
          * @description A file of the register.
          */
@@ -12753,6 +12829,11 @@ export interface components {
             bortle: number | null;
             /** Is Default */
             is_default: boolean;
+            /**
+             * Mpc Code
+             * @description The observatory code of the Minor Planet Center; null: it sends no measures.
+             */
+            mpc_code: string | null;
             /**
              * Nights
              * @description How many nights hold it: whoever deletes it knows before trying.
@@ -17183,6 +17264,46 @@ export interface operations {
             };
         };
     };
+    read_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterCheck"];
+                };
+            };
+        };
+    };
+    check_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterCheck"];
+                };
+            };
+        };
+    };
     delete_file: {
         parameters: {
             query?: never;
@@ -18259,6 +18380,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SiteEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_mpc_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MpcCodeIn"];
             };
         };
         responses: {

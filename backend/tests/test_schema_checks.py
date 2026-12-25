@@ -9,7 +9,7 @@ from astrolog.db.connect import schema_sql
 from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
-from astrolog.research import known_lists, register, reports
+from astrolog.research import known_lists, published, register, reports
 from astrolog.spine import research_events, research_plan
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
 from astrolog.vocab.filters import Shooting
@@ -39,6 +39,8 @@ HOMES: dict[str, set[str]] = {
     "periodic_stars.priority": set(PRIORITIES),
     "moving_targets_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "register_objects.kind": set(register.Kind),
+    "register_measures.state": set(published.State),
+    "register_checks.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "register_files.format": set(reports.Format),
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
@@ -63,6 +65,7 @@ _MARKERS = (
         "binaries",
         "star",
         "ades_xml",
+        "confirmed",
         "limited",
         "ha_oiii",
         "sii_oiii",

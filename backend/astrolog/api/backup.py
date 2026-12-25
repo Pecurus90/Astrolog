@@ -34,7 +34,7 @@ _USER_WRITES = re.compile(
     r"|weather/meteoblue-key"
     r"|services/sky-key"
     r"|research/campaigns-key"
-    r"|sites(/\d+(/default|/sky/use|/sky/dismiss|/horizon(/points|/point|/margin)?)?)?|folders|folders/\d+(/move)?|projects(/\d+|/offers/(finished|later))?"
+    r"|sites(/\d+(/default|/sky/use|/sky/dismiss|/horizon(/points|/point|/margin)?|/mpc-code)?)?|folders|folders/\d+(/move)?|projects(/\d+|/offers/(finished|later))?"
     r"|backup/(restore|import)|archive/preview"
     r"|selection/frames/\d+/choice|selection/group/(draft|apply|rules))$"
 )

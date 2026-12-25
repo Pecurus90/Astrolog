@@ -83,6 +83,9 @@ class SiteOut(BaseModel):
         description="DERIVED: not a column, and it never appears without the measurement."
     )
     is_default: bool
+    mpc_code: str | None = Field(
+        description="The observatory code of the Minor Planet Center; null: it sends no measures."
+    )
     nights: int = Field(
         description="How many nights hold it: whoever deletes it knows before trying."
     )
@@ -196,6 +199,12 @@ class SiteEdit(BaseModel):
     elevation_m: float | None = None
     sky_sqm: float | None = Field(None, ge=SQM_MIN, le=SQM_MAX)
     bortle: int | None = Field(None, ge=1, le=9)  # [C Bortle 2001: nine classes]
+
+
+class MpcCodeIn(BaseModel):
+    """A site's observatory code; null takes it away."""
+
+    code: str | None = Field(pattern=r"^[0-9A-Z]\d\d$")  # [C MPC: observatory codes]
 
 
 class SiteDeleted(BaseModel):

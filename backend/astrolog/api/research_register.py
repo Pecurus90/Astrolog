@@ -1,13 +1,14 @@
 """The Ricerca's register over HTTP: the files of the user's measures, imported and taken out."""
 
 import sqlite3
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
-from ..research import register
+from ..research import published, register
 from .deps import get_db
 
 router = APIRouter(prefix="/api/v1/research/register", tags=["research"])
@@ -52,6 +53,16 @@ class RegisterFile(BaseModel):
     unread: int
 
 
+class RegisterCheck(BaseModel):
+    """The last question to the Minor Planet Center about the user's measures."""
+
+    attempted_at: str | None = Field(description="null: never asked.")
+    status: Literal["ok", "refused", "limited", "unreachable", "bad_answer"] | None
+    succeeded_at: str | None
+    changed: int = Field(description="Measures it confirmed or rejected that time.")
+    next_at: str | None
+
+
 @router.get("/files", response_model=list[RegisterFile])
 def read_files(conn: sqlite3.Connection = Depends(get_db)) -> list[RegisterFile]:
     """Every file imported, the newest first."""
@@ -72,6 +83,20 @@ def import_file(body: RegisterFileIn, conn: sqlite3.Connection = Depends(get_db)
         unread=len(done.unread),
         unread_lines=[line[:LINE_SHOWN] for line in done.unread[:UNREAD_SHOWN]],
     )  # fmt: skip
+
+
+@router.get("/check", response_model=RegisterCheck)
+def read_check(conn: sqlite3.Connection = Depends(get_db)) -> RegisterCheck:
+    """How the last question to the Minor Planet Center went, and when the next is."""
+    return RegisterCheck.model_validate(published.state(conn))
+
+
+@router.post("/check", response_model=RegisterCheck)
+def check_now(conn: sqlite3.Connection = Depends(get_db)) -> RegisterCheck:
+    """Asks the Center now of the measures not confirmed yet of the user's stations: 200 also when
+    it does not answer, `status` says why."""
+    published.check(conn, datetime.now(UTC))
+    return RegisterCheck.model_validate(published.state(conn))
 
 
 @router.delete("/files/{file_id}", status_code=204)  # [C RFC 9110: no content]

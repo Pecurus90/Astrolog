@@ -54,7 +54,7 @@ Provato il 24/12/2026 su oggetti pubblici.
 | Cosa | Fonte | Esito | Si ricostruisce |
 |---|---|---|---|
 | Variabili, minimi | AAVSO, `vsx.aavso.org` `api.delim` con `obscode` | provato, senza chiave | curva intera, punto per punto |
-| Asteroidi, comete | MPC `get-obs`, campi `stn`, `ref`; `get-orb` | provato, senza chiave; stazione filtrata da noi | misure, MPEC o circolare |
+| Asteroidi, comete | MPC `wamo`, per nome dell'osservatore e stazione o per riga; `get-orb` | provato il 25/12, senza chiave, 0,4 s | stato di ogni misura, MPEC o circolare |
 | Orbita, passaggi | JPL SBDB, CAD, Horizons | provato, senza chiave | Sistema solare con la posizione di oggi |
 | Esopianeti da AAVSO | Exoplanet Watch (epw.ipac.caltech.edu), risultati in JSON | provato: parametri, istante, `obscode`; i punti rispondono 404 | curva del modello, O-C |
 | Esopianeti da ExoClock | `planets_json` | provato; la singola osservazione chiede l'accesso | curva attesa; i punti dal file dell'utente |
@@ -87,6 +87,22 @@ cadenza e filtri.
 - **Ora eliocentrica** (AAVSO, HJD): si tiene com'e' e lo si dice, dista fino a 8 minuti da quella terrestre.
 - **Fuori dal backup**: si rifa' dai file, che sono dell'utente.
 - **Provato** su un'esportazione vera, solo in locale: 748 righe, tutte lette, 692 misure, 209 oggetti.
+
+## Dagli enti (passo 44.6.1.2)
+
+`research/published.py`, `PUT /sites/{id}/mpc-code`, `GET` e `POST /research/register/check`; tabella `register_checks`,
+colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/tests/test_research_published.py`,
+`frontend/tests/impostazioni-sito-codice.test.tsx`. Regole scelte da Claude il 25/12/2026.
+
+- **Codice MPC nel sito**, in Impostazioni: senza, AstroLog non chiede niente. Viaggia col backup.
+- **WAMO**, ogni giorno e a richiesta: chiede delle misure di quelle stazioni non ancora confermate, 2000 alla volta, col nome
+  dell'osservatore come e' scritto nel file (maiuscole comprese) o con la riga a 80 colonne. Manda solo quello, che l'MPC ha
+  gia'. Una riga ADES senza quel nome non ha con cosa essere chiesta e resta provvisoria.
+- **Confermata** se pubblicata, con la circolare o la MPEC; **rifiutata** se respinta, tolta, doppione, non un pianetino,
+  forse artificiale; il resto **provvisoria**, con le parole dell'MPC. Una rifiutata si richiede: puo' cambiare.
+- **Di chi e' la risposta**: posto e istante della misura. Finche' non e' pubblicata l'MPC li nasconde: allora vale solo se
+  tutte le risposte su quel nome dicono la stessa cosa.
+- `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
 
 ## Stanotte (passo 44.6.3)
 

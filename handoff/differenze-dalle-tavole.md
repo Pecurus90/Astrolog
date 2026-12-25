@@ -355,6 +355,8 @@ Tavola v82 `Impostazioni.dc.html` (desktop 14-41, telefono 216-243, logica 441-4
 Tavola v82 `Impostazioni.dc.html` (desktop 20 e 43-105, telefono 245-305, logica 475-545). Fuori:
 - **«dalle coordinate nei frame»** (Passo Coe in `SITI0`). App: «dalla ricerca per nome» o
   «scritte a mano». Perche': nessun sito nasce dalle coordinate dei frame (`sito.md`).
+- **Codice MPC**: una riga in piu' in fondo alla carta del sito, si scrive li'. Perche': le tavole della Ricerca mostrano il
+  codice accanto alla stazione e dicono «Codici e chiavi in Impostazioni» (44.6.1.2).
 
 Scelte diverse:
 - **Una via si apre senza scrivere.** Tavola: toccare una via cambia subito «Ora» (anche a

@@ -26,6 +26,7 @@ from .models_site import (
     HorizonFile,
     HorizonPoint,
     HorizonTable,
+    MpcCodeIn,
     PlaceList,
     PlaceOut,
     PointOut,
@@ -46,7 +47,7 @@ router = APIRouter(prefix="/api/v1", tags=["sites"])
 # The nights shown: one all set aside is not (selezione.md, "Le ore").
 _SELECT = f"""
 SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,
-       s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,
+       s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default, s.mpc_code,
        s.horizon_window_json ->> '$.profiles' AS h_profiles, s.horizon_file AS h_file,
        s.horizon_read AS h_read, s.horizon_at AS h_at, s.horizon_points_json AS t_points,
        s.horizon_points_file AS t_file, s.horizon_points_at AS t_at, s.horizon_margin_deg,
@@ -353,6 +354,18 @@ def _dew_follows(conn: sqlite3.Connection, site_id: int, *, moved: bool) -> None
     home = home_site(conn)
     if moved and home is not None and home.id == site_id:
         view.rebuild(conn, home)
+
+
+@router.put("/sites/{site_id}/mpc-code", response_model=SiteOut)
+def set_mpc_code(
+    site_id: int, body: MpcCodeIn, conn: sqlite3.Connection = Depends(get_db)
+) -> SiteOut:
+    """The site's observatory code of the Minor Planet Center; null takes it away. With one the app
+    asks every day what the Center did of the measures of that station. 404 `site_not_found`."""
+    site_row(conn, site_id)
+    with transaction(conn):
+        conn.execute("UPDATE sites SET mpc_code = ? WHERE id = ?", (body.code, site_id))
+    return site_out(site_row(conn, site_id))
 
 
 @router.post("/sites/{site_id}/default", response_model=SiteOut)

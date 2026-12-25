@@ -85,6 +85,8 @@ CREATE TABLE sites (
   horizon_margin_deg  REAL NOT NULL DEFAULT 2 CHECK (horizon_margin_deg BETWEEN 0 AND 45),
   -- {"floor": [[az, alt]]|null, "ceiling": idem, "profiles": le liste di SiteHorizon}
   horizon_window_json TEXT CHECK (json_valid(horizon_window_json)),
+  -- il codice di osservatorio dell'MPC, solo a chi manda misure: accende il controllo di WAMO
+  mpc_code     TEXT CHECK (mpc_code GLOB '[0-9A-Z][0-9][0-9]'),
   is_default   INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
   created_at   TEXT NOT NULL,
   CHECK ((elevation_m IS NULL) = (elevation_source IS NULL)),
@@ -781,7 +783,13 @@ CREATE TABLE register_measures (
   what         TEXT NOT NULL,                       -- 'place', o 'mag V': la luminosita' in un filtro
   station      TEXT NOT NULL,                       -- codice MPC, o quello dell'osservatore AAVSO
   at_utc       TEXT NOT NULL,                       -- del file piu' nuovo
-  heliocentric INTEGER NOT NULL CHECK (heliocentric IN (0, 1))   -- l'istante e' visto dal Sole
+  heliocentric INTEGER NOT NULL CHECK (heliocentric IN (0, 1)),  -- l'istante e' visto dal Sole
+  -- cosa ne ha fatto l'ente (`astrolog.research.published`)
+  state        TEXT NOT NULL DEFAULT 'provisional'
+               CHECK (state IN ('provisional', 'confirmed', 'rejected')),
+  published_in TEXT,                                -- "MPS 145016", una MPEC
+  said         TEXT,                                -- le parole dell'ente, in inglese
+  CHECK (state <> 'confirmed' OR published_in IS NOT NULL)
 ) STRICT;
 CREATE INDEX register_measures_object
   ON register_measures (object_id, what, station, heliocentric, at_utc);
@@ -807,6 +815,16 @@ CREATE TABLE register_sources (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX register_sources_file ON register_sources (file_id);
 CREATE INDEX register_sources_own ON register_sources (own) WHERE own IS NOT NULL;
+
+-- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
+CREATE TABLE register_checks (
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc')),
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  succeeded_at TEXT,
+  changed      INTEGER NOT NULL,                    -- misure confermate o rifiutate nell'ultimo giro
+  next_at      TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col
 -- percorso calcolato dal Minor Planet Center. NEOCP: uso personale, mai fuori di qui. L'`id` resta a

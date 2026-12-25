@@ -393,6 +393,12 @@ export const itImpostazioni = {
   "sites.nights.sub": "riprese su questo sito",
   "sites.default.use": "Usa come predefinito",
   "sites.default.what": "Il sito dei conti quando una notte non ne ha uno.",
+  "sites.code": "Codice MPC",
+  "sites.code.write": "Scrivi il codice",
+  "sites.code.change": "Cambia",
+  "sites.code.what":
+    "Solo se mandi misure al Minor Planet Center. Con il codice AstroLog gli chiede ogni giorno quali ha pubblicato, e per farlo gli manda le sigle delle tue misure.",
+  "sites.code.wrong": "Tre caratteri: una cifra o una lettera, poi due cifre.",
   "sites.delete": "Elimina il sito",
   "sites.delete.hasNights": "Ha {n} notti: non si elimina. Le notti restano col loro sito.",
   "sites.delete.hasNights.one": "Ha 1 notte: non si elimina. La notte resta col suo sito.",

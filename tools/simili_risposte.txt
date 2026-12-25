@@ -10551,3 +10551,106 @@ backend/astrolog/research/register.py _called -> backend/astrolog/research/regis
 backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py _called: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
 backend/astrolog/research/register.py put -> backend/astrolog/research/register.py take_out: diversa perche' un file nel registro; reports.read lo legge soltanto
 backend/astrolog/research/register.py take_out -> backend/astrolog/research/register.py put: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/api/models_site.py MpcCodeIn -> backend/astrolog/api/sites.py set_mpc_code: diversa perche' il codice di osservatorio di un sito; le altre domande cambiano altri campi
+backend/astrolog/api/models_site.py MpcCodeIn -> frontend/src/ImpostazioniSitiCodice.tsx RigaCodice: diversa perche' il codice di osservatorio di un sito; le altre domande cambiano altri campi
+backend/astrolog/api/models_site.py MpcCodeIn -> frontend/src/MeteoMisure.tsx fattori: diversa perche' il codice di osservatorio di un sito; le altre domande cambiano altri campi
+backend/astrolog/api/models_site.py MpcCodeIn -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' il codice di osservatorio di un sito; le altre domande cambiano altri campi
+backend/astrolog/api/models_site.py MpcCodeIn -> backend/astrolog/api/access.py _refused: diversa perche' il codice di osservatorio di un sito; le altre domande cambiano altri campi
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/research/published.py step: diversa perche' e' il giro orario che chiama tutti gli scarichi; le altre sono uno di quelli o altro
+backend/astrolog/api/research_register.py RegisterCheck -> backend/astrolog/api/research_register.py read_check: diversa perche' l'ultimo controllo dell'MPC; RegisterFile e' un file importato
+backend/astrolog/api/research_register.py RegisterCheck -> backend/astrolog/api/research_register.py check_now: diversa perche' l'ultimo controllo dell'MPC; RegisterFile e' un file importato
+backend/astrolog/api/research_register.py RegisterCheck -> backend/astrolog/api/research.py MovingOut: diversa perche' l'ultimo controllo dell'MPC; RegisterFile e' un file importato
+backend/astrolog/api/research_register.py RegisterCheck -> backend/astrolog/api/research.py ListOut: diversa perche' l'ultimo controllo dell'MPC; RegisterFile e' un file importato
+backend/astrolog/api/research_register.py RegisterCheck -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' l'ultimo controllo dell'MPC; RegisterFile e' un file importato
+backend/astrolog/api/research_register.py read_check -> backend/astrolog/api/research_register.py RegisterCheck: diversa perche' com'e' andato l'ultimo controllo; read_files elenca i file
+backend/astrolog/api/research_register.py read_check -> backend/astrolog/api/research_register.py check_now: diversa perche' com'e' andato l'ultimo controllo; read_files elenca i file
+backend/astrolog/api/research_register.py read_check -> backend/astrolog/research/published.py state: diversa perche' com'e' andato l'ultimo controllo; read_files elenca i file
+backend/astrolog/api/research_register.py read_check -> backend/astrolog/research/lists.py state: diversa perche' com'e' andato l'ultimo controllo; read_files elenca i file
+backend/astrolog/api/research_register.py read_check -> frontend/src/SelezioneSoglie.tsx Lettura: diversa perche' com'e' andato l'ultimo controllo; read_files elenca i file
+backend/astrolog/api/research_register.py check_now -> backend/astrolog/api/research_register.py read_check: diversa perche' chiede all'MPC adesso; read_check legge soltanto
+backend/astrolog/api/research_register.py check_now -> backend/astrolog/api/research_register.py RegisterCheck: diversa perche' chiede all'MPC adesso; read_check legge soltanto
+backend/astrolog/api/research_register.py check_now -> backend/astrolog/research/published.py step: diversa perche' chiede all'MPC adesso; read_check legge soltanto
+backend/astrolog/api/research_register.py check_now -> backend/astrolog/place.py check_sky_key: diversa perche' chiede all'MPC adesso; read_check legge soltanto
+backend/astrolog/api/research_register.py check_now -> frontend/src/SelezioneSoglie.tsx Lettura: diversa perche' chiede all'MPC adesso; read_check legge soltanto
+backend/astrolog/api/sites.py set_mpc_code -> backend/astrolog/api/models_site.py MpcCodeIn: diversa perche' scrive il codice MPC; edit_site rifa' fuso, quota e cielo
+backend/astrolog/api/sites.py set_mpc_code -> backend/astrolog/api/sites.py site_row: diversa perche' scrive il codice MPC; edit_site rifa' fuso, quota e cielo
+backend/astrolog/api/sites.py set_mpc_code -> backend/astrolog/api/site_horizon.py delete_horizon: diversa perche' scrive il codice MPC; edit_site rifa' fuso, quota e cielo
+backend/astrolog/api/sites.py set_mpc_code -> backend/astrolog/api/sites.py delete_site: diversa perche' scrive il codice MPC; edit_site rifa' fuso, quota e cielo
+backend/astrolog/api/sites.py set_mpc_code -> backend/astrolog/api/sites.py set_default: diversa perche' scrive il codice MPC; edit_site rifa' fuso, quota e cielo
+backend/astrolog/research/published.py State -> backend/astrolog/spine/announced_hours.py Hours: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/research/published.py _write: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/api/models_selection.py RuleIn: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/api/models_projects.py ProjectEdit: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> frontend/src/SelezioneSoglie.tsx Bozza: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/published.py _Word: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/published.py _same: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/reports.py _place: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/pipeline/sky.py _sky: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/published.py _matched: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/api/models_archive.py ArchivePanel: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/ephemeris/target.py Target: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Word -> backend/astrolog/research/published.py _Row: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/research/published.py _matched: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/research/published.py _word: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/spine/night_sky.py LeftOut: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/selection/formula.py _word_token: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _own_name -> backend/astrolog/research/published.py _identifiers: diversa perche' il nome dell'osservatore con le sue maiuscole; register ne tiene la chiave
+backend/astrolog/research/published.py _own_name -> backend/astrolog/pipeline/card.py read_card: diversa perche' il nome dell'osservatore con le sue maiuscole; register ne tiene la chiave
+backend/astrolog/research/published.py _own_name -> backend/astrolog/spine/night_setup.py read: diversa perche' il nome dell'osservatore con le sue maiuscole; register ne tiene la chiave
+backend/astrolog/research/published.py _own_name -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' il nome dell'osservatore con le sue maiuscole; register ne tiene la chiave
+backend/astrolog/research/published.py _own_name -> backend/astrolog/spine/night_rig.py rigs_by_night: diversa perche' il nome dell'osservatore con le sue maiuscole; register ne tiene la chiave
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/reports.py _ades: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/register.py _called: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/reports.py _line80: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/published.py _own_name: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/reports.py Measure: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _word -> backend/astrolog/research/published.py _write: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _word -> backend/astrolog/pipeline/board.py Board._record: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _word -> backend/astrolog/log.py JsonLines.format: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _word -> backend/astrolog/research/published.py _Word: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _word -> backend/astrolog/pipeline/board.py Board.stage_record: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _same -> backend/astrolog/research/reports.py _place: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _same -> backend/astrolog/pipeline/sky.py _sky: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _same -> backend/astrolog/research/published.py _Row: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _same -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _same -> backend/astrolog/research/register.py _seen_there: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _matched -> backend/astrolog/research/published.py _Word: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/spine/night_sky.py LeftOut: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/research/published.py _Row: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/research/published.py _write: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/selection/formula.py _word_token: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _found -> backend/astrolog/research/campaigns.py campaigns: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py _found -> backend/astrolog/spine/signature.py _read: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py _found -> backend/astrolog/spine/unnamed.py answer: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py _found -> backend/astrolog/spine/undated.py _night_said: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py _found -> backend/astrolog/research/exoplanets.py planets: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py _batches -> backend/astrolog/selection/view.py chosen: diversa perche' divide le domande in richieste; le altre dividono notti o frame
+backend/astrolog/research/published.py _batches -> backend/astrolog/api/backup.py rewrite: diversa perche' divide le domande in richieste; le altre dividono notti o frame
+backend/astrolog/research/published.py _batches -> backend/astrolog/api/review_online.py OnlineAsk: diversa perche' divide le domande in richieste; le altre dividono notti o frame
+backend/astrolog/research/published.py _batches -> backend/astrolog/api/night_plan.py page_plan: diversa perche' divide le domande in richieste; le altre dividono notti o frame
+backend/astrolog/research/published.py _batches -> backend/astrolog/spine/night_plan.py _asked: diversa perche' divide le domande in richieste; le altre dividono notti o frame
+backend/astrolog/research/published.py check -> backend/astrolog/research/lists.py refresh: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py check -> backend/astrolog/research/moving.py refresh: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py check -> backend/astrolog/research/lists.py ask: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py check -> backend/astrolog/orbits/fetch.py _record: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py check -> backend/astrolog/orbits/fetch.py refresh: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py _write -> backend/astrolog/research/published.py _word: diversa perche' scrive gli stati di una risposta; le altre scrivono file o elenchi
+backend/astrolog/research/published.py _write -> backend/astrolog/research/published.py State: diversa perche' scrive gli stati di una risposta; le altre scrivono file o elenchi
+backend/astrolog/research/published.py _write -> backend/astrolog/spine/undated.py answer_of_frame: diversa perche' scrive gli stati di una risposta; le altre scrivono file o elenchi
+backend/astrolog/research/published.py _write -> backend/astrolog/spine/signature.py FilterAnswer: diversa perche' scrive gli stati di una risposta; le altre scrivono file o elenchi
+backend/astrolog/research/published.py _write -> backend/astrolog/research/published.py _matched: diversa perche' scrive gli stati di una risposta; le altre scrivono file o elenchi
+backend/astrolog/research/published.py step -> backend/astrolog/research/lists.py step: diversa perche' il giro quando tocca e c'e' una stazione; lists.step e' di un elenco
+backend/astrolog/research/published.py step -> backend/astrolog/orbits/fetch.py step: diversa perche' il giro quando tocca e c'e' una stazione; lists.step e' di un elenco
+backend/astrolog/research/published.py step -> backend/astrolog/research/moving.py step: diversa perche' il giro quando tocca e c'e' una stazione; lists.step e' di un elenco
+backend/astrolog/research/published.py step -> backend/astrolog/orbits/fetch.py due: diversa perche' il giro quando tocca e c'e' una stazione; lists.step e' di un elenco
+backend/astrolog/research/published.py step -> backend/astrolog/api/research_register.py check_now: diversa perche' il giro quando tocca e c'e' una stazione; lists.step e' di un elenco
+backend/astrolog/research/published.py state -> backend/astrolog/research/lists.py state: diversa perche' com'e' andato l'ultimo giro; lists.state e' di un elenco
+backend/astrolog/research/published.py state -> backend/astrolog/api/research.py _moving: diversa perche' com'e' andato l'ultimo giro; lists.state e' di un elenco
+backend/astrolog/research/published.py state -> backend/astrolog/orbits/fetch.py due: diversa perche' com'e' andato l'ultimo giro; lists.state e' di un elenco
+backend/astrolog/research/published.py state -> backend/astrolog/weather/fetches.py last: diversa perche' com'e' andato l'ultimo giro; lists.state e' di un elenco
+backend/astrolog/research/published.py state -> backend/astrolog/api/orbits.py _out: diversa perche' com'e' andato l'ultimo giro; lists.state e' di un elenco
+frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiSito.tsx Nome: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
+frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
+frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
+frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/RicercaNotte.tsx EditorDelBlocco: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
+frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano

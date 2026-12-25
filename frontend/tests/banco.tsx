@@ -242,6 +242,7 @@ export const SITO_DI_CASA: SiteOut = {
   sky_sqm: 20.8,
   sky_source: "measured",
   sky_nights: null,
+  mpc_code: null,
   measured: {
     status: "too_few",
     nights: 0,

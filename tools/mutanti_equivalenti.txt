@@ -53,9 +53,8 @@ astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their quer
 astrolog.spine.night_plan.x__why_not__mutmut_22 055c168844 None written into a numpy bool array is stored as False
 astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one
-astrolog.net.x_fetch__mutmut_14 5aeae320f3 urllib capitalizes every header name: the request is the same
-astrolog.net.x_fetch__mutmut_15 5aeae320f3 urllib capitalizes every header name: the request is the same
-astrolog.net.x_fetch__mutmut_26 5aeae320f3 urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_14 43827dcbed urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_15 43827dcbed urllib capitalizes every header name: the request is the same
 astrolog.spine.research_moving.x_candidates__mutmut_6 528ddf83bb targets are written only by a round, which writes the fetch row too: rows without it never happen
 astrolog.spine.research_moving.x_candidates__mutmut_31 528ddf83bb night_of only carries the site along; edges and dark, the parts read here, do not use it
 astrolog.spine.research_moving.x_candidates__mutmut_38 528ddf83bb None written into a numpy bool array is stored as False
@@ -143,8 +142,6 @@ astrolog.spine.research_visits.x__around__mutmut_4 458aaba34b an hour later move
 astrolog.spine.research_visits.x__around__mutmut_16 458aaba34b a maximum at the grid's ends has no hours of night around it
 astrolog.spine.research_visits.x__around__mutmut_18 458aaba34b a maximum at the grid's ends has no hours of night around it
 astrolog.spine.research_visits.x__around__mutmut_36 458aaba34b two computed altitudes are never equal to the last bit
-astrolog.net.x_fetch__mutmut_27 5aeae320f3 urllib capitalizes every header name: the request is the same
-astrolog.net.x_fetch__mutmut_38 5aeae320f3 codec names ignore case: UTF-8 is utf-8
 astrolog.research.campaigns.x__instant__mutmut_5 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.research.campaigns.x__instant__mutmut_7 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.spine.research_search.x__aliases__mutmut_19 292f47b24f a slice past the end is the whole list
@@ -180,3 +177,17 @@ astrolog.research.register.x__object__mutmut_53 e1973f1c23 the two have the same
 astrolog.research.reports.x__ades__mutmut_9 f37c1473b9 neither is an instant
 astrolog.research.reports.x__line80__mutmut_7 3a60b3ca33 the column after is blank by the format
 astrolog.research.reports.x__line80__mutmut_49 3a60b3ca33 the column after is blank by the format
+astrolog.net.x_fetch__mutmut_26 43827dcbed urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_27 43827dcbed urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_40 43827dcbed urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_41 43827dcbed urllib capitalizes every header name: the request is the same
+astrolog.net.x_fetch__mutmut_52 43827dcbed codec names ignore case: UTF-8 is utf-8
+astrolog.research.published.x__own_name__mutmut_3 ab8869701f an ADES row is kept as two lines: one break
+astrolog.research.published.x__own_name__mutmut_11 ab8869701f None and the default are as false as False
+astrolog.research.published.x__own_name__mutmut_14 ab8869701f None and the default are as false as False
+astrolog.research.published.x__word__mutmut_7 9da6738e0c neither is a line that reads
+astrolog.research.published.x__word__mutmut_26 9da6738e0c the observation's id is written once
+astrolog.research.published.x__same__mutmut_1 f2fe5dbada a line of 80 columns has both or does not read
+astrolog.research.published.x__same__mutmut_8 f2fe5dbada the day's fraction never lands on half a second
+astrolog.research.published.x__same__mutmut_11 f2fe5dbada computed degrees never meet the limit to the last bit
+astrolog.research.published.x__same__mutmut_14 f2fe5dbada computed degrees never meet the limit to the last bit

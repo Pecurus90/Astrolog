@@ -58,12 +58,16 @@ def fetch(
     *,
     timeout_s: float = TIMEOUT_S,
     auth: tuple[str, str] | None = None,
+    payload: object = None,
 ) -> Any:
-    """GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when it is
-    not JSON. `auth`: user and password, in the header and never in the address."""
+    """GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when not.
+    `auth`: user and password, never in the address. `payload`: a GET that carries JSON."""
     data = None if form is None else urllib.parse.urlencode(form).encode()
     # S310: https only, and the URLs are the callers' constants.
     req = urllib.request.Request(url, data, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    if payload is not None:
+        req.data, req.method = json.dumps(payload).encode(), "GET"
+        req.add_header("Content-Type", "application/json")
     if auth is not None:  # [C RFC 7617: Basic]; unredirected: another host never gets it
         said = base64.b64encode(":".join(auth).encode()).decode()
         req.add_unredirected_header("Authorization", f"Basic {said}")

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 645; senza fonte: 0.
-Fonti: C norma: 295; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 186.
+Valori: 646; senza fonte: 0.
+Fonti: C norma: 295; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 187.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1012,6 +1012,12 @@ Fonti: C norma: 295; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
+
+### research/published.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| AT_A_TIME | `2000` | T |
 
 ### research/register.py
 

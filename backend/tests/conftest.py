@@ -34,7 +34,15 @@ from astrolog.db.transaction import transaction
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
-from astrolog.research import binaries, campaigns, exoplanets, moving, supernovae, variables
+from astrolog.research import (
+    binaries,
+    campaigns,
+    exoplanets,
+    moving,
+    published,
+    supernovae,
+    variables,
+)
 from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
 from recinto import SQL_SEEN, SuiteInRete, sql_off_style, unwatched, watch_sql
@@ -62,6 +70,7 @@ SCARICANO = (
     binaries,
     campaigns,
     supernovae,
+    published,
     exoplanets,
     variables,
     moving,

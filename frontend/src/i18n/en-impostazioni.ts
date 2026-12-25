@@ -382,6 +382,12 @@ export const enImpostazioni = {
   "sites.nights.sub": "shot at this site",
   "sites.default.use": "Use as default",
   "sites.default.what": "The site used for calculations when a night has none.",
+  "sites.code": "MPC code",
+  "sites.code.write": "Write the code",
+  "sites.code.change": "Change",
+  "sites.code.what":
+    "Only if you send measures to the Minor Planet Center. With the code AstroLog asks it every day which ones it has published, and to do so sends it your measures’ names.", // glifo-ok: text
+  "sites.code.wrong": "Three characters: a figure or a letter, then two figures.",
   "sites.delete": "Delete the site",
   "sites.delete.hasNights": "It has {n} nights: it cannot be deleted. The nights keep their site.",
   "sites.delete.hasNights.one": "It has 1 night: it cannot be deleted. The night keeps its site.",

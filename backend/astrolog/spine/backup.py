@@ -45,7 +45,7 @@ _SITE = (
     "sky_sqm", "sky_source",
     "sky_nights", "horizon_json", "horizon_file", "horizon_read", "horizon_at",
     "horizon_points_json", "horizon_points_file", "horizon_points_at", "horizon_margin_deg",
-    "is_default",
+    "mpc_code", "is_default",
 )  # fmt: skip
 # "Keep Bortle b0" travels with its site: the class not wanted, or nothing
 _SITES = (

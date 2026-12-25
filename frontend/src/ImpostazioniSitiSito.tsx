@@ -7,6 +7,7 @@ import { api } from "./api/client"
 import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
 import type { SiteOut as Sito } from "./api/tipi"
 import { RigaOrizzonte } from "./ImpostazioniSitiBordi"
+import { RigaCodice } from "./ImpostazioniSitiCodice"
 import { coordinate, dueCifre, numero, t, maiuscola } from "./i18n"
 
 /** "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it. */
@@ -141,6 +142,7 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
         </span>
       </div>
       <RigaOrizzonte sito={sito} />
+      <RigaCodice key={sito.id} sito={sito} />
       <div className="al-imp__sito-fondo al-separato">
         {elimina ? (
           <div

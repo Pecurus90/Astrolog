@@ -205,6 +205,10 @@ Un sito che tiene delle notti **non si rimuove**: l'app te lo dice, e ti dice qu
 Aggiungerne uno lo cerchi per nome, oppure ne scrivi le coordinate a mano -- e la strada a mano e'
 sempre aperta, perche' dove si osserva la rete spesso non c'e'.
 
+**Codice MPC**: solo se mandi misure di asteroidi e comete al Minor Planet Center e hai un codice di osservatorio. Con il
+codice AstroLog chiede ogni giorno al Center quali delle tue misure ha pubblicato e dove. Per farlo gli manda le sigle che hai
+dato tu alle misure, o le righe che gli hai gia' inviato: nient'altro. Lascialo vuoto e non chiede niente.
+
 **L'orizzonte del sito** e' il cielo che da li' si vede davvero. Ha un **bordo basso** -- alberi,
 case, montagne, il parapetto -- e, se riprendi da un balcone, da una finestra o sotto una gronda,
 un **bordo alto**. Puoi dirlo in due modi, anche insieme:

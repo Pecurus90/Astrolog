@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 205, tipi 499, regole 5584).
+Voci: 14213 (funzioni 3826, componenti 623, costanti 2555, classi 921, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -602,6 +602,7 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 - `HorizonPoint` classe: A measured point of the site's low or high edge.
 - `HorizonTable` classe: The imported table of points: low edge, high edge or both.
 - `MarginPut` classe: The site's margin from its edges.
+- `MpcCodeIn` classe: A site's observatory code; null takes it away.
 - `PlaceList` classe: The search is an ACTION, not a list from the archive: no pages, at most a handful of candidates the service proposed.
 - `PlaceOut` classe: A place found by name. It is not a site of the archive: it is a candidate, and becomes a site only when the user creates it.
 - `PointOut` classe: What a point would be as a site, before it is saved: nothing is written.
@@ -916,13 +917,16 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 ## backend/astrolog/api/research_register.py
 
 - `LINE_SHOWN` costante: a line of any of the formats, whole
+- `RegisterCheck` classe: The last question to the Minor Planet Center about the user's measures.
 - `RegisterFile` classe: A file of the register.
 - `RegisterFileIn` classe: A file to import: its name and its whole text.
 - `RegisterImport` classe: How an import went.
 - `TEXT_MOST` costante: a year of time series is under a tenth of it
 - `UNREAD_SHOWN` costante: enough to see what they have in common
+- `check_now` funzione: Asks the Center now of the measures not confirmed yet of the user's stations: 200 also when it does not answer, `status` says why.
 - `delete_file` funzione: Takes a file out with its measures, but those another file holds too. 404: not there.
 - `import_file` funzione: Imports a file of measures: the Minor Planet Center's 80 columns, ADES as XML or with pipes, the AAVSO's extended format, told apart by itself. 422 `not_measures`: none reads.
+- `read_check` funzione: How the last question to the Minor Planet Center went, and when the next is.
 - `read_files` funzione: Every file imported, the newest first.
 
 ## backend/astrolog/api/review.py
@@ -1145,6 +1149,7 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 - `preview_point` funzione: What a point would be as a site -- its zone, offset and terrain elevation -- for the New site card before saving. Writes nothing; without network the elevation is None.
 - `search_places` funzione: The places bearing that name, to fill in the coordinates without typing them by hand. It does not touch the database: searching creates nothing, and without network it returns an empty list -- the manual way always stays open. No pages: the cap is `place.search`'s.
 - `set_default` funzione: "This is my home site": it decides the time zone of the nights. Returns the site as it now is.
+- `set_mpc_code` funzione: The site's observatory code of the Minor Planet Center; null takes it away. With one the app asks every day what the Center did of the measures of that station. 404 `site_not_found`.
 - `site_out` funzione: Bortle is derived here from the brightness and never stored: a convention, not a datum.
 - `site_row` funzione: A site's full row by id; 404 `site_not_found`.
 - `use_measured_sky` funzione: Use Bortle b: the sky measured on the frames becomes the site's, with its nights. Returns the site as it now is.
@@ -1851,7 +1856,7 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 - `ask` funzione: A service's answer; None when it fails, the reason only in the log.
 - `ask_why` funzione: Of a refusal only the code is logged: the text is the service's, and may repeat the request with the key inside.
 - `download` funzione: To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is per socket read, not for the whole file.
-- `fetch` funzione: GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when it is not JSON. `auth`: user and password, in the header and never in the address.
+- `fetch` funzione: GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when not. `auth`: user and password, never in the address. `payload`: a GET that carries JSON.
 - `service_of` funzione: The query may carry the user's personal key, and the log is the file attached to a report.
 
 ## backend/astrolog/optics_limits.py
@@ -3376,6 +3381,32 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.
 - `unknown` funzione: The name the MPC does not know, for which it refused the whole list; None: none.
 - `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
+
+## backend/astrolog/research/published.py
+
+- `AT_A_TIME` costante: of the 50 000 it takes: an answer of a megabyte or two
+- `EVERY` costante: Its queues move in hours or days.
+- `State` classe: Where a measure is, for who it was sent to.
+- `URL` costante: Where Are My Observations: the state of measures by the observer's name or by their line.
+- `_ASKED` costante: Whether a measure of theirs is there to ask of.
+- `_CHECKED` costante: The same, read.
+- `_NO` costante: The words of a measure nobody will publish.
+- `_RECORD` costante: How the last round went, one row.
+- `_Row` classe: A measure waiting for the Center's word.
+- `_SAID` costante: What the Center says of a measure.
+- `_WAITING` costante: The measures not confirmed yet of the user's own stations, as each file wrote them.
+- `_Word` classe: The Center's word on one measure.
+- `_batches` funzione: What to ask, a request at a time.
+- `_found` funzione: The answer's records by what was asked. ValueError: not WAMO's answer.
+- `_identifiers` funzione: What to ask, each with the measures it may be: the observer's name and station, or the line as it was sent.
+- `_matched` funzione: Each measure with its word. One without a place is taken only when all say the same: the observer's name may be of two objects.
+- `_own_name` funzione: The observer's name as the file wrote it, capitals and all; None: an 80-column line.
+- `_same` funzione: Whether the Center's measure is the register's.
+- `_word` funzione: One record of the answer.
+- `_write` funzione: The words of one answer on their measures: how many are confirmed or rejected now.
+- `check` funzione: One round: 'ok', or why it stopped; what it learned before stays.
+- `state` funzione: How the last round went and when the next is; every field null when never asked.
+- `step` funzione: The round when it is due and a station is the user's; None: not now.
 
 ## backend/astrolog/research/register.py
 
@@ -7929,6 +7960,11 @@ Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 20
 - `classe` funzione: A Bortle class as "class N, its sky name".
 - `ora` funzione: "Ora": the saved sky and where it comes from (tavola `CV`).
 - `sqm` funzione: "SQM 21,6", "SQM 21,37": up to two decimals, the trailing zeros fall (tavola `AL.virg`)
+
+## frontend/src/ImpostazioniSitiCodice.tsx
+
+- `CODICE` costante: The form of an observatory code.
+- `RigaCodice` componente: The site's observatory code of the Minor Planet Center: written in place, emptied to take it away; with one AstroLog asks every day what became of its measures.
 
 ## frontend/src/ImpostazioniSitiNuovo.tsx
 
