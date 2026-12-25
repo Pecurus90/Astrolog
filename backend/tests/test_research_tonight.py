@@ -618,6 +618,17 @@ def test_a_star_that_rises_during_its_eclipse_is_low_and_one_begun_in_twilight_i
     assert _cerca(db, key, "presto")["miss"] == "day"
 
 
+def test_an_eclipse_out_of_the_setup_s_night_is_by_day_even_in_the_dark(db):
+    """Buio ma camera ancora calda, o notte gia' chiusa: non e' la base che manca."""
+    _, key = _setup(db, cool_min=300, end_event="astronomical", end_offset_min=-120)
+    n = _notte(db, key)
+    primo, ultimo = minima.night_compose.bounds(n.sky, n.timing)
+    assert {n.sky.sky[i].value for i in (primo - 6, primo, ultimo, ultimo + 6)} == {"dark"}
+    _stella(db, "presto", n.sky.at(primo) + 60 * MIN, dove=CIRCOMPOLARE)
+    _stella(db, "tardi", n.sky.at(ultimo) - 60 * MIN, dove=CIRCOMPOLARE)
+    assert [_cerca(db, key, nome)["miss"] for nome in ("presto", "tardi")] == ["day", "day"]
+
+
 def test_two_blocks_that_touch_lack_only_the_change(db):
     n = _notte(db, _tre(db))
     a = n.candidates[0]

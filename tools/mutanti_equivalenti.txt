@@ -53,8 +53,6 @@ astrolog.spine.gear_usage.x__parts__mutmut_8 862c9e517e the kinds and their quer
 astrolog.spine.night_plan.x__why_not__mutmut_22 055c168844 None written into a numpy bool array is stored as False
 astrolog.spine.research_view.x_page__mutmut_21 1db55bfe19 a series has one row: night_block.count reads the wheel only when a band has more than one
 astrolog.spine.research_view.x__block__mutmut_9 7cee1b2bea a series has one row: night_block.count reads the wheel only when a band has more than one
-astrolog.spine.research_done.x_arrive__mutmut_3 0b70fea998 without a name no star is found, without a night no frame of the series is: arrive returns either way
-astrolog.spine.research_done.x_arrive__mutmut_2 0b70fea998 without a night no frame of a series is found; of another kind no target is: arrive returns either way
 astrolog.net.x_fetch__mutmut_14 911668ef32 urllib capitalizes every header name: the request is the same
 astrolog.net.x_fetch__mutmut_15 911668ef32 urllib capitalizes every header name: the request is the same
 astrolog.net.x_fetch__mutmut_26 911668ef32 codec names ignore case: UTF-8 is utf-8
@@ -82,18 +80,42 @@ astrolog.spine.night_plan.x__put__mutmut_43 42c313c8dd the new Block's start is 
 astrolog.spine.night_plan.x__put__mutmut_44 42c313c8dd the new Block's end is read by nobody (candidate reads kind and key): replace(end=end) overwrites it
 astrolog.spine.night_plan.x__put__mutmut_76 42c313c8dd at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
 astrolog.spine.night_plan.x_act__mutmut_86 d3a5e7eeed with no saved plan there are no blocks, so _rounds and _exposure raise block_not_found before saved.before is read
-astrolog.spine.research_events.x__event__mutmut_29 cdb924318e None written into a numpy bool array is stored as False
-astrolog.spine.research_events.x__event__mutmut_42 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_45 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_51 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_80 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_89 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_102 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_104 cdb924318e computed instants never meet to the microsecond
-astrolog.spine.research_events.x__event__mutmut_52 cdb924318e None written into a numpy bool array is stored as False
-astrolog.spine.research_events.x__event__mutmut_57 cdb924318e None written into a numpy bool array is stored as False
-astrolog.spine.research_events.x__event__mutmut_50 cdb924318e a zone that overlaps what must be shot has returned already: both its edges are on one side of the middle
-astrolog.spine.research_events.x__event__mutmut_63 cdb924318e the grid opens at noon and the first slot follows the evening's start: no block reaches before the grid
-astrolog.spine.research_events.x__event__mutmut_75 cdb924318e the slots before the first and from the last on are never free
-astrolog.spine.research_events.x__event__mutmut_76 cdb924318e the slots before the first and from the last on are never free
-astrolog.spine.research_events.x__event__mutmut_87 cdb924318e the slots before the first and from the last on are never free
+astrolog.spine.research_events.x__event__mutmut_42 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_45 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_51 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_80 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_89 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_102 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_104 2fdee0bf5c computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_29 2fdee0bf5c None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_52 2fdee0bf5c None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_57 2fdee0bf5c None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_50 2fdee0bf5c a zone that overlaps what must be shot has returned already: both its edges are on one side of the middle
+astrolog.spine.research_events.x__event__mutmut_63 2fdee0bf5c the grid opens at noon and the first slot follows the evening's start: no block reaches before the grid
+astrolog.spine.research_events.x__event__mutmut_75 2fdee0bf5c the slots before the first and from the last on are never free
+astrolog.spine.research_events.x__event__mutmut_76 2fdee0bf5c the slots before the first and from the last on are never free
+astrolog.spine.research_events.x__event__mutmut_87 2fdee0bf5c the slots before the first and from the last on are never free
+astrolog.spine.research_events.x_why_not__mutmut_22 c06886fe29 the grid's first five minutes are at noon, in daylight either way
+astrolog.spine.research_events.x_why_not__mutmut_65 c06886fe29 computed instants never meet to the microsecond
+astrolog.spine.research_events.x_why_not__mutmut_68 c06886fe29 computed instants never meet to the microsecond
+astrolog.spine.research_events.x_why_not__mutmut_76 c06886fe29 a star left out returns before its row is written: the filter is not read
+astrolog.spine.research_events.x__seen__mutmut_24 727d28a9eb computed instants never meet to the microsecond
+astrolog.spine.research_events.x__seen__mutmut_26 727d28a9eb computed instants never meet to the microsecond
+astrolog.spine.research_events.x__seen__mutmut_67 727d28a9eb a computed altitude never equals the setting to the last bit
+astrolog.ephemeris.bodies.x_barycentre_au__mutmut_5 176bb2c59d Skyfield reads a body's name in any case
+astrolog.spine.research_search.x_key_of__mutmut_27 2c7343d77a the pattern is its only group
+astrolog.spine.research_search.x_key_of__mutmut_31 2c7343d77a the pattern is its only group
+astrolog.spine.research_events.x_series_filter__mutmut_12 65b2c816c2 only which keys the wheel has is read, and the colour camera s own filter comes from matrix
+astrolog.spine.research_events.x_series_filter__mutmut_17 65b2c816c2 only which keys the wheel has is read, and the colour camera s own filter comes from matrix
+astrolog.spine.research_events.x_series_filter__mutmut_18 65b2c816c2 only which keys the wheel has is read, and the colour camera s own filter comes from matrix
+astrolog.spine.research_events.x_eclipses_between__mutmut_16 2e5f1cddee the two arrays come from one mask: always of one length
+astrolog.spine.research_events.x_eclipses_between__mutmut_19 2e5f1cddee the two arrays come from one mask: always of one length
+astrolog.spine.research_events.x_eclipses_between__mutmut_20 2e5f1cddee the two arrays come from one mask: always of one length
+astrolog.spine.research_events.x_night_of__mutmut_9 e0a75ba16f with the two edges equal no slot is free: nobody fits either way
+astrolog.spine.research_events.x_order__mutmut_8 0dae46f046 the constant only keeps the groups apart, and it still does
+astrolog.spine.research_events.x_order__mutmut_9 0dae46f046 the constant only keeps the groups apart, and it still does
+astrolog.spine.research_events.x_order__mutmut_14 0dae46f046 the constant only keeps the groups apart, and it still does
+astrolog.spine.research_events.x_order__mutmut_19 0dae46f046 the constant only keeps the groups apart, and it still does
+astrolog.spine.research_events.x_order__mutmut_21 0dae46f046 the constant only keeps the groups apart, and it still does
+astrolog.spine.research_done.x_arrive__mutmut_2 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
+astrolog.spine.research_done.x_arrive__mutmut_3 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
