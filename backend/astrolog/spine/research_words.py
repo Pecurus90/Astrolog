@@ -4,6 +4,7 @@ ready Italian sentences N.I.N.A. shows."""
 from collections.abc import Sequence
 from dataclasses import replace
 
+from . import research_campaigns as campaigns
 from . import research_moving as moving
 from . import research_visits as visits
 from .night_plan import Night, Saved
@@ -17,12 +18,12 @@ KINDS = {
     TRANSIT: "transiti",
     MINIMUM: "minimi",
     visits.KIND: "variabili",
-    "campagna": "campagne AAVSO",
+    campaigns.KIND: "campagne AAVSO",
     "supernova": "supernove",
     "neo": "NEO",
     "cometa": "comete",
 }
-_READY = (*FIXED, visits.KIND, *moving.KINDS)  # the kinds AstroLog composes
+_READY = (*FIXED, visits.KIND, campaigns.KIND, *moving.KINDS)  # the kinds AstroLog composes
 # The saved plan has none of the kinds asked, and "Rifai" with them alone would place some.
 NONE_ASKED = (
     "Il piano di stanotte non ha blocchi dei tipi chiesti: in AstroLog, Ricerca, lascia accesi"
@@ -49,6 +50,16 @@ _VISIT_GAPS = {
     Gap.WAITING: "Niente variabili: serve un filtro V, L, G o R, e nella ruota c'e' un posto da"
     " confermare in Attrezzatura.",
 }
+# The same for the campaigns.
+_CAMPAIGN_GAPS = {
+    Gap.NO_KEY: "Niente campagne AAVSO: serve la chiave del Target Tool, in AstroLog, Impostazioni,"
+    " Servizi.",
+    Gap.NO_LIST: "Mancano le campagne AAVSO: scaricale in AstroLog, Ricerca.",
+    Gap.NO_FILTER: "Niente campagne AAVSO: serve un filtro V, G, B, R, I o U nella ruota del"
+    " setup.",
+    Gap.WAITING: "Niente campagne AAVSO: serve un filtro V, G, B, R, I o U, e nella ruota c'e'"
+    " un posto da confermare in Attrezzatura.",
+}
 # The same for NEOs and comets.
 _MOVING_GAPS = {
     moving.Gap.NO_LIST: "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
@@ -64,6 +75,7 @@ _FAMILIES = (
     ((MINIMUM,), "gap", Gap),
     ((TRANSIT,), "transit_gap", Gap),
     ((visits.KIND,), "visit_gap", Gap),
+    ((campaigns.KIND,), "campaign_gap", Gap),
     (moving.KINDS, "moving_gap", moving.Gap),
 )
 
@@ -73,7 +85,7 @@ def _silent(n: Night, known: Sequence[str] | None) -> Night:
     downloaded but the first."""
     quiet = {}
     for kinds, field, gaps in _FAMILIES:
-        never = field != "gap" and getattr(n, field) == gaps.NO_LIST
+        never = field != "gap" and getattr(n, field) in (gaps.NO_LIST, Gap.NO_KEY)
         if never if known is None else not set(known) & set(kinds):
             quiet[field] = gaps.NOT_ASKED
     return replace(n, **quiet)
@@ -105,13 +117,16 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
     """Why a kind has nobody, those dropped since the plan was saved, exposures not computed."""
     lost = sum(1 for b in dropped if b.kind in moving.KINDS)
     unvisited = sum(1 for b in dropped if b.kind == visits.KIND)
-    events = len(dropped) - lost - unvisited
+    over = sum(1 for b in dropped if b.kind == campaigns.KIND)
+    events = len(dropped) - lost - unvisited - over
     out = _no_minimum(n, blocks) + _no_transit(n, blocks)
     if events:
         out.append(f"Blocchi tolti: {events}, l'evento non si riprende per intero.")
-    out += _no_visit(n) + _no_moving(n)
+    out += _no_visit(n) + _no_campaign(n) + _no_moving(n)
     if unvisited:
         out.append(f"Blocchi tolti: {unvisited}, variabili che non sono piu' da riprendere.")
+    if over:
+        out.append(f"Blocchi tolti: {over}, campagne che non sono piu' da riprendere.")
     if lost:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
     computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
@@ -162,6 +177,17 @@ def _no_visit(n: Night) -> list[str]:
         return [_VISIT_GAPS[n.visit_gap]]
     if not any(c.visit for c in n.candidates):
         return ["Niente variabili: stanotte nessuna aspetta una visita da questo setup."]
+    return []
+
+
+def _no_campaign(n: Night) -> list[str]:
+    """Why no campaign is due; nothing when one is, or nobody asked."""
+    if n.campaign_gap == Gap.NOT_ASKED:
+        return []
+    if n.campaign_gap is not None:
+        return [_CAMPAIGN_GAPS[n.campaign_gap]]
+    if not any(c.campaign for c in n.candidates):
+        return ["Niente campagne AAVSO: stanotte nessuna e' alla portata di questo setup."]
     return []
 
 

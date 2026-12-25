@@ -277,9 +277,9 @@ class PluginBlock(BaseModel):
     """A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order."""
 
     model_config = _WIRE
-    kind: Literal["oggetto", "stelle", "minimo", "transito", "variabile", "neo", "cometa"] = Field(
-        alias="tipo"
-    )
+    kind: Literal[
+        "oggetto", "stelle", "minimo", "transito", "variabile", "campagna", "neo", "cometa"
+    ] = Field(alias="tipo")
     project_id: int | None = Field(
         alias="progetto_id", description="The plugin sends it back; null in Ricerca."
     )

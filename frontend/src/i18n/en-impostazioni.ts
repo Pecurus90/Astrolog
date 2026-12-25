@@ -272,6 +272,9 @@ export const enImpostazioni = {
   "settings.services.sky": "Sky service · lightpollutionmap.info", // glifo-ok: board text
   "settings.services.sky.what": "Sky from the World Atlas. Free key, 500 requests per day.",
   "settings.services.sky.without": "Without a key “From the map” gives no sky.", // glifo-ok: board text
+  "settings.services.aavso": "AAVSO Target Tool",
+  "settings.services.aavso.what": "The AAVSO’s campaigns, in Research. Free key.", // glifo-ok: text
+  "settings.services.aavso.without": "Without a key the campaigns do not show: the other kinds work the same.",
   "settings.services.ok": "Key valid, saved.",
   "settings.services.removed": "Key removed.",
   "settings.services.refused": "Key refused: check the key on the service's site and paste it again.",

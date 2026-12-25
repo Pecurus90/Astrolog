@@ -4,12 +4,12 @@ objects that may stand at any hour in what is left."""
 import datetime as dt
 from collections.abc import Sequence
 
-from . import research_events, research_moving, research_visits
+from . import research_campaigns, research_events, research_moving, research_visits
 from .night_compose import Block, Rules
 from .night_sky import Candidate, NightSky
 
 # The kinds whose blocks may stand at any hour.
-FREE = (*research_moving.KINDS, research_visits.KIND)
+FREE = (*research_moving.KINDS, research_visits.KIND, research_campaigns.KIND)
 
 
 def fill(

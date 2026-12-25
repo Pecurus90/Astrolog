@@ -280,6 +280,9 @@ export const itImpostazioni = {
   "settings.services.sky.what": "Cielo dal World Atlas. Chiave gratuita, 500 richieste al giorno.",
   "settings.services.sky.without": "Senza chiave «Dalla mappa» non dà un cielo.", // glifo-ok: testo della tavola
   // Com'e' andata la Verifica: il backend manda il codice, qui la frase.
+  "settings.services.aavso": "AAVSO Target Tool",
+  "settings.services.aavso.what": "Campagne dell’AAVSO, nella Ricerca. Chiave gratuita.", // glifo-ok: testo
+  "settings.services.aavso.without": "Senza chiave le campagne non compaiono: gli altri tipi funzionano uguale.",
   "settings.services.ok": "Chiave valida, salvata.",
   "settings.services.removed": "Chiave tolta.",
   "settings.services.refused": "Chiave rifiutata: controlla la chiave sul sito del servizio e incollala di nuovo.",

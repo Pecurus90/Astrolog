@@ -690,10 +690,36 @@ CREATE TABLE periodic_stars (
          AND recent IS NOT NULL AND oc_min IS NOT NULL AND aperture_in IS NOT NULL))
 ) STRICT;
 
+-- RILEVATO. Le campagne dell'AAVSO (`astrolog.research.campaigns`, ricerca.md): le stelle che il
+-- Target Tool chiede di osservare, con la chiave dell'utente. L'`id` non si riusa: i piani lo salvano.
+CREATE TABLE campaigns (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL UNIQUE CHECK (name <> ''),
+  ra_deg     REAL NOT NULL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg    REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
+  type       TEXT NOT NULL,                         -- del VSX: "ZAND+SR"; '': non detto
+  mag_max    REAL NOT NULL,                         -- la piu' luminosa
+  mag_min    REAL,                                  -- NULL: non detta
+  cadence_d  REAL NOT NULL CHECK (cadence_d > 0),   -- un'osservazione ogni tanti giorni
+  priority   INTEGER NOT NULL CHECK (priority IN (0, 1)),
+  note       TEXT NOT NULL,                         -- cio' che l'AAVSO ne scrive, senza i collegamenti
+  notice     TEXT,                                  -- "Alert Notice 639"
+  notice_url TEXT,
+  CHECK ((notice IS NULL) = (notice_url IS NULL))
+) STRICT;
+
+-- RILEVATO. I filtri chiesti da ogni campagna, con l'ultima osservazione di chiunque.
+CREATE TABLE campaign_filters (
+  campaign_id INTEGER NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+  band        TEXT NOT NULL CHECK (band IN ('U', 'B', 'V', 'R', 'I')),
+  last_at     TEXT,                                 -- NULL: mai osservata in quel filtro
+  PRIMARY KEY (campaign_id, band)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. L'ultimo scaricamento di ogni elenco intero della Ricerca (`astrolog.research.lists`);
 -- nessuna riga: mai chiesto, e il giro non scarica da solo.
 CREATE TABLE research_lists (
-  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets', 'variables')),
+  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets', 'variables', 'campaigns')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
@@ -2024,7 +2050,7 @@ CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELE
 -- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
 -- «Gia' fatta»): la stella di un minimo esce dalle proposte di ogni setup, gli altri vanno in fondo.
 CREATE TABLE research_done (
-  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile', 'neo', 'cometa')),  -- il `tipo` del blocco
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile', 'campagna', 'neo', 'cometa')),  -- il `tipo` del blocco
   name       TEXT NOT NULL,            -- come `periodic_stars.name` o `moving_targets.name`
   event_at   TEXT NOT NULL,            -- UTC: l'evento previsto; gli altri: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`

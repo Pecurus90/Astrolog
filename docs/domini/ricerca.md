@@ -65,8 +65,8 @@ Provato il 24/12/2026 su oggetti pubblici.
 Campagne AAVSO: il Target Tool ha un account suo, separato da AAVSO; chiave in HTTP Basic (utente la
 chiave, password `api_token`), 1000 richieste l'ora ([API](https://targettool.aavso.org/TargetTool/api)).
 
-AAVSO ha anche un'API ufficiale con chiave (`docs.aavso.org`): quale delle due si usa si decide nel
-passo, con le regole d'uso alla mano.
+AAVSO ha anche un'API ufficiale con chiave (`docs.aavso.org`); per le campagne si usa il Target Tool, che le dice con
+cadenza e filtri.
 
 ## Stanotte (passo 44.6.3)
 
@@ -226,6 +226,25 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   solo 58 minuti e 3,4 ore (25/12/2026). Il blocco copre 1,4 ore per parte, piu' un'ora di salita prima e mezz'ora dopo:
   4 ore e 20. Sceglie il posto prima delle altre variabili e si trascina solo sul posto. Torna dopo 30 giorni. Chi Gaia non
   ha resta fuori. Al plugin e' una `variabile` come le altre.
+
+## Le campagne AAVSO (passo 44.6.6)
+
+`research/campaigns.py`, `spine/research_campaigns.py`; tabelle `campaigns` e `campaign_filters`; `PUT
+/research/campaigns-key`; prove `backend/tests/test_research_campaigns.py`, `frontend/tests/ricerca-campagne.test.tsx`.
+Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
+
+- **Fonte**: il Target Tool, `GET targets`, con la chiave dell'utente nell'intestazione (HTTP Basic), mai nell'indirizzo.
+  Nessuna coordinata inviata: il cielo lo calcola AstroLog. Ogni giorno. 409 stelle il 25/12/2026, 390 in un filtro da
+  camera (U, B, V, R, I); occhio e spettroscopio no.
+- **Chiave**: Impostazioni, Servizi; si prova prima di salvarla, tolta porta via l'elenco. Senza, gli altri tipi restano.
+- **Viva**: qualcuno l'ha osservata nell'ultimo anno, in un filtro qualunque: 221 su 409.
+- **Filtri**: V per nome o il verde, B, R; I e U solo per nome (i filtri a colori valgono TB, TG, TR, AAVSO Guide 2022 p. 109).
+- **Blocco**: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
+  una per tutti, la piu' corta fra i filtri, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
+- **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
+  luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
+- **Gia' ripresa**: 3 frame annunciati; torna passata la sua cadenza.
+- **La pagina** riporta cio' che l'AAVSO scrive, in inglese, col collegamento all'avviso: solo indirizzi aavso.org.
 
 ## I minimi delle binarie a eclisse
 

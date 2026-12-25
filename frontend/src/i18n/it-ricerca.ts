@@ -44,7 +44,7 @@ export const itRicerca = {
   "research.clash.change": "Manca il tempo del cambio con {nome}: escluso.",
   "research.more": "Carica altre",
   "research.found.none":
-    "«{nome}» non è fra le binarie, gli esopianeti, le variabili, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
+    "«{nome}» non è fra le binarie, gli esopianeti, le variabili, le campagne, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
   "research.found.done": "{nome} è già fatta, il {giorno}: si può rifare.", // glifo-ok: testo
   "research.found.planned": "{nome} è nel piano, {evento} alle {ora}.", // glifo-ok: testo
   "research.found.tonight": "Il {evento} di {nome} è alle {ora}.", // glifo-ok: testo
@@ -61,7 +61,7 @@ export const itRicerca = {
   "research.next.none": "Nei prossimi dodici mesi nessun suo {evento} si riprende intero da qui.",
   "research.timeline.how": "Minimi e transiti alla loro ora: i blocchi non si spostano.",
   "research.timeline.howMoving":
-    "Minimi e transiti stanno alla loro ora. NEO, comete e variabili si trascinano.",
+    "Minimi e transiti stanno alla loro ora. Gli altri blocchi si trascinano.",
   "research.block.aria": "{nome}, {evento} {ora}, dalle {da} alle {a}",
   "research.block.minimum": "{evento} {ora}",
   "research.legend.altitude": "altezza sull’orizzonte", // glifo-ok: testo
@@ -157,6 +157,32 @@ export const itRicerca = {
   "research.visit.editor.peak":
     "blocco {blocco}, attorno al massimo delle {ora} · altezza {da}°–{a}°", // glifo-ok: testo
   "research.visit.notPeak": "Il suo massimo è a un’altra ora: il blocco resta lì.", // glifo-ok: testo
+  "research.kind.campaigns": "Campagne AAVSO",
+  "research.campaign.range": "mag {da}–{a}", // glifo-ok: testo
+  "research.campaign.bands": "in {filtri}",
+  "research.campaign.every": "Un’osservazione ogni {n} giorni", // glifo-ok: testo
+  "research.campaign.nightly": "Un’osservazione ogni notte", // glifo-ok: testo
+  "research.campaign.lately": "l’ultima di chiunque il {giorno}", // glifo-ok: testo
+  "research.campaign.priority": "Chiesta con priorità.", // glifo-ok: testo
+  "research.campaign.note": "L’AAVSO scrive: «{testo}»", // glifo-ok: testo
+  "research.campaign.how": "Prima le prioritarie, poi chi nessuno osserva da più tempo.", // glifo-ok: testo
+  "research.campaign.none": "Stanotte nessuna campagna è alla portata di questo setup.", // glifo-ok: testo
+  "research.campaign.key": "Serve la chiave del Target Tool.",
+  "research.campaign.key.why":
+    "È gratuita: si chiede sul sito dell’AAVSO e si incolla in Impostazioni.", // glifo-ok: testo
+  "research.campaign.key.where": "Apri Servizi",
+  "research.campaign.missing": "Mancano le campagne AAVSO.",
+  "research.campaign.missing.why":
+    "Si scaricano dal Target Tool con la tua chiave, poi si aggiornano da sole ogni giorno.",
+  "research.campaign.filterNeeded.why":
+    "Le campagne si riprendono in V, B, R, I o U; il verde vale come V. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
+  "research.campaign.credit": "Elenco del {giorno} · AAVSO Target Tool", // glifo-ok: testo
+  "research.campaign.editor": "blocco {blocco} · altezza {da}°–{a}° · {filtri} a turno", // glifo-ok: testo
+  "research.campaign.dropped.one":
+    "Tolta dal piano 1 campagna: quella notte non è più da riprendere.", // glifo-ok: testo
+  "research.campaign.dropped":
+    "Tolte dal piano {n} campagne: quella notte non sono più da riprendere.", // glifo-ok: testo
+  "research.legend.campaign": "campagna AAVSO",
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

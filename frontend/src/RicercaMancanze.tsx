@@ -33,6 +33,12 @@ const PAROLE: Record<ElencoIntero, Record<"manca" | "dove" | "filtro" | "quale",
     filtro: "research.filterNeeded",
     quale: "research.visit.filterNeeded.why",
   },
+  campaigns: {
+    manca: "research.campaign.missing",
+    dove: "research.campaign.missing.why",
+    filtro: "research.filterNeeded",
+    quale: "research.campaign.filterNeeded.why",
+  },
 }
 // How a download ends, in the service's own words.
 type Fallito = keyof typeof SCARICO_FALLITO
@@ -43,10 +49,20 @@ export function MancaUnElenco({
   gap,
 }: {
   elenco: ElencoIntero
-  gap: NonNullable<PianoRicerca["gap"]>
+  gap: NonNullable<PianoRicerca["campaign_gap"]>
 }) {
   const scarica = useScaricaElenco(elenco)
   const p = PAROLE[elenco]
+  if (gap === "no_key")
+    return (
+      <Avviso
+        tipo="vuoto"
+        titolo={t("research.campaign.key")}
+        testo={t("research.campaign.key.why")}
+        azione={t("research.campaign.key.where")}
+        a="/impostazioni/servizi"
+      />
+    )
   if (gap === "no_list")
     return (
       <DaScaricare

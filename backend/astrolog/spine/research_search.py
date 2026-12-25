@@ -13,7 +13,13 @@ from ..clock import iso_z, night_date
 from ..db import config
 from ..ephemeris import many, sun
 from ..vocab.filters import MoonBand
-from . import night_plan, project_seasons, research_events, research_visits
+from . import (
+    night_plan,
+    project_seasons,
+    research_campaigns,
+    research_events,
+    research_visits,
+)
 from .night_plan import Night, Saved
 from .night_sky import STEP_MIN, Candidate, open_sky
 from .night_view import at, planned
@@ -76,7 +82,7 @@ def star_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
 def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> dict:
     """The answer to a name: tonight's minimum as a proposal, or why there is none; the last night
     it was done; the next minimum when tonight's cannot be shot."""
-    row = star_named(conn, written)
+    campaign = _campaign_named(conn, written)
     out: dict = {
         "kind": None,
         "name": None,
@@ -88,6 +94,9 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         "due": None,
         "back": None,
     }
+    if campaign is not None:  # the AAVSO asks for it: that says more than its variable
+        return out | _of_campaign(conn, n, campaign)
+    row = star_named(conn, written)
     if row is None:
         return out
     out |= {
@@ -117,6 +126,25 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
     if (ahead := next_whole(conn, n, row)) is not None and ahead.event is not None:
         out["next"] = at(n, ahead.event.at)
     return out
+
+
+def _campaign_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
+    """The campaign the user wrote; None: the AAVSO does not ask for it."""
+    key = key_of(written)
+    return next((r for r in research_campaigns.named(conn) if key_of(r["name"]) == key), None)
+
+
+def _of_campaign(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
+    """A campaign: whether it is due tonight, or the night it asks for more."""
+    kind = research_campaigns.KIND
+    due = any((c.kind, c.project_id) == (kind, row["id"]) for c in n.candidates)
+    return {
+        "kind": kind,
+        "name": row["name"],
+        "done": research_events.done(conn, kind).get(row["name"]),
+        "due": row["id"] if due else None,
+        "back": research_campaigns.back(conn, row, n.sky.frame.day),
+    }
 
 
 def _of_visit(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:

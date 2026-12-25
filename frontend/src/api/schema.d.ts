@@ -1236,6 +1236,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/campaigns-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Campaigns Key
+         * @description Tries the key on the AAVSO's Target Tool, saves it and downloads the campaigns; sent empty,
+         *     removes it with them. Spaces and line breaks of a paste are trimmed. A key the service does
+         *     not recognise is not saved, and the hint stays the previous key's; `limited` is a key it
+         *     knows, its download comes the day after. Only the hint (`config.hint`) comes out.
+         */
+        put: operations["put_campaigns_key"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/moving": {
         parameters: {
             query?: never;
@@ -3648,6 +3671,183 @@ export interface components {
              * @description Every camera of Gear, by name.
              */
             cameras: components["schemas"]["CameraStart"][];
+        };
+        /**
+         * CampaignBlock
+         * @description A planned campaign: a few frames in each filter; it may be dragged whole.
+         */
+        CampaignBlock: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "campagna";
+            /**
+             * Star Id
+             * @description The campaign's id.
+             */
+            star_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @description As the AAVSO writes it; null: not said.
+             */
+            type: string | null;
+            /**
+             * Mag Max
+             * @description At its brightest.
+             */
+            mag_max: number;
+            /**
+             * Mag Min
+             * @description At its faintest; null: not said.
+             */
+            mag_min: number | null;
+            /**
+             * Bands
+             * @description The filters asked that the setup has.
+             */
+            bands: ("U" | "B" | "V" | "R" | "I")[];
+            /**
+             * Cadence Days
+             * @description An observation wanted every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Priority
+             * @description The AAVSO wants it first.
+             */
+            priority: boolean;
+            /**
+             * Lately
+             * @description Anybody's last observation, UTC; null: never.
+             */
+            lately: string | null;
+            /**
+             * Last
+             * @description The night of the user's last visit; null: never.
+             */
+            last: string | null;
+            /**
+             * Note
+             * @description What the AAVSO writes of it, in English; may be empty.
+             */
+            note: string;
+            notice: components["schemas"]["Notice"] | null;
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Its filters, in the order they are shot.
+             */
+            filter: string | null;
+            /**
+             * Exposure S
+             * @description The same in every filter.
+             */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block.
+             */
+            exposure_most_s: number;
+            /**
+             * Frames
+             * @description In every filter together.
+             */
+            frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
+        };
+        /**
+         * CampaignProposal
+         * @description A campaign due tonight within the setup's reach.
+         */
+        CampaignProposal: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "campagna";
+            /**
+             * Star Id
+             * @description The campaign's id.
+             */
+            star_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @description As the AAVSO writes it; null: not said.
+             */
+            type: string | null;
+            /**
+             * Mag Max
+             * @description At its brightest.
+             */
+            mag_max: number;
+            /**
+             * Mag Min
+             * @description At its faintest; null: not said.
+             */
+            mag_min: number | null;
+            /**
+             * Bands
+             * @description The filters asked that the setup has.
+             */
+            bands: ("U" | "B" | "V" | "R" | "I")[];
+            /**
+             * Cadence Days
+             * @description An observation wanted every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Priority
+             * @description The AAVSO wants it first.
+             */
+            priority: boolean;
+            /**
+             * Lately
+             * @description Anybody's last observation, UTC; null: never.
+             */
+            lately: string | null;
+            /**
+             * Last
+             * @description The night of the user's last visit; null: never.
+             */
+            last: string | null;
+            /**
+             * Note
+             * @description What the AAVSO writes of it, in English; may be empty.
+             */
+            note: string;
+            notice: components["schemas"]["Notice"] | null;
+            /** Planned */
+            planned: boolean;
+            /**
+             * Room
+             * @description The plan still has a free stretch for it.
+             */
+            room: boolean;
         };
         /**
          * CardOnline
@@ -6110,7 +6310,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "binaries" | "exoplanets" | "variables";
+            key: "binaries" | "exoplanets" | "variables" | "campaigns";
             /**
              * Status
              * @description How the last download went; null: never asked, nothing to plan from.
@@ -6128,7 +6328,7 @@ export interface components {
             succeeded_at: string | null;
             /**
              * Next At
-             * @description When the app downloads again by itself: a month after a success for the binaries and the variables, a week for the exoplanets, a day after a failure.
+             * @description When the app downloads again by itself: a month after a success for the binaries and the variables, a week for the exoplanets, a day for the campaigns, a day after a failure.
              */
             next_at: string | null;
             /**
@@ -8166,6 +8366,16 @@ export interface components {
             passband: string | null;
         };
         /**
+         * Notice
+         * @description The AAVSO's notice that asks for a star.
+         */
+        Notice: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
          * Number
          * @description A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks.
          */
@@ -9558,7 +9768,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "variabile" | "neo" | "cometa";
+            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa";
             /**
              * Progetto Id
              * @description The plugin sends it back; null in Ricerca.
@@ -10549,7 +10759,7 @@ export interface components {
              * @default minimo
              * @enum {string}
              */
-            kind: "minimo" | "transito" | "variabile" | "neo" | "cometa";
+            kind: "minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa";
             /**
              * Star Id
              * @description add, but a `neo` or a `cometa`: its star.
@@ -10580,7 +10790,7 @@ export interface components {
              * Kinds
              * @description complete, redo: only these are placed; null: all.
              */
-            kinds?: ("minimo" | "transito" | "variabile" | "neo" | "cometa")[] | null;
+            kinds?: ("minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa")[] | null;
         };
         /**
          * ResearchPlan
@@ -10739,6 +10949,23 @@ export interface components {
              * @description Saved visits the night no longer allows.
              */
             visits_dropped: number;
+            /**
+             * Campaign Gap
+             * @description As `gap`, for the AAVSO's campaigns; `no_key`: the service's key is missing.
+             */
+            campaign_gap: ("no_key" | "no_list" | "no_filter" | "waiting") | null;
+            /** Campaign Blocks */
+            campaign_blocks: components["schemas"]["CampaignBlock"][];
+            /**
+             * Campaigns
+             * @description Due tonight: those wanted first, then those nobody has observed for longer.
+             */
+            campaigns: components["schemas"]["CampaignProposal"][];
+            /**
+             * Campaigns Dropped
+             * @description Saved campaigns no longer due that night.
+             */
+            campaigns_dropped: number;
         };
         /**
          * Resolver
@@ -12721,9 +12948,9 @@ export interface components {
         StarFound: {
             /**
              * Kind
-             * @description Its event, or a visit; null: in no list.
+             * @description Its event, a visit or a campaign; null: in no list.
              */
-            kind: ("minimo" | "transito" | "variabile") | null;
+            kind: ("minimo" | "transito" | "variabile" | "campagna") | null;
             /**
              * Name
              * @description As the list writes it; null: not in the list.
@@ -12753,12 +12980,12 @@ export interface components {
             next: string | null;
             /**
              * Due
-             * @description A `variabile` due tonight: its `star_id` in `visits`.
+             * @description A `variabile` or a `campagna` due tonight: its `star_id`.
              */
             due: number | null;
             /**
              * Back
-             * @description A `variabile` already visited: when it asks again.
+             * @description The same, already visited: when it asks again.
              */
             back: string | null;
         };
@@ -16375,7 +16602,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets" | "variables";
+                key: "binaries" | "exoplanets" | "variables" | "campaigns";
             };
             cookie?: never;
         };
@@ -16406,7 +16633,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets" | "variables";
+                key: "binaries" | "exoplanets" | "variables" | "campaigns";
             };
             cookie?: never;
         };
@@ -16419,6 +16646,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_campaigns_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeteoblueKeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeteoblueKeyOut"];
                 };
             };
             /** @description Validation Error */

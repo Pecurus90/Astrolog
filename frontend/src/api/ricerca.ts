@@ -20,6 +20,10 @@ export type Proposto = components["schemas"]["MovingProposal"]
 export type Visita = components["schemas"]["VisitBlock"]
 /** A pulsating variable due for a visit tonight. */
 export type DaVisitare = components["schemas"]["VisitProposal"]
+/** A planned star the AAVSO asks for. */
+export type Campagna = components["schemas"]["CampaignBlock"]
+/** A star the AAVSO asks for, due tonight. */
+export type CampagnaDaFare = components["schemas"]["CampaignProposal"]
 /** What the list says of a star looked for by name. */
 export type StellaTrovata = components["schemas"]["StarFound"]
 // What the page asks: setup, site, night, an action and what it needs.

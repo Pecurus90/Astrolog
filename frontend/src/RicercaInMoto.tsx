@@ -1,6 +1,12 @@
 import type { CSSProperties } from "react"
 
-import { type AzioneRicerca, type DaVisitare, type Proposto, useInMoto } from "./api/ricerca"
+import {
+  type AzioneRicerca,
+  type CampagnaDaFare,
+  type DaVisitare,
+  type Proposto,
+  useInMoto,
+} from "./api/ricerca"
 import { fa, t } from "./i18n"
 import { type Asse, curvaDelBlocco, daA, larghezza } from "./PianoDellaNotteDati"
 import { LARGO_PCT } from "./PianoDellaNotteBlocco"
@@ -10,7 +16,9 @@ import {
   type Libero,
   nomeDi,
   notaDellOggetto,
+  noteDellaCampagna,
   noteDellaVariabile,
+  rigaDellaCampagna,
   rigaDellaVariabile,
   rigaDellOggetto,
   SCALA_ALTEZZA,
@@ -56,6 +64,20 @@ export function RigaDaVisitare({ v, fai }: { v: DaVisitare; fai: Fai }) {
   )
 }
 
+/** One star the AAVSO asks for: its range and filters, how long it waits, the notice that asks. */
+export function RigaCampagna({ c, fai }: { c: CampagnaDaFare; fai: Fai }) {
+  return (
+    <RigaLibera
+      nome={c.name}
+      riga={rigaDellaCampagna(c)}
+      note={noteDellaCampagna(c)}
+      m={c}
+      aggiungi={() => fai({ action: "add", kind: c.kind, star_id: c.star_id })}
+      avviso={c.notice}
+    />
+  )
+}
+
 // A proposal that may stand at any hour: in the plan, free to add, or without room.
 function RigaLibera({
   nome,
@@ -63,12 +85,15 @@ function RigaLibera({
   note,
   m,
   aggiungi,
+  avviso,
 }: {
   nome: string
   riga: string
   note: string[]
   m: { planned: boolean; room: boolean }
   aggiungi: () => void
+  /** The page that asks for it. */
+  avviso?: CampagnaDaFare["notice"]
 }) {
   return (
     <div className="al-riga al-riga--in-alto al-separato al-spazio-3">
@@ -80,6 +105,16 @@ function RigaLibera({
             {n}
           </span>
         ))}
+        {avviso && (
+          <a
+            href={avviso.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="al-testo al-testo--nota"
+          >
+            {`${avviso.title} \u2197`}
+          </a>
+        )}
         {!m.planned && !m.room && (
           <span className="al-testo al-testo--nota">{t("research.moving.noRoom")}</span>
         )}
@@ -103,7 +138,7 @@ function RigaLibera({
   )
 }
 
-/** A NEO, a comet or a visit on the track: it moves whole, by pointer or by arrows; Canc takes it out. */
+/** A NEO, a comet, a visit or a campaign on the track: it moves whole, by pointer or by arrows; Canc takes it out. */
 export function BloccoLibero({
   b,
   asse,

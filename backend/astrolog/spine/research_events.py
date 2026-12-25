@@ -56,6 +56,7 @@ class Gap(StrEnum):
     NO_FILTER = "no_filter"  # no filter that lets a broad band through
     WAITING = "waiting"  # the same, but a place of the wheel waits for the user's answer
     NOT_ASKED = "not_asked"  # the plugin wants other kinds tonight
+    NO_KEY = "no_key"  # the campaigns: the user has not given the service's key
 
 
 class Miss(StrEnum):
@@ -90,12 +91,17 @@ _APERTURE = (
 )
 # The last night each star's series was shot whole, on any setup (`research_done`).
 _DONE = "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? GROUP BY name"
-# A photometric V by its name: the app's passbands have none.
-_V = re.compile(r"\bV\b", re.IGNORECASE)
 # A setup asked for its minima: id, key, whether it has a wheel.
 Rig = tuple[int, str, bool]
-# A filter's group in an order of preference: passbands, or None for a V by its name.
-Order = tuple[frozenset[Passband] | None, ...]
+# A photometric V by its name: the app's passbands have none.
+_V = re.compile(r"\bV\b", re.IGNORECASE)
+# The same for U and I, which no colour set has: 'U', 'Ic', 'Cousins I'.
+_U, _I = (
+    re.compile(rf"^(?:(?:bessell?|johnson|cousins|photometric)\s+)?{x}$", re.IGNORECASE)
+    for x in ("U", "Ic?")
+)
+# A filter's group in an order of preference: passbands, or the name of a photometric one.
+Order = tuple[frozenset[Passband] | re.Pattern[str], ...]
 # Passbands that let all the light through.
 _CLEAR = frozenset({Passband.L, Passband.OSC, Passband.OSC_UVIR, Passband.NO_FILTER})
 # The green of a colour set.
@@ -104,11 +110,21 @@ _GREEN = frozenset({Passband.G})
 _RED = frozenset({Passband.R})
 # A series of a star's light, best first: V, clear, then the green and red of a colour set.
 # [C AAVSO Guide 2022 p. 22: V, or clear when the timing is what matters; p. 109: G is TG]
-PHOTOMETRIC: Order = (None, _CLEAR, _GREEN, _RED)
+PHOTOMETRIC: Order = (_V, _CLEAR, _GREEN, _RED)
 # Where light alone counts.
-CLEAR_FIRST: Order = (_CLEAR, None, _GREEN, _RED)
+CLEAR_FIRST: Order = (_CLEAR, _V, _GREEN, _RED)
 # A transit: its timing is the better the redder; green and blue are not for it.
 RED_FIRST: Order = (_RED, _CLEAR)  # [C ExoClock I 4.1: R or I, else luminance or clear]
+
+# The filters an AAVSO campaign asks for, with what stands for each: a colour set's green, blue and
+# red are observed as TG, TB and TR.
+BANDS: dict[str, Order] = {  # [C AAVSO Guide 2022 p. 109: tri-colour filters]
+    "V": (_V, _GREEN),
+    "B": (frozenset({Passband.B}),),
+    "R": (_RED,),
+    "I": (_I,),
+    "U": (_U,),
+}
 
 # The order of each kind.
 _ORDERS = {MINIMUM: PHOTOMETRIC, TRANSIT: RED_FIRST}
@@ -116,9 +132,11 @@ _ORDERS = {MINIMUM: PHOTOMETRIC, TRANSIT: RED_FIRST}
 
 def _rank(f: Filter, order: Order) -> int | None:
     """A filter's place in an order; None: not in it."""
-    if _V.search(f.name):
-        return order.index(None) if None in order else None
-    return next((k for k, bands in enumerate(order) if bands and f.passband in bands), None)
+    named = next((p for p in (_V, _U, _I) if p.search(f.name)), None)
+    if named is not None:
+        return order.index(named) if named in order else None
+    groups = ((k, g) for k, g in enumerate(order) if isinstance(g, frozenset))
+    return next((k for k, g in groups if f.passband in g), None)
 
 
 def series_filter(
@@ -237,7 +255,7 @@ def eclipses_between(
 
 
 @dataclass(frozen=True, slots=True)
-class _Night:
+class Night:
     """What every star of the night is tried against."""
 
     sky: NightSky
@@ -305,14 +323,14 @@ def _middle(sky: NightSky) -> dt.datetime:
     return sky.frame.window_start + dt.timedelta(hours=12)
 
 
-def night_of(sky: NightSky, site: Site, rules: Rules) -> _Night | None:
+def night_of(sky: NightSky, site: Site, rules: Rules) -> Night | None:
     """What a star is tried against; None: no room for a block tonight."""
     edges = night_compose.bounds(sky, rules.timing)
     if edges is None or edges[0] >= edges[1]:
         return None
     darkest = project_seasons.darkest(None, rules.prefs)
     dark = np.array([sun.at_least(k, darkest) for k in sky.sky])
-    return _Night(sky, site, rules, dark, edges)
+    return Night(sky, site, rules, dark, edges)
 
 
 def why_not(  # noqa: PLR0913
@@ -370,7 +388,7 @@ class _Seen:
     transit: dt.datetime | None
 
 
-def _seen(night: _Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
+def _seen(night: Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
     """The night's events with what must be shot inside it and above the minimum altitude at
     both ends: a coarse sieve, thousands of stars down to the ones worth a path."""
     if not rows:
@@ -403,7 +421,7 @@ def _seen(night: _Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
 
 
 def _candidate(
-    night: _Night, x: _Seen, glass: Filter, reach: research_exposure.Reach | None
+    night: Night, x: _Seen, glass: Filter, reach: research_exposure.Reach | None
 ) -> Candidate | Miss:
     """The minimum with its block and its row, or why it does not fit whole or the setup cannot
     measure the star."""
@@ -425,7 +443,7 @@ def _candidate(
     )  # fmt: skip
 
 
-def _event(night: _Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | Miss:
+def _event(night: Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | Miss:
     """Its block: what must be shot and its base, longer where sky and night allow, clear of the
     flip's zone unless the setup lets a series flip; or why it does not fit whole."""
     sky, (first, last) = night.sky, night.edges
@@ -466,7 +484,7 @@ def _planet(row: sqlite3.Row) -> Planet | None:
     return Planet(row["priority"], row["recent"], row["oc_min"], row["aperture_in"])
 
 
-def _short(night: _Night, x: _Seen, up: np.ndarray) -> Miss:
+def _short(night: Night, x: _Seen, up: np.ndarray) -> Miss:
     """What cuts a minimum that does not fit whole: the day, the horizon, or its base alone."""
     a, z = night.sky.index(x.at - x.half), night.sky.index_from(x.at + x.half)
     if not night.dark[a:z].all():  # inside the night's edges already: `_seen`

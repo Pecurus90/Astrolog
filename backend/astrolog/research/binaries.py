@@ -2,6 +2,7 @@
 place, magnitudes and eclipse length from the GCVS."""
 
 import re
+import sqlite3
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 
@@ -123,7 +124,7 @@ def joined(krakow: str, from_gcvs: str) -> list[Star]:
     return found
 
 
-def _read() -> list[Star]:
+def _read(_conn: sqlite3.Connection) -> list[Star]:
     """The stars of the two lists as they are now."""
     krakow = lists.ask(lambda u: _fetch(u), ELEMENTS_URL)
     return joined(str(krakow), vizier.ask(lambda u: _fetch(u), GCVS_QUERY))

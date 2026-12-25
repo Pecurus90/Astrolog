@@ -2,6 +2,7 @@
 the period and the range between which they change; Gaia dates the RR Lyrae."""
 
 import math
+import sqlite3
 from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -167,7 +168,7 @@ def _apart_deg(s: Star, p: _Pulse) -> float:
     return math.hypot(min(ra, 360 - ra) * math.cos(math.radians(s.dec_deg)), s.dec_deg - p.dec_deg)
 
 
-def _read() -> list[Star]:
+def _read(_conn: sqlite3.Connection) -> list[Star]:
     """The list as the VSX has it now, its RR Lyrae as Gaia dates them."""
     found, pulses = (
         [vizier.ask(lambda u: _fetch(u, timeout_s=_TIMEOUT_S), q) for q in asked]

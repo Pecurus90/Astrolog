@@ -103,7 +103,13 @@ def test_only_the_first_band_starts_with_the_change():
     p = SimpleNamespace(
         block=SimpleNamespace(kind="oggetto", project_id=7, start=SERA, end=fine),
         cand=SimpleNamespace(
-            name="M 31", ra_deg=10.7, dec_deg=41.3, event=None, moving=None, visit=None
+            name="M 31",
+            ra_deg=10.7,
+            dec_deg=41.3,
+            event=None,
+            moving=None,
+            visit=None,
+            campaign=None,
         ),
         bands=[Band(SERA, mezzo, ((L, 1),)), Band(mezzo, fine, ((L, 2),))],
     )

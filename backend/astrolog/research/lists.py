@@ -1,5 +1,5 @@
-"""The lists of stars the Ricerca keeps whole, in `periodic_stars`: downloaded when the user asks,
-then read again by themselves. A failed round leaves the copy as it was."""
+"""The lists the Ricerca keeps whole, most in `periodic_stars`: downloaded when the user asks, then
+read again by themselves. A failed round leaves the copy as it was."""
 
 import json
 import logging
@@ -7,6 +7,7 @@ import sqlite3
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timedelta
+from typing import Any
 
 from .. import net
 from ..clock import iso_z
@@ -43,14 +44,16 @@ class Star:
 
 @dataclass(frozen=True, slots=True)
 class Listed:
-    """A list: its key, the kind of its stars, who it comes from, how often it is read again and
-    what reads it."""
+    """A list: its key, the kind of its stars, who it comes from, how often it is read again, what
+    reads and what writes it, and its rows counted; the last two, of `periodic_stars`."""
 
     key: str
     kind: str
     credit: str
     every_days: int
-    read: Callable[[], Sequence[Star]]
+    read: Callable[[sqlite3.Connection], Sequence[Any]]
+    write: Callable[[sqlite3.Connection, Sequence[Any]], None] | None = None
+    count: str | None = None
 
 
 class StoppedError(Exception):
@@ -95,7 +98,7 @@ def refresh(conn: sqlite3.Connection, what: Listed, now: datetime) -> str:
     """One round, written and recorded: 'ok', or why it failed with the copy left as it was."""
     status: str = Outcome.OK
     try:
-        found = what.read()
+        found = what.read(conn)
     except StoppedError as e:
         status = str(e)
     except ValueError:
@@ -103,8 +106,7 @@ def refresh(conn: sqlite3.Connection, what: Listed, now: datetime) -> str:
         status = Outcome.BAD_ANSWER
     else:
         with transaction(conn):
-            conn.executemany(_UPSERT, [asdict(s) for s in found])
-            conn.execute(_DROP, (what.kind, json.dumps([s.name for s in found])))
+            (what.write or _write_stars)(conn, found)
     ok = status == Outcome.OK
     with transaction(conn):
         conn.execute(
@@ -114,11 +116,24 @@ def refresh(conn: sqlite3.Connection, what: Listed, now: datetime) -> str:
                 "at": iso_z(now),
                 "status": status,
                 "ok_at": iso_z(now) if ok else None,
-                "rows": conn.execute(_COUNT, (what.kind,)).fetchone()[0],
+                "rows": _rows(conn, what),
                 "next": iso_z(now + timedelta(days=what.every_days if ok else RETRY_DAYS)),
             },
         )
     return status
+
+
+def _write_stars(conn: sqlite3.Connection, found: Sequence[Star]) -> None:
+    """The stars of one kind become the list."""
+    conn.executemany(_UPSERT, [asdict(s) for s in found])
+    conn.execute(_DROP, (found[0].kind, json.dumps([s.name for s in found])))
+
+
+def _rows(conn: sqlite3.Connection, what: Listed) -> int:
+    """How many the copy holds."""
+    if what.count is not None:
+        return conn.execute(what.count).fetchone()[0]
+    return conn.execute(_COUNT, (what.kind,)).fetchone()[0]
 
 
 def step(conn: sqlite3.Connection, what: Listed, now: datetime) -> str | None:

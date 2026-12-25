@@ -23,6 +23,7 @@ import {
   origineDellaPosa,
   RIFIUTO_RICERCA,
   rigaDellaSerie,
+  rigaDellaCampagnaMessa,
   rigaDellaVisita,
   rigaDelMobile,
   SCALA_ALTEZZA,
@@ -56,7 +57,7 @@ export function RicercaNotte({
 }) {
   const [scelto, setScelto] = useState<string | null>(null)
   const traccia = useRef<HTMLDivElement>(null)
-  const liberi = [...piano.visit_blocks, ...piano.moving_blocks]
+  const liberi = [...piano.campaign_blocks, ...piano.visit_blocks, ...piano.moving_blocks]
   // the board opens on a block: the first series, else the first object, until another is chosen
   const tutti = [...piano.blocks, ...liberi]
   const aperto = tutti.find((b) => b.id === scelto) ?? tutti[0]
@@ -125,8 +126,18 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
   if (piano.visits_dropped === 1) righe.push(t("research.visit.dropped.one"))
   if (piano.visits_dropped > 1)
     righe.push(t("research.visit.dropped", { n: numero(piano.visits_dropped) }))
+  if (piano.campaigns_dropped === 1) righe.push(t("research.campaign.dropped.one"))
+  if (piano.campaigns_dropped > 1)
+    righe.push(t("research.campaign.dropped", { n: numero(piano.campaigns_dropped) }))
   if (rifiuto !== null) righe.push(rifiuto)
   return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)
+}
+
+// Why a block cannot stand at the hour it was dragged to, by what it is.
+function fuoriOrario(b: Serie | Libero): Chiave {
+  if (b.kind === "variabile" && b.peak) return "research.visit.notPeak"
+  const stella = b.kind === "variabile" || b.kind === "campagna"
+  return stella ? "research.visit.notUp" : "research.refused.notUp"
 }
 
 // Why the last action was refused; a block that may be dragged has an exposure limit
@@ -134,8 +145,7 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
 function paroleDelRifiuto(codice: string, b: Serie | Libero | undefined): string {
   if (codice === "bad_exposure" && b && "exposure_most_s" in b)
     return t("research.moving.exposure", { nome: nomeDi(b), s: numero(b.exposure_most_s) })
-  if (codice === "not_up" && b?.kind === "variabile")
-    return t(b.peak ? "research.visit.notPeak" : "research.visit.notUp")
+  if (codice === "not_up" && b) return t(fuoriOrario(b))
   return t(RIFIUTO_RICERCA[codice] ?? RIFIUTO[codice] ?? "plan.refused")
 }
 
@@ -217,12 +227,14 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   const minimi = piano.blocks.some((b) => b.kind === "minimo")
   // an empty plan keeps the board's lines
   const visite = piano.visit_blocks.length > 0
-  const serie = minimi || (tipi.size === 0 && !transiti && !visite)
+  const campagne = piano.campaign_blocks.length > 0
+  const serie = minimi || (tipi.size === 0 && !transiti && !visite && !campagne)
   const { minimo, transito } = TINTA_DELL_EVENTO
   const voci: { se: boolean; l: Chiave; colore: string; tratto?: "dashed" }[] = [
     { se: serie || transiti, l: "research.legend.altitude", colore: serie ? minimo : transito },
     { se: serie, l: "research.legend.minimum", colore: minimo, tratto: "dashed" },
     { se: transiti, l: "research.legend.transit", colore: transito, tratto: "dashed" },
+    { se: campagne, l: "research.legend.campaign", colore: TINTA_LIBERI.campagna },
     { se: visite, l: "research.legend.variable", colore: TINTA_LIBERI.variabile },
     { se: tipi.has("neo"), l: "research.moving.neo", colore: TINTA_LIBERI.neo },
     { se: tipi.has("cometa"), l: "research.moving.comet", colore: TINTA_LIBERI.cometa },
@@ -249,6 +261,7 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
 // The line of the chosen block, by what it is.
 function rigaDelBlocco(b: Serie | Libero): string {
   if (b.kind === "variabile") return rigaDellaVisita(b)
+  if (b.kind === "campagna") return rigaDellaCampagnaMessa(b)
   return "title" in b ? rigaDelMobile(b) : rigaDellaSerie(b)
 }
 

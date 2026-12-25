@@ -33,7 +33,7 @@ HOMES: dict[str, set[str]] = {
     "weather_fetches.status": _FETCH_WEATHER | set(net.Failure),
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "research_lists.status": set(orbits_fetch.Outcome) | set(net.Failure),
-    "periodic_stars.kind": {x.kind for x in known_lists.LISTS.values()},
+    "periodic_stars.kind": {x.kind for x in known_lists.LISTS.values() if x.write is None},
     "research_done.kind": {*research_events.KINDS, *research_plan.FREE},
     "research_lists.key": set(known_lists.LISTS),
     "periodic_stars.priority": set(PRIORITIES),

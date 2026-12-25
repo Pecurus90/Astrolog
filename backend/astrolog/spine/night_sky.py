@@ -128,6 +128,27 @@ class Visit:
     peak: dt.datetime | None = None  # an RR Lyrae: its maximum, the block stands around it
 
 
+@dataclass(frozen=True, slots=True)
+class Campaign:
+    """What a star the AAVSO asks for wants of its block: a few frames in each of its filters."""
+
+    type: str  # the VSX's; "": not said
+    magnitudes: tuple[float, float | None]  # its brightest and its faintest; None: not said
+    cadence_d: float  # observations wanted every so many days
+    priority: bool
+    late: float  # cadences since anybody's last observation, in the filter that waits the most
+    lately: str | None  # anybody's last observation, UTC
+    last: str | None  # the night of the user's last visit
+    bands: tuple[str, ...]  # the filters asked that the setup has, the AAVSO's words
+    exposure_s: float
+    most_s: float  # the longest by hand: over it its frames do not fit the block
+    length: dt.timedelta
+    computed: bool  # its exposure comes from the setup's own frames
+    note: str  # what the AAVSO writes of it
+    notice: str | None  # the title of the notice that asks for it
+    notice_url: str | None
+
+
 @dataclass(frozen=True)
 class Candidate:
     """A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event."""
@@ -152,11 +173,12 @@ class Candidate:
     kind: str = "oggetto"  # its blocks' kind: each kind numbers its own objects
     moving: Moving | None = None  # Ricerca: it has no centre of its own
     visit: Visit | None = None  # Ricerca: a pulsating variable, due tonight
+    campaign: Campaign | None = None  # Ricerca: a star the AAVSO asks for
 
     @property
-    def free(self) -> Moving | Visit | None:
+    def free(self) -> Moving | Visit | Campaign | None:
         """What it asks when its block may stand at any hour; None: it has an hour, or a project."""
-        return self.moving or self.visit
+        return self.moving or self.visit or self.campaign
 
     @property
     def to_shoot_s(self) -> float:

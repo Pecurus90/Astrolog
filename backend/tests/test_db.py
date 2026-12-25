@@ -148,6 +148,11 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
             "INSERT INTO moving_targets(site_id, kind, source, name, title, path_json)"
             " VALUES(1, 'neo', 'mpc', 'ZZ0000' || ?, 'x', '[]')",
         ),
+        (
+            "campaigns",
+            "INSERT INTO campaigns(name, ra_deg, dec_deg, type, mag_max, cadence_d, priority, note)"
+            " VALUES(?, 0, 0, '', 9, 3, 0, '')",
+        ),
     ]
     luogo(conn)
     con_autoincrement = {

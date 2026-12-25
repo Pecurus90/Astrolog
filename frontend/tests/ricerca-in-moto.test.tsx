@@ -92,6 +92,7 @@ describe("i tipi della Ricerca", () => {
     expect(window.location.search).toBe("?tipi=binarie%2Cmobili")
     fireEvent.click(screen.getByRole("checkbox", { name: "Esopianeti" }))
     fireEvent.click(await screen.findByRole("checkbox", { name: "Variabili pulsanti" }))
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Campagne AAVSO" }))
     await waitFor(() => expect(window.location.search).toBe(""))
   })
 
@@ -104,7 +105,7 @@ describe("i tipi della Ricerca", () => {
   })
 
   it("dall'indirizzo si leggono solo i tipi che esistono", () => {
-    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "variabili", "mobili"])
+    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "variabili", "campagne", "mobili"])
     expect(famiglieDette("mobili,altro")).toEqual(["mobili"])
     expect(famiglieDette("nessuno")).toEqual([])
   })
@@ -219,9 +220,7 @@ describe("il blocco di un NEO o di una cometa", () => {
     ).toBeDefined()
     expect(screen.getByText("55 frame in L, senza dither")).toBeDefined()
     expect(
-      screen.getByText(
-        "Minimi e transiti stanno alla loro ora. NEO, comete e variabili si trascinano.",
-      ),
+      screen.getByText("Minimi e transiti stanno alla loro ora. Gli altri blocchi si trascinano."),
     ).toBeDefined()
   })
 

@@ -26,7 +26,7 @@ import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for
- * now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, NEOs and
+ * now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, NEOs and
  * comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
@@ -153,21 +153,24 @@ function cosaManca(p: PianoRicerca) {
       />
     )
   // one family short leaves the other its plan, and says so among the proposals
-  if (p.gap === null || p.transit_gap === null || p.visit_gap === null || p.moving_gap === null)
-    return null
+  const { gap, transit_gap, visit_gap, campaign_gap, moving_gap } = p
+  if (!gap || !transit_gap || !visit_gap || !campaign_gap || !moving_gap) return null
   return (
     <>
       <Carta formato="desktop" etichetta={t("research.kind.binaries")}>
-        <MancaUnElenco elenco="binaries" gap={p.gap} />
+        <MancaUnElenco elenco="binaries" gap={gap} />
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.planets")}>
-        <MancaUnElenco elenco="exoplanets" gap={p.transit_gap} />
+        <MancaUnElenco elenco="exoplanets" gap={transit_gap} />
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.variables")}>
-        <MancaUnElenco elenco="variables" gap={p.visit_gap} />
+        <MancaUnElenco elenco="variables" gap={visit_gap} />
+      </Carta>
+      <Carta formato="desktop" etichetta={t("research.kind.campaigns")}>
+        <MancaUnElenco elenco="campaigns" gap={campaign_gap} />
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.moving")}>
-        <MancanoInMoto gap={p.moving_gap} sito={p.site_id} />
+        <MancanoInMoto gap={moving_gap} sito={p.site_id} />
       </Carta>
     </>
   )

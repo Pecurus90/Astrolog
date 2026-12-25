@@ -1,6 +1,7 @@
 """The network towards outside services. A silent service returns `None` and tells the log: for
 the caller it means "unknown", never an error in the user's face."""
 
+import base64
 import json
 import logging
 import shutil
@@ -51,12 +52,21 @@ def service_of(url: str) -> str:
     return url.split("?", 1)[0]
 
 
-def fetch(url: str, form: Mapping[str, str] | None = None, *, timeout_s: float = TIMEOUT_S) -> Any:
+def fetch(
+    url: str,
+    form: Mapping[str, str] | None = None,
+    *,
+    timeout_s: float = TIMEOUT_S,
+    auth: tuple[str, str] | None = None,
+) -> Any:
     """GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when it is
-    not JSON."""
+    not JSON. `auth`: user and password, in the header and never in the address."""
     data = None if form is None else urllib.parse.urlencode(form).encode()
     # S310: https only, and the URLs are the callers' constants.
     req = urllib.request.Request(url, data, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    if auth is not None:  # [C RFC 7617: Basic]; unredirected: another host never gets it
+        said = base64.b64encode(":".join(auth).encode()).decode()
+        req.add_unredirected_header("Authorization", f"Basic {said}")
     with urllib.request.urlopen(req, timeout=timeout_s) as r:  # noqa: S310 - same as above
         body = r.read().decode("utf-8", "replace")
     try:

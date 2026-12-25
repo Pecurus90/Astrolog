@@ -4,6 +4,7 @@ and the telescope it takes; then those of the NASA archive ExoClock does not fol
 import csv
 import io
 import math
+import sqlite3
 from collections.abc import Collection, Mapping
 from urllib.parse import quote
 
@@ -160,7 +161,7 @@ def unfollowed(answer: str, followed: Collection[str]) -> list[Star]:
     return found
 
 
-def _read() -> list[Star]:
+def _read(_conn: sqlite3.Connection) -> list[Star]:
     """ExoClock's list as it is now, then the archive's others."""
     followed = planets(lists.ask(lambda u: _fetch(u), PLANETS_URL))
     archive = str(lists.ask(lambda u: _fetch(u), ARCHIVE_URL))

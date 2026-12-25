@@ -1,4 +1,6 @@
 import type {
+  Campagna,
+  CampagnaDaFare,
   DaVisitare,
   InMoto,
   Minimo,
@@ -121,12 +123,13 @@ export const FAMIGLIE = {
   binarie: { l: "research.kind.binaries", kinds: ["minimo"] },
   pianeti: { l: "research.kind.planets", kinds: ["transito"] },
   variabili: { l: "research.kind.variables", kinds: ["variabile"] },
+  campagne: { l: "research.kind.campaigns", kinds: ["campagna"] },
   mobili: { l: "research.kind.moving", kinds: ["neo", "cometa"] },
 } as const satisfies Record<string, { l: Chiave; kinds: readonly string[] }>
 /** A family of kinds. */
 export type Famiglia = keyof typeof FAMIGLIE
 /** Every family, in the page's order. */
-export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "variabili", "mobili"]
+export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "variabili", "campagne", "mobili"]
 
 /** The families of the address (`?tipi=mobili`): none written, all of them. */
 export function famiglieDette(scritto: string | null): Famiglia[] {
@@ -138,10 +141,11 @@ export function famiglieDette(scritto: string | null): Famiglia[] {
 // [T] Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
 export const SCALA_ALTEZZA = 0.7
 /** A block that stands at any hour: it may be dragged. */
-export type Libero = InMoto | Visita
+export type Libero = InMoto | Visita | Campagna
 /** The kinds' tints of the sheet. */
 export const TINTA_LIBERI: Record<Libero["kind"], string> = {
   variabile: "var(--tipo-var)",
+  campagna: "var(--tipo-aavso)",
   neo: "var(--tipo-neo)",
   cometa: "var(--tipo-cometa)",
 }
@@ -268,16 +272,53 @@ export const rigaDellaVisita = (b: Visita): string =>
       })
     : t("research.visit.editor", { ...bloccoEAltezza(b), ...luminosita(b.tonight) })
 
+/** "blocco 21:05-21:15 / altezza 58-59", with the filters shot one after another. */
+export const rigaDellaCampagnaMessa = (b: Campagna): string =>
+  t("research.campaign.editor", { ...bloccoEAltezza(b), filtri: b.bands.join(", ") })
+
+/** "ZAND+SR / mag 5,6-10,1 / in V, B": what a campaign is and how it is shot. */
+export function rigaDellaCampagna(c: CampagnaDaFare): string {
+  const parti = c.type ? [c.type] : []
+  parti.push(
+    c.mag_min === null
+      ? t("research.moving.mag", { mag: decimali(c.mag_max, 1) })
+      : t("research.campaign.range", { da: decimali(c.mag_max, 1), a: decimali(c.mag_min, 1) }),
+  )
+  parti.push(t("research.campaign.bands", { filtri: c.bands.join(", ") }))
+  return parti.join(" \u00b7 ")
+}
+
+/** How often it is wanted and anybody's last observation; wanted first; the user's last one. */
+export function noteDellaCampagna(c: CampagnaDaFare): string[] {
+  const n = decimali(c.cadence_days, Number.isInteger(c.cadence_days) ? 0 : 1)
+  const ogni = t(c.cadence_days === 1 ? "research.campaign.nightly" : "research.campaign.every", {
+    n,
+  })
+  const note = [
+    c.lately === null
+      ? ogni
+      : `${ogni} \u00b7 ${t("research.campaign.lately", { giorno: giornoMeseAnno(c.lately.slice(0, 10)) })}`,
+  ]
+  if (c.priority) note.push(t("research.campaign.priority"))
+  if (c.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(c.last) }))
+  if (c.note) note.push(t("research.campaign.note", { testo: c.note }))
+  return note
+}
+
 /** What the exposure of a block that may be dragged stops at, and why. */
 export function massimoDellaPosa(b: Libero): string {
   const s = numero(b.exposure_most_s)
   if ("title" in b) return t("research.moving.most", { s })
+  if (b.kind === "campagna") return t("research.visit.most", { s })
   return t(b.tonight === null ? "research.visit.most.fast" : "research.visit.most", { s })
 }
 
 /** What the page answers of a variable looked for: planned, no room, back on a day, or out of
  *  the setup's reach; null: it goes in at once. */
-export function rispostaDellaVariabile(r: StellaTrovata, v: DaVisitare | undefined): string | null {
+export function rispostaDellaVariabile(
+  r: StellaTrovata,
+  v: DaVisitare | CampagnaDaFare | undefined,
+): string | null {
   const nome = r.name ?? ""
   if (v?.planned) return t("research.moving.planned", { nome })
   if (v) return v.room ? null : t("research.moving.noRoomFor", { nome })

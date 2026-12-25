@@ -9620,3 +9620,313 @@ backend/astrolog/spine/research_exposure.py binning -> backend/astrolog/spine/re
 backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/research_visits.py candidates: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
 frontend/src/RicercaDati.ts frameDellaSerie -> backend/astrolog/spine/night_answer.py _flat_sky: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici
 frontend/src/RicercaDati.ts frameDellaSerie -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici
+backend/astrolog/api/models_research.py Notice -> backend/astrolog/research/campaigns.py Campaign: diversa perche' titolo e indirizzo di un avviso dell'AAVSO; le altre sono blocchi o elenchi
+backend/astrolog/api/models_research.py Notice -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' titolo e indirizzo di un avviso dell'AAVSO; le altre sono blocchi o elenchi
+backend/astrolog/api/models_research.py Notice -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' titolo e indirizzo di un avviso dell'AAVSO; le altre sono blocchi o elenchi
+backend/astrolog/api/models_research.py Notice -> frontend/src/RicercaInMoto.tsx RigaCampagna: diversa perche' titolo e indirizzo di un avviso dell'AAVSO; le altre sono blocchi o elenchi
+backend/astrolog/api/models_research.py Notice -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' titolo e indirizzo di un avviso dell'AAVSO; le altre sono blocchi o elenchi
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/research/campaigns.py Campaign: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/api/models_research.py Variable: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/api/models_research.py StarFound: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignBlock -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' il blocco di una campagna; gli altri blocchi sono di stelle con altri campi
+backend/astrolog/api/models_research.py CampaignBlock -> backend/astrolog/api/models_research.py MovingBlock: diversa perche' il blocco di una campagna; gli altri blocchi sono di stelle con altri campi
+backend/astrolog/api/models_research.py CampaignBlock -> backend/astrolog/api/models_research.py Series: diversa perche' il blocco di una campagna; gli altri blocchi sono di stelle con altri campi
+backend/astrolog/api/models_research.py CampaignBlock -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' il blocco di una campagna; gli altri blocchi sono di stelle con altri campi
+backend/astrolog/api/models_research.py CampaignBlock -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' il blocco di una campagna; gli altri blocchi sono di stelle con altri campi
+backend/astrolog/api/models_research.py CampaignProposal -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' la proposta di una campagna; le altre sono variabili, NEO o eventi
+backend/astrolog/api/models_research.py CampaignProposal -> backend/astrolog/spine/research_view.py _campaign: diversa perche' la proposta di una campagna; le altre sono variabili, NEO o eventi
+backend/astrolog/api/models_research.py CampaignProposal -> backend/astrolog/api/models_research.py VisitProposal: diversa perche' la proposta di una campagna; le altre sono variabili, NEO o eventi
+backend/astrolog/api/models_research.py CampaignProposal -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' la proposta di una campagna; le altre sono variabili, NEO o eventi
+backend/astrolog/api/models_research.py CampaignProposal -> backend/astrolog/api/models_research.py MovingProposal: diversa perche' la proposta di una campagna; le altre sono variabili, NEO o eventi
+backend/astrolog/api/models_research.py ResearchPlan -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' e' la risposta della Ricerca sopra la base comune; le altre sono la base, la pagina Deep sky o chi la riempie
+backend/astrolog/api/models_research.py ResearchPlan -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' la risposta della Ricerca sopra la base comune; le altre sono la base, la pagina Deep sky o chi la riempie
+backend/astrolog/api/models_research.py StarFound -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' e' la risposta alla ricerca per nome; le altre sono la proposta, la serie, il perche' o chi la riempie
+backend/astrolog/api/research.py put_campaigns_key -> backend/astrolog/api/services.py put_sky_key: diversa perche' prova e salva la chiave delle campagne; le altre rotte leggono o provano altri servizi
+backend/astrolog/api/research.py put_campaigns_key -> backend/astrolog/api/weather.py put_meteoblue_key: diversa perche' prova e salva la chiave delle campagne; le altre rotte leggono o provano altri servizi
+backend/astrolog/api/research.py put_campaigns_key -> backend/astrolog/api/models_weather.py MeteoblueKeyOut: diversa perche' prova e salva la chiave delle campagne; le altre rotte leggono o provano altri servizi
+backend/astrolog/api/research.py put_campaigns_key -> backend/astrolog/research/campaigns.py _read: diversa perche' prova e salva la chiave delle campagne; le altre rotte leggono o provano altri servizi
+backend/astrolog/api/research.py put_campaigns_key -> frontend/src/ImpostazioniServizi.tsx Servizio: diversa perche' prova e salva la chiave delle campagne; le altre rotte leggono o provano altri servizi
+backend/astrolog/net.py fetch -> backend/astrolog/research/campaigns.py _asked: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/net.py fetch -> backend/astrolog/research/moving.py _ask: diversa perche' e' la sola chiamata in rete, con o senza modulo; le altre la usano, spiegano il guasto o scaricano un file
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/campaigns.py _read: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/research/campaigns.py _read: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/lists.py Listed -> backend/astrolog/research/lists.py _write_stars: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py Listed -> backend/astrolog/research/lists.py _rows: diversa perche' dice come si scarica un elenco intero; le altre sono righe o tabelle del backup
+backend/astrolog/research/lists.py _write_stars -> backend/astrolog/spine/research_events.py stars: diversa perche' scrive le stelle di un tipo; campaigns.write scrive le campagne coi filtri
+backend/astrolog/research/lists.py _write_stars -> backend/astrolog/api/projects.py _turn_stars: diversa perche' scrive le stelle di un tipo; campaigns.write scrive le campagne coi filtri
+backend/astrolog/research/lists.py _write_stars -> backend/astrolog/research/campaigns.py write: diversa perche' scrive le stelle di un tipo; campaigns.write scrive le campagne coi filtri
+backend/astrolog/research/lists.py _write_stars -> backend/astrolog/spine/added_objects.py add: diversa perche' scrive le stelle di un tipo; campaigns.write scrive le campagne coi filtri
+backend/astrolog/research/lists.py _write_stars -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' scrive le stelle di un tipo; campaigns.write scrive le campagne coi filtri
+backend/astrolog/research/lists.py _rows -> backend/astrolog/pipeline/scan_history.py count: diversa perche' quante righe ha la copia di un elenco; le altre ne danno lo stato
+backend/astrolog/research/lists.py _rows -> backend/astrolog/api/models_night_plan.py Times: diversa perche' quante righe ha la copia di un elenco; le altre ne danno lo stato
+backend/astrolog/research/lists.py _rows -> backend/astrolog/api/models_selection_view.py FilterCountOut: diversa perche' quante righe ha la copia di un elenco; le altre ne danno lo stato
+backend/astrolog/research/lists.py _rows -> backend/astrolog/api/models_archive.py ArchiveFound: diversa perche' quante righe ha la copia di un elenco; le altre ne danno lo stato
+backend/astrolog/research/lists.py _rows -> backend/astrolog/research/lists.py refresh: diversa perche' quante righe ha la copia di un elenco; le altre ne danno lo stato
+backend/astrolog/research/variables.py _read -> backend/astrolog/spine/search.py night_dates: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/spine/night_plan.py Night -> frontend/src/PaginaRicerca.tsx cosaManca: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/spine/research_view.py _campaign: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' e' la notte di Ricerca coi minimi; le altre sono la notte vuota, la Deep sky o i soli candidati
+backend/astrolog/spine/night_plan.py research -> frontend/src/PaginaRicerca.tsx cosaManca: diversa perche' e' la notte di Ricerca coi minimi; le altre sono la notte vuota, la Deep sky o i soli candidati
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' e' la notte di Ricerca coi minimi; le altre sono la notte vuota, la Deep sky o i soli candidati
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/research/campaigns.py Campaign: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/spine/night_sky.py Visit: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/api/models_research.py Notice: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/spine/research_campaigns.py _Asked: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/night_sky.py Candidate -> frontend/src/pagine.tsx PaginaRicerca: diversa perche' e' un oggetto sulla griglia della notte, col suo cielo; le altre sono risposte dell'API, candidati di un'altra domanda o chi lo costruisce
+backend/astrolog/spine/night_sky.py Candidate -> frontend/src/api/ricerca.ts chiave: diversa perche' e' un oggetto sulla griglia della notte, col suo cielo; le altre sono risposte dell'API, candidati di un'altra domanda o chi lo costruisce
+backend/astrolog/spine/night_sky.py Candidate -> frontend/src/api/ricerca.ts PianoRicerca: diversa perche' e' un oggetto sulla griglia della notte, col suo cielo; le altre sono risposte dell'API, candidati di un'altra domanda o chi lo costruisce
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_done.py arrive: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_events.py Gap -> backend/astrolog/spine/research_events.py missing_filter: diversa perche' dice cosa manca al setup prima di guardare il cielo; le altre sono altre forme o altri perche'
+backend/astrolog/spine/research_events.py Gap -> backend/astrolog/selection/starts.py known: diversa perche' dice cosa manca al setup prima di guardare il cielo; le altre sono altre forme o altri perche'
+backend/astrolog/spine/research_events.py Gap -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' dice cosa manca al setup prima di guardare il cielo; le altre sono altre forme o altri perche'
+backend/astrolog/spine/research_events.py _rank -> backend/astrolog/spine/research_campaigns.py named: diversa perche' da' il posto di un filtro in un ordine; le altre ordinano candidati o filtri della pagina
+backend/astrolog/spine/research_events.py Night -> backend/astrolog/spine/research_events.py night_of: diversa perche' era _Night, ora serve anche a variabili e campagne; l'altra Night e' il piano intero
+backend/astrolog/spine/research_events.py Night -> backend/astrolog/spine/research_visits.py over: diversa perche' era _Night, ora serve anche a variabili e campagne; l'altra Night e' il piano intero
+backend/astrolog/spine/research_events.py Night -> backend/astrolog/spine/night_answer.py _dark: diversa perche' era _Night, ora serve anche a variabili e campagne; l'altra Night e' il piano intero
+backend/astrolog/spine/research_events.py Night -> backend/astrolog/spine/night_plan.py _bare: diversa perche' era _Night, ora serve anche a variabili e campagne; l'altra Night e' il piano intero
+backend/astrolog/spine/research_events.py Night -> backend/astrolog/spine/night_view.py _bands: diversa perche' era _Night, ora serve anche a variabili e campagne; l'altra Night e' il piano intero
+backend/astrolog/spine/research_events.py night_of -> backend/astrolog/spine/research_events.py Night: diversa perche' prepara i limiti contro cui si prova un oggetto; le altre ne sono la forma, la notte Deep sky o le regole
+backend/astrolog/spine/research_events.py _seen -> backend/astrolog/spine/research_visits.py over: diversa perche' filtra i minimi per altezza e ne da' il percorso; le altre spiegano, setacciano un anno o sono altre notti
+backend/astrolog/spine/research_events.py _candidate -> backend/astrolog/spine/research_campaigns.py _exposure: diversa perche' fa il candidato con blocco e posa o il perche'; le altre ne sono la forma, la lista o la vista
+backend/astrolog/spine/research_events.py _short -> backend/astrolog/spine/research_search.py next_whole: diversa perche' sceglie il motivo di un minimo che non sta intero; le altre lo chiedono, lo contengono o fanno il blocco
+backend/astrolog/spine/research_search.py search -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' risponde a un nome cercato; le altre ne sono la forma, la frase, il perche' o la rotta
+backend/astrolog/spine/research_search.py search -> backend/astrolog/spine/night_plan.py Night: diversa perche' risponde a un nome cercato; le altre ne sono la forma, la frase, il perche' o la rotta
+backend/astrolog/spine/research_search.py _campaign_named -> backend/astrolog/spine/research_campaigns.py named: diversa perche' la campagna di un nome; star_named una stella degli elenchi
+backend/astrolog/spine/research_search.py _campaign_named -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' la campagna di un nome; star_named una stella degli elenchi
+backend/astrolog/spine/research_search.py _campaign_named -> backend/astrolog/spine/research_search.py star_named: diversa perche' la campagna di un nome; star_named una stella degli elenchi
+backend/astrolog/spine/research_search.py _campaign_named -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' la campagna di un nome; star_named una stella degli elenchi
+backend/astrolog/spine/research_search.py _campaign_named -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' la campagna di un nome; star_named una stella degli elenchi
+backend/astrolog/spine/research_search.py _of_campaign -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' risponde per una campagna; _of_visit per una variabile
+backend/astrolog/spine/research_search.py _of_campaign -> backend/astrolog/spine/research_search.py search: diversa perche' risponde per una campagna; _of_visit per una variabile
+backend/astrolog/spine/research_search.py _of_campaign -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' risponde per una campagna; _of_visit per una variabile
+backend/astrolog/spine/research_search.py _of_campaign -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' risponde per una campagna; _of_visit per una variabile
+backend/astrolog/spine/research_search.py _of_campaign -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' risponde per una campagna; _of_visit per una variabile
+backend/astrolog/spine/research_view.py _block -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' compone una serie per la pagina; le altre ne sono la forma, il plugin, la posa o il blocco
+backend/astrolog/spine/research_view.py _block -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' compone una serie per la pagina; le altre ne sono la forma, il plugin, la posa o il blocco
+backend/astrolog/spine/research_view.py _of_campaign -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_view.py _of_campaign -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_view.py _of_campaign -> backend/astrolog/research/campaigns.py _campaign: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_view.py _of_campaign -> backend/astrolog/research/campaigns.py Campaign: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_view.py _of_campaign -> frontend/src/RicercaDati.ts noteDellaCampagna: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_view.py _campaign_block -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' il blocco di una campagna; _visit_block di una variabile
+backend/astrolog/spine/research_view.py _campaign_block -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' il blocco di una campagna; _visit_block di una variabile
+backend/astrolog/spine/research_view.py _campaign_block -> backend/astrolog/spine/research_view.py _block: diversa perche' il blocco di una campagna; _visit_block di una variabile
+backend/astrolog/spine/research_view.py _campaign_block -> backend/astrolog/spine/research_view.py _campaign: diversa perche' il blocco di una campagna; _visit_block di una variabile
+backend/astrolog/spine/research_view.py _campaign_block -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' il blocco di una campagna; _visit_block di una variabile
+backend/astrolog/spine/research_view.py _campaign -> backend/astrolog/spine/research_view.py _visit: diversa perche' la proposta di una campagna; _visit di una variabile
+backend/astrolog/spine/research_view.py _campaign -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' la proposta di una campagna; _visit di una variabile
+backend/astrolog/spine/research_view.py _campaign -> backend/astrolog/spine/research_view.py _moving: diversa perche' la proposta di una campagna; _visit di una variabile
+backend/astrolog/spine/research_view.py _campaign -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' la proposta di una campagna; _visit di una variabile
+backend/astrolog/spine/research_view.py _campaign -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' la proposta di una campagna; _visit di una variabile
+backend/astrolog/spine/research_visits.py candidates -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_visits.py _visit: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py Over -> backend/astrolog/spine/research_events.py _Seen: diversa perche' il percorso di una stella nella notte; Candidate e' la stella col suo blocco
+backend/astrolog/spine/research_visits.py Over -> backend/astrolog/spine/research_visits.py over: diversa perche' il percorso di una stella nella notte; Candidate e' la stella col suo blocco
+backend/astrolog/spine/research_visits.py Over -> backend/astrolog/pipeline/psf_fit.py Fitted: diversa perche' il percorso di una stella nella notte; Candidate e' la stella col suo blocco
+backend/astrolog/spine/research_visits.py Over -> backend/astrolog/spine/research_moving.py _Track: diversa perche' il percorso di una stella nella notte; Candidate e' la stella col suo blocco
+backend/astrolog/spine/research_visits.py Over -> backend/astrolog/spine/night_sky.py open_sky: diversa perche' il percorso di una stella nella notte; Candidate e' la stella col suo blocco
+backend/astrolog/spine/research_visits.py over -> backend/astrolog/spine/night_answer.py _hidden: diversa perche' percorso e ore buone di molte stelle, usata da variabili e campagne; le altre compongono
+backend/astrolog/spine/research_visits.py over -> backend/astrolog/spine/research_events.py _seen: diversa perche' percorso e ore buone di molte stelle, usata da variabili e campagne; le altre compongono
+backend/astrolog/spine/research_visits.py over -> backend/astrolog/spine/research_moving.py candidates: diversa perche' percorso e ore buone di molte stelle, usata da variabili e campagne; le altre compongono
+backend/astrolog/spine/research_visits.py over -> backend/astrolog/spine/night_answer.py _dark: diversa perche' percorso e ore buone di molte stelle, usata da variabili e campagne; le altre compongono
+backend/astrolog/spine/research_visits.py over -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' percorso e ore buone di molte stelle, usata da variabili e campagne; le altre compongono
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_campaigns.py _campaign: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_campaigns.py _exposure: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_visits.py candidates: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/selection/view.py chosen: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_campaigns.py _asked: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/night_plan.py Night.automatic: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/research/exoplanets.py _read: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/research_campaigns.py back: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/research_visits.py lasts: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py lasts -> backend/astrolog/spine/research_visits.py back: diversa perche' era _lasts, ora vale per ogni tipo; done conta anche la notte stessa
+backend/astrolog/spine/research_visits.py lasts -> backend/astrolog/spine/research_visits.py candidates: diversa perche' era _lasts, ora vale per ogni tipo; done conta anche la notte stessa
+backend/astrolog/spine/research_visits.py lasts -> backend/astrolog/spine/research_events.py done: diversa perche' era _lasts, ora vale per ogni tipo; done conta anche la notte stessa
+backend/astrolog/spine/research_visits.py lasts -> backend/astrolog/spine/research_campaigns.py back: diversa perche' era _lasts, ora vale per ogni tipo; done conta anche la notte stessa
+backend/astrolog/spine/research_visits.py lasts -> backend/astrolog/clock.py night_window: diversa perche' era _lasts, ora vale per ogni tipo; done conta anche la notte stessa
+backend/astrolog/spine/research_words.py _no_campaign -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' perche' non c'e' una campagna; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_campaign -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' perche' non c'e' una campagna; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_campaign -> backend/astrolog/spine/research_view.py _campaign: diversa perche' perche' non c'e' una campagna; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_campaign -> backend/astrolog/spine/research_search.py _campaign_named: diversa perche' perche' non c'e' una campagna; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_campaign -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' perche' non c'e' una campagna; le altre parlano degli altri tipi
+frontend/src/api/ricerca.ts Campagna -> frontend/src/api/ricerca.ts CampagnaDaFare: diversa perche' tipo del blocco di una campagna; gli altri di altri blocchi
+frontend/src/api/ricerca.ts Campagna -> frontend/src/RicercaInMoto.tsx RigaCampagna: diversa perche' tipo del blocco di una campagna; gli altri di altri blocchi
+frontend/src/api/ricerca.ts Campagna -> frontend/src/RicercaDati.ts rigaDellaCampagnaMessa: diversa perche' tipo del blocco di una campagna; gli altri di altri blocchi
+frontend/src/api/ricerca.ts Campagna -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' tipo del blocco di una campagna; gli altri di altri blocchi
+frontend/src/api/ricerca.ts Campagna -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' tipo del blocco di una campagna; gli altri di altri blocchi
+frontend/src/api/ricerca.ts CampagnaDaFare -> frontend/src/api/ricerca.ts Campagna: diversa perche' tipo della proposta di una campagna; gli altri di altre proposte
+frontend/src/api/ricerca.ts CampagnaDaFare -> frontend/src/RicercaInMoto.tsx RigaCampagna: diversa perche' tipo della proposta di una campagna; gli altri di altre proposte
+frontend/src/api/ricerca.ts CampagnaDaFare -> frontend/src/RicercaDati.ts rigaDellaCampagnaMessa: diversa perche' tipo della proposta di una campagna; gli altri di altre proposte
+frontend/src/api/ricerca.ts CampagnaDaFare -> backend/astrolog/api/models_research.py CampaignProposal: diversa perche' tipo della proposta di una campagna; gli altri di altre proposte
+frontend/src/api/ricerca.ts CampagnaDaFare -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' tipo della proposta di una campagna; gli altri di altre proposte
+frontend/src/ImpostazioniServizi.tsx Servizio -> backend/astrolog/api/research.py put_campaigns_key: diversa perche' una chiave in piu' fra le stesse; gli altri tipi non sono servizi
+frontend/src/ImpostazioniServizi.tsx Servizio -> frontend/src/ImpostazioniServizi.tsx CartaServizio: diversa perche' una chiave in piu' fra le stesse; gli altri tipi non sono servizi
+frontend/src/ImpostazioniServizi.tsx Servizio -> backend/astrolog/api/services.py put_sky_key: diversa perche' una chiave in piu' fra le stesse; gli altri tipi non sono servizi
+frontend/src/ImpostazioniServizi.tsx Servizio -> backend/astrolog/spine/night_plan.py Night.key: diversa perche' una chiave in piu' fra le stesse; gli altri tipi non sono servizi
+frontend/src/ImpostazioniServizi.tsx Servizio -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' una chiave in piu' fra le stesse; gli altri tipi non sono servizi
+frontend/src/PaginaRicerca.tsx cosaManca -> frontend/src/RicercaProposte.tsx Campagne: diversa perche' sceglie lo stato che ferma la notte; le altre lo disegnano o sono tipi
+frontend/src/RicercaDati.ts Libero -> frontend/src/RicercaNotte.tsx fuoriOrario: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts rigaDellaCampagnaMessa -> frontend/src/RicercaNotte.tsx rigaDelBlocco: diversa perche' riga dell'editor di una campagna; le altre di altri blocchi
+frontend/src/RicercaDati.ts rigaDellaCampagnaMessa -> frontend/src/api/ricerca.ts Campagna: diversa perche' riga dell'editor di una campagna; le altre di altri blocchi
+frontend/src/RicercaDati.ts rigaDellaCampagnaMessa -> frontend/src/RicercaInMoto.tsx RigaCampagna: diversa perche' riga dell'editor di una campagna; le altre di altri blocchi
+frontend/src/RicercaDati.ts rigaDellaCampagnaMessa -> frontend/src/api/ricerca.ts CampagnaDaFare: diversa perche' riga dell'editor di una campagna; le altre di altri blocchi
+frontend/src/RicercaDati.ts rigaDellaCampagnaMessa -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' riga dell'editor di una campagna; le altre di altri blocchi
+frontend/src/RicercaDati.ts rigaDellaCampagna -> frontend/src/RicercaDati.ts rigaDellOggetto: diversa perche' escursione e filtri di una campagna; le altre righe sono di altri tipi
+frontend/src/RicercaDati.ts rigaDellaCampagna -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' escursione e filtri di una campagna; le altre righe sono di altri tipi
+frontend/src/RicercaDati.ts rigaDellaCampagna -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' escursione e filtri di una campagna; le altre righe sono di altri tipi
+frontend/src/RicercaDati.ts rigaDellaCampagna -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' escursione e filtri di una campagna; le altre righe sono di altri tipi
+frontend/src/RicercaDati.ts rigaDellaCampagna -> frontend/src/RicercaDati.ts rigaDellaCampagnaMessa: diversa perche' escursione e filtri di una campagna; le altre righe sono di altri tipi
+frontend/src/RicercaDati.ts noteDellaCampagna -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts noteDellaCampagna -> frontend/src/RicercaDati.ts notaDellOggetto: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts noteDellaCampagna -> frontend/src/RicercaDati.ts noteDelPianeta: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts noteDellaCampagna -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts noteDellaCampagna -> backend/astrolog/research/campaigns.py _campaign: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts massimoDellaPosa -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> frontend/src/RicercaNotte.tsx fuoriOrario: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/research_visits.py candidates: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> frontend/src/RicercaNotte.tsx fuoriOrario: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaInMoto.tsx RigaCampagna -> frontend/src/api/ricerca.ts Campagna: diversa perche' riga di una campagna su RigaLibera, col suo avviso; le altre di altri tipi
+frontend/src/RicercaInMoto.tsx RigaCampagna -> frontend/src/api/ricerca.ts CampagnaDaFare: diversa perche' riga di una campagna su RigaLibera, col suo avviso; le altre di altri tipi
+frontend/src/RicercaInMoto.tsx RigaCampagna -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' riga di una campagna su RigaLibera, col suo avviso; le altre di altri tipi
+frontend/src/RicercaInMoto.tsx RigaCampagna -> frontend/src/RicercaInMoto.tsx RigaInMoto: diversa perche' riga di una campagna su RigaLibera, col suo avviso; le altre di altri tipi
+frontend/src/RicercaInMoto.tsx RigaCampagna -> frontend/src/RicercaDati.ts rigaDellaCampagnaMessa: diversa perche' riga di una campagna su RigaLibera, col suo avviso; le altre di altri tipi
+frontend/src/RicercaMancanze.tsx MancaUnElenco -> frontend/src/RicercaProposte.tsx Campagne: diversa perche' dice cosa manca a un elenco di stelle; le altre a NEO e comete o ad altre pagine
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> backend/astrolog/spine/research_words.py warnings: diversa perche' mette in fila cio' che e' uscito dal piano e il rifiuto; le altre sono la frase del rifiuto o altri avvisi
+frontend/src/RicercaNotte.tsx fuoriOrario -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' la frase per un blocco trascinato fuori orario; paroleDelRifiuto per ogni rifiuto
+frontend/src/RicercaNotte.tsx fuoriOrario -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' la frase per un blocco trascinato fuori orario; paroleDelRifiuto per ogni rifiuto
+frontend/src/RicercaNotte.tsx fuoriOrario -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' la frase per un blocco trascinato fuori orario; paroleDelRifiuto per ogni rifiuto
+frontend/src/RicercaNotte.tsx fuoriOrario -> frontend/src/RicercaDati.ts rispostaDellaVariabile: diversa perche' la frase per un blocco trascinato fuori orario; paroleDelRifiuto per ogni rifiuto
+frontend/src/RicercaNotte.tsx fuoriOrario -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' la frase per un blocco trascinato fuori orario; paroleDelRifiuto per ogni rifiuto
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts rigaDellaCampagnaMessa: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaInMoto.tsx RigaCampagna: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/api/ricerca.ts Campagna: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaNotte.tsx fuoriOrario: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaProposte.tsx diUnEvento -> frontend/src/RicercaProposte.tsx righeDi: diversa perche' le proposte di un tipo di evento; righeDi ne fa le righe
+frontend/src/RicercaProposte.tsx diUnEvento -> frontend/src/DashboardProgetti.tsx tipoDi: diversa perche' le proposte di un tipo di evento; righeDi ne fa le righe
+frontend/src/RicercaProposte.tsx diUnEvento -> frontend/src/RicercaDati.ts oraDellEvento: diversa perche' le proposte di un tipo di evento; righeDi ne fa le righe
+frontend/src/RicercaProposte.tsx diUnEvento -> backend/astrolog/spine/research_events.py Eclipses: diversa perche' le proposte di un tipo di evento; righeDi ne fa le righe
+frontend/src/RicercaProposte.tsx diUnEvento -> backend/astrolog/api/instrument_answer.py of_the_kind: diversa perche' le proposte di un tipo di evento; righeDi ne fa le righe
+frontend/src/RicercaProposte.tsx Campagne -> frontend/src/RicercaProposte.tsx Binarie: diversa perche' l'elenco delle campagne; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Campagne -> frontend/src/RicercaProposte.tsx Variabili: diversa perche' l'elenco delle campagne; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Campagne -> frontend/src/RicercaProposte.tsx Pianeti: diversa perche' l'elenco delle campagne; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Campagne -> frontend/src/RicercaMancanze.tsx MancaUnElenco: diversa perche' l'elenco delle campagne; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Campagne -> frontend/src/RicercaProposte.tsx Mobili: diversa perche' l'elenco delle campagne; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx RispostaDellaStella -> frontend/src/RicercaProposte.tsx daRiprendere: diversa perche' risponde su una stella cercata, col secondo clic; le altre sono la frase o gli oggetti in moto
+frontend/src/RicercaProposte.tsx daRiprendere -> frontend/src/RicercaProposte.tsx RispostaDellaVariabile: diversa perche' la variabile o la campagna trovata; le altre danno la risposta
+frontend/src/RicercaProposte.tsx daRiprendere -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' la variabile o la campagna trovata; le altre danno la risposta
+frontend/src/RicercaProposte.tsx daRiprendere -> frontend/src/RicercaProposte.tsx RispostaDellaStella: diversa perche' la variabile o la campagna trovata; le altre danno la risposta
+frontend/src/RicercaProposte.tsx daRiprendere -> frontend/src/api/ricerca.ts StellaTrovata: diversa perche' la variabile o la campagna trovata; le altre danno la risposta
+frontend/src/RicercaProposte.tsx daRiprendere -> frontend/src/RicercaProposte.tsx Campagne: diversa perche' la variabile o la campagna trovata; le altre danno la risposta
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaProposte.tsx daRiprendere: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+backend/astrolog/research/campaigns.py Campaign -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' una stella come il Target Tool la chiede; night_sky.Campaign e' cio' che vuole stanotte
+backend/astrolog/research/campaigns.py Campaign -> backend/astrolog/api/models_research.py Notice: diversa perche' una stella come il Target Tool la chiede; night_sky.Campaign e' cio' che vuole stanotte
+backend/astrolog/research/campaigns.py Campaign -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' una stella come il Target Tool la chiede; night_sky.Campaign e' cio' che vuole stanotte
+backend/astrolog/research/campaigns.py Campaign -> backend/astrolog/research/campaigns.py _campaign: diversa perche' una stella come il Target Tool la chiede; night_sky.Campaign e' cio' che vuole stanotte
+backend/astrolog/research/campaigns.py Campaign -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' una stella come il Target Tool la chiede; night_sky.Campaign e' cio' che vuole stanotte
+backend/astrolog/research/campaigns.py _asked -> backend/astrolog/research/campaigns.py check_key: diversa perche' chiama il servizio con la chiave; le altre leggono la risposta o il database
+backend/astrolog/research/campaigns.py _asked -> backend/astrolog/research/campaigns.py _read: diversa perche' chiama il servizio con la chiave; le altre leggono la risposta o il database
+backend/astrolog/research/campaigns.py _asked -> backend/astrolog/net.py ask: diversa perche' chiama il servizio con la chiave; le altre leggono la risposta o il database
+backend/astrolog/research/campaigns.py _asked -> backend/astrolog/research/lists.py ask: diversa perche' chiama il servizio con la chiave; le altre leggono la risposta o il database
+backend/astrolog/research/campaigns.py _asked -> backend/astrolog/api/sites.py _sky_key: diversa perche' chiama il servizio con la chiave; le altre leggono la risposta o il database
+backend/astrolog/research/campaigns.py check_key -> backend/astrolog/place.py check_sky_key: diversa perche' prova la chiave del Target Tool; le altre provano altri servizi
+backend/astrolog/research/campaigns.py check_key -> backend/astrolog/research/campaigns.py _asked: diversa perche' prova la chiave del Target Tool; le altre provano altri servizi
+backend/astrolog/research/campaigns.py check_key -> backend/astrolog/research/lists.py ask: diversa perche' prova la chiave del Target Tool; le altre provano altri servizi
+backend/astrolog/research/campaigns.py check_key -> backend/astrolog/weather/meteoblue.py check_key: diversa perche' prova la chiave del Target Tool; le altre provano altri servizi
+backend/astrolog/research/campaigns.py check_key -> backend/astrolog/research/campaigns.py _read: diversa perche' prova la chiave del Target Tool; le altre provano altri servizi
+backend/astrolog/research/campaigns.py _instant -> backend/astrolog/spine/research_events.py instant: diversa perche' da secondi Unix a istante scritto; le altre leggono testi o giorni giuliani
+backend/astrolog/research/campaigns.py _instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' da secondi Unix a istante scritto; le altre leggono testi o giorni giuliani
+backend/astrolog/research/campaigns.py _instant -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' da secondi Unix a istante scritto; le altre leggono testi o giorni giuliani
+backend/astrolog/research/campaigns.py _instant -> backend/astrolog/spine/research_events.py _jd: diversa perche' da secondi Unix a istante scritto; le altre leggono testi o giorni giuliani
+backend/astrolog/research/campaigns.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' da secondi Unix a istante scritto; le altre leggono testi o giorni giuliani
+backend/astrolog/research/campaigns.py _said -> backend/astrolog/spine/planner_search.py _by_text: diversa perche' separa testo e collegamento di una nota; le altre compongono frasi
+backend/astrolog/research/campaigns.py _said -> backend/astrolog/research/campaigns.py Campaign: diversa perche' separa testo e collegamento di una nota; le altre compongono frasi
+backend/astrolog/research/campaigns.py _said -> backend/astrolog/home_net.py _address: diversa perche' separa testo e collegamento di una nota; le altre compongono frasi
+backend/astrolog/research/campaigns.py _said -> backend/astrolog/catalog/sesame.py _number: diversa perche' separa testo e collegamento di una nota; le altre compongono frasi
+backend/astrolog/research/campaigns.py _said -> frontend/src/Selezione.tsx Testa: diversa perche' separa testo e collegamento di una nota; le altre compongono frasi
+backend/astrolog/research/campaigns.py _campaign -> backend/astrolog/research/campaigns.py Campaign: diversa perche' una stella dalle sue righe per filtro; le altre leggono righe di altri elenchi
+backend/astrolog/research/campaigns.py _campaign -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' una stella dalle sue righe per filtro; le altre leggono righe di altri elenchi
+backend/astrolog/research/campaigns.py _campaign -> backend/astrolog/research/campaigns.py write: diversa perche' una stella dalle sue righe per filtro; le altre leggono righe di altri elenchi
+backend/astrolog/research/campaigns.py _campaign -> backend/astrolog/spine/research_campaigns.py _campaign: diversa perche' una stella dalle sue righe per filtro; le altre leggono righe di altri elenchi
+backend/astrolog/research/campaigns.py _campaign -> frontend/src/RicercaDati.ts noteDellaCampagna: diversa perche' una stella dalle sue righe per filtro; le altre leggono righe di altri elenchi
+backend/astrolog/research/campaigns.py campaigns -> backend/astrolog/research/exoplanets.py planets: diversa perche' tutte le campagne della risposta; le altre leggono altri elenchi
+backend/astrolog/research/campaigns.py campaigns -> backend/astrolog/research/variables.py variables: diversa perche' tutte le campagne della risposta; le altre leggono altri elenchi
+backend/astrolog/research/campaigns.py campaigns -> backend/astrolog/research/binaries.py joined: diversa perche' tutte le campagne della risposta; le altre leggono altri elenchi
+backend/astrolog/research/campaigns.py campaigns -> backend/astrolog/research/mpc_pages.py to_confirm: diversa perche' tutte le campagne della risposta; le altre leggono altri elenchi
+backend/astrolog/research/campaigns.py campaigns -> backend/astrolog/selection/gestures.py keys_of: diversa perche' tutte le campagne della risposta; le altre leggono altri elenchi
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/research/campaigns.py _asked: diversa perche' scarica con la chiave dell'utente; le altre non ne hanno bisogno
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/research/campaigns.py check_key: diversa perche' scarica con la chiave dell'utente; le altre non ne hanno bisogno
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/research/lists.py ask: diversa perche' scarica con la chiave dell'utente; le altre non ne hanno bisogno
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/api/research.py put_campaigns_key: diversa perche' scarica con la chiave dell'utente; le altre non ne hanno bisogno
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/api/sites.py _sky_key: diversa perche' scarica con la chiave dell'utente; le altre non ne hanno bisogno
+backend/astrolog/research/campaigns.py write -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py write -> backend/astrolog/research/lists.py _write_stars: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py write -> backend/astrolog/research/campaigns.py _campaign: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py write -> backend/astrolog/research/campaigns.py Campaign: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py write -> backend/astrolog/spine/site_horizon.py remove: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/pipeline/solve.py forget: diversa perche' toglie l'elenco con la chiave; le altre dimenticano altro
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/spine/declarations.py forget_filter: diversa perche' toglie l'elenco con la chiave; le altre dimenticano altro
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/spine/site_horizon.py remove: diversa perche' toglie l'elenco con la chiave; le altre dimenticano altro
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/research/campaigns.py _read: diversa perche' toglie l'elenco con la chiave; le altre dimenticano altro
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/spine/rig_filters.py forget_filter: diversa perche' toglie l'elenco con la chiave; le altre dimenticano altro
+backend/astrolog/spine/research_campaigns.py _Asked -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' una campagna letta coi suoi filtri; Campaign e' quella di stanotte
+backend/astrolog/spine/research_campaigns.py _Asked -> backend/astrolog/research/campaigns.py Campaign: diversa perche' una campagna letta coi suoi filtri; Campaign e' quella di stanotte
+backend/astrolog/spine/research_campaigns.py _Asked -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' una campagna letta coi suoi filtri; Campaign e' quella di stanotte
+backend/astrolog/spine/research_campaigns.py _Asked -> backend/astrolog/spine/research_campaigns.py _asked: diversa perche' una campagna letta coi suoi filtri; Campaign e' quella di stanotte
+backend/astrolog/spine/research_campaigns.py _Asked -> backend/astrolog/spine/research_campaigns.py _alive: diversa perche' una campagna letta coi suoi filtri; Campaign e' quella di stanotte
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' le campagne di stanotte; le altre variabili, NEO o eventi
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/night_plan.py research: diversa perche' le campagne di stanotte; le altre variabili, NEO o eventi
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_visits.py candidates: diversa perche' le campagne di stanotte; le altre variabili, NEO o eventi
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_moving.py candidates: diversa perche' le campagne di stanotte; le altre variabili, NEO o eventi
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_events.py _candidate: diversa perche' le campagne di stanotte; le altre variabili, NEO o eventi
+backend/astrolog/spine/research_campaigns.py _asked -> backend/astrolog/selection/view.py chosen: diversa perche' legge le campagne coi filtri; stars legge gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py _asked -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' legge le campagne coi filtri; stars legge gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py _asked -> backend/astrolog/spine/research_campaigns.py named: diversa perche' legge le campagne coi filtri; stars legge gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py _asked -> backend/astrolog/spine/research_visits.py automatic: diversa perche' legge le campagne coi filtri; stars legge gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py _asked -> backend/astrolog/spine/research_campaigns.py _Asked: diversa perche' legge le campagne coi filtri; stars legge gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py _days -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' giorni da un istante; le altre contano notti o cadenze
+backend/astrolog/spine/research_campaigns.py _days -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' giorni da un istante; le altre contano notti o cadenze
+backend/astrolog/spine/research_campaigns.py _days -> backend/astrolog/ephemeris/moon.py ages_days: diversa perche' giorni da un istante; le altre contano notti o cadenze
+backend/astrolog/spine/research_campaigns.py _days -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' giorni da un istante; le altre contano notti o cadenze
+backend/astrolog/spine/research_campaigns.py _days -> backend/astrolog/spine/download_times.py _gap_s: diversa perche' giorni da un istante; le altre contano notti o cadenze
+backend/astrolog/spine/research_campaigns.py _alive -> backend/astrolog/spine/mosaic.py _alive: diversa perche' dice se qualcuno la osserva ancora; le altre guardano l'utente
+backend/astrolog/spine/research_campaigns.py _alive -> backend/astrolog/spine/research_campaigns.py _Asked: diversa perche' dice se qualcuno la osserva ancora; le altre guardano l'utente
+backend/astrolog/spine/research_campaigns.py _alive -> backend/astrolog/astap.py Launcher.running: diversa perche' dice se qualcuno la osserva ancora; le altre guardano l'utente
+backend/astrolog/spine/research_campaigns.py _alive -> backend/astrolog/spine/research_campaigns.py _days: diversa perche' dice se qualcuno la osserva ancora; le altre guardano l'utente
+backend/astrolog/spine/research_campaigns.py _alive -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' dice se qualcuno la osserva ancora; le altre guardano l'utente
+backend/astrolog/spine/research_campaigns.py _due -> backend/astrolog/spine/research_visits.py _late: diversa perche' se la cadenza dell'utente e' passata; _late la misura per le variabili
+backend/astrolog/spine/research_campaigns.py _due -> backend/astrolog/spine/research_campaigns.py back: diversa perche' se la cadenza dell'utente e' passata; _late la misura per le variabili
+backend/astrolog/spine/research_campaigns.py _due -> backend/astrolog/weather/forecast.py Cadence.due: diversa perche' se la cadenza dell'utente e' passata; _late la misura per le variabili
+backend/astrolog/spine/research_campaigns.py _due -> backend/astrolog/spine/night_frame.py night_of: diversa perche' se la cadenza dell'utente e' passata; _late la misura per le variabili
+backend/astrolog/spine/research_campaigns.py _due -> backend/astrolog/research/moving.py step: diversa perche' se la cadenza dell'utente e' passata; _late la misura per le variabili
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/spine/research_visits.py _visit: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/research/campaigns.py _campaign: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/spine/research_moving.py _moving: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/research/campaigns.py Campaign: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_campaigns.py _exposure -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' posa per una magnitudine sola; quella delle variabili guarda un intervallo
+backend/astrolog/spine/research_campaigns.py _exposure -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' posa per una magnitudine sola; quella delle variabili guarda un intervallo
+backend/astrolog/spine/research_campaigns.py _exposure -> backend/astrolog/spine/research_visits.py _visit: diversa perche' posa per una magnitudine sola; quella delle variabili guarda un intervallo
+backend/astrolog/spine/research_campaigns.py _exposure -> backend/astrolog/spine/research_events.py _candidate: diversa perche' posa per una magnitudine sola; quella delle variabili guarda un intervallo
+backend/astrolog/spine/research_campaigns.py _exposure -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' posa per una magnitudine sola; quella delle variabili guarda un intervallo
+backend/astrolog/spine/research_campaigns.py _order -> backend/astrolog/spine/research_visits.py _order: diversa perche' prioritarie, ritardo, luminosita'; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_campaigns.py _order -> backend/astrolog/spine/research_moving.py _order: diversa perche' prioritarie, ritardo, luminosita'; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_campaigns.py _order -> frontend/src/CieloCriteri.tsx Order: diversa perche' prioritarie, ritardo, luminosita'; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_campaigns.py _order -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' prioritarie, ritardo, luminosita'; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_campaigns.py _order -> backend/astrolog/ephemeris/nbody.py at_instants: diversa perche' prioritarie, ritardo, luminosita'; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_campaigns.py back -> backend/astrolog/spine/research_visits.py back: diversa perche' quando una campagna torna utile; back delle variabili usa tipo e periodo
+backend/astrolog/spine/research_campaigns.py back -> backend/astrolog/spine/research_campaigns.py _due: diversa perche' quando una campagna torna utile; back delle variabili usa tipo e periodo
+backend/astrolog/spine/research_campaigns.py back -> backend/astrolog/spine/research_visits.py lasts: diversa perche' quando una campagna torna utile; back delle variabili usa tipo e periodo
+backend/astrolog/spine/research_campaigns.py back -> backend/astrolog/spine/night_frame.py night_of: diversa perche' quando una campagna torna utile; back delle variabili usa tipo e periodo
+backend/astrolog/spine/research_campaigns.py back -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' quando una campagna torna utile; back delle variabili usa tipo e periodo
+backend/astrolog/spine/research_campaigns.py named -> backend/astrolog/spine/research_search.py _campaign_named: diversa perche' tutte le campagne per la ricerca; stars gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py named -> backend/astrolog/spine/archive.py Named: diversa perche' tutte le campagne per la ricerca; stars gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py named -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' tutte le campagne per la ricerca; stars gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py named -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' tutte le campagne per la ricerca; stars gli elenchi periodici
+backend/astrolog/spine/research_campaigns.py named -> backend/astrolog/spine/research_events.py _rank: diversa perche' tutte le campagne per la ricerca; stars gli elenchi periodici

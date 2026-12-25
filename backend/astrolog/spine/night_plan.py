@@ -20,6 +20,7 @@ from . import (
     night_light,
     night_setup,
     night_sky,
+    research_campaigns,
     research_events,
     research_moving,
     research_plan,
@@ -118,6 +119,7 @@ class Night:
     gap: research_events.Gap | None = None  # Ricerca: why no minimum was looked for
     transit_gap: research_events.Gap | None = None  # Ricerca: why no transit was
     visit_gap: research_events.Gap | None = None  # Ricerca: why no pulsating variable was
+    campaign_gap: research_events.Gap | None = None  # Ricerca: why no campaign was
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
@@ -152,14 +154,16 @@ class Night:
     @property
     def automatic(self) -> tuple[Candidate, ...]:
         """Those of `offered` a plan takes without being asked: not a planet that may need a
-        larger telescope than one of unknown size, nor every variable due."""
+        larger telescope than one of unknown size, nor every campaign and variable due."""
         sure = [
             c
             for c in self.offered
             if c.event is None or c.event.planet is None or c.event.planet.known
         ]
-        visits = tuple(c for c in sure if c.visit is not None)
-        return (*(c for c in sure if c.visit is None), *research_visits.automatic(visits))
+        out = [c for c in sure if c.visit is None and c.campaign is None]
+        for few in ([c for c in sure if c.campaign], [c for c in sure if c.visit]):
+            out += research_visits.automatic(few)
+        return tuple(out)
 
     def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
         """The night's rules around `kept`: Deep sky's, or the Ricerca's."""
@@ -223,17 +227,19 @@ def research(  # noqa: PLR0913
     found = dict.fromkeys(research_events.KINDS, research_events.Eclipses())
     moving, moving_gap = (), None
     visits, visit_gap = (), None
+    campaigns, campaign_gap = (), None
     if rig is not None:
         for kind in research_events.KINDS if stars is None else {r["kind"] for r in stars}:
             found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
         if stars is None:
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
             visits, visit_gap = research_visits.candidates(conn, n.sky, site, rig, rules)
+            campaigns, campaign_gap = research_campaigns.candidates(conn, n.sky, site, rig, rules)
     events = sorted((c for f in found.values() for c in f.found), key=research_events.order)
     return replace(
-        n, rules=rules, candidates=(*events, *moving, *visits), kind=NightKind.RESEARCH,
+        n, rules=rules, candidates=(*events, *moving, *campaigns, *visits), kind=NightKind.RESEARCH,
         gap=found[research_events.MINIMUM].gap, transit_gap=found[research_events.TRANSIT].gap,
-        moving_gap=moving_gap, visit_gap=visit_gap,
+        moving_gap=moving_gap, visit_gap=visit_gap, campaign_gap=campaign_gap,
     )  # fmt: skip
 
 

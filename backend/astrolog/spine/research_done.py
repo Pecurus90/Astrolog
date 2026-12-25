@@ -7,7 +7,15 @@ from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
 from ..ephemeris import bodies
-from . import night_plan, research_events, research_moving, research_plan, research_visits, rigs
+from . import (
+    night_plan,
+    research_campaigns,
+    research_events,
+    research_moving,
+    research_plan,
+    research_visits,
+    rigs,
+)
 from .announced_frames import Shot
 
 # A hole this long, as a share of what must be shot, interrupts a series.
@@ -87,9 +95,12 @@ def _event(
 
 
 def _visited(conn: sqlite3.Connection, kind: str, name: str, frames: Sequence[Span]) -> bool:
-    """Whether a slow variable has its few frames; a fast one is followed over its whole cycle."""
-    slow = kind == research_visits.KIND and research_visits.slow(conn, name)
-    return slow and len(frames) >= research_visits.FRAMES
+    """Whether a campaign or a slow variable has its few frames; a fast one is followed over its
+    whole cycle."""
+    few = kind == research_campaigns.KIND or (
+        kind == research_visits.KIND and research_visits.slow(conn, name)
+    )
+    return few and len(frames) >= research_visits.FRAMES
 
 
 def _followed(

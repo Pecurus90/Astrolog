@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react"
+import { type ComponentType, type ReactNode, useState } from "react"
 
 import {
   type AzioneRicerca,
@@ -30,14 +30,23 @@ import {
   TUTTE,
   valeAncora,
 } from "./RicercaDati"
-import { CreditoInMoto, RigaDaVisitare, RigaInMoto } from "./RicercaInMoto"
+import { CreditoInMoto, RigaCampagna, RigaDaVisitare, RigaInMoto } from "./RicercaInMoto"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
 
-// The family each kind of event belongs to.
-const DI_CHI: Record<Minimo["kind"], Famiglia> = { minimo: "binarie", transito: "pianeti" }
+// The night's proposals of one kind of event.
+const diUnEvento = (kind: Minimo["kind"]) => (p: PianoRicerca) =>
+  p.proposals.filter((m) => m.kind === kind)
+// Each family's proposals tonight.
+const PROPOSTE: Record<Famiglia, (p: PianoRicerca) => readonly object[]> = {
+  binarie: diUnEvento("minimo"),
+  pianeti: diUnEvento("transito"),
+  variabili: (p) => p.visits,
+  campagne: (p) => p.campaigns,
+  mobili: (p) => p.moving,
+}
 // No list of stars was ever downloaded.
 const senzaElenchi = (p: PianoRicerca) =>
-  [p.gap, p.transit_gap, p.visit_gap].every((g) => g === "no_list")
+  [p.gap, p.transit_gap, p.visit_gap].every((g) => g === "no_list") && p.campaigns.length === 0
 
 // Proposals shown at first and added by "Carica altre": a night has some sixty.
 // [D ricerca.md, "Stanotte": ten at a time]
@@ -60,10 +69,7 @@ export function RicercaProposte({
   famiglie: Famiglia[]
   scegli: (famiglie: Famiglia[]) => void
 }) {
-  const quante =
-    piano.proposals.filter((m) => famiglie.includes(DI_CHI[m.kind])).length +
-    (famiglie.includes("variabili") ? piano.visits.length : 0) +
-    (famiglie.includes("mobili") ? piano.moving.length : 0)
+  const quante = famiglie.flatMap((f) => PROPOSTE[f](piano)).length
   const titoli = famiglie.length > 1
   return (
     <Carta formato="desktop" gap="s-4" etichetta={t("plan.proposals")}>
@@ -89,10 +95,10 @@ export function RicercaProposte({
           testo={t("research.kinds.none.why")}
         />
       )}
-      {famiglie.includes("binarie") && <Binarie piano={piano} fai={fai} titoli={titoli} />}
-      {famiglie.includes("pianeti") && <Pianeti piano={piano} fai={fai} titoli={titoli} />}
-      {famiglie.includes("variabili") && <Variabili piano={piano} fai={fai} titoli={titoli} />}
-      {famiglie.includes("mobili") && <Mobili piano={piano} fai={fai} titoli={titoli} />}
+      {TUTTE.filter((f) => famiglie.includes(f)).map((f) => {
+        const Lista = LISTE[f]
+        return <Lista key={f} piano={piano} fai={fai} titoli={titoli} />
+      })}
     </Carta>
   )
 }
@@ -155,6 +161,23 @@ function Variabili({ piano, fai, titoli }: Famigliare) {
   )
 }
 
+// The stars the AAVSO asks for tonight, or what they lack.
+function Campagne({ piano, fai, titoli }: Famigliare) {
+  return (
+    <Elenco
+      titolo={titoli ? t("research.kind.campaigns") : null}
+      come={t("research.campaign.how")}
+      manca={piano.campaign_gap && <MancaUnElenco elenco="campaigns" gap={piano.campaign_gap} />}
+      buio={piano.has_dark}
+      vuoto={[t("research.campaign.none"), t("research.visit.none.why")]}
+      righe={piano.campaigns.map((c) => (
+        <RigaCampagna key={c.star_id} c={c} fai={fai} />
+      ))}
+      credito={<CreditoDellElenco elenco="campaigns" l="research.campaign.credit" />}
+    />
+  )
+}
+
 // The night's NEOs and comets, or what they lack.
 function Mobili({ piano, fai, titoli }: Famigliare) {
   return (
@@ -170,6 +193,15 @@ function Mobili({ piano, fai, titoli }: Famigliare) {
       credito={<CreditoInMoto sito={piano.site_id} />}
     />
   )
+}
+
+// Each family's list.
+const LISTE: Record<Famiglia, ComponentType<Famigliare>> = {
+  binarie: Binarie,
+  pianeti: Pianeti,
+  variabili: Variabili,
+  campagne: Campagne,
+  mobili: Mobili,
 }
 
 // One family's proposals: its order in words, ten rows at a time, its source; or what it lacks.
@@ -288,7 +320,7 @@ function AggiungiOggetto({
     if (senzaElenchi(piano)) return
     cerca.mutate(nome, {
       onSuccess: (r) => {
-        const v = piano.visits.find((x) => x.star_id === r.due)
+        const v = daRiprendere(r, piano)
         if (siAggiunge(r) && !r.done) aggiungi(r.tonight)
         else if (v && !v.planned && v.room) fai({ action: "add", kind: v.kind, star_id: v.star_id })
       },
@@ -370,7 +402,8 @@ function RispostaDellaStella({
   piano: PianoRicerca
   rifai: (m: Minimo) => void
 }) {
-  if (r.kind === "variabile") return <RispostaDellaVariabile r={r} piano={piano} />
+  if (r.kind === "variabile" || r.kind === "campagna")
+    return <RispostaDellaVariabile r={r} piano={piano} />
   return (
     <>
       {valeAncora(r, piano.blocks) && (
@@ -393,10 +426,15 @@ function RispostaDellaStella({
   )
 }
 
-// The answer for a pulsating variable; what the setup lacks is said by the family itself.
+// The variable or the campaign found, when it is due tonight.
+const daRiprendere = (r: StellaTrovata, piano: PianoRicerca) =>
+  (r.kind === "campagna" ? piano.campaigns : piano.visits).find((x) => x.star_id === r.due)
+
+// The answer for a pulsating variable or a campaign; what the setup lacks is said by the family itself.
 function RispostaDellaVariabile({ r, piano }: { r: StellaTrovata; piano: PianoRicerca }) {
-  const v = piano.visits.find((x) => x.star_id === r.due)
-  const detto = piano.visit_gap ? null : rispostaDellaVariabile(r, v)
+  const v = daRiprendere(r, piano)
+  const gap = r.kind === "campagna" ? piano.campaign_gap : piano.visit_gap
+  const detto = gap ? null : rispostaDellaVariabile(r, v)
   if (detto === null) return null
   return (
     <Avviso

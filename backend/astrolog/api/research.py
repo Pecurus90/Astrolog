@@ -9,7 +9,9 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from ..clock import now_iso
-from ..research import lists, moving
+from ..db import config
+from ..db.transaction import transaction
+from ..research import campaigns, lists, moving
 from ..research.known_lists import LISTS
 from ..spine import (
     night_plan,
@@ -21,13 +23,14 @@ from ..spine import (
 )
 from .deps import get_db
 from .models_research import ResearchAsk, ResearchPlan, StarFound
+from .models_weather import MeteoblueKeyIn, MeteoblueKeyOut
 from .night_plan import BARE, acted, asked_night, asked_site, page_head
 
 router = APIRouter(prefix="/api/v1/research", tags=["night plan"])
 
 
 # The lists the Ricerca keeps whole, as the routes name them.
-ListKey = Literal["binaries", "exoplanets", "variables"]
+ListKey = Literal["binaries", "exoplanets", "variables", "campaigns"]
 
 
 class ListOut(BaseModel):
@@ -41,7 +44,8 @@ class ListOut(BaseModel):
     succeeded_at: str | None = Field(description="The last download that went through.")
     next_at: str | None = Field(
         description="When the app downloads again by itself: a month after a success for the "
-        "binaries and the variables, a week for the exoplanets, a day after a failure."
+        "binaries and the variables, a week for the exoplanets, a day for the campaigns, a day "
+        "after a failure."
     )
     rows: int = Field(description="Stars or planets in the copy: a failed download leaves them.")
     source: str = Field(description="Who the list comes from, for the credit.")
@@ -66,6 +70,30 @@ def refresh_list(key: ListKey, conn: sqlite3.Connection = Depends(get_db)) -> Li
     here on the app reads it again by itself."""
     lists.refresh(conn, LISTS[key], datetime.now(UTC))
     return _list(conn, key)
+
+
+@router.put("/campaigns-key", response_model=MeteoblueKeyOut)
+def put_campaigns_key(
+    body: MeteoblueKeyIn, conn: sqlite3.Connection = Depends(get_db)
+) -> MeteoblueKeyOut:
+    """Tries the key on the AAVSO's Target Tool, saves it and downloads the campaigns; sent empty,
+    removes it with them. Spaces and line breaks of a paste are trimmed. A key the service does
+    not recognise is not saved, and the hint stays the previous key's; `limited` is a key it
+    knows, its download comes the day after. Only the hint (`config.hint`) comes out."""
+    trimmed = (body.key or "").strip()
+    if not trimmed:
+        with transaction(conn):
+            config.write(conn, "campaigns_key", None)
+            campaigns.forget(conn)
+        return MeteoblueKeyOut(status="removed", hint=None)
+    outcome = campaigns.check_key(trimmed)
+    if outcome in ("ok", "limited"):
+        with transaction(conn):
+            config.write(conn, "campaigns_key", trimmed)
+        lists.refresh(conn, campaigns.LIST, datetime.now(UTC))
+    return MeteoblueKeyOut.model_validate(
+        {"status": outcome, "hint": config.hint(config.read(conn).campaigns_key)}
+    )
 
 
 class MovingOut(BaseModel):

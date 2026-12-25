@@ -56,6 +56,12 @@ KEYS: dict[str, Key] = {
         "la chiave personale di Meteoblue, per il seeing ora per ora: gratuita, chiesta sul loro"
         " sito. Senza, il seeing non c'e': il resto del meteo funziona uguale",
     ),
+    "campaigns_key": Key(
+        str,
+        None,
+        "la chiave personale del Target Tool dell'AAVSO, per le campagne della Ricerca: gratuita,"
+        " sul loro sito. Senza, le campagne non ci sono: gli altri tipi funzionano uguale",
+    ),
     "weather_model": Key(
         str,
         "best_match",
@@ -149,6 +155,7 @@ class Preferences:
     astap_path: str | None
     sky_service_key: str | None
     meteoblue_key: str | None
+    campaigns_key: str | None
     weather_model: str
     moon_good_pct: int
     moon_limit_pct: int
@@ -294,9 +301,9 @@ class OutOfRangeError(ValueError):
 
 
 # Service keys leave the app only as a `hint`, never whole.
-SECRETS = frozenset({"sky_service_key", "meteoblue_key"})
+SECRETS = frozenset({"sky_service_key", "meteoblue_key", "campaigns_key"})
 # Written only after a check against the account, by their own route, not by the generic write.
-TRIED_ELSEWHERE = frozenset({"meteoblue_key", "sky_service_key"})
+TRIED_ELSEWHERE = SECRETS
 
 
 def hint(value: str | None) -> str | None:

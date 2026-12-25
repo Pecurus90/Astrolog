@@ -24,6 +24,9 @@ export const METEOBLUE = "https://www.meteoblue.com/it/weather-api"
 // page where the light pollution map key is asked
 const CIELO = "https://www.lightpollutionmap.info/"
 
+// page where the AAVSO campaigns' key is asked
+const CAMPAGNE = "https://targettool.aavso.org/TargetTool/api"
+
 // Sign before the outcome of a service key check: accepted, refused, or a trouble.
 const SEGNI: Record<Esito, string> = {
   ok: "\u2713",
@@ -42,13 +45,13 @@ type Servizio = {
   senza: Chiave
   dove: string
   /** The settings key that carries the hint (`GET /settings`, never the key). */
-  valore: "meteoblue_key" | "sky_service_key"
+  valore: "meteoblue_key" | "sky_service_key" | "campaigns_key"
   manda: (chiave: string) => Promise<Esito>
   /** What else reads the key and must read it again. */
   dopo: string[][]
 }
 
-// External services with a key: meteoblue for the weather, the light pollution map for sites.
+// External services with a key: the weather's, the sites', the Ricerca's.
 const SERVIZI: Servizio[] = [
   {
     nome: "settings.services.meteoblue",
@@ -76,12 +79,25 @@ const SERVIZI: Servizio[] = [
     },
     dopo: [["sites"]],
   },
+  {
+    nome: "settings.services.aavso",
+    serve: "settings.services.aavso.what",
+    senza: "settings.services.aavso.without",
+    dove: CAMPAGNE,
+    valore: "campaigns_key",
+    manda: async (key) => {
+      const { data, error } = await api.PUT("/api/v1/research/campaigns-key", { body: { key } })
+      if (error) throw new Error(t("settings.services.sendFailed"))
+      return data.status
+    },
+    dopo: [["research"], ["plan"]],
+  },
 ]
 
 /**
  * **Servizi** (tavola Impostazioni v82, `SezioneServizi`): the services' keys in one place. A key
- * is tried before it is saved; only its end comes out. "Ultimo tentativo", AAVSO and TNS stay
- * out (lista fissa 14/11): the row is simulated, and no page reads those keys yet.
+ * is tried before it is saved; only its end comes out. "Ultimo tentativo" and TNS stay out
+ * (lista fissa 14/11): the row is simulated, and no page reads that key yet.
  */
 export function Servizi() {
   const formato = useFormato()

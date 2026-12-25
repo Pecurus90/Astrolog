@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 619; senza fonte: 0.
-Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 177.
+Valori: 622; senza fonte: 0.
+Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 180.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -960,6 +960,12 @@ Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | LEAST_STARS | `1000` | T |
 
+### research/campaigns.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LEAST_STARS | `80` | T |
+
 ### research/exoplanets.py
 
 | simbolo | valore | fonte |
@@ -1303,6 +1309,13 @@ Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | HALF_HOUR | `dt.timedelta(minutes=30)` | T |
 | _GAP_S | `60` | T |
+
+### spine/research_campaigns.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| ALIVE | `dt.timedelta(days=365)` | T |
+| LATEST | `10.0` | T |
 
 ### spine/research_done.py
 

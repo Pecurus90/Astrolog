@@ -325,6 +325,9 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
     if p.cand.visit is not None:
         exposure_s = p.cand.lines[0].exposure_s  # the user's, when changed by hand
         own = {"guida": research_visits.guided(p.cand.visit, exposure_s), "flip": False}
+    if p.cand.campaign is not None:  # its few frames need the guide only when they are long
+        long = p.cand.lines[0].exposure_s > research_exposure.START_S
+        own = {"guida": long, "flip": False}
     if m is not None:
         own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}
     return {

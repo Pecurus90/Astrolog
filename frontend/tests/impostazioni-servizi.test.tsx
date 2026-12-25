@@ -96,6 +96,26 @@ describe("Impostazioni / Servizi", () => {
     expect(within(meteoblue).queryByLabelText("Chiave di Meteoblue")).toBeNull()
   })
 
+  it("la chiave delle campagne va alla Ricerca", async () => {
+    await app(null, { stato: 200, corpo: { status: "ok", hint: "...1234" } })
+    await vaiAiServizi()
+    const aavso = await carta(/^AAVSO Target Tool$/i)
+    expect(within(aavso).getByText(/^Senza chiave le campagne non compaiono/)).toBeDefined()
+    cambia({
+      "PUT /api/v1/research/campaigns-key": { stato: 200, corpo: { status: "refused", hint: null } },
+    })
+    fireEvent.change(within(aavso).getByLabelText("Chiave di AAVSO Target Tool"), {
+      target: { value: "finta" },
+    })
+    fireEvent.click(within(aavso).getByRole("button", { name: /^verifica$/i }))
+    expect(await within(aavso).findByText(/chiave rifiutata/i)).toBeDefined()
+    expect(scritture()).toContainEqual({
+      url: expect.stringContaining("/api/v1/research/campaigns-key"),
+      metodo: "PUT",
+      corpo: { key: "finta" },
+    })
+  })
+
   it("una chiave che il servizio rifiuta non si salva, e lo dice", async () => {
     await app(null, { stato: 200, corpo: { status: "refused", hint: null } })
     await vaiAiServizi()

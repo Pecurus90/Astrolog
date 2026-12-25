@@ -72,6 +72,10 @@ export const RICERCA: PianoRicerca = {
   visit_blocks: [],
   visits: [],
   visits_dropped: 0,
+  campaign_gap: null,
+  campaign_blocks: [],
+  campaigns: [],
+  campaigns_dropped: 0,
 }
 
 export const LETTO = {

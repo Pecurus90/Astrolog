@@ -39,7 +39,7 @@ export const enRicerca = {
   "research.clash.change": "No time to change over with {nome}: left out.",
   "research.more": "Load more",
   "research.found.none":
-    "“{nome}” is not among the binaries, the exoplanets, the variables, or tonight’s asteroids and comets.", // glifo-ok: text
+    "“{nome}” is not among the binaries, the exoplanets, the variables, the campaigns, or tonight’s asteroids and comets.", // glifo-ok: text
   "research.found.done": "{nome} is already done, on {giorno}: it can be shot again.",
   "research.found.planned": "{nome} is in the plan, {evento} at {ora}.",
   "research.found.tonight": "The {evento} of {nome} is at {ora}.",
@@ -78,7 +78,7 @@ export const enRicerca = {
   "research.dropped.one": "1 event that can no longer be shot whole left the plan.",
   "research.dropped": "{n} events that can no longer be shot whole left the plan.",
   "research.timeline.howMoving":
-    "Minima and transits keep their hour. NEOs, comets and variables can be dragged.",
+    "Minima and transits keep their hour. The other blocks can be dragged.",
   "research.event.minimum": "minimum",
   "research.event.transit": "transit",
   "research.miss.aperture": "{nome} needs a larger telescope than this one.",
@@ -151,6 +151,30 @@ export const enRicerca = {
     "A series around the maximum every {n} days: the hour may be off by an hour and a half.",
   "research.visit.editor.peak": "block {blocco}, around the maximum at {ora} · altitude {da}°–{a}°", // glifo-ok: text
   "research.visit.notPeak": "Its maximum is at another hour: the block stays there.",
+  "research.kind.campaigns": "AAVSO campaigns",
+  "research.campaign.range": "mag {da}–{a}", // glifo-ok: text
+  "research.campaign.bands": "in {filtri}",
+  "research.campaign.every": "An observation every {n} days",
+  "research.campaign.nightly": "An observation every night",
+  "research.campaign.lately": "anybody’s last on {giorno}", // glifo-ok: text
+  "research.campaign.priority": "Asked with priority.",
+  "research.campaign.note": "The AAVSO writes: “{testo}”", // glifo-ok: text
+  "research.campaign.how": "First those with priority, then those nobody has observed for longer.",
+  "research.campaign.none": "No campaign is within this rig’s reach tonight.", // glifo-ok: text
+  "research.campaign.key": "The Target Tool’s key is needed.", // glifo-ok: text
+  "research.campaign.key.why":
+    "It is free: ask for it on the AAVSO’s site and paste it in Settings.", // glifo-ok: text
+  "research.campaign.key.where": "Open Services",
+  "research.campaign.missing": "The AAVSO campaigns are missing.",
+  "research.campaign.missing.why":
+    "They come from the Target Tool with your key, then update by themselves every day.",
+  "research.campaign.filterNeeded.why":
+    "Campaigns are shot in V, B, R, I or U; green stands for V. This rig’s wheel has none of them.", // glifo-ok: text
+  "research.campaign.credit": "List of {giorno} · AAVSO Target Tool", // glifo-ok: text
+  "research.campaign.editor": "block {blocco} · altitude {da}°–{a}° · {filtri} in turn", // glifo-ok: text
+  "research.campaign.dropped.one": "1 campaign left the plan: it is no longer due that night.",
+  "research.campaign.dropped": "{n} campaigns left the plan: they are no longer due that night.",
+  "research.legend.campaign": "AAVSO campaign",
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",
