@@ -345,7 +345,7 @@ def _in_shape(conn: sqlite3.Connection, n: Night, now: str) -> Saved | None:
 def _made(n: Night, kinds: Collection[str]) -> list[Block]:
     """The automatic plan, the Ricerca `kinds` asked placed first and the others around them."""
     first = [c for c in n.automatic if c.kind in kinds]
-    return n.fill(n.automatic, n.fill(first, []) if first else [])
+    return n.fill(n.automatic, n.fill(first, []))
 
 
 def for_plugin(conn: sqlite3.Connection, n: Night, kinds: Collection[str] = ()) -> Saved:

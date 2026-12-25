@@ -401,6 +401,7 @@ def test_the_preparation_waits_for_the_end_of_the_flip_s_zone(client, db, ra):
     assert b["flip"] is False
     dopo = _ora(b["preparazione"]) - (meridiano + 10 * MIN)  # `flip_max_min`
     assert dt.timedelta() < dopo <= dt.timedelta(seconds=1)
+    assert _ora(b["preparazione"]).microsecond == 0
     assert _ora(b["inizio"]) - _ora(b["preparazione"]) >= 6 * MIN
 
 
@@ -427,7 +428,7 @@ def _alla_stessa_ora(db):
 def test_the_first_plan_gives_the_kinds_asked_their_place_first(client, db):
     """notte-col-plugin.md par. 4: chi chiede solo i transiti li riceve; il resto va attorno."""
     rig, key = _alla_stessa_ora(db)
-    _stella(db, "U Cep", MEZZANOTTE + 4 * ORA, dove=CIRCOMPOLARE, eclisse_h=1)
+    _stella(db, "U Cep", MEZZANOTTE + 270 * MIN, dove=CIRCOMPOLARE, eclisse_h=0.5)
     db.commit()
     piano = _chiedi(client, rig, tipi=["transito"])
     assert [b["tipo"] for b in piano["blocchi"]] == ["transito"]
@@ -497,7 +498,10 @@ def test_an_unwritten_diameter_is_said_to_the_plugin_until_one_is_added(db):
     chi = _pianeta(db)
     n = _notte(db, key)
     (frase,) = research_words._no_transit(n, [])
-    assert frase.startswith("Niente transiti nel piano: scrivi il diametro")
+    assert frase == (
+        "Niente transiti nel piano: scrivi il diametro del telescopio in Attrezzatura, o"
+        " aggiungili a mano in AstroLog, Ricerca."
+    )
     (c,) = n.candidates
     messo = night_plan.Ask(project_id=chi, panel=c.panel, kind="transito")
     blocchi, _ = planned(n, night_plan.act(db, n, night_plan.Action.ADD, messo))
