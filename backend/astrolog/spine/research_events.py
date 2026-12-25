@@ -11,10 +11,10 @@ from enum import StrEnum
 import numpy as np
 
 from ..ephemeris import bodies, many, sun
-from ..research.exoplanets import PRIORITIES
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import MoonBand, Passband
+from ..vocab.planets import PRIORITIES
 from . import night_compose, project_seasons, research_exposure, rig_wheel
 from .night_block import flip_zone
 from .night_compose import Block, Rules

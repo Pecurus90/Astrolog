@@ -6,6 +6,7 @@ from collections.abc import Mapping
 
 from .. import net
 from ..units import sexagesimal
+from ..vocab.planets import PRIORITIES
 from . import lists
 from .lists import Star
 
@@ -14,8 +15,6 @@ PLANETS_URL = "https://www.exoclock.space/database/planets_json"
 # Who the list comes from.
 _CREDIT = "ExoClock, Kokori et al. 2025"  # [C arXiv 2511.14407, the ephemerides' release]
 KIND = "transito"  # the event's kind, the plugin's word for it
-# How much ExoClock wants a planet, most first.
-PRIORITIES = ("alert", "high", "medium", "low")  # [C ExoClock, Database, Priorities]
 # The priorities follow the last observations: read again each week.
 EVERY_DAYS = 7  # [T] a planet turns to alert when somebody measures it late
 # A page of apology is an answer too: fewer planets than this is not the list.

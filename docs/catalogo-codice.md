@@ -3198,7 +3198,6 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `LEAST_PLANETS` costante: less than half of what ExoClock holds
 - `LIST` costante: The planets as `research.lists` downloads them.
 - `PLANETS_URL` costante: The whole list, one JSON object per planet.
-- `PRIORITIES` costante: How much ExoClock wants a planet, most first.
 - `_CREDIT` costante: Who the list comes from.
 - `_DAY_H` costante: Hours of a day.
 - `_MMAG` costante: Thousandths in a magnitude.
@@ -6438,6 +6437,10 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `PALETTE_NOISE` costante: Palette and processing words dropped from the end of an object name.
 - `_strip_palette_suffix` funzione: The name without trailing palette words, its first word always kept.
 - `clean_object_name` funzione: Empty or None comes back as is; a non-string raises, since it is not a name.
+
+## backend/astrolog/vocab/planets.py
+
+- `PRIORITIES` costante: How much it wants a planet, most first.
 
 ## backend/astrolog/vocab/sensors.py
 
