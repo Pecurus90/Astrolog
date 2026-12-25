@@ -342,16 +342,22 @@ def _in_shape(conn: sqlite3.Connection, n: Night, now: str) -> Saved | None:
     return load(conn, n.key)
 
 
-def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
-    """The saved plan, or the automatic one made first; an empty one untouched since its ask is
-    made again, one emptied by hand stays. The ask is stamped alone, never over a change."""
+def _made(n: Night, kinds: Collection[str]) -> list[Block]:
+    """The automatic plan, the Ricerca `kinds` asked placed first and the others around them."""
+    first = [c for c in n.automatic if c.kind in kinds]
+    return n.fill(n.automatic, n.fill(first, []) if first else [])
+
+
+def for_plugin(conn: sqlite3.Connection, n: Night, kinds: Collection[str] = ()) -> Saved:
+    """The saved plan, or the automatic one made first for `kinds`; an empty one untouched since its
+    ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change."""
     now = now_iso()
     before = _in_shape(conn, n, now)
     if before is None:
-        blocks = n.fill(n.automatic, [])
+        blocks = _made(n, kinds)
         conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
     elif not before.blocks and before.changed_at == before.requested_at:
-        blocks = n.fill(n.automatic, [])
+        blocks = _made(n, kinds)
         conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), None, now))
     elif n.kind == NightKind.RESEARCH:
         _as_given(conn, n, before, now)

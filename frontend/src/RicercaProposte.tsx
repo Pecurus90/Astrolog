@@ -113,10 +113,12 @@ function Binarie({ piano, fai, titoli }: Famigliare) {
 
 // The night's transits, or what they lack.
 function Pianeti({ piano, fai, titoli }: Famigliare) {
+  // without a diameter written the order is another
+  const ignoto = piano.proposals.some((m) => m.planet && !m.planet.aperture_known)
   return (
     <Elenco
       titolo={titoli ? t("research.kind.planets") : null}
-      come={t("research.planets.how")}
+      come={t(ignoto ? "research.planets.howUnknown" : "research.planets.how")}
       manca={piano.transit_gap && <MancaUnElenco elenco="exoplanets" gap={piano.transit_gap} />}
       buio={piano.has_dark}
       vuoto={[t("research.planets.none"), t("research.planets.none.why")]}

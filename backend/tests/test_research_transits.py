@@ -14,6 +14,7 @@ from astrolog.ephemeris import bodies
 from astrolog.site_of import home_site
 from astrolog.spine import (
     announced_arrival,
+    night_answer,
     night_plan,
     night_setup,
     research_search,
@@ -389,6 +390,63 @@ def test_the_preparation_waits_for_the_setup_to_be_ready(client, db):
     assert _ora(b["preparazione"]) == primo - 6 * MIN
 
 
+@pytest.mark.parametrize("ra", [50.0, 54.0])
+def test_the_preparation_waits_for_the_end_of_the_flip_s_zone(client, db, ra):
+    """`flip: false`: il plugin non deve puntare a est e passare il meridiano senza flip."""
+    rig, key = _rosso(db)
+    _pianeta(db, dove=(ra, 50.0))
+    meridiano = _notte(db, key).candidates[0].transit
+    db.commit()
+    (b,) = _chiedi(client, rig)["blocchi"]
+    assert b["flip"] is False
+    dopo = _ora(b["preparazione"]) - (meridiano + 10 * MIN)  # `flip_max_min`
+    assert dt.timedelta() < dopo <= dt.timedelta(seconds=1)
+    assert _ora(b["inizio"]) - _ora(b["preparazione"]) >= 6 * MIN
+
+
+def test_a_meridian_after_the_series_does_not_hold_the_preparation(client, db):
+    rig, key = _rosso(db)
+    _pianeta(db, dove=(135.0, 50.0))
+    c = _notte(db, key).candidates[0]
+    assert c.transit > c.event.end
+    db.commit()
+    (b,) = _chiedi(client, rig)["blocchi"]
+    prima = _ora(b["inizio"]) - _ora(b["preparazione"])
+    assert (b["flip"], prima) == (False, dt.timedelta(minutes=6, seconds=4 * 216))
+
+
+def _alla_stessa_ora(db):
+    """Un transito di priorita' bassa e un minimo che, senza `tipi`, gli prende il posto."""
+    rig, key = _rosso(db)
+    _pianeta(db, ore=1.0)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    db.commit()
+    return rig, key
+
+
+def test_the_first_plan_gives_the_kinds_asked_their_place_first(client, db):
+    """notte-col-plugin.md par. 4: chi chiede solo i transiti li riceve; il resto va attorno."""
+    rig, key = _alla_stessa_ora(db)
+    _stella(db, "U Cep", MEZZANOTTE + 4 * ORA, dove=CIRCOMPOLARE, eclisse_h=1)
+    db.commit()
+    piano = _chiedi(client, rig, tipi=["transito"])
+    assert [b["tipo"] for b in piano["blocchi"]] == ["transito"]
+    assert not [a for a in piano["avvisi"] if "tipi chiesti" in a]
+    salvato = night_plan.load(db, _notte(db, key).key)
+    assert [b.kind for b in salvato.blocks] == ["transito", "minimo"]
+
+
+def test_a_saved_plan_without_the_kinds_asked_says_what_to_do(client, db):
+    rig, _ = _alla_stessa_ora(db)
+    assert [b["tipo"] for b in _chiedi(client, rig)["blocchi"]] == ["minimo"]
+    piano = _chiedi(client, rig, tipi=["transito"])
+    assert piano["blocchi"] == []
+    assert research_words.NONE_ASKED in piano["avvisi"]
+    assert research_words.NONE_ASKED not in _chiedi(client, rig, tipi=["minimo"])["avvisi"]
+    # nessuna cometa da mettere: «Rifai» non servirebbe
+    assert research_words.NONE_ASKED not in _chiedi(client, rig, tipi=["cometa"])["avvisi"]
+
+
 def test_minima_all_shot_are_said_unless_the_plan_has_one(db):
     _, key = _rosso(db)
     _stella(db, "RZ Cas", MEZZANOTTE - 3 * ORA, dove=CIRCOMPOLARE)
@@ -420,7 +478,7 @@ def test_the_words_for_the_transits(db):
     n = _notte(db, key)
 
     def dice(**campi):
-        return research_words._no_transit(replace(n, **campi))
+        return research_words._no_transit(replace(n, **campi), [])
 
     assert dice() == ["Manca l'elenco degli esopianeti: scaricalo in AstroLog, Ricerca."]
     assert dice(transit_gap=events.Gap.NOT_ASKED) == []
@@ -430,7 +488,30 @@ def test_the_words_for_the_transits(db):
     ]
     assert "da confermare in Attrezzatura" in dice(transit_gap=events.Gap.WAITING)[0]
     _pianeta(db)
-    assert research_words._no_transit(_notte(db, key)) == []
+    assert research_words._no_transit(_notte(db, key), []) == []
+
+
+def test_an_unwritten_diameter_is_said_to_the_plugin_until_one_is_added(db):
+    _, key = _rosso(db)
+    _diametro(db, None)
+    chi = _pianeta(db)
+    n = _notte(db, key)
+    (frase,) = research_words._no_transit(n, [])
+    assert frase.startswith("Niente transiti nel piano: scrivi il diametro")
+    (c,) = n.candidates
+    messo = night_plan.Ask(project_id=chi, panel=c.panel, kind="transito")
+    blocchi, _ = planned(n, night_plan.act(db, n, night_plan.Action.ADD, messo))
+    assert research_words._no_transit(n, blocchi) == []
+
+
+def test_the_preparation_is_always_before_the_first_frame(db):
+    """Nessun tempo di puntamento scritto e un blocco attaccato prima: resta un secondo."""
+    _, key = _rosso(db, slew_min=0, focus_min=0)
+    _pianeta(db)
+    n = _notte(db, key)
+    (p,) = planned(n, night_plan.opened(db, n))[0]
+    pronta = night_answer._measured(n, p, p.block.start)["preparazione"]
+    assert p.block.start - _ora(pronta) == dt.timedelta(seconds=1)
 
 
 def test_nobody_asked_for_planets_never_downloaded(db):

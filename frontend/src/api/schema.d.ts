@@ -2593,7 +2593,8 @@ export interface paths {
          * Plugin Plan
          * @description The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
          *     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
-         *     `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked.
+         *     `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first
+         *     plan gives them their place first.
          *     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
          *     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
          *     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of

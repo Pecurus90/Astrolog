@@ -174,13 +174,13 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 `spine/research_events.py`, lo stesso calcolo dei minimi; prove `backend/tests/test_research_transits.py`,
 `frontend/tests/ricerca-pianeti.test.tsx`.
 
-- **Ora**: dal baricentro in TDB all'UTC della Terra, tempo luce compreso; scarto da astropy sotto 0,2 s.
+- **Ora**: dal baricentro in TDB all'UTC della Terra, tempo luce compreso, preso a mezzanotte: scarto da astropy sotto 0,2 s a quell'ora, fino a 3 s ai bordi della notte.
 - **Blocco**: tutto il transito piu' due volte l'errore della previsione, con un'ora per lato (ExoClock I,
   4.1) e mai meno di mezz'ora (Conti 3.4). Se le ultime misure lo danno in anticipo o in ritardo (O-C) il
   blocco copre l'ora pubblicata e quella spostata; la riga lo dice da 5 minuti in su.
 - **Filtro**: rosso, poi luminanza o trasparente (ExoClock I, 4.1). Verde, blu e V non si usano.
 - **Telescopio**: fuori i pianeti che chiedono un diametro maggiore di quello scritto in Attrezzatura.
-  Diametro non scritto: il pianeta si propone, prima chi chiede meno, e dice il diametro che serve; nel
+  Diametro non scritto: il pianeta si propone, prima chi chiede meno, e dice il diametro che serve (la pagina e il plugin dicono di scriverlo); nel
   piano entra solo a mano.
 - **Ordine**: priorita' alert e high di ExoClock, poi i minimi delle binarie, poi medium e low; a pari
   priorita' chi ha meno osservazioni recenti, poi il piu' alto. Vale anche per chi prende il posto nel piano.

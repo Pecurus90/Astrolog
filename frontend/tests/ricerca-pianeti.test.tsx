@@ -78,6 +78,14 @@ describe("i transiti proposti", () => {
     )
   })
 
+  it("senza il diametro la riga dell'ordine dice l'ordine vero e cosa scrivere", async () => {
+    await conPianeti({
+      proposals: [{ ...TRANSITO, planet: { ...CHI, aperture_known: false } }],
+    })
+    expect(await screen.findByText(/^Prima chi chiede un telescopio più piccolo/)).toBeDefined()
+    expect(screen.queryByText(/^Prima quelli che ExoClock/)).toBeNull()
+  })
+
   it("con le binarie accanto ognuno ha il suo elenco", async () => {
     await conPianeti({}, "/ricerca?tipi=binarie,pianeti")
     expect(await screen.findByText("Cosa si fa stanotte · 4")).toBeDefined()
@@ -120,6 +128,9 @@ describe("il transito sulla linea", () => {
     expect(within(blocco).getByText("transito 23:02")).toBeDefined()
     expect(blocco.getAttribute("data-presa")).toBe("fermo")
     expect(screen.getByText("transito previsto")).toBeDefined()
+    // la curva piena del blocco ha il suo nome, nella tinta dei transiti
+    const altezza = screen.getByText("altezza sull’orizzonte").querySelector("i")
+    expect(altezza?.style.getPropertyValue("--legenda-colore")).toBe("var(--tipo-exo)")
     expect(screen.queryByText("minimo previsto")).toBeNull()
     expect(screen.getByText(/^transito 23:02 ± 4 min · blocco/)).toBeDefined()
   })

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 204, tipi 491, regole 5577).
+Voci: 13798 (funzioni 3658, componenti 614, costanti 2368, classi 886, metodi 204, tipi 491, regole 5577).
 
 ## backend/astrolog/__main__.py
 
@@ -679,7 +679,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `asked_site` funzione: `site_id` wins; then the site within 1 km of the profile; else home, with a note (also without coordinates, or at 0, 0).
 - `page_head` funzione: What the night card says on both pages: setups, site, the strip, the Meteo's verdict, whether the other plan has blocks too.
 - `page_plan` funzione: The plan for the page after its action, opened on the automatic one: the strip's nights, the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan` (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too short). Without open projects the setups stay in the dropdown and nothing is saved.
-- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked. `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
+- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first plan gives them their place first. `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
 
 ## backend/astrolog/api/night_setup.py
 
@@ -4635,6 +4635,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `PEAK_PCT` costante: How full the brightest pixel of a transit's star is wanted, per cent of the ceiling.
 - `TRIALS` costante: Frames of the longest exposure N.I.N.A. may take to measure the right one.
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
+- `_A_SECOND` costante: The plugin wants `preparazione` before `inizio`, also with no time written for the change.
 - `_GAPS` costante: A setup's missing datum with its article, and "write it" agreeing with it. Pairs, not a dict literal: the doubles' check reads one as the quantity computed again.
 - `_LACKS` costante: What the plan says of a project it leaves out or shoots as it can.
 - `_camera` funzione: Cooling for the night: null for a camera not known to cool; a null field is the profile's. The temperature is the setup's for the night's season (44.4.4).
@@ -4650,7 +4651,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `_hidden` funzione: High enough in the dark, yet behind the site's edges.
 - `_idle` funzione: Why no project is proposed, for the page and the plugin: the last word is too little time. None when the projects left out already say theirs.
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
-- `_measured` funzione: A transit's own fields: from when N.I.N.A. points and measures, never before the last block ends or, for the first, before the setup is ready.
+- `_measured` funzione: A transit's own fields: from when N.I.N.A. points and measures, never before the last block ends, the setup is ready, or a flip's zone it must stay clear of is over.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
 - `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
@@ -4886,6 +4887,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `_exposure` funzione: A series' exposure for this night only; none, or the computed one, goes back to it.
 - `_find` funzione: The index of the block asked for; PlanError if there is none.
 - `_in_shape` funzione: The saved plan; a project saved with other panels than today's (its setup's field written or lost) is composed again around the other blocks, and saved.
+- `_made` funzione: The automatic plan, the Ricerca `kinds` asked placed first and the others around them.
 - `_moved` funzione: A NEO or a comet dragged whole to another hour, where the sky and the others leave it; an event has its own hour, and "Aggiungi" puts it there.
 - `_new_id` funzione: A block id not taken: the candidate and a counter.
 - `_new_panel` funzione: The panel of a dropped block: on a mosaic asked whole, its first panel not yet planned.
@@ -4897,7 +4899,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 - `_snapped` funzione: A dragged block whose edge is within `SNAP_MIN` of a neighbour plus the change lands on it, whole (tavola v97 392).
 - `_why_not` funzione: Why 'Aggiungi' placed nothing: already planned, never allowed in the free time, or allowed there but the free stretches are too short.
 - `act` funzione: Applies the page's action and saves; "apri" saves only the first automatic plan.
-- `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
+- `for_plugin` funzione: The saved plan, or the automatic one made first for `kinds`; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
 - `live` funzione: Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped: project gone, finished or done, or no room before the end. An event is never cut.
 - `load` funzione: The saved plan, None if none was made for that setup, site, night and kind.
 - `night` funzione: The night's sky with its forecast, and the setup's candidates in the proposals' order; without `sky_flats` no flats and no end cut for them (they will not run).
@@ -5873,6 +5875,7 @@ Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 20
 ## backend/astrolog/spine/research_words.py
 
 - `KINDS` costante: Every kind the plugin may ask (par. 4), with the word the user reads.
+- `NONE_ASKED` costante: The saved plan has none of the kinds asked, and "Rifai" with them alone would place some.
 - `_GAPS` costante: Why nothing was looked for.
 - `_MOVING_GAPS` costante: The same for NEOs and comets.
 - `_READY` costante: the kinds AstroLog composes

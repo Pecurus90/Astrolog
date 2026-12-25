@@ -31,6 +31,8 @@ from .night_view import Planned, at, block_view, planned, proposals, weather
 PEAK_PCT = 45  # [M]
 # Frames of the longest exposure N.I.N.A. may take to measure the right one.
 TRIALS = 4  # [U AstroLog plugin, "Calculate exposure time"]
+# The plugin wants `preparazione` before `inizio`, also with no time written for the change.
+_A_SECOND = dt.timedelta(seconds=1)
 
 # A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 WHEEL_MISMATCH = (
@@ -351,14 +353,19 @@ def _trials(p: Planned) -> dt.timedelta:
 
 def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
     """A transit's own fields: from when N.I.N.A. points and measures, never before the last block
-    ends or, for the first, before the setup is ready."""
+    ends, the setup is ready, or a flip's zone it must stay clear of is over."""
     change = dt.timedelta(minutes=n.timing.change_min)
     if free_from is None:
         edges = night_compose.bounds(n.sky, n.timing)
         assert edges is not None  # the night has a block
         free_from = n.sky.at(edges[0]) - change
+    wanted = p.block.start - change - _trials(p)
+    e, zone = p.cand.event, night_block.flip_zone(n.setup, p.cand.transit)
+    if e is not None and not e.flip and zone is not None and zone[1] < p.block.start:
+        # whole second after it: no fractions in the plugin's hours
+        free_from = max(free_from, zone[1].replace(microsecond=0) + _A_SECOND)
     return {
-        "preparazione": at(n, max(p.block.start - change - _trials(p), free_from)),
+        "preparazione": at(n, min(max(wanted, free_from), p.block.start - _A_SECOND)),
         "posa_max_s": _exposure_most(p),
         "picco_pct": PEAK_PCT,
     }

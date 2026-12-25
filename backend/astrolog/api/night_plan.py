@@ -108,7 +108,8 @@ def plugin_plan(
 ) -> dict:
     """The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
-    `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked.
+    `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first
+    plan gives them their place first.
     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
@@ -139,7 +140,7 @@ def plugin_plan(
         notes.append(night_answer.cooling_unknown(p.camera))
     n, _ = asked_night(conn, p.rig_key, site, ask.night_id, not mismatch, ask.kind)
     with transaction(conn):
-        saved = night_plan.for_plugin(conn, n)
+        saved = night_plan.for_plugin(conn, n, ask.types or () if research else ())
     if research:
         n, saved = research_words.asked(n, saved, ask.types, notes)
     computer = getattr(request.state, "computer_id", None)  # None: no key, as on the NAS

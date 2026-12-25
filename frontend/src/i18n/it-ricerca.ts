@@ -85,6 +85,8 @@ export const itRicerca = {
   "research.miss.aperture": "{nome} chiede un telescopio più grande di questo.", // glifo-ok: testo
   "research.kind.planets": "Esopianeti",
   "research.planets.how": "Prima quelli che ExoClock chiede di più, poi chi è meno osservato.", // glifo-ok: testo
+  "research.planets.howUnknown":
+    "Prima chi chiede un telescopio più piccolo: scrivi il diametro del tuo in Attrezzatura.", // glifo-ok: testo
   "research.planets.none": "Stanotte nessun transito si riprende per intero.",
   "research.planets.none.why": "Prova un’altra notte, o cerca un pianeta per nome.", // glifo-ok: testo
   "research.planets.missing": "Manca l’elenco degli esopianeti.", // glifo-ok: testo

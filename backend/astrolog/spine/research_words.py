@@ -22,6 +22,11 @@ KINDS = {
     "cometa": "comete",
 }
 _READY = (*FIXED, *moving.KINDS)  # the kinds AstroLog composes
+# The saved plan has none of the kinds asked, and "Rifai" with them alone would place some.
+NONE_ASKED = (
+    "Il piano di stanotte non ha blocchi dei tipi chiesti: in AstroLog, Ricerca, lascia accesi"
+    " solo quelli e premi Rifai il piano, poi rigenera la sequenza."
+)
 # Why nothing was looked for.
 _GAPS = {
     Gap.NO_LIST: "Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Ricerca.",
@@ -71,13 +76,16 @@ def asked(
         n = replace(n, transit_gap=Gap.NOT_ASKED)
     if not set(known) & set(moving.KINDS):
         n = replace(n, moving_gap=moving.Gap.NOT_ASKED)
-    return n, replace(saved, blocks=tuple(b for b in saved.blocks if b.kind in known))
+    blocks = tuple(b for b in saved.blocks if b.kind in known)
+    if not blocks and n.fill([c for c in n.automatic if c.kind in known], []):
+        notes.append(NONE_ASKED)
+    return n, replace(saved, blocks=blocks)
 
 
 def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str]:
     """Why a kind has nobody, those dropped since the plan was saved, exposures not computed."""
     lost = sum(1 for b in dropped if b.kind in moving.KINDS)
-    out = _no_minimum(n, blocks) + _no_transit(n)
+    out = _no_minimum(n, blocks) + _no_transit(n, blocks)
     if len(dropped) > lost:
         out.append(f"Blocchi tolti: {len(dropped) - lost}, l'evento non si riprende per intero.")
     out += _no_moving(n)
@@ -106,7 +114,7 @@ def _no_minimum(n: Night, blocks: Sequence[Planned]) -> list[str]:
     return []
 
 
-def _no_transit(n: Night) -> list[str]:
+def _no_transit(n: Night, blocks: Sequence[Planned]) -> list[str]:
     """Why there is no transit; nothing when some can be shot, or nobody asked."""
     if n.transit_gap == Gap.NOT_ASKED:
         return []
@@ -114,6 +122,12 @@ def _no_transit(n: Night) -> list[str]:
         return [_TRANSIT_GAPS[n.transit_gap]]
     if not any(c.kind == TRANSIT for c in n.candidates):
         return ["Niente transiti: stanotte nessuno si riprende per intero."]
+    chosen = any(p.block.kind == TRANSIT for p in blocks)
+    if not chosen and not any(c.kind == TRANSIT for c in n.automatic):
+        return [
+            "Niente transiti nel piano: scrivi il diametro del telescopio in Attrezzatura, o"
+            " aggiungili a mano in AstroLog, Ricerca."
+        ]
     return []
 
 

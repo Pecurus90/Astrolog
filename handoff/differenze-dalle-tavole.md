@@ -51,8 +51,11 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta.
 - **Editor di NEO e comete.** Tavola: la posa e la sua origine. App: una riga in piu', «Al massimo N s:
   oltre, l'oggetto lascia la scia o non ci stanno tre frame.». Perche': oltre, la posa e' rifiutata.
-- **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, 29P…». Perche': trova anche
-  NEO e comete.
+- **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, HAT-P-32b, 29P…». Perche':
+  trova anche esopianeti, NEO e comete.
+- **Legenda della linea.** Tavola: «altezza sull'orizzonte», «minimo previsto», «Luna». App: una voce per
+  ogni linea presente: coi transiti anche «transito previsto»; coi soli transiti l'altezza prende la
+  loro tinta e «minimo previsto» manca; NEO e comete col loro nome. Perche': la tavola ha solo binarie.
 - **Esopianeti**: riga con priorita', profondita' e le note di ExoClock (O-C, telescopio minimo), blocco in
   `--tipo-exo`. Tavola: solo binarie. Perche': i dati sono altri (44.6.4).
 - **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.

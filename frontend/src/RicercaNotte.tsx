@@ -207,37 +207,19 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   const minimi = piano.blocks.some((b) => b.kind === "minimo")
   // an empty plan keeps the board's lines
   const serie = minimi || (tipi.size === 0 && !transiti)
-  const voci: { l: Chiave; colore: string; tratto?: "dashed" }[] = [
-    ...(serie
-      ? [{ l: "research.legend.altitude", colore: TINTA_DELL_EVENTO.minimo } as const]
-      : []),
-    ...(serie
-      ? [
-          {
-            l: "research.legend.minimum",
-            colore: TINTA_DELL_EVENTO.minimo,
-            tratto: "dashed",
-          } as const,
-        ]
-      : []),
-    ...(transiti
-      ? [
-          {
-            l: "research.legend.transit",
-            colore: TINTA_DELL_EVENTO.transito,
-            tratto: "dashed",
-          } as const,
-        ]
-      : []),
-    ...(tipi.has("neo") ? [{ l: "research.moving.neo", colore: TINTA_IN_MOTO.neo } as const] : []),
-    ...(tipi.has("cometa")
-      ? [{ l: "research.moving.comet", colore: TINTA_IN_MOTO.cometa } as const]
-      : []),
-    ...(piano.moon ? [{ l: "ui.word.moon", colore: "var(--tenue)" } as const] : []),
+  const { minimo, transito } = TINTA_DELL_EVENTO
+  const voci: { se: boolean; l: Chiave; colore: string; tratto?: "dashed" }[] = [
+    { se: serie || transiti, l: "research.legend.altitude", colore: serie ? minimo : transito },
+    { se: serie, l: "research.legend.minimum", colore: minimo, tratto: "dashed" },
+    { se: transiti, l: "research.legend.transit", colore: transito, tratto: "dashed" },
+    { se: tipi.has("neo"), l: "research.moving.neo", colore: TINTA_IN_MOTO.neo },
+    { se: tipi.has("cometa"), l: "research.moving.comet", colore: TINTA_IN_MOTO.cometa },
+    { se: Boolean(piano.moon), l: "ui.word.moon", colore: "var(--tenue)" },
   ]
+  const presenti = voci.filter((v) => v.se)
   return (
     <div className="al-legenda">
-      {voci.map((v) => (
+      {presenti.map((v) => (
         <span key={v.l} className="al-legenda__voce">
           <i
             className="al-legenda__linea"

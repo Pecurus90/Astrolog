@@ -8912,6 +8912,17 @@ backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/night
 backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/night_plan.py live: diversa perche' compone i campi del solo transito; le altre compongono il blocco o le righe
 backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/research_events.py _event: diversa perche' compone i campi del solo transito; le altre compongono il blocco o le righe
 backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/night_answer.py _trials: diversa perche' compone i campi del solo transito; le altre compongono il blocco o le righe
+backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/night_view.py flip_view: diversa perche' dice da quando preparare un transito; flip_view mostra la zona del flip nella pagina
+backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/research_moving.py clear: diversa perche' sposta l'ora della preparazione; clear dice se un blocco in moto ha posto
+backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' compone i campi del solo transito; _plugin_block quelli di ogni blocco
+backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' e' un calcolo per il plugin; Flip e' il modello della risposta della pagina
+backend/astrolog/spine/night_plan.py _made -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' compone soltanto; for_plugin la usa, salva e timbra
+backend/astrolog/spine/night_plan.py _made -> backend/astrolog/catalog/load.py _kinds: diversa perche' compone il piano della notte; quella legge i tipi di una voce del catalogo
+backend/astrolog/spine/night_plan.py _made -> backend/astrolog/spine/research_words.py asked: diversa perche' compone coi tipi chiesti per primi; asked toglie gli altri dal piano salvato
+backend/astrolog/spine/night_plan.py _made -> backend/astrolog/spine/night_plan.py opened: diversa perche' opened e' della pagina, senza tipi chiesti, e salva
+backend/astrolog/spine/night_plan.py _made -> frontend/src/MeteoDati.ts nomeDelModello: diversa perche' compone il piano; quella scrive il nome di un modello meteo
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py _made: diversa perche' toglie i tipi non chiesti dal piano salvato; _made lo compone
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' sceglie cosa mandare; for_plugin compone, salva e timbra
 backend/astrolog/spine/night_plan.py Night.offered -> backend/astrolog/spine/research_words.py _no_minimum: diversa perche' toglie dai candidati gli eventi gia' fatti; le altre sono la notte, un evento o altro
 backend/astrolog/spine/night_plan.py Night.offered -> backend/astrolog/spine/research_search.py search: diversa perche' toglie dai candidati gli eventi gia' fatti; le altre sono la notte, un evento o altro
 backend/astrolog/spine/night_plan.py Night.offered -> backend/astrolog/spine/night_plan.py research: diversa perche' toglie dai candidati gli eventi gia' fatti; le altre sono la notte, un evento o altro
@@ -9110,3 +9121,4 @@ backend/astrolog/spine/research_events.py why_not -> backend/astrolog/spine/nigh
 backend/astrolog/spine/research_events.py order -> backend/astrolog/spine/night_sky.py Event: diversa perche' ordina minimi e transiti insieme; le altre ordinano oggetti in moto, progetti o filtri
 backend/astrolog/spine/research_events.py _seen -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' filtra i minimi per altezza e ne da' il percorso; le altre spiegano, setacciano un anno o sono altre notti
 backend/astrolog/spine/research_search.py search -> backend/astrolog/spine/research_view.py proposal: diversa perche' risponde a un nome cercato; le altre ne sono la forma, la frase, il perche' o la rotta
+backend/astrolog/spine/research_words.py _no_transit -> backend/astrolog/spine/night_answer.py _trials: diversa perche' dice perche' non ci sono transiti; le altre lo dicono di minimi, NEO e comete

@@ -83,6 +83,8 @@ export const enRicerca = {
   "research.miss.aperture": "{nome} needs a larger telescope than this one.",
   "research.kind.planets": "Exoplanets",
   "research.planets.how": "First those ExoClock wants most, then the least observed.",
+  "research.planets.howUnknown":
+    "First those that take a smaller telescope: write the diameter of yours in Gear.",
   "research.planets.none": "No transit can be shot whole tonight.",
   "research.planets.none.why": "Try another night, or look for a planet by name.",
   "research.planets.missing": "The list of exoplanets is missing.",
