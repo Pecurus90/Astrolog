@@ -228,6 +228,83 @@ def test_sent_twice_the_published_one_counts(db, wamo, prima):
     assert published.state(db)["changed"] == 1
 
 
+def test_a_night_already_confirmed_still_says_which_was_sent(db, wamo):
+    """Il 9 mai inviata; il 14 pubblicata, poi rimandata e respinta come doppione: a ogni giro."""
+    register.put(db, "a", _ades())
+    register.put(db, "b", _il(14, _ades(ar="200")))
+    riga = riga80("03202", ar="13 20 00.00", giorno="2026 12 14.08900")
+    doppione = _esito(None, "was flagged as a near-duplicate.", None, inviata="2026-12-14T10:00")
+    wamo["found"] = {"mio1 X99": [_esito(riga, inviata="2026-12-14T09:00"), doppione]}
+    for _ in range(3):
+        assert published.check(db, ORA) == "ok"
+        assert [s for s, *_ in _stati(db)] == ["provisional", "confirmed"]
+    assert len(wamo["chiesti"]) == 3
+
+
+def test_a_duplicate_of_one_of_two_is_not_the_other_s(db, wamo):
+    """Due pose della stessa notte, una pubblicata e rimandata: il doppione puo' essere suo."""
+    register.put(db, "a", _ades() + "\n" + _ades(ora="03:00:00").split("\n")[1])
+    doppione = _esito(None, "was flagged as a near-duplicate.", None, inviata="2026-12-09T10:00")
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202")), doppione]}
+    for _ in range(2):
+        published.check(db, ORA)
+        assert [s for s, *_ in _stati(db)] == ["confirmed", "provisional"]
+
+
+def _intanto(monkeypatch, fa):
+    """Il servizio risponde, ma intanto l'utente cambia il registro."""
+    vero = published._fetch
+
+    def risponde(url, *, payload):
+        detto = vero(url, payload=payload)
+        fa()
+        return detto
+
+    monkeypatch.setattr(published, "_fetch", risponde)
+
+
+def test_a_place_corrected_while_the_center_answers_is_not_confirmed(db, wamo, monkeypatch):
+    register.put(db, "a", _ades(chi="3202 |"))
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    _intanto(monkeypatch, lambda: register.put(db, "b", _ades(ar="157.51", chi="3202 |")))
+    published.check(db, ORA)
+    assert _stati(db) == [("provisional", None, None)]
+
+
+def test_a_measure_that_takes_the_number_of_one_gone_takes_no_word(db, wamo, monkeypatch):
+    a = register.put(db, "a", _ades())
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+
+    def cambia():
+        register.take_out(db, a.file_id)
+        register.put(db, "b", _il(14, _ades("altra")))  # stesso posto, un'altra notte
+
+    _intanto(monkeypatch, cambia)
+    published.check(db, ORA)
+    assert db.execute("SELECT id FROM register_measures").fetchone()[0] == 1
+    assert _stati(db) == [("provisional", None, None)]
+
+
+@pytest.mark.parametrize("prima", [True, False])
+def test_one_rejected_then_corrected_is_not_rejected_by_the_old_word(db, wamo, prima):
+    """Stesso nome, posto corretto, non ancora rimandata: la parola e' del posto vecchio."""
+    register.put(db, "a", _ades(chi="3202 |"))
+    wamo["found"] = {"mio1 X99": [_esito(**NO)]}
+    if prima:
+        published.check(db, ORA)
+        assert _stati(db)[0][0] == "rejected"
+    register.put(db, "b", _ades(ar="157.51", chi="3202 |"))
+    published.check(db, ORA)
+    assert _stati(db) == [("provisional", None, None)]
+    register.put(db, "c", _ades(ar="157.51", chi="3202 |"))  # un terzo file col posto giusto
+    published.check(db, ORA)
+    assert _stati(db) == [("provisional", None, None)]
+    nuova = riga80("03202", ar="10 30 02.40")
+    wamo["found"] = {"mio1 X99": [_esito(**NO), _esito(nuova, inviata="2026-12-12T09:00")]}
+    published.check(db, ORA)
+    assert _stati(db)[0][0] == "confirmed"
+
+
 def test_one_waiting_and_its_duplicate_is_waiting(db, wamo):
     register.put(db, "a", _ades("aaa1"))
     register.put(db, "b", _ades("bbb1"))

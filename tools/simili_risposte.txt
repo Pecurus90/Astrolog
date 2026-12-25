@@ -10704,3 +10704,8 @@ backend/astrolog/research/register.py near -> backend/astrolog/research/variable
 backend/astrolog/research/register.py near -> backend/astrolog/research/register.py _apart: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
 backend/astrolog/research/register.py _apart -> backend/astrolog/research/published.py _same: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
 backend/astrolog/research/register.py take_out -> backend/astrolog/research/register.py _follow: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/published.py _identifiers: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/spine/night_sky.py Moving: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Row -> backend/astrolog/research/reports.py Measure: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/published.py _Row: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _hear -> backend/astrolog/research/published.py _found: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'

@@ -106,7 +106,9 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Inviata due volte**: conta la risposta migliore, confermata poi provvisoria poi rifiutata, perche' la seconda copia e'
   respinta come doppione della prima.
 - **Corretta dopo**: la parola dell'MPC vale per il posto di cui l'ha detta. Se il file piu' nuovo ne dice un altro, oltre un
-  secondo d'arco, la misura torna provvisoria e si richiede.
+  secondo d'arco, la misura torna provvisoria e si richiede; una risposta senza posto a un nome usato per tutti e due i posti
+  non le si da': aspetta la pubblicazione. Se un file cambia la misura mentre l'MPC risponde, la risposta non si scrive.
+- **Le confermate** non si richiedono da sole, ma contano per capire quale notte era in un invio.
 - `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
 
 ## Stanotte (passo 44.6.3)

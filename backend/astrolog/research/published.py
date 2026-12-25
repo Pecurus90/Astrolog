@@ -50,25 +50,24 @@ _BEST = (State.CONFIRMED, State.PROVISIONAL, State.REJECTED)
 # How long after its night a measure is sent, when only the observer's name says which it is.
 SENT_WITHIN = timedelta(days=7)  # [T] later, a night nobody imported may be the one
 
-# The measures not confirmed yet of the user's own stations, where the newest file puts them, with
-# what each file wrote.
-_WAITING = """
-SELECT m.id, m.station, m.at_utc, n.ra_deg, n.dec_deg, s.ra_deg AS said_ra, s.dec_deg AS said_dec,
-       s.raw
+# The measures of the user's own stations, where the newest file puts them, with what each file
+# wrote.
+_MINE = """
+SELECT m.id, m.station, m.at_utc, m.state, n.ra_deg, n.dec_deg, s.ra_deg AS said_ra,
+       s.dec_deg AS said_dec, s.raw
 FROM register_measures m
 JOIN register_sources n ON n.measure_id = m.id
   AND n.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
 JOIN register_sources s ON s.measure_id = m.id
-WHERE m.what = 'place' AND m.state <> 'confirmed'
-  AND m.station IN (SELECT mpc_code FROM sites WHERE mpc_code IS NOT NULL)
+WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites WHERE mpc_code IS NOT NULL)
 ORDER BY m.id
 """
-# What the Center says of a measure, and of which place.
+# What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 _SAID = """
-UPDATE register_measures SET state = ?, published_in = ?, said = ?,
-  said_ra_deg = (SELECT ra_deg FROM register_sources WHERE measure_id = ? ORDER BY file_id DESC),
-  said_dec_deg = (SELECT dec_deg FROM register_sources WHERE measure_id = ? ORDER BY file_id DESC)
-WHERE id = ?
+UPDATE register_measures
+SET state = :state, published_in = :in, said = :said, said_ra_deg = :ra, said_dec_deg = :dec
+WHERE id = :id AND at_utc = :at AND (:ra, :dec) = (
+  SELECT ra_deg, dec_deg FROM register_sources WHERE measure_id = :id ORDER BY file_id DESC LIMIT 1)
 """
 # How the last round went, one row.
 _RECORD = """
@@ -89,12 +88,15 @@ _ASKED = "SELECT 1 FROM sites WHERE mpc_code IS NOT NULL LIMIT 1"
 
 @dataclass(frozen=True, slots=True)
 class _Row:
-    """A measure waiting for the Center's word."""
+    """A measure the Center's word may be of, by one of the ways to ask."""
 
     id: int
     at: datetime
     ra_deg: float
     dec_deg: float
+    done: bool  # confirmed already: it only says which night was sent
+    asks: bool  # a file that asks this way has the place that counts now
+    corrected: bool  # one that asks this way had another: a word without a place may be of that
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,18 +121,21 @@ def _own_name(raw: str) -> str | None:
 def _identifiers(conn: sqlite3.Connection) -> dict[str, list[_Row]]:
     """What to ask, each with the measures it may be: the observer's name and station, or the line
     as it was sent."""
-    out: dict[str, list[_Row]] = defaultdict(list)
-    for r in conn.execute(_WAITING):
+    out: dict[str, dict[int, _Row]] = defaultdict(dict)
+    for r in conn.execute(_MINE):
         at, own = parse_iso(r["at_utc"]), _own_name(r["raw"])
         assert at is not None  # the register writes it
-        # an older file's place, since corrected: what became of it says nothing of the new one
-        if not near((r["said_ra"], r["said_dec"]), (r["ra_deg"], r["dec_deg"])):
-            continue
         if own is None and "\n" in r["raw"]:
             continue  # an ADES row without the observer's name: nothing to ask it by
         key = r["raw"] if own is None else f"{own} {r['station']}"
-        out[key].append(_Row(r["id"], at, r["ra_deg"], r["dec_deg"]))
-    return out
+        had = out[key].get(r["id"])
+        here = near((r["said_ra"], r["said_dec"]), (r["ra_deg"], r["dec_deg"]))
+        out[key][r["id"]] = _Row(
+            r["id"], at, r["ra_deg"], r["dec_deg"], done=r["state"] == State.CONFIRMED,
+            asks=here or (had is not None and had.asks),
+            corrected=not here or (had is not None and had.corrected),
+        )  # fmt: skip
+    return {key: list(rows.values()) for key, rows in out.items()}
 
 
 def _word(record: Mapping[str, Any]) -> _Word:
@@ -166,24 +171,24 @@ def _sent_then(rows: Sequence[_Row], sent: datetime | None) -> list[_Row]:
 
 def _matched(
     asked: str, rows: Sequence[_Row], words: Sequence[_Word]
-) -> Iterator[tuple[int, _Word]]:
+) -> Iterator[tuple[_Row, _Word]]:
     """Each measure with its words: by its place; when the Center hides the places, by the night it
     was sent, if those of that sending all say the same and there is one for each."""
     hidden: dict[datetime | None, list[_Word]] = defaultdict(list)
-    placed = set()
+    placed: dict[datetime | None, set[int]] = defaultdict(set)
     for w in words:
         if w.seen is None:
             hidden[w.sent].append(w)
             continue
         for r in rows:
             if _same(r, w.seen):
-                placed.add(r.id)
-                yield r.id, w
+                placed[w.sent].add(r.id)
+                yield r, w
     for sent, said in hidden.items():
         its = rows if len(asked) > _NAME_MOST else _sent_then(rows, sent)
-        left = {r.id for r in its} - placed
+        left = [r for r in its if r.id not in placed[sent]]
         if len({w.said for w in said}) == 1 and len(left) <= len(said):
-            yield from ((i, said[0]) for i in left)
+            yield from ((r, said[0]) for r in left if not r.corrected)
 
 
 def _found(answer: object) -> Iterator[tuple[str, list[_Word]]]:
@@ -203,13 +208,14 @@ def _batches(asked: Sequence[str]) -> Iterable[Sequence[str]]:
 
 def check(conn: sqlite3.Connection, now: datetime) -> str:
     """One round: 'ok', or why it stopped; what it learned before stays."""
-    waiting, best = _identifiers(conn), {}
+    rows, best = _identifiers(conn), {}
     status = str(Outcome.OK)
-    for batch in _batches(list(waiting)):
+    waiting = [k for k, its in rows.items() if any(not r.done and r.asks for r in its)]
+    for batch in _batches(waiting):
         answer, failure = net.ask_why(lambda url, ids=batch: _fetch(url, payload=list(ids)), URL)
         try:
             if failure is None:
-                _hear(best, {k.strip(): waiting[k] for k in batch}, answer)
+                _hear(best, {k.strip(): rows[k] for k in batch}, answer)
         except ValueError:
             log.warning("ricerca: la risposta di WAMO non si legge")
             failure = Outcome.BAD_ANSWER
@@ -217,9 +223,13 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
             status = str(failure)
             break
     ok = status == Outcome.OK
-    changed = sum(w.state != State.PROVISIONAL for w in best.values())
+    changed = sum(w.state != State.PROVISIONAL for _, w in best.values())
     with transaction(conn):
-        said = [(w.state, w.published_in, w.said, i, i, i) for i, w in best.items()]
+        said = [
+            {"state": w.state, "in": w.published_in, "said": w.said, "id": r.id, "at": iso_z(r.at),
+             "ra": r.ra_deg, "dec": r.dec_deg}
+            for r, w in best.values()
+        ]  # fmt: skip
         conn.executemany(_SAID, said)
         conn.execute(
             _RECORD,
@@ -234,13 +244,16 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
     return status
 
 
-def _hear(best: dict[int, _Word], waiting: Mapping[str, Sequence[_Row]], answer: object) -> None:
+def _hear(
+    best: dict[int, tuple[_Row, _Word]], rows: Mapping[str, Sequence[_Row]], answer: object
+) -> None:
     """The words of one answer, the best of each measure kept: sent twice, the second is refused as
     a duplicate of the first. ValueError: not WAMO's answer."""
     for asked, words in _found(answer):
-        for i, w in _matched(asked, waiting.get(asked, ()), words):
-            if i not in best or _BEST.index(w.state) < _BEST.index(best[i].state):
-                best[i] = w
+        for r, w in _matched(asked, rows.get(asked, ()), words):
+            had = best.get(r.id)
+            if not r.done and (had is None or _BEST.index(w.state) < _BEST.index(had[1].state)):
+                best[r.id] = r, w
 
 
 def step(conn: sqlite3.Connection, now: datetime) -> str | None:

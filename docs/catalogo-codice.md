@@ -3392,12 +3392,12 @@ Voci: 14222 (funzioni 3830, componenti 623, costanti 2560, classi 921, metodi 20
 - `_ASKED` costante: Whether a measure of theirs is there to ask of.
 - `_BEST` costante: Whose word counts when a measure was sent twice.
 - `_CHECKED` costante: The same, read.
+- `_MINE` costante: The measures of the user's own stations, where the newest file puts them, with what each file wrote.
 - `_NAME_MOST` costante: what is left are 68
 - `_NO` costante: The words of a measure nobody will publish.
 - `_RECORD` costante: How the last round went, one row.
-- `_Row` classe: A measure waiting for the Center's word.
-- `_SAID` costante: What the Center says of a measure, and of which place.
-- `_WAITING` costante: The measures not confirmed yet of the user's own stations, where the newest file puts them, with what each file wrote.
+- `_Row` classe: A measure the Center's word may be of, by one of the ways to ask.
+- `_SAID` costante: What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 - `_Word` classe: The Center's word on one measure.
 - `_batches` funzione: What to ask, a request at a time.
 - `_found` funzione: The answer's records by what was asked, those that read. ValueError: not WAMO's answer.
