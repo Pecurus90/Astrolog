@@ -132,10 +132,18 @@ const TOLTI = {
   supernovae_dropped: ["research.supernova.dropped.one", "research.supernova.dropped"],
 } as const satisfies Partial<Record<keyof PianoRicerca, readonly [Chiave, Chiave]>>
 
+// What each kind lacks: it says why its blocks left, better than the count.
+const MANCA = {
+  moving_dropped: "moving_gap",
+  visits_dropped: "visit_gap",
+  campaigns_dropped: "campaign_gap",
+  supernovae_dropped: "supernova_gap",
+} as const satisfies Partial<Record<keyof typeof TOLTI, keyof PianoRicerca>>
+
 // What left the plan by itself, and why the last action was refused.
 function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: string | null }) {
   const righe = (Object.keys(TOLTI) as (keyof typeof TOLTI)[])
-    .filter((k) => piano[k] > 0)
+    .filter((k) => piano[k] > 0 && (k === "dropped" || piano[MANCA[k]] === null))
     .map((k) => t(TOLTI[k][piano[k] === 1 ? 0 : 1], { n: numero(piano[k]) }))
   if (rifiuto !== null) righe.push(rifiuto)
   return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)

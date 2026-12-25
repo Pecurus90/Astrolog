@@ -372,11 +372,15 @@ export function noteDellaSupernova(s: SupernovaDaFare): string[] {
   return note
 }
 
+// Over it no frame goes, whatever the block. [C AAVSO Guide 2022: series from 30 s to 5 min]
+const POSA_MASSIMA_S = 300
+
 /** What the exposure of a block that may be dragged stops at, and why. */
 export function massimoDellaPosa(b: Libero): string {
   const s = numero(b.exposure_most_s)
   if ("title" in b) return t("research.moving.most", { s })
-  if (b.kind === "campagna" || b.kind === "supernova") return t("research.visit.most", { s })
+  if (b.exposure_most_s === POSA_MASSIMA_S) return t("research.exposure.most", { s })
+  if (b.kind === "campagna" || b.kind === "supernova") return t("research.rounds.most", { s })
   return t(b.tonight === null ? "research.visit.most.fast" : "research.visit.most", { s })
 }
 

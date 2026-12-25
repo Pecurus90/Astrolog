@@ -127,13 +127,13 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
     if events:
         out.append(f"Blocchi tolti: {events}, l'evento non si riprende per intero.")
     out += _no_visit(n) + _no_campaign(n) + _no_supernova(n) + _no_moving(n)
-    if unvisited:
+    if unvisited and n.visit_gap is None:  # what the kind lacks says why it is empty
         out.append(f"Blocchi tolti: {unvisited}, variabili che non sono piu' da riprendere.")
-    if over:
+    if over and n.campaign_gap is None:
         out.append(f"Blocchi tolti: {over}, campagne che non sono piu' da riprendere.")
-    if faded:
+    if faded and n.supernova_gap is None:
         out.append(f"Blocchi tolti: {faded}, supernove che non sono piu' da riprendere.")
-    if lost:
+    if lost and n.moving_gap is None:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
     computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
     if any(x is not None and not x.computed and by_hand is None for x, by_hand in computed):

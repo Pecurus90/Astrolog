@@ -66,7 +66,7 @@ def candidates(
         r = a.row
         faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
         middle = (r["mag_max"] + faint) / 2  # nobody says where it is tonight
-        found = research_rounds.rounds(glasses, a.last, middle, rules)
+        found = research_rounds.rounds(glasses, a.last, (middle, middle), rules)
         if found is None or not research_rounds.fits(s, found):
             continue
         one = research_rounds.candidate(r, s, glasses, found, KIND)

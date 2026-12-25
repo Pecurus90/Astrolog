@@ -250,9 +250,9 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
   plugin (Marco, 7/12/2026).
 - **Campagna AAVSO**: Target Tool API con la chiave dell'utente; stella, filtro, cadenza («ogni 2
   min per 4 h» o «istantanea»), priorita', «ultima: 3 giorni fa», «Alert ↗».
-- **Supernova**: Transient Name Server con la chiave bot dell'utente, piu' brillanti di mag 17 (la
-  lista di Rochester); nome, magnitudine, galassia ospite, giorni dalla scoperta.
-- Senza chiave: «Serve la chiave {AAVSO / TNS} in Impostazioni.». Vuoto: «Nessun oggetto di
+- **Supernova**: la lista di Rochester (Bright Supernova), senza chiave; nome, magnitudine col suo giorno, galassia ospite,
+  massimo. Fin dove arriva lo dice il setup, non un limite fisso (44.6.7, scelta di Claude: Marco la guarda con le schermate).
+- Senza chiave dell'AAVSO: «Serve la chiave del Target Tool.». Vuoto: «Nessun oggetto di
   ricerca stanotte. Aggiungine uno per nome.».
 - Fuori: occultazioni asteroidali (tempo GPS, nessuna API pubblica), scoperta e segnalazione,
   fotometria (AstroImageJ, software AAVSO), rapporti ADES e AAVSO (né AstroLog né il plugin:
@@ -359,7 +359,7 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
 - **Margine per gli scarti**: uno per l'app, chiave `planner_margin_pct`, 25 % come l'Exposure
   Throttle di Target Scheduler (125 %).
   Dark dalla libreria dell'utente; l'app non gestisce i file di calibrazione.
-- **Ricerca**: «Supernove piu' brillanti di» mag 17. Le chiavi AAVSO e TNS stanno in Impostazioni ›
+- **Ricerca**: niente limite di magnitudine per le supernove, conta la portata del setup (44.6.7). La chiave AAVSO sta in Impostazioni ›
   Servizi, con Meteoblue ([`navigazione.md`](navigazione.md)).
 - **Ruota portafiltri**: nessuna opzione, viene dal setup; con la ruota contano i cambi filtro.
 

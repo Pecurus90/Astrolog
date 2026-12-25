@@ -31,7 +31,7 @@ from .research_events import (
     series_filter,
     stars,
 )
-from .research_exposure import START_S, Reach
+from .research_exposure import FRAMES_LEAST, START_S, TYPICAL, Reach
 
 KIND = "variabile"  # the blocks' kind, the plugin's word for it
 # Frames of a visit: one gone wrong shows beside the others.
@@ -55,9 +55,6 @@ _LAST = (
     "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? AND night_date < ?"
     " GROUP BY name"
 )
-# Without measured frames the setup is taken for 10 cm at a suburban site, in V.
-# [D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag]
-TYPICAL = Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)
 # A star's type, by its name.
 _TYPE = "SELECT type FROM periodic_stars WHERE kind = ? AND name = ?"
 CELL = dt.timedelta(minutes=STEP_MIN)  # of the grid blocks stand on
@@ -174,7 +171,7 @@ def _visit(
     if fast:
         shot = _series_s(r)
     length = CELL * math.ceil(shot / CELL.total_seconds())
-    frames = research_exposure.FRAMES_LEAST if fast else FRAMES
+    frames = FRAMES_LEAST if fast else FRAMES
     most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
     cadence = cadence_days(r["type"], r["period_d"])
     return Visit(
@@ -226,13 +223,12 @@ def _exposure(
     """Seconds of a frame, for all the range a fast star runs through; a slow one must not fill the
     pixels at its brightest tonight, and is measured if it is where its cycle puts it."""
     brightest, faintest = r["mag_max"], r["mag_min"]
-    longest = START_S if reach is None else research_exposure.LONGEST_S
-    series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
-    if now is None:
-        series_s = min(series_s, _series_s(r) - research_exposure.FRAMES_LEAST * download_s)
+    if now is not None:
+        exposure = research_exposure.few_exposure(reach, now[0], now[1])
     else:
-        brightest, faintest, _ = now
-    exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)
+        longest = START_S if reach is None else research_exposure.LONGEST_S
+        series_s = min(longest * FRAMES_LEAST, _series_s(r) - FRAMES_LEAST * download_s)
+        exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)
     return None if exposure is None else float(exposure)
 
 

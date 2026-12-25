@@ -116,7 +116,7 @@ describe("il blocco di una campagna", () => {
     expect(screen.getByText("blocco 01:00–01:10 · altezza 41°–43° · V, B a turno")).toBeDefined()
     expect(screen.getByText("8 frame in V, B, senza dither")).toBeDefined()
     expect(
-      screen.getByText("Al massimo 90 s: oltre, nel blocco non ci stanno tre frame."),
+      screen.getByText("Al massimo 90 s: oltre, nel blocco non ci stanno tre giri di filtri."),
     ).toBeDefined()
     expect(screen.getByText("campagna AAVSO")).toBeDefined()
     cambia({ [`POST ${PAGINA}`]: { stato: 422, corpo: { detail: { code: "not_up" } } } })

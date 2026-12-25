@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 626; senza fonte: 0.
-Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 181.
+Valori: 630; senza fonte: 0.
+Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 182.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1002,6 +1002,7 @@ Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | LEAST_ROWS | `100` | T |
+| _OLD_YEARS | `2` | T |
 
 ### research/variables.py
 
@@ -1350,6 +1351,7 @@ Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | PEAK_SHARE | `0.65` | C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % of linearity |
 | LONGEST_S | `300` | C AAVSO Guide 2022: time series from 30 s to 5 min |
 | ERROR_MOST_MAG | `0.054` | C AAVSO Guide 2022 p. 99: signal to noise over 20 |
+| ENOUGH_MAG | `0.01` | C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, error 1/(S/N) |
 | _MAG | `2.5 / math.log(10)` | C Pogson: m = -2.5 log10 F |
 | FRAMES_LEAST | `50` | D piano-della-notte.md: enough points on both branches |
 | START_S | `60` | C ExoClock I, Kokori et al. 2020: 60 s the reference exposure |
@@ -1359,6 +1361,7 @@ Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | WIDE_PX | `6.0` | C AAVSO Guide to CCD/CMOS Photometry: 2-3 pixels a FWHM; over six, too fine |
 | BINNED | `2` | C the same: over 2x2 is not recommended |
 | _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
+| TYPICAL | `Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag |
 
 ### spine/research_moving.py
 
@@ -1389,6 +1392,8 @@ Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | FRESH | `dt.timedelta(days=30)` | C Bright Supernova: "*", more than a month old |
 | (NEAR_EVERY_D, LATER_EVERY_D) | `2, 4` | C Stahl et al. 2019: 1-2 days near it, 2-4 thereafter |
 | NEAR_DAYS | `15` | C Phillips 1993: dm15, the decline of a type Ia in its first 15 days |
+| (FADE_FIRST_MAG, FADE_LATER_MAG) | `1.1 / NEAR_DAYS, 0.0098` | C Phillips 1993; Co-56, 77.2 days |
+| FADE_FIRST | `2 * dt.timedelta(NEAR_DAYS)` | C Phillips 1993, fig. 1: a type Ia's break at 30 |
 
 ### spine/research_visits.py
 
@@ -1398,7 +1403,6 @@ Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | STRAY_A_CYCLE | `0.03` | C Percy and Colivas 1999: so for 391 Miras; T how much |
 | PEAK_OFF | `dt.timedelta(hours=1.4)` | P 25/12: nine in ten of 41 stars, against the Milwaukee Astronomical Society's of 2027 |
 | NEW_A_NIGHT | `5` | T |
-| TYPICAL | `Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag |
 
 ### spine/rewrite.py
 

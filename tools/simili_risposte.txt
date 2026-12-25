@@ -10280,3 +10280,38 @@ backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/pipe
 backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/night_sky.py _name: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella da' il nome di un progetto
 backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella scrive la ruota scelta
 backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py take_out: diversa perche' tiene i soli tipi chiesti dal plugin; le altre scrivono avvisi o scelgono altro
+backend/astrolog/api/models_research.py SupernovaStar -> backend/astrolog/api/models_research.py StarFound: diversa perche' cio' che una supernova dice di se'; CampaignStar di una campagna
+backend/astrolog/research/supernovae.py Supernova -> backend/astrolog/research/supernovae.py _may_be: diversa perche' una riga dell'elenco Bright Supernova; night_sky.Supernova e' cio' che chiede stanotte
+backend/astrolog/research/supernovae.py _supernova -> backend/astrolog/research/supernovae.py _may_be: diversa perche' una riga diventa una supernova o niente; le altre leggono altri elenchi
+backend/astrolog/research/supernovae.py _may_be -> backend/astrolog/research/supernovae.py Supernova: diversa perche' se una non classificata puo' essere una supernova; _supernova legge la riga
+backend/astrolog/research/supernovae.py _may_be -> backend/astrolog/research/supernovae.py _supernova: diversa perche' se una non classificata puo' essere una supernova; _supernova legge la riga
+backend/astrolog/research/supernovae.py _may_be -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' se una non classificata puo' essere una supernova; _supernova legge la riga
+backend/astrolog/research/supernovae.py _may_be -> backend/astrolog/api/models_night_detail.py Distance: diversa perche' se una non classificata puo' essere una supernova; _supernova legge la riga
+backend/astrolog/research/supernovae.py _may_be -> backend/astrolog/api/models_research.py SupernovaStar: diversa perche' se una non classificata puo' essere una supernova; _supernova legge la riga
+backend/astrolog/spine/research_done.py _visited -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_exposure.py _error_mag -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' l'errore di un frame dal segnale; le altre scelgono la posa
+backend/astrolog/spine/research_exposure.py _error_mag -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' l'errore di un frame dal segnale; le altre scelgono la posa
+backend/astrolog/spine/research_exposure.py _error_mag -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' l'errore di un frame dal segnale; le altre scelgono la posa
+backend/astrolog/spine/research_exposure.py _error_mag -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' l'errore di un frame dal segnale; le altre scelgono la posa
+backend/astrolog/spine/research_exposure.py _error_mag -> backend/astrolog/spine/research_visits.py tonight: diversa perche' l'errore di un frame dal segnale; le altre scelgono la posa
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' la posa piu' corta che basta a pochi frame; start_exposure la piu' lunga di una serie
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' la posa piu' corta che basta a pochi frame; start_exposure la piu' lunga di una serie
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/night_compose.py _longest: diversa perche' la posa piu' corta che basta a pochi frame; start_exposure la piu' lunga di una serie
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/nights.py _with_bars: diversa perche' la posa piu' corta che basta a pochi frame; start_exposure la piu' lunga di una serie
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' la posa piu' corta che basta a pochi frame; start_exposure la piu' lunga di una serie
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' sceglie la posa di partenza; le altre danno il tetto o la strisciata
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' sceglie la posa di partenza; le altre danno il tetto o la strisciata
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_visits.py _visit: diversa perche' sceglie la posa di partenza; le altre danno il tetto o la strisciata
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' sceglie la posa di partenza; le altre danno il tetto o la strisciata
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/selection/project.py blocks: diversa perche' il blocco a giri per una magnitudine; le altre lo compongono o lo mostrano
+backend/astrolog/spine/research_supernovae.py _faded -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' quanto puo' essere calata da quando l'hanno misurata; le altre danno cadenza o ordine
+backend/astrolog/spine/research_supernovae.py _faded -> backend/astrolog/spine/research_view.py _of_supernova: diversa perche' quanto puo' essere calata da quando l'hanno misurata; le altre danno cadenza o ordine
+backend/astrolog/spine/research_supernovae.py _faded -> backend/astrolog/spine/research_supernovae.py every_d: diversa perche' quanto puo' essere calata da quando l'hanno misurata; le altre danno cadenza o ordine
+backend/astrolog/spine/research_supernovae.py _faded -> backend/astrolog/spine/research_campaigns.py _days: diversa perche' quanto puo' essere calata da quando l'hanno misurata; le altre danno cadenza o ordine
+backend/astrolog/spine/research_supernovae.py _faded -> backend/astrolog/research/supernovae.py _supernova: diversa perche' quanto puo' essere calata da quando l'hanno misurata; le altre danno cadenza o ordine
+backend/astrolog/spine/research_supernovae.py _order -> backend/astrolog/api/models_research.py ResearchPlan: diversa perche' seguite, vicine al massimo, luminose; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_supernovae.py _order -> backend/astrolog/spine/research_supernovae.py every_d: diversa perche' seguite, vicine al massimo, luminose; le altre chiavi sono di altri tipi
+backend/astrolog/spine/research_view.py _of_supernova -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' campi comuni di una supernova; _of_campaign di una campagna
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/research_done.py _visited: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene

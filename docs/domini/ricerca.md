@@ -211,7 +211,8 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
 - **Veloci**: Delta Scuti di grande ampiezza (HADS) e SX Phoenicis, fino a mag 13, almeno 0,3 di escursione. **Una
   serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 50 punti
   sul ciclo. Tornano dopo 30 giorni: nessuna tabella lo dice.
-- **Posa**: come i minimi. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
+- **Posa**: la serie come i minimi; la visita di pochi frame prende la posa piu' corta con un errore di 0,01 magnitudini
+  (manuale CCD dell'AAVSO, 2011: errore circa 1/(S/N)), senza saturare. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
   satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
 - **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu': una rossa, una Cefeide o RV
   Tauri, una veloce, una RR Lyrae a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
@@ -243,10 +244,10 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
   primo avviso (b Per, SS Cyg, ASAS J190559-2109.4): l'AAVSO a quelle non da' priorita', quindi stanno gia' dietro.
 - **Filtri**: V per nome o il verde, B, R; I e U solo per nome (i filtri a colori valgono TB, TG, TR, AAVSO Guide 2022 p. 109).
 - **Blocco**: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
-  una per tutti, la piu' corta fra i filtri, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
+  una per tutti, la piu' corta fra i filtri, come le visite alle variabili, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
 - **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
   luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
-- **Gia' ripresa**: 3 frame annunciati; torna passata la sua cadenza.
+- **Gia' ripresa**: 3 frame annunciati nello stesso filtro, cioe' tre giri; torna passata la sua cadenza.
 - **Cercata per nome**, una stella che e' anche una binaria o un pianeta: risponde prima il suo minimo; se stanotte non si
   riprende si legge perche' e il prossimo, e la campagna, se aspetta, entra al suo posto.
 - **La pagina** riporta cio' che l'AAVSO scrive, in inglese, col collegamento all'avviso: solo indirizzi aavso.org.
@@ -262,12 +263,15 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
   collegamento alla scheda. ALeRCE da' le curve di ZTF una alla volta e solo del cielo nord.
 - **Chi entra**: i tipi di supernova; chi nessuno ha classificato, solo se sta in una galassia, e lo si dice; non in M31, M33 o nelle
   Nubi, dove una supernova si vedrebbe a occhio e chi e' debole e' una nova. Fuori nove,
-  variabili luminose blu, nuclei.
+  variabili luminose blu, nuclei, e i non classificati che una survey aveva gia' visto da due anni o piu'.
 - **Fresca**: misurata da chiunque negli ultimi 30 giorni. La magnitudine e' quella, col suo giorno: mai «stanotte».
+  La posa e la portata contano che intanto cala: 1,1 magnitudini in 15 giorni nel primo mese dal massimo (Phillips 1993),
+  poi 0,01 al giorno (cobalto 56).
 - **Cadenza**: ogni 2 notti fino a 15 giorni dal giorno piu' luminoso, poi ogni 4 (Stahl et al. 2019, Lick: 1-2 vicino al
   massimo, 2-4 dopo; i 15 giorni sono il dm15 di Phillips 1993).
 - **Blocco**: tre giri in V (o verde), B, R, I, quelli della ruota, come le campagne; a un'ora qualunque.
-- **Ordine**: chi si segue gia', chi e' vicino al massimo, le piu' luminose. Un piano prende le seguite e 5 nuove.
+- **Ordine**: chi si segue gia', le classificate, chi e' vicino al massimo, le piu' luminose. Un piano prende le seguite e 5 nuove.
+- **Gia' ripresa**: tre giri, come le campagne. La stessa notte il blocco resta nel piano, se la si vuole rifare.
 - **Un nome che cambia**: classificata, da «AT» passa a «SN» e porta con se' le notti gia' fatte, anche
   quelle dei frame che il plugin annuncia ancora col nome di prima. Si cerca con qualunque nome.
 

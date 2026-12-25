@@ -130,6 +130,8 @@ export const itRicerca = {
   "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: testo
   "research.visit.editor":
     "blocco {blocco} · altezza {da}°–{a}° · stanotte fra mag {chiara} e {debole}", // glifo-ok: testo
+  "research.exposure.most": "Al massimo {s} s per frame.",
+  "research.rounds.most": "Al massimo {s} s: oltre, nel blocco non ci stanno tre giri di filtri.",
   "research.visit.most": "Al massimo {s} s: oltre, nel blocco non ci stanno tre frame.",
   "research.visit.back": "{nome} è già ripresa il {giorno}: torna utile dal {torna}.", // glifo-ok: testo
   "research.visit.out":
@@ -189,7 +191,7 @@ export const itRicerca = {
   "research.supernova.peak": "Massimo finora mag {mag}, il {giorno}. Una visita ogni {n} giorni.",
   "research.supernova.page": "Transient Name Server",
   "research.supernova.how":
-    "Prima chi segui già, poi chi è vicino al massimo, poi le più luminose.", // glifo-ok: testo
+    "Prima chi segui già, poi le classificate vicine al massimo, poi le più luminose.", // glifo-ok: testo
   "research.supernova.none": "Stanotte nessuna supernova è alla portata di questo setup.", // glifo-ok: testo
   "research.supernova.out":
     "{nome} stanotte resta fuori: troppo bassa, troppo luminosa o troppo debole per questo setup, o nessuno la misura da un mese.",

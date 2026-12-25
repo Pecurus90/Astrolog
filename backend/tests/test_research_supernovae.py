@@ -2,6 +2,7 @@
 stanotte e ogni quanto, il blocco, la ricerca per nome, il plugin. Righe finte nel formato vero."""
 
 import datetime as dt
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -241,6 +242,75 @@ def test_the_candidate_is_the_star_with_its_path(db):
     assert not research_rounds.fits(s, lunghi)
 
 
+def test_the_classified_come_before_those_that_may_not_be_supernovae(db):
+    _, key = _setup(db, *RUOTA)
+    vicino, lontano = {"Max Mag Date": "2026/12/16"}, {"Max Mag Date": "2026/11/26"}
+    _elenco(
+        db, _riga("AT2026aa", Type="unk", **vicino, **{"Latest Mag": "12.0"}),
+        _riga("2026ab", **lontano, **{"Latest Mag": "14.0"}),
+    )  # fmt: skip
+    assert _nomi(db, key) == ["SN 2026ab", "AT 2026aa"]
+
+
+@pytest.mark.parametrize(
+    "vista, massimo, attesa",
+    [
+        ("2026-12-24", "2026-12-24", 15.0),  # misurata oggi
+        ("2026-12-26", "2026-12-24", 15.0),
+        ("2026-12-14", "2026-12-14", 15.0 + 10 * 1.1 / 15),
+        ("2026-12-14", "2026-11-19", 15.0 + 5 * 1.1 / 15 + 5 * 0.0098),
+        ("2026-12-14", "2026-11-14", 15.0 + 10 * 0.0098),
+        ("2026-12-14", "2026-07-01", 15.0 + 10 * 0.0098),
+    ],
+)
+def test_how_faint_it_may_have_become_since_anybody_measured_it(vista, massimo, attesa):
+    r = {"mag": 15.0, "seen": vista, "peak_day": massimo}
+    assert research_supernovae._faded(r, GIORNO) == pytest.approx(attesa)
+
+
+def test_one_that_has_faded_out_of_reach_is_not_proposed(db):
+    """A 15,8 un 10 cm arriva; venti giorni dopo il massimo non piu'."""
+    _, key = _setup(db, *RUOTA)
+    fresca = {"Last Observed": "2026/12/24", "Max Mag Date": "2026/12/24", "Latest Mag": "15.8"}
+    vecchia = fresca | {"Last Observed": "2026/12/04", "Max Mag Date": "2026/12/04"}
+    _elenco(db, _riga("2026aa", **vecchia), _riga("2026ab", **fresca))
+    assert _nomi(db, key) == ["SN 2026ab"]
+
+
+@pytest.mark.parametrize(
+    "altri, entra",
+    [
+        ("ZTF21aarerhr", False), ("GOTO26aa, ATLAS24abc", False), ("Gaia24xyz", False),
+        ("ZTF25aarerhr", True), ("ZTF26aarerhr", True), ("PSP24ae", True), ("", True),
+    ],
+)  # fmt: skip
+def test_one_seen_years_before_its_name_is_no_explosion(altri, entra):
+    righe = [_riga("2026zz"), _riga("AT2026aa", Type="unk", AKA=altri)]
+    assert len(supernovae.supernovae(_pagina(*righe))) == 1 + entra
+    classificata = [_riga("2026zz"), _riga("2026aa", AKA=altri)]
+    assert len(supernovae.supernovae(_pagina(*classificata))) == 2
+
+
+def test_one_round_of_three_filters_is_not_done(db):
+    """Un frame per filtro non fa una visita: servono tre giri."""
+    rig, key = _setup(db, *RUOTA)
+    _elenco(db, _riga())
+    (b,) = night_plan.opened(db, _notte(db, key)).blocks
+    meta = {"block": "supernova", "object_name": "SN 2026ahvu", "setup_id": rig, "exposure_s": 60.0}
+    for k, filtro in enumerate("VBVBV"):
+        assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 0
+        frame = _posa(b.start + k * MIN, id=str(k), filter_name=filtro, **meta)
+        announced_arrival.arrive(db, frame)
+    assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 1
+
+
+def test_a_type_taken_back_takes_its_nights_back(db):
+    _elenco(db, _riga("2026aa"))
+    _fatta(db, "SN 2026aa", "2026-12-20")
+    _elenco(db, _riga("AT2026aa", Type="unk"))
+    assert [r[0] for r in db.execute("SELECT name FROM research_done")] == ["AT 2026aa"]
+
+
 def test_followed_first_then_near_the_maximum_then_the_brightest(db):
     _, key = _setup(db, *RUOTA)
     vicino, lontano = {"Max Mag Date": "2026/12/09"}, {"Max Mag Date": "2026/12/08"}
@@ -289,7 +359,7 @@ def test_the_page_says_what_is_known_of_it(db):
     _elenco(db, _riga("AT2026ahvu", Type="unk"), _riga("2026ab", **{"Host Galaxy": "none"}))
     n = _notte(db, key)
     p = research_view.page(n, night_plan.opened(db, n))
-    c, d = p["supernovae"]
+    d, c = p["supernovae"]  # la classificata prima
     b = next(b for b in p["supernova_blocks"] if b["star_id"] == c["star_id"])
     comune = {
         "kind": "supernova", "name": "AT 2026ahvu", "type": None, "host": "NGC 1433", "mag": 13.4,
@@ -347,6 +417,8 @@ def test_three_frames_make_it_done_and_a_saved_one_no_longer_due_is_counted(db):
     detto = "Blocchi tolti: 1, supernove che non sono piu' da riprendere."
     assert detto in research_words.warnings(dopo, [], tolti)
     assert not any("evento" in x for x in research_words.warnings(dopo, [], tolti))
+    senza = replace(dopo, supernova_gap=events.Gap.NO_LIST)
+    assert not any("tolti" in x for x in research_words.warnings(senza, [], tolti))
 
 
 def test_the_words_for_the_supernovae(db):

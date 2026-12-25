@@ -30,6 +30,10 @@ _COLUMNS = (
 _NAME = re.compile(r"(AT)?((?:19|20)\d\d[A-Za-z]+)")
 # The types of a supernova; novae, luminous blue variables and nuclei are others.
 _TYPE = re.compile(r"I|SLSN|SN$")  # [C TNS: object types, as the page shortens them]
+# A survey's own name, with the year it first saw the object.
+_SURVEY = re.compile(r"(?:ZTF|ATLAS|Gaia|PS|GOTO)(\d\d)[a-z]")  # [C TNS: internal names]
+# Seen so many years before its name was given, it is a nucleus or a variable that came back.
+_OLD_YEARS = 2  # [T] one may be just December and January
 _UNKNOWN = "unk"  # the page's word for a type nobody has found
 _NOWHERE = "none"  # and for a host galaxy nobody has found
 # So near that a supernova would be seen by eye: what nobody has classified there is a nova.
@@ -73,7 +77,9 @@ def _supernova(r: Mapping[str, str]) -> Supernova | None:
     named = _NAME.fullmatch(r["SN"])
     host = "" if r["Host Galaxy"] == _NOWHERE else r["Host Galaxy"]
     type_ = "" if r["Type"] == _UNKNOWN else r["Type"]
-    if named is None or not (_TYPE.match(type_) if type_ else host and host not in _NEXT_DOOR):
+    if named is None:
+        return None
+    if not (_TYPE.match(type_) if type_ else _may_be(named[2], host, r["AKA"])):
         return None
     seen = _day(r["Last Observed"])
     return Supernova(
@@ -89,6 +95,13 @@ def _supernova(r: Mapping[str, str]) -> Supernova | None:
         peak_day=min(_day(r["Max Mag Date"]), seen),  # some are typed in the future
         other_names=r["AKA"],
     )
+
+
+def _may_be(designation: str, host: str, other_names: str) -> bool:
+    """Whether one nobody has classified may be a supernova: in a galaxy, not next door, and never
+    seen years before."""
+    years = [int(designation[2:4]) - int(y) for y in _SURVEY.findall(other_names)]
+    return host not in ("", *_NEXT_DOOR) and max(years, default=0) < _OLD_YEARS
 
 
 def _cells(row: str) -> list[str]:
@@ -138,11 +151,12 @@ _UPSERT = (
 )
 # Takes out those the page no longer follows.
 _DROP = "DELETE FROM supernovae WHERE designation NOT IN (SELECT value FROM json_each(?))"
-# Once classified an AT is an SN: the nights it was shot follow its name.
+# Once classified an AT is an SN, and back if it was a mistake: its nights follow its name.
 _RENAME = (
-    "UPDATE research_done SET name = 'SN' || substr(name, 3) WHERE kind = 'supernova'"
-    " AND name LIKE 'AT %'"
-    " AND 'SN' || substr(name, 3) IN (SELECT name FROM supernovae)"
+    "UPDATE research_done SET name ="
+    " (SELECT s.name FROM supernovae s WHERE s.designation = substr(research_done.name, 4))"
+    " WHERE kind = 'supernova'"
+    " AND substr(name, 4) IN (SELECT designation FROM supernovae)"
 )
 
 

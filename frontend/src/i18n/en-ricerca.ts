@@ -128,6 +128,8 @@ export const enRicerca = {
   "research.visit.credit": "List of {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: text
   "research.visit.editor":
     "block {blocco} · altitude {da}°–{a}° · tonight between mag {chiara} and {debole}", // glifo-ok: text
+  "research.exposure.most": "At most {s} s a frame.",
+  "research.rounds.most": "At most {s} s: over it three rounds of filters do not fit the block.",
   "research.visit.most": "At most {s} s: over it three frames do not fit the block.",
   "research.visit.back": "{nome} was already shot on {giorno}: useful again from {torna}.",
   "research.visit.out": "{nome} cannot be shot tonight: it is too low, too bright or too faint.",
@@ -181,7 +183,7 @@ export const enRicerca = {
   "research.supernova.peak": "Brightest so far mag {mag}, on {giorno}. A visit every {n} days.",
   "research.supernova.page": "Transient Name Server",
   "research.supernova.how":
-    "First those you already follow, then those near their maximum, then the brightest.",
+    "First those you already follow, then the classified near their maximum, then the brightest.",
   "research.supernova.none": "No supernova is within this rig’s reach tonight.", // glifo-ok: text
   "research.supernova.out":
     "{nome} stays out tonight: too low, too bright or too faint for this rig, or nobody has measured it for a month.",

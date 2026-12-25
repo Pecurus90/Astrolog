@@ -117,6 +117,7 @@ def test_long_frames_take_more_steps_and_the_guide(db, monkeypatch):
     _, key = _setup(db)
     _mira(db, fase=0.5)
     luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
+    luce = replace(luce, snr_1s=30 * 10 ** (0.4 * 12))  # debole: serve tutta
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
     (c,) = _notte(db, key).candidates
     assert (c.visit.exposure_s, c.visit.length) == (300, 15 * MIN)

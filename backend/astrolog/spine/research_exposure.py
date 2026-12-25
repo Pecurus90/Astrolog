@@ -15,6 +15,8 @@ PEAK_SHARE = 0.65  # [C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % o
 LONGEST_S = 300  # [C AAVSO Guide 2022: time series from 30 s to 5 min]
 # The error a frame may have at the star's faintest, in magnitudes.
 ERROR_MOST_MAG = 0.054  # [C AAVSO Guide 2022 p. 99: signal to noise over 20]
+# A few frames need no longer than this error: only a curve is the better the longer they are.
+ENOUGH_MAG = 0.01  # [C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, error 1/(S/N)]
 # Magnitudes of a relative error of one.
 _MAG = 2.5 / math.log(10)  # [C Pogson: m = -2.5 log10 F]
 # Frames over the event, both branches: the timing fits a curve, not two points.
@@ -55,6 +57,11 @@ class Reach:
     fwhm_px: float  # how wide a star is
 
 
+# Without measured frames the setup is taken for 10 cm at a suburban site, in V.
+# [D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag]
+TYPICAL = Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)
+
+
 def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | None:
     """The medians of the setup's newest frames; None: fewer than ten were measured."""
     rows = conn.execute(_MEASURED, (rig_id, filter_name, _FRAMES)).fetchall()
@@ -78,6 +85,22 @@ def longest_exposure(series_s: float) -> float:
     return min(LONGEST_S, series_s / FRAMES_LEAST)
 
 
+def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:
+    """The error of a frame of a star that bright, magnitudes."""
+    return _MAG / (r.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(exposure_s))
+
+
+def few_exposure(r: Reach | None, brightest: float, faintest: float) -> int | None:
+    """Seconds of each of a few frames: the shortest whose error is small enough, or the longest
+    that spares the pixels; None: out of the setup's reach, or a typical one's when not measured."""
+    series_s = (START_S if r is None else LONGEST_S) * FRAMES_LEAST  # there is no curve to sample
+    longest = start_exposure(r or TYPICAL, brightest, faintest, series_s)
+    if longest is None or r is None:
+        return longest
+    good = (s for s in STEPS_S if _error_mag(r, faintest, s) <= ENOUGH_MAG)
+    return min(longest, next(good, longest))
+
+
 def start_exposure(
     r: Reach | None, brightest: float, faintest: float, series_s: float
 ) -> int | None:
@@ -89,8 +112,6 @@ def start_exposure(
     fit = [s for s in STEPS_S if s <= most]
     if not fit:
         return None
-    if r is not None:
-        snr = r.snr_1s * 10 ** (-0.4 * faintest) * math.sqrt(fit[-1])
-        if _MAG / snr > ERROR_MOST_MAG:
-            return None
+    if r is not None and _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
+        return None
     return fit[-1]

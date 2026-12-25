@@ -14,8 +14,8 @@ from .night_compose import Rules
 from .night_sky import Candidate
 from .planner_create import Filter
 from .research_events import BANDS, Rig, one_row, series_filter
-from .research_exposure import START_S, Reach
-from .research_visits import CELL, FRAMES, TYPICAL, Over
+from .research_exposure import Reach
+from .research_visits import CELL, FRAMES, Over
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,12 +44,16 @@ def glasses(conn: sqlite3.Connection, rig: Rig, bands: Iterable[str] = BANDS) ->
     return Glasses(mine, reaches)
 
 
-def rounds(g: Glasses, asked: Iterable[str], mag: float, rules: Rules) -> Rounds | None:
-    """The block of a star about that bright; None: too bright or too faint for the setup in every
-    filter asked."""
+def rounds(
+    g: Glasses, asked: Iterable[str], between: tuple[float, float], rules: Rules
+) -> Rounds | None:
+    """The block of a star between two magnitudes, the bright one first; None: too bright or too
+    faint for the setup in every filter asked."""
     wanted = set(asked)
     exposures = {
-        b: e for b in g.by_band if b in wanted and (e := _exposure(g.reaches[b], mag)) is not None
+        b: e
+        for b in g.by_band
+        if b in wanted and (e := research_exposure.few_exposure(g.reaches[b], *between)) is not None
     }
     if not exposures:
         return None
@@ -63,13 +67,6 @@ def rounds(g: Glasses, asked: Iterable[str], mag: float, rules: Rules) -> Rounds
         tuple(exposures), exposure, float(int(min(most, research_exposure.LONGEST_S))), length,
         all(g.reaches[b] is not None for b in exposures),
     )  # fmt: skip
-
-
-def _exposure(reach: Reach | None, mag: float) -> int | None:
-    """Seconds of a frame for a star about that bright; None: out of the setup's reach."""
-    longest = START_S if reach is None else research_exposure.LONGEST_S
-    series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
-    return research_exposure.start_exposure(reach or TYPICAL, mag, mag, series_s)
 
 
 def fits(s: Over, r: Rounds) -> bool:

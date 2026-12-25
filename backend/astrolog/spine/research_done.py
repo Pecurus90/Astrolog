@@ -3,6 +3,7 @@ frames of a series, read by the night's proposals."""
 
 import datetime as dt
 import sqlite3
+from collections import Counter
 from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
@@ -33,8 +34,8 @@ _TARGETS = (
 # The frames of one series: same setup, object and night, by start; not those a wrong clock puts far
 # from their night.
 _SERIES = (
-    "SELECT start_utc, exposure_s FROM announced_frames WHERE setup_id IS ? AND block = ?"
-    " AND object_name = ? AND night_date = ? AND exposure_s > 0"
+    "SELECT start_utc, exposure_s, filter_name FROM announced_frames WHERE setup_id IS ?"
+    " AND block = ? AND object_name = ? AND night_date = ? AND exposure_s > 0"
     " AND start_utc BETWEEN date(night_date, '-1 day')"
     " AND date(night_date, '+3 days') ORDER BY start_utc"
 )
@@ -71,9 +72,10 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     ]
     if not frames:
         return
+    rounds = max(Counter(r[2] for r in rows).values())
     if kind in research_events.KINDS:
         _event(conn, kind, name, night, frames)
-    elif _visited(conn, kind, name, frames) or _followed(
+    elif _visited(conn, kind, name, rounds) or _followed(
         conn, shot.setup_id, (kind, name, night), frames
     ):
         conn.execute(_WRITE, (kind, listed, iso_z(frames[0][0]), night))
@@ -97,13 +99,13 @@ def _event(
         night_plan.take_out(conn, kind, star["id"], night, _keys(conn, ids))
 
 
-def _visited(conn: sqlite3.Connection, kind: str, name: str, frames: Sequence[Span]) -> bool:
+def _visited(conn: sqlite3.Connection, kind: str, name: str, rounds: int) -> bool:
     """Whether a campaign, a supernova or a slow variable has its few frames; a fast one is
-    followed over its whole cycle."""
+    followed over its whole cycle. `rounds`: the frames of the filter that has the most."""
     few = kind in (research_campaigns.KIND, research_supernovae.KIND) or (
         kind == research_visits.KIND and research_visits.slow(conn, name)
     )
-    return few and len(frames) >= research_visits.FRAMES
+    return few and rounds >= research_visits.FRAMES
 
 
 def _followed(

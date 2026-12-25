@@ -1,5 +1,5 @@
 """The supernovae due tonight (ricerca.md): a few frames in every filter the setup has, more often
-near the maximum; first those already followed, then those near their maximum, then the bright."""
+near the maximum; first those followed, then the classified, near their maximum, bright."""
 
 import datetime as dt
 import sqlite3
@@ -21,6 +21,10 @@ FRESH = dt.timedelta(days=30)  # [C Bright Supernova: "*", more than a month old
 NEAR_EVERY_D, LATER_EVERY_D = 2, 4  # [C Stahl et al. 2019: 1-2 days near it, 2-4 thereafter]
 # How long after its brightest day it is still near the maximum.
 NEAR_DAYS = 15  # [C Phillips 1993: dm15, the decline of a type Ia in its first 15 days]
+# How much fainter it gets a day: in the first month after its maximum, then with its cobalt.
+FADE_FIRST_MAG, FADE_LATER_MAG = 1.1 / NEAR_DAYS, 0.0098  # [C Phillips 1993; Co-56, 77.2 days]
+# How long it fades at the first pace.
+FADE_FIRST = 2 * dt.timedelta(NEAR_DAYS)  # [C Phillips 1993, fig. 1: a type Ia's break at 30]
 # Those measured lately, by the night's own day.
 _FRESH = "SELECT * FROM supernovae WHERE seen >= date(?, ?) ORDER BY id"
 # The name of one by its designation, whatever is before it.
@@ -50,7 +54,7 @@ def candidates(
     out = []
     for s in research_visits.over(night, due):
         r = due[s.index]
-        found = research_rounds.rounds(glasses, FILTERS, r["mag"], rules)
+        found = research_rounds.rounds(glasses, FILTERS, (r["mag"], _faded(r, day)), rules)
         if found is None or not research_rounds.fits(s, found):
             continue
         asked = Supernova(
@@ -69,11 +73,19 @@ def every_d(r: sqlite3.Row, day: str) -> int:
     return NEAR_EVERY_D if since.days <= NEAR_DAYS else LATER_EVERY_D
 
 
-def _order(c: Candidate) -> tuple[bool, int, float, int]:
-    """Those the user follows, then those near the maximum, then the brightest."""
+def _faded(r: sqlite3.Row, day: str) -> float:
+    """How faint it may be by now: nobody has measured it since."""
+    peak, seen, now = (dt.date.fromisoformat(d) for d in (r["peak_day"], r["seen"], day))
+    since, quick = (now - seen).days, max(0, (FADE_FIRST - (seen - peak)).days)
+    first = min(max(since, 0), quick)
+    return r["mag"] + first * FADE_FIRST_MAG + (max(since, 0) - first) * FADE_LATER_MAG
+
+
+def _order(c: Candidate) -> tuple[bool, bool, int, float, int]:
+    """Those the user follows, those surely supernovae, near the maximum, then the brightest."""
     x = c.supernova
     assert x is not None  # `candidates` gives one to each
-    return x.last is None, x.cadence_days, x.mag, c.project_id
+    return x.last is None, not x.type, x.cadence_days, x.mag, c.project_id
 
 
 def back(conn: sqlite3.Connection, r: sqlite3.Row, day: str) -> str | None:

@@ -877,8 +877,8 @@ blocco fa tre giri, un frame per ogni filtro chiesto che hai nella ruota. AstroL
 
 **Supernove.** La prima volta premi *Scarica l'elenco*; poi si aggiorna da solo ogni giorno. Ogni riga dice il tipo, la
 galassia, quanto era luminosa l'ultima volta che qualcuno l'ha misurata e quando, e il suo massimo finora. Da stanotte puo'
-essere gia' piu' debole. Vicino al massimo si riprende ogni 2 notti, poi ogni 4: cosi' ne esce una curva di luce. Compaiono
-anche gli oggetti che nessuno ha ancora classificato, se stanno in una galassia. *Transient Name Server* apre la scheda
+essere gia' piu' debole. Vicino al massimo si riprende ogni 2 notti, poi ogni 4: cosi' ne esce una curva di luce. Compaiono,
+dopo, anche gli oggetti che nessuno ha ancora classificato, se stanno in una galassia. *Transient Name Server* apre la scheda
 nel registro ufficiale.
 
 **Asteroidi e comete.** La prima volta premi *Scarica NEO e comete*:

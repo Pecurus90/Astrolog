@@ -120,6 +120,13 @@ describe("una supernova nel piano", () => {
     expect(within(legenda).getByText("supernova")).toBeDefined()
     expect(within(legenda).queryByText("minimo previsto")).toBeNull()
     pulisci()
+    await conSupernove({ supernovae_dropped: 3, supernova_gap: "no_list" })
+    expect(await screen.findByText("Manca l’elenco delle supernove.")).toBeDefined() // glifo-ok: testo
+    expect(screen.queryByText(/^Tolte dal piano/)).toBeNull() // il perche' e' l'elenco
+    pulisci()
+    await conSupernove({ supernova_blocks: [{ ...BLOCCO, exposure_most_s: 300 }] })
+    expect(await screen.findByText("Al massimo 300 s per frame.")).toBeDefined()
+    pulisci()
     await conSupernove({ supernovae_dropped: 3 })
     expect(await screen.findByText(/^Tolte dal piano 3 supernove/)).toBeDefined()
   })

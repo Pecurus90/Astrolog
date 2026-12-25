@@ -127,6 +127,25 @@ def test_the_exposure_neither_saturates_nor_drowns(r, massimo, minimo, serie_h, 
     assert exposure.start_exposure(r, massimo, minimo, serie_h * 3600) == attesa
 
 
+@pytest.mark.parametrize(
+    "r, massimo, minimo, attesa",
+    [
+        (R, 10, 10, 10),  # un errore di 0,01 mag in un secondo: basta il gradino piu' corto
+        (R, 12.5, 12.5, 120),  # 118 s
+        (R, 12.0, 12.55, 180),  # conta la piu' debole: 129 s
+        (R, 10, 12.55, 90),  # ma non deve saturare: 100 s
+        (R, 14, 14, 300),  # non ci arriva: la piu' lunga
+        (R, 14, 14.85, None),
+        (R, 7.49, 8, None),
+        (None, 10, 10, 60),  # senza frame misurati, un 10 cm e la posa di partenza
+        (None, 9, 9, 30),
+        (None, 10, 17, None),
+    ],
+)
+def test_a_few_frames_are_no_longer_than_they_need(r, massimo, minimo, attesa):
+    assert exposure.few_exposure(r, massimo, minimo) == attesa
+
+
 @pytest.mark.parametrize("larga, bin_", [(None, 1), (3.0, 1), (5.99, 1), (6.0, 2), (14.0, 2)])
 def test_pixels_go_two_by_two_when_a_star_covers_six(larga, bin_):
     """AAVSO: due o tre pixel per stella; sopra sei e' troppo fine, e oltre 2x2 non si va."""

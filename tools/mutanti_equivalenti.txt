@@ -117,13 +117,7 @@ astrolog.spine.research_events.x_order__mutmut_9 0dae46f046 the constant only ke
 astrolog.spine.research_events.x_order__mutmut_14 0dae46f046 the constant only keeps the groups apart, and it still does
 astrolog.spine.research_events.x_order__mutmut_19 0dae46f046 the constant only keeps the groups apart, and it still does
 astrolog.spine.research_events.x_order__mutmut_21 0dae46f046 the constant only keeps the groups apart, and it still does
-astrolog.spine.research_done.x_arrive__mutmut_2 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
-astrolog.spine.research_done.x_arrive__mutmut_3 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.night_answer.x__measured__mutmut_30 fbddaa0810 computed instants never meet to the microsecond
-astrolog.spine.research_done.x_arrive__mutmut_2 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
-astrolog.spine.research_done.x_arrive__mutmut_3 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
-astrolog.spine.research_done.x_arrive__mutmut_2 ac7fcee33e without a name or a night no frame of the series is found; of another kind no target is
-astrolog.spine.research_done.x_arrive__mutmut_3 ac7fcee33e without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_search.x_key_of__mutmut_38 dfe0257a41 the pattern is its only group
 astrolog.spine.research_search.x_key_of__mutmut_42 dfe0257a41 the pattern is its only group
 astrolog.research.vizier.x_rows__mutmut_19 5c292bfa15 the lengths are compared one line above
@@ -154,10 +148,15 @@ astrolog.net.x_fetch__mutmut_38 5aeae320f3 codec names ignore case: UTF-8 is utf
 astrolog.research.campaigns.x__instant__mutmut_5 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.research.campaigns.x__instant__mutmut_7 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.spine.research_search.x__aliases__mutmut_19 292f47b24f a slice past the end is the whole list
-astrolog.research.supernovae.x__supernova__mutmut_83 fad0e7880c a magnitude has no X to strip
 astrolog.research.supernovae.x__rows__mutmut_1 cc6bf2900c None is as false as False
 astrolog.research.supernovae.x__rows__mutmut_21 cc6bf2900c the two have the same length: just compared
 astrolog.research.supernovae.x__rows__mutmut_24 cc6bf2900c the two have the same length: just compared
 astrolog.research.supernovae.x__rows__mutmut_25 cc6bf2900c the two have the same length: just compared
 astrolog.spine.research_campaigns.x__campaign__mutmut_18 2d55a94f71 a campaign alive has an observation: never empty
-astrolog.spine.research_done.x_arrive__mutmut_11 ac7fcee33e no other kind has a name that ends as a supernova's
+astrolog.spine.research_exposure.x_few_exposure__mutmut_26 703c555c2f a computed error never equals the limit to the last bit
+astrolog.spine.research_exposure.x_start_exposure__mutmut_28 fa44f071b3 a computed error never equals the limit to the last bit
+astrolog.research.supernovae.x__supernova__mutmut_89 28c5b1d7ce a magnitude has no X to strip
+astrolog.research.supernovae.x__may_be__mutmut_15 5c9ffb1773 none or one are both under two
+astrolog.spine.research_done.x_arrive__mutmut_2 883b0e1eee without a name or a night no frame of the series is found; of another kind no target is
+astrolog.spine.research_done.x_arrive__mutmut_3 883b0e1eee without a name or a night no frame of the series is found; of another kind no target is
+astrolog.spine.research_done.x_arrive__mutmut_11 883b0e1eee no other kind has a name that ends as a supernova's
