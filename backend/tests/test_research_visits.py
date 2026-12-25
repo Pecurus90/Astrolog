@@ -238,7 +238,9 @@ def test_slow_and_fast_come_in_turn(db):
     for k in range(3):
         _mira(db, f"lenta {k}")
     _mira(db, "veloce", **VELOCE)
-    assert _visite(db, key) == ["lenta 0", "veloce", "lenta 1", "lenta 2"]
+    _mira(db, "cefeide", type="DCEP", period_d=5.4, mag_max=11.0, mag_min=11.8)
+    _mira(db, "rv", type="RVA", period_d=80.0, mag_max=11.0, mag_min=12.0)
+    assert _visite(db, key) == ["lenta 0", "rv", "veloce", "lenta 1", "cefeide", "lenta 2"]
 
 
 def test_a_fast_one_is_done_only_when_its_cycle_is_covered(db):

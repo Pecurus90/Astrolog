@@ -74,8 +74,17 @@ def test_a_fast_one_changes_less_and_is_asked_fainter():
     breve = veloce.replace(" 312.2", "  0.06")
     assert [s.period_d for s in variables.variables(_vsx(breve))] == [0.06]
     lente, veloci = variables.QUERIES
-    assert "Type=%3D%2CM%2CSR%2CSRA%2CSRB%2CSRC&max=%3C%3D11&" in lente
+    assert "Type=%3D%2CM%2CSR%2CSRA%2CSRB%2CSRC%2CDCEP%2C" in lente and "&max=%3C%3D11&" in lente
     assert "Type=%3D%2CHADS%2CSXPHE&max=%3C%3D13&" in veloci
+
+
+@pytest.mark.parametrize("tipo, cambia_di, entra", [("DCEP", 0.31, True), ("RVA", 0.31, True),
+    ("DCEP", 0.29, False), ("SRB", 0.31, False)])  # fmt: skip
+def test_a_steady_one_is_worth_a_visit_for_three_tenths(tipo, cambia_di, entra):
+    riga = R_LEO.replace("\tM  \t", f"\t{tipo}\t").replace("11.000", f"{4.4 + cambia_di:6.3f}")
+    altra = R_LEO.replace("R Leo", "Altra")
+    trovate = [s.name for s in variables.variables(_vsx(riga, altra))]
+    assert trovate == (["R Leo", "Altra"] if entra else ["Altra"])
 
 
 def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
@@ -101,10 +110,17 @@ def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
         ("SRC", 3000, 40),
         ("HADS", 0.1, 30),
         ("SXPHE", 0.06, 30),
+        ("DCEP", 5.4, 1),
+        ("CWA", 44.0, 1),
+        ("DCEP", 58.0, 2),
+        ("RVA", 30.0, 2),
+        ("RVB", 90.0, 3),
+        ("RV", 184.0, 5),
     ],
 )
 def test_each_type_asks_for_a_visit_at_its_pace(tipo, periodo, giorni):
-    """AAVSO, Suggested Observing Cadences: Mire 5-7, 7-10 e 14 giorni; semiregolari 5-40."""
+    """AAVSO, Suggested Observing Cadences: Mire 5-7, 7-10 e 14 giorni; semiregolari 5-40; RV Tauri
+    2-5. Le Cefeidi non ci sono: trenta visite a ciclo, mai due la stessa notte."""
     assert cadence_days(tipo, periodo) == giorni
 
 

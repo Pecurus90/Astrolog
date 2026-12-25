@@ -9518,3 +9518,8 @@ backend/astrolog/spine/research_events.py _event -> backend/astrolog/spine/night
 backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_visits.py _visit: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
 backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/night_answer.py _measured: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
 backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_moving.py fill: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola
+backend/astrolog/research/variables.py _star -> backend/astrolog/research/lists.py Star: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/api/models_research.py ResearchPlan: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+frontend/src/RicercaDati.ts rigaDellaVariabile -> backend/astrolog/research/exoplanets.py _planet: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaProposte.tsx Variabili: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO

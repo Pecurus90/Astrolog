@@ -114,7 +114,7 @@ export const enRicerca = {
   "research.visit.now": "Tonight between mag {chiara} and {debole} · a visit every {n} days", // glifo-ok: text
   "research.visit.last": "Last shot on {giorno}.",
   "research.visit.how":
-    "First those you already follow, the longest waiting, then those that change the most, slow and fast in turn.",
+    "First those you already follow, the longest waiting, then those that change the most, each kind in turn.",
   "research.visit.none": "No pulsating variable is due tonight.",
   "research.visit.none.why": "Try another night.",
   "research.visit.missing": "The list of pulsating variables is missing.",
@@ -138,6 +138,10 @@ export const enRicerca = {
   "research.visit.editor.fast": "block {blocco}, a whole cycle · altitude {da}°–{a}°", // glifo-ok: text
   "research.visit.most.fast": "At most {s} s: over it the cycle has fewer than 50 points.",
   "research.visit.notUp": "The star cannot be shot at that hour: it is low, or it is not dark.",
+  "research.visit.cepheid": "Cepheid",
+  "research.visit.cepheid2": "population II Cepheid",
+  "research.visit.rvTauri": "RV Tauri",
+  "research.visit.now.nightly": "Tonight between mag {chiara} and {debole} · a visit every night", // glifo-ok: text
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",

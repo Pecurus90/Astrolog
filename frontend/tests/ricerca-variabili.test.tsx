@@ -108,6 +108,26 @@ describe("le variabili che aspettano una visita", () => {
   })
 })
 
+it.each([
+  [{ type: "DCEP", period_d: 5.366, cadence_days: 1 }, "Cefeide", "5,4", "ogni notte"],
+  [
+    { type: "CWA", period_d: 17.27, cadence_days: 2 },
+    "Cefeide di popolazione II",
+    "17,3",
+    "ogni 2 giorni",
+  ],
+  [{ type: "RVB", period_d: 146.4, cadence_days: 5 }, "RV Tauri", "146", "ogni 5 giorni"],
+] as const)(
+  "una lenta di ogni tipo dice il suo nome e il suo ritmo: %o",
+  async (campi, tipo, giorni, ritmo) => {
+    await conVariabili({ visits: [{ ...MIRA, ...campi }] })
+    expect(
+      await screen.findByText(`${tipo} · mag 4,4–11,0 · periodo ${giorni} giorni`),
+    ).toBeDefined()
+    expect(screen.getByText(`Stanotte fra mag 7,1 e 9,4 · una visita ${ritmo}`)).toBeDefined()
+  },
+)
+
 describe("il blocco di una visita", () => {
   it("si sposta, si toglie, e aperto dice blocco, altezza, magnitudine e il massimo della posa", async () => {
     await conVariabili({ visit_blocks: [BLOCCO] })

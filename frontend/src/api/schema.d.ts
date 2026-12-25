@@ -10725,7 +10725,7 @@ export interface components {
             visit_blocks: components["schemas"]["VisitBlock"][];
             /**
              * Visits
-             * @description Due tonight: those the user already follows, the latest first, then those that change the most, a slow and a fast one in turn.
+             * @description Due tonight: those the user already follows, the latest first, then those that change the most, a red, a steady and a fast one in turn.
              */
             visits: components["schemas"]["VisitProposal"][];
             /**
@@ -13486,7 +13486,7 @@ export interface components {
              * @description As the VSX writes it.
              * @enum {string}
              */
-            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "HADS" | "SXPHE";
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE";
             /** Period D */
             period_d: number;
             /**
@@ -13562,7 +13562,7 @@ export interface components {
              * @description As the VSX writes it.
              * @enum {string}
              */
-            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "HADS" | "SXPHE";
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE";
             /** Period D */
             period_d: number;
             /**

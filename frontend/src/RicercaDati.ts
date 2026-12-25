@@ -206,6 +206,15 @@ const TIPO_DI_VARIABILE: Record<DaVisitare["type"], Chiave> = {
   SRA: "research.visit.semiregular",
   SRB: "research.visit.semiregular",
   SRC: "research.visit.semiregular",
+  DCEP: "research.visit.cepheid",
+  DCEPS: "research.visit.cepheid",
+  CEP: "research.visit.cepheid",
+  CWA: "research.visit.cepheid2",
+  CWB: "research.visit.cepheid2",
+  CW: "research.visit.cepheid2",
+  RV: "research.visit.rvTauri",
+  RVA: "research.visit.rvTauri",
+  RVB: "research.visit.rvTauri",
   HADS: "research.visit.hads",
   SXPHE: "research.visit.sxphe",
 }
@@ -216,7 +225,8 @@ export const rigaDellaVariabile = (v: DaVisitare): string =>
     tipo: t(TIPO_DI_VARIABILE[v.type]),
     da: decimali(v.mag_max, 1),
     a: decimali(v.mag_min, 1),
-    giorni: numero(Math.round(v.period_d)),
+    // a Cepheid's days need their tenth, a Mira's do not
+    giorni: decimali(v.period_d, v.period_d < 100 ? 1 : 0),
     ore: decimali(v.period_d * 24, 1),
   })
 
@@ -232,7 +242,10 @@ export function noteDellaVariabile(v: DaVisitare): string[] {
   const note = [
     v.tonight === null
       ? t("research.visit.cycle", { n })
-      : t("research.visit.now", { ...luminosita(v.tonight), n }),
+      : t(v.cadence_days === 1 ? "research.visit.now.nightly" : "research.visit.now", {
+          ...luminosita(v.tonight),
+          n,
+        }),
   ]
   if (v.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(v.last) }))
   return note

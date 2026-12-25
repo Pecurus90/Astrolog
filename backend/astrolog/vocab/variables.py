@@ -4,8 +4,14 @@
 MIRAS = "M"
 # Semiregular giants and supergiants. [C GCVS, VSX: SR and its subtypes; SRD are not in the table]
 SEMIREGULAR = ("SR", "SRA", "SRB", "SRC")
+# Those that change by magnitudes in months, and keep no strict pace.
+RED = (MIRAS, *SEMIREGULAR)
+# Cepheids, classical and of population II. [C GCVS, VSX types]
+CEPHEIDS = ("DCEP", "DCEPS", "CEP", "CWA", "CWB", "CW")
+# RV Tauri supergiants, between Cepheids and semiregulars. [C GCVS, VSX types]
+RVT = ("RV", "RVA", "RVB")
 # Every type a visit of a few frames is enough for.
-SLOW = (MIRAS, *SEMIREGULAR)
+SLOW = (*RED, *CEPHEIDS, *RVT)
 # High amplitude delta Scuti and SX Phoenicis stars, a whole cycle in one to five hours, and the
 # days between two series: one maximum a month draws how the period drifts.
 FAST = {"HADS": 30, "SXPHE": 30}  # [T] no table says it
@@ -19,6 +25,11 @@ SEMIREGULAR_DAYS = (5, 40)  # [C the same table: 5-40]
 # Visits in a semiregular's cycle, between those two.
 VISITS_A_CYCLE = 30  # [D a Mira of 300 days every 10: the table's own pace]
 
+# Days between two visits to an RV Tauri, from the shortest period to the longest.
+RVT_DAYS = (2, 5)  # [C the same table: 2-5]
+# The same for a Cepheid: a night apart at least.
+CEPHEID_DAYS = (1, 5)  # [T] no table says it
+
 
 def cadence_days(type_: str, period_d: float) -> int:
     """Days after which a star asks for another visit, or series."""
@@ -27,4 +38,8 @@ def cadence_days(type_: str, period_d: float) -> int:
     if type_ == MIRAS:
         return next((days for under, days in MIRAS_DAYS if period_d < under), MIRAS_LONGEST)
     least, most = SEMIREGULAR_DAYS
+    if type_ in CEPHEIDS:
+        least, most = CEPHEID_DAYS
+    elif type_ in RVT:
+        least, most = RVT_DAYS
     return min(most, max(least, round(period_d / VISITS_A_CYCLE)))

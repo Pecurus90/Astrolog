@@ -117,7 +117,7 @@ export const itRicerca = {
   "research.visit.now": "Stanotte fra mag {chiara} e {debole} · una visita ogni {n} giorni", // glifo-ok: testo
   "research.visit.last": "Ultima ripresa il {giorno}.",
   "research.visit.how":
-    "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, lente e veloci a turno.", // glifo-ok: testo
+    "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, i tipi a turno.", // glifo-ok: testo
   "research.visit.none": "Stanotte nessuna variabile pulsante è da riprendere.", // glifo-ok: testo
   "research.visit.none.why": "Prova un’altra notte.", // glifo-ok: testo
   "research.visit.missing": "Manca l’elenco delle variabili pulsanti.", // glifo-ok: testo
@@ -143,6 +143,10 @@ export const itRicerca = {
   "research.visit.editor.fast": "blocco {blocco}, un ciclo intero · altezza {da}°–{a}°", // glifo-ok: testo
   "research.visit.most.fast": "Al massimo {s} s: oltre, il ciclo ha meno di 50 punti.",
   "research.visit.notUp": "A quell’ora la stella non si riprende: è bassa o non c’è buio.", // glifo-ok: testo
+  "research.visit.cepheid": "Cefeide",
+  "research.visit.cepheid2": "Cefeide di popolazione II",
+  "research.visit.rvTauri": "RV Tauri",
+  "research.visit.now.nightly": "Stanotte fra mag {chiara} e {debole} · una visita ogni notte", // glifo-ok: testo
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

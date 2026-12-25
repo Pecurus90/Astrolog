@@ -167,9 +167,10 @@ class Variable(BaseModel):
     kind: Literal["variabile"]
     star_id: int
     name: str
-    type: Literal["M", "SR", "SRA", "SRB", "SRC", "HADS", "SXPHE"] = Field(
-        description="As the VSX writes it."
-    )
+    type: Literal[
+        "M", "SR", "SRA", "SRB", "SRC", "DCEP", "DCEPS", "CEP", "CWA", "CWB", "CW", "RV", "RVA",
+        "RVB", "HADS", "SXPHE",
+    ] = Field(description="As the VSX writes it.")  # fmt: skip
     period_d: float
     mag_max: float = Field(description="At its brightest, V.")
     mag_min: float = Field(description="At its faintest.")
@@ -245,7 +246,7 @@ class ResearchPlan(SharedPlan):
     visit_blocks: list[VisitBlock]
     visits: list[VisitProposal] = Field(
         description="Due tonight: those the user already follows, the latest first, then those "
-        "that change the most, a slow and a fast one in turn."
+        "that change the most, a red, a steady and a fast one in turn."
     )
     visits_dropped: int = Field(description="Saved visits the night no longer allows.")
 

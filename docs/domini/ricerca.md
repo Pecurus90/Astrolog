@@ -195,11 +195,12 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
 
 - **Fonte**: VSX dell'AAVSO da VizieR B/vsx, ogni mese, con lo stesso specchio del GCVS; VizieR ci mette 14-19 s a
   domanda. 2684 lente e un centinaio e mezzo di veloci il 25/12/2026. Il VSX non da' errori di epoca e periodo.
-- **Lente**: Mire (M) e semiregolari (SR, SRA, SRB, SRC), massimo fino a mag 11, almeno una magnitudine di
-  escursione in V. **Una visita**: 3 frame, 5 minuti o poco piu', a qualunque ora.
+- **Lente**: Mire (M) e semiregolari (SR, SRA, SRB, SRC), almeno una magnitudine di escursione in V; Cefeidi (DCEP,
+  DCEPS, CEP, CWA, CWB, CW) e RV Tauri (RV, RVA, RVB), almeno 0,3 (44.6.10). Massimo fino a mag 11. **Una visita**: 3 frame, 5 minuti o poco piu', a qualunque ora.
 - **Ogni quanto** (AAVSO, *Suggested Observing Cadences*, letto negli estratti della ricerca web: il sito rifiuta i
   programmi): Mire sotto 300 giorni ogni 7, fino a 400 ogni 10, oltre ogni 14; semiregolari un trentesimo del
-  periodo, fra 5 e 40 giorni. Conta dall'ultima ripresa dell'utente, su ogni setup.
+  periodo, fra 5 e 40 giorni; RV Tauri lo stesso, fra 2 e 5. Le Cefeidi nella tabella non ci sono: anche loro un
+  trentesimo del periodo, fra 1 e 5 giorni. Conta dall'ultima ripresa dell'utente, su ogni setup.
 - **Magnitudine di stanotte**: un intervallo, dalla fase fra massimo e minimo del VSX. Il massimo noto e' vecchio: 29 cicli
   di mediana per le Mire, 57 per le semiregolari (25/12/2026). L'incertezza cresce con la radice dei cicli passati
   (cammino casuale, Percy e Colivas 1999; il 3% di ciclo per ciclo e' una scelta, non una misura), piu' una magnitudine per
@@ -209,13 +210,13 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   sul ciclo. Tornano dopo 30 giorni: nessuna tabella lo dice.
 - **Posa**: come i minimi. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
   satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
-- **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu', una lenta e una
-  veloce a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
+- **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu': una rossa, una Cefeide o RV
+  Tauri, una veloce a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
 - **Posto**: come NEO e comete: ora libera in cui e' piu' alta, dopo minimi e transiti, fuori dal flip; si trascina.
   La Luna non esclude: la fotometria e' differenziale.
 - **«Gia' ripresa»**: una lenta con 3 frame annunciati, una veloce coi nove decimi del suo blocco senza un buco. Esce
   dalle proposte finche' non torna la sua cadenza; cercata per nome dice quando.
-- **Fuori per ora**: Cefeidi, RV Tauri e RR Lyrae: nessuna cadenza trovata, e il ciclo di una RR Lyrae non sta in una notte.
+- **Fuori per ora**: RR Lyrae, il ciclo non sta in una notte: arrivano come serie attorno al massimo (44.6.10).
 
 ## I minimi delle binarie a eclisse
 

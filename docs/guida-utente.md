@@ -859,8 +859,8 @@ misurare. Senza diametro li vedi tutti, ma nel piano li metti tu. Prima della ri
 la posa giusta.
 
 **Variabili pulsanti.** L'elenco arriva dal **VSX** dell'AAVSO, l'associazione degli osservatori di variabili, e si
-aggiorna da solo ogni mese. Sono di due generi. Le **lente**, Mire e semiregolari, cambiano in mesi: basta una
-**visita** di tre frame, da ripetere ogni una o due settimane, e la riga dice ogni quanti giorni e fra quali
+aggiorna da solo ogni mese. Sono di due generi. Le **lente**, Mire, semiregolari, Cefeidi e RV Tauri, cambiano in giorni o mesi: basta una
+**visita** di tre frame, da ripetere ogni notte per le Cefeidi piu' rapide, ogni una o due settimane per le Mire, e la riga dice ogni quanti giorni e fra quali
 magnitudini sta stanotte: piu' e' vecchio il suo ultimo massimo noto, piu' l'intervallo e' largo. Le **veloci** fanno un ciclo in poche ore: il blocco dura un ciclo intero, cosi' dentro c'e' di
 sicuro un massimo. Prima vengono quelle che segui gia' e che aspettano da piu' tempo. Una stella appena ripresa esce
 dall'elenco e torna da sola quando serve di nuovo; se la cerchi per nome la pagina ti dice da che giorno. *Rifai*

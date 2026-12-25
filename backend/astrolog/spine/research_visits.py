@@ -10,7 +10,7 @@ import numpy as np
 
 from ..ephemeris import many
 from ..site_of import Site
-from ..vocab.variables import FAST, cadence_days
+from ..vocab.variables import FAST, RED, cadence_days
 from . import research_exposure
 from .night_compose import Rules
 from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
@@ -35,7 +35,7 @@ STRAY_A_CYCLE = 0.03
 # Magnitudes a maximum or a minimum may be off the VSX's cosine, each way.
 UNSURE_MAG = 1.0  # [T] a Mira's maxima differ by about that much from one cycle to the next
 # Stars never shot a plan takes by itself each night, after those the user already follows.
-NEW_A_NIGHT = 5  # [T] three visits and two cycles: part of a night, not all of it
+NEW_A_NIGHT = 5  # [T] four visits and a cycle: part of a night, not all of it
 # The night of each star's last visit before this one: a visit made tonight keeps its block.
 _LAST = (
     "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? AND night_date < ?"
@@ -93,14 +93,15 @@ def candidates(
 
 
 def _ordered(cands: list[Candidate]) -> tuple[Candidate, ...]:
-    """Who the user follows, the latest first; then who was never shot, the most changing first, a
-    slow one and a fast one in turn."""
-    followed, slow, fast = [], [], []
+    """Who the user follows, the latest first; then who was never shot, the most changing first: a
+    red one, a Cepheid or an RV Tauri, a fast one in turn."""
+    followed, red, steady, fast = [], [], [], []
     for c in sorted(cands, key=_order):
         assert c.visit is not None  # `candidates` gives one to each
-        new = fast if c.visit.type in FAST else slow
+        type_ = c.visit.type
+        new = red if type_ in RED else fast if type_ in FAST else steady
         (new if c.visit.last is None else followed).append(c)
-    turns = (c for pair in zip_longest(slow, fast) for c in pair if c is not None)
+    turns = (c for pair in zip_longest(red, steady, fast) for c in pair if c is not None)
     return (*followed, *turns)
 
 

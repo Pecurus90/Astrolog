@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 205, tipi 495, regole 5579).
+Voci: 13890 (funzioni 3692, componenti 618, costanti 2410, classi 891, metodi 205, tipi 495, regole 5579).
 
 ## backend/astrolog/__main__.py
 
@@ -3300,12 +3300,12 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 
 - `FAINTEST_MAX` costante: some 2700 stars, five magnitudes over a 10 cm telescope's reach
 - `FAST_FAINTEST_MAX` costante: a 10 cm telescope still measures them at their faintest
-- `FAST_LEAST_CHANGE` costante: The least change of a fast one.
 - `KIND` costante: the blocks' kind, the plugin's word for it
-- `LEAST_CHANGE` costante: ten times and more the error of a visit
+- `LEAST_CHANGE` costante: The least change of the others.
 - `LEAST_STARS` costante: less than half of what the VSX holds
 - `LIST` costante: The variables as `research.lists` downloads them.
 - `QUERIES` costante: The slow ones, then the fast ones.
+- `RED_LEAST_CHANGE` costante: ten times and more the error of a visit
 - `_COLUMNS` costante: The columns read, by which a changed answer is known.
 - `_CREDIT` costante: who the list comes from
 - `_QUERY` costante: Confirmed variables of those types with a period, magnitudes and place in decimal degrees.
@@ -5914,7 +5914,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 
 - `FRAMES` costante: the least that tells which one is wrong
 - `KIND` costante: the blocks' kind, the plugin's word for it
-- `NEW_A_NIGHT` costante: three visits and two cycles: part of a night, not all of it
+- `NEW_A_NIGHT` costante: four visits and a cycle: part of a night, not all of it
 - `STRAY_A_CYCLE` costante: How far from its pace a star strays, in cycles, each cycle since the last maximum known: they add up as a random walk.
 - `TYPICAL` costante: Without measured frames the setup is taken for 10 cm at a suburban site, in V.
 - `UNSURE_MAG` costante: a Mira's maxima differ by about that much from one cycle to the next
@@ -5925,7 +5925,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `_lasts` funzione: The night of each star's last visit before `day`.
 - `_late` funzione: Cadences passed since the last visit: due from one on; a star never visited is due.
 - `_order` funzione: The latest, then the most changing.
-- `_ordered` funzione: Who the user follows, the latest first; then who was never shot, the most changing first, a slow one and a fast one in turn.
+- `_ordered` funzione: Who the user follows, the latest first; then who was never shot, the most changing first: a red one, a Cepheid or an RV Tauri, a fast one in turn.
 - `_visit` funzione: What it asks tonight; None: too bright or too faint for the setup.
 - `automatic` funzione: Those a plan takes by itself: every star followed, and a few new ones.
 - `back` funzione: The night after `day` a star already visited asks for another; None: it asks now.
@@ -6528,10 +6528,15 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 
 ## backend/astrolog/vocab/variables.py
 
+- `CEPHEIDS` costante: Cepheids, classical and of population II.
+- `CEPHEID_DAYS` costante: no table says it
 - `FAST` costante: no table says it
 - `MIRAS` costante: Mira stars, as the VSX writes them.
 - `MIRAS_DAYS` costante: Days between two visits to a Mira, by its period up to so many days; then `MIRAS_LONGEST`.
 - `MIRAS_LONGEST` costante: The same for the longest periods.
+- `RED` costante: Those that change by magnitudes in months, and keep no strict pace.
+- `RVT` costante: RV Tauri supergiants, between Cepheids and semiregulars.
+- `RVT_DAYS` costante: Days between two visits to an RV Tauri, from the shortest period to the longest.
 - `SEMIREGULAR` costante: Semiregular giants and supergiants.
 - `SEMIREGULAR_DAYS` costante: The same for a semiregular, from the shortest period to the longest.
 - `SLOW` costante: Every type a visit of a few frames is enough for.

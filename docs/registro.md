@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 607; senza fonte: 0.
-Fonti: C norma: 272; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 173.
+Valori: 609; senza fonte: 0.
+Fonti: C norma: 273; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 174.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -993,7 +993,7 @@ Fonti: C norma: 272; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 |---|---|---|
 | FAINTEST_MAX | `11.0` | T |
 | FAST_FAINTEST_MAX | `13.0` | T |
-| FAST_LEAST_CHANGE | `0.3` | D six times the error a frame may have: the maximum stands out |
+| LEAST_CHANGE | `0.3` | D six times the error a frame may have: the maximum stands out |
 | LEAST_STARS | `1000` | T |
 | _TIMEOUT_S | `60` | P 25/12: 14 to 19 s from the mirror |
 
@@ -1449,6 +1449,8 @@ Fonti: C norma: 272; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 | MIRAS_LONGEST | `14` | C the same table |
 | SEMIREGULAR_DAYS | `(5, 40)` | C the same table: 5-40 |
 | VISITS_A_CYCLE | `30` | D a Mira of 300 days every 10: the table's own pace |
+| RVT_DAYS | `(2, 5)` | C the same table: 2-5 |
+| CEPHEID_DAYS | `(1, 5)` | T |
 
 ### weather/climate.py
 
