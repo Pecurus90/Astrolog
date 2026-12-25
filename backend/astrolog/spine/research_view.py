@@ -110,7 +110,7 @@ def proposal(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     return {
         "kind": c.kind,
         "planet": _planet(e),
-        "done": e.done if e.planet else None,
+        "done": e.done,
         "star_id": c.project_id,
         "cycle": c.panel,
         "name": c.name,

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13795 (funzioni 3656, componenti 614, costanti 2367, classi 886, metodi 204, tipi 491, regole 5577).
+Voci: 13795 (funzioni 3657, componenti 614, costanti 2366, classi 886, metodi 204, tipi 491, regole 5577).
 
 ## backend/astrolog/__main__.py
 
@@ -5762,10 +5762,11 @@ Voci: 13795 (funzioni 3656, componenti 614, costanti 2367, classi 886, metodi 20
 - `_event` funzione: Its block: what must be shot and its base, longer where sky and night allow, clear of the flip's zone unless the setup lets a series flip; or why it does not fit whole.
 - `_instant` funzione: A Julian day as an instant, UTC.
 - `_jd` funzione: An instant as a Julian day, UTC.
+- `_middle` funzione: Halfway between the night's two noons, where the light time is taken.
 - `_planet` funzione: What ExoClock says of a transit; None for a minimum.
 - `_rank` funzione: A filter's place in an order; None: not in it.
 - `_same` funzione: The candidate is the saved block's star, at a minimum inside the block; not by its cycle, which a new list counts from another minimum.
-- `_seen` funzione: The night's minima with what must be shot inside it and above the minimum altitude at both ends: a coarse sieve, thousands of stars down to the ones worth a path.
+- `_seen` funzione: The night's events with what must be shot inside it and above the minimum altitude at both ends: a coarse sieve, thousands of stars down to the ones worth a path.
 - `_seen_from_earth` funzione: Days to add to each star's own ephemeris for the UTC seen from the Earth: a minimum is dated at the Sun, a transit at the barycentre and in TDB.
 - `_short` funzione: What cuts a minimum that does not fit whole: the day, the horizon, or its base alone.
 - `aperture_in` funzione: The setup's telescope in inches; None: not written in Attrezzatura.
@@ -5793,9 +5794,8 @@ Voci: 13795 (funzioni 3656, componenti 614, costanti 2367, classi 886, metodi 20
 - `LONGEST_S` costante: Over this a point of the curve is too wide.
 - `PEAK_SHARE` costante: The brightest pixel stays under this share of the camera's ceiling.
 - `Reach` classe: What a setup sees through a filter, for a star of magnitude zero.
-- `SHORTEST_S` costante: Under this the air's scintillation rules the error.
 - `START_S` costante: Without measured frames.
-- `STEPS_S` costante: A length the library of darks has.
+- `STEPS_S` costante: A length the library of darks has; under the first the air's scintillation rules the error.
 - `_APERTURE` costante: The star's aperture: its radius in FWHM.
 - `_FRAMES` costante: the setup's newest frames through the filter
 - `_MAG` costante: Magnitudes of a relative error of one.

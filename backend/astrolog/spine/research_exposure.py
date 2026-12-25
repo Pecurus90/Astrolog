@@ -11,8 +11,6 @@ from ..robust import MIN_VALUES
 
 # The brightest pixel stays under this share of the camera's ceiling.
 PEAK_SHARE = 0.65  # [C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % of linearity]
-# Under this the air's scintillation rules the error.
-SHORTEST_S = 10  # [C AAVSO Guide 2022 4.7.1: exposures of 10 s or more]
 # Over this a point of the curve is too wide.
 LONGEST_S = 300  # [C AAVSO Guide 2022: time series from 30 s to 5 min]
 # The error a frame may have at the star's faintest, in magnitudes.
@@ -23,7 +21,8 @@ _MAG = 2.5 / math.log(10)  # [C Pogson: m = -2.5 log10 F]
 FRAMES_LEAST = 50  # [D piano-della-notte.md: enough points on both branches]
 # Without measured frames.
 START_S = 60  # [C ExoClock I, Kokori et al. 2020: 60 s the reference exposure]
-# A length the library of darks has.
+# A length the library of darks has; under the first the air's scintillation rules the error.
+# [C AAVSO Guide 2022 4.7.1: exposures of 10 s or more]
 STEPS_S = (10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)  # [D the usual dark lengths]
 _FRAMES = 50  # [T] the setup's newest frames through the filter
 # A Gaussian star's peak pixel over its flux, times FWHM squared.
@@ -79,7 +78,7 @@ def start_exposure(
         longest_exposure(series_s), START_S if r is None else r.full_s * 10 ** (0.4 * brightest)
     )
     fit = [s for s in STEPS_S if s <= most]
-    if not fit or most < SHORTEST_S:
+    if not fit:
         return None
     if r is not None:
         snr = r.snr_1s * 10 ** (-0.4 * faintest) * math.sqrt(fit[-1])

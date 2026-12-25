@@ -98,7 +98,7 @@ class Minimum(BaseModel):
     )
     planet: Planet | None = Field(description="Null: a minimum.")
     done: str | None = Field(
-        description="A transit's last night shot whole: it stands at the bottom."
+        description="The last night shot whole; a transit then stands at the bottom."
     )
     planned: bool
     clash: Clash | None

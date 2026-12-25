@@ -6562,7 +6562,7 @@ export interface components {
             planet: components["schemas"]["Planet"] | null;
             /**
              * Done
-             * @description A transit's last night shot whole: it stands at the bottom.
+             * @description The last night shot whole; a transit then stands at the bottom.
              */
             done: string | null;
             /** Planned */

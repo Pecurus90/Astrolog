@@ -67,7 +67,7 @@ class Planet:
     recent: int  # observations of late
     oc_min: float  # how late the last observations found it, minutes, negative: early
     aperture_in: float  # the least telescope
-    known: bool  # the setup's own diameter is written, and is enough
+    known: bool = False  # the setup's own diameter is written, and is enough
 
 
 @dataclass(frozen=True, slots=True)

@@ -571,7 +571,8 @@ def _cerca(db, key, nome, giorno=GIORNO):
 
 def test_a_name_not_in_the_list_is_said_and_tonight_s_minimum_is_a_proposal(db):
     key = _tre(db)
-    assert _cerca(db, key, "Boh")["name"] is None
+    voci = ("kind", "name", "done", "tonight", "miss", "minimum", "next")
+    assert _cerca(db, key, "Boh") == dict.fromkeys(voci)
     a = _cerca(db, key, "A")
     assert (a["name"], a["tonight"]["planned"], a["miss"], a["next"]) == ("A", True, None, None)
     b = _cerca(db, key, "b")  # si sovrappone ad A: il prossimo minimo, fra cinque giorni
@@ -588,6 +589,8 @@ def test_a_name_not_in_the_list_is_said_and_tonight_s_minimum_is_a_proposal(db):
         # il minimo e' al buio e alto, ma l'eclisse di 8 h (U Cep) comincia di giorno
         (dt.timedelta(hours=-3), {"dove": CIRCOMPOLARE, "eclisse_h": 8}, "day"),
         (dt.timedelta(0), {"dove": (RA, -25.0)}, "low"),
+        # bassa, ma prima ancora l'eclisse finisce di giorno
+        (dt.timedelta(hours=6), {"dove": (RA, -25.0), "eclisse_h": 8}, "day"),
         (dt.timedelta(0), {"dove": (RA, DEC)}, "flip"),
         (dt.timedelta(0), {"dove": CIRCOMPOLARE, "eclisse_h": 0.1}, "exposure"),  # 50 pose in 6 min
         (dt.timedelta(0), {"dove": CIRCOMPOLARE}, None),
@@ -600,6 +603,77 @@ def test_a_star_out_of_tonight_says_why(db, minimo, stella, perche):
     assert r["miss"] == perche
     assert (r["tonight"] is None) == (perche is not None)
     assert (r["minimum"] is None) == (perche in (None, "no_minimum"))
+
+
+def test_a_star_that_rises_during_its_eclipse_is_low_and_one_begun_in_twilight_is_by_day(db):
+    _, key = _setup(db)
+    _stella(db, "sale", MEZZANOTTE, dove=(RA + 60, 20.0))
+    assert _cerca(db, key, "sale")["miss"] == "low"
+    n = _notte(db, key)
+    primo = minima.night_compose.bounds(n.sky, n.timing)[0]
+    buio = next(i for i in range(primo, len(n.sky.sky)) if n.sky.sky[i].value == "dark")
+    assert buio > primo + 6  # il setup e' pronto nel crepuscolo
+    presto = n.sky.at(buio) + 70 * MIN
+    _stella(db, "presto", presto, dove=CIRCOMPOLARE)
+    assert _cerca(db, key, "presto")["miss"] == "day"
+
+
+def test_two_blocks_that_touch_lack_only_the_change(db):
+    n = _notte(db, _tre(db))
+    a = n.candidates[0]
+    e = a.event
+    dopo = replace(minima.block_of(a), id="dopo", start=e.end, end=e.end + 60 * MIN)
+    prima = replace(minima.block_of(a), id="prima", start=e.start - 60 * MIN, end=e.start)
+    for b in (dopo, prima):
+        assert minima.clash(a, [b], 6) == (b, False)
+        dentro = replace(b, start=b.start - 5 * MIN, end=b.end + 5 * MIN)
+        assert minima.clash(a, [dentro], 6) == (dentro, True)
+
+
+def test_of_a_star_s_minima_tonight_the_planned_then_the_free_one_answers(db, monkeypatch):
+    n = _notte(db, _tre(db))
+    a = n.candidates[0]
+    coperta = {"planned": False, "clash": {"name": "x", "overlap": True}, "chi": "coperta"}
+    libera = {"planned": False, "clash": None, "chi": "libera"}
+    messa = {"planned": True, "clash": None, "chi": "messa"}
+    for insieme, attesa in (
+        ([coperta, libera, messa], "messa"),
+        ([messa, libera], "messa"),
+        ([coperta, libera], "libera"),
+        ([libera, coperta], "libera"),
+    ):
+        monkeypatch.setattr(research_search, "proposal", lambda *_, i=iter(insieme): next(i))
+        tante = replace(n, candidates=(a,) * len(insieme))
+        r = research_search.search(db, tante, night_plan.Saved((), None, "", ""), a.name)
+        assert r["tonight"]["chi"] == attesa
+
+
+def test_of_many_minima_the_one_nearest_midnight_is_spoken_of(db):
+    _, key = _setup(db)
+    _stella(db, "A", MEZZANOTTE, dove=(RA, -25.0), periodo=0.25, eclisse_h=None)
+    detto = dt.datetime.fromisoformat(_cerca(db, key, "A")["minimum"])
+    assert abs(detto - MEZZANOTTE) < MIN
+
+
+@pytest.mark.parametrize("tipo, vetro", [("minimo", "V"), ("transito", "R")])
+def test_the_exposure_comes_from_the_frames_of_the_series_own_filter(db, monkeypatch, tipo, vetro):
+    """La scelta e il perche' di un'esclusa leggono gli stessi frame: setup e filtro della serie."""
+    rig, key = _setup(db, ("V", "OTHER"), ("R", "R"))
+    transito = {"priority": "low", "recent": 0, "oc_min": 0.0, "aperture_in": 5.0}
+    _stella(db, "A", MEZZANOTTE, dove=CIRCOMPOLARE, kind=tipo,
+            **(transito if tipo == "transito" else {}))  # fmt: skip
+    chiesti = []
+    pieno = minima.research_exposure.Reach(1e-6, 1e9, 3.0)
+    monkeypatch.setattr(
+        minima.research_exposure, "reach", lambda c, *chi: chiesti.append(chi) or pieno
+    )
+    n = _notte(db, key)
+    assert (rig, vetro) in chiesti
+    chiesti.clear()
+    (riga,) = minima.stars(db, tipo)
+    chi = night_plan.rig_of(db, key)
+    assert minima.why_not(db, n.sky, n.site, chi, n.rules, riga)[0] == minima.Miss.EXPOSURE
+    assert chiesti == [(rig, vetro)]
 
 
 def test_a_minimum_without_room_for_its_base_says_the_base(db):

@@ -303,6 +303,7 @@ def test_the_least_followed_first_then_the_highest(db):
         ((("R", "R"), ("G", "G"), ("L", "L")), "L"),
         ((("R", "R"), ("G", "G"), ("Ha", "HA")), "G"),
         ((("R", "R"), ("B", "B")), "R"),
+        ((("L1", "L"), ("L2", "L")), "L1"),
         ((("B", "B"), ("Ha", "HA"), ("UV", "UNKNOWN")), None),
     ],
 )
@@ -668,6 +669,11 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
             ["Tipo di Ricerca sconosciuto: boh."],
         ),
         ([], 0, ["Nessun tipo di Ricerca scelto: il piano non ha blocchi."]),
+        (
+            ["variabile", "campagna"],
+            0,
+            ["Non ancora pronti in AstroLog: variabili, campagne AAVSO."],
+        ),
     ],
 )
 def test_the_research_plan_holds_the_kinds_asked(app, tipi, blocchi, avvisi):

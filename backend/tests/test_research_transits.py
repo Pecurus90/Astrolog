@@ -5,12 +5,12 @@ import datetime as dt
 from dataclasses import replace
 
 import astropy.units as u
-import numpy as np
 import pytest
 from astropy.coordinates import EarthLocation, SkyCoord
 from astropy.time import Time
 
 from astrolog.db.connect import connect
+from astrolog.ephemeris import bodies
 from astrolog.site_of import home_site
 from astrolog.spine import (
     announced_arrival,
@@ -21,6 +21,7 @@ from astrolog.spine import (
     research_words,
 )
 from astrolog.spine import research_events as events
+from astrolog.spine.night_view import planned
 from group_bench import luogo
 from test_api_night_plan import PIANO
 from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, TEMPI, _setup, _stella
@@ -99,6 +100,14 @@ def test_the_barycentre_s_hour_becomes_the_earth_s_as_astropy_says(db, dove, mes
     assert abs(scarto_s) < 0.2
 
 
+@pytest.mark.parametrize("mese", [4, 10])  # TDB - TT e' al massimo, col segno opposto
+def test_tdb_is_ahead_of_utc_as_astropy_says(mese):
+    t = dt.datetime(2026, mese, 5, tzinfo=dt.UTC)
+    loro = Time(t)
+    scarto_s = ((loro.tdb.jd1 - loro.utc.jd1) + (loro.tdb.jd2 - loro.utc.jd2)) * 86400
+    assert abs(bodies.tdb_ahead_s(t) - scarto_s) < 1e-4
+
+
 def test_the_block_holds_the_transit_with_an_hour_each_side(db):
     _, key = _rosso(db)
     _pianeta(db)
@@ -170,6 +179,56 @@ def test_without_a_known_telescope_who_asks_less_comes_first_and_only_by_hand(db
     assert (b.kind, b.project_id, b.by_hand) == ("transito", grande, True)
 
 
+def test_between_equals_the_highest_and_an_unknown_reach_shot_goes_last(db):
+    _, key = _rosso(db)
+    _pianeta(db, "basso", dove=(300.0, 78.0))
+    _pianeta(db, "alto", dove=(300.0, 85.0))
+    assert [c.name for c in _notte(db, key).candidates] == ["alto", "basso"]
+    _diametro(db, None)
+    assert [c.name for c in _notte(db, key).candidates] == ["alto", "basso"]
+    db.execute("INSERT INTO research_done VALUES ('transito', 'alto', 'x', '2026-12-20')")
+    assert [c.name for c in _notte(db, key).candidates] == ["basso", "alto"]
+
+
+def test_a_research_night_asks_no_dither_nor_focus_and_only_the_stars_given(db, monkeypatch):
+    _, key = _rosso(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    _pianeta(db)
+    foto = night_plan.night(db, key, home_site(db), GIORNO)
+    assert {"dither_s", "focus_every_h"} <= set(foto.timing.missing)
+    n = _notte(db, key)
+    assert set(n.timing.missing) == set(foto.timing.missing) - {"dither_s", "focus_every_h"}
+    for tipo in events.KINDS:
+        (c,) = _notte(db, key, stars=events.stars(db, tipo)).candidates
+        assert c.kind == tipo
+    vera, flat = night_plan._bare, []
+    monkeypatch.setattr(night_plan, "_bare", lambda *chi: flat.append(chi[-1]) or vera(*chi))
+    _notte(db, key)
+    _notte(db, key, sky_flats=False)
+    assert flat == [True, False]
+
+
+def test_a_night_with_nobody_is_stamped_and_not_saved(db):
+    _, key = _rosso(db)
+    n = _notte(db, key)
+    vuoto = night_plan.opened(db, n)
+    assert vuoto.blocks == () and dt.datetime.fromisoformat(vuoto.changed_at)
+    assert night_plan.load(db, n.key) is None
+
+
+def test_without_start_or_end_there_is_no_event(db, monkeypatch):
+    _, key = _rosso(db)
+    _pianeta(db)
+    monkeypatch.setattr(events.night_compose, "bounds", lambda *_: None)
+    assert _notte(db, key).candidates == ()
+
+
+def test_the_light_time_is_taken_at_midnight(db):
+    _, key = _rosso(db)
+    sky = _notte(db, key).sky
+    assert events._middle(sky) - sky.frame.window_start == 12 * ORA
+
+
 def test_the_telescope_never_keeps_a_minimum_out(db):
     _, key = _rosso(db)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
@@ -214,6 +273,18 @@ def test_a_transit_covered_by_the_frames_is_shot_and_stays_in_the_plans(db):
     assert (p["done"], p["planned"]) == (GIORNO, True)
 
 
+def test_a_planet_shot_tonight_stays_in_tomorrow_s_plan(db):
+    rig, key = _rosso(db)
+    _pianeta(db, period_d=1.0, t0_jd=_bjd_tdb(MEZZANOTTE, CIRCOMPOLARE))
+    domani = night_plan.research(db, key, home_site(db), "2026-12-25")
+    assert [b.kind for b in night_plan.opened(db, domani).blocks] == ["transito"]
+    meta = {"block": "transito", "object_name": "X-1b", "setup_id": rig}
+    for k in (-2, 0):
+        announced_arrival.arrive(db, _posa(MEZZANOTTE + k * ORA, id=str(k), **meta))
+    assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 1
+    assert [b.kind for b in night_plan.load(db, domani.key).blocks] == ["transito"]
+
+
 def test_the_page_says_what_exoclock_says(db):
     _, key = _rosso(db)
     _pianeta(db, oc_min=-12.0, priority="alert")
@@ -241,6 +312,7 @@ def test_a_planet_is_found_however_its_name_is_written(db, scritto):
     n = _notte(db, key)
     r = research_search.search(db, n, night_plan.Saved((), None, "", ""), scritto)
     assert (r["name"], r["tonight"]["kind"], r["miss"]) == ("X-1b", "transito", None)
+    assert r["kind"] == "transito"
 
 
 def test_a_planet_out_of_reach_says_the_telescope(db):
@@ -292,6 +364,42 @@ def test_the_plugin_gets_when_to_prepare_and_the_exposure_s_limits(client, db):
     assert piano["avvisi"] == [a for a in piano["avvisi"] if "transiti" not in a]
     avvio = _ora(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
     assert avvio + 10 * MIN <= _ora(b["preparazione"])
+
+
+def test_an_exposure_by_hand_keeps_a_second_over_it(client, db):
+    rig, key = _rosso(db)
+    _pianeta(db)
+    n = _notte(db, key)
+    (b,) = night_plan.opened(db, n).blocks
+    night_plan.act(db, n, night_plan.Action.EXPOSURE, night_plan.Ask(b.id, exposure_s=400))
+    db.commit()
+    (b,) = _chiedi(client, rig)["blocchi"]
+    assert (b["fasce"][0]["righe"][0]["posa_s"], b["posa_max_s"]) == (400, 401)
+
+
+def test_the_preparation_waits_for_the_setup_to_be_ready(client, db):
+    """La camera si raffredda per cinque ore: il primo frame e' subito dopo, senza altro tempo."""
+    rig, key = _rosso(db, cool_min=300)
+    n = _notte(db, key)
+    primo = n.sky.at(events.night_compose.bounds(n.sky, n.timing)[0])
+    _pianeta(db, meta=primo + 125 * MIN)
+    db.commit()
+    (b,) = _chiedi(client, rig)["blocchi"]
+    assert _ora(b["inizio"]) == primo
+    assert _ora(b["preparazione"]) == primo - 6 * MIN
+
+
+def test_minima_all_shot_are_said_unless_the_plan_has_one(db):
+    _, key = _rosso(db)
+    _stella(db, "RZ Cas", MEZZANOTTE - 3 * ORA, dove=CIRCOMPOLARE)
+    _pianeta(db, meta=MEZZANOTTE + 3 * ORA, ore=1.0)
+    n = _notte(db, key)
+    minimo, transito = planned(n, night_plan.opened(db, n))[0]
+    db.execute("INSERT INTO research_done VALUES ('minimo', 'RZ Cas', 'x', ?)", (GIORNO,))
+    n = _notte(db, key)
+    fatti = ["Niente minimi: quelli di stanotte sono gia' fatti."]
+    assert research_words._no_minimum(n, [transito]) == fatti
+    assert research_words._no_minimum(n, [transito, minimo]) == []
 
 
 def test_the_preparation_waits_for_the_block_before(client, db):
@@ -353,8 +461,3 @@ def test_the_page_adds_a_transit_by_its_kind(client, db):
     assert chiedi(action="add", **questo) == "candidate_not_found"
     assert len(chiedi(action="add", kind="transito", **questo)["blocks"]) == 1
     assert chiedi(action="redo", kinds=["minimo"])["blocks"] == []
-
-
-def test_no_star_no_prediction(db):
-    nessuna = events.predicted([], MEZZANOTTE, MEZZANOTTE + ORA, MEZZANOTTE)
-    assert [len(np.atleast_1d(x)) for x in (nessuna.star, nessuna.at_jd)] == [0, 0]

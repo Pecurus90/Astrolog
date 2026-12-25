@@ -10,7 +10,6 @@ from enum import StrEnum
 
 import numpy as np
 
-from ..clock import midnight_of
 from ..ephemeris import bodies, many, sun
 from ..research.exoplanets import PRIORITIES
 from ..site_of import Site
@@ -134,8 +133,8 @@ def series_filter(
     filters = [f for f in mine.filters if names is None or f.key in names]
     if matrix is not None:  # shot through L or an empty place, even before its first frame
         filters.append(Filter(matrix, Passband.OSC))
-    ranked = [(k, i, f) for i, f in enumerate(filters) if (k := _rank(f, order)) is not None]
-    return min(ranked, default=(0, 0, None), key=lambda x: x[:2])[2]
+    ranked = [(k, f) for f in filters if (k := _rank(f, order)) is not None]
+    return min(ranked, key=lambda x: x[0])[1] if ranked else None  # the first of equals
 
 
 def one_row(glass: Filter, exposure_s: float, length: dt.timedelta) -> Line:
@@ -191,9 +190,6 @@ def predicted(
     rows: Sequence[sqlite3.Row], lo: dt.datetime, hi: dt.datetime, midnight: dt.datetime
 ) -> _Predicted:
     """Every event whose middle falls in [lo, hi]; the stars are all of one kind."""
-    if not rows:
-        nobody = np.zeros(0)
-        return _Predicted(nobody.astype(int), nobody.astype(int), nobody, nobody, nobody)
 
     def column(name: str) -> np.ndarray:
         return np.array([r[name] for r in rows], dtype=float)
@@ -302,12 +298,17 @@ def candidates(  # noqa: PLR0913
     return Eclipses(tuple(sorted(out, key=order)))
 
 
+def _middle(sky: NightSky) -> dt.datetime:
+    """Halfway between the night's two noons, where the light time is taken."""
+    return sky.frame.window_start + dt.timedelta(hours=12)
+
+
 def night_of(sky: NightSky, site: Site, rules: Rules) -> _Night | None:
     """What a star is tried against; None: no room for a block tonight."""
     edges = night_compose.bounds(sky, rules.timing)
     if edges is None or edges[0] >= edges[1]:
         return None
-    darkest = project_seasons.darkest(frozenset({MoonBand.BROAD}), rules.prefs)
+    darkest = project_seasons.darkest(None, rules.prefs)
     dark = np.array([sun.at_least(k, darkest) for k in sky.sky])
     return _Night(sky, site, rules, dark, edges)
 
@@ -316,8 +317,7 @@ def why_not(  # noqa: PLR0913
     conn: sqlite3.Connection, sky: NightSky, site: Site, rig: Rig, rules: Rules, row: sqlite3.Row
 ) -> tuple[Miss, dt.datetime | None]:
     """Why a star `candidates` left out is not there tonight, and its minimum of the night."""
-    f = sky.frame
-    midnight = midnight_of(f.day, site.timezone) or f.window_start
+    midnight = _middle(sky)
     if not _enough(row, aperture_in(conn, rig[0])):
         return Miss.APERTURE, None
     p = predicted([row], sky.instants[0], sky.instants[-1], midnight)
@@ -340,7 +340,7 @@ def why_not(  # noqa: PLR0913
     return miss, x.at
 
 
-def order(c: Candidate) -> tuple[str, int, int, int, float, int]:
+def order(c: Candidate) -> tuple[str, int, float, int, float, int]:
     """Transits already shot last; then the urgent ones, the minima from the least followed star,
     the other transits, those whose telescope is not known; then the highest at its event."""
     e = c.event
@@ -349,7 +349,7 @@ def order(c: Candidate) -> tuple[str, int, int, int, float, int]:
     if p is None:
         return "", 1, e.last_year or 0, 0, -e.alt_deg, c.project_id
     if not p.known:  # nobody can say it is in reach: who asks less first
-        return e.done or "", 3, round(p.aperture_in * 100), p.recent, -e.alt_deg, c.project_id
+        return e.done or "", 3, p.aperture_in, p.recent, -e.alt_deg, c.project_id
     group = 0 if p.priority in URGENT else 2
     return e.done or "", group, PRIORITIES.index(p.priority), p.recent, -e.alt_deg, c.project_id
 
@@ -369,11 +369,12 @@ class _Seen:
 
 
 def _seen(night: _Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
-    """The night's minima with what must be shot inside it and above the minimum altitude at
+    """The night's events with what must be shot inside it and above the minimum altitude at
     both ends: a coarse sieve, thousands of stars down to the ones worth a path."""
+    if not rows:
+        return []
     sky, (first, last) = night.sky, night.edges
-    f = sky.frame
-    midnight = midnight_of(f.day, night.site.timezone) or f.window_start
+    midnight = _middle(sky)
     p = predicted(rows, sky.at(first), sky.at(last), midnight)
     lo, hi = _jd(sky.at(first)), _jd(sky.at(last))
     inside = (p.at_jd - p.half_d >= lo) & (p.at_jd + p.half_d <= hi)
@@ -459,13 +460,13 @@ def _planet(row: sqlite3.Row) -> Planet | None:
     """What ExoClock says of a transit; None for a minimum."""
     if row["kind"] != TRANSIT:
         return None
-    return Planet(row["priority"], row["recent"], row["oc_min"], row["aperture_in"], known=False)
+    return Planet(row["priority"], row["recent"], row["oc_min"], row["aperture_in"])
 
 
 def _short(night: _Night, x: _Seen, up: np.ndarray) -> Miss:
     """What cuts a minimum that does not fit whole: the day, the horizon, or its base alone."""
     a, z = night.sky.index(x.at - x.half), night.sky.index_from(x.at + x.half)
-    if a < night.edges[0] or z > night.edges[1] or not night.dark[a:z].all():
+    if not night.dark[a:z].all():  # inside the night's edges already: `_seen`
         return Miss.DAY
     return Miss.BASE if up[a:z].all() else Miss.LOW
 

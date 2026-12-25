@@ -6,7 +6,7 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 594; senza fonte: 0.
+Valori: 593; senza fonte: 0.
 Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; T tecnico: 167.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
@@ -1312,13 +1312,12 @@ Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | PEAK_SHARE | `0.65` | C AAVSO Guide to CCD/CMOS Photometry 2022 3.3.7: 60-70 % of linearity |
-| SHORTEST_S | `10` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more |
 | LONGEST_S | `300` | C AAVSO Guide 2022: time series from 30 s to 5 min |
 | ERROR_MOST_MAG | `0.054` | C AAVSO Guide 2022 p. 99: signal to noise over 20 |
 | _MAG | `2.5 / math.log(10)` | C Pogson: m = -2.5 log10 F |
 | FRAMES_LEAST | `50` | D piano-della-notte.md: enough points on both branches |
 | START_S | `60` | C ExoClock I, Kokori et al. 2020: 60 s the reference exposure |
-| STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | D the usual dark lengths |
+| STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more; D the usual dark lengths |
 | _FRAMES | `50` | T |
 | _PEAK | `4 * math.log(2) / math.pi` | C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma |
 | _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
