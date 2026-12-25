@@ -134,6 +134,7 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
 function paroleDelRifiuto(codice: string, b: Serie | Libero | undefined): string {
   if (codice === "bad_exposure" && b && "exposure_most_s" in b)
     return t("research.moving.exposure", { nome: nomeDi(b), s: numero(b.exposure_most_s) })
+  if (codice === "not_up" && b?.kind === "variabile") return t("research.visit.notUp")
   return t(RIFIUTO_RICERCA[codice] ?? RIFIUTO[codice] ?? "plan.refused")
 }
 

@@ -38,15 +38,18 @@ _PROPER = {
     "ZUBENELAKRIBI": "del Lib",
     "MIRA": "omi Cet",
 }
-# Greek letters as the GCVS writes them. [C GCVS: three letters, alpha is `alf`]
+# Greek letters the GCVS does not write as their first three. [C GCVS: alf, tet, khi, ksi]
+_GCVS = {"ALPHA": "ALF", "THETA": "TET", "CHI": "KHI", "XI": "KSI"}
+# Each Greek letter as the GCVS writes it. [C GCVS: three letters]
 _GREEK = {
-    ch: "alf" if name.endswith("ALPHA") else name.rpartition(" ")[2][:3].lower()
+    ch: _GCVS.get(name, name[:3])
     for ch in map(chr, range(0x3B1, 0x3CA))
-    if (name := unicodedata.name(ch))
+    if (name := unicodedata.name(ch).rpartition(" ")[2])
 }
-# Greek letters written whole at the start of a name, those longer than their GCVS form.
+# Greek letters written whole at the start of a name; not XI, as XI Cyg is a star of its own.
 _LETTERS = re.compile(
-    r"^(ALPHA|BETA|GAMMA|DELTA|EPSILON|ZETA|THETA|IOTA|KAPPA|LAMBDA|OMICRON|SIGMA|UPSILON|OMEGA)\b"
+    r"^(?:ALPHA|BETA|GAMMA|DELTA|EPSILON|ZETA|THETA|IOTA|KAPPA|LAMBDA|OMICRON|SIGMA|UPSILON|CHI"
+    r"|OMEGA)\b"
 )
 
 
@@ -59,8 +62,7 @@ def key_of(written: str) -> str:
     text = "".join(f"{_GREEK[ch]} " if ch in _GREEK else ch for ch in written.strip())
     text = " ".join(text.upper().split())
     text = _PROPER.get(text, text).upper()
-    text = re.sub(r"^CHI\b", "KHI", text)  # as the GCVS and the VSX write it
-    text = _LETTERS.sub(lambda m: "ALF" if m[0] == "ALPHA" else m[0][:3], text)
+    text = _LETTERS.sub(lambda m: _GCVS.get(m[0], m[0][:3]), text)
     return re.sub(r"^V0+(?=\d)", "V", text).translate(_SKIPPED)
 
 

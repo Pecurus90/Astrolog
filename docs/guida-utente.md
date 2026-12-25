@@ -858,8 +858,8 @@ la posa giusta.
 
 **Variabili pulsanti.** L'elenco arriva dal **VSX** dell'AAVSO, l'associazione degli osservatori di variabili, e si
 aggiorna da solo ogni mese. Sono di due generi. Le **lente**, Mire e semiregolari, cambiano in mesi: basta una
-**visita** di tre frame, da ripetere ogni una o due settimane, e la riga dice ogni quanti giorni e quanto e' luminosa
-stanotte, circa. Le **veloci** fanno un ciclo in poche ore: il blocco dura un ciclo intero, cosi' dentro c'e' di
+**visita** di tre frame, da ripetere ogni una o due settimane, e la riga dice ogni quanti giorni e fra quali
+magnitudini sta stanotte: piu' e' vecchio il suo ultimo massimo noto, piu' l'intervallo e' largo. Le **veloci** fanno un ciclo in poche ore: il blocco dura un ciclo intero, cosi' dentro c'e' di
 sicuro un massimo. Prima vengono quelle che segui gia' e che aspettano da piu' tempo. Una stella appena ripresa esce
 dall'elenco e torna da sola quando serve di nuovo; se la cerchi per nome la pagina ti dice da che giorno. *Rifai*
 mette tutte quelle che segui e al massimo cinque nuove; le altre le aggiungi tu. Il blocco **si trascina**.

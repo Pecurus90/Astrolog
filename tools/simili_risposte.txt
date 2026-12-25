@@ -9411,3 +9411,42 @@ frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/pagine.t
 frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
 backend/astrolog/spine/research_search.py _of_visit -> frontend/src/api/ricerca.ts Visita: diversa perche' risponde per una variabile cercata; le altre per un minimo
 backend/astrolog/spine/research_visits.py slow -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' visita o ciclo intero; l'altra da' solo ogni quanti giorni, e la chiama
+backend/astrolog/spine/research_visits.py guided -> backend/astrolog/spine/research_view.py _exposure_from: diversa perche' dice se la visita vuole la guida; l'altra da dove viene la posa
+backend/astrolog/spine/research_visits.py guided -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' dice se la visita vuole la guida; l'altra e' la scala della guida del setup
+backend/astrolog/spine/research_visits.py guided -> backend/astrolog/spine/rig_numbers.py _guide_scale: diversa perche' dice se la visita vuole la guida; l'altra e' la scala della guida del setup
+backend/astrolog/spine/research_visits.py guided -> frontend/src/contiDelSetup.ts guida: diversa perche' dice se la visita vuole la guida; l'altra e' la riga della scala di guida
+backend/astrolog/spine/research_visits.py guided -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' dice se la visita vuole la guida; l'altra calcola la posa
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/night_sky.py Visit: diversa perche' mette in fila le stelle proposte; l'altra e' la riga dei dati di una visita
+backend/astrolog/api/models_research.py Brightness -> frontend/src/RicercaDati.ts luminosita: diversa perche' l'intervallo di magnitudine di stanotte; gli altri modelli sono oggetti interi
+backend/astrolog/api/models_research.py Brightness -> backend/astrolog/spine/research_done.py _visited: diversa perche' l'intervallo di magnitudine di stanotte; gli altri modelli sono oggetti interi
+backend/astrolog/api/models_research.py Brightness -> backend/astrolog/spine/research_visits.py slow: diversa perche' l'intervallo di magnitudine di stanotte; gli altri modelli sono oggetti interi
+backend/astrolog/api/models_research.py Brightness -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' l'intervallo di magnitudine di stanotte; gli altri modelli sono oggetti interi
+backend/astrolog/api/models_research.py Brightness -> backend/astrolog/api/models_research.py Variable: diversa perche' l'intervallo di magnitudine di stanotte; gli altri modelli sono oggetti interi
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/research/variables.py _star -> backend/astrolog/spine/night_sky.py Visit: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/api/models_research.py Brightness: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_search.py _of_visit -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_view.py _of_visit -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _of_visit -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_moving.py _order: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/night_sky.py Visit: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/pipeline/cores.py maximum: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/api/models_research.py Variable: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/api/models_research.py Brightness: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_words.py _no_visit -> frontend/src/RicercaProposte.tsx Variabili: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaProposte.tsx RispostaDellaVariabile: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts luminosita -> backend/astrolog/api/models_research.py Brightness: diversa perche' scrive i due estremi di stanotte; le altre fanno frasi intere
+frontend/src/RicercaDati.ts luminosita -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' scrive i due estremi di stanotte; le altre fanno frasi intere
+frontend/src/RicercaDati.ts luminosita -> frontend/src/i18n/index.ts decimali: diversa perche' scrive i due estremi di stanotte; le altre fanno frasi intere
+frontend/src/RicercaDati.ts luminosita -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' scrive i due estremi di stanotte; le altre fanno frasi intere
+frontend/src/RicercaDati.ts luminosita -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' scrive i due estremi di stanotte; le altre fanno frasi intere
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts rispostaDellaVariabile: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/AnnoTelefono.tsx altezza: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaNotte.tsx paroleDelRifiuto -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' sceglie la frase di un rifiuto della Ricerca; le altre leggono il codice o sono altre pagine

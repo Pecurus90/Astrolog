@@ -117,14 +117,13 @@ class Visit:
     type: str  # the VSX's: "M", "SRB"
     period_d: float
     magnitudes: tuple[float, float]  # its brightest and its faintest
-    magnitude: float | None  # about where it is tonight; None: a fast one, all of its range
+    tonight: tuple[float, float] | None  # its brightest and faintest tonight; None: a fast one, all
     cadence_days: int  # it asks to be shot every so many days
     last: str | None  # the night of the user's last visit
     late: float  # cadences passed since then: due from one on
     exposure_s: float
     most_s: float  # the longest by hand: over it its frames do not fit the block
     length: dt.timedelta
-    guided: bool  # frames long enough to be worth starting the guide
     computed: bool  # its exposure comes from the setup's own frames
 
 

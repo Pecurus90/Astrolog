@@ -177,7 +177,7 @@ def _of_visit(c: Candidate) -> dict:
         "period_d": v.period_d,
         "mag_max": v.magnitudes[0],
         "mag_min": v.magnitudes[1],
-        "magnitude": v.magnitude,
+        "tonight": v.tonight and {"bright": v.tonight[0], "faint": v.tonight[1]},
         "cadence_days": v.cadence_days,
         "last": v.last,
     }

@@ -111,7 +111,7 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
         out.append(f"Blocchi tolti: {events}, l'evento non si riprende per intero.")
     out += _no_visit(n) + _no_moving(n)
     if unvisited:
-        out.append(f"Blocchi tolti: {unvisited}, variabili che a quell'ora non si riprendono piu'.")
+        out.append(f"Blocchi tolti: {unvisited}, variabili che non sono piu' da riprendere.")
     if lost:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
     computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]

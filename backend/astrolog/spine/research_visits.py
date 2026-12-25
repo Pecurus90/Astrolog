@@ -29,7 +29,10 @@ from .research_exposure import START_S, Reach
 KIND = "variabile"  # the blocks' kind, the plugin's word for it
 # Frames of a visit: one gone wrong shows beside the others.
 FRAMES = 3  # [T] the least that tells which one is wrong
-# Magnitudes the star may be off the pace of its last cycles, each way.
+# How far from its pace a star strays, in cycles, each cycle since the last maximum known: they
+# add up as a random walk. [C Percy and Colivas 1999: so for 391 Miras; T how much]
+STRAY_A_CYCLE = 0.03
+# Magnitudes a maximum or a minimum may be off the VSX's cosine, each way.
 UNSURE_MAG = 1.0  # [T] a Mira's maxima differ by about that much from one cycle to the next
 # Stars never shot a plan takes by itself each night, after those the user already follows.
 NEW_A_NIGHT = 5  # [T] three visits and two cycles: part of a night, not all of it
@@ -38,9 +41,9 @@ _LAST = (
     "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? AND night_date < ?"
     " GROUP BY name"
 )
-# What a setup without measured frames is taken for: 10 cm at a suburban site, in V.
-# [D 3.4e7 electrons/s at mag 0, a tenth on the brightest pixel, 50 000 to fill it, sky 19 mag]
-TYPICAL = Reach(full_s=0.006, snr_1s=5.8e6, fwhm_px=3.0)
+# Without measured frames the setup is taken for 10 cm at a suburban site, in V.
+# [D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag]
+TYPICAL = Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)
 # A star's type, by its name.
 _TYPE = "SELECT type FROM periodic_stars WHERE kind = ? AND name = ?"
 _CELL = dt.timedelta(minutes=STEP_MIN)  # of the grid blocks stand on
@@ -121,11 +124,11 @@ def _visit(
 ) -> Visit | None:
     """What it asks tonight; None: too bright or too faint for the setup."""
     fast = r["type"] in FAST
-    now = None if fast else magnitude(r, sky.frame.window_start)
-    exposure = _exposure(r, now, reach)
+    download = rules.setup.download_s or 0.0
+    now = None if fast else tonight(r, sky.frame.window_start)
+    exposure = _exposure(r, now, reach, download)
     if exposure is None:
         return None
-    download = rules.setup.download_s or 0.0
     shot = FRAMES * (exposure + download)
     if fast:  # a whole cycle has a maximum in it, whatever hour it starts
         shot = r["period_d"] * dt.timedelta(days=1).total_seconds()
@@ -134,33 +137,52 @@ def _visit(
     most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
     cadence = cadence_days(r["type"], r["period_d"])
     return Visit(
-        r["type"], r["period_d"], (r["mag_max"], r["mag_min"]), now, cadence, last,
-        _late(r, last, sky.frame.day), exposure, max(exposure, float(int(most))), length,
-        fast or exposure > START_S, reach is not None,
+        r["type"], r["period_d"], (r["mag_max"], r["mag_min"]), now and (now[0], now[2]),
+        cadence, last,
+        _late(r, last, sky.frame.day), exposure, float(int(most)), length,
+        reach is not None,
     )  # fmt: skip
 
 
-def _exposure(r: sqlite3.Row, now: float | None, reach: Reach | None) -> float | None:
-    """Seconds of a frame, for all the range a fast star runs through, or around where a slow one
-    may be tonight."""
+def guided(v: Visit, exposure_s: float) -> bool:
+    """Whether the guide is worth starting: a series, or long frames, the user's own included."""
+    return v.type in FAST or exposure_s > START_S
+
+
+def _exposure(
+    r: sqlite3.Row, now: tuple[float, float, float] | None, reach: Reach | None, download_s: float
+) -> float | None:
+    """Seconds of a frame, for all the range a fast star runs through; a slow one must not fill the
+    pixels at its brightest tonight, and is measured if it is where its cycle puts it."""
     brightest, faintest = r["mag_max"], r["mag_min"]
     longest = START_S if reach is None else research_exposure.LONGEST_S
     series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
     if now is None:
-        series_s = min(series_s, r["period_d"] * dt.timedelta(days=1).total_seconds())
+        cycle_s = r["period_d"] * dt.timedelta(days=1).total_seconds()
+        series_s = min(series_s, cycle_s - research_exposure.FRAMES_LEAST * download_s)
     else:
-        brightest = max(brightest, now - UNSURE_MAG)
-        faintest = min(faintest, now + UNSURE_MAG)
+        brightest, faintest, _ = now
     exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)
     return None if exposure is None else float(exposure)
 
 
-def magnitude(r: sqlite3.Row, at: dt.datetime) -> float:
-    """Where its last maximum and period put it, on a cosine between its brightest and faintest:
-    a guess, the star keeps no such pace."""
+def tonight(r: sqlite3.Row, at: dt.datetime) -> tuple[float, float, float]:
+    """How bright it may be, where its cycle puts it, how faint: on a cosine between its brightest
+    and faintest, less and less sure as the cycles since its last maximum go by."""
     jd = at.timestamp() / dt.timedelta(days=1).total_seconds() + UNIX_JD
-    phase = (jd - r["t0_jd"]) / r["period_d"]
-    return r["mag_max"] + (r["mag_min"] - r["mag_max"]) * (1 - math.cos(2 * math.pi * phase)) / 2
+    cycles = (jd - r["t0_jd"]) / r["period_d"]
+    away = abs(cycles - round(cycles))  # from the nearest maximum: half a cycle at most
+    stray = STRAY_A_CYCLE * math.sqrt(abs(cycles))
+
+    def magnitude(from_maximum: float) -> float:
+        share = (1 - math.cos(2 * math.pi * min(0.5, max(0.0, from_maximum)))) / 2
+        return r["mag_max"] + (r["mag_min"] - r["mag_max"]) * share
+
+    return (
+        max(r["mag_max"], magnitude(away - stray) - UNSURE_MAG),
+        magnitude(away),
+        min(r["mag_min"], magnitude(away + stray) + UNSURE_MAG),
+    )
 
 
 def automatic(cands: tuple[Candidate, ...]) -> tuple[Candidate, ...]:

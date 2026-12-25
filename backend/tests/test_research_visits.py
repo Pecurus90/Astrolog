@@ -74,11 +74,30 @@ def _fatta(db, nome, sera):
 
 
 @pytest.mark.parametrize("fase, mag", [(0.0, 11.0), (0.25, 13.0), (0.5, 15.0), (0.75, 13.0)])
-def test_tonight_s_magnitude_follows_the_cycle(db, fase, mag):
-    _, key = _setup(db)
+def test_where_its_cycle_puts_it(db, fase, mag):
     _mira(db, fase=fase)
-    (c,) = _notte(db, key).candidates
-    assert c.visit.magnitude == pytest.approx(mag, abs=0.01)
+    (r,) = events.stars(db, "variabile")
+    chiara, attesa, debole = research_visits.tonight(r, MEZZOGIORNO)
+    assert attesa == pytest.approx(mag, abs=0.01)
+    assert chiara <= attesa <= debole
+
+
+@pytest.mark.parametrize(
+    "cicli, chiara, debole",
+    [
+        (0, 11.812, 14.188),  # massimo appena visto: poco piu' di una magnitudine per parte
+        (2, 11.442, 14.558),
+        (100, 11.0, 15.0),  # trenta: tutta l'escursione
+    ],
+)
+def test_the_older_the_maximum_the_wider_the_night_s_range(db, cicli, chiara, debole):
+    """Un quarto di ciclo dopo il massimo, a mag 13; il cammino casuale cresce con la radice."""
+    _mira(db, periodo=100.0, mag_max=11.0, mag_min=15.0)
+    db.execute("UPDATE periodic_stars SET t0_jd = ?", (_jd(MEZZOGIORNO) - (cicli + 0.25) * 100,))
+    (r,) = events.stars(db, "variabile")
+    prima, attesa, dopo = research_visits.tonight(r, MEZZOGIORNO)
+    assert attesa == pytest.approx(13, abs=1e-6)
+    assert (prima, dopo) == pytest.approx((chiara, debole), abs=0.001)
 
 
 def test_a_visit_is_three_frames_in_whole_steps_of_the_grid(db):
@@ -86,7 +105,8 @@ def test_a_visit_is_three_frames_in_whole_steps_of_the_grid(db):
     _mira(db)
     (c,) = _notte(db, key).candidates
     v = c.visit
-    assert (v.exposure_s, v.length, v.guided, v.computed) == (60, 5 * MIN, False, False)
+    assert (v.exposure_s, v.length, v.computed) == (60, 5 * MIN, False)
+    assert not research_visits.guided(v, v.exposure_s)
     assert (v.type, v.period_d, v.magnitudes, v.cadence_days, v.last) == (
         "M", 320.0, (11.0, 15.0), 10, None,
     )  # fmt: skip
@@ -99,11 +119,11 @@ def test_long_frames_take_more_steps_and_the_guide(db, monkeypatch):
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
     (c,) = _notte(db, key).candidates
     assert (c.visit.exposure_s, c.visit.length) == (300, 15 * MIN)
-    assert c.visit.guided and c.visit.computed
+    assert research_visits.guided(c.visit, c.visit.exposure_s) and c.visit.computed
 
 
 @pytest.mark.parametrize(
-    "mag, posa", [(8.0, None), (8.1, 10), (9.0, 20), (10.0, 60), (15.5, 60), (17.0, None)]
+    "mag, posa", [(7.5, None), (7.6, 10), (9.0, 30), (10.0, 60), (15.5, 60), (17.0, None)]
 )
 def test_without_measured_frames_the_setup_is_a_common_small_telescope(db, mag, posa):
     """Un minuto a mag 10 riempie il pixel di un 10 cm: piu' chiara vuole meno, oltre non si fa."""
@@ -114,20 +134,22 @@ def test_without_measured_frames_the_setup_is_a_common_small_telescope(db, mag, 
     )
 
 
-def test_the_exposure_looks_a_magnitude_around_the_guess_inside_the_star_s_range(db, monkeypatch):
-    """Una Mira non tiene il passo: ne' satura ne' sparisce se e' fuori di una magnitudine."""
+def test_the_exposure_spares_the_brightest_it_may_be_and_measures_where_it_should_be(
+    db, monkeypatch
+):
+    """Una Mira non tiene il passo: non satura se e' avanti; il lato debole non la esclude."""
     _, key = _setup(db)
     chiesti = []
     monkeypatch.setattr(
         events.research_exposure,
         "start_exposure",
-        lambda r, chiara, debole, s: chiesti.append((round(chiara, 2), round(debole, 2))),
+        lambda r, chiara, debole, s: chiesti.append((round(chiara, 1), round(debole, 1))),
     )
     for fase in (0.25, 0.0, 0.5):
         db.execute("DELETE FROM periodic_stars")
         _mira(db, fase=fase)
         assert _visite(db, key) == []
-    assert chiesti == [(12.0, 14.0), (11.0, 12.0), (14.0, 15.0)]
+    assert chiesti == [(11.0, 13.0), (11.0, 11.0), (13.6, 15.0)]
 
 
 def test_a_star_comes_back_when_its_cadence_has_passed(db):
@@ -185,7 +207,16 @@ def test_a_fast_one_asks_for_a_whole_cycle_with_the_guide(db):
     (c,) = _notte(db, key).candidates
     v = c.visit
     assert (v.length, v.exposure_s, v.most_s) == (145 * MIN, 60, 164)
-    assert (v.magnitude, v.guided, v.cadence_days) == (None, True, 30)
+    assert (v.tonight, v.cadence_days) == (None, 30)
+    assert research_visits.guided(v, v.exposure_s)
+
+
+def test_a_slow_camera_shortens_the_frames_of_a_short_cycle(db):
+    """Cinquanta punti in 58 minuti: 69 s l'uno, 20 dei quali di scaricamento."""
+    _, key = _setup(db, download_s=20)
+    _mira(db, "breve", **VELOCE | {"period_d": 0.04})
+    (c,) = _notte(db, key).candidates
+    assert (c.visit.exposure_s, c.visit.most_s) == (45, 52)
 
 
 def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
@@ -350,7 +381,7 @@ def test_the_page_says_who_is_due_and_what_is_planned(db):
     }  # fmt: skip
     for x in (v, b):
         assert {k: x[k] for k in comune} == comune
-        assert x["magnitude"] == pytest.approx(13, abs=0.05)
+        assert (x["tonight"]["bright"], x["tonight"]["faint"]) == (11.0, 15.0)
     assert (v["planned"], v["room"], b["exposure_s"], b["exposure_from"]) == (
         True, False, 60, "start",
     )  # fmt: skip
@@ -379,7 +410,7 @@ def test_a_saved_visit_no_longer_due_is_counted_apart(db):
     )  # fmt: skip
     assert research_words.warnings(muta, [], tolti) == [
         "Niente variabili: stanotte nessuna aspetta una visita da questo setup.",
-        "Blocchi tolti: 1, variabili che a quell'ora non si riprendono piu'.",
+        "Blocchi tolti: 1, variabili che non sono piu' da riprendere.",
     ]
 
 
@@ -431,6 +462,12 @@ def test_the_page_drags_a_visit_and_the_plugin_gets_it(client, db):
     assert v["progetto_id"] is None
     assert not any("ariabil" in a for a in piano["avvisi"])
 
+    (b,) = chiedi()["visit_blocks"]
+    for posa, guida in ((61, True), (60, False)):  # la posa mandata decide, anche a mano
+        chiedi(action="exposure", block_id=b["id"], exposure_s=posa)
+        (v,) = client.post(PIANO, json={**chiesta, "tipi": ["variabile"]}).json()["blocchi"]
+        assert (v["fasce"][0]["righe"][0]["posa_s"], v["guida"]) == (posa, guida)
+
 
 def test_the_plugin_guides_a_whole_cycle(client, db):
     rig, _ = _setup(db)
@@ -446,8 +483,8 @@ def test_a_magnitude_is_the_same_a_cycle_later(db):
     _mira(db, fase=0.3)
     (r,) = events.stars(db, "variabile")
     poi = MEZZOGIORNO + dt.timedelta(days=320)
-    assert research_visits.magnitude(r, MEZZOGIORNO) == pytest.approx(
-        research_visits.magnitude(r, poi), abs=1e-6
+    assert research_visits.tonight(r, MEZZOGIORNO)[1] == pytest.approx(
+        research_visits.tonight(r, poi)[1], abs=1e-6
     )
 
 
@@ -458,6 +495,23 @@ def test_a_variable_is_found_however_written(db, scritto):
     assert research_search.star_named(db, scritto)["name"] == "omi Cet"
     for chi in ("chi Cyg", "khi cyg", "\u03c7 Cyg"):
         assert research_search.star_named(db, chi)["name"] == "khi Cyg"
+
+
+@pytest.mark.parametrize(
+    "scritto, nome",
+    [
+        ("theta Aps", "tet Aps"),
+        ("θ Aps", "tet Aps"),
+        ("tet Aps", "tet Aps"),
+        ("ξ Cyg", "ksi Cyg"),
+        ("XI Cyg", "XI Cyg"),
+    ],
+)
+def test_a_greek_letter_is_found_as_the_catalogue_shortens_it(db, scritto, nome):
+    """XI Cyg e' un'altra stella, non la lettera greca."""
+    for stella in ("tet Aps", "ksi Cyg", "XI Cyg"):
+        _mira(db, stella)
+    assert research_search.star_named(db, scritto)["name"] == nome
 
 
 def test_a_name_says_whether_the_star_is_due_or_when_it_comes_back(db):

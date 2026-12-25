@@ -3579,6 +3579,16 @@ export interface components {
             rows: components["schemas"]["SummaryRowOut"][];
         };
         /**
+         * Brightness
+         * @description Between which magnitudes a slow variable is tonight, V.
+         */
+        Brightness: {
+            /** Bright */
+            bright: number;
+            /** Faint */
+            faint: number;
+        };
+        /**
          * BrowseOut
          * @description One level of the server's folder browser: the path, its parent, its visible subfolders.
          */
@@ -13489,11 +13499,8 @@ export interface components {
              * @description At its faintest.
              */
             mag_min: number;
-            /**
-             * Magnitude
-             * @description About where it is tonight, from its last maximum and its period: a guess; null: a fast one, it runs through all of its range.
-             */
-            magnitude: number | null;
+            /** @description From its last maximum and its period, wider the more cycles ago it was; null: a fast one, it runs through all of its range. */
+            tonight: components["schemas"]["Brightness"] | null;
             /**
              * Cadence Days
              * @description It asks to be shot every so many days.
@@ -13568,11 +13575,8 @@ export interface components {
              * @description At its faintest.
              */
             mag_min: number;
-            /**
-             * Magnitude
-             * @description About where it is tonight, from its last maximum and its period: a guess; null: a fast one, it runs through all of its range.
-             */
-            magnitude: number | null;
+            /** @description From its last maximum and its period, wider the more cycles ago it was; null: a fast one, it runs through all of its range. */
+            tonight: components["schemas"]["Brightness"] | null;
             /**
              * Cadence Days
              * @description It asks to be shot every so many days.

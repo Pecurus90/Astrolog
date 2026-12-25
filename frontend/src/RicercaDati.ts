@@ -212,7 +212,7 @@ const TIPO_DI_VARIABILE: Record<DaVisitare["type"], Chiave> = {
 
 /** "Mira / mag 4,4-11,0 / periodo 312 giorni", in hours for a fast one. */
 export const rigaDellaVariabile = (v: DaVisitare): string =>
-  t(v.magnitude === null ? "research.visit.fast" : "research.visit", {
+  t(v.tonight === null ? "research.visit.fast" : "research.visit", {
     tipo: t(TIPO_DI_VARIABILE[v.type]),
     da: decimali(v.mag_max, 1),
     a: decimali(v.mag_min, 1),
@@ -220,29 +220,35 @@ export const rigaDellaVariabile = (v: DaVisitare): string =>
     ore: decimali(v.period_d * 24, 1),
   })
 
-/** About how bright tonight, how often it asks for a visit, and the last one. */
+// Between which magnitudes a slow one is tonight.
+const luminosita = (m: NonNullable<DaVisitare["tonight"]>) => ({
+  chiara: decimali(m.bright, 1),
+  debole: decimali(m.faint, 1),
+})
+
+/** How bright tonight, how often it asks for a visit, and the last one. */
 export function noteDellaVariabile(v: DaVisitare): string[] {
   const n = numero(v.cadence_days)
   const note = [
-    v.magnitude === null
+    v.tonight === null
       ? t("research.visit.cycle", { n })
-      : t("research.visit.now", { mag: decimali(v.magnitude, 1), n }),
+      : t("research.visit.now", { ...luminosita(v.tonight), n }),
   ]
   if (v.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(v.last) }))
   return note
 }
 
-/** "blocco 21:05-21:10 / altezza 58-59 / circa mag 7,4". */
+/** "blocco 21:05-21:10 / altezza 58-59 / stanotte fra mag 7,4 e 9,1". */
 export const rigaDellaVisita = (b: Visita): string =>
-  b.magnitude === null
+  b.tonight === null
     ? t("research.visit.editor.fast", bloccoEAltezza(b))
-    : t("research.visit.editor", { ...bloccoEAltezza(b), mag: decimali(b.magnitude, 1) })
+    : t("research.visit.editor", { ...bloccoEAltezza(b), ...luminosita(b.tonight) })
 
 /** What the exposure of a block that may be dragged stops at, and why. */
 export function massimoDellaPosa(b: Libero): string {
   const s = numero(b.exposure_most_s)
   if ("title" in b) return t("research.moving.most", { s })
-  return t(b.magnitude === null ? "research.visit.most.fast" : "research.visit.most", { s })
+  return t(b.tonight === null ? "research.visit.most.fast" : "research.visit.most", { s })
 }
 
 /** What the page answers of a variable looked for: planned, no room, back on a day, or out of

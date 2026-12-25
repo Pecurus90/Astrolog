@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 205, tipi 495, regole 5579).
+Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 205, tipi 495, regole 5579).
 
 ## backend/astrolog/__main__.py
 
@@ -453,6 +453,7 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 
 ## backend/astrolog/api/models_research.py
 
+- `Brightness` classe: Between which magnitudes a slow variable is tonight, V.
 - `Clash` classe: What keeps a proposal out: 'Si sovrappone a U Cep: escluso.'
 - `Minimum` classe: A proposal: a star's minimum, or a planet's transit, tonight.
 - `MovingBlock` classe: A planned NEO or comet: it may be dragged, whole.
@@ -5875,9 +5876,10 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 
 - `_AHEAD_DAYS` costante: a year of seasons; the light time moves 2 min in ten
 - `_DRIFT` costante: the light time's change over `_STRETCH_DAYS`
-- `_GREEK` costante: Greek letters as the GCVS writes them.
+- `_GCVS` costante: Greek letters the GCVS does not write as their first three.
+- `_GREEK` costante: Each Greek letter as the GCVS writes it.
 - `_KINDS` costante: The kinds of the lists a name is looked for in.
-- `_LETTERS` costante: Greek letters written whole at the start of a name, those longer than their GCVS form.
+- `_LETTERS` costante: Greek letters written whole at the start of a name; not XI, as XI Cyg is a star of its own.
 - `_PROPER` costante: Proper names of the list's stars.
 - `_SKIPPED` costante: What people write or leave out of a name: 'HAT-P-32 b', 'HATP32b'.
 - `_STRETCH_DAYS` costante: a year of seasons; the light time moves 2 min in ten
@@ -5913,12 +5915,13 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 - `FRAMES` costante: the least that tells which one is wrong
 - `KIND` costante: the blocks' kind, the plugin's word for it
 - `NEW_A_NIGHT` costante: three visits and two cycles: part of a night, not all of it
-- `TYPICAL` costante: What a setup without measured frames is taken for: 10 cm at a suburban site, in V.
+- `STRAY_A_CYCLE` costante: How far from its pace a star strays, in cycles, each cycle since the last maximum known: they add up as a random walk.
+- `TYPICAL` costante: Without measured frames the setup is taken for 10 cm at a suburban site, in V.
 - `UNSURE_MAG` costante: a Mira's maxima differ by about that much from one cycle to the next
 - `_CELL` costante: of the grid blocks stand on
 - `_LAST` costante: The night of each star's last visit before this one: a visit made tonight keeps its block.
 - `_TYPE` costante: A star's type, by its name.
-- `_exposure` funzione: Seconds of a frame, for all the range a fast star runs through, or around where a slow one may be tonight.
+- `_exposure` funzione: Seconds of a frame, for all the range a fast star runs through; a slow one must not fill the pixels at its brightest tonight, and is measured if it is where its cycle puts it.
 - `_lasts` funzione: The night of each star's last visit before `day`.
 - `_late` funzione: Cadences passed since the last visit: due from one on; a star never visited is due.
 - `_order` funzione: The latest, then the most changing.
@@ -5927,8 +5930,9 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 - `automatic` funzione: Those a plan takes by itself: every star followed, and a few new ones.
 - `back` funzione: The night after `day` a star already visited asks for another; None: it asks now.
 - `candidates` funzione: The stars due: those already followed by how late their visit is, then the ones that change the most.
-- `magnitude` funzione: Where its last maximum and period put it, on a cosine between its brightest and faintest: a guess, the star keeps no such pace.
+- `guided` funzione: Whether the guide is worth starting: a series, or long frames, the user's own included.
 - `slow` funzione: Whether a star of the list is a slow one: a few frames are its visit.
+- `tonight` funzione: How bright it may be, where its cycle puts it, how faint: on a cosine between its brightest and faintest, less and less sure as the cycles since its last maximum go by.
 
 ## backend/astrolog/spine/research_words.py
 
@@ -8727,12 +8731,13 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 - `famiglieDette` funzione: The families of the address (`?tipi=mobili`): none written, all of them.
 - `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone.
 - `inMotoDetto` funzione: Tonight's NEO or comet by name or title, else by a part of the title ("2P", "Encke"); the first of the list when more share it; null: none has it.
+- `luminosita` funzione: Between which magnitudes a slow one is tonight.
 - `massimoDellaPosa` funzione: What the exposure of a block that may be dragged stops at, and why.
 - `motivoDellEscluso` funzione: What keeps a proposal out: another block over it, or no time to change; empty, there is room.
 - `nomeDi` funzione: How a block that may be dragged is called: whole, or as its list writes it.
 - `notaDellOggetto` funzione: Already shot, why it is worth it, or what must not leave the page; empty: nothing to say.
 - `noteDelPianeta` funzione: What a planet's row adds: already shot, found early or late, the telescope it takes.
-- `noteDellaVariabile` funzione: About how bright tonight, how often it asks for a visit, and the last one.
+- `noteDellaVariabile` funzione: How bright tonight, how often it asks for a visit, and the last one.
 - `oraDellEvento` funzione: "minimo 22:51" or "transito 22:51", as the block says it.
 - `origineDellaPosa` funzione: Where a series' exposure comes from, and that a change holds for the night.
 - `prossimoDi` funzione: The next event the setup shoots whole, or that there is none; empty when tonight's can be shot. A larger telescope is missing every night: there is no next one to look for.
@@ -8742,7 +8747,7 @@ Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 20
 - `rigaDellaSerie` funzione: "minimo 22:51 +- 4 min / blocco 21:05-00:35, ora fissa / altezza 58-44".
 - `rigaDellaStella` funzione: "mag 7,1-8,8 / ultimo minimo misurato nel 2011", or what ExoClock says of a planet.
 - `rigaDellaVariabile` funzione: "Mira / mag 4,4-11,0 / periodo 312 giorni", in hours for a fast one.
-- `rigaDellaVisita` funzione: "blocco 21:05-21:10 / altezza 58-59 / circa mag 7,4".
+- `rigaDellaVisita` funzione: "blocco 21:05-21:10 / altezza 58-59 / stanotte fra mag 7,4 e 9,1".
 - `rispostaDellaStella` funzione: The answer to "Aggiungi oggetto": already done, tonight's minimum or why there is none, and the next one when tonight's cannot be shot.
 - `rispostaDellaVariabile` funzione: What the page answers of a variable looked for: planned, no room, back on a day, or out of the setup's reach; null: it goes in at once.
 - `rispostaInMoto` funzione: What the page answers of a NEO or a comet looked for: in the plan, or no room left.

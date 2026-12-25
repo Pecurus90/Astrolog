@@ -154,6 +154,13 @@ class MovingProposal(MovingObject):
     room: bool = Field(description="The plan still has a free stretch for it.")
 
 
+class Brightness(BaseModel):
+    """Between which magnitudes a slow variable is tonight, V."""
+
+    bright: float
+    faint: float
+
+
 class Variable(BaseModel):
     """What a pulsating variable due tonight says of itself, planned or proposed."""
 
@@ -166,8 +173,8 @@ class Variable(BaseModel):
     period_d: float
     mag_max: float = Field(description="At its brightest, V.")
     mag_min: float = Field(description="At its faintest.")
-    magnitude: float | None = Field(
-        description="About where it is tonight, from its last maximum and its period: a guess; "
+    tonight: Brightness | None = Field(
+        description="From its last maximum and its period, wider the more cycles ago it was; "
         "null: a fast one, it runs through all of its range."
     )
     cadence_days: int = Field(description="It asks to be shot every so many days.")

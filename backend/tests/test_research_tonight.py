@@ -553,7 +553,7 @@ def test_a_star_is_found_however_it_is_written(db, scritto):
         ("V0367 cyg", "V367CYG"),
         ("alpha CrB", "ALFCRB"),
         ("mu. Sgr", "MUSGR"),
-        ("theta Tau", "THETAU"),
+        ("theta Tau", "TETTAU"),
         ("λ Tau", "LAMTAU"),
         ("eta Ori", "ETAORI"),
         ("RZCas", "RZCAS"),

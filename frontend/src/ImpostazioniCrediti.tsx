@@ -64,6 +64,18 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://cdsarc.cds.unistra.fr/viz-bin/cat/B/gcvs",
       },
       {
+        nome: "ExoClock",
+        chi: "Kokori et al. 2025",
+        uso: "credits.exoclock",
+        href: "https://www.exoclock.space/",
+      },
+      {
+        nome: "AAVSO",
+        chi: "American Association of Variable Star Observers \u{00b7} VSX, Watson et al. 2006 \u{00b7} VizieR B/vsx",
+        uso: "credits.vsx",
+        href: "https://www.aavso.org/",
+      },
+      {
         nome: "Minor Planet Center",
         chi: "International Astronomical Union",
         uso: "credits.mpc",

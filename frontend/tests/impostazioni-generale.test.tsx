@@ -389,6 +389,11 @@ describe("Crediti", () => {
     expect(
       within(dati).getByRole("link", { name: /^General Catalogue of Variable Stars/ }),
     ).toBeDefined()
+    const exoclock = within(dati).getByRole("link", { name: /^ExoClock/ })
+    expect(exoclock.getAttribute("href")).toBe("https://www.exoclock.space/")
+    const aavso = within(dati).getByRole("link", { name: /^AAVSO/ })
+    expect(aavso.getAttribute("href")).toBe("https://www.aavso.org/")
+    expect(dati.textContent).toContain("le variabili pulsanti")
     const programmi = screen.getByRole("region", { name: "Programmi" })
     expect(programmi.textContent).toContain("Han Kleijn")
     expect(programmi.textContent).toContain("l’identificazione del campo e la classe del cielo")

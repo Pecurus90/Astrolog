@@ -114,7 +114,7 @@ export const itRicerca = {
   "research.visit": "{tipo} · mag {da}–{a} · periodo {giorni} giorni", // glifo-ok: testo
   "research.visit.mira": "Mira",
   "research.visit.semiregular": "semiregolare",
-  "research.visit.now": "Stanotte circa mag {mag} · una visita ogni {n} giorni", // glifo-ok: testo
+  "research.visit.now": "Stanotte fra mag {chiara} e {debole} · una visita ogni {n} giorni", // glifo-ok: testo
   "research.visit.last": "Ultima ripresa il {giorno}.",
   "research.visit.how":
     "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, lente e veloci a turno.", // glifo-ok: testo
@@ -125,13 +125,16 @@ export const itRicerca = {
   "research.visit.filterNeeded.why":
     "Le variabili si riprendono in V, o in L, G, R. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
   "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, VizieR", // glifo-ok: testo
-  "research.visit.editor": "blocco {blocco} · altezza {da}°–{a}° · circa mag {mag}", // glifo-ok: testo
+  "research.visit.editor":
+    "blocco {blocco} · altezza {da}°–{a}° · stanotte fra mag {chiara} e {debole}", // glifo-ok: testo
   "research.visit.most": "Al massimo {s} s: oltre, nel blocco non ci stanno tre frame.",
   "research.visit.back": "{nome} è già ripresa il {giorno}: torna utile dal {torna}.", // glifo-ok: testo
   "research.visit.out":
     "{nome} stanotte non si riprende: è troppo bassa, troppo luminosa o troppo debole.", // glifo-ok: testo
-  "research.visit.dropped.one": "Tolta dal piano 1 variabile: a quell’ora non si riprende più.", // glifo-ok: testo
-  "research.visit.dropped": "Tolte dal piano {n} variabili: a quell’ora non si riprendono più.", // glifo-ok: testo
+  "research.visit.dropped.one":
+    "Tolta dal piano 1 variabile: quella notte non è più da riprendere.", // glifo-ok: testo
+  "research.visit.dropped":
+    "Tolte dal piano {n} variabili: quella notte non sono più da riprendere.", // glifo-ok: testo
   "research.legend.variable": "variabile pulsante",
   "research.visit.hads": "Delta Scuti di grande ampiezza",
   "research.visit.sxphe": "SX Phoenicis",
@@ -139,6 +142,7 @@ export const itRicerca = {
   "research.visit.cycle": "Un ciclo intero ogni {n} giorni: dentro c’è almeno un massimo.", // glifo-ok: testo
   "research.visit.editor.fast": "blocco {blocco}, un ciclo intero · altezza {da}°–{a}°", // glifo-ok: testo
   "research.visit.most.fast": "Al massimo {s} s: oltre, il ciclo ha meno di 50 punti.",
+  "research.visit.notUp": "A quell’ora la stella non si riprende: è bassa o non c’è buio.", // glifo-ok: testo
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

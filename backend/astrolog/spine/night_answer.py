@@ -19,6 +19,7 @@ from . import (
     night_timeline,
     research_events,
     research_exposure,
+    research_visits,
     research_words,
 )
 from .night_frame import Edge
@@ -322,7 +323,8 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
     if e is not None:
         own = {"guida": True, "flip": e.flip}  # [C AAVSO Guide 2022 3.1]
     if p.cand.visit is not None:
-        own = {"guida": p.cand.visit.guided, "flip": False}
+        exposure_s = p.cand.lines[0].exposure_s  # the user's, when changed by hand
+        own = {"guida": research_visits.guided(p.cand.visit, exposure_s), "flip": False}
     if m is not None:
         own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}
     return {

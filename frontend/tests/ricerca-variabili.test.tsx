@@ -7,8 +7,8 @@ import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { DaVisitare, StellaTrovata, Visita } from "../src/api/ricerca"
-import { pulisci } from "./banco"
-import { apri, CERCA, cerca, chieste, LETTO, NESSUNA, RICERCA } from "./ricerca-banco"
+import { cambia, pulisci } from "./banco"
+import { apri, CERCA, cerca, chieste, LETTO, NESSUNA, PAGINA, RICERCA } from "./ricerca-banco"
 
 afterEach(pulisci)
 
@@ -23,7 +23,7 @@ const STELLA = {
   period_d: 312.2,
   mag_max: 4.4,
   mag_min: 11,
-  magnitude: 8.26,
+  tonight: { bright: 7.13, faint: 9.36 },
   cadence_days: 10,
   last: "2026-12-05",
 } as const
@@ -62,9 +62,9 @@ describe("le variabili che aspettano una visita", () => {
     expect(await screen.findByText("Cosa si fa stanotte · 2")).toBeDefined()
     expect(screen.getByText("Mira · mag 4,4–11,0 · periodo 312 giorni")).toBeDefined()
     expect(screen.getByText("semiregolare · mag 4,4–11,0 · periodo 312 giorni")).toBeDefined()
-    expect(screen.getAllByText("Stanotte circa mag 8,3 · una visita ogni 10 giorni")).toHaveLength(
-      2,
-    )
+    expect(
+      screen.getAllByText("Stanotte fra mag 7,1 e 9,4 · una visita ogni 10 giorni"),
+    ).toHaveLength(2)
     expect(screen.getAllByText(/^Ultima ripresa il 5 dicembre/)).toHaveLength(1)
     expect(await screen.findByText(/AAVSO VSX, VizieR$/)).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: /Aggiungi.*Z UMa/ }))
@@ -112,7 +112,9 @@ describe("il blocco di una visita", () => {
   it("si sposta, si toglie, e aperto dice blocco, altezza, magnitudine e il massimo della posa", async () => {
     await conVariabili({ visit_blocks: [BLOCCO] })
     const blocco = await screen.findByRole("button", { name: /^R Leo, .*01:00/ })
-    expect(screen.getByText("blocco 01:00–01:05 · altezza 41°–42° · circa mag 8,3")).toBeDefined()
+    expect(
+      screen.getByText("blocco 01:00–01:05 · altezza 41°–42° · stanotte fra mag 7,1 e 9,4"),
+    ).toBeDefined()
     expect(screen.getByText("5 frame in V, senza dither")).toBeDefined()
     expect(
       screen.getByText("Al massimo 95 s: oltre, nel blocco non ci stanno tre frame."),
@@ -133,7 +135,7 @@ describe("il blocco di una visita", () => {
   })
 
   it("una veloce dice il suo ciclo in ore, e dura un ciclo intero", async () => {
-    const VELOCE = { type: "HADS", period_d: 0.12, magnitude: null, last: null } as const
+    const VELOCE = { type: "HADS", period_d: 0.12, tonight: null, last: null } as const
     await conVariabili({
       visits: [{ ...MIRA, ...VELOCE, mag_min: 4.9, cadence_days: 30 }],
       visit_blocks: [{ ...BLOCCO, ...VELOCE, exposure_most_s: 187 }],
@@ -148,9 +150,19 @@ describe("il blocco di una visita", () => {
     expect(screen.getByText("Al massimo 187 s: oltre, il ciclo ha meno di 50 punti.")).toBeDefined()
   })
 
+  it("trascinata dove non sale, dice perche' senza parlare della Luna", async () => {
+    await conVariabili({ visit_blocks: [BLOCCO] })
+    const blocco = await screen.findByRole("button", { name: /^R Leo, .*01:00/ })
+    cambia({ [`POST ${PAGINA}`]: { stato: 422, corpo: { detail: { code: "not_up" } } } })
+    fireEvent.keyDown(blocco, { key: "ArrowLeft" })
+    expect(
+      await screen.findByText("A quell’ora la stella non si riprende: è bassa o non c’è buio."), // glifo-ok: testo
+    ).toBeDefined()
+  })
+
   it.each([
-    [1, "Tolta dal piano 1 variabile: a quell’ora non si riprende più."], // glifo-ok: testo
-    [3, "Tolte dal piano 3 variabili: a quell’ora non si riprendono più."], // glifo-ok: testo
+    [1, "Tolta dal piano 1 variabile: quella notte non è più da riprendere."], // glifo-ok: testo
+    [3, "Tolte dal piano 3 variabili: quella notte non sono più da riprendere."], // glifo-ok: testo
   ])("chi e' uscito dal piano si dice: %i", async (n, frase) => {
     await conVariabili({ visits_dropped: n })
     expect(await screen.findByText(frase)).toBeDefined()

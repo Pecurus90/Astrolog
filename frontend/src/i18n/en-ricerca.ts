@@ -111,7 +111,7 @@ export const enRicerca = {
   "research.visit": "{tipo} · mag {da}–{a} · period {giorni} days", // glifo-ok: text
   "research.visit.mira": "Mira",
   "research.visit.semiregular": "semiregular",
-  "research.visit.now": "Tonight about mag {mag} · a visit every {n} days", // glifo-ok: text
+  "research.visit.now": "Tonight between mag {chiara} and {debole} · a visit every {n} days", // glifo-ok: text
   "research.visit.last": "Last shot on {giorno}.",
   "research.visit.how":
     "First those you already follow, the longest waiting, then those that change the most, slow and fast in turn.",
@@ -123,12 +123,13 @@ export const enRicerca = {
   "research.visit.filterNeeded.why":
     "Variables are shot in V, or in L, G, R. This rig’s wheel has none of them.", // glifo-ok: text
   "research.visit.credit": "List of {giorno} · AAVSO VSX, VizieR", // glifo-ok: text
-  "research.visit.editor": "block {blocco} · altitude {da}°–{a}° · about mag {mag}", // glifo-ok: text
+  "research.visit.editor":
+    "block {blocco} · altitude {da}°–{a}° · tonight between mag {chiara} and {debole}", // glifo-ok: text
   "research.visit.most": "At most {s} s: over it three frames do not fit the block.",
   "research.visit.back": "{nome} was already shot on {giorno}: useful again from {torna}.",
   "research.visit.out": "{nome} cannot be shot tonight: it is too low, too bright or too faint.",
-  "research.visit.dropped.one": "1 variable left the plan: it can no longer be shot at that hour.",
-  "research.visit.dropped": "{n} variables left the plan: they can no longer be shot at that hour.",
+  "research.visit.dropped.one": "1 variable left the plan: it is no longer due that night.",
+  "research.visit.dropped": "{n} variables left the plan: they are no longer due that night.",
   "research.legend.variable": "pulsating variable",
   "research.visit.hads": "High amplitude Delta Scuti",
   "research.visit.sxphe": "SX Phoenicis",
@@ -136,6 +137,7 @@ export const enRicerca = {
   "research.visit.cycle": "A whole cycle every {n} days: it holds at least one maximum.",
   "research.visit.editor.fast": "block {blocco}, a whole cycle · altitude {da}°–{a}°", // glifo-ok: text
   "research.visit.most.fast": "At most {s} s: over it the cycle has fewer than 50 points.",
+  "research.visit.notUp": "The star cannot be shot at that hour: it is low, or it is not dark.",
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",

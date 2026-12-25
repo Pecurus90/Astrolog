@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 606; senza fonte: 0.
-Fonti: C norma: 271; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 173.
+Valori: 607; senza fonte: 0.
+Fonti: C norma: 272; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 173.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1350,16 +1350,18 @@ Fonti: C norma: 271; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 |---|---|---|
 | (_AHEAD_DAYS, _STRETCH_DAYS) | `366, 10` | T |
 | _DRIFT | `dt.timedelta(minutes=2)` | T |
-| _GREEK | `ch: "alf" if name.endswith("ALPHA") else name.rpartition(" ")[2][:3...` | C GCVS: three letters, alpha is `alf` |
-| _GREEK | `for ch in map(chr, range(0x3B1, 0x3CA))` | C GCVS: three letters, alpha is `alf` |
+| _GREEK | `ch: _GCVS.get(name, name[:3])` | C GCVS: three letters |
+| _GREEK | `for ch in map(chr, range(0x3B1, 0x3CA))` | C GCVS: three letters |
+| _GREEK | `if (name := unicodedata.name(ch).rpartition(" ")[2])` | C GCVS: three letters |
 
 ### spine/research_visits.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | FRAMES | `3` | T |
+| STRAY_A_CYCLE | `0.03` | C Percy and Colivas 1999: so for 391 Miras; T how much |
 | NEW_A_NIGHT | `5` | T |
-| TYPICAL | `Reach(full_s=0.006, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on the brightest pixel, 50 000 to fill it, sky 19 mag |
+| TYPICAL | `Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag |
 
 ### spine/rewrite.py
 

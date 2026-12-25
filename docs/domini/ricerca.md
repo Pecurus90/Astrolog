@@ -200,8 +200,10 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
 - **Ogni quanto** (AAVSO, *Suggested Observing Cadences*, letto negli estratti della ricerca web: il sito rifiuta i
   programmi): Mire sotto 300 giorni ogni 7, fino a 400 ogni 10, oltre ogni 14; semiregolari un trentesimo del
   periodo, fra 5 e 40 giorni. Conta dall'ultima ripresa dell'utente, su ogni setup.
-- **Magnitudine di stanotte**: dalla fase, fra massimo e minimo del VSX: una stima, la stella non tiene il passo. La
-  posa e la portata del setup lasciano una magnitudine per parte.
+- **Magnitudine di stanotte**: un intervallo, dalla fase fra massimo e minimo del VSX. Il massimo noto e' vecchio: 29 cicli
+  di mediana per le Mire, 57 per le semiregolari (25/12/2026). L'incertezza cresce con la radice dei cicli passati
+  (cammino casuale, Percy e Colivas 1999; il 3% di ciclo per ciclo e' una scelta, non una misura), piu' una magnitudine per
+  parte. La posa non satura la stella al suo piu' luminoso di stanotte; si propone se si misura dove la mette la fase.
 - **Veloci**: Delta Scuti di grande ampiezza (HADS) e SX Phoenicis, fino a mag 13, almeno 0,3 di escursione. **Una
   serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 50 punti
   sul ciclo. Tornano dopo 30 giorni: nessuna tabella lo dice.

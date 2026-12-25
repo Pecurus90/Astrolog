@@ -15,9 +15,10 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Altro acceso.** Tavola: solo Pianifica si accende sulle sue pagine. App: anche Altro. Perche':
   con Archivio e Statistiche li' dentro la testa non direbbe dove sei.
 - **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche Aladin, NSNS, d3-celestial, LROC, SDO, GONG,
-  AAVSO, TNS, NOAA, three.js, Leaflet. App: solo cio' che usa gia', con VizieR, Stellarium, DE421,
-  Gaia DR3 (come il README), Kreiner (Cracovia), GCVS e Skyfield in piu'. Perche': un credito a una fonte mai letta e' falso;
-  le altre entrano col passo che le usa.
+  TNS, NOAA, three.js, Leaflet; AAVSO per «variabili e campagne». App: solo cio' che usa gia', con VizieR,
+  Stellarium, DE421, Gaia DR3 (come il README), Kreiner (Cracovia), GCVS, ExoClock e Skyfield in piu'; AAVSO
+  per «le variabili pulsanti», col VSX. Perche': un credito a una fonte mai letta e' falso; le altre, e le
+  campagne, entrano col passo che le usa.
 - **Crediti, testi legati alle fonti in uso.** Tavola: «I dati, le immagini e i programmi», «Il cielo
   e le immagini»; OpenStreetMap per «le mappe»; Open-Meteo per «le previsioni del meteo». App: «I
   dati e i programmi», «Il cielo e i cataloghi»; «OpenStreetMap, Nominatim» per «la ricerca di un
@@ -49,7 +50,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
   App: nome in verticale, senza seconda riga; la curva dell'altezza puo' attraversare il nome. Le ore
   stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta. Sotto la mezz'ora circa: una
-  barra di 12 px col solo nome, senza curva; due visite vicine si accavallavano (`data-corto`, 44.6.5).
+  barra di 10 px col solo nome, senza curva; due visite vicine si accavallavano (`data-corto`, 44.6.5).
 - **Editor di NEO e comete.** Tavola: la posa e la sua origine. App: una riga in piu', «Al massimo N s:
   oltre, l'oggetto lascia la scia o non ci stanno tre frame.». Perche': oltre, la posa e' rifiutata.
 - **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, HAT-P-32b, 29P…». Perche':
@@ -59,7 +60,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   loro tinta e «minimo previsto» manca; NEO e comete col loro nome. Perche': la tavola ha solo binarie.
 - **Esopianeti**: riga con priorita', profondita' e le note di ExoClock (O-C, telescopio minimo), blocco in
   `--tipo-exo`. Tavola: solo binarie. Perche': i dati sono altri (44.6.4).
-- **Variabili pulsanti**: riga con escursione, periodo, magnitudine stimata, cadenza e ultima ripresa; blocco in
+- **Variabili pulsanti**: riga con escursione, periodo, magnitudini fra cui sta stanotte, cadenza e ultima ripresa; blocco in
   `--tipo-var`, si trascina; editor con «Al massimo N s: oltre, nel blocco non ci stanno tre frame.» (veloci: «il ciclo
   ha meno di 50 punti»). Tavola: solo binarie. Perche': i dati sono altri (44.6.5).
 - **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.
@@ -86,6 +87,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Stati che la tavola non ha**: senza filtro adatto, posto della ruota da confermare, senza setup,
   scarico non riuscito, minimi tolti, notte senza minimi. Per NEO e comete: «Mancano NEO e comete.» con lo
   scarico, filtro mancante, focale o camera mancanti, tolti dal piano («Tolti dal piano N fra NEO e comete»).
+  Per le variabili: «Manca l'elenco delle variabili pulsanti.», «Tolte dal piano N variabili», «è già ripresa il...:
+  torna utile dal...», «stanotte non si riprende».
 - **Piano della notte**: «Ricerca in arrivo» tolta dai modi, avviso del piano di Ricerca. Perche': la
   Ricerca ha la sua pagina (Marco 24/12).
 
