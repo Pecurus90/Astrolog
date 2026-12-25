@@ -10,7 +10,7 @@ from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
 from astrolog.research import known_lists
-from astrolog.spine import research_events, research_moving
+from astrolog.spine import research_events, research_plan
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
 from astrolog.vocab.filters import Shooting
 from astrolog.vocab.instruments import FilterSize
@@ -34,7 +34,7 @@ HOMES: dict[str, set[str]] = {
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "research_lists.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "periodic_stars.kind": {x.kind for x in known_lists.LISTS.values()},
-    "research_done.kind": {*research_events.KINDS, *research_moving.KINDS},
+    "research_done.kind": {*research_events.KINDS, *research_plan.FREE},
     "research_lists.key": set(known_lists.LISTS),
     "periodic_stars.priority": set(PRIORITIES),
     "moving_targets_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
@@ -57,6 +57,7 @@ _MARKERS = (
         "bad_answer",
         "alert",
         "transito",
+        "variabile",
         "binaries",
         "limited",
         "ha_oiii",

@@ -9122,3 +9122,290 @@ backend/astrolog/spine/research_events.py order -> backend/astrolog/spine/night_
 backend/astrolog/spine/research_events.py _seen -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' filtra i minimi per altezza e ne da' il percorso; le altre spiegano, setacciano un anno o sono altre notti
 backend/astrolog/spine/research_search.py search -> backend/astrolog/spine/research_view.py proposal: diversa perche' risponde a un nome cercato; le altre ne sono la forma, la frase, il perche' o la rotta
 backend/astrolog/spine/research_words.py _no_transit -> backend/astrolog/spine/night_answer.py _trials: diversa perche' dice perche' non ci sono transiti; le altre lo dicono di minimi, NEO e comete
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/spine/night_sky.py Visit: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/api/models_research.py StarFound: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/api/models_research.py MovingObject: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/api/models_research.py Variable -> backend/astrolog/api/models_planner.py ListRow: diversa perche' cio' che una variabile pulsante dice di se'; le altre sono minimi, NEO o pianeti
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/api/models_research.py MovingBlock: diversa perche' il blocco di una variabile; gli altri blocchi hanno altri campi
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/spine/night_sky.py Visit: diversa perche' il blocco di una variabile; gli altri blocchi hanno altri campi
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' il blocco di una variabile; gli altri blocchi hanno altri campi
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/api/models_research.py Series: diversa perche' il blocco di una variabile; gli altri blocchi hanno altri campi
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' il blocco di una variabile; gli altri blocchi hanno altri campi
+backend/astrolog/api/models_research.py VisitProposal -> backend/astrolog/api/models_research.py MovingProposal: diversa perche' la proposta di una variabile; le altre hanno evento o moto
+backend/astrolog/api/models_research.py VisitProposal -> backend/astrolog/spine/research_view.py _visit: diversa perche' la proposta di una variabile; le altre hanno evento o moto
+backend/astrolog/api/models_research.py VisitProposal -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' la proposta di una variabile; le altre hanno evento o moto
+backend/astrolog/api/models_research.py VisitProposal -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' la proposta di una variabile; le altre hanno evento o moto
+backend/astrolog/api/models_research.py VisitProposal -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' la proposta di una variabile; le altre hanno evento o moto
+backend/astrolog/api/models_research.py ResearchPlan -> backend/astrolog/api/models_research.py StarFound: diversa perche' e' la risposta della Ricerca sopra la base comune; le altre sono la base, la pagina Deep sky o chi la riempie
+backend/astrolog/api/models_research.py ResearchPlan -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' la risposta della Ricerca sopra la base comune; le altre sono la base, la pagina Deep sky o chi la riempie
+backend/astrolog/api/models_research.py StarFound -> backend/astrolog/api/models_research.py Variable: diversa perche' e' la risposta alla ricerca per nome; le altre sono la proposta, la serie, il perche' o chi la riempie
+backend/astrolog/research/binaries.py joined -> backend/astrolog/research/variables.py variables: diversa perche' unisce i due elenchi; le altre leggono i pianeti o una riga
+backend/astrolog/research/binaries.py _read -> backend/astrolog/research/vizier.py ask: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/binaries.py _read -> backend/astrolog/net.py ask: diversa perche' scarica e unisce i due elenchi delle binarie; le altre ne leggono uno o i pianeti
+backend/astrolog/research/variables.py _star -> backend/astrolog/research/binaries.py _binary: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/research/variables.py _star -> backend/astrolog/research/exoplanets.py _planet: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/research/variables.py _star -> backend/astrolog/spine/research_visits.py magnitude: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/research/variables.py _star -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/research/variables.py _star -> backend/astrolog/spine/research_events.py predicted: diversa perche' legge una riga del VSX; le altre leggono GCVS o ExoClock
+backend/astrolog/research/variables.py variables -> backend/astrolog/research/exoplanets.py planets: diversa perche' mette insieme le risposte del VSX; le altre altri elenchi
+backend/astrolog/research/variables.py variables -> backend/astrolog/research/binaries.py joined: diversa perche' mette insieme le risposte del VSX; le altre altri elenchi
+backend/astrolog/research/variables.py variables -> backend/astrolog/api/planner.py _star_frames: diversa perche' mette insieme le risposte del VSX; le altre altri elenchi
+backend/astrolog/research/variables.py variables -> backend/astrolog/selection/gestures.py keys_of: diversa perche' mette insieme le risposte del VSX; le altre altri elenchi
+backend/astrolog/research/variables.py variables -> backend/astrolog/research/mpc_pages.py ephemerides: diversa perche' mette insieme le risposte del VSX; le altre altri elenchi
+backend/astrolog/research/variables.py _read -> backend/astrolog/research/exoplanets.py _read: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/research/binaries.py _read: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/research/variables.py variables: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/astap.py Launcher.__call__: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/net.py download: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/vizier.py ask -> backend/astrolog/research/binaries.py _read: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py ask -> backend/astrolog/research/lists.py ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py ask -> backend/astrolog/net.py ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py ask -> backend/astrolog/research/moving.py _ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py ask -> backend/astrolog/place.py _ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py rows -> backend/astrolog/spine/objects.py together: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
+backend/astrolog/research/vizier.py rows -> backend/astrolog/astap.py read_ini_text: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
+backend/astrolog/research/vizier.py rows -> backend/astrolog/spine/night_block.py _names: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
+backend/astrolog/research/vizier.py rows -> backend/astrolog/spine/planner_create.py star_title: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
+backend/astrolog/research/vizier.py rows -> backend/astrolog/selection/view.py _flags: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_answer.py _measured: diversa perche' scrive un blocco per N.I.N.A.; le altre per la pagina o ne sono la forma
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' scrive un blocco per N.I.N.A.; le altre per la pagina o ne sono la forma
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/research_events.py Eclipses: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night -> frontend/src/api/ricerca.ts PianoRicerca: diversa perche' tiene la notte coi suoi candidati e le mancanze; le altre sono un'altra pagina o un pezzo
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/spine/research_visits.py automatic: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_plan.py Night.automatic -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' esclude dal piano automatico i pianeti col telescopio ignoto; le altre sono i proposti o il riempimento
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/api/models_research.py Variable: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/spine/research_visits.py _visit: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/night_sky.py Visit -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' cio' che chiede una variabile; Moving ha percorso e scia, Event un'ora fissa
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/spine/research_view.py _has_room: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/spine/night_sky.py Moving: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/spine/research_events.py block_of: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/weather/judge.py hour_levels: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/night_sky.py Candidate.free -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' dice se il blocco sta a qualunque ora; le altre danno ore o secondi
+backend/astrolog/spine/night_view.py planned -> frontend/src/RicercaNotte.tsx AvvisiDelPiano: diversa perche' da' i blocchi vivi con le bande per la vista; le altre li ritrovano nella notte o ne scrivono gli avvisi
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' da' i blocchi vivi con le bande per la vista; le altre li ritrovano nella notte o ne scrivono gli avvisi
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_visits.py slow: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_done.py _followed: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/night_sky.py Visit: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_events.py missing_filter -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' dice perche' manca il filtro, usata da minimi e variabili; le altre lo scelgono
+backend/astrolog/spine/research_events.py missing_filter -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' dice perche' manca il filtro, usata da minimi e variabili; le altre lo scelgono
+backend/astrolog/spine/research_events.py missing_filter -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' dice perche' manca il filtro, usata da minimi e variabili; le altre lo scelgono
+backend/astrolog/spine/research_events.py missing_filter -> backend/astrolog/selection/starts.py known: diversa perche' dice perche' manca il filtro, usata da minimi e variabili; le altre lo scelgono
+backend/astrolog/spine/research_events.py missing_filter -> backend/astrolog/spine/rigs.py _rig: diversa perche' dice perche' manca il filtro, usata da minimi e variabili; le altre lo scelgono
+backend/astrolog/spine/research_events.py candidates -> backend/astrolog/spine/research_visits.py candidates: diversa perche' compone i candidati della notte in ordine; le altre fanno la notte, un candidato solo o il perche'
+backend/astrolog/spine/research_moving.py _placed -> backend/astrolog/spine/research_view.py _has_room: diversa perche' cerca l'ora piu' alta libera per un oggetto solo; le altre fanno tutto il piano o un'ora fissa
+backend/astrolog/spine/research_search.py star_named -> backend/astrolog/research/exoplanets.py planets: diversa perche' cerca una stella dell'elenco per nome; le altre leggono tutte le righe, fanno la chiave o cercano altro
+backend/astrolog/spine/research_search.py _of_visit -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_search.py _of_visit -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_search.py _of_visit -> backend/astrolog/spine/research_visits.py candidates: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_search.py _of_visit -> backend/astrolog/api/models_research.py VisitProposal: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_search.py _of_visit -> backend/astrolog/spine/research_view.py _visit: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_view.py _moving -> backend/astrolog/spine/research_view.py _visit: diversa perche' compone la proposta di un NEO o di una cometa; le altre un minimo, il blocco o la forma
+backend/astrolog/spine/research_view.py _moving -> backend/astrolog/spine/research_view.py _has_room: diversa perche' compone la proposta di un NEO o di una cometa; le altre un minimo, il blocco o la forma
+backend/astrolog/spine/research_view.py _moving -> backend/astrolog/spine/research_view.py _its_motion: diversa perche' compone la proposta di un NEO o di una cometa; le altre un minimo, il blocco o la forma
+backend/astrolog/spine/research_view.py _of_visit -> backend/astrolog/api/models_research.py Variable: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _of_visit -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _of_visit -> frontend/src/api/ricerca.ts Visita: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _of_visit -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _of_visit -> backend/astrolog/spine/night_sky.py Visit: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _visit_block -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_view.py _visit_block -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_view.py _visit_block -> backend/astrolog/spine/research_view.py _moving_block: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_view.py _visit_block -> frontend/src/api/ricerca.ts Visita: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_view.py _visit_block -> backend/astrolog/spine/night_view.py Planned: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_view.py _visit -> backend/astrolog/spine/research_view.py _moving: diversa perche' la proposta di una variabile; _moving quella di un NEO
+backend/astrolog/spine/research_view.py _visit -> backend/astrolog/api/models_research.py VisitProposal: diversa perche' la proposta di una variabile; _moving quella di un NEO
+backend/astrolog/spine/research_view.py _visit -> backend/astrolog/spine/research_view.py _has_room: diversa perche' la proposta di una variabile; _moving quella di un NEO
+backend/astrolog/spine/research_view.py _visit -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' la proposta di una variabile; _moving quella di un NEO
+backend/astrolog/spine/research_view.py _visit -> backend/astrolog/spine/research_view.py _in_plan: diversa perche' la proposta di una variabile; _moving quella di un NEO
+backend/astrolog/spine/research_view.py _has_room -> backend/astrolog/spine/night_sky.py Candidate.free: diversa perche' dice se c'e' ancora posto, usata da NEO e variabili; le altre compongono
+backend/astrolog/spine/research_view.py _has_room -> backend/astrolog/spine/research_view.py _visit: diversa perche' dice se c'e' ancora posto, usata da NEO e variabili; le altre compongono
+backend/astrolog/spine/research_view.py _has_room -> backend/astrolog/spine/research_view.py _moving: diversa perche' dice se c'e' ancora posto, usata da NEO e variabili; le altre compongono
+backend/astrolog/spine/research_view.py _has_room -> backend/astrolog/spine/research_view.py _in_plan: diversa perche' dice se c'e' ancora posto, usata da NEO e variabili; le altre compongono
+backend/astrolog/spine/research_view.py _has_room -> backend/astrolog/spine/research_moving.py _placed: diversa perche' dice se c'e' ancora posto, usata da NEO e variabili; le altre compongono
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_moving.py candidates: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_events.py _seen: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_visits.py slow: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_done.py _visited: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_visits.py _order: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_visits.py automatic: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_visits.py _visit: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _order -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' chiave d'ordine delle variabili; le altre ordinano eventi o NEO
+backend/astrolog/spine/research_visits.py _order -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' chiave d'ordine delle variabili; le altre ordinano eventi o NEO
+backend/astrolog/spine/research_visits.py _order -> frontend/src/SezioneProgettiFiniti.tsx Ordine: diversa perche' chiave d'ordine delle variabili; le altre ordinano eventi o NEO
+backend/astrolog/spine/research_visits.py _order -> backend/astrolog/spine/night_sky.py Visit: diversa perche' chiave d'ordine delle variabili; le altre ordinano eventi o NEO
+backend/astrolog/spine/research_visits.py _order -> frontend/src/CieloCriteri.tsx Order: diversa perche' chiave d'ordine delle variabili; le altre ordinano eventi o NEO
+backend/astrolog/spine/research_visits.py _late -> backend/astrolog/spine/research_visits.py back: diversa perche' cadenze passate dall'ultima ripresa; le altre danno date o ore
+backend/astrolog/spine/research_visits.py _late -> backend/astrolog/spine/night_sky.py Visit: diversa perche' cadenze passate dall'ultima ripresa; le altre danno date o ore
+backend/astrolog/spine/research_visits.py _late -> backend/astrolog/spine/research_visits.py _lasts: diversa perche' cadenze passate dall'ultima ripresa; le altre danno date o ore
+backend/astrolog/spine/research_visits.py _late -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' cadenze passate dall'ultima ripresa; le altre danno date o ore
+backend/astrolog/spine/research_visits.py _late -> backend/astrolog/spine/project_ahead.py group_of: diversa perche' cadenze passate dall'ultima ripresa; le altre danno date o ore
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/night_sky.py Visit: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_moving.py _moving: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_visits.py _visit: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/research/variables.py _star: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py magnitude -> backend/astrolog/research/variables.py _star: diversa perche' stima dalla fase; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py magnitude -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' stima dalla fase; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py magnitude -> backend/astrolog/api/models_research.py Variable: diversa perche' stima dalla fase; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py magnitude -> backend/astrolog/research/exoplanets.py _planet: diversa perche' stima dalla fase; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py magnitude -> backend/astrolog/research/binaries.py _binary: diversa perche' stima dalla fase; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_visits.py candidates: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py automatic -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' quante variabili nuove prende un piano; le altre danno i valori vuoti del setup
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/research_visits.py _lasts: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/research_visits.py _late: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/night_frame.py night_of: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/api/night_plan.py _is_date: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py back -> backend/astrolog/spine/search.py _day: diversa perche' la notte in cui torna utile; le altre dicono quando e' stata ripresa
+backend/astrolog/spine/research_visits.py _lasts -> backend/astrolog/spine/research_visits.py back: diversa perche' ultima ripresa prima di una notte; research_events.done conta anche quella notte
+backend/astrolog/spine/research_visits.py _lasts -> backend/astrolog/clock.py night_window: diversa perche' ultima ripresa prima di una notte; research_events.done conta anche quella notte
+backend/astrolog/spine/research_visits.py _lasts -> backend/astrolog/spine/search.py _day: diversa perche' ultima ripresa prima di una notte; research_events.done conta anche quella notte
+backend/astrolog/spine/research_visits.py _lasts -> backend/astrolog/api/models_nights.py DayNight: diversa perche' ultima ripresa prima di una notte; research_events.done conta anche quella notte
+backend/astrolog/spine/research_visits.py _lasts -> backend/astrolog/api/models_nights.py CalendarDay: diversa perche' ultima ripresa prima di una notte; research_events.done conta anche quella notte
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/spine/research_done.py _visited: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/research/variables.py _star: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/spine/night_sky.py Visit: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi
+backend/astrolog/spine/research_words.py _silent -> backend/astrolog/spine/research_words.py asked: diversa perche' toglie gli avvisi dei tipi non chiesti; le altre li scrivono
+backend/astrolog/spine/research_words.py _silent -> backend/astrolog/spine/night_plan.py _made: diversa perche' toglie gli avvisi dei tipi non chiesti; le altre li scrivono
+backend/astrolog/spine/research_words.py _silent -> backend/astrolog/spine/download_times.py _of_setup: diversa perche' toglie gli avvisi dei tipi non chiesti; le altre li scrivono
+backend/astrolog/spine/research_words.py _silent -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' toglie gli avvisi dei tipi non chiesti; le altre li scrivono
+backend/astrolog/spine/research_words.py _silent -> backend/astrolog/catalog/load.py _kinds: diversa perche' toglie gli avvisi dei tipi non chiesti; le altre li scrivono
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/research_words.py _silent: diversa perche' tiene i soli tipi chiesti dal plugin; le altre scrivono avvisi o scelgono altro
+backend/astrolog/spine/research_words.py _no_visit -> frontend/src/api/ricerca.ts Visita: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_visit -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_visit -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_visit -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+backend/astrolog/spine/research_words.py _no_visit -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' perche' non c'e' una variabile; le altre parlano degli altri tipi
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/spine/research_visits.py _visit: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/spine/night_sky.py Visit: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/ephemeris/moon.py ages_days: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+frontend/src/api/ricerca.ts Visita -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' tipo del blocco di una variabile; gli altri di serie o NEO
+frontend/src/api/ricerca.ts Visita -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' tipo del blocco di una variabile; gli altri di serie o NEO
+frontend/src/api/ricerca.ts Visita -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' tipo del blocco di una variabile; gli altri di serie o NEO
+frontend/src/api/ricerca.ts Visita -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' tipo del blocco di una variabile; gli altri di serie o NEO
+frontend/src/api/ricerca.ts Visita -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' tipo del blocco di una variabile; gli altri di serie o NEO
+frontend/src/api/ricerca.ts DaVisitare -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' tipo della proposta di una variabile; gli altri di minimi o NEO
+frontend/src/api/ricerca.ts DaVisitare -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' tipo della proposta di una variabile; gli altri di minimi o NEO
+frontend/src/api/ricerca.ts DaVisitare -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' tipo della proposta di una variabile; gli altri di minimi o NEO
+frontend/src/api/ricerca.ts DaVisitare -> frontend/src/api/ricerca.ts Visita: diversa perche' tipo della proposta di una variabile; gli altri di minimi o NEO
+frontend/src/api/ricerca.ts DaVisitare -> backend/astrolog/api/models_research.py VisitProposal: diversa perche' tipo della proposta di una variabile; gli altri di minimi o NEO
+frontend/src/PaginaRicerca.tsx cosaManca -> frontend/src/RicercaProposte.tsx Variabili: diversa perche' sceglie lo stato che ferma la notte; le altre lo disegnano o sono tipi
+frontend/src/RicercaDati.ts Libero -> frontend/src/RicercaDati.ts nomeDi: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts Libero -> frontend/src/RicercaNotte.tsx rigaDelBlocco: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts Libero -> frontend/src/api/ricerca.ts Visita: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts Libero -> frontend/src/api/ricerca.ts InMoto: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts Libero -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' NEO, cometa o variabile, il blocco che si trascina; gli altri tipi sono uno solo
+frontend/src/RicercaDati.ts bloccoEAltezza -> frontend/src/RicercaDati.ts rigaDellaSerie: diversa perche' ore e altezza dei blocchi liberi; rigaDellaSerie parla di un evento
+frontend/src/RicercaDati.ts bloccoEAltezza -> frontend/src/PlannerScheda.tsx Y: diversa perche' ore e altezza dei blocchi liberi; rigaDellaSerie parla di un evento
+frontend/src/RicercaDati.ts bloccoEAltezza -> frontend/src/ImpostazioniLuna.tsx altezza: diversa perche' ore e altezza dei blocchi liberi; rigaDellaSerie parla di un evento
+frontend/src/RicercaDati.ts bloccoEAltezza -> frontend/src/PlannerInquadraStanotte.tsx Y: diversa perche' ore e altezza dei blocchi liberi; rigaDellaSerie parla di un evento
+frontend/src/RicercaDati.ts bloccoEAltezza -> frontend/src/ImpostazioniSitiOrizzonte.tsx altezzaA: diversa perche' ore e altezza dei blocchi liberi; rigaDellaSerie parla di un evento
+frontend/src/RicercaDati.ts rigaDelMobile -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' e' la riga del blocco scelto di un oggetto in moto; le altre sono la proposta o la serie a ora fissa
+frontend/src/RicercaDati.ts rigaDelMobile -> frontend/src/RicercaDati.ts rigaDellOggetto: diversa perche' e' la riga del blocco scelto di un oggetto in moto; le altre sono la proposta o la serie a ora fissa
+frontend/src/RicercaDati.ts rigaDelMobile -> frontend/src/RicercaMancanze.tsx MancanoInMoto: diversa perche' e' la riga del blocco scelto di un oggetto in moto; le altre sono la proposta o la serie a ora fissa
+frontend/src/RicercaDati.ts rigaDelMobile -> frontend/src/RicercaNotte.tsx rigaDelBlocco: diversa perche' e' la riga del blocco scelto di un oggetto in moto; le altre sono la proposta o la serie a ora fissa
+frontend/src/RicercaDati.ts nomeDi -> frontend/src/RicercaDati.ts Libero: diversa perche' nome di un blocco libero; le altre fanno frasi intere
+frontend/src/RicercaDati.ts nomeDi -> backend/astrolog/spine/rig_card.py title_of: diversa perche' nome di un blocco libero; le altre fanno frasi intere
+frontend/src/RicercaDati.ts nomeDi -> backend/astrolog/api/models_research.py MovingBlock: diversa perche' nome di un blocco libero; le altre fanno frasi intere
+frontend/src/RicercaDati.ts nomeDi -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' nome di un blocco libero; le altre fanno frasi intere
+frontend/src/RicercaDati.ts nomeDi -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' nome di un blocco libero; le altre fanno frasi intere
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellOggetto: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts rigaDellaVariabile -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts notaDellOggetto: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts noteDelPianeta: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/api/ricerca.ts Visita: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaDati.ts rigaDelMobile: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaNotte.tsx rigaDelBlocco: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> frontend/src/RicercaNotte.tsx paroleDelRifiuto: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/research_visits.py _visit: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> frontend/src/RicercaDati.ts rispostaInMoto: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> backend/astrolog/spine/research_view.py _visit: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> frontend/src/RicercaProposte.tsx RispostaDellaVariabile: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaDati.ts rispostaDellaVariabile -> frontend/src/RicercaInMoto.tsx RigaLibera: diversa perche' risposta a una variabile cercata; le altre a un minimo o un NEO
+frontend/src/RicercaDati.ts frameDellaSerie -> frontend/src/RicercaNotte.tsx rigaDelBlocco: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici
+frontend/src/RicercaDati.ts frameDellaSerie -> frontend/src/RicercaDati.ts etichettaDellaSerie: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici
+frontend/src/RicercaDati.ts origineDellaPosa -> frontend/src/RicercaNotte.tsx EditorDelBlocco: diversa perche' scrive da dove viene la posa; le altre un'altra riga o l'editor
+frontend/src/RicercaDati.ts origineDellaPosa -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' scrive da dove viene la posa; le altre un'altra riga o l'editor
+frontend/src/RicercaInMoto.tsx Fai -> frontend/src/PianoDellaNotteDati.ts Fai: diversa perche' l'azione sul piano; gli altri tipi sono dati
+frontend/src/RicercaInMoto.tsx Fai -> frontend/src/RicercaProposte.tsx righeDi: diversa perche' l'azione sul piano; gli altri tipi sono dati
+frontend/src/RicercaInMoto.tsx Fai -> frontend/src/RicercaInMoto.tsx RigaInMoto: diversa perche' l'azione sul piano; gli altri tipi sono dati
+frontend/src/RicercaInMoto.tsx Fai -> frontend/src/RicercaProposte.tsx Famigliare: diversa perche' l'azione sul piano; gli altri tipi sono dati
+frontend/src/RicercaInMoto.tsx Fai -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' l'azione sul piano; gli altri tipi sono dati
+frontend/src/RicercaInMoto.tsx RigaInMoto -> frontend/src/RicercaInMoto.tsx Fai: diversa perche' e' la riga di un NEO o di una cometa proposti; le altre sono minimi, blocchi o altre liste
+frontend/src/RicercaInMoto.tsx RigaInMoto -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' e' la riga di un NEO o di una cometa proposti; le altre sono minimi, blocchi o altre liste
+frontend/src/RicercaInMoto.tsx RigaInMoto -> frontend/src/PianoDellaNotteDati.ts Fai: diversa perche' e' la riga di un NEO o di una cometa proposti; le altre sono minimi, blocchi o altre liste
+frontend/src/RicercaInMoto.tsx RigaInMoto -> frontend/src/RicercaProposte.tsx righeDi: diversa perche' e' la riga di un NEO o di una cometa proposti; le altre sono minimi, blocchi o altre liste
+frontend/src/RicercaInMoto.tsx RigaInMoto -> frontend/src/RicercaProposte.tsx AggiungiOggetto: diversa perche' e' la riga di un NEO o di una cometa proposti; le altre sono minimi, blocchi o altre liste
+frontend/src/RicercaInMoto.tsx RigaDaVisitare -> frontend/src/api/ricerca.ts DaVisitare: diversa perche' la riga di una variabile, su RigaLibera; RigaInMoto quella di un NEO
+frontend/src/RicercaInMoto.tsx RigaDaVisitare -> frontend/src/RicercaInMoto.tsx RigaInMoto: diversa perche' la riga di una variabile, su RigaLibera; RigaInMoto quella di un NEO
+frontend/src/RicercaInMoto.tsx RigaDaVisitare -> frontend/src/RicercaInMoto.tsx Fai: diversa perche' la riga di una variabile, su RigaLibera; RigaInMoto quella di un NEO
+frontend/src/RicercaInMoto.tsx RigaDaVisitare -> frontend/src/PianoDellaNotteDati.ts Fai: diversa perche' la riga di una variabile, su RigaLibera; RigaInMoto quella di un NEO
+frontend/src/RicercaInMoto.tsx RigaDaVisitare -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' la riga di una variabile, su RigaLibera; RigaInMoto quella di un NEO
+frontend/src/RicercaInMoto.tsx RigaLibera -> frontend/src/RicercaProposte.tsx RigaMinimo: diversa perche' il corpo comune di NEO e variabili; RigaMinimo ha ora ed esclusione
+frontend/src/RicercaInMoto.tsx RigaLibera -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' il corpo comune di NEO e variabili; RigaMinimo ha ora ed esclusione
+frontend/src/RicercaInMoto.tsx RigaLibera -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' il corpo comune di NEO e variabili; RigaMinimo ha ora ed esclusione
+frontend/src/RicercaInMoto.tsx RigaLibera -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' il corpo comune di NEO e variabili; RigaMinimo ha ora ed esclusione
+frontend/src/RicercaInMoto.tsx RigaLibera -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' il corpo comune di NEO e variabili; RigaMinimo ha ora ed esclusione
+frontend/src/RicercaInMoto.tsx BloccoLibero -> frontend/src/PianoDellaNotteBlocco.tsx BloccoDelPiano: diversa perche' era BloccoInMoto, ora vale anche per le variabili; BloccoDellaSerie ha il lucchetto
+frontend/src/RicercaInMoto.tsx BloccoLibero -> frontend/src/RicercaNotte.tsx BloccoDellaSerie: diversa perche' era BloccoInMoto, ora vale anche per le variabili; BloccoDellaSerie ha il lucchetto
+frontend/src/RicercaInMoto.tsx BloccoLibero -> frontend/src/PianoDellaNotteTraccia.tsx RigaMeteo: diversa perche' era BloccoInMoto, ora vale anche per le variabili; BloccoDellaSerie ha il lucchetto
+frontend/src/RicercaInMoto.tsx BloccoLibero -> frontend/src/PianoDellaNotteRiquadro.tsx RiquadroDelBlocco: diversa perche' era BloccoInMoto, ora vale anche per le variabili; BloccoDellaSerie ha il lucchetto
+frontend/src/RicercaInMoto.tsx BloccoLibero -> frontend/src/RicercaNotte.tsx RicercaNotte: diversa perche' era BloccoInMoto, ora vale anche per le variabili; BloccoDellaSerie ha il lucchetto
+frontend/src/RicercaNotte.tsx paroleDelRifiuto -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' sceglie la frase di un rifiuto della Ricerca; le altre leggono il codice o sono altre pagine
+frontend/src/RicercaNotte.tsx LegendaDellaRicerca -> frontend/src/RicercaNotte.tsx RicercaNotte: diversa perche' e' la legenda delle tre linee della Ricerca; le altre una voce o altre legende
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts frameDellaSerie: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts Libero: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts etichettaDellaSerie: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx rigaDelBlocco -> frontend/src/RicercaDati.ts rigaDelMobile: diversa perche' sceglie la riga dell'editor per tipo; le altre la scrivono
+frontend/src/RicercaNotte.tsx EditorDelBlocco -> frontend/src/PlannerInquadraStelle.tsx Posa: diversa perche' e' l'editor di un blocco di Ricerca, posa e frame; le altre sono l'editor Deep sky o i blocchi
+frontend/src/RicercaProposte.tsx senzaElenchi -> backend/astrolog/spine/research_events.py stars: diversa perche' dice se nessun elenco di stelle c'e'; le altre sono altri stati
+frontend/src/RicercaProposte.tsx senzaElenchi -> backend/astrolog/spine/night_plan.py Night: diversa perche' dice se nessun elenco di stelle c'e'; le altre sono altri stati
+frontend/src/RicercaProposte.tsx senzaElenchi -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' dice se nessun elenco di stelle c'e'; le altre sono altri stati
+frontend/src/RicercaProposte.tsx RicercaProposte -> frontend/src/RicercaInMoto.tsx Fai: diversa perche' elenca i minimi dieci alla volta con la ricerca per nome; le altre i progetti, la linea o una riga
+frontend/src/RicercaProposte.tsx Variabili -> frontend/src/RicercaProposte.tsx Binarie: diversa perche' l'elenco delle variabili; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Variabili -> frontend/src/RicercaProposte.tsx Pianeti: diversa perche' l'elenco delle variabili; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Variabili -> frontend/src/PaginaRicerca.tsx cosaManca: diversa perche' l'elenco delle variabili; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Variabili -> frontend/src/RicercaProposte.tsx Mobili: diversa perche' l'elenco delle variabili; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx Variabili -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' l'elenco delle variabili; gli altri sono delle altre famiglie
+frontend/src/RicercaProposte.tsx AggiungiOggetto -> frontend/src/RicercaInMoto.tsx RigaInMoto: diversa perche' cerca una stella per nome e la aggiunge; le altre altri campi o l'elenco
+frontend/src/RicercaProposte.tsx AggiungiOggetto -> frontend/src/RicercaInMoto.tsx RigaDaVisitare: diversa perche' cerca una stella per nome e la aggiunge; le altre altri campi o l'elenco
+frontend/src/RicercaProposte.tsx RispostaDellaStella -> frontend/src/RicercaProposte.tsx RispostaDellaVariabile: diversa perche' risponde su una stella cercata, col secondo clic; le altre sono la frase o gli oggetti in moto
+frontend/src/RicercaProposte.tsx RispostaDellaStella -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' risponde su una stella cercata, col secondo clic; le altre sono la frase o gli oggetti in moto
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaProposte.tsx RispostaDellaStella: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaProposte.tsx RispostaInMoto: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaDati.ts rispostaDellaVariabile: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento

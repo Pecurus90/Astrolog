@@ -1,0 +1,420 @@
+"""Le visite alle variabili lente (passo 44.6.5, ricerca.md): chi aspetta, quando torna, i frame,
+il posto nella notte, la pagina e il plugin."""
+
+import datetime as dt
+from dataclasses import replace
+
+import pytest
+
+from astrolog.db.connect import connect
+from astrolog.site_of import home_site
+from astrolog.spine import (
+    announced_arrival,
+    night_plan,
+    research_search,
+    research_view,
+    research_visits,
+    research_words,
+)
+from astrolog.spine import research_events as events
+from astrolog.spine.night_view import planned
+from group_bench import luogo
+from test_api_night_plan import PIANO
+from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _jd, _setup, _stella
+from test_research_tonight import _posa
+
+ORA = dt.timedelta(hours=1)
+MIN = dt.timedelta(minutes=1)
+RICERCA = "/api/v1/research/tonight"
+MEZZOGIORNO = dt.datetime(2026, 12, 24, 11, tzinfo=dt.UTC)
+
+
+@pytest.fixture
+def db(db_path):
+    c = connect(db_path)
+    luogo(c)
+    yield c
+    c.close()
+
+
+@pytest.fixture
+def client(client_vuoto, monkeypatch):
+    """L'app nel pomeriggio della notte del 24."""
+    for modulo in ("api", "spine"):
+        monkeypatch.setattr(f"astrolog.{modulo}.night_plan.now_iso", lambda: "2026-12-24T16:00:00Z")
+    return client_vuoto
+
+
+def _mira(db, nome="R Leo", *, dove=CIRCOMPOLARE, periodo=320.0, fase=0.0, **altro):
+    """Una Mira a quella frazione del suo ciclo, a mezzogiorno del 24."""
+    riga = {
+        "kind": "variabile", "name": nome, "t0_jd": _jd(MEZZOGIORNO) - (10 + fase) * periodo,
+        "period_d": periodo, "ra_deg": dove[0], "dec_deg": dove[1], "mag_max": 11.0,
+        "mag_min": 15.0, "type": "M",
+    } | altro  # fmt: skip
+    return db.execute(
+        f"INSERT INTO periodic_stars ({', '.join(riga)})"  # noqa: S608 - nostre colonne
+        f" VALUES ({', '.join(':' + k for k in riga)})",
+        riga,
+    ).lastrowid
+
+
+def _notte(db, key, giorno=GIORNO):
+    return night_plan.research(db, key, home_site(db), giorno)
+
+
+def _visite(db, key, giorno=GIORNO):
+    return [c.name for c in _notte(db, key, giorno).candidates if c.visit]
+
+
+def _fatta(db, nome, sera):
+    db.execute("INSERT INTO research_done VALUES ('variabile', ?, 'x', ?)", (nome, sera))
+
+
+@pytest.mark.parametrize("fase, mag", [(0.0, 11.0), (0.25, 13.0), (0.5, 15.0), (0.75, 13.0)])
+def test_tonight_s_magnitude_follows_the_cycle(db, fase, mag):
+    _, key = _setup(db)
+    _mira(db, fase=fase)
+    (c,) = _notte(db, key).candidates
+    assert c.visit.magnitude == pytest.approx(mag, abs=0.01)
+
+
+def test_a_visit_is_three_frames_in_whole_steps_of_the_grid(db):
+    _, key = _setup(db, download_s=10)
+    _mira(db)
+    (c,) = _notte(db, key).candidates
+    v = c.visit
+    assert (v.exposure_s, v.length, v.guided, v.computed) == (60, 5 * MIN, False, False)
+    assert (v.type, v.period_d, v.magnitudes, v.cadence_days, v.last) == (
+        "M", 320.0, (11.0, 15.0), 10, None,
+    )  # fmt: skip
+
+
+def test_long_frames_take_more_steps_and_the_guide(db, monkeypatch):
+    _, key = _setup(db)
+    _mira(db, fase=0.5)
+    luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
+    monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
+    (c,) = _notte(db, key).candidates
+    assert (c.visit.exposure_s, c.visit.length) == (300, 15 * MIN)
+    assert c.visit.guided and c.visit.computed
+
+
+@pytest.mark.parametrize(
+    "mag, posa", [(8.0, None), (8.1, 10), (9.0, 20), (10.0, 60), (15.5, 60), (17.0, None)]
+)
+def test_without_measured_frames_the_setup_is_a_common_small_telescope(db, mag, posa):
+    """Un minuto a mag 10 riempie il pixel di un 10 cm: piu' chiara vuole meno, oltre non si fa."""
+    _, key = _setup(db)
+    _mira(db, mag_max=mag, mag_min=mag)
+    assert [c.visit.exposure_s for c in _notte(db, key).candidates] == (
+        [] if posa is None else [posa]
+    )
+
+
+def test_the_exposure_looks_a_magnitude_around_the_guess_inside_the_star_s_range(db, monkeypatch):
+    """Una Mira non tiene il passo: ne' satura ne' sparisce se e' fuori di una magnitudine."""
+    _, key = _setup(db)
+    chiesti = []
+    monkeypatch.setattr(
+        events.research_exposure,
+        "start_exposure",
+        lambda r, chiara, debole, s: chiesti.append((round(chiara, 2), round(debole, 2))),
+    )
+    for fase in (0.25, 0.0, 0.5):
+        db.execute("DELETE FROM periodic_stars")
+        _mira(db, fase=fase)
+        assert _visite(db, key) == []
+    assert chiesti == [(12.0, 14.0), (11.0, 12.0), (14.0, 15.0)]
+
+
+def test_a_star_comes_back_when_its_cadence_has_passed(db):
+    """Ogni dieci giorni: ripresa il 15 torna il 25; quella di stanotte resta nel suo piano."""
+    _, key = _setup(db)
+    _mira(db)
+    _fatta(db, "R Leo", "2026-12-15")
+    assert _visite(db, key) == []
+    assert _visite(db, key, "2026-12-25") == ["R Leo"]
+    _fatta(db, "R Leo", "2026-12-25")
+    assert _visite(db, key, "2026-12-25") == ["R Leo"]
+    assert _visite(db, key, "2026-12-26") == []
+
+
+def test_who_is_followed_first_by_how_late_then_who_changes_the_most(db):
+    _, key = _setup(db)
+    for nome, campi in {
+        "cambia poco": {"mag_min": 12.5},
+        "cambia molto": {"mag_min": 17.0},
+        "in ritardo": {},
+        "appena": {"mag_min": 17.0},
+    }.items():
+        _mira(db, nome, **campi)
+    _fatta(db, "in ritardo", "2026-11-24")
+    _fatta(db, "appena", "2026-12-14")
+    assert _visite(db, key) == ["in ritardo", "appena", "cambia molto", "cambia poco"]
+    v = [c.visit for c in _notte(db, key).candidates]
+    assert (v[0].last, v[0].late, v[1].late, v[2].late) == ("2026-11-24", 3, 1, 1)
+
+
+def test_a_plan_takes_everyone_followed_and_five_new_ones(db):
+    _, key = _setup(db)
+    for k in range(7):
+        _mira(db, f"nuova {k}")
+        _mira(db, f"seguita {k}")
+        _fatta(db, f"seguita {k}", "2026-12-01")
+    n = _notte(db, key)
+    assert len(n.offered) == 14
+    presi = [c.name for c in n.automatic]
+    assert [x for x in presi if x.startswith("nuova")] == [f"nuova {k}" for k in range(5)]
+    assert len(presi) == 12
+    blocchi = n.fill(n.automatic, [])
+    assert len(blocchi) == 12
+    for a, b in zip(blocchi, blocchi[1:], strict=False):
+        assert b.start - a.end >= 6 * MIN
+
+
+VELOCE = {"type": "HADS", "period_d": 0.1, "mag_max": 10.0, "mag_min": 10.5}  # 2 h 24
+
+
+def test_a_fast_one_asks_for_a_whole_cycle_with_the_guide(db):
+    """Un ciclo intero ha un massimo a qualunque ora cominci; 50 punti, quindi 172 s al massimo."""
+    _, key = _setup(db, download_s=10)
+    _mira(db, "veloce", **VELOCE)
+    (c,) = _notte(db, key).candidates
+    v = c.visit
+    assert (v.length, v.exposure_s, v.most_s) == (145 * MIN, 60, 164)
+    assert (v.magnitude, v.guided, v.cadence_days) == (None, True, 30)
+
+
+def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
+    _, key = _setup(db)
+    _mira(db, "veloce", **VELOCE)
+    chiesti = []
+    monkeypatch.setattr(
+        events.research_exposure, "start_exposure", lambda r, *cosa: chiesti.append(cosa)
+    )
+    assert _visite(db, key) == []
+    luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
+    monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
+    assert _visite(db, key) == []
+    assert chiesti == [(10.0, 10.5, 3000), (10.0, 10.5, pytest.approx(8640))]
+
+
+def test_slow_and_fast_come_in_turn(db):
+    _, key = _setup(db)
+    for k in range(3):
+        _mira(db, f"lenta {k}")
+    _mira(db, "veloce", **VELOCE)
+    assert _visite(db, key) == ["lenta 0", "veloce", "lenta 1", "lenta 2"]
+
+
+def test_a_fast_one_is_done_only_when_its_cycle_is_covered(db):
+    rig, key = _setup(db)
+    _mira(db, "veloce", **VELOCE)
+    (b,) = night_plan.opened(db, _notte(db, key)).blocks
+    meta = {"block": "variabile", "object_name": "veloce", "setup_id": rig, "exposure_s": 300.0}
+
+    def fatta():
+        return db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0]
+
+    for k in range(26):  # 2 h 10 su 2 h 25: ancora meno di nove decimi
+        announced_arrival.arrive(db, _posa(b.start + 5 * k * MIN, id=str(k), **meta))
+    assert fatta() == 0
+    announced_arrival.arrive(db, _posa(b.start + 130 * MIN, id="ultima", **meta))
+    assert fatta() == 1
+
+
+def test_a_star_low_all_night_or_up_too_little_is_not_there(db):
+    _, key = _setup(db)
+    _mira(db, "bassa", dove=(88.0, -30.0))
+    _mira(db, "alta", dove=(88.0, 50.0))
+    assert _visite(db, key) == ["alta"]
+
+
+@pytest.mark.parametrize(
+    "ruota, gap",
+    [((("L", "L"),), None), ((("Ha", "HA"),), events.Gap.NO_FILTER)],
+)
+def test_what_a_setup_lacks_is_said(db, ruota, gap):
+    _, key = _setup(db, *ruota)
+    assert _notte(db, key).visit_gap == events.Gap.NO_LIST
+    _mira(db)
+    assert _notte(db, key).visit_gap == gap
+
+
+def test_a_night_without_room_has_no_visit(db):
+    _, key = _setup(db, cool_min=2000)
+    _mira(db)
+    assert (_visite(db, key), _notte(db, key).visit_gap) == ([], None)
+
+
+def test_a_visit_takes_the_hours_a_minimum_leaves(db):
+    _, key = _setup(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    _mira(db)
+    n = _notte(db, key)
+    blocchi = n.fill(n.automatic, [])
+    assert sorted(b.kind for b in blocchi) == ["minimo", "variabile"]
+    assert n.fill(n.offered, blocchi) == blocchi  # una visita a stella
+
+
+def test_three_frames_make_a_visit_done_and_it_keeps_its_block(db):
+    rig, key = _setup(db)
+    _mira(db)
+    n = _notte(db, key)
+    (b,) = night_plan.opened(db, n).blocks
+    meta = {"block": "variabile", "object_name": "R Leo", "setup_id": rig, "exposure_s": 60.0}
+    for k in range(3):
+        assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 0
+        announced_arrival.arrive(db, _posa(b.start + k * MIN, id=str(k), **meta))
+    fatte = [tuple(r) for r in db.execute("SELECT kind, name, night_date FROM research_done")]
+    assert fatte == [("variabile", "R Leo", GIORNO)]
+    n = _notte(db, key)
+    vivi, tolti = night_plan.live(n, night_plan.load(db, n.key))
+    assert ([x.id for x in vivi], tolti) == ([b.id], [])
+
+
+def test_the_page_says_who_is_due_and_what_is_planned(db):
+    _, key = _setup(db)
+    chi = _mira(db, fase=0.25)
+    _fatta(db, "R Leo", "2026-12-01")
+    n = _notte(db, key)
+    p = research_view.page(n, night_plan.opened(db, n))
+    (v,), (b,) = p["visits"], p["visit_blocks"]
+    comune = {
+        "kind": "variabile", "star_id": chi, "name": "R Leo", "type": "M", "period_d": 320.0,
+        "mag_max": 11.0, "mag_min": 15.0, "cadence_days": 10, "last": "2026-12-01",
+    }  # fmt: skip
+    for x in (v, b):
+        assert {k: x[k] for k in comune} == comune
+        assert x["magnitude"] == pytest.approx(13, abs=0.05)
+    assert (v["planned"], v["room"], b["exposure_s"], b["exposure_from"]) == (
+        True, False, 60, "start",
+    )  # fmt: skip
+    assert (p["visit_gap"], p["visits_dropped"], p["dropped"], p["moving_dropped"]) == (
+        None,
+        0,
+        0,
+        0,
+    )
+    assert (p["blocks"], p["moving_blocks"]) == ([], [])
+
+
+def test_a_saved_visit_no_longer_due_is_counted_apart(db):
+    _, key = _setup(db)
+    _mira(db)
+    n = _notte(db, key)
+    piano = night_plan.opened(db, n)
+    _fatta(db, "R Leo", "2026-12-23")
+    dopo = _notte(db, key)
+    p = research_view.page(dopo, piano)
+    assert (p["visits_dropped"], p["dropped"], p["moving_dropped"]) == (1, 0, 0)
+    _, tolti = planned(dopo, piano)
+    muta = replace(
+        dopo, gap=events.Gap.NOT_ASKED, transit_gap=events.Gap.NOT_ASKED,
+        moving_gap=research_words.moving.Gap.NOT_ASKED,
+    )  # fmt: skip
+    assert research_words.warnings(muta, [], tolti) == [
+        "Niente variabili: stanotte nessuna aspetta una visita da questo setup.",
+        "Blocchi tolti: 1, variabili che a quell'ora non si riprendono piu'.",
+    ]
+
+
+def test_the_words_for_the_variables(db):
+    _, key = _setup(db)
+    n = _notte(db, key)
+
+    def dice(**campi):
+        return research_words._no_visit(replace(n, **campi))
+
+    assert dice() == ["Manca l'elenco delle variabili: scaricalo in AstroLog, Ricerca."]
+    assert dice(visit_gap=events.Gap.NOT_ASKED) == []
+    assert dice(visit_gap=events.Gap.NO_FILTER) == [
+        "Niente variabili: serve un filtro V, L, G o R nella ruota del setup."
+    ]
+    assert "da confermare in Attrezzatura" in dice(visit_gap=events.Gap.WAITING)[0]
+    _mira(db)
+    assert research_words._no_visit(_notte(db, key)) == []
+
+
+def test_the_page_drags_a_visit_and_the_plugin_gets_it(client, db):
+    rig, _ = _setup(db)
+    _mira(db)
+    db.commit()
+
+    def chiedi(**altro):
+        r = client.post(RICERCA, json={"setup_id": rig, "night_id": GIORNO, **altro})
+        return r.json() if r.status_code == 200 else r.json()["detail"]["code"]
+
+    (b,) = chiedi()["visit_blocks"]
+    dopo = (dt.datetime.fromisoformat(b["start"]) + 2 * ORA).isoformat()
+    (mosso,) = chiedi(action="put", block_id=b["id"], start=dopo)["visit_blocks"]
+    assert dt.datetime.fromisoformat(mosso["start"]) == dt.datetime.fromisoformat(dopo)
+    (corto,) = chiedi(action="exposure", block_id=b["id"], exposure_s=20)["visit_blocks"]
+    assert (corto["exposure_s"], corto["exposure_from"]) == (20, "hand")
+    assert corto["exposure_most_s"] == 100  # tre frame nei cinque minuti del blocco
+    assert chiedi(action="exposure", block_id=b["id"], exposure_s=101) == "bad_exposure"
+    assert chiedi(action="remove", block_id=b["id"])["visit_blocks"] == []
+    di_nuovo = {"action": "add", "kind": "variabile", "star_id": b["star_id"]}
+    assert len(chiedi(**di_nuovo)["visit_blocks"]) == 1
+    assert chiedi(action="redo", kinds=["minimo"])["visit_blocks"] == []
+    assert len(chiedi(action="redo", kinds=["variabile"])["visit_blocks"]) == 1
+
+    casa = {"lat": 45.5455, "lon": 11.5354}
+    chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
+    piano = client.post(PIANO, json={**chiesta, "tipi": ["variabile"]}).json()
+    (v,) = piano["blocchi"]
+    assert (v["tipo"], v["nome"], v["guida"], v["flip"]) == ("variabile", "R Leo", False, False)
+    assert v["progetto_id"] is None
+    assert not any("ariabil" in a for a in piano["avvisi"])
+
+
+def test_the_plugin_guides_a_whole_cycle(client, db):
+    rig, _ = _setup(db)
+    _mira(db, "veloce", **VELOCE)
+    db.commit()
+    casa = {"lat": 45.5455, "lon": 11.5354}
+    chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
+    (v,) = client.post(PIANO, json={**chiesta, "tipi": ["variabile"]}).json()["blocchi"]
+    assert (v["tipo"], v["guida"], v["flip"]) == ("variabile", True, False)
+
+
+def test_a_magnitude_is_the_same_a_cycle_later(db):
+    _mira(db, fase=0.3)
+    (r,) = events.stars(db, "variabile")
+    poi = MEZZOGIORNO + dt.timedelta(days=320)
+    assert research_visits.magnitude(r, MEZZOGIORNO) == pytest.approx(
+        research_visits.magnitude(r, poi), abs=1e-6
+    )
+
+
+@pytest.mark.parametrize("scritto", ["omi Cet", "omicron cet", "Mira", "\u03bf Cet"])
+def test_a_variable_is_found_however_written(db, scritto):
+    _mira(db, "omi Cet")
+    _mira(db, "khi Cyg")
+    assert research_search.star_named(db, scritto)["name"] == "omi Cet"
+    for chi in ("chi Cyg", "khi cyg", "\u03c7 Cyg"):
+        assert research_search.star_named(db, chi)["name"] == "khi Cyg"
+
+
+def test_a_name_says_whether_the_star_is_due_or_when_it_comes_back(db):
+    _, key = _setup(db)
+    chi = _mira(db)
+    _mira(db, "bassa", dove=(88.0, -30.0))
+    vuoto = night_plan.Saved((), None, "x", None)
+
+    def cerca(nome="R Leo"):
+        r = research_search.search(db, _notte(db, key), vuoto, nome)
+        assert (r["kind"], r["name"], r["tonight"], r["miss"], r["next"]) == (
+            "variabile", nome, None, None, None,
+        )  # fmt: skip
+        return r["done"], r["due"], r["back"]
+
+    assert cerca() == (None, chi, None)
+    assert cerca("bassa") == (None, None, None)
+    _fatta(db, "R Leo", "2026-12-14")
+    assert cerca() == ("2026-12-14", chi, None)
+    _fatta(db, "R Leo", "2026-12-15")
+    assert cerca() == ("2026-12-15", None, "2026-12-25")
+    _fatta(db, "bassa", "2026-12-14")
+    assert cerca("bassa") == ("2026-12-14", None, None)

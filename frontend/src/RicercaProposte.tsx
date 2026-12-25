@@ -24,18 +24,20 @@ import {
   quandoCade,
   rigaDellaStella,
   rispostaDellaStella,
+  rispostaDellaVariabile,
   rispostaInMoto,
   siAggiunge,
   TUTTE,
   valeAncora,
 } from "./RicercaDati"
-import { CreditoInMoto, RigaInMoto } from "./RicercaInMoto"
+import { CreditoInMoto, RigaDaVisitare, RigaInMoto } from "./RicercaInMoto"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
 
 // The family each kind of event belongs to.
 const DI_CHI: Record<Minimo["kind"], Famiglia> = { minimo: "binarie", transito: "pianeti" }
-// Neither the binaries' list nor the planets' was ever downloaded.
-const senzaElenchi = (p: PianoRicerca) => p.gap === "no_list" && p.transit_gap === "no_list"
+// No list of stars was ever downloaded.
+const senzaElenchi = (p: PianoRicerca) =>
+  [p.gap, p.transit_gap, p.visit_gap].every((g) => g === "no_list")
 
 // Proposals shown at first and added by "Carica altre": a night has some sixty.
 // [D ricerca.md, "Stanotte": ten at a time]
@@ -60,6 +62,7 @@ export function RicercaProposte({
 }) {
   const quante =
     piano.proposals.filter((m) => famiglie.includes(DI_CHI[m.kind])).length +
+    (famiglie.includes("variabili") ? piano.visits.length : 0) +
     (famiglie.includes("mobili") ? piano.moving.length : 0)
   const titoli = famiglie.length > 1
   return (
@@ -88,6 +91,7 @@ export function RicercaProposte({
       )}
       {famiglie.includes("binarie") && <Binarie piano={piano} fai={fai} titoli={titoli} />}
       {famiglie.includes("pianeti") && <Pianeti piano={piano} fai={fai} titoli={titoli} />}
+      {famiglie.includes("variabili") && <Variabili piano={piano} fai={fai} titoli={titoli} />}
       {famiglie.includes("mobili") && <Mobili piano={piano} fai={fai} titoli={titoli} />}
     </Carta>
   )
@@ -133,6 +137,23 @@ const righeDi = (kind: Minimo["kind"], piano: PianoRicerca, fai: (d: AzioneRicer
   piano.proposals
     .filter((m) => m.kind === kind)
     .map((m) => <RigaMinimo key={`${m.star_id}.${m.cycle}`} m={m} fai={fai} />)
+
+// The pulsating variables due tonight, or what they lack.
+function Variabili({ piano, fai, titoli }: Famigliare) {
+  return (
+    <Elenco
+      titolo={titoli ? t("research.kind.variables") : null}
+      come={t("research.visit.how")}
+      manca={piano.visit_gap && <MancaUnElenco elenco="variables" gap={piano.visit_gap} />}
+      buio={piano.has_dark}
+      vuoto={[t("research.visit.none"), t("research.visit.none.why")]}
+      righe={piano.visits.map((v) => (
+        <RigaDaVisitare key={v.star_id} v={v} fai={fai} />
+      ))}
+      credito={<CreditoDellElenco elenco="variables" l="research.visit.credit" />}
+    />
+  )
+}
 
 // The night's NEOs and comets, or what they lack.
 function Mobili({ piano, fai, titoli }: Famigliare) {
@@ -267,7 +288,9 @@ function AggiungiOggetto({
     if (senzaElenchi(piano)) return
     cerca.mutate(nome, {
       onSuccess: (r) => {
+        const v = piano.visits.find((x) => x.star_id === r.due)
         if (siAggiunge(r) && !r.done) aggiungi(r.tonight)
+        else if (v && !v.planned && v.room) fai({ action: "add", kind: v.kind, star_id: v.star_id })
       },
     })
   }
@@ -347,6 +370,7 @@ function RispostaDellaStella({
   piano: PianoRicerca
   rifai: (m: Minimo) => void
 }) {
+  if (r.kind === "variabile") return <RispostaDellaVariabile r={r} piano={piano} />
   return (
     <>
       {valeAncora(r, piano.blocks) && (
@@ -366,6 +390,20 @@ function RispostaDellaStella({
         </button>
       )}
     </>
+  )
+}
+
+// The answer for a pulsating variable; what the setup lacks is said by the family itself.
+function RispostaDellaVariabile({ r, piano }: { r: StellaTrovata; piano: PianoRicerca }) {
+  const v = piano.visits.find((x) => x.star_id === r.due)
+  const detto = piano.visit_gap ? null : rispostaDellaVariabile(r, v)
+  if (detto === null) return null
+  return (
+    <Avviso
+      tipo="riga"
+      segno={v?.planned ? "✓" /* glifo-ok: segno della tavola */ : "?"}
+      titolo={detto}
+    />
   )
 }
 

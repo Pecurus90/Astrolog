@@ -27,6 +27,12 @@ const PAROLE: Record<ElencoIntero, Record<"manca" | "dove" | "filtro" | "quale",
     filtro: "research.planets.filterNeeded",
     quale: "research.planets.filterNeeded.why",
   },
+  variables: {
+    manca: "research.visit.missing",
+    dove: "research.visit.missing.why",
+    filtro: "research.filterNeeded",
+    quale: "research.visit.filterNeeded.why",
+  },
 }
 // How a download ends, in the service's own words.
 type Fallito = keyof typeof SCARICO_FALLITO

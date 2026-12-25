@@ -274,7 +274,7 @@ def _placed(
     sky: NightSky, c: Candidate, others: Sequence[Block], rules: Rules, avoid: np.ndarray
 ) -> Block | None:
     """The object's block at its best free hour; None: no room for it."""
-    m = c.moving
+    m = c.free
     assert m is not None and c.alt is not None  # `candidates` gives both to each
     cells = m.length // _CELL
     free = [
@@ -304,7 +304,7 @@ def clear(
 def held(sky: NightSky, c: Candidate, b: Block) -> Block | None:
     """A saved block on tonight's path: same hour, no longer than the object allows; None: there
     it is no longer up, known or clear of the Moon."""
-    m = c.moving
+    m = c.free
     assert m is not None  # `candidates` gives one to each
     end = min(b.end, b.start + m.length)
     usable = c.allowed[sky.index(b.start) : sky.index_from(end) + 1, 0]

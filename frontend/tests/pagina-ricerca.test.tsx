@@ -388,7 +388,7 @@ describe("le frasi della Ricerca", () => {
 
   it("un nome che non e' nell'elenco, e un minimo coperto", () => {
     expect(con({ name: null })).toBe(
-      "«tv cas» non è fra le binarie, gli esopianeti, gli asteroidi e le comete di stanotte.",
+      "«tv cas» non è fra le binarie, gli esopianeti, le variabili, gli asteroidi e le comete di stanotte.",
     )
     const next = "2027-01-31T23:27:00+01:00"
     expect(con({ tonight: COPERTO, next })).toBe(

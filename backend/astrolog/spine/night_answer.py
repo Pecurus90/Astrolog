@@ -321,6 +321,8 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
     own: dict = {}
     if e is not None:
         own = {"guida": True, "flip": e.flip}  # [C AAVSO Guide 2022 3.1]
+    if p.cand.visit is not None:
+        own = {"guida": p.cand.visit.guided, "flip": False}
     if m is not None:
         own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}
     return {

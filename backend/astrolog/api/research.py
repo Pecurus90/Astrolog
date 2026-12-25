@@ -14,7 +14,7 @@ from ..research.known_lists import LISTS
 from ..spine import (
     night_plan,
     night_setup,
-    research_events,
+    research_moving,
     research_search,
     research_view,
     rig_wheel,
@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api/v1/research", tags=["night plan"])
 
 
 # The lists the Ricerca keeps whole, as the routes name them.
-ListKey = Literal["binaries", "exoplanets"]
+ListKey = Literal["binaries", "exoplanets", "variables"]
 
 
 class ListOut(BaseModel):
@@ -41,7 +41,7 @@ class ListOut(BaseModel):
     succeeded_at: str | None = Field(description="The last download that went through.")
     next_at: str | None = Field(
         description="When the app downloads again by itself: a month after a success for the "
-        "binaries, a week for the exoplanets, a day after a failure."
+        "binaries and the variables, a week for the exoplanets, a day after a failure."
     )
     rows: int = Field(description="Stars or planets in the copy: a failed download leaves them.")
     source: str = Field(description="Who the list comes from, for the credit.")
@@ -150,7 +150,7 @@ def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) 
     n, p, listed, tonight = _night(conn, ask.setup_id, ask.site_id, ask.night_id)
     detail = night_plan.Ask(
         ask.block_id,
-        ask.star_id if ask.kind in research_events.KINDS else ask.target_id,
+        ask.target_id if ask.kind in research_moving.KINDS else ask.star_id,
         ask.cycle,
         ask.start,
         exposure_s=ask.exposure_s,

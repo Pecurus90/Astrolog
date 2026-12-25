@@ -571,7 +571,7 @@ def _cerca(db, key, nome, giorno=GIORNO):
 
 def test_a_name_not_in_the_list_is_said_and_tonight_s_minimum_is_a_proposal(db):
     key = _tre(db)
-    voci = ("kind", "name", "done", "tonight", "miss", "minimum", "next")
+    voci = ("kind", "name", "done", "tonight", "miss", "minimum", "next", "due", "back")
     assert _cerca(db, key, "Boh") == dict.fromkeys(voci)
     a = _cerca(db, key, "A")
     assert (a["name"], a["tonight"]["planned"], a["miss"], a["next"]) == ("A", True, None, None)

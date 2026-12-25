@@ -23,6 +23,7 @@ from . import (
     research_events,
     research_moving,
     research_plan,
+    research_visits,
     rigs,
 )
 from .night_compose import Block
@@ -116,6 +117,7 @@ class Night:
     kind: NightKind = NightKind.DEEPSKY
     gap: research_events.Gap | None = None  # Ricerca: why no minimum was looked for
     transit_gap: research_events.Gap | None = None  # Ricerca: why no transit was
+    visit_gap: research_events.Gap | None = None  # Ricerca: why no pulsating variable was
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
@@ -150,12 +152,14 @@ class Night:
     @property
     def automatic(self) -> tuple[Candidate, ...]:
         """Those of `offered` a plan takes without being asked: not a planet that may need a
-        larger telescope than one of unknown size."""
-        return tuple(
+        larger telescope than one of unknown size, nor every variable due."""
+        sure = [
             c
             for c in self.offered
             if c.event is None or c.event.planet is None or c.event.planet.known
-        )
+        ]
+        visits = tuple(c for c in sure if c.visit is not None)
+        return (*(c for c in sure if c.visit is None), *research_visits.automatic(visits))
 
     def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
         """The night's rules around `kept`: Deep sky's, or the Ricerca's."""
@@ -218,16 +222,18 @@ def research(  # noqa: PLR0913
     rig = rig_of(conn, rig_key)
     found = dict.fromkeys(research_events.KINDS, research_events.Eclipses())
     moving, moving_gap = (), None
+    visits, visit_gap = (), None
     if rig is not None:
         for kind in research_events.KINDS if stars is None else {r["kind"] for r in stars}:
             found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
         if stars is None:
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
+            visits, visit_gap = research_visits.candidates(conn, n.sky, site, rig, rules)
     events = sorted((c for f in found.values() for c in f.found), key=research_events.order)
     return replace(
-        n, rules=rules, candidates=(*events, *moving), kind=NightKind.RESEARCH,
+        n, rules=rules, candidates=(*events, *moving, *visits), kind=NightKind.RESEARCH,
         gap=found[research_events.MINIMUM].gap, transit_gap=found[research_events.TRANSIT].gap,
-        moving_gap=moving_gap,
+        moving_gap=moving_gap, visit_gap=visit_gap,
     )  # fmt: skip
 
 
@@ -539,9 +545,9 @@ def _exposure(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     i = _find(blocks, ask.block_id)
     c, s = n.candidate(blocks[i]), ask.exposure_s
     low, high = config.RANGES["planner_broad_s"]
-    if c is not None and c.moving is not None:
-        high = c.moving.most_s
-    if c is None or not (c.event or c.moving) or (s is not None and not low <= s <= high):
+    if c is not None and c.free is not None:
+        high = c.free.most_s
+    if c is None or not (c.event or c.free) or (s is not None and not low <= s <= high):
         raise PlanError("bad_exposure")
     blocks[i] = replace(blocks[i], exposure_s=None if s == c.lines[0].exposure_s else s)
     return blocks
@@ -574,7 +580,7 @@ def _moved(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     event has its own hour, and "Aggiungi" puts it there."""
     old = blocks.pop(_find(blocks, ask.block_id))
     c = n.candidate(old)
-    if c is None or c.moving is None:
+    if c is None or c.free is None:
         raise PlanError("fixed_hour")
     if ask.start is None:
         raise PlanError("bad_span")

@@ -40,7 +40,11 @@ GIORNO = "2026-12-24"
 TEMPI = {"cool_min": 10, "slew_min": 3, "focus_min": 3, "flip_pause_min": 5, "flip_max_min": 10}
 MEZZANOTTE = dt.datetime(2026, 12, 24, 23, 0, tzinfo=dt.UTC)
 NON_CHIESTI = research_moving.Gap.NOT_ASKED
-SENZA_ALTRI = {"moving_gap": NON_CHIESTI, "transit_gap": minima.Gap.NOT_ASKED}
+SENZA_ALTRI = {
+    "moving_gap": NON_CHIESTI,
+    "transit_gap": minima.Gap.NOT_ASKED,
+    "visit_gap": minima.Gap.NOT_ASKED,
+}
 # Al meridiano di Arcugnano a mezzanotte circa, alta: il transito cade nel mezzo del buio.
 RA, DEC = 88.0, 50.0
 CIRCOMPOLARE = (300.0, 80.0)  # transita di giorno: alta tutta la notte, senza zona del flip
@@ -658,8 +662,8 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
             ["neo", "transito", "variabile"],
             0,
             [
-                "Non ancora pronti in AstroLog: variabili.",
                 "Manca l'elenco degli esopianeti: scaricalo in AstroLog, Ricerca.",
+                "Manca l'elenco delle variabili: scaricalo in AstroLog, Ricerca.",
                 "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
             ],
         ),
@@ -670,9 +674,9 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
         ),
         ([], 0, ["Nessun tipo di Ricerca scelto: il piano non ha blocchi."]),
         (
-            ["variabile", "campagna"],
+            ["supernova", "campagna"],
             0,
-            ["Non ancora pronti in AstroLog: variabili, campagne AAVSO."],
+            ["Non ancora pronti in AstroLog: supernove, campagne AAVSO."],
         ),
     ],
 )

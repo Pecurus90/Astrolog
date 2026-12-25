@@ -4,9 +4,12 @@ objects that may stand at any hour in what is left."""
 import datetime as dt
 from collections.abc import Sequence
 
-from . import research_events, research_moving
+from . import research_events, research_moving, research_visits
 from .night_compose import Block, Rules
 from .night_sky import Candidate, NightSky
+
+# The kinds whose blocks may stand at any hour.
+FREE = (*research_moving.KINDS, research_visits.KIND)
 
 
 def fill(
@@ -14,7 +17,7 @@ def fill(
 ) -> list[Block]:
     """'Completa' around `kept`, 'Rifai' from none."""
     fixed = [c for c in cands if c.event is not None]
-    free = [c for c in cands if c.moving is not None]
+    free = [c for c in cands if c.free is not None]
     out = research_events.fill(sky, fixed, kept, rules)
     return research_moving.fill(sky, free, out, rules)
 
@@ -25,13 +28,13 @@ def live(
     """The saved blocks as tonight has them, and those dropped. An event keeps its hour, so it is
     the other that goes when the two no longer fit."""
     change = dt.timedelta(minutes=change_min)
-    events = [b for b in saved if b.kind not in research_moving.KINDS]
+    events = [b for b in saved if b.kind not in FREE]
     kept, dropped = research_events.live(cands, events, change_min)
-    moving = {(c.kind, c.project_id): c for c in cands if c.moving is not None}
+    free = {(c.kind, c.project_id): c for c in cands if c.free is not None}
     for b in saved:
-        if b.kind not in research_moving.KINDS:
+        if b.kind not in FREE:
             continue
-        c = moving.get((b.kind, b.project_id))
+        c = free.get((b.kind, b.project_id))
         x = None if c is None else research_moving.held(sky, c, b)
         if x is None or any(x.end + change > o.start and o.end + change > x.start for o in kept):
             dropped.append(b)

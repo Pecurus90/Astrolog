@@ -7,14 +7,12 @@ from dataclasses import asdict, dataclass
 
 from .. import net
 from ..orbits.fetch import EVERY_DAYS
-from . import lists
+from . import lists, vizier
 from .lists import Star
 
 # Kreiner's elements as Krakow updates them; VizieR's J/AcA/54/207 stops at 2004.
 # [C Kreiner 2004, Acta Astronomica 54, 207: linear elements; the page asks for the citation]
 ELEMENTS_URL = "https://www.as.up.krakow.pl/ephem/EPHEM.TXT"
-# VizieR's servers, the CDS first, then its official mirror.
-VIZIER = ("https://vizier.cds.unistra.fr", "https://vizier.cfa.harvard.edu")
 # The GCVS's eclipsing stars as tab-separated lines, positions in decimal degrees.
 # [C GCVS 5.1, VizieR B/gcvs: magnitudes, type, `M-m/D` the eclipse in per cent of the period]
 GCVS_QUERY = (
@@ -80,18 +78,6 @@ def elements(text: str) -> Iterator[tuple[str, Elements]]:
         )
 
 
-def gcvs(text: str) -> Iterator[dict[str, str]]:
-    """The rows of a VizieR tab-separated answer: names, units and dashes, then the data."""
-    lines = [x for x in text.splitlines() if x.strip() and not x.startswith("#")]
-    if not lines:
-        return
-    head = [x.strip() for x in lines[0].split("\t")]
-    for line in lines[3:]:
-        cells = [x.strip() for x in line.split("\t")]
-        if len(cells) == len(head):
-            yield dict(zip(head, cells, strict=True))
-
-
 def _binary(row: dict[str, str], known: dict[str, Elements]) -> Star | None:
     """A GCVS star with its elements; None without them, a magnitude, a place, or the eclipse's
     length of a detached or semidetached pair (EA)."""
@@ -124,12 +110,12 @@ def _binary(row: dict[str, str], known: dict[str, Elements]) -> Star | None:
     )
 
 
-def joined(krakow: str, vizier: str) -> list[Star]:
+def joined(krakow: str, from_gcvs: str) -> list[Star]:
     """Every star both lists know. ValueError when too few: a changed format or a page that is
     not the list."""
     known = dict(elements(krakow))
     try:
-        found = [b for row in gcvs(vizier) if (b := _binary(row, known)) is not None]
+        found = [b for row in vizier.rows(from_gcvs) if (b := _binary(row, known)) is not None]
     except KeyError as e:
         raise ValueError(f"colonna mancante: {e}") from e
     if len(found) < LEAST_STARS:
@@ -137,19 +123,10 @@ def joined(krakow: str, vizier: str) -> list[Star]:
     return found
 
 
-def _ask_vizier() -> object:
-    """The GCVS from the first of VizieR's servers that answers."""
-    first, last = VIZIER
-    try:
-        return lists.ask(lambda u: _fetch(u), first + GCVS_QUERY)
-    except lists.StoppedError:
-        return lists.ask(lambda u: _fetch(u), last + GCVS_QUERY)
-
-
 def _read() -> list[Star]:
     """The stars of the two lists as they are now."""
     krakow = lists.ask(lambda u: _fetch(u), ELEMENTS_URL)
-    return joined(str(krakow), str(_ask_vizier()))
+    return joined(str(krakow), vizier.ask(lambda u: _fetch(u), GCVS_QUERY))
 
 
 # The binaries as `research.lists` downloads them.

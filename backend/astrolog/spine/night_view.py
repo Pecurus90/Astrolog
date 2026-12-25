@@ -45,7 +45,7 @@ def planned(n: Night, saved: Saved) -> tuple[list[Planned], list[Block]]:
         c = n.candidate(b)
         assert c is not None  # `live` kept only these
         if b.exposure_s is not None:  # the user's, for this night; never past today's streak
-            most = b.exposure_s if c.moving is None else c.moving.most_s
+            most = b.exposure_s if c.free is None else c.free.most_s
             rows = tuple(replace(ln, exposure_s=min(b.exposure_s, most)) for ln in c.lines)
             c = replace(c, lines=rows)
         if c.moving is not None:

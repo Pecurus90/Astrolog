@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 593; senza fonte: 0.
-Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; T tecnico: 167.
+Valori: 606; senza fonte: 0.
+Fonti: C norma: 271; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 173.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -987,6 +987,16 @@ Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; 
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
 
+### research/variables.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FAINTEST_MAX | `11.0` | T |
+| FAST_FAINTEST_MAX | `13.0` | T |
+| FAST_LEAST_CHANGE | `0.3` | D six times the error a frame may have: the maximum stands out |
+| LEAST_STARS | `1000` | T |
+| _TIMEOUT_S | `60` | P 25/12: 14 to 19 s from the mirror |
+
 ### robust.py
 
 | simbolo | valore | fonte |
@@ -1299,7 +1309,7 @@ Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; 
 |---|---|---|
 | _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
 | _DAY_MIN | `_DAY_S / 60` | C ISO 8601: an hour is 60 minutes |
-| _UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
+| UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
 | AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
 | BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
 | BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
@@ -1342,6 +1352,14 @@ Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; 
 | _DRIFT | `dt.timedelta(minutes=2)` | T |
 | _GREEK | `ch: "alf" if name.endswith("ALPHA") else name.rpartition(" ")[2][:3...` | C GCVS: three letters, alpha is `alf` |
 | _GREEK | `for ch in map(chr, range(0x3B1, 0x3CA))` | C GCVS: three letters, alpha is `alf` |
+
+### spine/research_visits.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FRAMES | `3` | T |
+| NEW_A_NIGHT | `5` | T |
+| TYPICAL | `Reach(full_s=0.006, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on the brightest pixel, 50 000 to fill it, sky 19 mag |
 
 ### spine/rewrite.py
 
@@ -1419,6 +1437,16 @@ Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; 
 | BORTLE_FLOORS | `(7, 18.38), (8, 17.80))` | C ASTAP unit_sqm.pas bortle(): 21.99 21.89 21.69 21.25 19.50 18.94 18.38 17.80; software-ok |
 | (BORTLE_TOP, BORTLE_BOTTOM) | `22.00, 16.00` | C Falchi 2016: "22.0 mag/arcsec2" |
 | (SQM_MIN, SQM_MAX) | `7.0, 23.0` | C Unihedron SQM-LU FAQ: "about 7 (brightest) to 23 (darkest)" |
+
+### vocab/variables.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FAST | `{"HADS": 30, "SXPHE": 30}` | T |
+| MIRAS_DAYS | `((300, 7), (400, 10))` | C AAVSO, Suggested Observing Cadences: 5-7 under 300 days, 7-10 to 400, 14 over |
+| MIRAS_LONGEST | `14` | C the same table |
+| SEMIREGULAR_DAYS | `(5, 40)` | C the same table: 5-40 |
+| VISITS_A_CYCLE | `30` | D a Mira of 300 days every 10: the table's own pace |
 
 ### weather/climate.py
 

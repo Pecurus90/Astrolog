@@ -144,7 +144,11 @@ def test_the_plugin_gets_only_the_kinds_it_can_shoot(db, tipi, resta):
 
 
 def test_the_words_for_who_lacks_what(db):
-    n = replace(_notte(db, _insieme(db)), transit_gap=minima.Gap.NOT_ASKED)
+    n = replace(
+        _notte(db, _insieme(db)),
+        transit_gap=minima.Gap.NOT_ASKED,
+        visit_gap=minima.Gap.NOT_ASKED,
+    )
 
     def dice(**campi):
         return research_words._no_moving(replace(n, **campi))

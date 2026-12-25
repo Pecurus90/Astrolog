@@ -44,7 +44,7 @@ export const itRicerca = {
   "research.clash.change": "Manca il tempo del cambio con {nome}: escluso.",
   "research.more": "Carica altre",
   "research.found.none":
-    "«{nome}» non è fra le binarie, gli esopianeti, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
+    "«{nome}» non è fra le binarie, gli esopianeti, le variabili, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
   "research.found.done": "{nome} è già fatta, il {giorno}: si può rifare.", // glifo-ok: testo
   "research.found.planned": "{nome} è nel piano, {evento} alle {ora}.", // glifo-ok: testo
   "research.found.tonight": "Il {evento} di {nome} è alle {ora}.", // glifo-ok: testo
@@ -61,7 +61,7 @@ export const itRicerca = {
   "research.next.none": "Nei prossimi dodici mesi nessun suo {evento} si riprende intero da qui.",
   "research.timeline.how": "Minimi e transiti alla loro ora: i blocchi non si spostano.",
   "research.timeline.howMoving":
-    "Minimi e transiti stanno alla loro ora. NEO e comete si trascinano.",
+    "Minimi e transiti stanno alla loro ora. NEO, comete e variabili si trascinano.",
   "research.block.aria": "{nome}, {evento} {ora}, dalle {da} alle {a}",
   "research.block.minimum": "{evento} {ora}",
   "research.legend.altitude": "altezza sull’orizzonte", // glifo-ok: testo
@@ -110,6 +110,35 @@ export const itRicerca = {
   "research.legend.transit": "transito previsto",
   "research.kind.binaries": "Binarie a eclisse",
   "research.kind.moving": "Asteroidi e comete",
+  "research.kind.variables": "Variabili pulsanti",
+  "research.visit": "{tipo} · mag {da}–{a} · periodo {giorni} giorni", // glifo-ok: testo
+  "research.visit.mira": "Mira",
+  "research.visit.semiregular": "semiregolare",
+  "research.visit.now": "Stanotte circa mag {mag} · una visita ogni {n} giorni", // glifo-ok: testo
+  "research.visit.last": "Ultima ripresa il {giorno}.",
+  "research.visit.how":
+    "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, lente e veloci a turno.", // glifo-ok: testo
+  "research.visit.none": "Stanotte nessuna variabile pulsante è da riprendere.", // glifo-ok: testo
+  "research.visit.none.why": "Prova un’altra notte.", // glifo-ok: testo
+  "research.visit.missing": "Manca l’elenco delle variabili pulsanti.", // glifo-ok: testo
+  "research.visit.missing.why": "Si scarica dal VSX dell’AAVSO, poi si aggiorna da solo ogni mese.", // glifo-ok: testo
+  "research.visit.filterNeeded.why":
+    "Le variabili si riprendono in V, o in L, G, R. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
+  "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, VizieR", // glifo-ok: testo
+  "research.visit.editor": "blocco {blocco} · altezza {da}°–{a}° · circa mag {mag}", // glifo-ok: testo
+  "research.visit.most": "Al massimo {s} s: oltre, nel blocco non ci stanno tre frame.",
+  "research.visit.back": "{nome} è già ripresa il {giorno}: torna utile dal {torna}.", // glifo-ok: testo
+  "research.visit.out":
+    "{nome} stanotte non si riprende: è troppo bassa, troppo luminosa o troppo debole.", // glifo-ok: testo
+  "research.visit.dropped.one": "Tolta dal piano 1 variabile: a quell’ora non si riprende più.", // glifo-ok: testo
+  "research.visit.dropped": "Tolte dal piano {n} variabili: a quell’ora non si riprendono più.", // glifo-ok: testo
+  "research.legend.variable": "variabile pulsante",
+  "research.visit.hads": "Delta Scuti di grande ampiezza",
+  "research.visit.sxphe": "SX Phoenicis",
+  "research.visit.fast": "{tipo} · mag {da}–{a} · un ciclo in {ore} ore", // glifo-ok: testo
+  "research.visit.cycle": "Un ciclo intero ogni {n} giorni: dentro c’è almeno un massimo.", // glifo-ok: testo
+  "research.visit.editor.fast": "blocco {blocco}, un ciclo intero · altezza {da}°–{a}°", // glifo-ok: testo
+  "research.visit.most.fast": "Al massimo {s} s: oltre, il ciclo ha meno di 50 punti.",
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

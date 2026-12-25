@@ -67,6 +67,10 @@ export const RICERCA: PianoRicerca = {
   moving_blocks: [],
   moving: [],
   moving_dropped: 0,
+  visit_gap: null,
+  visit_blocks: [],
+  visits: [],
+  visits_dropped: 0,
 }
 
 export const LETTO = {
@@ -87,6 +91,8 @@ export const NESSUNA: StellaTrovata = {
   miss: null,
   minimum: null,
   next: null,
+  due: null,
+  back: null,
 }
 
 export async function apri(

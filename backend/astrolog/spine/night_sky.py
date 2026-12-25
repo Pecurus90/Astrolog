@@ -109,6 +109,25 @@ class Moving:
     dec: np.ndarray
 
 
+@dataclass(frozen=True, slots=True)
+class Visit:
+    """What a pulsating variable asks of its block, at any hour it is up: a few frames, or a whole
+    cycle of a fast one."""
+
+    type: str  # the VSX's: "M", "SRB"
+    period_d: float
+    magnitudes: tuple[float, float]  # its brightest and its faintest
+    magnitude: float | None  # about where it is tonight; None: a fast one, all of its range
+    cadence_days: int  # it asks to be shot every so many days
+    last: str | None  # the night of the user's last visit
+    late: float  # cadences passed since then: due from one on
+    exposure_s: float
+    most_s: float  # the longest by hand: over it its frames do not fit the block
+    length: dt.timedelta
+    guided: bool  # frames long enough to be worth starting the guide
+    computed: bool  # its exposure comes from the setup's own frames
+
+
 @dataclass(frozen=True)
 class Candidate:
     """A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event."""
@@ -132,6 +151,12 @@ class Candidate:
     event: Event | None = None  # Ricerca: the hour is the event's, never moved
     kind: str = "oggetto"  # its blocks' kind: each kind numbers its own objects
     moving: Moving | None = None  # Ricerca: it has no centre of its own
+    visit: Visit | None = None  # Ricerca: a pulsating variable, due tonight
+
+    @property
+    def free(self) -> Moving | Visit | None:
+        """What it asks when its block may stand at any hour; None: it has an hour, or a project."""
+        return self.moving or self.visit
 
     @property
     def to_shoot_s(self) -> float:

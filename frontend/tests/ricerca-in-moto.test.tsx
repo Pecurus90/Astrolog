@@ -90,6 +90,7 @@ describe("i tipi della Ricerca", () => {
     expect(await screen.findByText("Cosa si fa stanotte · 5")).toBeDefined()
     expect(window.location.search).toBe("?tipi=binarie%2Cmobili")
     fireEvent.click(screen.getByRole("checkbox", { name: "Esopianeti" }))
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Variabili pulsanti" }))
     await waitFor(() => expect(window.location.search).toBe(""))
   })
 
@@ -102,7 +103,7 @@ describe("i tipi della Ricerca", () => {
   })
 
   it("dall'indirizzo si leggono solo i tipi che esistono", () => {
-    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "mobili"])
+    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "variabili", "mobili"])
     expect(famiglieDette("mobili,altro")).toEqual(["mobili"])
     expect(famiglieDette("nessuno")).toEqual([])
   })
@@ -173,6 +174,7 @@ describe("le proposte di NEO e comete", () => {
     await conMobili({
       gap: "no_list",
       transit_gap: "no_list",
+      visit_gap: "no_list",
       moving: [{ ...COMETA, room: false }],
     })
     await screen.findByText("Cosa si fa stanotte · 1")
@@ -216,7 +218,9 @@ describe("il blocco di un NEO o di una cometa", () => {
     ).toBeDefined()
     expect(screen.getByText("55 frame in L, senza dither")).toBeDefined()
     expect(
-      screen.getByText("Minimi e transiti stanno alla loro ora. NEO e comete si trascinano."),
+      screen.getByText(
+        "Minimi e transiti stanno alla loro ora. NEO, comete e variabili si trascinano.",
+      ),
     ).toBeDefined()
   })
 

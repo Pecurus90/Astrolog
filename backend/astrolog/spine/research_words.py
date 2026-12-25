@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from . import research_moving as moving
+from . import research_visits as visits
 from .night_plan import Night, Saved
 from .night_view import Planned
 from .research_events import KINDS as FIXED
@@ -15,13 +16,13 @@ from .research_exposure import START_S
 KINDS = {
     TRANSIT: "transiti",
     MINIMUM: "minimi",
-    "variabile": "variabili",
+    visits.KIND: "variabili",
     "campagna": "campagne AAVSO",
     "supernova": "supernove",
     "neo": "NEO",
     "cometa": "comete",
 }
-_READY = (*FIXED, *moving.KINDS)  # the kinds AstroLog composes
+_READY = (*FIXED, visits.KIND, *moving.KINDS)  # the kinds AstroLog composes
 # The saved plan has none of the kinds asked, and "Rifai" with them alone would place some.
 NONE_ASKED = (
     "Il piano di stanotte non ha blocchi dei tipi chiesti: in AstroLog, Ricerca, lascia accesi"
@@ -41,6 +42,13 @@ _TRANSIT_GAPS = {
     Gap.WAITING: "Niente transiti: serve un filtro R o L, e nella ruota c'e' un posto da"
     " confermare in Attrezzatura.",
 }
+# The same for the pulsating variables.
+_VISIT_GAPS = {
+    Gap.NO_LIST: "Manca l'elenco delle variabili: scaricalo in AstroLog, Ricerca.",
+    Gap.NO_FILTER: "Niente variabili: serve un filtro V, L, G o R nella ruota del setup.",
+    Gap.WAITING: "Niente variabili: serve un filtro V, L, G o R, e nella ruota c'e' un posto da"
+    " confermare in Attrezzatura.",
+}
 # The same for NEOs and comets.
 _MOVING_GAPS = {
     moving.Gap.NO_LIST: "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
@@ -51,17 +59,33 @@ _MOVING_GAPS = {
 }
 
 
+# Every family of kinds: its kinds, the night's word for why it has nobody, that word's own list.
+_FAMILIES = (
+    ((MINIMUM,), "gap", Gap),
+    ((TRANSIT,), "transit_gap", Gap),
+    ((visits.KIND,), "visit_gap", Gap),
+    (moving.KINDS, "moving_gap", moving.Gap),
+)
+
+
+def _silent(n: Night, known: Sequence[str] | None) -> Night:
+    """The night without a word on the kinds nobody asked; with no choice made, on the lists never
+    downloaded but the first."""
+    quiet = {}
+    for kinds, field, gaps in _FAMILIES:
+        never = field != "gap" and getattr(n, field) == gaps.NO_LIST
+        if never if known is None else not set(known) & set(kinds):
+            quiet[field] = gaps.NOT_ASKED
+    return replace(n, **quiet)
+
+
 def asked(
     n: Night, saved: Saved, types: Sequence[str] | None, notes: list[str]
 ) -> tuple[Night, Saved]:
     """The night and its plan with the kinds asked alone; what cannot be served is said in `notes`,
     never refused. A list never downloaded is said only to who names its kinds."""
     if types is None:
-        if n.moving_gap == moving.Gap.NO_LIST:
-            n = replace(n, moving_gap=moving.Gap.NOT_ASKED)
-        if n.transit_gap == Gap.NO_LIST:
-            n = replace(n, transit_gap=Gap.NOT_ASKED)
-        return n, saved
+        return _silent(n, None), saved
     if not types:
         notes.append("Nessun tipo di Ricerca scelto: il piano non ha blocchi.")
     known = [t for i, t in enumerate(types) if t in KINDS and t not in types[:i]]
@@ -70,12 +94,7 @@ def asked(
     later = [KINDS[t] for t in known if t not in _READY]
     if later:
         notes.append(f"Non ancora pronti in AstroLog: {', '.join(later)}.")
-    if MINIMUM not in known:
-        n = replace(n, gap=Gap.NOT_ASKED)
-    if TRANSIT not in known:
-        n = replace(n, transit_gap=Gap.NOT_ASKED)
-    if not set(known) & set(moving.KINDS):
-        n = replace(n, moving_gap=moving.Gap.NOT_ASKED)
+    n = _silent(n, known)
     blocks = tuple(b for b in saved.blocks if b.kind in known)
     if not blocks and n.fill([c for c in n.automatic if c.kind in known], []):
         notes.append(NONE_ASKED)
@@ -85,13 +104,17 @@ def asked(
 def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str]:
     """Why a kind has nobody, those dropped since the plan was saved, exposures not computed."""
     lost = sum(1 for b in dropped if b.kind in moving.KINDS)
+    unvisited = sum(1 for b in dropped if b.kind == visits.KIND)
+    events = len(dropped) - lost - unvisited
     out = _no_minimum(n, blocks) + _no_transit(n, blocks)
-    if len(dropped) > lost:
-        out.append(f"Blocchi tolti: {len(dropped) - lost}, l'evento non si riprende per intero.")
-    out += _no_moving(n)
+    if events:
+        out.append(f"Blocchi tolti: {events}, l'evento non si riprende per intero.")
+    out += _no_visit(n) + _no_moving(n)
+    if unvisited:
+        out.append(f"Blocchi tolti: {unvisited}, variabili che a quell'ora non si riprendono piu'.")
     if lost:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
-    computed = [(p.cand.event or p.cand.moving, p.block.exposure_s) for p in blocks]
+    computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
     if any(x is not None and not x.computed and by_hand is None for x, by_hand in computed):
         out.append(
             f"Posa di partenza di {START_S} s al massimo, non calcolata: AstroLog non ha ancora"
@@ -128,6 +151,17 @@ def _no_transit(n: Night, blocks: Sequence[Planned]) -> list[str]:
             "Niente transiti nel piano: scrivi il diametro del telescopio in Attrezzatura, o"
             " aggiungili a mano in AstroLog, Ricerca."
         ]
+    return []
+
+
+def _no_visit(n: Night) -> list[str]:
+    """Why no pulsating variable is due; nothing when one is, or nobody asked."""
+    if n.visit_gap == Gap.NOT_ASKED:
+        return []
+    if n.visit_gap is not None:
+        return [_VISIT_GAPS[n.visit_gap]]
+    if not any(c.visit for c in n.candidates):
+        return ["Niente variabili: stanotte nessuna aspetta una visita da questo setup."]
     return []
 
 

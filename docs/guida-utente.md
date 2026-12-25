@@ -814,12 +814,12 @@ abbastanza, lo dice.
 
 ## Ricerca
 
-**Per chi misura, non per chi fotografa.** Oggi la pagina fa tre cose. La prima sono i **minimi delle binarie a
+**Per chi misura, non per chi fotografa.** Oggi la pagina fa quattro cose. La prima sono i **minimi delle binarie a
 eclisse**, stelle doppie che calano di luce quando una passa davanti all'altra. L'ora esatta del
 minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. La seconda sono
 i **transiti degli esopianeti**: il pianeta passa davanti alla sua stella e la luce cala di poco. La terza sono
-gli **asteroidi vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Variabili
-e le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
+le **variabili pulsanti**, stelle che si gonfiano e si sgonfiano e cambiano di luce. La quarta sono gli **asteroidi
+vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
 *Generale*.
 
 **La prima volta** premi *Scarica l'elenco*: arriva dall'Osservatorio di Cracovia e dal catalogo
@@ -846,7 +846,7 @@ l'hai aggiunta tu. Se la serie si interrompe, resta fra le proposte. Una stella 
 rifare cercandola per nome. Un pianeta, un asteroide o una cometa ripresi bene invece tornano, in fondo
 all'elenco: servono piu' misure nel tempo.
 
-**Le spunte** *Binarie a eclisse*, *Esopianeti* e *Asteroidi e comete* scelgono cosa
+**Le spunte** *Binarie a eclisse*, *Esopianeti*, *Variabili pulsanti* e *Asteroidi e comete* scelgono cosa
 guardare, e cosa mettono nel piano *Rifai* e *Completa*.
 
 **Esopianeti.** L'elenco arriva da **ExoClock**, il progetto che tiene gli orari dei transiti, e si aggiorna da
@@ -855,6 +855,14 @@ dopo; se le ultime misure danno il pianeta in anticipo o in ritardo, copre tutte
 chiede un **telescopio minimo**: scrivi il diametro del tuo in *Attrezzatura* e vedi solo quelli che puoi
 misurare. Senza diametro li vedi tutti, ma nel piano li metti tu. Prima della ripresa N.I.N.A. misura da sola
 la posa giusta.
+
+**Variabili pulsanti.** L'elenco arriva dal **VSX** dell'AAVSO, l'associazione degli osservatori di variabili, e si
+aggiorna da solo ogni mese. Sono di due generi. Le **lente**, Mire e semiregolari, cambiano in mesi: basta una
+**visita** di tre frame, da ripetere ogni una o due settimane, e la riga dice ogni quanti giorni e quanto e' luminosa
+stanotte, circa. Le **veloci** fanno un ciclo in poche ore: il blocco dura un ciclo intero, cosi' dentro c'e' di
+sicuro un massimo. Prima vengono quelle che segui gia' e che aspettano da piu' tempo. Una stella appena ripresa esce
+dall'elenco e torna da sola quando serve di nuovo; se la cerchi per nome la pagina ti dice da che giorno. *Rifai*
+mette tutte quelle che segui e al massimo cinque nuove; le altre le aggiungi tu. Il blocco **si trascina**.
 
 **Asteroidi e comete.** La prima volta premi *Scarica NEO e comete*:
 gli elenchi arrivano dal **Minor Planet Center** e si aggiornano da soli ogni 6 ore. Per calcolare

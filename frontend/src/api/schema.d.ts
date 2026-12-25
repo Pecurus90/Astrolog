@@ -6100,7 +6100,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "binaries" | "exoplanets";
+            key: "binaries" | "exoplanets" | "variables";
             /**
              * Status
              * @description How the last download went; null: never asked, nothing to plan from.
@@ -6118,7 +6118,7 @@ export interface components {
             succeeded_at: string | null;
             /**
              * Next At
-             * @description When the app downloads again by itself: a month after a success for the binaries, a week for the exoplanets, a day after a failure.
+             * @description When the app downloads again by itself: a month after a success for the binaries and the variables, a week for the exoplanets, a day after a failure.
              */
             next_at: string | null;
             /**
@@ -9542,7 +9542,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "neo" | "cometa";
+            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "variabile" | "neo" | "cometa";
             /**
              * Progetto Id
              * @description The plugin sends it back; null in Ricerca.
@@ -10518,7 +10518,7 @@ export interface components {
              */
             night_id?: string | null;
             /**
-             * @description `put` moves a NEO or a comet; an event has its own hour, 422 `fixed_hour`.
+             * @description `put` moves a NEO, a comet or a visit; an event has its own hour, 422 `fixed_hour`.
              * @default open
              */
             action: components["schemas"]["Action"];
@@ -10533,10 +10533,10 @@ export interface components {
              * @default minimo
              * @enum {string}
              */
-            kind: "minimo" | "transito" | "neo" | "cometa";
+            kind: "minimo" | "transito" | "variabile" | "neo" | "cometa";
             /**
              * Star Id
-             * @description add a `minimo`, a `transito`: its star.
+             * @description add, but a `neo` or a `cometa`: its star.
              */
             star_id?: number | null;
             /**
@@ -10564,7 +10564,7 @@ export interface components {
              * Kinds
              * @description complete, redo: only these are placed; null: all.
              */
-            kinds?: ("minimo" | "transito" | "neo" | "cometa")[] | null;
+            kinds?: ("minimo" | "transito" | "variabile" | "neo" | "cometa")[] | null;
         };
         /**
          * ResearchPlan
@@ -10706,6 +10706,23 @@ export interface components {
              * @description Saved NEOs and comets the night no longer allows.
              */
             moving_dropped: number;
+            /**
+             * Visit Gap
+             * @description As `gap`, for the pulsating variables.
+             */
+            visit_gap: ("no_list" | "no_filter" | "waiting") | null;
+            /** Visit Blocks */
+            visit_blocks: components["schemas"]["VisitBlock"][];
+            /**
+             * Visits
+             * @description Due tonight: those the user already follows, the latest first, then those that change the most, a slow and a fast one in turn.
+             */
+            visits: components["schemas"]["VisitProposal"][];
+            /**
+             * Visits Dropped
+             * @description Saved visits the night no longer allows.
+             */
+            visits_dropped: number;
         };
         /**
          * Resolver
@@ -12683,9 +12700,9 @@ export interface components {
         StarFound: {
             /**
              * Kind
-             * @description Its event; null: in no list.
+             * @description Its event, or a visit; null: in no list.
              */
-            kind: ("minimo" | "transito") | null;
+            kind: ("minimo" | "transito" | "variabile") | null;
             /**
              * Name
              * @description As the list writes it; null: not in the list.
@@ -12693,7 +12710,7 @@ export interface components {
             name: string | null;
             /**
              * Done
-             * @description The last night its series was shot whole.
+             * @description The last night its series, or visit, was shot whole.
              */
             done: string | null;
             /** @description Its minimum of tonight, whole. */
@@ -12713,6 +12730,16 @@ export interface components {
              * @description Its next minimum this setup can shoot whole from here, when tonight's cannot; null: tonight's can, or none found in a year.
              */
             next: string | null;
+            /**
+             * Due
+             * @description A `variabile` due tonight: its `star_id` in `visits`.
+             */
+            due: number | null;
+            /**
+             * Back
+             * @description A `variabile` already visited: when it asks again.
+             */
+            back: string | null;
         };
         /**
          * Start
@@ -13430,6 +13457,140 @@ export interface components {
          * @enum {string}
          */
         View: "own" | "same" | "tiles";
+        /**
+         * VisitBlock
+         * @description A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole.
+         */
+        VisitBlock: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "variabile";
+            /** Star Id */
+            star_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @description As the VSX writes it.
+             * @enum {string}
+             */
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "HADS" | "SXPHE";
+            /** Period D */
+            period_d: number;
+            /**
+             * Mag Max
+             * @description At its brightest, V.
+             */
+            mag_max: number;
+            /**
+             * Mag Min
+             * @description At its faintest.
+             */
+            mag_min: number;
+            /**
+             * Magnitude
+             * @description About where it is tonight, from its last maximum and its period: a guess; null: a fast one, it runs through all of its range.
+             */
+            magnitude: number | null;
+            /**
+             * Cadence Days
+             * @description It asks to be shot every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Last
+             * @description The night of the last visit before this one, on any setup; null: never.
+             */
+            last: string | null;
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Null: a setup without a filter to name.
+             */
+            filter: string | null;
+            /** Exposure S */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block, or a cycle has too few points.
+             */
+            exposure_most_s: number;
+            /** Frames */
+            frames: number;
+        };
+        /**
+         * VisitProposal
+         * @description A star due tonight within the setup's reach.
+         */
+        VisitProposal: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "variabile";
+            /** Star Id */
+            star_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @description As the VSX writes it.
+             * @enum {string}
+             */
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "HADS" | "SXPHE";
+            /** Period D */
+            period_d: number;
+            /**
+             * Mag Max
+             * @description At its brightest, V.
+             */
+            mag_max: number;
+            /**
+             * Mag Min
+             * @description At its faintest.
+             */
+            mag_min: number;
+            /**
+             * Magnitude
+             * @description About where it is tonight, from its last maximum and its period: a guess; null: a fast one, it runs through all of its range.
+             */
+            magnitude: number | null;
+            /**
+             * Cadence Days
+             * @description It asks to be shot every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Last
+             * @description The night of the last visit before this one, on any setup; null: never.
+             */
+            last: string | null;
+            /** Planned */
+            planned: boolean;
+            /**
+             * Room
+             * @description The plan still has a free stretch for it.
+             */
+            room: boolean;
+        };
         /**
          * WaitingPoses
          * @description Frames no night has gathered, grouped by **where the answer is given**: a question in
@@ -16184,7 +16345,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets";
+                key: "binaries" | "exoplanets" | "variables";
             };
             cookie?: never;
         };
@@ -16215,7 +16376,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets";
+                key: "binaries" | "exoplanets" | "variables";
             };
             cookie?: never;
         };

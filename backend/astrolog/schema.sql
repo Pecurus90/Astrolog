@@ -659,22 +659,23 @@ CREATE TABLE minor_bodies_fetch (
 ) STRICT;
 
 -- RILEVATO. Le stelle della Ricerca con un evento periodico (`astrolog.research.lists.Star`,
--- ricerca.md): binarie a eclisse da Cracovia e dal GCVS, transiti di pianeti da ExoClock. L'`id`
+-- ricerca.md): binarie a eclisse da Cracovia e dal GCVS, transiti di pianeti da ExoClock, Mire e
+-- semiregolari dal VSX. L'`id`
 -- resta a ogni rilettura e non si riusa, perche' un piano salvato nomina la stella con quello.
 CREATE TABLE periodic_stars (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  kind         TEXT NOT NULL CHECK (kind IN ('minimo', 'transito')),  -- il `tipo` del blocco
+  kind         TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile')),  -- il `tipo` del blocco
   name         TEXT NOT NULL,                          -- "RZ Cas", "HAT-P-32b"
-  t0_jd        REAL NOT NULL,                          -- un evento: HJD, o BJD_TDB per un transito
-  t0_err_d     REAL NOT NULL CHECK (t0_err_d >= 0),
+  t0_jd        REAL NOT NULL,                          -- un evento: HJD, BJD_TDB per un transito; variabili: un massimo
+  t0_err_d     REAL CHECK (t0_err_d >= 0),             -- NULL: il VSX non lo dice
   period_d     REAL NOT NULL CHECK (period_d > 0),
-  period_err_d REAL NOT NULL CHECK (period_err_d >= 0),
+  period_err_d REAL CHECK (period_err_d >= 0),         -- NULL: come sopra
   ra_deg       REAL NOT NULL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg      REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
   mag_max      REAL NOT NULL,                          -- fuori dall'evento, la piu' luminosa
   mag_min      REAL NOT NULL,                          -- a meta' evento
-  duration_d   REAL CHECK (duration_d > 0),            -- NULL: a contatto, varia sempre
-  type         TEXT,                                   -- minimi, del GCVS: "EA/SD", "EW/KW"
+  duration_d   REAL CHECK (duration_d > 0),            -- NULL: a contatto o variabile, cambia sempre
+  type         TEXT,                                   -- minimi, del GCVS: "EA/SD"; variabili, del VSX: "M"
   last_year    INTEGER,                                -- minimi, dell'ultimo misurato: l'ordine
   -- transiti, da ExoClock:
   priority     TEXT CHECK (priority IN ('alert', 'high', 'medium', 'low')),
@@ -682,7 +683,9 @@ CREATE TABLE periodic_stars (
   oc_min       REAL,                                   -- quanto le ultime misure lo spostano, col segno
   aperture_in  REAL CHECK (aperture_in > 0),           -- diametro minimo per misurarlo, pollici
   UNIQUE (kind, name),
-  CHECK (kind <> 'minimo' OR (type IS NOT NULL AND last_year IS NOT NULL)),
+  CHECK (kind = 'variabile' OR (t0_err_d IS NOT NULL AND period_err_d IS NOT NULL)),
+  CHECK (kind = 'transito' OR type IS NOT NULL),
+  CHECK (kind <> 'minimo' OR last_year IS NOT NULL),
   CHECK (kind <> 'transito' OR (duration_d IS NOT NULL AND priority IS NOT NULL
          AND recent IS NOT NULL AND oc_min IS NOT NULL AND aperture_in IS NOT NULL))
 ) STRICT;
@@ -690,7 +693,7 @@ CREATE TABLE periodic_stars (
 -- RILEVATO. L'ultimo scaricamento di ogni elenco intero della Ricerca (`astrolog.research.lists`);
 -- nessuna riga: mai chiesto, e il giro non scarica da solo.
 CREATE TABLE research_lists (
-  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets')),
+  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets', 'variables')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
@@ -2021,9 +2024,9 @@ CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELE
 -- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
 -- «Gia' fatta»): la stella di un minimo esce dalle proposte di ogni setup, gli altri vanno in fondo.
 CREATE TABLE research_done (
-  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'neo', 'cometa')),  -- il `tipo` del blocco
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile', 'neo', 'cometa')),  -- il `tipo` del blocco
   name       TEXT NOT NULL,            -- come `periodic_stars.name` o `moving_targets.name`
-  event_at   TEXT NOT NULL,            -- UTC: l'evento previsto; NEO e comete: il primo frame
+  event_at   TEXT NOT NULL,            -- UTC: l'evento previsto; gli altri: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
   PRIMARY KEY (kind, name, night_date, event_at)
 ) STRICT, WITHOUT ROWID;

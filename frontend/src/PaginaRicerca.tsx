@@ -26,7 +26,8 @@ import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for
- * now: a setup's night of eclipsing binaries, exoplanets, NEOs and comets, and its plan.
+ * now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, NEOs and
+ * comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
@@ -152,7 +153,8 @@ function cosaManca(p: PianoRicerca) {
       />
     )
   // one family short leaves the other its plan, and says so among the proposals
-  if (p.gap === null || p.transit_gap === null || p.moving_gap === null) return null
+  if (p.gap === null || p.transit_gap === null || p.visit_gap === null || p.moving_gap === null)
+    return null
   return (
     <>
       <Carta formato="desktop" etichetta={t("research.kind.binaries")}>
@@ -160,6 +162,9 @@ function cosaManca(p: PianoRicerca) {
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.planets")}>
         <MancaUnElenco elenco="exoplanets" gap={p.transit_gap} />
+      </Carta>
+      <Carta formato="desktop" etichetta={t("research.kind.variables")}>
+        <MancaUnElenco elenco="variables" gap={p.visit_gap} />
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.moving")}>
         <MancanoInMoto gap={p.moving_gap} sito={p.site_id} />

@@ -41,9 +41,9 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 - **Le sei linguette e «vale per tutte le schede e per il report».** App: assenti. Perche': c'e' una
   scheda sola; tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
-- **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Asteroidi e
-  comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
-  fonte (44.6.5-44.6.7), e ogni tipo ha una regola d'ordine sua.
+- **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
+  pulsanti, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
+  fonte (44.6.6, 44.6.7), e ogni tipo ha una regola d'ordine sua.
 - **NEO e comete sulla linea** senza lucchetto, si trascinano; tinte `--tipo-neo` e `--tipo-cometa`. Tavola:
   solo serie ferme. Perche': la loro ora non la decide il cielo (contratto ricerca.md).
 - **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
@@ -58,6 +58,9 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   loro tinta e «minimo previsto» manca; NEO e comete col loro nome. Perche': la tavola ha solo binarie.
 - **Esopianeti**: riga con priorita', profondita' e le note di ExoClock (O-C, telescopio minimo), blocco in
   `--tipo-exo`. Tavola: solo binarie. Perche': i dati sono altri (44.6.4).
+- **Variabili pulsanti**: riga con escursione, periodo, magnitudine stimata, cadenza e ultima ripresa; blocco in
+  `--tipo-var`, si trascina; editor con «Al massimo N s: oltre, nel blocco non ci stanno tre frame.» (veloci: «il ciclo
+  ha meno di 50 punti»). Tavola: solo binarie. Perche': i dati sono altri (44.6.5).
 - **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.
 - **Il codice accanto alla stazione** («Cima Ekar · QA7»). App: il nome solo. Perche': il codice MPC
   non e' ancora nello schema (44.6.1).

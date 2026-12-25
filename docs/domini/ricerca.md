@@ -157,8 +157,8 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 
 ## Gli elenchi interi e gli esopianeti, i dati (passo 44.6.4)
 
-`research/lists.py`, `research/exoplanets.py`, `research/binaries.py`; tabelle `periodic_stars` e
-`research_lists`; `GET /research/lists/{binaries|exoplanets}`, `POST .../refresh`.
+`research/lists.py`, `research/exoplanets.py`, `research/binaries.py`, `research/variables.py`, `research/vizier.py`; tabelle `periodic_stars` e
+`research_lists`; `GET /research/lists/{binaries|exoplanets|variables}`, `POST .../refresh`.
 
 - **Una tabella sola** per chi ha un evento periodico: minimi e transiti hanno istante, periodo ed errori
   uguali; il `kind` e' il tipo del blocco. Si scarica quando l'utente lo chiede, poi da solo. Un numero
@@ -186,6 +186,34 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
   priorita' chi ha meno osservazioni recenti, poi il piu' alto. Vale anche per chi prende il posto nel piano.
 - **«Gia' ripreso»**: torna in fondo all'elenco con la data, perche' un'effemeride vuole piu' misure nel
   tempo; non esce dai piani.
+
+## Le variabili pulsanti (passo 44.6.5)
+
+`spine/research_visits.py`, `research/variables.py`, `vocab/variables.py`; prove
+`backend/tests/test_research_visits.py`, `test_research_variables.py`, `frontend/tests/ricerca-variabili.test.tsx`.
+Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
+
+- **Fonte**: VSX dell'AAVSO da VizieR B/vsx, ogni mese, con lo stesso specchio del GCVS; VizieR ci mette 14-19 s a
+  domanda. 2684 lente e un centinaio e mezzo di veloci il 25/12/2026. Il VSX non da' errori di epoca e periodo.
+- **Lente**: Mire (M) e semiregolari (SR, SRA, SRB, SRC), massimo fino a mag 11, almeno una magnitudine di
+  escursione in V. **Una visita**: 3 frame, 5 minuti o poco piu', a qualunque ora.
+- **Ogni quanto** (AAVSO, *Suggested Observing Cadences*, letto negli estratti della ricerca web: il sito rifiuta i
+  programmi): Mire sotto 300 giorni ogni 7, fino a 400 ogni 10, oltre ogni 14; semiregolari un trentesimo del
+  periodo, fra 5 e 40 giorni. Conta dall'ultima ripresa dell'utente, su ogni setup.
+- **Magnitudine di stanotte**: dalla fase, fra massimo e minimo del VSX: una stima, la stella non tiene il passo. La
+  posa e la portata del setup lasciano una magnitudine per parte.
+- **Veloci**: Delta Scuti di grande ampiezza (HADS) e SX Phoenicis, fino a mag 13, almeno 0,3 di escursione. **Una
+  serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 50 punti
+  sul ciclo. Tornano dopo 30 giorni: nessuna tabella lo dice.
+- **Posa**: come i minimi. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
+  satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
+- **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu', una lenta e una
+  veloce a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
+- **Posto**: come NEO e comete: ora libera in cui e' piu' alta, dopo minimi e transiti, fuori dal flip; si trascina.
+  La Luna non esclude: la fotometria e' differenziale.
+- **«Gia' ripresa»**: una lenta con 3 frame annunciati, una veloce coi nove decimi del suo blocco senza un buco. Esce
+  dalle proposte finche' non torna la sua cadenza; cercata per nome dice quando.
+- **Fuori per ora**: Cefeidi, RV Tauri e RR Lyrae: nessuna cadenza trovata, e il ciclo di una RR Lyrae non sta in una notte.
 
 ## I minimi delle binarie a eclisse
 

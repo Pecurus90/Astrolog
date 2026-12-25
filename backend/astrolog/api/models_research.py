@@ -17,20 +17,23 @@ class ResearchAsk(BaseModel):
     night_id: str | None = Field(default=None, description="AAAA-MM-GG; absent: tonight.")
     action: Action = Field(
         default=Action.OPEN,
-        description="`put` moves a NEO or a comet; an event has its own hour, 422 `fixed_hour`.",
+        description="`put` moves a NEO, a comet or a visit; an event has its own hour, 422 "
+        "`fixed_hour`.",
     )
     block_id: str | None = Field(default=None, description="remove, exposure, put.")
-    kind: Literal["minimo", "transito", "neo", "cometa"] = Field(
+    kind: Literal["minimo", "transito", "variabile", "neo", "cometa"] = Field(
         default="minimo", description="add: the proposal's kind; each numbers its own objects."
     )
-    star_id: int | None = Field(default=None, description="add a `minimo`, a `transito`: its star.")
+    star_id: int | None = Field(
+        default=None, description="add, but a `neo` or a `cometa`: its star."
+    )
     cycle: int = Field(default=0, description="add a `minimo` or a `transito`: which of its.")
     target_id: int | None = Field(default=None, description="add a `neo` or a `cometa`.")
     start: AwareDatetime | None = Field(default=None, description="put: the new start.")
     exposure_s: float | None = Field(
         default=None, description="exposure: for this night; null: back to the computed one."
     )
-    kinds: list[Literal["minimo", "transito", "neo", "cometa"]] | None = Field(
+    kinds: list[Literal["minimo", "transito", "variabile", "neo", "cometa"]] | None = Field(
         default=None, description="complete, redo: only these are placed; null: all."
     )
 
@@ -151,6 +154,51 @@ class MovingProposal(MovingObject):
     room: bool = Field(description="The plan still has a free stretch for it.")
 
 
+class Variable(BaseModel):
+    """What a pulsating variable due tonight says of itself, planned or proposed."""
+
+    kind: Literal["variabile"]
+    star_id: int
+    name: str
+    type: Literal["M", "SR", "SRA", "SRB", "SRC", "HADS", "SXPHE"] = Field(
+        description="As the VSX writes it."
+    )
+    period_d: float
+    mag_max: float = Field(description="At its brightest, V.")
+    mag_min: float = Field(description="At its faintest.")
+    magnitude: float | None = Field(
+        description="About where it is tonight, from its last maximum and its period: a guess; "
+        "null: a fast one, it runs through all of its range."
+    )
+    cadence_days: int = Field(description="It asks to be shot every so many days.")
+    last: str | None = Field(
+        description="The night of the last visit before this one, on any setup; null: never."
+    )
+
+
+class VisitBlock(Variable):
+    """A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole."""
+
+    id: str
+    start: str
+    end: str
+    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
+    filter: str | None = Field(description="Null: a setup without a filter to name.")
+    exposure_s: float
+    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
+    exposure_most_s: float = Field(
+        description="Over it its few frames do not fit the block, or a cycle has too few points."
+    )
+    frames: int
+
+
+class VisitProposal(Variable):
+    """A star due tonight within the setup's reach."""
+
+    planned: bool
+    room: bool = Field(description="The plan still has a free stretch for it.")
+
+
 class WheelQuestion(BaseModel):
     """A place of the wheel whose filter waits for the user, as Attrezzatura numbers it."""
 
@@ -184,14 +232,25 @@ class ResearchPlan(SharedPlan):
         description="Who needs observations first, then who sets first."
     )
     moving_dropped: int = Field(description="Saved NEOs and comets the night no longer allows.")
+    visit_gap: Literal["no_list", "no_filter", "waiting"] | None = Field(
+        description="As `gap`, for the pulsating variables."
+    )
+    visit_blocks: list[VisitBlock]
+    visits: list[VisitProposal] = Field(
+        description="Due tonight: those the user already follows, the latest first, then those "
+        "that change the most, a slow and a fast one in turn."
+    )
+    visits_dropped: int = Field(description="Saved visits the night no longer allows.")
 
 
 class StarFound(BaseModel):
     """'Aggiungi oggetto': what the list says of a name."""
 
-    kind: Literal["minimo", "transito"] | None = Field(description="Its event; null: in no list.")
+    kind: Literal["minimo", "transito", "variabile"] | None = Field(
+        description="Its event, or a visit; null: in no list."
+    )
     name: str | None = Field(description="As the list writes it; null: not in the list.")
-    done: str | None = Field(description="The last night its series was shot whole.")
+    done: str | None = Field(description="The last night its series, or visit, was shot whole.")
     tonight: Minimum | None = Field(description="Its minimum of tonight, whole.")
     miss: Literal["no_minimum", "day", "low", "base", "flip", "exposure", "aperture"] | None = (
         Field(
@@ -205,3 +264,5 @@ class StarFound(BaseModel):
         description="Its next minimum this setup can shoot whole from here, when tonight's "
         "cannot; null: tonight's can, or none found in a year."
     )
+    due: int | None = Field(description="A `variabile` due tonight: its `star_id` in `visits`.")
+    back: str | None = Field(description="A `variabile` already visited: when it asks again.")

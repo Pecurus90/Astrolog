@@ -39,7 +39,7 @@ export const enRicerca = {
   "research.clash.change": "No time to change over with {nome}: left out.",
   "research.more": "Load more",
   "research.found.none":
-    "“{nome}” is not among the binaries, the exoplanets, or tonight’s asteroids and comets.", // glifo-ok: text
+    "“{nome}” is not among the binaries, the exoplanets, the variables, or tonight’s asteroids and comets.", // glifo-ok: text
   "research.found.done": "{nome} is already done, on {giorno}: it can be shot again.",
   "research.found.planned": "{nome} is in the plan, {evento} at {ora}.",
   "research.found.tonight": "The {evento} of {nome} is at {ora}.",
@@ -77,7 +77,7 @@ export const enRicerca = {
   "research.dropped.one": "1 event that can no longer be shot whole left the plan.",
   "research.dropped": "{n} events that can no longer be shot whole left the plan.",
   "research.timeline.howMoving":
-    "Minima and transits keep their hour. NEOs and comets can be dragged.",
+    "Minima and transits keep their hour. NEOs, comets and variables can be dragged.",
   "research.event.minimum": "minimum",
   "research.event.transit": "transit",
   "research.miss.aperture": "{nome} needs a larger telescope than this one.",
@@ -107,6 +107,35 @@ export const enRicerca = {
   "research.legend.transit": "predicted transit",
   "research.kind.binaries": "Eclipsing binaries",
   "research.kind.moving": "Asteroids and comets",
+  "research.kind.variables": "Pulsating variables",
+  "research.visit": "{tipo} · mag {da}–{a} · period {giorni} days", // glifo-ok: text
+  "research.visit.mira": "Mira",
+  "research.visit.semiregular": "semiregular",
+  "research.visit.now": "Tonight about mag {mag} · a visit every {n} days", // glifo-ok: text
+  "research.visit.last": "Last shot on {giorno}.",
+  "research.visit.how":
+    "First those you already follow, the longest waiting, then those that change the most, slow and fast in turn.",
+  "research.visit.none": "No pulsating variable is due tonight.",
+  "research.visit.none.why": "Try another night.",
+  "research.visit.missing": "The list of pulsating variables is missing.",
+  "research.visit.missing.why":
+    "It comes from the AAVSO’s VSX, then updates by itself every month.", // glifo-ok: text
+  "research.visit.filterNeeded.why":
+    "Variables are shot in V, or in L, G, R. This rig’s wheel has none of them.", // glifo-ok: text
+  "research.visit.credit": "List of {giorno} · AAVSO VSX, VizieR", // glifo-ok: text
+  "research.visit.editor": "block {blocco} · altitude {da}°–{a}° · about mag {mag}", // glifo-ok: text
+  "research.visit.most": "At most {s} s: over it three frames do not fit the block.",
+  "research.visit.back": "{nome} was already shot on {giorno}: useful again from {torna}.",
+  "research.visit.out": "{nome} cannot be shot tonight: it is too low, too bright or too faint.",
+  "research.visit.dropped.one": "1 variable left the plan: it can no longer be shot at that hour.",
+  "research.visit.dropped": "{n} variables left the plan: they can no longer be shot at that hour.",
+  "research.legend.variable": "pulsating variable",
+  "research.visit.hads": "High amplitude Delta Scuti",
+  "research.visit.sxphe": "SX Phoenicis",
+  "research.visit.fast": "{tipo} · mag {da}–{a} · a cycle in {ore} hours", // glifo-ok: text
+  "research.visit.cycle": "A whole cycle every {n} days: it holds at least one maximum.",
+  "research.visit.editor.fast": "block {blocco}, a whole cycle · altitude {da}°–{a}°", // glifo-ok: text
+  "research.visit.most.fast": "At most {s} s: over it the cycle has fewer than 50 points.",
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",

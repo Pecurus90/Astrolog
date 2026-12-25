@@ -1,6 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, useRef, useState } from "react"
 
-import type { AzioneRicerca, InMoto, PianoRicerca, Serie } from "./api/ricerca"
+import type { AzioneRicerca, PianoRicerca, Serie } from "./api/ricerca"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
@@ -16,16 +16,20 @@ import {
   type Famiglia,
   FAMIGLIE,
   frameDellaSerie,
+  type Libero,
+  massimoDellaPosa,
+  nomeDi,
   oraDellEvento,
   origineDellaPosa,
   RIFIUTO_RICERCA,
   rigaDellaSerie,
+  rigaDellaVisita,
   rigaDelMobile,
   SCALA_ALTEZZA,
   TINTA_DELL_EVENTO,
-  TINTA_IN_MOTO,
+  TINTA_LIBERI,
 } from "./RicercaDati"
-import { BloccoInMoto } from "./RicercaInMoto"
+import { BloccoLibero } from "./RicercaInMoto"
 import { numeroScritto } from "./scritto"
 
 /**
@@ -52,9 +56,9 @@ export function RicercaNotte({
 }) {
   const [scelto, setScelto] = useState<string | null>(null)
   const traccia = useRef<HTMLDivElement>(null)
-  const mobili = piano.moving_blocks
+  const liberi = [...piano.visit_blocks, ...piano.moving_blocks]
   // the board opens on a block: the first series, else the first object, until another is chosen
-  const tutti = [...piano.blocks, ...mobili]
+  const tutti = [...piano.blocks, ...liberi]
   const aperto = tutti.find((b) => b.id === scelto) ?? tutti[0]
   const larga = () => traccia.current?.getBoundingClientRect().width ?? 1
   const kinds = famiglie.flatMap((f) => [...FAMIGLIE[f].kinds])
@@ -65,7 +69,7 @@ export function RicercaNotte({
         gesti={(action) => fai({ action, kinds })}
         occupato={occupato}
         setup={setup}
-        come={t(mobili.length ? "research.timeline.howMoving" : "research.timeline.how")}
+        come={t(liberi.length ? "research.timeline.howMoving" : "research.timeline.how")}
       />
       {piano.axis ? (
         <TracciaDellaNotte piano={piano} asse={piano.axis} strisce={false} rif={traccia}>
@@ -79,8 +83,8 @@ export function RicercaNotte({
               togli={() => fai({ action: "remove", block_id: b.id })}
             />
           ))}
-          {mobili.map((b) => (
-            <BloccoInMoto
+          {liberi.map((b) => (
+            <BloccoLibero
               key={b.id}
               b={b}
               asse={piano.axis as Asse}
@@ -118,14 +122,18 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
   if (piano.moving_dropped === 1) righe.push(t("research.moving.dropped.one"))
   if (piano.moving_dropped > 1)
     righe.push(t("research.moving.dropped", { n: numero(piano.moving_dropped) }))
+  if (piano.visits_dropped === 1) righe.push(t("research.visit.dropped.one"))
+  if (piano.visits_dropped > 1)
+    righe.push(t("research.visit.dropped", { n: numero(piano.visits_dropped) }))
   if (rifiuto !== null) righe.push(rifiuto)
   return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)
 }
 
-// Why the last action was refused; a NEO or a comet has an exposure limit of its own.
-function paroleDelRifiuto(codice: string, b: Serie | InMoto | undefined): string {
-  if (codice === "bad_exposure" && b && "title" in b)
-    return t("research.moving.exposure", { nome: b.title, s: numero(b.exposure_most_s) })
+// Why the last action was refused; a block that may be dragged has an exposure limit
+// of its own.
+function paroleDelRifiuto(codice: string, b: Serie | Libero | undefined): string {
+  if (codice === "bad_exposure" && b && "exposure_most_s" in b)
+    return t("research.moving.exposure", { nome: nomeDi(b), s: numero(b.exposure_most_s) })
   return t(RIFIUTO_RICERCA[codice] ?? RIFIUTO[codice] ?? "plan.refused")
 }
 
@@ -206,14 +214,16 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   const transiti = piano.blocks.some((b) => b.kind === "transito")
   const minimi = piano.blocks.some((b) => b.kind === "minimo")
   // an empty plan keeps the board's lines
-  const serie = minimi || (tipi.size === 0 && !transiti)
+  const visite = piano.visit_blocks.length > 0
+  const serie = minimi || (tipi.size === 0 && !transiti && !visite)
   const { minimo, transito } = TINTA_DELL_EVENTO
   const voci: { se: boolean; l: Chiave; colore: string; tratto?: "dashed" }[] = [
     { se: serie || transiti, l: "research.legend.altitude", colore: serie ? minimo : transito },
     { se: serie, l: "research.legend.minimum", colore: minimo, tratto: "dashed" },
     { se: transiti, l: "research.legend.transit", colore: transito, tratto: "dashed" },
-    { se: tipi.has("neo"), l: "research.moving.neo", colore: TINTA_IN_MOTO.neo },
-    { se: tipi.has("cometa"), l: "research.moving.comet", colore: TINTA_IN_MOTO.cometa },
+    { se: visite, l: "research.legend.variable", colore: TINTA_LIBERI.variabile },
+    { se: tipi.has("neo"), l: "research.moving.neo", colore: TINTA_LIBERI.neo },
+    { se: tipi.has("cometa"), l: "research.moving.comet", colore: TINTA_LIBERI.cometa },
     { se: Boolean(piano.moon), l: "ui.word.moon", colore: "var(--tenue)" },
   ]
   const presenti = voci.filter((v) => v.se)
@@ -234,9 +244,15 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   )
 }
 
+// The line of the chosen block, by what it is.
+function rigaDelBlocco(b: Serie | Libero): string {
+  if (b.kind === "variabile") return rigaDellaVisita(b)
+  return "title" in b ? rigaDelMobile(b) : rigaDellaSerie(b)
+}
+
 // The chosen block: its line, the exposure for the night, the frames, Togli dal piano.
-function EditorDelBlocco({ b, fai }: { b: Serie | InMoto; fai: (d: AzioneRicerca) => void }) {
-  const mobile = "title" in b
+function EditorDelBlocco({ b, fai }: { b: Serie | Libero; fai: (d: AzioneRicerca) => void }) {
+  const libero = "exposure_most_s" in b
   const [scritto, setScritto] = useState<string | null>(null)
   const salva = () => {
     if (scritto === null) return
@@ -250,10 +266,8 @@ function EditorDelBlocco({ b, fai }: { b: Serie | InMoto; fai: (d: AzioneRicerca
     <div className="al-colonna al-spazio-4 al-separato">
       <div className="al-riga al-a-capo al-tra al-spazio-4">
         <span className="al-colonna al-spazio-1">
-          <b className="al-testo al-testo--medio al-testo--forte">{mobile ? b.title : b.name}</b>
-          <span className="al-testo al-testo--piccolo al-testo--tenue">
-            {mobile ? rigaDelMobile(b) : rigaDellaSerie(b)}
-          </span>
+          <b className="al-testo al-testo--medio al-testo--forte">{libero ? nomeDi(b) : b.name}</b>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{rigaDelBlocco(b)}</span>
         </span>
         <a
           href="#"
@@ -282,10 +296,8 @@ function EditorDelBlocco({ b, fai }: { b: Serie | InMoto; fai: (d: AzioneRicerca
         <span className="al-testo al-testo--testo">{frameDellaSerie(b)}</span>
       </div>
       <span className="al-testo al-testo--nota al-testo--tenue">{origineDellaPosa(b)}</span>
-      {mobile && (
-        <span className="al-testo al-testo--nota al-testo--tenue">
-          {t("research.moving.most", { s: numero(b.exposure_most_s) })}
-        </span>
+      {libero && (
+        <span className="al-testo al-testo--nota al-testo--tenue">{massimoDellaPosa(b)}</span>
       )}
     </div>
   )

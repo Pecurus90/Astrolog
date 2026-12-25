@@ -3,7 +3,7 @@ comets where there is room; numbers and instants, the page writes the words."""
 
 from collections.abc import Sequence
 
-from . import night_block, night_timeline, research_events, research_moving
+from . import night_block, night_timeline, research_events, research_moving, research_visits
 from .night_answer import shared_view
 from .night_plan import Night, Saved
 from .night_sky import Candidate, Event, Moving
@@ -13,18 +13,24 @@ from .night_view import Planned, at, flip_view, planned
 def page(n: Night, saved: Saved) -> dict:
     """The whole answer: the night, the blocks, the proposals without those already shot."""
     blocks, dropped = planned(n, saved)
-    lost = [b.kind in research_moving.KINDS for b in dropped]
+    lost = [b.kind for b in dropped]
+    moving_lost = sum(k in research_moving.KINDS for k in lost)
+    visits_lost = lost.count(research_visits.KIND)
     return {
         **shared_view(n, saved, blocks, bool(n.offered)),
         "gap": n.gap,
         "blocks": [_series(n, p) for p in blocks if p.cand.event is not None],
         "proposals": [proposal(n, c, blocks) for c in n.offered if c.event is not None],
-        "dropped": lost.count(False),
+        "dropped": len(lost) - moving_lost - visits_lost,
         "transit_gap": n.transit_gap,
         "moving_gap": n.moving_gap,
         "moving_blocks": [_moving_block(n, p) for p in blocks if p.cand.moving],
         "moving": [_moving(n, c, blocks) for c in n.offered if c.moving is not None],
-        "moving_dropped": lost.count(True),
+        "moving_dropped": moving_lost,
+        "visit_gap": n.visit_gap,
+        "visit_blocks": [_visit_block(n, p) for p in blocks if p.cand.visit],
+        "visits": [_visit(n, c, blocks) for c in n.offered if c.visit is not None],
+        "visits_dropped": visits_lost,
     }
 
 
@@ -150,16 +156,49 @@ def _of_moving(c: Candidate, m: Moving) -> dict:
 def _moving(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     """One NEO or comet proposed: in the plan, or whether there is still room for it."""
     m = _its_motion(c)
-    planned_here = _in_plan(c, blocks)
-    others = [p.block for p in blocks]
-    placed = research_moving.fill(n.sky, [c], others, n.rules)
     return {
         **_of_moving(c, m),
         "length_min": m.length.total_seconds() / 60,
         "done": m.done,
-        "planned": planned_here,
-        "room": len(placed) > len(others),
+        "planned": _in_plan(c, blocks),
+        "room": _has_room(n, c, blocks),
     }
+
+
+def _of_visit(c: Candidate) -> dict:
+    """What a pulsating variable says of itself, planned or proposed."""
+    v = c.visit
+    assert v is not None  # the caller's candidate is a visit
+    return {
+        "kind": c.kind,
+        "star_id": c.project_id,
+        "name": c.name,
+        "type": v.type,
+        "period_d": v.period_d,
+        "mag_max": v.magnitudes[0],
+        "mag_min": v.magnitudes[1],
+        "magnitude": v.magnitude,
+        "cadence_days": v.cadence_days,
+        "last": v.last,
+    }
+
+
+def _visit_block(n: Night, p: Planned) -> dict:
+    """One planned visit: whose, its block, exposure and frames."""
+    v = p.cand.visit
+    assert v is not None  # the caller's block is a visit
+    return {**_of_visit(p.cand), **_block(n, p, v.computed), "exposure_most_s": v.most_s}
+
+
+def _visit(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
+    """One star due: in the plan, or whether there is still room for it."""
+    return {**_of_visit(c), "planned": _in_plan(c, blocks), "room": _has_room(n, c, blocks)}
+
+
+def _has_room(n: Night, c: Candidate, blocks: Sequence[Planned]) -> bool:
+    """Whether the plan still has a free stretch for a block that may stand at any hour."""
+    others = [p.block for p in blocks]
+    return len(research_moving.fill(n.sky, [c], others, n.rules)) > len(others)
 
 
 def _clash(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict | None:

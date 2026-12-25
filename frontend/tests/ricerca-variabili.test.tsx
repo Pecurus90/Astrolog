@@ -1,0 +1,187 @@
+// @vitest-environment jsdom
+/**
+ * Le variabili pulsanti nella **Ricerca** (contratto `ricerca.md`): chi aspetta una visita, il blocco
+ * che si sposta, la risposta a un nome, l'elenco da scaricare.
+ */
+import { fireEvent, screen, waitFor } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
+
+import type { DaVisitare, StellaTrovata, Visita } from "../src/api/ricerca"
+import { pulisci } from "./banco"
+import { apri, CERCA, cerca, chieste, LETTO, NESSUNA, RICERCA } from "./ricerca-banco"
+
+afterEach(pulisci)
+
+const DOVE = "/ricerca?tipi=variabili"
+const ELENCO = "/api/v1/research/lists/variables"
+
+const STELLA = {
+  kind: "variabile",
+  star_id: 61,
+  name: "R Leo",
+  type: "M",
+  period_d: 312.2,
+  mag_max: 4.4,
+  mag_min: 11,
+  magnitude: 8.26,
+  cadence_days: 10,
+  last: "2026-12-05",
+} as const
+const MIRA: DaVisitare = { ...STELLA, planned: false, room: true }
+const ROSSA: DaVisitare = { ...MIRA, star_id: 62, name: "Z UMa", type: "SRB", last: null }
+const BLOCCO: Visita = {
+  ...STELLA,
+  id: "variabile.61",
+  start: "2026-12-22T01:00:00+01:00",
+  end: "2026-12-22T01:05:00+01:00",
+  altitude: [
+    { at: "2026-12-22T01:00:00+01:00", deg: 41.2 },
+    { at: "2026-12-22T01:05:00+01:00", deg: 42.1 },
+  ],
+  filter: "V",
+  exposure_s: 45,
+  exposure_from: "frames",
+  exposure_most_s: 95,
+  frames: 5,
+}
+const TROVATA: StellaTrovata = { ...NESSUNA, kind: "variabile", name: "R Leo" }
+
+const conVariabili = (campi: Partial<typeof RICERCA> = {}, trovata = TROVATA) =>
+  apri(
+    { blocks: [], visits: [MIRA, ROSSA], ...campi },
+    {
+      [ELENCO]: { stato: 200, corpo: { ...LETTO, key: "variables" } },
+      [CERCA]: { stato: 200, corpo: trovata },
+    },
+    DOVE,
+  )
+
+describe("le variabili che aspettano una visita", () => {
+  it("dicono tipo, escursione, periodo, quanto sono luminose e l'ultima visita", async () => {
+    await conVariabili()
+    expect(await screen.findByText("Cosa si fa stanotte · 2")).toBeDefined()
+    expect(screen.getByText("Mira · mag 4,4–11,0 · periodo 312 giorni")).toBeDefined()
+    expect(screen.getByText("semiregolare · mag 4,4–11,0 · periodo 312 giorni")).toBeDefined()
+    expect(screen.getAllByText("Stanotte circa mag 8,3 · una visita ogni 10 giorni")).toHaveLength(
+      2,
+    )
+    expect(screen.getAllByText(/^Ultima ripresa il 5 dicembre/)).toHaveLength(1)
+    expect(await screen.findByText(/AAVSO VSX, VizieR$/)).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: /Aggiungi.*Z UMa/ }))
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "variabile", star_id: 62 }),
+    )
+  })
+
+  it("nel piano o senza posto non si aggiungono", async () => {
+    await conVariabili({
+      visits: [
+        { ...MIRA, planned: true, room: false },
+        { ...ROSSA, room: false },
+      ],
+    })
+    expect(await screen.findByText("✓ nel piano")).toBeDefined()
+    expect(screen.getAllByText("Nelle ore libere del piano non si riprende.")).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: /Aggiungi .*(R Leo|Z UMa)/ })).toBeNull()
+  })
+
+  it("senza nessuna lo dice; senza elenco si scarica; senza filtro si va in Attrezzatura", async () => {
+    await conVariabili({ visits: [] })
+    expect(
+      await screen.findByText("Stanotte nessuna variabile pulsante è da riprendere."),
+    ).toBeDefined()
+    pulisci()
+    await conVariabili({ visits: [], visit_gap: "no_list" })
+    expect(await screen.findByText("Manca l’elenco delle variabili pulsanti.")).toBeDefined() // glifo-ok: testo
+    expect(screen.getByRole("button", { name: "Scarica l’elenco" })).toBeDefined() // glifo-ok: testo
+    pulisci()
+    await conVariabili({ visits: [], visit_gap: "no_filter" })
+    expect(await screen.findByText(/^Le variabili si riprendono in V/)).toBeDefined()
+  })
+
+  it("Rifai mette solo loro", async () => {
+    await conVariabili()
+    fireEvent.click(await screen.findByRole("link", { name: /Completa/ }))
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "complete", kinds: ["variabile"] }),
+    )
+  })
+})
+
+describe("il blocco di una visita", () => {
+  it("si sposta, si toglie, e aperto dice blocco, altezza, magnitudine e il massimo della posa", async () => {
+    await conVariabili({ visit_blocks: [BLOCCO] })
+    const blocco = await screen.findByRole("button", { name: /^R Leo, .*01:00/ })
+    expect(screen.getByText("blocco 01:00–01:05 · altezza 41°–42° · circa mag 8,3")).toBeDefined()
+    expect(screen.getByText("5 frame in V, senza dither")).toBeDefined()
+    expect(
+      screen.getByText("Al massimo 95 s: oltre, nel blocco non ci stanno tre frame."),
+    ).toBeDefined()
+    expect(screen.getByText("variabile pulsante")).toBeDefined()
+    expect(screen.queryByText("minimo previsto")).toBeNull()
+    fireEvent.keyDown(blocco, { key: "ArrowRight" })
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "put", block_id: "variabile.61" }),
+    )
+    fireEvent.keyDown(blocco, { key: "Delete" })
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "remove", block_id: "variabile.61" }),
+    )
+  })
+
+  it("una veloce dice il suo ciclo in ore, e dura un ciclo intero", async () => {
+    const VELOCE = { type: "HADS", period_d: 0.12, magnitude: null, last: null } as const
+    await conVariabili({
+      visits: [{ ...MIRA, ...VELOCE, mag_min: 4.9, cadence_days: 30 }],
+      visit_blocks: [{ ...BLOCCO, ...VELOCE, exposure_most_s: 187 }],
+    })
+    expect(
+      await screen.findByText("Delta Scuti di grande ampiezza · mag 4,4–4,9 · un ciclo in 2,9 ore"),
+    ).toBeDefined()
+    expect(
+      screen.getByText("Un ciclo intero ogni 30 giorni: dentro c’è almeno un massimo."), // glifo-ok: testo
+    ).toBeDefined()
+    expect(screen.getByText("blocco 01:00–01:05, un ciclo intero · altezza 41°–42°")).toBeDefined()
+    expect(screen.getByText("Al massimo 187 s: oltre, il ciclo ha meno di 50 punti.")).toBeDefined()
+  })
+
+  it.each([
+    [1, "Tolta dal piano 1 variabile: a quell’ora non si riprende più."], // glifo-ok: testo
+    [3, "Tolte dal piano 3 variabili: a quell’ora non si riprendono più."], // glifo-ok: testo
+  ])("chi e' uscito dal piano si dice: %i", async (n, frase) => {
+    await conVariabili({ visits_dropped: n })
+    expect(await screen.findByText(frase)).toBeDefined()
+  })
+})
+
+describe("una variabile cercata per nome", () => {
+  it("che aspetta entra subito", async () => {
+    await conVariabili({}, { ...TROVATA, due: 61 })
+    await screen.findByText("R Leo")
+    cerca("r leo")
+    await waitFor(() =>
+      expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "variabile", star_id: 61 }),
+    )
+  })
+
+  it.each([
+    [{ due: 61 }, { planned: true, room: false }, "R Leo è nel piano."], // glifo-ok: testo
+    [{ due: 61 }, { room: false }, "Nelle ore libere del piano R Leo non si riprende."],
+    [
+      { done: "2026-12-15", back: "2026-12-25" },
+      {},
+      "R Leo è già ripresa il 15 dicembre: torna utile dal 25 dicembre.", // glifo-ok: testo
+    ],
+    [
+      {},
+      {},
+      "R Leo stanotte non si riprende: è troppo bassa, troppo luminosa o troppo debole.", // glifo-ok: testo
+    ],
+  ])("se no dice perche': %o", async (trovata, riga, frase) => {
+    await conVariabili({ visits: [{ ...MIRA, ...riga }] }, { ...TROVATA, ...trovata })
+    await screen.findByText("Cosa si fa stanotte · 1")
+    cerca("R Leo")
+    expect(await screen.findByText(frase)).toBeDefined()
+    expect(chieste().filter((c) => c.action === "add")).toHaveLength(0)
+  })
+})

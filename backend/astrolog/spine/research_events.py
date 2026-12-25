@@ -26,7 +26,7 @@ _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
 # A day in minutes.
 _DAY_MIN = _DAY_S / 60  # [C ISO 8601: an hour is 60 minutes]
 # The Julian day the Unix clock starts from.
-_UNIX_JD = 2440587.5  # [C Julian day of 1970-01-01T00:00 UTC]
+UNIX_JD = 2440587.5  # [C Julian day of 1970-01-01T00:00 UTC]
 # Days light takes over one astronomical unit.
 AU_LIGHT_D = 499.004784 / _DAY_S  # [C IAU 2012: au over c, 499.004784 s]
 # Each branch of the light curve takes at least this.
@@ -81,7 +81,7 @@ class Eclipses:
 # Every star of the list, as arrays by column.
 _STARS = (
     "SELECT id, kind, name, t0_jd, t0_err_d, period_d, period_err_d, ra_deg, dec_deg, mag_max,"
-    " mag_min, duration_d, last_year, priority, recent, oc_min, aperture_in"
+    " mag_min, duration_d, type, last_year, priority, recent, oc_min, aperture_in"
     " FROM periodic_stars WHERE kind = ? ORDER BY id"
 )
 # The telescope of a setup, millimetres.
@@ -92,6 +92,8 @@ _APERTURE = (
 _DONE = "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? GROUP BY name"
 # A photometric V by its name: the app's passbands have none.
 _V = re.compile(r"\bV\b", re.IGNORECASE)
+# A setup asked for its minima: id, key, whether it has a wheel.
+Rig = tuple[int, str, bool]
 # A filter's group in an order of preference: passbands, or None for a V by its name.
 Order = tuple[frozenset[Passband] | None, ...]
 # Passbands that let all the light through.
@@ -137,6 +139,11 @@ def series_filter(
     return min(ranked, key=lambda x: x[0])[1] if ranked else None  # the first of equals
 
 
+def missing_filter(conn: sqlite3.Connection, rig: Rig) -> Gap:
+    """Why the setup has no filter for a series: none, or one may wait for the user's answer."""
+    return Gap.WAITING if rig[2] and rig_wheel.to_confirm(conn, rig[1]) else Gap.NO_FILTER
+
+
 def one_row(glass: Filter, exposure_s: float, length: dt.timedelta) -> Line:
     """A Ricerca block's only row: the same frame through one filter, unbinned, to its end."""
     length_s = length.total_seconds()
@@ -159,12 +166,12 @@ class _Predicted:
 
 def _jd(t: dt.datetime) -> float:
     """An instant as a Julian day, UTC."""
-    return t.timestamp() / _DAY_S + _UNIX_JD
+    return t.timestamp() / _DAY_S + UNIX_JD
 
 
 def _instant(jd: float) -> dt.datetime:
     """A Julian day as an instant, UTC."""
-    return dt.datetime.fromtimestamp((jd - _UNIX_JD) * _DAY_S, tz=dt.UTC)
+    return dt.datetime.fromtimestamp((jd - UNIX_JD) * _DAY_S, tz=dt.UTC)
 
 
 def light_time_d(ra_deg: np.ndarray, dec_deg: np.ndarray, to_au: np.ndarray) -> np.ndarray:
@@ -240,10 +247,6 @@ class _Night:
     edges: tuple[int, int]  # first and past-last slot of a block
 
 
-# A setup asked for its minima: id, key, whether it has a wheel.
-Rig = tuple[int, str, bool]
-
-
 def stars(conn: sqlite3.Connection, kind: str) -> list[sqlite3.Row]:
     """Every star of a kind; empty: never downloaded."""
     return conn.execute(_STARS, (kind,)).fetchall()
@@ -281,8 +284,7 @@ def candidates(  # noqa: PLR0913
         return Eclipses(gap=Gap.NO_LIST)
     glass = series_filter(conn, *rig, order=_ORDERS[kind])
     if glass is None:
-        waits = rig[2] and rig_wheel.to_confirm(conn, rig[1])
-        return Eclipses(gap=Gap.WAITING if waits else Gap.NO_FILTER)
+        return Eclipses(gap=missing_filter(conn, rig))
     night = night_of(sky, site, rules)
     if night is None:
         return Eclipses()

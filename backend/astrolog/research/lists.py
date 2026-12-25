@@ -22,12 +22,12 @@ log = logging.getLogger(__name__)
 class Star:
     """A row of `periodic_stars`: an event that comes back, and what its kind says of it."""
 
-    kind: str  # the block's: "minimo", "transito"
+    kind: str  # the block's: "minimo", "transito", "variabile"
     name: str  # "RZ Cas", "bet Per", "HAT-P-32b"
-    t0_jd: float  # HJD of a minimum, BJD_TDB of a transit
-    t0_err_d: float
+    t0_jd: float  # HJD of a minimum or of a maximum, BJD_TDB of a transit
+    t0_err_d: float | None  # None: the list does not say
     period_d: float
-    period_err_d: float
+    period_err_d: float | None
     ra_deg: float
     dec_deg: float
     mag_max: float

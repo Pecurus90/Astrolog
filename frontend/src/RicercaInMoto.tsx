@@ -1,27 +1,82 @@
 import type { CSSProperties } from "react"
 
-import { type AzioneRicerca, type InMoto, type Proposto, useInMoto } from "./api/ricerca"
+import { type AzioneRicerca, type DaVisitare, type Proposto, useInMoto } from "./api/ricerca"
 import { fa, t } from "./i18n"
 import { type Asse, curvaDelBlocco, daA, larghezza } from "./PianoDellaNotteDati"
 import { LARGO_PCT } from "./PianoDellaNotteBlocco"
 import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
 import { useTrascina } from "./PianoDellaNotteTrascina"
-import { notaDellOggetto, rigaDellOggetto, SCALA_ALTEZZA, TINTA_IN_MOTO } from "./RicercaDati"
+import {
+  type Libero,
+  nomeDi,
+  notaDellOggetto,
+  noteDellaVariabile,
+  rigaDellaVariabile,
+  rigaDellOggetto,
+  SCALA_ALTEZZA,
+  TINTA_LIBERI,
+} from "./RicercaDati"
 
 /**
- * NEOs and comets in the Ricerca (board 24/12, "Asteroidi e comete"; contract `ricerca.md`): the
- * proposal's row, the block that may be dragged, the download from the Minor Planet Center.
+ * What the Ricerca shoots at any hour (contract `ricerca.md`): NEOs and comets (board 24/12,
+ * "Asteroidi e comete") and the pulsating variables; the proposal's row, the block that may
+ * be dragged, the download from the Minor Planet Center.
  */
 
-/** One NEO or comet: how bright, how fast, whether more positions help; in the plan, or free. */
-export function RigaInMoto({ m, fai }: { m: Proposto; fai: (d: AzioneRicerca) => void }) {
+// The page's one action on the plan.
+type Fai = (d: AzioneRicerca) => void
+
+/** One NEO or comet: how bright, how fast, whether more positions help. */
+export function RigaInMoto({ m, fai }: { m: Proposto; fai: Fai }) {
   const nota = notaDellOggetto(m)
+  return (
+    <RigaLibera
+      nome={m.title}
+      riga={rigaDellOggetto(m)}
+      note={nota ? [nota] : []}
+      m={m}
+      aggiungi={() => fai({ action: "add", kind: m.kind, target_id: m.target_id })}
+    />
+  )
+}
+
+/** One pulsating variable due: its range and period, about where it is, the last visit. */
+export function RigaDaVisitare({ v, fai }: { v: DaVisitare; fai: Fai }) {
+  return (
+    <RigaLibera
+      nome={v.name}
+      riga={rigaDellaVariabile(v)}
+      note={noteDellaVariabile(v)}
+      m={v}
+      aggiungi={() => fai({ action: "add", kind: v.kind, star_id: v.star_id })}
+    />
+  )
+}
+
+// A proposal that may stand at any hour: in the plan, free to add, or without room.
+function RigaLibera({
+  nome,
+  riga,
+  note,
+  m,
+  aggiungi,
+}: {
+  nome: string
+  riga: string
+  note: string[]
+  m: { planned: boolean; room: boolean }
+  aggiungi: () => void
+}) {
   return (
     <div className="al-riga al-riga--in-alto al-separato al-spazio-3">
       <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
-        <b className="al-testo al-testo--testo al-testo--forte">{m.title}</b>
-        <span className="al-testo al-testo--piccolo">{rigaDellOggetto(m)}</span>
-        {nota && <span className="al-testo al-testo--nota al-testo--tenue">{nota}</span>}
+        <b className="al-testo al-testo--testo al-testo--forte">{nome}</b>
+        <span className="al-testo al-testo--piccolo">{riga}</span>
+        {note.map((n) => (
+          <span key={n} className="al-testo al-testo--nota al-testo--tenue">
+            {n}
+          </span>
+        ))}
         {!m.planned && !m.room && (
           <span className="al-testo al-testo--nota">{t("research.moving.noRoom")}</span>
         )}
@@ -35,8 +90,8 @@ export function RigaInMoto({ m, fai }: { m: Proposto; fai: (d: AzioneRicerca) =>
         <button
           type="button"
           className="al-bottone al-bottone--tenue"
-          aria-label={t("plan.add.aria", { nome: m.title })}
-          onClick={() => fai({ action: "add", kind: m.kind, target_id: m.target_id })}
+          aria-label={t("plan.add.aria", { nome })}
+          onClick={aggiungi}
         >
           {t("plan.add")}
         </button>
@@ -45,8 +100,8 @@ export function RigaInMoto({ m, fai }: { m: Proposto; fai: (d: AzioneRicerca) =>
   )
 }
 
-/** A NEO or a comet on the track: it moves whole, by pointer or by arrows; Canc takes it out. */
-export function BloccoInMoto({
+/** A NEO, a comet or a visit on the track: it moves whole, by pointer or by arrows; Canc takes it out. */
+export function BloccoLibero({
   b,
   asse,
   larga,
@@ -54,12 +109,12 @@ export function BloccoInMoto({
   scegli,
   fai,
 }: {
-  b: InMoto
+  b: Libero
   asse: Asse
   larga: () => number
   scelto: boolean
   scegli: () => void
-  fai: (d: AzioneRicerca) => void
+  fai: Fai
 }) {
   const { span, trascinato, inizia, tasto } = useTrascina({
     b,
@@ -69,7 +124,7 @@ export function BloccoInMoto({
     togli: () => fai({ action: "remove", block_id: b.id }),
     scegli,
   })
-  const colore = TINTA_IN_MOTO[b.kind]
+  const colore = TINTA_LIBERI[b.kind]
   const ore = daA(span.start, span.end)
   const largo = larghezza(span.start, span.end, asse) >= LARGO_PCT
   return (
@@ -79,8 +134,8 @@ export function BloccoInMoto({
       asse={asse}
       colore={colore}
       scelto={scelto}
-      title={`${b.title} \u00b7 ${ore}`}
-      aria-label={t("research.moving.aria", { nome: b.title, ore })}
+      title={`${nomeDi(b)} \u00b7 ${ore}`}
+      aria-label={t("research.moving.aria", { nome: nomeDi(b), ore })}
       data-attuale={trascinato}
       onPointerDown={(e) => inizia(e, "m")}
       onKeyDown={tasto}

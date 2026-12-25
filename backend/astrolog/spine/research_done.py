@@ -7,15 +7,20 @@ from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
 from ..ephemeris import bodies
-from . import night_plan, research_events, research_moving, rigs
+from . import night_plan, research_events, research_moving, research_plan, research_visits, rigs
 from .announced_frames import Shot
 
 # A hole this long, as a share of what must be shot, interrupts a series.
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
+# The kinds whose frames say something is done.
+_KINDS = (*research_events.KINDS, *research_plan.FREE)
 # A star of a list by its name.
 _STAR = "SELECT * FROM periodic_stars WHERE kind = ? AND name = ?"
 # A NEO or a comet by its name, one row per site.
-_TARGETS = "SELECT id FROM moving_targets WHERE kind = ? AND name = ?"
+_TARGETS = (
+    "SELECT id FROM moving_targets WHERE kind = :kind AND name = :name"
+    " UNION ALL SELECT id FROM periodic_stars WHERE kind = :kind AND name = :name"
+)
 # The frames of one series: same setup, object and night, by start; not those a wrong clock puts far
 # from their night.
 _SERIES = (
@@ -43,13 +48,9 @@ Span = tuple[dt.datetime, dt.datetime]
 
 def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     """After a frame of a series is kept: its event, or its NEO or comet, is done once the series'
-    frames cover it. Caller's transaction."""
+    frames cover it, a visit once it has its few. Caller's transaction."""
     kind, name, night = shot.block, shot.object_name, shot.night_date
-    if (
-        name is None
-        or night is None
-        or kind not in (*research_events.KINDS, *research_moving.KINDS)
-    ):
+    if name is None or night is None or kind not in _KINDS:
         return
     if conn.execute(_KNOWN, (kind, name, night)).fetchone():
         return
@@ -61,7 +62,9 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
         return
     if kind in research_events.KINDS:
         _event(conn, kind, name, night, frames)
-    elif _followed(conn, shot.setup_id, (kind, name, night), frames):
+    elif _visited(conn, kind, name, frames) or _followed(
+        conn, shot.setup_id, (kind, name, night), frames
+    ):
         conn.execute(_WRITE, (kind, name, iso_z(frames[0][0]), night))
 
 
@@ -83,14 +86,20 @@ def _event(
         night_plan.take_out(conn, kind, star["id"], night, _keys(conn, ids))
 
 
+def _visited(conn: sqlite3.Connection, kind: str, name: str, frames: Sequence[Span]) -> bool:
+    """Whether a slow variable has its few frames; a fast one is followed over its whole cycle."""
+    slow = kind == research_visits.KIND and research_visits.slow(conn, name)
+    return slow and len(frames) >= research_visits.FRAMES
+
+
 def _followed(
     conn: sqlite3.Connection, setup_id: int | None, what: tuple[str, str, str],
     frames: Sequence[Span],
 ) -> bool:  # fmt: skip
-    """Whether a NEO's or comet's frames make its positions: enough of them, without a hole, as
-    long as the block planned for that setup. Its hour does not count: N.I.N.A. may start late."""
+    """Whether a NEO's, a comet's or a fast variable's frames fill the block planned for that
+    setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late."""
     kind, name, night = what
-    ids = [r[0] for r in conn.execute(_TARGETS, (kind, name))]
+    ids = [r[0] for r in conn.execute(_TARGETS, {"kind": kind, "name": name})]
     blocks = night_plan.planned(conn, kind, ids, night, _keys(conn, {setup_id}))
     if not blocks or len(frames) < research_moving.POSITIONS:
         return False

@@ -13,7 +13,7 @@ from ..clock import iso_z, night_date
 from ..db import config
 from ..ephemeris import many, sun
 from ..vocab.filters import MoonBand
-from . import night_plan, project_seasons, research_events
+from . import night_plan, project_seasons, research_events, research_visits
 from .night_plan import Night, Saved
 from .night_sky import STEP_MIN, Candidate, open_sky
 from .night_view import at, planned
@@ -23,6 +23,8 @@ from .research_view import proposal
 _AHEAD_DAYS, _STRETCH_DAYS = 366, 10  # [T] a year of seasons; the light time moves 2 min in ten
 # How far the sieve's prediction may be from the night's own.
 _DRIFT = dt.timedelta(minutes=2)  # [T] the light time's change over `_STRETCH_DAYS`
+# The kinds of the lists a name is looked for in.
+_KINDS = (*research_events.KINDS, research_visits.KIND)
 # Proper names of the list's stars. [C IAU Working Group on Star Names, catalog of names]
 _PROPER = {
     "ALGOL": "bet Per",
@@ -34,6 +36,7 @@ _PROPER = {
     "SACLATENI": "zet Aur",
     "WURREN": "zet Phe",
     "ZUBENELAKRIBI": "del Lib",
+    "MIRA": "omi Cet",
 }
 # Greek letters as the GCVS writes them. [C GCVS: three letters, alpha is `alf`]
 _GREEK = {
@@ -56,6 +59,7 @@ def key_of(written: str) -> str:
     text = "".join(f"{_GREEK[ch]} " if ch in _GREEK else ch for ch in written.strip())
     text = " ".join(text.upper().split())
     text = _PROPER.get(text, text).upper()
+    text = re.sub(r"^CHI\b", "KHI", text)  # as the GCVS and the VSX write it
     text = _LETTERS.sub(lambda m: "ALF" if m[0] == "ALPHA" else m[0][:3], text)
     return re.sub(r"^V0+(?=\d)", "V", text).translate(_SKIPPED)
 
@@ -63,7 +67,7 @@ def key_of(written: str) -> str:
 def star_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
     """The star or the planet the user wrote; None: in no list."""
     key = key_of(written)
-    every = (r for kind in research_events.KINDS for r in research_events.stars(conn, kind))
+    every = (r for kind in _KINDS for r in research_events.stars(conn, kind))
     return next((r for r in every if key_of(r["name"]) == key), None)
 
 
@@ -79,6 +83,8 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         "miss": None,
         "minimum": None,
         "next": None,
+        "due": None,
+        "back": None,
     }
     if row is None:
         return out
@@ -87,6 +93,8 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         "name": row["name"],
         "done": research_events.done(conn, row["kind"]).get(row["name"]),
     }
+    if row["kind"] == research_visits.KIND:
+        return out | _of_visit(conn, n, row)
     transit = row["kind"] == research_events.TRANSIT
     if (n.transit_gap if transit else n.gap) is not None:
         return out  # the page already says what the setup lacks
@@ -107,6 +115,13 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
     if (ahead := next_whole(conn, n, row)) is not None and ahead.event is not None:
         out["next"] = at(n, ahead.event.at)
     return out
+
+
+def _of_visit(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
+    """A pulsating variable: whether it is due tonight, or the night it asks for a visit again."""
+    due = any((c.kind, c.project_id) == (row["kind"], row["id"]) for c in n.candidates)
+    back = None if due else research_visits.back(conn, row, n.sky.frame.day)
+    return {"due": row["id"] if due else None, "back": back}
 
 
 def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidate | None:

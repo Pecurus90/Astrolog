@@ -1,0 +1,190 @@
+"""The pulsating variables due tonight (ricerca.md), at any hour they are up: a few frames of a
+Mira or a semiregular, a whole cycle of a fast one, again only once their cadence has passed."""
+
+import datetime as dt
+import math
+import sqlite3
+from itertools import zip_longest
+
+import numpy as np
+
+from ..ephemeris import many
+from ..site_of import Site
+from ..vocab.variables import FAST, cadence_days
+from . import research_exposure
+from .night_compose import Rules
+from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
+from .research_events import (
+    PHOTOMETRIC,
+    UNIX_JD,
+    Gap,
+    Rig,
+    missing_filter,
+    night_of,
+    one_row,
+    series_filter,
+    stars,
+)
+from .research_exposure import START_S, Reach
+
+KIND = "variabile"  # the blocks' kind, the plugin's word for it
+# Frames of a visit: one gone wrong shows beside the others.
+FRAMES = 3  # [T] the least that tells which one is wrong
+# Magnitudes the star may be off the pace of its last cycles, each way.
+UNSURE_MAG = 1.0  # [T] a Mira's maxima differ by about that much from one cycle to the next
+# Stars never shot a plan takes by itself each night, after those the user already follows.
+NEW_A_NIGHT = 5  # [T] three visits and two cycles: part of a night, not all of it
+# The night of each star's last visit before this one: a visit made tonight keeps its block.
+_LAST = (
+    "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? AND night_date < ?"
+    " GROUP BY name"
+)
+# What a setup without measured frames is taken for: 10 cm at a suburban site, in V.
+# [D 3.4e7 electrons/s at mag 0, a tenth on the brightest pixel, 50 000 to fill it, sky 19 mag]
+TYPICAL = Reach(full_s=0.006, snr_1s=5.8e6, fwhm_px=3.0)
+# A star's type, by its name.
+_TYPE = "SELECT type FROM periodic_stars WHERE kind = ? AND name = ?"
+_CELL = dt.timedelta(minutes=STEP_MIN)  # of the grid blocks stand on
+
+
+def candidates(
+    conn: sqlite3.Connection, sky: NightSky, site: Site, rig: Rig, rules: Rules
+) -> tuple[tuple[Candidate, ...], Gap | None]:
+    """The stars due: those already followed by how late their visit is, then the ones that change
+    the most."""
+    rows = stars(conn, KIND)
+    if not rows:
+        return (), Gap.NO_LIST
+    glass = series_filter(conn, *rig, order=PHOTOMETRIC)
+    if glass is None:
+        return (), missing_filter(conn, rig)
+    night = night_of(sky, site, rules)
+    if night is None:
+        return (), None
+    last = _lasts(conn, sky.frame.day)
+    due = [r for r in rows if _late(r, last.get(r["name"]), sky.frame.day) >= 1]
+    if not due:
+        return (), None
+    reach = research_exposure.reach(conn, rig[0], glass.name)
+    dark = night.dark.copy()
+    dark[: night.edges[0]] = dark[night.edges[1] :] = False
+    ra, dec = (np.array([r[k] for r in due]) for k in ("ra_deg", "dec_deg"))
+    path = many.fixed_altaz_many(ra, dec, sky.instants, site.latitude, site.longitude)
+    transits = many.transits(sky.instants, path.ha)
+    out = []
+    for j in np.flatnonzero((path.alt[dark] > rules.prefs.planner_alt_deg).any(axis=0)).tolist():
+        r = due[j]
+        visit = _visit(r, last.get(r["name"]), sky, reach, rules)
+        up, walled, roofed = open_sky(path.alt[:, j], path.az[:, j], site, rules.prefs)
+        ok = up & dark
+        if visit is None or int(np.count_nonzero(ok)) * _CELL <= visit.length:
+            continue
+        line = one_row(glass, visit.exposure_s, visit.length)
+        out.append(
+            Candidate(
+                r["id"], 0, 1, r["name"], r["ra_deg"], r["dec_deg"], (line,), (), up, walled,
+                roofed, ok[:, None], transits[j], closes=False, alt=path.alt[:, j], kind=KIND,
+                visit=visit,
+            )
+        )  # fmt: skip
+    return _ordered(out), None
+
+
+def _ordered(cands: list[Candidate]) -> tuple[Candidate, ...]:
+    """Who the user follows, the latest first; then who was never shot, the most changing first, a
+    slow one and a fast one in turn."""
+    followed, slow, fast = [], [], []
+    for c in sorted(cands, key=_order):
+        assert c.visit is not None  # `candidates` gives one to each
+        new = fast if c.visit.type in FAST else slow
+        (new if c.visit.last is None else followed).append(c)
+    turns = (c for pair in zip_longest(slow, fast) for c in pair if c is not None)
+    return (*followed, *turns)
+
+
+def _order(c: Candidate) -> tuple[float, float, int]:
+    """The latest, then the most changing."""
+    v = c.visit
+    assert v is not None  # `candidates` gives one to each
+    return -v.late, v.magnitudes[0] - v.magnitudes[1], c.project_id
+
+
+def _late(r: sqlite3.Row, last: str | None, day: str) -> float:
+    """Cadences passed since the last visit: due from one on; a star never visited is due."""
+    if last is None:
+        return 1.0
+    passed = dt.date.fromisoformat(day) - dt.date.fromisoformat(last)
+    return passed.days / cadence_days(r["type"], r["period_d"])
+
+
+def _visit(
+    r: sqlite3.Row, last: str | None, sky: NightSky, reach: Reach | None, rules: Rules
+) -> Visit | None:
+    """What it asks tonight; None: too bright or too faint for the setup."""
+    fast = r["type"] in FAST
+    now = None if fast else magnitude(r, sky.frame.window_start)
+    exposure = _exposure(r, now, reach)
+    if exposure is None:
+        return None
+    download = rules.setup.download_s or 0.0
+    shot = FRAMES * (exposure + download)
+    if fast:  # a whole cycle has a maximum in it, whatever hour it starts
+        shot = r["period_d"] * dt.timedelta(days=1).total_seconds()
+    length = _CELL * math.ceil(shot / _CELL.total_seconds())
+    frames = research_exposure.FRAMES_LEAST if fast else FRAMES
+    most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
+    cadence = cadence_days(r["type"], r["period_d"])
+    return Visit(
+        r["type"], r["period_d"], (r["mag_max"], r["mag_min"]), now, cadence, last,
+        _late(r, last, sky.frame.day), exposure, max(exposure, float(int(most))), length,
+        fast or exposure > START_S, reach is not None,
+    )  # fmt: skip
+
+
+def _exposure(r: sqlite3.Row, now: float | None, reach: Reach | None) -> float | None:
+    """Seconds of a frame, for all the range a fast star runs through, or around where a slow one
+    may be tonight."""
+    brightest, faintest = r["mag_max"], r["mag_min"]
+    longest = START_S if reach is None else research_exposure.LONGEST_S
+    series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
+    if now is None:
+        series_s = min(series_s, r["period_d"] * dt.timedelta(days=1).total_seconds())
+    else:
+        brightest = max(brightest, now - UNSURE_MAG)
+        faintest = min(faintest, now + UNSURE_MAG)
+    exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)
+    return None if exposure is None else float(exposure)
+
+
+def magnitude(r: sqlite3.Row, at: dt.datetime) -> float:
+    """Where its last maximum and period put it, on a cosine between its brightest and faintest:
+    a guess, the star keeps no such pace."""
+    jd = at.timestamp() / dt.timedelta(days=1).total_seconds() + UNIX_JD
+    phase = (jd - r["t0_jd"]) / r["period_d"]
+    return r["mag_max"] + (r["mag_min"] - r["mag_max"]) * (1 - math.cos(2 * math.pi * phase)) / 2
+
+
+def automatic(cands: tuple[Candidate, ...]) -> tuple[Candidate, ...]:
+    """Those a plan takes by itself: every star followed, and a few new ones."""
+    followed = tuple(c for c in cands if c.visit and c.visit.last is not None)
+    return followed + tuple(c for c in cands if c.visit and c.visit.last is None)[:NEW_A_NIGHT]
+
+
+def back(conn: sqlite3.Connection, r: sqlite3.Row, day: str) -> str | None:
+    """The night after `day` a star already visited asks for another; None: it asks now."""
+    last = _lasts(conn, day).get(r["name"])
+    if last is None:
+        return None
+    again = dt.date.fromisoformat(last) + dt.timedelta(cadence_days(r["type"], r["period_d"]))
+    return again.isoformat() if again > dt.date.fromisoformat(day) else None
+
+
+def _lasts(conn: sqlite3.Connection, day: str) -> dict[str, str]:
+    """The night of each star's last visit before `day`."""
+    return {name: night for name, night in conn.execute(_LAST, (KIND, day))}
+
+
+def slow(conn: sqlite3.Connection, name: str) -> bool:
+    """Whether a star of the list is a slow one: a few frames are its visit."""
+    row = conn.execute(_TYPE, (KIND, name)).fetchone()
+    return row is not None and row[0] not in FAST

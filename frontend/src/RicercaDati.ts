@@ -1,4 +1,12 @@
-import type { InMoto, Minimo, Proposto, Serie, StellaTrovata } from "./api/ricerca"
+import type {
+  DaVisitare,
+  InMoto,
+  Minimo,
+  Proposto,
+  Serie,
+  StellaTrovata,
+  Visita,
+} from "./api/ricerca"
 import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
 import { daA } from "./PianoDellaNotteDati"
 
@@ -111,12 +119,13 @@ export function rigaDellaSerie(b: Serie): string {
 export const FAMIGLIE = {
   binarie: { l: "research.kind.binaries", kinds: ["minimo"] },
   pianeti: { l: "research.kind.planets", kinds: ["transito"] },
+  variabili: { l: "research.kind.variables", kinds: ["variabile"] },
   mobili: { l: "research.kind.moving", kinds: ["neo", "cometa"] },
 } as const satisfies Record<string, { l: Chiave; kinds: readonly string[] }>
 /** A family of kinds. */
 export type Famiglia = keyof typeof FAMIGLIE
 /** Every family, in the page's order. */
-export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "mobili"]
+export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "variabili", "mobili"]
 
 /** The families of the address (`?tipi=mobili`): none written, all of them. */
 export function famiglieDette(scritto: string | null): Famiglia[] {
@@ -127,8 +136,11 @@ export function famiglieDette(scritto: string | null): Famiglia[] {
 
 // [T] Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
 export const SCALA_ALTEZZA = 0.7
+/** A block that stands at any hour: it may be dragged. */
+export type Libero = InMoto | Visita
 /** The kinds' tints of the sheet. */
-export const TINTA_IN_MOTO: Record<InMoto["kind"], string> = {
+export const TINTA_LIBERI: Record<Libero["kind"], string> = {
+  variabile: "var(--tipo-var)",
   neo: "var(--tipo-neo)",
   cometa: "var(--tipo-cometa)",
 }
@@ -173,18 +185,83 @@ export const rispostaInMoto = (m: Proposto): string =>
     nome: m.title,
   })
 
+// The hours of a block and its altitude at the two ends.
+const bloccoEAltezza = (b: Libero) => ({
+  blocco: daA(b.start, b.end),
+  da: numero(Math.round(b.altitude[0]?.deg ?? 0)),
+  a: numero(Math.round(b.altitude[b.altitude.length - 1]?.deg ?? 0)),
+})
+
 /** "blocco 21:05-22:05 / altezza 58-44 / 1,9"/min". */
-export function rigaDelMobile(b: InMoto): string {
-  return t("research.moving.editor", {
-    blocco: daA(b.start, b.end),
-    da: numero(Math.round(b.altitude[0]?.deg ?? 0)),
-    a: numero(Math.round(b.altitude[b.altitude.length - 1]?.deg ?? 0)),
-    moto: decimali(b.rate_arcsec_min, 1),
+export const rigaDelMobile = (b: InMoto): string =>
+  t("research.moving.editor", { ...bloccoEAltezza(b), moto: decimali(b.rate_arcsec_min, 1) })
+
+/** How a block that may be dragged is called: whole, or as its list writes it. */
+export const nomeDi = (b: Libero): string => ("title" in b ? b.title : b.name)
+
+// How the VSX's types are called.
+const TIPO_DI_VARIABILE: Record<DaVisitare["type"], Chiave> = {
+  M: "research.visit.mira",
+  SR: "research.visit.semiregular",
+  SRA: "research.visit.semiregular",
+  SRB: "research.visit.semiregular",
+  SRC: "research.visit.semiregular",
+  HADS: "research.visit.hads",
+  SXPHE: "research.visit.sxphe",
+}
+
+/** "Mira / mag 4,4-11,0 / periodo 312 giorni", in hours for a fast one. */
+export const rigaDellaVariabile = (v: DaVisitare): string =>
+  t(v.magnitude === null ? "research.visit.fast" : "research.visit", {
+    tipo: t(TIPO_DI_VARIABILE[v.type]),
+    da: decimali(v.mag_max, 1),
+    a: decimali(v.mag_min, 1),
+    giorni: numero(Math.round(v.period_d)),
+    ore: decimali(v.period_d * 24, 1),
   })
+
+/** About how bright tonight, how often it asks for a visit, and the last one. */
+export function noteDellaVariabile(v: DaVisitare): string[] {
+  const n = numero(v.cadence_days)
+  const note = [
+    v.magnitude === null
+      ? t("research.visit.cycle", { n })
+      : t("research.visit.now", { mag: decimali(v.magnitude, 1), n }),
+  ]
+  if (v.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(v.last) }))
+  return note
+}
+
+/** "blocco 21:05-21:10 / altezza 58-59 / circa mag 7,4". */
+export const rigaDellaVisita = (b: Visita): string =>
+  b.magnitude === null
+    ? t("research.visit.editor.fast", bloccoEAltezza(b))
+    : t("research.visit.editor", { ...bloccoEAltezza(b), mag: decimali(b.magnitude, 1) })
+
+/** What the exposure of a block that may be dragged stops at, and why. */
+export function massimoDellaPosa(b: Libero): string {
+  const s = numero(b.exposure_most_s)
+  if ("title" in b) return t("research.moving.most", { s })
+  return t(b.magnitude === null ? "research.visit.most.fast" : "research.visit.most", { s })
+}
+
+/** What the page answers of a variable looked for: planned, no room, back on a day, or out of
+ *  the setup's reach; null: it goes in at once. */
+export function rispostaDellaVariabile(r: StellaTrovata, v: DaVisitare | undefined): string | null {
+  const nome = r.name ?? ""
+  if (v?.planned) return t("research.moving.planned", { nome })
+  if (v) return v.room ? null : t("research.moving.noRoomFor", { nome })
+  if (r.done && r.back)
+    return t("research.visit.back", {
+      nome,
+      giorno: giornoDelMese(r.done),
+      torna: giornoDelMese(r.back),
+    })
+  return t("research.visit.out", { nome })
 }
 
 /** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone. */
-export const frameDellaSerie = (b: Serie | InMoto): string =>
+export const frameDellaSerie = (b: Serie | Libero): string =>
   b.filter
     ? t("research.series", { n: numero(b.frames), filtro: b.filter })
     : t("research.series.bare", { n: numero(b.frames) })
@@ -197,7 +274,7 @@ const DA_DOVE: Record<Serie["exposure_from"], Chiave> = {
 }
 
 /** Where a series' exposure comes from, and that a change holds for the night. */
-export const origineDellaPosa = (b: Serie | InMoto): string =>
+export const origineDellaPosa = (b: Serie | Libero): string =>
   t(DA_DOVE[b.exposure_from], { filtro: b.filter ?? "" })
 
 // Why a star is not there tonight.
@@ -245,7 +322,7 @@ function prossimoDi(r: StellaTrovata, evento: string): string {
  *  next one when tonight's cannot be shot. */
 export function rispostaDellaStella(scritto: string, r: StellaTrovata): string {
   if (r.name === null) return t("research.found.none", { nome: scritto })
-  const evento = t(EVENTO[r.kind ?? "minimo"])
+  const evento = t(EVENTO[r.kind === "transito" ? "transito" : "minimo"])
   const parti: string[] = []
   if (r.done) parti.push(t("research.found.done", { nome: r.name, giorno: giornoMeseAnno(r.done) }))
   if (r.tonight) parti.push(stanotteDi(r.name, r.tonight, r.done !== null))
