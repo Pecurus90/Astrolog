@@ -66,6 +66,14 @@ def test_a_night_of_an_unknown_setup_has_no_cooling(db):
     assert (vuota.cool_s, vuota.warm_s, vuota.slew_s) == (0.0, 0.0, None)
 
 
+def test_a_setup_said_without_a_wheel_never_changes_filter(db):
+    rig, key = setup(db, ruota=None)
+    night_setup.write(db, key, {"filter_s": 8.0})
+    assert night_setup.for_the_night(db, key).filter_s == 8.0
+    rigs.declare_no_wheel(db, rig, "2026-12-12T00:00:00Z")
+    assert night_setup.for_the_night(db, key).filter_s == 0.0
+
+
 def test_a_setup_without_written_times_has_none(db):
     _, key = setup(db)
     got = night_setup.read(db, key)
