@@ -87,7 +87,7 @@ def test_where_its_cycle_puts_it(db, fase, mag):
     [
         (0, 11.812, 14.188),  # massimo appena visto: poco piu' di una magnitudine per parte
         (2, 11.442, 14.558),
-        (100, 11.0, 15.0),  # trenta: tutta l'escursione
+        (625, 11.0, 15.0),  # tre quarti di ciclo: tutta l'escursione
     ],
 )
 def test_the_older_the_maximum_the_wider_the_night_s_range(db, cicli, chiara, debole):
