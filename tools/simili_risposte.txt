@@ -10315,3 +10315,180 @@ backend/astrolog/spine/research_view.py _of_supernova -> frontend/src/RicercaDat
 backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
 backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
 frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/spine/research_done.py _visited: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+backend/astrolog/api/research_register.py RegisterFileIn -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' nome e testo di un file da importare; le altre domande hanno altri campi
+backend/astrolog/api/research_register.py RegisterFileIn -> backend/astrolog/api/research_register.py read_files: diversa perche' nome e testo di un file da importare; le altre domande hanno altri campi
+backend/astrolog/api/research_register.py RegisterFileIn -> backend/astrolog/api/research_register.py delete_file: diversa perche' nome e testo di un file da importare; le altre domande hanno altri campi
+backend/astrolog/api/research_register.py RegisterFileIn -> backend/astrolog/api/models.py FileNotRead: diversa perche' nome e testo di un file da importare; le altre domande hanno altri campi
+backend/astrolog/api/research_register.py RegisterFileIn -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' nome e testo di un file da importare; le altre domande hanno altri campi
+backend/astrolog/api/research_register.py RegisterImport -> backend/astrolog/research/register.py Imported: diversa perche' esito di un import di misure; gli altri sono di scansioni o backup
+backend/astrolog/api/research_register.py RegisterImport -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' esito di un import di misure; gli altri sono di scansioni o backup
+backend/astrolog/api/research_register.py RegisterImport -> backend/astrolog/research/reports.py Report: diversa perche' esito di un import di misure; gli altri sono di scansioni o backup
+backend/astrolog/api/research_register.py RegisterImport -> backend/astrolog/api/research_register.py import_file: diversa perche' esito di un import di misure; gli altri sono di scansioni o backup
+backend/astrolog/api/research_register.py RegisterImport -> backend/astrolog/api/models.py ScanOut: diversa perche' esito di un import di misure; gli altri sono di scansioni o backup
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/api/research_register.py read_files: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/api/research_register.py RegisterFileIn: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/research/register.py Imported: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/api/research_register.py delete_file: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py RegisterFile -> backend/astrolog/research/reports.py Report: diversa perche' un file di misure del registro; gli altri modelli sono di frame o cartelle
+backend/astrolog/api/research_register.py read_files -> backend/astrolog/research/register.py files: diversa perche' i file del registro; le altre elencano altro
+backend/astrolog/api/research_register.py read_files -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' i file del registro; le altre elencano altro
+backend/astrolog/api/research_register.py read_files -> backend/astrolog/api/research_register.py RegisterFileIn: diversa perche' i file del registro; le altre elencano altro
+backend/astrolog/api/research_register.py read_files -> backend/astrolog/research/register.py Imported: diversa perche' i file del registro; le altre elencano altro
+backend/astrolog/api/research_register.py read_files -> backend/astrolog/api/research_register.py delete_file: diversa perche' i file del registro; le altre elencano altro
+backend/astrolog/api/research_register.py import_file -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' importa misure; le altre importano backup o orizzonti
+backend/astrolog/api/research_register.py import_file -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' importa misure; le altre importano backup o orizzonti
+backend/astrolog/api/research_register.py import_file -> backend/astrolog/research/reports.py read: diversa perche' importa misure; le altre importano backup o orizzonti
+backend/astrolog/api/research_register.py import_file -> backend/astrolog/research/register.py put: diversa perche' importa misure; le altre importano backup o orizzonti
+backend/astrolog/api/research_register.py import_file -> backend/astrolog/api/research_register.py delete_file: diversa perche' importa misure; le altre importano backup o orizzonti
+backend/astrolog/api/research_register.py delete_file -> backend/astrolog/research/register.py take_out: diversa perche' toglie un file del registro; le altre cancellano progetti, setup o siti
+backend/astrolog/api/research_register.py delete_file -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' toglie un file del registro; le altre cancellano progetti, setup o siti
+backend/astrolog/api/research_register.py delete_file -> backend/astrolog/api/models.py FileNotRead: diversa perche' toglie un file del registro; le altre cancellano progetti, setup o siti
+backend/astrolog/api/research_register.py delete_file -> backend/astrolog/api/research_register.py RegisterFileIn: diversa perche' toglie un file del registro; le altre cancellano progetti, setup o siti
+backend/astrolog/api/research_register.py delete_file -> backend/astrolog/api/research_register.py read_files: diversa perche' toglie un file del registro; le altre cancellano progetti, setup o siti
+backend/astrolog/research/designations.py permanent -> backend/astrolog/ephemeris/mpc.py packed_epoch: diversa perche' un numero impaccato dell'MPC; packed_epoch legge una data
+backend/astrolog/research/designations.py permanent -> backend/astrolog/research/designations.py provisional: diversa perche' un numero impaccato dell'MPC; packed_epoch legge una data
+backend/astrolog/research/designations.py permanent -> backend/astrolog/pipeline/walk.py _extension: diversa perche' un numero impaccato dell'MPC; packed_epoch legge una data
+backend/astrolog/research/designations.py permanent -> backend/astrolog/research/reports.py _line80: diversa perche' un numero impaccato dell'MPC; packed_epoch legge una data
+backend/astrolog/research/designations.py permanent -> backend/astrolog/research/mpc_pages.py short_name: diversa perche' un numero impaccato dell'MPC; packed_epoch legge una data
+backend/astrolog/research/designations.py provisional -> backend/astrolog/research/designations.py permanent: diversa perche' una sigla provvisoria impaccata; permanent legge i numeri
+backend/astrolog/research/designations.py provisional -> backend/astrolog/ephemeris/mpc.py packed_epoch: diversa perche' una sigla provvisoria impaccata; permanent legge i numeri
+backend/astrolog/research/designations.py provisional -> backend/astrolog/ephemeris/minor.py _Sky._magnitude: diversa perche' una sigla provvisoria impaccata; permanent legge i numeri
+backend/astrolog/research/designations.py provisional -> backend/astrolog/ephemeris/mpc.py Kind: diversa perche' una sigla provvisoria impaccata; permanent legge i numeri
+backend/astrolog/research/designations.py provisional -> backend/astrolog/pipeline/walk.py _extension: diversa perche' una sigla provvisoria impaccata; permanent legge i numeri
+backend/astrolog/research/register.py Kind -> backend/astrolog/research/register.py _kind: diversa perche' cos'e' un oggetto del registro; gli altri insiemi sono blocchi o tipi di catalogo
+backend/astrolog/research/register.py Kind -> backend/astrolog/ephemeris/mpc.py Kind: diversa perche' cos'e' un oggetto del registro; gli altri insiemi sono blocchi o tipi di catalogo
+backend/astrolog/research/register.py Kind -> backend/astrolog/ephemeris/minor.py MinorSeen: diversa perche' cos'e' un oggetto del registro; gli altri insiemi sono blocchi o tipi di catalogo
+backend/astrolog/research/register.py Kind -> backend/astrolog/api/research_register.py read_files: diversa perche' cos'e' un oggetto del registro; gli altri insiemi sono blocchi o tipi di catalogo
+backend/astrolog/research/register.py Kind -> backend/astrolog/spine/normalize_store.py CameraFromFiles: diversa perche' cos'e' un oggetto del registro; gli altri insiemi sono blocchi o tipi di catalogo
+backend/astrolog/research/register.py Imported -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' esito di un import nel registro; Report e' cio' che il file contiene
+backend/astrolog/research/register.py Imported -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' esito di un import nel registro; Report e' cio' che il file contiene
+backend/astrolog/research/register.py Imported -> backend/astrolog/research/reports.py Report: diversa perche' esito di un import nel registro; Report e' cio' che il file contiene
+backend/astrolog/research/register.py Imported -> backend/astrolog/api/research_register.py read_files: diversa perche' esito di un import nel registro; Report e' cio' che il file contiene
+backend/astrolog/research/register.py Imported -> backend/astrolog/api/research_register.py import_file: diversa perche' esito di un import nel registro; Report e' cio' che il file contiene
+backend/astrolog/research/register.py key_of -> backend/astrolog/research/reports.py Measure: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py key_of -> backend/astrolog/research/designations.py provisional: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py key_of -> backend/astrolog/research/exoplanets.py _key: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py key_of -> backend/astrolog/spine/planner_create.py Filter.key: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py key_of -> backend/astrolog/spine/research_search.py key_of: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py _kind -> backend/astrolog/research/register.py Kind: diversa perche' il tipo dal nome e dal formato; le altre leggono tipi del catalogo
+backend/astrolog/research/register.py _kind -> backend/astrolog/ephemeris/mpc.py Kind: diversa perche' il tipo dal nome e dal formato; le altre leggono tipi del catalogo
+backend/astrolog/research/register.py _kind -> backend/astrolog/spine/research_events.py stars: diversa perche' il tipo dal nome e dal formato; le altre leggono tipi del catalogo
+backend/astrolog/research/register.py _kind -> frontend/src/DashboardProgetti.tsx tipoDi: diversa perche' il tipo dal nome e dal formato; le altre leggono tipi del catalogo
+backend/astrolog/research/register.py _kind -> frontend/src/RicercaProposte.tsx diUnEvento: diversa perche' il tipo dal nome e dal formato; le altre leggono tipi del catalogo
+backend/astrolog/research/register.py _object -> backend/astrolog/spine/identify_store.py name_owner: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _object -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _object -> backend/astrolog/spine/previews.py follow_names: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _object -> backend/astrolog/spine/identify_store.py add_name: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _object -> backend/astrolog/spine/previews.py _key: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _keep -> backend/astrolog/spine/mosaic.py _absorb: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/reports.py _ades: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/reports.py _aavso: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/reports.py Measure: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/spine/night_answer.py _plugin_rows: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py put -> backend/astrolog/research/reports.py Report: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py put -> backend/astrolog/research/reports.py _from_80: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py put -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py put -> backend/astrolog/api/research_register.py import_file: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py put -> backend/astrolog/net.py service_of: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py take_out -> backend/astrolog/api/research_register.py delete_file: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py take_out -> backend/astrolog/spine/site_horizon.py remove: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py take_out -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py take_out -> backend/astrolog/api/research_register.py read_files: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py take_out -> backend/astrolog/spine/site_horizon.py put: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py files -> backend/astrolog/api/research_register.py read_files: diversa perche' i file con quante misure; le altre elencano altro
+backend/astrolog/research/register.py files -> backend/astrolog/spine/night_calendar.py newest_month: diversa perche' i file con quante misure; le altre elencano altro
+backend/astrolog/research/register.py files -> backend/astrolog/api/models_site.py HorizonTable: diversa perche' i file con quante misure; le altre elencano altro
+backend/astrolog/research/register.py files -> backend/astrolog/api/models_site.py HorizonFile: diversa perche' i file con quante misure; le altre elencano altro
+backend/astrolog/research/register.py files -> frontend/src/ImpostazioniSitiBordi.tsx importato: diversa perche' i file con quante misure; le altre elencano altro
+backend/astrolog/research/reports.py Format -> backend/astrolog/research/reports.py read: diversa perche' i formati dei file di misure; gli altri insiemi sono formati di immagini
+backend/astrolog/research/reports.py Format -> backend/astrolog/research/reports.py format_of: diversa perche' i formati dei file di misure; gli altri insiemi sono formati di immagini
+backend/astrolog/research/reports.py Format -> backend/astrolog/research/reports.py _from_psv: diversa perche' i formati dei file di misure; gli altri insiemi sono formati di immagini
+backend/astrolog/research/reports.py Format -> backend/astrolog/research/reports.py _from_xml: diversa perche' i formati dei file di misure; gli altri insiemi sono formati di immagini
+backend/astrolog/research/reports.py Format -> backend/astrolog/api/research_register.py import_file: diversa perche' i formati dei file di misure; gli altri insiemi sono formati di immagini
+backend/astrolog/research/reports.py Measure -> backend/astrolog/research/mpc_pages.py ToConfirm: diversa perche' una misura come la dice il file; gli altri tipi sono elenchi o blocchi
+backend/astrolog/research/reports.py Measure -> backend/astrolog/research/reports.py _ades: diversa perche' una misura come la dice il file; gli altri tipi sono elenchi o blocchi
+backend/astrolog/research/reports.py Measure -> backend/astrolog/research/register.py _keep: diversa perche' una misura come la dice il file; gli altri tipi sono elenchi o blocchi
+backend/astrolog/research/reports.py Measure -> backend/astrolog/research/reports.py _aavso: diversa perche' una misura come la dice il file; gli altri tipi sono elenchi o blocchi
+backend/astrolog/research/reports.py Measure -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' una misura come la dice il file; gli altri tipi sono elenchi o blocchi
+backend/astrolog/research/reports.py Report -> backend/astrolog/research/register.py put: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py Report -> backend/astrolog/research/register.py Imported: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py Report -> backend/astrolog/api/research_register.py RegisterImport: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py Report -> backend/astrolog/pipeline/changes.py Changes: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py Report -> backend/astrolog/research/reports.py _from_80: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py Report -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' cio' che un file contiene; Imported e' l'esito dell'import
+backend/astrolog/research/reports.py _number -> backend/astrolog/pipeline/psf_fit.py _finite: diversa perche' un numero finito da un testo; le altre leggono header FITS o sessagesimali
+backend/astrolog/research/reports.py _number -> backend/astrolog/fits/header_keys.py as_float: diversa perche' un numero finito da un testo; le altre leggono header FITS o sessagesimali
+backend/astrolog/research/reports.py _number -> backend/astrolog/api/plugin_values.py _number: diversa perche' un numero finito da un testo; le altre leggono header FITS o sessagesimali
+backend/astrolog/research/reports.py _number -> backend/astrolog/db/config.py write: diversa perche' un numero finito da un testo; le altre leggono header FITS o sessagesimali
+backend/astrolog/research/reports.py _number -> backend/astrolog/spine/unnamed.py _written: diversa perche' un numero finito da un testo; le altre leggono header FITS o sessagesimali
+backend/astrolog/research/reports.py _place -> backend/astrolog/pipeline/sky.py _sky: diversa perche' AR e Dec valide o errore; le altre convertono coordinate
+backend/astrolog/research/reports.py _place -> backend/astrolog/units.py angular_separation_deg: diversa perche' AR e Dec valide o errore; le altre convertono coordinate
+backend/astrolog/research/reports.py _place -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' AR e Dec valide o errore; le altre convertono coordinate
+backend/astrolog/research/reports.py _place -> backend/astrolog/units.py angular_separations_deg: diversa perche' AR e Dec valide o errore; le altre convertono coordinate
+backend/astrolog/research/reports.py _place -> backend/astrolog/spine/mosaic_describe.py describe: diversa perche' AR e Dec valide o errore; le altre convertono coordinate
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/orbits/fetch.py comets: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/research/reports.py _ades: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/ephemeris/mpc.py asteroid: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/research/reports.py _aavso: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/reports.py _line80: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/register.py _keep: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/reports.py _aavso: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/reports.py Measure: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/reports.py _from_xml: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _piped -> backend/astrolog/research/reports.py _from_psv: diversa perche' una riga ADES con la sua testata; le altre scrivono altro
+backend/astrolog/research/reports.py _piped -> backend/astrolog/robust.py winsorized: diversa perche' una riga ADES con la sua testata; le altre scrivono altro
+backend/astrolog/research/reports.py _piped -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' una riga ADES con la sua testata; le altre scrivono altro
+backend/astrolog/research/reports.py _piped -> backend/astrolog/research/reports.py Format: diversa perche' una riga ADES con la sua testata; le altre scrivono altro
+backend/astrolog/research/reports.py _piped -> backend/astrolog/spine/archive.py where: diversa perche' una riga ADES con la sua testata; le altre scrivono altro
+backend/astrolog/research/reports.py _from_xml -> backend/astrolog/research/reports.py read: diversa perche' tutte le osservazioni ADES XML; le altre altri formati
+backend/astrolog/research/reports.py _from_xml -> backend/astrolog/research/reports.py Format: diversa perche' tutte le osservazioni ADES XML; le altre altri formati
+backend/astrolog/research/reports.py _from_xml -> backend/astrolog/research/reports.py _from_psv: diversa perche' tutte le osservazioni ADES XML; le altre altri formati
+backend/astrolog/research/reports.py _from_xml -> backend/astrolog/research/reports.py format_of: diversa perche' tutte le osservazioni ADES XML; le altre altri formati
+backend/astrolog/research/reports.py _from_xml -> backend/astrolog/research/reports.py _ades: diversa perche' tutte le osservazioni ADES XML; le altre altri formati
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/research/reports.py Format: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/research/supernovae.py _rows: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/research/reports.py _piped: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/research/supernovae.py _cells: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/research/reports.py read: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _from_80 -> backend/astrolog/research/register.py put: diversa perche' tutte le righe a 80 colonne; le altre altri formati
+backend/astrolog/research/reports.py _from_80 -> backend/astrolog/research/reports.py Report: diversa perche' tutte le righe a 80 colonne; le altre altri formati
+backend/astrolog/research/reports.py _from_80 -> backend/astrolog/research/mpc_pages.py comets: diversa perche' tutte le righe a 80 colonne; le altre altri formati
+backend/astrolog/research/reports.py _from_80 -> backend/astrolog/research/reports.py _from_aavso: diversa perche' tutte le righe a 80 colonne; le altre altri formati
+backend/astrolog/research/reports.py _from_80 -> backend/astrolog/orbits/fetch.py comets: diversa perche' tutte le righe a 80 colonne; le altre altri formati
+backend/astrolog/research/reports.py _given -> backend/astrolog/pipeline/stars.py _spread: diversa perche' una cella AAVSO, na compreso; le altre leggono header o elenchi
+backend/astrolog/research/reports.py _given -> backend/astrolog/pipeline/mmt.py _bilinear: diversa perche' una cella AAVSO, na compreso; le altre leggono header o elenchi
+backend/astrolog/research/reports.py _given -> backend/astrolog/pipeline/mmt.py _pyramid: diversa perche' una cella AAVSO, na compreso; le altre leggono header o elenchi
+backend/astrolog/research/reports.py _given -> backend/astrolog/spine/night_block.py _left_by: diversa perche' una cella AAVSO, na compreso; le altre leggono header o elenchi
+backend/astrolog/research/reports.py _given -> backend/astrolog/spine/project_offers.py _holds: diversa perche' una cella AAVSO, na compreso; le altre leggono header o elenchi
+backend/astrolog/research/reports.py _aavso -> backend/astrolog/research/supernovae.py _cells: diversa perche' una riga AAVSO; _ades e _line80 leggono altri formati
+backend/astrolog/research/reports.py _aavso -> backend/astrolog/spine/research_moving.py _starts: diversa perche' una riga AAVSO; _ades e _line80 leggono altri formati
+backend/astrolog/research/reports.py _aavso -> backend/astrolog/research/supernovae.py _rows: diversa perche' una riga AAVSO; _ades e _line80 leggono altri formati
+backend/astrolog/research/reports.py _aavso -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' una riga AAVSO; _ades e _line80 leggono altri formati
+backend/astrolog/research/reports.py _aavso -> backend/astrolog/research/reports.py _ades: diversa perche' una riga AAVSO; _ades e _line80 leggono altri formati
+backend/astrolog/research/reports.py _from_aavso -> backend/astrolog/research/reports.py _from_80: diversa perche' tutte le righe AAVSO con la loro testata; le altre altri formati
+backend/astrolog/research/reports.py _from_aavso -> backend/astrolog/research/register.py _kind: diversa perche' tutte le righe AAVSO con la loro testata; le altre altri formati
+backend/astrolog/research/reports.py _from_aavso -> backend/astrolog/research/campaigns.py Campaign: diversa perche' tutte le righe AAVSO con la loro testata; le altre altri formati
+backend/astrolog/research/reports.py _from_aavso -> backend/astrolog/research/reports.py _from_psv: diversa perche' tutte le righe AAVSO con la loro testata; le altre altri formati
+backend/astrolog/research/reports.py _from_aavso -> backend/astrolog/spine/night_events.py NightEvent.said: diversa perche' tutte le righe AAVSO con la loro testata; le altre altri formati
+backend/astrolog/research/reports.py format_of -> backend/astrolog/research/reports.py Format: diversa perche' riconosce il formato dal testo; le altre riconoscono immagini
+backend/astrolog/research/reports.py format_of -> backend/astrolog/research/reports.py read: diversa perche' riconosce il formato dal testo; le altre riconoscono immagini
+backend/astrolog/research/reports.py format_of -> backend/astrolog/research/reports.py _from_xml: diversa perche' riconosce il formato dal testo; le altre riconoscono immagini
+backend/astrolog/research/reports.py format_of -> backend/astrolog/api/research_register.py import_file: diversa perche' riconosce il formato dal testo; le altre riconoscono immagini
+backend/astrolog/research/reports.py format_of -> backend/astrolog/research/register.py _kind: diversa perche' riconosce il formato dal testo; le altre riconoscono immagini
+backend/astrolog/research/reports.py _lines -> backend/astrolog/research/vizier.py rows: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/reports.py _lines -> backend/astrolog/pipeline/values.py as_number: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/reports.py _lines -> backend/astrolog/astap.py read_ini_text: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/reports.py _lines -> backend/astrolog/orbits/fetch.py comets: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/reports.py _lines -> backend/astrolog/research/mpc_pages.py comets: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/reports.py read -> backend/astrolog/research/reports.py Format: diversa perche' legge qualunque dei quattro formati; le altre ne leggono uno
+backend/astrolog/research/reports.py read -> backend/astrolog/research/reports.py format_of: diversa perche' legge qualunque dei quattro formati; le altre ne leggono uno
+backend/astrolog/research/reports.py read -> backend/astrolog/research/reports.py _from_xml: diversa perche' legge qualunque dei quattro formati; le altre ne leggono uno
+backend/astrolog/research/reports.py read -> backend/astrolog/api/research_register.py import_file: diversa perche' legge qualunque dei quattro formati; le altre ne leggono uno
+backend/astrolog/research/reports.py read -> backend/astrolog/research/reports.py _from_psv: diversa perche' legge qualunque dei quattro formati; le altre ne leggono uno
+backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/ephemeris/grid.py between: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
+backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/spine/research_events.py instant: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
+backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/db/config.py _fraction: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
+backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/spine/research_events.py _jd: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
+backend/astrolog/research/reports.py _to_the_ms -> frontend/src/MisureDati.ts intero: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo

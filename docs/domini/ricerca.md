@@ -67,6 +67,22 @@ chiave, password `api_token`), 1000 richieste l'ora ([API](https://targettool.aa
 AAVSO ha anche un'API ufficiale con chiave (`docs.aavso.org`); per le campagne si usa il Target Tool, che le dice con
 cadenza e filtri.
 
+## Il registro (passo 44.6.1.1)
+
+`research/reports.py` legge i file, `research/designations.py` le sigle impaccate, `research/register.py` li tiene;
+`GET`, `POST`, `DELETE /research/register/files`; tabelle `register_*`; prove `backend/tests/test_research_reports.py`,
+`test_research_register.py`, `test_research_designations.py`. Regole scelte da Claude il 25/12/2026.
+
+- **Formati**, riconosciuti da soli: 80 colonne dell'MPC, ADES XML e PSV, AAVSO Extended. Una riga che non si legge si conta e
+  si mostra. Non si leggono: radar, osservazioni sostituite, seconde righe dei satelliti; date AAVSO in formato EXCEL.
+- **La stessa misura** in due file e' una: stessa stazione, stesso oggetto, entro mezzo secondo (le 80 colonne arrotondano il
+  giorno a 0,00001), e per una magnitudine sola lo stesso filtro. Resta finche' un file la tiene.
+- **Un oggetto ha piu' nomi** (numero, sigla provvisoria, quella dell'osservatore); due oggetti gia' separati li unisce solo
+  l'utente (44.6.1.3).
+- **Ora eliocentrica** (AAVSO, HJD): si tiene com'e' e lo si dice, dista fino a 8 minuti da quella terrestre.
+- **Fuori dal backup**: si rifa' dai file, che sono dell'utente.
+- **Provato** su un'esportazione vera, solo in locale: 748 righe, tutte lette, 692 misure, 209 oggetti.
+
 ## Stanotte (passo 44.6.3)
 
 `PaginaRicerca.tsx`, `POST /research/tonight`, `GET /research/binaries/search`; `spine/research_view.py`,

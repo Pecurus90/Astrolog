@@ -12,6 +12,7 @@ import numpy as np
 
 from ..ephemeris import many
 from ..site_of import Site
+from ..units import UNIX_JD
 from ..vocab.variables import FAST, PEAKED, RED, cadence_days
 from . import research_exposure
 from .night_compose import Rules
@@ -19,7 +20,6 @@ from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
 from .research_events import (
     BASE_LEAST_D,
     BRANCH_D,
-    UNIX_JD,
     Gap,
     Night,
     Rig,

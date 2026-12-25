@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 630; senza fonte: 0.
-Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 182.
+Valori: 639; senza fonte: 0.
+Fonti: C norma: 291; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 184.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -213,6 +213,15 @@ Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | search_binary(name=) | `Query(min_length=1, max_length=40)` | T |
+
+### api/research_register.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| TEXT_MOST | `32 * 1024 * 1024` | T |
+| UNREAD_SHOWN | `12` | T |
+| RegisterFileIn.name | `Field(min_length=1, max_length=255)` | C the longest name of a file system |
+| delete_file@router.delete | `router.delete("/files/{file_id}", status_code=204)` | C RFC 9110: no content |
 
 ### api/review.py
 
@@ -966,6 +975,12 @@ Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | LEAST_STARS | `80` | T |
 
+### research/designations.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _TILDE_FROM | `620_000` | C the same |
+
 ### research/exoplanets.py
 
 | simbolo | valore | fonte |
@@ -996,6 +1011,20 @@ Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
+
+### research/register.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SAME | `timedelta(seconds=0.5)` | C MPC OpticalObs: 0.00001 days, half of it either way |
+
+### research/reports.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _WIDE80 | `80` | C MPC OpticalObs: columns 78-80 |
+| _COLUMNS | `15` | C the same: STARID to NOTES |
+| _JD | `(2_400_000.5, 2_500_000.0)` | C MJD 0 and MJD 99 999.5 |
 
 ### research/supernovae.py
 
@@ -1336,7 +1365,6 @@ Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
 | _DAY_MIN | `_DAY_S / 60` | C ISO 8601: an hour is 60 minutes |
-| UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
 | AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
 | BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
 | BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
@@ -1471,6 +1499,7 @@ Fonti: C norma: 284; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | ARCSEC_PER_DEG | `3600` | U |
 | ARCMIN_PER_DEG | `60` | U |
 | MS_PER_S | `1000` | U |
+| UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
 | MAD_TO_SIGMA | `1.4826` | C Rousseeuw & Croux, JASA 88:1273, 1993 |
 | FOCAL_TOLERANCE | `0.05` | P ADR 0016 |
 | MOON_DIAMETER_DEG | `1896 / ARCSEC_PER_DEG` | C NASA NSSDC Moon Fact Sheet: apparent diameter 1896 seconds of arc, mean at opposition |

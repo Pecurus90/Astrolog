@@ -23,6 +23,7 @@ BASELINE = Path(__file__).resolve().parent / "nomi_italiani.txt"
 ENGLISH = frozenset(
     [
         "a",
+        "aavso",
         "alpha",
         "ap",
         "api",

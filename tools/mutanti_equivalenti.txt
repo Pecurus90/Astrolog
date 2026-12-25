@@ -160,3 +160,15 @@ astrolog.research.supernovae.x__may_be__mutmut_15 5c9ffb1773 none or one are bot
 astrolog.spine.research_done.x_arrive__mutmut_2 883b0e1eee without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_done.x_arrive__mutmut_3 883b0e1eee without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_done.x_arrive__mutmut_11 883b0e1eee no other kind has a name that ends as a supernova's
+astrolog.research.designations.x_permanent__mutmut_11 748799785a every digit of base 62 is there once
+astrolog.research.designations.x_permanent__mutmut_24 748799785a every digit of base 62 is there once
+astrolog.research.designations.x_provisional__mutmut_18 10045f42de every digit of base 62 is there once
+astrolog.research.reports.x__number__mutmut_4 1f53c0ae91 neither is a number
+astrolog.research.reports.x__line80__mutmut_7 a211401b4c the column after is blank by the format
+astrolog.research.reports.x__line80__mutmut_49 a211401b4c the column after is blank by the format
+astrolog.research.reports.x__from_psv__mutmut_19 bdea7311e1 None and the default are as false as False
+astrolog.research.reports.x__from_psv__mutmut_22 bdea7311e1 None and the default are as false as False
+astrolog.research.reports.x__aavso__mutmut_11 fe311e141c a magnitude has no X to strip
+astrolog.research.reports.x__from_aavso__mutmut_9 564ee1bd36 the date's kind is read in capitals
+astrolog.research.reports.x__from_aavso__mutmut_17 564ee1bd36 no value the app reads has an equals sign
+astrolog.research.reports.x_format_of__mutmut_14 ad21e0bd96 the search ignores case

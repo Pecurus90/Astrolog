@@ -1349,6 +1349,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Files
+         * @description Every file imported, the newest first.
+         */
+        get: operations["read_files"];
+        put?: never;
+        /**
+         * Import File
+         * @description Imports a file of measures: the Minor Planet Center's 80 columns, ADES as XML or with
+         *     pipes, the AAVSO's extended format, told apart by itself. 422 `not_measures`: none reads.
+         */
+        post: operations["import_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete File
+         * @description Takes a file out with its measures, but those another file holds too. 404: not there.
+         */
+        delete: operations["delete_file"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -10706,6 +10751,73 @@ export interface components {
          */
         Refusal: "not_in_selection" | "not_moved";
         /**
+         * RegisterFile
+         * @description A file of the register.
+         */
+        RegisterFile: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "mpc80" | "ades_xml" | "ades_psv" | "aavso";
+            /** Imported At */
+            imported_at: string;
+            /**
+             * Measures
+             * @description Those it holds, also when another file has them too.
+             */
+            measures: number;
+            /** Unread */
+            unread: number;
+        };
+        /**
+         * RegisterFileIn
+         * @description A file to import: its name and its whole text.
+         */
+        RegisterFileIn: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * RegisterImport
+         * @description How an import went.
+         */
+        RegisterImport: {
+            /** File Id */
+            file_id: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "mpc80" | "ades_xml" | "ades_psv" | "aavso";
+            /**
+             * New
+             * @description Measures the register did not have.
+             */
+            new: number;
+            /**
+             * Known
+             * @description Those it had already, or the file holds twice.
+             */
+            known: number;
+            /**
+             * Unread
+             * @description Lines nobody could read.
+             */
+            unread: number;
+            /**
+             * Unread Lines
+             * @description The first of them, as written.
+             */
+            unread_lines: string[];
+        };
+        /**
          * RemainOut
          * @description What stays after the discard: frames kept and their time, against every frame chosen.
          */
@@ -17006,6 +17118,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StarFound"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_files: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterFile"][];
+                };
+            };
+        };
+    };
+    import_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterFileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterImport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

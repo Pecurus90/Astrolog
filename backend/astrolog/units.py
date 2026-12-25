@@ -22,6 +22,8 @@ ARCMIN_PER_DEG = 60
 MS_PER_S = 1000
 # SQL: exposure of frame `f` to the ms, a group key: two equal exposures stay equal.
 EXPOSURE_MS = f"CAST(round(f.exposure_s * {MS_PER_S}) AS INTEGER) AS exposure_ms"
+# The Julian day the Unix clock starts from.
+UNIX_JD = 2440587.5  # [C Julian day of 1970-01-01T00:00 UTC]
 
 
 def in_arcsec(px: float | None, scale: float | None) -> float | None:

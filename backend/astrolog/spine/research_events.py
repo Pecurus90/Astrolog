@@ -12,7 +12,7 @@ import numpy as np
 
 from ..ephemeris import bodies, many, sun
 from ..site_of import Site
-from ..units import SECONDS_PER_HOUR
+from ..units import SECONDS_PER_HOUR, UNIX_JD
 from ..vocab.filters import MoonBand, Passband
 from ..vocab.planets import PRIORITIES
 from . import night_compose, project_seasons, research_exposure, rig_wheel
@@ -25,8 +25,6 @@ from .planner_create import Filter, rig_filters
 _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
 # A day in minutes.
 _DAY_MIN = _DAY_S / 60  # [C ISO 8601: an hour is 60 minutes]
-# The Julian day the Unix clock starts from.
-UNIX_JD = 2440587.5  # [C Julian day of 1970-01-01T00:00 UTC]
 # Days light takes over one astronomical unit.
 AU_LIGHT_D = 499.004784 / _DAY_S  # [C IAU 2012: au over c, 499.004784 s]
 # Each branch of the light curve takes at least this.

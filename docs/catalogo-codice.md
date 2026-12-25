@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 205, tipi 499, regole 5584).
+Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -912,6 +912,17 @@ Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 20
 - `refresh_moving` funzione: Downloads them now for the site (some ten seconds), sending the Minor Planet Center its coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
 - `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`, `no_room`.
 - `search_binary` funzione: 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'), its minimum that night or why there is none, the last night it was done, the next minimum. Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
+
+## backend/astrolog/api/research_register.py
+
+- `RegisterFile` classe: A file of the register.
+- `RegisterFileIn` classe: A file to import: its name and its whole text.
+- `RegisterImport` classe: How an import went.
+- `TEXT_MOST` costante: a year of time series is under a tenth of it
+- `UNREAD_SHOWN` costante: enough to see what they have in common
+- `delete_file` funzione: Takes a file out with its measures, but those another file holds too. 404: not there.
+- `import_file` funzione: Imports a file of measures: the Minor Planet Center's 80 columns, ADES as XML or with pipes, the AAVSO's extended format, told apart by itself. 422 `not_measures`: none reads.
+- `read_files` funzione: Every file imported, the newest first.
 
 ## backend/astrolog/api/review.py
 
@@ -3233,6 +3244,21 @@ Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 20
 - `forget` funzione: Without a key the list goes too: nobody would read it again. Caller's transaction.
 - `write` funzione: The copy becomes the list. Caller's transaction.
 
+## backend/astrolog/research/designations.py
+
+- `_CENTURIES` costante: The century of a packed year.
+- `_COMET` costante: "J94P01b"
+- `_DIGITS` costante: The digits of a packed number: ten is A, thirty-six is a.
+- `_MINOR` costante: "J98SA8Q"
+- `_NUMBER` costante: "03202", "A0345"
+- `_PERIODIC` costante: "0002P"
+- `_SURVEY` costante: A name of an old survey.
+- `_SURVEYS` costante: The old surveys: "PLS2040" is 2040 P-L.
+- `_TILDE` costante: "~000z"
+- `_TILDE_FROM` costante: The first number that no longer fits a letter and four digits.
+- `permanent` funzione: '03202' is '(3202)', '0002P' is '2P'; None: not a number the Center gives.
+- `provisional` funzione: 'J98SA8Q' is '1998 SQ108'; with the letter of a comet's orbit 'J94P01b' is 'P/1994 P1-B'. None: a name the observer gave, or one packed in another way.
+
 ## backend/astrolog/research/exoplanets.py
 
 - `ARCHIVE_URL` costante: Its question, as a page's address.
@@ -3348,6 +3374,61 @@ Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 20
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.
 - `unknown` funzione: The name the MPC does not know, for which it refused the whole list; None: none.
 - `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
+
+## backend/astrolog/research/register.py
+
+- `Imported` classe: How an import went.
+- `Kind` classe: What an object of the register is, as far as its files say.
+- `SAME` costante: Two files write one instant this far apart at most: the 80 columns round the day.
+- `_ALONE` costante: The measures no file holds any more.
+- `_COMET` costante: "2P", "0073P-B", "C/2024 S1": how a comet is named.
+- `_EMPTY` costante: The objects left without any.
+- `_FILES` costante: Every file with how many measures it holds, the newest first.
+- `_FROM` costante: Says that a file holds a measure.
+- `_NEW_FILE` costante: A file, before its measures.
+- `_NEW_MEASURE` costante: A measure the register did not have.
+- `_NEW_NAME` costante: One more name of an object.
+- `_NEW_OBJECT` costante: An object nobody had measured.
+- `_OF_NAME` costante: whose a name is
+- `_TWIN` costante: The measure already there: same station, object, band when it is a brightness alone, and instant.
+- `_keep` funzione: The row of a measure, and whether it is new.
+- `_kind` funzione: What the object of a measure is: the AAVSO's are stars, the Center's are not.
+- `_object` funzione: The object of a measure, by either of its names; a new one when both are unknown. A name somebody else has already stays theirs: two objects become one only by the user's hand.
+- `files` funzione: Every file imported, the newest first.
+- `key_of` funzione: One key for a name however spaced: '(3202)' is '3202', '1998 sq108' is '1998SQ108'.
+- `put` funzione: A file into the register. ValueError: nothing in it reads. Caller's transaction.
+- `take_out` funzione: Forgets a file with the measures no other holds; False: not there. Caller's transaction.
+
+## backend/astrolog/research/reports.py
+
+- `Format` classe: What a file is written in.
+- `Measure` classe: One measure as its file says it: where an object was, how bright, or both.
+- `Report` classe: What a file holds: its measures, and the lines nobody could read.
+- `_COLUMNS` costante: The cells of its line.
+- `_DAY80` costante: "2024 09 08.123456"
+- `_DELIMITERS` costante: Its delimiters that have a name.
+- `_HEADER80` costante: The lines before the measures of an MPC report.
+- `_JD` costante: A Julian day the app takes for a date: 1858 to 2132.
+- `_NONE` costante: How the AAVSO writes a value nobody gave.
+- `_NOT_OPTICAL` costante: Radar, replaced discoveries, and the second lines of satellites and travellers: no measure.
+- `_ORBITS` costante: The type of a comet's orbit.
+- `_STATION` costante: An observatory's code.
+- `_WIDE80` costante: How long a record is: the code is last.
+- `_aavso` funzione: One observation. ValueError: without what a measure needs, or a date of a spreadsheet.
+- `_ades` funzione: One ADES row. ValueError: without what a measure needs.
+- `_from_80` funzione: The records of an MPC report, its header aside.
+- `_from_aavso` funzione: The observations of an AAVSO file; observer and date may change along the way.
+- `_from_psv` funzione: The rows of an ADES file with pipes: a heading names the columns of those under it.
+- `_from_xml` funzione: Every optical observation of an ADES document. ValueError: not XML, or with entities.
+- `_given` funzione: A cell of the AAVSO's; None: nobody gave it.
+- `_line80` funzione: One record of 80 columns; None: no measure in it. ValueError: it does not read.
+- `_lines` funzione: The lines with something in them, without the tail of their ends.
+- `_number` funzione: A finite number; None: empty, or not one.
+- `_piped` funzione: An ADES row as it is kept: its heading, then its values.
+- `_place` funzione: A place on the sky. ValueError: not one.
+- `_to_the_ms` funzione: A day's fraction rounded: two files of one measure give the same instant.
+- `format_of` funzione: What a file is written in, from what only that one has.
+- `read` funzione: A file's measures, to the millisecond, and the lines that did not read. ValueError: XML that is not.
 
 ## backend/astrolog/research/supernovae.py
 
@@ -5889,7 +5970,6 @@ Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 20
 - `RED_FIRST` costante: A transit: its timing is the better the redder; green and blue are not for it.
 - `SIGMAS` costante: How much of the prediction's error the block holds, each side.
 - `TRANSIT` costante: A planet before its star.
-- `UNIX_JD` costante: The Julian day the Unix clock starts from.
 - `URGENT` costante: Priorities that pass before the minima.
 - `_APERTURE` costante: The telescope of a setup, millimetres.
 - `_CLEAR` costante: Passbands that let all the light through.
@@ -6593,6 +6673,7 @@ Voci: 14091 (funzioni 3777, componenti 622, costanti 2496, classi 908, metodi 20
 - `SECONDS_PER_HOUR` costante: Seconds in an hour.
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `SQM_MIN` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
+- `UNIX_JD` costante: The Julian day the Unix clock starts from.
 - `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
 - `angular_separation_deg` funzione: Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a case to remember.
 - `angular_separations_deg` funzione: The same over numpy arrays, broadcast: one point against a catalogue or a night (#141).
