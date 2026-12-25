@@ -129,4 +129,4 @@ astrolog.research.vizier.x_rows__mutmut_22 5c292bfa15 the lengths are compared o
 astrolog.research.vizier.x_rows__mutmut_23 5c292bfa15 the lengths are compared one line above
 astrolog.spine.research_visits.x_candidates__mutmut_18 15ecdf57af only the darkness and the edges of the night are read, never its site
 astrolog.spine.research_visits.x_candidates__mutmut_51 15ecdf57af None written in an array of booleans is False
-astrolog.spine.research_visits.x_candidates__mutmut_80 15ecdf57af a star that only touches the minimum altitude is left out by `open_sky` right after
+astrolog.spine.research_visits.x_candidates__mutmut_80 15ecdf57af a computed altitude never equals the setting to the last bit
