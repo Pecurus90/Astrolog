@@ -9409,3 +9409,5 @@ frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaP
 frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaDati.ts rispostaDellaVariabile: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
 frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
 frontend/src/RicercaProposte.tsx RispostaDellaVariabile -> frontend/src/RicercaDati.ts rigaDellaVariabile: diversa perche' avviso per una variabile cercata; le altre per stelle con un evento
+backend/astrolog/spine/research_search.py _of_visit -> frontend/src/api/ricerca.ts Visita: diversa perche' risponde per una variabile cercata; le altre per un minimo
+backend/astrolog/spine/research_visits.py slow -> backend/astrolog/spine/research_search.py _of_visit: diversa perche' legge il tipo di una stella; le altre leggono eventi o elenchi

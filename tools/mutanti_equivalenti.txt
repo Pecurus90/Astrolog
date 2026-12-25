@@ -120,3 +120,13 @@ astrolog.spine.research_events.x_order__mutmut_21 0dae46f046 the constant only k
 astrolog.spine.research_done.x_arrive__mutmut_2 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.research_done.x_arrive__mutmut_3 3cb6d61e3a without a name or a night no frame of the series is found; of another kind no target is
 astrolog.spine.night_answer.x__measured__mutmut_30 dc6980fab5 computed instants never meet to the microsecond
+astrolog.spine.research_done.x_arrive__mutmut_2 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
+astrolog.spine.research_done.x_arrive__mutmut_3 4c2c7d535a without a name or a night no frame of the series is found; of another kind no target is
+astrolog.spine.research_search.x_key_of__mutmut_38 dfe0257a41 the pattern is its only group
+astrolog.spine.research_search.x_key_of__mutmut_42 dfe0257a41 the pattern is its only group
+astrolog.research.vizier.x_rows__mutmut_19 5c292bfa15 the lengths are compared one line above
+astrolog.research.vizier.x_rows__mutmut_22 5c292bfa15 the lengths are compared one line above
+astrolog.research.vizier.x_rows__mutmut_23 5c292bfa15 the lengths are compared one line above
+astrolog.spine.research_visits.x_candidates__mutmut_18 15ecdf57af only the darkness and the edges of the night are read, never its site
+astrolog.spine.research_visits.x_candidates__mutmut_51 15ecdf57af None written in an array of booleans is False
+astrolog.spine.research_visits.x_candidates__mutmut_80 15ecdf57af a star that only touches the minimum altitude is left out by `open_sky` right after

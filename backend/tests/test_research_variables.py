@@ -71,6 +71,8 @@ def test_a_fast_one_changes_less_and_is_asked_fainter():
     veloce = R_LEO.replace("\tM  \t", "\tHADS\t")
     poco = veloce.replace("11.000", " 4.720"), veloce.replace("11.000", " 4.690")
     assert [s.type for s in variables.variables(_vsx(poco[0]), _vsx(poco[1]))] == ["HADS"]
+    breve = veloce.replace(" 312.2", "  0.06")
+    assert [s.period_d for s in variables.variables(_vsx(breve))] == [0.06]
     lente, veloci = variables.QUERIES
     assert "Type=%3D%2CM%2CSR%2CSRA%2CSRB%2CSRC&max=%3C%3D11&" in lente
     assert "Type=%3D%2CHADS%2CSXPHE&max=%3C%3D13&" in veloci
@@ -129,4 +131,4 @@ def test_the_mirror_answers_when_the_cds_does_not(db_path, monkeypatch):
 def test_an_answer_without_rows_has_none():
     assert list(vizier.rows("# solo commenti\n\n")) == []
     assert list(vizier.rows("a\tb\n \n-\t-\n1\t2\n3\n")) == []  # le unita' vuote non sono una riga
-    assert list(vizier.rows("a\tb\nu\tu\n-\t-\n 1 \t2\n3\n")) == [{"a": "1", "b": "2"}]
+    assert list(vizier.rows("a\tb c\nu\tu\n-\t-\n 1 \t2\n3\n")) == [{"a": "1", "b c": "2"}]

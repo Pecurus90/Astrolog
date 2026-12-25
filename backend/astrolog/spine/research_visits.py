@@ -15,7 +15,6 @@ from . import research_exposure
 from .night_compose import Rules
 from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
 from .research_events import (
-    PHOTOMETRIC,
     UNIX_JD,
     Gap,
     Rig,
@@ -55,7 +54,7 @@ def candidates(
     rows = stars(conn, KIND)
     if not rows:
         return (), Gap.NO_LIST
-    glass = series_filter(conn, *rig, order=PHOTOMETRIC)
+    glass = series_filter(conn, *rig)
     if glass is None:
         return (), missing_filter(conn, rig)
     night = night_of(sky, site, rules)

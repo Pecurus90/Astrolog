@@ -4,6 +4,7 @@ il posto nella notte, la pagina e il plugin."""
 import datetime as dt
 from dataclasses import replace
 
+import numpy as np
 import pytest
 
 from astrolog.db.connect import connect
@@ -11,6 +12,7 @@ from astrolog.site_of import home_site
 from astrolog.spine import (
     announced_arrival,
     night_plan,
+    research_plan,
     research_search,
     research_view,
     research_visits,
@@ -248,6 +250,50 @@ def test_a_night_without_room_has_no_visit(db):
     assert (_visite(db, key), _notte(db, key).visit_gap) == ([], None)
 
 
+def test_a_candidate_is_the_star_s_sky_inside_the_setup_s_night(db):
+    """Cinque ore per raffreddare la camera: la stella e' gia' alta, il primo blocco no."""
+    _, key = _setup(db, cool_min=300)
+    _mira(db, dove=(88.0, 20.0))
+    n = _notte(db, key)
+    (c,) = n.candidates
+    notte = events.night_of(n.sky, n.site, n.rules)
+    dentro = np.zeros(len(n.sky.instants), dtype=bool)
+    dentro[slice(*notte.edges)] = True
+    assert (c.up & notte.dark & ~dentro).any() and (~c.up & notte.dark & dentro).any()
+    assert (c.allowed[:, 0] == (c.up & notte.dark & dentro)).all()
+    assert (c.walled.any(), c.roofed.any(), c.stars) == (False, False, ())
+    assert (c.panel, c.panel_count, c.closes) == (0, 1, False)
+    assert c.alt[n.sky.index(c.transit)] == pytest.approx(c.alt.max(), abs=0.1)
+
+
+def test_a_block_as_long_as_the_star_s_night_does_not_fit_one_step_less_does(db):
+    _, key = _setup(db)
+    _mira(db, dove=(88.0, 20.0))
+    (c,) = _notte(db, key).candidates
+    passi = int(np.count_nonzero(c.allowed))
+    db.execute("DELETE FROM periodic_stars")
+    for nome, k in (("intera", passi), ("un passo meno", passi - 1)):
+        periodo = (k * 5 - 1) / 1440
+        _mira(db, nome, dove=(88.0, 20.0), **VELOCE | {"period_d": periodo})
+    assert _visite(db, key) == ["un passo meno"]
+
+
+def test_the_setup_s_own_frames_in_its_filter_give_the_exposure(db, monkeypatch):
+    rig, key = _setup(db, download_s=45)
+    _mira(db, "troppo debole", mag_max=17.0, mag_min=19.0)
+    _mira(db)
+    chiesti = []
+    monkeypatch.setattr(events.research_exposure, "reach", lambda _, *cosa: chiesti.append(cosa))
+    (c,) = _notte(db, key).candidates  # la prima non si fa, la seconda si'
+    assert chiesti == [(rig, "L")]
+    assert c.visit.length == 10 * MIN  # tre volte 60 s piu' 45 di scaricamento
+    luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
+    monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
+    n = _notte(db, key)
+    (b, *_) = research_view.page(n, night_plan.opened(db, n))["visit_blocks"]
+    assert b["exposure_from"] == "frames"
+
+
 def test_a_visit_takes_the_hours_a_minimum_leaves(db):
     _, key = _setup(db)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
@@ -256,6 +302,23 @@ def test_a_visit_takes_the_hours_a_minimum_leaves(db):
     blocchi = n.fill(n.automatic, [])
     assert sorted(b.kind for b in blocchi) == ["minimo", "variabile"]
     assert n.fill(n.offered, blocchi) == blocchi  # una visita a stella
+
+
+@pytest.mark.parametrize(
+    "passi, resta", [(-3, True), (-2, True), (-1, False), (0, False), (1, False), (2, True)]
+)
+def test_a_saved_visit_keeps_a_change_from_each_side_of_the_others(db, passi, resta):
+    """Cinque minuti di cambio e blocchi di cinque: due passi bastano giusti, uno no."""
+    _, key = _setup(db)
+    _mira(db, "ferma")
+    _mira(db, "mossa")
+    n = _notte(db, key)
+    b, x = sorted(n.fill(n.offered, []), key=lambda b: b.project_id)
+    da = MEZZANOTTE + passi * 5 * MIN
+    b = replace(b, start=MEZZANOTTE, end=MEZZANOTTE + 5 * MIN)
+    x = replace(x, start=da, end=da + 5 * MIN)
+    vivi, tolti = research_plan.live(n.sky, n.candidates, [b, x], 5)
+    assert (x in vivi, x in tolti, b in vivi) == (resta, not resta, True)
 
 
 def test_three_frames_make_a_visit_done_and_it_keeps_its_block(db):

@@ -35,7 +35,21 @@ QUERIES = tuple(
     for types, faintest in ((SLOW, FAINTEST_MAX), (FAST, FAST_FAINTEST_MAX))
 )
 # The columns read, by which a changed answer is known.
-_COLUMNS = frozenset({"Name", "Type", "max", "n_max", "min", "Epoch", "Period", "_RAJ2000"})
+_COLUMNS = frozenset(
+    [
+        "Name",
+        "Type",
+        "l_max",
+        "max",
+        "n_max",
+        "f_min",
+        "min",
+        "Epoch",
+        "Period",
+        "_RAJ2000",
+        "_DEJ2000",
+    ]
+)
 
 # VizieR reads the whole VSX for each question.
 _TIMEOUT_S = 60  # [P 25/12: 14 to 19 s from the mirror]

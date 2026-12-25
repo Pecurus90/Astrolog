@@ -120,7 +120,7 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
 def _of_visit(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
     """A pulsating variable: whether it is due tonight, or the night it asks for a visit again."""
     due = any((c.kind, c.project_id) == (row["kind"], row["id"]) for c in n.candidates)
-    back = None if due else research_visits.back(conn, row, n.sky.frame.day)
+    back = research_visits.back(conn, row, n.sky.frame.day)
     return {"due": row["id"] if due else None, "back": back}
 
 
