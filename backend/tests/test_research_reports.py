@@ -124,7 +124,7 @@ def test_a_place_is_on_the_sky(ra, dec, va):
 
 def test_an_instant_without_its_zone_is_universal_and_one_of_no_time_is_given_back():
     assert una(PSV.replace("09.6Z", "09.6")).at == QUANDO
-    for anno in ("0001", "1799"):
+    for anno in ("0001", "1799", "2100", "9999"):
         assert reports.read(PSV.replace("2026-12-09", f"{anno}-12-09")).measures == []
         assert reports.read(riga80("00001", giorno=f"{anno} 12 09.08900")).measures == []
     assert una(PSV.replace("2026-12-09", "1800-12-09")).at.year == 1800

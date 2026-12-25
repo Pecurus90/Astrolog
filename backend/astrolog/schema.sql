@@ -780,7 +780,7 @@ CREATE TABLE register_measures (
   object_id    INTEGER NOT NULL REFERENCES register_objects (id) ON DELETE CASCADE,
   what         TEXT NOT NULL,                       -- 'place', o 'mag V': la luminosita' in un filtro
   station      TEXT NOT NULL,                       -- codice MPC, o quello dell'osservatore AAVSO
-  at_utc       TEXT NOT NULL,
+  at_utc       TEXT NOT NULL,                       -- del file piu' nuovo
   heliocentric INTEGER NOT NULL CHECK (heliocentric IN (0, 1))   -- l'istante e' visto dal Sole
 ) STRICT;
 CREATE INDEX register_measures_object
@@ -792,6 +792,8 @@ CREATE INDEX register_measures_station ON register_measures (station, at_utc);
 CREATE TABLE register_sources (
   measure_id INTEGER NOT NULL REFERENCES register_measures (id) ON DELETE CASCADE,
   file_id    INTEGER NOT NULL REFERENCES register_files (id) ON DELETE CASCADE,
+  at_utc     TEXT NOT NULL,                         -- come lo scrive il file
+  own        TEXT,                                  -- come la chiamava l'osservatore, `register.key_of`
   ra_deg     REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg    REAL CHECK (dec_deg BETWEEN -90 AND 90),
   mag        REAL,
@@ -804,6 +806,7 @@ CREATE TABLE register_sources (
   CHECK (ra_deg IS NOT NULL OR mag IS NOT NULL)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX register_sources_file ON register_sources (file_id);
+CREATE INDEX register_sources_own ON register_sources (own) WHERE own IS NOT NULL;
 
 -- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col
 -- percorso calcolato dal Minor Planet Center. NEOCP: uso personale, mai fuori di qui. L'`id` resta a

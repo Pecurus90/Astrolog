@@ -164,16 +164,19 @@ astrolog.research.designations.x_permanent__mutmut_11 748799785a every digit of 
 astrolog.research.designations.x_permanent__mutmut_24 748799785a every digit of base 62 is there once
 astrolog.research.designations.x_provisional__mutmut_18 10045f42de every digit of base 62 is there once
 astrolog.research.reports.x__number__mutmut_4 1f53c0ae91 neither is a number
-astrolog.research.register.x__what__mutmut_3 5e1883288d any word does: it is only compared with itself
-astrolog.research.register.x__what__mutmut_4 5e1883288d any word does: it is only compared with itself
-astrolog.research.register.x__what__mutmut_7 5e1883288d any word does: it is only compared with itself
-astrolog.research.register.x__object__mutmut_31 1466322b37 the AAVSO's never get there: they have no place
-astrolog.research.register.x__object__mutmut_43 1466322b37 without an official name there is the observer's
-astrolog.research.reports.x__line80__mutmut_7 3a60b3ca33 the column after is blank by the format
-astrolog.research.reports.x__line80__mutmut_49 3a60b3ca33 the column after is blank by the format
 astrolog.research.reports.x__from_psv__mutmut_22 c539537a53 None and the default are as false as False
 astrolog.research.reports.x__from_psv__mutmut_25 c539537a53 None and the default are as false as False
 astrolog.research.reports.x__aavso__mutmut_11 fff219545e a magnitude has no X to strip
 astrolog.research.reports.x__from_aavso__mutmut_9 564ee1bd36 the date's kind is read in capitals
 astrolog.research.reports.x__from_aavso__mutmut_17 564ee1bd36 no value the app reads has an equals sign
 astrolog.research.reports.x_format_of__mutmut_14 e260fa8960 the search ignores case
+astrolog.research.register.x__what__mutmut_3 5e1883288d any word does: it is only compared with itself
+astrolog.research.register.x__what__mutmut_4 5e1883288d any word does: it is only compared with itself
+astrolog.research.register.x__what__mutmut_7 5e1883288d any word does: it is only compared with itself
+astrolog.research.register.x__called__mutmut_11 ef1a0952eb without an official name there is the observer's
+astrolog.research.register.x__object__mutmut_49 e1973f1c23 the two have the same length: one is made from the other
+astrolog.research.register.x__object__mutmut_52 e1973f1c23 the two have the same length: one is made from the other
+astrolog.research.register.x__object__mutmut_53 e1973f1c23 the two have the same length: one is made from the other
+astrolog.research.reports.x__ades__mutmut_9 f37c1473b9 neither is an instant
+astrolog.research.reports.x__line80__mutmut_7 3a60b3ca33 the column after is blank by the format
+astrolog.research.reports.x__line80__mutmut_49 3a60b3ca33 the column after is blank by the format

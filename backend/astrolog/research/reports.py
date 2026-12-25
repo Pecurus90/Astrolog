@@ -52,9 +52,9 @@ class Report:
 
 # The lines before the measures of an MPC report. [C MPC, Observational Details: header keywords]
 _HEADER80 = re.compile(r"(?:COD|CON|OBS|MEA|TEL|ACK|AC2|COM|NET|BND|NUM)\b|-{3,}")
-_DAY80 = re.compile(r"((?:1[89]|2\d)\d\d) (\d\d) (\d\d)(\.\d+)")  # "2024 09 08.123456"
-# No plate is older.
-_FIRST_YEAR = 1800  # [C MPC PackedDes: the first century packed]
+_DAY80 = re.compile(r"((?:1[89]|20)\d\d) (\d\d) (\d\d)(\.\d+)")  # "2024 09 08.123456"
+# The years of a measure: no plate is older, no computer's clock is further.
+_YEARS = range(1800, 2100)  # [C MPC PackedDes: the centuries packed]
 # A piece of a numbered comet that split: columns 11 and 12.
 _FRAGMENT = re.compile(r"[a-z]{1,2}")  # [C MPC PackedDes: a lower-case letter]
 # An observatory's code.
@@ -138,7 +138,7 @@ def _ades(row: Mapping[str, str], raw: str) -> Measure:
     # [C ADES: obsTime is UTC, with the Z] without it the computer's own zone would be read
     at, station = parse_iso(written if written.endswith("Z") else f"{written}Z"), row.get("stn")
     number, given, own = row.get("permID"), row.get("provID"), row.get("trkSub")
-    if at is None or at.year < _FIRST_YEAR or not station or not (number or given or own):
+    if at is None or at.year not in _YEARS or not station or not (number or given or own):
         raise ValueError
     ra_deg, dec_deg = _place(_number(row.get("ra")), _number(row.get("dec")))
     # [C ADES: permID, the number alone for an asteroid, '2P' for a comet]

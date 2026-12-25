@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14179 (funzioni 3811, componenti 622, costanti 2542, classi 916, metodi 205, tipi 499, regole 5584).
+Voci: 14183 (funzioni 3812, componenti 622, costanti 2545, classi 916, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -3379,33 +3379,37 @@ Voci: 14179 (funzioni 3811, componenti 622, costanti 2542, classi 916, metodi 20
 
 ## backend/astrolog/research/register.py
 
+- `A_NIGHT` costante: An observer's own name is the same object in one file, or in another one of the same night.
 - `Imported` classe: How an import went.
 - `Kind` classe: What an object of the register is, as far as its files say.
-- `OWN_LASTS` costante: a new object has its designation, or is lost, well before
 - `SAME` costante: Two files write one instant this far apart at most: the 80 columns round the day.
 - `SAME_DEG` costante: And one place: the seconds of a right ascension are cut to a hundredth.
 - `_ALONE` costante: The measures no file holds any more.
-- `_CALLED` costante: An object known only by the observer's name takes its official one.
 - `_COMET` costante: "2P", "73P-B", "C/2024 S1": how a comet is named.
 - `_EMPTY` costante: The objects left without any.
 - `_FILES` costante: Every file with how many measures it holds, the newest first.
 - `_LIKE_IT` costante: The measures that may be the same: whether this file holds them already, and what they say.
-- `_LOOKED` costante: a frame has one of an object; a coarse clock puts a few together
+- `_LOOKED` costante: frames of a second under a day's third decimal, 86 s, are fewer
 - `_MEASURES` costante: Every measure as the newest file that holds it says.
+- `_MOVE` costante: A measure is of somebody else.
+- `_NAME_ALONG` costante: The name the observer gave it goes along.
 - `_NEW_FILE` costante: A file, before its measures.
 - `_NEW_MEASURE` costante: A measure the register did not have.
 - `_NEW_NAME` costante: One more name of an object.
 - `_NEW_OBJECT` costante: An object nobody had measured.
+- `_OF_FILE` costante: The measures of a file.
 - `_OF_NAME` costante: Whose an official name is.
-- `_OF_OWN` costante: Who an observer called so within the days a name lasts.
+- `_OF_OWN` costante: Who that station called so nearest in time: in this file, or in the same night.
 - `_SAYS` costante: What a file says of a measure.
-- `_SEEN_THERE` costante: Who that station saw at that instant in that place, and whether it has an official name.
+- `_SEEN_THERE` costante: The measure of that station at that instant in that place, whoever it is of; the official first.
+- `_WHEN` costante: A measure is when the newest file that holds it says.
 - `_apart` funzione: How different two measures are: in degrees, then in magnitudes.
 - `_around` funzione: From and to, so far from a measure's instant.
+- `_called` funzione: Whom the observer called so, nearest in time; None: nobody lately.
 - `_keep` funzione: Writes what a file says of a measure; whether the register did not have it.
 - `_kind` funzione: What the object of a measure is: the AAVSO's are stars, the Center's are not.
 - `_object` funzione: The object of a measure. Its official names rule; the observer's own says who it is only without them, and never joins two: that is for the user's hand.
-- `_seen_there` funzione: The object the station already measured at that instant in that place: the same one.
+- `_seen_there` funzione: What the station already measured at that instant in that place: the same object.
 - `_what` funzione: What a measure is of: a place, or a brightness in its band.
 - `files` funzione: Every file imported, the newest first.
 - `key_of` funzione: One key for an official name however spaced: '1998 sq108' is '1998SQ108'. The brackets of a number stay, or an observer's '1' would be Ceres.
@@ -3422,7 +3426,6 @@ Voci: 14179 (funzioni 3811, componenti 622, costanti 2542, classi 916, metodi 20
 - `_DAY80` costante: "2024 09 08.123456"
 - `_DELIMITERS` costante: Its delimiters that have a name.
 - `_DIFFERENCE` costante: A magnitude counted from the comparison star.
-- `_FIRST_YEAR` costante: No plate is older.
 - `_FRAGMENT` costante: A piece of a numbered comet that split: columns 11 and 12.
 - `_HEADER80` costante: The lines before the measures of an MPC report.
 - `_HEADING_MOST` costante: The longest heading: each measure is kept with it.
@@ -3432,6 +3435,7 @@ Voci: 14179 (funzioni 3811, componenti 622, costanti 2542, classi 916, metodi 20
 - `_ORBITS` costante: The type of a comet's orbit.
 - `_STATION` costante: An observatory's code.
 - `_WIDE80` costante: How long a record is: the code is last.
+- `_YEARS` costante: The years of a measure: no plate is older, no computer's clock is further.
 - `_aavso` funzione: One observation. ValueError: without what a measure needs, or a date of a spreadsheet.
 - `_ades` funzione: One ADES row. ValueError: without what a measure needs.
 - `_bare` funzione: An element's name without the namespace a document may put on all of them.

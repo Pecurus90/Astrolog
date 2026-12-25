@@ -25,24 +25,25 @@ class Kind(StrEnum):
 SAME = timedelta(seconds=0.5)  # [C MPC OpticalObs: 0.00001 days, half of it either way]
 # And one place: the seconds of a right ascension are cut to a hundredth.
 SAME_DEG = 1 / 3600  # [C MPC OpticalObs: 0.01 s of time is 0.15 arcsec; an arcsecond holds it]
-# An observer's own name is the same object for so long: then it is given to another.
-OWN_LASTS = timedelta(days=30)  # [T] a new object has its designation, or is lost, well before
+# An observer's own name is the same object in one file, or in another one of the same night.
+A_NIGHT = timedelta(hours=12)  # [C MPC OpticalObs: one name an object in the same message]
 # How many measures of one instant are looked at to find the same one.
-_LOOKED = 50  # [T] a frame has one of an object; a coarse clock puts a few together
+_LOOKED = 200  # [T] frames of a second under a day's third decimal, 86 s, are fewer
 # "2P", "73P-B", "C/2024 S1": how a comet is named. [C MPC PackedDes]
 _COMET = re.compile(r"\d+[PDI]\b|[CPDXAI]/")
 
 # Whose an official name is.
 _OF_NAME = "SELECT object_id FROM register_names WHERE key = ? AND official = 1"
-# Who an observer called so within the days a name lasts.
+# Who that station called so nearest in time: in this file, or in the same night.
 _OF_OWN = (
-    "SELECT n.object_id FROM register_names n JOIN register_measures m USING (object_id)"
-    " WHERE n.key = ? AND n.official = 0 AND m.station = ? AND m.at_utc BETWEEN ? AND ?"
-    " ORDER BY m.at_utc DESC LIMIT 1"
+    "SELECT m.object_id FROM register_sources s JOIN register_measures m ON m.id = s.measure_id"
+    " WHERE s.own = :own AND m.station = :station"
+    " AND (s.file_id = :file OR m.at_utc BETWEEN :lo AND :hi)"
+    " ORDER BY abs(julianday(m.at_utc) - julianday(:at)) LIMIT 1"
 )
-# Who that station saw at that instant in that place, and whether it has an official name.
+# The measure of that station at that instant in that place, whoever it is of; the official first.
 _SEEN_THERE = (
-    "SELECT m.object_id, EXISTS (SELECT 1 FROM register_names n"
+    "SELECT m.id, m.object_id, s.own, EXISTS (SELECT 1 FROM register_names n"
     " WHERE n.object_id = m.object_id AND n.official = 1) AS official"
     " FROM register_measures m JOIN register_sources s ON s.measure_id = m.id"
     " WHERE m.station = ? AND m.at_utc BETWEEN ? AND ? AND m.what = ?"
@@ -50,8 +51,13 @@ _SEEN_THERE = (
 )
 # An object nobody had measured.
 _NEW_OBJECT = "INSERT INTO register_objects (kind, name) VALUES (?, ?)"
-# An object known only by the observer's name takes its official one.
-_CALLED = "UPDATE register_objects SET kind = ?, name = ? WHERE id = ?"
+# A measure is of somebody else.
+_MOVE = "UPDATE register_measures SET object_id = ? WHERE id = ?"
+# The name the observer gave it goes along.
+_NAME_ALONG = (
+    "INSERT OR IGNORE INTO register_names (key, object_id, official, written)"
+    " SELECT key, ?, 0, written FROM register_names WHERE key = ? AND object_id = ?"
+)
 # One more name of an object.
 _NEW_NAME = (
     "INSERT INTO register_names (key, object_id, official, written) VALUES (?, ?, ?, ?)"
@@ -74,8 +80,15 @@ _NEW_MEASURE = (
 )
 # What a file says of a measure.
 _SAYS = (
-    "INSERT INTO register_sources (measure_id, file_id, ra_deg, dec_deg, mag, mag_err, fainter,"
-    " band, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    "INSERT INTO register_sources (measure_id, file_id, at_utc, own, ra_deg, dec_deg, mag, mag_err,"
+    " fainter, band, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+)
+# The measures of a file.
+_OF_FILE = "SELECT measure_id FROM register_sources WHERE file_id = ?"
+# A measure is when the newest file that holds it says.
+_WHEN = (
+    "UPDATE register_measures SET at_utc = (SELECT s.at_utc FROM register_sources s"
+    " WHERE s.measure_id = register_measures.id ORDER BY s.file_id DESC LIMIT 1) WHERE id = ?"
 )
 # The measures no file holds any more.
 _ALONE = "DELETE FROM register_measures WHERE id NOT IN (SELECT measure_id FROM register_sources)"
@@ -131,7 +144,7 @@ def _around(m: Measure, far: timedelta) -> tuple[str, str]:
 
 
 def _seen_there(conn: sqlite3.Connection, m: Measure) -> sqlite3.Row | None:
-    """The object the station already measured at that instant in that place: the same one."""
+    """What the station already measured at that instant in that place: the same object."""
     if m.ra_deg is None:
         return None
     asked = (
@@ -140,30 +153,35 @@ def _seen_there(conn: sqlite3.Connection, m: Measure) -> sqlite3.Row | None:
     return conn.execute(_SEEN_THERE, asked).fetchone()
 
 
-def _object(conn: sqlite3.Connection, m: Measure, fmt: Format) -> int:
+def _called(conn: sqlite3.Connection, m: Measure, file_id: int) -> int | None:
+    """Whom the observer called so, nearest in time; None: nobody lately."""
+    lo, hi = _around(m, A_NIGHT)
+    asked = {
+        "own": key_of(m.own or ""), "station": m.station, "file": file_id, "lo": lo, "hi": hi,
+        "at": iso_z(m.at),
+    }  # fmt: skip
+    row = conn.execute(_OF_OWN, asked).fetchone()
+    return None if row is None else row[0]
+
+
+def _object(conn: sqlite3.Connection, m: Measure, fmt: Format, file_id: int) -> int:
     """The object of a measure. Its official names rule; the observer's own says who it is only
     without them, and never joins two: that is for the user's hand."""
-    owner = next(
-        (r[0] for n in m.names if (r := conn.execute(_OF_NAME, (key_of(n),)).fetchone())), None
-    )
-    if owner is None:
-        there = _seen_there(conn, m)
-        if m.names and there is not None and not there["official"]:
-            owner = there["object_id"]
-            conn.execute(_CALLED, (_kind(m, fmt), m.names[0], owner))
-        elif not m.names:
-            own = conn.execute(
-                _OF_OWN, (key_of(m.own or ""), m.station, *_around(m, OWN_LASTS))
-            ).fetchone()
-            called = there or own
-            owner = called["object_id"] if called else None
+    known = [conn.execute(_OF_NAME, (key_of(n),)).fetchone() for n in m.names]
+    owner = next((r[0] for r in known if r is not None), None)
+    there = _seen_there(conn, m)
+    if not m.names:
+        owner = there["object_id"] if there else _called(conn, m, file_id)
     if owner is None:
         name = m.names[0] if m.names else m.own
         owner = conn.execute(_NEW_OBJECT, (_kind(m, fmt), name)).lastrowid
         assert owner is not None  # an INSERT gives one
-    known = [(n, True) for n in m.names if not conn.execute(_OF_NAME, (key_of(n),)).fetchone()]
-    known += [(m.own, False)] if m.own else []
-    conn.executemany(_NEW_NAME, [(key_of(n), owner, official, n) for n, official in known])
+    new = [(n, True) for n, r in zip(m.names, known, strict=True) if r is None]
+    new += [(m.own, False)] if m.own else []
+    conn.executemany(_NEW_NAME, [(key_of(n), owner, official, n) for n, official in new])
+    if m.names and there is not None and not there["official"]:  # it has a name at last
+        conn.execute(_MOVE, (owner, there["id"]))
+        conn.execute(_NAME_ALONG, (owner, there["own"], there["object_id"]))
     return owner
 
 
@@ -187,7 +205,10 @@ def _keep(conn: sqlite3.Connection, m: Measure, owner: int, file_id: int) -> boo
         measure_id = conn.execute(_NEW_MEASURE, row).lastrowid
     else:
         measure_id = twin["id"]
-    conn.execute(_SAYS, (measure_id, file_id, *says, m.mag_err, m.fainter, m.band, m.raw))
+    own = key_of(m.own) if m.own else None
+    said = (measure_id, file_id, iso_z(m.at), own, *says, m.mag_err, m.fainter, m.band, m.raw)
+    conn.execute(_SAYS, said)
+    conn.execute(_WHEN, (measure_id,))
     return twin is None
 
 
@@ -205,15 +226,20 @@ def put(conn: sqlite3.Connection, name: str, text: str) -> Imported:
     row = (name, report.format, len(report.unread), now_iso())
     file_id = conn.execute(_NEW_FILE, row).lastrowid
     assert file_id is not None  # an INSERT gives one
-    new = sum(_keep(conn, m, _object(conn, m, report.format), file_id) for m in report.measures)
+    new = 0
+    for m in report.measures:
+        new += _keep(conn, m, _object(conn, m, report.format, file_id), file_id)
+    conn.execute(_EMPTY)  # who had only measures that took another's name
     return Imported(file_id, report.format, new, len(report.measures) - new, tuple(report.unread))
 
 
 def take_out(conn: sqlite3.Connection, file_id: int) -> bool:
     """Forgets a file with the measures no other holds; False: not there. Caller's transaction."""
+    its = conn.execute(_OF_FILE, (file_id,)).fetchall()
     if not conn.execute("DELETE FROM register_files WHERE id = ?", (file_id,)).rowcount:
         return False
     conn.execute(_ALONE)
+    conn.executemany(_WHEN, its)
     conn.execute(_EMPTY)
     return True
 

@@ -10543,3 +10543,11 @@ backend/astrolog/research/reports.py _bare -> frontend/src/MisureSezioni.tsx Riq
 backend/astrolog/research/reports.py _bare -> frontend/src/componenti/Finestra.tsx useApertura: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
 backend/astrolog/research/reports.py _from_psv -> backend/astrolog/spine/research_moving.py _starts: diversa perche' tutte le righe ADES con la barra; le altre altri formati
 backend/astrolog/research/reports.py _lines -> backend/astrolog/research/reports.py _given: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi
+backend/astrolog/research/register.py _called -> backend/astrolog/spine/gear_create.py filter_id_by_name: diversa perche' chi l'osservatore chiamava cosi' nella stessa notte; _seen_there cerca per posto
+backend/astrolog/research/register.py _called -> backend/astrolog/research/register.py _keep: diversa perche' chi l'osservatore chiamava cosi' nella stessa notte; _seen_there cerca per posto
+backend/astrolog/research/register.py _called -> backend/astrolog/spine/identify_store.py set_found_key: diversa perche' chi l'osservatore chiamava cosi' nella stessa notte; _seen_there cerca per posto
+backend/astrolog/research/register.py _called -> backend/astrolog/research/reports.py Measure: diversa perche' chi l'osservatore chiamava cosi' nella stessa notte; _seen_there cerca per posto
+backend/astrolog/research/register.py _called -> backend/astrolog/research/register.py _seen_there: diversa perche' chi l'osservatore chiamava cosi' nella stessa notte; _seen_there cerca per posto
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py _called: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py put -> backend/astrolog/research/register.py take_out: diversa perche' un file nel registro; reports.read lo legge soltanto
+backend/astrolog/research/register.py take_out -> backend/astrolog/research/register.py put: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi

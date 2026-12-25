@@ -150,12 +150,79 @@ def test_who_had_only_the_observer_s_name_takes_the_official_one(db):
     assert register.put(db, "c", f"{COLONNE}\n{_riga('|| mio1')}").new == 0
 
 
-@pytest.mark.parametrize("giorno, oggetti", [("08", 1), ("09", 2)])
-def test_an_observer_s_name_lasts_a_month(db, giorno, oggetti):
+def _giorno(riga, giorno):
+    return riga.replace("2026-12-09", giorno)
+
+
+@pytest.mark.parametrize("ora, oggetti", [("14:08:09.6", 1), ("14:08:09.7", 2)])
+def test_an_observer_s_name_lasts_a_night(db, ora, oggetti):
     register.put(db, "a", f"{COLONNE}\n{_riga('|| A1')}")
-    dopo = _altrove("|| A1").replace("2026-12-09", f"2027-01-{giorno}")
-    register.put(db, "b", f"{COLONNE}\n{dopo}")
+    register.put(db, "b", f"{COLONNE}\n{_altrove('|| A1', ora)}")
     assert db.execute("SELECT COUNT(*) FROM register_objects").fetchone()[0] == oggetti
+
+
+def test_in_one_file_the_same_name_is_the_same_object(db):
+    """La regola dell'MPC: una sigla, un oggetto, nello stesso invio."""
+    register.put(
+        db, "a", f"{COLONNE}\n{_riga('|| A1')}\n{_giorno(_altrove('|| A1'), '2026-12-20')}"
+    )
+    assert db.execute("SELECT COUNT(*) FROM register_objects").fetchone()[0] == 1
+
+
+def test_a_measure_already_official_stays_so_whatever_it_is_called_later(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('3202 ||')}")
+    assert register.put(db, "b", f"{COLONNE}\n{_riga('|| B7')}").new == 0
+    assert _oggetti(db) == {"(3202)": ["(3202)", "B7"]}
+
+
+def test_a_name_given_long_ago_does_not_hold_who_is_still_followed(db):
+    register.put(db, "a", f"{COLONNE}\n{_giorno(_riga('3202 || A1'), '2026-01-10')}")
+    register.put(db, "b", f"{COLONNE}\n{_giorno(_riga('3202 ||'), '2026-11-10')}")
+    register.put(db, "c", f"{COLONNE}\n{_giorno(_altrove('|| A1'), '2026-11-10')}")
+    assert [n for n, *_ in _misure(db)] == ["(3202)", "(3202)", "A1"]
+
+
+def test_of_two_with_the_same_name_the_nearest_in_time(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('|2026 XA91 |A1')}")
+    register.put(db, "b", f"{COLONNE}\n{_altrove('|2026 XB5 |A1', '09:00:00')}")
+    for ora, chi in (("03:00:00", "2026 XA91"), ("08:00:00", "2026 XB5")):
+        register.put(db, ora, f"{COLONNE}\n{_riga('|| A1', ora)}")
+        assert _misure(db)[-1][0] == chi
+
+
+def test_each_night_s_measure_goes_to_its_own_official_name(db):
+    """Lo stesso nome a due oggetti in un file; poi arrivano le due designazioni."""
+    prima, seconda = _riga("|| A1"), _giorno(_altrove("|| A1"), "2026-12-10")
+    register.put(db, "a", f"{COLONNE}\n{prima}\n{seconda}")
+    for nome, riga in (("2026 XA91", prima), ("2026 XB5", seconda)):
+        fatto = register.put(db, nome, f"{COLONNE}\n{riga.replace('|| A1', f'|{nome} |')}")
+        assert (fatto.new, fatto.known) == (0, 1)
+    assert [n for n, *_ in _misure(db)] == ["2026 XA91", "2026 XB5"]
+    assert _oggetti(db) == {"2026 XA91": ["2026 XA91", "A1"], "2026 XB5": ["2026 XB5", "A1"]}
+
+
+def test_a_measure_joins_an_official_object_already_there(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('3202 ||')}")
+    register.put(db, "b", f"{COLONNE}\n{_riga('|| A1', '03:00:00')}")
+    assert register.put(db, "c", f"{COLONNE}\n{_riga('3202 ||', '03:00:00')}").new == 0
+    assert _oggetti(db) == {"(3202)": ["(3202)", "A1"]}
+
+
+def test_the_instant_is_the_newest_file_s(db):
+    a = register.put(db, "a", riga80("03202"))
+    b = register.put(db, "b", PSV.replace("09.6Z", "10.0Z"))
+    assert _misure(db)[0][2] == "2026-12-09T02:08:10.000Z"
+    register.take_out(db, b.file_id)
+    assert _misure(db)[0][2] == "2026-12-09T02:08:09.600Z"
+    register.put(db, "c", PSV.replace("09.6Z", "10.0Z"))
+    register.take_out(db, a.file_id)
+    assert _misure(db)[0][2] == "2026-12-09T02:08:10.000Z"
+
+
+def test_a_long_run_on_one_instant_is_known_again(db):
+    testo = aavso(*(STELLA.replace("11.135", f"11.{k}") for k in range(100, 190)))
+    assert register.put(db, "a", testo).new == 90
+    assert register.put(db, "b", testo).new == 0
 
 
 def test_an_observer_s_name_may_become_the_official_one(db):
