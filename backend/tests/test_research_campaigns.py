@@ -5,8 +5,10 @@ import datetime as dt
 from dataclasses import replace
 
 import pytest
+from fastapi.testclient import TestClient
 
 from astrolog import net
+from astrolog.api.app import create_app
 from astrolog.clock import iso_z
 from astrolog.db import config
 from astrolog.db.connect import connect
@@ -14,6 +16,7 @@ from astrolog.research import campaigns, lists
 from astrolog.site_of import home_site
 from astrolog.spine import (
     announced_arrival,
+    backup,
     night_plan,
     research_campaigns,
     research_search,
@@ -220,6 +223,18 @@ def test_the_key_is_tried_saved_and_removed_with_its_list(client_vuoto, db_path,
     c = connect(db_path)
     assert c.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0] == 0
     c.close()
+
+
+def test_the_backup_file_follows_the_key_saved_and_removed(db_path, monkeypatch):
+    """Una chiave tolta non resta nel file delle risposte accanto al database."""
+    elenco = {"targets": [_riga()]}
+    _servizio(monkeypatch, {campaigns.CHECK_URL: {"latitude": 1}, campaigns.TARGETS_URL: elenco})
+    with TestClient(create_app(str(db_path)), base_url="http://localhost") as c:
+        for chiave in (CHIAVE, ""):
+            assert c.put(ROTTA, json={"key": chiave}).status_code == 200
+            scritto = backup.read(backup.path_for(str(db_path)))
+            assert scritto is not None
+            assert (scritto["config"].get("campaigns_key") or "") == chiave
 
 
 def test_a_key_out_of_requests_is_kept(client_vuoto, monkeypatch):
