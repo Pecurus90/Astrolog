@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 205, tipi 499, regole 5584).
+Voci: 14179 (funzioni 3811, componenti 622, costanti 2542, classi 916, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -915,6 +915,7 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 
 ## backend/astrolog/api/research_register.py
 
+- `LINE_SHOWN` costante: a line of any of the formats, whole
 - `RegisterFile` classe: A file of the register.
 - `RegisterFileIn` classe: A file to import: its name and its whole text.
 - `RegisterImport` classe: How an import went.
@@ -1344,6 +1345,7 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 - `_day_of` funzione: The calendar day of a `YYYY-MM-DD` night name.
 - `_in_zone` funzione: Without an offset it is UTC, as the standard says of `DATE-OBS`.
 - `elapsed_s` funzione: Seconds: a test read lasts three seconds, and zero minutes would say nothing happened. `None` for a run still open or an end before the start: a negative is worse than a blank.
+- `instant` funzione: A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps.
 - `iso_z` funzione: UTC, to the millisecond, with the Z.
 - `local_iso` funzione: ISO with its offset, in UTC without a zone: the page only cuts it, the writer picks the zone.
 - `midnight_of` funzione: Midnight the day after the night's name, since the Moon moves through it; `None` without a zone, because UTC would be another place's sky.
@@ -3256,7 +3258,7 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 - `_SURVEYS` costante: The old surveys: "PLS2040" is 2040 P-L.
 - `_TILDE` costante: "~000z"
 - `_TILDE_FROM` costante: The first number that no longer fits a letter and four digits.
-- `permanent` funzione: '03202' is '(3202)', '0002P' is '2P'; None: not a number the Center gives.
+- `permanent` funzione: '03202' is '(3202)', '0003I' is '3I'; None: not a number the Center gives.
 - `provisional` funzione: 'J98SA8Q' is '1998 SQ108'; with the letter of a comet's orbit 'J94P01b' is 'P/1994 P1-B'. None: a name the observer gave, or one packed in another way.
 
 ## backend/astrolog/research/exoplanets.py
@@ -3379,23 +3381,35 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 
 - `Imported` classe: How an import went.
 - `Kind` classe: What an object of the register is, as far as its files say.
+- `OWN_LASTS` costante: a new object has its designation, or is lost, well before
 - `SAME` costante: Two files write one instant this far apart at most: the 80 columns round the day.
+- `SAME_DEG` costante: And one place: the seconds of a right ascension are cut to a hundredth.
 - `_ALONE` costante: The measures no file holds any more.
-- `_COMET` costante: "2P", "0073P-B", "C/2024 S1": how a comet is named.
+- `_CALLED` costante: An object known only by the observer's name takes its official one.
+- `_COMET` costante: "2P", "73P-B", "C/2024 S1": how a comet is named.
 - `_EMPTY` costante: The objects left without any.
 - `_FILES` costante: Every file with how many measures it holds, the newest first.
-- `_FROM` costante: Says that a file holds a measure.
+- `_LIKE_IT` costante: The measures that may be the same: whether this file holds them already, and what they say.
+- `_LOOKED` costante: a frame has one of an object; a coarse clock puts a few together
+- `_MEASURES` costante: Every measure as the newest file that holds it says.
 - `_NEW_FILE` costante: A file, before its measures.
 - `_NEW_MEASURE` costante: A measure the register did not have.
 - `_NEW_NAME` costante: One more name of an object.
 - `_NEW_OBJECT` costante: An object nobody had measured.
-- `_OF_NAME` costante: whose a name is
-- `_TWIN` costante: The measure already there: same station, object, band when it is a brightness alone, and instant.
-- `_keep` funzione: The row of a measure, and whether it is new.
+- `_OF_NAME` costante: Whose an official name is.
+- `_OF_OWN` costante: Who an observer called so within the days a name lasts.
+- `_SAYS` costante: What a file says of a measure.
+- `_SEEN_THERE` costante: Who that station saw at that instant in that place, and whether it has an official name.
+- `_apart` funzione: How different two measures are: in degrees, then in magnitudes.
+- `_around` funzione: From and to, so far from a measure's instant.
+- `_keep` funzione: Writes what a file says of a measure; whether the register did not have it.
 - `_kind` funzione: What the object of a measure is: the AAVSO's are stars, the Center's are not.
-- `_object` funzione: The object of a measure, by either of its names; a new one when both are unknown. A name somebody else has already stays theirs: two objects become one only by the user's hand.
+- `_object` funzione: The object of a measure. Its official names rule; the observer's own says who it is only without them, and never joins two: that is for the user's hand.
+- `_seen_there` funzione: The object the station already measured at that instant in that place: the same one.
+- `_what` funzione: What a measure is of: a place, or a brightness in its band.
 - `files` funzione: Every file imported, the newest first.
-- `key_of` funzione: One key for a name however spaced: '(3202)' is '3202', '1998 sq108' is '1998SQ108'.
+- `key_of` funzione: One key for an official name however spaced: '1998 sq108' is '1998SQ108'. The brackets of a number stay, or an observer's '1' would be Ceres.
+- `measures` funzione: Every measure once, by its instant, with what the newest of its files says.
 - `put` funzione: A file into the register. ValueError: nothing in it reads. Caller's transaction.
 - `take_out` funzione: Forgets a file with the measures no other holds; False: not there. Caller's transaction.
 
@@ -3407,7 +3421,11 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 - `_COLUMNS` costante: The cells of its line.
 - `_DAY80` costante: "2024 09 08.123456"
 - `_DELIMITERS` costante: Its delimiters that have a name.
+- `_DIFFERENCE` costante: A magnitude counted from the comparison star.
+- `_FIRST_YEAR` costante: No plate is older.
+- `_FRAGMENT` costante: A piece of a numbered comet that split: columns 11 and 12.
 - `_HEADER80` costante: The lines before the measures of an MPC report.
+- `_HEADING_MOST` costante: The longest heading: each measure is kept with it.
 - `_JD` costante: A Julian day the app takes for a date: 1858 to 2132.
 - `_NONE` costante: How the AAVSO writes a value nobody gave.
 - `_NOT_OPTICAL` costante: Radar, replaced discoveries, and the second lines of satellites and travellers: no measure.
@@ -3416,13 +3434,15 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 - `_WIDE80` costante: How long a record is: the code is last.
 - `_aavso` funzione: One observation. ValueError: without what a measure needs, or a date of a spreadsheet.
 - `_ades` funzione: One ADES row. ValueError: without what a measure needs.
+- `_bare` funzione: An element's name without the namespace a document may put on all of them.
 - `_from_80` funzione: The records of an MPC report, its header aside.
 - `_from_aavso` funzione: The observations of an AAVSO file; observer and date may change along the way.
 - `_from_psv` funzione: The rows of an ADES file with pipes: a heading names the columns of those under it.
 - `_from_xml` funzione: Every optical observation of an ADES document. ValueError: not XML, or with entities.
 - `_given` funzione: A cell of the AAVSO's; None: nobody gave it.
 - `_line80` funzione: One record of 80 columns; None: no measure in it. ValueError: it does not read.
-- `_lines` funzione: The lines with something in them, without the tail of their ends.
+- `_lines` funzione: The lines with something in them; a tab at the end is an empty cell.
+- `_names_of` funzione: The official names in columns 1 to 12, then the observer's own. ValueError: neither, or a natural satellite, that the register does not hold.
 - `_number` funzione: A finite number; None: empty, or not one.
 - `_piped` funzione: An ADES row as it is kept: its heading, then its values.
 - `_place` funzione: A place on the sky. ValueError: not one.
@@ -6003,7 +6023,6 @@ Voci: 14160 (funzioni 3804, componenti 622, costanti 2530, classi 916, metodi 20
 - `done` funzione: Star, or object of another kind -> the last night it was shot whole, on any setup.
 - `eclipses_between` funzione: One star's minima whose middle falls in [lo, hi], each with half of what must be shot, the prediction's error in and the base out.
 - `fill` funzione: 'Completa' around `kept`, 'Rifai' from none: in the proposals' order whoever fits whole with a change on both sides; first those clear of the poor hours, then the others (rule 6).
-- `instant` funzione: A Julian day as an instant, UTC.
 - `least_half` funzione: Half of the shortest block around a minimum: what must be shot and its base, never under an hour a branch; in contact there is no base.
 - `light_time_d` funzione: Days to add for the Earth's instant to one of the body `to_au` (x, y, z) away: a star behind it is seen later, one opposite sooner.
 - `live` funzione: The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no longer whole, or without room for the change after the one before.

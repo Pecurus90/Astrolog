@@ -42,7 +42,7 @@ def test_a_file_enters_with_its_measures(db):
     assert (f["id"], f["name"], f["format"], f["unread"], f["measures"]) == (
         fatto.file_id, "prima.psv", "ades_psv", 1, 1,
     )  # fmt: skip
-    r = db.execute("SELECT * FROM register_measures").fetchone()
+    (r,) = register.measures(db)
     assert (r["ra_deg"], r["dec_deg"], r["mag"], r["mag_err"], r["band"]) == (
         157.5,
         -0.5,
@@ -98,14 +98,131 @@ def test_a_place_is_one_whatever_its_filter(db):
 
 def test_an_object_is_known_by_each_of_its_names(db):
     """La sigla provvisoria, poi il numero con la sigla, poi il numero solo: un oggetto."""
-    righe = ["|2026 XA91 |mio1", "3202 ||mio1", "3202 ||"]
+    righe = ["|2026 XA91 |mio1", "3202 |2026 XA91 |mio1", "3202 ||"]
     for k, tre in enumerate(righe):
         register.put(db, str(k), f"{COLONNE}\n{_riga(tre, f'0{k}:00:00')}")
     assert db.execute("SELECT COUNT(*) FROM register_objects").fetchone()[0] == 1
     nomi = db.execute("SELECT key, written FROM register_names ORDER BY key").fetchall()
-    assert [tuple(r) for r in nomi] == [
-        ("2026XA91", "2026 XA91"), ("3202", "(3202)"), ("MIO1", "mio1"),
-    ]  # fmt: skip
+    assert [r["written"] for r in nomi] == ["(3202)", "2026 XA91", "mio1"]
+
+
+def _oggetti(db):
+    return {
+        o["name"]: sorted(
+            r[0]
+            for r in db.execute(
+                "SELECT written FROM register_names WHERE object_id = ?", (o["id"],)
+            )
+        )
+        for o in db.execute("SELECT id, name FROM register_objects")
+    }
+
+
+def _altrove(tre, ora="02:08:09.6"):
+    return _riga(tre, ora).replace("|157.5 |", "|20 |")
+
+
+def test_the_observer_s_name_given_to_another_object_joins_nobody(db):
+    """Le sigle provvisorie brevi si riusano: comanda il nome ufficiale."""
+    register.put(db, "a", f"{COLONNE}\n{_riga('|2026 XA91 |A1')}")
+    assert register.put(db, "b", f"{COLONNE}\n{_altrove('|2026 XB5 |A1')}").new == 1
+    assert (
+        register.put(db, "c", f"{COLONNE}\n{_riga('3202 || A1')}\n{_altrove('3203 || A1')}").new
+        == 2
+    )
+    assert _oggetti(db) == {
+        "2026 XA91": ["2026 XA91", "A1"], "2026 XB5": ["2026 XB5", "A1"],
+        "(3202)": ["(3202)", "A1"], "(3203)": ["(3203)", "A1"],
+    }  # fmt: skip
+
+
+def test_an_observer_s_number_is_not_a_minor_planet(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('1 ||')}\n{_altrove('|| 1', '03:00:00')}")
+    assert sorted(_oggetti(db)) == ["(1)", "1"]
+
+
+def test_who_had_only_the_observer_s_name_takes_the_official_one(db):
+    """La stessa misura, stesso posto e istante, rimandata dopo la designazione."""
+    register.put(db, "a", f"{COLONNE}\n{_riga('|| mio1')}")
+    fatto = register.put(db, "b", f"{COLONNE}\n{_riga('|C/2026 X9 |')}")
+    assert (fatto.new, _oggetti(db)) == (0, {"C/2026 X9": ["C/2026 X9", "mio1"]})
+    assert db.execute("SELECT kind FROM register_objects").fetchone()[0] == "comet"
+    assert register.put(db, "c", f"{COLONNE}\n{_riga('|| mio1')}").new == 0
+
+
+@pytest.mark.parametrize("giorno, oggetti", [("08", 1), ("09", 2)])
+def test_an_observer_s_name_lasts_a_month(db, giorno, oggetti):
+    register.put(db, "a", f"{COLONNE}\n{_riga('|| A1')}")
+    dopo = _altrove("|| A1").replace("2026-12-09", f"2027-01-{giorno}")
+    register.put(db, "b", f"{COLONNE}\n{dopo}")
+    assert db.execute("SELECT COUNT(*) FROM register_objects").fetchone()[0] == oggetti
+
+
+def test_an_observer_s_name_may_become_the_official_one(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('|| 2026 XA91')}")
+    register.put(db, "b", f"{COLONNE}\n{_riga('|2026 XA91 |')}")
+    assert register.put(db, "c", f"{COLONNE}\n{_altrove('|2026 xa91 |', '03:00:00')}").new == 1
+    assert _oggetti(db) == {"2026 XA91": ["2026 XA91"]}
+
+
+def test_an_observer_s_name_is_of_its_station(db):
+    altra = _altrove("|| A1", "03:00:00").replace("|X99 |", "|X98 |")
+    register.put(db, "a", f"{COLONNE}\n{_riga('|| A1')}\n{altra}")
+    assert db.execute("SELECT COUNT(*) FROM register_objects").fetchone()[0] == 2
+
+
+def test_the_provisional_name_then_the_number_with_it_are_one(db):
+    register.put(db, "a", f"{COLONNE}\n{_riga('|2026 XA91 |')}")
+    assert register.put(db, "b", f"{COLONNE}\n{_riga('3202 |2026 XA91 |')}").new == 0
+    assert register.put(db, "c", riga80("03202", "K26X91A")).new == 0
+    assert register.put(db, "d", f"{COLONNE}\n{_riga('3I ||')}\n{_riga('73P-B ||')}").new == 2
+    assert register.put(db, "e", riga80("0003I") + "\n" + riga80("0073P", "      b")).new == 0
+
+
+def test_the_pieces_of_a_comet_are_apart(db):
+    b, c, d = (
+        riga80(n, s) for n, s in (("0073P", "      b"), ("0073P", "      c"), ("0332P", "      b"))
+    )
+    assert register.put(db, "a", "\n".join((b, c, d))).new == 3
+    assert sorted(_oggetti(db)) == ["332P-B", "73P-B", "73P-C"]
+
+
+def test_a_correction_counts_and_what_a_file_said_goes_with_it(db):
+    """Vale il file piu' nuovo; tolto quello, torna cio' che dice l'altro."""
+    a = register.put(db, "a", PSV)
+    b = register.put(db, "b", PSV.replace("157.5", "157.6").replace("|18.2 |", "|17 |"))
+    assert (b.new, b.known) == (0, 1)
+    detto = lambda: [(r["ra_deg"], r["mag"], "157.6" in r["raw"]) for r in register.measures(db)]  # noqa: E731
+    assert detto() == [(157.6, 17, True)]
+    register.take_out(db, a.file_id)
+    assert detto() == [(157.6, 17, True)]
+    register.put(db, "c", PSV)
+    assert detto() == [(157.5, 18.2, False)]
+    (nuovo, *_) = register.files(db)
+    register.take_out(db, nuovo["id"])
+    assert detto() == [(157.6, 17, True)]
+
+
+def test_a_place_without_a_brightness_takes_it_from_a_newer_file(db):
+    register.put(db, "a", riga80("03202", mag="", banda=" "))
+    assert register.put(db, "b", PSV).new == 0
+    assert [r["mag"] for r in register.measures(db)] == [18.2]
+
+
+@pytest.mark.parametrize("scritto", ["1998 sq108", "1998SQ108", " 1998  SQ108 "])
+def test_a_name_is_the_same_however_spaced(scritto):
+    assert register.key_of(scritto) == "1998SQ108"
+
+
+def test_two_brightnesses_a_coarse_clock_puts_together_are_two(db):
+    """Quattro decimali di giorno sono 8,6 s: una serie veloce ha istanti uguali."""
+    tre = [STELLA.replace("11.135", m) for m in ("11.1", "11.2", "11.3")]
+    testo = aavso(*tre, tre[0])
+    primo, secondo = (register.put(db, n, testo) for n in "ab")
+    assert (primo.new, primo.known, secondo.new, secondo.known) == (3, 1, 0, 4)
+    assert [r["mag"] for r in register.measures(db)] == [11.1, 11.2, 11.3]
+    corretto = register.put(db, "c", aavso(tre[2].replace("11.3", "11.29")))
+    assert (corretto.new, [r["mag"] for r in register.measures(db)]) == (0, [11.1, 11.2, 11.29])
 
 
 def test_two_objects_already_apart_are_not_joined_by_a_line(db):

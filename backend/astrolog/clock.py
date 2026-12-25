@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 
-from .units import SECONDS_PER_HOUR
+from .units import SECONDS_PER_HOUR, UNIX_JD
 
 
 def iso_z(instant: datetime) -> str:
@@ -38,6 +38,11 @@ def parse_iso(instant_iso: object) -> datetime | None:
         return datetime.fromisoformat(str(instant_iso).replace("Z", "+00:00"))
     except (ValueError, TypeError):
         return None
+
+
+def instant(jd: float) -> datetime:
+    """A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps."""
+    return datetime.fromtimestamp(0, UTC) + timedelta(jd - UNIX_JD)
 
 
 def elapsed_s(started_iso: object, ended_iso: object) -> float | None:

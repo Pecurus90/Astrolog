@@ -76,9 +76,14 @@ cadenza e filtri.
 - **Formati**, riconosciuti da soli: 80 colonne dell'MPC, ADES XML e PSV, AAVSO Extended. Una riga che non si legge si conta e
   si mostra. Non si leggono: radar, osservazioni sostituite, seconde righe dei satelliti; date AAVSO in formato EXCEL.
 - **La stessa misura** in due file e' una: stessa stazione, stesso oggetto, entro mezzo secondo (le 80 colonne arrotondano il
-  giorno a 0,00001), e per una magnitudine sola lo stesso filtro. Resta finche' un file la tiene.
-- **Un oggetto ha piu' nomi** (numero, sigla provvisoria, quella dell'osservatore); due oggetti gia' separati li unisce solo
-  l'utente (44.6.1.3).
+  giorno a 0,00001), e per una magnitudine sola lo stesso filtro. Vale cio' che dice il file piu' nuovo; tolto quello, torna
+  l'altro; tolti tutti, se ne va. Dentro un file solo, due valori diversi nello stesso istante sono due misure.
+- **Un oggetto ha piu' nomi**, e comandano gli ufficiali (numero, sigla provvisoria). Il nome dato dall'osservatore si riusa da
+  una notte all'altra: vale solo senza un nome ufficiale, per la stessa stazione e per 30 giorni. Chi aveva solo quello prende
+  l'ufficiale quando torna la stessa misura, stesso posto e istante. Due oggetti gia' separati li unisce solo l'utente
+  (44.6.1.3).
+- **Pezzi di cometa**: 73P-B e 73P-C sono due oggetti, nei due formati. I satelliti naturali non si tengono: la riga si mostra
+  fra le non lette. Una magnitudine AAVSO differenziale (DIF) anche.
 - **Ora eliocentrica** (AAVSO, HJD): si tiene com'e' e lo si dice, dista fino a 8 minuti da quella terrestre.
 - **Fuori dal backup**: si rifa' dai file, che sono dell'utente.
 - **Provato** su un'esportazione vera, solo in locale: 748 righe, tutte lette, 692 misure, 209 oggetti.

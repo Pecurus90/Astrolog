@@ -19,6 +19,9 @@ TEXT_MOST = 32 * 1024 * 1024  # [T] a year of time series is under a tenth of it
 # How many unread lines an answer carries.
 UNREAD_SHOWN = 12  # [T] enough to see what they have in common
 
+# And how much of each.
+LINE_SHOWN = 200  # [T] a line of any of the formats, whole
+
 
 class RegisterFileIn(BaseModel):
     """A file to import: its name and its whole text."""
@@ -66,7 +69,8 @@ def import_file(body: RegisterFileIn, conn: sqlite3.Connection = Depends(get_db)
         raise HTTPException(status_code=422, detail={"code": "not_measures"}) from e
     return RegisterImport(
         file_id=done.file_id, format=done.format.value, new=done.new, known=done.known,
-        unread=len(done.unread), unread_lines=list(done.unread[:UNREAD_SHOWN]),
+        unread=len(done.unread),
+        unread_lines=[line[:LINE_SHOWN] for line in done.unread[:UNREAD_SHOWN]],
     )  # fmt: skip
 
 

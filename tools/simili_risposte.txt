@@ -10492,3 +10492,54 @@ backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/spine/resear
 backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/db/config.py _fraction: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
 backend/astrolog/research/reports.py _to_the_ms -> backend/astrolog/spine/research_events.py _jd: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
 backend/astrolog/research/reports.py _to_the_ms -> frontend/src/MisureDati.ts intero: diversa perche' arrotonda un istante al millisecondo; iso_z lo tronca scrivendolo
+backend/astrolog/clock.py instant -> backend/astrolog/spine/research_events.py _jd: diversa perche' era in research_events, ora serve anche ai file AAVSO; parse_iso legge un testo
+backend/astrolog/clock.py instant -> backend/astrolog/research/campaigns.py _instant: diversa perche' era in research_events, ora serve anche ai file AAVSO; parse_iso legge un testo
+backend/astrolog/clock.py instant -> backend/astrolog/clock.py iso_z: diversa perche' era in research_events, ora serve anche ai file AAVSO; parse_iso legge un testo
+backend/astrolog/clock.py instant -> backend/astrolog/clock.py parse_iso: diversa perche' era in research_events, ora serve anche ai file AAVSO; parse_iso legge un testo
+backend/astrolog/clock.py instant -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' era in research_events, ora serve anche ai file AAVSO; parse_iso legge un testo
+backend/astrolog/research/register.py key_of -> backend/astrolog/research/reports.py _names_of: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py key_of -> backend/astrolog/research/register.py _object: diversa perche' chiave senza spazi ne' parentesi per asteroidi e comete; quella della Ricerca legge lettere greche
+backend/astrolog/research/register.py _what -> backend/astrolog/api/models_review_apply.py BandIn: diversa perche' cosa misura una misura, posto o luminosita' in un filtro; le altre ne trovano l'oggetto
+backend/astrolog/research/register.py _what -> backend/astrolog/spine/night_view.py _band_view: diversa perche' cosa misura una misura, posto o luminosita' in un filtro; le altre ne trovano l'oggetto
+backend/astrolog/research/register.py _what -> frontend/src/api/tipi.ts Band: diversa perche' cosa misura una misura, posto o luminosita' in un filtro; le altre ne trovano l'oggetto
+backend/astrolog/research/register.py _what -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' cosa misura una misura, posto o luminosita' in un filtro; le altre ne trovano l'oggetto
+backend/astrolog/research/register.py _what -> backend/astrolog/api/models_review.py BandOut: diversa perche' cosa misura una misura, posto o luminosita' in un filtro; le altre ne trovano l'oggetto
+backend/astrolog/research/register.py _around -> backend/astrolog/pipeline/psf_flux.py _rings: diversa perche' da e a attorno a un istante; le altre cercano o scrivono
+backend/astrolog/research/register.py _around -> backend/astrolog/research/register.py Kind: diversa perche' da e a attorno a un istante; le altre cercano o scrivono
+backend/astrolog/research/register.py _around -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' da e a attorno a un istante; le altre cercano o scrivono
+backend/astrolog/research/register.py _around -> backend/astrolog/clock.py parse_iso: diversa perche' da e a attorno a un istante; le altre cercano o scrivono
+backend/astrolog/research/register.py _around -> backend/astrolog/spine/objects.py listing: diversa perche' da e a attorno a un istante; le altre cercano o scrivono
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/reports.py _place: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/reports.py _line80: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/reports.py _ades: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/register.py _keep: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _object -> backend/astrolog/research/reports.py _names_of: diversa perche' l'oggetto di una misura da uno dei suoi nomi; le altre cercano nel catalogo o negli elenchi
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py _what: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py _seen_there: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/api/research_register.py delete_file: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _apart -> backend/astrolog/research/variables.py _apart_deg: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py _apart -> backend/astrolog/pipeline/sky.py _sky: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py _apart -> backend/astrolog/research/reports.py _place: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py _apart -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py _apart -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py measures -> backend/astrolog/research/register.py files: diversa perche' ogni misura una volta col file piu' nuovo; files elenca i file
+backend/astrolog/research/register.py measures -> frontend/src/MisureDati.ts Misure: diversa perche' ogni misura una volta col file piu' nuovo; files elenca i file
+backend/astrolog/research/register.py measures -> backend/astrolog/api/research_register.py read_files: diversa perche' ogni misura una volta col file piu' nuovo; files elenca i file
+backend/astrolog/research/register.py measures -> backend/astrolog/spine/announced_hours.py _Passed.__init__: diversa perche' ogni misura una volta col file piu' nuovo; files elenca i file
+backend/astrolog/research/register.py measures -> backend/astrolog/api/models_night_measures.py Measures: diversa perche' ogni misura una volta col file piu' nuovo; files elenca i file
+backend/astrolog/research/reports.py _line80 -> backend/astrolog/research/register.py _seen_there: diversa perche' una riga a 80 colonne; le altre leggono altri formati
+backend/astrolog/research/reports.py _names_of -> backend/astrolog/research/designations.py permanent: diversa perche' i nomi ufficiali e quello dell'osservatore di una riga; le altre leggono la riga intera
+backend/astrolog/research/reports.py _names_of -> backend/astrolog/research/register.py _object: diversa perche' i nomi ufficiali e quello dell'osservatore di una riga; le altre leggono la riga intera
+backend/astrolog/research/reports.py _names_of -> backend/astrolog/research/designations.py provisional: diversa perche' i nomi ufficiali e quello dell'osservatore di una riga; le altre leggono la riga intera
+backend/astrolog/research/reports.py _names_of -> backend/astrolog/ephemeris/mpc.py packed_epoch: diversa perche' i nomi ufficiali e quello dell'osservatore di una riga; le altre leggono la riga intera
+backend/astrolog/research/reports.py _names_of -> backend/astrolog/research/reports.py _ades: diversa perche' i nomi ufficiali e quello dell'osservatore di una riga; le altre leggono la riga intera
+backend/astrolog/research/reports.py _ades -> backend/astrolog/research/reports.py Format: diversa perche' una riga ADES; _aavso e _line80 leggono altri formati
+backend/astrolog/research/reports.py _bare -> backend/astrolog/place.py _bare_number: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
+backend/astrolog/research/reports.py _bare -> backend/astrolog/api/lookalike.py _piece_groups: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
+backend/astrolog/research/reports.py _bare -> frontend/src/componenti/Striscia.tsx NotteStriscia: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
+backend/astrolog/research/reports.py _bare -> frontend/src/MisureSezioni.tsx Riquadro: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
+backend/astrolog/research/reports.py _bare -> frontend/src/componenti/Finestra.tsx useApertura: diversa perche' il nome di un elemento XML senza spazio dei nomi; le altre leggono righe
+backend/astrolog/research/reports.py _from_psv -> backend/astrolog/spine/research_moving.py _starts: diversa perche' tutte le righe ADES con la barra; le altre altri formati
+backend/astrolog/research/reports.py _lines -> backend/astrolog/research/reports.py _given: diversa perche' le righe non vuote di un testo; le altre leggono formati precisi

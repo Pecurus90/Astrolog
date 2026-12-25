@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 639; senza fonte: 0.
-Fonti: C norma: 291; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 184.
+Valori: 645; senza fonte: 0.
+Fonti: C norma: 294; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 187.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -220,6 +220,7 @@ Fonti: C norma: 291; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | TEXT_MOST | `32 * 1024 * 1024` | T |
 | UNREAD_SHOWN | `12` | T |
+| LINE_SHOWN | `200` | T |
 | RegisterFileIn.name | `Field(min_length=1, max_length=255)` | C the longest name of a file system |
 | delete_file@router.delete | `router.delete("/files/{file_id}", status_code=204)` | C RFC 9110: no content |
 
@@ -1017,13 +1018,18 @@ Fonti: C norma: 291; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | SAME | `timedelta(seconds=0.5)` | C MPC OpticalObs: 0.00001 days, half of it either way |
+| SAME_DEG | `1 / 3600` | C MPC OpticalObs: 0.01 s of time is 0.15 arcsec; an arcsecond holds it |
+| OWN_LASTS | `timedelta(days=30)` | T |
+| _LOOKED | `50` | T |
 
 ### research/reports.py
 
 | simbolo | valore | fonte |
 |---|---|---|
+| _FIRST_YEAR | `1800` | C MPC PackedDes: the first century packed |
 | _WIDE80 | `80` | C MPC OpticalObs: columns 78-80 |
 | _COLUMNS | `15` | C the same: STARID to NOTES |
+| _HEADING_MOST | `1000` | C ADES: all its columns together are under it |
 | _JD | `(2_400_000.5, 2_500_000.0)` | C MJD 0 and MJD 99 999.5 |
 
 ### research/supernovae.py

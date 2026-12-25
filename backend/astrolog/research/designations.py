@@ -15,7 +15,7 @@ _SURVEYS = {"PLS": "P-L", "T1S": "T-1", "T2S": "T-2", "T3S": "T-3"}
 # How each of them is packed.
 _NUMBER = re.compile(r"[0-9A-Za-z]\d{4}")  # "03202", "A0345"
 _TILDE = re.compile(r"~[0-9A-Za-z]{4}")  # "~000z"
-_PERIODIC = re.compile(r"(\d{4})([PD])")  # "0002P"
+_PERIODIC = re.compile(r"(\d{4})([PDI])")  # "0002P"
 # A name of an old survey.
 _SURVEY = re.compile(r"(PLS|T[123]S)(\d{4})")
 _MINOR = re.compile(r"([IJK])(\d\d)([A-HJ-Y])([0-9A-Za-z])(\d)([A-HJ-Z])")  # "J98SA8Q"
@@ -23,7 +23,7 @@ _COMET = re.compile(r"([IJK])(\d\d)([A-HJ-Y])([0-9A-Za-z])(\d)([0a-z])")  # "J94
 
 
 def permanent(packed: str) -> str | None:
-    """'03202' is '(3202)', '0002P' is '2P'; None: not a number the Center gives."""
+    """'03202' is '(3202)', '0003I' is '3I'; None: not a number the Center gives."""
     comet = _PERIODIC.fullmatch(packed)
     if comet is not None:
         return f"{int(comet[1])}{comet[2]}"

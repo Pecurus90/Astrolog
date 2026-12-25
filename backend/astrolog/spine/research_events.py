@@ -10,6 +10,7 @@ from enum import StrEnum
 
 import numpy as np
 
+from ..clock import instant
 from ..ephemeris import bodies, many, sun
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR, UNIX_JD
@@ -183,11 +184,6 @@ class _Predicted:
 def _jd(t: dt.datetime) -> float:
     """An instant as a Julian day, UTC."""
     return t.timestamp() / _DAY_S + UNIX_JD
-
-
-def instant(jd: float) -> dt.datetime:
-    """A Julian day as an instant, UTC."""
-    return dt.datetime.fromtimestamp((jd - UNIX_JD) * _DAY_S, tz=dt.UTC)
 
 
 def light_time_d(ra_deg: np.ndarray, dec_deg: np.ndarray, to_au: np.ndarray) -> np.ndarray:

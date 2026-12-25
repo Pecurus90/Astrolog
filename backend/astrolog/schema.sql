@@ -752,12 +752,16 @@ CREATE TABLE register_objects (
   name TEXT NOT NULL                                -- come lo scrive il primo file
 ) STRICT;
 
--- DICHIARATO. Ogni nome di un oggetto del registro: numero, sigla provvisoria, quella dell'osservatore.
+-- DICHIARATO. Ogni nome di un oggetto del registro. Uno ufficiale e' di un oggetto solo; quello
+-- dell'osservatore no: un'altra notte lo da' a un altro.
 CREATE TABLE register_names (
-  key       TEXT PRIMARY KEY CHECK (key <> ''),     -- `register.key_of`: senza spazi ne' parentesi
+  key       TEXT NOT NULL CHECK (key <> ''),        -- `register.key_of`: maiuscolo, senza spazi
   object_id INTEGER NOT NULL REFERENCES register_objects (id) ON DELETE CASCADE,
-  written   TEXT NOT NULL
+  official  INTEGER NOT NULL CHECK (official IN (0, 1)),
+  written   TEXT NOT NULL,
+  PRIMARY KEY (key, object_id)
 ) STRICT, WITHOUT ROWID;
+CREATE UNIQUE INDEX register_names_official ON register_names (key) WHERE official = 1;
 CREATE INDEX register_names_object ON register_names (object_id);
 
 -- DICHIARATO. I file importati nel registro.
@@ -769,31 +773,35 @@ CREATE TABLE register_files (
   imported_at TEXT NOT NULL
 ) STRICT;
 
--- DICHIARATO. Le misure del registro: dov'era, quanto luminoso, o tutt'e due. Una sola per stazione,
--- oggetto e istante (entro `register.SAME`), anche se sta in piu' file.
+-- DICHIARATO. Le misure del registro: una sola per stazione, oggetto e istante (entro
+-- `register.SAME`), anche se sta in piu' file. Cio' che dice sta in `register_sources`.
 CREATE TABLE register_measures (
   id           INTEGER PRIMARY KEY,
   object_id    INTEGER NOT NULL REFERENCES register_objects (id) ON DELETE CASCADE,
+  what         TEXT NOT NULL,                       -- 'place', o 'mag V': la luminosita' in un filtro
   station      TEXT NOT NULL,                       -- codice MPC, o quello dell'osservatore AAVSO
   at_utc       TEXT NOT NULL,
-  heliocentric INTEGER NOT NULL CHECK (heliocentric IN (0, 1)),  -- l'istante e' visto dal Sole
-  ra_deg       REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
-  dec_deg      REAL CHECK (dec_deg BETWEEN -90 AND 90),
-  mag          REAL,
-  mag_err      REAL,
-  fainter      INTEGER NOT NULL CHECK (fainter IN (0, 1)),       -- non vista: piu' debole di `mag`
-  band         TEXT,
-  raw          TEXT NOT NULL,                       -- la riga com'e' nel file
-  CHECK ((ra_deg IS NULL) = (dec_deg IS NULL)),
-  CHECK (ra_deg IS NOT NULL OR mag IS NOT NULL)
+  heliocentric INTEGER NOT NULL CHECK (heliocentric IN (0, 1))   -- l'istante e' visto dal Sole
 ) STRICT;
-CREATE INDEX register_measures_object ON register_measures (object_id, station, at_utc);
+CREATE INDEX register_measures_object
+  ON register_measures (object_id, what, station, heliocentric, at_utc);
+CREATE INDEX register_measures_station ON register_measures (station, at_utc);
 
--- DICHIARATO. Da quali file viene ogni misura: senza piu' nessuno, la misura se ne va.
+-- DICHIARATO. Cio' che ogni file dice di una misura: vale il piu' nuovo; senza piu' nessuno la
+-- misura se ne va.
 CREATE TABLE register_sources (
   measure_id INTEGER NOT NULL REFERENCES register_measures (id) ON DELETE CASCADE,
   file_id    INTEGER NOT NULL REFERENCES register_files (id) ON DELETE CASCADE,
-  PRIMARY KEY (measure_id, file_id)
+  ra_deg     REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg    REAL CHECK (dec_deg BETWEEN -90 AND 90),
+  mag        REAL,
+  mag_err    REAL,
+  fainter    INTEGER NOT NULL CHECK (fainter IN (0, 1)),         -- non vista: piu' debole di `mag`
+  band       TEXT,
+  raw        TEXT NOT NULL,                         -- la riga com'e' nel file
+  PRIMARY KEY (measure_id, file_id),
+  CHECK ((ra_deg IS NULL) = (dec_deg IS NULL)),
+  CHECK (ra_deg IS NOT NULL OR mag IS NOT NULL)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX register_sources_file ON register_sources (file_id);
 

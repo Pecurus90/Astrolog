@@ -10,6 +10,7 @@ from itertools import zip_longest
 
 import numpy as np
 
+from ..clock import instant
 from ..ephemeris import many
 from ..site_of import Site
 from ..units import UNIX_JD
@@ -23,7 +24,6 @@ from .research_events import (
     Gap,
     Night,
     Rig,
-    instant,
     missing_filter,
     night_of,
     one_row,
