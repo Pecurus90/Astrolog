@@ -185,7 +185,7 @@ def test_the_base_never_starts_before_the_setup_is_ready(db):
     _, key = _setup(db, cool_min=300)
     n = _notte(db, key)
     primo = n.sky.at(minima.night_compose.bounds(n.sky, n.timing)[0])
-    _stella(db, "RZ Cas", primo + dt.timedelta(minutes=125), dove=CIRCOMPOLARE)
+    _stella(db, "RZ Cas", primo + dt.timedelta(minutes=129), dove=CIRCOMPOLARE)
     assert _solo(db, key).start == primo
 
 
@@ -194,6 +194,7 @@ def test_the_prediction_s_error_widens_what_must_be_shot(db):
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE, t0_err_d=20 / 1440)
     e = _solo(db, key)
     assert _min(e.at - e.first) == pytest.approx(130)
+    assert _min(e.error) == pytest.approx(20)
     assert _min(e.at - e.start) >= 190
 
 
@@ -259,6 +260,15 @@ def test_with_the_flip_a_block_clear_of_the_meridian_says_no(db):
     tr = _transito(db, key)
     _stella(db, "RZ Cas", tr + dt.timedelta(hours=4), eclisse_h=2.0)
     assert _solo(db, key).flip is False
+
+
+@pytest.mark.parametrize("dal_meridiano_min", [-122, 135.5])
+def test_the_flip_at_the_block_s_edge_is_said(db, dal_meridiano_min):
+    """La zona a cavallo della fine del blocco, e quella che finisce dentro il cambio di prima."""
+    _, key = _setup(db, research_flip=True)
+    tr = _transito(db, key)
+    _stella(db, "RZ Cas", tr + dt.timedelta(minutes=dal_meridiano_min), eclisse_h=2.0)
+    assert _solo(db, key).flip is True
 
 
 def test_unwritten_flip_numbers_leave_the_meridian_alone(db):

@@ -83,3 +83,17 @@ astrolog.spine.night_plan.x__put__mutmut_44 42c313c8dd the new Block's end is re
 astrolog.spine.night_plan.x__put__mutmut_76 42c313c8dd at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
 astrolog.spine.night_plan.x_act__mutmut_86 d3a5e7eeed with no saved plan there are no blocks, so _rounds and _exposure raise block_not_found before saved.before is read
 astrolog.spine.research_events.x__event__mutmut_29 cdb924318e None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_42 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_45 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_51 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_80 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_89 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_102 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_104 cdb924318e computed instants never meet to the microsecond
+astrolog.spine.research_events.x__event__mutmut_52 cdb924318e None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_57 cdb924318e None written into a numpy bool array is stored as False
+astrolog.spine.research_events.x__event__mutmut_50 cdb924318e a zone that overlaps what must be shot has returned already: both its edges are on one side of the middle
+astrolog.spine.research_events.x__event__mutmut_63 cdb924318e the grid opens at noon and the first slot follows the evening's start: no block reaches before the grid
+astrolog.spine.research_events.x__event__mutmut_75 cdb924318e the slots before the first and from the last on are never free
+astrolog.spine.research_events.x__event__mutmut_76 cdb924318e the slots before the first and from the last on are never free
+astrolog.spine.research_events.x__event__mutmut_87 cdb924318e the slots before the first and from the last on are never free
