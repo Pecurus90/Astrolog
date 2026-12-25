@@ -260,14 +260,16 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 - **Fonte**: Bright Supernova di D. Bishop, ogni giorno, 2,6 MB, senza chiave. 8475 oggetti il 25/12/2026, 608 classificati.
   Il TNS, il registro ufficiale, si scarica da ospite (217.852 oggetti) ma da' solo la magnitudine della scoperta: resta il
   collegamento alla scheda. ALeRCE da' le curve di ZTF una alla volta e solo del cielo nord.
-- **Chi entra**: i tipi di supernova; chi nessuno ha classificato, solo se sta in una galassia, e lo si dice. Fuori nove,
+- **Chi entra**: i tipi di supernova; chi nessuno ha classificato, solo se sta in una galassia, e lo si dice; non in M31, M33 o nelle
+  Nubi, dove una supernova si vedrebbe a occhio e chi e' debole e' una nova. Fuori nove,
   variabili luminose blu, nuclei.
 - **Fresca**: misurata da chiunque negli ultimi 30 giorni. La magnitudine e' quella, col suo giorno: mai «stanotte».
 - **Cadenza**: ogni 2 notti fino a 15 giorni dal giorno piu' luminoso, poi ogni 4 (Stahl et al. 2019, Lick: 1-2 vicino al
   massimo, 2-4 dopo; i 15 giorni sono il dm15 di Phillips 1993).
 - **Blocco**: tre giri in V (o verde), B, R, I, quelli della ruota, come le campagne; a un'ora qualunque.
 - **Ordine**: chi si segue gia', chi e' vicino al massimo, le piu' luminose. Un piano prende le seguite e 5 nuove.
-- **Un nome che cambia**: classificata, da «AT» passa a «SN» e porta con se' le notti gia' fatte. Si cerca con qualunque nome.
+- **Un nome che cambia**: classificata, da «AT» passa a «SN» e porta con se' le notti gia' fatte, anche
+  quelle dei frame che il plugin annuncia ancora col nome di prima. Si cerca con qualunque nome.
 
 ## I minimi delle binarie a eclisse
 

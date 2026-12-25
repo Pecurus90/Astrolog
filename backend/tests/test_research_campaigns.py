@@ -442,9 +442,8 @@ def test_three_frames_make_it_done_and_a_saved_one_no_longer_due_is_counted(db):
     p = research_view.page(dopo, piano)
     assert (p["campaigns_dropped"], p["visits_dropped"], p["dropped"]) == (1, 0, 0)
     _, tolti = night_plan.live(dopo, piano)
-    assert "Blocchi tolti: 1, campagne che non sono piu' da riprendere." in research_words.warnings(
-        dopo, [], tolti
-    )
+    detto = [x for x in research_words.warnings(dopo, [], tolti) if x.startswith("Blocchi tolti")]
+    assert detto == ["Blocchi tolti: 1, campagne che non sono piu' da riprendere."]
 
 
 def test_the_page_says_what_the_aavso_asks(db):

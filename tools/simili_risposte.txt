@@ -8942,6 +8942,8 @@ backend/astrolog/spine/night_sky.py Event -> backend/astrolog/spine/research_vie
 backend/astrolog/spine/night_sky.py Event -> backend/astrolog/api/models_research.py Minimum: diversa perche' e' l'evento a ora fissa in memoria; le altre lo leggono, lo costruiscono o ne portano il candidato
 backend/astrolog/spine/research_done.py arrive -> backend/astrolog/spine/research_done.py _event: diversa perche' segna fatto un evento quando i frame lo coprono; le altre registrano il frame, leggono i fatti o i minimi
 backend/astrolog/spine/research_done.py arrive -> backend/astrolog/spine/night_events.py arrive: diversa perche' segna fatto un evento quando i frame lo coprono; le altre registrano il frame, leggono i fatti o i minimi
+backend/astrolog/spine/research_done.py arrive -> backend/astrolog/spine/research_done.py _visited: diversa perche' segna fatto un evento quando i frame lo coprono; quella dice solo se i frame bastano, e la usa
+backend/astrolog/spine/research_done.py arrive -> backend/astrolog/spine/research_search.py _head: diversa perche' segna fatto un evento quando i frame lo coprono; quella legge cio' che si sa dell'oggetto cercato
 backend/astrolog/spine/research_done.py _event -> backend/astrolog/spine/research_search.py star_named: diversa perche' scrive gli eventi coperti dai frame e toglie i minimi dai piani; le altre li calcolano o smistano il frame
 backend/astrolog/spine/research_done.py _event -> backend/astrolog/spine/announced_frames.py star_frames: diversa perche' scrive gli eventi coperti dai frame e toglie i minimi dai piani; le altre li calcolano o smistano il frame
 backend/astrolog/spine/research_done.py _event -> backend/astrolog/spine/research_done.py arrive: diversa perche' scrive gli eventi coperti dai frame e toglie i minimi dai piani; le altre li calcolano o smistano il frame
@@ -10272,3 +10274,9 @@ backend/astrolog/spine/research_supernovae.py named -> backend/astrolog/spine/re
 backend/astrolog/spine/research_supernovae.py named -> frontend/src/api/ricerca.ts Supernova: diversa perche' tutte le supernove per la ricerca; le altre gli altri elenchi
 backend/astrolog/spine/research_supernovae.py named -> backend/astrolog/spine/archive.py Named: diversa perche' tutte le supernove per la ricerca; le altre gli altri elenchi
 backend/astrolog/spine/research_supernovae.py named -> backend/astrolog/spine/research_words.py _no_supernova: diversa perche' tutte le supernove per la ricerca; le altre gli altri elenchi
+backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/normalize_store.py broods: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella lavora sui gruppi di frame
+backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/night_plan.py load: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella legge un piano salvato
+backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/pipeline/frame_card.py follow_moves: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella segue i file spostati
+backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/night_sky.py _name: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella da' il nome di un progetto
+backend/astrolog/spine/research_supernovae.py listed_as -> backend/astrolog/spine/rig_wheel.py choose: diversa perche' da' il nome attuale di una supernova dalla sua sigla; quella scrive la ruota scelta
+backend/astrolog/spine/research_words.py asked -> backend/astrolog/spine/night_plan.py take_out: diversa perche' tiene i soli tipi chiesti dal plugin; le altre scrivono avvisi o scelgono altro

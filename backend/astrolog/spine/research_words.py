@@ -107,12 +107,11 @@ def asked(
         return _silent(n, None), saved
     if not types:
         notes.append("Nessun tipo di Ricerca scelto: il piano non ha blocchi.")
-    known = [t for i, t in enumerate(types) if t in KINDS and t not in types[:i]]
     wrong = [t for i, t in enumerate(types) if t not in KINDS or t in types[:i]]
     notes += [f"Tipo di Ricerca sconosciuto: {t}." for t in dict.fromkeys(wrong)]
-    n = _silent(n, known)
-    blocks = tuple(b for b in saved.blocks if b.kind in known)
-    if not blocks and n.fill([c for c in n.automatic if c.kind in known], []):
+    n = _silent(n, types)
+    blocks = tuple(b for b in saved.blocks if b.kind in types)
+    if not blocks and n.fill([c for c in n.automatic if c.kind in types], []):
         notes.append(NONE_ASKED)
     return n, replace(saved, blocks=blocks)
 

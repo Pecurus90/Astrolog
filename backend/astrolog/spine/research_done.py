@@ -61,7 +61,9 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     kind, name, night = shot.block, shot.object_name, shot.night_date
     if name is None or night is None or kind not in _KINDS:
         return
-    if conn.execute(_KNOWN, (kind, name, night)).fetchone():
+    supernova = kind == research_supernovae.KIND
+    listed = research_supernovae.listed_as(conn, name) if supernova else name
+    if conn.execute(_KNOWN, (kind, listed, night)).fetchone():
         return
     rows = conn.execute(_SERIES, (shot.setup_id, kind, name, night)).fetchall()
     frames = [
@@ -74,7 +76,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     elif _visited(conn, kind, name, frames) or _followed(
         conn, shot.setup_id, (kind, name, night), frames
     ):
-        conn.execute(_WRITE, (kind, name, iso_z(frames[0][0]), night))
+        conn.execute(_WRITE, (kind, listed, iso_z(frames[0][0]), night))
 
 
 def _event(

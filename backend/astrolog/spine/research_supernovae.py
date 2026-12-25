@@ -23,6 +23,8 @@ NEAR_EVERY_D, LATER_EVERY_D = 2, 4  # [C Stahl et al. 2019: 1-2 days near it, 2-
 NEAR_DAYS = 15  # [C Phillips 1993: dm15, the decline of a type Ia in its first 15 days]
 # Those measured lately, by the night's own day.
 _FRESH = "SELECT * FROM supernovae WHERE seen >= date(?, ?) ORDER BY id"
+# The name of one by its designation, whatever is before it.
+_LISTED = "SELECT name FROM supernovae WHERE designation = substr(?, 4)"
 # Whether the list was ever downloaded.
 _ASKED = "SELECT 1 FROM research_lists WHERE key = 'supernovae' AND succeeded_at IS NOT NULL"
 
@@ -78,6 +80,12 @@ def back(conn: sqlite3.Connection, r: sqlite3.Row, day: str) -> str | None:
     """The night after `day` one already shot asks for more; None: it asks now."""
     last = research_visits.lasts(conn, day, KIND).get(r["name"])
     return research_rounds.again(last, every_d(r, day), day)
+
+
+def listed_as(conn: sqlite3.Connection, name: str) -> str:
+    """The name the list gives it now: a plan read before it was classified still says AT."""
+    row = conn.execute(_LISTED, (name,)).fetchone()
+    return row[0] if row else name
 
 
 def named(conn: sqlite3.Connection) -> Sequence[sqlite3.Row]:

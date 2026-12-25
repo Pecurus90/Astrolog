@@ -89,7 +89,7 @@ posa -> ore mancanti** (`ereditato.md` F; Percent Complete di Target Scheduler).
   (44.4.3).
 - Sistema solare: i progetti salvati alti stanotte (Luna, pianeti), il Sole di giorno.
 - Ricerca: transiti visibili coi margini, minimi delle variabili, NEO osservabili, campagne AAVSO,
-  supernove sopra la soglia.
+  supernove alla portata del setup (ricerca.md).
 
 ### Il piano automatico (Marco, 19/10/2026)
 

@@ -106,8 +106,10 @@ def test_a_row_is_a_supernova_with_its_last_magnitude_and_its_brightest():
         ("2026abc", "Ib/c", "none", "SN 2026abc"),  # classificata: la galassia non serve
         ("2026abc", "SLSN-II", "none", "SN 2026abc"),
         ("2026abc", "SN", "none", "SN 2026abc"),
-        ("AT2026abc", "unk", "M 31", "AT 2026abc"),
+        ("AT2026abc", "unk", "M 81", "AT 2026abc"),
         ("AT2026abc", "unk", "none", None),
+        ("AT2026abc", "unk", "M31", None),  # cosi' vicina e debole e' una nova
+        ("2026abc", "Ia", "M31", "SN 2026abc"),
         ("AT2026abc", "CV", "none", None),
         ("AT2026abc", "FeII", "M 31", None),  # una nova di un'altra galassia
         ("AT2026abc", "LBV", "M 31", None),
@@ -309,6 +311,21 @@ def test_the_plan_takes_five_new_ones_and_the_hours_a_minimum_leaves(db):
     n = _notte(db, key)
     assert len(n.offered) == 8 and len(n.automatic) == 6
     assert sorted({b.kind for b in n.fill(n.automatic, [])}) == ["minimo", "supernova"]
+
+
+def test_one_classified_after_the_plan_was_read_is_done_by_its_name_of_now(db):
+    rig, key = _setup(db, *RUOTA)
+    _elenco(db, _riga("AT2026ahvu", Type="unk"))
+    (b,) = night_plan.opened(db, _notte(db, key)).blocks
+    _elenco(db, _riga())  # classificata: il plugin ha ancora il piano col nome di prima
+    for nome in ("AT 2026ahvu", "AT 2026zz"):  # la seconda l'elenco non la segue piu'
+        meta = {"block": "supernova", "object_name": nome, "setup_id": rig, "exposure_s": 60.0}
+        for k in range(5):  # i frame dopo il terzo non la scrivono di nuovo
+            announced_arrival.arrive(db, _posa(b.start + k * MIN, id=f"{nome}{k}", **meta))
+    fatte = [tuple(r) for r in db.execute("SELECT name, event_at FROM research_done ORDER BY name")]
+    assert fatte == [("AT 2026zz", iso_z(b.start)), ("SN 2026ahvu", iso_z(b.start))]
+    domani = (dt.date.fromisoformat(GIORNO) + dt.timedelta(days=1)).isoformat()
+    assert _nomi(db, key, domani) == []
 
 
 def test_three_frames_make_it_done_and_a_saved_one_no_longer_due_is_counted(db):

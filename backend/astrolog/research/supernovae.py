@@ -32,6 +32,8 @@ _NAME = re.compile(r"(AT)?((?:19|20)\d\d[A-Za-z]+)")
 _TYPE = re.compile(r"I|SLSN|SN$")  # [C TNS: object types, as the page shortens them]
 _UNKNOWN = "unk"  # the page's word for a type nobody has found
 _NOWHERE = "none"  # and for a host galaxy nobody has found
+# So near that a supernova would be seen by eye: what nobody has classified there is a nova.
+_NEXT_DOOR = frozenset({"M31", "M33", "LMC", "SMC"})  # [C SN 1987A mag 2.9, S And 1885 mag 5.8]
 
 _fetch = net.fetch
 
@@ -66,12 +68,12 @@ def _degrees(written: str) -> float:
 
 
 def _supernova(r: Mapping[str, str]) -> Supernova | None:
-    """One row; None: something else, or far from any galaxy with nobody to say what it is.
+    """One row; None: something else, or nobody says what it is and its galaxy does not help.
     ValueError: a row without what a plan needs."""
     named = _NAME.fullmatch(r["SN"])
     host = "" if r["Host Galaxy"] == _NOWHERE else r["Host Galaxy"]
     type_ = "" if r["Type"] == _UNKNOWN else r["Type"]
-    if named is None or not (_TYPE.match(type_) if type_ else host):
+    if named is None or not (_TYPE.match(type_) if type_ else host and host not in _NEXT_DOOR):
         return None
     seen = _day(r["Last Observed"])
     return Supernova(

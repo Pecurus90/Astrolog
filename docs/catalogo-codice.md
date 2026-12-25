@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14077 (funzioni 3773, componenti 622, costanti 2486, classi 908, metodi 205, tipi 499, regole 5584).
+Voci: 14080 (funzioni 3774, componenti 622, costanti 2488, classi 908, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -3362,6 +3362,7 @@ Voci: 14077 (funzioni 3773, componenti 622, costanti 2486, classi 908, metodi 20
 - `_DROP` costante: Takes out those the page no longer follows.
 - `_FIELDS` costante: Columns after `id`.
 - `_NAME` costante: A supernova's name, with the prefix of one nobody has classified.
+- `_NEXT_DOOR` costante: So near that a supernova would be seen by eye: what nobody has classified there is a nova.
 - `_NOWHERE` costante: and for a host galaxy nobody has found
 - `_RENAME` costante: Once classified an AT is an SN: the nights it was shot follow its name.
 - `_TYPE` costante: The types of a supernova; novae, luminous blue variables and nuclei are others.
@@ -3372,7 +3373,7 @@ Voci: 14077 (funzioni 3773, componenti 622, costanti 2486, classi 908, metodi 20
 - `_degrees` funzione: '-47:13:39.39' in the unit of its first number, sign included.
 - `_read` funzione: The list as the page has it now.
 - `_rows` funzione: The list's rows by column; none without its heading.
-- `_supernova` funzione: One row; None: something else, or far from any galaxy with nobody to say what it is. ValueError: a row without what a plan needs.
+- `_supernova` funzione: One row; None: something else, or nobody says what it is and its galaxy does not help. ValueError: a row without what a plan needs.
 - `supernovae` funzione: Every supernova of the page. ValueError when too few: a changed format or another page.
 - `write` funzione: The copy becomes the list. Caller's transaction.
 
@@ -6035,10 +6036,12 @@ Voci: 14077 (funzioni 3773, componenti 622, costanti 2486, classi 908, metodi 20
 - `NEAR_EVERY_D` costante: A light curve wants more points near the maximum than after it.
 - `_ASKED` costante: Whether the list was ever downloaded.
 - `_FRESH` costante: Those measured lately, by the night's own day.
+- `_LISTED` costante: The name of one by its designation, whatever is before it.
 - `_order` funzione: Those the user follows, then those near the maximum, then the brightest.
 - `back` funzione: The night after `day` one already shot asks for more; None: it asks now.
 - `candidates` funzione: The supernovae measured lately, due for the user and within the setup's reach, in order.
 - `every_d` funzione: How often it asks to be shot, days: more near its maximum, or while it still rises.
+- `listed_as` funzione: The name the list gives it now: a plan read before it was classified still says AT.
 - `named` funzione: Every supernova, for a search by name.
 
 ## backend/astrolog/spine/research_view.py
