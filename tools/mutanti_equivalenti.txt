@@ -137,3 +137,13 @@ astrolog.spine.night_block.x_count__mutmut_87 654b823580 int of a positive quoti
 astrolog.spine.night_block.x_count__mutmut_55 654b823580 a round has at least one frame of some seconds: never of no length
 astrolog.spine.night_block.x__flip_in_pause__mutmut_19 05d347daf5 past the guard the pause is written, so the flip always costs some seconds
 astrolog.spine.research_moving.x__moving__mutmut_86 bdf752c7c3 under a cell of the grid the length is none, from zero minutes as from one
+astrolog.research.exoplanets.x__key__mutmut_2 8ee505515e any one-to-one way to join and to case gives the same equal keys
+astrolog.research.exoplanets.x__key__mutmut_3 8ee505515e any one-to-one way to join and to case gives the same equal keys
+astrolog.research.exoplanets.x__unfollowed__mutmut_54 ea709a9906 a computed depth or size never equals the limit to the last bit
+astrolog.research.exoplanets.x__unfollowed__mutmut_55 ea709a9906 a computed depth or size never equals the limit to the last bit
+astrolog.research.variables.x_dated__mutmut_43 724eb8cc66 computed distances and periods never meet the limit to the last bit
+astrolog.research.variables.x_dated__mutmut_57 724eb8cc66 computed distances and periods never meet the limit to the last bit
+astrolog.spine.research_visits.x__around__mutmut_4 458aaba34b an hour later moves the light time by a second or so
+astrolog.spine.research_visits.x__around__mutmut_16 458aaba34b a maximum at the grid's ends has no hours of night around it
+astrolog.spine.research_visits.x__around__mutmut_18 458aaba34b a maximum at the grid's ends has no hours of night around it
+astrolog.spine.research_visits.x__around__mutmut_36 458aaba34b two computed altitudes are never equal to the last bit
