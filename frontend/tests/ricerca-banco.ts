@@ -28,6 +28,7 @@ export const SERIE: Serie = {
   exposure_s: 45,
   exposure_from: "frames",
   frames: 256,
+  binning: 1,
   flip: null,
 }
 

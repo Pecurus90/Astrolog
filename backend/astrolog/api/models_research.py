@@ -41,7 +41,9 @@ class ResearchAsk(BaseModel):
 class Planet(BaseModel):
     """What ExoClock says of a transiting planet."""
 
-    priority: Literal["alert", "high", "medium", "low"]
+    priority: Literal["alert", "high", "medium", "low", "unfollowed"] = Field(
+        description="ExoClock's; `unfollowed`: a planet of the NASA archive it does not follow."
+    )
     recent: int = Field(description="Observations of late, by anybody.")
     oc_min: float = Field(
         description="Minutes the last observations found it late, negative early: the block "
@@ -74,6 +76,7 @@ class Series(BaseModel):
         description="Computed from the setup's measured frames, the starting one, or the user's."
     )
     frames: int
+    binning: int = Field(description="Two when the measured stars are wide enough.")
     flip: Flip | None = Field(description="The flip's zone when it falls in the block's base.")
 
 
@@ -141,6 +144,7 @@ class MovingBlock(MovingObject):
     exposure_s: float
     exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
     frames: int
+    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class MovingProposal(MovingObject):
@@ -201,6 +205,7 @@ class VisitBlock(Variable):
         description="Over it its few frames do not fit the block, or a cycle has too few points."
     )
     frames: int
+    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class VisitProposal(Variable):

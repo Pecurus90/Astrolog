@@ -71,6 +71,7 @@ export const itRicerca = {
   "research.exposure.aria": "Posa di {nome}, secondi",
   "research.series": "{n} frame in {filtro}, senza dither",
   "research.series.bare": "{n} frame, senza dither",
+  "research.series.binning": "binning {n}",
   "research.exposure.frames":
     "Posa dai tuoi frame in {filtro}: punto zero, FWHM e rumore. Se la cambi, vale per questa notte.",
   "research.exposure.start":
@@ -90,17 +91,19 @@ export const itRicerca = {
   "research.planets.none": "Stanotte nessun transito si riprende per intero.",
   "research.planets.none.why": "Prova un’altra notte, o cerca un pianeta per nome.", // glifo-ok: testo
   "research.planets.missing": "Manca l’elenco degli esopianeti.", // glifo-ok: testo
-  "research.planets.missing.why": "Si scarica da ExoClock, poi si aggiorna da solo ogni settimana.",
+  "research.planets.missing.why":
+    "Si scarica da ExoClock e dall’archivio NASA, poi si aggiorna da solo ogni settimana.", // glifo-ok: testo
   "research.planets.filterNeeded": "Serve un filtro rosso o trasparente.",
   "research.planets.filterNeeded.why":
     "I transiti si riprendono in R, o in L. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
-  "research.planets.credit": "Elenco del {giorno} · ExoClock", // glifo-ok: testo
+  "research.planets.credit": "Elenco del {giorno} · ExoClock, NASA Exoplanet Archive", // glifo-ok: testo
   "research.transit": "transito {ora} · dalle {da} alle {a}", // glifo-ok: testo
   "research.planet": "{priorita} · cala di {prof} mmag · mag {mag}", // glifo-ok: testo
   "research.priority.alert": "da misurare subito",
   "research.priority.high": "priorità alta", // glifo-ok: testo
   "research.priority.medium": "priorità media", // glifo-ok: testo
   "research.priority.low": "priorità bassa", // glifo-ok: testo
+  "research.priority.unfollowed": "ExoClock non lo segue",
   "research.planet.late":
     "Le ultime misure lo danno in ritardo di {min} min: il blocco copre le due ore.",
   "research.planet.early":

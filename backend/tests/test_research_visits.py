@@ -390,7 +390,11 @@ def test_the_setup_s_own_frames_in_its_filter_give_the_exposure(db, monkeypatch)
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
     n = _notte(db, key)
     (b, *_) = research_view.page(n, night_plan.opened(db, n))["visit_blocks"]
-    assert b["exposure_from"] == "frames"
+    assert (b["exposure_from"], b["binning"]) == ("frames", 1)
+    monkeypatch.setattr(events.research_exposure, "reach", lambda *_: replace(luce, fwhm_px=8.0))
+    n = _notte(db, key)
+    (b, *_) = research_view.page(n, night_plan.opened(db, n))["visit_blocks"]
+    assert b["binning"] == 2
 
 
 def test_a_visit_takes_the_hours_a_minimum_leaves(db):

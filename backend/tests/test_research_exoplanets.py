@@ -19,6 +19,13 @@ HAT_P_32B = {
 }  # fmt: skip
 
 
+NASA = """pl_name,ra,dec,sy_gaiamag,sy_vmag,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_trandur,pl_trandep
+"HAT-P-32 b",31.04,46.69,11.1,11.4,2456819.9,0.0001,-0.0001,2.15,0.0001,-0.0001,3.1,2.7
+"TOI-9 b",100.5,-12.25,10.3,,2459000.5,0.002,-0.003,11.75,0.00004,-0.00002,4.0,1.0
+"""  # noqa: E501 - la riga di intestazione vera
+NOVE = '"TOI-9 b",100.5,-12.25,10.3,,2459000.5,0.002,-0.003,11.75,0.00004,-0.00002,4.0,1.0'
+
+
 @pytest.fixture(autouse=True)
 def _pochi(monkeypatch):
     """Uno basta qui; il minimo vero ha la sua prova."""
@@ -89,6 +96,63 @@ def test_a_row_of_another_shape_does_not_lose_the_others():
     assert len(exoplanets.planets({"a": senza, "b": "testo", "c": HAT_P_32B})) == 1
 
 
+def test_the_archive_adds_the_planets_exoclock_does_not_follow():
+    (p,) = exoplanets.unfollowed(NASA, ["HAT-P-32b"])
+    assert (p.name, p.priority, p.recent, p.oc_min) == ("TOI-9 b", "unfollowed", 0, 0)
+    assert (p.t0_jd, p.t0_err_d) == (2459000.5, 0.003)  # l'errore piu' largo dei due
+    assert (p.period_d, p.period_err_d) == (11.75, 0.00004)
+    assert (p.ra_deg, p.dec_deg, p.mag_max) == (100.5, -12.25, 10.3)
+    assert p.mag_min - p.mag_max == pytest.approx(0.0109119, abs=1e-6)  # l'1 % in magnitudini
+    assert p.duration_d == pytest.approx(4 / 24)
+    assert p.aperture_in == pytest.approx(5.2, abs=0.05)
+    assert [x.name for x in exoplanets.unfollowed(NASA, [])] == ["HAT-P-32 b", "TOI-9 b"]
+
+
+@pytest.mark.parametrize(
+    "prima, dopo",
+    [
+        (",10.3,,", ",,,"),  # nessuna magnitudine
+        (",4.0,", ",,"),
+        (",4.0,", ",0,"),
+        ("0.00004,-0.00002", ","),
+        (",11.75,", ",0,"),
+        (",4.0,1.0", ",4.0,0"),
+        (",4.0,1.0", ",4.0,100"),
+        (",4.0,1.0", ",4.0,0.27"),  # 2,9 mmag
+        (",10.3,", ",19.5,"),  # oltre un metro di telescopio
+    ],
+)
+def test_a_planet_of_the_archive_out_of_reach_or_without_a_number_stays_out(prima, dopo):
+    assert prima in NOVE
+    assert (
+        exoplanets.unfollowed(NASA.replace(NOVE, NOVE.replace(prima, dopo, 1)), ["HAT-P-32b"]) == []
+    )
+
+
+def test_without_gaia_s_magnitude_v_stands_in():
+    testo = NASA.replace(",10.3,,", ",,10.6,")
+    assert exoplanets.unfollowed(testo, ["HAT-P-32b"])[0].mag_max == 10.6
+
+
+def test_what_is_not_the_archive_is_refused():
+    with pytest.raises(ValueError, match="^NASA: colonne diverse$"):
+        exoplanets.unfollowed("<html>", [])
+
+
+@pytest.mark.parametrize(
+    "mag, mmag, ore, pollici",
+    [
+        (11.23, 29.39, 3.13, 5.0),
+        (12.0, 10.0, 2.0, 10.76),
+        (13.0, 10.0, 2.0, 13.48),
+        (12.0, 5.0, 2.0, 19.92),
+        (12.0, 10.0, 8.0, 6.33),
+    ],
+)
+def test_the_telescope_grows_with_faint_shallow_and_short_transits(mag, mmag, ore, pollici):
+    assert exoplanets.telescope_in(mag, mmag, ore) == pytest.approx(pollici, abs=0.01)
+
+
 def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
     with pytest.raises(ValueError, match="^ExoClock: non e' l'elenco$"):
         exoplanets.planets("<html>manutenzione</html>")
@@ -104,19 +168,19 @@ def test_the_list_is_read_again_each_week_and_a_failure_leaves_it(conn, monkeypa
 
     def risponde(url):
         chiesti.append(url)
-        return {"x": HAT_P_32B}
+        return NASA if url == exoplanets.ARCHIVE_URL else {"x": HAT_P_32B}
 
     monkeypatch.setattr(exoplanets, "_fetch", risponde)
     assert lists.step(conn, exoplanets.LIST, ORA) is None and chiesti == []  # mai chiesto
     assert lists.refresh(conn, exoplanets.LIST, ORA) == "ok"
-    assert chiesti == [exoplanets.PLANETS_URL]
+    assert chiesti == [exoplanets.PLANETS_URL, exoplanets.ARCHIVE_URL]
     dopo = ORA + timedelta(days=7)
     assert lists.state(conn, exoplanets.LIST) == {
         "status": "ok",
         "attempted_at": iso_z(ORA),
         "succeeded_at": iso_z(ORA),
         "next_at": iso_z(dopo),
-        "rows": 1,
+        "rows": 2,
     }
     monkeypatch.setattr(exoplanets, "_fetch", lambda url: "<html>")
     assert lists.step(conn, exoplanets.LIST, dopo) == "bad_answer"
@@ -125,11 +189,12 @@ def test_the_list_is_read_again_each_week_and_a_failure_leaves_it(conn, monkeypa
 
 
 def test_the_routes_know_the_two_lists_and_no_other(client_vuoto, monkeypatch):
-    monkeypatch.setattr(exoplanets, "_fetch", lambda url: {"x": HAT_P_32B})
+    risposte = {exoplanets.PLANETS_URL: {"x": HAT_P_32B}, exoplanets.ARCHIVE_URL: NASA}
+    monkeypatch.setattr(exoplanets, "_fetch", risposte.get)
     via = "/api/v1/research/lists/exoplanets"
     fatto = client_vuoto.post(f"{via}/refresh").json()
-    assert (fatto["key"], fatto["status"], fatto["rows"]) == ("exoplanets", "ok", 1)
-    assert "ExoClock" in fatto["source"]
+    assert (fatto["key"], fatto["status"], fatto["rows"]) == ("exoplanets", "ok", 2)
+    assert "ExoClock" in fatto["source"] and "NASA" in fatto["source"]
     assert client_vuoto.get(via).json() == fatto
     binarie = client_vuoto.get("/api/v1/research/lists/binaries").json()
     assert (binarie["key"], binarie["status"]) == ("binaries", None)

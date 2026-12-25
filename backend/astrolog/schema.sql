@@ -677,8 +677,8 @@ CREATE TABLE periodic_stars (
   duration_d   REAL CHECK (duration_d > 0),            -- NULL: a contatto o variabile, cambia sempre
   type         TEXT,                                   -- minimi, del GCVS: "EA/SD"; variabili, del VSX: "M"
   last_year    INTEGER,                                -- minimi, dell'ultimo misurato: l'ordine
-  -- transiti, da ExoClock:
-  priority     TEXT CHECK (priority IN ('alert', 'high', 'medium', 'low')),
+  -- transiti, da ExoClock; 'unfollowed': dalla NASA, ExoClock non lo segue
+  priority     TEXT CHECK (priority IN ('alert', 'high', 'medium', 'low', 'unfollowed')),
   recent       INTEGER CHECK (recent >= 0),            -- osservazioni recenti: l'ordine
   oc_min       REAL,                                   -- quanto le ultime misure lo spostano, col segno
   aperture_in  REAL CHECK (aperture_in > 0),           -- diametro minimo per misurarlo, pollici

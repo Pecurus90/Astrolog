@@ -9582,3 +9582,41 @@ frontend/src/RicercaDati.ts rigaDellaVariabile -> backend/astrolog/spine/researc
 frontend/src/RicercaDati.ts noteDellaVariabile -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
 frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaDati.ts comeSiSegue: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
 backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/binaries.py Elements: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/api/models_research.py Planet -> backend/astrolog/api/models_tonight.py PlanetOut: diversa perche' e' cio' che ExoClock dice di un pianeta, per la pagina; le altre sono la stella intera, la proposta o la stessa cosa nel calcolo
+backend/astrolog/api/models_research.py Series -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' e' una serie a ora fissa col suo minimo e l'errore; le altre sono la proposta, il blocco Deep sky o chi la riempie
+backend/astrolog/api/models_research.py MovingBlock -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' e' un NEO o una cometa nel piano; le altre la proposta, la serie o la base
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/research/exoplanets.py _unfollowed: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/research/variables.py _star: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py _planet -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' legge una riga di ExoClock; le altre sono la forma della riga o le binarie
+backend/astrolog/research/exoplanets.py telescope_in -> backend/astrolog/research/exoplanets.py _unfollowed: diversa perche' stima i pollici da magnitudine, profondita' e durata; aperture_in legge quelli del setup
+backend/astrolog/research/exoplanets.py telescope_in -> backend/astrolog/research/exoplanets.py _planet: diversa perche' stima i pollici da magnitudine, profondita' e durata; aperture_in legge quelli del setup
+backend/astrolog/research/exoplanets.py telescope_in -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' stima i pollici da magnitudine, profondita' e durata; aperture_in legge quelli del setup
+backend/astrolog/research/exoplanets.py telescope_in -> backend/astrolog/api/models_research.py Planet: diversa perche' stima i pollici da magnitudine, profondita' e durata; aperture_in legge quelli del setup
+backend/astrolog/research/exoplanets.py telescope_in -> backend/astrolog/spine/research_events.py aperture_in: diversa perche' stima i pollici da magnitudine, profondita' e durata; aperture_in legge quelli del setup
+backend/astrolog/research/exoplanets.py _key -> backend/astrolog/ephemeris/planets.py PlanetNight: diversa perche' chiave del nome di un pianeta; le altre leggono righe o numeri
+backend/astrolog/research/exoplanets.py _key -> backend/astrolog/spine/research_search.py star_named: diversa perche' chiave del nome di un pianeta; le altre leggono righe o numeri
+backend/astrolog/research/exoplanets.py _key -> backend/astrolog/spine/research_search.py key_of: diversa perche' chiave del nome di un pianeta; le altre leggono righe o numeri
+backend/astrolog/research/exoplanets.py _key -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' chiave del nome di un pianeta; le altre leggono righe o numeri
+backend/astrolog/research/exoplanets.py _key -> backend/astrolog/weather/events.py _planet: diversa perche' chiave del nome di un pianeta; le altre leggono righe o numeri
+backend/astrolog/research/exoplanets.py _unfollowed -> backend/astrolog/research/exoplanets.py _planet: diversa perche' legge una riga della NASA e ne stima il telescopio; _planet una di ExoClock
+backend/astrolog/research/exoplanets.py _unfollowed -> backend/astrolog/research/exoplanets.py telescope_in: diversa perche' legge una riga della NASA e ne stima il telescopio; _planet una di ExoClock
+backend/astrolog/research/exoplanets.py _unfollowed -> backend/astrolog/research/variables.py _star: diversa perche' legge una riga della NASA e ne stima il telescopio; _planet una di ExoClock
+backend/astrolog/research/exoplanets.py _unfollowed -> backend/astrolog/research/lists.py Star: diversa perche' legge una riga della NASA e ne stima il telescopio; _planet una di ExoClock
+backend/astrolog/research/exoplanets.py _unfollowed -> frontend/src/RicercaDati.ts rigaDellaStella: diversa perche' legge una riga della NASA e ne stima il telescopio; _planet una di ExoClock
+backend/astrolog/research/exoplanets.py unfollowed -> backend/astrolog/research/exoplanets.py _read: diversa perche' i pianeti che ExoClock non ha; planets quelli che ha
+backend/astrolog/research/exoplanets.py unfollowed -> backend/astrolog/research/exoplanets.py planets: diversa perche' i pianeti che ExoClock non ha; planets quelli che ha
+backend/astrolog/research/exoplanets.py unfollowed -> backend/astrolog/research/variables.py variables: diversa perche' i pianeti che ExoClock non ha; planets quelli che ha
+backend/astrolog/research/exoplanets.py unfollowed -> backend/astrolog/research/binaries.py joined: diversa perche' i pianeti che ExoClock non ha; planets quelli che ha
+backend/astrolog/research/exoplanets.py unfollowed -> backend/astrolog/api/models_research.py Planet: diversa perche' i pianeti che ExoClock non ha; planets quelli che ha
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/research/exoplanets.py unfollowed: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/api/models_archive.py ArchiveList: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/research/exoplanets.py _read -> backend/astrolog/research/vizier.py ask: diversa perche' scarica l'elenco di ExoClock; le altre lo leggono o scaricano le binarie
+backend/astrolog/spine/research_events.py _candidate -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' fa il candidato con blocco e posa o il perche'; le altre ne sono la forma, la lista o la vista
+backend/astrolog/spine/research_exposure.py binning -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' 1 o 2 dalla larghezza delle stelle; le altre danno la posa
+backend/astrolog/spine/research_exposure.py binning -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' 1 o 2 dalla larghezza delle stelle; le altre danno la posa
+backend/astrolog/spine/research_exposure.py binning -> frontend/src/RicercaDati.ts frameDellaSerie: diversa perche' 1 o 2 dalla larghezza delle stelle; le altre danno la posa
+backend/astrolog/spine/research_exposure.py binning -> backend/astrolog/pipeline/sky_measure.py sky_side: diversa perche' 1 o 2 dalla larghezza delle stelle; le altre danno la posa
+backend/astrolog/spine/research_exposure.py binning -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' 1 o 2 dalla larghezza delle stelle; le altre danno la posa
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/spine/research_visits.py candidates: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+frontend/src/RicercaDati.ts frameDellaSerie -> backend/astrolog/spine/night_answer.py _flat_sky: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici
+frontend/src/RicercaDati.ts frameDellaSerie -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' scrive quanti frame ha la serie; le altre un'altra riga, i tipi o grafici

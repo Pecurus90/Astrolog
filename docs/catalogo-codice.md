@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 205, tipi 495, regole 5579).
+Voci: 13922 (funzioni 3704, componenti 618, costanti 2429, classi 892, metodi 205, tipi 495, regole 5579).
 
 ## backend/astrolog/__main__.py
 
@@ -3194,17 +3194,27 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 
 ## backend/astrolog/research/exoplanets.py
 
+- `ARCHIVE_URL` costante: Its question, as a page's address.
 - `EVERY_DAYS` costante: a planet turns to alert when somebody measures it late
 - `KIND` costante: the event's kind, the plugin's word for it
+- `LARGEST_IN` costante: one metre
 - `LEAST_PLANETS` costante: less than half of what ExoClock holds
 - `LIST` costante: The planets as `research.lists` downloads them.
 - `PLANETS_URL` costante: The whole list, one JSON object per planet.
+- `SHALLOWEST_MMAG` costante: a third of a per cent
+- `_ARCHIVE_FIELDS` costante: Confirmed planets seen in transit, one row each, with an ephemeris and its errors.
 - `_CREDIT` costante: Who the list comes from.
 - `_DAY_H` costante: Hours of a day.
 - `_MMAG` costante: Thousandths in a magnitude.
+- `_SMALLEST_IN` costante: The smallest it asks for.
+- `_TELESCOPE` costante: ExoClock's least telescope from magnitude, depth and hours, as powers fitted on its own list.
+- `_key` funzione: One key for a planet however written: 'HAT-P-32 b', 'HAT-P-32b'.
 - `_planet` funzione: A planet with all a plan needs; None when a number is missing or cannot be.
-- `_read` funzione: The list as ExoClock has it now.
+- `_read` funzione: ExoClock's list as it is now, then the archive's others.
+- `_unfollowed` funzione: A planet of the archive a plan can hold; None without a number, too shallow, or asking for more than a metre. ValueError: a number that is not one.
 - `planets` funzione: Every planet of the list that can be planned. ValueError when too few: a changed format or a page that is not the list.
+- `telescope_in` funzione: Inches of the smallest telescope that measures a transit, as ExoClock would ask.
+- `unfollowed` funzione: The archive's planets whose names ExoClock does not have. ValueError: not its table.
 
 ## backend/astrolog/research/known_lists.py
 
@@ -5819,7 +5829,7 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 - `live` funzione: The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no longer whole, or without room for the change after the one before.
 - `missing_filter` funzione: Why the setup has no filter for a series: none, or one may wait for the user's answer.
 - `night_of` funzione: What a star is tried against; None: no room for a block tonight.
-- `one_row` funzione: A Ricerca block's only row: the same frame through one filter, unbinned, to its end.
+- `one_row` funzione: A Ricerca block's only row: the same frame through one filter to its end.
 - `order` funzione: Transits already shot last; then the urgent ones, the minima from the least followed star, the other transits, those whose telescope is not known; then the highest at its event.
 - `predicted` funzione: Every event whose middle falls in [lo, hi]; the stars are all of one kind.
 - `series_filter` funzione: The setup's first filter of `order`: with N.I.N.A.'s wheel known, only one in it, or the plugin refuses the whole night. Without a wheel nothing has to be named.
@@ -5828,6 +5838,7 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 
 ## backend/astrolog/spine/research_exposure.py
 
+- `BINNED` costante: The most pixels put together on a side.
 - `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
 - `FRAMES_LEAST` costante: Frames over the event, both branches: the timing fits a curve, not two points.
 - `LONGEST_S` costante: Over this a point of the curve is too wide.
@@ -5835,11 +5846,13 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 - `Reach` classe: What a setup sees through a filter, for a star of magnitude zero.
 - `START_S` costante: Without measured frames.
 - `STEPS_S` costante: A length the library of darks has; under the first the air's scintillation rules the error.
+- `WIDE_PX` costante: A star wider than this many pixels is cut finer than it needs: they go two by two.
 - `_APERTURE` costante: The star's aperture: its radius in FWHM.
 - `_FRAMES` costante: the setup's newest frames through the filter
 - `_MAG` costante: Magnitudes of a relative error of one.
 - `_MEASURED` costante: What the newest frames of a setup through a filter measured, mono and unbinned.
 - `_PEAK` costante: A Gaussian star's peak pixel over its flux, times FWHM squared.
+- `binning` funzione: Pixels to put together on a side, by how wide the setup's stars are; one: not measured.
 - `longest_exposure` funzione: Seconds a frame may reach in a series: a point of the curve too wide says no hour.
 - `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
 - `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
@@ -6523,7 +6536,9 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 
 ## backend/astrolog/vocab/planets.py
 
-- `PRIORITIES` costante: How much it wants a planet, most first.
+- `EXOCLOCK` costante: How much it wants a planet, most first.
+- `PRIORITIES` costante: Every priority, in the proposals' order.
+- `UNFOLLOWED` costante: A planet of the NASA archive ExoClock does not follow.
 
 ## backend/astrolog/vocab/sensors.py
 
@@ -8751,7 +8766,7 @@ Voci: 13907 (funzioni 3699, componenti 618, costanti 2419, classi 892, metodi 20
 - `diceNelPiano` funzione: Whether the answer says "e' nel piano": already there, or free and going in at once.
 - `etichettaDellaSerie` funzione: The block said whole: who, what and when, from when to when.
 - `famiglieDette` funzione: The families of the address (`?tipi=mobili`): none written, all of them.
-- `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone.
+- `frameDellaSerie` funzione: "256 frame in V, senza dither"; a setup without a filter to name says the frames alone, and pixels put together are said.
 - `inMotoDetto` funzione: Tonight's NEO or comet by name or title, else by a part of the title ("2P", "Encke"); the first of the list when more share it; null: none has it.
 - `luminosita` funzione: Between which magnitudes a slow one is tonight.
 - `massimoDellaPosa` funzione: What the exposure of a block that may be dragged stops at, and why.

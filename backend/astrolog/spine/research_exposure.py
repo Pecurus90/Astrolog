@@ -27,6 +27,10 @@ STEPS_S = (10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)  # [D the usual dark 
 _FRAMES = 50  # [T] the setup's newest frames through the filter
 # A Gaussian star's peak pixel over its flux, times FWHM squared.
 _PEAK = 4 * math.log(2) / math.pi  # [C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma]
+# A star wider than this many pixels is cut finer than it needs: they go two by two.
+WIDE_PX = 6.0  # [C AAVSO Guide to CCD/CMOS Photometry: 2-3 pixels a FWHM; over six, too fine]
+# The most pixels put together on a side.
+BINNED = 2  # [C the same: over 2x2 is not recommended]
 # The star's aperture: its radius in FWHM.
 _APERTURE = 1.5  # [D aperture radius in FWHM: the star's light whole]
 
@@ -62,6 +66,11 @@ def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | No
     pixels = math.pi * (_APERTURE * fwhm) ** 2
     snr = rate / (noise / np.sqrt(exposure) * np.sqrt(pixels))
     return Reach(*(float(np.median(v)) for v in (full, snr, fwhm)))
+
+
+def binning(r: Reach | None) -> int:
+    """Pixels to put together on a side, by how wide the setup's stars are; one: not measured."""
+    return BINNED if r is not None and r.fwhm_px >= WIDE_PX else 1
 
 
 def longest_exposure(series_s: float) -> float:

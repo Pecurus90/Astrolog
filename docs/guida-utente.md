@@ -851,8 +851,8 @@ all'elenco: servono piu' misure nel tempo.
 **Le spunte** *Binarie a eclisse*, *Esopianeti*, *Variabili pulsanti* e *Asteroidi e comete* scelgono cosa
 guardare, e cosa mettono nel piano *Rifai* e *Completa*.
 
-**Esopianeti.** L'elenco arriva da **ExoClock**, il progetto che tiene gli orari dei transiti, e si aggiorna da
-solo ogni settimana. Serve un filtro **rosso**, oppure L. Il blocco copre tutto il transito con un'ora prima e
+**Esopianeti.** L'elenco arriva da **ExoClock**, il progetto che tiene gli orari dei transiti, piu' i pianeti
+dell'**archivio NASA** che ExoClock non segue, e si aggiorna da solo ogni settimana. Serve un filtro **rosso**, oppure L. Il blocco copre tutto il transito con un'ora prima e
 dopo; se le ultime misure danno il pianeta in anticipo o in ritardo, copre tutte e due le ore. Ogni pianeta
 chiede un **telescopio minimo**: scrivi il diametro del tuo in *Attrezzatura* e vedi solo quelli che puoi
 misurare. Senza diametro li vedi tutti, ma nel piano li metti tu. Prima della ripresa N.I.N.A. misura da sola

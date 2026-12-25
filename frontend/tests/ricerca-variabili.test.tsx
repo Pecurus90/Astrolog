@@ -44,6 +44,7 @@ const BLOCCO: Visita = {
   exposure_from: "frames",
   exposure_most_s: 95,
   frames: 5,
+  binning: 2,
 }
 const TROVATA: StellaTrovata = { ...NESSUNA, kind: "variabile", name: "R Leo" }
 
@@ -136,7 +137,7 @@ describe("il blocco di una visita", () => {
     expect(
       screen.getByText("blocco 01:00–01:05 · altezza 41°–42° · stanotte fra mag 7,1 e 9,4"),
     ).toBeDefined()
-    expect(screen.getByText("5 frame in V, senza dither")).toBeDefined()
+    expect(screen.getByText("5 frame in V, senza dither, binning 2")).toBeDefined()
     expect(
       screen.getByText("Al massimo 95 s: oltre, nel blocco non ci stanno tre frame."),
     ).toBeDefined()

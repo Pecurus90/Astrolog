@@ -111,6 +111,13 @@ def test_the_block_ends_before_the_object_leaves_the_field(db, moto, incerto, mi
     assert [c.moving.length for c in trovati] == ([] if minuti is None else [minuti * MIN])
 
 
+def test_the_change_is_taken_off_the_field_s_minutes(db):
+    """2347" a 31,5"/min sono 74,5 minuti; 50 di cambio ne lasciano 24,5: venti in celle intere."""
+    _, key = _setup(db, slew_s=2820)
+    _oggetto(db, moto=31.5)
+    assert _solo(db, key).moving.length == 20 * MIN
+
+
 def test_the_path_s_own_uncertainty_counts_when_it_is_the_larger(db):
     _, key = _setup(db)
     _oggetto(db, incerto=10.0, percorso=_percorso(CIRCOMPOLARE, sigma=80.0))

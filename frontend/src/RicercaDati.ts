@@ -60,6 +60,7 @@ const PRIORITA: Record<NonNullable<Minimo["planet"]>["priority"], Chiave> = {
   high: "research.priority.high",
   medium: "research.priority.medium",
   low: "research.priority.low",
+  unfollowed: "research.priority.unfollowed",
 }
 
 /** What a planet's row adds: already shot, found early or late, the telescope it takes. */
@@ -289,11 +290,16 @@ export function rispostaDellaVariabile(r: StellaTrovata, v: DaVisitare | undefin
   return t("research.visit.out", { nome })
 }
 
-/** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone. */
-export const frameDellaSerie = (b: Serie | Libero): string =>
-  b.filter
+/** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone, and
+ *  pixels put together are said. */
+export function frameDellaSerie(b: Serie | Libero): string {
+  const frame = b.filter
     ? t("research.series", { n: numero(b.frames), filtro: b.filter })
     : t("research.series.bare", { n: numero(b.frames) })
+  return b.binning > 1
+    ? `${frame}, ${t("research.series.binning", { n: numero(b.binning) })}`
+    : frame
+}
 
 // Whose the exposure is, in words.
 const DA_DOVE: Record<Serie["exposure_from"], Chiave> = {

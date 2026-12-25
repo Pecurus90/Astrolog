@@ -95,7 +95,7 @@ def candidates(
             visit, ok = _around(visit, ok, r, sky, path.alt[:, j])
         if visit is None or int(np.count_nonzero(ok)) * _CELL <= visit.length:
             continue
-        line = one_row(glass, visit.exposure_s, visit.length)
+        line = one_row(glass, visit.exposure_s, visit.length, research_exposure.binning(reach))
         out.append(
             Candidate(
                 r["id"], 0, 1, r["name"], r["ra_deg"], r["dec_deg"], (line,), (), up, walled,

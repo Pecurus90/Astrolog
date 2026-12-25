@@ -400,7 +400,7 @@ def test_why_no_minimum_was_looked_for(db):
 def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatch):
     _, key = _setup(db)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
-    portata, chieste = object(), []
+    portata, chieste = minima.research_exposure.Reach(1.0, 1.0, 3.0), []
 
     def posa(*chiesta):
         chieste.append(chiesta)

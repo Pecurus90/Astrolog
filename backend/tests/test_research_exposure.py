@@ -125,3 +125,10 @@ R = exposure.Reach(full_s=0.01, snr_1s=1e6, fwhm_px=3.0)
 )
 def test_the_exposure_neither_saturates_nor_drowns(r, massimo, minimo, serie_h, attesa):
     assert exposure.start_exposure(r, massimo, minimo, serie_h * 3600) == attesa
+
+
+@pytest.mark.parametrize("larga, bin_", [(None, 1), (3.0, 1), (5.99, 1), (6.0, 2), (14.0, 2)])
+def test_pixels_go_two_by_two_when_a_star_covers_six(larga, bin_):
+    """AAVSO: due o tre pixel per stella; sopra sei e' troppo fine, e oltre 2x2 non si va."""
+    portata = None if larga is None else exposure.Reach(1.0, 1e6, larga)
+    assert exposure.binning(portata) == bin_

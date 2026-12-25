@@ -7055,6 +7055,11 @@ export interface components {
             exposure_from: "frames" | "start" | "hand";
             /** Frames */
             frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
         };
         /**
          * MovingOut
@@ -9095,9 +9100,10 @@ export interface components {
         Planet: {
             /**
              * Priority
+             * @description ExoClock's; `unfollowed`: a planet of the NASA archive it does not follow.
              * @enum {string}
              */
-            priority: "alert" | "high" | "medium" | "low";
+            priority: "alert" | "high" | "medium" | "low" | "unfollowed";
             /**
              * Recent
              * @description Observations of late, by anybody.
@@ -12013,6 +12019,11 @@ export interface components {
             exposure_from: "frames" | "start" | "hand";
             /** Frames */
             frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
             /** @description The flip's zone when it falls in the block's base. */
             flip: components["schemas"]["Flip"] | null;
         };
@@ -13547,6 +13558,11 @@ export interface components {
             exposure_most_s: number;
             /** Frames */
             frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
         };
         /**
          * VisitProposal

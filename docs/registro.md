@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 613; senza fonte: 0.
-Fonti: C norma: 275; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 56; T tecnico: 175.
+Valori: 619; senza fonte: 0.
+Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 177.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -966,6 +966,10 @@ Fonti: C norma: 275; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 56; 
 |---|---|---|
 | EVERY_DAYS | `7` | T |
 | LEAST_PLANETS | `300` | T |
+| SHALLOWEST_MMAG | `3.0` | T |
+| LARGEST_IN | `40.0` | T |
+| _TELESCOPE | `(0.86, 0.098, -0.889, -0.383)` | P 25/12: on the half not fitted, nine in ten within 0.77 and 1.52 times its number |
+| _SMALLEST_IN | `5.0` | C ExoClock, planets_json: no planet asks for less |
 | _DAY_H | `24` | C ISO 8601: a day is 24 hours |
 | _MMAG | `1000` | C SI: milli |
 
@@ -1333,6 +1337,8 @@ Fonti: C norma: 275; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 56; 
 | STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more; D the usual dark lengths |
 | _FRAMES | `50` | T |
 | _PEAK | `4 * math.log(2) / math.pi` | C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma |
+| WIDE_PX | `6.0` | C AAVSO Guide to CCD/CMOS Photometry: 2-3 pixels a FWHM; over six, too fine |
+| BINNED | `2` | C the same: over 2x2 is not recommended |
 | _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
 
 ### spine/research_moving.py

@@ -57,6 +57,11 @@ const BLOCCO: Serie = {
   planet: CHI,
 }
 
+it("un pianeta della NASA dice che ExoClock non lo segue", () => {
+  const m = { ...TRANSITO, planet: { ...CHI, priority: "unfollowed" as const, depth_mmag: 5.4 } }
+  expect(rigaDellaStella(m)).toBe("ExoClock non lo segue · cala di 5,4 mmag · mag 11,3")
+})
+
 const conPianeti = (campi: Partial<typeof RICERCA> = {}, dove = DOVE) =>
   apri(
     { proposals: [...RICERCA.proposals, TRANSITO], ...campi },
@@ -71,7 +76,9 @@ describe("i transiti proposti", () => {
     expect(screen.queryByText("minimo 22:51 · binaria a eclisse")).toBeNull()
     expect(screen.getByText("transito 23:02 · dalle 21:20 alle 00:22")).toBeDefined()
     expect(screen.getByText("priorità alta · cala di 17,8 mmag · mag 11,3")).toBeDefined()
-    expect(await screen.findByText(/^Elenco del.* · ExoClock$/)).toBeDefined()
+    expect(
+      await screen.findByText(/^Elenco del.* · ExoClock, NASA Exoplanet Archive$/),
+    ).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi WASP-12b al piano" }))
     await waitFor(() =>
       expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "transito", star_id: 41 }),

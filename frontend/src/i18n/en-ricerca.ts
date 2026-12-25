@@ -67,6 +67,7 @@ export const enRicerca = {
   "research.exposure.aria": "Exposure of {nome}, seconds",
   "research.series": "{n} frames in {filtro}, no dither",
   "research.series.bare": "{n} frames, no dither",
+  "research.series.binning": "binning {n}",
   "research.exposure.frames":
     "Exposure from your frames in {filtro}: zero point, FWHM and noise. If you change it, it holds for this night.",
   "research.exposure.start":
@@ -88,17 +89,19 @@ export const enRicerca = {
   "research.planets.none": "No transit can be shot whole tonight.",
   "research.planets.none.why": "Try another night, or look for a planet by name.",
   "research.planets.missing": "The list of exoplanets is missing.",
-  "research.planets.missing.why": "It comes from ExoClock, then updates by itself every week.",
+  "research.planets.missing.why":
+    "It comes from ExoClock and the NASA archive, then updates by itself every week.",
   "research.planets.filterNeeded": "A red or clear filter is needed.",
   "research.planets.filterNeeded.why":
     "Transits are shot in R, or in L. This rig’s wheel has none of them.", // glifo-ok: text
-  "research.planets.credit": "List of {giorno} · ExoClock", // glifo-ok: text
+  "research.planets.credit": "List of {giorno} · ExoClock, NASA Exoplanet Archive", // glifo-ok: text
   "research.transit": "transit {ora} · from {da} to {a}", // glifo-ok: text
   "research.planet": "{priorita} · fades by {prof} mmag · mag {mag}", // glifo-ok: text
   "research.priority.alert": "to measure at once",
   "research.priority.high": "high priority",
   "research.priority.medium": "medium priority",
   "research.priority.low": "low priority",
+  "research.priority.unfollowed": "ExoClock does not follow it",
   "research.planet.late": "The last measures find it {min} min late: the block covers both hours.",
   "research.planet.early":
     "The last measures find it {min} min early: the block covers both hours.",

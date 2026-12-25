@@ -92,6 +92,7 @@ def _block(n: Night, p: Planned, computed: bool) -> dict:
         "exposure_s": line.exposure_s,
         "exposure_from": _exposure_from(p, computed),
         "frames": sum(frames.values()),
+        "binning": line.binning,
     }
 
 

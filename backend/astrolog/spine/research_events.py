@@ -144,11 +144,11 @@ def missing_filter(conn: sqlite3.Connection, rig: Rig) -> Gap:
     return Gap.WAITING if rig[2] and rig_wheel.to_confirm(conn, rig[1]) else Gap.NO_FILTER
 
 
-def one_row(glass: Filter, exposure_s: float, length: dt.timedelta) -> Line:
-    """A Ricerca block's only row: the same frame through one filter, unbinned, to its end."""
+def one_row(glass: Filter, exposure_s: float, length: dt.timedelta, binning: int) -> Line:
+    """A Ricerca block's only row: the same frame through one filter to its end."""
     length_s = length.total_seconds()
     return Line(
-        glass.key, glass.name or None, MoonBand.BROAD, exposure_s, 1, length_s, 0.0, length_s,
+        glass.key, glass.name or None, MoonBand.BROAD, exposure_s, binning, length_s, 0.0, length_s,
         shown(glass.passband), glass.passband,
     )  # fmt: skip
 
@@ -415,7 +415,8 @@ def _candidate(
     exposure = research_exposure.start_exposure(reach, x.row["mag_max"], x.row["mag_min"], series_s)
     if exposure is None:
         return Miss.EXPOSURE
-    line = one_row(glass, float(exposure), event.end - event.start)
+    bins = research_exposure.binning(reach)
+    line = one_row(glass, float(exposure), event.end - event.start, bins)
     row = x.row
     return Candidate(
         row["id"], x.cycle, 1, row["name"], row["ra_deg"], row["dec_deg"], (line,), (),

@@ -109,7 +109,7 @@ def candidates(
         moving = _moving(r, last, track, ok, setup, reach, rules) if ok.any() else None
         if moving is None or not _starts(ok, moving.length // _CELL).any():
             continue
-        line = one_row(glass, moving.exposure_s, moving.length)
+        line = one_row(glass, moving.exposure_s, moving.length, research_exposure.binning(reach))
         best = int(np.argmax(np.where(ok, path.alt, -90.0)))
         (transit,) = many.transits(sky.instants, path.ha[:, None])
         out.append(

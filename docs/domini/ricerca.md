@@ -166,7 +166,11 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 - **Esopianeti: ExoClock** (`planets_json`, 776 pianeti il 24/12/2026), ogni settimana: le priorita'
   seguono le ultime osservazioni. Fuori chi non ha periodo, durata, profondita' o diametro minimo.
   Istanti in BJD_TDB. Nessuna licenza scritta sulla pagina; credito a Kokori et al. 2025.
-- **Diametro minimo**: il numero di ExoClock, non una formula nostra. Quella pubblicata nel 2020
+- **NASA Exoplanet Archive** (TAP, `pscomppars`; 44.6.10): i pianeti confermati che transitano e che ExoClock non segue, con
+  epoca, periodo e i loro errori, non controversi, profondi almeno 3 mmag. Priorita' `unfollowed`, dopo quelle di ExoClock.
+  Il telescopio che chiedono e' stimato: potenze di magnitudine, profondita' e durata tarate sull'elenco di ExoClock; sulla
+  meta' non usata per la taratura il 90% sta fra 0,77 e 1,52 volte il suo numero (25/12/2026). Oltre un metro restano fuori.
+- **Diametro minimo**: per gli altri il numero di ExoClock, non una formula nostra. Quella pubblicata nel 2020
   (ExoClock I, eq. 2) non riproduce i loro valori di oggi: rapporto fra 0,62 e 2,36 (25/12/2026).
 
 ## I transiti degli esopianeti (passo 44.6.4)
@@ -246,4 +250,5 @@ Passo 44.6.2, `spine/research_events.py`, `spine/research_exposure.py`, `researc
 - **Posa**: dal punto zero, FWHM e rumore dei frame misurati del setup con quel filtro (almeno
   10, mono, bin 1): sotto il 65% del tetto (AAVSO 3.3.7), fra 10 e 300 s, almeno 50 frame
   sull'evento; una stella troppo luminosa o con segnale sotto 20 volte il rumore resta fuori.
-  Senza frame misurati 60 s al massimo, con un avviso. Niente dither ne' autofocus nella serie.
+  Senza frame misurati 60 s al massimo, con un avviso. **Binning** 2 quando la FWHM misurata e' di 6
+  pixel o piu', mai oltre (AAVSO: 2-3 pixel per FWHM); vale per ogni tipo della Ricerca (44.6.10). Niente dither ne' autofocus nella serie.
