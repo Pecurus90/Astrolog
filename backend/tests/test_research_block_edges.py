@@ -94,13 +94,13 @@ def test_a_coarse_scale_still_trails_one_pixel(db):
     db.execute("UPDATE rigs SET focal_mm = 100")
     gear_numbers.write(db)
     key = rigs.key_of(db, rig)
-    night_setup.write(db, key, {"slew_min": 3})
+    night_setup.write(db, key, {"slew_s": 180})
     _oggetto(db)
     assert _solo(db, key).moving.streak_px == 1
 
 
 def test_the_edges_of_frame_and_block(db, monkeypatch):
-    rig, key = _setup(db, slew_min=0, focus_min=0)
+    rig, key = _setup(db, slew_s=0, focus_s=0)
     s = moving.rig_setup(db, rig)
     meta = min(s.width_deg, s.height_deg) * 3600 * 0.8 / 2
     dato = _oggetto(db)
@@ -118,12 +118,12 @@ def test_the_edges_of_frame_and_block(db, monkeypatch):
     monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: portata)
     (m,) = con(1.0, (meta - 16) / 2)
     assert (m.exposure_s, m.length) == (300, 15 * MIN)  # tre frame da cinque minuti, giusti
-    night_setup.write(db, key, {"slew_min": 0, "focus_min": 0, "download_s": 1})
+    night_setup.write(db, key, {"slew_s": 0, "focus_s": 0, "download_s": 1})
     assert con(1.0, (meta - 16) / 2) == []  # con lo scaricamento sono due
 
 
 def test_the_setup_s_own_streak_and_field_win(db):
-    _, key = _setup(db, slew_min=0, focus_min=0, streak_px=2, field_pct=40)
+    _, key = _setup(db, slew_s=0, focus_s=0, streak_px=2, field_pct=40)
     _oggetto(db, moto=50.0)
     m = _solo(db, key).moving
     # meta' scia, meta' campo: 1173" a 50"/min sono 23 minuti
@@ -199,7 +199,7 @@ def test_blocks_may_touch_the_change_and_the_flip_but_not_cross_them(db):
     _oggetto(db, dove=(88.0, 50.0))
     n = _notte(db, key)
     (c,) = n.candidates
-    cambio = n.timing.change_min * MIN
+    cambio = dt.timedelta(seconds=n.timing.change_s)
 
     def libero(inizio, fine, *altri):
         return moving.clear(inizio, fine, c, altri, n.rules)
@@ -219,7 +219,7 @@ def test_a_saved_block_beside_a_minimum_keeps_the_change(db):
     n = _notte(db, _insieme(db))
     evento = minima.block_of(n.candidates[0])
     neo = next(c for c in n.candidates if c.kind == "neo")
-    cambio = n.timing.change_min * MIN
+    cambio = dt.timedelta(seconds=n.timing.change_s)
 
     def resta(inizio):
         b = night_plan.Block("neo.x", "neo", neo.project_id, 0, inizio, inizio + ORA)
@@ -235,7 +235,7 @@ def test_the_two_kinds_are_filled_and_found_again_together(db):
     blocchi = research_plan.fill(n.sky, n.offered, [], n.rules)
     assert [b.start for b in blocchi] == sorted(b.start for b in blocchi)
     assert {b.kind for b in blocchi} == {"minimo", "neo", "cometa"}
-    cambio = n.timing.change_min
+    cambio = n.timing.change_s
     assert research_plan.live(n.sky, n.candidates, blocchi, cambio) == (blocchi, [])
     # in qualunque ordine siano salvati, tornano per ora
     girati = blocchi[::-1]

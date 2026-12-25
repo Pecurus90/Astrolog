@@ -22,7 +22,7 @@ from night_bench import M31, M42, M81, NGC7000, progetto, riga, setup
 
 ROMA = ZoneInfo("Europe/Rome")
 CASA = Site(1, "Casa", 45.5455, 11.5354, "Europe/Rome", None)
-TEMPI = NightSetup(slew_min=5.0, focus_min=3.0, cool_min=10.0, unpark_min=1.0, open_min=0.0)
+TEMPI = NightSetup(slew_s=300.0, focus_s=180.0, cool_s=600.0, unpark_s=60.0, open_s=0.0)
 
 
 @pytest.fixture
@@ -728,9 +728,9 @@ def test_a_night_without_dark_weighs_nothing_and_says_whether_it_had_a_forecast(
 
 
 @pytest.mark.parametrize(
-    ("flat_on", "flat_min", "manca"),
+    ("flat_on", "flat_s", "manca"),
     [(True, None, True), (None, None, True), (False, None, False), (True, 5.0, False)],
 )
-def test_flat_minutes_are_missing_only_when_flats_may_be_taken(flat_on, flat_min, manca):
-    t = night_compose.timing(NightSetup(flat_on=flat_on, flat_min=flat_min))
-    assert ("flat_min" in t.missing) is manca
+def test_flat_minutes_are_missing_only_when_flats_may_be_taken(flat_on, flat_s, manca):
+    t = night_compose.timing(NightSetup(flat_on=flat_on, flat_s=flat_s))
+    assert ("flat_s" in t.missing) is manca

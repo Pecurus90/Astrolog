@@ -606,7 +606,7 @@ def _snapped(
 ) -> tuple[dt.datetime, dt.datetime]:
     """A dragged block whose edge is within `SNAP_MIN` of a neighbour plus the change lands on
     it, whole (tavola v97 392)."""
-    change = dt.timedelta(minutes=n.timing.change_min)
+    change = dt.timedelta(seconds=n.timing.change_s)
     near = dt.timedelta(minutes=SNAP_MIN)
     for o in others:
         if abs(start - (o.end + change)) <= near:
@@ -639,11 +639,11 @@ def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
     """Saved blocks still shot, cut to `fill`'s night (its edges may move), and those dropped:
     project gone, finished or done, or no room before the end. An event is never cut."""
     if n.kind == NightKind.RESEARCH:
-        return research_plan.live(n.sky, n.candidates, saved.blocks, n.timing.change_min)
+        return research_plan.live(n.sky, n.candidates, saved.blocks, n.timing.change_s)
     edges = night_compose.bounds(n.sky, n.timing)
     first, last = (None, None) if edges is None else (n.sky.at(edges[0]), n.sky.at(edges[1]))
     kept, dropped = [], []
-    change = dt.timedelta(minutes=n.timing.change_min)
+    change = dt.timedelta(seconds=n.timing.change_s)
     before: tuple[Block, dt.datetime] | None = None  # the last kept as saved, its end and change
     for b in saved.blocks:
         cut = b

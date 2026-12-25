@@ -32,8 +32,8 @@ from group_bench import luogo
 from night_bench import M31, M42, progetto, riga, setup
 
 NOTTE = "2026-12-12"
-TEMPI = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
-TEMPI |= {"park_min": 1, "close_min": 0, "warm_min": 5, "flat_on": True, "flat_min": 5}
+TEMPI = {"cool_s": 600, "unpark_s": 60, "open_s": 0, "slew_s": 180, "focus_s": 180}
+TEMPI |= {"park_s": 60, "close_s": 0, "warm_s": 300, "flat_on": True, "flat_s": 300}
 
 
 @pytest.fixture
@@ -148,38 +148,38 @@ def test_start_change_and_close_are_drawn_with_their_written_steps(conn):
     assert avvio["kind"] == "start"
     assert avvio["start"] == pagina["start"]["at"]
     # open written 0: no roof, no step
-    assert [(s["step"], s["min"]) for s in avvio["steps"]] == [("cool", 10), ("unpark", 1)]
+    assert [(s["step"], s["s"]) for s in avvio["steps"]] == [("cool", 600), ("unpark", 60)]
     assert _t(avvio["end"]) - _t(avvio["start"]) == dt.timedelta(minutes=11)
     cambi = [p for p in parti if p["kind"] == "change"]
     blocchi = pagina["blocks"]
     assert len(cambi) == len(blocchi)
     for c, b in zip(cambi, blocchi, strict=True):
         assert c["end"] == b["start"]
-        assert [(s["step"], s["min"]) for s in c["steps"]] == [("slew", 3), ("focus", 3)]
+        assert [(s["step"], s["s"]) for s in c["steps"]] == [("slew", 180), ("focus", 180)]
     assert chiusura["kind"] == "close"
     assert chiusura["start"] == max(b["end"] for b in blocchi)
-    passi = [(s["step"], s["min"], s["n"]) for s in chiusura["steps"]]
-    assert passi == [("park", 1, None), ("flat", 10, 2), ("warm", 5, None)]
+    passi = [(s["step"], s["s"], s["n"]) for s in chiusura["steps"]]
+    assert passi == [("park", 60, None), ("flat", 600, 2), ("warm", 300, None)]
 
 
 def test_a_part_without_written_times_says_its_steps_and_is_not_drawn(conn):
     """Tavola v100 `passi`: con i tempi non scritti Avvio e Chiusura dicono i passi senza
     minuti; la linea del tempo disegna solo cio' che ha minuti."""
-    n = _notte(conn, (M42, "m-42", "l"), tempi={"slew_min": 3})
+    n = _notte(conn, (M42, "m-42", "l"), tempi={"slew_s": 180})
     pagina, _ = _pagina(conn, n)
     parti = {p["kind"]: p for p in pagina["parts"]}
     assert set(parti) == {"start", "change", "close"}
     avvio, chiusura = parti["start"], parti["close"]
     assert not avvio["written"] and avvio["start"] == avvio["end"]
-    assert [(s["step"], s["min"]) for s in avvio["steps"]] == [
+    assert [(s["step"], s["s"]) for s in avvio["steps"]] == [
         ("cool", None), ("open", None), ("unpark", None),
     ]  # fmt: skip  # tavola v100: «raffreddamento · apre il tetto · unpark»
     assert [s["step"] for s in chiusura["steps"]] == ["park", "close", "warm"]
     assert parti["change"]["written"]
     # tavola v100 `tempi`: l'elenco nell'ordine di Impostazioni, flat compresi
     assert pagina["missing_times"] == [
-        "cool_min", "unpark_min", "open_min", "park_min", "close_min", "warm_min", "focus_min",
-        "filter_s", "dither_s", "download_s", "focus_every_h", "flip_min", "flat_min",
+        "cool_s", "unpark_s", "open_s", "park_s", "close_s", "warm_s", "focus_s",
+        "filter_s", "dither_s", "download_s", "focus_every_h", "flip_s", "flat_s",
     ]  # fmt: skip
 
 
@@ -331,7 +331,7 @@ def test_a_block_count_sums_its_parts_and_says_the_time_left_empty(conn):
         parti = sum(r["length_s"] for r in c["rows"])
         for k in ("dither", "download", "filter_change", "autofocus"):
             parti += c[k]["n"] * c[k]["s"] if c[k] else 0
-        parti += (c["flip_min"] or 0) * 60
+        parti += c["flip_s"] or 0
         assert c["used_s"] == round(parti)
         assert c["idle_s"] == c["length_s"] - c["used_s"] >= 0
 
@@ -412,11 +412,11 @@ def test_a_block_off_the_grid_draws_its_altitude_from_its_own_edges(conn):
         assert punto == {"at": night_view.at(n, n.sky.at(i)), "deg": round(float(c.alt[i]), 1)}
 
 
-def test_a_part_of_one_written_minute_is_drawn(conn):
+def test_a_part_of_one_written_second_is_drawn(conn):
     n = _notte(conn, (M42, "m-42", "l"))
     t = n.sky.at(0)
-    assert night_timeline._part(n, "start", t, [{"min": 1}])["written"] is True
-    assert night_timeline._part(n, "start", t, [{"min": None}])["written"] is False
+    assert night_timeline._part(n, "start", t, [{"s": 1}])["written"] is True
+    assert night_timeline._part(n, "start", t, [{"s": None}])["written"] is False
 
 
 def test_a_block_says_its_why_and_its_conflicts_with_their_instants(conn):
@@ -443,7 +443,7 @@ def test_a_block_says_its_why_and_its_conflicts_with_their_instants(conn):
 
 def test_a_block_count_says_each_written_time_and_the_flip_only_across_the_meridian(conn):
     tempi = TEMPI | {"dither_s": 20, "download_s": 3, "filter_s": 8, "focus_every_h": 1}
-    n = _notte(conn, (M42, "m-42", ("l", "ha")), tempi=tempi | {"flip_min": 4})
+    n = _notte(conn, (M42, "m-42", ("l", "ha")), tempi=tempi | {"flip_s": 240})
     (c,) = n.candidates
     _, saved = _pagina(conn, n)
     b = next(x for x in saved.blocks if x.kind == "oggetto")
@@ -452,14 +452,14 @@ def test_a_block_count_says_each_written_time_and_the_flip_only_across_the_merid
     blocchi = night_answer.page(n, replace(saved, blocks=(b, prima)), True)["blocks"]
     conti = {x["id"]: x["count"] for x in blocchi}
     attraverso, senza = conti[b.id], conti["p"]
-    assert (attraverso["flip_min"], senza["flip_min"]) == (4, None)
+    assert (attraverso["flip_s"], senza["flip_s"]) == (240, None)
     for conto in (attraverso, senza):
         tempi_scritti = [conto[k]["s"] for k in ("dither", "download", "autofocus")]
         assert tempi_scritti == [20, 3, 180]
         assert min(conto[k]["n"] for k in ("dither", "download", "autofocus")) > 0
         parti = sum(r["length_s"] for r in conto["rows"])
         parti += sum(conto[k]["n"] * conto[k]["s"] for k in ("dither", "download", "autofocus"))
-        parti += conto["filter_change"]["n"] * 8 + (conto["flip_min"] or 0) * 60
+        parti += conto["filter_change"]["n"] * 8 + (conto["flip_s"] or 0)
         assert conto["used_s"] == round(parti)
 
 
@@ -539,7 +539,7 @@ def test_the_moon_conflict_starts_only_nearer_than_the_rule(conn, monkeypatch):
 
 def test_a_block_whose_parts_pass_its_length_has_no_idle_time(conn):
     """L'autofocus non si toglie dai giri: con autofocus lunghi le parti passano il blocco."""
-    tempi = TEMPI | {"focus_min": 30, "focus_every_h": 1}
+    tempi = TEMPI | {"focus_s": 1800, "focus_every_h": 1}
     n = _notte(conn, (M42, "m-42", "l"), tempi=tempi)
     pagina, _ = _pagina(conn, n)
     conto = next(b for b in pagina["blocks"] if b["kind"] == "oggetto")["count"]

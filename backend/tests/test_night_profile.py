@@ -35,11 +35,11 @@ NINA = {
 # NEO e comete: automatici anche prima di ogni richiesta del plugin.
 SENZA_PROFILO = {"field_pct": 80, "streak_px": 4}
 AUTOMATICI = {
-    "focus_min": 1.5,  # (2 x 4 + 1) x 10 s
-    "slew_min": 1.0,  # 2 x 30 s
+    "focus_s": 90.0,  # (2 x 4 + 1) x 10 s
+    "slew_s": 60.0,  # 2 x 30 s
     "dither_s": 12,
-    "cool_min": 8,
-    "warm_min": 2.5,
+    "cool_s": 480,
+    "warm_s": 150.0,
     "winter_temp_c": -10,
     "spring_temp_c": -10,
     "summer_temp_c": -10,
@@ -74,9 +74,9 @@ def test_an_ask_with_the_profile_fills_the_card(app):
     flip = {"flip_pause_min": 5, "flip_after_min": 6, "flip_max_min": 10}
     assert dopo["from_profile"] == {**flip, "flat_panel": True}
     assert dopo["auto"] == AUTOMATICI | SENZA_PROFILO
-    assert dopo["focus_min"] is None  # written by nobody: the automatic stays beside it
-    scritta = client.put(notte, json={"focus_min": 3}).json()
-    assert (scritta["focus_min"], scritta["auto"]) == (3, AUTOMATICI | SENZA_PROFILO)
+    assert dopo["focus_s"] is None  # written by nobody: the automatic stays beside it
+    scritta = client.put(notte, json={"focus_s": 180}).json()
+    assert (scritta["focus_s"], scritta["auto"]) == (180, AUTOMATICI | SENZA_PROFILO)
 
 
 def test_the_plan_runs_on_the_automatic_times_and_a_written_one_wins(app):
@@ -86,17 +86,17 @@ def test_the_plan_runs_on_the_automatic_times_and_a_written_one_wins(app):
     riga(conn, progetto(conn, key, M31), "l", 20)
     corpo = {"setup_id": rig}
     prima = client.post(PAGINA, json=corpo).json()["missing_times"]
-    assert {"slew_min", "focus_min", "dither_s", "cool_min", "warm_min"} <= set(prima)
+    assert {"slew_s", "focus_s", "dither_s", "cool_s", "warm_s"} <= set(prima)
     client.post(PIANO, json={**corpo, "nina": NINA})
     pagina = client.post(PAGINA, json=corpo).json()
     dopo = pagina["missing_times"]
-    assert set(prima) - set(dopo) == {"slew_min", "focus_min", "dither_s", "cool_min", "warm_min"}
-    passi = {s["step"]: s["min"] for p in pagina["parts"] for s in p["steps"]}
-    assert (passi["slew"], passi["focus"], passi["cool"]) == (1.0, 1.5, 8)
+    assert set(prima) - set(dopo) == {"slew_s", "focus_s", "dither_s", "cool_s", "warm_s"}
+    passi = {s["step"]: s["s"] for p in pagina["parts"] for s in p["steps"]}
+    assert (passi["slew"], passi["focus"], passi["cool"]) == (60, 90, 480)
     assert pagina["blocks"][0]["count"]["dither"]["s"] == 12
-    night_setup.write(conn, key, {"focus_min": 4.0, "dither_s": 0.0, "flip_pause_min": 99.0})
+    night_setup.write(conn, key, {"focus_s": 240.0, "dither_s": 0.0, "flip_pause_min": 99.0})
     ns = night_setup.for_the_night(conn, key)
-    assert (ns.focus_min, ns.dither_s, ns.slew_min) == (4.0, 0.0, 1.0)
+    assert (ns.focus_s, ns.dither_s, ns.slew_s) == (240.0, 0.0, 60.0)
     assert ns.flip_pause_min == 5  # the flip is the profile's, whatever was written before
 
 
@@ -117,7 +117,7 @@ def test_the_last_ask_wins_a_null_clears_and_a_missing_key_keeps(app):
     ns = night_setup.read(conn, key)
     assert (p.focus_exposure_s, p.focus_steps) == (None, 4)
     assert (ns.flip_max_min, ns.flip_after_min) == (10, 6)  # the flip only whole
-    assert "focus_min" not in night_setup.automatic(p, cooled=True)
+    assert "focus_s" not in night_setup.automatic(p, cooled=True)
     client.post(PIANO, json={**corpo, "nina": {"pannello": None}})  # the panel's last word stays
     client.post(PIANO, json=corpo)
     assert night_setup.read_profile(conn, key) == p
@@ -152,7 +152,7 @@ def test_a_camera_not_known_to_cool_has_no_cooling_automatic(app):
     conn.execute("UPDATE instruments SET cooled = NULL WHERE kind = 'camera'")
     client.post(PIANO, json={"setup_id": rig, "nina": NINA})
     auto = client.get(f"/api/v1/settings/setup/{rig}/night").json()["auto"]
-    assert set(auto) == {"focus_min", "slew_min", "dither_s", *SENZA_PROFILO}
+    assert set(auto) == {"focus_s", "slew_s", "dither_s", *SENZA_PROFILO}
 
 
 def test_before_any_ask_the_flip_is_the_written_one(app):
@@ -204,7 +204,7 @@ def test_the_grown_change_leaves_a_hand_s_block_and_an_overlap_alone(monkeypatch
     )
     n = SimpleNamespace(
         sky=cielo,
-        timing=SimpleNamespace(change_min=3.0),
+        timing=SimpleNamespace(change_s=180.0),
         candidate=lambda b: b,
         kind="deepsky",
     )
@@ -225,19 +225,19 @@ def test_the_grown_change_leaves_a_hand_s_block_and_an_overlap_alone(monkeypatch
 
 
 @pytest.mark.parametrize(
-    ("tempi", "minuti"),
+    ("tempi", "secondi"),
     [
         (NightSetup(), None),
-        (NightSetup(flip_min=4.0), 4.0),
-        (NightSetup(flip_min=4.0, flip_pause_min=0.0, flip_after_min=6.0), 4.0),
-        (NightSetup(flip_min=4.0, flip_pause_min=5.0, flip_after_min=6.0), 15.0),
-        (NightSetup(flip_pause_min=5.0), 5.0),
+        (NightSetup(flip_s=240.0), 240.0),
+        (NightSetup(flip_s=240.0, flip_pause_min=0.0, flip_after_min=6.0), 240.0),
+        (NightSetup(flip_s=240.0, flip_pause_min=5.0, flip_after_min=6.0), 900.0),
+        (NightSetup(flip_pause_min=5.0), 300.0),
     ],
 )
-def test_the_flip_costs_its_wait_once(tempi, minuti):
+def test_the_flip_costs_its_wait_once(tempi, secondi):
     """Doc N.I.N.A., Automated Meridian Flip: con la pausa le pose si fermano a meridiano - pausa e
     riprendono dopo il flip, che parte a meridiano + minuti dopo; senza pausa non si aspetta."""
-    assert night_block.flip_lost_min(tempi) == minuti
+    assert night_block.flip_lost_s(tempi) == secondi
 
 
 def test_the_profile_follows_a_renamed_camera_and_the_backup(app):

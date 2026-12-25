@@ -122,7 +122,7 @@ def _band_view(n: Night, x: night_block.Band) -> dict:
 
 
 def _count_view(cnt: night_block.Count, p: Planned, n: Night) -> dict:
-    """'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05':
+    """'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 180 s -> 1 h 05':
     numbers, a part not written null; `used_s` the parts' sum, `idle_s` the block left empty."""
     rows = {ln.filter_key: ln for x in p.bands for ln, _ in x.rows}
     s = n.setup
@@ -130,7 +130,7 @@ def _count_view(cnt: night_block.Count, p: Planned, n: Night) -> dict:
         "dither": None if s.dither_s is None else {"n": cnt.dithers, "s": s.dither_s},
         "download": None if s.download_s is None else {"n": cnt.downloads, "s": s.download_s},
         "filter_change": None if s.filter_s is None else {"n": cnt.filter_changes, "s": s.filter_s},
-        "autofocus": None if s.focus_min is None else {"n": cnt.focuses, "s": s.focus_min * 60},
+        "autofocus": None if s.focus_s is None else {"n": cnt.focuses, "s": s.focus_s},
     }
     out = [
         {
@@ -142,14 +142,14 @@ def _count_view(cnt: night_block.Count, p: Planned, n: Night) -> dict:
         }
         for k, f in cnt.frames.items()
     ]
-    flip = night_block.flip_lost_min(s) if cnt.flip else None
+    flip = night_block.flip_lost_s(s) if cnt.flip else None
     used = sum(r["length_s"] for r in out) + sum(v["n"] * v["s"] for v in times.values() if v)
-    used = round(used + (flip or 0) * 60)
+    used = round(used + (flip or 0))
     length = round((p.block.end - p.block.start).total_seconds())
     return {
         "rows": out,
         **times,
-        "flip_min": flip,
+        "flip_s": flip,
         "length_s": length,
         "used_s": used,
         "idle_s": max(0, length - used),
@@ -165,7 +165,7 @@ def flip_view(n: Night, b: Block, c: Candidate) -> dict | None:
         "transit": at(n, c.transit),
         "start": at(n, zone[0]),
         "end": at(n, zone[1]),
-        "length_min": n.setup.flip_min,
+        "length_s": n.setup.flip_s,
     }
 
 

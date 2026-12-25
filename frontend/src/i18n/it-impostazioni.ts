@@ -204,7 +204,7 @@ export const itImpostazioni = {
   "settings.night.group.window": "Avvio e fine",
   "settings.night.group.window.u": "evento del Sole e minuti",
   "settings.night.group.startStop": "Avvio e chiusura",
-  "settings.night.group.minutes": "minuti",
+  "settings.night.group.seconds": "secondi",
   "settings.night.group.object": "Per oggetto",
   "settings.night.group.frames": "Durante i frame",
   "settings.night.group.frames.u": "secondi, minuti, ore",

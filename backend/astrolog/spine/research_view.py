@@ -203,7 +203,7 @@ def _has_room(n: Night, c: Candidate, blocks: Sequence[Planned]) -> bool:
 
 def _clash(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict | None:
     """The planned object in the way, and whether they overlap or only the change lacks."""
-    found = research_events.clash(c, [p.block for p in blocks], n.timing.change_min)
+    found = research_events.clash(c, [p.block for p in blocks], n.timing.change_s)
     if found is None:
         return None
     name = next(p.cand.name for p in blocks if p.block.id == found[0].id)

@@ -162,11 +162,11 @@ def _blocco(*righe: Line) -> SimpleNamespace:
     return SimpleNamespace(bands=[SimpleNamespace(rows=[(x, 3) for x in righe])])
 
 
-def _notte(flat_min: float | None = None, minuti: int = 30, miss: FlatMiss | None = None):
+def _notte(flat_s: float | None = None, minuti: int = 30, miss: FlatMiss | None = None):
     start = dt.datetime(2026, 12, 13, 5, 50, tzinfo=UTC)
     flats = night_flats.SkyFlats(-10.0, start, start + dt.timedelta(minutes=minuti), 301.2, miss)
     return SimpleNamespace(
-        setup=SimpleNamespace(flat_min=flat_min),
+        setup=SimpleNamespace(flat_s=flat_s),
         sky=SimpleNamespace(frame=SimpleNamespace(flats=flats)),
     )
 
@@ -187,13 +187,13 @@ def test_the_series_puts_broad_filters_first_once_each_with_their_binning():
     }
 
 
-def test_only_the_filters_that_fit_the_setup_s_minutes_and_always_one():
+def test_only_the_filters_that_fit_the_setup_s_time_and_always_one():
     blocchi = [_blocco(L, R2, HA, OIII)]
 
-    def quanti(flat_min):
-        return len(night_answer._flat_sky(_notte(flat_min), blocchi, True)["serie"])
+    def quanti(flat_s):
+        return len(night_answer._flat_sky(_notte(flat_s), blocchi, True)["serie"])
 
-    assert (quanti(None), quanti(0), quanti(10), quanti(14), quanti(60)) == (4, 4, 3, 2, 1)
+    assert (quanti(None), quanti(0), quanti(600), quanti(840), quanti(3600)) == (4, 4, 3, 2, 1)
 
 
 def test_without_a_wheel_one_entry_per_binning_and_no_filter():
@@ -239,8 +239,8 @@ def test_sky_flats_take_no_time_inside_the_night():
         frame = SimpleNamespace(
             start=SimpleNamespace(at=lo), end=SimpleNamespace(at=hi), bands=(buio,), flats=flats
         )
-        t = SimpleNamespace(start_min=0, change_min=0, close_min=0)
-        ns = SimpleNamespace(flat_on=True, flat_min=10.0)
+        t = SimpleNamespace(start_s=0, change_s=0, close_s=0)
+        ns = SimpleNamespace(flat_on=True, flat_s=600.0)
         blocco = SimpleNamespace(start=lo, end=lo + dt.timedelta(hours=1))
         return night_block.totals([blocco], SimpleNamespace(frame=frame), t, ns, 3).free_s
 

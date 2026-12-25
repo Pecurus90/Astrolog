@@ -33,9 +33,9 @@ type Riga = { k: Numero; l: Chiave; u: Unita; s?: Chiave; a?: Chiave }
 
 // Query key of the setups' list.
 const ELENCO = ["settings", "night"] as const
-// Minutes, the unit of most times.
+// Minutes: from the Sun's event, and the meridian's three as N.I.N.A. shows them.
 const MIN: Unita = { u: "settings.night.unit.min", a: "settings.night.unit.min.long" }
-// Seconds: filter change, dither, download, panels.
+// Seconds: every step the setup takes.
 const SEC: Unita = { u: "settings.night.unit.s", a: "settings.night.unit.s.long" }
 // Hours: an autofocus every.
 const ORE: Unita = { u: "settings.night.unit.h", a: "settings.night.unit.h.long" }
@@ -51,17 +51,17 @@ const C: Unita = { u: "settings.night.unit.c", a: "settings.night.unit.c" }
 // [T] Impostazioni v139 `planner.tempi` (soglie.js:51-61), groups in its order; the words are
 // the Night plan's own (`plan.time.*`, `plan.step.*`), capitalised.
 const AVVIO_CHIUSURA: Riga[] = [
-  { k: "cool_min", l: "plan.time.cool", u: MIN },
-  { k: "unpark_min", l: "plan.step.unpark", u: MIN },
-  { k: "open_min", l: "plan.time.open", u: MIN, s: "settings.night.roof" },
-  { k: "park_min", l: "plan.step.park", u: MIN },
-  { k: "close_min", l: "plan.time.close", u: MIN, s: "settings.night.roof" },
-  { k: "warm_min", l: "plan.time.warm", u: MIN },
+  { k: "cool_s", l: "plan.time.cool", u: SEC },
+  { k: "unpark_s", l: "plan.step.unpark", u: SEC },
+  { k: "open_s", l: "plan.time.open", u: SEC, s: "settings.night.roof" },
+  { k: "park_s", l: "plan.step.park", u: SEC },
+  { k: "close_s", l: "plan.time.close", u: SEC, s: "settings.night.roof" },
+  { k: "warm_s", l: "plan.time.warm", u: SEC },
 ]
 // Per object: slew and centre, autofocus.
 const PER_OGGETTO: Riga[] = [
-  { k: "slew_min", l: "plan.step.slew", u: MIN, a: "settings.night.auto.frames" },
-  { k: "focus_min", l: "plan.step.focus", u: MIN, a: "settings.night.auto.frames" },
+  { k: "slew_s", l: "plan.step.slew", u: SEC, a: "settings.night.auto.frames" },
+  { k: "focus_s", l: "plan.step.focus", u: SEC, a: "settings.night.auto.frames" },
 ]
 // During the frames, then the flip's three numbers from N.I.N.A.'s profile.
 const DURANTE: Riga[] = [
@@ -69,7 +69,7 @@ const DURANTE: Riga[] = [
   { k: "dither_s", l: "plan.time.dither", u: SEC },
   { k: "download_s", l: "plan.time.download", u: SEC, a: "settings.night.auto.announced" },
   { k: "focus_every_h", l: "plan.time.focusEvery", u: ORE, s: "settings.night.focusEvery.hint" },
-  { k: "flip_min", l: "plan.time.flip", u: MIN },
+  { k: "flip_s", l: "plan.time.flip", u: SEC },
   { k: "panel_s", l: "settings.night.panel", u: SEC },
   { k: "flip_pause_min", l: "plan.legend.pause", u: MIN, s: "settings.night.fromProfile" },
   { k: "flip_after_min", l: "settings.night.flipAfter", u: MIN, s: "settings.night.fromProfile" },
@@ -77,7 +77,7 @@ const DURANTE: Riga[] = [
 ]
 // Shown with "Flat a fine notte" yes: minutes per filter, the Sun of the sky flats.
 const FLAT: Riga[] = [
-  { k: "flat_min", l: "settings.night.flatEach", u: MIN, s: "settings.night.flatEach.hint" },
+  { k: "flat_s", l: "settings.night.flatEach", u: SEC, s: "settings.night.flatEach.hint" },
   { k: "sky_flat_sun_deg", l: "settings.night.skySun", u: GRADI, s: "settings.night.skySun.hint" },
 ]
 // NEOs and comets: how far one may trail, how much of the field it may cross.
@@ -329,9 +329,9 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
         limite={elenco.limits.end_offset_min}
         manda={(e, s) => manda({ end_event: e as keyof typeof FINI | null, end_offset_min: s })}
       />
-      <Gruppo t="settings.night.group.startStop" u="settings.night.group.minutes" />
+      <Gruppo t="settings.night.group.startStop" u="settings.night.group.seconds" />
       {AVVIO_CHIUSURA.map(riga)}
-      <Gruppo t="settings.night.group.object" u="settings.night.group.minutes" />
+      <Gruppo t="settings.night.group.object" u="settings.night.group.seconds" />
       {PER_OGGETTO.map(riga)}
       <Gruppo t="settings.night.group.frames" u="settings.night.group.frames.u" />
       {DURANTE.map(riga)}

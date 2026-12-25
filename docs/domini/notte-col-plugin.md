@@ -109,7 +109,7 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 | Nessun oggetto fuori all'avvio: l'avvio slitta a (primo oggetto che sale − avvio) | [M 9/12, D5] | AL |
 | Ultimo blocco: finisce 2 min prima di `notte.fine`, per salvare l'ultima immagine | [Ded] | AL |
 | Ore sempre ISO col fuso (`Z` o `±hh:mm`): senza fuso il plugin rifiuta il piano | PlanReader del plugin | AL |
-| Tempi della notte (avvio, cambio, chiusura): per setup, scritti dall'utente; senza misure «nessuna convenzione: scegli tu». Il plugin non manda piu' passi ne' durate | [M 9/12; 12/12] | UT |
+| Tempi della notte (avvio, cambio, chiusura, flip, flat): per setup, scritti dall'utente **in secondi** (M 25/12), al plugin i minuti della camera arrotondati in su; senza misure «nessuna convenzione: scegli tu». Il plugin non manda piu' passi ne' durate | [M 9/12; 12/12] | UT |
 
 **La strada** (ADR 0055): ogni computer con N.I.N.A. ha la sua chiave (Impostazioni › N.I.N.A.,
 «Computer col plugin»), mandata in `X-AstroLog-Token` su ogni chiamata; apre solo le rotte del

@@ -36,21 +36,21 @@ class NightSetup:
     start_offset_min: int | None = None
     end_event: EndEvent | None = None
     end_offset_min: int | None = None
-    cool_min: float | None = None
-    unpark_min: float | None = None
-    open_min: float | None = None
-    park_min: float | None = None
-    close_min: float | None = None
-    warm_min: float | None = None
-    slew_min: float | None = None
-    focus_min: float | None = None
+    cool_s: float | None = None
+    unpark_s: float | None = None
+    open_s: float | None = None
+    park_s: float | None = None
+    close_s: float | None = None
+    warm_s: float | None = None
+    slew_s: float | None = None
+    focus_s: float | None = None
     filter_s: float | None = None
     dither_s: float | None = None
     download_s: float | None = None
     focus_every_h: float | None = None
-    flip_min: float | None = None
+    flip_s: float | None = None
     panel_s: float | None = None
-    flat_min: float | None = None
+    flat_s: float | None = None
     flat_on: bool | None = None
     flip_pause_min: float | None = None
     flip_after_min: float | None = None
@@ -178,16 +178,16 @@ def _times(p: Profile) -> dict[str, float]:
     """The night's times nobody has to write: the profile's frames and waits alone, movements not
     counted, and the download the announced frames show."""
     out = {
-        "cool_min": p.camera_cool_min,
-        "warm_min": p.camera_warm_min,
+        "cool_s": p.camera_cool_min and p.camera_cool_min * 60,
+        "warm_s": p.camera_warm_min and p.camera_warm_min * 60,
         "dither_s": p.guide_settle_s,
         "download_s": p.frame_gap_s,
     }
     if p.solve_exposure_s is not None:
-        out["slew_min"] = round(_CENTRING_FRAMES * p.solve_exposure_s / 60, 2)
+        out["slew_s"] = round(_CENTRING_FRAMES * p.solve_exposure_s, 1)
     if p.focus_steps is not None and p.focus_exposure_s is not None:
         # [D notte-col-plugin.md par. 5: an autofocus is 2 x steps + 1 frames]
-        out["focus_min"] = round((2 * p.focus_steps + 1) * p.focus_exposure_s / 60, 2)
+        out["focus_s"] = round((2 * p.focus_steps + 1) * p.focus_exposure_s, 1)
     return {k: v for k, v in out.items() if v is not None}
 
 
@@ -361,7 +361,7 @@ def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
         ns = replace(ns, filter_s=0.0)
     if cools(conn, rig_key):
         return ns
-    return replace(ns, cool_min=0.0, warm_min=0.0)
+    return replace(ns, cool_s=0.0, warm_s=0.0)
 
 
 def sub_line(colour: bool | None, wheel_slots: int | None, wheel: bool | None = None) -> str:

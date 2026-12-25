@@ -4712,8 +4712,8 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `bands` funzione: The block cut where the allowed rows change. A stretch where none may shoot (a block put by hand) keeps the rows of the stretch before it, or after it: the conflict says why.
 - `conflicts` funzione: Only decided rules: overlap, under the floor, the flip in the pause before the meridian (tavola 506); the Moon is `moon_conflict`, on the bands. The weather is never a conflict.
 - `count` funzione: The block's frames, round by round in each band until its end, with the round's own overheads; an autofocus every N hours; the flip when the transit falls inside.
-- `end_flats_min` funzione: 'Flat a fine notte': minutes per filter of the night, unless the dawn sky takes them (after the end, not inside it).
-- `flip_lost_min` funzione: Minutes a flip takes from the frames: itself, and with a pause the wait from it to the flip .
+- `end_flats_s` funzione: 'Flat a fine notte': seconds per filter of the night, unless the dawn sky takes them (after the end, not inside it).
+- `flip_lost_s` funzione: Seconds a flip takes from the frames: itself, and with a pause the wait from it to the flip .
 - `flip_zone` funzione: From the pause before the meridian to the latest flip after it (PN, "Meridian flip"); a number nobody wrote is zero: the meridian alone.
 - `moon_conflict` funzione: 'Luna a 38 deg: in banda larga servono 45 deg.': a band shooting a broadband row with the Moon up and nearer than its rule (PN par. 5: each band only the rows its Moon allows).
 - `moon_nearest_deg` funzione: The nearest the Moon comes to the object in grid cells [s, e) while it counts (above the Moon rule's floor); None if it never does.
@@ -4744,7 +4744,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `Rules.of` metodo: The rules of a setup's written night.
 - `START_SLOTS` costante: Slots a block needs free and usable ahead to start.
 - `START_STEPS` costante: Before the first block, each step with the setup's field, in the order they happen (board v100 `passi`: 'raffreddamento, apre il tetto, unpark').
-- `Timing` classe: The setup's written times in minutes, unwritten as zero (and listed as missing).
+- `Timing` classe: The setup's written times in seconds, unwritten as zero (and listed as missing).
 - `_DURING` costante: Costs inside a block, counted with its frames.
 - `_Run` classe: The composition's state: the grid bounds, the taken spans (indices), the change gap, and per candidate its usable sky and the slots it still needs.
 - `_Run.comes_up` metodo: The first slot from `t` on with at least its shortest block ahead.
@@ -5038,7 +5038,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `_flats` funzione: The closing's flats step, as the totals count it; none when they take no time.
 - `_lit` funzione: The Moon at the night's midnight: one phase for the whole night, as Meteo's.
 - `_part` funzione: A part of the night from `start` as long as its written steps.
-- `_steps` funzione: The setup's steps: zero means it has none (no roof) and is left out; unwritten is a step without minutes, said apart ('Scrivi i tempi').
+- `_steps` funzione: The setup's steps: zero means it has none (no roof) and is left out; unwritten is a step without a time, said apart ('Scrivi i tempi').
 - `altitude` funzione: The block's object altitude on the grid, from its start to its end exactly.
 - `axis` funzione: The timeline's span: the app's night chart (Meteo, Dashboard); None without bands.
 - `moon_view` funzione: The Moon at midnight lit, and its altitude on the grid inside the axis; it counts above the Moon rule's floor (ADR 0034), where the page dashes it.
@@ -5056,7 +5056,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `_band_spans` funzione: Per Moon band of its rows: Ore di posa tonight (None without a forecast for them, as `night_compose.exposure_s`), first and last instant it may shoot.
 - `_band_view` funzione: A band with its rows.
 - `_bands` funzione: An object's bands; a star block is one band, every star row at its frames (D4).
-- `_count_view` funzione: 'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05': numbers, a part not written null; `used_s` the parts' sum, `idle_s` the block left empty.
+- `_count_view` funzione: 'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 180 s -> 1 h 05': numbers, a part not written null; `used_s` the parts' sum, `idle_s` the block left empty.
 - `_dark_min` funzione: Minutes of dark it is up tonight, Moon aside (tavola v100 `vis`): under the minimum it is not proposed (PN par. 2, Telescopius), none without dark.
 - `_empty_proposal` funzione: A project's proposal before its panels add up; the narrowband note of its first panel.
 - `_fields` funzione: A reason's or a conflict's fields as they are.
@@ -7488,7 +7488,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `GRADI` costante: Degrees: the Sun of the sky flats.
 - `Gruppo` componente: A group's head: its name, its units at the right (board `al-imp__riga-25`).
 - `Limite` tipo: A number's bounds as the PUT checks them.
-- `MIN` costante: Minutes, the unit of most times.
+- `MIN` costante: Minutes: from the Sun's event, and the meridian's three as N.I.N.A. shows them.
 - `Notte` tipo: A setup's night as written; null where nothing is.
 - `NotteDelSetup` componente: The chosen setup's night: from `?setup=`, else the first by name.
 - `Numero` tipo: The night's number fields.
@@ -7501,7 +7501,7 @@ Voci: 13885 (funzioni 3692, componenti 618, costanti 2405, classi 891, metodi 20
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
 - `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.
 - `RigaSiNo` componente: A yes or no of the night; without `onScelta` it is the profile's, read only.
-- `SEC` costante: Seconds: filter change, dither, download, panels.
+- `SEC` costante: Seconds: every step the setup takes.
 - `STAGIONI` costante: Camera temperature per meteorological season; empty is N.I.N.A.'s profile.
 - `SiNoDeiFlat` componente: Flats at the end of the night, and with them the panel, read only once the profile says it.
 - `TEMPI` funzione: Every time of the night: all empty says "nothing written" (board `tempi-nota`).

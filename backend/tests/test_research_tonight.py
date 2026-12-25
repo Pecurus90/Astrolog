@@ -139,7 +139,7 @@ def test_a_proposal_says_who_keeps_it_out_and_whether_they_touch(db):
     # si toccano appena, ma manca il cambio
     accanto = replace(b.event, start=a.event.end, end=a.event.end + 60 * MIN)
     vicino = replace(b, event=accanto)
-    trovato = minima.clash(vicino, [minima.block_of(a)], n.timing.change_min)
+    trovato = minima.clash(vicino, [minima.block_of(a)], n.timing.change_s)
     assert trovato == (minima.block_of(a), False)
     assert minima.clash(vicino, [minima.block_of(a)], 0) is None
 
@@ -620,7 +620,7 @@ def test_a_star_that_rises_during_its_eclipse_is_low_and_one_begun_in_twilight_i
 
 def test_an_eclipse_out_of_the_setup_s_night_is_by_day_even_in_the_dark(db):
     """Buio ma camera ancora calda, o notte gia' chiusa: non e' la base che manca."""
-    _, key = _setup(db, cool_min=300, end_event="astronomical", end_offset_min=-120)
+    _, key = _setup(db, cool_s=18000, end_event="astronomical", end_offset_min=-120)
     n = _notte(db, key)
     primo, ultimo = minima.night_compose.bounds(n.sky, n.timing)
     assert {n.sky.sky[i].value for i in (primo - 6, primo, ultimo, ultimo + 6)} == {"dark"}
@@ -636,9 +636,9 @@ def test_two_blocks_that_touch_lack_only_the_change(db):
     dopo = replace(minima.block_of(a), id="dopo", start=e.end, end=e.end + 60 * MIN)
     prima = replace(minima.block_of(a), id="prima", start=e.start - 60 * MIN, end=e.start)
     for b in (dopo, prima):
-        assert minima.clash(a, [b], 6) == (b, False)
+        assert minima.clash(a, [b], 360) == (b, False)
         dentro = replace(b, start=b.start - 5 * MIN, end=b.end + 5 * MIN)
-        assert minima.clash(a, [dentro], 6) == (dentro, True)
+        assert minima.clash(a, [dentro], 360) == (dentro, True)
 
 
 def test_of_a_star_s_minima_tonight_the_planned_then_the_free_one_answers(db, monkeypatch):

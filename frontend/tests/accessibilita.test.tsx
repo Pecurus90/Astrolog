@@ -668,7 +668,7 @@ describe("l accessibilita della prima pagina", () => {
               plan_missing: [
                 { what: "slots", where: "piece", piece_id: 1, position: null },
                 { what: "place", where: "rig", piece_id: null, position: 2 },
-                { what: "focus_min", where: "night", piece_id: null, position: null },
+                { what: "focus_s", where: "night", piece_id: null, position: null },
               ],
               no_wheel: false,
               wheel_slots: 2,

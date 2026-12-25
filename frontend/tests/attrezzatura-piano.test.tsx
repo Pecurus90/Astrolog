@@ -75,7 +75,7 @@ describe("cosa manca al piano", () => {
         manca("camera", "rig"),
         manca("filter_wheel", "rig"),
         manca("place", "rig", { position: 3 }),
-        manca("focus_min", "night"),
+        manca("focus_s", "night"),
         manca("temperature", "night"),
       ],
     })
@@ -111,7 +111,7 @@ describe("cosa manca al piano", () => {
   })
 
   it("la riga della notte porta alla carta del setup in Impostazioni", async () => {
-    await apri({ plan_missing: [manca("focus_min", "night")] })
+    await apri({ plan_missing: [manca("focus_s", "night")] })
     fireEvent.click(within(await mancanti()).getByRole("link", { name: /^piano della notte/i }))
     await waitFor(() => expect(window.location.pathname).toBe("/impostazioni/nina"))
     expect(window.location.search).toBe("?setup=10")

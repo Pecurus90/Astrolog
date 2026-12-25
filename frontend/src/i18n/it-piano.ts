@@ -61,8 +61,8 @@ export const itPiano = {
   "plan.count.download": "scaricamento {n} \u00d7 {s} s",
   "plan.count.filter": "filtro {s} s",
   "plan.count.filters": "filtro {n} × {s} s", // glifo-ok: board glyph
-  "plan.count.focus": "autofocus {n} \u00d7 {m} min",
-  "plan.count.flip": "flip {m} min",
+  "plan.count.focus": "autofocus {n} \u00d7 {s} s",
+  "plan.count.flip": "flip {s} s",
   "plan.count.idle": "resta vuoto {h}",
   "plan.why.transit": "al transito {ora}",
   "plan.why.setting": "scende sotto {n}\u00b0 alle {ora}",

@@ -173,7 +173,7 @@ senza previsione niente.
   flip» e' il solo flip; con una pausa si aggiunge l'attesa, una volta sola, dalla pausa ai
   «minuti dopo» (doc N.I.N.A., Automated Meridian Flip: niente frame dalla pausa al flip); senza
   pausa non si aspetta. Il conto del blocco e il conflitto «nella pausa» usano la stessa somma
-  (`night_block.flip_lost_min`), anche con «Meridian flip» non scritto; cio' che una fascia corta
+  (`night_block.flip_lost_s`), anche con «Meridian flip» non scritto; cio' che una fascia corta
   non copre lo paga la fascia dopo, mai frame sotto zero.
 - **Avvio** (raffreddamento solo se la camera raffredda, come in `notte.camera`, e cosi' il
   riscaldamento; apertura, unpark), **cambio** fra due oggetti (puntamento e
@@ -207,7 +207,7 @@ senza previsione niente.
   curva sull'asse, «conta» sopra il pavimento della regola della Luna (ADR 0034). Ogni proposta
   dice per banda «Luna a {n}°» (la distanza minima mentre la Luna conta) e «servono {n}°».
 - Non nella pagina per ora: le comete
-  (passo da aprire), i minuti per filtro dell'editor (il tempo di un filtro esce dalle fasce
+  (passo da aprire), il tempo per filtro dell'editor (il tempo di un filtro esce dalle fasce
   della Luna e dai frame per giro, D11: un ± in minuti li contraddirebbe).
 
 ### Sistema solare: progetto, blocco, export (Marco, 19/10/2026)

@@ -20,8 +20,8 @@ from group_bench import luogo
 from night_bench import M31, M42, progetto, riga, setup
 
 NOTTE = "2026-12-12"
-TEMPI = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
-TEMPI |= {"filter_s": 8, "flat_on": True, "flat_min": 5}
+TEMPI = {"cool_s": 600, "unpark_s": 60, "open_s": 0, "slew_s": 180, "focus_s": 180}
+TEMPI |= {"filter_s": 8, "flat_on": True, "flat_s": 300}
 
 
 @pytest.fixture
@@ -108,7 +108,7 @@ def test_the_cooling_counts_and_shows_only_when_the_camera_cools(conn, raffredda
     """Issue #172: niente Cool ne' Warm in N.I.N.A., niente loro minuti nella notte ne' il passo a
     schermo; e il tempo non scritto non si chiede."""
     _, key = setup(conn)
-    tempi = {**TEMPI, "warm_min": 5, "park_min": 1, "close_min": 0}
+    tempi = {**TEMPI, "warm_s": 300, "park_s": 60, "close_s": 0}
     write_night(conn, key, tempi)
     conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
     p = progetto(conn, key, M42, slug="m-42")
@@ -123,12 +123,12 @@ def test_the_cooling_counts_and_shows_only_when_the_camera_cools(conn, raffredda
         return n.timing, passi & {"cool", "warm"}, set(vista["missing_times"])
 
     somme, passi, _ = pagina()
-    freddo, caldo = (10, 5) if ci_sono else (0, 0)
-    assert (somme.start_min, somme.close_min) == (freddo + 1, caldo + 1)  # unpark, park
+    freddo, caldo = (600, 300) if ci_sono else (0, 0)
+    assert (somme.start_s, somme.close_s) == (freddo + 60, caldo + 60)  # unpark, park
     assert passi == ({"cool", "warm"} if ci_sono else set())
-    write_night(conn, key, {**tempi, "cool_min": None, "warm_min": None})
+    write_night(conn, key, {**tempi, "cool_s": None, "warm_s": None})
     _, _, mancano = pagina()
-    assert mancano & {"cool_min", "warm_min"} == ({"cool_min", "warm_min"} if ci_sono else set())
+    assert mancano & {"cool_s", "warm_s"} == ({"cool_s", "warm_s"} if ci_sono else set())
 
 
 def test_a_saved_plan_leaves_room_for_start_steps_grown_since(conn):
@@ -158,7 +158,7 @@ def test_a_saved_plan_leaves_room_for_start_steps_grown_since(conn):
 
 def _con_stelle(conn):
     """Un setup con l'avvio civile, M 31 con le stelle nel crepuscolo e M 42; la vista della notte
-    con `cool_min` scritto e la camera che raffredda o no."""
+    con `cool_s` scritto e la camera che raffredda o no."""
     _, key = setup(conn)
     tempi = {**TEMPI, "start_event": "civil", "start_offset_min": 0}
     write_night(conn, key, tempi)
@@ -169,8 +169,8 @@ def _con_stelle(conn):
     site = home_site(conn)
     assert site is not None
 
-    def vista(raffredda, minuti=10):
-        write_night(conn, key, {**tempi, "cool_min": minuti})
+    def vista(raffredda, secondi=600):
+        write_night(conn, key, {**tempi, "cool_s": secondi})
         conn.execute("UPDATE instruments SET cooled = ? WHERE kind = 'camera'", (raffredda,))
         n = night_plan.night(conn, key, site, NOTTE)
         return night_answer.page(n, night_plan.opened(conn, n), True)
@@ -200,7 +200,7 @@ def test_a_moved_block_pushes_the_next_past_its_change(conn, caso, minuti):
     parte finito quello e il cambio, a schermo e in N.I.N.A."""
     _, key = setup(conn)
     inizio = "civil" if caso == "stelle" else "astronomical"
-    tempi = {**TEMPI, "start_event": inizio, "start_offset_min": 0, "cool_min": minuti}
+    tempi = {**TEMPI, "start_event": inizio, "start_offset_min": 0, "cool_s": minuti * 60}
     write_night(conn, key, tempi)
     if caso == "stelle":
         for centro, slug in ((M31, "m-31"), ((23.4621, 30.6599), "m-33")):
@@ -221,7 +221,7 @@ def test_a_moved_block_pushes_the_next_past_its_change(conn, caso, minuti):
     _, (prima, _) = notte(None)
     n, (dopo, tolti) = notte(1)
     assert [b.id for b in dopo] == [b.id for b in prima] and tolti == []
-    cambio = dt.timedelta(minutes=n.timing.change_min)
+    cambio = dt.timedelta(seconds=n.timing.change_s)
     assert all(b.start - cambio >= a.end for a, b in pairwise(dopo))
     assert all(n.sky.at(n.sky.index(b.start)) == b.start for b in dopo)  # on the page's grid
     assert dopo[-1].end == prima[-1].end
@@ -252,10 +252,10 @@ def test_a_block_put_by_hand_before_the_grown_start_stays(conn):
 
 
 def test_start_steps_longer_than_the_day_break_and_lose_nothing(conn):
-    """1200 secondi scritti come minuti: nessun guasto, e corretto il numero il piano e' quello."""
+    """Venti ore scritte per sbaglio: nessun guasto, e corretto il numero il piano e' quello."""
     vista = _con_stelle(conn)
     prima = vista(1)["blocks"]
-    vista(1, 1200)
+    vista(1, 72000)
     assert prima and vista(1)["blocks"] == prima
 
 

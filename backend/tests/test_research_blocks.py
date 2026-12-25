@@ -78,7 +78,7 @@ def test_the_frame_ends_before_the_object_trails_six_arcseconds(db, moto, posa):
 
 
 def test_an_object_too_fast_for_a_second_is_left_out(db):
-    _, key = _setup(db, slew_min=0, focus_min=0)  # resta nel campo sei minuti: conta la posa
+    _, key = _setup(db, slew_s=0, focus_s=0)  # resta nel campo sei minuti: conta la posa
     _oggetto(db, moto=350.0)
     assert _notte(db, key).candidates == ()
 
@@ -212,7 +212,7 @@ def test_why_no_moving_object_was_looked_for(db):
     db.execute("UPDATE rigs SET focal_mm = NULL")
     gear_numbers.write(db)
     chiave = rigs.key_of(db, rig)
-    night_setup.write(db, chiave, {"slew_min": 3})
+    night_setup.write(db, chiave, {"slew_s": 180})
     assert _notte(db, chiave).moving_gap == moving.Gap.NO_FIELD
 
 
@@ -240,7 +240,7 @@ def test_the_minima_keep_their_hour_and_the_others_take_what_is_left(db):
     assert sorted(b.kind for b in blocchi) == ["cometa", "minimo", "neo"]
     minimo = next(b for b in blocchi if b.kind == "minimo")
     assert minimo == minima.block_of(n.candidates[0])
-    cambio = n.timing.change_min * MIN
+    cambio = dt.timedelta(seconds=n.timing.change_s)
     for prima, dopo in zip(blocchi, blocchi[1:], strict=False):
         assert prima.end + cambio <= dopo.start
     assert n.fill(n.offered, blocchi) == blocchi  # "Completa" non raddoppia nessuno
@@ -252,7 +252,7 @@ def test_each_takes_its_highest_free_hour(db):
     n = _notte(db, key)
     (c,) = n.candidates
     (b,) = n.fill(n.offered, [])
-    assert b.end <= c.transit or b.start - n.timing.change_min * MIN >= c.transit
+    assert b.end <= c.transit or b.start - dt.timedelta(seconds=n.timing.change_s) >= c.transit
     assert min(abs(c.transit - b.end), abs(b.start - c.transit)) <= 12 * MIN
 
 
@@ -263,7 +263,7 @@ def test_a_block_and_its_change_stay_clear_of_the_flip(db):
     (c,) = n.candidates
     (b,) = n.fill(n.offered, [])
     prima = b.end <= c.transit - 30 * MIN
-    assert prima or b.start - n.timing.change_min * MIN >= c.transit + 30 * MIN
+    assert prima or b.start - dt.timedelta(seconds=n.timing.change_s) >= c.transit + 30 * MIN
 
 
 def test_a_saved_block_stays_at_its_hour_while_the_path_allows_it(db):

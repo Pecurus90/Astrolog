@@ -118,8 +118,8 @@ export function contoDelBlocco(b: Blocco): string {
   for (const [k, v] of volte) if (v && v.n) parti.push(t(k, { n: numero(v.n), s: numero(v.s) }))
   if (c.filter_change?.n) parti.push(cambiDiFiltro(c.filter_change))
   if (c.autofocus?.n)
-    parti.push(t("plan.count.focus", { n: numero(c.autofocus.n), m: numero(c.autofocus.s / 60) }))
-  if (c.flip_min) parti.push(t("plan.count.flip", { m: numero(c.flip_min) }))
+    parti.push(t("plan.count.focus", { n: numero(c.autofocus.n), s: numero(c.autofocus.s) }))
+  if (c.flip_s) parti.push(t("plan.count.flip", { s: numero(c.flip_s) }))
   const conto = `${parti.join(" \u00b7 ")} \u2192 ${minutiOOre(c.used_s)}`
   if (c.idle_s < 60) return conto
   return `${conto} \u00b7 ${t("plan.count.idle", { h: minutiOOre(c.idle_s) })}`

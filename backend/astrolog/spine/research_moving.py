@@ -194,7 +194,7 @@ def _moving(  # noqa: PLR0913
     half = min(setup.width_deg, setup.height_deg) * ARCSEC_PER_DEG * share / 2
     room = half - SIGMAS * (sigma or 0.0)
     crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
-    minutes = min(ARC_MIN, crossing - rules.timing.change_min)
+    minutes = min(ARC_MIN, crossing - rules.timing.change_s / 60)
     length = _CELL * int(max(0.0, minutes) / STEP_MIN)
     download = rules.setup.download_s or 0.0
     frames = int(length / dt.timedelta(seconds=exposure + download))
@@ -294,7 +294,7 @@ def clear(
     start: dt.datetime, end: dt.datetime, c: Candidate, others: Sequence[Block], rules: Rules
 ) -> bool:
     """A change apart from every other block, and the flip's zone out of it, its change too."""
-    change = dt.timedelta(minutes=rules.timing.change_min)
+    change = dt.timedelta(seconds=rules.timing.change_s)
     zone = flip_zone(rules.setup, c.transit)
     if zone is not None and start - change < zone[1] and end > zone[0]:
         return False

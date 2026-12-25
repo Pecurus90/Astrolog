@@ -94,25 +94,25 @@ def altitude(n: Night, p: Planned) -> list[dict]:
 
 def _steps(n: Night, fields: Sequence[tuple[str, str]]) -> list[dict]:
     """The setup's steps: zero means it has none (no roof) and is left out; unwritten is a
-    step without minutes, said apart ('Scrivi i tempi')."""
+    step without a time, said apart ('Scrivi i tempi')."""
     ns = n.rules.setup
     out = []
     for step, field in fields:
-        minutes = getattr(ns, field)
-        if minutes != 0:
-            out.append({"step": step, "min": minutes, "n": None})
+        seconds = getattr(ns, field)
+        if seconds != 0:
+            out.append({"step": step, "s": seconds, "n": None})
     return out
 
 
 def _part(n: Night, kind: str, start: dt.datetime, steps: list[dict]) -> dict:
     """A part of the night from `start` as long as its written steps."""
-    minutes = sum(s["min"] or 0 for s in steps)
-    end = start + dt.timedelta(minutes=minutes)
+    seconds = sum(s["s"] or 0 for s in steps)
+    end = start + dt.timedelta(seconds=seconds)
     return {
         "kind": kind,
         "start": at(n, start),
         "end": at(n, end),
-        "written": minutes > 0,
+        "written": seconds > 0,
         "steps": steps,
     }
 
@@ -126,9 +126,9 @@ def parts(n: Night, blocks: Sequence[Planned], first: dt.datetime | None, flats:
     start = _steps(n, START_STEPS)
     if start:
         out.append(_part(n, "start", first, start))
-    change = [s for s in _steps(n, CHANGE_STEPS) if s["min"]]
+    change = [s for s in _steps(n, CHANGE_STEPS) if s["s"]]
     if change:
-        lead = dt.timedelta(minutes=sum(s["min"] for s in change))
+        lead = dt.timedelta(seconds=sum(s["s"] for s in change))
         out += [_part(n, "change", p.block.start - lead, change) for p in blocks]
     close = _steps(n, CLOSE_STEPS[:-1]) + _flats(n, flats) + _steps(n, CLOSE_STEPS[-1:])
     if close:
@@ -138,5 +138,5 @@ def parts(n: Night, blocks: Sequence[Planned], first: dt.datetime | None, flats:
 
 def _flats(n: Night, filters: int) -> list[dict]:
     """The closing's flats step, as the totals count it; none when they take no time."""
-    minutes = night_block.end_flats_min(n.rules.setup, n.sky.frame, filters)
-    return [{"step": "flat", "min": minutes, "n": filters}] if minutes else []
+    seconds = night_block.end_flats_s(n.rules.setup, n.sky.frame, filters)
+    return [{"step": "flat", "s": seconds, "n": filters}] if seconds else []

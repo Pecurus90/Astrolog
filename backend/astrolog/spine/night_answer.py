@@ -50,7 +50,7 @@ def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
         return None
     if not blocks:
         return f.start.at
-    lead = dt.timedelta(minutes=n.timing.start_min + n.timing.change_min)
+    lead = dt.timedelta(seconds=n.timing.start_s + n.timing.change_s)
     return max(f.start.at, min(p.block.start - _trials(p) for p in blocks) - lead)
 
 
@@ -185,8 +185,8 @@ def _camera(n: Night, cooled: bool | None) -> dict | None:
     s = n.setup
     return {
         "temperatura_c": _season_temp(n),
-        "raffreddamento_min": None if s.cool_min is None else math.ceil(s.cool_min),
-        "riscaldamento_min": None if s.warm_min is None else math.ceil(s.warm_min),
+        "raffreddamento_min": None if s.cool_s is None else math.ceil(s.cool_s / 60),
+        "riscaldamento_min": None if s.warm_s is None else math.ceil(s.warm_s / 60),
     }
 
 
@@ -203,7 +203,7 @@ def plugin(  # noqa: PLR0913
     blocks, dropped = planned(n, saved)
     blocks = [_on_wheel(p, wheel or {}) for p in blocks]
     f = n.sky.frame
-    change = dt.timedelta(minutes=n.timing.change_min)
+    change = dt.timedelta(seconds=n.timing.change_s)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
     for i, p in enumerate(blocks):
         if p.block.kind == research_events.TRANSIT:
@@ -271,9 +271,9 @@ def _flat_sky(n: Night, blocks: Sequence[Planned], has_wheel: bool) -> dict | No
             series.append(entry)
     if not series:
         return None
-    each = n.setup.flat_min
+    each = n.setup.flat_s
     if each:
-        fit = int((f.end - f.start).total_seconds() // (each * 60))
+        fit = int((f.end - f.start).total_seconds() // each)
         series = series[: max(1, fit)]
     return {
         "sole_deg": f.sun_deg,
@@ -358,7 +358,7 @@ def _trials(p: Planned) -> dt.timedelta:
 def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
     """A transit's own fields: from when N.I.N.A. points and measures, never before the last block
     ends, the setup is ready, or a flip's zone it must stay clear of is over."""
-    change = dt.timedelta(minutes=n.timing.change_min)
+    change = dt.timedelta(seconds=n.timing.change_s)
     if free_from is None:
         edges = night_compose.bounds(n.sky, n.timing)
         assert edges is not None  # the night has a block

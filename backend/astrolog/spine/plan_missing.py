@@ -82,7 +82,7 @@ def _wheel(conn: sqlite3.Connection, rig: Mapping[str, Any], p: Plannable) -> li
 def _night(conn: sqlite3.Connection, p: Plannable) -> list[Missing]:
     """The night's times, the flip's numbers, the flats, and one temperature for the seasons."""
     ns = night_setup.for_the_night(conn, p.rig_key)
-    times = [f for f in night_compose.timing(ns).missing if f != "flat_min"]
+    times = [f for f in night_compose.timing(ns).missing if f != "flat_s"]
     fields = [*times, *(f for f in FLIP_FIELDS if getattr(ns, f) is None), *_flats(ns)]
     given = night_setup.automatic(night_setup.read_profile(conn, p.rig_key), bool(p.cooled))
     if p.cooled and any(getattr(ns, f) is None and f not in given for f in SEASON_TEMPS):
@@ -94,5 +94,5 @@ def _flats(ns: NightSetup) -> list[str]:
     """Flats yes or no; with flats, their minutes and whether there is a panel."""
     if ns.flat_on is None:
         return ["flat_on"]
-    asked = ("flat_min", "flat_panel") if ns.flat_on else ()
+    asked = ("flat_s", "flat_panel") if ns.flat_on else ()
     return [f for f in asked if getattr(ns, f) is None]

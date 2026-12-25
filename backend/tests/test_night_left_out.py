@@ -13,9 +13,9 @@ from night_bench import M31, M42, M81, fatte, progetto, riga, setup
 
 PIANO, PAGINA = "/api/v1/stanotte/piano", "/api/v1/stanotte/piano/pagina"
 TEMPI = {
-    "slew_min": 3, "filter_s": 8, "dither_s": 20, "download_s": 3, "focus_min": 3, "flip_min": 4,
-    "cool_min": 10, "open_min": 0, "warm_min": 5, "close_min": 0, "flat_min": 5, "unpark_min": 1,
-    "park_min": 1, "focus_every_h": 2,
+    "slew_s": 180, "filter_s": 8, "dither_s": 20, "download_s": 3, "focus_s": 180, "flip_s": 240,
+    "cool_s": 600, "open_s": 0, "warm_s": 300, "close_s": 0, "flat_s": 300, "unpark_s": 60,
+    "park_s": 60, "focus_every_h": 2,
 }  # fmt: skip
 ORE = "M 42 è fuori dal piano: mancano le ore dell'obiettivo."
 CENTRO = "M 42 è fuori dal piano: manca l'inquadratura."

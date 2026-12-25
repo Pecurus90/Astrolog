@@ -63,13 +63,13 @@ def test_a_chosen_wheel_without_its_slots_is_still_a_wheel(db):
 
 def test_a_night_of_an_unknown_setup_has_no_cooling(db):
     vuota = night_setup.for_the_night(db, "Mai|Vista|1.0")
-    assert (vuota.cool_min, vuota.warm_min, vuota.slew_min) == (0.0, 0.0, None)
+    assert (vuota.cool_s, vuota.warm_s, vuota.slew_s) == (0.0, 0.0, None)
 
 
 def test_a_setup_without_written_times_has_none(db):
     _, key = setup(db)
     got = night_setup.read(db, key)
-    assert got.slew_min is None
+    assert got.slew_s is None
     assert got.flat_on is None
     assert got.start_event is None
 
@@ -79,11 +79,11 @@ def test_written_times_come_back_and_a_rewrite_replaces_them(db):
     night_setup.write(
         db,
         key,
-        {"slew_min": 4.0, "flat_on": True, "start_event": "nautical", "start_offset_min": 10},
+        {"slew_s": 240.0, "flat_on": True, "start_event": "nautical", "start_offset_min": 10},
     )
-    night_setup.write(db, key, {"slew_min": 5.0})
+    night_setup.write(db, key, {"slew_s": 300.0})
     got = night_setup.read(db, key)
-    assert got.slew_min == 5.0
+    assert got.slew_s == 300.0
     assert got.flat_on is None  # whole: what is not sent is cleared
     assert got.start_event is None
 
@@ -114,19 +114,19 @@ def test_only_setups_with_open_projects_are_plannable(db):
 
 def test_the_backup_brings_the_setup_night_back(db):
     _, key = setup(db)
-    night_setup.write(db, key, {"slew_min": 4.0, "flat_on": False})
+    night_setup.write(db, key, {"slew_s": 240.0, "flat_on": False})
     data = backup.collect(db, this_machine=True)
     db.execute("DELETE FROM rig_night")
     backup.restore(db, data)
     got = night_setup.read(db, key)
-    assert (got.slew_min, got.flat_on) == (4.0, False)
+    assert (got.slew_s, got.flat_on) == (240.0, False)
 
 
 def test_a_renamed_camera_keeps_the_setup_night(db):
     _, key = setup(db)
-    night_setup.write(db, key, {"slew_min": 4.0})
+    night_setup.write(db, key, {"slew_s": 240.0})
     rigs.follow_piece(db, InstrumentKind.CAMERA, "ASI2600MM", "ZWO ASI2600MM Pro")
-    assert night_setup.read(db, "Esprit 100|ZWO ASI2600MM Pro|550.0").slew_min == 4.0
+    assert night_setup.read(db, "Esprit 100|ZWO ASI2600MM Pro|550.0").slew_s == 240.0
 
 
 @pytest.mark.parametrize(
@@ -145,12 +145,12 @@ def test_the_line_under_the_name(colore, ruota, sotto):
 def test_settings_route_reads_and_writes_whole(client_vuoto, db_path):
     with connect(db_path) as conn:
         rig, key = setup(conn)
-    r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_min": 3, "flip_min": 4})
+    r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_s": 180, "flip_s": 240})
     assert r.status_code == 200
     got = client_vuoto.get(f"/api/v1/settings/setup/{rig}/night").json()
-    assert got["slew_min"] == 3
-    assert got["flip_min"] == 4
-    assert got["park_min"] is None
+    assert got["slew_s"] == 180
+    assert got["flip_s"] == 240
+    assert got["park_s"] is None
 
 
 def test_settings_route_refuses_an_unknown_setup_and_bad_numbers(client_vuoto, db_path):
@@ -158,7 +158,7 @@ def test_settings_route_refuses_an_unknown_setup_and_bad_numbers(client_vuoto, d
     with connect(db_path) as conn:
         rig, _ = setup(conn)
     assert (
-        client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_min": -1}).status_code
+        client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_s": -1}).status_code
         == 422
     )
     r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"start_event": "nautical"})
@@ -179,7 +179,7 @@ def test_settings_list_every_setup_even_without_projects(client_vuoto, db_path):
 def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
     """I limiti a schermo sono quelli che il PUT controlla: una casa sola, il modello."""
     limits = client_vuoto.get("/api/v1/settings/setup/night").json()["limits"]
-    assert limits["slew_min"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
+    assert limits["slew_s"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
     assert limits["focus_every_h"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
     assert limits["winter_temp_c"] == {"min": -50, "min_in": True, "max": 30, "max_in": True}
     assert limits["sky_flat_sun_deg"] == {"min": -20, "min_in": True, "max": 0, "max_in": False}

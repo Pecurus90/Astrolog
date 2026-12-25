@@ -2240,37 +2240,37 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'unpark_min',
+            'what': 'unpark_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'open_min',
+            'what': 'open_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'park_min',
+            'what': 'park_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'close_min',
+            'what': 'close_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'slew_min',
+            'what': 'slew_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'focus_min',
+            'what': 'focus_s',
             'where': 'night',
           }),
           dict({
@@ -2300,7 +2300,7 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'flip_min',
+            'what': 'flip_s',
             'where': 'night',
           }),
           dict({
@@ -2550,37 +2550,37 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'unpark_min',
+            'what': 'unpark_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'open_min',
+            'what': 'open_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'park_min',
+            'what': 'park_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'close_min',
+            'what': 'close_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'slew_min',
+            'what': 'slew_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'focus_min',
+            'what': 'focus_s',
             'where': 'night',
           }),
           dict({
@@ -2610,7 +2610,7 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'flip_min',
+            'what': 'flip_s',
             'where': 'night',
           }),
           dict({
@@ -2852,37 +2852,37 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'unpark_min',
+            'what': 'unpark_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'open_min',
+            'what': 'open_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'park_min',
+            'what': 'park_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'close_min',
+            'what': 'close_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'slew_min',
+            'what': 'slew_s',
             'where': 'night',
           }),
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'focus_min',
+            'what': 'focus_s',
             'where': 'night',
           }),
           dict({
@@ -2912,7 +2912,7 @@
           dict({
             'piece_id': None,
             'position': None,
-            'what': 'flip_min',
+            'what': 'flip_s',
             'where': 'night',
           }),
           dict({

@@ -82,6 +82,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **La risposta di «Aggiungi oggetto»**: le parole della tavola per «gia' fatta» e la sovrapposizione,
   piu' un perche' per ogni altro caso e «nei prossimi dodici mesi nessuno». Tavola: testo nudo.
   App: la riga di `Avviso`, «✓» se e' nel piano, «?» altrimenti. Perche': un avviso ha un pezzo solo.
+- **Tempi del setup.** Tavola: minuti. App: secondi, anche nel conto del blocco («autofocus 1 × 180 s»); in minuti solo i
+  tre numeri del meridiano, come N.I.N.A. Perche': un unpark dura secondi (Marco 25/12).
 - **Setup in Impostazioni, N.I.N.A.** Tavola `Impostazioni` v139: niente Ricerca. App: gruppo *Ricerca* con
   scia ammessa, parte del campo e flip nelle serie. Perche': i numeri del setup stanno in un posto (Marco 7/12).
 - **Stati che la tavola non ha**: senza filtro adatto, posto della ruota da confermare, senza setup,

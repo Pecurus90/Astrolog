@@ -118,7 +118,7 @@ export const SETUP = {
   // l'autofocus della notte e il mono/colore della camera: due dati che il piano non ha
   plan_missing: [
     { what: "camera_type", where: "piece", piece_id: 1, position: null },
-    { what: "focus_min", where: "night", piece_id: null, position: null },
+    { what: "focus_s", where: "night", piece_id: null, position: null },
   ] as { what: string; where: string; piece_id: number | null; position: number | null }[],
   no_wheel: false,
   wheel_slots: null as number | null,

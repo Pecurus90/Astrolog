@@ -3935,8 +3935,8 @@ export interface components {
             download: components["schemas"]["Times"] | null;
             filter_change: components["schemas"]["Times"] | null;
             autofocus: components["schemas"]["Times"] | null;
-            /** Flip Min */
-            flip_min: number | null;
+            /** Flip S */
+            flip_s: number | null;
             /**
              * Length S
              * @description The block's length.
@@ -4864,8 +4864,8 @@ export interface components {
             start: string;
             /** End */
             end: string;
-            /** Length Min */
-            length_min: number | null;
+            /** Length S */
+            length_s: number | null;
         };
         /**
          * FolderCreate
@@ -7651,25 +7651,25 @@ export interface components {
             end_event?: ("astronomical" | "nautical" | "civil" | "sunrise") | null;
             /** End Offset Min */
             end_offset_min?: number | null;
-            /** Cool Min */
-            cool_min?: number | null;
-            /** Unpark Min */
-            unpark_min?: number | null;
-            /** Open Min */
-            open_min?: number | null;
-            /** Park Min */
-            park_min?: number | null;
-            /** Close Min */
-            close_min?: number | null;
-            /** Warm Min */
-            warm_min?: number | null;
+            /** Cool S */
+            cool_s?: number | null;
+            /** Unpark S */
+            unpark_s?: number | null;
+            /** Open S */
+            open_s?: number | null;
+            /** Park S */
+            park_s?: number | null;
+            /** Close S */
+            close_s?: number | null;
+            /** Warm S */
+            warm_s?: number | null;
             /**
-             * Slew Min
+             * Slew S
              * @description Puntamento e centratura.
              */
-            slew_min?: number | null;
-            /** Focus Min */
-            focus_min?: number | null;
+            slew_s?: number | null;
+            /** Focus S */
+            focus_s?: number | null;
             /** Filter S */
             filter_s?: number | null;
             /**
@@ -7684,15 +7684,15 @@ export interface components {
              * @description Un autofocus ogni; 0: mai.
              */
             focus_every_h?: number | null;
-            /** Flip Min */
-            flip_min?: number | null;
+            /** Flip S */
+            flip_s?: number | null;
             /** Panel S */
             panel_s?: number | null;
             /**
-             * Flat Min
+             * Flat S
              * @description Flat di un filtro.
              */
-            flat_min?: number | null;
+            flat_s?: number | null;
             /**
              * Flat On
              * @description 'Flat a fine notte'.
@@ -7769,25 +7769,25 @@ export interface components {
             end_event?: ("astronomical" | "nautical" | "civil" | "sunrise") | null;
             /** End Offset Min */
             end_offset_min?: number | null;
-            /** Cool Min */
-            cool_min?: number | null;
-            /** Unpark Min */
-            unpark_min?: number | null;
-            /** Open Min */
-            open_min?: number | null;
-            /** Park Min */
-            park_min?: number | null;
-            /** Close Min */
-            close_min?: number | null;
-            /** Warm Min */
-            warm_min?: number | null;
+            /** Cool S */
+            cool_s?: number | null;
+            /** Unpark S */
+            unpark_s?: number | null;
+            /** Open S */
+            open_s?: number | null;
+            /** Park S */
+            park_s?: number | null;
+            /** Close S */
+            close_s?: number | null;
+            /** Warm S */
+            warm_s?: number | null;
             /**
-             * Slew Min
+             * Slew S
              * @description Puntamento e centratura.
              */
-            slew_min?: number | null;
-            /** Focus Min */
-            focus_min?: number | null;
+            slew_s?: number | null;
+            /** Focus S */
+            focus_s?: number | null;
             /** Filter S */
             filter_s?: number | null;
             /**
@@ -7802,15 +7802,15 @@ export interface components {
              * @description Un autofocus ogni; 0: mai.
              */
             focus_every_h?: number | null;
-            /** Flip Min */
-            flip_min?: number | null;
+            /** Flip S */
+            flip_s?: number | null;
             /** Panel S */
             panel_s?: number | null;
             /**
-             * Flat Min
+             * Flat S
              * @description Flat di un filtro.
              */
-            flat_min?: number | null;
+            flat_s?: number | null;
             /**
              * Flat On
              * @description 'Flat a fine notte'.
@@ -8947,10 +8947,10 @@ export interface components {
              */
             step: "cool" | "unpark" | "open" | "slew" | "focus" | "park" | "close" | "flat" | "warm";
             /**
-             * Min
-             * @description Null: not written, said without minutes.
+             * S
+             * @description Seconds. Null: not written, said without a time.
              */
-            min: number | null;
+            s: number | null;
             /** N */
             n: number | null;
         };

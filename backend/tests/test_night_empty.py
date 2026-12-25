@@ -68,7 +68,7 @@ def test_high_without_moon_but_no_stretch_long_enough(pronto):
     """Alto quanto basta per la proposta, ma l'avvio lungo si mangia il tratto."""
     client, conn, rig, key = pronto
     riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 20)
-    night_setup.write(conn, key, {**TEMPI, "open_min": 500})
+    night_setup.write(conn, key, {**TEMPI, "open_s": 30000})
     config.write(conn, "planner_min_min", 240)
     assert client.post(PAGINA, json={"setup_id": rig}).json()["proposals"]
     assert _chiede(client, rig) == ([], [TOLTI])

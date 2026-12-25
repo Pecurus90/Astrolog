@@ -198,7 +198,7 @@ export const enImpostazioni = {
   "settings.night.group.window": "Start and end",
   "settings.night.group.window.u": "Sun event and minutes",
   "settings.night.group.startStop": "Start-up and shutdown",
-  "settings.night.group.minutes": "minutes",
+  "settings.night.group.seconds": "seconds",
   "settings.night.group.object": "Per object",
   "settings.night.group.frames": "During the frames",
   "settings.night.group.frames.u": "seconds, minutes, hours",

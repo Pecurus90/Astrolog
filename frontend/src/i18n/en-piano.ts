@@ -59,8 +59,8 @@ export const enPiano = {
   "plan.count.download": "download {n} × {s} s", // glifo-ok: board glyph
   "plan.count.filter": "filter {s} s",
   "plan.count.filters": "filter {n} × {s} s", // glifo-ok: board glyph
-  "plan.count.focus": "autofocus {n} × {m} min", // glifo-ok: board glyph
-  "plan.count.flip": "flip {m} min",
+  "plan.count.focus": "autofocus {n} × {s} s", // glifo-ok: board glyph
+  "plan.count.flip": "flip {s} s",
   "plan.count.idle": "stays empty {h}",
   "plan.why.transit": "at transit {ora}",
   "plan.why.setting": "sinks below {n}° at {ora}", // glifo-ok: board glyph

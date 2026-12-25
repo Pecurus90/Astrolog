@@ -281,13 +281,13 @@ def test_the_exported_file_carries_no_computer_and_an_imported_one_opens_nothing
     chiave = _nuovo(c)
     assert "nina_computers" not in c.get("/api/v1/backup/export").json()
     conn = connect(db_path)
-    night_setup.write(conn, "a|b|1", {"cool_min": 10})
+    night_setup.write(conn, "a|b|1", {"cool_s": 600})
     altrui = backup.collect(conn, this_machine=True)
     conn.execute("DELETE FROM nina_computers")
     conn.execute("DELETE FROM rig_night")
     assert c.post("/api/v1/backup/import", json=altrui).status_code == 200
     assert nina_computers.of_key(conn, chiave) is None
-    assert night_setup.read(conn, "a|b|1").cool_min == 10  # il resto del file torna
+    assert night_setup.read(conn, "a|b|1").cool_s == 600  # il resto del file torna
     conn.close()
 
 

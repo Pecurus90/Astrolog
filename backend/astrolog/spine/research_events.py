@@ -435,7 +435,7 @@ def _event(night: _Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | M
     free = up & night.dark
     free[:first] = free[last:] = False
     zone = flip_zone(night.rules.setup, x.transit)
-    change = dt.timedelta(minutes=night.rules.timing.change_min)
+    change = dt.timedelta(seconds=night.rules.timing.change_s)
     if zone is not None and zone[0] < x.at + x.half and zone[1] > x.at - x.half:
         return Miss.FLIP
     if zone is not None and not night.rules.setup.research_flip:
@@ -483,7 +483,7 @@ def fill(
         for c in cands:
             e = c.event
             assert e is not None  # `candidates` gives one to each
-            clear = clash(c, out, rules.timing.change_min) is None
+            clear = clash(c, out, rules.timing.change_s) is None
             if clear and not avoid[sky.index(e.start) : sky.index_from(e.end)].any():
                 out.append(block_of(c))
     return sorted(out, key=lambda b: b.start)
@@ -499,11 +499,11 @@ def block_of(c: Candidate) -> Block:
 
 
 def live(
-    cands: Sequence[Candidate], saved: Sequence[Block], change_min: float
+    cands: Sequence[Candidate], saved: Sequence[Block], change_s: float
 ) -> tuple[list[Block], list[Block]]:
     """The saved minima as tonight's prediction has them, never cut nor moved; and those dropped: no
     longer whole, or without room for the change after the one before."""
-    change = dt.timedelta(minutes=change_min)
+    change = dt.timedelta(seconds=change_s)
     kept: list[Block] = []
     dropped = []
     for b in saved:
@@ -525,12 +525,12 @@ def _same(c: Candidate, b: Block) -> bool:
     return b.start <= c.event.at <= b.end
 
 
-def clash(c: Candidate, blocks: Sequence[Block], change_min: float) -> tuple[Block, bool] | None:
+def clash(c: Candidate, blocks: Sequence[Block], change_s: float) -> tuple[Block, bool] | None:
     """The first block of the plan that keeps this minimum out, and whether they overlap or only
     the change between them lacks; None: there is room."""
     e = c.event
     assert e is not None  # `candidates` gives one to each
-    change = dt.timedelta(minutes=change_min)
+    change = dt.timedelta(seconds=change_s)
     for b in blocks:
         if e.end + change > b.start and b.end + change > e.start:
             return b, e.end > b.start and b.end > e.start

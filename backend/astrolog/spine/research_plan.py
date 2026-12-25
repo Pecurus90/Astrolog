@@ -23,13 +23,13 @@ def fill(
 
 
 def live(
-    sky: NightSky, cands: Sequence[Candidate], saved: Sequence[Block], change_min: float
+    sky: NightSky, cands: Sequence[Candidate], saved: Sequence[Block], change_s: float
 ) -> tuple[list[Block], list[Block]]:
     """The saved blocks as tonight has them, and those dropped. An event keeps its hour, so it is
     the other that goes when the two no longer fit."""
-    change = dt.timedelta(minutes=change_min)
+    change = dt.timedelta(seconds=change_s)
     events = [b for b in saved if b.kind not in FREE]
-    kept, dropped = research_events.live(cands, events, change_min)
+    kept, dropped = research_events.live(cands, events, change_s)
     free = {(c.kind, c.project_id): c for c in cands if c.free is not None}
     for b in saved:
         if b.kind not in FREE:

@@ -98,7 +98,7 @@ def test_the_flip_costs_its_minutes_when_the_transit_falls_inside(db):
     b = _blocco(c, _t(19), _t(20))
     prefs = config.read(db)
     conto = night_block.count(
-        b, night_block.bands(b, c, sky), c, Rules.of(NightSetup(flip_min=10.0), prefs), True
+        b, night_block.bands(b, c, sky), c, Rules.of(NightSetup(flip_s=600.0), prefs), True
     )
     assert conto.flip
     assert conto.frames == {"l": 10}  # (3600 - 600) // 300
@@ -112,7 +112,7 @@ def test_a_flip_longer_than_the_first_band_eats_into_the_next_one(db):
     righe[: sky.index(_t(19, 5)), 1] = False
     c = replace(c, allowed=righe, transit=_t(19, 30))
     regole = Rules.of(
-        NightSetup(flip_min=5.0, flip_pause_min=10.0, flip_after_min=10.0, dither_s=0.0),
+        NightSetup(flip_s=300.0, flip_pause_min=10.0, flip_after_min=10.0, dither_s=0.0),
         config.read(db),
     )
     b = _blocco(c, _t(19), _t(20))
@@ -156,7 +156,7 @@ def test_the_count_adds_the_bands_up():
         _fascia(_t(20), 0, ("l", 1.0, 1)),
         _fascia(_t(21), 600),
     ]
-    tempi = NightSetup(filter_s=10.0, focus_every_h=2.0, focus_min=1.0)
+    tempi = NightSetup(filter_s=10.0, focus_every_h=2.0, focus_s=60.0)
     conto = _conto(fasce, tempi)
     assert conto.frames == {"l": 5 + 3 + 10, "ha": 10 + 6}
     assert (conto.downloads, conto.dithers) == (15 + 9 + 10, 7 + 4 + 5)
@@ -166,12 +166,12 @@ def test_the_count_adds_the_bands_up():
 
 def test_a_flip_outside_the_block_or_without_minutes_costs_no_frame():
     fascia = _fascia(_t(18), 600, ("l", 60.0, 1))
-    assert _conto([fascia], NightSetup(flip_min=5.0)).frames == {"l": 10}
-    assert _conto([fascia], NightSetup(flip_min=0.0), transita=True).frames == {"l": 10}
+    assert _conto([fascia], NightSetup(flip_s=300.0)).frames == {"l": 10}
+    assert _conto([fascia], NightSetup(flip_s=0.0), transita=True).frames == {"l": 10}
 
 
 def test_a_block_edge_right_at_the_pause_or_at_the_flip_s_end_is_no_conflict():
-    ns = NightSetup(flip_min=5.0, flip_pause_min=10.0, flip_after_min=5.0)
+    ns = NightSetup(flip_s=300.0, flip_pause_min=10.0, flip_after_min=5.0)
     c = SimpleNamespace(transit=_t(20), transits_in=lambda da, a: True)
 
     def cade(da, a):
@@ -216,7 +216,7 @@ def test_conflicts_overlap_below_and_the_flip_in_the_pause(db):
     t = c.transit
     b = _blocco(c, t - dt.timedelta(hours=1), t + dt.timedelta(minutes=3))
     altro = replace(b, id="x", start=t)
-    tempi = NightSetup(flip_pause_min=10.0, flip_min=5.0)
+    tempi = NightSetup(flip_pause_min=10.0, flip_s=300.0)
     tipi = [
         x.kind for x in night_block.conflicts(b, c, [(altro, "M 31")], sky, Rules.of(tempi, prefs))
     ]
@@ -261,11 +261,11 @@ def test_totals_count_only_the_dark_and_never_go_below_zero():
     frame = SimpleNamespace(
         start=SimpleNamespace(at=lo), end=SimpleNamespace(at=lo + 3 * ora), bands=bande, flats=None
     )
-    t = SimpleNamespace(start_min=0, change_min=0, close_min=0)
-    ns = SimpleNamespace(flat_on=True, flat_min=None)
+    t = SimpleNamespace(start_s=0, change_s=0, close_s=0)
+    ns = SimpleNamespace(flat_on=True, flat_s=None)
     tot = night_block.totals([], SimpleNamespace(frame=frame), t, ns, 3)
     assert tot == night_block.Totals(7200, 0, 0, 7200, True)  # piano vuoto: libero = buio
-    pieno = SimpleNamespace(start_min=300, change_min=0, close_min=0)
+    pieno = SimpleNamespace(start_s=18000, change_s=0, close_s=0)
     assert night_block.totals([], SimpleNamespace(frame=frame), pieno, ns, 3).overhead_s == 0
     blocco = SimpleNamespace(start=lo, end=lo + ora)
     assert night_block.totals([blocco], SimpleNamespace(frame=frame), pieno, ns, 3).free_s == 0
@@ -279,7 +279,7 @@ def test_totals_count_only_the_dark_and_never_go_below_zero():
 
 def test_totals_split_the_night(db):
     sky, c = _cand(db)
-    tempi = NightSetup(cool_min=10.0, slew_min=5.0, park_min=2.0, flat_on=True, flat_min=3.0)
+    tempi = NightSetup(cool_s=600.0, slew_s=300.0, park_s=120.0, flat_on=True, flat_s=180.0)
     t = night_compose.timing(tempi)
     b = _blocco(c, _t(19), _t(21))
     tot = night_block.totals([b], sky, t, tempi, filters_used=2)
@@ -293,7 +293,7 @@ def test_totals_split_the_night(db):
 
 def test_totals_count_one_change_per_block(db):
     sky, c = _cand(db)
-    tempi = NightSetup(cool_min=10.0, slew_min=5.0, park_min=2.0, flat_on=False)
+    tempi = NightSetup(cool_s=600.0, slew_s=300.0, park_s=120.0, flat_on=False)
     t = night_compose.timing(tempi)
     blocchi = [_blocco(c, _t(19), _t(20)), _blocco(c, _t(20), _t(21))]
     assert night_block.totals(blocchi, sky, t, tempi, 1).overhead_s == (10 + 2 * 5 + 2) * 60
@@ -319,15 +319,15 @@ def test_a_band_holds_the_rows_left_to_shoot_and_those_written_for_the_night():
 
 
 def test_flats_at_the_end_cost_only_when_taken_and_not_on_the_dawn_sky():
-    tempi = NightSetup(flat_on=True, flat_min=5.0)
+    tempi = NightSetup(flat_on=True, flat_s=300.0)
     senza = SimpleNamespace(flats=None)
     alba = SimpleNamespace(flats=SimpleNamespace(start=_t(7, giorno=13)))
     mancata = SimpleNamespace(flats=SimpleNamespace(start=None))
-    assert night_block.end_flats_min(tempi, senza, 2) == 10.0  # type: ignore[arg-type]
-    assert night_block.end_flats_min(tempi, mancata, 2) == 10.0  # type: ignore[arg-type]
-    assert night_block.end_flats_min(tempi, alba, 2) == 0.0  # type: ignore[arg-type]
-    for ns in (NightSetup(flat_on=False, flat_min=5.0), NightSetup(flat_on=True)):
-        assert night_block.end_flats_min(ns, senza, 2) == 0.0  # type: ignore[arg-type]
+    assert night_block.end_flats_s(tempi, senza, 2) == 600.0  # type: ignore[arg-type]
+    assert night_block.end_flats_s(tempi, mancata, 2) == 600.0  # type: ignore[arg-type]
+    assert night_block.end_flats_s(tempi, alba, 2) == 0.0  # type: ignore[arg-type]
+    for ns in (NightSetup(flat_on=False, flat_s=300.0), NightSetup(flat_on=True)):
+        assert night_block.end_flats_s(ns, senza, 2) == 0.0  # type: ignore[arg-type]
 
 
 def test_bands_of_a_block_off_the_grid_start_and_end_at_its_own_edges(db):

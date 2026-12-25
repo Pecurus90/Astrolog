@@ -18,7 +18,7 @@ ALBA = SimpleNamespace(at=MEZZOGIORNO + dt.timedelta(hours=18))  # slot 216
 def _bordi(avvio, fine, minuti):
     frame = SimpleNamespace(start=avvio, end=fine)
     sky = NightSky(frame, GRIGLIA, [], None, None, None, 0.0)  # type: ignore[arg-type]
-    return bounds(sky, Timing(minuti, 5, 0, ()))
+    return bounds(sky, Timing(minuti * 60, 300, 0, ()))
 
 
 @pytest.mark.parametrize(

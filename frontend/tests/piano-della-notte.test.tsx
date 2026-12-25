@@ -119,7 +119,7 @@ describe("il Piano della notte", () => {
     fireEvent.keyDown(await screen.findByRole("button", { name: /^M 42/ }), { key: "Enter" })
     expect(
       await screen.findByText(
-        "Hα 7nm 14 × 300 s = 1 h 10 · OIII 7nm 7 × 300 s = 35 min · dither 4 × 34 s · autofocus 1 × 3 min → 1 h 50 · resta vuoto 10 min",
+        "Hα 7nm 14 × 300 s = 1 h 10 · OIII 7nm 7 × 300 s = 35 min · dither 4 × 34 s · autofocus 1 × 180 s → 1 h 50 · resta vuoto 10 min",
       ),
     ).toBeTruthy()
     const giro = screen.getByRole("group", { name: "Frame per giro" })
@@ -335,7 +335,7 @@ describe("il Piano della notte", () => {
     rispondiPiano(
       piano({
         blocks: [{ ...BLOCCO, conflicts: [conflitto] }],
-        missing_times: ["cool_min", "slew_min"],
+        missing_times: ["cool_s", "slew_s"],
         requested_at: "2026-12-21T21:12:00+01:00",
         changed_after_request: true,
       }),
@@ -514,7 +514,7 @@ describe("il Piano della notte", () => {
       start: "2026-12-21T22:00:00+01:00",
       end: "2026-12-21T22:00:00+01:00",
       written: false,
-      steps: [{ step, min: null, n: null }],
+      steps: [{ step, s: null, n: null }],
     })
     rispondiPiano(piano({ parts: [senza("start", "cool"), senza("close", "park")] }))
     await apri()
@@ -563,8 +563,8 @@ describe("il Piano della notte", () => {
   })
 
   it("un tempo scritto dal rimando rifa' il piano al ritorno, anche entro il minuto", async () => {
-    const notte = { auto: {}, from_profile: {}, rig_id: 7, slew_min: null }
-    rispondiPiano(piano({ missing_times: ["slew_min"] }), {
+    const notte = { auto: {}, from_profile: {}, rig_id: 7, slew_s: null }
+    rispondiPiano(piano({ missing_times: ["slew_s"] }), {
       "GET /api/v1/settings/setup/night": {
         stato: 200,
         corpo: {
@@ -574,7 +574,7 @@ describe("il Piano della notte", () => {
         },
       },
       "GET /api/v1/settings/setup/7/night": { stato: 200, corpo: notte },
-      "PUT /api/v1/settings/setup/7/night": { stato: 200, corpo: { ...notte, slew_min: 2 } },
+      "PUT /api/v1/settings/setup/7/night": { stato: 200, corpo: { ...notte, slew_s: 120 } },
       "GET /api/v1/settings/nina/cameras": { stato: 200, corpo: { cameras: [] } },
       "GET /api/v1/settings/nina/computers": {
         stato: 200,
@@ -584,8 +584,8 @@ describe("il Piano della notte", () => {
     await apri()
     fireEvent.click(await screen.findByRole("link", { name: "Impostazioni ↗" }))
     const carta = await screen.findByRole("region", { name: "Piano della notte" })
-    const campo = await within(carta).findByLabelText("Puntamento e centratura, in minuti")
-    fireEvent.change(campo, { target: { value: "2" } })
+    const campo = await within(carta).findByLabelText("Puntamento e centratura, in secondi")
+    fireEvent.change(campo, { target: { value: "120" } })
     fireEvent.blur(campo)
     await waitFor(() => expect(scritture().some((s) => s.metodo === "PUT")).toBe(true))
     const prima = chieste().length

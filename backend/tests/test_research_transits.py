@@ -380,7 +380,7 @@ def test_an_exposure_by_hand_keeps_a_second_over_it(client, db):
 
 def test_the_preparation_waits_for_the_setup_to_be_ready(client, db):
     """La camera si raffredda per cinque ore: il primo frame e' subito dopo, senza altro tempo."""
-    rig, key = _rosso(db, cool_min=300)
+    rig, key = _rosso(db, cool_s=18000)
     n = _notte(db, key)
     primo = n.sky.at(events.night_compose.bounds(n.sky, n.timing)[0])
     _pianeta(db, meta=primo + 125 * MIN)
@@ -510,7 +510,7 @@ def test_an_unwritten_diameter_is_said_to_the_plugin_until_one_is_added(db):
 
 def test_the_preparation_is_always_before_the_first_frame(db):
     """Nessun tempo di puntamento scritto e un blocco attaccato prima: resta un secondo."""
-    _, key = _rosso(db, slew_min=0, focus_min=0)
+    _, key = _rosso(db, slew_s=0, focus_s=0)
     _pianeta(db)
     n = _notte(db, key)
     (p,) = planned(n, night_plan.opened(db, n))[0]

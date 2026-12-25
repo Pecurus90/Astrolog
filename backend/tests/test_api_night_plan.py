@@ -42,20 +42,20 @@ def app(client_vuoto, db_path, monkeypatch):
 
 
 TEMPI = {
-    "cool_min": 10,
-    "unpark_min": 1,
-    "open_min": 0,
-    "slew_min": 3,
-    "focus_min": 3,
-    "park_min": 1,
-    "close_min": 0,
-    "warm_min": 5,
+    "cool_s": 600,
+    "unpark_s": 60,
+    "open_s": 0,
+    "slew_s": 180,
+    "focus_s": 180,
+    "park_s": 60,
+    "close_s": 0,
+    "warm_s": 300,
     "filter_s": 8,
     "dither_s": 20,
     "download_s": 3,
     "focus_every_h": 2,
-    "flip_min": 4,
-    "flat_min": 5,
+    "flip_s": 240,
+    "flat_s": 300,
 }
 
 
@@ -802,7 +802,7 @@ def test_a_mosaic_is_added_or_dropped_as_its_proposal_panel_zero(app, gesto):
 
 def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:
     """Una notte con solo cio' che serve a `_put`: candidati e cambio di 20 min."""
-    regole = SimpleNamespace(timing=SimpleNamespace(change_min=20))
+    regole = SimpleNamespace(timing=SimpleNamespace(change_s=1200))
     pannelli = [p for p, k, _ in candidati if k > 0]
     cands = tuple(
         SimpleNamespace(

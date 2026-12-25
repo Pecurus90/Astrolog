@@ -1885,21 +1885,21 @@ CREATE TABLE rig_night (
   start_offset_min INTEGER CHECK (start_offset_min BETWEEN -180 AND 180),
   end_event        TEXT CHECK (end_event IN ('astronomical', 'nautical', 'civil', 'sunrise')),
   end_offset_min   INTEGER CHECK (end_offset_min BETWEEN -180 AND 180),
-  cool_min         REAL CHECK (cool_min >= 0),    -- raffreddamento della camera
-  unpark_min       REAL CHECK (unpark_min >= 0),
-  open_min         REAL CHECK (open_min >= 0),    -- apertura di tetto o coperchio; 0: non c'e'
-  park_min         REAL CHECK (park_min >= 0),
-  close_min        REAL CHECK (close_min >= 0),
-  warm_min         REAL CHECK (warm_min >= 0),    -- riscaldamento della camera
-  slew_min         REAL CHECK (slew_min >= 0),    -- puntamento e centratura, per oggetto
-  focus_min        REAL CHECK (focus_min >= 0),   -- un autofocus
+  cool_s         REAL CHECK (cool_s >= 0),    -- raffreddamento della camera
+  unpark_s       REAL CHECK (unpark_s >= 0),
+  open_s         REAL CHECK (open_s >= 0),    -- apertura di tetto o coperchio; 0: non c'e'
+  park_s         REAL CHECK (park_s >= 0),
+  close_s        REAL CHECK (close_s >= 0),
+  warm_s         REAL CHECK (warm_s >= 0),    -- riscaldamento della camera
+  slew_s         REAL CHECK (slew_s >= 0),    -- puntamento e centratura, per oggetto
+  focus_s        REAL CHECK (focus_s >= 0),   -- un autofocus
   filter_s         REAL CHECK (filter_s >= 0),    -- un cambio filtro
   dither_s         REAL CHECK (dither_s >= 0),    -- un dither col settle
   download_s       REAL CHECK (download_s >= 0),  -- scaricamento di un frame
   focus_every_h    REAL CHECK (focus_every_h >= 0),  -- 0: mai
-  flip_min         REAL CHECK (flip_min >= 0),
+  flip_s         REAL CHECK (flip_s >= 0),
   panel_s          REAL CHECK (panel_s >= 0),     -- spostamento fra pannelli
-  flat_min         REAL CHECK (flat_min >= 0),    -- flat di un filtro
+  flat_s         REAL CHECK (flat_s >= 0),    -- flat di un filtro
   flat_on          INTEGER CHECK (flat_on IN (0, 1)),  -- «Flat a fine notte»
   -- scritti dall'utente finche' il plugin non manda quelli del profilo (`rig_profile.flip_said`)
   flip_pause_min   REAL CHECK (flip_pause_min >= 0),

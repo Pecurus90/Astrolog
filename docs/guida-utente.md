@@ -757,7 +757,7 @@ dice quando la Luna lascia la banda larga, quando e' al limite e quando conviene
 Tratteggiati vedi l'**avvio** (raffreddamento, apertura del tetto, sblocco della montatura), i **cambi** fra un oggetto e l'altro
 (puntamento, messa a fuoco) e la **chiusura** (parcheggio, flat, riscaldamento): durano quanto i
 tempi che hai scritto per il setup in *Impostazioni*, *N.I.N.A.*. Se non li hai scritti, la pagina
-elenca i passi senza minuti e te lo ricorda, con un collegamento che apre proprio quel setup. Ogni
+elenca i passi senza un tempo e te lo ricorda, con un collegamento che apre proprio quel setup. Ogni
 **blocco** porta la curva dell'oggetto, il passaggio al meridiano e, se serve, la zona del flip.
 
 **Dove scrivi la notte di un setup.** In *Impostazioni*, *N.I.N.A.*, la carta **Piano della
@@ -769,7 +769,9 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   *automatico* il piano va dalla fine del crepuscolo civile la sera al suo inizio la mattina.
 - **I tempi**: raffreddamento e riscaldamento della camera, unpark e park, apertura e chiusura del
   tetto (0 se non ce l'hai), puntamento, autofocus, cambio filtro, dither, scaricamento, flip,
-  spostamento fra pannelli. Non c'e' una convenzione: scrivili larghi, il margine sta dentro il
+  spostamento fra pannelli. **Tutti in secondi**, quindi un unpark di 45 s si scrive com'e'; solo
+  *Un autofocus ogni* e' in ore. Al plugin raffreddamento e riscaldamento arrivano arrotondati al minuto in su, come li
+  vuole N.I.N.A. Non c'e' una convenzione: scrivili larghi, il margine sta dentro il
   numero. Quando il plugin ha chiesto il piano almeno una volta, raffreddamento, riscaldamento,
   puntamento, autofocus e dither lasciati vuoti diventano *automatico*, col valore ricavato dal
   profilo di N.I.N.A. fra parentesi. Per puntamento e autofocus conta solo i frame, non i movimenti
@@ -777,7 +779,7 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   vuotando il campo torni all'automatico. Anche lo scaricamento diventa automatico, dalle pause fra i
   frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Se
   durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.
-- **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi arrivano dal profilo di
+- **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi (in minuti, come li mostra N.I.N.A.) arrivano dal profilo di
   N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un
   piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
   aggiunge l'app. *Flip al meridiano durante le serie di Ricerca* parte da No: la serie di un minimo
@@ -785,10 +787,10 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
 - **NEO e comete**: *Scia ammessa su un frame*, in pixel, decide la posa; *Parte del campo che puo'
   attraversare*, in per cento del lato corto, decide quanto dura il blocco. Vuoti, l'app usa 6 secondi
   d'arco (o la larghezza delle stelle nei tuoi frame, se e' minore) e l'80%.
-- **I flat**: *Flat a fine notte* si' o no; col si' scrivi i minuti per filtro e se hai un
+- **I flat**: *Flat a fine notte* si' o no; col si' scrivi i secondi per filtro e se hai un
   *Pannello flat* (dopo la prima richiesta del plugin lo dice il profilo di N.I.N.A.). Senza
   pannello i flat si fanno al cielo all'alba: *Sole per i flat al cielo* dice
-  a che altezza del Sole cominciano (vuoto: −10°), e la notte finisce li'. Per i minuti per filtro
+  a che altezza del Sole cominciano (vuoto: −10°), e la notte finisce li'. Per il tempo per filtro
   conta: numero di flat × (posa + 3 s), piu' fino a un minuto perche' il plugin trovi la posa.
 - **Temperatura della camera**: una per stagione (inverno da dicembre a febbraio, e cosi' via; a
   sud dell'equatore si rovesciano). Vuota, vale quella del profilo di N.I.N.A.

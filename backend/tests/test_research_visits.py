@@ -276,14 +276,14 @@ def test_what_a_setup_lacks_is_said(db, ruota, gap):
 
 
 def test_a_night_without_room_has_no_visit(db):
-    _, key = _setup(db, cool_min=2000)
+    _, key = _setup(db, cool_s=120000)
     _mira(db)
     assert (_visite(db, key), _notte(db, key).visit_gap) == ([], None)
 
 
 def test_a_candidate_is_the_star_s_sky_inside_the_setup_s_night(db):
     """Cinque ore per raffreddare la camera: la stella e' gia' alta, il primo blocco no."""
-    _, key = _setup(db, cool_min=300)
+    _, key = _setup(db, cool_s=18000)
     _mira(db, dove=(88.0, 20.0))
     n = _notte(db, key)
     (c,) = n.candidates
@@ -348,7 +348,7 @@ def test_a_saved_visit_keeps_a_change_from_each_side_of_the_others(db, passi, re
     da = MEZZANOTTE + passi * 5 * MIN
     b = replace(b, start=MEZZANOTTE, end=MEZZANOTTE + 5 * MIN)
     x = replace(x, start=da, end=da + 5 * MIN)
-    vivi, tolti = research_plan.live(n.sky, n.candidates, [b, x], 5)
+    vivi, tolti = research_plan.live(n.sky, n.candidates, [b, x], 300)
     assert (x in vivi, x in tolti, b in vivi) == (resta, not resta, True)
 
 

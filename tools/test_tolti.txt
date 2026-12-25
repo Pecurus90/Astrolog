@@ -1240,3 +1240,6 @@ test_an_unknown_name_answers_200_and_gives_nothing - 44.6.8: an empty or unread 
 test_no_star_no_prediction - 44.6.4: nobody left to predict stops in _seen, covered by test_a_planet_that_takes_a_larger_telescope_stays_out
 test_the_exposure_looks_a_magnitude_around_the_guess_inside_the_star_s_range - la posa guarda l'intervallo di stanotte: test_the_exposure_spares_the_brightest_it_may_be_and_measures_where_it_should_be
 test_tonight_s_magnitude_follows_the_cycle - la stima e' un intervallo: test_where_its_cycle_puts_it
+test_the_profile_s_times_in_hundredths_of_a_minute - i tempi sono in secondi: test_the_profile_s_times_in_tenths_of_a_second
+test_only_the_filters_that_fit_the_setup_s_minutes_and_always_one - i tempi sono in secondi: test_only_the_filters_that_fit_the_setup_s_time_and_always_one
+test_a_part_of_one_written_minute_is_drawn - i tempi sono in secondi: test_a_part_of_one_written_second_is_drawn

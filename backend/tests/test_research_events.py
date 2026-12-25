@@ -37,7 +37,7 @@ from test_api_night_plan import ADESSO, PIANO, _istante, _oggetti
 from test_api_night_plan import TEMPI as TEMPI_PIENI
 
 GIORNO = "2026-12-24"
-TEMPI = {"cool_min": 10, "slew_min": 3, "focus_min": 3, "flip_pause_min": 5, "flip_max_min": 10}
+TEMPI = {"cool_s": 600, "slew_s": 180, "focus_s": 180, "flip_pause_min": 5, "flip_max_min": 10}
 MEZZANOTTE = dt.datetime(2026, 12, 24, 23, 0, tzinfo=dt.UTC)
 NON_CHIESTI = research_moving.Gap.NOT_ASKED
 SENZA_ALTRI = {
@@ -195,7 +195,7 @@ def test_a_contact_pair_s_block_is_what_must_be_shot_without_a_base(db):
 
 def test_the_base_never_starts_before_the_setup_is_ready(db):
     """Buio gia' da ore, ma la camera si raffredda ancora: il blocco parte dopo."""
-    _, key = _setup(db, cool_min=300)
+    _, key = _setup(db, cool_s=18000)
     n = _notte(db, key)
     primo = n.sky.at(minima.night_compose.bounds(n.sky, n.timing)[0])
     _stella(db, "RZ Cas", primo + dt.timedelta(minutes=129), dove=CIRCOMPOLARE)
@@ -520,10 +520,10 @@ def test_a_saved_minimum_follows_the_prediction_and_is_never_cut(db):
     assert tenuti == [minima.block_of(a), minima.block_of(c)]
     assert tolti == [sparito]
     # il cambio cresciuto fino a toccare il secondo: tolto intero, mai accorciato
-    minuti = _min(c.event.start - a.event.end)
-    dentro, _ = minima.live(n.candidates, saved.blocks, minuti)
+    secondi = (c.event.start - a.event.end).total_seconds()
+    dentro, _ = minima.live(n.candidates, saved.blocks, secondi)
     assert len(dentro) == 2
-    dentro, fuori = minima.live(n.candidates, saved.blocks, minuti + 1)
+    dentro, fuori = minima.live(n.candidates, saved.blocks, secondi + 1)
     assert (dentro, fuori) == ([minima.block_of(a)], [sparito, minima.block_of(c)])
 
 
@@ -568,7 +568,7 @@ def test_a_setup_gone_has_no_minima(db):
 
 
 def test_a_night_without_dark_has_no_minima(db):
-    _, key = _setup(db, cool_min=2000)
+    _, key = _setup(db, cool_s=120000)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
     assert _notte(db, key).candidates == ()
 

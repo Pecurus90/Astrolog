@@ -99,12 +99,12 @@ def flip_zone(
     )
 
 
-def flip_lost_min(ns: NightSetup) -> float | None:
-    """Minutes a flip takes from the frames: itself, and with a pause the wait from it to the flip
+def flip_lost_s(ns: NightSetup) -> float | None:
+    """Seconds a flip takes from the frames: itself, and with a pause the wait from it to the flip
     [C N.I.N.A. docs, Automated Meridian Flip: no imaging from the pause to 'Minutes after']."""
     pause = ns.flip_pause_min or 0.0
     wait = pause + (ns.flip_after_min or 0.0) if pause else 0.0
-    return None if ns.flip_min is None and not wait else (ns.flip_min or 0.0) + wait
+    return None if ns.flip_s is None and not wait else (ns.flip_s or 0.0) + wait * 60
 
 
 def count(
@@ -118,9 +118,9 @@ def count(
     overheads; an autofocus every N hours; the flip when the transit falls inside."""
     ns, prefs = rules.setup, rules.prefs
     out = Count()
-    flip = flip_lost_min(ns)
+    flip = flip_lost_s(ns)
     out.flip = c.transits_in(b.start, b.end) and flip is not None
-    lost = (flip or 0.0) * 60 if out.flip else 0.0
+    lost = flip or 0.0 if out.flip else 0.0
     every = max(1, prefs.nina_dither_every)
     for part in parts:
         length = (part.end - part.start).total_seconds() - lost
@@ -133,7 +133,7 @@ def count(
         out.downloads += frames
         out.dithers += frames // every
         out.filter_changes += laps * len(part.rows) if wheel and len(part.rows) > 1 else 0
-    if ns.focus_every_h and ns.focus_min:
+    if ns.focus_every_h and ns.focus_s:
         hours = (b.end - b.start).total_seconds() / SECONDS_PER_HOUR
         out.focuses = int(hours // ns.focus_every_h)
     return out
@@ -289,7 +289,7 @@ def _flip_in_pause(b: Block, c: Candidate, ns: NightSetup) -> bool:
         return False
     assert t is not None  # transits_in holds only with a transit
     lo = t - dt.timedelta(minutes=ns.flip_pause_min)
-    hi = lo + dt.timedelta(minutes=flip_lost_min(ns) or 0.0)
+    hi = lo + dt.timedelta(seconds=flip_lost_s(ns) or 0.0)
     return any(lo < m < hi for m in (b.start, b.end))
 
 
@@ -304,11 +304,11 @@ class Totals:
     flat: bool
 
 
-def end_flats_min(ns: NightSetup, f: NightFrame, filters: int) -> float:
-    """'Flat a fine notte': minutes per filter of the night, unless the dawn sky takes them
+def end_flats_s(ns: NightSetup, f: NightFrame, filters: int) -> float:
+    """'Flat a fine notte': seconds per filter of the night, unless the dawn sky takes them
     (after the end, not inside it)."""
     sky_flats = f.flats is not None and f.flats.start is not None
-    return (ns.flat_min or 0.0) * filters if ns.flat_on and not sky_flats else 0.0
+    return (ns.flat_s or 0.0) * filters if ns.flat_on and not sky_flats else 0.0
 
 
 def totals(
@@ -325,7 +325,7 @@ def totals(
         overlap_s((x.starts_at, x.ends_at), lo, hi) for x in f.bands if x.kind.value == "dark"
     )
     planned = sum((b.end - b.start).total_seconds() for b in blocks)
-    flats = end_flats_min(ns, f, filters_used)
-    over = (t.start_min + t.change_min * len(blocks) + t.close_min + flats) * 60 if blocks else 0
+    flats = end_flats_s(ns, f, filters_used)
+    over = t.start_s + t.change_s * len(blocks) + t.close_s + flats if blocks else 0
     free = dark - planned - over
     return Totals(round(dark), round(planned), round(over), max(0, round(free)), flat)

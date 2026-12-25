@@ -20,9 +20,9 @@ from night_bench import M42, progetto, riga, setup
 
 ORA = "2026-12-22T12:00:00+00:00"
 TEMPI = {
-    "cool_min": 5, "unpark_min": 1, "open_min": 0, "park_min": 1, "close_min": 0, "warm_min": 5,
-    "slew_min": 2, "focus_min": 3, "filter_s": 5, "dither_s": 10, "download_s": 2,
-    "focus_every_h": 0, "flip_min": 2, "flip_pause_min": 0, "flip_after_min": 5,
+    "cool_s": 300, "unpark_s": 60, "open_s": 0, "park_s": 60, "close_s": 0, "warm_s": 300,
+    "slew_s": 120, "focus_s": 180, "filter_s": 5, "dither_s": 10, "download_s": 2,
+    "focus_every_h": 0, "flip_s": 120, "flip_pause_min": 0, "flip_after_min": 5,
     "flip_max_min": 10, "flat_on": False, "winter_temp_c": -10, "spring_temp_c": -10,
     "summer_temp_c": 0, "autumn_temp_c": -5,
 }  # fmt: skip
@@ -101,16 +101,16 @@ def test_the_night_s_data_are_missing_only_when_nobody_gives_them(app):
     rig, key = setup(conn, ruota=None)
     rigs.declare_no_wheel(conn, rig, ORA)
     assert _manca(client, rig)[0] == [
-        "cool_min", "unpark_min", "open_min", "park_min", "close_min", "warm_min", "slew_min",
-        "focus_min", "dither_s", "download_s", "focus_every_h", "flip_min",
+        "cool_s", "unpark_s", "open_s", "park_s", "close_s", "warm_s", "slew_s",
+        "focus_s", "dither_s", "download_s", "focus_every_h", "flip_s",
         "flip_pause_min", "flip_after_min", "flip_max_min", "flat_on", "temperature",
     ]  # fmt: skip
     _notte(client, rig, flat_on=True, summer_temp_c=None, flip_max_min=None)
-    assert _manca(client, rig)[0] == ["flip_max_min", "flat_min", "flat_panel", "temperature"]
+    assert _manca(client, rig)[0] == ["flip_max_min", "flat_s", "flat_panel", "temperature"]
     detto = {"flip_pause_min": 1, "flip_after_min": 5, "flip_max_min": 9}
     detto |= {"flat_panel": True, "camera_temp_c": -10}
     night_setup.write_profile(conn, key, detto)
-    assert _manca(client, rig)[0] == ["flat_min"]
+    assert _manca(client, rig)[0] == ["flat_s"]
 
 
 def test_a_camera_that_does_not_cool_asks_no_temperature(app):

@@ -171,7 +171,7 @@ def test_the_dropdown_lists_setups_with_open_projects_and_their_sub_line(db_path
 def _stagioni(giorno: str, lat: float = 41.9, **tempi) -> SimpleNamespace:
     stagioni = dict.fromkeys(("winter", "spring", "summer", "autumn"), None)
     setup = SimpleNamespace(
-        cool_min=None, warm_min=None, **{f"{k}_temp_c": v for k, v in stagioni.items()} | tempi
+        cool_s=None, warm_s=None, **{f"{k}_temp_c": v for k, v in stagioni.items()} | tempi
     )
     frame = SimpleNamespace(day=giorno)
     return SimpleNamespace(
@@ -205,7 +205,7 @@ def test_the_camera_temperature_is_the_setup_s_for_the_meteorological_season():
 
 def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
     scritti = _stagioni("2026-12-12")
-    scritti.setup.cool_min, scritti.setup.warm_min = 9.5, 5.0
+    scritti.setup.cool_s, scritti.setup.warm_s = 541.0, 300.0
     assert night_answer._camera(scritti, True) == {
         "temperatura_c": None,
         "raffreddamento_min": 10,  # whole minutes, rounded up
@@ -231,7 +231,7 @@ def test_a_late_object_slides_the_start_and_rows_name_their_filter(
     conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('L', 'L', 'ora')")
     luogo(conn)
     rig, key = setup(conn)
-    tempi = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
+    tempi = {"cool_s": 600, "unpark_s": 60, "open_s": 0, "slew_s": 180, "focus_s": 180}
     tempi |= {"start_event": "astronomical", "start_offset_min": 0, "flat_on": True}
     tempi |= {"end_event": "astronomical", "end_offset_min": 0}
     write_night(conn, key, tempi)

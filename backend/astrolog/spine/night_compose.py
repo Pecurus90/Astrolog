@@ -19,26 +19,26 @@ LAST_FRAME_MIN = 2  # [D notte-col-plugin.md par. 5: the last block ends 2 min e
 
 @dataclass(frozen=True, slots=True)
 class Timing:
-    """The setup's written times in minutes, unwritten as zero (and listed as missing)."""
+    """The setup's written times in seconds, unwritten as zero (and listed as missing)."""
 
-    start_min: float  # cooling, unpark, opening
-    change_min: float  # slew and centring, autofocus: before every block
-    close_min: float  # park, closing, warming; flats apart
+    start_s: float  # cooling, unpark, opening
+    change_s: float  # slew and centring, autofocus: before every block
+    close_s: float  # park, closing, warming; flats apart
     missing: tuple[str, ...]  # the names of the unwritten ones, NightSetup fields
 
 
 # Before the first block, each step with the setup's field, in the order they happen (board
 # v100 `passi`: 'raffreddamento, apre il tetto, unpark').
-START_STEPS = (("cool", "cool_min"), ("open", "open_min"), ("unpark", "unpark_min"))
+START_STEPS = (("cool", "cool_s"), ("open", "open_s"), ("unpark", "unpark_s"))
 # Before each block: slew and centring, then autofocus.
-CHANGE_STEPS = (("slew", "slew_min"), ("focus", "focus_min"))
+CHANGE_STEPS = (("slew", "slew_s"), ("focus", "focus_s"))
 # After the last block: park, roof or cover, and warming last (after the flats, shot cold).
-CLOSE_STEPS = (("park", "park_min"), ("close", "close_min"), ("warm", "warm_min"))
+CLOSE_STEPS = (("park", "park_s"), ("close", "close_s"), ("warm", "warm_s"))
 # Costs inside a block, counted with its frames.
-_DURING = ("filter_s", "dither_s", "download_s", "focus_every_h", "flip_min")
+_DURING = ("filter_s", "dither_s", "download_s", "focus_every_h", "flip_s")
 # The times a plan needs, in Impostazioni's order (board v100 `tempi`).
 _SETTINGS = (
-    "cool_min", "unpark_min", "open_min", "park_min", "close_min", "warm_min",
+    "cool_s", "unpark_s", "open_s", "park_s", "close_s", "warm_s",
     *(f for _, f in CHANGE_STEPS), *_DURING,
 )  # fmt: skip
 
@@ -50,8 +50,8 @@ def timing(ns: NightSetup) -> Timing:
         return sum(getattr(ns, f) or 0.0 for _, f in steps)
 
     missing = tuple(n for n in _SETTINGS if getattr(ns, n) is None)
-    if ns.flat_min is None and ns.flat_on is not False:
-        missing += ("flat_min",)
+    if ns.flat_s is None and ns.flat_on is not False:
+        missing += ("flat_s",)
     return Timing(total(START_STEPS), total(CHANGE_STEPS), total(CLOSE_STEPS), missing)
 
 
@@ -115,8 +115,8 @@ def need_min(c: Candidate, rules: Rules) -> float:
     extra += (frames // max(1, rules.prefs.nina_dither_every)) * (ns.dither_s or 0.0)
     extra += len(shoot) * (ns.filter_s or 0.0) if len(shoot) > 1 else 0.0
     total_s = c.to_shoot_s * (shot_s + extra) / shot_s
-    if ns.focus_every_h and ns.focus_min:
-        total_s += total_s / SECONDS_PER_HOUR / ns.focus_every_h * ns.focus_min * 60
+    if ns.focus_every_h and ns.focus_s:
+        total_s += total_s / SECONDS_PER_HOUR / ns.focus_every_h * ns.focus_s
     return total_s / 60
 
 
@@ -249,7 +249,7 @@ def bounds(sky: NightSky, t: Timing) -> tuple[int, int] | None:
     f = sky.frame
     if f.start is None or f.end is None:
         return None
-    first = f.start.at + dt.timedelta(minutes=t.start_min + t.change_min)
+    first = f.start.at + dt.timedelta(seconds=t.start_s + t.change_s)
     last = f.end.at - dt.timedelta(minutes=LAST_FRAME_MIN)
     return sky.index_from(first), sky.index(last)  # steps longer than the day: no slot
 
@@ -268,7 +268,7 @@ def fill(
         return list(kept)
     taken = [(sky.index(b.start), sky.index(b.end)) for b in kept]
     run = _Run(
-        sky, *edges, _slots(rules.timing.change_min), taken, _slots(rules.prefs.planner_min_min)
+        sky, *edges, _slots(rules.timing.change_s / 60), taken, _slots(rules.prefs.planner_min_min)
     )
     inside = {b.key for b in kept}
     rest = [c for c in cands if (c.project_id, c.panel) not in inside]

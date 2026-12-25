@@ -139,9 +139,9 @@ def test_a_camera_with_no_download_to_speak_of(banco, pausa):
     assert _letto(conn, key) == pausa
 
 
-def test_the_profile_s_times_in_hundredths_of_a_minute():
-    p = night_setup.Profile(focus_steps=3, focus_exposure_s=1, solve_exposure_s=10)
-    assert night_setup.automatic(p, cooled=True) == {"focus_min": 0.12, "slew_min": 0.33}
+def test_the_profile_s_times_in_tenths_of_a_second():
+    p = night_setup.Profile(focus_steps=3, focus_exposure_s=1.04, solve_exposure_s=10.03)
+    assert night_setup.automatic(p, cooled=True) == {"focus_s": 7.3, "slew_s": 20.1}
 
 
 def test_a_clock_gone_back_is_not_a_gap(banco):

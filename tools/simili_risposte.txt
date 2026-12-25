@@ -9450,3 +9450,71 @@ frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts ri
 frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/AnnoTelefono.tsx altezza: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
 frontend/src/RicercaDati.ts rigaDellaVisita -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
 frontend/src/RicercaNotte.tsx paroleDelRifiuto -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' sceglie la frase di un rifiuto della Ricerca; le altre leggono il codice o sono altre pagine
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner_create.py PlannerCreate: diversa perche' e' cio' che si scrive di un setup; le altre la risposta, il profilo o altri corpi
+backend/astrolog/api/models_night_plan.py Count -> frontend/src/PianoDellaNotteDati.ts cambiDiFiltro: diversa perche' il conto dei frame di un blocco come lo legge la pagina; le altre sono righe o pezzi del conto
+backend/astrolog/api/models_night_plan.py Flip -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_block.py flip_zone: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_block.py flip_lost_s: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_view.py flip_view: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/api/models_night_plan.py Span: diversa perche' la zona del flip di un blocco a schermo; le altre sono blocchi o piani
+backend/astrolog/api/models_night_plan.py PartStep -> backend/astrolog/api/models_night_plan.py Times: diversa perche' un passo di avvio, cambio o chiusura coi suoi secondi; le altre sono parti intere
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_setup.py automatic: diversa perche' raffreddamento per N.I.N.A., in minuti arrotondati; le altre leggono o scrivono il setup
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_setup.py cools: diversa perche' raffreddamento per N.I.N.A., in minuti arrotondati; le altre leggono o scrivono il setup
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_setup.py for_the_night: diversa perche' raffreddamento per N.I.N.A., in minuti arrotondati; le altre leggono o scrivono il setup
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_setup.py _times: diversa perche' raffreddamento per N.I.N.A., in minuti arrotondati; le altre leggono o scrivono il setup
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_block.py end_flats_s: diversa perche' i flat al cielo per il plugin; le altre li calcolano o ne scrivono gli avvisi
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/api/models_night_plan.py PluginFlatSky: diversa perche' i flat al cielo per il plugin; le altre li calcolano o ne scrivono gli avvisi
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' i flat al cielo per il plugin; le altre li calcolano o ne scrivono gli avvisi
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' i flat al cielo per il plugin; le altre li calcolano o ne scrivono gli avvisi
+backend/astrolog/spine/night_answer.py _flat_sky -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' i flat al cielo per il plugin; le altre li calcolano o ne scrivono gli avvisi
+backend/astrolog/spine/night_block.py flip_lost_s -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' secondi che il flip toglie ai frame; le altre danno la zona o dicono se cade nella pausa
+backend/astrolog/spine/night_block.py flip_lost_s -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' secondi che il flip toglie ai frame; le altre danno la zona o dicono se cade nella pausa
+backend/astrolog/spine/night_block.py flip_lost_s -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' secondi che il flip toglie ai frame; le altre danno la zona o dicono se cade nella pausa
+backend/astrolog/spine/night_block.py flip_lost_s -> backend/astrolog/spine/night_block.py flip_zone: diversa perche' secondi che il flip toglie ai frame; le altre danno la zona o dicono se cade nella pausa
+backend/astrolog/spine/night_block.py flip_lost_s -> frontend/src/PianoDellaNotteBlocco.tsx DentroDelBlocco: diversa perche' secondi che il flip toglie ai frame; le altre danno la zona o dicono se cade nella pausa
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_compose.py need_min: diversa perche' conta i frame di un blocco coi tempi del setup; le altre li mostrano
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_block.py flip_lost_s: diversa perche' dice se il blocco comincia o finisce nella pausa del flip; le altre danno zona o durata
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_block.py flip_zone: diversa perche' dice se il blocco comincia o finisce nella pausa del flip; le altre danno zona o durata
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_view.py flip_view: diversa perche' dice se il blocco comincia o finisce nella pausa del flip; le altre danno zona o durata
+backend/astrolog/spine/night_block.py end_flats_s -> backend/astrolog/spine/plan_missing.py _flats: diversa perche' secondi dei flat a fine notte; le altre ne fanno il passo a schermo o i totali
+backend/astrolog/spine/night_block.py end_flats_s -> backend/astrolog/spine/night_timeline.py _flats: diversa perche' secondi dei flat a fine notte; le altre ne fanno il passo a schermo o i totali
+backend/astrolog/spine/night_block.py end_flats_s -> backend/astrolog/spine/night_frame.py frame: diversa perche' secondi dei flat a fine notte; le altre ne fanno il passo a schermo o i totali
+backend/astrolog/spine/night_block.py end_flats_s -> backend/astrolog/spine/night_answer.py _flat_warnings: diversa perche' secondi dei flat a fine notte; le altre ne fanno il passo a schermo o i totali
+backend/astrolog/spine/night_block.py end_flats_s -> backend/astrolog/spine/night_plan.py _bare: diversa perche' secondi dei flat a fine notte; le altre ne fanno il passo a schermo o i totali
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_block.py end_flats_s: diversa perche' somme della notte; le altre contano un blocco solo
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_plan.py Night.timing: diversa perche' le somme dei tempi scritti; NightSetup li tiene uno per uno
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_compose.py timing: diversa perche' le somme dei tempi scritti; NightSetup li tiene uno per uno
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' le somme dei tempi scritti; NightSetup li tiene uno per uno
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_compose.py Rules: diversa perche' le somme dei tempi scritti; NightSetup li tiene uno per uno
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/plan_missing.py _night: diversa perche' le somme dei tempi scritti; NightSetup li tiene uno per uno
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' minuti che servono a un progetto; le altre contano i frame di un blocco gia' messo
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' minuti che servono a un progetto; le altre contano i frame di un blocco gia' messo
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_compose.py per_round: diversa perche' minuti che servono a un progetto; le altre contano i frame di un blocco gia' messo
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_block.py _round_s: diversa perche' minuti che servono a un progetto; le altre contano i frame di un blocco gia' messo
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' minuti che servono a un progetto; le altre contano i frame di un blocco gia' messo
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/research_events.py fill: diversa perche' compone la notte Deep sky; le altre mettono eventi o NEO
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/research_moving.py fill: diversa perche' compone la notte Deep sky; le altre mettono eventi o NEO
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/research_plan.py fill: diversa perche' compone la notte Deep sky; le altre mettono eventi o NEO
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_plan.py Night.fill: diversa perche' compone la notte Deep sky; le altre mettono eventi o NEO
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/research_moving.py clear: diversa perche' aggancia un blocco trascinato al vicino; le altre dicono se c'e' posto
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/research_events.py clash: diversa perche' aggancia un blocco trascinato al vicino; le altre dicono se c'e' posto
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_plan.py _put: diversa perche' aggancia un blocco trascinato al vicino; le altre dicono se c'e' posto
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_compose.py bounds: diversa perche' aggancia un blocco trascinato al vicino; le altre dicono se c'e' posto
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' aggancia un blocco trascinato al vicino; le altre dicono se c'e' posto
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/research/lists.py Star: diversa perche' e' la notte di un setup come scritta; le altre il profilo, la risposta o cio' che si calcola
+backend/astrolog/spine/night_setup.py _times -> backend/astrolog/spine/night_setup.py automatic: diversa perche' tempi automatici dal profilo; le altre leggono quelli scritti o li mostrano
+backend/astrolog/spine/night_timeline.py _steps -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' i passi scritti del setup; le altre ne fanno parti o somme
+backend/astrolog/spine/night_timeline.py _part -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' una parte della notte con inizio e fine; le altre danno i passi o tutte le parti
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_timeline.py _part: diversa perche' tutte le parti della notte; _part ne fa una
+backend/astrolog/spine/night_timeline.py parts -> backend/astrolog/spine/night_frame.py frame: diversa perche' tutte le parti della notte; _part ne fa una
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/night_block.py end_flats_s: diversa perche' il passo dei flat a schermo; end_flats_s ne calcola i secondi
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/plan_missing.py _flats: diversa perche' il passo dei flat a schermo; end_flats_s ne calcola i secondi
+backend/astrolog/spine/night_timeline.py _flats -> backend/astrolog/spine/night_frame.py frame: diversa perche' il passo dei flat a schermo; end_flats_s ne calcola i secondi
+backend/astrolog/spine/plan_missing.py _night -> backend/astrolog/spine/night_plan.py _bare: diversa perche' quali tempi mancano al piano; le altre li sommano
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_block.py end_flats_s: diversa perche' quali dati dei flat mancano al piano; le altre calcolano i flat
+backend/astrolog/spine/plan_missing.py _flats -> backend/astrolog/spine/night_frame.py frame: diversa perche' quali dati dei flat mancano al piano; le altre calcolano i flat
+backend/astrolog/spine/research_events.py _event -> backend/astrolog/spine/night_answer.py _measured: diversa perche' calcola inizio e fine del blocco attorno al minimo; le altre mostrano il flip o sono forme
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_visits.py _visit: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py clear -> backend/astrolog/spine/night_answer.py _measured: diversa perche' prova cambio e flip di un blocco in moto; le altre dicono chi esclude un minimo o i conflitti
+backend/astrolog/spine/research_plan.py live -> backend/astrolog/spine/research_moving.py fill: diversa perche' unisce i blocchi salvati dei due generi; le altre una parte sola

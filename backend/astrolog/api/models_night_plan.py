@@ -35,23 +35,23 @@ class NightSetupIn(BaseModel):
         default=None, description="Fine: alba astronomica, nautica, civile, levata."
     )
     end_offset_min: int | None = _OFFSET
-    cool_min: float | None = _TIME
-    unpark_min: float | None = _TIME
-    open_min: float | None = _TIME
-    park_min: float | None = _TIME
-    close_min: float | None = _TIME
-    warm_min: float | None = _TIME
-    slew_min: float | None = Field(default=None, ge=0, description="Puntamento e centratura.")
-    focus_min: float | None = _TIME
+    cool_s: float | None = _TIME
+    unpark_s: float | None = _TIME
+    open_s: float | None = _TIME
+    park_s: float | None = _TIME
+    close_s: float | None = _TIME
+    warm_s: float | None = _TIME
+    slew_s: float | None = Field(default=None, ge=0, description="Puntamento e centratura.")
+    focus_s: float | None = _TIME
     filter_s: float | None = _TIME
     dither_s: float | None = Field(default=None, ge=0, description="Dither col settle.")
     download_s: float | None = _TIME
     focus_every_h: float | None = Field(
         default=None, ge=0, description="Un autofocus ogni; 0: mai."
     )
-    flip_min: float | None = _TIME
+    flip_s: float | None = _TIME
     panel_s: float | None = _TIME
-    flat_min: float | None = Field(default=None, ge=0, description="Flat di un filtro.")
+    flat_s: float | None = Field(default=None, ge=0, description="Flat di un filtro.")
     flat_on: bool | None = Field(default=None, description="'Flat a fine notte'.")
     flip_pause_min: float | None = _TIME
     flip_after_min: float | None = _TIME
@@ -447,7 +447,7 @@ class Count(BaseModel):
     download: Times | None
     filter_change: Times | None
     autofocus: Times | None
-    flip_min: float | None
+    flip_s: float | None
     length_s: int = Field(description="The block's length.")
     used_s: int = Field(description="The parts' sum: the count's total.")
     idle_s: int = Field(description="What the block leaves empty: under a round in each band.")
@@ -482,7 +482,7 @@ class Flip(BaseModel):
     transit: str
     start: str
     end: str
-    length_min: float | None
+    length_s: float | None
 
 
 class AltitudePoint(BaseModel):
@@ -661,7 +661,7 @@ class PartStep(BaseModel):
     """A step of a part; `n` the filters for the flats."""
 
     step: Literal["cool", "unpark", "open", "slew", "focus", "park", "close", "flat", "warm"]
-    min: float | None = Field(description="Null: not written, said without minutes.")
+    s: float | None = Field(description="Seconds. Null: not written, said without a time.")
     n: int | None
 
 
