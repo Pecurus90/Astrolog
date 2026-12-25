@@ -30,7 +30,13 @@ import {
   TUTTE,
   valeAncora,
 } from "./RicercaDati"
-import { CreditoInMoto, RigaCampagna, RigaDaVisitare, RigaInMoto } from "./RicercaInMoto"
+import {
+  CreditoInMoto,
+  RigaCampagna,
+  RigaDaVisitare,
+  RigaInMoto,
+  RigaSupernova,
+} from "./RicercaInMoto"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
 
 // The night's proposals of one kind of event.
@@ -42,11 +48,13 @@ const PROPOSTE: Record<Famiglia, (p: PianoRicerca) => readonly object[]> = {
   pianeti: diUnEvento("transito"),
   variabili: (p) => p.visits,
   campagne: (p) => p.campaigns,
+  supernove: (p) => p.supernovae,
   mobili: (p) => p.moving,
 }
 // No list of stars was ever downloaded.
 const senzaElenchi = (p: PianoRicerca) =>
-  [p.gap, p.transit_gap, p.visit_gap].every((g) => g === "no_list") && p.campaigns.length === 0
+  [p.gap, p.transit_gap, p.visit_gap, p.supernova_gap].every((g) => g === "no_list") &&
+  p.campaigns.length === 0
 
 // Proposals shown at first and added by "Carica altre": a night has some sixty.
 // [D ricerca.md, "Stanotte": ten at a time]
@@ -178,6 +186,23 @@ function Campagne({ piano, fai, titoli }: Famigliare) {
   )
 }
 
+// The supernovae due tonight, or what they lack.
+function Supernove({ piano, fai, titoli }: Famigliare) {
+  return (
+    <Elenco
+      titolo={titoli ? t("research.kind.supernovae") : null}
+      come={t("research.supernova.how")}
+      manca={piano.supernova_gap && <MancaUnElenco elenco="supernovae" gap={piano.supernova_gap} />}
+      buio={piano.has_dark}
+      vuoto={[t("research.supernova.none"), t("research.visit.none.why")]}
+      righe={piano.supernovae.map((s) => (
+        <RigaSupernova key={s.star_id} s={s} fai={fai} />
+      ))}
+      credito={<CreditoDellElenco elenco="supernovae" l="research.supernova.credit" />}
+    />
+  )
+}
+
 // The night's NEOs and comets, or what they lack.
 function Mobili({ piano, fai, titoli }: Famigliare) {
   return (
@@ -201,6 +226,7 @@ const LISTE: Record<Famiglia, ComponentType<Famigliare>> = {
   pianeti: Pianeti,
   variabili: Variabili,
   campagne: Campagne,
+  supernove: Supernove,
   mobili: Mobili,
 }
 
@@ -402,7 +428,7 @@ function RispostaDellaStella({
   piano: PianoRicerca
   rifai: (m: Minimo) => void
 }) {
-  if (r.kind === "variabile" || r.kind === "campagna")
+  if (r.kind === "variabile" || r.kind === "campagna" || r.kind === "supernova")
     return <RispostaDellaVariabile r={r} piano={piano} />
   return (
     <>
@@ -432,14 +458,23 @@ function RispostaDellaStella({
   )
 }
 
-// The variable or the campaign found, when it is due tonight; an event's `due` is its campaign.
-const daRiprendere = (r: StellaTrovata, piano: PianoRicerca) =>
-  (r.kind === "variabile" ? piano.visits : piano.campaigns).find((x) => x.star_id === r.due)
+// What the kind of the one found lacks; an event's `due` is its campaign.
+function mancaAlTipo(r: StellaTrovata, p: PianoRicerca) {
+  if (r.kind === "variabile") return p.visit_gap
+  return r.kind === "supernova" ? p.supernova_gap : p.campaign_gap
+}
 
-// The answer for a pulsating variable or a campaign; what the setup lacks is said by the family itself.
+// The one found among those due of its kind.
+function daRiprendere(r: StellaTrovata, p: PianoRicerca) {
+  const due = <T extends { star_id: number }>(tutte: T[]) => tutte.find((x) => x.star_id === r.due)
+  if (r.kind === "variabile") return due(p.visits)
+  return r.kind === "supernova" ? due(p.supernovae) : due(p.campaigns)
+}
+
+// The answer for who may be shot at any hour; what the setup lacks is said by the family itself.
 function RispostaDellaVariabile({ r, piano }: { r: StellaTrovata; piano: PianoRicerca }) {
   const v = daRiprendere(r, piano)
-  const gap = r.kind === "variabile" ? piano.visit_gap : piano.campaign_gap
+  const gap = mancaAlTipo(r, piano)
   const detto = gap ? null : rispostaDellaVariabile(r, v)
   if (detto === null) return null
   return (

@@ -535,6 +535,7 @@ export const itImpostazioni = {
   "credits.exoclock": "l\u2019ora dei transiti degli esopianeti",
   "credits.nasa": "i pianeti che ExoClock non segue",
   "credits.vsx": "le variabili pulsanti e le campagne",
+  "credits.supernovae": "le supernove attive e le loro magnitudini",
   "credits.openmeteo":"le previsioni del meteo e l\u2019altitudine dei siti",
   "credits.meteoblue": "il seeing",
   "credits.cams": "aerosol e polveri nel Meteo",

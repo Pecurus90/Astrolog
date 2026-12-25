@@ -9,12 +9,16 @@ from . import (
     research_campaigns,
     research_events,
     research_moving,
+    research_supernovae,
     research_visits,
 )
 from .night_answer import shared_view
 from .night_plan import Night, Saved
 from .night_sky import Candidate, Event, Moving
 from .night_view import Planned, at, flip_view, planned
+
+# An object's own page in the official register. [C Transient Name Server: object pages]
+_TNS = "https://www.wis-tns.org/object/"
 
 
 def page(n: Night, saved: Saved) -> dict:
@@ -24,12 +28,14 @@ def page(n: Night, saved: Saved) -> dict:
     moving_lost = sum(k in research_moving.KINDS for k in lost)
     visits_lost = lost.count(research_visits.KIND)
     campaigns_lost = lost.count(research_campaigns.KIND)
+    supernovae_lost = lost.count(research_supernovae.KIND)
+    others_lost = moving_lost + visits_lost + campaigns_lost + supernovae_lost
     return {
         **shared_view(n, saved, blocks, bool(n.offered)),
         "gap": n.gap,
         "blocks": [_series(n, p) for p in blocks if p.cand.event is not None],
         "proposals": [proposal(n, c, blocks) for c in n.offered if c.event is not None],
-        "dropped": len(lost) - moving_lost - visits_lost - campaigns_lost,
+        "dropped": len(lost) - others_lost,
         "transit_gap": n.transit_gap,
         "moving_gap": n.moving_gap,
         "moving_blocks": [_moving_block(n, p) for p in blocks if p.cand.moving],
@@ -43,6 +49,10 @@ def page(n: Night, saved: Saved) -> dict:
         "campaign_blocks": [_campaign_block(n, p) for p in blocks if p.cand.campaign],
         "campaigns": [_campaign(n, c, blocks) for c in n.offered if c.campaign is not None],
         "campaigns_dropped": campaigns_lost,
+        "supernova_gap": n.supernova_gap,
+        "supernova_blocks": [_supernova_block(n, p) for p in blocks if p.cand.supernova],
+        "supernovae": [_supernova(n, c, blocks) for c in n.offered if c.supernova is not None],
+        "supernovae_dropped": supernovae_lost,
     }
 
 
@@ -240,6 +250,39 @@ def _campaign_block(n: Night, p: Planned) -> dict:
 def _campaign(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     """One campaign due: in the plan, or whether there is still room for it."""
     return {**_of_campaign(c), "planned": _in_plan(c, blocks), "room": _has_room(n, c, blocks)}
+
+
+def _of_supernova(c: Candidate) -> dict:
+    """What a supernova says of itself, planned or proposed."""
+    x = c.supernova
+    assert x is not None  # the caller's candidate is a supernova
+    return {
+        "kind": c.kind,
+        "star_id": c.project_id,
+        "name": c.name,
+        "type": x.type or None,
+        "host": x.host or None,
+        "mag": x.mag,
+        "seen": x.seen,
+        "peak_mag": x.peak_mag,
+        "peak_day": x.peak_day,
+        "bands": list(x.bands),
+        "cadence_days": x.cadence_days,
+        "last": x.last,
+        "url": _TNS + x.designation,
+    }
+
+
+def _supernova_block(n: Night, p: Planned) -> dict:
+    """One planned supernova: which, its block, exposure and frames."""
+    x = p.cand.supernova
+    assert x is not None  # the caller's block is a supernova
+    return {**_of_supernova(p.cand), **_block(n, p, x.computed), "exposure_most_s": x.most_s}
+
+
+def _supernova(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
+    """One supernova due: in the plan, or whether there is still room for it."""
+    return {**_of_supernova(c), "planned": _in_plan(c, blocks), "room": _has_room(n, c, blocks)}
 
 
 def _has_room(n: Night, c: Candidate, blocks: Sequence[Planned]) -> bool:

@@ -93,6 +93,7 @@ describe("i tipi della Ricerca", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Esopianeti" }))
     fireEvent.click(await screen.findByRole("checkbox", { name: "Variabili pulsanti" }))
     fireEvent.click(await screen.findByRole("checkbox", { name: "Campagne AAVSO" }))
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Supernove" }))
     await waitFor(() => expect(window.location.search).toBe(""))
   })
 
@@ -105,7 +106,14 @@ describe("i tipi della Ricerca", () => {
   })
 
   it("dall'indirizzo si leggono solo i tipi che esistono", () => {
-    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "variabili", "campagne", "mobili"])
+    expect(famiglieDette(null)).toEqual([
+      "binarie",
+      "pianeti",
+      "variabili",
+      "campagne",
+      "supernove",
+      "mobili",
+    ])
     expect(famiglieDette("mobili,altro")).toEqual(["mobili"])
     expect(famiglieDette("nessuno")).toEqual([])
   })
@@ -177,6 +185,7 @@ describe("le proposte di NEO e comete", () => {
       gap: "no_list",
       transit_gap: "no_list",
       visit_gap: "no_list",
+      supernova_gap: "no_list",
       moving: [{ ...COMETA, room: false }],
     })
     await screen.findByText("Cosa si fa stanotte · 1")

@@ -18,6 +18,7 @@ from . import (
     project_seasons,
     research_campaigns,
     research_events,
+    research_supernovae,
     research_visits,
 )
 from .night_plan import Night, Saved
@@ -94,6 +95,10 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         "due": None,
         "back": None,
     }
+    found = None if row or asked else _supernova_named(conn, written)
+    if found is not None:
+        back = research_supernovae.back(conn, found, n.sky.frame.day)
+        return out | _of_free(conn, n, research_supernovae.KIND, found, back)
     few = [] if asked is None else [_of_campaign(conn, n, asked)]
     if row is not None:  # a campaign over, or out of reach, leaves the word to the star
         few = [a for a in few if a["due"] is not None or a["back"] is not None]
@@ -153,16 +158,35 @@ def _aliases(note: str) -> set[str]:
     return (starts | {key_of(whole)}) - {""}  # a note without names is nobody's
 
 
+def _supernova_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
+    """The supernova the user wrote: with its prefix, without, or by another of its names."""
+    key = key_of(written)
+    for r in research_supernovae.named(conn) if key else ():
+        own = r["designation"]
+        if key in {
+            key_of(x) for x in (own, f"SN {own}", f"AT {own}", *r["other_names"].split(","))
+        }:
+            return r
+    return None
+
+
 def _of_campaign(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
     """A campaign: whether it is due tonight, or the night it asks for more."""
-    kind = research_campaigns.KIND
+    back = research_campaigns.back(conn, row, n.sky.frame.day)
+    return _of_free(conn, n, research_campaigns.KIND, row, back)
+
+
+def _of_free(
+    conn: sqlite3.Connection, n: Night, kind: str, row: sqlite3.Row, back: str | None
+) -> dict:
+    """One that may be shot at any hour: whether it is due tonight, when it was done, `back`."""
     due = any((c.kind, c.project_id) == (kind, row["id"]) for c in n.candidates)
     return {
         "kind": kind,
         "name": row["name"],
         "done": research_events.done(conn, kind).get(row["name"]),
         "due": row["id"] if due else None,
-        "back": research_campaigns.back(conn, row, n.sky.frame.day),
+        "back": back,
     }
 
 

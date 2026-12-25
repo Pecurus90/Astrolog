@@ -45,6 +45,7 @@ SENZA_ALTRI = {
     "transit_gap": minima.Gap.NOT_ASKED,
     "visit_gap": minima.Gap.NOT_ASKED,
     "campaign_gap": minima.Gap.NOT_ASKED,
+    "supernova_gap": minima.Gap.NOT_ASKED,
 }
 # Al meridiano di Arcugnano a mezzanotte circa, alta: il transito cade nel mezzo del buio.
 RA, DEC = 88.0, 50.0
@@ -678,9 +679,9 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
             ["supernova", "campagna"],
             0,
             [
-                "Non ancora pronti in AstroLog: supernove.",
                 "Niente campagne AAVSO: serve la chiave del Target Tool, in AstroLog, Impostazioni,"
                 " Servizi.",
+                "Manca l'elenco delle supernove: scaricalo in AstroLog, Ricerca.",
             ],
         ),
     ],

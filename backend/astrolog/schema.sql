@@ -716,10 +716,27 @@ CREATE TABLE campaign_filters (
   PRIMARY KEY (campaign_id, band)
 ) STRICT, WITHOUT ROWID;
 
+-- RILEVATO. Le supernove attive (`astrolog.research.supernovae`, ricerca.md), dalle pagine Bright
+-- Supernova: anche chi nessuno ha classificato, se sta in una galassia. L'`id` non si riusa.
+CREATE TABLE supernovae (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  designation TEXT NOT NULL UNIQUE CHECK (designation <> ''),  -- "2026ahvu": resta quando ha un tipo
+  name        TEXT NOT NULL,                          -- "SN 2026ahvu", "AT 2026apjr"
+  ra_deg      REAL NOT NULL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg     REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
+  type        TEXT NOT NULL,                          -- "Ia-91T"; '': non classificata
+  host        TEXT NOT NULL,                          -- la sua galassia; '': non si sa
+  mag         REAL NOT NULL,                          -- l'ultima misurata da chiunque
+  seen        TEXT NOT NULL,                          -- il giorno di quella misura
+  peak_mag    REAL NOT NULL,                          -- la piu' luminosa misurata
+  peak_day    TEXT NOT NULL CHECK (peak_day <= seen),
+  other_names TEXT NOT NULL                           -- gli altri nomi, con la virgola
+) STRICT;
+
 -- RILEVATO. L'ultimo scaricamento di ogni elenco intero della Ricerca (`astrolog.research.lists`);
 -- nessuna riga: mai chiesto, e il giro non scarica da solo.
 CREATE TABLE research_lists (
-  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets', 'variables', 'campaigns')),
+  key          TEXT PRIMARY KEY CHECK (key IN ('binaries', 'exoplanets', 'variables', 'campaigns', 'supernovae')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
@@ -2050,8 +2067,8 @@ CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELE
 -- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
 -- «Gia' fatta»): la stella di un minimo esce dalle proposte di ogni setup, gli altri vanno in fondo.
 CREATE TABLE research_done (
-  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile', 'campagna', 'neo', 'cometa')),  -- il `tipo` del blocco
-  name       TEXT NOT NULL,            -- come `periodic_stars.name` o `moving_targets.name`
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'variabile', 'campagna', 'supernova', 'neo', 'cometa')),  -- il `tipo` del blocco
+  name       TEXT NOT NULL,            -- come la chiama il suo elenco
   event_at   TEXT NOT NULL,            -- UTC: l'evento previsto; gli altri: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
   PRIMARY KEY (kind, name, night_date, event_at)

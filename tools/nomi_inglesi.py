@@ -70,6 +70,7 @@ ENGLISH = frozenset(
         "sigma",
         "sii",
         "siioiii",
+        "supernova",
         "theta",
         "to",
         "too",

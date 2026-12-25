@@ -39,7 +39,7 @@ export const enRicerca = {
   "research.clash.change": "No time to change over with {nome}: left out.",
   "research.more": "Load more",
   "research.found.none":
-    "“{nome}” is not among the binaries, the exoplanets, the variables, the campaigns, or tonight’s asteroids and comets.", // glifo-ok: text
+    "“{nome}” is not among the binaries, the exoplanets, the variables, the campaigns, the supernovae, or tonight’s asteroids and comets.", // glifo-ok: text
   "research.found.done": "{nome} is already done, on {giorno}: it can be shot again.",
   "research.found.planned": "{nome} is in the plan, {evento} at {ora}.",
   "research.found.tonight": "The {evento} of {nome} is at {ora}.",
@@ -175,6 +175,25 @@ export const enRicerca = {
   "research.campaign.dropped.one": "1 campaign left the plan: it is no longer due that night.",
   "research.campaign.dropped": "{n} campaigns left the plan: they are no longer due that night.",
   "research.legend.campaign": "AAVSO campaign",
+  "research.kind.supernovae": "Supernovae",
+  "research.supernova.unknown": "not classified yet",
+  "research.supernova.mag": "mag {mag} on {giorno}",
+  "research.supernova.peak": "Brightest so far mag {mag}, on {giorno}. A visit every {n} days.",
+  "research.supernova.page": "Transient Name Server",
+  "research.supernova.how":
+    "First those you already follow, then those near their maximum, then the brightest.",
+  "research.supernova.none": "No supernova is within this rig’s reach tonight.", // glifo-ok: text
+  "research.supernova.out":
+    "{nome} stays out tonight: too low, too bright or too faint for this rig, or nobody has measured it for a month.",
+  "research.supernova.missing": "The list of supernovae is missing.",
+  "research.supernova.missing.why":
+    "It comes from the Bright Supernova pages, 3 MB, and then updates by itself every day.",
+  "research.supernova.filterNeeded.why":
+    "Supernovae are shot in V, B, R or I; green stands for V. This rig’s wheel has none of them.", // glifo-ok: text
+  "research.supernova.credit": "List of {giorno} · Bright Supernova, D. Bishop", // glifo-ok: text
+  "research.supernova.dropped.one": "1 supernova left the plan: it is no longer due that night.",
+  "research.supernova.dropped": "{n} supernovae left the plan: they are no longer due that night.",
+  "research.legend.supernova": "supernova",
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",

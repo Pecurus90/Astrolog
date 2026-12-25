@@ -149,6 +149,7 @@ def test_the_words_for_who_lacks_what(db):
         transit_gap=minima.Gap.NOT_ASKED,
         visit_gap=minima.Gap.NOT_ASKED,
         campaign_gap=minima.Gap.NOT_ASKED,
+        supernova_gap=minima.Gap.NOT_ASKED,
     )
 
     def dice(**campi):

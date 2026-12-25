@@ -6,10 +6,10 @@ from dataclasses import replace
 
 from . import research_campaigns as campaigns
 from . import research_moving as moving
+from . import research_supernovae as supernovae
 from . import research_visits as visits
 from .night_plan import Night, Saved
 from .night_view import Planned
-from .research_events import KINDS as FIXED
 from .research_events import MINIMUM, TRANSIT, Gap
 from .research_exposure import START_S
 
@@ -19,11 +19,10 @@ KINDS = {
     MINIMUM: "minimi",
     visits.KIND: "variabili",
     campaigns.KIND: "campagne AAVSO",
-    "supernova": "supernove",
+    supernovae.KIND: "supernove",
     "neo": "NEO",
     "cometa": "comete",
 }
-_READY = (*FIXED, visits.KIND, campaigns.KIND, *moving.KINDS)  # the kinds AstroLog composes
 # The saved plan has none of the kinds asked, and "Rifai" with them alone would place some.
 NONE_ASKED = (
     "Il piano di stanotte non ha blocchi dei tipi chiesti: in AstroLog, Ricerca, lascia accesi"
@@ -60,6 +59,13 @@ _CAMPAIGN_GAPS = {
     Gap.WAITING: "Niente campagne AAVSO: serve un filtro V, G, B, R, I o U, e nella ruota c'e'"
     " un posto da confermare in Attrezzatura.",
 }
+# The same for the supernovae.
+_SUPERNOVA_GAPS = {
+    Gap.NO_LIST: "Manca l'elenco delle supernove: scaricalo in AstroLog, Ricerca.",
+    Gap.NO_FILTER: "Niente supernove: serve un filtro V, G, B, R o I nella ruota del setup.",
+    Gap.WAITING: "Niente supernove: serve un filtro V, G, B, R o I, e nella ruota c'e' un posto"
+    " da confermare in Attrezzatura.",
+}
 # The same for NEOs and comets.
 _MOVING_GAPS = {
     moving.Gap.NO_LIST: "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
@@ -76,6 +82,7 @@ _FAMILIES = (
     ((TRANSIT,), "transit_gap", Gap),
     ((visits.KIND,), "visit_gap", Gap),
     ((campaigns.KIND,), "campaign_gap", Gap),
+    ((supernovae.KIND,), "supernova_gap", Gap),
     (moving.KINDS, "moving_gap", moving.Gap),
 )
 
@@ -103,9 +110,6 @@ def asked(
     known = [t for i, t in enumerate(types) if t in KINDS and t not in types[:i]]
     wrong = [t for i, t in enumerate(types) if t not in KINDS or t in types[:i]]
     notes += [f"Tipo di Ricerca sconosciuto: {t}." for t in dict.fromkeys(wrong)]
-    later = [KINDS[t] for t in known if t not in _READY]
-    if later:
-        notes.append(f"Non ancora pronti in AstroLog: {', '.join(later)}.")
     n = _silent(n, known)
     blocks = tuple(b for b in saved.blocks if b.kind in known)
     if not blocks and n.fill([c for c in n.automatic if c.kind in known], []):
@@ -118,15 +122,18 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
     lost = sum(1 for b in dropped if b.kind in moving.KINDS)
     unvisited = sum(1 for b in dropped if b.kind == visits.KIND)
     over = sum(1 for b in dropped if b.kind == campaigns.KIND)
-    events = len(dropped) - lost - unvisited - over
+    faded = sum(1 for b in dropped if b.kind == supernovae.KIND)
+    events = len(dropped) - lost - unvisited - over - faded
     out = _no_minimum(n, blocks) + _no_transit(n, blocks)
     if events:
         out.append(f"Blocchi tolti: {events}, l'evento non si riprende per intero.")
-    out += _no_visit(n) + _no_campaign(n) + _no_moving(n)
+    out += _no_visit(n) + _no_campaign(n) + _no_supernova(n) + _no_moving(n)
     if unvisited:
         out.append(f"Blocchi tolti: {unvisited}, variabili che non sono piu' da riprendere.")
     if over:
         out.append(f"Blocchi tolti: {over}, campagne che non sono piu' da riprendere.")
+    if faded:
+        out.append(f"Blocchi tolti: {faded}, supernove che non sono piu' da riprendere.")
     if lost:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
     computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
@@ -177,6 +184,17 @@ def _no_visit(n: Night) -> list[str]:
         return [_VISIT_GAPS[n.visit_gap]]
     if not any(c.visit for c in n.candidates):
         return ["Niente variabili: stanotte nessuna aspetta una visita da questo setup."]
+    return []
+
+
+def _no_supernova(n: Night) -> list[str]:
+    """Why no supernova is due; nothing when one is, or nobody asked."""
+    if n.supernova_gap == Gap.NOT_ASKED:
+        return []
+    if n.supernova_gap is not None:
+        return [_SUPERNOVA_GAPS[n.supernova_gap]]
+    if not any(c.supernova for c in n.candidates):
+        return ["Niente supernove: stanotte nessuna e' alla portata di questo setup."]
     return []
 
 

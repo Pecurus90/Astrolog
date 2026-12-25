@@ -816,12 +816,13 @@ abbastanza, lo dice.
 
 ## Ricerca
 
-**Per chi misura, non per chi fotografa.** Oggi la pagina fa cinque cose. La prima sono i **minimi delle binarie a
+**Per chi misura, non per chi fotografa.** Oggi la pagina fa sei cose. La prima sono i **minimi delle binarie a
 eclisse**, stelle doppie che calano di luce quando una passa davanti all'altra. L'ora esatta del
 minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. La seconda sono
 i **transiti degli esopianeti**: il pianeta passa davanti alla sua stella e la luce cala di poco. La terza sono
 le **variabili pulsanti**, stelle che si gonfiano e si sgonfiano e cambiano di luce. La quarta sono le **campagne
-AAVSO**, le stelle che gli astronomi chiedono di osservare adesso. La quinta sono gli **asteroidi
+AAVSO**, le stelle che gli astronomi chiedono di osservare adesso. La quinta sono le
+**supernove**, stelle esplose in altre galassie. La sesta sono gli **asteroidi
 vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
 *Generale*.
 
@@ -849,7 +850,7 @@ l'hai aggiunta tu. Se la serie si interrompe, resta fra le proposte. Una stella 
 rifare cercandola per nome. Un pianeta, un asteroide o una cometa ripresi bene invece tornano, in fondo
 all'elenco: servono piu' misure nel tempo.
 
-**Le spunte** *Binarie a eclisse*, *Esopianeti*, *Variabili pulsanti*, *Campagne AAVSO* e *Asteroidi e comete* scelgono cosa
+**Le spunte** *Binarie a eclisse*, *Esopianeti*, *Variabili pulsanti*, *Campagne AAVSO*, *Supernove* e *Asteroidi e comete* scelgono cosa
 guardare, e cosa mettono nel piano *Rifai* e *Completa*.
 
 **Esopianeti.** L'elenco arriva da **ExoClock**, il progetto che tiene gli orari dei transiti, piu' i pianeti
@@ -873,6 +874,12 @@ professionale. Serve una **chiave gratuita** del *Target Tool*: si chiede sul lo
 *Servizi*. Ogni riga dice ogni quanti giorni la vogliono, in quali filtri, quando e' arrivata l'ultima osservazione di
 chiunque, e porta all'avviso che la chiede. Prima vengono le prioritarie, poi quelle che nessuno osserva da piu' tempo. Il
 blocco fa tre giri, un frame per ogni filtro chiesto che hai nella ruota. AstroLog non manda all'AAVSO dove sei.
+
+**Supernove.** La prima volta premi *Scarica l'elenco*; poi si aggiorna da solo ogni giorno. Ogni riga dice il tipo, la
+galassia, quanto era luminosa l'ultima volta che qualcuno l'ha misurata e quando, e il suo massimo finora. Da stanotte puo'
+essere gia' piu' debole. Vicino al massimo si riprende ogni 2 notti, poi ogni 4: cosi' ne esce una curva di luce. Compaiono
+anche gli oggetti che nessuno ha ancora classificato, se stanno in una galassia. *Transient Name Server* apre la scheda
+nel registro ufficiale.
 
 **Asteroidi e comete.** La prima volta premi *Scarica NEO e comete*:
 gli elenchi arrivano dal **Minor Planet Center** e si aggiornano da soli ogni 6 ore. Per calcolare

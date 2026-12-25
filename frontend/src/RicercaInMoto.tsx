@@ -3,6 +3,7 @@ import type { CSSProperties } from "react"
 import {
   type AzioneRicerca,
   type CampagnaDaFare,
+  type SupernovaDaFare,
   type DaVisitare,
   type Proposto,
   useInMoto,
@@ -18,8 +19,10 @@ import {
   nomeDi,
   notaDellOggetto,
   noteDellaCampagna,
+  noteDellaSupernova,
   noteDellaVariabile,
   rigaDellaCampagna,
+  rigaDellaSupernova,
   rigaDellaVariabile,
   rigaDellOggetto,
   SCALA_ALTEZZA,
@@ -76,6 +79,20 @@ export function RigaCampagna({ c, fai }: { c: CampagnaDaFare; fai: Fai }) {
   )
 }
 
+/** One supernova: its type, galaxy and last magnitude, its maximum, its page in the register. */
+export function RigaSupernova({ s, fai }: { s: SupernovaDaFare; fai: Fai }) {
+  return (
+    <RigaLibera
+      nome={s.name}
+      riga={rigaDellaSupernova(s)}
+      note={noteDellaSupernova(s)}
+      m={s}
+      aggiungi={() => fai({ action: "add", kind: s.kind, star_id: s.star_id })}
+      avviso={{ title: t("research.supernova.page"), url: s.url }}
+    />
+  )
+}
+
 // A proposal that may stand at any hour: in the plan, free to add, or without room.
 function RigaLibera({
   nome,
@@ -90,7 +107,7 @@ function RigaLibera({
   note: string[]
   m: { planned: boolean; room: boolean }
   aggiungi: () => void
-  /** The page that asks for it. */
+  /** The page that says more of it. */
   avviso?: CampagnaDaFare["notice"]
 }) {
   return (

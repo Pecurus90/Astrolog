@@ -5,29 +5,17 @@ import datetime as dt
 import math
 import sqlite3
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import groupby
-
-import numpy as np
 
 from ..clock import parse_iso
 from ..db import config
 from ..site_of import Site
-from . import research_exposure, research_visits
+from . import research_rounds, research_visits
 from .night_compose import Rules
 from .night_sky import Campaign, Candidate, NightSky
-from .planner_create import Filter
-from .research_events import (
-    BANDS,
-    Gap,
-    Rig,
-    missing_filter,
-    night_of,
-    one_row,
-    series_filter,
-)
-from .research_exposure import START_S, Reach
-from .research_visits import CELL, FRAMES, TYPICAL
+from .research_events import Gap, Rig, missing_filter, night_of
+from .research_rounds import Rounds
 
 KIND = "campagna"  # the blocks' kind, the plugin's word for it
 # A campaign nobody has observed for so long, in any filter, is over whatever its page says.
@@ -59,8 +47,8 @@ def candidates(
         return (), Gap.NO_KEY
     if conn.execute(_ASKED).fetchone() is None:
         return (), Gap.NO_LIST
-    glasses = {b: g for b, order in BANDS.items() if (g := series_filter(conn, *rig, order=order))}
-    if not glasses:
+    glasses = research_rounds.glasses(conn, rig)
+    if not glasses.by_band:
         return (), missing_filter(conn, rig)
     night = night_of(sky, site, rules)
     if night is None:
@@ -69,34 +57,22 @@ def candidates(
     due = [
         a
         for a in _asked(conn)
-        if a.last.keys() & glasses.keys()
-        and _alive(a.last, sky.frame.window_start)
-        and _due(a.row, mine.get(a.row["name"]), sky.frame.day)
+        if _alive(a.last, sky.frame.window_start)
+        and _again(a.row, mine.get(a.row["name"]), sky.frame.day) is None
     ]
-    reaches = {b: research_exposure.reach(conn, rig[0], g.name) for b, g in glasses.items()}
     out = []
     for s in research_visits.over(night, [a.row for a in due]):
         a = due[s.index]
-        found = _campaign(a, glasses, reaches, mine.get(a.row["name"]), sky, rules)
-        if found is None or int(np.count_nonzero(s.ok)) * CELL <= found.length:
-            continue
-        lines = tuple(
-            one_row(
-                glasses[b],
-                found.exposure_s,
-                FRAMES * dt.timedelta(seconds=found.exposure_s),
-                research_exposure.binning(reaches[b]),
-            )
-            for b in found.bands
-        )
         r = a.row
+        faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
+        middle = (r["mag_max"] + faint) / 2  # nobody says where it is tonight
+        found = research_rounds.rounds(glasses, a.last, middle, rules)
+        if found is None or not research_rounds.fits(s, found):
+            continue
+        one = research_rounds.candidate(r, s, glasses, found, KIND)
         out.append(
-            Candidate(
-                r["id"], 0, 1, r["name"], r["ra_deg"], r["dec_deg"], lines, (), s.up, s.walled,
-                s.roofed, np.repeat(s.ok[:, None], len(lines), axis=1), s.transit, closes=False,
-                alt=s.alt, kind=KIND, campaign=found,
-            )
-        )  # fmt: skip
+            replace(one, campaign=_campaign(a, found, mine.get(r["name"]), sky.frame.window_start))
+        )
     return tuple(sorted(out, key=_order)), None
 
 
@@ -120,53 +96,21 @@ def _alive(last: Mapping[str, str | None], now: dt.datetime) -> bool:
     return min(_days(at, now) for at in last.values()) <= ALIVE.days
 
 
-def _due(r: sqlite3.Row, mine: str | None, day: str) -> bool:
-    """Whether the user has let its cadence pass; one never shot is due."""
-    if mine is None:
-        return True
-    passed = dt.date.fromisoformat(day) - dt.date.fromisoformat(mine)
-    return passed.days >= r["cadence_d"]
+def _again(r: sqlite3.Row, mine: str | None, day: str) -> str | None:
+    """The night after `day` one the user shot on `mine` asks for more; None: it asks now."""
+    return research_rounds.again(mine, r["cadence_d"], day)
 
 
-def _campaign(  # noqa: PLR0913
-    a: _Asked,
-    glasses: Mapping[str, Filter],
-    reaches: Mapping[str, Reach | None],
-    mine: str | None,
-    sky: NightSky,
-    rules: Rules,
-) -> Campaign | None:
-    """What it asks tonight; None: too bright or too faint for the setup in every filter."""
+def _campaign(a: _Asked, found: Rounds, mine: str | None, now: dt.datetime) -> Campaign:
+    """What it asks tonight, with its block."""
     r = a.row
-    faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
-    middle = (r["mag_max"] + faint) / 2  # nobody says where it is tonight
-    exposures = {
-        b: e for b in glasses if b in a.last and (e := _exposure(reaches[b], middle)) is not None
-    }
-    if not exposures:
-        return None
-    exposure = float(min(exposures.values()))  # one for all: no filter fills its pixels
-    download, change = rules.setup.download_s or 0.0, rules.setup.filter_s or 0.0
-    around = download + (change if len(exposures) > 1 else 0.0)  # what each frame takes besides
-    lap = len(exposures) * (exposure + around)
-    length = CELL * math.ceil(FRAMES * lap / CELL.total_seconds())
-    most = length.total_seconds() / (FRAMES * len(exposures)) - around
-    now = sky.frame.window_start
-    late = max(min(LATEST, _days(a.last[b], now) / r["cadence_d"]) for b in exposures)
+    late = max(min(LATEST, _days(a.last[b], now) / r["cadence_d"]) for b in found.bands)
     lately = max((at for at in a.last.values() if at), default=None)
     return Campaign(
         r["type"], (r["mag_max"], r["mag_min"]), r["cadence_d"], bool(r["priority"]), late, lately,
-        mine, tuple(exposures), exposure, float(int(min(most, research_exposure.LONGEST_S))),
-        length, all(reaches[b] is not None for b in exposures), r["note"], r["notice"],
-        r["notice_url"],
+        mine, found.bands, found.exposure_s, found.most_s, found.length, found.computed, r["note"],
+        r["notice"], r["notice_url"],
     )  # fmt: skip
-
-
-def _exposure(reach: Reach | None, mag: float) -> int | None:
-    """Seconds of a frame for a star about that bright; None: out of the setup's reach."""
-    longest = START_S if reach is None else research_exposure.LONGEST_S
-    series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
-    return research_exposure.start_exposure(reach or TYPICAL, mag, mag, series_s)
 
 
 def _order(c: Candidate) -> tuple[bool, float, float, int]:
@@ -178,10 +122,7 @@ def _order(c: Candidate) -> tuple[bool, float, float, int]:
 
 def back(conn: sqlite3.Connection, r: sqlite3.Row, day: str) -> str | None:
     """The night after `day` one already shot asks for more; None: it asks now."""
-    mine = research_visits.lasts(conn, day, KIND).get(r["name"])
-    if mine is None or _due(r, mine, day):
-        return None
-    return (dt.date.fromisoformat(mine) + dt.timedelta(math.ceil(r["cadence_d"]))).isoformat()
+    return _again(r, research_visits.lasts(conn, day, KIND).get(r["name"]), day)
 
 
 def named(conn: sqlite3.Connection) -> Sequence[sqlite3.Row]:

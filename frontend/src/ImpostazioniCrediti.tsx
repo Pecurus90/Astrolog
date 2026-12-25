@@ -82,6 +82,12 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://www.aavso.org/",
       },
       {
+        nome: "Bright Supernova",
+        chi: "David Bishop \u{00b7} rochesterastronomy.org",
+        uso: "credits.supernovae",
+        href: "https://www.rochesterastronomy.org/supernova.html",
+      },
+      {
         nome: "Minor Planet Center",
         chi: "International Astronomical Union",
         uso: "credits.mpc",

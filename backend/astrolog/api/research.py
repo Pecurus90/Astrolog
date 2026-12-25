@@ -30,7 +30,7 @@ router = APIRouter(prefix="/api/v1/research", tags=["night plan"])
 
 
 # The lists the Ricerca keeps whole, as the routes name them.
-ListKey = Literal["binaries", "exoplanets", "variables", "campaigns"]
+ListKey = Literal["binaries", "exoplanets", "variables", "campaigns", "supernovae"]
 
 
 class ListOut(BaseModel):
@@ -44,8 +44,8 @@ class ListOut(BaseModel):
     succeeded_at: str | None = Field(description="The last download that went through.")
     next_at: str | None = Field(
         description="When the app downloads again by itself: a month after a success for the "
-        "binaries and the variables, a week for the exoplanets, a day for the campaigns, a day "
-        "after a failure."
+        "binaries and the variables, a week for the exoplanets, a day for the campaigns and "
+        "the supernovae, a day after a failure."
     )
     rows: int = Field(description="Stars or planets in the copy: a failed download leaves them.")
     source: str = Field(description="Who the list comes from, for the credit.")
@@ -65,7 +65,8 @@ def read_list(key: ListKey, conn: sqlite3.Connection = Depends(get_db)) -> ListO
 
 @router.post("/lists/{key}/refresh", response_model=ListOut)
 def refresh_list(key: ListKey, conn: sqlite3.Connection = Depends(get_db)) -> ListOut:
-    """Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets)
+    """Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets,
+    2.6 the supernovae)
     and answers with how it went: 200 also when a service does not answer, `status` says why. From
     here on the app reads it again by itself."""
     lists.refresh(conn, LISTS[key], datetime.now(UTC))

@@ -278,7 +278,15 @@ class PluginBlock(BaseModel):
 
     model_config = _WIRE
     kind: Literal[
-        "oggetto", "stelle", "minimo", "transito", "variabile", "campagna", "neo", "cometa"
+        "oggetto",
+        "stelle",
+        "minimo",
+        "transito",
+        "variabile",
+        "campagna",
+        "supernova",
+        "neo",
+        "cometa",
     ] = Field(alias="tipo")
     project_id: int | None = Field(
         alias="progetto_id", description="The plugin sends it back; null in Ricerca."

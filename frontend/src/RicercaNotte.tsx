@@ -58,7 +58,12 @@ export function RicercaNotte({
 }) {
   const [scelto, setScelto] = useState<string | null>(null)
   const traccia = useRef<HTMLDivElement>(null)
-  const liberi = [...piano.campaign_blocks, ...piano.visit_blocks, ...piano.moving_blocks]
+  const liberi = [
+    ...piano.supernova_blocks,
+    ...piano.campaign_blocks,
+    ...piano.visit_blocks,
+    ...piano.moving_blocks,
+  ]
   // the board opens on a block: the first series, else the first object, until another is chosen
   const tutti = [...piano.blocks, ...liberi]
   const aperto = tutti.find((b) => b.id === scelto) ?? tutti[0]
@@ -118,20 +123,20 @@ export function RicercaNotte({
   )
 }
 
+// Each count of what left the plan by itself: the words for one, and for more.
+const TOLTI = {
+  dropped: ["research.dropped.one", "research.dropped"],
+  moving_dropped: ["research.moving.dropped.one", "research.moving.dropped"],
+  visits_dropped: ["research.visit.dropped.one", "research.visit.dropped"],
+  campaigns_dropped: ["research.campaign.dropped.one", "research.campaign.dropped"],
+  supernovae_dropped: ["research.supernova.dropped.one", "research.supernova.dropped"],
+} as const satisfies Partial<Record<keyof PianoRicerca, readonly [Chiave, Chiave]>>
+
 // What left the plan by itself, and why the last action was refused.
 function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: string | null }) {
-  const righe: string[] = []
-  if (piano.dropped === 1) righe.push(t("research.dropped.one"))
-  if (piano.dropped > 1) righe.push(t("research.dropped", { n: numero(piano.dropped) }))
-  if (piano.moving_dropped === 1) righe.push(t("research.moving.dropped.one"))
-  if (piano.moving_dropped > 1)
-    righe.push(t("research.moving.dropped", { n: numero(piano.moving_dropped) }))
-  if (piano.visits_dropped === 1) righe.push(t("research.visit.dropped.one"))
-  if (piano.visits_dropped > 1)
-    righe.push(t("research.visit.dropped", { n: numero(piano.visits_dropped) }))
-  if (piano.campaigns_dropped === 1) righe.push(t("research.campaign.dropped.one"))
-  if (piano.campaigns_dropped > 1)
-    righe.push(t("research.campaign.dropped", { n: numero(piano.campaigns_dropped) }))
+  const righe = (Object.keys(TOLTI) as (keyof typeof TOLTI)[])
+    .filter((k) => piano[k] > 0)
+    .map((k) => t(TOLTI[k][piano[k] === 1 ? 0 : 1], { n: numero(piano[k]) }))
   if (rifiuto !== null) righe.push(rifiuto)
   return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)
 }
@@ -139,8 +144,9 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
 // Why a block cannot stand at the hour it was dragged to, by what it is.
 function fuoriOrario(b: Serie | Libero): Chiave {
   if (b.kind === "variabile" && b.peak) return "research.visit.notPeak"
-  const stella = b.kind === "variabile" || b.kind === "campagna"
-  return stella ? "research.visit.notUp" : "research.refused.notUp"
+  return ["variabile", "campagna", "supernova"].includes(b.kind)
+    ? "research.visit.notUp"
+    : "research.refused.notUp"
 }
 
 // Why the last action was refused; a block that may be dragged has an exposure limit
@@ -231,13 +237,15 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   // an empty plan keeps the board's lines
   const visite = piano.visit_blocks.length > 0
   const campagne = piano.campaign_blocks.length > 0
-  const serie = minimi || (tipi.size === 0 && !transiti && !visite && !campagne)
+  const supernove = piano.supernova_blocks.length > 0
+  const serie = minimi || (tipi.size === 0 && !transiti && !visite && !campagne && !supernove)
   const { minimo, transito } = TINTA_DELL_EVENTO
   const voci: { se: boolean; l: Chiave; colore: string; tratto?: "dashed" }[] = [
     { se: serie || transiti, l: "research.legend.altitude", colore: serie ? minimo : transito },
     { se: serie, l: "research.legend.minimum", colore: minimo, tratto: "dashed" },
     { se: transiti, l: "research.legend.transit", colore: transito, tratto: "dashed" },
     { se: campagne, l: "research.legend.campaign", colore: TINTA_LIBERI.campagna },
+    { se: supernove, l: "research.legend.supernova", colore: TINTA_LIBERI.supernova },
     { se: visite, l: "research.legend.variable", colore: TINTA_LIBERI.variabile },
     { se: tipi.has("neo"), l: "research.moving.neo", colore: TINTA_LIBERI.neo },
     { se: tipi.has("cometa"), l: "research.moving.comet", colore: TINTA_LIBERI.cometa },
@@ -264,7 +272,7 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
 // The line of the chosen block, by what it is.
 function rigaDelBlocco(b: Serie | Libero): string {
   if (b.kind === "variabile") return rigaDellaVisita(b)
-  if (b.kind === "campagna") return rigaDellaCampagnaMessa(b)
+  if (b.kind === "campagna" || b.kind === "supernova") return rigaDellaCampagnaMessa(b)
   return "title" in b ? rigaDelMobile(b) : rigaDellaSerie(b)
 }
 

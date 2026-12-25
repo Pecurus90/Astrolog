@@ -523,6 +523,7 @@ export const enImpostazioni = {
   "credits.exoclock": "the times of exoplanet transits",
   "credits.nasa": "the planets ExoClock does not follow",
   "credits.vsx": "the pulsating variables and the campaigns",
+  "credits.supernovae": "the active supernovae and their magnitudes",
   "credits.openmeteo":"the weather forecast and the sites\u2019 altitude",
   "credits.meteoblue": "seeing",
   "credits.cams": "aerosols and dust in Weather",

@@ -153,6 +153,11 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
             "INSERT INTO campaigns(name, ra_deg, dec_deg, type, mag_max, cadence_d, priority, note)"
             " VALUES(?, 0, 0, '', 9, 3, 0, '')",
         ),
+        (
+            "supernovae",
+            "INSERT INTO supernovae(designation, name, ra_deg, dec_deg, type, host, mag, seen,"
+            " peak_mag, peak_day, other_names) VALUES(?, 'x', 0, 0, '', '', 9, 'x', 9, 'x', '')",
+        ),
     ]
     luogo(conn)
     con_autoincrement = {

@@ -501,6 +501,7 @@ def test_a_saved_visit_no_longer_due_is_counted_apart(db):
     muta = replace(
         dopo, gap=events.Gap.NOT_ASKED, transit_gap=events.Gap.NOT_ASKED,
         moving_gap=research_words.moving.Gap.NOT_ASKED, campaign_gap=events.Gap.NOT_ASKED,
+        supernova_gap=events.Gap.NOT_ASKED,
     )  # fmt: skip
     assert research_words.warnings(muta, [], tolti) == [
         "Niente variabili: stanotte nessuna aspetta una visita da questo setup.",

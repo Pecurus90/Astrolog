@@ -7,6 +7,8 @@ import type {
   Proposto,
   Serie,
   StellaTrovata,
+  Supernova,
+  SupernovaDaFare,
   Visita,
 } from "./api/ricerca"
 import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
@@ -124,12 +126,20 @@ export const FAMIGLIE = {
   pianeti: { l: "research.kind.planets", kinds: ["transito"] },
   variabili: { l: "research.kind.variables", kinds: ["variabile"] },
   campagne: { l: "research.kind.campaigns", kinds: ["campagna"] },
+  supernove: { l: "research.kind.supernovae", kinds: ["supernova"] },
   mobili: { l: "research.kind.moving", kinds: ["neo", "cometa"] },
 } as const satisfies Record<string, { l: Chiave; kinds: readonly string[] }>
 /** A family of kinds. */
 export type Famiglia = keyof typeof FAMIGLIE
 /** Every family, in the page's order. */
-export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "variabili", "campagne", "mobili"]
+export const TUTTE: readonly Famiglia[] = [
+  "binarie",
+  "pianeti",
+  "variabili",
+  "campagne",
+  "supernove",
+  "mobili",
+]
 
 /** The families of the address (`?tipi=mobili`): none written, all of them. */
 export function famiglieDette(scritto: string | null): Famiglia[] {
@@ -141,7 +151,7 @@ export function famiglieDette(scritto: string | null): Famiglia[] {
 // [T] Ricerca 24/12 `alt`: percent of the block per degree, the curve stays under the words
 export const SCALA_ALTEZZA = 0.7
 /** A block that stands at any hour: it may be dragged. */
-export type Libero = InMoto | Visita | Campagna
+export type Libero = InMoto | Visita | Campagna | Supernova
 
 // [T] Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits
 // of five minutes stand a quarter of an hour apart
@@ -178,6 +188,7 @@ export function fileDeiCorti(liberi: Libero[], asse: Asse): Map<string, string> 
 export const TINTA_LIBERI: Record<Libero["kind"], string> = {
   variabile: "var(--tipo-var)",
   campagna: "var(--tipo-aavso)",
+  supernova: "var(--tipo-sn)",
   neo: "var(--tipo-neo)",
   cometa: "var(--tipo-cometa)",
 }
@@ -305,7 +316,7 @@ export const rigaDellaVisita = (b: Visita): string =>
     : t("research.visit.editor", { ...bloccoEAltezza(b), ...luminosita(b.tonight) })
 
 /** "blocco 21:05-21:15 / altezza 58-59", with the filters shot one after another. */
-export const rigaDellaCampagnaMessa = (b: Campagna): string =>
+export const rigaDellaCampagnaMessa = (b: Campagna | Supernova): string =>
   t("research.campaign.editor", { ...bloccoEAltezza(b), filtri: b.bands.join(", ") })
 
 /** "ZAND+SR / mag 5,6-10,1 / in V, B": what a campaign is and how it is shot. */
@@ -337,11 +348,35 @@ export function noteDellaCampagna(c: CampagnaDaFare): string[] {
   return note
 }
 
+/** "Ia / NGC 1433 / mag 13,4 il 16 dicembre / in V, B": what it is and when it was last measured. */
+export function rigaDellaSupernova(s: SupernovaDaFare): string {
+  const parti = [s.type ?? t("research.supernova.unknown")]
+  if (s.host) parti.push(s.host)
+  parti.push(
+    t("research.supernova.mag", { mag: decimali(s.mag, 1), giorno: giornoDelMese(s.seen) }),
+    t("research.campaign.bands", { filtri: s.bands.join(", ") }),
+  )
+  return parti.join(" \u00b7 ")
+}
+
+/** Its maximum so far, how often it wants a visit, the user's last one. */
+export function noteDellaSupernova(s: SupernovaDaFare): string[] {
+  const note = [
+    t("research.supernova.peak", {
+      mag: decimali(s.peak_mag, 1),
+      giorno: giornoDelMese(s.peak_day),
+      n: numero(s.cadence_days),
+    }),
+  ]
+  if (s.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(s.last) }))
+  return note
+}
+
 /** What the exposure of a block that may be dragged stops at, and why. */
 export function massimoDellaPosa(b: Libero): string {
   const s = numero(b.exposure_most_s)
   if ("title" in b) return t("research.moving.most", { s })
-  if (b.kind === "campagna") return t("research.visit.most", { s })
+  if (b.kind === "campagna" || b.kind === "supernova") return t("research.visit.most", { s })
   return t(b.tonight === null ? "research.visit.most.fast" : "research.visit.most", { s })
 }
 
@@ -349,7 +384,7 @@ export function massimoDellaPosa(b: Libero): string {
  *  the setup's reach; null: it goes in at once. */
 export function rispostaDellaVariabile(
   r: StellaTrovata,
-  v: DaVisitare | CampagnaDaFare | undefined,
+  v: DaVisitare | CampagnaDaFare | SupernovaDaFare | undefined,
 ): string | null {
   const nome = r.name ?? ""
   if (v?.planned) return t("research.moving.planned", { nome })
@@ -360,7 +395,7 @@ export function rispostaDellaVariabile(
       giorno: giornoDelMese(r.done),
       torna: giornoDelMese(r.back),
     })
-  return t("research.visit.out", { nome })
+  return t(r.kind === "supernova" ? "research.supernova.out" : "research.visit.out", { nome })
 }
 
 /** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone, and

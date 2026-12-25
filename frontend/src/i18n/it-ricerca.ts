@@ -44,7 +44,7 @@ export const itRicerca = {
   "research.clash.change": "Manca il tempo del cambio con {nome}: escluso.",
   "research.more": "Carica altre",
   "research.found.none":
-    "«{nome}» non è fra le binarie, gli esopianeti, le variabili, le campagne, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
+    "«{nome}» non è fra le binarie, gli esopianeti, le variabili, le campagne, le supernove, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
   "research.found.done": "{nome} è già fatta, il {giorno}: si può rifare.", // glifo-ok: testo
   "research.found.planned": "{nome} è nel piano, {evento} alle {ora}.", // glifo-ok: testo
   "research.found.tonight": "Il {evento} di {nome} è alle {ora}.", // glifo-ok: testo
@@ -183,6 +183,27 @@ export const itRicerca = {
   "research.campaign.dropped":
     "Tolte dal piano {n} campagne: quella notte non sono più da riprendere.", // glifo-ok: testo
   "research.legend.campaign": "campagna AAVSO",
+  "research.kind.supernovae": "Supernove",
+  "research.supernova.unknown": "non ancora classificata",
+  "research.supernova.mag": "mag {mag} il {giorno}",
+  "research.supernova.peak": "Massimo finora mag {mag}, il {giorno}. Una visita ogni {n} giorni.",
+  "research.supernova.page": "Transient Name Server",
+  "research.supernova.how":
+    "Prima chi segui già, poi chi è vicino al massimo, poi le più luminose.", // glifo-ok: testo
+  "research.supernova.none": "Stanotte nessuna supernova è alla portata di questo setup.", // glifo-ok: testo
+  "research.supernova.out":
+    "{nome} stanotte resta fuori: troppo bassa, troppo luminosa o troppo debole per questo setup, o nessuno la misura da un mese.",
+  "research.supernova.missing": "Manca l’elenco delle supernove.", // glifo-ok: testo
+  "research.supernova.missing.why":
+    "Si scarica dalle pagine Bright Supernova, 3 MB, e poi si aggiorna da solo ogni giorno.",
+  "research.supernova.filterNeeded.why":
+    "Le supernove si riprendono in V, B, R o I; il verde vale come V. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
+  "research.supernova.credit": "Elenco del {giorno} · Bright Supernova, D. Bishop", // glifo-ok: testo
+  "research.supernova.dropped.one":
+    "Tolta dal piano 1 supernova: quella notte non è più da riprendere.", // glifo-ok: testo
+  "research.supernova.dropped":
+    "Tolte dal piano {n} supernove: quella notte non sono più da riprendere.", // glifo-ok: testo
+  "research.legend.supernova": "supernova",
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

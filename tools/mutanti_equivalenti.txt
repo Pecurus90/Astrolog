@@ -151,5 +151,10 @@ astrolog.net.x_fetch__mutmut_27 5aeae320f3 urllib capitalizes every header name:
 astrolog.net.x_fetch__mutmut_38 5aeae320f3 codec names ignore case: UTF-8 is utf-8
 astrolog.research.campaigns.x__instant__mutmut_5 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.research.campaigns.x__instant__mutmut_7 ad6eb53043 a time without a zone is the local one, and iso_z brings it back to UTC
-astrolog.spine.research_campaigns.x__campaign__mutmut_71 5398cf6d20 a campaign alive has an observation: never empty
 astrolog.spine.research_search.x__aliases__mutmut_19 292f47b24f a slice past the end is the whole list
+astrolog.research.supernovae.x__supernova__mutmut_81 e0944b0bfb a magnitude has no X to strip
+astrolog.research.supernovae.x__rows__mutmut_1 cc6bf2900c None is as false as False
+astrolog.research.supernovae.x__rows__mutmut_21 cc6bf2900c the two have the same length: just compared
+astrolog.research.supernovae.x__rows__mutmut_24 cc6bf2900c the two have the same length: just compared
+astrolog.research.supernovae.x__rows__mutmut_25 cc6bf2900c the two have the same length: just compared
+astrolog.spine.research_campaigns.x__campaign__mutmut_18 2d55a94f71 a campaign alive has an observation: never empty

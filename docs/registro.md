@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 622; senza fonte: 0.
-Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 180.
+Valori: 626; senza fonte: 0.
+Fonti: C norma: 281; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 181.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -997,6 +997,12 @@ Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
 
+### research/supernovae.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LEAST_ROWS | `100` | T |
+
 ### research/variables.py
 
 | simbolo | valore | fonte |
@@ -1375,6 +1381,14 @@ Fonti: C norma: 278; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | _GREEK | `ch: _GCVS.get(name, name[:3])` | C GCVS: three letters |
 | _GREEK | `for ch in map(chr, range(0x3B1, 0x3CA))` | C GCVS: three letters |
 | _GREEK | `if (name := unicodedata.name(ch).rpartition(" ")[2])` | C GCVS: three letters |
+
+### spine/research_supernovae.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FRESH | `dt.timedelta(days=30)` | C Bright Supernova: "*", more than a month old |
+| (NEAR_EVERY_D, LATER_EVERY_D) | `2, 4` | C Stahl et al. 2019: 1-2 days near it, 2-4 thereafter |
+| NEAR_DAYS | `15` | C Phillips 1993: dm15, the decline of a type Ia in its first 15 days |
 
 ### spine/research_visits.py
 

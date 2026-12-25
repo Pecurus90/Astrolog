@@ -21,8 +21,10 @@ class ResearchAsk(BaseModel):
         "`fixed_hour`.",
     )
     block_id: str | None = Field(default=None, description="remove, exposure, put.")
-    kind: Literal["minimo", "transito", "variabile", "campagna", "neo", "cometa"] = Field(
-        default="minimo", description="add: the proposal's kind; each numbers its own objects."
+    kind: Literal["minimo", "transito", "variabile", "campagna", "supernova", "neo", "cometa"] = (
+        Field(
+            default="minimo", description="add: the proposal's kind; each numbers its own objects."
+        )
     )
     star_id: int | None = Field(
         default=None, description="add, but a `neo` or a `cometa`: its star."
@@ -33,9 +35,10 @@ class ResearchAsk(BaseModel):
     exposure_s: float | None = Field(
         default=None, description="exposure: for this night; null: back to the computed one."
     )
-    kinds: list[Literal["minimo", "transito", "variabile", "campagna", "neo", "cometa"]] | None = (
-        Field(default=None, description="complete, redo: only these are placed; null: all.")
-    )
+    kinds: (
+        list[Literal["minimo", "transito", "variabile", "campagna", "supernova", "neo", "cometa"]]
+        | None
+    ) = Field(default=None, description="complete, redo: only these are placed; null: all.")
 
 
 class Planet(BaseModel):
@@ -222,6 +225,21 @@ class Notice(BaseModel):
     url: str
 
 
+class RoundsBlock(BaseModel):
+    """A few frames in each filter in turn: what every such block shows."""
+
+    id: str
+    start: str
+    end: str
+    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
+    filter: str | None = Field(description="Its filters, in the order they are shot.")
+    exposure_s: float = Field(description="The same in every filter.")
+    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
+    exposure_most_s: float = Field(description="Over it its few frames do not fit the block.")
+    frames: int = Field(description="In every filter together.")
+    binning: int = Field(description="Two when the measured stars are wide enough.")
+
+
 class CampaignStar(BaseModel):
     """What a star the AAVSO asks for says of itself, planned or proposed."""
 
@@ -242,23 +260,41 @@ class CampaignStar(BaseModel):
     notice: Notice | None
 
 
-class CampaignBlock(CampaignStar):
+class CampaignBlock(CampaignStar, RoundsBlock):
     """A planned campaign: a few frames in each filter; it may be dragged whole."""
-
-    id: str
-    start: str
-    end: str
-    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
-    filter: str | None = Field(description="Its filters, in the order they are shot.")
-    exposure_s: float = Field(description="The same in every filter.")
-    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
-    exposure_most_s: float = Field(description="Over it its few frames do not fit the block.")
-    frames: int = Field(description="In every filter together.")
-    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class CampaignProposal(CampaignStar):
     """A campaign due tonight within the setup's reach."""
+
+    planned: bool
+    room: bool = Field(description="The plan still has a free stretch for it.")
+
+
+class SupernovaStar(BaseModel):
+    """What a supernova says of itself, planned or proposed."""
+
+    kind: Literal["supernova"]
+    star_id: int = Field(description="Its id in the list.")
+    name: str = Field(description="'SN 2026ahvu'; 'AT 2026apjr' while nobody has classified it.")
+    type: str | None = Field(description="'Ia-91T'; null: nobody has classified it.")
+    host: str | None = Field(description="Its galaxy; null: not known.")
+    mag: float = Field(description="The last anybody measured, on `seen`: not tonight's.")
+    seen: str
+    peak_mag: float = Field(description="The brightest measured, on `peak_day`.")
+    peak_day: str
+    bands: list[Literal["B", "V", "R", "I"]] = Field(description="Those the setup has.")
+    cadence_days: int = Field(description="It asks to be shot every so many days.")
+    last: str | None = Field(description="The night of the user's last visit; null: never.")
+    url: str = Field(description="Its page in the Transient Name Server.")
+
+
+class SupernovaBlock(SupernovaStar, RoundsBlock):
+    """A planned supernova: a few frames in each filter; it may be dragged whole."""
+
+
+class SupernovaProposal(SupernovaStar):
+    """A supernova due tonight within the setup's reach."""
 
     planned: bool
     room: bool = Field(description="The plan still has a free stretch for it.")
@@ -314,13 +350,21 @@ class ResearchPlan(SharedPlan):
         description="Due tonight: those wanted first, then those nobody has observed for longer."
     )
     campaigns_dropped: int = Field(description="Saved campaigns no longer due that night.")
+    supernova_gap: Literal["no_list", "no_filter", "waiting"] | None = Field(
+        description="As `gap`, for the supernovae."
+    )
+    supernova_blocks: list[SupernovaBlock]
+    supernovae: list[SupernovaProposal] = Field(
+        description="Due tonight: those the user follows, those near their maximum, the brightest."
+    )
+    supernovae_dropped: int = Field(description="Saved supernovae no longer due that night.")
 
 
 class StarFound(BaseModel):
     """'Aggiungi oggetto': what the list says of a name."""
 
-    kind: Literal["minimo", "transito", "variabile", "campagna"] | None = Field(
-        description="Its event, a visit or a campaign; null: in no list."
+    kind: Literal["minimo", "transito", "variabile", "campagna", "supernova"] | None = Field(
+        description="Its event, a visit, a campaign or a supernova; null: in no list."
     )
     name: str | None = Field(description="As the list writes it; null: not in the list.")
     done: str | None = Field(description="The last night its series, or visit, was shot whole.")
@@ -338,7 +382,7 @@ class StarFound(BaseModel):
         "cannot; null: tonight's can, or none found in a year."
     )
     due: int | None = Field(
-        description="A `variabile` or a `campagna` due tonight: its `star_id`; with a minimum or a "
-        "transit that cannot be shot tonight, the star's campaign."
+        description="A `variabile`, a `campagna` or a `supernova` due tonight: its `star_id`; "
+        "with a minimum or a transit that cannot be shot tonight, the star's campaign."
     )
     back: str | None = Field(description="The same, already visited: when it asks again.")

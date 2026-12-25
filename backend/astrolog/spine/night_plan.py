@@ -24,6 +24,7 @@ from . import (
     research_events,
     research_moving,
     research_plan,
+    research_supernovae,
     research_visits,
     rigs,
 )
@@ -32,6 +33,8 @@ from .night_sky import STEP_MIN, Candidate, NightSky
 
 # The shortest block the page lets a hand leave.
 HAND_MIN = 15  # [D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min]
+# The kinds with more objects than a night holds: a plan takes a few new ones of each.
+_FEW = (research_supernovae.KIND, research_campaigns.KIND, research_visits.KIND)
 # How near an edge snaps to a neighbour's change.
 SNAP_MIN = 8  # [D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it]
 # The most frames per round the page's + reaches; more is refused (bad_rounds).
@@ -120,6 +123,7 @@ class Night:
     transit_gap: research_events.Gap | None = None  # Ricerca: why no transit was
     visit_gap: research_events.Gap | None = None  # Ricerca: why no pulsating variable was
     campaign_gap: research_events.Gap | None = None  # Ricerca: why no campaign was
+    supernova_gap: research_events.Gap | None = None  # Ricerca: why no supernova was
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
@@ -154,15 +158,15 @@ class Night:
     @property
     def automatic(self) -> tuple[Candidate, ...]:
         """Those of `offered` a plan takes without being asked: not a planet that may need a
-        larger telescope than one of unknown size, nor every campaign and variable due."""
+        larger telescope than one of unknown size, nor every star of the kinds with many."""
         sure = [
             c
             for c in self.offered
             if c.event is None or c.event.planet is None or c.event.planet.known
         ]
-        out = [c for c in sure if c.visit is None and c.campaign is None]
-        for few in ([c for c in sure if c.campaign], [c for c in sure if c.visit]):
-            out += research_visits.automatic(few)
+        out = [c for c in sure if c.kind not in _FEW]
+        for kind in _FEW:
+            out += research_visits.automatic([c for c in sure if c.kind == kind])
         return tuple(out)
 
     def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
@@ -228,6 +232,7 @@ def research(  # noqa: PLR0913
     moving, moving_gap = (), None
     visits, visit_gap = (), None
     campaigns, campaign_gap = (), None
+    supernovae, supernova_gap = (), None
     if rig is not None:
         for kind in research_events.KINDS if stars is None else {r["kind"] for r in stars}:
             found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
@@ -235,11 +240,16 @@ def research(  # noqa: PLR0913
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
             visits, visit_gap = research_visits.candidates(conn, n.sky, site, rig, rules)
             campaigns, campaign_gap = research_campaigns.candidates(conn, n.sky, site, rig, rules)
+            supernovae, supernova_gap = research_supernovae.candidates(
+                conn, n.sky, site, rig, rules
+            )
     events = sorted((c for f in found.values() for c in f.found), key=research_events.order)
     return replace(
-        n, rules=rules, candidates=(*events, *moving, *campaigns, *visits), kind=NightKind.RESEARCH,
+        n, rules=rules, candidates=(*events, *moving, *supernovae, *campaigns, *visits),
+        kind=NightKind.RESEARCH,
         gap=found[research_events.MINIMUM].gap, transit_gap=found[research_events.TRANSIT].gap,
         moving_gap=moving_gap, visit_gap=visit_gap, campaign_gap=campaign_gap,
+        supernova_gap=supernova_gap,
     )  # fmt: skip
 
 

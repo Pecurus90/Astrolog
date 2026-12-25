@@ -43,8 +43,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Le sei linguette e «vale per tutte le schede e per il report».** App: assenti. Perche': c'e' una
   scheda sola; tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
 - **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
-  pulsanti, Campagne AAVSO, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
-  fonte (44.6.7), e ogni tipo ha una regola d'ordine sua.
+  pulsanti, Campagne AAVSO, Supernove, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
+  fonte, e ogni tipo ha una regola d'ordine sua.
 - **NEO e comete sulla linea** senza lucchetto, si trascinano; tinte `--tipo-neo` e `--tipo-cometa`. Tavola:
   solo serie ferme. Perche': la loro ora non la decide il cielo (contratto ricerca.md).
 - **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
@@ -67,6 +67,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Campagne AAVSO**: riga con filtri, cadenza, ultima osservazione di chiunque, nota e avviso; blocco in `--tipo-aavso`,
   si trascina. Senza chiave «Serve la chiave del Target Tool.» coi Servizi. In Impostazioni, Servizi, una carta in piu'.
   Tavola: solo binarie. Perche': i dati sono altri (44.6.6).
+- **Supernove**: riga con tipo, galassia, ultima magnitudine col giorno, massimo, scheda del TNS; blocco in `--tipo-sn`, si
+  trascina. Fonte Bright Supernova e non TNS, che non dice quanto e' luminosa adesso. Tavola: solo binarie (44.6.7).
 - **Luna in Impostazioni.** Tavola: tre righe. App: anche la distanza dalla Luna di NEO e comete.
 - **Il codice accanto alla stazione** («Cima Ekar · QA7»). App: il nome solo. Perche': il codice MPC
   non e' ancora nello schema (44.6.1).

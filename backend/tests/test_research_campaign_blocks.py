@@ -71,6 +71,13 @@ def test_the_block_counts_what_each_frame_takes(db, filtri, scarico, cambio, dur
     assert (x.exposure_s, x.length, x.most_s) == (60, durata * MIN, massima)
 
 
+def test_one_out_of_reach_or_without_its_filter_leaves_the_others(db):
+    _, key = _setup(db, *RUOTA)
+    fuori = [_riga("debole", max_mag=20.0, min_mag=21.0), _riga("rossa", "R")]
+    _elenco(db, *fuori, _riga("buona"))
+    assert _nomi(db, key) == ["buona"]
+
+
 def test_a_star_seen_a_year_ago_to_the_day_is_alive(db):
     _, key = _setup(db, *RUOTA)
     _elenco(db, _riga("un anno", giorni=365.0), _riga("un giorno dopo", giorni=366.0))

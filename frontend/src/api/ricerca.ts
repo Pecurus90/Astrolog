@@ -24,6 +24,10 @@ export type DaVisitare = components["schemas"]["VisitProposal"]
 export type Campagna = components["schemas"]["CampaignBlock"]
 /** A star the AAVSO asks for, due tonight. */
 export type CampagnaDaFare = components["schemas"]["CampaignProposal"]
+/** A planned supernova. */
+export type Supernova = components["schemas"]["SupernovaBlock"]
+/** A supernova due tonight. */
+export type SupernovaDaFare = components["schemas"]["SupernovaProposal"]
 /** What the list says of a star looked for by name. */
 export type StellaTrovata = components["schemas"]["StarFound"]
 // What the page asks: setup, site, night, an action and what it needs.

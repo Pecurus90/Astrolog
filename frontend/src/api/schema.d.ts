@@ -1225,7 +1225,8 @@ export interface paths {
         put?: never;
         /**
          * Refresh List
-         * @description Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets)
+         * @description Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets,
+         *     2.6 the supernovae)
          *     and answers with how it went: 200 also when a service does not answer, `status` says why. From
          *     here on the app reads it again by itself.
          */
@@ -3677,6 +3678,48 @@ export interface components {
          * @description A planned campaign: a few frames in each filter; it may be dragged whole.
          */
         CampaignBlock: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Its filters, in the order they are shot.
+             */
+            filter: string | null;
+            /**
+             * Exposure S
+             * @description The same in every filter.
+             */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block.
+             */
+            exposure_most_s: number;
+            /**
+             * Frames
+             * @description In every filter together.
+             */
+            frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
             /**
              * Kind
              * @constant
@@ -3735,48 +3778,6 @@ export interface components {
              */
             note: string;
             notice: components["schemas"]["Notice"] | null;
-            /** Id */
-            id: string;
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /**
-             * Altitude
-             * @description On the night's grid, start to end.
-             */
-            altitude: components["schemas"]["AltitudePoint"][];
-            /**
-             * Filter
-             * @description Its filters, in the order they are shot.
-             */
-            filter: string | null;
-            /**
-             * Exposure S
-             * @description The same in every filter.
-             */
-            exposure_s: number;
-            /**
-             * Exposure From
-             * @description As in a series.
-             * @enum {string}
-             */
-            exposure_from: "frames" | "start" | "hand";
-            /**
-             * Exposure Most S
-             * @description Over it its few frames do not fit the block.
-             */
-            exposure_most_s: number;
-            /**
-             * Frames
-             * @description In every filter together.
-             */
-            frames: number;
-            /**
-             * Binning
-             * @description Two when the measured stars are wide enough.
-             */
-            binning: number;
         };
         /**
          * CampaignProposal
@@ -6310,7 +6311,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "binaries" | "exoplanets" | "variables" | "campaigns";
+            key: "binaries" | "exoplanets" | "variables" | "campaigns" | "supernovae";
             /**
              * Status
              * @description How the last download went; null: never asked, nothing to plan from.
@@ -6328,7 +6329,7 @@ export interface components {
             succeeded_at: string | null;
             /**
              * Next At
-             * @description When the app downloads again by itself: a month after a success for the binaries and the variables, a week for the exoplanets, a day for the campaigns, a day after a failure.
+             * @description When the app downloads again by itself: a month after a success for the binaries and the variables, a week for the exoplanets, a day for the campaigns and the supernovae, a day after a failure.
              */
             next_at: string | null;
             /**
@@ -9768,7 +9769,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa";
+            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "variabile" | "campagna" | "supernova" | "neo" | "cometa";
             /**
              * Progetto Id
              * @description The plugin sends it back; null in Ricerca.
@@ -10759,7 +10760,7 @@ export interface components {
              * @default minimo
              * @enum {string}
              */
-            kind: "minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa";
+            kind: "minimo" | "transito" | "variabile" | "campagna" | "supernova" | "neo" | "cometa";
             /**
              * Star Id
              * @description add, but a `neo` or a `cometa`: its star.
@@ -10790,7 +10791,7 @@ export interface components {
              * Kinds
              * @description complete, redo: only these are placed; null: all.
              */
-            kinds?: ("minimo" | "transito" | "variabile" | "campagna" | "neo" | "cometa")[] | null;
+            kinds?: ("minimo" | "transito" | "variabile" | "campagna" | "supernova" | "neo" | "cometa")[] | null;
         };
         /**
          * ResearchPlan
@@ -10966,6 +10967,23 @@ export interface components {
              * @description Saved campaigns no longer due that night.
              */
             campaigns_dropped: number;
+            /**
+             * Supernova Gap
+             * @description As `gap`, for the supernovae.
+             */
+            supernova_gap: ("no_list" | "no_filter" | "waiting") | null;
+            /** Supernova Blocks */
+            supernova_blocks: components["schemas"]["SupernovaBlock"][];
+            /**
+             * Supernovae
+             * @description Due tonight: those the user follows, those near their maximum, the brightest.
+             */
+            supernovae: components["schemas"]["SupernovaProposal"][];
+            /**
+             * Supernovae Dropped
+             * @description Saved supernovae no longer due that night.
+             */
+            supernovae_dropped: number;
         };
         /**
          * Resolver
@@ -12948,9 +12966,9 @@ export interface components {
         StarFound: {
             /**
              * Kind
-             * @description Its event, a visit or a campaign; null: in no list.
+             * @description Its event, a visit, a campaign or a supernova; null: in no list.
              */
-            kind: ("minimo" | "transito" | "variabile" | "campagna") | null;
+            kind: ("minimo" | "transito" | "variabile" | "campagna" | "supernova") | null;
             /**
              * Name
              * @description As the list writes it; null: not in the list.
@@ -12980,7 +12998,7 @@ export interface components {
             next: string | null;
             /**
              * Due
-             * @description A `variabile` or a `campagna` due tonight: its `star_id`; with a minimum or a transit that cannot be shot tonight, the star's campaign.
+             * @description A `variabile`, a `campagna` or a `supernova` due tonight: its `star_id`; with a minimum or a transit that cannot be shot tonight, the star's campaign.
              */
             due: number | null;
             /**
@@ -13211,6 +13229,185 @@ export interface components {
             kept_s: number;
             /** Total S */
             total_s: number;
+        };
+        /**
+         * SupernovaBlock
+         * @description A planned supernova: a few frames in each filter; it may be dragged whole.
+         */
+        SupernovaBlock: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Its filters, in the order they are shot.
+             */
+            filter: string | null;
+            /**
+             * Exposure S
+             * @description The same in every filter.
+             */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block.
+             */
+            exposure_most_s: number;
+            /**
+             * Frames
+             * @description In every filter together.
+             */
+            frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "supernova";
+            /**
+             * Star Id
+             * @description Its id in the list.
+             */
+            star_id: number;
+            /**
+             * Name
+             * @description 'SN 2026ahvu'; 'AT 2026apjr' while nobody has classified it.
+             */
+            name: string;
+            /**
+             * Type
+             * @description 'Ia-91T'; null: nobody has classified it.
+             */
+            type: string | null;
+            /**
+             * Host
+             * @description Its galaxy; null: not known.
+             */
+            host: string | null;
+            /**
+             * Mag
+             * @description The last anybody measured, on `seen`: not tonight's.
+             */
+            mag: number;
+            /** Seen */
+            seen: string;
+            /**
+             * Peak Mag
+             * @description The brightest measured, on `peak_day`.
+             */
+            peak_mag: number;
+            /** Peak Day */
+            peak_day: string;
+            /**
+             * Bands
+             * @description Those the setup has.
+             */
+            bands: ("B" | "V" | "R" | "I")[];
+            /**
+             * Cadence Days
+             * @description It asks to be shot every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Last
+             * @description The night of the user's last visit; null: never.
+             */
+            last: string | null;
+            /**
+             * Url
+             * @description Its page in the Transient Name Server.
+             */
+            url: string;
+        };
+        /**
+         * SupernovaProposal
+         * @description A supernova due tonight within the setup's reach.
+         */
+        SupernovaProposal: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "supernova";
+            /**
+             * Star Id
+             * @description Its id in the list.
+             */
+            star_id: number;
+            /**
+             * Name
+             * @description 'SN 2026ahvu'; 'AT 2026apjr' while nobody has classified it.
+             */
+            name: string;
+            /**
+             * Type
+             * @description 'Ia-91T'; null: nobody has classified it.
+             */
+            type: string | null;
+            /**
+             * Host
+             * @description Its galaxy; null: not known.
+             */
+            host: string | null;
+            /**
+             * Mag
+             * @description The last anybody measured, on `seen`: not tonight's.
+             */
+            mag: number;
+            /** Seen */
+            seen: string;
+            /**
+             * Peak Mag
+             * @description The brightest measured, on `peak_day`.
+             */
+            peak_mag: number;
+            /** Peak Day */
+            peak_day: string;
+            /**
+             * Bands
+             * @description Those the setup has.
+             */
+            bands: ("B" | "V" | "R" | "I")[];
+            /**
+             * Cadence Days
+             * @description It asks to be shot every so many days.
+             */
+            cadence_days: number;
+            /**
+             * Last
+             * @description The night of the user's last visit; null: never.
+             */
+            last: string | null;
+            /**
+             * Url
+             * @description Its page in the Transient Name Server.
+             */
+            url: string;
+            /** Planned */
+            planned: boolean;
+            /**
+             * Room
+             * @description The plan still has a free stretch for it.
+             */
+            room: boolean;
         };
         /**
          * TabOut
@@ -16602,7 +16799,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets" | "variables" | "campaigns";
+                key: "binaries" | "exoplanets" | "variables" | "campaigns" | "supernovae";
             };
             cookie?: never;
         };
@@ -16633,7 +16830,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                key: "binaries" | "exoplanets" | "variables" | "campaigns";
+                key: "binaries" | "exoplanets" | "variables" | "campaigns" | "supernovae";
             };
             cookie?: never;
         };

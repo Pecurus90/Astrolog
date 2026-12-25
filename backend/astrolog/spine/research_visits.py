@@ -257,7 +257,7 @@ def tonight(r: sqlite3.Row, at: dt.datetime) -> tuple[float, float, float]:
 
 def automatic(cands: Sequence[Candidate]) -> tuple[Candidate, ...]:
     """Those a plan takes by itself: every star followed, and a few new ones."""
-    mine = [(c, c.visit or c.campaign) for c in cands]
+    mine = [(c, c.visit or c.campaign or c.supernova) for c in cands]
     followed = [c for c, asked in mine if asked and asked.last is not None]
     return (*followed, *[c for c, asked in mine if asked and asked.last is None][:NEW_A_NIGHT])
 

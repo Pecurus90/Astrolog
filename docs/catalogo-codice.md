@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 205, tipi 497, regole 5584).
+Voci: 14077 (funzioni 3773, componenti 622, costanti 2486, classi 908, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -466,8 +466,12 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `Planet` classe: What ExoClock says of a transiting planet.
 - `ResearchAsk` classe: The page's ask: which plan, which action, and what the action needs.
 - `ResearchPlan` classe: The Ricerca night for the page: the plan made and saved when first opened.
+- `RoundsBlock` classe: A few frames in each filter in turn: what every such block shows.
 - `Series` classe: A planned series: a minimum or a transit at its predicted hour, never moved.
 - `StarFound` classe: 'Aggiungi oggetto': what the list says of a name.
+- `SupernovaBlock` classe: A planned supernova: a few frames in each filter; it may be dragged whole.
+- `SupernovaProposal` classe: A supernova due tonight within the setup's reach.
+- `SupernovaStar` classe: What a supernova says of itself, planned or proposed.
 - `Variable` classe: What a pulsating variable due tonight says of itself, planned or proposed.
 - `VisitBlock` classe: A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole.
 - `VisitProposal` classe: A star due tonight within the setup's reach.
@@ -904,7 +908,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `put_campaigns_key` funzione: Tries the key on the AAVSO's Target Tool, saves it and downloads the campaigns; sent empty, removes it with them. Spaces and line breaks of a paste are trimmed. A key the service does not recognise is not saved, and the hint stays the previous key's; `limited` is a key it knows, its download comes the day after. Only the hint (`config.hint`) comes out.
 - `read_list` funzione: The state of the local copy of a list. Always 200 for a list the app keeps.
 - `read_moving` funzione: The state of a site's NEOs and comets. 404 `site_not_found`; 422 `no_active_site`.
-- `refresh_list` funzione: Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again by itself.
+- `refresh_list` funzione: Downloads the list now (1.4 MB and some ten seconds the binaries, 1.7 MB the exoplanets, 2.6 the supernovae) and answers with how it went: 200 also when a service does not answer, `status` says why. From here on the app reads it again by itself.
 - `refresh_moving` funzione: Downloads them now for the site (some ten seconds), sending the Minor Planet Center its coordinates to two decimals: 200 also when it does not answer, `status` says why. From here on the app reads them again by itself. 404 `site_not_found`; 422 `no_active_site`.
 - `research_plan` funzione: The setup's Ricerca plan after the page's action, opened on the automatic one: the minima proposed, the series at their hour, the night. Every setup, open projects or not. 404 `site_not_found`; 422 `no_active_site`, `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_exposure` (1 s to 30 min, or until a NEO trails), `bad_span`, `fixed_hour`, `in_plan`, `not_up`, `no_room`.
 - `search_binary` funzione: 'Aggiungi oggetto': a star of the list however it is written ('Algol', 'beta Per', 'U Cep'), its minimum that night or why there is none, the last night it was done, the next minimum. Changes nothing. 200 also for a name not in the list. The night's 404 and 422.
@@ -3345,6 +3349,33 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `unknown` funzione: The name the MPC does not know, for which it refused the whole list; None: none.
 - `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
 
+## backend/astrolog/research/supernovae.py
+
+- `CREDIT` costante: Who the list comes from.
+- `EVERY_DAYS` costante: The page is made again every day.
+- `KIND` costante: the blocks' kind, the plugin's word for it
+- `LEAST_ROWS` costante: 1000 are supernovae, or may be, of 8476
+- `LIST` costante: What the routes and the hourly round use.
+- `LIST_URL` costante: Every active object as a table, made "so that it can easily be parsed by automated programs".
+- `Supernova` classe: One active supernova, or an object in a galaxy that may be one.
+- `_COLUMNS` costante: Its columns: another table, or these in another order, is not the list.
+- `_DROP` costante: Takes out those the page no longer follows.
+- `_FIELDS` costante: Columns after `id`.
+- `_NAME` costante: A supernova's name, with the prefix of one nobody has classified.
+- `_NOWHERE` costante: and for a host galaxy nobody has found
+- `_RENAME` costante: Once classified an AT is an SN: the nights it was shot follow its name.
+- `_TYPE` costante: The types of a supernova; novae, luminous blue variables and nuclei are others.
+- `_UNKNOWN` costante: the page's word for a type nobody has found
+- `_UPSERT` costante: Writes one supernova; its id stays, a saved plan names it.
+- `_cells` funzione: The text of a table row's cells.
+- `_day` funzione: '2026/12/08' as the app writes a day. ValueError: not one.
+- `_degrees` funzione: '-47:13:39.39' in the unit of its first number, sign included.
+- `_read` funzione: The list as the page has it now.
+- `_rows` funzione: The list's rows by column; none without its heading.
+- `_supernova` funzione: One row; None: something else, or far from any galaxy with nobody to say what it is. ValueError: a row without what a plan needs.
+- `supernovae` funzione: Every supernova of the page. ValueError when too few: a changed format or another page.
+- `write` funzione: The copy becomes the list. Caller's transaction.
+
 ## backend/astrolog/research/variables.py
 
 - `DENIED_SIGMAS` costante: Gaia's period is of three years: the VSX's, of decades, is kept while Gaia does not deny it.
@@ -4938,7 +4969,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `Ask` classe: The page's request beyond its action: which block, where, which row.
 - `HAND_MIN` costante: The shortest block the page lets a hand leave.
 - `Night` classe: Everything one plan is computed from: setup, site, night, sky and candidates in order.
-- `Night.automatic` metodo: Those of `offered` a plan takes without being asked: not a planet that may need a larger telescope than one of unknown size, nor every campaign and variable due.
+- `Night.automatic` metodo: Those of `offered` a plan takes without being asked: not a planet that may need a larger telescope than one of unknown size, nor every star of the kinds with many.
 - `Night.candidate` metodo: The candidate a block shoots; None if its project is gone, finished or done. A star block is the project's whole field, its first panel for a mosaic.
 - `Night.fill` metodo: The night's rules around `kept`: Deep sky's, or the Ricerca's.
 - `Night.key` metodo: The saved plan's key.
@@ -4953,6 +4984,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `SNAP_MIN` costante: How near an edge snaps to a neighbour's change.
 - `Saved` classe: A saved plan: its blocks, the blocks before the last fill, its two stamps.
 - `_ASKED` costante: The plugin's ask, stamped alone.
+- `_FEW` costante: The kinds with more objects than a night holds: a plan takes a few new ones of each.
 - `_FIRST` costante: The first plan of a night, written once: two first askers write one.
 - `_FROM` costante: The plans of a kind saved for a night and the ones after.
 - `_OTHER` costante: Whether the setup has the other plan too that night, on any site: the telescope is one.
@@ -5072,6 +5104,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `NightSky.passes` metodo: The cells a plan avoids at its first pass, the forecast's poor ones, and at its second: none (rule 6).
 - `Planet` classe: What ExoClock says of a transiting planet.
 - `STEP_MIN` costante: The grid of the night, in minutes.
+- `Supernova` classe: What a supernova wants of its block: a few frames in each filter the setup has.
 - `Visit` classe: What a pulsating variable asks of its block, at any hour it is up: a few frames, or a whole cycle of a fast one.
 - `_CAMERA_OF` costante: The camera of a setup, by name; null without one.
 - `_OF_SETUP` costante: The setup's open projects.
@@ -5806,12 +5839,11 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `_ASKED` costante: Whether the list was ever downloaded.
 - `_Asked` classe: A campaign as read: its row, and anybody's last observation in each filter.
 - `_DAY_S` costante: A day in seconds.
+- `_again` funzione: The night after `day` one the user shot on `mine` asks for more; None: it asks now.
 - `_alive` funzione: Whether anybody still observes it, in whatever filter.
 - `_asked` funzione: Every campaign with its filters.
-- `_campaign` funzione: What it asks tonight; None: too bright or too faint for the setup in every filter.
+- `_campaign` funzione: What it asks tonight, with its block.
 - `_days` funzione: Days since an instant; without end when there is none.
-- `_due` funzione: Whether the user has let its cadence pass; one never shot is due.
-- `_exposure` funzione: Seconds of a frame for a star about that bright; None: out of the setup's reach.
 - `_order` funzione: Wanted first, then the latest, then the brightest.
 - `back` funzione: The night after `day` one already shot asks for more; None: it asks now.
 - `candidates` funzione: The campaigns alive, due for the user and within the setup's reach, in order.
@@ -5830,7 +5862,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `_event` funzione: Writes the events the frames cover. A minimum's star leaves the automatic plans already saved; a planet is wanted again, and stays.
 - `_followed` funzione: Whether a NEO's, a comet's or a fast variable's frames fill the block planned for that setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late.
 - `_keys` funzione: The setups' keys; None: one is unnamed or gone, and may be any.
-- `_visited` funzione: Whether a campaign or a slow variable has its few frames; a fast one is followed over its whole cycle.
+- `_visited` funzione: Whether a campaign, a supernova or a slow variable has its few frames; a fast one is followed over its whole cycle.
 - `arrive` funzione: After a frame of a series is kept: its event, or its NEO or comet, is done once the series' frames cover it, a visit once it has its few. Caller's transaction.
 - `covered` funzione: Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too.
 
@@ -5957,6 +5989,17 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `fill` funzione: 'Completa' around `kept`, 'Rifai' from none.
 - `live` funzione: The saved blocks as tonight has them, and those dropped. An event keeps its hour, so it is the other that goes when the two no longer fit.
 
+## backend/astrolog/spine/research_rounds.py
+
+- `Glasses` classe: The setup's filter for each band, and how far the setup reaches through it.
+- `Rounds` classe: One star's block: its bands in turn, the same exposure in each.
+- `_exposure` funzione: Seconds of a frame for a star about that bright; None: out of the setup's reach.
+- `again` funzione: The night after `day` one shot on `last` asks for more; None: it asks now.
+- `candidate` funzione: A star of a list with its block, one row a filter; what it asks is the caller's.
+- `fits` funzione: Whether the star is up long enough for its block.
+- `glasses` funzione: What the setup has of `bands`; empty: none of them.
+- `rounds` funzione: The block of a star about that bright; None: too bright or too faint for the setup in every filter asked.
+
 ## backend/astrolog/spine/research_search.py
 
 - `_AHEAD_DAYS` costante: a year of seasons; the light time moves 2 min in ten
@@ -5974,14 +6017,33 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `_head` funzione: A star of the lists: its kind, its name, the last night it was done.
 - `_of_campaign` funzione: A campaign: whether it is due tonight, or the night it asks for more.
 - `_of_event` funzione: A binary or a planet: tonight's event, or why there is none and the next one.
+- `_of_free` funzione: One that may be shot at any hour: whether it is due tonight, when it was done, `back`.
 - `_of_visit` funzione: A pulsating variable: whether it is due tonight, or the night it asks for a visit again.
+- `_supernova_named` funzione: The supernova the user wrote: with its prefix, without, or by another of its names.
 - `key_of` funzione: One key for a star however written: 'beta per', 'bet Per', 'Algol', 'V0367 cyg'.
 - `next_whole` funzione: The star's first minimum after this night that the setup can shoot whole; None: none found in a year.
 - `search` funzione: The answer to a name: tonight's minimum as a proposal, or why there is none; the last night it was done; the next minimum when tonight's cannot be shot, and the campaign due instead.
 - `star_named` funzione: The star or the planet the user wrote; None: in no list.
 
+## backend/astrolog/spine/research_supernovae.py
+
+- `FILTERS` costante: The filters of a supernova's light curve.
+- `FRESH` costante: Over so many days since anybody measured it, how bright it is now is not known.
+- `KIND` costante: the blocks' kind, the plugin's word for it
+- `LATER_EVERY_D` costante: A light curve wants more points near the maximum than after it.
+- `NEAR_DAYS` costante: How long after its brightest day it is still near the maximum.
+- `NEAR_EVERY_D` costante: A light curve wants more points near the maximum than after it.
+- `_ASKED` costante: Whether the list was ever downloaded.
+- `_FRESH` costante: Those measured lately, by the night's own day.
+- `_order` funzione: Those the user follows, then those near the maximum, then the brightest.
+- `back` funzione: The night after `day` one already shot asks for more; None: it asks now.
+- `candidates` funzione: The supernovae measured lately, due for the user and within the setup's reach, in order.
+- `every_d` funzione: How often it asks to be shot, days: more near its maximum, or while it still rises.
+- `named` funzione: Every supernova, for a search by name.
+
 ## backend/astrolog/spine/research_view.py
 
+- `_TNS` costante: An object's own page in the official register.
 - `_block` funzione: What a block of any kind shows; a campaign's filters share its exposure.
 - `_campaign` funzione: One campaign due: in the plan, or whether there is still room for it.
 - `_campaign_block` funzione: One planned campaign: whose, its block, exposure and frames.
@@ -5995,9 +6057,12 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `_moving_block` funzione: One planned NEO or comet: who it is, its block, exposure and frames.
 - `_of_campaign` funzione: What a campaign says of itself, planned or proposed.
 - `_of_moving` funzione: What a NEO or a comet says of itself, planned or proposed.
+- `_of_supernova` funzione: What a supernova says of itself, planned or proposed.
 - `_of_visit` funzione: What a pulsating variable says of itself, planned or proposed.
 - `_planet` funzione: What ExoClock says of a transit; None for a minimum.
 - `_series` funzione: One series: its minimum with the prediction's error, its block, exposure and frames.
+- `_supernova` funzione: One supernova due: in the plan, or whether there is still room for it.
+- `_supernova_block` funzione: One planned supernova: which, its block, exposure and frames.
 - `_visit` funzione: One star due: in the plan, or whether there is still room for it.
 - `_visit_block` funzione: One planned visit: whose, its block, exposure and frames.
 - `page` funzione: The whole answer: the night, the blocks, the proposals without those already shot.
@@ -6043,12 +6108,13 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `_FAMILIES` costante: Every family of kinds: its kinds, the night's word for why it has nobody, that word's own list.
 - `_GAPS` costante: Why nothing was looked for.
 - `_MOVING_GAPS` costante: The same for NEOs and comets.
-- `_READY` costante: the kinds AstroLog composes
+- `_SUPERNOVA_GAPS` costante: The same for the supernovae.
 - `_TRANSIT_GAPS` costante: The same for the transits.
 - `_VISIT_GAPS` costante: The same for the pulsating variables.
 - `_no_campaign` funzione: Why no campaign is due; nothing when one is, or nobody asked.
 - `_no_minimum` funzione: Why there is no minimum; nothing when some can be shot, or nobody asked.
 - `_no_moving` funzione: Why there is no NEO nor comet; nothing when some can be shot, or nobody asked.
+- `_no_supernova` funzione: Why no supernova is due; nothing when one is, or nobody asked.
 - `_no_transit` funzione: Why there is no transit; nothing when some can be shot, or nobody asked.
 - `_no_visit` funzione: Why no pulsating variable is due; nothing when one is, or nobody asked.
 - `_silent` funzione: The night without a word on the kinds nobody asked; with no choice made, on the lists never downloaded but the first.
@@ -8241,7 +8307,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 
 - `DaConfermareNellaRuota` componente: "Da confermare nella ruota: posto 3 (V).": a filter still asked may be the one for photometry.
 - `Filtro` componente: The section's filter: station and setup, each a dropdown (board `filtro`).
-- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds without a source yet, the phone (48).
+- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds without a source yet, the phone (48).
 - `RicercaDesktop` componente: The page's desktop frame.
 - `Stanotte` componente: The night opened, with its states: no site, no setup, no list, no filter.
 - `Vuoto` componente: A card with what is missing and the way to it.
@@ -8856,6 +8922,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `notaDellOggetto` funzione: Already shot, why it is worth it, or what must not leave the page; empty: nothing to say.
 - `noteDelPianeta` funzione: What a planet's row adds: already shot, found early or late, the telescope it takes.
 - `noteDellaCampagna` funzione: How often it is wanted and anybody's last observation; wanted first; the user's last one.
+- `noteDellaSupernova` funzione: Its maximum so far, how often it wants a visit, the user's last one.
 - `noteDellaVariabile` funzione: How bright tonight, how often it asks for a visit, and the last one.
 - `oraDellEvento` funzione: "minimo 22:51" or "transito 22:51", as the block says it.
 - `origineDellaPosa` funzione: Where a series' exposure comes from, and that a change holds for the night.
@@ -8867,6 +8934,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `rigaDellaCampagnaMessa` funzione: "blocco 21:05-21:15 / altezza 58-59", with the filters shot one after another.
 - `rigaDellaSerie` funzione: "minimo 22:51 +- 4 min / blocco 21:05-00:35, ora fissa / altezza 58-44".
 - `rigaDellaStella` funzione: "mag 7,1-8,8 / ultimo minimo misurato nel 2011", or what ExoClock says of a planet.
+- `rigaDellaSupernova` funzione: "Ia / NGC 1433 / mag 13,4 il 16 dicembre / in V, B": what it is and when it was last measured.
 - `rigaDellaVariabile` funzione: "Mira / mag 4,4-11,0 / periodo 312 giorni", in hours for a fast one.
 - `rigaDellaVisita` funzione: "blocco 21:05-21:10 / altezza 58-59 / stanotte fra mag 7,4 e 9,1".
 - `rispostaDellaStella` funzione: The answer to "Aggiungi oggetto": already done, tonight's minimum or why there is none, and the next one when tonight's cannot be shot.
@@ -8885,6 +8953,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `RigaDaVisitare` componente: One pulsating variable due: its range and period, about where it is, the last visit.
 - `RigaInMoto` componente: One NEO or comet: how bright, how fast, whether more positions help.
 - `RigaLibera` componente: A proposal that may stand at any hour: in the plan, free to add, or without room.
+- `RigaSupernova` componente: One supernova: its type, galaxy and last magnitude, its maximum, its page in the register.
 
 ## frontend/src/RicercaMancanze.tsx
 
@@ -8902,6 +8971,7 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `LegendaDellaRicerca` componente: The lines of the track: altitude and minimum of a series, altitude of who moves, the Moon.
 - `RicercaNotte` componente: "La notte" of the Ricerca (board 24/12): each series at its predicted hour, with the star's altitude and the minimum dashed; a click opens its line, the exposure for the night and Togli. A block has a lock: nothing drags it.
 - `RicercaPerNina` componente: "8 h 35 pianificate su 11 h 35 di buio", how N.I.N.A. reads it, when the plugin asked.
+- `TOLTI` costante: Each count of what left the plan by itself: the words for one, and for more.
 - `fuoriOrario` funzione: Why a block cannot stand at the hour it was dragged to, by what it is.
 - `paroleDelRifiuto` funzione: Why the last action was refused; a block that may be dragged has an exposure limit of its own.
 - `rigaDelBlocco` funzione: The line of the chosen block, by what it is.
@@ -8922,11 +8992,13 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `RicercaProposte` componente: "Cosa si fa stanotte" of the Ricerca (board 24/12): the kinds to look at, each with its own order, ten at a time, or what it lacks; an object looked for by name says why it is not there.
 - `RigaMinimo` componente: One star: its minimum, magnitudes, last minimum measured; in the plan, free, or left out.
 - `RispostaDellaStella` componente: The answer for a star, and the second click for one already done.
-- `RispostaDellaVariabile` componente: The answer for a pulsating variable or a campaign; what the setup lacks is said by the family itself.
+- `RispostaDellaVariabile` componente: The answer for who may be shot at any hour; what the setup lacks is said by the family itself.
 - `RispostaInMoto` componente: The answer for tonight's NEO or comet; without the binaries' list, that the name is unknown.
+- `Supernove` componente: The supernovae due tonight, or what they lack.
 - `Variabili` componente: The pulsating variables due tonight, or what they lack.
-- `daRiprendere` funzione: The variable or the campaign found, when it is due tonight; an event's `due` is its campaign.
+- `daRiprendere` funzione: The one found among those due of its kind.
 - `diUnEvento` funzione: The night's proposals of one kind of event.
+- `mancaAlTipo` funzione: What the kind of the one found lacks; an event's `due` is its campaign.
 - `righeDi` funzione: The rows of the proposals of one kind of event, in the API's order.
 - `senzaElenchi` funzione: No list of stars was ever downloaded.
 
@@ -9547,6 +9619,8 @@ Voci: 14012 (funzioni 3746, componenti 620, costanti 2460, classi 900, metodi 20
 - `QualeRicerca` tipo: Which night of Ricerca: setup, site and night of the section's filter.
 - `Serie` tipo: A planned series of one star's minimum.
 - `StellaTrovata` tipo: What the list says of a star looked for by name.
+- `Supernova` tipo: A planned supernova.
+- `SupernovaDaFare` tipo: A supernova due tonight.
 - `Visita` tipo: A planned visit to a pulsating variable.
 - `chiave` funzione: The cache key of one Ricerca night.
 - `chiedi` funzione: One ask of the page's route; a refusal keeps its code.

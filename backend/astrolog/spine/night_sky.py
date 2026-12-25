@@ -149,6 +149,26 @@ class Campaign:
     notice_url: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class Supernova:
+    """What a supernova wants of its block: a few frames in each filter the setup has."""
+
+    designation: str  # "2026ahvu"
+    type: str  # "Ia-91T"; "": nobody has classified it
+    host: str  # its galaxy; "": not known
+    mag: float  # the last anybody measured
+    seen: str  # its day
+    peak_mag: float
+    peak_day: str
+    cadence_days: int
+    last: str | None  # the night of the user's last visit
+    bands: tuple[str, ...]
+    exposure_s: float
+    most_s: float  # the longest by hand: over it its frames do not fit the block
+    length: dt.timedelta
+    computed: bool  # its exposure comes from the setup's own frames
+
+
 @dataclass(frozen=True)
 class Candidate:
     """A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event."""
@@ -174,11 +194,12 @@ class Candidate:
     moving: Moving | None = None  # Ricerca: it has no centre of its own
     visit: Visit | None = None  # Ricerca: a pulsating variable, due tonight
     campaign: Campaign | None = None  # Ricerca: a star the AAVSO asks for
+    supernova: Supernova | None = None  # Ricerca: one due tonight
 
     @property
-    def free(self) -> Moving | Visit | Campaign | None:
+    def free(self) -> Moving | Visit | Campaign | Supernova | None:
         """What it asks when its block may stand at any hour; None: it has an hour, or a project."""
-        return self.moving or self.visit or self.campaign
+        return self.moving or self.visit or self.campaign or self.supernova
 
     @property
     def to_shoot_s(self) -> float:
