@@ -5,6 +5,8 @@ pose per giro dalle ore da riprendere (D11)."""
 import datetime as dt
 import math
 from dataclasses import replace
+from itertools import pairwise
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -107,6 +109,47 @@ def test_broadband_waits_for_the_dark_narrowband_starts_in_nautical_twilight(db)
     assert larga.start >= astro
     assert larga.start - astro < dt.timedelta(minutes=night_sky.STEP_MIN)
     assert stretta.start < astro
+
+
+@pytest.mark.parametrize(
+    "righe, tempi, minuti",
+    [
+        # 3 frame a giro: 30 s di scaricamento, 1 dither, 2 cambi filtro; poi gli autofocus
+        ((("l", 3000), ("r", 1500)), {}, (4500 * 966 / 900) * (1 + 180 / 7200) / 60),
+        (
+            (("l", 3000), ("r", 1500)),
+            {"filter_s": None},
+            (4500 * 950 / 900) * (1 + 180 / 7200) / 60,
+        ),
+        ((("l", 3000),), {"focus_every_h": 0.0}, 3000 * 310 / 300 / 60),  # un filtro: mai cambi
+        ((("l", 0),), {}, 0.0),
+    ],
+)
+def test_the_minutes_an_object_needs_count_every_step_in_seconds(db, righe, tempi, minuti):
+    scritti = {
+        "download_s": 10.0, "dither_s": 20.0, "filter_s": 8.0, "focus_s": 180.0,
+        "focus_every_h": 2.0,
+    } | tempi  # fmt: skip
+    linee = tuple(_linea(k, s / 3600) for k, s in righe)
+    cand = SimpleNamespace(lines=linee, to_shoot_s=sum(s for _, s in righe))
+    prefs = replace(config.read(db), nina_dither_every=2)
+    regole = night_compose.Rules.of(NightSetup(**scritti), prefs)
+    assert night_compose.need_min(cand, regole) == pytest.approx(minuti)
+    ogni_frame = night_compose.Rules.of(
+        NightSetup(dither_s=20.0), replace(prefs, nina_dither_every=1)
+    )
+    uno = SimpleNamespace(lines=(_linea("l", 1 / 3600, posa=1.0),), to_shoot_s=1.0)
+    assert night_compose.need_min(uno, ogni_frame) == pytest.approx(21 / 60)
+
+
+def test_a_change_a_second_over_a_cell_takes_the_next_one(db):
+    """301 secondi non stanno in cinque minuti: due celle fra un blocco e l'altro."""
+    _, key = setup(db)
+    for i, dove in enumerate((NGC7000, M42, M31)):
+        riga(db, progetto(db, key, dove, slug=f"o-{i}"), "l", 40)
+    _, piano = _piano(db, key, tempi=replace(TEMPI, slew_s=241.0, focus_s=60.0))
+    assert len(piano) > 1
+    assert min(b.start - a.end for a, b in pairwise(piano)) == dt.timedelta(minutes=10)
 
 
 def test_the_last_block_ends_two_minutes_before_the_end(db):

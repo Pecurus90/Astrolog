@@ -205,11 +205,11 @@ def test_the_camera_temperature_is_the_setup_s_for_the_meteorological_season():
 
 def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
     scritti = _stagioni("2026-12-12")
-    scritti.setup.cool_s, scritti.setup.warm_s = 541.0, 300.0
+    scritti.setup.cool_s, scritti.setup.warm_s = 541.0, 3660.0
     assert night_answer._camera(scritti, True) == {
         "temperatura_c": None,
         "raffreddamento_min": 10,  # whole minutes, rounded up
-        "riscaldamento_min": 5,
+        "riscaldamento_min": 61,
     }
     vuoti = _stagioni("2026-12-12")
     assert night_answer._camera(vuoti, True) == {

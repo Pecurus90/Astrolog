@@ -130,3 +130,9 @@ astrolog.research.vizier.x_rows__mutmut_23 5c292bfa15 the lengths are compared o
 astrolog.spine.research_visits.x_candidates__mutmut_18 15ecdf57af only the darkness and the edges of the night are read, never its site
 astrolog.spine.research_visits.x_candidates__mutmut_51 15ecdf57af None written in an array of booleans is False
 astrolog.spine.research_visits.x_candidates__mutmut_80 15ecdf57af a computed altitude never equals the setting to the last bit
+astrolog.spine.night_answer.x__flat_sky__mutmut_2 60f19e788c sky_flats sets start and end None together: or and and agree
+astrolog.spine.night_answer.x__flat_sky__mutmut_31 60f19e788c int of a positive quotient is its floor
+astrolog.spine.night_block.x_count__mutmut_47 654b823580 int of a positive quotient is its floor
+astrolog.spine.night_block.x_count__mutmut_87 654b823580 int of a positive quotient is its floor
+astrolog.spine.night_block.x_count__mutmut_55 654b823580 a round has at least one frame of some seconds: never of no length
+astrolog.spine.night_block.x__flip_in_pause__mutmut_19 05d347daf5 past the guard the pause is written, so the flip always costs some seconds
