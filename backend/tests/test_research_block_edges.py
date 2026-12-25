@@ -178,7 +178,7 @@ def test_the_clear_filter_s_frames_give_the_automatic_streak(client_vuoto, db, m
     rigs.declare_no_wheel(db, rig)
     db.commit()
     client_vuoto.get(f"/api/v1/settings/setup/{rig}/night")
-    assert filtri == [(rig, key, True, True), (rig, key, False, True)]
+    assert filtri == [(rig, key, True, moving.CLEAR_FIRST), (rig, key, False, moving.CLEAR_FIRST)]
 
 
 def test_five_times_the_noise_is_enough():

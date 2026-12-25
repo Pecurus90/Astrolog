@@ -47,19 +47,24 @@ _LETTERS = re.compile(
 )
 
 
+# What people write or leave out of a name: 'HAT-P-32 b', 'HATP32b'.
+_SKIPPED = str.maketrans("", "", " .-")
+
+
 def key_of(written: str) -> str:
     """One key for a star however written: 'beta per', 'bet Per', 'Algol', 'V0367 cyg'."""
     text = "".join(f"{_GREEK[ch]} " if ch in _GREEK else ch for ch in written.strip())
     text = " ".join(text.upper().split())
     text = _PROPER.get(text, text).upper()
     text = _LETTERS.sub(lambda m: "ALF" if m[0] == "ALPHA" else m[0][:3], text)
-    return re.sub(r"^V0+(?=\d)", "V", text).replace(" ", "").replace(".", "")
+    return re.sub(r"^V0+(?=\d)", "V", text).translate(_SKIPPED)
 
 
 def star_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
-    """The list's star the user wrote; None: not in the list."""
+    """The star or the planet the user wrote; None: in no list."""
     key = key_of(written)
-    return next((r for r in research_events.stars(conn) if key_of(r["name"]) == key), None)
+    every = (r for kind in research_events.KINDS for r in research_events.stars(conn, kind))
+    return next((r for r in every if key_of(r["name"]) == key), None)
 
 
 def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> dict:
@@ -67,6 +72,7 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
     it was done; the next minimum when tonight's cannot be shot."""
     row = star_named(conn, written)
     out: dict = {
+        "kind": None,
         "name": None,
         "done": None,
         "tonight": None,
@@ -76,11 +82,20 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
     }
     if row is None:
         return out
-    out |= {"name": row["name"], "done": research_events.done(conn).get(row["name"])}
-    if n.gap is not None:
+    out |= {
+        "kind": row["kind"],
+        "name": row["name"],
+        "done": research_events.done(conn, row["kind"]).get(row["name"]),
+    }
+    transit = row["kind"] == research_events.TRANSIT
+    if (n.transit_gap if transit else n.gap) is not None:
         return out  # the page already says what the setup lacks
     blocks, _ = planned(n, saved)
-    mine = [proposal(n, c, blocks) for c in n.candidates if c.project_id == row["id"]]
+    mine = [
+        proposal(n, c, blocks)
+        for c in n.candidates
+        if (c.kind, c.project_id) == (row["kind"], row["id"])
+    ]
     if mine:
         best = min(mine, key=lambda p: (not p["planned"], p["clash"] is not None))
         out["tonight"] = best

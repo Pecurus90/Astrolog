@@ -12,17 +12,20 @@ import numpy as np
 
 from ..clock import midnight_of
 from ..ephemeris import bodies, many, sun
+from ..research.exoplanets import PRIORITIES
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import MoonBand, Passband
 from . import night_compose, project_seasons, research_exposure, rig_wheel
 from .night_block import flip_zone
 from .night_compose import Block, Rules
-from .night_sky import Candidate, Event, Line, NightSky, open_sky, shown
+from .night_sky import Candidate, Event, Line, NightSky, Planet, open_sky, shown
 from .planner_create import Filter, rig_filters
 
 # A day in seconds.
 _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
+# A day in minutes.
+_DAY_MIN = _DAY_S / 60  # [C ISO 8601: an hour is 60 minutes]
 # The Julian day the Unix clock starts from.
 _UNIX_JD = 2440587.5  # [C Julian day of 1970-01-01T00:00 UTC]
 # Days light takes over one astronomical unit.
@@ -35,11 +38,20 @@ BASE_LEAST_D = 30 / 1440  # [C Conti, A Guide to TTV Target Observing 3.4: 30 mi
 BASE_BEST_D = 60 / 1440  # [C ExoClock I 4.1: one hour before and after]
 # How much of the prediction's error the block holds, each side.
 SIGMAS = 2  # [C two standard deviations hold 95 % of the errors]
-KIND = "minimo"  # the block's kind, the plugin's word for it
+# The events' kinds, the plugin's words for them.
+MINIMUM = "minimo"
+# A planet before its star.
+TRANSIT = "transito"
+# Every kind at a fixed hour.
+KINDS = (MINIMUM, TRANSIT)
+# Priorities that pass before the minima.
+URGENT = ("alert", "high")  # [C ExoClock, Priorities: late, or poorly known]
+# Millimetres of an inch.
+INCH_MM = 25.4  # [C the international inch]
 
 
 class Gap(StrEnum):
-    """Why a setup has no minima tonight, before looking at the sky."""
+    """Why a setup has no event of a kind tonight, before looking at the sky."""
 
     NO_LIST = "no_list"  # never downloaded
     NO_FILTER = "no_filter"  # no filter that lets a broad band through
@@ -56,11 +68,12 @@ class Miss(StrEnum):
     BASE = "base"  # the minimum fits, half an hour out of eclipse beside it does not
     FLIP = "flip"  # the meridian flip's zone falls in it
     EXPOSURE = "exposure"  # too bright or too faint for the setup
+    APERTURE = "aperture"  # the planet takes a larger telescope
 
 
 @dataclass(frozen=True, slots=True)
 class Eclipses:
-    """A night's minima in the proposals' order, or why none was looked for."""
+    """A night's events of a kind in the proposals' order, or why none was looked for."""
 
     found: tuple[Candidate, ...] = ()
     gap: Gap | None = None
@@ -68,30 +81,49 @@ class Eclipses:
 
 # Every star of the list, as arrays by column.
 _STARS = (
-    "SELECT id, name, t0_jd, t0_err_d, period_d, period_err_d, last_year, ra_deg, dec_deg,"
-    " mag_max, mag_min, duration_d FROM periodic_stars WHERE kind = 'minimo' ORDER BY id"
+    "SELECT id, kind, name, t0_jd, t0_err_d, period_d, period_err_d, ra_deg, dec_deg, mag_max,"
+    " mag_min, duration_d, last_year, priority, recent, oc_min, aperture_in"
+    " FROM periodic_stars WHERE kind = ? ORDER BY id"
+)
+# The telescope of a setup, millimetres.
+_APERTURE = (
+    "SELECT i.aperture_mm FROM rigs r JOIN instruments i ON i.id = r.optics_id WHERE r.id = ?"
 )
 # The last night each star's series was shot whole, on any setup (`research_done`).
 _DONE = "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? GROUP BY name"
 # A photometric V by its name: the app's passbands have none.
 _V = re.compile(r"\bV\b", re.IGNORECASE)
-# Filters of a series, best first: V, clear, then the green and red of a colour set.
-# [C AAVSO Guide 2022 p. 22: V, or clear when the timing is what matters; p. 109: G is TG]
+# A filter's group in an order of preference: passbands, or None for a V by its name.
+Order = tuple[frozenset[Passband] | None, ...]
+# Passbands that let all the light through.
 _CLEAR = frozenset({Passband.L, Passband.OSC, Passband.OSC_UVIR, Passband.NO_FILTER})
+# The green of a colour set.
+_GREEN = frozenset({Passband.G})
+# Its red.
+_RED = frozenset({Passband.R})
+# A series of a star's light, best first: V, clear, then the green and red of a colour set.
+# [C AAVSO Guide 2022 p. 22: V, or clear when the timing is what matters; p. 109: G is TG]
+PHOTOMETRIC: Order = (None, _CLEAR, _GREEN, _RED)
+# Where light alone counts.
+CLEAR_FIRST: Order = (_CLEAR, None, _GREEN, _RED)
+# A transit: its timing is the better the redder; green and blue are not for it.
+RED_FIRST: Order = (_RED, _CLEAR)  # [C ExoClock I 4.1: R or I, else luminance or clear]
+
+# The order of each kind.
+_ORDERS = {MINIMUM: PHOTOMETRIC, TRANSIT: RED_FIRST}
 
 
-def _rank(f: Filter, clear_first: bool) -> int | None:
-    """A filter's place for a series, V or the clear ones first; None: narrow or blue."""
+def _rank(f: Filter, order: Order) -> int | None:
+    """A filter's place in an order; None: not in it."""
     if _V.search(f.name):
-        return 2 if clear_first else 0
-    order = (_CLEAR, {Passband.G}, {Passband.R})
-    return next((k + 1 for k, bands in enumerate(order) if f.passband in bands), None)
+        return order.index(None) if None in order else None
+    return next((k for k, bands in enumerate(order) if bands and f.passband in bands), None)
 
 
 def series_filter(
-    conn: sqlite3.Connection, rig_id: int, rig_key: str, wheel: bool, clear_first: bool = False
+    conn: sqlite3.Connection, rig_id: int, rig_key: str, wheel: bool, order: Order = PHOTOMETRIC
 ) -> Filter | None:
-    """The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the
+    """The setup's first filter of `order`: with N.I.N.A.'s wheel known, only one in it, or the
     plugin refuses the whole night. Without a wheel nothing has to be named."""
     mine = rig_filters(conn, rig_id)
     assert mine is not None  # the caller's setup exists
@@ -102,7 +134,7 @@ def series_filter(
     filters = [f for f in mine.filters if names is None or f.key in names]
     if matrix is not None:  # shot through L or an empty place, even before its first frame
         filters.append(Filter(matrix, Passband.OSC))
-    ranked = [(k, i, f) for i, f in enumerate(filters) if (k := _rank(f, clear_first)) is not None]
+    ranked = [(k, i, f) for i, f in enumerate(filters) if (k := _rank(f, order)) is not None]
     return min(ranked, default=(0, 0, None), key=lambda x: x[:2])[2]
 
 
@@ -136,24 +168,38 @@ def _instant(jd: float) -> dt.datetime:
     return dt.datetime.fromtimestamp((jd - _UNIX_JD) * _DAY_S, tz=dt.UTC)
 
 
-def light_time_d(ra_deg: np.ndarray, dec_deg: np.ndarray, at: dt.datetime) -> np.ndarray:
-    """Days to add to a heliocentric instant for the Earth's: a star behind the Sun is seen
-    later, one opposite sooner."""
-    x, y, z = np.asarray(bodies.astrometric("sun", [at]).position.au)[:, 0]  # Earth to Sun, au
+def light_time_d(ra_deg: np.ndarray, dec_deg: np.ndarray, to_au: np.ndarray) -> np.ndarray:
+    """Days to add for the Earth's instant to one of the body `to_au` (x, y, z) away: a star behind
+    it is seen later, one opposite sooner."""
+    x, y, z = to_au
     a, d = np.radians(ra_deg), np.radians(dec_deg)
     return AU_LIGHT_D * (np.cos(d) * (np.cos(a) * x + np.sin(a) * y) + np.sin(d) * z)
+
+
+def _seen_from_earth(rows: Sequence[sqlite3.Row], at: dt.datetime) -> np.ndarray:
+    """Days to add to each star's own ephemeris for the UTC seen from the Earth: a minimum is
+    dated at the Sun, a transit at the barycentre and in TDB."""
+    ra, dec = (np.array([r[k] for r in rows]) for k in ("ra_deg", "dec_deg"))
+    if rows[0]["kind"] == MINIMUM:
+        sun_au = np.asarray(bodies.astrometric("sun", [at]).position.au)[:, 0]
+        return light_time_d(ra, dec, sun_au)
+    light = light_time_d(ra, dec, bodies.barycentre_au([at])[:, 0])
+    return light - bodies.tdb_ahead_s(at) / _DAY_S
 
 
 def predicted(
     rows: Sequence[sqlite3.Row], lo: dt.datetime, hi: dt.datetime, midnight: dt.datetime
 ) -> _Predicted:
-    """Every primary minimum whose middle falls in [lo, hi]."""
+    """Every event whose middle falls in [lo, hi]; the stars are all of one kind."""
+    if not rows:
+        nobody = np.zeros(0)
+        return _Predicted(nobody.astype(int), nobody.astype(int), nobody, nobody, nobody)
 
     def column(name: str) -> np.ndarray:
         return np.array([r[name] for r in rows], dtype=float)
 
     period, m0 = column("period_d"), column("t0_jd")
-    m0 = m0 + light_time_d(column("ra_deg"), column("dec_deg"), midnight)
+    m0 = m0 + _seen_from_earth(rows, midnight)
     first = np.ceil((_jd(lo) - m0) / period).astype(int)
     last = np.floor((_jd(hi) - m0) / period).astype(int)
     many_of = np.maximum(0, last - first + 1)
@@ -162,7 +208,10 @@ def predicted(
     sigma = np.hypot(column("t0_err_d")[star], cycle * column("period_err_d")[star])
     eclipse = column("duration_d")[star]  # NaN in contact: from one maximum to the next
     half = np.where(np.isnan(eclipse), np.maximum(BRANCH_D, period[star] / 4), eclipse / 2)
-    return _Predicted(star, cycle, m0[star] + cycle * period[star], half + SIGMAS * sigma, sigma)
+    # late by the last observations: both hours are shot, the published one and theirs
+    late = np.nan_to_num(np.abs(column("oc_min")))[star] / _DAY_MIN
+    at = m0[star] + cycle * period[star]
+    return _Predicted(star, cycle, at, half + late + SIGMAS * sigma, sigma)
 
 
 def least_half(star: sqlite3.Row, half: dt.timedelta) -> dt.timedelta:
@@ -199,12 +248,23 @@ class _Night:
 Rig = tuple[int, str, bool]
 
 
-def stars(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """Every star of the list; empty: never downloaded."""
-    return conn.execute(_STARS).fetchall()
+def stars(conn: sqlite3.Connection, kind: str) -> list[sqlite3.Row]:
+    """Every star of a kind; empty: never downloaded."""
+    return conn.execute(_STARS, (kind,)).fetchall()
 
 
-def done(conn: sqlite3.Connection, kind: str = KIND) -> dict[str, str]:
+def aperture_in(conn: sqlite3.Connection, rig_id: int) -> float | None:
+    """The setup's telescope in inches; None: not written in Attrezzatura."""
+    row = conn.execute(_APERTURE, (rig_id,)).fetchone()
+    return row[0] / INCH_MM if row and row[0] else None
+
+
+def _enough(row: sqlite3.Row, inches: float | None) -> bool:
+    """Whether the telescope can measure it; one of unknown size is given the benefit."""
+    return row["aperture_in"] is None or inches is None or inches >= row["aperture_in"]
+
+
+def done(conn: sqlite3.Connection, kind: str) -> dict[str, str]:
     """Star, or object of another kind -> the last night it was shot whole, on any setup."""
     return dict(tuple(r) for r in conn.execute(_DONE, (kind,)))
 
@@ -215,14 +275,15 @@ def candidates(  # noqa: PLR0913
     site: Site,
     rig: Rig,
     rules: Rules,
+    kind: str,
     rows: Sequence[sqlite3.Row] | None = None,
 ) -> Eclipses:
-    """The minima the setup can shoot whole tonight, least followed star first, then the highest
-    at its minimum; those already shot are marked. `rows`: only these stars."""
-    rows = stars(conn) if rows is None else rows
+    """The events of a kind the setup can shoot whole tonight, in the proposals' order; those
+    already shot are marked. `rows`: only these stars."""
+    rows = stars(conn, kind) if rows is None else rows
     if not rows:
         return Eclipses(gap=Gap.NO_LIST)
-    glass = series_filter(conn, *rig)
+    glass = series_filter(conn, *rig, order=_ORDERS[kind])
     if glass is None:
         waits = rig[2] and rig_wheel.to_confirm(conn, rig[1])
         return Eclipses(gap=Gap.WAITING if waits else Gap.NO_FILTER)
@@ -230,13 +291,15 @@ def candidates(  # noqa: PLR0913
     if night is None:
         return Eclipses()
     reach = research_exposure.reach(conn, rig[0], glass.name)
-    shot = done(conn)
+    shot, inches = done(conn, kind), aperture_in(conn, rig[0])
     out = []
-    for x in _seen(night, rows):
+    for x in _seen(night, [r for r in rows if _enough(r, inches)]):
         c = _candidate(night, x, glass, reach)
         if isinstance(c, Candidate) and c.event is not None:
-            out.append(replace(c, event=replace(c.event, done=shot.get(c.name))))
-    return Eclipses(tuple(sorted(out, key=_order)))
+            planet = c.event.planet and replace(c.event.planet, known=inches is not None)
+            event = replace(c.event, done=shot.get(c.name), planet=planet)
+            out.append(replace(c, event=event))
+    return Eclipses(tuple(sorted(out, key=order)))
 
 
 def night_of(sky: NightSky, site: Site, rules: Rules) -> _Night | None:
@@ -255,6 +318,8 @@ def why_not(  # noqa: PLR0913
     """Why a star `candidates` left out is not there tonight, and its minimum of the night."""
     f = sky.frame
     midnight = midnight_of(f.day, site.timezone) or f.window_start
+    if not _enough(row, aperture_in(conn, rig[0])):
+        return Miss.APERTURE, None
     p = predicted([row], sky.instants[0], sky.instants[-1], midnight)
     if not len(p.at_jd):
         return Miss.NO_MINIMUM, None
@@ -263,7 +328,7 @@ def why_not(  # noqa: PLR0913
     night = night_of(sky, site, rules)
     if night is None:
         return Miss.DAY, nearest
-    glass = series_filter(conn, *rig)
+    glass = series_filter(conn, *rig, order=_ORDERS[row["kind"]])
     seen = _seen(night, [row])
     if glass is None or not seen:
         first, last = (sky.at(i) for i in night.edges)
@@ -275,11 +340,18 @@ def why_not(  # noqa: PLR0913
     return miss, x.at
 
 
-def _order(c: Candidate) -> tuple[int, float, int]:
-    """Least followed first; the same year, the highest at its minimum."""
+def order(c: Candidate) -> tuple[str, int, int, int, float, int]:
+    """Transits already shot last; then the urgent ones, the minima from the least followed star,
+    the other transits, those whose telescope is not known; then the highest at its event."""
     e = c.event
     assert e is not None  # `_candidate` gave it
-    return e.last_year, -e.alt_deg, c.project_id
+    p = e.planet
+    if p is None:
+        return "", 1, e.last_year or 0, 0, -e.alt_deg, c.project_id
+    if not p.known:  # nobody can say it is in reach: who asks less first
+        return e.done or "", 3, round(p.aperture_in * 100), p.recent, -e.alt_deg, c.project_id
+    group = 0 if p.priority in URGENT else 2
+    return e.done or "", group, PRIORITIES.index(p.priority), p.recent, -e.alt_deg, c.project_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -345,7 +417,7 @@ def _candidate(
     return Candidate(
         row["id"], x.cycle, 1, row["name"], row["ra_deg"], row["dec_deg"], (line,), (),
         up, walled, roofed, (up & night.dark)[:, None], x.transit, closes=False, alt=x.alt,
-        event=event, kind=KIND,
+        event=event, kind=row["kind"],
     )  # fmt: skip
 
 
@@ -377,9 +449,17 @@ def _event(night: _Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | M
     a, z = sky.at(start), sky.at(end)
     flips = zone is not None and zone[0] < z and zone[1] > a - change
     return Event(
-        x.at, x.at - x.half, x.at + x.half, a, z, flips, x.row["last_year"], computed,
+        x.at, x.at - x.half, x.at + x.half, a, z, flips, computed,
         float(x.alt[sky.index(x.at)]), x.error, (x.row["mag_max"], x.row["mag_min"]),
+        x.row["last_year"], _planet(x.row),
     )  # fmt: skip
+
+
+def _planet(row: sqlite3.Row) -> Planet | None:
+    """What ExoClock says of a transit; None for a minimum."""
+    if row["kind"] != TRANSIT:
+        return None
+    return Planet(row["priority"], row["recent"], row["oc_min"], row["aperture_in"], known=False)
 
 
 def _short(night: _Night, x: _Seen, up: np.ndarray) -> Miss:
@@ -410,7 +490,9 @@ def block_of(c: Candidate) -> Block:
     """The block of a minimum, at its own hour."""
     e = c.event
     assert e is not None  # `candidates` gives one to each
-    return Block(f"{KIND}.{c.project_id}.{c.panel}", KIND, c.project_id, c.panel, e.start, e.end)
+    return Block(
+        f"{c.kind}.{c.project_id}.{c.panel}", c.kind, c.project_id, c.panel, e.start, e.end
+    )
 
 
 def live(

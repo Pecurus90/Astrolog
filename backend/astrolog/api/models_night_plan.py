@@ -277,7 +277,7 @@ class PluginBlock(BaseModel):
     """A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order."""
 
     model_config = _WIRE
-    kind: Literal["oggetto", "stelle", "minimo", "neo", "cometa"] = Field(alias="tipo")
+    kind: Literal["oggetto", "stelle", "minimo", "transito", "neo", "cometa"] = Field(alias="tipo")
     project_id: int | None = Field(
         alias="progetto_id", description="The plugin sends it back; null in Ricerca."
     )
@@ -302,6 +302,25 @@ class PluginBlock(BaseModel):
         ge=1,
         alias="strisciata_max_px",
         description="`neo` and `cometa` only: how far it may trail, pixels at the row's binning.",
+    )
+    ready_from: str | None = Field(
+        default=None,
+        alias="preparazione",
+        description="`transito` only: from here the plugin points, focuses and measures the "
+        "exposure; `inizio` is then the first frame's, without the change.",
+    )
+    exposure_most_s: int | None = Field(
+        default=None,
+        ge=3,  # [D notte-col-plugin.md par. 6: over an exposure of 2 s at least]
+        alias="posa_max_s",
+        description="`transito` only: the measured exposure never reaches it.",
+    )
+    peak_pct: int | None = Field(
+        default=None,
+        ge=20,  # [D notte-col-plugin.md par. 6: 20 to 80]
+        le=80,  # [D notte-col-plugin.md par. 6: 20 to 80]
+        alias="picco_pct",
+        description="`transito` only: how full the star's brightest pixel is wanted.",
     )
 
 

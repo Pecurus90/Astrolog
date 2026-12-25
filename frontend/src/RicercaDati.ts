@@ -2,13 +2,83 @@ import type { InMoto, Minimo, Proposto, Serie, StellaTrovata } from "./api/ricer
 import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
 import { daA } from "./PianoDellaNotteDati"
 
+// [T] minutes a planet must be early or late for its row to say so
+const OC_DETTO_MIN = 5
+
 /**
  * The words of the **Ricerca** section, Stanotte (board 24/12): every number and instant comes
  * written by the API, here it becomes a sentence. Nothing is counted.
  */
 
-/** "mag 7,1-8,8 / ultimo minimo misurato nel 2011". */
+// An event's name in a sentence, by its kind.
+const EVENTO: Record<Serie["kind"], Chiave> = {
+  minimo: "research.event.minimum",
+  transito: "research.event.transit",
+}
+
+/** The dashed line's and the curve's tint, by kind (the sheet's). */
+export const TINTA_DELL_EVENTO: Record<Serie["kind"], string> = {
+  minimo: "var(--tipo-ecl)",
+  transito: "var(--tipo-exo)",
+}
+
+/** "minimo 22:51" or "transito 22:51", as the block says it. */
+export const oraDellEvento = (b: Serie): string =>
+  t("research.block.minimum", { evento: t(EVENTO[b.kind]), ora: oraDelSito(b.minimum) })
+
+/** The block said whole: who, what and when, from when to when. */
+export const etichettaDellaSerie = (b: Serie): string =>
+  t("research.block.aria", {
+    nome: b.name,
+    evento: t(EVENTO[b.kind]),
+    ora: oraDelSito(b.minimum),
+    da: oraDelSito(b.start),
+    a: oraDelSito(b.end),
+  })
+
+/** "minimo 22:51 / binaria a eclisse", or "transito 22:51 / dalle 21:20 alle 00:20". */
+export const quandoCade = (m: Minimo): string =>
+  m.planet === null
+    ? t("research.minimum", { ora: oraDelSito(m.minimum) })
+    : t("research.transit", {
+        ora: oraDelSito(m.minimum),
+        da: oraDelSito(m.first),
+        a: oraDelSito(m.last),
+      })
+
+// How much ExoClock wants a planet.
+const PRIORITA: Record<NonNullable<Minimo["planet"]>["priority"], Chiave> = {
+  alert: "research.priority.alert",
+  high: "research.priority.high",
+  medium: "research.priority.medium",
+  low: "research.priority.low",
+}
+
+/** What a planet's row adds: already shot, found early or late, the telescope it takes. */
+export function noteDelPianeta(m: Minimo): string[] {
+  const p = m.planet
+  if (p === null) return []
+  const note: string[] = []
+  if (m.done !== null) note.push(t("research.moving.done", { giorno: giornoDelMese(m.done) }))
+  const min = Math.round(Math.abs(p.oc_min))
+  // under a few minutes the block does not change: nothing to say
+  if (min >= OC_DETTO_MIN)
+    note.push(
+      t(p.oc_min > 0 ? "research.planet.late" : "research.planet.early", { min: numero(min) }),
+    )
+  if (!p.aperture_known)
+    note.push(t("research.planet.aperture", { mm: numero(Math.ceil(p.aperture_mm)) }))
+  return note
+}
+
+/** "mag 7,1-8,8 / ultimo minimo misurato nel 2011", or what ExoClock says of a planet. */
 export function rigaDellaStella(m: Minimo): string {
+  if (m.planet !== null)
+    return t("research.planet", {
+      priorita: t(PRIORITA[m.planet.priority]),
+      prof: decimali(m.planet.depth_mmag, 1),
+      mag: decimali(m.mag_max, 1),
+    })
   return t("research.star", {
     da: decimali(m.mag_max, 1),
     a: decimali(m.mag_min, 1),
@@ -27,6 +97,7 @@ export function rigaDellaSerie(b: Serie): string {
   const prima = b.altitude[0]?.deg ?? 0
   const ultima = b.altitude[b.altitude.length - 1]?.deg ?? 0
   return t("research.editor", {
+    evento: t(EVENTO[b.kind]),
     ora: oraDelSito(b.minimum),
     // never "+- 0": a prediction always has an error, under a minute it is not worth a digit
     err: numero(Math.max(1, Math.round(b.error_min))),
@@ -36,15 +107,16 @@ export function rigaDellaSerie(b: Serie): string {
   })
 }
 
-/** The two families of kinds the page lets one tick, with the kinds of each. */
+/** The families of kinds the page lets one tick, with the kinds of each. */
 export const FAMIGLIE = {
   binarie: { l: "research.kind.binaries", kinds: ["minimo"] },
+  pianeti: { l: "research.kind.planets", kinds: ["transito"] },
   mobili: { l: "research.kind.moving", kinds: ["neo", "cometa"] },
 } as const satisfies Record<string, { l: Chiave; kinds: readonly string[] }>
 /** A family of kinds. */
 export type Famiglia = keyof typeof FAMIGLIE
 /** Every family, in the page's order. */
-export const TUTTE: readonly Famiglia[] = ["binarie", "mobili"]
+export const TUTTE: readonly Famiglia[] = ["binarie", "pianeti", "mobili"]
 
 /** The families of the address (`?tipi=mobili`): none written, all of them. */
 export function famiglieDette(scritto: string | null): Famiglia[] {
@@ -136,38 +208,53 @@ const MANCA: Record<NonNullable<StellaTrovata["miss"]>, Chiave> = {
   base: "research.miss.base",
   flip: "research.miss.flip",
   exposure: "research.miss.exposure",
+  aperture: "research.miss.aperture",
 }
 
 // Tonight's minimum of a star found: in the plan (a free one goes in at once, unless already
 // done), or what is in its way.
 function stanotteDi(nome: string, m: Minimo, fatta: boolean): string {
   const ora = oraDelSito(m.minimum)
+  const evento = t(EVENTO[m.kind])
   if (m.clash === null)
     return t(m.planned || !fatta ? "research.found.planned" : "research.found.tonight", {
       nome,
+      evento,
       ora,
     })
   return t(m.clash.overlap ? "research.found.clash" : "research.found.change", {
+    evento,
     ora,
     altro: m.clash.name,
   })
+}
+
+// The next event the setup shoots whole, or that there is none; empty when tonight's can be shot. A
+// larger telescope is missing every night: there is no next one to look for.
+function prossimoDi(r: StellaTrovata, evento: string): string {
+  if (r.next)
+    return t("research.next", {
+      giorno: giornoDelMese(r.next.slice(0, 10)),
+      ora: oraDelSito(r.next),
+    })
+  if (r.miss === "aperture" || (!r.miss && !r.tonight?.clash)) return ""
+  return t("research.next.none", { evento })
 }
 
 /** The answer to "Aggiungi oggetto": already done, tonight's minimum or why there is none, and the
  *  next one when tonight's cannot be shot. */
 export function rispostaDellaStella(scritto: string, r: StellaTrovata): string {
   if (r.name === null) return t("research.found.none", { nome: scritto })
+  const evento = t(EVENTO[r.kind ?? "minimo"])
   const parti: string[] = []
   if (r.done) parti.push(t("research.found.done", { nome: r.name, giorno: giornoMeseAnno(r.done) }))
   if (r.tonight) parti.push(stanotteDi(r.name, r.tonight, r.done !== null))
   if (r.miss)
-    parti.push(t(MANCA[r.miss], { nome: r.name, ora: r.minimum ? oraDelSito(r.minimum) : "" }))
-  if (r.next)
     parti.push(
-      t("research.next", { giorno: giornoDelMese(r.next.slice(0, 10)), ora: oraDelSito(r.next) }),
+      t(MANCA[r.miss], { nome: r.name, evento, ora: r.minimum ? oraDelSito(r.minimum) : "" }),
     )
-  else if (r.miss || r.tonight?.clash) parti.push(t("research.next.none"))
-  return parti.join(" ")
+  parti.push(prossimoDi(r, evento))
+  return parti.filter(Boolean).join(" ")
 }
 
 /** Whether the answer says "e' nel piano": already there, or free and going in at once. */

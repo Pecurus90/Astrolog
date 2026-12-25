@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 587; senza fonte: 0.
-Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; T tecnico: 167.
+Valori: 594; senza fonte: 0.
+Fonti: C norma: 268; U usanza: 13; D metodo: 73; M misura: 25; P decisione: 54; T tecnico: 167.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -61,6 +61,9 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | NightSetupIn.streak_px | `le=50,` | T |
 | NightSetupIn.field_pct | `ge=10,` | T |
 | NightSetupIn.field_pct | `le=100,` | T |
+| PluginBlock.exposure_most_s | `ge=3,` | D notte-col-plugin.md par. 6: over an exposure of 2 s at least |
+| PluginBlock.peak_pct | `ge=20,` | D notte-col-plugin.md par. 6: 20 to 80 |
+| PluginBlock.peak_pct | `le=80,` | D notte-col-plugin.md par. 6: 20 to 80 |
 | PluginFlatSky.altitude_deg | `Field(gt=0, le=90, alias="altezza_deg")` | D notte-col-plugin.md par. 6 |
 | PluginFlatSky.azimuth_deg | `Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")` | D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360 |
 
@@ -371,6 +374,12 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | SYNODIC_MONTH_DAYS | `29.530588861` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 49 |
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
 | CEILING_STEP_DEG | `15` | T |
+
+### ephemeris/bodies.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
 
 ### ephemeris/edges.py
 
@@ -1126,6 +1135,13 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 |---|---|---|
 | MIN_SHARE | `0.25` | P docs/domini/mosaico.md |
 
+### spine/night_answer.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| PEAK_PCT | `45` | M |
+| TRIALS | `4` | U AstroLog plugin, "Calculate exposure time" |
+
 ### spine/night_compose.py
 
 | simbolo | valore | fonte |
@@ -1282,12 +1298,14 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+| _DAY_MIN | `_DAY_S / 60` | C ISO 8601: an hour is 60 minutes |
 | _UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
 | AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
 | BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
 | BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
 | BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
 | SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
+| INCH_MM | `25.4` | C the international inch |
 
 ### spine/research_exposure.py
 

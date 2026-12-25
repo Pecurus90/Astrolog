@@ -401,7 +401,7 @@ def test_two_kinds_with_the_same_number_are_two_objects(db):
     assert minima.live(n.candidates, [neo], 0) == ([], [neo])
     for notte in (n, _notte(db, n.rig_key, "2026-12-25")):
         night_plan._save(db, notte, [stella, neo], None)
-    night_plan.take_out(db, minima.KIND, a.project_id, GIORNO, set())
+    night_plan.take_out(db, minima.MINIMUM, a.project_id, GIORNO, set())
     for giorno in (GIORNO, "2026-12-25"):
         salvato = night_plan.load(db, (n.rig_key, n.site.id, giorno, n.kind))
         assert [b.kind for b in salvato.blocks] == ["neo"]
@@ -421,7 +421,7 @@ def test_a_night_left_alone_does_not_stop_the_ones_after(db, ripresa_da):
     for n in (stanotte, domani):
         night_plan.opened(db, n)
         assert ha_la_stella(n)
-    night_plan.take_out(db, minima.KIND, stella, GIORNO, {key} if ripresa_da == "suo" else None)
+    night_plan.take_out(db, minima.MINIMUM, stella, GIORNO, {key} if ripresa_da == "suo" else None)
     assert (ha_la_stella(stanotte), ha_la_stella(domani)) == (True, False)
 
 

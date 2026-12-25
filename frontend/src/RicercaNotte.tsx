@@ -12,21 +12,21 @@ import { TempiMancanti, TestaDellaLinea } from "./PianoDellaNotteLinea"
 import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
 import { TracciaDellaNotte } from "./PianoDellaNotteTraccia"
 import {
+  etichettaDellaSerie,
   type Famiglia,
   FAMIGLIE,
   frameDellaSerie,
+  oraDellEvento,
   origineDellaPosa,
   RIFIUTO_RICERCA,
   rigaDellaSerie,
   rigaDelMobile,
   SCALA_ALTEZZA,
+  TINTA_DELL_EVENTO,
   TINTA_IN_MOTO,
 } from "./RicercaDati"
 import { BloccoInMoto } from "./RicercaInMoto"
 import { numeroScritto } from "./scritto"
-
-// [T] Ricerca 24/12 `BLU`: the eclipsing binaries' tint
-const TINTA_DELLA_SERIE = "var(--tipo-ecl)"
 
 /**
  * "La notte" of the Ricerca (board 24/12): each series at its predicted hour, with the star's
@@ -124,7 +124,7 @@ function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: stri
 
 // Why the last action was refused; a NEO or a comet has an exposure limit of its own.
 function paroleDelRifiuto(codice: string, b: Serie | InMoto | undefined): string {
-  if (codice === "bad_exposure" && b && "kind" in b)
+  if (codice === "bad_exposure" && b && "title" in b)
     return t("research.moving.exposure", { nome: b.title, s: numero(b.exposure_most_s) })
   return t(RIFIUTO_RICERCA[codice] ?? RIFIUTO[codice] ?? "plan.refused")
 }
@@ -144,7 +144,7 @@ function BloccoDellaSerie({
   scegli: () => void
   togli: () => void
 }) {
-  const ora = oraDelSito(b.minimum)
+  const colore = TINTA_DELL_EVENTO[b.kind]
   const minimo = quota(b.minimum, { start: b.start, end: b.end }).toFixed(1)
   const tasto = (e: KeyboardEvent) => {
     if (e.key === "Delete" || e.key === "Backspace") {
@@ -160,14 +160,9 @@ function BloccoDellaSerie({
       da={b.start}
       a={b.end}
       asse={asse}
-      colore={TINTA_DELLA_SERIE}
+      colore={colore}
       scelto={scelto}
-      aria-label={t("research.block.aria", {
-        nome: b.name,
-        ora,
-        da: oraDelSito(b.start),
-        a: oraDelSito(b.end),
-      })}
+      aria-label={etichettaDellaSerie(b)}
       data-presa="fermo"
       onClick={scegli}
       onKeyDown={tasto}
@@ -181,12 +176,12 @@ function BloccoDellaSerie({
         <path
           className="al-curva"
           d={curvaDelBlocco(b, SCALA_ALTEZZA)}
-          style={{ "--curva-colore": TINTA_DELLA_SERIE } as CSSProperties}
+          style={{ "--curva-colore": colore } as CSSProperties}
         />
         <path
           d={`M${minimo} 48V100`}
           fill="none"
-          stroke={TINTA_DELLA_SERIE}
+          stroke={colore}
           strokeWidth="1.5"
           strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke"
@@ -199,9 +194,7 @@ function BloccoDellaSerie({
           </b>
           <Icona nome="lucchetto" piccola />
         </span>
-        <span className="al-testo al-testo--nota al-testo--una-riga">
-          {t("research.block.minimum", { ora })}
-        </span>
+        <span className="al-testo al-testo--nota al-testo--una-riga">{oraDellEvento(b)}</span>
       </div>
     </RiquadroDelBlocco>
   )
@@ -210,12 +203,31 @@ function BloccoDellaSerie({
 // The lines of the track: altitude and minimum of a series, altitude of who moves, the Moon.
 function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
   const tipi = new Set(piano.moving_blocks.map((b) => b.kind))
+  const transiti = piano.blocks.some((b) => b.kind === "transito")
+  const minimi = piano.blocks.some((b) => b.kind === "minimo")
   // an empty plan keeps the board's lines
-  const serie = piano.blocks.length > 0 || tipi.size === 0
+  const serie = minimi || (tipi.size === 0 && !transiti)
   const voci: { l: Chiave; colore: string; tratto?: "dashed" }[] = [
-    ...(serie ? [{ l: "research.legend.altitude", colore: TINTA_DELLA_SERIE } as const] : []),
     ...(serie
-      ? [{ l: "research.legend.minimum", colore: TINTA_DELLA_SERIE, tratto: "dashed" } as const]
+      ? [{ l: "research.legend.altitude", colore: TINTA_DELL_EVENTO.minimo } as const]
+      : []),
+    ...(serie
+      ? [
+          {
+            l: "research.legend.minimum",
+            colore: TINTA_DELL_EVENTO.minimo,
+            tratto: "dashed",
+          } as const,
+        ]
+      : []),
+    ...(transiti
+      ? [
+          {
+            l: "research.legend.transit",
+            colore: TINTA_DELL_EVENTO.transito,
+            tratto: "dashed",
+          } as const,
+        ]
       : []),
     ...(tipi.has("neo") ? [{ l: "research.moving.neo", colore: TINTA_IN_MOTO.neo } as const] : []),
     ...(tipi.has("cometa")
@@ -242,7 +254,7 @@ function LegendaDellaRicerca({ piano }: { piano: PianoRicerca }) {
 
 // The chosen block: its line, the exposure for the night, the frames, Togli dal piano.
 function EditorDelBlocco({ b, fai }: { b: Serie | InMoto; fai: (d: AzioneRicerca) => void }) {
-  const mobile = "kind" in b
+  const mobile = "title" in b
   const [scritto, setScritto] = useState<string | null>(null)
   const salva = () => {
     if (scritto === null) return

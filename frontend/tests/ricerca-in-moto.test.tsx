@@ -14,7 +14,7 @@ import { apri, cerca, chieste, PAGINA, RICERCA } from "./ricerca-banco"
 afterEach(pulisci)
 
 const MOBILI = "/api/v1/research/moving"
-const TUTTO = "/ricerca"
+const TUTTO = "/ricerca?tipi=binarie,mobili"
 const SOLO_MOBILI = "/ricerca?tipi=mobili"
 
 const COMETA: Proposto = {
@@ -88,7 +88,9 @@ describe("i tipi della Ricerca", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Binarie a eclisse" }))
     fireEvent.click(screen.getByRole("checkbox", { name: "Asteroidi e comete" }))
     expect(await screen.findByText("Cosa si fa stanotte · 5")).toBeDefined()
-    expect(window.location.search).toBe("")
+    expect(window.location.search).toBe("?tipi=binarie%2Cmobili")
+    fireEvent.click(screen.getByRole("checkbox", { name: "Esopianeti" }))
+    await waitFor(() => expect(window.location.search).toBe(""))
   })
 
   it("Rifai e Completa mettono solo i tipi spuntati", async () => {
@@ -100,8 +102,8 @@ describe("i tipi della Ricerca", () => {
   })
 
   it("dall'indirizzo si leggono solo i tipi che esistono", () => {
-    expect(famiglieDette(null)).toEqual(["binarie", "mobili"])
-    expect(famiglieDette("mobili,pianeti")).toEqual(["mobili"])
+    expect(famiglieDette(null)).toEqual(["binarie", "pianeti", "mobili"])
+    expect(famiglieDette("mobili,altro")).toEqual(["mobili"])
     expect(famiglieDette("nessuno")).toEqual([])
   })
 })
@@ -168,7 +170,11 @@ describe("le proposte di NEO e comete", () => {
   })
 
   it("senza posto lo dice, e senza l'elenco delle binarie un nome ignoto non si chiede", async () => {
-    await conMobili({ gap: "no_list", moving: [{ ...COMETA, room: false }] })
+    await conMobili({
+      gap: "no_list",
+      transit_gap: "no_list",
+      moving: [{ ...COMETA, room: false }],
+    })
     await screen.findByText("Cosa si fa stanotte · 1")
     cerca("29P/Schwassmann-Wachmann")
     expect(
@@ -210,7 +216,7 @@ describe("il blocco di un NEO o di una cometa", () => {
     ).toBeDefined()
     expect(screen.getByText("55 frame in L, senza dither")).toBeDefined()
     expect(
-      screen.getByText("I minimi stanno alla loro ora. NEO e comete si trascinano."),
+      screen.getByText("Minimi e transiti stanno alla loro ora. NEO e comete si trascinano."),
     ).toBeDefined()
   })
 

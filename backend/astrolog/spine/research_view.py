@@ -20,6 +20,7 @@ def page(n: Night, saved: Saved) -> dict:
         "blocks": [_series(n, p) for p in blocks if p.cand.event is not None],
         "proposals": [proposal(n, c, blocks) for c in n.offered if c.event is not None],
         "dropped": lost.count(False),
+        "transit_gap": n.transit_gap,
         "moving_gap": n.moving_gap,
         "moving_blocks": [_moving_block(n, p) for p in blocks if p.cand.moving],
         "moving": [_moving(n, c, blocks) for c in n.offered if c.moving is not None],
@@ -37,12 +38,30 @@ def _series(n: Night, p: Planned) -> dict:
     """One series: its minimum with the prediction's error, its block, exposure and frames."""
     c, e = p.cand, _event(p.cand)
     return {
+        "kind": c.kind,
+        "planet": _planet(e),
         "star_id": c.project_id,
         "cycle": c.panel,
         "minimum": at(n, e.at),
         "error_min": e.error.total_seconds() / 60,
         **_block(n, p, e.computed),
         "flip": flip_view(n, p.block, c),
+    }
+
+
+def _planet(e: Event) -> dict | None:
+    """What ExoClock says of a transit; None for a minimum."""
+    p = e.planet
+    if p is None:
+        return None
+    bright, faint = e.magnitudes
+    return {
+        "priority": p.priority,
+        "recent": p.recent,
+        "oc_min": p.oc_min,
+        "depth_mmag": (faint - bright) * 1000,
+        "aperture_mm": p.aperture_in * research_events.INCH_MM,
+        "aperture_known": p.known,
     }
 
 
@@ -89,10 +108,15 @@ def proposal(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     e = _event(c)
     planned_here = _in_plan(c, blocks)
     return {
+        "kind": c.kind,
+        "planet": _planet(e),
+        "done": e.done if e.planet else None,
         "star_id": c.project_id,
         "cycle": c.panel,
         "name": c.name,
         "minimum": at(n, e.at),
+        "first": at(n, e.first),
+        "last": at(n, e.last),
         "mag_max": e.magnitudes[0],
         "mag_min": e.magnitudes[1],
         "last_year": e.last_year,

@@ -28,7 +28,9 @@ export type QualeRicerca = QualePiano & { site_id: number | null }
 // The cache key of one Ricerca night.
 const chiave = (q: QualeRicerca) => [PIANI, "ricerca", q.setup_id, q.site_id, q.night_id]
 // The cache key of the binaries' list.
-const ELENCO = ["research", "binaries"] as const
+const ELENCO = ["research", "lists"] as const
+/** A list the Ricerca downloads whole. */
+export type ElencoIntero = components["schemas"]["ListOut"]["key"]
 // The cache key of the NEOs and comets, a copy per site.
 const MOBILI = ["research", "moving"] as const
 
@@ -76,13 +78,13 @@ export function useCercaStella(q: QualeRicerca) {
   })
 }
 
-/** The local copy of the binaries' list: how the last download went, and when. */
-export function useElencoBinarie() {
+/** The local copy of a list: how the last download went, and when. */
+export function useElenco(key: ElencoIntero) {
   return useQuery({
-    queryKey: ELENCO,
+    queryKey: [...ELENCO, key],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/research/lists/{key}", {
-        params: { path: { key: "binaries" } },
+        params: { path: { key } },
       })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
@@ -122,19 +124,19 @@ export function useScaricaInMoto(site_id: number) {
   })
 }
 
-/** Downloads the list; the night is read again with it. */
-export function useScaricaElenco() {
+/** Downloads a list; the night is read again with it. */
+export function useScaricaElenco(key: ElencoIntero) {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: async () => {
       const { data, error } = await api.POST("/api/v1/research/lists/{key}/refresh", {
-        params: { path: { key: "binaries" } },
+        params: { path: { key } },
       })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
     onSuccess: async (stato) => {
-      cache.setQueryData(ELENCO, stato)
+      cache.setQueryData([...ELENCO, key], stato)
       if (stato.status === "ok") await cache.invalidateQueries({ queryKey: [PIANI, "ricerca"] })
     },
   })

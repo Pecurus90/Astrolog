@@ -2019,11 +2019,11 @@ CREATE TABLE announced_frames (
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
 
 -- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
--- «Gia' fatta»): la stella esce dalle proposte di ogni setup, un NEO o una cometa va in fondo.
+-- «Gia' fatta»): la stella di un minimo esce dalle proposte di ogni setup, gli altri vanno in fondo.
 CREATE TABLE research_done (
-  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'neo', 'cometa')),  -- il `tipo` del blocco
+  kind       TEXT NOT NULL CHECK (kind IN ('minimo', 'transito', 'neo', 'cometa')),  -- il `tipo` del blocco
   name       TEXT NOT NULL,            -- come `periodic_stars.name` o `moving_targets.name`
-  event_at   TEXT NOT NULL,            -- UTC: il minimo previsto; NEO e comete: il primo frame
+  event_at   TEXT NOT NULL,            -- UTC: l'evento previsto; NEO e comete: il primo frame
   night_date TEXT NOT NULL,            -- la sera, come `announced_frames`
   PRIMARY KEY (kind, name, night_date, event_at)
 ) STRICT, WITHOUT ROWID;

@@ -12,12 +12,25 @@ import numpy as np
 from ..clock import iso_z, parse_iso
 from ..db import config
 from ..vocab.filters import MoonBand
-from . import night_block, night_compose, night_flats, night_timeline, research_words
+from . import (
+    night_block,
+    night_compose,
+    night_flats,
+    night_timeline,
+    research_events,
+    research_exposure,
+    research_words,
+)
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, NightKind, Saved
 from .night_setup import SEASON_TEMPS
 from .night_sky import Candidate, Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
+
+# How full the brightest pixel of a transit's star is wanted, per cent of the ceiling.
+PEAK_PCT = 45  # [M]
+# Frames of the longest exposure N.I.N.A. may take to measure the right one.
+TRIALS = 4  # [U AstroLog plugin, "Calculate exposure time"]
 
 # A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 WHEEL_MISMATCH = (
@@ -35,7 +48,7 @@ def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
     if not blocks:
         return f.start.at
     lead = dt.timedelta(minutes=n.timing.start_min + n.timing.change_min)
-    return max(f.start.at, min(p.block.start for p in blocks) - lead)
+    return max(f.start.at, min(p.block.start - _trials(p) for p in blocks) - lead)
 
 
 def _edge(n: Night, edge: Edge | None, slid: dt.datetime | None) -> dict | None:
@@ -189,6 +202,9 @@ def plugin(  # noqa: PLR0913
     f = n.sky.frame
     change = dt.timedelta(minutes=n.timing.change_min)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
+    for i, p in enumerate(blocks):
+        if p.block.kind == research_events.TRANSIT:
+            out_blocks[i] |= _measured(n, p, blocks[i - 1].block.end if i else None)
     filters = list(wheel.values()) if has_wheel and wheel is not None else None
     research = n.kind == NightKind.RESEARCH
     left = [] if research else _left_out(n, blocks, has_wheel)
@@ -288,7 +304,8 @@ def _flat_warnings(n: Night) -> list[str]:
 
 def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -> dict:
     """One block for N.I.N.A.: name, centre, start (its change included), end, bands."""
-    start = p.block.start - change
+    transit = p.block.kind == research_events.TRANSIT  # its change is before `inizio`
+    start = p.block.start - (dt.timedelta() if transit else change)
     bands = []
     for i, x in enumerate(p.bands):
         bands.append(
@@ -314,6 +331,36 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
         "inizio": at(n, start),
         "fine": at(n, p.block.end),
         "fasce": bands,
+    }
+
+
+def _exposure_most(p: Planned) -> int:
+    """Seconds a transit's measured exposure must stay under, always over the plan's own."""
+    e = p.cand.event
+    assert e is not None  # a transit is an event
+    most = research_exposure.longest_exposure((e.last - e.first).total_seconds())
+    return max(int(most), int(p.bands[0].rows[0][0].exposure_s) + 1)
+
+
+def _trials(p: Planned) -> dt.timedelta:
+    """The time N.I.N.A. takes to measure a transit's exposure; no other block has it."""
+    if p.block.kind != research_events.TRANSIT:
+        return dt.timedelta()
+    return dt.timedelta(seconds=TRIALS * _exposure_most(p))
+
+
+def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
+    """A transit's own fields: from when N.I.N.A. points and measures, never before the last block
+    ends or, for the first, before the setup is ready."""
+    change = dt.timedelta(minutes=n.timing.change_min)
+    if free_from is None:
+        edges = night_compose.bounds(n.sky, n.timing)
+        assert edges is not None  # the night has a block
+        free_from = n.sky.at(edges[0]) - change
+    return {
+        "preparazione": at(n, max(p.block.start - change - _trials(p), free_from)),
+        "posa_max_s": _exposure_most(p),
+        "picco_pct": PEAK_PCT,
     }
 
 

@@ -1,4 +1,9 @@
-import { type PianoRicerca, useScaricaElenco, useScaricaInMoto } from "./api/ricerca"
+import {
+  type ElencoIntero,
+  type PianoRicerca,
+  useScaricaElenco,
+  useScaricaInMoto,
+} from "./api/ricerca"
 import { Avviso } from "./componenti/Avviso"
 import { type Chiave, t } from "./i18n"
 import { SCARICO_FALLITO, SCARICO_IN_MOTO_FALLITO } from "./RicercaDati"
@@ -8,18 +13,40 @@ import { SCARICO_FALLITO, SCARICO_IN_MOTO_FALLITO } from "./RicercaDati"
  * focal length. The other family keeps its plan (contract `ricerca.md`).
  */
 
+// What each list says when it lacks.
+const PAROLE: Record<ElencoIntero, Record<"manca" | "dove" | "filtro" | "quale", Chiave>> = {
+  binaries: {
+    manca: "research.list.missing",
+    dove: "research.list.missing.why",
+    filtro: "research.filterNeeded",
+    quale: "research.filterNeeded.why",
+  },
+  exoplanets: {
+    manca: "research.planets.missing",
+    dove: "research.planets.missing.why",
+    filtro: "research.planets.filterNeeded",
+    quale: "research.planets.filterNeeded.why",
+  },
+}
 // How a download ends, in the service's own words.
 type Fallito = keyof typeof SCARICO_FALLITO
 
-/** The binaries' half: no list, or no filter for photometry. */
-export function MancanoLeBinarie({ gap }: { gap: NonNullable<PianoRicerca["gap"]> }) {
-  const scarica = useScaricaElenco()
+/** A list of stars never downloaded, or no filter for them. */
+export function MancaUnElenco({
+  elenco,
+  gap,
+}: {
+  elenco: ElencoIntero
+  gap: NonNullable<PianoRicerca["gap"]>
+}) {
+  const scarica = useScaricaElenco(elenco)
+  const p = PAROLE[elenco]
   if (gap === "no_list")
     return (
       <DaScaricare
         scarica={scarica}
-        titolo={t("research.list.missing")}
-        testo={t("research.list.missing.why")}
+        titolo={t(p.manca)}
+        testo={t(p.dove)}
         azione={t(scarica.isPending ? "research.list.downloading" : "research.list.download")}
         falliti={SCARICO_FALLITO}
       />
@@ -27,8 +54,8 @@ export function MancanoLeBinarie({ gap }: { gap: NonNullable<PianoRicerca["gap"]
   return (
     <Avviso
       tipo="vuoto"
-      titolo={t("research.filterNeeded")}
-      testo={t(gap === "waiting" ? "research.waiting.why" : "research.filterNeeded.why")}
+      titolo={t(p.filtro)}
+      testo={t(gap === "waiting" ? "research.waiting.why" : p.quale)}
       azione={t("research.gear")}
       a="/attrezzatura"
     />

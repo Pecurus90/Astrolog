@@ -31,7 +31,7 @@ export const enRicerca = {
   "research.empty": "Tonight's plan is empty.",
   "research.none.why": "Try another night, or look for a star by name.",
   "research.add": "Add object",
-  "research.add.placeholder": "Algol, 29P…", // glifo-ok: text
+  "research.add.placeholder": "Algol, HAT-P-32b, 29P…", // glifo-ok: text
   "research.minimum": "minimum {ora} · eclipsing binary", // glifo-ok: text
   "research.star": "mag {da}–{a} · last minimum measured in {anno}", // glifo-ok: text
   "research.planned": "✓ in the plan", // glifo-ok: board sign
@@ -39,28 +39,30 @@ export const enRicerca = {
   "research.clash.change": "No time to change over with {nome}: left out.",
   "research.more": "Load more",
   "research.found.none":
-    "“{nome}” is neither an eclipsing binary nor one of tonight’s asteroids and comets.", // glifo-ok: text
+    "“{nome}” is not among the binaries, the exoplanets, or tonight’s asteroids and comets.", // glifo-ok: text
   "research.found.done": "{nome} is already done, on {giorno}: it can be shot again.",
-  "research.found.planned": "{nome} is in the plan, minimum at {ora}.",
-  "research.found.tonight": "The minimum of {nome} is at {ora}.",
-  "research.found.clash": "The minimum at {ora} overlaps {altro}.",
+  "research.found.planned": "{nome} is in the plan, {evento} at {ora}.",
+  "research.found.tonight": "The {evento} of {nome} is at {ora}.",
+  "research.found.clash": "The {evento} at {ora} overlaps {altro}.",
   "research.found.change":
-    "Between the minimum at {ora} and {altro} there is no time to change over.",
-  "research.miss.no_minimum": "{nome} has no minimum this night.",
-  "research.miss.day": "The minimum of {nome} at {ora} is not all in the dark.",
-  "research.miss.low": "The minimum of {nome} at {ora} is too low, or behind the site’s obstacles.", // glifo-ok: text
+    "Between the {evento} at {ora} and {altro} there is no time to change over.",
+  "research.miss.no_minimum": "{nome} has no {evento} this night.",
+  "research.miss.day": "The {evento} of {nome} at {ora} is not all in the dark.",
+  "research.miss.low":
+    "The {evento} of {nome} at {ora} is too low, or behind the site’s obstacles.", // glifo-ok: text
   "research.miss.base":
-    "The minimum of {nome} at {ora} lacks half an hour of baseline before and after the eclipse.",
-  "research.miss.flip": "The meridian flip falls in the minimum of {nome} at {ora}.",
+    "The {evento} of {nome} at {ora} lacks half an hour of baseline before and after it.",
+  "research.miss.flip": "The meridian flip falls in the {evento} of {nome} at {ora}.",
   "research.miss.exposure": "{nome} is too bright or too faint for this rig.",
   "research.next": "The next one that can be shot whole is on {giorno} at {ora}.",
-  "research.next.none": "In the next twelve months none of its minima can be shot whole from here.",
-  "research.timeline.how": "Each minimum at its own hour: blocks do not move.",
-  "research.block.aria": "{nome}, minimum {ora}, from {da} to {a}",
-  "research.block.minimum": "minimum {ora}",
+  "research.next.none": "In the next twelve months none of its events can be shot whole from here.",
+  "research.timeline.how": "Minima and transits at their own hour: blocks do not move.",
+  "research.block.aria": "{nome}, {evento} {ora}, from {da} to {a}",
+  "research.block.minimum": "{evento} {ora}",
   "research.legend.altitude": "altitude above the horizon",
   "research.legend.minimum": "predicted minimum",
-  "research.editor": "minimum {ora} ± {err} min · block {blocco}, fixed hour · altitude {da}°–{a}°", // glifo-ok: text
+  "research.editor":
+    "{evento} {ora} ± {err} min · block {blocco}, fixed hour · altitude {da}°–{a}°", // glifo-ok: text
   "research.exposure": "Exposure",
   "research.exposure.aria": "Exposure of {nome}, seconds",
   "research.series": "{n} frames in {filtro}, no dither",
@@ -72,9 +74,35 @@ export const enRicerca = {
   "research.exposure.hand":
     "Exposure written by you, it holds for this night. Empty goes back to the computed one.",
   "research.exposure.refused": "The exposure goes from 1 second to 30 minutes.",
-  "research.dropped.one": "1 minimum that can no longer be shot whole left the plan.",
-  "research.dropped": "{n} minima that can no longer be shot whole left the plan.",
-  "research.timeline.howMoving": "Minima keep their hour. NEOs and comets can be dragged.",
+  "research.dropped.one": "1 event that can no longer be shot whole left the plan.",
+  "research.dropped": "{n} events that can no longer be shot whole left the plan.",
+  "research.timeline.howMoving":
+    "Minima and transits keep their hour. NEOs and comets can be dragged.",
+  "research.event.minimum": "minimum",
+  "research.event.transit": "transit",
+  "research.miss.aperture": "{nome} needs a larger telescope than this one.",
+  "research.kind.planets": "Exoplanets",
+  "research.planets.how": "First those ExoClock wants most, then the least observed.",
+  "research.planets.none": "No transit can be shot whole tonight.",
+  "research.planets.none.why": "Try another night, or look for a planet by name.",
+  "research.planets.missing": "The list of exoplanets is missing.",
+  "research.planets.missing.why": "It comes from ExoClock, then updates by itself every week.",
+  "research.planets.filterNeeded": "A red or clear filter is needed.",
+  "research.planets.filterNeeded.why":
+    "Transits are shot in R, or in L. This rig’s wheel has none of them.", // glifo-ok: text
+  "research.planets.credit": "List of {giorno} · ExoClock", // glifo-ok: text
+  "research.transit": "transit {ora} · from {da} to {a}", // glifo-ok: text
+  "research.planet": "{priorita} · fades by {prof} mmag · mag {mag}", // glifo-ok: text
+  "research.priority.alert": "to measure at once",
+  "research.priority.high": "high priority",
+  "research.priority.medium": "medium priority",
+  "research.priority.low": "low priority",
+  "research.planet.late": "The last measures find it {min} min late: the block covers both hours.",
+  "research.planet.early":
+    "The last measures find it {min} min early: the block covers both hours.",
+  "research.planet.aperture":
+    "It takes a telescope of at least {mm} mm: write the diameter of yours in Gear.",
+  "research.legend.transit": "predicted transit",
   "research.kind.binaries": "Eclipsing binaries",
   "research.kind.moving": "Asteroids and comets",
   "research.kinds": "Kinds",

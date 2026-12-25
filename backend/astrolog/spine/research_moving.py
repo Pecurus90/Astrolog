@@ -21,7 +21,7 @@ from .night_block import flip_zone
 from .night_compose import Block, Rules
 from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
 from .planner_setups import NoFieldError, Setup, rig_setup
-from .research_events import SIGMAS, Rig, done, night_of, one_row, series_filter
+from .research_events import CLEAR_FIRST, SIGMAS, Rig, done, night_of, one_row, series_filter
 from .research_exposure import LONGEST_S, START_S, Reach
 
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
@@ -78,7 +78,7 @@ def candidates(
     rows = conn.execute(_TARGETS, (site.id,)).fetchall()
     if not rows and conn.execute(_ASKED, (site.id,)).fetchone() is None:
         return (), Gap.NO_LIST
-    glass = series_filter(conn, *rig, clear_first=True)
+    glass = series_filter(conn, *rig, order=CLEAR_FIRST)
     if glass is None:
         return (), Gap.NO_FILTER
     try:
@@ -220,7 +220,7 @@ def automatic(conn: sqlite3.Connection, rig_id: int, rig_key: str) -> dict[str, 
     """What the setup's two empty fields stand for: "automatico (value)"; no streak for a setup
     without its scale."""
     out: dict[str, float] = {"field_pct": FIELD_PCT}
-    glass = series_filter(conn, rig_id, rig_key, not rigs.says_no_wheel(conn, rig_key), True)
+    glass = series_filter(conn, rig_id, rig_key, not rigs.says_no_wheel(conn, rig_key), CLEAR_FIRST)
     reach = None if glass is None else research_exposure.reach(conn, rig_id, glass.name)
     try:
         setup = rig_setup(conn, rig_id)

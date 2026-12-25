@@ -15,6 +15,7 @@ from skyfield.nutationlib import iau2000b_radians
 from skyfield.positionlib import Apparent, Astrometric
 from skyfield.timelib import Time, Timescale
 
+from ..units import SECONDS_PER_HOUR
 from . import GRID_STEP_MIN
 from .grid import night_grid, require_zone
 
@@ -22,6 +23,8 @@ Body = Literal[
     "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"
 ]  # fmt: skip
 
+# A day in seconds.
+_DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
 # DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
 _TARGET = {"sun": "sun", "moon": "moon", "mercury": "mercury", "venus": "venus", "mars": "mars",
            "jupiter": "jupiter barycenter", "saturn": "saturn barycenter",
@@ -74,6 +77,18 @@ def as_times(instants: Sequence[dt.datetime]) -> Time:
 def tt_times(jd: Sequence[float] | np.ndarray) -> Time:
     """Julian days in TT, the scale of orbital elements: no zone to check."""
     return _timescale().tt_jd(np.asarray(jd, dtype=float))
+
+
+def barycentre_au(instants: Sequence[dt.datetime]) -> np.ndarray:
+    """From the Earth's centre to the solar system's barycentre, au: x, y, z by instant."""
+    return -np.asarray(kernel()["earth"].at(as_times(instants)).position.au)
+
+
+def tdb_ahead_s(instant: dt.datetime) -> float:
+    """Seconds barycentric dynamical time is ahead of UTC: TDB - TT, then TT - UT1 and UT1 - UTC."""
+    t = as_times([instant])
+    tdb_tt = np.asarray(t.tdb_fraction)[0] - np.asarray(t.tt_fraction)[0]
+    return float(tdb_tt * _DAY_S + np.asarray(t.delta_t)[0] + np.asarray(t.dut1)[0])
 
 
 def astrometric(

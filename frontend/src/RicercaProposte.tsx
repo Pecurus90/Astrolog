@@ -2,23 +2,26 @@ import { type ReactNode, useState } from "react"
 
 import {
   type AzioneRicerca,
+  type ElencoIntero,
   type Minimo,
   type PianoRicerca,
   type QualeRicerca,
   type StellaTrovata,
   useCercaStella,
-  useElencoBinarie,
+  useElenco,
 } from "./api/ricerca"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { PillolaScelta } from "./componenti/PillolaScelta"
-import { giornoDelMese, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, giornoDelMese, numero, t } from "./i18n"
 import {
   diceNelPiano,
   type Famiglia,
   FAMIGLIE,
   inMotoDetto,
   motivoDellEscluso,
+  noteDelPianeta,
+  quandoCade,
   rigaDellaStella,
   rispostaDellaStella,
   rispostaInMoto,
@@ -27,7 +30,12 @@ import {
   valeAncora,
 } from "./RicercaDati"
 import { CreditoInMoto, RigaInMoto } from "./RicercaInMoto"
-import { MancanoInMoto, MancanoLeBinarie } from "./RicercaMancanze"
+import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
+
+// The family each kind of event belongs to.
+const DI_CHI: Record<Minimo["kind"], Famiglia> = { minimo: "binarie", transito: "pianeti" }
+// Neither the binaries' list nor the planets' was ever downloaded.
+const senzaElenchi = (p: PianoRicerca) => p.gap === "no_list" && p.transit_gap === "no_list"
 
 // Proposals shown at first and added by "Carica altre": a night has some sixty.
 // [D ricerca.md, "Stanotte": ten at a time]
@@ -51,7 +59,7 @@ export function RicercaProposte({
   scegli: (famiglie: Famiglia[]) => void
 }) {
   const quante =
-    (famiglie.includes("binarie") ? piano.proposals.length : 0) +
+    piano.proposals.filter((m) => famiglie.includes(DI_CHI[m.kind])).length +
     (famiglie.includes("mobili") ? piano.moving.length : 0)
   const titoli = famiglie.length > 1
   return (
@@ -79,6 +87,7 @@ export function RicercaProposte({
         />
       )}
       {famiglie.includes("binarie") && <Binarie piano={piano} fai={fai} titoli={titoli} />}
+      {famiglie.includes("pianeti") && <Pianeti piano={piano} fai={fai} titoli={titoli} />}
       {famiglie.includes("mobili") && <Mobili piano={piano} fai={fai} titoli={titoli} />}
     </Carta>
   )
@@ -93,16 +102,35 @@ function Binarie({ piano, fai, titoli }: Famigliare) {
     <Elenco
       titolo={titoli ? t("research.kind.binaries") : null}
       come={t("research.how")}
-      manca={piano.gap && <MancanoLeBinarie gap={piano.gap} />}
+      manca={piano.gap && <MancaUnElenco elenco="binaries" gap={piano.gap} />}
       buio={piano.has_dark}
       vuoto={[t("research.none"), t("research.none.why")]}
-      righe={piano.proposals.map((m) => (
-        <RigaMinimo key={`${m.star_id}.${m.cycle}`} m={m} fai={fai} />
-      ))}
-      credito={<CreditoDellElenco />}
+      righe={righeDi("minimo", piano, fai)}
+      credito={<CreditoDellElenco elenco="binaries" l="research.list.credit" />}
     />
   )
 }
+
+// The night's transits, or what they lack.
+function Pianeti({ piano, fai, titoli }: Famigliare) {
+  return (
+    <Elenco
+      titolo={titoli ? t("research.kind.planets") : null}
+      come={t("research.planets.how")}
+      manca={piano.transit_gap && <MancaUnElenco elenco="exoplanets" gap={piano.transit_gap} />}
+      buio={piano.has_dark}
+      vuoto={[t("research.planets.none"), t("research.planets.none.why")]}
+      righe={righeDi("transito", piano, fai)}
+      credito={<CreditoDellElenco elenco="exoplanets" l="research.planets.credit" />}
+    />
+  )
+}
+
+// The rows of the proposals of one kind of event, in the API's order.
+const righeDi = (kind: Minimo["kind"], piano: PianoRicerca, fai: (d: AzioneRicerca) => void) =>
+  piano.proposals
+    .filter((m) => m.kind === kind)
+    .map((m) => <RigaMinimo key={`${m.star_id}.${m.cycle}`} m={m} fai={fai} />)
 
 // The night's NEOs and comets, or what they lack.
 function Mobili({ piano, fai, titoli }: Famigliare) {
@@ -173,17 +201,20 @@ function Elenco({
   )
 }
 
-// One star: its minimum, magnitudes,last minimum measured; in the plan, free, or left out.
+// One star: its minimum, magnitudes, last minimum measured; in the plan, free, or left out.
 function RigaMinimo({ m, fai }: { m: Minimo; fai: (d: AzioneRicerca) => void }) {
   const escluso = motivoDellEscluso(m)
   return (
     <div className="al-riga al-riga--in-alto al-separato al-spazio-3">
       <span className="al-colonna al-spazio-1 al-flessibile al-riducibile">
         <b className="al-testo al-testo--testo al-testo--forte">{m.name}</b>
-        <span className="al-testo al-testo--piccolo">
-          {t("research.minimum", { ora: oraDelSito(m.minimum) })}
-        </span>
+        <span className="al-testo al-testo--piccolo">{quandoCade(m)}</span>
         <span className="al-testo al-testo--nota al-testo--tenue">{rigaDellaStella(m)}</span>
+        {noteDelPianeta(m).map((n) => (
+          <span key={n} className="al-testo al-testo--nota al-testo--tenue">
+            {n}
+          </span>
+        ))}
         {escluso && <span className="al-testo al-testo--nota">{escluso}</span>}
       </span>
       {m.planned && (
@@ -196,7 +227,7 @@ function RigaMinimo({ m, fai }: { m: Minimo; fai: (d: AzioneRicerca) => void }) 
           type="button"
           className="al-bottone al-bottone--tenue"
           aria-label={t("plan.add.aria", { nome: m.name })}
-          onClick={() => fai({ action: "add", star_id: m.star_id, cycle: m.cycle })}
+          onClick={() => fai({ action: "add", kind: m.kind, star_id: m.star_id, cycle: m.cycle })}
         >
           {t("plan.add")}
         </button>
@@ -219,7 +250,8 @@ function AggiungiOggetto({
   const [scritto, setScritto] = useState("")
   const [mandato, setMandato] = useState("")
   const cerca = useCercaStella(q)
-  const aggiungi = (m: Minimo) => fai({ action: "add", star_id: m.star_id, cycle: m.cycle })
+  const aggiungi = (m: Minimo) =>
+    fai({ action: "add", kind: m.kind, star_id: m.star_id, cycle: m.cycle })
   const manda = () => {
     const nome = scritto.trim()
     if (!nome) return
@@ -229,8 +261,8 @@ function AggiungiOggetto({
       if (!m.planned && m.room) fai({ action: "add", kind: m.kind, target_id: m.target_id })
       return
     }
-    // without the binaries' list there is no star to look for
-    if (piano.gap === "no_list") return
+    // without a list there is no star to look for
+    if (senzaElenchi(piano)) return
     cerca.mutate(nome, {
       onSuccess: (r) => {
         if (siAggiunge(r) && !r.done) aggiungi(r.tonight)
@@ -288,7 +320,7 @@ function AggiungiOggetto({
 function RispostaInMoto({ nome, piano }: { nome: string; piano: PianoRicerca }) {
   const m = inMotoDetto(nome, piano.moving)
   if (m === null)
-    return piano.gap === "no_list" ? (
+    return senzaElenchi(piano) ? (
       <Avviso tipo="riga" segno="?" titolo={t("research.found.none", { nome })} />
     ) : null
   if (!m.planned && m.room) return null
@@ -336,12 +368,12 @@ function RispostaDellaStella({
 }
 
 // "Elenco del 1 dicembre / Osservatorio di Cracovia, GCVS": the credit and the list's age.
-function CreditoDellElenco() {
-  const letto = useElencoBinarie().data?.succeeded_at
+function CreditoDellElenco({ elenco, l }: { elenco: ElencoIntero; l: Chiave }) {
+  const letto = useElenco(elenco).data?.succeeded_at
   if (!letto) return null
   return (
     <span className="al-testo al-testo--nota al-testo--tenue">
-      {t("research.list.credit", { giorno: giornoDelMese(letto.slice(0, 10)) })}
+      {t(l, { giorno: giornoDelMese(letto.slice(0, 10)) })}
     </span>
   )
 }

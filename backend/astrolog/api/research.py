@@ -150,7 +150,7 @@ def research_plan(ask: ResearchAsk, conn: sqlite3.Connection = Depends(get_db)) 
     n, p, listed, tonight = _night(conn, ask.setup_id, ask.site_id, ask.night_id)
     detail = night_plan.Ask(
         ask.block_id,
-        ask.star_id if ask.kind == research_events.KIND else ask.target_id,
+        ask.star_id if ask.kind in research_events.KINDS else ask.target_id,
         ask.cycle,
         ask.start,
         exposure_s=ask.exposure_s,

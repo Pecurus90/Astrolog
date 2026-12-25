@@ -144,7 +144,7 @@ def test_the_plugin_gets_only_the_kinds_it_can_shoot(db, tipi, resta):
 
 
 def test_the_words_for_who_lacks_what(db):
-    n = _notte(db, _insieme(db))
+    n = replace(_notte(db, _insieme(db)), transit_gap=minima.Gap.NOT_ASKED)
 
     def dice(**campi):
         return research_words._no_moving(replace(n, **campi))
@@ -165,7 +165,7 @@ def test_the_words_for_who_lacks_what(db):
     ]
     perso = [night_plan.Block("neo.9", "neo", 9, 0, MEZZANOTTE, MEZZANOTTE + ORA)]
     persi = [*perso, *(minima.block_of(n.candidates[0]) for _ in range(2))]
-    assert research_words.warnings(n, [], persi)[0].startswith("Blocchi tolti: 2, il minimo")
+    assert research_words.warnings(n, [], persi)[0].startswith("Blocchi tolti: 2, l'evento")
     assert research_words.warnings(n, [], perso) == [
         "Blocchi tolti: 1, NEO o comete che a quell'ora non si riprendono piu'."
     ]

@@ -7,25 +7,33 @@ from dataclasses import replace
 from . import research_moving as moving
 from .night_plan import Night, Saved
 from .night_view import Planned
-from .research_events import KIND, Gap
+from .research_events import KINDS as FIXED
+from .research_events import MINIMUM, TRANSIT, Gap
 from .research_exposure import START_S
 
 # Every kind the plugin may ask (par. 4), with the word the user reads.
 KINDS = {
-    "transito": "transiti",
-    KIND: "minimi",
+    TRANSIT: "transiti",
+    MINIMUM: "minimi",
     "variabile": "variabili",
     "campagna": "campagne AAVSO",
     "supernova": "supernove",
     "neo": "NEO",
     "cometa": "comete",
 }
-_READY = (KIND, *moving.KINDS)  # the kinds AstroLog composes
+_READY = (*FIXED, *moving.KINDS)  # the kinds AstroLog composes
 # Why nothing was looked for.
 _GAPS = {
     Gap.NO_LIST: "Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Ricerca.",
     Gap.NO_FILTER: "Niente minimi: serve un filtro V, L, G o R nella ruota del setup.",
     Gap.WAITING: "Niente minimi: serve un filtro V, L, G o R, e nella ruota c'e' un posto da"
+    " confermare in Attrezzatura.",
+}
+# The same for the transits.
+_TRANSIT_GAPS = {
+    Gap.NO_LIST: "Manca l'elenco degli esopianeti: scaricalo in AstroLog, Ricerca.",
+    Gap.NO_FILTER: "Niente transiti: serve un filtro R o L nella ruota del setup.",
+    Gap.WAITING: "Niente transiti: serve un filtro R o L, e nella ruota c'e' un posto da"
     " confermare in Attrezzatura.",
 }
 # The same for NEOs and comets.
@@ -44,8 +52,11 @@ def asked(
     """The night and its plan with the kinds asked alone; what cannot be served is said in `notes`,
     never refused. A list never downloaded is said only to who names its kinds."""
     if types is None:
-        never = n.moving_gap == moving.Gap.NO_LIST
-        return (replace(n, moving_gap=moving.Gap.NOT_ASKED) if never else n), saved
+        if n.moving_gap == moving.Gap.NO_LIST:
+            n = replace(n, moving_gap=moving.Gap.NOT_ASKED)
+        if n.transit_gap == Gap.NO_LIST:
+            n = replace(n, transit_gap=Gap.NOT_ASKED)
+        return n, saved
     if not types:
         notes.append("Nessun tipo di Ricerca scelto: il piano non ha blocchi.")
     known = [t for i, t in enumerate(types) if t in KINDS and t not in types[:i]]
@@ -54,8 +65,10 @@ def asked(
     later = [KINDS[t] for t in known if t not in _READY]
     if later:
         notes.append(f"Non ancora pronti in AstroLog: {', '.join(later)}.")
-    if KIND not in known:
+    if MINIMUM not in known:
         n = replace(n, gap=Gap.NOT_ASKED)
+    if TRANSIT not in known:
+        n = replace(n, transit_gap=Gap.NOT_ASKED)
     if not set(known) & set(moving.KINDS):
         n = replace(n, moving_gap=moving.Gap.NOT_ASKED)
     return n, replace(saved, blocks=tuple(b for b in saved.blocks if b.kind in known))
@@ -64,9 +77,9 @@ def asked(
 def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str]:
     """Why a kind has nobody, those dropped since the plan was saved, exposures not computed."""
     lost = sum(1 for b in dropped if b.kind in moving.KINDS)
-    out = _no_minimum(n, blocks)
+    out = _no_minimum(n, blocks) + _no_transit(n)
     if len(dropped) > lost:
-        out.append(f"Blocchi tolti: {len(dropped) - lost}, il minimo non si riprende per intero.")
+        out.append(f"Blocchi tolti: {len(dropped) - lost}, l'evento non si riprende per intero.")
     out += _no_moving(n)
     if lost:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
@@ -85,10 +98,22 @@ def _no_minimum(n: Night, blocks: Sequence[Planned]) -> list[str]:
         return []
     if n.gap is not None:
         return [_GAPS[n.gap]]
-    if not any(c.event for c in n.candidates):
+    if not any(c.kind == MINIMUM for c in n.candidates):
         return ["Niente minimi: stanotte nessuno si riprende per intero."]
-    if not any(c.event for c in n.offered) and not any(p.cand.event for p in blocks):
+    planned = any(p.block.kind == MINIMUM for p in blocks)
+    if not planned and not any(c.kind == MINIMUM for c in n.offered):
         return ["Niente minimi: quelli di stanotte sono gia' fatti."]
+    return []
+
+
+def _no_transit(n: Night) -> list[str]:
+    """Why there is no transit; nothing when some can be shot, or nobody asked."""
+    if n.transit_gap == Gap.NOT_ASKED:
+        return []
+    if n.transit_gap is not None:
+        return [_TRANSIT_GAPS[n.transit_gap]]
+    if not any(c.kind == TRANSIT for c in n.candidates):
+        return ["Niente transiti: stanotte nessuno si riprende per intero."]
     return []
 
 

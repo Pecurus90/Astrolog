@@ -6517,20 +6517,35 @@ export interface components {
         };
         /**
          * Minimum
-         * @description A proposal: a star's minimum tonight.
+         * @description A proposal: a star's minimum, or a planet's transit, tonight.
          */
         Minimum: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "minimo" | "transito";
             /** Star Id */
             star_id: number;
             /** Cycle */
             cycle: number;
             /** Name */
             name: string;
-            /** Minimum */
+            /**
+             * Minimum
+             * @description The event's middle.
+             */
             minimum: string;
             /**
+             * First
+             * @description What must be shot, the prediction's error in: from here.
+             */
+            first: string;
+            /** Last */
+            last: string;
+            /**
              * Mag Max
-             * @description Out of eclipse, the brightest.
+             * @description Out of the event, the brightest; R for a planet.
              */
             mag_max: number;
             /**
@@ -6540,9 +6555,16 @@ export interface components {
             mag_min: number;
             /**
              * Last Year
-             * @description Of the last minimum measured: the oldest come first.
+             * @description Of the last minimum measured: the oldest come first; null: a transit.
              */
-            last_year: number;
+            last_year: number | null;
+            /** @description Null: a minimum. */
+            planet: components["schemas"]["Planet"] | null;
+            /**
+             * Done
+             * @description A transit's last night shot whole: it stands at the bottom.
+             */
+            done: string | null;
             /** Planned */
             planned: boolean;
             clash: components["schemas"]["Clash"] | null;
@@ -9056,6 +9078,42 @@ export interface components {
             track: components["schemas"]["MoonPoint"][];
         };
         /**
+         * Planet
+         * @description What ExoClock says of a transiting planet.
+         */
+        Planet: {
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "alert" | "high" | "medium" | "low";
+            /**
+             * Recent
+             * @description Observations of late, by anybody.
+             */
+            recent: number;
+            /**
+             * Oc Min
+             * @description Minutes the last observations found it late, negative early: the block holds both hours.
+             */
+            oc_min: number;
+            /**
+             * Depth Mmag
+             * @description How much the star fades.
+             */
+            depth_mmag: number;
+            /**
+             * Aperture Mm
+             * @description The least telescope that measures it.
+             */
+            aperture_mm: number;
+            /**
+             * Aperture Known
+             * @description False: the setup's telescope has no diameter in Attrezzatura.
+             */
+            aperture_known: boolean;
+        };
+        /**
          * PlanetOut
          * @description A planet of the night chart and its altitude through the whole night window.
          */
@@ -9483,7 +9541,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "oggetto" | "stelle" | "minimo" | "neo" | "cometa";
+            tipo: "oggetto" | "stelle" | "minimo" | "transito" | "neo" | "cometa";
             /**
              * Progetto Id
              * @description The plugin sends it back; null in Ricerca.
@@ -9523,6 +9581,21 @@ export interface components {
              * @description `neo` and `cometa` only: how far it may trail, pixels at the row's binning.
              */
             strisciata_max_px?: number | null;
+            /**
+             * Preparazione
+             * @description `transito` only: from here the plugin points, focuses and measures the exposure; `inizio` is then the first frame's, without the change.
+             */
+            preparazione?: string | null;
+            /**
+             * Posa Max S
+             * @description `transito` only: the measured exposure never reaches it.
+             */
+            posa_max_s?: number | null;
+            /**
+             * Picco Pct
+             * @description `transito` only: how full the star's brightest pixel is wanted.
+             */
+            picco_pct?: number | null;
         };
         /**
          * PluginCamera
@@ -10444,7 +10517,7 @@ export interface components {
              */
             night_id?: string | null;
             /**
-             * @description `put` moves a NEO or a comet; a minimum has its own hour, 422 `fixed_hour`.
+             * @description `put` moves a NEO or a comet; an event has its own hour, 422 `fixed_hour`.
              * @default open
              */
             action: components["schemas"]["Action"];
@@ -10459,15 +10532,15 @@ export interface components {
              * @default minimo
              * @enum {string}
              */
-            kind: "minimo" | "neo" | "cometa";
+            kind: "minimo" | "transito" | "neo" | "cometa";
             /**
              * Star Id
-             * @description add a `minimo`: its star.
+             * @description add a `minimo`, a `transito`: its star.
              */
             star_id?: number | null;
             /**
              * Cycle
-             * @description add a `minimo`: which of the star's.
+             * @description add a `minimo` or a `transito`: which of its.
              * @default 0
              */
             cycle: number;
@@ -10490,7 +10563,7 @@ export interface components {
              * Kinds
              * @description complete, redo: only these are placed; null: all.
              */
-            kinds?: ("minimo" | "neo" | "cometa")[] | null;
+            kinds?: ("minimo" | "transito" | "neo" | "cometa")[] | null;
         };
         /**
          * ResearchPlan
@@ -10602,14 +10675,19 @@ export interface components {
             blocks: components["schemas"]["Series"][];
             /**
              * Proposals
-             * @description The least followed star first; without those already shot whole.
+             * @description The urgent transits, the minima from the least followed star, the other transits; without the minima already shot whole.
              */
             proposals: components["schemas"]["Minimum"][];
             /**
              * Dropped
-             * @description Saved minima no longer whole tonight.
+             * @description Saved minima and transits no longer whole tonight.
              */
             dropped: number;
+            /**
+             * Transit Gap
+             * @description The same for the transits, which take a red or a clear filter.
+             */
+            transit_gap: ("no_list" | "no_filter" | "waiting") | null;
             /**
              * Moving Gap
              * @description Why no NEO nor comet was looked for: never downloaded for this site, no broad filter, or the setup lacks a datum of its field.
@@ -11858,11 +11936,18 @@ export interface components {
         };
         /**
          * Series
-         * @description A planned series: one star's minimum at its predicted hour, never moved.
+         * @description A planned series: a minimum or a transit at its predicted hour, never moved.
          */
         Series: {
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "minimo" | "transito";
+            /** @description Null: a minimum. */
+            planet: components["schemas"]["Planet"] | null;
             /** Star Id */
             star_id: number;
             /** Cycle */
@@ -12596,6 +12681,11 @@ export interface components {
          */
         StarFound: {
             /**
+             * Kind
+             * @description Its event; null: in no list.
+             */
+            kind: ("minimo" | "transito") | null;
+            /**
              * Name
              * @description As the list writes it; null: not in the list.
              */
@@ -12609,9 +12699,9 @@ export interface components {
             tonight: components["schemas"]["Minimum"] | null;
             /**
              * Miss
-             * @description Why it is not there tonight: none that night, not all in the dark, too low, under half an hour of base, the flip in it, too bright or too faint.
+             * @description Why it is not there tonight: none that night, not all in the dark, too low, under half an hour of base, the flip in it, too bright or too faint, a larger telescope needed.
              */
-            miss: ("no_minimum" | "day" | "low" | "base" | "flip" | "exposure") | null;
+            miss: ("no_minimum" | "day" | "low" | "base" | "flip" | "exposure" | "aperture") | null;
             /**
              * Minimum
              * @description With `miss`, the minimum it speaks of.

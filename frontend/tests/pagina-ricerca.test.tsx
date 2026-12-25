@@ -273,7 +273,7 @@ describe("la Ricerca, cosa manca", () => {
   it("una notte senza minimi e un piano che ne ha persi lo dicono", async () => {
     await apri({ blocks: [], proposals: [], dropped: 2 })
     expect(
-      await screen.findByText("Tolti dal piano 2 minimi che non si riprendono più per intero."),
+      await screen.findByText("Tolti dal piano 2 eventi che non si riprendono più per intero."),
     ).toBeDefined()
     expect(screen.getByText("Stanotte nessun minimo si riprende per intero.")).toBeDefined()
     expect(screen.getByText("Il piano di stanotte è vuoto.")).toBeDefined()
@@ -378,7 +378,7 @@ describe("le frasi della Ricerca", () => {
   it.each([
     ["day", "Il minimo di TV Cas alle 19:05 non cade tutto nel buio."],
     ["low", "Il minimo di TV Cas alle 19:05 è troppo basso, o dietro gli ostacoli del sito."],
-    ["base", "Il minimo di TV Cas alle 19:05 non ha mezz’ora di base prima e dopo l’eclisse."],
+    ["base", "Il minimo di TV Cas alle 19:05 non ha mezz’ora di base prima e dopo."],
     ["flip", "Il flip al meridiano cade nel minimo di TV Cas delle 19:05."],
     ["exposure", "TV Cas è troppo luminosa o troppo debole per questo setup."],
   ] as const)("perche' non c'e' stanotte: %s", (miss, frase) => {
@@ -388,7 +388,7 @@ describe("le frasi della Ricerca", () => {
 
   it("un nome che non e' nell'elenco, e un minimo coperto", () => {
     expect(con({ name: null })).toBe(
-      "«tv cas» non è fra le binarie a eclisse, né fra asteroidi e comete di stanotte.",
+      "«tv cas» non è fra le binarie, gli esopianeti, gli asteroidi e le comete di stanotte.",
     )
     const next = "2027-01-31T23:27:00+01:00"
     expect(con({ tonight: COPERTO, next })).toBe(

@@ -12,6 +12,7 @@ from astropy.time import Time
 
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
+from astrolog.ephemeris import bodies
 from astrolog.site_of import home_site
 from astrolog.spine import (
     night_block,
@@ -39,6 +40,7 @@ GIORNO = "2026-12-24"
 TEMPI = {"cool_min": 10, "slew_min": 3, "focus_min": 3, "flip_pause_min": 5, "flip_max_min": 10}
 MEZZANOTTE = dt.datetime(2026, 12, 24, 23, 0, tzinfo=dt.UTC)
 NON_CHIESTI = research_moving.Gap.NOT_ASKED
+SENZA_ALTRI = {"moving_gap": NON_CHIESTI, "transit_gap": minima.Gap.NOT_ASKED}
 # Al meridiano di Arcugnano a mezzanotte circa, alta: il transito cade nel mezzo del buio.
 RA, DEC = 88.0, 50.0
 CIRCOMPOLARE = (300.0, 80.0)  # transita di giorno: alta tutta la notte, senza zona del flip
@@ -72,9 +74,16 @@ def _jd(t):
     return t.timestamp() / 86400 + 2440587.5
 
 
+def _sole(t):
+    """Dalla Terra al Sole, au."""
+    return bodies.astrometric("sun", [t]).position.au[:, 0]
+
+
 def _stella(db, nome, minimo, *, dove=(RA, DEC), eclisse_h=3.0, periodo=5.0, anno=2015, **altro):
     """Una stella col minimo visto dalla Terra a `minimo`, effemeridi esatte."""
-    luce = float(minima.light_time_d(np.array([dove[0]]), np.array([dove[1]]), MEZZANOTTE)[0])
+    luce = float(
+        minima.light_time_d(np.array([dove[0]]), np.array([dove[1]]), _sole(MEZZANOTTE))[0]
+    )
     riga = {
         "name": nome,
         "kind": "minimo",
@@ -115,7 +124,7 @@ def _min(delta):
 def test_the_light_time_from_the_sun_agrees_with_astropy(dove, mese):
     """HJD piu' questo = l'ora della Terra; astropy da' il contrario, dal centro della Terra."""
     t = dt.datetime(2026, mese, 21, 0, 0, tzinfo=dt.UTC)
-    nostro = minima.light_time_d(np.array([dove[0]]), np.array([dove[1]]), t)[0]
+    nostro = minima.light_time_d(np.array([dove[0]]), np.array([dove[1]]), _sole(t))[0]
     stella = SkyCoord(*dove, unit="deg")
     centro = EarthLocation.from_geocentric(0, 0, 0, unit=u.m)
     loro = Time(t).light_travel_time(stella, "heliocentric", location=centro).to_value(u.day)
@@ -126,7 +135,7 @@ def test_every_cycle_of_a_short_period_is_predicted_with_its_growing_error(db):
     _stella(db, "corta", MEZZANOTTE, periodo=0.25, eclisse_h=None)
     _stella(db, "incerta", MEZZANOTTE, t0_err_d=0.003, period_err_d=4e-6)
     _stella(db, "fuori", MEZZANOTTE + dt.timedelta(days=2))
-    righe = db.execute(minima._STARS).fetchall()
+    righe = minima.stars(db, minima.MINIMUM)
     ore = dt.timedelta(hours=7)
     p = minima.predicted(righe, MEZZANOTTE - ore, MEZZANOTTE + ore, MEZZANOTTE)
     assert list(p.star) == [0, 0, 0, 1]
@@ -139,7 +148,7 @@ def test_every_cycle_of_a_short_period_is_predicted_with_its_growing_error(db):
 
 def test_a_contact_pair_never_takes_under_an_hour_per_branch(db):
     _stella(db, "corta", MEZZANOTTE, periodo=0.1, eclisse_h=None)
-    righe = db.execute(minima._STARS).fetchall()
+    righe = minima.stars(db, minima.MINIMUM)
     p = minima.predicted(righe, MEZZANOTTE, MEZZANOTTE + dt.timedelta(hours=1), MEZZANOTTE)
     assert p.half_d == pytest.approx([1 / 24])
 
@@ -514,7 +523,7 @@ def test_a_saved_minimum_follows_the_prediction_and_is_never_cut(db):
 
 
 def test_the_plugin_is_told_of_an_exposure_not_computed_in_full(db):
-    n = replace(_notte(db, _tre(db)), moving_gap=NON_CHIESTI)
+    n = replace(_notte(db, _tre(db)), **SENZA_ALTRI)
     blocchi, tolti = planned(n, night_plan.Saved((minima.block_of(n.candidates[0]),), None, "", ""))
     assert research_words.warnings(n, blocchi, tolti) == [
         "Posa di partenza di 60 s al massimo, non calcolata: AstroLog non ha ancora misurato"
@@ -648,7 +657,8 @@ def test_a_colour_camera_without_an_archive_gets_its_minima_through_l(app):
             ["neo", "transito", "variabile"],
             0,
             [
-                "Non ancora pronti in AstroLog: transiti, variabili.",
+                "Non ancora pronti in AstroLog: variabili.",
+                "Manca l'elenco degli esopianeti: scaricalo in AstroLog, Ricerca.",
                 "Mancano NEO e comete: scaricali in AstroLog, Ricerca.",
             ],
         ),
@@ -690,7 +700,7 @@ def test_the_kinds_asked_are_the_contract_s_and_the_night_keeps_its_own(db):
     n = _notte(db, _tre(db))
     saved = night_plan.Saved(tuple(n.fill(n.candidates, [])), None, "ora", None)
     note: list[str] = []
-    muta = replace(n, moving_gap=NON_CHIESTI)  # mai scaricati, e nessuno li ha chiesti
+    muta = replace(n, **SENZA_ALTRI)  # mai scaricati, e nessuno li ha chiesti
     assert research_words.asked(n, saved, None, note) == (muta, saved) and note == []
     altra, vuoto = research_words.asked(n, saved, ["neo"], note)
     assert (altra.gap, vuoto.blocks, note) == (minima.Gap.NOT_ASKED, (), [])
@@ -698,8 +708,8 @@ def test_the_kinds_asked_are_the_contract_s_and_the_night_keeps_its_own(db):
         "Mancano NEO e comete: scaricali in AstroLog, Ricerca."
     ]
     persi = [minima.block_of(c) for c in n.candidates[:2]]
-    assert research_words.warnings(replace(n, moving_gap=NON_CHIESTI), [], persi) == [
-        "Blocchi tolti: 2, il minimo non si riprende per intero."
+    assert research_words.warnings(replace(n, **SENZA_ALTRI), [], persi) == [
+        "Blocchi tolti: 2, l'evento non si riprende per intero."
     ]
 
 
@@ -720,7 +730,7 @@ def test_the_research_plan_says_what_it_lacks_and_what_it_lost(app):
     _minimo(conn, "U Cep")  # il piano vuoto e mai toccato si ricompone
     assert len(client.post(PIANO, json=chiesta).json()["blocchi"]) == 1
     conn.execute("DELETE FROM periodic_stars WHERE name = 'U Cep'")
-    assert "Blocchi tolti: 1, il minimo non si riprende per intero." in avvisi()
+    assert "Blocchi tolti: 1, l'evento non si riprende per intero." in avvisi()
     conn.execute(
         "INSERT INTO rig_parts(rig_id, kind, position, piece_id, frames)"
         " SELECT ?, 'filter', 0, id, 0 FROM filters WHERE name = 'Ha'",

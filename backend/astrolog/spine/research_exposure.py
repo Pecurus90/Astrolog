@@ -65,13 +65,19 @@ def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | No
     return Reach(*(float(np.median(v)) for v in (full, snr, fwhm)))
 
 
+def longest_exposure(series_s: float) -> float:
+    """Seconds a frame may reach in a series: a point of the curve too wide says no hour."""
+    return min(LONGEST_S, series_s / FRAMES_LEAST)
+
+
 def start_exposure(
     r: Reach | None, brightest: float, faintest: float, series_s: float
 ) -> int | None:
     """Seconds of a frame for a star between two magnitudes over a series; None: too bright or
     too faint for the setup."""
-    most = min(LONGEST_S, series_s / FRAMES_LEAST)
-    most = min(most, START_S if r is None else r.full_s * 10 ** (0.4 * brightest))
+    most = min(
+        longest_exposure(series_s), START_S if r is None else r.full_s * 10 ** (0.4 * brightest)
+    )
     fit = [s for s in STEPS_S if s <= most]
     if not fit or most < SHORTEST_S:
         return None

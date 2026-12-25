@@ -814,10 +814,11 @@ abbastanza, lo dice.
 
 ## Ricerca
 
-**Per chi misura, non per chi fotografa.** Oggi la pagina fa due cose. La prima sono i **minimi delle binarie a
+**Per chi misura, non per chi fotografa.** Oggi la pagina fa tre cose. La prima sono i **minimi delle binarie a
 eclisse**, stelle doppie che calano di luce quando una passa davanti all'altra. L'ora esatta del
 minimo e' una misura che serve agli astronomi, e molte stelle nessuno le segue da anni. La seconda sono
-gli **asteroidi vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Esopianeti
+i **transiti degli esopianeti**: il pianeta passa davanti alla sua stella e la luce cala di poco. La terza sono
+gli **asteroidi vicini alla Terra (NEO) e le comete**, di cui serve la posizione per calcolare l'orbita. Variabili
 e le altre schede arrivano dopo. Se non ti interessa, la spegni in *Impostazioni*,
 *Generale*.
 
@@ -842,11 +843,20 @@ intero.
 **Gia' fatta.** Quando il plugin di N.I.N.A. annuncia i frame di tutta l'eclisse, la stella e' fatta:
 esce dalle proposte, su ogni setup, e dai piani gia' pronti delle notti dopo, tranne quelli dove
 l'hai aggiunta tu. Se la serie si interrompe, resta fra le proposte. Una stella gia' fatta la puoi
-rifare cercandola per nome. Un asteroide o una cometa ripresi bene invece tornano la notte dopo, in fondo
-all'elenco: la loro posizione serve piu' volte.
+rifare cercandola per nome. Un pianeta, un asteroide o una cometa ripresi bene invece tornano, in fondo
+all'elenco: servono piu' misure nel tempo.
 
-**Asteroidi e comete.** Le spunte *Binarie a eclisse* e *Asteroidi e comete* scelgono cosa
-guardare, e cosa mettono nel piano *Rifai* e *Completa*. La prima volta premi *Scarica NEO e comete*:
+**Le spunte** *Binarie a eclisse*, *Esopianeti* e *Asteroidi e comete* scelgono cosa
+guardare, e cosa mettono nel piano *Rifai* e *Completa*.
+
+**Esopianeti.** L'elenco arriva da **ExoClock**, il progetto che tiene gli orari dei transiti, e si aggiorna da
+solo ogni settimana. Serve un filtro **rosso**, oppure L. Il blocco copre tutto il transito con un'ora prima e
+dopo; se le ultime misure danno il pianeta in anticipo o in ritardo, copre tutte e due le ore. Ogni pianeta
+chiede un **telescopio minimo**: scrivi il diametro del tuo in *Attrezzatura* e vedi solo quelli che puoi
+misurare. Senza diametro li vedi tutti, ma nel piano li metti tu. Prima della ripresa N.I.N.A. misura da sola
+la posa giusta.
+
+**Asteroidi e comete.** La prima volta premi *Scarica NEO e comete*:
 gli elenchi arrivano dal **Minor Planet Center** e si aggiornano da soli ogni 6 ore. Per calcolare
 dove saranno gli oggetti, il servizio riceve le coordinate della stazione arrotondate a circa 1 km;
 nessun altro servizio le riceve. Ogni riga dice magnitudine, velocita' e se servono altre misure

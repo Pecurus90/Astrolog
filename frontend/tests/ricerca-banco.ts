@@ -11,6 +11,8 @@ export const ELENCO = "/api/v1/research/lists/binaries"
 
 export const SERIE: Serie = {
   id: "minimo.3.100",
+  kind: "minimo",
+  planet: null,
   star_id: 3,
   cycle: 100,
   name: "U Cep",
@@ -34,6 +36,11 @@ export const MINIMO: Minimo = {
   cycle: 100,
   name: "U Cep",
   minimum: SERIE.minimum,
+  kind: "minimo",
+  first: "2026-12-21T21:20:00+01:00",
+  last: "2026-12-22T00:22:00+01:00",
+  planet: null,
+  done: null,
   mag_max: 6.8,
   mag_min: 9.4,
   last_year: 2013,
@@ -55,6 +62,7 @@ export const RICERCA: PianoRicerca = {
   blocks: [SERIE],
   proposals: [MINIMO, COPERTO, LIBERO],
   dropped: 0,
+  transit_gap: null,
   moving_gap: null,
   moving_blocks: [],
   moving: [],
@@ -72,6 +80,7 @@ export const LETTO = {
 }
 
 export const NESSUNA: StellaTrovata = {
+  kind: "minimo",
   name: "TV Cas",
   done: null,
   tonight: null,

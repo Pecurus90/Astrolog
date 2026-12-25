@@ -20,13 +20,13 @@ import {
   StrisciaDelleNotti,
 } from "./PianoDellaNotteTesta"
 import { type Famiglia, famiglieDette, TUTTE } from "./RicercaDati"
-import { MancanoInMoto, MancanoLeBinarie } from "./RicercaMancanze"
+import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
 import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
 import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for
- * now: a setup's night of eclipsing binaries, NEOs and comets, and their plan for N.I.N.A.
+ * now: a setup's night of eclipsing binaries, exoplanets, NEOs and comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
@@ -152,11 +152,14 @@ function cosaManca(p: PianoRicerca) {
       />
     )
   // one family short leaves the other its plan, and says so among the proposals
-  if (p.gap === null || p.moving_gap === null) return null
+  if (p.gap === null || p.transit_gap === null || p.moving_gap === null) return null
   return (
     <>
       <Carta formato="desktop" etichetta={t("research.kind.binaries")}>
-        <MancanoLeBinarie gap={p.gap} />
+        <MancaUnElenco elenco="binaries" gap={p.gap} />
+      </Carta>
+      <Carta formato="desktop" etichetta={t("research.kind.planets")}>
+        <MancaUnElenco elenco="exoplanets" gap={p.transit_gap} />
       </Carta>
       <Carta formato="desktop" etichetta={t("research.kind.moving")}>
         <MancanoInMoto gap={p.moving_gap} sito={p.site_id} />

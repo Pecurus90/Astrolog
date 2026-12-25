@@ -1,0 +1,360 @@
+"""I transiti dei pianeti nella notte di Ricerca (passo 44.6.4, ricerca.md): l'ora dal baricentro in
+TDB, il blocco, il filtro rosso, il diametro, l'ordine, «gia' ripreso», il plugin."""
+
+import datetime as dt
+from dataclasses import replace
+
+import astropy.units as u
+import numpy as np
+import pytest
+from astropy.coordinates import EarthLocation, SkyCoord
+from astropy.time import Time
+
+from astrolog.db.connect import connect
+from astrolog.site_of import home_site
+from astrolog.spine import (
+    announced_arrival,
+    night_plan,
+    night_setup,
+    research_search,
+    research_view,
+    research_words,
+)
+from astrolog.spine import research_events as events
+from group_bench import luogo
+from test_api_night_plan import PIANO
+from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, TEMPI, _setup, _stella
+from test_research_tonight import _posa
+
+ORA = dt.timedelta(hours=1)
+MIN = dt.timedelta(minutes=1)
+RICERCA = "/api/v1/research/tonight"
+
+
+@pytest.fixture
+def db(db_path):
+    c = connect(db_path)
+    luogo(c)
+    yield c
+    c.close()
+
+
+@pytest.fixture
+def client(client_vuoto, monkeypatch):
+    """L'app nel pomeriggio della notte del 24."""
+    for modulo in ("api", "spine"):
+        monkeypatch.setattr(f"astrolog.{modulo}.night_plan.now_iso", lambda: "2026-12-24T16:00:00Z")
+    return client_vuoto
+
+
+def _bjd_tdb(t, dove):
+    """L'istante della Terra portato al baricentro, da astropy."""
+    centro = EarthLocation.from_geocentric(0, 0, 0, unit=u.m)
+    stella = SkyCoord(*dove, unit="deg")
+    ora = Time(t, location=centro)
+    return (ora.tdb + ora.light_travel_time(stella, "barycentric")).jd
+
+
+def _pianeta(db, nome="X-1b", meta=MEZZANOTTE, *, dove=CIRCOMPOLARE, ore=3.0, **altro):
+    """Un pianeta col transito visto dalla Terra a `meta`, effemeridi esatte."""
+    riga = {
+        "kind": "transito", "name": nome, "t0_jd": _bjd_tdb(meta, dove) - 100 * 5.0,
+        "t0_err_d": 0.0, "period_d": 5.0, "period_err_d": 0.0, "ra_deg": dove[0],
+        "dec_deg": dove[1], "mag_max": 11.0, "mag_min": 11.02, "duration_d": ore / 24,
+        "priority": "low", "recent": 3, "oc_min": 0.0, "aperture_in": 5.0,
+    } | altro  # fmt: skip
+    return db.execute(
+        f"INSERT INTO periodic_stars ({', '.join(riga)})"  # noqa: S608 - nostre colonne
+        f" VALUES ({', '.join(':' + k for k in riga)})",
+        riga,
+    ).lastrowid
+
+
+def _notte(db, key, **altro):
+    return night_plan.research(db, key, home_site(db), GIORNO, **altro)
+
+
+def _rosso(db, **notte):
+    rig = _setup(db, ("L", "L"), ("R", "R"), **notte)
+    _diametro(db, 200.0)
+    return rig
+
+
+def _min(delta):
+    return delta.total_seconds() / 60
+
+
+def _diametro(db, mm):
+    db.execute("UPDATE instruments SET aperture_mm = ? WHERE kind = 'optics'", (mm,))
+
+
+@pytest.mark.parametrize("dove", [(42.23, 69.63), (270.0, -23.4), (90.0, 23.4), (180.0, 0.0)])
+@pytest.mark.parametrize("mese", [3, 9])
+def test_the_barycentre_s_hour_becomes_the_earth_s_as_astropy_says(db, dove, mese):
+    """Il Sole al posto del baricentro sbaglierebbe di secondi, l'UTC al posto del TDB di 69."""
+    t = dt.datetime(2026, mese, 21, tzinfo=dt.UTC)
+    _pianeta(db, meta=t, dove=dove)
+    p = events.predicted(events.stars(db, events.TRANSIT), t - ORA, t + ORA, t)
+    scarto_s = (p.at_jd[0] - Time(t).jd) * 86400
+    assert abs(scarto_s) < 0.2
+
+
+def test_the_block_holds_the_transit_with_an_hour_each_side(db):
+    _, key = _rosso(db)
+    _pianeta(db)
+    (c,) = _notte(db, key).candidates
+    e = c.event
+    assert abs(_min(e.at - MEZZANOTTE)) < 0.02
+    assert (_min(e.at - e.first), _min(e.last - e.at)) == (pytest.approx(90), pytest.approx(90))
+    assert 150 <= _min(e.at - e.start) < 155 and 150 <= _min(e.end - e.at) < 155
+    assert (c.kind, c.name, e.last_year) == ("transito", "X-1b", None)
+    assert (e.planet.priority, e.planet.recent, e.planet.aperture_in) == ("low", 3, 5.0)
+
+
+@pytest.mark.parametrize("ritardo", [30.0, -30.0])
+def test_a_planet_found_late_or_early_is_shot_at_both_hours(db, ritardo):
+    """L'ora resta quella pubblicata; il blocco si allarga dell'O-C da tutte e due le parti."""
+    _, key = _rosso(db)
+    _pianeta(db, oc_min=ritardo)
+    e = _notte(db, key).candidates[0].event
+    assert _min(e.last - e.at) == pytest.approx(120)
+    assert _min(e.at - e.first) == pytest.approx(120)
+
+
+@pytest.mark.parametrize(
+    "ruota, filtro",
+    [
+        ((("L", "L"), ("R", "R")), "R"),
+        ((("V", "OTHER"), ("G", "G"), ("L", "L")), "L"),
+        ((("V", "OTHER"), ("G", "G"), ("B", "B")), None),
+    ],
+)
+def test_red_first_then_clear_and_never_green_or_v(db, ruota, filtro):
+    """ExoClock I, 4.1: R o I, se no luminanza o trasparente."""
+    _, key = _setup(db, *ruota)
+    _pianeta(db)
+    n = _notte(db, key)
+    assert [c.lines[0].filter_name for c in n.candidates] == ([filtro] if filtro else [])
+    assert n.transit_gap == (None if filtro else events.Gap.NO_FILTER)
+
+
+@pytest.mark.parametrize(
+    "mm, entra", [(None, True), (0, True), (127.0, True), (126.0, False), (200.0, True)]
+)
+def test_a_planet_that_takes_a_larger_telescope_stays_out(db, mm, entra):
+    """5 pollici sono 127 mm; un diametro non scritto non toglie nessuno, e la pagina lo dice."""
+    _, key = _rosso(db)
+    _pianeta(db)
+    _diametro(db, mm)
+    n = _notte(db, key)
+    assert bool(n.candidates) is entra
+    assert [c.event.planet.known for c in n.candidates] == ([bool(mm)] if entra else [])
+    assert bool(n.fill(n.automatic, [])) is (entra and bool(mm))
+
+
+def test_without_a_known_telescope_who_asks_less_comes_first_and_only_by_hand(db):
+    """Un allarme da 2,6 metri non sta in testa al piano di chi non ha scritto il diametro."""
+    _, key = _rosso(db)
+    _diametro(db, None)
+    _stella(db, "RZ Cas", MEZZANOTTE - 3 * ORA, dove=CIRCOMPOLARE)
+    grande = _pianeta(db, "grande", priority="alert", aperture_in=104.0)
+    _pianeta(db, "piccolo", MEZZANOTTE + 3 * ORA, ore=1.0)
+    n = _notte(db, key)
+    assert [c.name for c in n.offered] == ["RZ Cas", "piccolo", "grande"]
+    for azione in ("open", "redo", "complete"):
+        piano = night_plan.act(db, n, night_plan.Action(azione), night_plan.Ask())
+        assert [b.kind for b in piano.blocks] == ["minimo"]
+    messo = night_plan.Ask(project_id=grande, panel=n.candidates[-1].panel, kind="transito")
+    night_plan.act(db, n, night_plan.Action("remove"), night_plan.Ask(block_id=piano.blocks[0].id))
+    (b,) = night_plan.act(db, n, night_plan.Action("add"), messo).blocks
+    assert (b.kind, b.project_id, b.by_hand) == ("transito", grande, True)
+
+
+def test_the_telescope_never_keeps_a_minimum_out(db):
+    _, key = _rosso(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    _diametro(db, 10.0)
+    assert [c.name for c in _notte(db, key).candidates] == ["RZ Cas"]
+
+
+def test_urgent_transits_then_minima_then_the_others_and_those_shot_last(db):
+    _, key = _rosso(db)
+    _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
+    for nome, campi in {
+        "basso": {},
+        "medio": {"priority": "medium"},
+        "alto seguito": {"priority": "high", "recent": 9},
+        "alto": {"priority": "high", "recent": 1},
+        "allarme": {"priority": "alert"},
+        "ripreso": {"priority": "alert"},
+        "ripreso prima": {},
+    }.items():
+        _pianeta(db, nome, **campi)
+    for nome, sera in (("ripreso", "2026-12-20"), ("ripreso prima", "2026-12-10")):
+        db.execute("INSERT INTO research_done VALUES ('transito', ?, 'x', ?)", (nome, sera))
+    n = _notte(db, key)
+    ordine = ["allarme", "alto", "alto seguito", "RZ Cas", "medio", "basso"]
+    assert [c.name for c in n.candidates] == [*ordine, "ripreso prima", "ripreso"]
+    assert n.offered == n.candidates  # un pianeta serve ancora
+
+
+def test_a_transit_covered_by_the_frames_is_shot_and_stays_in_the_plans(db):
+    rig, key = _rosso(db)
+    _pianeta(db)
+    piano = night_plan.opened(db, _notte(db, key))
+    meta = {"block": "transito", "object_name": "X-1b", "setup_id": rig}
+    announced_arrival.arrive(db, _posa(MEZZANOTTE, id="a", **meta))
+    assert db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0] == 0  # solo la meta' dopo
+    announced_arrival.arrive(db, _posa(MEZZANOTTE - 2 * ORA, id="b", **meta))
+    (r,) = [tuple(r) for r in db.execute("SELECT kind, name, night_date FROM research_done")]
+    assert r == ("transito", "X-1b", GIORNO)
+    n = _notte(db, key)
+    assert night_plan.live(n, night_plan.load(db, n.key))[0] == list(piano.blocks)
+    (p,) = research_view.page(n, piano)["proposals"]
+    assert (p["done"], p["planned"]) == (GIORNO, True)
+
+
+def test_the_page_says_what_exoclock_says(db):
+    _, key = _rosso(db)
+    _pianeta(db, oc_min=-12.0, priority="alert")
+    n = _notte(db, key)
+    piano = night_plan.opened(db, n)
+    p = research_view.page(n, piano)
+    (r,), (b,) = p["proposals"], p["blocks"]
+    assert (r["kind"], b["kind"], r["last_year"], r["done"]) == ("transito", "transito", None, None)
+    pianeta = r["planet"]
+    assert pianeta == b["planet"]
+    assert pianeta.pop("depth_mmag") == pytest.approx(20)
+    assert pianeta == {
+        "priority": "alert", "recent": 3, "oc_min": -12.0, "aperture_mm": 127.0,
+        "aperture_known": True,
+    }  # fmt: skip
+    durata = dt.datetime.fromisoformat(r["last"]) - dt.datetime.fromisoformat(r["first"])
+    assert _min(durata) == pytest.approx(204, abs=0.1)
+    assert (p["gap"], p["transit_gap"]) == (events.Gap.NO_LIST, None)
+
+
+@pytest.mark.parametrize("scritto", ["X-1b", "x-1 b", "X1B"])
+def test_a_planet_is_found_however_its_name_is_written(db, scritto):
+    _, key = _rosso(db)
+    _pianeta(db)
+    n = _notte(db, key)
+    r = research_search.search(db, n, night_plan.Saved((), None, "", ""), scritto)
+    assert (r["name"], r["tonight"]["kind"], r["miss"]) == ("X-1b", "transito", None)
+
+
+def test_a_planet_out_of_reach_says_the_telescope(db):
+    _, key = _rosso(db)
+    _pianeta(db)
+    _diametro(db, 80.0)
+    r = research_search.search(db, _notte(db, key), night_plan.Saved((), None, "", ""), "X-1b")
+    assert (r["miss"], r["minimum"], r["next"]) == (events.Miss.APERTURE, None, None)
+
+
+def test_the_next_transit_is_looked_for_as_a_minimum_s(db):
+    _, key = _rosso(db)
+    dopo = MEZZANOTTE + 12 * ORA
+    _pianeta(db, period_d=3.3, t0_jd=_bjd_tdb(dopo, CIRCOMPOLARE))
+    r = research_search.search(db, _notte(db, key), night_plan.Saved((), None, "", ""), "X-1b")
+    assert r["miss"] == events.Miss.DAY
+    prossimo = _ora(r["next"])
+    assert dopo < prossimo < dopo + 40 * 24 * ORA
+
+
+# ---------------------------------------------------------------- il plugin
+
+
+def _chiedi(client, rig, **altro):
+    casa = {"lat": 45.5455, "lon": 11.5354}
+    corpo = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa, **altro}
+    r = client.post(PIANO, json=corpo)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _ora(testo):
+    return dt.datetime.fromisoformat(testo)
+
+
+def test_the_plugin_gets_when_to_prepare_and_the_exposure_s_limits(client, db):
+    """notte-col-plugin.md par. 6: `inizio` e' il primo frame, prima si punta e si misura."""
+    rig, _ = _rosso(db)
+    _pianeta(db)
+    db.commit()
+    piano = _chiedi(client, rig, tipi=["transito"])
+    (b,) = piano["blocchi"]
+    assert (b["tipo"], b["nome"], b["guida"], b["flip"]) == ("transito", "X-1b", True, False)
+    assert b["fasce"][0]["inizio"] == b["inizio"]
+    # tre ore in 50 punti: 216 s; quattro prove di quella posa, piu' puntamento e fuoco
+    assert (b["posa_max_s"], b["picco_pct"]) == (216, 45)
+    prima = _ora(b["inizio"]) - _ora(b["preparazione"])
+    assert prima == dt.timedelta(minutes=6, seconds=4 * 216)
+    assert piano["avvisi"] == [a for a in piano["avvisi"] if "transiti" not in a]
+    avvio = _ora(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
+    assert avvio + 10 * MIN <= _ora(b["preparazione"])
+
+
+def test_the_preparation_waits_for_the_block_before(client, db):
+    rig, key = _rosso(db)
+    _pianeta(db, meta=MEZZANOTTE + 190 * MIN, ore=1.0)
+    _stella(db, "RZ Cas", MEZZANOTTE - 70 * MIN, dove=CIRCOMPOLARE)
+    db.commit()
+    minimo, transito = _chiedi(client, rig)["blocchi"]
+    assert (minimo["tipo"], transito["tipo"]) == ("minimo", "transito")
+    vuoto = _ora(transito["inizio"]) - _ora(minimo["fine"])
+    attesa = min(vuoto, dt.timedelta(minutes=6, seconds=4 * 72))
+    assert _ora(transito["inizio"]) - _ora(transito["preparazione"]) == attesa
+    assert "preparazione" not in minimo or minimo["preparazione"] is None
+
+
+def test_the_words_for_the_transits(db):
+    _, key = _rosso(db)
+    n = _notte(db, key)
+
+    def dice(**campi):
+        return research_words._no_transit(replace(n, **campi))
+
+    assert dice() == ["Manca l'elenco degli esopianeti: scaricalo in AstroLog, Ricerca."]
+    assert dice(transit_gap=events.Gap.NOT_ASKED) == []
+    assert dice(transit_gap=None) == ["Niente transiti: stanotte nessuno si riprende per intero."]
+    assert dice(transit_gap=events.Gap.NO_FILTER) == [
+        "Niente transiti: serve un filtro R o L nella ruota del setup."
+    ]
+    assert "da confermare in Attrezzatura" in dice(transit_gap=events.Gap.WAITING)[0]
+    _pianeta(db)
+    assert research_words._no_transit(_notte(db, key)) == []
+
+
+def test_nobody_asked_for_planets_never_downloaded(db):
+    """Senza `tipi` un elenco mai chiesto non e' un avviso; col minimo solo, nemmeno."""
+    _, key = _rosso(db)
+    n, saved = _notte(db, key), night_plan.Saved((), None, "", "")
+    for tipi in (None, ["minimo"]):
+        assert research_words.asked(n, saved, tipi, [])[0].transit_gap == events.Gap.NOT_ASKED
+    assert research_words.asked(n, saved, ["transito"], [])[0].transit_gap == events.Gap.NO_LIST
+
+
+def test_the_page_adds_a_transit_by_its_kind(client, db):
+    """La stella 1 e il pianeta 2: numeri di un elenco solo, il tipo dice quale."""
+    rig, key = _rosso(db)
+    night_setup.write(db, key, TEMPI)
+    chi = _pianeta(db)
+    db.commit()
+
+    def chiedi(**altro):
+        r = client.post(RICERCA, json={"setup_id": rig, "night_id": GIORNO, **altro})
+        return r.json() if r.status_code == 200 else r.json()["detail"]["code"]
+
+    p = chiedi()
+    (b,) = p["blocks"]
+    assert chiedi(action="put", block_id=b["id"], start=b["start"]) == "fixed_hour"
+    assert chiedi(action="remove", block_id=b["id"])["blocks"] == []
+    questo = {"star_id": chi, "cycle": p["proposals"][0]["cycle"]}
+    assert chiedi(action="add", **questo) == "candidate_not_found"
+    assert len(chiedi(action="add", kind="transito", **questo)["blocks"]) == 1
+    assert chiedi(action="redo", kinds=["minimo"])["blocks"] == []
+
+
+def test_no_star_no_prediction(db):
+    nessuna = events.predicted([], MEZZANOTTE, MEZZANOTTE + ORA, MEZZANOTTE)
+    assert [len(np.atleast_1d(x)) for x in (nessuna.star, nessuna.at_jd)] == [0, 0]

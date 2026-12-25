@@ -17,28 +17,46 @@ class ResearchAsk(BaseModel):
     night_id: str | None = Field(default=None, description="AAAA-MM-GG; absent: tonight.")
     action: Action = Field(
         default=Action.OPEN,
-        description="`put` moves a NEO or a comet; a minimum has its own hour, 422 `fixed_hour`.",
+        description="`put` moves a NEO or a comet; an event has its own hour, 422 `fixed_hour`.",
     )
     block_id: str | None = Field(default=None, description="remove, exposure, put.")
-    kind: Literal["minimo", "neo", "cometa"] = Field(
+    kind: Literal["minimo", "transito", "neo", "cometa"] = Field(
         default="minimo", description="add: the proposal's kind; each numbers its own objects."
     )
-    star_id: int | None = Field(default=None, description="add a `minimo`: its star.")
-    cycle: int = Field(default=0, description="add a `minimo`: which of the star's.")
+    star_id: int | None = Field(default=None, description="add a `minimo`, a `transito`: its star.")
+    cycle: int = Field(default=0, description="add a `minimo` or a `transito`: which of its.")
     target_id: int | None = Field(default=None, description="add a `neo` or a `cometa`.")
     start: AwareDatetime | None = Field(default=None, description="put: the new start.")
     exposure_s: float | None = Field(
         default=None, description="exposure: for this night; null: back to the computed one."
     )
-    kinds: list[Literal["minimo", "neo", "cometa"]] | None = Field(
+    kinds: list[Literal["minimo", "transito", "neo", "cometa"]] | None = Field(
         default=None, description="complete, redo: only these are placed; null: all."
     )
 
 
+class Planet(BaseModel):
+    """What ExoClock says of a transiting planet."""
+
+    priority: Literal["alert", "high", "medium", "low"]
+    recent: int = Field(description="Observations of late, by anybody.")
+    oc_min: float = Field(
+        description="Minutes the last observations found it late, negative early: the block "
+        "holds both hours."
+    )
+    depth_mmag: float = Field(description="How much the star fades.")
+    aperture_mm: float = Field(description="The least telescope that measures it.")
+    aperture_known: bool = Field(
+        description="False: the setup's telescope has no diameter in Attrezzatura."
+    )
+
+
 class Series(BaseModel):
-    """A planned series: one star's minimum at its predicted hour, never moved."""
+    """A planned series: a minimum or a transit at its predicted hour, never moved."""
 
     id: str
+    kind: Literal["minimo", "transito"]
+    planet: Planet | None = Field(description="Null: a minimum.")
     star_id: int
     cycle: int
     name: str
@@ -64,15 +82,24 @@ class Clash(BaseModel):
 
 
 class Minimum(BaseModel):
-    """A proposal: a star's minimum tonight."""
+    """A proposal: a star's minimum, or a planet's transit, tonight."""
 
+    kind: Literal["minimo", "transito"]
     star_id: int
     cycle: int
     name: str
-    minimum: str
-    mag_max: float = Field(description="Out of eclipse, the brightest.")
+    minimum: str = Field(description="The event's middle.")
+    first: str = Field(description="What must be shot, the prediction's error in: from here.")
+    last: str
+    mag_max: float = Field(description="Out of the event, the brightest; R for a planet.")
     mag_min: float = Field(description="At the minimum.")
-    last_year: int = Field(description="Of the last minimum measured: the oldest come first.")
+    last_year: int | None = Field(
+        description="Of the last minimum measured: the oldest come first; null: a transit."
+    )
+    planet: Planet | None = Field(description="Null: a minimum.")
+    done: str | None = Field(
+        description="A transit's last night shot whole: it stands at the bottom."
+    )
     planned: bool
     clash: Clash | None
 
@@ -141,9 +168,13 @@ class ResearchPlan(SharedPlan):
     to_confirm: list[WheelQuestion]
     blocks: list[Series]
     proposals: list[Minimum] = Field(
-        description="The least followed star first; without those already shot whole."
+        description="The urgent transits, the minima from the least followed star, the other "
+        "transits; without the minima already shot whole."
     )
-    dropped: int = Field(description="Saved minima no longer whole tonight.")
+    dropped: int = Field(description="Saved minima and transits no longer whole tonight.")
+    transit_gap: Literal["no_list", "no_filter", "waiting"] | None = Field(
+        description="The same for the transits, which take a red or a clear filter."
+    )
     moving_gap: Literal["no_list", "no_filter", "no_field"] | None = Field(
         description="Why no NEO nor comet was looked for: never downloaded for this site, no "
         "broad filter, or the setup lacks a datum of its field."
@@ -158,12 +189,16 @@ class ResearchPlan(SharedPlan):
 class StarFound(BaseModel):
     """'Aggiungi oggetto': what the list says of a name."""
 
+    kind: Literal["minimo", "transito"] | None = Field(description="Its event; null: in no list.")
     name: str | None = Field(description="As the list writes it; null: not in the list.")
     done: str | None = Field(description="The last night its series was shot whole.")
     tonight: Minimum | None = Field(description="Its minimum of tonight, whole.")
-    miss: Literal["no_minimum", "day", "low", "base", "flip", "exposure"] | None = Field(
-        description="Why it is not there tonight: none that night, not all in the dark, too low, "
-        "under half an hour of base, the flip in it, too bright or too faint."
+    miss: Literal["no_minimum", "day", "low", "base", "flip", "exposure", "aperture"] | None = (
+        Field(
+            description="Why it is not there tonight: none that night, not all in the dark, too "
+            "low, under half an hour of base, the flip in it, too bright or too faint, a "
+            "larger telescope needed."
+        )
     )
     minimum: str | None = Field(description="With `miss`, the minimum it speaks of.")
     next: str | None = Field(

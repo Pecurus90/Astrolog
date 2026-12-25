@@ -36,7 +36,7 @@ export const itRicerca = {
   "research.empty": "Il piano di stanotte è vuoto.", // glifo-ok: testo
   "research.none.why": "Prova un’altra notte, o cerca una stella per nome.", // glifo-ok: testo
   "research.add": "Aggiungi oggetto",
-  "research.add.placeholder": "Algol, 29P…", // glifo-ok: testo
+  "research.add.placeholder": "Algol, HAT-P-32b, 29P…", // glifo-ok: testo
   "research.minimum": "minimo {ora} · binaria a eclisse", // glifo-ok: testo
   "research.star": "mag {da}–{a} · ultimo minimo misurato nel {anno}", // glifo-ok: testo
   "research.planned": "✓ nel piano", // glifo-ok: segno della tavola
@@ -44,29 +44,29 @@ export const itRicerca = {
   "research.clash.change": "Manca il tempo del cambio con {nome}: escluso.",
   "research.more": "Carica altre",
   "research.found.none":
-    "«{nome}» non è fra le binarie a eclisse, né fra asteroidi e comete di stanotte.", // glifo-ok: testo
+    "«{nome}» non è fra le binarie, gli esopianeti, gli asteroidi e le comete di stanotte.", // glifo-ok: testo
   "research.found.done": "{nome} è già fatta, il {giorno}: si può rifare.", // glifo-ok: testo
-  "research.found.planned": "{nome} è nel piano, minimo alle {ora}.", // glifo-ok: testo
-  "research.found.tonight": "Il minimo di {nome} è alle {ora}.", // glifo-ok: testo
-  "research.found.clash": "Il minimo delle {ora} si sovrappone a {altro}.",
-  "research.found.change": "Fra il minimo delle {ora} e {altro} manca il tempo del cambio.",
-  "research.miss.no_minimum": "{nome} non ha un minimo questa notte.",
-  "research.miss.day": "Il minimo di {nome} alle {ora} non cade tutto nel buio.",
+  "research.found.planned": "{nome} è nel piano, {evento} alle {ora}.", // glifo-ok: testo
+  "research.found.tonight": "Il {evento} di {nome} è alle {ora}.", // glifo-ok: testo
+  "research.found.clash": "Il {evento} delle {ora} si sovrappone a {altro}.",
+  "research.found.change": "Fra il {evento} delle {ora} e {altro} manca il tempo del cambio.",
+  "research.miss.no_minimum": "{nome} non ha un {evento} questa notte.",
+  "research.miss.day": "Il {evento} di {nome} alle {ora} non cade tutto nel buio.",
   "research.miss.low":
-    "Il minimo di {nome} alle {ora} è troppo basso, o dietro gli ostacoli del sito.", // glifo-ok: testo
-  "research.miss.base":
-    "Il minimo di {nome} alle {ora} non ha mezz’ora di base prima e dopo l’eclisse.", // glifo-ok: testo
-  "research.miss.flip": "Il flip al meridiano cade nel minimo di {nome} delle {ora}.",
+    "Il {evento} di {nome} alle {ora} è troppo basso, o dietro gli ostacoli del sito.", // glifo-ok: testo
+  "research.miss.base": "Il {evento} di {nome} alle {ora} non ha mezz’ora di base prima e dopo.", // glifo-ok: testo
+  "research.miss.flip": "Il flip al meridiano cade nel {evento} di {nome} delle {ora}.",
   "research.miss.exposure": "{nome} è troppo luminosa o troppo debole per questo setup.", // glifo-ok: testo
   "research.next": "Il prossimo che si riprende intero è il {giorno} alle {ora}.", // glifo-ok: testo
-  "research.next.none": "Nei prossimi dodici mesi nessun suo minimo si riprende intero da qui.",
-  "research.timeline.how": "Ogni minimo alla sua ora: i blocchi non si spostano.",
-  "research.timeline.howMoving": "I minimi stanno alla loro ora. NEO e comete si trascinano.",
-  "research.block.aria": "{nome}, minimo {ora}, dalle {da} alle {a}",
-  "research.block.minimum": "minimo {ora}",
+  "research.next.none": "Nei prossimi dodici mesi nessun suo {evento} si riprende intero da qui.",
+  "research.timeline.how": "Minimi e transiti alla loro ora: i blocchi non si spostano.",
+  "research.timeline.howMoving":
+    "Minimi e transiti stanno alla loro ora. NEO e comete si trascinano.",
+  "research.block.aria": "{nome}, {evento} {ora}, dalle {da} alle {a}",
+  "research.block.minimum": "{evento} {ora}",
   "research.legend.altitude": "altezza sull’orizzonte", // glifo-ok: testo
   "research.legend.minimum": "minimo previsto",
-  "research.editor": "minimo {ora} ± {err} min · blocco {blocco}, ora fissa · altezza {da}°–{a}°", // glifo-ok: testo
+  "research.editor": "{evento} {ora} ± {err} min · blocco {blocco}, ora fissa · altezza {da}°–{a}°", // glifo-ok: testo
   "research.exposure": "Posa",
   "research.exposure.aria": "Posa di {nome}, secondi",
   "research.series": "{n} frame in {filtro}, senza dither",
@@ -78,8 +78,34 @@ export const itRicerca = {
   "research.exposure.hand":
     "Posa scritta da te, vale per questa notte. Vuota torna quella dell’app.", // glifo-ok: testo
   "research.exposure.refused": "La posa va da 1 secondo a 30 minuti.",
-  "research.dropped.one": "Tolto dal piano 1 minimo che non si riprende più per intero.", // glifo-ok: testo
-  "research.dropped": "Tolti dal piano {n} minimi che non si riprendono più per intero.", // glifo-ok: testo
+  "research.dropped.one": "Tolto dal piano 1 evento che non si riprende più per intero.", // glifo-ok: testo
+  "research.dropped": "Tolti dal piano {n} eventi che non si riprendono più per intero.", // glifo-ok: testo
+  "research.event.minimum": "minimo",
+  "research.event.transit": "transito",
+  "research.miss.aperture": "{nome} chiede un telescopio più grande di questo.", // glifo-ok: testo
+  "research.kind.planets": "Esopianeti",
+  "research.planets.how": "Prima quelli che ExoClock chiede di più, poi chi è meno osservato.", // glifo-ok: testo
+  "research.planets.none": "Stanotte nessun transito si riprende per intero.",
+  "research.planets.none.why": "Prova un’altra notte, o cerca un pianeta per nome.", // glifo-ok: testo
+  "research.planets.missing": "Manca l’elenco degli esopianeti.", // glifo-ok: testo
+  "research.planets.missing.why": "Si scarica da ExoClock, poi si aggiorna da solo ogni settimana.",
+  "research.planets.filterNeeded": "Serve un filtro rosso o trasparente.",
+  "research.planets.filterNeeded.why":
+    "I transiti si riprendono in R, o in L. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
+  "research.planets.credit": "Elenco del {giorno} · ExoClock", // glifo-ok: testo
+  "research.transit": "transito {ora} · dalle {da} alle {a}", // glifo-ok: testo
+  "research.planet": "{priorita} · cala di {prof} mmag · mag {mag}", // glifo-ok: testo
+  "research.priority.alert": "da misurare subito",
+  "research.priority.high": "priorità alta", // glifo-ok: testo
+  "research.priority.medium": "priorità media", // glifo-ok: testo
+  "research.priority.low": "priorità bassa", // glifo-ok: testo
+  "research.planet.late":
+    "Le ultime misure lo danno in ritardo di {min} min: il blocco copre le due ore.",
+  "research.planet.early":
+    "Le ultime misure lo danno in anticipo di {min} min: il blocco copre le due ore.",
+  "research.planet.aperture":
+    "Serve un telescopio da almeno {mm} mm: scrivi il diametro del tuo in Attrezzatura.",
+  "research.legend.transit": "transito previsto",
   "research.kind.binaries": "Binarie a eclisse",
   "research.kind.moving": "Asteroidi e comete",
   "research.kinds": "Tipi",

@@ -114,7 +114,8 @@ class Night:
     candidates: tuple[Candidate, ...]
     left_out: tuple[night_sky.LeftOut, ...] = ()  # its open projects no night can plan
     kind: NightKind = NightKind.DEEPSKY
-    gap: research_events.Gap | None = None  # Ricerca: why no event was looked for
+    gap: research_events.Gap | None = None  # Ricerca: why no minimum was looked for
+    transit_gap: research_events.Gap | None = None  # Ricerca: why no transit was
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
@@ -139,8 +140,22 @@ class Night:
 
     @property
     def offered(self) -> tuple[Candidate, ...]:
-        """The candidates the rules may place by themselves: not an event already shot."""
-        return tuple(c for c in self.candidates if c.event is None or c.event.done is None)
+        """The candidates the rules may place by themselves: not a minimum already shot."""
+        return tuple(
+            c
+            for c in self.candidates
+            if c.kind != research_events.MINIMUM or c.event is None or c.event.done is None
+        )
+
+    @property
+    def automatic(self) -> tuple[Candidate, ...]:
+        """Those of `offered` a plan takes without being asked: not a planet that may need a
+        larger telescope than one of unknown size."""
+        return tuple(
+            c
+            for c in self.offered
+            if c.event is None or c.event.planet is None or c.event.planet.known
+        )
 
     def fill(self, cands: Sequence[Candidate], kept: Sequence[Block]) -> list[Block]:
         """The night's rules around `kept`: Deep sky's, or the Ricerca's."""
@@ -194,22 +209,25 @@ def research(  # noqa: PLR0913
     sky_flats: bool = True,
     stars: Sequence[sqlite3.Row] | None = None,
 ) -> Night:
-    """A Ricerca night: the same sky, no dither nor autofocus inside a series, the minima of
-    eclipsing binaries as candidates (`stars`: only of these)."""
+    """A Ricerca night: the same sky, no dither nor autofocus inside a series, the events, the
+    NEOs and the comets as candidates (`stars`: only these, of one kind)."""
     n = _bare(conn, rig_key, site, day, sky_flats)
     quiet = replace(n.setup, dither_s=None, focus_every_h=None)
     missing = tuple(m for m in n.timing.missing if m not in ("dither_s", "focus_every_h"))
     rules = replace(n.rules, setup=quiet, timing=replace(n.timing, missing=missing))
     rig = rig_of(conn, rig_key)
-    found = research_events.Eclipses()
+    found = dict.fromkeys(research_events.KINDS, research_events.Eclipses())
     moving, moving_gap = (), None
     if rig is not None:
-        found = research_events.candidates(conn, n.sky, site, rig, rules, stars)
+        for kind in research_events.KINDS if stars is None else {r["kind"] for r in stars}:
+            found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
         if stars is None:
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
+    events = sorted((c for f in found.values() for c in f.found), key=research_events.order)
     return replace(
-        n, rules=rules, candidates=(*found.found, *moving), kind=NightKind.RESEARCH,
-        gap=found.gap, moving_gap=moving_gap,
+        n, rules=rules, candidates=(*events, *moving), kind=NightKind.RESEARCH,
+        gap=found[research_events.MINIMUM].gap, transit_gap=found[research_events.TRANSIT].gap,
+        moving_gap=moving_gap,
     )  # fmt: skip
 
 
@@ -330,10 +348,10 @@ def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
     now = now_iso()
     before = _in_shape(conn, n, now)
     if before is None:
-        blocks = n.fill(n.offered, [])
+        blocks = n.fill(n.automatic, [])
         conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
     elif not before.blocks and before.changed_at == before.requested_at:
-        blocks = n.fill(n.offered, [])
+        blocks = n.fill(n.automatic, [])
         conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), None, now))
     elif n.kind == NightKind.RESEARCH:
         _as_given(conn, n, before, now)
@@ -385,7 +403,7 @@ def opened(conn: sqlite3.Connection, n: Night) -> Saved:
     saved = _in_shape(conn, n, now)
     if saved is not None:
         return saved
-    blocks = n.fill(n.offered, [])
+    blocks = n.fill(n.automatic, [])
     if not blocks:
         return Saved((), None, now, None)
     conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
@@ -408,7 +426,7 @@ def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
         _save(conn, n, list(saved.before), None)
     elif action in (Action.COMPLETE, Action.REDO):
         kept = [b for b in blocks if n.candidate(b)] if action == Action.COMPLETE else []
-        wanted = [c for c in n.offered if ask.kinds is None or c.kind in ask.kinds]
+        wanted = [c for c in n.automatic if ask.kinds is None or c.kind in ask.kinds]
         filled = n.fill(wanted, kept)
         _save(conn, n, filled, tuple(blocks))
     elif action in (Action.ROUNDS, Action.EXPOSURE):

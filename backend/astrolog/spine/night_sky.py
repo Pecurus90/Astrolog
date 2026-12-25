@@ -60,6 +60,17 @@ class FieldGap:
 
 
 @dataclass(frozen=True, slots=True)
+class Planet:
+    """What ExoClock says of a transiting planet."""
+
+    priority: str  # "alert" | "high" | "medium" | "low"
+    recent: int  # observations of late
+    oc_min: float  # how late the last observations found it, minutes, negative: early
+    aperture_in: float  # the least telescope
+    known: bool  # the setup's own diameter is written, and is enough
+
+
+@dataclass(frozen=True, slots=True)
 class Event:
     """A Ricerca event at a fixed hour, and the block that holds it whole."""
 
@@ -69,12 +80,13 @@ class Event:
     start: dt.datetime  # its block, as long outside the event as the night allows
     end: dt.datetime
     flip: bool  # the flip's zone falls in the block or its change, outside the event
-    last_year: int  # of the last minimum measured
     computed: bool  # its exposure comes from the setup's own frames
     alt_deg: float  # at the event
     error: dt.timedelta  # one standard deviation of the prediction
     magnitudes: tuple[float, float]  # out of the event and at its faintest
-    done: str | None = None  # the last night its series was shot whole: no more proposed
+    last_year: int | None  # of the last minimum measured; None: a transit
+    planet: Planet | None  # None: a minimum
+    done: str | None = None  # the last night its series was shot whole
 
 
 @dataclass(frozen=True, slots=True)
