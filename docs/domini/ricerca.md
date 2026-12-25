@@ -100,8 +100,13 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   gia'. Una riga ADES senza quel nome non ha con cosa essere chiesta e resta provvisoria.
 - **Confermata** se pubblicata, con la circolare o la MPEC; **rifiutata** se respinta, tolta, doppione, non un pianetino,
   forse artificiale; il resto **provvisoria**, con le parole dell'MPC. Una rifiutata si richiede: puo' cambiare.
-- **Di chi e' la risposta**: posto e istante della misura. Finche' non e' pubblicata l'MPC li nasconde: allora vale solo se
-  tutte le risposte su quel nome dicono la stessa cosa.
+- **Di chi e' la risposta**: posto e istante della misura. Finche' non e' pubblicata l'MPC li nasconde: allora vale la data
+  d'invio, per le misure dell'ultima notte prima di quell'invio (12 ore, entro 7 giorni), se tutte dicono la stessa cosa e ce
+  n'e' una per ogni misura. Nel dubbio la misura resta provvisoria.
+- **Inviata due volte**: conta la risposta migliore, confermata poi provvisoria poi rifiutata, perche' la seconda copia e'
+  respinta come doppione della prima.
+- **Corretta dopo**: la parola dell'MPC vale per il posto di cui l'ha detta. Se il file piu' nuovo ne dice un altro, oltre un
+  secondo d'arco, la misura torna provvisoria e si richiede.
 - `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
 
 ## Stanotte (passo 44.6.3)

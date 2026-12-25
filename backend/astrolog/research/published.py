@@ -15,7 +15,7 @@ from ..clock import iso_z, parse_iso
 from ..db.transaction import transaction
 from ..orbits.fetch import Outcome
 from . import reports
-from .register import SAME, SAME_DEG
+from .register import A_NIGHT, SAME, near
 from .reports import Measure
 
 log = logging.getLogger(__name__)
@@ -43,16 +43,33 @@ _NO = (
 
 _fetch = net.fetch
 
-# The measures not confirmed yet of the user's own stations, as each file wrote them.
+# A name with its station is shorter, a line of 80 columns longer, its blank head aside.
+_NAME_MOST = 60  # [C MPC OpticalObs: columns 1-12 may be blank] what is left are 68
+# Whose word counts when a measure was sent twice.
+_BEST = (State.CONFIRMED, State.PROVISIONAL, State.REJECTED)
+# How long after its night a measure is sent, when only the observer's name says which it is.
+SENT_WITHIN = timedelta(days=7)  # [T] later, a night nobody imported may be the one
+
+# The measures not confirmed yet of the user's own stations, where the newest file puts them, with
+# what each file wrote.
 _WAITING = """
-SELECT m.id, m.station, m.at_utc, s.ra_deg, s.dec_deg, s.raw
-FROM register_measures m JOIN register_sources s ON s.measure_id = m.id
+SELECT m.id, m.station, m.at_utc, n.ra_deg, n.dec_deg, s.ra_deg AS said_ra, s.dec_deg AS said_dec,
+       s.raw
+FROM register_measures m
+JOIN register_sources n ON n.measure_id = m.id
+  AND n.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
+JOIN register_sources s ON s.measure_id = m.id
 WHERE m.what = 'place' AND m.state <> 'confirmed'
   AND m.station IN (SELECT mpc_code FROM sites WHERE mpc_code IS NOT NULL)
 ORDER BY m.id
 """
-# What the Center says of a measure.
-_SAID = "UPDATE register_measures SET state = ?, published_in = ?, said = ? WHERE id = ?"
+# What the Center says of a measure, and of which place.
+_SAID = """
+UPDATE register_measures SET state = ?, published_in = ?, said = ?,
+  said_ra_deg = (SELECT ra_deg FROM register_sources WHERE measure_id = ? ORDER BY file_id DESC),
+  said_dec_deg = (SELECT dec_deg FROM register_sources WHERE measure_id = ? ORDER BY file_id DESC)
+WHERE id = ?
+"""
 # How the last round went, one row.
 _RECORD = """
 INSERT INTO register_checks (agency, attempted_at, status, succeeded_at, changed, next_at)
@@ -88,6 +105,7 @@ class _Word:
     published_in: str | None
     said: str
     seen: Measure | None  # where and when; None: it hides them until published
+    sent: datetime | None  # when it reached the Center
 
 
 def _own_name(raw: str) -> str | None:
@@ -105,6 +123,9 @@ def _identifiers(conn: sqlite3.Connection) -> dict[str, list[_Row]]:
     for r in conn.execute(_WAITING):
         at, own = parse_iso(r["at_utc"]), _own_name(r["raw"])
         assert at is not None  # the register writes it
+        # an older file's place, since corrected: what became of it says nothing of the new one
+        if not near((r["said_ra"], r["said_dec"]), (r["ra_deg"], r["dec_deg"])):
+            continue
         if own is None and "\n" in r["raw"]:
             continue  # an ADES row without the observer's name: nothing to ask it by
         key = r["raw"] if own is None else f"{own} {r['station']}"
@@ -123,37 +144,56 @@ def _word(record: Mapping[str, Any]) -> _Word:
     elif any(w in said for w in _NO):
         state = State.REJECTED
     found = reports.read(line).measures
-    return _Word(state, ref or None, said, found[0] if found else None)
+    sent = parse_iso(f"{str(record.get('submission_id') or '').partition('_')[0]}Z")
+    return _Word(state, ref or None, said, found[0] if found else None, sent)
 
 
 def _same(row: _Row, m: Measure) -> bool:
     """Whether the Center's measure is the register's."""
     assert m.ra_deg is not None and m.dec_deg is not None  # a line of 80 columns has a place
-    return (
-        abs(m.at - row.at) <= SAME
-        and abs(m.ra_deg - row.ra_deg) <= SAME_DEG
-        and abs(m.dec_deg - row.dec_deg) <= SAME_DEG
-    )
+    return abs(m.at - row.at) <= SAME and near((m.ra_deg, m.dec_deg), (row.ra_deg, row.dec_deg))
 
 
-def _matched(rows: Sequence[_Row], words: Sequence[_Word]) -> Iterator[tuple[int, _Word]]:
-    """Each measure with its word. One without a place is taken only when all say the same: the
-    observer's name may be of two objects."""
-    for row in rows:
-        word = next((w for w in words if w.seen is not None and _same(row, w.seen)), None)
-        if word is None and all(w.seen is None and w.state == words[0].state for w in words):
-            word = words[0]
-        if word is not None:
-            yield row.id, word
+def _sent_then(rows: Sequence[_Row], sent: datetime | None) -> list[_Row]:
+    """The measures a sending holds, when only the observer's name says so: the last night before
+    it. That name may be another object's on another night."""
+    before = [r for r in rows if sent is not None and r.at <= sent]
+    if sent is None or not before:
+        return []
+    last = max(r.at for r in before)
+    return [r for r in before if last - r.at <= A_NIGHT] if sent - last <= SENT_WITHIN else []
+
+
+def _matched(
+    asked: str, rows: Sequence[_Row], words: Sequence[_Word]
+) -> Iterator[tuple[int, _Word]]:
+    """Each measure with its words: by its place; when the Center hides the places, by the night it
+    was sent, if those of that sending all say the same and there is one for each."""
+    hidden: dict[datetime | None, list[_Word]] = defaultdict(list)
+    placed = set()
+    for w in words:
+        if w.seen is None:
+            hidden[w.sent].append(w)
+            continue
+        for r in rows:
+            if _same(r, w.seen):
+                placed.add(r.id)
+                yield r.id, w
+    for sent, said in hidden.items():
+        its = rows if len(asked) > _NAME_MOST else _sent_then(rows, sent)
+        left = {r.id for r in its} - placed
+        if len({w.said for w in said}) == 1 and len(left) <= len(said):
+            yield from ((i, said[0]) for i in left)
 
 
 def _found(answer: object) -> Iterator[tuple[str, list[_Word]]]:
-    """The answer's records by what was asked. ValueError: not WAMO's answer."""
+    """The answer's records by what was asked, those that read. ValueError: not WAMO's answer."""
     if not isinstance(answer, dict) or not isinstance(answer.get("found"), list):
         raise ValueError
     for one in answer["found"]:
-        for asked, records in one.items():
-            yield asked, [_word(r) for r in records]
+        for asked, records in one.items() if isinstance(one, dict) else ():
+            good = [r for r in records if isinstance(r, dict)] if isinstance(records, list) else []
+            yield asked.strip(), [_word(r) for r in good]
 
 
 def _batches(asked: Sequence[str]) -> Iterable[Sequence[str]]:
@@ -163,21 +203,24 @@ def _batches(asked: Sequence[str]) -> Iterable[Sequence[str]]:
 
 def check(conn: sqlite3.Connection, now: datetime) -> str:
     """One round: 'ok', or why it stopped; what it learned before stays."""
-    waiting = _identifiers(conn)
-    status, changed = str(Outcome.OK), 0
+    waiting, best = _identifiers(conn), {}
+    status = str(Outcome.OK)
     for batch in _batches(list(waiting)):
         answer, failure = net.ask_why(lambda url, ids=batch: _fetch(url, payload=list(ids)), URL)
         try:
             if failure is None:
-                changed += _write(conn, waiting, answer)
-        except (ValueError, AttributeError, TypeError):
-            log.warning("ricerca: la risposta di WAMO non si legge", exc_info=True)
+                _hear(best, {k.strip(): waiting[k] for k in batch}, answer)
+        except ValueError:
+            log.warning("ricerca: la risposta di WAMO non si legge")
             failure = Outcome.BAD_ANSWER
         if failure is not None:
             status = str(failure)
             break
     ok = status == Outcome.OK
+    changed = sum(w.state != State.PROVISIONAL for w in best.values())
     with transaction(conn):
+        said = [(w.state, w.published_in, w.said, i, i, i) for i, w in best.items()]
+        conn.executemany(_SAID, said)
         conn.execute(
             _RECORD,
             {
@@ -191,14 +234,13 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
     return status
 
 
-def _write(conn: sqlite3.Connection, waiting: Mapping[str, Sequence[_Row]], answer: object) -> int:
-    """The words of one answer on their measures: how many are confirmed or rejected now."""
-    words = {
-        i: w for asked, said in _found(answer) for i, w in _matched(waiting.get(asked, ()), said)
-    }
-    with transaction(conn):
-        conn.executemany(_SAID, [(w.state, w.published_in, w.said, i) for i, w in words.items()])
-    return sum(w.state != State.PROVISIONAL for w in words.values())
+def _hear(best: dict[int, _Word], waiting: Mapping[str, Sequence[_Row]], answer: object) -> None:
+    """The words of one answer, the best of each measure kept: sent twice, the second is refused as
+    a duplicate of the first. ValueError: not WAMO's answer."""
+    for asked, words in _found(answer):
+        for i, w in _matched(asked, waiting.get(asked, ()), words):
+            if i not in best or _BEST.index(w.state) < _BEST.index(best[i].state):
+                best[i] = w
 
 
 def step(conn: sqlite3.Connection, now: datetime) -> str | None:

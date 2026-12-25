@@ -2,10 +2,12 @@
 X99 inventata, risposte nella forma vera."""
 
 import datetime as dt
+from types import SimpleNamespace
 
 import pytest
 
 from astrolog import net
+from astrolog.api import orbits
 from astrolog.db.connect import connect
 from astrolog.research import published, register
 from astrolog.spine import backup
@@ -34,12 +36,19 @@ def _ades(sua="mio1", ora="02:08:09.6", ar="157.5", chi="|"):
 PUBBLICATA = "has been identified as (3202) and published in MPS   145016."
 
 
-def _esito(riga=None, dice=PUBBLICATA, ref="MPS   145016"):
+def _esito(
+    riga=None, dice=PUBBLICATA, ref: str | None = "MPS   145016", inviata="2026-12-09T09:00"
+):
     """Un record di WAMO; senza riga l'astrometria e' nascosta."""
     return {
         "iau_desig": "3202", "input_type": "trkSub", "obs80": riga, "obsid": "Abc1", "ref": ref,
         "status": "P", "status_decoded": f"{riga or ''} (Abc1) {dice}",
+        "submission_id": f"{inviata}:00.001_0000Abcd",
     }  # fmt: skip
+
+
+def _il(giorno, testo):
+    return testo.replace("2026-12-09", f"2026-12-{giorno}")
 
 
 ATTESA = {"dice": "has been identified as (3202), publication is pending.", "ref": None}
@@ -157,7 +166,136 @@ def test_words_that_differ_and_hide_the_place_are_nobody_s(db, wamo):
     assert [s for s, *_ in _stati(db)] == ["provisional"] * 2
     wamo["found"] = {"mio1 X99": [_esito(riga80("03202")), _esito(**NO)]}
     published.check(db, ORA)
-    assert [s for s, *_ in _stati(db)] == ["confirmed", "provisional"]
+    assert [s for s, *_ in _stati(db)] == ["confirmed", "rejected"]  # resta solo lei
+
+
+def test_fewer_words_than_measures_are_nobody_s(db, wamo):
+    """Una delle due non e' mai stata inviata: non si sa quale."""
+    register.put(db, "a", _ades() + "\n" + _ades(ora="03:00:00").split("\n")[1])
+    wamo["found"] = {"mio1 X99": [_esito(**NO)]}
+    published.check(db, ORA)
+    assert [s for s, *_ in _stati(db)] == ["provisional"] * 2
+
+
+@pytest.mark.parametrize(
+    "inviata, stati",
+    [
+        ("2026-12-09T09:00", ["rejected", "provisional"]),  # il 14 non c'era ancora
+        ("2026-12-14T09:00", ["provisional", "rejected"]),
+        ("2026-12-21T02:08", ["provisional", "rejected"]),  # 7 giorni dopo meno 9 secondi
+        ("2026-12-21T02:09", ["provisional", "provisional"]),
+        ("2026-12-09T02:00", ["provisional", "provisional"]),  # prima di tutte e due
+        ("senza data", ["provisional", "provisional"]),
+    ],
+)
+def test_a_name_used_on_two_nights_is_of_the_night_it_was_sent(db, wamo, inviata, stati):
+    register.put(db, "a", _ades())
+    register.put(db, "b", _il(14, _ades(ar="200")))
+    wamo["found"] = {"mio1 X99": [_esito(**NO, inviata=inviata)]}
+    assert published.check(db, ORA) == "ok"
+    assert [s for s, *_ in _stati(db)] == stati
+
+
+def test_a_sending_holds_its_whole_night(db, wamo):
+    righe = [_ades(ora=o).split("\n")[1] for o in ("02:00:00", "13:59:00", "14:01:00")]
+    register.put(db, "a", "\n".join([COLONNE, *righe]))
+    wamo["found"] = {"mio1 X99": [_esito(**NO, inviata="2026-12-09T14:00")] * 2}
+    published.check(db, ORA)
+    assert [s for s, *_ in _stati(db)] == ["rejected", "rejected", "provisional"]
+
+
+def test_a_line_is_one_measure_whenever_it_was_sent(db, monkeypatch):
+    """La riga intera non e' un nome: vale anche inviata mesi dopo, e senza gli spazi in testa."""
+    riga = riga80("", "K26X91A")
+    register.put(db, "a", riga)
+    risposta = {"found": [{riga.strip(): [_esito(**NO, inviata="2027-06-01T00:00")]}]}
+    monkeypatch.setattr(published, "_fetch", lambda url, *, payload: risposta)
+    published.check(db, ORA)
+    assert riga != riga.strip() and _stati(db)[0][0] == "rejected"
+
+
+@pytest.mark.parametrize("prima", [True, False])
+def test_sent_twice_the_published_one_counts(db, wamo, prima):
+    """La seconda copia e' respinta come doppione della prima: la misura e' pubblicata."""
+    nomi = ("aaa1", "bbb1") if prima else ("bbb1", "aaa1")
+    for nome in nomi:
+        register.put(db, nome, _ades(nome))
+    doppione = _esito(None, "was flagged as a near-duplicate.", None)
+    parole = {"aaa1 X99": [_esito(riga80("03202"))], "bbb1 X99": [doppione]}
+    wamo["found"] = {f"{nome} X99": parole[f"{nome} X99"] for nome in nomi}
+    assert published.check(db, ORA) == "ok"
+    assert _stati(db) == [("confirmed", "MPS 145016", PUBBLICATA)]
+    assert published.state(db)["changed"] == 1
+
+
+def test_one_waiting_and_its_duplicate_is_waiting(db, wamo):
+    register.put(db, "a", _ades("aaa1"))
+    register.put(db, "b", _ades("bbb1"))
+    wamo["found"] = {"aaa1 X99": [_esito(**ATTESA)], "bbb1 X99": [_esito(**NO)]}
+    published.check(db, ORA)
+    assert _stati(db) == [("provisional", None, ATTESA["dice"])]
+
+
+def test_a_word_without_words(db, wamo):
+    register.put(db, "a", _ades())
+    muto = {"obsid": "b", "submission_id": "2026-12-09T09:00:00.001_0000Abcd"}
+    wamo["found"] = {"mio1 X99": [muto]}
+    published.check(db, ORA)
+    assert _stati(db) == [("provisional", None, "")]
+
+
+def test_the_hourly_round_asks_when_it_is_due(db, wamo, monkeypatch, db_path):
+    chiesti = []
+    monkeypatch.setattr(orbits.fetch, "step", lambda *_, **__: None)
+    monkeypatch.setattr(orbits.published, "step", lambda _, now: chiesti.append(now))
+    orbits.round_once(SimpleNamespace(db_path=db_path))  # type: ignore[arg-type]
+    (quando,) = chiesti
+    assert abs(quando - dt.datetime.now(dt.UTC)) < dt.timedelta(minutes=1)
+
+
+def test_a_corrected_place_is_to_be_judged_again(db, wamo):
+    register.put(db, "a", _ades(chi="3202 |"))
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    published.check(db, ORA)
+    register.put(db, "uguale", _ades(ar="157.5001", chi="3202 |"))  # 0,4 secondi d'arco: la stessa
+    assert _stati(db)[0][0] == "confirmed"
+    b = register.put(db, "b", _ades("mio2", ar="157.51", chi="3202 |"))
+    assert (b.new, _stati(db)) == (0, [("provisional", None, None)])
+    published.check(db, ORA)
+    assert wamo["chiesti"][-1] == ["mio2 X99"]  # il posto vecchio non si chiede piu'
+    assert _stati(db)[0][0] == "provisional"
+    register.take_out(db, b.file_id)
+    published.check(db, ORA)
+    assert _stati(db)[0][0] == "confirmed"
+
+
+def test_the_file_of_the_confirmed_place_goes_and_its_word_with_it(db, wamo):
+    register.put(db, "a", _ades(ar="157.51", chi="3202 |"))
+    b = register.put(db, "b", _ades(chi="3202 |"))
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    published.check(db, ORA)
+    assert _stati(db)[0][0] == "confirmed"
+    register.take_out(db, b.file_id)
+    assert _stati(db) == [("provisional", None, None)]
+
+
+def test_across_the_zero_of_right_ascension(db, wamo):
+    register.put(db, "a", _ades(ar="359.99999"))
+    riga = riga80("03202", ar="00 00 00.00")
+    assert register.put(db, "b", riga).new == 0
+    wamo["found"] = {riga: [_esito(riga)]}
+    published.check(db, ORA)
+    assert _stati(db)[0][0] == "confirmed"
+
+
+@pytest.mark.parametrize("rotto", [[], [None], ["x"], None, 3])
+def test_a_record_that_does_not_read_stops_nobody(db, monkeypatch, rotto):
+    register.put(db, "a", _ades())
+    register.put(db, "b", _ades("mio2", ora="04:00:00", ar="20"))
+    risposta = {"found": [{"mio1 X99": rotto}, None, {"mio2 X99": [_esito(**NO)]}]}
+    monkeypatch.setattr(published, "_fetch", lambda url, *, payload: risposta)
+    assert published.check(db, ORA) == "ok"
+    assert [s for s, *_ in _stati(db)] == ["provisional", "rejected"]
 
 
 def test_one_rejected_is_asked_again_and_may_be_published(db, wamo):
@@ -189,7 +327,7 @@ def test_an_answer_on_what_was_not_asked_is_passed_over(db, monkeypatch):
     risposta = {"found": [{"altra X99": [_esito(riga80("03202"))]}, {"mio1 X99": [{"obsid": "b"}]}]}
     monkeypatch.setattr(published, "_fetch", lambda url, *, payload: risposta)
     assert published.check(db, ORA) == "ok"
-    assert _stati(db) == [("provisional", None, "")]
+    assert _stati(db) == [("provisional", None, None)]
 
 
 def test_only_the_user_s_stations_are_asked_of(db, wamo):

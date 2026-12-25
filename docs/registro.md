@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 646; senza fonte: 0.
-Fonti: C norma: 295; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 187.
+Valori: 648; senza fonte: 0.
+Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 188.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1018,6 +1018,8 @@ Fonti: C norma: 295; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | AT_A_TIME | `2000` | T |
+| _NAME_MOST | `60` | C MPC OpticalObs: columns 1-12 may be blank |
+| SENT_WITHIN | `timedelta(days=7)` | T |
 
 ### research/register.py
 

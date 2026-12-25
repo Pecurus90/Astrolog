@@ -789,7 +789,11 @@ CREATE TABLE register_measures (
                CHECK (state IN ('provisional', 'confirmed', 'rejected')),
   published_in TEXT,                                -- "MPS 145016", una MPEC
   said         TEXT,                                -- le parole dell'ente, in inglese
-  CHECK (state <> 'confirmed' OR published_in IS NOT NULL)
+  -- di quale posto l'ha detto: se un file nuovo lo corregge, la misura e' da giudicare di nuovo
+  said_ra_deg  REAL,
+  said_dec_deg REAL,
+  CHECK (state <> 'confirmed' OR published_in IS NOT NULL),
+  CHECK ((said IS NULL) = (said_ra_deg IS NULL) AND (said IS NULL) = (said_dec_deg IS NULL))
 ) STRICT;
 CREATE INDEX register_measures_object
   ON register_measures (object_id, what, station, heliocentric, at_utc);

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14213 (funzioni 3826, componenti 623, costanti 2555, classi 921, metodi 205, tipi 499, regole 5584).
+Voci: 14222 (funzioni 3830, componenti 623, costanti 2560, classi 921, metodi 205, tipi 499, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -3386,24 +3386,28 @@ Voci: 14213 (funzioni 3826, componenti 623, costanti 2555, classi 921, metodi 20
 
 - `AT_A_TIME` costante: of the 50 000 it takes: an answer of a megabyte or two
 - `EVERY` costante: Its queues move in hours or days.
+- `SENT_WITHIN` costante: later, a night nobody imported may be the one
 - `State` classe: Where a measure is, for who it was sent to.
 - `URL` costante: Where Are My Observations: the state of measures by the observer's name or by their line.
 - `_ASKED` costante: Whether a measure of theirs is there to ask of.
+- `_BEST` costante: Whose word counts when a measure was sent twice.
 - `_CHECKED` costante: The same, read.
+- `_NAME_MOST` costante: what is left are 68
 - `_NO` costante: The words of a measure nobody will publish.
 - `_RECORD` costante: How the last round went, one row.
 - `_Row` classe: A measure waiting for the Center's word.
-- `_SAID` costante: What the Center says of a measure.
-- `_WAITING` costante: The measures not confirmed yet of the user's own stations, as each file wrote them.
+- `_SAID` costante: What the Center says of a measure, and of which place.
+- `_WAITING` costante: The measures not confirmed yet of the user's own stations, where the newest file puts them, with what each file wrote.
 - `_Word` classe: The Center's word on one measure.
 - `_batches` funzione: What to ask, a request at a time.
-- `_found` funzione: The answer's records by what was asked. ValueError: not WAMO's answer.
+- `_found` funzione: The answer's records by what was asked, those that read. ValueError: not WAMO's answer.
+- `_hear` funzione: The words of one answer, the best of each measure kept: sent twice, the second is refused as a duplicate of the first. ValueError: not WAMO's answer.
 - `_identifiers` funzione: What to ask, each with the measures it may be: the observer's name and station, or the line as it was sent.
-- `_matched` funzione: Each measure with its word. One without a place is taken only when all say the same: the observer's name may be of two objects.
+- `_matched` funzione: Each measure with its words: by its place; when the Center hides the places, by the night it was sent, if those of that sending all say the same and there is one for each.
 - `_own_name` funzione: The observer's name as the file wrote it, capitals and all; None: an 80-column line.
 - `_same` funzione: Whether the Center's measure is the register's.
+- `_sent_then` funzione: The measures a sending holds, when only the observer's name says so: the last night before it. That name may be another object's on another night.
 - `_word` funzione: One record of the answer.
-- `_write` funzione: The words of one answer on their measures: how many are confirmed or rejected now.
 - `check` funzione: One round: 'ok', or why it stopped; what it learned before stays.
 - `state` funzione: How the last round went and when the next is; every field null when never asked.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
@@ -3415,6 +3419,7 @@ Voci: 14213 (funzioni 3826, componenti 623, costanti 2555, classi 921, metodi 20
 - `Kind` classe: What an object of the register is, as far as its files say.
 - `SAME` costante: Two files write one instant this far apart at most: the 80 columns round the day.
 - `SAME_DEG` costante: And one place: the seconds of a right ascension are cut to a hundredth.
+- `_AGAIN` costante: A corrected place is a measure nobody has judged yet.
 - `_ALONE` costante: The measures no file holds any more.
 - `_COMET` costante: "2P", "73P-B", "C/2024 S1": how a comet is named.
 - `_EMPTY` costante: The objects left without any.
@@ -3433,18 +3438,22 @@ Voci: 14213 (funzioni 3826, componenti 623, costanti 2555, classi 921, metodi 20
 - `_OF_OWN` costante: Who that station called so nearest in time: in this file, or in the same night.
 - `_SAYS` costante: What a file says of a measure.
 - `_SEEN_THERE` costante: The measure of that station at that instant in that place, whoever it is of; the official first.
+- `_STANDS` costante: What was said of a measure, and what its newest file says now.
 - `_WHEN` costante: A measure is when the newest file that holds it says.
 - `_apart` funzione: How different two measures are: in degrees, then in magnitudes.
 - `_around` funzione: From and to, so far from a measure's instant.
 - `_called` funzione: Whom the observer called so, nearest in time; None: nobody lately.
+- `_follow` funzione: A measure is where and when its newest file says; what was said of another place no longer holds.
 - `_keep` funzione: Writes what a file says of a measure; whether the register did not have it.
 - `_kind` funzione: What the object of a measure is: the AAVSO's are stars, the Center's are not.
 - `_object` funzione: The object of a measure. Its official names rule; the observer's own says who it is only without them, and never joins two: that is for the user's hand.
 - `_seen_there` funzione: What the station already measured at that instant in that place: the same object.
+- `_turn` funzione: Degrees between two right ascensions, the short way: 359.99 and 0 are near.
 - `_what` funzione: What a measure is of: a place, or a brightness in its band.
 - `files` funzione: Every file imported, the newest first.
 - `key_of` funzione: One key for an official name however spaced: '1998 sq108' is '1998SQ108'. The brackets of a number stay, or an observer's '1' would be Ceres.
 - `measures` funzione: Every measure once, by its instant, with what the newest of its files says.
+- `near` funzione: Whether two places are the same, as two formats write it.
 - `put` funzione: A file into the register. ValueError: nothing in it reads. Caller's transaction.
 - `take_out` funzione: Forgets a file with the measures no other holds; False: not there. Caller's transaction.
 

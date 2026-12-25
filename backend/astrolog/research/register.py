@@ -47,7 +47,8 @@ _SEEN_THERE = (
     " WHERE n.object_id = m.object_id AND n.official = 1) AS official"
     " FROM register_measures m JOIN register_sources s ON s.measure_id = m.id"
     " WHERE m.station = ? AND m.at_utc BETWEEN ? AND ? AND m.what = ?"
-    " AND abs(s.ra_deg - ?) <= ? AND abs(s.dec_deg - ?) <= ? ORDER BY official DESC LIMIT 1"
+    " AND min(abs(s.ra_deg - ?), 360 - abs(s.ra_deg - ?)) <= ? AND abs(s.dec_deg - ?) <= ?"
+    " ORDER BY official DESC LIMIT 1"
 )
 # An object nobody had measured.
 _NEW_OBJECT = "INSERT INTO register_objects (kind, name) VALUES (?, ?)"
@@ -89,6 +90,17 @@ _OF_FILE = "SELECT measure_id FROM register_sources WHERE file_id = ?"
 _WHEN = (
     "UPDATE register_measures SET at_utc = (SELECT s.at_utc FROM register_sources s"
     " WHERE s.measure_id = register_measures.id ORDER BY s.file_id DESC LIMIT 1) WHERE id = ?"
+)
+# What was said of a measure, and what its newest file says now.
+_STANDS = (
+    "SELECT m.said_ra_deg, m.said_dec_deg, s.ra_deg, s.dec_deg FROM register_measures m"
+    " JOIN register_sources s ON s.measure_id = m.id"
+    " WHERE m.id = ? AND m.said_ra_deg IS NOT NULL ORDER BY s.file_id DESC LIMIT 1"
+)
+# A corrected place is a measure nobody has judged yet.
+_AGAIN = (
+    "UPDATE register_measures SET state = 'provisional', published_in = NULL, said = NULL,"
+    " said_ra_deg = NULL, said_dec_deg = NULL WHERE id = ?"
 )
 # The measures no file holds any more.
 _ALONE = "DELETE FROM register_measures WHERE id NOT IN (SELECT measure_id FROM register_sources)"
@@ -148,7 +160,7 @@ def _seen_there(conn: sqlite3.Connection, m: Measure) -> sqlite3.Row | None:
     if m.ra_deg is None:
         return None
     asked = (
-        m.station, *_around(m, SAME), _what(m), m.ra_deg, SAME_DEG, m.dec_deg, SAME_DEG,
+        m.station, *_around(m, SAME), _what(m), m.ra_deg, m.ra_deg, SAME_DEG, m.dec_deg, SAME_DEG,
     )  # fmt: skip
     return conn.execute(_SEEN_THERE, asked).fetchone()
 
@@ -208,14 +220,34 @@ def _keep(conn: sqlite3.Connection, m: Measure, owner: int, file_id: int) -> boo
     own = key_of(m.own) if m.own else None
     said = (measure_id, file_id, iso_z(m.at), own, *says, m.mag_err, m.fainter, m.band, m.raw)
     conn.execute(_SAYS, said)
-    conn.execute(_WHEN, (measure_id,))
+    _follow(conn, measure_id)
     return twin is None
+
+
+def _follow(conn: sqlite3.Connection, measure_id: int | None) -> None:
+    """A measure is where and when its newest file says; what was said of another place no longer
+    holds."""
+    conn.execute(_WHEN, (measure_id,))
+    r = conn.execute(_STANDS, (measure_id,)).fetchone()
+    if r is not None and not near((r[0], r[1]), (r[2], r[3])):
+        conn.execute(_AGAIN, (measure_id,))
+
+
+def _turn(a: float, b: float) -> float:
+    """Degrees between two right ascensions, the short way: 359.99 and 0 are near."""
+    return min(abs(a - b), 360 - abs(a - b))
+
+
+def near(a: tuple[float, float], b: tuple[float, float]) -> bool:
+    """Whether two places are the same, as two formats write it."""
+    return _turn(a[0], b[0]) <= SAME_DEG and abs(a[1] - b[1]) <= SAME_DEG
 
 
 def _apart(m: Measure, r: sqlite3.Row) -> float:
     """How different two measures are: in degrees, then in magnitudes."""
-    pairs = ((m.ra_deg, r["ra_deg"]), (m.dec_deg, r["dec_deg"]), (m.mag, r["mag"]))
-    return sum(abs(a - b) for a, b in pairs if a is not None and b is not None)
+    pairs = ((m.dec_deg, r["dec_deg"]), (m.mag, r["mag"]))
+    turn = 0.0 if m.ra_deg is None else _turn(m.ra_deg, r["ra_deg"])
+    return turn + sum(abs(a - b) for a, b in pairs if a is not None and b is not None)
 
 
 def put(conn: sqlite3.Connection, name: str, text: str) -> Imported:
@@ -239,7 +271,8 @@ def take_out(conn: sqlite3.Connection, file_id: int) -> bool:
     if not conn.execute("DELETE FROM register_files WHERE id = ?", (file_id,)).rowcount:
         return False
     conn.execute(_ALONE)
-    conn.executemany(_WHEN, its)
+    for (measure_id,) in its:
+        _follow(conn, measure_id)
     conn.execute(_EMPTY)
     return True
 

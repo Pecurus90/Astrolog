@@ -276,6 +276,28 @@ def test_a_place_without_a_brightness_takes_it_from_a_newer_file(db):
     assert [r["mag"] for r in register.measures(db)] == [18.2]
 
 
+@pytest.mark.parametrize(
+    "a, b, vicini",
+    [
+        ((157.5, 10), (157.5, 10), True), ((359.9999, 0), (0.0001, 0), True),
+        ((0.0001, 0), (359.9999, 0), True), ((359.9, 0), (0.1, 0), False),
+        ((157.5, 10), (157.5002, 10), True), ((157.5, 10), (157.5003, 10), False),
+        ((157.5, 10), (157.5, 10.0002), True), ((157.5, 10), (157.5, 10.0003), False),
+        ((90, 0), (270, 0), False), ((0.4, 0), (359.6, 0), False),
+    ],
+)  # fmt: skip
+def test_two_places_are_the_same_within_an_arcsecond(a, b, vicini):
+    assert register.near(a, b) is vicini
+
+
+def test_of_two_at_one_instant_the_nearest_place(db):
+    """Due pezzi con lo stesso nome nello stesso frame: ognuno ritrova il suo."""
+    altra = _riga("3202 ||").replace("|157.5 |", "|157.6 |")
+    register.put(db, "a", f"{COLONNE}\n{_riga('3202 ||')}\n{altra}")
+    assert register.put(db, "b", f"{COLONNE}\n{altra}\n{_riga('3202 ||')}").new == 0
+    assert [r["ra_deg"] for r in register.measures(db)] == [157.5, 157.6]
+
+
 @pytest.mark.parametrize("scritto", ["1998 sq108", "1998SQ108", " 1998  SQ108 "])
 def test_a_name_is_the_same_however_spaced(scritto):
     assert register.key_of(scritto) == "1998SQ108"

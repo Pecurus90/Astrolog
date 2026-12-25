@@ -10654,3 +10654,53 @@ frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniS
 frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
 frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/RicercaNotte.tsx EditorDelBlocco: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
 frontend/src/ImpostazioniSitiCodice.tsx RigaCodice -> frontend/src/ImpostazioniSitiCielo.tsx CieloDelSito: diversa perche' scrive il codice MPC nella carta; le altre righe mostrano o importano
+backend/astrolog/research/published.py State -> backend/astrolog/research/published.py _sent_then: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/research/published.py _matched: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/research/published.py _word: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py State -> backend/astrolog/research/published.py _Word: diversa perche' cosa ha fatto l'ente di una misura; gli altri insiemi sono esiti di rete o tipi
+backend/astrolog/research/published.py _Row -> backend/astrolog/pipeline/sky_measure.py _centre: diversa perche' una misura che aspetta la risposta; Measure e' quella di un file
+backend/astrolog/research/published.py _Word -> backend/astrolog/research/register.py _follow: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/register.py _keep: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/published.py _same: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _identifiers -> backend/astrolog/research/register.py _seen_there: diversa perche' con cosa chiedere ogni misura; le altre leggono file o elenchi
+backend/astrolog/research/published.py _word -> backend/astrolog/spine/night_events.py NightEvent.said: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py _same -> backend/astrolog/units.py angular_separations_deg: diversa perche' se due misure coincidono per posto e istante; il registro lo cerca in SQL
+backend/astrolog/research/published.py _sent_then -> backend/astrolog/research/published.py _matched: diversa perche' le misure della notte prima di un invio; _same confronta posto e istante
+backend/astrolog/research/published.py _sent_then -> backend/astrolog/api/models_projects.py ProjectEdit: diversa perche' le misure della notte prima di un invio; _same confronta posto e istante
+backend/astrolog/research/published.py _sent_then -> frontend/src/SelezioneSoglie.tsx Bozza: diversa perche' le misure della notte prima di un invio; _same confronta posto e istante
+backend/astrolog/research/published.py _sent_then -> backend/astrolog/research/published.py State: diversa perche' le misure della notte prima di un invio; _same confronta posto e istante
+backend/astrolog/research/published.py _sent_then -> backend/astrolog/research/published.py _identifiers: diversa perche' le misure della notte prima di un invio; _same confronta posto e istante
+backend/astrolog/research/published.py _matched -> backend/astrolog/research/published.py _sent_then: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/research/published.py State: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> frontend/src/SelezioneSoglie.tsx Bozza: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _matched -> backend/astrolog/spine/rig_wheel.py PlacesError: diversa perche' a quale misura va ogni risposta; _same confronta una coppia
+backend/astrolog/research/published.py _found -> backend/astrolog/research/published.py _hear: diversa perche' i record della risposta di WAMO; le altre leggono altri servizi
+backend/astrolog/research/published.py check -> backend/astrolog/research/campaigns.py check_key: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py _hear -> backend/astrolog/spine/planner_create.py _nights: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'
+backend/astrolog/research/published.py _hear -> backend/astrolog/spine/project_seasons.py good_months: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'
+backend/astrolog/research/published.py _hear -> backend/astrolog/spine/planner_list.py ListName: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'
+backend/astrolog/research/published.py _hear -> backend/astrolog/spine/night_compose.py _longest: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'
+backend/astrolog/research/published.py _hear -> backend/astrolog/spine/night_calendar.py _best: diversa perche' tiene la risposta migliore di ogni misura; _matched dice solo di chi e'
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/published.py _same: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _seen_there -> backend/astrolog/research/published.py _identifiers: diversa perche' l'oggetto gia' misurato in quel posto e istante; _object sceglie di chi e' la misura
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py _follow: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/register.py take_out: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/published.py _identifiers: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _keep -> backend/astrolog/research/published.py _same: diversa perche' scrive una misura o trova la gemella; le altre scrivono file o oggetti
+backend/astrolog/research/register.py _follow -> backend/astrolog/research/register.py measures: diversa perche' istante e giudizio seguono il file piu' nuovo; _keep scrive cio' che un file dice
+backend/astrolog/research/register.py _follow -> backend/astrolog/research/register.py _keep: diversa perche' istante e giudizio seguono il file piu' nuovo; _keep scrive cio' che un file dice
+backend/astrolog/research/register.py _follow -> backend/astrolog/research/register.py take_out: diversa perche' istante e giudizio seguono il file piu' nuovo; _keep scrive cio' che un file dice
+backend/astrolog/research/register.py _follow -> backend/astrolog/research/register.py _what: diversa perche' istante e giudizio seguono il file piu' nuovo; _keep scrive cio' che un file dice
+backend/astrolog/research/register.py _follow -> backend/astrolog/selection/formula.py _measure: diversa perche' istante e giudizio seguono il file piu' nuovo; _keep scrive cio' che un file dice
+backend/astrolog/research/register.py _turn -> backend/astrolog/research/register.py near: diversa perche' gradi fra due ascensioni rette dalla parte corta; near confronta due posti
+backend/astrolog/research/register.py _turn -> frontend/src/ImpostazioniSitiOrizzonte.tsx giro: diversa perche' gradi fra due ascensioni rette dalla parte corta; near confronta due posti
+backend/astrolog/research/register.py _turn -> backend/astrolog/spine/project_offers.py _around: diversa perche' gradi fra due ascensioni rette dalla parte corta; near confronta due posti
+backend/astrolog/research/register.py _turn -> backend/astrolog/research/register.py _apart: diversa perche' gradi fra due ascensioni rette dalla parte corta; near confronta due posti
+backend/astrolog/research/register.py _turn -> backend/astrolog/spine/project_offers.py _axial_gap: diversa perche' gradi fra due ascensioni rette dalla parte corta; near confronta due posti
+backend/astrolog/research/register.py near -> backend/astrolog/research/published.py _same: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
+backend/astrolog/research/register.py near -> backend/astrolog/research/register.py _turn: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
+backend/astrolog/research/register.py near -> backend/astrolog/place.py coordinates_key: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
+backend/astrolog/research/register.py near -> backend/astrolog/research/variables.py _apart_deg: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
+backend/astrolog/research/register.py near -> backend/astrolog/research/register.py _apart: diversa perche' se due posti sono lo stesso; le altre sono distanze o ricerche nel catalogo
+backend/astrolog/research/register.py _apart -> backend/astrolog/research/published.py _same: diversa perche' quanto due misure dicono cose diverse; le altre sono distanze sul cielo di altri tipi
+backend/astrolog/research/register.py take_out -> backend/astrolog/research/register.py _follow: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
