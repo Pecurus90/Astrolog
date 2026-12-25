@@ -23,6 +23,7 @@ const STELLA = {
   period_d: 312.2,
   mag_max: 4.4,
   mag_min: 11,
+  peak: null,
   tonight: { bright: 7.13, faint: 9.36 },
   cadence_days: 10,
   last: "2026-12-05",
@@ -66,7 +67,7 @@ describe("le variabili che aspettano una visita", () => {
       screen.getAllByText("Stanotte fra mag 7,1 e 9,4 · una visita ogni 10 giorni"),
     ).toHaveLength(2)
     expect(screen.getAllByText(/^Ultima ripresa il 5 dicembre/)).toHaveLength(1)
-    expect(await screen.findByText(/AAVSO VSX, VizieR$/)).toBeDefined()
+    expect(await screen.findByText(/AAVSO VSX, Gaia, VizieR$/)).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: /Aggiungi.*Z UMa/ }))
     await waitFor(() =>
       expect(chieste().at(-1)).toMatchObject({ action: "add", kind: "variabile", star_id: 62 }),
@@ -167,7 +168,29 @@ describe("il blocco di una visita", () => {
       screen.getByText("Un ciclo intero ogni 30 giorni: dentro c’è almeno un massimo."), // glifo-ok: testo
     ).toBeDefined()
     expect(screen.getByText("blocco 01:00–01:05, un ciclo intero · altezza 41°–42°")).toBeDefined()
-    expect(screen.getByText("Al massimo 187 s: oltre, il ciclo ha meno di 50 punti.")).toBeDefined()
+    expect(screen.getByText("Al massimo 187 s: oltre, la curva ha meno di 50 punti.")).toBeDefined()
+  })
+
+  it("una RR Lyrae dice l'ora del massimo, e il blocco resta li'", async () => {
+    const RR = {
+      type: "RRAB", period_d: 0.57, tonight: null, last: null, peak: "2026-12-22T01:40:00+01:00",
+    } as const // prettier-ignore
+    await conVariabili({
+      visits: [{ ...MIRA, ...RR, cadence_days: 30 }],
+      visit_blocks: [{ ...BLOCCO, ...RR }],
+    })
+    expect(
+      await screen.findByText("RR Lyrae · mag 4,4–11,0 · massimo verso le 01:40"),
+    ).toBeDefined()
+    expect(screen.getByText(/^Una serie attorno al massimo ogni 30 giorni/)).toBeDefined()
+    expect(
+      screen.getByText("blocco 01:00–01:05, attorno al massimo delle 01:40 · altezza 41°–42°"),
+    ).toBeDefined()
+    cambia({ [`POST ${PAGINA}`]: { stato: 422, corpo: { detail: { code: "not_up" } } } })
+    fireEvent.keyDown(screen.getByRole("button", { name: /^R Leo, .*01:00/ }), { key: "ArrowLeft" })
+    expect(
+      await screen.findByText("Il suo massimo è a un’altra ora: il blocco resta lì."), // glifo-ok: testo
+    ).toBeDefined()
   })
 
   it("trascinata dove non sale, dice perche' senza parlare della Luna", async () => {

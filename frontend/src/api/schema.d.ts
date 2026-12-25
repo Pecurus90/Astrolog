@@ -10725,7 +10725,7 @@ export interface components {
             visit_blocks: components["schemas"]["VisitBlock"][];
             /**
              * Visits
-             * @description Due tonight: those the user already follows, the latest first, then those that change the most, a red, a steady and a fast one in turn.
+             * @description Due tonight: those the user already follows, the latest first, then those that change the most, a red, a steady, a fast one and an RR Lyrae in turn.
              */
             visits: components["schemas"]["VisitProposal"][];
             /**
@@ -13486,7 +13486,7 @@ export interface components {
              * @description As the VSX writes it.
              * @enum {string}
              */
-            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE";
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE" | "RRAB" | "RRC";
             /** Period D */
             period_d: number;
             /**
@@ -13501,6 +13501,11 @@ export interface components {
             mag_min: number;
             /** @description From its last maximum and its period, wider the more cycles ago it was; null: a fast one, it runs through all of its range. */
             tonight: components["schemas"]["Brightness"] | null;
+            /**
+             * Peak
+             * @description An RR Lyrae: its predicted maximum, the block stands around it; null: another.
+             */
+            peak: string | null;
             /**
              * Cadence Days
              * @description It asks to be shot every so many days.
@@ -13562,7 +13567,7 @@ export interface components {
              * @description As the VSX writes it.
              * @enum {string}
              */
-            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE";
+            type: "M" | "SR" | "SRA" | "SRB" | "SRC" | "DCEP" | "DCEPS" | "CEP" | "CWA" | "CWB" | "CW" | "RV" | "RVA" | "RVB" | "HADS" | "SXPHE" | "RRAB" | "RRC";
             /** Period D */
             period_d: number;
             /**
@@ -13577,6 +13582,11 @@ export interface components {
             mag_min: number;
             /** @description From its last maximum and its period, wider the more cycles ago it was; null: a fast one, it runs through all of its range. */
             tonight: components["schemas"]["Brightness"] | null;
+            /**
+             * Peak
+             * @description An RR Lyrae: its predicted maximum, the block stands around it; null: another.
+             */
+            peak: string | null;
             /**
              * Cadence Days
              * @description It asks to be shot every so many days.

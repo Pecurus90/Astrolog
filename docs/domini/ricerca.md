@@ -211,12 +211,17 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
 - **Posa**: come i minimi. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
   satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
 - **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu': una rossa, una Cefeide o RV
-  Tauri, una veloce a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
+  Tauri, una veloce, una RR Lyrae a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
 - **Posto**: come NEO e comete: ora libera in cui e' piu' alta, dopo minimi e transiti, fuori dal flip; si trascina.
   La Luna non esclude: la fotometria e' differenziale.
 - **«Gia' ripresa»**: una lenta con 3 frame annunciati, una veloce coi nove decimi del suo blocco senza un buco. Esce
   dalle proposte finche' non torna la sua cadenza; cercata per nome dice quando.
-- **Fuori per ora**: RR Lyrae, il ciclo non sta in una notte: arrivano come serie attorno al massimo (44.6.10).
+- **RR Lyrae** (RRAB, RRC; 44.6.10): il ciclo non sta in una notte, si riprende il **massimo**. L'ora viene da Gaia DR3
+  (`vari_rrlyrae`, VizieR I/358), col periodo del VSX finche' Gaia non lo smentisce di tre errori: contro le effemeridi 2027
+  della Milwaukee Astronomical Society, 41 stelle, l'errore e' di 23 minuti in mediana e 1,4 ore nel 90% dei casi; col VSX da
+  solo 58 minuti e 3,4 ore (25/12/2026). Il blocco copre 1,4 ore per parte, piu' un'ora di salita prima e mezz'ora dopo:
+  4 ore e 20. Sceglie il posto prima delle altre variabili e si trascina solo sul posto. Torna dopo 30 giorni. Chi Gaia non
+  ha resta fuori. Al plugin e' una `variabile` come le altre.
 
 ## I minimi delle binarie a eclisse
 

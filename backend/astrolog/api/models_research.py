@@ -169,7 +169,7 @@ class Variable(BaseModel):
     name: str
     type: Literal[
         "M", "SR", "SRA", "SRB", "SRC", "DCEP", "DCEPS", "CEP", "CWA", "CWB", "CW", "RV", "RVA",
-        "RVB", "HADS", "SXPHE",
+        "RVB", "HADS", "SXPHE", "RRAB", "RRC",
     ] = Field(description="As the VSX writes it.")  # fmt: skip
     period_d: float
     mag_max: float = Field(description="At its brightest, V.")
@@ -177,6 +177,9 @@ class Variable(BaseModel):
     tonight: Brightness | None = Field(
         description="From its last maximum and its period, wider the more cycles ago it was; "
         "null: a fast one, it runs through all of its range."
+    )
+    peak: str | None = Field(
+        description="An RR Lyrae: its predicted maximum, the block stands around it; null: another."
     )
     cadence_days: int = Field(description="It asks to be shot every so many days.")
     last: str | None = Field(
@@ -246,7 +249,7 @@ class ResearchPlan(SharedPlan):
     visit_blocks: list[VisitBlock]
     visits: list[VisitProposal] = Field(
         description="Due tonight: those the user already follows, the latest first, then those "
-        "that change the most, a red, a steady and a fast one in turn."
+        "that change the most, a red, a steady, a fast one and an RR Lyrae in turn."
     )
     visits_dropped: int = Field(description="Saved visits the night no longer allows.")
 

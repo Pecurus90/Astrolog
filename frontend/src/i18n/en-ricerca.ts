@@ -122,7 +122,7 @@ export const enRicerca = {
     "It comes from the AAVSO’s VSX, then updates by itself every month.", // glifo-ok: text
   "research.visit.filterNeeded.why":
     "Variables are shot in V, or in L, G, R. This rig’s wheel has none of them.", // glifo-ok: text
-  "research.visit.credit": "List of {giorno} · AAVSO VSX, VizieR", // glifo-ok: text
+  "research.visit.credit": "List of {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: text
   "research.visit.editor":
     "block {blocco} · altitude {da}°–{a}° · tonight between mag {chiara} and {debole}", // glifo-ok: text
   "research.visit.most": "At most {s} s: over it three frames do not fit the block.",
@@ -136,12 +136,18 @@ export const enRicerca = {
   "research.visit.fast": "{tipo} · mag {da}–{a} · a cycle in {ore} hours", // glifo-ok: text
   "research.visit.cycle": "A whole cycle every {n} days: it holds at least one maximum.",
   "research.visit.editor.fast": "block {blocco}, a whole cycle · altitude {da}°–{a}°", // glifo-ok: text
-  "research.visit.most.fast": "At most {s} s: over it the cycle has fewer than 50 points.",
+  "research.visit.most.fast": "At most {s} s: over it the curve has fewer than 50 points.",
   "research.visit.notUp": "The star cannot be shot at that hour: it is low, or it is not dark.",
   "research.visit.cepheid": "Cepheid",
   "research.visit.cepheid2": "population II Cepheid",
   "research.visit.rvTauri": "RV Tauri",
   "research.visit.now.nightly": "Tonight between mag {chiara} and {debole} · a visit every night", // glifo-ok: text
+  "research.visit.rrLyrae": "RR Lyrae",
+  "research.visit.peak": "{tipo} · mag {da}–{a} · maximum about {ora}", // glifo-ok: text
+  "research.visit.around":
+    "A series around the maximum every {n} days: the hour may be off by an hour and a half.",
+  "research.visit.editor.peak": "block {blocco}, around the maximum at {ora} · altitude {da}°–{a}°", // glifo-ok: text
+  "research.visit.notPeak": "Its maximum is at another hour: the block stays there.",
   "research.kinds": "Kinds",
   "research.kinds.none": "No kind chosen.",
   "research.kinds.none.why": "Tick at least one kind above.",

@@ -1,26 +1,31 @@
-"""The pulsating variables due tonight (ricerca.md), at any hour they are up: a few frames of a
-Mira or a semiregular, a whole cycle of a fast one, again only once their cadence has passed."""
+"""The pulsating variables due tonight (ricerca.md): a few frames of a slow one, a whole cycle of a
+fast one, the maximum of an RR Lyrae; again only once their cadence has passed."""
 
 import datetime as dt
 import math
 import sqlite3
+from dataclasses import replace
 from itertools import zip_longest
 
 import numpy as np
 
 from ..ephemeris import many
 from ..site_of import Site
-from ..vocab.variables import FAST, RED, cadence_days
+from ..vocab.variables import FAST, PEAKED, RED, cadence_days
 from . import research_exposure
 from .night_compose import Rules
 from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
 from .research_events import (
+    BASE_LEAST_D,
+    BRANCH_D,
     UNIX_JD,
     Gap,
     Rig,
+    instant,
     missing_filter,
     night_of,
     one_row,
+    predicted,
     series_filter,
     stars,
 )
@@ -34,6 +39,13 @@ FRAMES = 3  # [T] the least that tells which one is wrong
 STRAY_A_CYCLE = 0.03
 # Magnitudes a maximum or a minimum may be off the VSX's cosine, each way.
 UNSURE_MAG = 1.0  # [T] a Mira's maxima differ by about that much from one cycle to the next
+# How far an RR Lyrae's maximum may be from its prediction, each way.
+# [P 25/12: nine in ten of 41 stars, against the Milwaukee Astronomical Society's of 2027]
+PEAK_OFF = dt.timedelta(hours=1.4)
+# Its light rises for an hour at least before the maximum, and is seen to fall after it.
+PEAK_BEFORE = PEAK_OFF + dt.timedelta(days=BRANCH_D)
+# The same after it.
+PEAK_AFTER = PEAK_OFF + dt.timedelta(days=BASE_LEAST_D)
 # Stars never shot a plan takes by itself each night, after those the user already follows.
 NEW_A_NIGHT = 5  # [T] four visits and a cycle: part of a night, not all of it
 # The night of each star's last visit before this one: a visit made tonight keeps its block.
@@ -79,6 +91,8 @@ def candidates(
         visit = _visit(r, last.get(r["name"]), sky, reach, rules)
         up, walled, roofed = open_sky(path.alt[:, j], path.az[:, j], site, rules.prefs)
         ok = up & dark
+        if visit is not None and r["type"] in PEAKED:
+            visit, ok = _around(visit, ok, r, sky, path.alt[:, j])
         if visit is None or int(np.count_nonzero(ok)) * _CELL <= visit.length:
             continue
         line = one_row(glass, visit.exposure_s, visit.length)
@@ -94,15 +108,21 @@ def candidates(
 
 def _ordered(cands: list[Candidate]) -> tuple[Candidate, ...]:
     """Who the user follows, the latest first; then who was never shot, the most changing first: a
-    red one, a Cepheid or an RV Tauri, a fast one in turn."""
-    followed, red, steady, fast = [], [], [], []
+    red one, a Cepheid or an RV Tauri, a fast one, an RR Lyrae in turn."""
+    followed: list[Candidate] = []
+    turns: tuple[list[Candidate], ...] = ([], [], [], [])
     for c in sorted(cands, key=_order):
         assert c.visit is not None  # `candidates` gives one to each
-        type_ = c.visit.type
-        new = red if type_ in RED else fast if type_ in FAST else steady
-        (new if c.visit.last is None else followed).append(c)
-    turns = (c for pair in zip_longest(red, steady, fast) for c in pair if c is not None)
-    return (*followed, *turns)
+        (turns[_turn(c.visit.type)] if c.visit.last is None else followed).append(c)
+    new = (c for group in zip_longest(*turns) for c in group if c is not None)
+    return (*followed, *new)
+
+
+def _turn(type_: str) -> int:
+    """A type's place when the kinds go in turn."""
+    if type_ in PEAKED:
+        return 3
+    return 0 if type_ in RED else 2 if type_ in FAST else 1
 
 
 def _order(c: Candidate) -> tuple[float, float, int]:
@@ -131,8 +151,8 @@ def _visit(
     if exposure is None:
         return None
     shot = FRAMES * (exposure + download)
-    if fast:  # a whole cycle has a maximum in it, whatever hour it starts
-        shot = r["period_d"] * dt.timedelta(days=1).total_seconds()
+    if fast:
+        shot = _series_s(r)
     length = _CELL * math.ceil(shot / _CELL.total_seconds())
     frames = research_exposure.FRAMES_LEAST if fast else FRAMES
     most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
@@ -150,6 +170,37 @@ def guided(v: Visit, exposure_s: float) -> bool:
     return v.type in FAST or exposure_s > START_S
 
 
+def _series_s(r: sqlite3.Row) -> float:
+    """Seconds of a fast one's series: around its maximum, or a whole cycle, which has a maximum in
+    it whatever hour it starts."""
+    if r["type"] in PEAKED:
+        return (PEAK_BEFORE + PEAK_AFTER).total_seconds()
+    return r["period_d"] * dt.timedelta(days=1).total_seconds()
+
+
+def _around(
+    v: Visit, ok: np.ndarray, r: sqlite3.Row, sky: NightSky, alt: np.ndarray
+) -> tuple[Visit | None, np.ndarray]:
+    """The series on the night's maximum it can hold whole, the highest one, and the only cells its
+    block may take; None: no maximum fits."""
+    midnight = sky.frame.window_start + dt.timedelta(hours=12)
+    best, cells = None, v.length // _CELL
+    for jd in predicted([r], sky.at(0), sky.instants[-1], midnight).at_jd.tolist():
+        peak = instant(jd)
+        start = sky.index(peak - PEAK_BEFORE)
+        whole = ok[start : start + cells + 1]
+        if peak - PEAK_BEFORE < sky.at(0) or len(whole) <= cells or not whole.all():
+            continue
+        high = float(alt[sky.index(peak)])
+        if best is None or high > best[0]:
+            best = high, peak, start
+    if best is None:
+        return None, ok
+    only = np.zeros(len(ok), dtype=bool)
+    only[best[2] : best[2] + cells + 1] = True
+    return replace(v, peak=best[1]), only
+
+
 def _exposure(
     r: sqlite3.Row, now: tuple[float, float, float] | None, reach: Reach | None, download_s: float
 ) -> float | None:
@@ -159,8 +210,7 @@ def _exposure(
     longest = START_S if reach is None else research_exposure.LONGEST_S
     series_s = longest * research_exposure.FRAMES_LEAST  # a visit has no curve to sample
     if now is None:
-        cycle_s = r["period_d"] * dt.timedelta(days=1).total_seconds()
-        series_s = min(series_s, cycle_s - research_exposure.FRAMES_LEAST * download_s)
+        series_s = min(series_s, _series_s(r) - research_exposure.FRAMES_LEAST * download_s)
     else:
         brightest, faintest, _ = now
     exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)

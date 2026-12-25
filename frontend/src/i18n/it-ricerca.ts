@@ -124,7 +124,7 @@ export const itRicerca = {
   "research.visit.missing.why": "Si scarica dal VSX dell’AAVSO, poi si aggiorna da solo ogni mese.", // glifo-ok: testo
   "research.visit.filterNeeded.why":
     "Le variabili si riprendono in V, o in L, G, R. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
-  "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, VizieR", // glifo-ok: testo
+  "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: testo
   "research.visit.editor":
     "blocco {blocco} · altezza {da}°–{a}° · stanotte fra mag {chiara} e {debole}", // glifo-ok: testo
   "research.visit.most": "Al massimo {s} s: oltre, nel blocco non ci stanno tre frame.",
@@ -141,12 +141,19 @@ export const itRicerca = {
   "research.visit.fast": "{tipo} · mag {da}–{a} · un ciclo in {ore} ore", // glifo-ok: testo
   "research.visit.cycle": "Un ciclo intero ogni {n} giorni: dentro c’è almeno un massimo.", // glifo-ok: testo
   "research.visit.editor.fast": "blocco {blocco}, un ciclo intero · altezza {da}°–{a}°", // glifo-ok: testo
-  "research.visit.most.fast": "Al massimo {s} s: oltre, il ciclo ha meno di 50 punti.",
+  "research.visit.most.fast": "Al massimo {s} s: oltre, la curva ha meno di 50 punti.",
   "research.visit.notUp": "A quell’ora la stella non si riprende: è bassa o non c’è buio.", // glifo-ok: testo
   "research.visit.cepheid": "Cefeide",
   "research.visit.cepheid2": "Cefeide di popolazione II",
   "research.visit.rvTauri": "RV Tauri",
   "research.visit.now.nightly": "Stanotte fra mag {chiara} e {debole} · una visita ogni notte", // glifo-ok: testo
+  "research.visit.rrLyrae": "RR Lyrae",
+  "research.visit.peak": "{tipo} · mag {da}–{a} · massimo verso le {ora}", // glifo-ok: testo
+  "research.visit.around":
+    "Una serie attorno al massimo ogni {n} giorni: l’ora può sbagliare di un’ora e mezza.", // glifo-ok: testo
+  "research.visit.editor.peak":
+    "blocco {blocco}, attorno al massimo delle {ora} · altezza {da}°–{a}°", // glifo-ok: testo
+  "research.visit.notPeak": "Il suo massimo è a un’altra ora: il blocco resta lì.", // glifo-ok: testo
   "research.kinds": "Tipi",
   "research.kinds.none": "Nessun tipo scelto.",
   "research.kinds.none.why": "Spunta almeno un tipo qui sopra.",

@@ -169,7 +169,7 @@ def _jd(t: dt.datetime) -> float:
     return t.timestamp() / _DAY_S + UNIX_JD
 
 
-def _instant(jd: float) -> dt.datetime:
+def instant(jd: float) -> dt.datetime:
     """A Julian day as an instant, UTC."""
     return dt.datetime.fromtimestamp((jd - UNIX_JD) * _DAY_S, tz=dt.UTC)
 
@@ -231,7 +231,7 @@ def eclipses_between(
     prediction's error in and the base out."""
     p = predicted([star], lo, hi, lo)
     return [
-        (_instant(float(at)), dt.timedelta(days=float(half)))
+        (instant(float(at)), dt.timedelta(days=float(half)))
         for at, half in zip(p.at_jd, p.half_d, strict=True)
     ]
 
@@ -326,7 +326,7 @@ def why_not(  # noqa: PLR0913
     if not len(p.at_jd):
         return Miss.NO_MINIMUM, None
     k = int(np.argmin(np.abs(p.at_jd - _jd(midnight))))
-    nearest, half = _instant(float(p.at_jd[k])), dt.timedelta(days=float(p.half_d[k]))
+    nearest, half = instant(float(p.at_jd[k])), dt.timedelta(days=float(p.half_d[k]))
     night = night_of(sky, site, rules)
     if night is None:
         return Miss.DAY, nearest
@@ -392,7 +392,7 @@ def _seen(night: _Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
     column = {k: j for j, k in enumerate(found)}
     out = []
     for k in kept:
-        j, at = column[int(p.star[k])], _instant(float(p.at_jd[k]))
+        j, at = column[int(p.star[k])], instant(float(p.at_jd[k]))
         half, error = (dt.timedelta(days=float(d[k])) for d in (p.half_d, p.error_d))
         if path.alt[sky.index(at), j] > night.rules.prefs.planner_alt_deg:
             row, cycle = rows[int(p.star[k])], int(p.cycle[k])

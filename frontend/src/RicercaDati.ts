@@ -217,17 +217,24 @@ const TIPO_DI_VARIABILE: Record<DaVisitare["type"], Chiave> = {
   RVB: "research.visit.rvTauri",
   HADS: "research.visit.hads",
   SXPHE: "research.visit.sxphe",
+  RRAB: "research.visit.rrLyrae",
+  RRC: "research.visit.rrLyrae",
 }
+
+// One of three: around its maximum, a whole cycle, a few frames.
+const comeSiSegue = (v: DaVisitare | Visita, massimo: Chiave, ciclo: Chiave, visita: Chiave) =>
+  v.peak ? massimo : v.tonight === null ? ciclo : visita
 
 /** "Mira / mag 4,4-11,0 / periodo 312 giorni", in hours for a fast one. */
 export const rigaDellaVariabile = (v: DaVisitare): string =>
-  t(v.tonight === null ? "research.visit.fast" : "research.visit", {
+  t(comeSiSegue(v, "research.visit.peak", "research.visit.fast", "research.visit"), {
     tipo: t(TIPO_DI_VARIABILE[v.type]),
     da: decimali(v.mag_max, 1),
     a: decimali(v.mag_min, 1),
     // a Cepheid's days need their tenth, a Mira's do not
     giorni: decimali(v.period_d, v.period_d < 100 ? 1 : 0),
     ore: decimali(v.period_d * 24, 1),
+    ora: v.peak ? oraDelSito(v.peak) : "",
   })
 
 // Between which magnitudes a slow one is tonight.
@@ -241,7 +248,7 @@ export function noteDellaVariabile(v: DaVisitare): string[] {
   const n = numero(v.cadence_days)
   const note = [
     v.tonight === null
-      ? t("research.visit.cycle", { n })
+      ? t(v.peak ? "research.visit.around" : "research.visit.cycle", { n })
       : t(v.cadence_days === 1 ? "research.visit.now.nightly" : "research.visit.now", {
           ...luminosita(v.tonight),
           n,
@@ -254,7 +261,10 @@ export function noteDellaVariabile(v: DaVisitare): string[] {
 /** "blocco 21:05-21:10 / altezza 58-59 / stanotte fra mag 7,4 e 9,1". */
 export const rigaDellaVisita = (b: Visita): string =>
   b.tonight === null
-    ? t("research.visit.editor.fast", bloccoEAltezza(b))
+    ? t(b.peak ? "research.visit.editor.peak" : "research.visit.editor.fast", {
+        ...bloccoEAltezza(b),
+        ora: b.peak ? oraDelSito(b.peak) : "",
+      })
     : t("research.visit.editor", { ...bloccoEAltezza(b), ...luminosita(b.tonight) })
 
 /** What the exposure of a block that may be dragged stops at, and why. */

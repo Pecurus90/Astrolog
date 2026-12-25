@@ -862,7 +862,8 @@ la posa giusta.
 aggiorna da solo ogni mese. Sono di due generi. Le **lente**, Mire, semiregolari, Cefeidi e RV Tauri, cambiano in giorni o mesi: basta una
 **visita** di tre frame, da ripetere ogni notte per le Cefeidi piu' rapide, ogni una o due settimane per le Mire, e la riga dice ogni quanti giorni e fra quali
 magnitudini sta stanotte: piu' e' vecchio il suo ultimo massimo noto, piu' l'intervallo e' largo. Le **veloci** fanno un ciclo in poche ore: il blocco dura un ciclo intero, cosi' dentro c'e' di
-sicuro un massimo. Prima vengono quelle che segui gia' e che aspettano da piu' tempo. Una stella appena ripresa esce
+sicuro un massimo. Delle **RR Lyrae** si riprende il massimo: la pagina ne dice l'ora prevista, che puo' sbagliare di
+un'ora e mezza, e il blocco dura abbastanza da comprenderla. Prima vengono quelle che segui gia' e che aspettano da piu' tempo. Una stella appena ripresa esce
 dall'elenco e torna da sola quando serve di nuovo; se la cerchi per nome la pagina ti dice da che giorno. *Rifai*
 mette tutte quelle che segui e al massimo cinque nuove; le altre le aggiungi tu. Il blocco **si trascina**.
 

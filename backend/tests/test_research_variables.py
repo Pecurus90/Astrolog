@@ -16,6 +16,17 @@ TESTA = (
 R_LEO = "R Leo   \tM  \t \t 4.400\tV  \t \t11.000\t2457896.0\t 312.2\t146.88953\t+11.42883"
 
 
+# Tre stelle di Gaia: modo fondamentale, primo armonico, senza periodo.
+GAIA = """#
+PF\te_PF\tP1O\te_P1O\tEpochG\tRA_ICRS\tDE_ICRS\tGmagavg
+d\td\td\td\td\tdeg\tdeg\tmag
+--\t--\t--\t--\t--\t--\t--\t--
+0.55770\t0.00002\t\t\t1710.25\t150.00000\t+20.00000\t11.0
+\t\t0.28190\t0.00001\t1711.50\t0.00050\t-10.00000\t12.0
+\t\t\t\t1712.00\t10.00000\t+30.00000\t12.5
+"""
+
+
 def _vsx(*righe):
     return "\n".join(["#", "# VizieR", "", TESTA, *righe, ""])
 
@@ -75,7 +86,7 @@ def test_a_fast_one_changes_less_and_is_asked_fainter():
     assert [s.period_d for s in variables.variables(_vsx(breve))] == [0.06]
     lente, veloci = variables.QUERIES
     assert "Type=%3D%2CM%2CSR%2CSRA%2CSRB%2CSRC%2CDCEP%2C" in lente and "&max=%3C%3D11&" in lente
-    assert "Type=%3D%2CHADS%2CSXPHE&max=%3C%3D13&" in veloci
+    assert "Type=%3D%2CHADS%2CSXPHE%2CRRAB%2CRRC&max=%3C%3D13&" in veloci
 
 
 @pytest.mark.parametrize("tipo, cambia_di, entra", [("DCEP", 0.31, True), ("RVA", 0.31, True),
@@ -85,6 +96,43 @@ def test_a_steady_one_is_worth_a_visit_for_three_tenths(tipo, cambia_di, entra):
     altra = R_LEO.replace("R Leo", "Altra")
     trovate = [s.name for s in variables.variables(_vsx(riga, altra))]
     assert trovate == (["R Leo", "Altra"] if entra else ["Altra"])
+
+
+def _rr(nome, tipo="RRAB", *, ra, dec, periodo):
+    return variables.Star(
+        kind="variabile", name=nome, t0_jd=2440000.0, t0_err_d=None, period_d=periodo,
+        period_err_d=None, ra_deg=ra, dec_deg=dec, mag_max=10.0, mag_min=11.0, duration_d=None,
+        type=tipo,
+    )  # fmt: skip
+
+
+def test_gaia_dates_the_rr_lyrae_and_keeps_the_vsx_period_it_does_not_deny():
+    """L'epoca del VSX e' di decenni fa: ore di errore. Il suo periodo, lungo decenni, vale finche'
+    quello di Gaia non lo smentisce di tre errori."""
+    stelle = [
+        _rr("concorda", ra=150.002, dec=20.0, periodo=0.55765),  # 2,5 errori
+        _rr("smentita", ra=150.0, dec=20.002, periodo=0.55760),  # 5 errori
+        _rr("armonico", "RRC", ra=359.9995, dec=-10.0, periodo=0.28190),  # a cavallo di 0 h
+        _rr("lontana", ra=150.0, dec=20.0023, periodo=0.5577),  # 8,3 secondi d'arco
+        _rr("senza periodo", ra=10.0, dec=30.0, periodo=0.5),
+        _rr("altra", "HADS", ra=150.0, dec=20.0, periodo=0.1),
+    ]
+    trovate = {s.name: s for s in variables.dated(stelle, GAIA)}
+    assert set(trovate) == {"concorda", "smentita", "armonico", "altra"}
+    assert (trovate["concorda"].t0_jd, trovate["concorda"].period_d) == (2456907.75, 0.55765)
+    assert (trovate["smentita"].t0_jd, trovate["smentita"].period_d) == (2456907.75, 0.5577)
+    assert (trovate["armonico"].t0_jd, trovate["armonico"].period_d) == (2456909.0, 0.2819)
+    assert trovate["altra"] == stelle[-1]
+    with pytest.raises(ValueError, match="^Gaia: colonne diverse$"):
+        variables.dated(stelle, GAIA.replace("EpochG", "Altro"))
+    with pytest.raises(ValueError, match="^Gaia: colonne diverse$"):
+        variables.dated(stelle, "<html>")
+
+
+def test_the_nearest_of_two_stars_is_the_one():
+    vicine = GAIA + "0.40000\t0.00002\t\t\t1000.00\t150.00000\t+20.00100\t11.0\n"
+    (s,) = variables.dated([_rr("X", ra=150.0, dec=20.0009, periodo=0.4)], vicine)
+    assert s.t0_jd == 2456197.5
 
 
 def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
@@ -110,6 +158,8 @@ def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
         ("SRC", 3000, 40),
         ("HADS", 0.1, 30),
         ("SXPHE", 0.06, 30),
+        ("RRAB", 0.55, 30),
+        ("RRC", 0.3, 30),
         ("DCEP", 5.4, 1),
         ("CWA", 44.0, 1),
         ("DCEP", 58.0, 2),
@@ -129,6 +179,8 @@ def test_the_mirror_answers_when_the_cds_does_not(db_path, monkeypatch):
 
     def risponde(url, *, timeout_s):
         assert timeout_s == 60  # VizieR rilegge tutto il VSX: 14-19 s
+        if url.endswith(variables.DR3_QUERY):
+            return GAIA
         chiesti.append(url)
         if "unistra" in url:
             raise _http(404)

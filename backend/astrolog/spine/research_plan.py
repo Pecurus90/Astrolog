@@ -17,7 +17,10 @@ def fill(
 ) -> list[Block]:
     """'Completa' around `kept`, 'Rifai' from none."""
     fixed = [c for c in cands if c.event is not None]
-    free = [c for c in cands if c.free is not None]
+    # an RR Lyrae's maximum has one hour only: it chooses before those that may stand anywhere
+    free = sorted(
+        (c for c in cands if c.free is not None), key=lambda c: not (c.visit and c.visit.peak)
+    )
     out = research_events.fill(sky, fixed, kept, rules)
     return research_moving.fill(sky, free, out, rules)
 

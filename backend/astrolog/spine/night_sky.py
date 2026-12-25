@@ -125,6 +125,7 @@ class Visit:
     most_s: float  # the longest by hand: over it its frames do not fit the block
     length: dt.timedelta
     computed: bool  # its exposure comes from the setup's own frames
+    peak: dt.datetime | None = None  # an RR Lyrae: its maximum, the block stands around it
 
 
 @dataclass(frozen=True)

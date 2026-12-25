@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 609; senza fonte: 0.
-Fonti: C norma: 273; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; T tecnico: 174.
+Valori: 613; senza fonte: 0.
+Fonti: C norma: 275; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 56; T tecnico: 175.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -995,6 +995,9 @@ Fonti: C norma: 273; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 | FAST_FAINTEST_MAX | `13.0` | T |
 | LEAST_CHANGE | `0.3` | D six times the error a frame may have: the maximum stands out |
 | LEAST_STARS | `1000` | T |
+| _DR3_EPOCH_JD | `2455197.5` | C the same table |
+| SAME_ARCSEC | `8.0` | T |
+| DENIED_SIGMAS | `3` | C three standard deviations |
 | _TIMEOUT_S | `60` | P 25/12: 14 to 19 s from the mirror |
 
 ### robust.py
@@ -1360,6 +1363,7 @@ Fonti: C norma: 273; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 |---|---|---|
 | FRAMES | `3` | T |
 | STRAY_A_CYCLE | `0.03` | C Percy and Colivas 1999: so for 391 Miras; T how much |
+| PEAK_OFF | `dt.timedelta(hours=1.4)` | P 25/12: nine in ten of 41 stars, against the Milwaukee Astronomical Society's of 2027 |
 | NEW_A_NIGHT | `5` | T |
 | TYPICAL | `Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag |
 
@@ -1444,7 +1448,7 @@ Fonti: C norma: 273; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 55; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| FAST | `{"HADS": 30, "SXPHE": 30}` | T |
+| FAST_DAYS | `dict.fromkeys(FAST, 30)` | T |
 | MIRAS_DAYS | `((300, 7), (400, 10))` | C AAVSO, Suggested Observing Cadences: 5-7 under 300 days, 7-10 to 400, 14 over |
 | MIRAS_LONGEST | `14` | C the same table |
 | SEMIREGULAR_DAYS | `(5, 40)` | C the same table: 5-40 |

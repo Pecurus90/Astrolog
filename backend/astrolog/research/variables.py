@@ -1,17 +1,22 @@
 """Pulsating variables of the VSX into `periodic_stars`, slow and fast, with the last maximum known,
-the period and the range between which they change."""
+the period and the range between which they change; Gaia dates the RR Lyrae."""
 
 import math
+from bisect import bisect_left, bisect_right
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from urllib.parse import quote
 
 from .. import net
 from ..orbits.fetch import EVERY_DAYS
-from ..vocab.variables import FAST, RED, SLOW
+from ..units import ARCSEC_PER_DEG
+from ..vocab.variables import FAST, PEAKED, RED, SLOW
 from . import lists, vizier
 from .lists import Star
 
 KIND = "variabile"  # the blocks' kind, the plugin's word for it
-_CREDIT = "AAVSO VSX (Watson et al. 2006), VizieR"  # who the list comes from
+# Who the list comes from.
+_CREDIT = "AAVSO VSX (Watson et al. 2006), Gaia DR3 (Clementini et al. 2023), VizieR"
 # At their brightest over this many are never measured by a small telescope at their faintest.
 FAINTEST_MAX = 11.0  # [T] some 2700 stars, five magnitudes over a 10 cm telescope's reach
 # Under a magnitude of change a visit says little of where a red one is: it keeps no strict pace.
@@ -34,6 +39,19 @@ QUERIES = tuple(
     _QUERY.format(quote("=," + ",".join(types)), quote(f"<={faintest:g}"))
     for types, faintest in ((SLOW, FAINTEST_MAX), (FAST, FAST_FAINTEST_MAX))
 )
+# Gaia's RR Lyrae: period of the fundamental mode or of the first overtone, and a maximum.
+# [C Gaia DR3 vari_rrlyrae, VizieR I/358: epochs in days from JD 2455197.5]
+DR3_QUERY = (
+    "/viz-bin/asu-tsv?-source=I/358/vrrlyr&-out.max=unlimited&-oc.form=dec"
+    "&-out=PF,e_PF,P1O,e_P1O,EpochG,RA_ICRS,DE_ICRS,Gmagavg&Gmagavg=%3C%3D"
+    f"{FAST_FAINTEST_MAX + 1:g}"
+)
+# Where Gaia's days start from.
+_DR3_EPOCH_JD = 2455197.5  # [C the same table]
+# The two lists' places of one star differ by no more: proper motions since 2000 in.
+SAME_ARCSEC = 8.0  # [T] 827 of 2121 found, none twice
+# Gaia's period is of three years: the VSX's, of decades, is kept while Gaia does not deny it.
+DENIED_SIGMAS = 3  # [C three standard deviations]
 # The columns read, by which a changed answer is known.
 _COLUMNS = frozenset(
     [
@@ -93,9 +111,65 @@ def variables(*answers: str) -> list[Star]:
     return list(found.values())
 
 
+@dataclass(frozen=True, slots=True)
+class _Pulse:
+    """An RR Lyrae of Gaia: where it is, a maximum of 2014-2017 and its period."""
+
+    ra_deg: float
+    dec_deg: float
+    max_jd: float
+    period_d: float
+    error_d: float
+
+
+def _pulse(row: dict[str, str]) -> _Pulse | None:
+    """A star of Gaia's table by its main period; None without one, or without its error."""
+    mode = "PF" if row["PF"] else "P1O"
+    try:
+        ra, dec, epoch, period, error = (
+            float(row[k]) for k in ("RA_ICRS", "DE_ICRS", "EpochG", mode, f"e_{mode}")
+        )
+    except ValueError:
+        return None
+    return _Pulse(ra, dec, _DR3_EPOCH_JD + epoch, period, error)
+
+
+def dated(stars: Sequence[Star], answer: str) -> list[Star]:
+    """The stars with the RR Lyrae on Gaia's maximum: the VSX's is decades old, and hours off. One
+    Gaia does not have is left out. ValueError: a changed format."""
+    rows = list(vizier.rows(answer))
+    if not rows or not rows[0].keys() >= {"PF", "e_PF", "P1O", "e_P1O", "EpochG"}:
+        raise ValueError("Gaia: colonne diverse")
+    pulses = sorted((p for r in rows if (p := _pulse(r))), key=lambda p: p.dec_deg)
+    decs = [p.dec_deg for p in pulses]
+    reach = SAME_ARCSEC / ARCSEC_PER_DEG
+    out = []
+    for s in stars:
+        if s.type not in PEAKED:
+            out.append(s)
+            continue
+        near = pulses[bisect_left(decs, s.dec_deg - reach) : bisect_right(decs, s.dec_deg + reach)]
+        same = [p for p in near if _apart_deg(s, p) <= reach]
+        if same:
+            p = min(same, key=lambda p: _apart_deg(s, p))
+            denied = abs(p.period_d - s.period_d) > DENIED_SIGMAS * p.error_d
+            out.append(replace(s, t0_jd=p.max_jd, period_d=p.period_d if denied else s.period_d))
+    return out
+
+
+def _apart_deg(s: Star, p: _Pulse) -> float:
+    """Degrees between the two places, on a plane: they are seconds of arc apart."""
+    ra = abs(s.ra_deg - p.ra_deg)
+    return math.hypot(min(ra, 360 - ra) * math.cos(math.radians(s.dec_deg)), s.dec_deg - p.dec_deg)
+
+
 def _read() -> list[Star]:
-    """The list as the VSX has it now."""
-    return variables(*(vizier.ask(lambda u: _fetch(u, timeout_s=_TIMEOUT_S), q) for q in QUERIES))
+    """The list as the VSX has it now, its RR Lyrae as Gaia dates them."""
+    found, pulses = (
+        [vizier.ask(lambda u: _fetch(u, timeout_s=_TIMEOUT_S), q) for q in asked]
+        for asked in (QUERIES, (DR3_QUERY,))
+    )
+    return dated(variables(*found), pulses[0])
 
 
 # The variables as `research.lists` downloads them.

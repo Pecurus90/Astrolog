@@ -19,6 +19,7 @@ from astrolog.spine import (
     research_words,
 )
 from astrolog.spine import research_events as events
+from astrolog.spine import research_moving as events_moving
 from astrolog.spine.night_view import planned
 from group_bench import luogo
 from test_api_night_plan import PIANO
@@ -259,6 +260,71 @@ def test_a_fast_one_is_done_only_when_its_cycle_is_covered(db):
     assert fatta() == 1
 
 
+RR = {"type": "RRAB", "period_d": 0.6, "mag_max": 10.5, "mag_min": 11.5}
+
+
+def _rr(db, nome, quando, **altro):
+    """Una RR Lyrae col massimo a quell'ora, visto dalla Terra."""
+    riga = events.stars(db, "variabile")
+    chi = _mira(db, nome, **RR | altro)
+    (r,) = [x for x in events.stars(db, "variabile") if x["id"] == chi]
+    luce = float(events._seen_from_earth([r], MEZZANOTTE)[0])
+    db.execute("UPDATE periodic_stars SET t0_jd = ? WHERE id = ?", (_jd(quando) - luce - 6, chi))
+    assert len(riga) == len(events.stars(db, "variabile")) - 1
+    return chi
+
+
+def test_an_rr_lyrae_is_shot_around_its_maximum_and_nowhere_else(db):
+    """Un'ora e 24 di errore per parte, un'ora di salita prima, mezz'ora dopo."""
+    _, key = _setup(db)
+    _rr(db, "RR", MEZZANOTTE)
+    n = _notte(db, key)
+    (c,) = n.candidates
+    v = c.visit
+    assert abs(v.peak - MEZZANOTTE) < dt.timedelta(seconds=1)
+    assert (v.tonight, v.cadence_days, v.length) == (None, 30, 260 * MIN)
+    (b,) = n.fill(n.automatic, [])
+    assert b.start in (MEZZANOTTE - 145 * MIN, MEZZANOTTE - 144 * MIN)
+    assert b.end >= MEZZANOTTE + 114 * MIN
+    spostato = replace(b, start=b.start + 5 * MIN, end=b.end + 5 * MIN)
+    assert events_moving.held(n.sky, c, b) == b and events_moving.held(n.sky, c, spostato) is None
+    assert research_visits.guided(v, v.exposure_s)
+
+
+def test_an_rr_lyrae_whose_maximum_does_not_fit_whole_stays_out(db):
+    _, key = _setup(db)
+    n = _notte(db, key)
+    buio = np.flatnonzero(events.night_of(n.sky, n.site, n.rules).dark)
+    primo, ultimo = n.sky.at(int(buio[0])), n.sky.at(int(buio[-1]))
+    for nome, quando in {
+        "presto": primo + 140 * MIN, "tardi": ultimo - 110 * MIN,
+        "prima": primo + 150 * MIN, "dopo": ultimo - 120 * MIN,
+    }.items():  # fmt: skip
+        _rr(db, nome, quando)
+    assert sorted(_visite(db, key)) == ["dopo", "prima"]
+
+
+def test_of_two_maxima_the_highest_one(db):
+    """Periodo di sei ore, stella che culmina a mezzanotte e un quarto: vince il massimo vicino."""
+    _, key = _setup(db)
+    _rr(db, "corta", MEZZANOTTE - 3 * ORA, type="RRC", period_d=0.25, dove=(88.0, 70.0))
+    (c,) = _notte(db, key).candidates
+    alto = max((MEZZANOTTE - 3 * ORA, MEZZANOTTE + 3 * ORA), key=lambda t: -abs(t - c.transit))
+    assert abs(c.visit.peak - alto) < 5 * MIN
+
+
+def test_an_rr_lyrae_chooses_its_hour_before_those_that_have_many(db):
+    _, key = _setup(db)
+    for k in range(5):
+        _mira(db, f"lenta {k}", mag_min=17.0)
+    _rr(db, "RR", MEZZANOTTE)
+    n = _notte(db, key)
+    assert [c.name for c in n.candidates][:2] == ["lenta 0", "RR"]
+    blocchi = n.fill(n.automatic, [])
+    assert "RR" in [n.candidate(b).name for b in blocchi]
+    assert len(blocchi) == 5
+
+
 def test_a_star_low_all_night_or_up_too_little_is_not_there(db):
     _, key = _setup(db)
     _mira(db, "bassa", dove=(88.0, -30.0))
@@ -379,7 +445,7 @@ def test_the_page_says_who_is_due_and_what_is_planned(db):
     (v,), (b,) = p["visits"], p["visit_blocks"]
     comune = {
         "kind": "variabile", "star_id": chi, "name": "R Leo", "type": "M", "period_d": 320.0,
-        "mag_max": 11.0, "mag_min": 15.0, "cadence_days": 10, "last": "2026-12-01",
+        "mag_max": 11.0, "mag_min": 15.0, "peak": None, "cadence_days": 10, "last": "2026-12-01",
     }  # fmt: skip
     for x in (v, b):
         assert {k: x[k] for k in comune} == comune

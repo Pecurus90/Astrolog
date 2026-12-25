@@ -165,7 +165,7 @@ def _moving(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     }
 
 
-def _of_visit(c: Candidate) -> dict:
+def _of_visit(n: Night, c: Candidate) -> dict:
     """What a pulsating variable says of itself, planned or proposed."""
     v = c.visit
     assert v is not None  # the caller's candidate is a visit
@@ -178,6 +178,7 @@ def _of_visit(c: Candidate) -> dict:
         "mag_max": v.magnitudes[0],
         "mag_min": v.magnitudes[1],
         "tonight": v.tonight and {"bright": v.tonight[0], "faint": v.tonight[1]},
+        "peak": at(n, v.peak),
         "cadence_days": v.cadence_days,
         "last": v.last,
     }
@@ -187,12 +188,12 @@ def _visit_block(n: Night, p: Planned) -> dict:
     """One planned visit: whose, its block, exposure and frames."""
     v = p.cand.visit
     assert v is not None  # the caller's block is a visit
-    return {**_of_visit(p.cand), **_block(n, p, v.computed), "exposure_most_s": v.most_s}
+    return {**_of_visit(n, p.cand), **_block(n, p, v.computed), "exposure_most_s": v.most_s}
 
 
 def _visit(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
     """One star due: in the plan, or whether there is still room for it."""
-    return {**_of_visit(c), "planned": _in_plan(c, blocks), "room": _has_room(n, c, blocks)}
+    return {**_of_visit(n, c), "planned": _in_plan(c, blocks), "room": _has_room(n, c, blocks)}
 
 
 def _has_room(n: Night, c: Candidate, blocks: Sequence[Planned]) -> bool:

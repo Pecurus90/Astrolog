@@ -9523,3 +9523,62 @@ backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/api/model
 backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
 frontend/src/RicercaDati.ts rigaDellaVariabile -> backend/astrolog/research/exoplanets.py _planet: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
 frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaProposte.tsx Variabili: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/variables.py _pulse: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/variables.py dated: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/pipeline/cores.py maximum: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/lists.py Star: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/variables.py _read: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app
+backend/astrolog/research/variables.py _pulse -> backend/astrolog/research/variables.py _Pulse: diversa perche' legge una riga di Gaia; _star una del VSX
+backend/astrolog/research/variables.py _pulse -> backend/astrolog/research/variables.py _star: diversa perche' legge una riga di Gaia; _star una del VSX
+backend/astrolog/research/variables.py _pulse -> backend/astrolog/research/variables.py dated: diversa perche' legge una riga di Gaia; _star una del VSX
+backend/astrolog/research/variables.py _pulse -> backend/astrolog/ephemeris/minor.py _groups: diversa perche' legge una riga di Gaia; _star una del VSX
+backend/astrolog/research/variables.py _pulse -> backend/astrolog/research/exoplanets.py _planet: diversa perche' legge una riga di Gaia; _star una del VSX
+backend/astrolog/research/variables.py dated -> backend/astrolog/research/variables.py _read: diversa perche' mette l'epoca di Gaia alle RR Lyrae; le altre leggono o uniscono altri elenchi
+backend/astrolog/research/variables.py dated -> backend/astrolog/research/variables.py _Pulse: diversa perche' mette l'epoca di Gaia alle RR Lyrae; le altre leggono o uniscono altri elenchi
+backend/astrolog/research/variables.py dated -> backend/astrolog/research/variables.py _pulse: diversa perche' mette l'epoca di Gaia alle RR Lyrae; le altre leggono o uniscono altri elenchi
+backend/astrolog/research/variables.py dated -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' mette l'epoca di Gaia alle RR Lyrae; le altre leggono o uniscono altri elenchi
+backend/astrolog/research/variables.py dated -> backend/astrolog/pipeline/star_catalogue.py Stars: diversa perche' mette l'epoca di Gaia alle RR Lyrae; le altre leggono o uniscono altri elenchi
+backend/astrolog/research/variables.py _apart_deg -> backend/astrolog/pipeline/sky.py _sky: diversa perche' gradi fra due posti vicini, sul piano; le altre fanno la sfera intera o altri conti
+backend/astrolog/research/variables.py _apart_deg -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' gradi fra due posti vicini, sul piano; le altre fanno la sfera intera o altri conti
+backend/astrolog/research/variables.py _apart_deg -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' gradi fra due posti vicini, sul piano; le altre fanno la sfera intera o altri conti
+backend/astrolog/research/variables.py _apart_deg -> backend/astrolog/spine/project_panels.py shift: diversa perche' gradi fra due posti vicini, sul piano; le altre fanno la sfera intera o altri conti
+backend/astrolog/research/variables.py _apart_deg -> backend/astrolog/units.py angular_separations_deg: diversa perche' gradi fra due posti vicini, sul piano; le altre fanno la sfera intera o altri conti
+backend/astrolog/research/variables.py _read -> backend/astrolog/research/variables.py dated: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/research/variables.py _Pulse: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/spine/search.py _why: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/research/variables.py _read -> backend/astrolog/api/models_search.py FoundNights: diversa perche' scarica le due domande al VSX; le altre leggono altri enti
+backend/astrolog/spine/research_events.py instant -> backend/astrolog/spine/research_events.py _jd: diversa perche' era _instant, ora serve anche alle RR Lyrae; le altre leggono testi o danno l'ora del sito
+backend/astrolog/spine/research_events.py instant -> backend/astrolog/clock.py iso_z: diversa perche' era _instant, ora serve anche alle RR Lyrae; le altre leggono testi o danno l'ora del sito
+backend/astrolog/spine/research_events.py instant -> backend/astrolog/clock.py parse_iso: diversa perche' era _instant, ora serve anche alle RR Lyrae; le altre leggono testi o danno l'ora del sito
+backend/astrolog/spine/research_events.py instant -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' era _instant, ora serve anche alle RR Lyrae; le altre leggono testi o danno l'ora del sito
+backend/astrolog/spine/research_events.py instant -> backend/astrolog/ephemeris/grid.py require_zone: diversa perche' era _instant, ora serve anche alle RR Lyrae; le altre leggono testi o danno l'ora del sito
+backend/astrolog/spine/research_events.py _seen -> backend/astrolog/spine/research_visits.py candidates: diversa perche' filtra i minimi per altezza e ne da' il percorso; le altre spiegano, setacciano un anno o sono altre notti
+backend/astrolog/spine/research_view.py _of_visit -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' campi comuni di una variabile; le altre scrivono blocchi o altri tipi
+backend/astrolog/spine/research_view.py _visit_block -> backend/astrolog/spine/research_visits.py candidates: diversa perche' il blocco di una variabile; _moving_block quello di un NEO
+backend/astrolog/spine/research_visits.py _ordered -> backend/astrolog/spine/research_visits.py _turn: diversa perche' seguite, poi lente e veloci a turno; le altre hanno un elenco solo
+backend/astrolog/spine/research_visits.py _turn -> backend/astrolog/ephemeris/edges.py _around: diversa perche' il posto del tipo quando si alternano; le altre danno chiavi d'ordine
+backend/astrolog/spine/research_visits.py _turn -> backend/astrolog/spine/planner_frame.py _inside: diversa perche' il posto del tipo quando si alternano; le altre danno chiavi d'ordine
+backend/astrolog/spine/research_visits.py _turn -> backend/astrolog/ephemeris/many.py horizon_many: diversa perche' il posto del tipo quando si alternano; le altre danno chiavi d'ordine
+backend/astrolog/spine/research_visits.py _turn -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' il posto del tipo quando si alternano; le altre danno chiavi d'ordine
+backend/astrolog/spine/research_visits.py _turn -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' il posto del tipo quando si alternano; le altre danno chiavi d'ordine
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _series_s -> backend/astrolog/pipeline/cores.py maximum: diversa perche' quanto dura la serie di una veloce; le altre danno la posa o la visita intera
+backend/astrolog/spine/research_visits.py _series_s -> backend/astrolog/spine/research_visits.py _around: diversa perche' quanto dura la serie di una veloce; le altre danno la posa o la visita intera
+backend/astrolog/spine/research_visits.py _series_s -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' quanto dura la serie di una veloce; le altre danno la posa o la visita intera
+backend/astrolog/spine/research_visits.py _series_s -> backend/astrolog/spine/night_sky.py Visit: diversa perche' quanto dura la serie di una veloce; le altre danno la posa o la visita intera
+backend/astrolog/spine/research_visits.py _series_s -> backend/astrolog/spine/research_view.py _series: diversa perche' quanto dura la serie di una veloce; le altre danno la posa o la visita intera
+backend/astrolog/spine/research_visits.py _around -> backend/astrolog/spine/research_moving.py _starts: diversa perche' serie attorno al massimo di una RR Lyrae; _event quella di un minimo con base e flip
+backend/astrolog/spine/research_visits.py _around -> backend/astrolog/spine/research_moving.py _placed: diversa perche' serie attorno al massimo di una RR Lyrae; _event quella di un minimo con base e flip
+backend/astrolog/spine/research_visits.py _around -> backend/astrolog/spine/research_visits.py _series_s: diversa perche' serie attorno al massimo di una RR Lyrae; _event quella di un minimo con base e flip
+backend/astrolog/spine/research_visits.py _around -> backend/astrolog/ephemeris/many.py highest_many: diversa perche' serie attorno al massimo di una RR Lyrae; _event quella di un minimo con base e flip
+backend/astrolog/spine/research_visits.py _around -> backend/astrolog/spine/planner_create.py _nights: diversa perche' serie attorno al massimo di una RR Lyrae; _event quella di un minimo con base e flip
+backend/astrolog/vocab/variables.py cadence_days -> backend/astrolog/spine/research_search.py next_whole: diversa perche' ogni quanti giorni per tipo e periodo; le altre calcolano date o durate
+frontend/src/RicercaDati.ts comeSiSegue -> frontend/src/api/ricerca.ts Visita: diversa perche' sceglie la frase fra massimo, ciclo e visita; le altre la scrivono
+frontend/src/RicercaDati.ts comeSiSegue -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' sceglie la frase fra massimo, ciclo e visita; le altre la scrivono
+frontend/src/RicercaDati.ts comeSiSegue -> frontend/src/componenti/disegno.ts puntoDellaLinea: diversa perche' sceglie la frase fra massimo, ciclo e visita; le altre la scrivono
+frontend/src/RicercaDati.ts comeSiSegue -> frontend/src/RicercaDati.ts Libero: diversa perche' sceglie la frase fra massimo, ciclo e visita; le altre la scrivono
+frontend/src/RicercaDati.ts comeSiSegue -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' sceglie la frase fra massimo, ciclo e visita; le altre la scrivono
+frontend/src/RicercaDati.ts rigaDellaVariabile -> backend/astrolog/spine/research_view.py _of_visit: diversa perche' escursione e periodo; le altre righe sono di minimi o NEO
+frontend/src/RicercaDati.ts noteDellaVariabile -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts rigaDellaVisita -> frontend/src/RicercaDati.ts comeSiSegue: diversa perche' riga dell'editor di una variabile; le altre di serie o NEO
+backend/astrolog/research/variables.py _Pulse -> backend/astrolog/research/binaries.py Elements: diversa perche' una RR Lyrae di Gaia; Star e' la stella dell'elenco dell'app

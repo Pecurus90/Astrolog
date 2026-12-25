@@ -123,6 +123,7 @@ def test_broadband_waits_for_the_dark_narrowband_starts_in_nautical_twilight(db)
         ),
         ((("l", 3000),), {"focus_every_h": 0.0}, 3000 * 310 / 300 / 60),  # un filtro: mai cambi
         ((("l", 0),), {}, 0.0),
+        ((), {}, 0.0),
     ],
 )
 def test_the_minutes_an_object_needs_count_every_step_in_seconds(db, righe, tempi, minuti):

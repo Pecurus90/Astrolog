@@ -441,6 +441,24 @@ def test_a_block_says_its_why_and_its_conflicts_with_their_instants(conn):
     assert sotto["at"] == night_view.at(n, n.sky.at(giu))
 
 
+def test_the_page_shows_the_flip_zone_only_of_a_block_across_the_meridian(conn):
+    tempi = TEMPI | {"flip_s": 240, "flip_pause_min": 5, "flip_max_min": 10}
+    n = _notte(conn, (M42, "m-42", ("l",)), tempi=tempi)
+    (c,) = n.candidates
+    _, saved = _pagina(conn, n)
+    b = saved.blocks[0]
+    assert c.transit is not None and c.transits_in(b.start, b.end)
+    assert night_view.flip_view(n, b, c) == {
+        "transit": night_view.at(n, c.transit),
+        "start": night_view.at(n, c.transit - dt.timedelta(minutes=5)),
+        "end": night_view.at(n, c.transit + dt.timedelta(minutes=10)),
+        "length_s": 240,
+    }
+    prima = replace(b, end=c.transit - dt.timedelta(minutes=30))
+    assert night_view.flip_view(n, prima, c) is None
+    assert night_view.flip_view(n, b, replace(c, transit=None)) is None
+
+
 def test_a_block_count_says_each_written_time_and_the_flip_only_across_the_meridian(conn):
     tempi = TEMPI | {"dither_s": 20, "download_s": 3, "filter_s": 8, "focus_every_h": 1}
     n = _notte(conn, (M42, "m-42", ("l", "ha")), tempi=tempi | {"flip_s": 240})

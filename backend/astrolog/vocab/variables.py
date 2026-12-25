@@ -12,9 +12,13 @@ CEPHEIDS = ("DCEP", "DCEPS", "CEP", "CWA", "CWB", "CW")
 RVT = ("RV", "RVA", "RVB")
 # Every type a visit of a few frames is enough for.
 SLOW = (*RED, *CEPHEIDS, *RVT)
-# High amplitude delta Scuti and SX Phoenicis stars, a whole cycle in one to five hours, and the
-# days between two series: one maximum a month draws how the period drifts.
-FAST = {"HADS": 30, "SXPHE": 30}  # [T] no table says it
+# RR Lyrae stars, a cycle in six to seventeen hours: only their maximum fits a night.
+# [C GCVS, VSX types]
+PEAKED = ("RRAB", "RRC")
+# Every type shot in one long series, with the high amplitude delta Scuti and SX Phoenicis stars.
+FAST = ("HADS", "SXPHE", *PEAKED)
+# Days between two series of one: a maximum a month draws how the period drifts.
+FAST_DAYS = dict.fromkeys(FAST, 30)  # [T] no table says it
 # Days between two visits to a Mira, by its period up to so many days; then `MIRAS_LONGEST`.
 # [C AAVSO, Suggested Observing Cadences: 5-7 under 300 days, 7-10 to 400, 14 over]
 MIRAS_DAYS = ((300, 7), (400, 10))
@@ -34,7 +38,7 @@ CEPHEID_DAYS = (1, 5)  # [T] no table says it
 def cadence_days(type_: str, period_d: float) -> int:
     """Days after which a star asks for another visit, or series."""
     if type_ in FAST:
-        return FAST[type_]
+        return FAST_DAYS[type_]
     if type_ == MIRAS:
         return next((days for under, days in MIRAS_DAYS if period_d < under), MIRAS_LONGEST)
     least, most = SEMIREGULAR_DAYS
