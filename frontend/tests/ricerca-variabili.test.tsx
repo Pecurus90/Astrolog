@@ -119,6 +119,9 @@ describe("il blocco di una visita", () => {
     ).toBeDefined()
     expect(screen.getByText("variabile pulsante")).toBeDefined()
     expect(screen.queryByText("minimo previsto")).toBeNull()
+    // cinque minuti: una barra stretta col solo nome, senza curva
+    expect(blocco.dataset.corto).toBe("si")
+    expect(blocco.querySelector("svg")).toBeNull()
     fireEvent.keyDown(blocco, { key: "ArrowRight" })
     await waitFor(() =>
       expect(chieste().at(-1)).toMatchObject({ action: "put", block_id: "variabile.61" }),

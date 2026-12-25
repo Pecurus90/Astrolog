@@ -23,6 +23,9 @@ import {
  * be dragged, the download from the Minor Planet Center.
  */
 
+// [T] Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits
+// of five minutes stand a quarter of an hour apart
+const CORTO_PCT = 4
 // The page's one action on the plan.
 type Fai = (d: AzioneRicerca) => void
 
@@ -126,7 +129,9 @@ export function BloccoLibero({
   })
   const colore = TINTA_LIBERI[b.kind]
   const ore = daA(span.start, span.end)
-  const largo = larghezza(span.start, span.end, asse) >= LARGO_PCT
+  const quanto = larghezza(span.start, span.end, asse)
+  const largo = quanto >= LARGO_PCT
+  const corto = quanto < CORTO_PCT
   return (
     <RiquadroDelBlocco
       da={span.start}
@@ -137,23 +142,28 @@ export function BloccoLibero({
       title={`${nomeDi(b)} \u00b7 ${ore}`}
       aria-label={t("research.moving.aria", { nome: nomeDi(b), ore })}
       data-attuale={trascinato}
+      data-corto={corto ? "si" : undefined}
       onPointerDown={(e) => inizia(e, "m")}
       onKeyDown={tasto}
     >
-      <svg
-        className="al-piano__grafico-2"
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-      >
-        <path
-          className="al-curva"
-          d={curvaDelBlocco(b, SCALA_ALTEZZA)}
-          style={{ "--curva-colore": colore } as CSSProperties}
-        />
-      </svg>
-      <div className="al-piano__colonna-16" data-stretto={largo ? "no" : "si"}>
-        <b className="al-piano__blocco-19 al-testo al-testo--testo al-testo--forte al-testo--una-riga">
+      {!corto && (
+        <svg
+          className="al-piano__grafico-2"
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="al-curva"
+            d={curvaDelBlocco(b, SCALA_ALTEZZA)}
+            style={{ "--curva-colore": colore } as CSSProperties}
+          />
+        </svg>
+      )}
+      <div className="al-piano__colonna-16" data-stretto={largo ? "no" : corto ? "corto" : "si"}>
+        <b
+          className={`al-piano__blocco-19 al-testo al-testo--${corto ? "nota" : "testo"} al-testo--forte al-testo--una-riga`}
+        >
           {b.name}
         </b>
         {largo && <span className="al-testo al-testo--nota al-testo--una-riga">{ore}</span>}

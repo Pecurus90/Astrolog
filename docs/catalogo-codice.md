@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13877 (funzioni 3690, componenti 618, costanti 2402, classi 890, metodi 205, tipi 495, regole 5577).
+Voci: 13880 (funzioni 3690, componenti 618, costanti 2403, classi 890, metodi 205, tipi 495, regole 5579).
 
 ## backend/astrolog/__main__.py
 
@@ -8753,6 +8753,7 @@ Voci: 13877 (funzioni 3690, componenti 618, costanti 2402, classi 890, metodi 20
 ## frontend/src/RicercaInMoto.tsx
 
 - `BloccoLibero` componente: A NEO, a comet or a visit on the track: it moves whole, by pointer or by arrows; Canc takes it out.
+- `CORTO_PCT` costante: Under this share of the track, some 30 px, a block is a thin bar with its name alone: visits of five minutes stand a quarter of an hour apart
 - `CreditoInMoto` componente: "Letti 2 ore fa / Minor Planet Center": the credit, the copy's age, a failed last try.
 - `Fai` tipo: The page's one action on the plan.
 - `RigaDaVisitare` componente: One pulsating variable due: its range and period, about where it is, the last visit.
@@ -10788,7 +10789,7 @@ Voci: 13877 (funzioni 3690, componenti 618, costanti 2402, classi 890, metodi 20
 - `.al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-c-planner-solare__strato-14, .al-cupola__tela, .al-imp__orizzonte, .al-piano__strato-13, .al-plan__blocco-15, .al-plan__blocco-9, .al-plan__strato-20, .al-sel__blocco-11, .al-tocco.al-plan__strato-29 @layer pagine` regola: Planner events component · touch · default
 - `.al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-piano__strato-17, .al-piano__strato-18, .al-plan__blocco-15, .al-plan__blocco-9 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__spark, .al-comune__tratto-5, .al-treno__filo, .al-tratto--tenue @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__strato-4, .al-dash__kp-segno, .al-mappa__freccia, .al-stat__strato-2 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__strato-4, .al-dash__kp-segno, .al-mappa__freccia, .al-piano__colonna-16[data-stretto="corto"] > *, .al-stat__strato-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__strato-4--max[data-brutto="true"], .al-prog__blocco-7[data-fermo="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__testo-11, .al-nuvoletta-grafico-valore, .al-sis__testo-31 @layer pagine` regola: System · text in "alle 23:00" · default
 - `.al-c-misure-frame__testo-12, .al-sel__testo-37, .al-prog__provvisorie .al-ore-provvisorie @layer pagine` regola: Projects · provisional hours in provisional · default
@@ -11428,7 +11429,8 @@ Voci: 13877 (funzioni 3690, componenti 618, costanti 2402, classi 890, metodi 20
 - `.al-piano__centro-2[data-vis="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16, .al-plan__colonna-19 @layer pagine` regola: (di Design, senza commento)
-- `.al-piano__colonna-16[data-stretto="si"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__colonna-16:is([data-stretto="si"], [data-stretto="corto"]) @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__colonna-16[data-stretto="corto"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-17, .al-piano__colonna-18, .al-piano__riga-39, .al-piano__riga-41 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-22, .al-plan__riga-28 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__giro-filtro b @layer pagine` regola: Night plan · b in filter round · default
@@ -11447,6 +11449,7 @@ Voci: 13877 (funzioni 3690, componenti 618, costanti 2402, classi 890, metodi 20
 - `.al-piano__strato-13, .al-piano__strato-7 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13, .al-piano__strato-7[data-k="limite"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-13[data-conflitto="true"] @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-13[data-corto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-16 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)

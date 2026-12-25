@@ -48,7 +48,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   solo serie ferme. Perche': la loro ora non la decide il cielo (contratto ricerca.md).
 - **Blocco stretto sulla linea** (un'ora o meno). Tavola: nome orizzontale e seconda riga («minimo 22:51»).
   App: nome in verticale, senza seconda riga; la curva dell'altezza puo' attraversare il nome. Le ore
-  stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta.
+  stanno nel suggerimento e nell'editor. Perche': in orizzontale il nome non ci sta. Sotto la mezz'ora circa: una
+  barra di 12 px col solo nome, senza curva; due visite vicine si accavallavano (`data-corto`, 44.6.5).
 - **Editor di NEO e comete.** Tavola: la posa e la sua origine. App: una riga in piu', «Al massimo N s:
   oltre, l'oggetto lascia la scia o non ci stanno tre frame.». Perche': oltre, la posa e' rifiutata.
 - **Segnaposto di «Aggiungi oggetto».** Tavola: «Algol, U Cep…». App: «Algol, HAT-P-32b, 29P…». Perche':
