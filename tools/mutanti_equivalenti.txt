@@ -82,3 +82,4 @@ astrolog.spine.night_plan.x__put__mutmut_43 42c313c8dd the new Block's start is 
 astrolog.spine.night_plan.x__put__mutmut_44 42c313c8dd the new Block's end is read by nobody (candidate reads kind and key): replace(end=end) overwrites it
 astrolog.spine.night_plan.x__put__mutmut_76 42c313c8dd at exactly HAND_MIN both keep the end: start + HAND_MIN is the end already
 astrolog.spine.night_plan.x_act__mutmut_86 d3a5e7eeed with no saved plan there are no blocks, so _rounds and _exposure raise block_not_found before saved.before is read
+astrolog.spine.research_minima.x__event__mutmut_29 cdb924318e None written into a numpy bool array is stored as False

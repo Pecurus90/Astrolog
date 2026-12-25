@@ -53,6 +53,11 @@ def test_a_place_just_south_of_the_equator_keeps_its_sign():
     assert p.dec_deg == pytest.approx(-0.51)
 
 
+def test_a_period_or_a_transit_under_a_unit_is_fine():
+    (_, p) = _uno(period_days=0.7, duration_hours=0.9, depth_r_mmag=0.5)
+    assert (p.period_d, p.mag_min) == (0.7, pytest.approx(11.2305))
+
+
 def test_errors_are_sizes_and_the_priority_is_read_in_any_case():
     (_, p) = _uno(t0_unc=-0.01, period_unc=-0.02, priority="ALERT")
     assert (p.t0_err_d, p.period_err_d, p.priority) == (0.01, 0.02, "alert")
@@ -70,6 +75,7 @@ def test_errors_are_sizes_and_the_priority_is_read_in_any_case():
         {"t0_unc": "inf"},
         {"t0_bjd_tdb": "nan"},
         {"ra_j2000": ""},
+        {"dec_j2000": ""},
         {"priority": "boh"},
         {"name": " "},
     ],
@@ -84,7 +90,7 @@ def test_a_row_of_another_shape_does_not_lose_the_others():
 
 
 def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
-    with pytest.raises(ValueError, match="ExoClock"):
+    with pytest.raises(ValueError, match="^ExoClock: non e' l'elenco$"):
         exoplanets.planets("<html>manutenzione</html>")
     monkeypatch.setattr(exoplanets, "LEAST_PLANETS", 3)
     with pytest.raises(ValueError, match="solo 2"):

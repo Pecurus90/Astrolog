@@ -172,6 +172,23 @@ def test_near_the_end_the_base_shrinks_to_half_an_hour_then_the_star_is_out(db, 
     assert [c.event.end for c in n.candidates] == ([fine] if entra else [])
 
 
+def test_a_contact_pair_s_block_is_what_must_be_shot_without_a_base(db):
+    """Mai ferma: nessun tratto fuori eclisse da riprendere, il blocco e' mezzo periodo."""
+    _, key = _setup(db)
+    _stella(db, "W UMa", MEZZANOTTE, dove=CIRCOMPOLARE, periodo=0.4, eclisse_h=None)
+    e = _solo(db, key)
+    assert 144 <= _min(e.at - e.start) < 149 and 144 <= _min(e.end - e.at) < 149
+
+
+def test_the_base_never_starts_before_the_setup_is_ready(db):
+    """Buio gia' da ore, ma la camera si raffredda ancora: il blocco parte dopo."""
+    _, key = _setup(db, cool_min=300)
+    n = _notte(db, key)
+    primo = n.sky.at(minima.night_compose.bounds(n.sky, n.timing)[0])
+    _stella(db, "RZ Cas", primo + dt.timedelta(minutes=125), dove=CIRCOMPOLARE)
+    assert _solo(db, key).start == primo
+
+
 def test_the_prediction_s_error_widens_what_must_be_shot(db):
     _, key = _setup(db)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE, t0_err_d=20 / 1440)
