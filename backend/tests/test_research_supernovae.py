@@ -225,6 +225,19 @@ def test_the_setup_s_own_frames_give_the_exposure(db, monkeypatch):
     assert b["exposure_from"] == "frames"
 
 
+@pytest.mark.parametrize(
+    "filtri, scarico, cambio, durata, massima",
+    [("V", 0, 100, 5, 100), ("V", 0, 0, 5, 100), ("V", 50, 0, 10, 150), ("VB", 0, 60, 15, 90)],
+)
+def test_the_rounds_count_a_change_only_between_filters(
+    db, filtri, scarico, cambio, durata, massima
+):
+    _, key = _setup(db, *RUOTA, download_s=scarico, filter_s=cambio)
+    vetri = research_rounds.glasses(db, night_plan.rig_of(db, key))
+    giri = research_rounds.rounds(vetri, filtri, (12.0, 12.0), _notte(db, key).rules)
+    assert giri == research_rounds.Rounds(tuple(filtri), 60.0, massima, durata * MIN, False)
+
+
 def test_the_candidate_is_the_star_with_its_path(db):
     _, key = _setup(db, *RUOTA)
     _elenco(db, _riga())
@@ -417,7 +430,10 @@ def test_three_frames_make_it_done_and_a_saved_one_no_longer_due_is_counted(db):
     detto = "Blocchi tolti: 1, supernove che non sono piu' da riprendere."
     assert detto in research_words.warnings(dopo, [], tolti)
     assert not any("evento" in x for x in research_words.warnings(dopo, [], tolti))
-    senza = replace(dopo, supernova_gap=events.Gap.NO_LIST)
+    pieni = dict.fromkeys(("visit_gap", "campaign_gap", "moving_gap"))  # nessuno manca di niente
+    detti = research_words.warnings(replace(dopo, **pieni), [], tolti)
+    assert [x for x in detti if x.startswith("Blocchi")] == [detto]
+    senza = replace(dopo, supernova_gap=events.Gap.NO_LIST, **pieni)
     assert not any("tolti" in x for x in research_words.warnings(senza, [], tolti))
 
 

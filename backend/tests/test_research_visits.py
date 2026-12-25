@@ -235,6 +235,14 @@ def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
     assert chiesti == [(10.0, 10.5, 3000), (10.0, 10.5, pytest.approx(8640))]
 
 
+def test_a_fast_one_too_bright_for_a_common_telescope_stays_out(db):
+    """Senza frame misurati vale il telescopio da 10 cm anche per una serie."""
+    _, key = _setup(db)
+    _mira(db, "chiara", type="HADS", periodo=0.1, mag_max=7.0, mag_min=7.4)
+    _mira(db, "giusta", type="HADS", periodo=0.1, mag_max=10.0, mag_min=10.5)
+    assert [c.name for c in _notte(db, key).candidates] == ["giusta"]
+
+
 def test_slow_and_fast_come_in_turn(db):
     _, key = _setup(db)
     for k in range(3):
