@@ -400,7 +400,7 @@ def test_why_no_minimum_was_looked_for(db):
 def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatch):
     _, key = _setup(db)
     _stella(db, "RZ Cas", MEZZANOTTE, dove=CIRCOMPOLARE)
-    portata, chieste = minima.research_exposure.Reach(1.0, 1.0, 3.0), []
+    portata, chieste = minima.research_exposure.Reach(1.0, 1.0, 8.0), []
 
     def posa(*chiesta):
         chieste.append(chiesta)
@@ -414,7 +414,7 @@ def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatc
     assert chieste == [(portata, *e.magnitudes, evento_s)]
     assert e.computed is True
     assert riga == Line(
-        riga.filter_key, "L", MoonBand.BROAD, 42.0, 1,
+        riga.filter_key, "L", MoonBand.BROAD, 42.0, 2,
         goal_s=blocco_s, done_s=0.0, to_shoot_s=blocco_s, shown=shown("L"), passband="L",
     )  # fmt: skip
 

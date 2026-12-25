@@ -129,6 +129,19 @@ def test_gaia_dates_the_rr_lyrae_and_keeps_the_vsx_period_it_does_not_deny():
         variables.dated(stelle, "<html>")
 
 
+def test_the_right_ascension_counts_by_the_cosine_and_one_row_is_enough():
+    una = (
+        "\n".join(GAIA.splitlines()[:4])
+        + "\n0.50000\t0.00002\t\t\t1.00\t10.00000\t+60.00000\t11.0\n"
+    )
+    stelle = [
+        _rr("altra", "HADS", ra=0.0, dec=0.0, periodo=0.1),
+        _rr("lontana", ra=10.0056, dec=60.0, periodo=0.5),  # 20" d'ascensione, 10 in cielo
+        _rr("vicina", ra=10.0033, dec=60.0, periodo=0.5),  # 12", sei in cielo
+    ]
+    assert [s.name for s in variables.dated(stelle, una)] == ["altra", "vicina"]
+
+
 def test_the_nearest_of_two_stars_is_the_one():
     vicine = GAIA + "0.40000\t0.00002\t\t\t1000.00\t150.00000\t+20.00100\t11.0\n"
     (s,) = variables.dated([_rr("X", ra=150.0, dec=20.0009, periodo=0.4)], vicine)

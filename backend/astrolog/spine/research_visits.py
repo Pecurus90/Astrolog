@@ -188,8 +188,7 @@ def _around(
     for jd in predicted([r], sky.at(0), sky.instants[-1], midnight).at_jd.tolist():
         peak = instant(jd)
         start = sky.index(peak - PEAK_BEFORE)
-        whole = ok[start : start + cells + 1]
-        if peak - PEAK_BEFORE < sky.at(0) or len(whole) <= cells or not whole.all():
+        if not ok[start : start + cells + 1].all():  # by day it never is: the grid's ends too
             continue
         high = float(alt[sky.index(peak)])
         if best is None or high > best[0]:

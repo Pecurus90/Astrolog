@@ -241,7 +241,9 @@ def test_slow_and_fast_come_in_turn(db):
     _mira(db, "veloce", **VELOCE)
     _mira(db, "cefeide", type="DCEP", period_d=5.4, mag_max=11.0, mag_min=11.8)
     _mira(db, "rv", type="RVA", period_d=80.0, mag_max=11.0, mag_min=12.0)
-    assert _visite(db, key) == ["lenta 0", "rv", "veloce", "lenta 1", "cefeide", "lenta 2"]
+    _rr(db, "RR", MEZZANOTTE)
+    attese = ["lenta 0", "rv", "veloce", "RR", "lenta 1", "cefeide", "lenta 2"]
+    assert _visite(db, key) == attese
 
 
 def test_a_fast_one_is_done_only_when_its_cycle_is_covered(db):
@@ -289,6 +291,26 @@ def test_an_rr_lyrae_is_shot_around_its_maximum_and_nowhere_else(db):
     spostato = replace(b, start=b.start + 5 * MIN, end=b.end + 5 * MIN)
     assert events_moving.held(n.sky, c, b) == b and events_moving.held(n.sky, c, spostato) is None
     assert research_visits.guided(v, v.exposure_s)
+
+
+def test_the_series_wants_every_cell_of_its_block_and_no_other(db):
+    _, key = _setup(db)
+    _rr(db, "RR", MEZZANOTTE)
+    n = _notte(db, key)
+    (c,) = n.candidates
+    (r,) = events.stars(db, "variabile")
+    giuste = c.allowed[:, 0]
+    celle = np.flatnonzero(giuste)
+    assert len(celle) == 260 // 5 + 1
+    nudo = replace(c.visit, peak=None)
+    trovata, sole = research_visits._around(nudo, giuste, r, n.sky, c.alt)
+    assert (trovata, sole.tolist()) == (c.visit, giuste.tolist())
+    for k in (celle[0], celle[-1]):
+        senza = giuste.copy()
+        senza[k] = False
+        assert research_visits._around(nudo, senza, r, n.sky, c.alt)[0] is None
+    (v,) = research_view.page(n, night_plan.opened(db, n))["visits"]
+    assert abs(dt.datetime.fromisoformat(v["peak"]) - MEZZANOTTE) < 1 * MIN
 
 
 def test_an_rr_lyrae_whose_maximum_does_not_fit_whole_stays_out(db):

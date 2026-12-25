@@ -120,7 +120,7 @@ def _key(name: str) -> str:
 
 def _unfollowed(row: Mapping[str, str]) -> Star | None:
     """A planet of the archive a plan can hold; None without a number, too shallow, or asking for
-    more than a metre. ValueError: a number that is not one."""
+    more than a metre. ValueError: not a number, or no depth or hours to speak of."""
 
     def number(*keys: str) -> float:
         return float(next(row[k] for k in keys if row[k] or k == keys[-1]))
@@ -130,7 +130,7 @@ def _unfollowed(row: Mapping[str, str]) -> Star | None:
 
     mag, hours = number("sy_gaiamag", "sy_vmag"), number("pl_trandur")
     share, period = number("pl_trandep") / 100, number("pl_orbper")
-    if not 0 < share < 1 or hours <= 0 or period <= 0:
+    if period <= 0:
         return None
     depth = -2.5 * math.log10(1 - share) * _MMAG  # [C Pogson: m = -2.5 log10 F]
     aperture = telescope_in(mag, depth, hours)

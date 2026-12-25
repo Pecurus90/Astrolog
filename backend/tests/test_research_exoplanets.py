@@ -129,6 +129,13 @@ def test_a_planet_of_the_archive_out_of_reach_or_without_a_number_stays_out(prim
     )
 
 
+def test_a_short_period_and_transit_are_fine_and_a_bad_row_does_not_lose_the_next():
+    breve = NOVE.replace(",11.75,", ",0.8,").replace(",4.0,1.0", ",0.9,1.0")
+    testo = NASA.replace(NOVE, NOVE.replace(",4.0,", ",,")) + breve + "\n"
+    (p,) = exoplanets.unfollowed(testo, ["HAT-P-32b"])
+    assert (p.period_d, p.duration_d) == (0.8, pytest.approx(0.9 / 24))
+
+
 def test_without_gaia_s_magnitude_v_stands_in():
     testo = NASA.replace(",10.3,,", ",,10.6,")
     assert exoplanets.unfollowed(testo, ["HAT-P-32b"])[0].mag_max == 10.6

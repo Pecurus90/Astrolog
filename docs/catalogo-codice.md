@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 13922 (funzioni 3704, componenti 618, costanti 2429, classi 892, metodi 205, tipi 495, regole 5579).
+Voci: 13923 (funzioni 3704, componenti 618, costanti 2430, classi 892, metodi 205, tipi 495, regole 5579).
 
 ## backend/astrolog/__main__.py
 
@@ -3211,7 +3211,7 @@ Voci: 13922 (funzioni 3704, componenti 618, costanti 2429, classi 892, metodi 20
 - `_key` funzione: One key for a planet however written: 'HAT-P-32 b', 'HAT-P-32b'.
 - `_planet` funzione: A planet with all a plan needs; None when a number is missing or cannot be.
 - `_read` funzione: ExoClock's list as it is now, then the archive's others.
-- `_unfollowed` funzione: A planet of the archive a plan can hold; None without a number, too shallow, or asking for more than a metre. ValueError: a number that is not one.
+- `_unfollowed` funzione: A planet of the archive a plan can hold; None without a number, too shallow, or asking for more than a metre. ValueError: not a number, or no depth or hours to speak of.
 - `planets` funzione: Every planet of the list that can be planned. ValueError when too few: a changed format or a page that is not the list.
 - `telescope_in` funzione: Inches of the smallest telescope that measures a transit, as ExoClock would ask.
 - `unfollowed` funzione: The archive's planets whose names ExoClock does not have. ValueError: not its table.
@@ -3322,6 +3322,7 @@ Voci: 13922 (funzioni 3704, componenti 618, costanti 2429, classi 892, metodi 20
 - `_COLUMNS` costante: The columns read, by which a changed answer is known.
 - `_CREDIT` costante: Who the list comes from.
 - `_DR3_EPOCH_JD` costante: Where Gaia's days start from.
+- `_PULSE_COLUMNS` costante: What Gaia's answer has, by which a changed one is known.
 - `_Pulse` classe: An RR Lyrae of Gaia: where it is, a maximum of 2014-2017 and its period.
 - `_QUERY` costante: Confirmed variables of those types with a period, magnitudes and place in decimal degrees.
 - `_TIMEOUT_S` costante: VizieR reads the whole VSX for each question.

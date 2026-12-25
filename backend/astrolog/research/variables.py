@@ -111,6 +111,10 @@ def variables(*answers: str) -> list[Star]:
     return list(found.values())
 
 
+# What Gaia's answer has, by which a changed one is known.
+_PULSE_COLUMNS = {"PF", "e_PF", "P1O", "e_P1O", "EpochG", "RA_ICRS", "DE_ICRS", "Gmagavg"}
+
+
 @dataclass(frozen=True, slots=True)
 class _Pulse:
     """An RR Lyrae of Gaia: where it is, a maximum of 2014-2017 and its period."""
@@ -138,7 +142,7 @@ def dated(stars: Sequence[Star], answer: str) -> list[Star]:
     """The stars with the RR Lyrae on Gaia's maximum: the VSX's is decades old, and hours off. One
     Gaia does not have is left out. ValueError: a changed format."""
     rows = list(vizier.rows(answer))
-    if not rows or not rows[0].keys() >= {"PF", "e_PF", "P1O", "e_P1O", "EpochG"}:
+    if not rows or not rows[0].keys() >= _PULSE_COLUMNS:
         raise ValueError("Gaia: colonne diverse")
     pulses = sorted((p for r in rows if (p := _pulse(r))), key=lambda p: p.dec_deg)
     decs = [p.dec_deg for p in pulses]

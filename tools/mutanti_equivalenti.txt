@@ -136,3 +136,4 @@ astrolog.spine.night_block.x_count__mutmut_47 654b823580 int of a positive quoti
 astrolog.spine.night_block.x_count__mutmut_87 654b823580 int of a positive quotient is its floor
 astrolog.spine.night_block.x_count__mutmut_55 654b823580 a round has at least one frame of some seconds: never of no length
 astrolog.spine.night_block.x__flip_in_pause__mutmut_19 05d347daf5 past the guard the pause is written, so the flip always costs some seconds
+astrolog.spine.research_moving.x__moving__mutmut_86 bdf752c7c3 under a cell of the grid the length is none, from zero minutes as from one

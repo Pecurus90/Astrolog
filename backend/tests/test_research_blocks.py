@@ -91,7 +91,8 @@ def test_with_measured_frames_the_star_s_width_is_the_streak(db, monkeypatch):
     m = _solo(db, key).moving
     assert (m.streak_px, m.exposure_s, m.computed) == (2, 169, True)
     monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: replace(portata, fwhm_px=9))
-    assert _solo(db, key).moving.exposure_s == 300  # 4 px: ma mai oltre cinque minuti
+    c = _solo(db, key)
+    assert (c.moving.exposure_s, c.lines[0].binning) == (300, 2)  # 4 px: ma mai oltre cinque minuti
 
 
 @pytest.mark.parametrize(
