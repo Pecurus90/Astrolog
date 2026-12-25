@@ -4,7 +4,7 @@ objects that may stand at any hour in what is left."""
 import datetime as dt
 from collections.abc import Sequence
 
-from . import research_minima, research_moving
+from . import research_events, research_moving
 from .night_compose import Block, Rules
 from .night_sky import Candidate, NightSky
 
@@ -15,7 +15,7 @@ def fill(
     """'Completa' around `kept`, 'Rifai' from none."""
     fixed = [c for c in cands if c.event is not None]
     free = [c for c in cands if c.moving is not None]
-    out = research_minima.fill(sky, fixed, kept, rules)
+    out = research_events.fill(sky, fixed, kept, rules)
     return research_moving.fill(sky, free, out, rules)
 
 
@@ -26,7 +26,7 @@ def live(
     the other that goes when the two no longer fit."""
     change = dt.timedelta(minutes=change_min)
     events = [b for b in saved if b.kind not in research_moving.KINDS]
-    kept, dropped = research_minima.live(cands, events, change_min)
+    kept, dropped = research_events.live(cands, events, change_min)
     moving = {(c.kind, c.project_id): c for c in cands if c.moving is not None}
     for b in saved:
         if b.kind not in research_moving.KINDS:

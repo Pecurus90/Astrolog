@@ -21,8 +21,8 @@ from .night_block import flip_zone
 from .night_compose import Block, Rules
 from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
 from .planner_setups import NoFieldError, Setup, rig_setup
+from .research_events import SIGMAS, Rig, done, night_of, one_row, series_filter
 from .research_exposure import LONGEST_S, START_S, Reach
-from .research_minima import SIGMAS, Rig, done, night_of, one_row, series_filter
 
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
 # How long an object may trail on a frame, unless the star's own width is smaller.

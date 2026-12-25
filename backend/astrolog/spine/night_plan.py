@@ -20,7 +20,7 @@ from . import (
     night_light,
     night_setup,
     night_sky,
-    research_minima,
+    research_events,
     research_moving,
     research_plan,
     rigs,
@@ -114,7 +114,7 @@ class Night:
     candidates: tuple[Candidate, ...]
     left_out: tuple[night_sky.LeftOut, ...] = ()  # its open projects no night can plan
     kind: NightKind = NightKind.DEEPSKY
-    gap: research_minima.Gap | None = None  # Ricerca: why no event was looked for
+    gap: research_events.Gap | None = None  # Ricerca: why no event was looked for
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
 
     @property
@@ -180,7 +180,7 @@ def _bare(conn: sqlite3.Connection, rig_key: str, site: Site, day: str, sky_flat
     return Night(rig_key, site, night_compose.Rules.of(ns, config.read(conn)), sky, ())
 
 
-def rig_of(conn: sqlite3.Connection, rig_key: str) -> research_minima.Rig | None:
+def rig_of(conn: sqlite3.Connection, rig_key: str) -> research_events.Rig | None:
     """The setup as the minima ask it; None: no longer there."""
     rig_id = {key: r["id"] for key, r in rigs.rigs_with_keys(conn)}.get(rig_key)
     return None if rig_id is None else (rig_id, rig_key, not rigs.says_no_wheel(conn, rig_key))
@@ -201,10 +201,10 @@ def research(  # noqa: PLR0913
     missing = tuple(m for m in n.timing.missing if m not in ("dither_s", "focus_every_h"))
     rules = replace(n.rules, setup=quiet, timing=replace(n.timing, missing=missing))
     rig = rig_of(conn, rig_key)
-    found = research_minima.Eclipses()
+    found = research_events.Eclipses()
     moving, moving_gap = (), None
     if rig is not None:
-        found = research_minima.candidates(conn, n.sky, site, rig, rules, stars)
+        found = research_events.candidates(conn, n.sky, site, rig, rules, stars)
         if stars is None:
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
     return replace(

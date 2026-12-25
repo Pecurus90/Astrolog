@@ -18,13 +18,13 @@ from astrolog.spine import (
     rig_wheel,
     rigs,
 )
-from astrolog.spine import research_minima as minima
+from astrolog.spine import research_events as minima
 from astrolog.spine.announced_frames import Shot
 from astrolog.spine.gear_create import create_filter
 from group_bench import luogo
 from night_bench import M42, nella_ruota, progetto, riga, setup
 from test_api_night_plan import ADESSO, PAGINA, PIANO
-from test_research_minima import (
+from test_research_events import (
     CIRCOMPOLARE,
     DEC,
     GIORNO,

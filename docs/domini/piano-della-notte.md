@@ -26,7 +26,7 @@ Le prove nascono col porting, una per riga.
 | Il plugin legge la notte intera e ne fa la sequenza di N.I.N.A. | -- |
 | Con due montature faccio due piani della stessa notte | -- |
 | Riprendo Luna, pianeti e Sole a video, coi pannelli calcolati dall'app | -- |
-| Metto in fila transiti di esopianeti, NEO, variabili, campagne AAVSO, supernove | minimi: `test_research_minima.py` |
+| Metto in fila transiti di esopianeti, NEO, variabili, campagne AAVSO, supernove | minimi: `test_research_events.py` |
 
 ## Le decisioni
 

@@ -7,8 +7,8 @@ from dataclasses import replace
 from . import research_moving as moving
 from .night_plan import Night, Saved
 from .night_view import Planned
+from .research_events import KIND, Gap
 from .research_exposure import START_S
-from .research_minima import KIND, Gap
 
 # Every kind the plugin may ask (par. 4), with the word the user reads.
 KINDS = {

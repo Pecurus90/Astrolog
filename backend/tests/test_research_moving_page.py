@@ -16,13 +16,13 @@ from astrolog.spine import (
     research_view,
     research_words,
 )
-from astrolog.spine import research_minima as minima
+from astrolog.spine import research_events as minima
 from astrolog.spine import research_moving as moving
 from group_bench import luogo
 from night_bench import setup
 from test_api_night_plan import PIANO
 from test_research_blocks import MIN, ORA, _insieme, _notte, _oggetto, _percorso
-from test_research_minima import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup
+from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup
 from test_research_tonight import _posa
 
 RICERCA = "/api/v1/research/tonight"

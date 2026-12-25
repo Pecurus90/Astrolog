@@ -1277,6 +1277,18 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 |---|---|---|
 | HOLE_MOST | `0.1` | D ricerca.md, "Gia' fatta": a tenth of it, edges too |
 
+### spine/research_events.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+| _UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
+| AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
+| BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
+| BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
+| BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
+| SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
+
 ### spine/research_exposure.py
 
 | simbolo | valore | fonte |
@@ -1292,18 +1304,6 @@ Fonti: C norma: 265; U usanza: 12; D metodo: 71; M misura: 24; P decisione: 54; 
 | _FRAMES | `50` | T |
 | _PEAK | `4 * math.log(2) / math.pi` | C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma |
 | _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
-
-### spine/research_minima.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
-| _UNIX_JD | `2440587.5` | C Julian day of 1970-01-01T00:00 UTC |
-| AU_LIGHT_D | `499.004784 / _DAY_S` | C IAU 2012: au over c, 499.004784 s |
-| BRANCH_D | `1 / 24` | D piano-della-notte.md, Ricerca: an hour per branch at least |
-| BASE_LEAST_D | `30 / 1440` | C Conti, A Guide to TTV Target Observing 3.4: 30 minutes at least |
-| BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
-| SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
 
 ### spine/research_moving.py
 

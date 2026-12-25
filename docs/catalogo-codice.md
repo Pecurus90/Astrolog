@@ -5714,25 +5714,7 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 - `arrive` funzione: After a frame of a series is kept: its event, or its NEO or comet, is done once the series' frames cover it. Caller's transaction.
 - `covered` funzione: Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too.
 
-## backend/astrolog/spine/research_exposure.py
-
-- `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
-- `FRAMES_LEAST` costante: Frames over the event, both branches: the timing fits a curve, not two points.
-- `LONGEST_S` costante: Over this a point of the curve is too wide.
-- `PEAK_SHARE` costante: The brightest pixel stays under this share of the camera's ceiling.
-- `Reach` classe: What a setup sees through a filter, for a star of magnitude zero.
-- `SHORTEST_S` costante: Under this the air's scintillation rules the error.
-- `START_S` costante: Without measured frames.
-- `STEPS_S` costante: A length the library of darks has.
-- `_APERTURE` costante: The star's aperture: its radius in FWHM.
-- `_FRAMES` costante: the setup's newest frames through the filter
-- `_MAG` costante: Magnitudes of a relative error of one.
-- `_MEASURED` costante: What the newest frames of a setup through a filter measured, mono and unbinned.
-- `_PEAK` costante: A Gaussian star's peak pixel over its flux, times FWHM squared.
-- `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
-- `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
-
-## backend/astrolog/spine/research_minima.py
+## backend/astrolog/spine/research_events.py
 
 - `AU_LIGHT_D` costante: Days light takes over one astronomical unit.
 - `BASE_BEST_D` costante: The same, where night, sky and flip allow it.
@@ -5776,6 +5758,24 @@ Voci: 13749 (funzioni 3637, componenti 613, costanti 2345, classi 884, metodi 20
 - `series_filter` funzione: The setup's filter for a series: with N.I.N.A.'s wheel known, only one in it, or the plugin refuses the whole night. Without a wheel nothing has to be named.
 - `stars` funzione: Every star of the list; empty: never downloaded.
 - `why_not` funzione: Why a star `candidates` left out is not there tonight, and its minimum of the night.
+
+## backend/astrolog/spine/research_exposure.py
+
+- `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
+- `FRAMES_LEAST` costante: Frames over the event, both branches: the timing fits a curve, not two points.
+- `LONGEST_S` costante: Over this a point of the curve is too wide.
+- `PEAK_SHARE` costante: The brightest pixel stays under this share of the camera's ceiling.
+- `Reach` classe: What a setup sees through a filter, for a star of magnitude zero.
+- `SHORTEST_S` costante: Under this the air's scintillation rules the error.
+- `START_S` costante: Without measured frames.
+- `STEPS_S` costante: A length the library of darks has.
+- `_APERTURE` costante: The star's aperture: its radius in FWHM.
+- `_FRAMES` costante: the setup's newest frames through the filter
+- `_MAG` costante: Magnitudes of a relative error of one.
+- `_MEASURED` costante: What the newest frames of a setup through a filter measured, mono and unbinned.
+- `_PEAK` costante: A Gaussian star's peak pixel over its flux, times FWHM squared.
+- `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
+- `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
 
 ## backend/astrolog/spine/research_moving.py
 

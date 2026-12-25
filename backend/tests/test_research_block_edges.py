@@ -18,12 +18,12 @@ from astrolog.spine import (
     rig_wheel,
     rigs,
 )
-from astrolog.spine import research_minima as minima
+from astrolog.spine import research_events as minima
 from astrolog.spine import research_moving as moving
 from astrolog.spine.night_view import planned
 from group_bench import luogo
 from test_research_blocks import MIN, ORA, _insieme, _notte, _oggetto, _percorso, _solo
-from test_research_minima import CIRCOMPOLARE, MEZZANOTTE, _setup
+from test_research_events import CIRCOMPOLARE, MEZZANOTTE, _setup
 
 ATTIMO = dt.timedelta(seconds=1)
 

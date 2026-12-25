@@ -11,10 +11,10 @@ from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
 from astrolog.spine import gear_numbers, night_plan, night_setup, night_view, rigs
-from astrolog.spine import research_minima as minima
+from astrolog.spine import research_events as minima
 from astrolog.spine import research_moving as moving
 from group_bench import luogo
-from test_research_minima import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup, _stella
+from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _setup, _stella
 
 ORA = dt.timedelta(hours=1)
 MIN = dt.timedelta(minutes=1)

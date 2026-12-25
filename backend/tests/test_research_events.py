@@ -23,7 +23,7 @@ from astrolog.spine import (
     rig_wheel,
     rigs,
 )
-from astrolog.spine import research_minima as minima
+from astrolog.spine import research_events as minima
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.night_compose import Block
 from astrolog.spine.night_light import NightWeather

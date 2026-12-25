@@ -171,7 +171,7 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 
 ## I minimi delle binarie a eclisse
 
-Passo 44.6.2, `spine/research_minima.py`, `spine/research_exposure.py`, `research/binaries.py`.
+Passo 44.6.2, `spine/research_events.py`, `spine/research_exposure.py`, `research/binaries.py`.
 
 - **Fonti**: l'ora dagli elementi di Kreiner aggiornati a Cracovia (`EPHEM.TXT`), non da VizieR
   J/AcA/54/207 fermo al 2004: contro 22 minimi misurati dal 2022 lo scarto mediano e' 13 minuti

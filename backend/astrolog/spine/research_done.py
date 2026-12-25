@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from ..clock import iso_z, parse_iso
 from ..ephemeris import bodies
-from . import night_plan, research_minima, research_moving, rigs
+from . import night_plan, research_events, research_moving, rigs
 from .announced_frames import Shot
 
 # A hole this long, as a share of what must be shot, interrupts a series.
@@ -45,7 +45,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     """After a frame of a series is kept: its event, or its NEO or comet, is done once the series'
     frames cover it. Caller's transaction."""
     kind, name, night = shot.block, shot.object_name, shot.night_date
-    if name is None or night is None or kind not in (research_minima.KIND, *research_moving.KINDS):
+    if name is None or night is None or kind not in (research_events.KIND, *research_moving.KINDS):
         return
     if conn.execute(_KNOWN, (kind, name, night)).fetchone():
         return
@@ -55,7 +55,7 @@ def arrive(conn: sqlite3.Connection, shot: Shot) -> None:
     ]
     if not frames:
         return
-    if kind == research_minima.KIND:
+    if kind == research_events.KIND:
         _minimum(conn, name, night, frames)
     elif _followed(conn, shot.setup_id, (kind, name, night), frames):
         conn.execute(_WRITE, (kind, name, iso_z(frames[0][0]), night))
@@ -66,14 +66,14 @@ def _minimum(conn: sqlite3.Connection, name: str, night: str, frames: Sequence[S
     star = conn.execute(_STAR, (name,)).fetchone()
     if star is None or not bodies.covers(frames[0][0]):
         return
-    events = research_minima.eclipses_between(star, frames[0][0], frames[-1][1])
+    events = research_events.eclipses_between(star, frames[0][0], frames[-1][1])
     whole = [at for at, half in events if covered((at - half, at + half), frames)]
     for at in whole:
-        conn.execute(_WRITE, (research_minima.KIND, name, iso_z(at), night))
+        conn.execute(_WRITE, (research_events.KIND, name, iso_z(at), night))
     if whole:
-        ids = {r[0] for r in conn.execute(_SHOT_BY, (research_minima.KIND, name, night))}
+        ids = {r[0] for r in conn.execute(_SHOT_BY, (research_events.KIND, name, night))}
         # frames of a setup unnamed or gone: whose plan is still running is not known
-        night_plan.take_out(conn, research_minima.KIND, star["id"], night, _keys(conn, ids))
+        night_plan.take_out(conn, research_events.KIND, star["id"], night, _keys(conn, ids))
 
 
 def _followed(

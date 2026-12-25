@@ -3,7 +3,7 @@ comets where there is room; numbers and instants, the page writes the words."""
 
 from collections.abc import Sequence
 
-from . import night_block, night_timeline, research_minima, research_moving
+from . import night_block, night_timeline, research_events, research_moving
 from .night_answer import shared_view
 from .night_plan import Night, Saved
 from .night_sky import Candidate, Event, Moving
@@ -140,7 +140,7 @@ def _moving(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict:
 
 def _clash(n: Night, c: Candidate, blocks: Sequence[Planned]) -> dict | None:
     """The planned object in the way, and whether they overlap or only the change lacks."""
-    found = research_minima.clash(c, [p.block for p in blocks], n.timing.change_min)
+    found = research_events.clash(c, [p.block for p in blocks], n.timing.change_min)
     if found is None:
         return None
     name = next(p.cand.name for p in blocks if p.block.id == found[0].id)

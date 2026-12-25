@@ -13,7 +13,7 @@ from ..clock import iso_z, night_date
 from ..db import config
 from ..ephemeris import many, sun
 from ..vocab.filters import MoonBand
-from . import night_plan, project_seasons, research_minima
+from . import night_plan, project_seasons, research_events
 from .night_plan import Night, Saved
 from .night_sky import STEP_MIN, Candidate, open_sky
 from .night_view import at, planned
@@ -59,7 +59,7 @@ def key_of(written: str) -> str:
 def star_named(conn: sqlite3.Connection, written: str) -> sqlite3.Row | None:
     """The list's star the user wrote; None: not in the list."""
     key = key_of(written)
-    return next((r for r in research_minima.stars(conn) if key_of(r["name"]) == key), None)
+    return next((r for r in research_events.stars(conn) if key_of(r["name"]) == key), None)
 
 
 def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> dict:
@@ -76,7 +76,7 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
     }
     if row is None:
         return out
-    out |= {"name": row["name"], "done": research_minima.done(conn).get(row["name"])}
+    out |= {"name": row["name"], "done": research_events.done(conn).get(row["name"])}
     if n.gap is not None:
         return out  # the page already says what the setup lacks
     blocks, _ = planned(n, saved)
@@ -87,7 +87,7 @@ def search(conn: sqlite3.Connection, n: Night, saved: Saved, written: str) -> di
         if best["clash"] is None:
             return out
     elif (rig := night_plan.rig_of(conn, n.rig_key)) is not None:
-        miss, minimum = research_minima.why_not(conn, n.sky, n.site, rig, n.rules, row)
+        miss, minimum = research_events.why_not(conn, n.sky, n.site, rig, n.rules, row)
         out |= {"miss": miss, "minimum": at(n, minimum)}
     if (ahead := next_whole(conn, n, row)) is not None and ahead.event is not None:
         out["next"] = at(n, ahead.event.at)
@@ -100,8 +100,8 @@ def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidat
     start, tried = n.sky.instants[-1], set()
     for k in range(0, _AHEAD_DAYS, _STRETCH_DAYS):
         lo = start + dt.timedelta(days=k)
-        found = research_minima.eclipses_between(row, lo, lo + dt.timedelta(days=_STRETCH_DAYS))
-        coming = [(t, research_minima.least_half(row, half)) for t, half in found]
+        found = research_events.eclipses_between(row, lo, lo + dt.timedelta(days=_STRETCH_DAYS))
+        coming = [(t, research_events.least_half(row, half)) for t, half in found]
         for moment in _dark_and_up(conn, n, row, coming):
             day = night_date(iso_z(moment), n.site.timezone)
             if day is None or day in tried:
