@@ -1,4 +1,4 @@
-"""I residui delle misure (passo 44.6.1.4, ricerca.md, "Misure"): Horizons finto nella forma vera
+"""I residui delle misure (ricerca-registro.md, "Misure"): Horizons finto nella forma vera
 della risposta, stazione X99 e misure inventate."""
 
 import datetime as dt

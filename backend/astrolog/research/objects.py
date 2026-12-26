@@ -1,5 +1,5 @@
-"""The register read by object (ricerca.md, "Oggetti"): what the user measured, of whom and when,
-and the words the user writes on it. The words outlive the files: they are kept by name."""
+"""The register read by object (ricerca-registro.md, "Oggetti"): what the user measured, of whom and
+when, and the words the user writes on it. The words outlive the files: they are kept by name."""
 
 import sqlite3
 from collections import Counter, defaultdict
@@ -12,6 +12,7 @@ from ..clock import night_date
 from ..site_of import home_timezone
 from . import register
 from .published import State
+from .register import AT_STATION
 
 # How many measures are read at most, the newest.
 MEASURES_MOST = 5000  # [T] a point a pixel, on a screen of five thousand
@@ -19,14 +20,14 @@ MEASURES_MOST = 5000  # [T] a point a pixel, on a screen of five thousand
 SCALE_LEAST = 0.2  # [T] ten times a good error, or the noise would look like a change
 
 # Every measure as its newest file says, by its instant. [C SQLite: with MAX, the row it is from]
-_SEEN = """
+_SEEN = f"""
 SELECT m.id, m.object_id, m.what, m.station, m.at_utc, m.heliocentric, m.state, m.published_in,
        m.said, s.own, s.ra_deg, s.dec_deg, s.mag, s.mag_err, s.fainter, s.band,
        MAX(s.file_id) AS file_id
 FROM register_measures m JOIN register_sources s ON s.measure_id = m.id
-WHERE (:station IS NULL OR m.station = :station) AND (:object IS NULL OR m.object_id = :object)
+WHERE {AT_STATION} AND (:object IS NULL OR m.object_id = :object)
 GROUP BY m.id ORDER BY m.at_utc, m.id
-"""
+"""  # noqa: S608 - constant text
 # The stations measured from, and the site with that code.
 _STATIONS = """
 SELECT m.station AS code, (SELECT name FROM sites WHERE mpc_code = m.station ORDER BY id) AS site,

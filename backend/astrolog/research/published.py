@@ -1,5 +1,5 @@
-"""What the Minor Planet Center did of the user's measures (ricerca.md, "Dagli enti"): published and
-where, rejected, or still in its queues. Asked only for the stations the user says are theirs."""
+"""What the Minor Planet Center did of the user's measures (ricerca-registro.md, "Dagli enti"):
+published and where, rejected, or still in its queues. Asked only for the user's own stations."""
 
 import logging
 import sqlite3
@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..orbits.fetch import Outcome
 from . import checks, reports
 from .checks import Round
-from .register import A_NIGHT, PLACE, SAME, near
+from .register import A_NIGHT, NOT_UNKNOWN, PLACE, SAME, near
 from .reports import Measure
 
 log = logging.getLogger(__name__)
@@ -68,8 +68,15 @@ ORDER BY m.id
 # What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 _SAID = """
 UPDATE register_measures
-SET state = :state, published_in = :in, said = :said, said_ra_deg = :ra, said_dec_deg = :dec
+SET state = :state, published_in = :in, said = :said, submission = :submission, unknown_at = NULL,
+  said_ra_deg = :ra, said_dec_deg = :dec
 WHERE id = :id AND at_utc = :at AND (:ra, :dec) = (
+  SELECT ra_deg, dec_deg FROM register_sources WHERE measure_id = :id ORDER BY file_id DESC LIMIT 1)
+"""
+# That the Center, asked, does not know a measure; not one a file changed meanwhile.
+_UNKNOWN = """
+UPDATE register_measures SET unknown_at = :now
+WHERE id = :id AND at_utc = :at AND said IS NULL AND (:ra, :dec) = (
   SELECT ra_deg, dec_deg FROM register_sources WHERE measure_id = :id ORDER BY file_id DESC LIMIT 1)
 """
 
@@ -96,6 +103,7 @@ class _Word:
     said: str
     seen: Measure | None  # where and when; None: it hides them until published
     sent: datetime | None  # when it reached the Center
+    submission: str | None  # what the Center calls that sending
 
 
 def _own_name(raw: str) -> str | None:
@@ -126,6 +134,11 @@ def _identifiers(conn: sqlite3.Connection) -> dict[str, list[_Row]]:
     return {key: list(rows.values()) for key, rows in out.items()}
 
 
+def reached(submission: str) -> datetime | None:
+    """When a sending reached the Center, from its name: '2026-12-09T09:00:00.001_0000Abcd'."""
+    return parse_iso(f"{submission.partition('_')[0]}Z")
+
+
 def _word(record: Mapping[str, Any]) -> _Word:
     """One record of the answer."""
     line, said = str(record.get("obs80") or ""), str(record.get("status_decoded") or "")
@@ -137,8 +150,9 @@ def _word(record: Mapping[str, Any]) -> _Word:
     elif any(w in said for w in _NO):
         state = State.REJECTED
     found = reports.read(line).measures
-    sent = parse_iso(f"{str(record.get('submission_id') or '').partition('_')[0]}Z")
-    return _Word(state, ref or None, said, found[0] if found else None, sent)
+    submission = str(record.get("submission_id") or "")
+    sent = reached(submission)
+    return _Word(state, ref or None, said, found[0] if found else None, sent, submission or None)
 
 
 def _same(row: _Row, m: Measure) -> bool:
@@ -197,13 +211,15 @@ def _batches(asked: Sequence[str]) -> Iterable[Sequence[str]]:
 def check(conn: sqlite3.Connection, now: datetime) -> str:
     """One round: 'ok', or why it stopped; what it learned before stays."""
     rows, best = _identifiers(conn), {}
+    knew: dict[str, bool] = {}  # what was asked, and whether the Center knew of it
     status = str(Outcome.OK)
     waiting = [k for k, its in rows.items() if any(not r.done and r.asks for r in its)]
     for batch in _batches(waiting):
         answer, failure = net.ask_why(lambda url, ids=batch: _fetch(url, payload=list(ids)), URL)
         try:
             if failure is None:
-                _hear(best, {k.strip(): rows[k] for k in batch}, answer)
+                known = _hear(best, {k.strip(): rows[k] for k in batch}, answer)
+                knew |= {k: k.strip() in known for k in batch}
         except ValueError:
             log.warning("ricerca: la risposta di WAMO non si legge")
             failure = Outcome.BAD_ANSWER
@@ -213,25 +229,46 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
     changed = sum(w.state != State.PROVISIONAL for _, w in best.values())
     with transaction(conn):
         said = [
-            {"state": w.state, "in": w.published_in, "said": w.said, "id": r.id, "at": iso_z(r.at),
+            {"state": w.state, "in": w.published_in, "said": w.said,
+             "submission": w.submission, "id": r.id, "at": iso_z(r.at),
              "ra": r.ra_deg, "dec": r.dec_deg}
             for r, w in best.values()
         ]  # fmt: skip
         conn.executemany(_SAID, said)
+        conn.executemany(NOT_UNKNOWN, {(r.id,) for k, yes in knew.items() if yes for r in rows[k]})
+        conn.executemany(_UNKNOWN, _unknown(rows, knew, now))
         checks.record(conn, AGENCY, now, Round(status, changed, EVERY))
     return status
 
 
+def _unknown(
+    rows: Mapping[str, Sequence[_Row]], knew: Mapping[str, bool], now: datetime
+) -> list[dict[str, Any]]:
+    """The measures the Center does not know by any of the ways to ask: where it knows the name the
+    word may be of another night, and of one it was not asked nothing is said."""
+    # a line since corrected is no longer asked: it says nothing of the new one
+    known = {r.id for k, its in rows.items() if knew.get(k, True) for r in its if r.asks}
+    return [
+        {"id": r.id, "at": iso_z(r.at), "ra": r.ra_deg, "dec": r.dec_deg, "now": iso_z(now)}
+        for its in rows.values()
+        for r in its if r.id not in known
+    ]  # fmt: skip
+
+
 def _hear(
     best: dict[int, tuple[_Row, _Word]], rows: Mapping[str, Sequence[_Row]], answer: object
-) -> None:
+) -> set[str]:
     """The words of one answer, the best of each measure kept: sent twice, the second is refused as
-    a duplicate of the first. ValueError: not WAMO's answer."""
+    a duplicate of the first; of what it knew something. ValueError: not WAMO's answer."""
+    known = set()
     for asked, words in _found(answer):
+        if words:
+            known.add(asked)
         for r, w in _matched(asked, rows.get(asked, ()), words):
             had = best.get(r.id)
             if not r.done and (had is None or _BEST.index(w.state) < _BEST.index(had[1].state)):
                 best[r.id] = r, w
+    return known
 
 
 def step(conn: sqlite3.Connection, now: datetime) -> str | None:

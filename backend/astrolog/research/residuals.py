@@ -1,5 +1,5 @@
-"""How far the user's places are from the orbit of what they measured (ricerca.md, "Misure"): the
-place JPL Horizons gives for the station at that instant, kept beside each measure."""
+"""How far the user's places are from the orbit of what they measured (ricerca-registro.md,
+"Misure"): the place JPL Horizons gives for that station and instant, kept beside each measure."""
 
 import logging
 import math

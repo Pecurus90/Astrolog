@@ -189,8 +189,8 @@ function Anni({
   )
 }
 
-// What a genre says while it reads and when it does not.
-function Attesa({ fallita, riprova }: { fallita: boolean; riprova: () => void }) {
+/** What a tab of the register says while it reads and when it does not. */
+export function Attesa({ fallita, riprova }: { fallita: boolean; riprova: () => void }) {
   if (!fallita) return <Scheletro testo={t("register.loading")} />
   return (
     <Avviso
@@ -368,8 +368,8 @@ function Nome({ id, nome, apri }: { id: number; nome: string; apri: (id: number)
   )
 }
 
-// What became of a measure, or of a series.
-const Stato = ({ stato }: { stato: LuogoMisurato["state"] }) => (
+/** What became of a measure, or of a series. */
+export const Stato = ({ stato }: { stato: LuogoMisurato["state"] }) => (
   <Pillola
     esito={ESITO_DELLO_STATO[stato]}
     testo={t(`register.state.${stato}`)}

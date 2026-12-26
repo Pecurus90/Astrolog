@@ -1,5 +1,5 @@
-"""The register read by measure (ricerca.md, "Misure"): the places with how far they are from the
-orbit, and the brightness a series a night."""
+"""The register read by measure (ricerca-registro.md, "Misure"): the places with how far they are
+from the orbit, and the brightness a series a night."""
 
 import sqlite3
 from collections import defaultdict
@@ -10,7 +10,7 @@ from typing import Any
 from ..units import median
 from . import objects, residuals
 from .published import State
-from .register import PLACE
+from .register import AT_STATION, PLACE
 from .residuals import Residual
 
 # A place farther than this is no longer within a second of its orbit, and is drawn as such.
@@ -19,13 +19,13 @@ FAR = 1.0  # [T] arcseconds, the outer ring
 SHOWN = 1.6  # [T] arcseconds a side from the centre, the ring and half as much
 
 # The measures of a station, an object and a year, each as its newest file says.
-_WHERE = """
+_WHERE = f"""
 JOIN register_objects o ON o.id = m.object_id
 JOIN register_sources s ON s.measure_id = m.id
   AND s.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
-WHERE (:station IS NULL OR m.station = :station) AND (:object IS NULL OR m.object_id = :object)
+WHERE {AT_STATION} AND (:object IS NULL OR m.object_id = :object)
   AND (:year IS NULL OR substr(m.at_utc, 1, 4) = :year)
-"""
+"""  # noqa: S608 - constant text
 # The places, the newest first, beside where the orbit puts them.
 _PLACES = f"""
 SELECT m.id, m.object_id, o.name, m.station, m.at_utc, m.state, m.published_in,

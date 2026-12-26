@@ -746,7 +746,7 @@ CREATE TABLE research_lists (
   next_at      TEXT NOT NULL
 ) STRICT, WITHOUT ROWID;
 
--- DICHIARATO. Il registro delle misure dell'utente (`astrolog.research.register`, ricerca.md): gli
+-- DICHIARATO. Il registro delle misure dell'utente (`astrolog.research.register`, ricerca-registro.md): gli
 -- oggetti misurati, dai file che importa. Fuori dal backup: si rifa' dai file, che sono suoi.
 CREATE TABLE register_objects (
   id   INTEGER PRIMARY KEY,
@@ -781,6 +781,8 @@ CREATE TABLE register_files (
   name        TEXT NOT NULL,
   format      TEXT NOT NULL CHECK (format IN ('mpc80', 'ades_xml', 'ades_psv', 'aavso')),
   unread      INTEGER NOT NULL,                     -- righe che nessuno ha saputo leggere
+  -- l'utente dice che l'AAVSO l'ha pubblicato: nessuno lo puo' chiedere
+  published_at TEXT CHECK (published_at IS NULL OR format = 'aavso'),
   imported_at TEXT NOT NULL
 ) STRICT;
 
@@ -798,6 +800,8 @@ CREATE TABLE register_measures (
                CHECK (state IN ('provisional', 'confirmed', 'rejected')),
   published_in TEXT,                                -- "MPS 145016", una MPEC
   said         TEXT,                                -- le parole dell'ente, in inglese
+  submission   TEXT,                                -- l'invio come lo chiama l'MPC; NULL: non detto
+  unknown_at   TEXT,                                -- quando l'MPC, chiesto, non la conosceva
   -- di quale posto l'ha detto: se un file nuovo lo corregge, la misura e' da giudicare di nuovo
   said_ra_deg  REAL,
   said_dec_deg REAL,
@@ -806,6 +810,8 @@ CREATE TABLE register_measures (
 ) STRICT;
 CREATE INDEX register_measures_object
   ON register_measures (object_id, what, station, heliocentric, at_utc);
+CREATE INDEX register_measures_submission ON register_measures (submission)
+  WHERE submission IS NOT NULL;
 CREATE INDEX register_measures_station ON register_measures (station, at_utc);
 
 -- DICHIARATO. Cio' che ogni file dice di una misura: vale il piu' nuovo; senza piu' nessuno la

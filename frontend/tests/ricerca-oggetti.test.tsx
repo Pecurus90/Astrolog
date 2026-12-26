@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * La **Ricerca**, scheda Oggetti (tavola `Ricerca` del 24/12, contratto `ricerca.md`, passo
+ * La **Ricerca**, scheda Oggetti (tavola `Ricerca` del 24/12, contratto `ricerca-registro.md`, passo
  * 44.6.1.3): l'elenco, la finestra di un oggetto, l'importazione, due oggetti che sono uno.
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"

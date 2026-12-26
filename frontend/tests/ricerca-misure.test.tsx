@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * La **Ricerca**, scheda Misure (tavola `Ricerca` del 24/12, contratto `ricerca.md`, passo 44.6.1.4):
+ * La **Ricerca**, scheda Misure (tavola `Ricerca` del 24/12, contratto `ricerca-registro.md`, passo 44.6.1.4):
  * i residui sul bersaglio, i posti, le serie di luce, i file, i filtri nell'indirizzo.
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"

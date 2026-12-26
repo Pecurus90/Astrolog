@@ -931,6 +931,19 @@ ore delle misure. Serve il codice MPC della stazione, che si scrive nel sito, in
 In *Curve di luce* c'e' una riga per ogni notte e filtro, con quanti punti hai e il loro errore tipico. In
 *I file importati* trovi da dove vengono le misure, e puoi togliere un file.
 
+### Invii
+
+**Cosa hai mandato agli enti, e cosa ne hanno fatto.** L'invio lo fai tu, dal tuo programma o dal sito
+dell'ente. Per asteroidi e comete non devi segnare niente: il Minor Planet Center dice a quale invio
+appartiene ogni misura, e AstroLog mette insieme la data, gli oggetti, quante misure sono confermate e in
+quale circolare. Un invio puo' essere *confermato in parte*: toccando la data vedi le misure una per una, e
+per quelle non confermate le parole del Center, in inglese. Se qualche misura non risulta inviata, la pagina
+lo dice.
+
+Le **stelle variabili** non si possono controllare da sole: quando l'AAVSO ha accettato un file, premi
+*Segna pubblicata*. *Togli il segno* lo riporta indietro. Se togli il file dal registro, si perde anche il
+segno.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

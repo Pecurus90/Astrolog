@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Il codice MPC nella carta *Il sito* (contratto `ricerca.md`, "Dagli enti"): si scrive, si toglie,
+/** Il codice MPC nella carta *Il sito* (contratto `ricerca-registro.md`, "Dagli enti"): si scrive, si toglie,
  *  e uno sbagliato non parte. */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"

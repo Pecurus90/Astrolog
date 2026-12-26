@@ -1566,6 +1566,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Sent
+         * @description What was sent from a station, or from all: to the Minor Planet Center as it says itself, to
+         *     the AAVSO a file each. And what the Center, asked, does not know.
+         */
+        get: operations["read_sent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/sent/measures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Sending
+         * @description The measures of a sending to the Minor Planet Center, one by one, from a station or from all;
+         *     none: not known.
+         */
+        get: operations["read_sending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/files/{file_id}/published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Published
+         * @description The user says a file of the AAVSO's was published there, or takes that back: nobody can be
+         *     asked. 404 `file_not_found`: no such file of the AAVSO's.
+         */
+        put: operations["mark_published"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -3115,6 +3178,30 @@ export interface components {
          * @enum {string}
          */
         Action: "open" | "complete" | "redo" | "revert" | "add" | "put" | "remove" | "rounds" | "exposure";
+        /**
+         * Agency
+         * @description Who it was sent to.
+         * @enum {string}
+         */
+        Agency: "mpc" | "aavso";
+        /**
+         * AgencyCheck
+         * @description The last question to an agency.
+         */
+        AgencyCheck: {
+            /**
+             * Agency
+             * @enum {string}
+             */
+            agency: "mpc" | "jpl";
+            /**
+             * Attempted At
+             * @description null: never asked.
+             */
+            attempted_at: string | null;
+            /** Status */
+            status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+        };
         /**
          * AltitudePoint
          * @description The block's object at one instant of its curve.
@@ -11090,6 +11177,14 @@ export interface components {
             narrow_all_night: boolean;
         };
         /**
+         * PublishedIn
+         * @description Whether the user says a file was published.
+         */
+        PublishedIn: {
+            /** Published */
+            published: boolean;
+        };
+        /**
          * Range
          * @description A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`.
          */
@@ -12808,6 +12903,57 @@ export interface components {
             tabs: components["schemas"]["TabOut"][];
         };
         /**
+         * Sending
+         * @description Some measures sent together.
+         */
+        Sending: {
+            /** Key */
+            key: string;
+            agency: components["schemas"]["Agency"];
+            /** At */
+            at: string | null;
+            /** File */
+            file: string | null;
+            /** By Hand */
+            by_hand: boolean;
+            /** Objects */
+            objects: string[];
+            /** Count */
+            count: number;
+            /** Confirmed */
+            confirmed: number;
+            /** Rejected */
+            rejected: number;
+            /** Published In */
+            published_in: string[];
+            outcome: components["schemas"]["SendingOutcome"];
+        };
+        /**
+         * SendingOutcome
+         * @description What became of a sending.
+         * @enum {string}
+         */
+        SendingOutcome: "provisional" | "partial" | "confirmed" | "rejected";
+        /**
+         * Sendings
+         * @description What was sent, and the agencies asked of it.
+         */
+        Sendings: {
+            /**
+             * Codes
+             * @description The user's observatory codes.
+             */
+            codes: string[];
+            /** Checks */
+            checks: components["schemas"]["AgencyCheck"][];
+            /**
+             * Sendings
+             * @description The last first.
+             */
+            sendings: components["schemas"]["Sending"][];
+            unsent: components["schemas"]["Unsent"];
+        };
+        /**
          * SensorGroup
          * @description The sensors of one use as their makers declare it, largest first; `other`: none declared.
          */
@@ -12927,6 +13073,34 @@ export interface components {
              * @description Of a finished sequence: `completata`, `fermata`.
              */
             esito?: string | null;
+        };
+        /**
+         * SentMeasure
+         * @description A measure of a sending.
+         */
+        SentMeasure: {
+            /** Id */
+            id: number;
+            /** Object Id */
+            object_id: number;
+            /** Name */
+            name: string;
+            /** Station */
+            station: string;
+            /** At Utc */
+            at_utc: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "provisional" | "confirmed" | "rejected";
+            /** Published In */
+            published_in: string | null;
+            /**
+             * Said
+             * @description The agency's words, in English.
+             */
+            said: string | null;
         };
         /**
          * Series
@@ -14591,6 +14765,16 @@ export interface components {
             first_frame: string | null;
             /** Last Frame */
             last_frame: string | null;
+        };
+        /**
+         * Unsent
+         * @description What the Center was asked of and does not know.
+         */
+        Unsent: {
+            /** Count */
+            count: number;
+            /** Objects */
+            objects: string[];
         };
         /**
          * Use
@@ -18079,6 +18263,102 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sent: {
+        parameters: {
+            query?: {
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sendings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_sending: {
+        parameters: {
+            query: {
+                submission: string;
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentMeasure"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_published: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishedIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

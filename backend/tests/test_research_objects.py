@@ -1,4 +1,4 @@
-"""Gli oggetti del registro (passo 44.6.1.3, ricerca.md): quanto, quando e di chi si e' misurato, le
+"""Gli oggetti del registro (ricerca-registro.md): quanto, quando e di chi si e' misurato, le
 parole dell'utente, due oggetti che sono uno. Righe inventate."""
 
 import pytest

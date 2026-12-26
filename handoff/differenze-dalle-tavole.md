@@ -55,6 +55,15 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Importa.** Tavola: anche residui, tabelle di testo, immagini. App: i quattro formati del registro, e i file gia'
   importati con «Togli».
 
+## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
+
+- **«Ricevute» e «Importa una ricevuta».** App: «Invii», senza importare. Perche': il Minor Planet Center dice da se' a quale
+  invio appartiene ogni misura.
+- **Gli enti.** Tavola: sei. App: Minor Planet Center, JPL Horizons, AAVSO («si segna a mano»). Perche': gli altri non si
+  leggono, o chiedono una chiave.
+- **Invii all'AAVSO.** Tavola: una data. App: il nome del file. Perche': la data dell'invio non la sa nessuno.
+- **In piu'**: «N misure non risultano inviate», «Togli il segno».
+
 ## Ricerca, la scheda Misure (passo 44.6.1.4, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 
 - **Colonna Orbita e «usate nell'orbita, scartate».** App: assenti; il bersaglio dice «entro un secondo d'arco» e «oltre».
@@ -69,7 +78,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 ## Ricerca, la scheda Stanotte (passo 44.6.3, tavola `Ricerca.dc.html` righe 24-90)
 
-- **Le sei linguette e «vale per tutte le schede e per il report».** App: Stanotte, Oggetti e Misure, senza la frase.
+- **Le sei linguette e «vale per tutte le schede e per il report».** App: Stanotte, Oggetti, Misure e Invii, senza la frase.
   Perche': tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
 - **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
   pulsanti, Campagne AAVSO, Supernove, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una

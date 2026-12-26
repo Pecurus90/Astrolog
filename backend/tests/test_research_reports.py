@@ -1,5 +1,5 @@
-"""I file di misure letti (ricerca.md, "Il registro"): 80 colonne, ADES, AAVSO. Righe inventate nei
-formati veri; la stazione X99 e l'osservatore XYZ non esistono."""
+"""I file di misure letti (ricerca-registro.md, "Il registro"): 80 colonne, ADES, AAVSO. Righe
+inventate nei formati veri; la stazione X99 e l'osservatore XYZ non esistono."""
 
 import datetime as dt
 

@@ -11719,3 +11719,198 @@ frontend/src/RicercaRegistro.tsx Stazioni -> backend/astrolog/api/research_regis
 frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/SelezioneSoglie.tsx Confronto: diversa perche' tendina delle stazioni misurate
 frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/api/registro.ts Stazione: diversa perche' tendina delle stazioni misurate
 frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/PaginaRicerca.tsx Filtro: diversa perche' tendina delle stazioni misurate
+backend/astrolog/api/research_sent.py AgencyCheck -> backend/astrolog/api/research_measures.py ResidualsCheck: diversa perche' ultima domanda a un ente col suo nome; RegisterCheck e' del solo MPC, con la prossima
+backend/astrolog/api/research_sent.py AgencyCheck -> backend/astrolog/research/sent.py Agency: diversa perche' ultima domanda a un ente col suo nome; RegisterCheck e' del solo MPC, con la prossima
+backend/astrolog/api/research_sent.py AgencyCheck -> backend/astrolog/api/research_register.py RegisterCheck: diversa perche' ultima domanda a un ente col suo nome; RegisterCheck e' del solo MPC, con la prossima
+backend/astrolog/api/research_sent.py AgencyCheck -> backend/astrolog/research/checks.py state: diversa perche' ultima domanda a un ente col suo nome; RegisterCheck e' del solo MPC, con la prossima
+backend/astrolog/api/research_sent.py AgencyCheck -> backend/astrolog/api/research_register.py read_check: diversa perche' ultima domanda a un ente col suo nome; RegisterCheck e' del solo MPC, con la prossima
+backend/astrolog/api/research_sent.py Sendings -> backend/astrolog/api/research_sent.py read_sent: diversa perche' invii, enti e misure non inviate per la scheda Invii
+backend/astrolog/api/research_sent.py Sendings -> frontend/src/api/registro.ts Invii: diversa perche' invii, enti e misure non inviate per la scheda Invii
+backend/astrolog/api/research_sent.py Sendings -> backend/astrolog/research/sent.py Unsent: diversa perche' invii, enti e misure non inviate per la scheda Invii
+backend/astrolog/api/research_sent.py Sendings -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' invii, enti e misure non inviate per la scheda Invii
+backend/astrolog/api/research_sent.py Sendings -> backend/astrolog/research/sent.py sendings: diversa perche' invii, enti e misure non inviate per la scheda Invii
+backend/astrolog/api/research_sent.py SentMeasure -> backend/astrolog/research/published.py State: diversa perche' misura di un invio con le parole dell'ente; MeasuredPlace ha posto e residuo
+backend/astrolog/api/research_sent.py SentMeasure -> backend/astrolog/research/sent.py Sending: diversa perche' misura di un invio con le parole dell'ente; MeasuredPlace ha posto e residuo
+backend/astrolog/api/research_sent.py SentMeasure -> backend/astrolog/api/research_sent.py read_sending: diversa perche' misura di un invio con le parole dell'ente; MeasuredPlace ha posto e residuo
+backend/astrolog/api/research_sent.py SentMeasure -> backend/astrolog/api/research_register.py RegisterMeasure: diversa perche' misura di un invio con le parole dell'ente; MeasuredPlace ha posto e residuo
+backend/astrolog/api/research_sent.py SentMeasure -> backend/astrolog/research/published.py _Word: diversa perche' misura di un invio con le parole dell'ente; MeasuredPlace ha posto e residuo
+backend/astrolog/api/research_sent.py PublishedIn -> backend/astrolog/api/research_sent.py mark_published: diversa perche' il segno a mano su un file
+backend/astrolog/api/research_sent.py PublishedIn -> backend/astrolog/research/register.py mark: diversa perche' il segno a mano su un file
+backend/astrolog/api/research_sent.py PublishedIn -> frontend/src/api/registro.ts useSegnaPubblicato: diversa perche' il segno a mano su un file
+backend/astrolog/api/research_sent.py PublishedIn -> backend/astrolog/research/sent.py Sending: diversa perche' il segno a mano su un file
+backend/astrolog/api/research_sent.py PublishedIn -> backend/astrolog/research/published.py _Word: diversa perche' il segno a mano su un file
+backend/astrolog/api/research_sent.py read_sent -> backend/astrolog/api/research_sent.py Sendings: diversa perche' rotta degli invii
+backend/astrolog/api/research_sent.py read_sent -> backend/astrolog/research/sent.py sendings: diversa perche' rotta degli invii
+backend/astrolog/api/research_sent.py read_sent -> backend/astrolog/research/sent.py Agency: diversa perche' rotta degli invii
+backend/astrolog/api/research_sent.py read_sent -> backend/astrolog/api/research_sent.py read_sending: diversa perche' rotta degli invii
+backend/astrolog/api/research_sent.py read_sent -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' rotta degli invii
+backend/astrolog/api/research_sent.py read_sending -> backend/astrolog/research/sent.py measures: diversa perche' rotta delle misure di un invio
+backend/astrolog/api/research_sent.py read_sending -> frontend/src/api/registro.ts useMisureDellInvio: diversa perche' rotta delle misure di un invio
+backend/astrolog/api/research_sent.py read_sending -> backend/astrolog/research/sent.py sendings: diversa perche' rotta delle misure di un invio
+backend/astrolog/api/research_sent.py read_sending -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' rotta delle misure di un invio
+backend/astrolog/api/research_sent.py read_sending -> backend/astrolog/research/sent.py _grouped: diversa perche' rotta delle misure di un invio
+backend/astrolog/api/research_sent.py mark_published -> backend/astrolog/research/register.py mark: diversa perche' rotta del segno; register.mark lo scrive
+backend/astrolog/api/research_sent.py mark_published -> backend/astrolog/api/research_sent.py PublishedIn: diversa perche' rotta del segno; register.mark lo scrive
+backend/astrolog/api/research_sent.py mark_published -> backend/astrolog/api/research_register.py delete_file: diversa perche' rotta del segno; register.mark lo scrive
+backend/astrolog/api/research_sent.py mark_published -> frontend/src/api/registro.ts useSegnaPubblicato: diversa perche' rotta del segno; register.mark lo scrive
+backend/astrolog/api/research_sent.py mark_published -> frontend/src/api/registro.ts FileLetto: diversa perche' rotta del segno; register.mark lo scrive
+backend/astrolog/research/published.py _Word -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/research/sent.py Sending: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py _Word -> backend/astrolog/api/research_sent.py read_sending: diversa perche' la risposta dell'ente su una misura; le altre sono righe del registro
+backend/astrolog/research/published.py reached -> backend/astrolog/research/published.py _Word: diversa perche' istante dal nome di un invio; la usa anche sent
+backend/astrolog/research/published.py reached -> frontend/src/RicercaInvii.tsx quando: diversa perche' istante dal nome di un invio; la usa anche sent
+backend/astrolog/research/published.py reached -> backend/astrolog/research/sent.py measures: diversa perche' istante dal nome di un invio; la usa anche sent
+backend/astrolog/research/published.py reached -> backend/astrolog/api/research_sent.py read_sending: diversa perche' istante dal nome di un invio; la usa anche sent
+backend/astrolog/research/published.py reached -> backend/astrolog/research/sent.py Sending: diversa perche' istante dal nome di un invio; la usa anche sent
+backend/astrolog/research/published.py _word -> frontend/src/api/registro.ts useMisureDellInvio: diversa perche' un record di WAMO diventa uno stato; le altre leggono altri servizi
+backend/astrolog/research/published.py check -> backend/astrolog/research/published.py _unknown: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py check -> backend/astrolog/research/published.py _hear: diversa perche' un giro di domande all'MPC; lists.refresh scarica un elenco intero
+backend/astrolog/research/published.py _unknown -> backend/astrolog/research/published.py _Row: diversa perche' misure che l'MPC non conosce per nessuno dei modi di chiederle
+backend/astrolog/research/published.py _unknown -> backend/astrolog/research/published.py check: diversa perche' misure che l'MPC non conosce per nessuno dei modi di chiederle
+backend/astrolog/research/published.py _unknown -> backend/astrolog/research/sent.py Unsent: diversa perche' misure che l'MPC non conosce per nessuno dei modi di chiederle
+backend/astrolog/research/published.py _unknown -> backend/astrolog/research/published.py _identifiers: diversa perche' misure che l'MPC non conosce per nessuno dei modi di chiederle
+backend/astrolog/research/published.py _unknown -> backend/astrolog/research/mpc_pages.py unknown: diversa perche' misure che l'MPC non conosce per nessuno dei modi di chiederle
+backend/astrolog/research/published.py _hear -> backend/astrolog/research/published.py check: diversa perche' parole di una risposta, e di chi sapeva qualcosa
+backend/astrolog/research/register.py take_out -> backend/astrolog/research/objects.py take_out: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py take_out -> backend/astrolog/research/register.py mark: diversa perche' toglie un file e le misure rimaste sole; le altre tolgono blocchi o elenchi
+backend/astrolog/research/register.py mark -> backend/astrolog/api/research_sent.py mark_published: diversa perche' segna un file AAVSO e ricalcola lo stato delle sue magnitudini
+backend/astrolog/research/register.py mark -> backend/astrolog/api/research_sent.py PublishedIn: diversa perche' segna un file AAVSO e ricalcola lo stato delle sue magnitudini
+backend/astrolog/research/register.py mark -> backend/astrolog/research/register.py take_out: diversa perche' segna un file AAVSO e ricalcola lo stato delle sue magnitudini
+backend/astrolog/research/register.py mark -> frontend/src/api/registro.ts useSegnaPubblicato: diversa perche' segna un file AAVSO e ricalcola lo stato delle sue magnitudini
+backend/astrolog/research/register.py mark -> backend/astrolog/api/research_register.py delete_file: diversa perche' segna un file AAVSO e ricalcola lo stato delle sue magnitudini
+backend/astrolog/research/register.py join -> backend/astrolog/research/register.py take_out: diversa perche' unisce due oggetti; _object sceglie di chi e' una riga
+backend/astrolog/research/sent.py Agency -> backend/astrolog/api/research_sent.py read_sent: diversa perche' enti a cui si invia; checks tiene quelli a cui si chiede
+backend/astrolog/research/sent.py Agency -> backend/astrolog/api/research_sent.py AgencyCheck: diversa perche' enti a cui si invia; checks tiene quelli a cui si chiede
+backend/astrolog/research/sent.py Agency -> backend/astrolog/research/published.py State: diversa perche' enti a cui si invia; checks tiene quelli a cui si chiede
+backend/astrolog/research/sent.py Agency -> backend/astrolog/research/sent.py sendings: diversa perche' enti a cui si invia; checks tiene quelli a cui si chiede
+backend/astrolog/research/sent.py Agency -> frontend/src/RicercaInvii.tsx Enti: diversa perche' enti a cui si invia; checks tiene quelli a cui si chiede
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/research/sent.py _outcome: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/research/sent.py _sending: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/research/sent.py Sending: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/research/published.py State: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py SendingOutcome -> backend/astrolog/api/research_register.py RegisterStates: diversa perche' esito di un invio, anche in parte; State e' di una misura
+backend/astrolog/research/sent.py Sending -> backend/astrolog/research/sent.py _sending: diversa perche' misure inviate insieme; Submission dell'MPC e' solo il nome
+backend/astrolog/research/sent.py Sending -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' misure inviate insieme; Submission dell'MPC e' solo il nome
+backend/astrolog/research/sent.py Sending -> backend/astrolog/research/sent.py _outcome: diversa perche' misure inviate insieme; Submission dell'MPC e' solo il nome
+backend/astrolog/research/sent.py Sending -> backend/astrolog/research/sent.py SendingOutcome: diversa perche' misure inviate insieme; Submission dell'MPC e' solo il nome
+backend/astrolog/research/sent.py Sending -> backend/astrolog/api/research_sent.py PublishedIn: diversa perche' misure inviate insieme; Submission dell'MPC e' solo il nome
+backend/astrolog/research/sent.py Unsent -> backend/astrolog/research/sent.py unsent: diversa perche' misure che non risultano inviate
+backend/astrolog/research/sent.py Unsent -> backend/astrolog/api/research_sent.py Sendings: diversa perche' misure che non risultano inviate
+backend/astrolog/research/sent.py Unsent -> backend/astrolog/api/research_sent.py read_sent: diversa perche' misure che non risultano inviate
+backend/astrolog/research/sent.py Unsent -> backend/astrolog/research/objects.py Seen.state: diversa perche' misure che non risultano inviate
+backend/astrolog/research/sent.py Unsent -> backend/astrolog/research/published.py _unknown: diversa perche' misure che non risultano inviate
+backend/astrolog/research/sent.py _outcome -> backend/astrolog/research/sent.py SendingOutcome: diversa perche' esito dai conti; objects.state_of non sa dire in parte
+backend/astrolog/research/sent.py _outcome -> backend/astrolog/research/sent.py _sending: diversa perche' esito dai conti; objects.state_of non sa dire in parte
+backend/astrolog/research/sent.py _outcome -> backend/astrolog/research/sent.py Sending: diversa perche' esito dai conti; objects.state_of non sa dire in parte
+backend/astrolog/research/sent.py _outcome -> backend/astrolog/research/objects.py state_of: diversa perche' esito dai conti; objects.state_of non sa dire in parte
+backend/astrolog/research/sent.py _outcome -> backend/astrolog/api/research_register.py RegisterStates: diversa perche' esito dai conti; objects.state_of non sa dire in parte
+backend/astrolog/research/sent.py _sending -> backend/astrolog/research/sent.py Sending: diversa perche' conti di un invio
+backend/astrolog/research/sent.py _sending -> backend/astrolog/research/sent.py _outcome: diversa perche' conti di un invio
+backend/astrolog/research/sent.py _sending -> backend/astrolog/research/sent.py SendingOutcome: diversa perche' conti di un invio
+backend/astrolog/research/sent.py _sending -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' conti di un invio
+backend/astrolog/research/sent.py _sending -> backend/astrolog/research/sent.py sendings: diversa perche' conti di un invio
+backend/astrolog/research/sent.py _grouped -> backend/astrolog/research/sent.py sendings: diversa perche' righe di una query per invio
+backend/astrolog/research/sent.py _grouped -> backend/astrolog/api/research_sent.py read_sending: diversa perche' righe di una query per invio
+backend/astrolog/research/sent.py _grouped -> frontend/src/api/registro.ts useOggettiMisurati: diversa perche' righe di una query per invio
+backend/astrolog/research/sent.py _grouped -> backend/astrolog/research/sent.py measures: diversa perche' righe di una query per invio
+backend/astrolog/research/sent.py _grouped -> frontend/src/api/registro.ts useInvii: diversa perche' righe di una query per invio
+backend/astrolog/research/sent.py sendings -> backend/astrolog/api/research_sent.py read_sending: diversa perche' invii all'MPC e file AAVSO insieme
+backend/astrolog/research/sent.py sendings -> backend/astrolog/api/research_sent.py read_sent: diversa perche' invii all'MPC e file AAVSO insieme
+backend/astrolog/research/sent.py sendings -> backend/astrolog/research/sent.py _grouped: diversa perche' invii all'MPC e file AAVSO insieme
+backend/astrolog/research/sent.py sendings -> backend/astrolog/research/sent.py measures: diversa perche' invii all'MPC e file AAVSO insieme
+backend/astrolog/research/sent.py sendings -> frontend/src/api/registro.ts useInvii: diversa perche' invii all'MPC e file AAVSO insieme
+backend/astrolog/research/sent.py measures -> backend/astrolog/api/research_sent.py read_sending: diversa perche' misure di un invio; by_measure.places sono di un filtro
+backend/astrolog/research/sent.py measures -> frontend/src/api/registro.ts useMisureDellInvio: diversa perche' misure di un invio; by_measure.places sono di un filtro
+backend/astrolog/research/sent.py measures -> backend/astrolog/research/objects.py measures: diversa perche' misure di un invio; by_measure.places sono di un filtro
+backend/astrolog/research/sent.py measures -> backend/astrolog/research/sent.py sendings: diversa perche' misure di un invio; by_measure.places sono di un filtro
+backend/astrolog/research/sent.py measures -> backend/astrolog/research/residuals.py _NoStationError: diversa perche' misure di un invio; by_measure.places sono di un filtro
+backend/astrolog/research/sent.py unsent -> backend/astrolog/research/sent.py Unsent: diversa perche' posizioni senza invio
+backend/astrolog/research/sent.py unsent -> backend/astrolog/research/residuals.py _NoStationError: diversa perche' posizioni senza invio
+backend/astrolog/research/sent.py unsent -> backend/astrolog/api/research_sent.py read_sent: diversa perche' posizioni senza invio
+backend/astrolog/research/sent.py unsent -> backend/astrolog/research/objects.py listed: diversa perche' posizioni senza invio
+backend/astrolog/research/sent.py unsent -> backend/astrolog/api/research_sent.py Sendings: diversa perche' posizioni senza invio
+frontend/src/api/registro.ts Invii -> frontend/src/RicercaInvii.tsx RicercaInvii: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invii -> backend/astrolog/api/research_sent.py Sendings: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invii -> frontend/src/api/registro.ts Invio: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invii -> frontend/src/api/registro.ts useInvii: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invii -> backend/astrolog/api/research_sent.py read_sent: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invio -> frontend/src/RicercaInvii.tsx EsitoDellInvio: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invio -> frontend/src/RicercaInvii.tsx FinestraInvio: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invio -> frontend/src/api/registro.ts Invii: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invio -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' alias dell'API
+frontend/src/api/registro.ts Invio -> frontend/src/RicercaInvii.tsx quante: diversa perche' alias dell'API
+frontend/src/api/registro.ts Ente -> backend/astrolog/api/research_sent.py AgencyCheck: diversa perche' alias dell'API
+frontend/src/api/registro.ts Ente -> frontend/src/api/registro.ts useControllaEnte: diversa perche' alias dell'API
+frontend/src/api/registro.ts Ente -> frontend/src/api/registro.ts Invii: diversa perche' alias dell'API
+frontend/src/api/registro.ts Ente -> backend/astrolog/api/research_register.py read_check: diversa perche' alias dell'API
+frontend/src/api/registro.ts Ente -> backend/astrolog/research/checks.py due: diversa perche' alias dell'API
+frontend/src/api/registro.ts useInvii -> frontend/src/api/registro.ts useOggettiMisurati: diversa perche' legge gli invii
+frontend/src/api/registro.ts useInvii -> frontend/src/api/registro.ts useMisureDellInvio: diversa perche' legge gli invii
+frontend/src/api/registro.ts useInvii -> backend/astrolog/research/residuals.py _NoStationError: diversa perche' legge gli invii
+frontend/src/api/registro.ts useInvii -> frontend/src/api/registro.ts useFileLetti: diversa perche' legge gli invii
+frontend/src/api/registro.ts useInvii -> frontend/src/api/ricerca.ts useInMoto: diversa perche' legge gli invii
+frontend/src/api/registro.ts useMisureDellInvio -> backend/astrolog/research/sent.py measures: diversa perche' legge le misure di un invio
+frontend/src/api/registro.ts useMisureDellInvio -> frontend/src/api/registro.ts useInvii: diversa perche' legge le misure di un invio
+frontend/src/api/registro.ts useMisureDellInvio -> backend/astrolog/api/research_sent.py read_sending: diversa perche' legge le misure di un invio
+frontend/src/api/registro.ts useMisureDellInvio -> frontend/src/api/registro.ts useOggettiMisurati: diversa perche' legge le misure di un invio
+frontend/src/api/registro.ts useMisureDellInvio -> backend/astrolog/research/residuals.py _NoStationError: diversa perche' legge le misure di un invio
+frontend/src/api/registro.ts useControllaEnte -> frontend/src/api/registro.ts useChiediResidui: diversa perche' chiede all'MPC
+frontend/src/api/registro.ts useControllaEnte -> frontend/src/api/registro.ts useTogliFile: diversa perche' chiede all'MPC
+frontend/src/api/registro.ts useControllaEnte -> frontend/src/api/registro.ts useUnisci: diversa perche' chiede all'MPC
+frontend/src/api/registro.ts useControllaEnte -> frontend/src/api/registro.ts useScriviParole: diversa perche' chiede all'MPC
+frontend/src/api/registro.ts useControllaEnte -> frontend/src/api/registro.ts useSegnaPubblicato: diversa perche' chiede all'MPC
+frontend/src/api/registro.ts useSegnaPubblicato -> frontend/src/api/registro.ts useTogliFile: diversa perche' scrive il segno su un file
+frontend/src/api/registro.ts useSegnaPubblicato -> frontend/src/api/registro.ts useScriviParole: diversa perche' scrive il segno su un file
+frontend/src/api/registro.ts useSegnaPubblicato -> frontend/src/api/registro.ts useControllaEnte: diversa perche' scrive il segno su un file
+frontend/src/api/registro.ts useSegnaPubblicato -> frontend/src/api/registro.ts useChiediResidui: diversa perche' scrive il segno su un file
+frontend/src/api/registro.ts useSegnaPubblicato -> frontend/src/api/registro.ts useUnisci: diversa perche' scrive il segno su un file
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/PlannerInquadraTelefonoPagine.tsx PillolaDellePagine: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/TelaioTelefono.tsx Bolla: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/PannelloDaConfermare.tsx SezioneAperta: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/RicercaInvii.tsx quante -> frontend/src/RicercaInvii.tsx FinestraInvio: diversa perche' confermate su tutte
+frontend/src/RicercaInvii.tsx quante -> frontend/src/ricercaVoci.ts contoDi: diversa perche' confermate su tutte
+frontend/src/RicercaInvii.tsx quante -> frontend/src/RicercaInvii.tsx EsitoDellInvio: diversa perche' confermate su tutte
+frontend/src/RicercaInvii.tsx quante -> frontend/src/RicercaMisure.tsx Elenco: diversa perche' confermate su tutte
+frontend/src/RicercaInvii.tsx quante -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' confermate su tutte
+frontend/src/RicercaInvii.tsx oggetti -> frontend/src/EliminaDelModulo.tsx inFila: diversa perche' tre nomi e quanti altri
+frontend/src/RicercaInvii.tsx oggetti -> frontend/src/NottiDati.ts oggettiInFila: diversa perche' tre nomi e quanti altri
+frontend/src/RicercaInvii.tsx oggetti -> frontend/src/FramePerFrame.tsx Oggetti: diversa perche' tre nomi e quanti altri
+frontend/src/RicercaInvii.tsx oggetti -> frontend/src/MisureDati.ts nomeDi: diversa perche' tre nomi e quanti altri
+frontend/src/RicercaInvii.tsx oggetti -> frontend/src/RicercaOggetti.tsx RicercaOggetti: diversa perche' tre nomi e quanti altri
+frontend/src/RicercaInvii.tsx quando -> frontend/src/RicercaInvii.tsx FinestraInvio: diversa perche' giorno dell'invio
+frontend/src/RicercaInvii.tsx quando -> frontend/src/RicercaInvii.tsx EsitoDellInvio: diversa perche' giorno dell'invio
+frontend/src/RicercaInvii.tsx quando -> frontend/src/Backup.tsx quando: diversa perche' giorno dell'invio
+frontend/src/RicercaInvii.tsx quando -> backend/astrolog/research/sent.py Sending: diversa perche' giorno dell'invio
+frontend/src/RicercaInvii.tsx quando -> frontend/src/ArchivioProgetto.tsx quando: diversa perche' giorno dell'invio
+frontend/src/RicercaInvii.tsx EsitoDellInvio -> frontend/src/RicercaInvii.tsx FinestraInvio: diversa perche' pillola dell'esito, anche in parte; Stato e' di una misura
+frontend/src/RicercaInvii.tsx EsitoDellInvio -> frontend/src/api/registro.ts Invio: diversa perche' pillola dell'esito, anche in parte; Stato e' di una misura
+frontend/src/RicercaInvii.tsx EsitoDellInvio -> frontend/src/RicercaInvii.tsx quante: diversa perche' pillola dell'esito, anche in parte; Stato e' di una misura
+frontend/src/RicercaInvii.tsx EsitoDellInvio -> frontend/src/RicercaInvii.tsx quando: diversa perche' pillola dell'esito, anche in parte; Stato e' di una misura
+frontend/src/RicercaInvii.tsx EsitoDellInvio -> frontend/src/api/registro.ts useMisureDellInvio: diversa perche' pillola dell'esito, anche in parte; Stato e' di una misura
+frontend/src/RicercaInvii.tsx RicercaInvii -> frontend/src/api/registro.ts Invii: diversa perche' la scheda intera
+frontend/src/RicercaInvii.tsx RicercaInvii -> frontend/src/RicercaMisure.tsx RicercaMisure: diversa perche' la scheda intera
+frontend/src/RicercaInvii.tsx RicercaInvii -> frontend/src/api/registro.ts useInvii: diversa perche' la scheda intera
+frontend/src/RicercaInvii.tsx RicercaInvii -> frontend/src/PaginaRicerca.tsx PaginaRicerca: diversa perche' la scheda intera
+frontend/src/RicercaInvii.tsx RicercaInvii -> frontend/src/api/ricerca.ts PianoRicerca: diversa perche' la scheda intera
+frontend/src/RicercaInvii.tsx Contenuto -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' le due carte, lette
+frontend/src/RicercaInvii.tsx Contenuto -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' le due carte, lette
+frontend/src/RicercaInvii.tsx Contenuto -> frontend/src/RicercaMisureDati.ts fonteDeiResidui: diversa perche' le due carte, lette
+frontend/src/RicercaInvii.tsx Contenuto -> frontend/src/RicercaMisure.tsx Residui: diversa perche' le due carte, lette
+frontend/src/RicercaInvii.tsx Contenuto -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' le due carte, lette
+frontend/src/RicercaInvii.tsx Enti -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' tabella degli enti col controllo
+frontend/src/RicercaInvii.tsx Enti -> frontend/src/RicercaMisure.tsx Residui: diversa perche' tabella degli enti col controllo
+frontend/src/RicercaInvii.tsx Enti -> backend/astrolog/research/published.py _sent_then: diversa perche' tabella degli enti col controllo
+frontend/src/RicercaInvii.tsx Enti -> backend/astrolog/api/research_sent.py Sendings: diversa perche' tabella degli enti col controllo
+frontend/src/RicercaInvii.tsx Enti -> backend/astrolog/api/research_sent.py read_sent: diversa perche' tabella degli enti col controllo
+frontend/src/RicercaInvii.tsx Inviate -> frontend/src/RicercaInvii.tsx Enti: diversa perche' tabella degli invii
+frontend/src/RicercaInvii.tsx Inviate -> frontend/src/RicercaInvii.tsx FinestraInvio: diversa perche' tabella degli invii
+frontend/src/RicercaInvii.tsx Inviate -> backend/astrolog/api/research_sent.py read_sent: diversa perche' tabella degli invii
+frontend/src/RicercaInvii.tsx Inviate -> backend/astrolog/api/research_sent.py Sendings: diversa perche' tabella degli invii
+frontend/src/RicercaInvii.tsx Inviate -> frontend/src/RicercaInvii.tsx RicercaInvii: diversa perche' tabella degli invii
+frontend/src/RicercaInvii.tsx FinestraInvio -> frontend/src/RicercaInvii.tsx EsitoDellInvio: diversa perche' un invio misura per misura
+frontend/src/RicercaInvii.tsx FinestraInvio -> frontend/src/api/registro.ts Invio: diversa perche' un invio misura per misura
+frontend/src/RicercaInvii.tsx FinestraInvio -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' un invio misura per misura
+frontend/src/RicercaInvii.tsx FinestraInvio -> frontend/src/RicercaInvii.tsx quante: diversa perche' un invio misura per misura
+frontend/src/RicercaInvii.tsx FinestraInvio -> frontend/src/RicercaInvii.tsx quando: diversa perche' un invio misura per misura
+frontend/src/RicercaMisure.tsx Attesa -> backend/astrolog/api/research_register.py RegisterObjects: diversa perche' attesa o errore di una lettura della scheda

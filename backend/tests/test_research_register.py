@@ -1,4 +1,4 @@
-"""Il registro delle misure (passo 44.6.1.1, ricerca.md): un file entra ed esce, la stessa misura in
+"""Il registro delle misure (ricerca-registro.md): un file entra ed esce, la stessa misura in
 due file e' una, un oggetto ha piu' nomi. Righe inventate."""
 
 import datetime as dt

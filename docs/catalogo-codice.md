@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 208, tipi 520, regole 5584).
+Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 208, tipi 523, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -956,6 +956,16 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `read_object` funzione: An object with its measures from every station. 404 `object_not_found`.
 - `read_objects` funzione: The objects measured, the last measured first, and the stations to tell them by. With a `station`, its measures alone count.
 - `write_words` funzione: The user's note on an object and the other names they know it by; empty takes them away. They outlive its files, and go in the backup. 404 `object_not_found`.
+
+## backend/astrolog/api/research_sent.py
+
+- `AgencyCheck` classe: The last question to an agency.
+- `PublishedIn` classe: Whether the user says a file was published.
+- `Sendings` classe: What was sent, and the agencies asked of it.
+- `SentMeasure` classe: A measure of a sending.
+- `mark_published` funzione: The user says a file of the AAVSO's was published there, or takes that back: nobody can be asked. 404 `file_not_found`: no such file of the AAVSO's.
+- `read_sending` funzione: The measures of a sending to the Minor Planet Center, one by one, from a station or from all; none: not known.
+- `read_sent` funzione: What was sent from a station, or from all: to the Minor Planet Center as it says itself, to the AAVSO a file each. And what the Center, asked, does not know.
 
 ## backend/astrolog/api/review.py
 
@@ -3490,29 +3500,35 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `_NO` costante: The words of a measure nobody will publish.
 - `_Row` classe: A measure the Center's word may be of, by one of the ways to ask.
 - `_SAID` costante: What the Center says of a measure, and of which place; not if a file changed it meanwhile.
+- `_UNKNOWN` costante: That the Center, asked, does not know a measure; not one a file changed meanwhile.
 - `_Word` classe: The Center's word on one measure.
 - `_batches` funzione: What to ask, a request at a time.
 - `_found` funzione: The answer's records by what was asked, those that read. ValueError: not WAMO's answer.
-- `_hear` funzione: The words of one answer, the best of each measure kept: sent twice, the second is refused as a duplicate of the first. ValueError: not WAMO's answer.
+- `_hear` funzione: The words of one answer, the best of each measure kept: sent twice, the second is refused as a duplicate of the first; of what it knew something. ValueError: not WAMO's answer.
 - `_identifiers` funzione: What to ask, each with the measures it may be: the observer's name and station, or the line as it was sent.
 - `_matched` funzione: Each measure with its words: by its place; when the Center hides the places, by the night it was sent, if those of that sending all say the same and there is one for each.
 - `_own_name` funzione: The observer's name as the file wrote it, capitals and all; None: an 80-column line.
 - `_same` funzione: Whether the Center's measure is the register's.
 - `_sent_then` funzione: The measures a sending holds, when only the observer's name says so: the last night before it. That name may be another object's on another night.
+- `_unknown` funzione: The measures the Center does not know by any of the ways to ask: where it knows the name the word may be of another night, and of one it was not asked nothing is said.
 - `_word` funzione: One record of the answer.
 - `check` funzione: One round: 'ok', or why it stopped; what it learned before stays.
+- `reached` funzione: When a sending reached the Center, from its name: '2026-12-09T09:00:00.001_0000Abcd'.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
 
 ## backend/astrolog/research/register.py
 
+- `AT_STATION` costante: And whether it is from the station asked for: null, any.
 - `A_NIGHT` costante: An observer's own name is the same object in one file, or in another one of the same night.
 - `Imported` classe: How an import went.
 - `Kind` classe: What an object of the register is, as far as its files say.
+- `NOT_UNKNOWN` costante: Of what a new file says of a measure the Center was not asked yet, or it knows its name now.
 - `PLACE` costante: In SQL, whether a measure `m` is of a place: the others are of a brightness.
 - `SAME` costante: Two files write one instant this far apart at most: the 80 columns round the day.
 - `SAME_DEG` costante: And one place: the seconds of a right ascension are cut to a hundredth.
 - `_AGAIN` costante: A corrected place is a measure nobody has judged yet.
 - `_ALONE` costante: The measures no file holds any more.
+- `_BY_HAND` costante: A brightness is published when a file that holds it is.
 - `_COMET` costante: "2P", "73P-B", "C/2024 S1": how a comet is named.
 - `_COMET_ALONG` costante: An asteroid found to be a comet is one.
 - `_EMPTY` costante: The objects left without any.
@@ -3521,6 +3537,7 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `_ITS` costante: The measures of an object.
 - `_LIKE_IT` costante: The measures that may be the same: whether this file holds them already, and what they say.
 - `_LOOKED` costante: frames of a second under a day's third decimal, 86 s, are fewer
+- `_MARK` costante: The user's word on a file of the AAVSO's.
 - `_MEASURES` costante: Every measure as the newest file that holds it says.
 - `_MOVE` costante: A measure is of somebody else.
 - `_NAME_ALONG` costante: The name the observer gave it goes along.
@@ -3554,6 +3571,7 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `files` funzione: Every file imported, the newest first.
 - `join` funzione: Two objects into one, that of the most settled name or the first; which. Caller's transaction.
 - `key_of` funzione: One key for an official name however spaced: '1998 sq108' is '1998SQ108'. The brackets of a number stay, or an observer's '1' would be Ceres.
+- `mark` funzione: The user's word that a file of the AAVSO's was published, or None to take it back; False: no such file. Caller's transaction.
 - `measures` funzione: Every measure once, by its instant, with what the newest of its files says.
 - `near` funzione: Whether two places are the same, as two formats write it.
 - `put` funzione: A file into the register. ValueError: nothing in it reads. Caller's transaction.
@@ -3642,6 +3660,23 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `read` funzione: The places of an answer, in time order; none: it does not know the object, or finds more than one. ValueError: not its answer, or not of so many instants.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
 - `summary` funzione: The averages of those whose orbit is sure; None: too few.
+
+## backend/astrolog/research/sent.py
+
+- `Agency` classe: Who it was sent to.
+- `Sending` classe: Some measures sent together.
+- `SendingOutcome` classe: What became of a sending.
+- `Unsent` classe: What the Center was asked of and does not know.
+- `_FILED` costante: The brightnesses, by the file they are in.
+- `_ITS` costante: The measures of a sending, as they were taken.
+- `_SENT` costante: The places the Center told the sending of.
+- `_UNSENT` costante: The places the Center, asked, does not know.
+- `_grouped` funzione: The rows of a query, those of one sending together.
+- `_outcome` funzione: What became of some measures.
+- `_sending` funzione: The sending some measures make.
+- `measures` funzione: The measures of a sending to the Center from a station, or from all, by their instant.
+- `sendings` funzione: What was sent from a station, or from all, the last first.
+- `unsent` funzione: The places the Center does not know, the last measured object first.
 
 ## backend/astrolog/research/supernovae.py
 
@@ -8614,9 +8649,10 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 
 ## frontend/src/PaginaRicerca.tsx
 
+- `DEL_REGISTRO` costante: The tabs of the register, by their name in the address; without one it is Stanotte.
 - `DaConfermareNellaRuota` componente: "Da confermare nella ruota: posto 3 (V).": a filter still asked may be the one for photometry.
 - `Filtro` componente: The section's filter: station and setup, each a dropdown (board `filtro`).
-- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact: Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other three tabs (44.6.1.5-44.6.1.6), the phone (48).
+- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact: Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), Invii (`?scheda=invii`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other two tabs (44.6.1.6), the phone (48).
 - `RicercaDesktop` componente: The page's desktop frame.
 - `SUOI` costante: What in the address belongs to one tab: station, site, setup and night are the section's.
 - `Schede` componente: The tabs of the section, the open one in the address; the section's filters go along.
@@ -9298,6 +9334,21 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `RigaLibera` componente: A proposal that may stand at any hour: in the plan, free to add, or without room.
 - `RigaSupernova` componente: One supernova: its type, galaxy and last magnitude, its maximum, its page in the register.
 
+## frontend/src/RicercaInvii.tsx
+
+- `Contenuto` componente: The two cards, once read.
+- `ESITI` costante: The look of what became of a sending.
+- `Enti` componente: Who is asked, by which codes, and how the last time went.
+- `EsitoDellInvio` componente: What became of a sending, in a pill.
+- `FinestraInvio` componente: A sending to the Center, measure by measure.
+- `Inviate` componente: What was sent, the last first; what does not show as sent, above.
+- `NOMI` costante: The agencies' names, not translated.
+- `PER` costante: What each agency asked is asked for.
+- `RicercaInvii` componente: The tab **Invii** of Ricerca (board `Ricerca`, `inv`): the agencies asked, and what was sent to each with what became of it. The user sends, from their own program.
+- `oggetti` funzione: What a sending holds, three names and how many more.
+- `quando` funzione: The day a sending reached its agency, or its file came in.
+- `quante` funzione: "12 di 14".
+
 ## frontend/src/RicercaMancanze.tsx
 
 - `DaScaricare` componente: A list never downloaded: the button, what it is doing and how it went.
@@ -9310,7 +9361,7 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 
 - `Anni` componente: The years measured, from the reading of the genre open.
 - `Astrometria` componente: The residuals beside the places they are of.
-- `Attesa` componente: What a genre says while it reads and when it does not.
+- `Attesa` componente: What a tab of the register says while it reads and when it does not.
 - `Curve` componente: The brightness measured, a row a series.
 - `Domanda` componente: When the orbits were asked, and the asking again.
 - `Elenco` componente: A list a page at a time, with how to see more of it and how to take it away.
@@ -10020,8 +10071,11 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `Bersaglio` tipo: A residual on the target.
 - `Curva` tipo: The magnitudes of an object in a band, placed on their drawing.
 - `Domanda` tipo: What the page may ask of the measures.
+- `Ente` tipo: The last question to an agency.
 - `FileLetto` tipo: A file of the register.
 - `Importato` tipo: How the import of one file went: what it brought; null: nothing in it reads.
+- `Invii` tipo: What was sent, and the agencies asked of it.
+- `Invio` tipo: Some measures sent together.
 - `LuoghiMisurati` tipo: The places with what their residuals say together.
 - `LuogoMisurato` tipo: A place measured, with its residual.
 - `Medie` tipo: What some residuals say together.
@@ -10036,13 +10090,17 @@ Voci: 14471 (funzioni 3929, componenti 653, costanti 2631, classi 946, metodi 20
 - `domanda` funzione: The question without what it leaves open.
 - `manda` funzione: One file sent whole; one that is no report says so, and the others go on.
 - `useChiediResidui` funzione: Asks JPL Horizons now for the residuals still missing.
+- `useControllaEnte` funzione: Asks the Minor Planet Center now what became of the measures.
 - `useFileLetti` funzione: The files imported, the newest first.
 - `useImportaFile` funzione: Imports some files, one after the other: how each went.
+- `useInvii` funzione: What was sent and the agencies asked: from a station, or from all.
 - `useLuoghiMisurati` funzione: The places measured with their residuals. `attiva` false: only what was read already.
+- `useMisureDellInvio` funzione: The measures of a sending to the Minor Planet Center: from a station, or from all.
 - `useOggettiMisurati` funzione: The objects measured, from a station or from all, and the stations.
 - `useOggettoMisurato` funzione: An object with its measures; `null`: no longer there.
 - `useRileggi` funzione: Reads the whole register again after a change.
 - `useScriviParole` funzione: Writes the user's note and names on an object.
+- `useSegnaPubblicato` funzione: Marks a file of the AAVSO's as published, or takes that back.
 - `useSerieDiLuce` funzione: The brightness measured, by series. `attiva` false: only what was read already.
 - `useTogliFile` funzione: Takes a file out, with the measures no other file holds.
 - `useUnisci` funzione: Makes two objects one; `apri` gets the one that stays before the register is read again: the other's window has nothing left to show.

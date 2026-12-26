@@ -1,4 +1,4 @@
-"""La scheda Misure (passo 44.6.1.4, ricerca.md): i posti misurati coi residui, le luminosita' per
+"""La scheda Misure (ricerca-registro.md): i posti misurati coi residui, le luminosita' per
 serie. Righe e orbite inventate."""
 
 import pytest

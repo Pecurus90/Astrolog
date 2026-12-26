@@ -1,4 +1,4 @@
-"""Cosa ha fatto l'MPC delle misure (passo 44.6.1.2, ricerca.md, "Dagli enti"): WAMO finto, stazione
+"""Cosa ha fatto l'MPC delle misure (ricerca-registro.md, "Dagli enti"): WAMO finto, stazione
 X99 inventata, risposte nella forma vera."""
 
 import datetime as dt
@@ -305,6 +305,132 @@ def test_one_rejected_then_corrected_is_not_rejected_by_the_old_word(db, wamo, p
     wamo["found"] = {"mio1 X99": [_esito(**NO), _esito(nuova, inviata="2026-12-12T09:00")]}
     published.check(db, ORA)
     assert _stati(db)[0][0] == "confirmed"
+
+
+def _ignote(db):
+    return [
+        r[0] for r in db.execute("SELECT id FROM register_measures WHERE unknown_at IS NOT NULL")
+    ]
+
+
+def test_what_the_center_does_not_know_is_said_only_if_asked(db, wamo):
+    register.put(db, "a", _ades())
+    assert _ignote(db) == []
+    published.check(db, ORA)
+    assert _ignote(db) == [1]
+    assert db.execute("SELECT unknown_at FROM register_measures").fetchone()[0] == published.iso_z(
+        ORA
+    )
+    register.put(db, "b", _ades("mio2", ora="05:00:00"))  # importata dopo: non ancora chiesta
+    assert _ignote(db) == [1]
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    published.check(db, ORA)
+    assert _ignote(db) == [2]  # la prima ora la conosce
+
+
+def test_a_name_the_center_knows_from_another_night_says_nothing(db, wamo):
+    """Conosce il nome, non dice di quale notte: ne' inviata ne' ignota."""
+    register.put(db, "a", _ades())
+    register.put(db, "b", _il(14, _ades(ar="200")))
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    published.check(db, ORA)
+    assert [s for s, *_ in _stati(db)] == ["confirmed", "provisional"] and _ignote(db) == []
+
+
+def test_one_without_a_name_to_ask_by_is_never_unknown(db, wamo):
+    register.put(db, "a", _ades(" ", chi="3203 |"))
+    published.check(db, ORA)
+    assert wamo["chiesti"] == [] and _ignote(db) == []
+
+
+def test_one_asked_in_two_ways_is_unknown_when_both_are(db, wamo):
+    register.put(db, "a", _ades(chi="3202 |"))
+    register.put(db, "b", riga80("03202"))
+    wamo["found"] = {riga80("03202"): [_esito(None, "is in the processing queue.", None)]}
+    published.check(db, ORA)
+    assert _ignote(db) == []
+    db.execute("UPDATE register_measures SET said = NULL, said_ra_deg = NULL, said_dec_deg = NULL")
+    wamo["found"] = {}
+    published.check(db, ORA)
+    assert _ignote(db) == [1]
+
+
+def test_what_was_left_to_ask_is_not_unknown(db, wamo, monkeypatch):
+    """La seconda domanda non riesce: di quelle non si sa."""
+    monkeypatch.setattr(published, "AT_A_TIME", 1)
+    register.put(db, "a", _ades())
+    register.put(db, "b", _ades("mio2", ora="05:00:00"))
+    vero = published._fetch
+
+    def risponde(url, *, payload):
+        if "mio2 X99" in payload:
+            raise _http(503)
+        return vero(url, payload=payload)
+
+    monkeypatch.setattr(published, "_fetch", risponde)
+    assert published.check(db, ORA) == "unreachable"
+    assert _ignote(db) == [1]
+
+
+def test_what_nobody_knows_of_each_question_is_unknown(db, wamo, monkeypatch):
+    monkeypatch.setattr(published, "AT_A_TIME", 1)
+    register.put(db, "a", _ades())
+    register.put(db, "b", _ades("mio2", ora="05:00:00"))
+    published.check(db, ORA)
+    assert len(wamo["chiesti"]) == 2 and _ignote(db) == [1, 2]
+
+
+def test_one_unknown_whose_name_the_center_learns_is_no_longer_so(db, wamo):
+    """Importate prima di inviarle; inviate, le parole sono diverse e non si sa di chi."""
+    register.put(db, "a", _ades() + "\n" + _ades(ora="03:00:00").split("\n")[1])
+    published.check(db, ORA)
+    assert _ignote(db) == [1, 2]
+    attesa = ["publication is pending", "is in the processing queue."]
+    wamo["found"] = {"mio1 X99": [_esito(None, a, None) for a in attesa]}
+    published.check(db, ORA)
+    assert _ignote(db) == [] and [s for s, *_ in _stati(db)] == ["provisional"] * 2
+
+
+@pytest.mark.parametrize(
+    "prima, dopo",
+    [
+        (riga80("03202"), riga80("03202", ar="10 30 02.00")),
+        (_ades(chi="3202 |"), _ades("mio2", chi="3202 |")),
+    ],
+)
+def test_one_a_new_file_says_again_is_to_be_asked_again(db, wamo, prima, dopo):
+    """Posto corretto, o un altro nome: di cosi' non si e' ancora chiesto."""
+    register.put(db, "a", prima)
+    published.check(db, ORA)
+    assert _ignote(db) == [1]
+    register.put(db, "b", dopo)
+    assert _ignote(db) == []
+    published.check(db, ORA)
+    assert _ignote(db) == [1]
+
+
+def test_one_corrected_while_the_center_answers_was_not_asked_of(db, wamo, monkeypatch):
+    register.put(db, "a", _ades(chi="3202 |"))
+    _intanto(monkeypatch, lambda: register.put(db, "b", _ades(ar="157.51", chi="3202 |")))
+    published.check(db, ORA)
+    assert _ignote(db) == []
+
+
+def test_it_keeps_what_the_center_calls_the_sending(db, wamo):
+    """Quello della parola tenuta; senza nome, niente."""
+    register.put(db, "a", _ades())
+    doppione = _esito(None, "was flagged as a near-duplicate.", None, inviata="2026-12-09T10:00")
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202")), doppione]}
+    published.check(db, ORA)
+    invio = "SELECT submission FROM register_measures"
+    assert db.execute(invio).fetchone()[0] == "2026-12-09T09:00:00.001_0000Abcd"
+    register.put(db, "b", _ades("mio2", ora="05:00:00"))
+    wamo["found"] = {
+        "mio2 X99": [_esito(riga80("03202", giorno="2026 12 09.20833")) | {"submission_id": None}]
+    }
+    published.check(db, ORA)
+    assert [r[0] for r in db.execute(invio + " WHERE id = 2")] == [None]
+    assert [s for s, *_ in _stati(db)] == ["confirmed", "confirmed"]
 
 
 def test_one_waiting_and_its_duplicate_is_waiting(db, wamo):

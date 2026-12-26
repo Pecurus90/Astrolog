@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 659; senza fonte: 0.
-Fonti: C norma: 299; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 196.
+Valori: 660; senza fonte: 0.
+Fonti: C norma: 300; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 196.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -231,6 +231,12 @@ Fonti: C norma: 299; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | NAMES_MOST | `3000` | T |
 | RegisterFileIn.name | `Field(min_length=1, max_length=255)` | C the longest name of a file system |
 | delete_file@router.delete | `router.delete("/files/{file_id}", status_code=204)` | C RFC 9110: no content |
+
+### api/research_sent.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| mark_published@router.put | `router.put("/files/{file_id}/published", status_code=204)` | C RFC 9110: no content |
 
 ### api/review.py
 

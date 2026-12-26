@@ -1,5 +1,5 @@
-"""The register of the user's measures (ricerca.md, "Il registro"): files imported into it and taken
-out. The same measure in two files is one, says what the newest says, and stays while one does."""
+"""The register of the user's measures (ricerca-registro.md, "Il registro"): files in and out of it.
+The same measure in two files is one, says what the newest says, and stays while one does."""
 
 import re
 import sqlite3
@@ -36,6 +36,8 @@ _NUMBERED = re.compile(r"\(\d+\)|\d+[PDI]\b")
 
 # In SQL, whether a measure `m` is of a place: the others are of a brightness.
 PLACE = "m.what = 'place'"
+# And whether it is from the station asked for: null, any.
+AT_STATION = "(:station IS NULL OR m.station = :station)"
 # What a file says of a measure: right ascension, declination, magnitude.
 type Says = tuple[float | None, float | None, float | None]
 
@@ -91,6 +93,8 @@ _SAYS = (
     "INSERT INTO register_sources (measure_id, file_id, at_utc, own, ra_deg, dec_deg, mag, mag_err,"
     " fainter, band, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 )
+# Of what a new file says of a measure the Center was not asked yet, or it knows its name now.
+NOT_UNKNOWN = "UPDATE register_measures SET unknown_at = NULL WHERE id = ?"
 # The measures of a file.
 _OF_FILE = "SELECT measure_id FROM register_sources WHERE file_id = ?"
 # A measure is when the newest file that holds it says.
@@ -107,7 +111,7 @@ _STANDS = (
 # A corrected place is a measure nobody has judged yet.
 _AGAIN = (
     "UPDATE register_measures SET state = 'provisional', published_in = NULL, said = NULL,"
-    " said_ra_deg = NULL, said_dec_deg = NULL WHERE id = ?"
+    " submission = NULL, said_ra_deg = NULL, said_dec_deg = NULL WHERE id = ?"
 )
 # The measures no file holds any more.
 _ALONE = "DELETE FROM register_measures WHERE id NOT IN (SELECT measure_id FROM register_sources)"
@@ -139,10 +143,22 @@ FROM register_measures WHERE id = ?
 """
 # What was said of a measure goes to its twin.
 _WORD_ALONG = """
-UPDATE register_measures SET (state, published_in, said, said_ra_deg, said_dec_deg) = (
-  SELECT state, published_in, said, said_ra_deg, said_dec_deg FROM register_measures WHERE id = :id)
+UPDATE register_measures
+SET (state, published_in, said, submission, unknown_at, said_ra_deg, said_dec_deg) = (
+  SELECT state, published_in, said, submission, NULL, said_ra_deg, said_dec_deg
+  FROM register_measures WHERE id = :id)
 WHERE id = :twin
 """
+# The user's word on a file of the AAVSO's.
+_MARK = "UPDATE register_files SET published_at = ? WHERE id = ? AND format = 'aavso'"
+# A brightness is published when a file that holds it is.
+_BY_HAND = f"""
+UPDATE register_measures AS m SET (state, published_in) = (
+  SELECT CASE WHEN COUNT(f.published_at) THEN 'confirmed' ELSE 'provisional' END,
+         CASE WHEN COUNT(f.published_at) THEN 'AAVSO' END
+  FROM register_sources s JOIN register_files f ON f.id = s.file_id WHERE s.measure_id = m.id)
+WHERE NOT {PLACE}
+"""  # noqa: S608 - constant text
 # An asteroid found to be a comet is one.
 _COMET_ALONG = """
 UPDATE register_objects SET kind = 'comet'
@@ -264,6 +280,7 @@ def _keep(conn: sqlite3.Connection, m: Measure, owner: int, file_id: int) -> boo
     own = key_of(m.own) if m.own else None
     said = (measure_id, file_id, iso_z(m.at), own, *says, m.mag_err, m.fainter, m.band, m.raw)
     conn.execute(_SAYS, said)
+    conn.execute(NOT_UNKNOWN, (measure_id,))
     _follow(conn, measure_id)
     return twin is None
 
@@ -318,7 +335,17 @@ def take_out(conn: sqlite3.Connection, file_id: int) -> bool:
     conn.execute(_ALONE)
     for (measure_id,) in its:
         _follow(conn, measure_id)
+    conn.execute(_BY_HAND)
     conn.execute(_EMPTY)
+    return True
+
+
+def mark(conn: sqlite3.Connection, file_id: int, published_at: str | None) -> bool:
+    """The user's word that a file of the AAVSO's was published, or None to take it back; False: no
+    such file. Caller's transaction."""
+    if not conn.execute(_MARK, (published_at, file_id)).rowcount:
+        return False
+    conn.execute(_BY_HAND)
     return True
 
 
@@ -373,6 +400,7 @@ def join(conn: sqlite3.Connection, one: int, other: int) -> int:
     names = conn.execute("SELECT * FROM register_names WHERE object_id = ?", (gone,)).fetchall()
     conn.execute("DELETE FROM register_names WHERE object_id = ?", (gone,))
     conn.executemany(_NEW_NAME, [(n["key"], kept, n["official"], n["written"]) for n in names])
+    conn.execute(_BY_HAND)
     conn.execute(_COMET_ALONG, {"kept": kept, "gone": gone})
     conn.execute("DELETE FROM register_objects WHERE id = ?", (gone,))
     return kept

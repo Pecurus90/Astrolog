@@ -31,6 +31,12 @@ export type SerieDiLuce = components["schemas"]["MeasuredSeries"]["series"][numb
 type Domanda = NonNullable<operations["read_places"]["parameters"]["query"]>
 /** Which measures: a null, all. */
 export type QualiMisure = { [K in keyof Domanda]-?: NonNullable<Domanda[K]> | null }
+/** What was sent, and the agencies asked of it. */
+export type Invii = components["schemas"]["Sendings"]
+/** Some measures sent together. */
+export type Invio = Invii["sendings"][number]
+/** The last question to an agency. */
+export type Ente = Invii["checks"][number]
 /** What became of a measure. */
 export type StatoMisura = OggettoMisurato["state"]
 /** How the import of one file went: what it brought; null: nothing in it reads. */
@@ -116,6 +122,62 @@ export function useChiediResidui() {
       const { data, error } = await api.POST("/api/v1/research/register/measures/residuals")
       if (error) throw new Error(t("state.serviceFailed"))
       return data
+    },
+    onSettled: rileggi,
+  })
+}
+
+/** What was sent and the agencies asked: from a station, or from all. */
+export function useInvii(station: string | null) {
+  return useQuery({
+    queryKey: [...REGISTRO, "sent", station],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/sent", {
+        params: { query: station === null ? {} : { station } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** The measures of a sending to the Minor Planet Center: from a station, or from all. */
+export function useMisureDellInvio(submission: string, station: string | null) {
+  return useQuery({
+    queryKey: [...REGISTRO, "sent", "measures", submission, station],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/sent/measures", {
+        params: { query: station === null ? { submission } : { submission, station } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** Asks the Minor Planet Center now what became of the measures. */
+export function useControllaEnte() {
+  const rileggi = useRileggi()
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.POST("/api/v1/research/register/check")
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    onSettled: rileggi,
+  })
+}
+
+/** Marks a file of the AAVSO's as published, or takes that back. */
+export function useSegnaPubblicato() {
+  const rileggi = useRileggi()
+  return useMutation({
+    mutationFn: async ({ id, si }: { id: number; si: boolean }) => {
+      const { error } = await api.PUT("/api/v1/research/register/files/{file_id}/published", {
+        params: { path: { file_id: id } },
+        body: { published: si },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
     },
     onSettled: rileggi,
   })

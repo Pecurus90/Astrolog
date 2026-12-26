@@ -1,0 +1,113 @@
+# Ricerca, il registro delle misure
+
+Contratto delle schede Oggetti, Misure e Invii: cosa si importa, cosa si chiede agli enti, cosa si mostra. La sezione, le fonti e la
+scheda Stanotte stanno in `ricerca.md`.
+
+## Il registro (passo 44.6.1.1)
+
+`research/reports.py` legge i file, `research/designations.py` le sigle impaccate, `research/register.py` li tiene;
+`GET`, `POST`, `DELETE /research/register/files`; tabelle `register_*`; prove `backend/tests/test_research_reports.py`,
+`test_research_register.py`, `test_research_designations.py`. Regole scelte da Claude il 25/12/2026.
+
+- **Formati**, riconosciuti da soli: 80 colonne dell'MPC, ADES XML e PSV, AAVSO Extended. Una riga che non si legge si conta e
+  si mostra. Non si leggono: radar, osservazioni sostituite, seconde righe dei satelliti; date AAVSO in formato EXCEL.
+- **La stessa misura** in due file e' una: stessa stazione, stesso oggetto, entro mezzo secondo (le 80 colonne arrotondano il
+  giorno a 0,00001), e per una magnitudine sola lo stesso filtro. Vale cio' che dice il file piu' nuovo; tolto quello, torna
+  l'altro; tolti tutti, se ne va. Dentro un file solo, due valori diversi nello stesso istante sono due misure.
+- **Un oggetto ha piu' nomi**, e comandano gli ufficiali (numero, sigla provvisoria). Il nome dato dall'osservatore si riusa da
+  una notte all'altra: vale solo senza un nome ufficiale, per la stessa stazione, nello stesso file (la regola dell'MPC) o nella stessa
+  notte, 12 ore. Quando la stessa misura, stesso posto e istante, torna col nome ufficiale, passa a lui: lei sola. Due oggetti gia' separati li unisce solo l'utente
+  (44.6.1.3).
+- **Pezzi di cometa**: 73P-B e 73P-C sono due oggetti, nei due formati. I satelliti naturali non si tengono: la riga si mostra
+  fra le non lette. Una magnitudine AAVSO differenziale (DIF) anche.
+- **Ora eliocentrica** (AAVSO, HJD): si tiene com'e' e lo si dice, dista fino a 8 minuti da quella terrestre.
+- **Fuori dal backup**: si rifa' dai file, che sono dell'utente.
+- **Provato** su un'esportazione vera, solo in locale: 748 righe, tutte lette, 692 misure, 209 oggetti.
+
+## Dagli enti (passo 44.6.1.2)
+
+`research/published.py`, `PUT /sites/{id}/mpc-code`, `GET` e `POST /research/register/check`; tabella `register_checks`,
+colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/tests/test_research_published.py`,
+`frontend/tests/impostazioni-sito-codice.test.tsx`. Regole scelte da Claude il 25/12/2026.
+
+- **Codice MPC nel sito**, in Impostazioni: senza, AstroLog non chiede niente. Viaggia col backup.
+- **WAMO**, ogni giorno e a richiesta: chiede delle misure di quelle stazioni non ancora confermate, 2000 alla volta, col nome
+  dell'osservatore come e' scritto nel file (maiuscole comprese) o con la riga a 80 colonne. Manda solo quello, che l'MPC ha
+  gia'. Una riga ADES senza quel nome non ha con cosa essere chiesta e resta provvisoria.
+- **Confermata** se pubblicata, con la circolare o la MPEC; **rifiutata** se respinta, tolta, doppione, non un pianetino,
+  forse artificiale; il resto **provvisoria**, con le parole dell'MPC. Una rifiutata si richiede: puo' cambiare.
+- **Di chi e' la risposta**: posto e istante della misura. Finche' non e' pubblicata l'MPC li nasconde: allora vale la data
+  d'invio, per le misure dell'ultima notte prima di quell'invio (12 ore, entro 7 giorni), se tutte dicono la stessa cosa e ce
+  n'e' una per ogni misura. Nel dubbio la misura resta provvisoria.
+- **Inviata due volte**: conta la risposta migliore, confermata poi provvisoria poi rifiutata, perche' la seconda copia e'
+  respinta come doppione della prima.
+- **Corretta dopo**: la parola dell'MPC vale per il posto di cui l'ha detta. Se il file piu' nuovo ne dice un altro, oltre un
+  secondo d'arco, la misura torna provvisoria e si richiede; una risposta senza posto a un nome usato per tutti e due i posti
+  non le si da': aspetta la pubblicazione. Se un file cambia la misura mentre l'MPC risponde, la risposta non si scrive.
+- **Le confermate** non si richiedono da sole, ma contano per capire quale notte era in un invio.
+- `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
+
+## Oggetti (passo 44.6.1.3)
+
+`RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;
+`GET /research/register/objects`, `/{id}`, `PUT /{id}/words`, `POST /{id}/join`; tabella `register_notes`. Prove:
+`backend/tests/test_research_objects.py`, `frontend/tests/ricerca-oggetti.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Schede**: `?scheda=oggetti`; una scheda compare quando c'e'. Cambiando scheda la stazione resta; oggetto e anno spariti
+  escono dall'indirizzo da soli. La stazione in `?stazione=`, l'oggetto aperto in `?oggetto=`.
+- **Notte** di una misura: da mezzogiorno a mezzogiorno nel fuso del sito con quel codice MPC, se no di casa.
+- **Stato di un oggetto**: provvisorio finche' una misura lo e'; se no confermato se una lo e'; se no rifiutato.
+- **Magnitudine**: la piu' chiara e la piu' debole nel filtro dell'ultima misura che l'ha visto; «piu' debole di» non conta.
+- **Appunti e altre sigle** stanno per nome, non per oggetto: restano se i file si tolgono e si rimettono, e vanno nel backup.
+  Con il solo nome dell'osservatore stanno sulla prima misura con quel nome, e se il suo file si toglie passano alla prossima: un'altra
+  notte quel nome e' di un altro.
+- **Unione**, solo a mano e senza ritorno: resta il numero sulla sigla, la sigla sul nome dell'osservatore, a pari quello aperto. La stessa misura nei due
+  diventa una, con la parola migliore dell'ente; due misure di un file solo restano due. Mai una stella con un pianetino.
+  L'unione non va nel backup, come il registro.
+- **Curva**: una per filtro, le ultime 5000 misure; la scala mai sotto 0,2 magnitudini.
+- **Provato** con 60.000 misure inventate: l'elenco in 0,4 s, la finestra in 0,03 s.
+
+## Misure (passo 44.6.1.4)
+
+`RicercaMisure.tsx`, `RicercaBersaglio.tsx`, `RicercaRegistro.tsx` (cornice comune con Oggetti); `research/by_measure.py`;
+`GET /research/register/measures/places`, `/series`, `POST /measures/residuals`. Prove:
+`backend/tests/test_research_by_measure.py`, `frontend/tests/ricerca-misure.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Generi**: Astrometria, Curve di luce, File importati (`?genere=`); oggetto `?misurato=`, anno `?anno=`, stazione `?stazione=`.
+- **Bersaglio**: i residui giudicati, cerchi a 0,5 e 1 secondo d'arco; oltre 1 in rosso, oltre 1,6 fermi al bordo.
+- **Giudicati**: non i rifiutati dall'MPC, ne' quelli con l'orbita incerta; nella tabella ci sono tutti.
+- **Serie di luce**: una per oggetto, notte e filtro, con l'errore mediano. Le ultime 5000 posizioni; CSV di cio' che si vede.
+
+### Residui
+
+`research/residuals.py`, `research/checks.py`; tabelle `register_orbits`, `register_orbit_asks`; prove
+`backend/tests/test_research_residuals.py`. Regole scelte da Claude il 26/12/2026.
+
+- **Residuo**: posto misurato meno quello che l'orbita di JPL Horizons da' per la stazione a quell'istante, in secondi d'arco
+  sul cielo (l'ascensione retta per il coseno della declinazione). Il posto dell'orbita sta accanto alla misura.
+- **Parte** verso il JPL: numero o sigla ufficiale, codice MPC della stazione, istanti. Solo per le stazioni dell'utente. Un nome
+  dato dall'osservatore non parte mai: puo' essere un oggetto da confermare.
+- **Quando**: nel giro orario e a richiesta, mai due giri insieme, una domanda alla volta, al piu' 40 per giro e 200 istanti
+  l'una; un oggetto al piu' una volta al giorno, salvo finire quello che non sta in un giro; se il JPL non risponde, o due
+  risposte di fila non si leggono, sei ore di pausa anche per il pulsante (Fair Use del JPL). Un'orbita giovane si rilegge ogni 30 giorni, fino a 90
+  giorni dalla misura.
+- **Medie**: scarto quadratico medio delle distanze, medie in AR e Dec, da 3 misure in su. Fuori dove l'orbita e' incerta di
+  piu' di 1 secondo d'arco (3 sigma): li' il residuo parla dell'orbita, non della misura.
+- **Orologio**: quanto dopo l'ora scritta sono i posti, ai minimi quadrati del residuo lungo il moto sulla velocita'; i lenti non
+  pesano. Taciuto se incerto di 1 secondo o piu'.
+- **Provato** il 26/12/2026 su sei misure pubbliche di Eros del 1893-94 (stazione 802): da 0,1 a 0,95 secondi d'arco dai residui
+  di NEODyS, che usa un'altra orbita.
+
+## Invii (passo 44.6.1.5)
+
+`RicercaInvii.tsx`; `research/sent.py`; `GET /research/register/sent`, `/sent/measures`, `PUT /files/{id}/published`; colonne
+`register_measures.submission`, `register_files.published_at`. Prove: `backend/tests/test_research_sent.py`,
+`frontend/tests/ricerca-invii.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Un invio all'MPC** e' cio' che dice WAMO: ogni misura porta il nome del suo invio, con dentro l'ora in cui e' arrivato.
+  Niente ricevute da importare. Di una misura inviata due volte vale l'invio della parola tenuta.
+- **In parte**: qualche misura confermata, non tutte. Rifiutato solo se lo sono tutte.
+- **Non risultano inviate**: le posizioni che l'MPC, chiesto proprio di quelle, non conosce (`unknown_at`). Taciuto per chi non e'
+  ancora stato chiesto, chi non ha un nome con cui chiederlo, chi ha un nome che l'MPC conosce da un'altra notte.
+- **AAVSO**: un invio e' un file, e «Segna pubblicata» lo dice l'utente. Vale per le misure che stanno in quel file, finche' un
+  file segnato le tiene; tolto il file, il segno se ne va con lui e non torna rimettendolo.

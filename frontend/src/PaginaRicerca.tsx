@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { type ReactNode, useEffect } from "react"
 import { useSearchParams } from "react-router"
 
 import { codiceDelRifiuto, notteSuperata } from "./api/pianoDellaNotte"
@@ -12,7 +12,7 @@ import { Pagina as Cornice } from "./componenti/Pagina"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
-import { t } from "./i18n"
+import { type Chiave, t } from "./i18n"
 import {
   AltroPiano,
   PianoNonLetto,
@@ -22,6 +22,7 @@ import {
 } from "./PianoDellaNotteTesta"
 import { type Famiglia, famiglieDette, TUTTE } from "./RicercaDati"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
+import { RicercaInvii } from "./RicercaInvii"
 import { RicercaMisure } from "./RicercaMisure"
 import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
 import { RicercaOggetti } from "./RicercaOggetti"
@@ -29,12 +30,12 @@ import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact:
- * Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
+ * Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), Invii (`?scheda=invii`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
  * comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
- * - **Out until their step**: the other three tabs (44.6.1.5-44.6.1.6), the phone (48).
+ * - **Out until their step**: the other two tabs (44.6.1.6), the phone (48).
  */
 export function PaginaRicerca() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.research" /> : <RicercaDesktop />
@@ -56,16 +57,24 @@ function RicercaDesktop() {
 // What in the address belongs to one tab: station, site, setup and night are the section's.
 const SUOI = ["scheda", "oggetto", "misurato", "anno", "genere"]
 
+// The tabs of the register, by their name in the address; without one it is Stanotte.
+const DEL_REGISTRO: Record<string, { l: Chiave; contenuto: ReactNode }> = {
+  oggetti: { l: "research.tab.objects", contenuto: <RicercaOggetti /> },
+  misure: { l: "research.tab.measures", contenuto: <RicercaMisure /> },
+  invii: { l: "research.tab.sent", contenuto: <RicercaInvii /> },
+}
+
 // The tabs of the section, the open one in the address; the section's filters go along.
 function Schede() {
   const [indirizzo, cambia] = useSearchParams()
-  const scheda = indirizzo.get("scheda")
-  const vai = (nuova: string | null) =>
+  const scheda = indirizzo.get("scheda") ?? ""
+  const vai = (nuova: string | null) => () =>
     cambia((p) => {
       for (const k of SUOI) p.delete(k)
       if (nuova) p.set("scheda", nuova)
       return p
     })
+  const aperta = DEL_REGISTRO[scheda]
   return (
     <>
       <PillolaScelta
@@ -73,30 +82,15 @@ function Schede() {
         classe="al-plan--inizio"
         etichetta={t("nav.research")}
         opzioni={[
-          {
-            l: t("research.tab.tonight"),
-            sel: scheda !== "oggetti" && scheda !== "misure",
-            on: () => vai(null),
-          },
-          {
-            l: t("research.tab.objects"),
-            sel: scheda === "oggetti",
-            on: () => vai("oggetti"),
-          },
-          {
-            l: t("research.tab.measures"),
-            sel: scheda === "misure",
-            on: () => vai("misure"),
-          },
+          { l: t("research.tab.tonight"), sel: !aperta, on: vai(null) },
+          ...Object.entries(DEL_REGISTRO).map(([k, { l }]) => ({
+            l: t(l),
+            sel: k === scheda,
+            on: vai(k),
+          })),
         ]}
       />
-      {scheda === "oggetti" ? (
-        <RicercaOggetti />
-      ) : scheda === "misure" ? (
-        <RicercaMisure />
-      ) : (
-        <Stanotte />
-      )}
+      {aperta ? aperta.contenuto : <Stanotte />}
     </>
   )
 }

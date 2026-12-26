@@ -185,17 +185,12 @@ astrolog.net.x_fetch__mutmut_52 43827dcbed codec names ignore case: UTF-8 is utf
 astrolog.research.published.x__own_name__mutmut_3 ab8869701f an ADES row is kept as two lines: one break
 astrolog.research.published.x__own_name__mutmut_11 ab8869701f None and the default are as false as False
 astrolog.research.published.x__own_name__mutmut_14 ab8869701f None and the default are as false as False
-astrolog.research.published.x__word__mutmut_7 a594f43ed5 neither is a line that reads
-astrolog.research.published.x__word__mutmut_26 a594f43ed5 the observation's id is written once
-astrolog.research.published.x__word__mutmut_45 a594f43ed5 a submission's id has one underscore
-astrolog.research.published.x__word__mutmut_51 a594f43ed5 neither is an instant
 astrolog.research.published.x__same__mutmut_1 9250eab659 a line of 80 columns has both or does not read
 astrolog.research.published.x__same__mutmut_7 9250eab659 the day's fraction never lands on half a second
 astrolog.research.published.x__sent_then__mutmut_4 12d379f45f nothing is sent at the instant it is measured
 astrolog.research.published.x__sent_then__mutmut_13 12d379f45f two instants are never twelve hours apart to the microsecond
 astrolog.research.published.x__sent_then__mutmut_15 12d379f45f a sending is never seven days after to the microsecond
 astrolog.research.published.x__matched__mutmut_16 807e0d6067 nothing asked is sixty characters long: names are under, lines over
-astrolog.research.published.x__hear__mutmut_20 9f2d10ab5b of two words with the same state either will do
 astrolog.research.register.x_near__mutmut_8 22fc5dcdef computed degrees never meet the limit to the last bit
 astrolog.research.register.x_near__mutmut_13 22fc5dcdef computed degrees never meet the limit to the last bit
 astrolog.research.objects.x_listed__mutmut_29 1283639521 every object's names instead of one's: slower, the same answer
@@ -222,3 +217,7 @@ astrolog.research.residuals.x__keep__mutmut_29 0c82f7720f read has counted them 
 astrolog.research.residuals.x_of__mutmut_4 53aa599376 half a turn less is half a turn more
 astrolog.research.residuals.x__clock__mutmut_25 d2cf8a12ad a computed error never is one second to the last bit
 astrolog.research.residuals.x_check__mutmut_2 5e82a7ed65 None is as false
+astrolog.research.published.x__word__mutmut_7 052591221b neither is a line that reads
+astrolog.research.published.x__word__mutmut_26 052591221b the observation's id is written once
+astrolog.research.published.x_reached__mutmut_3 59d05db076 a submission's id has one underscore
+astrolog.research.published.x__hear__mutmut_22 989a21cb42 of two words with the same state either will do
