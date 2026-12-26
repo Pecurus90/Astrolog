@@ -197,6 +197,59 @@ export const itRegistro = {
   "research.planet.saturn": "Saturno",
   "research.planet.uranus": "Urano",
   "research.planet.neptune": "Nettuno",
+  "research.report": "Report del periodo",
+  "research.report.what": "un PDF coi tuoi colori, stazione per stazione",
+  "research.report.period": "Periodo",
+  "research.report.period.last_month": "Mese scorso",
+  "research.report.period.three_months": "Ultimi 3 mesi",
+  "research.report.period.this_year": "Quest’anno", // glifo-ok: testo
+  "research.report.period.last_year": "Anno scorso",
+  "research.report.dal": "Dal",
+  "research.report.al": "al",
+  "research.report.open": "Apri il report",
+  "research.report.title": "Report di ricerca",
+  "research.report.owner": "Nome in testa",
+  "research.report.heading": "Titoli",
+  "research.report.accent": "Evidenza",
+  "research.report.letters": "Carattere",
+  "research.report.letters.outfit": "Outfit",
+  "research.report.letters.jakarta": "Plus Jakarta Sans",
+  "research.report.letters.serif": "Con le grazie",
+  "research.report.logo": "Scegli il logo",
+  "research.report.logo.change": "Cambia logo",
+  "research.report.logo.remove": "Togli il logo",
+  "research.report.import": "Importa modello",
+  "research.report.import.failed": "Questo file non è un modello di report.", // glifo-ok: testo
+  "research.report.save": "Salva modello",
+  "research.report.print": "Salva in PDF",
+  "research.report.rifiutato":
+    "Il modello non si è salvato: colori come #1e3a6e, logo PNG o JPEG sotto i 5 MB.", // glifo-ok: testo
+  "research.report.fermo":
+    "Le tue scelte non sono ancora salvate: AstroLog non risponde. Si salvano alla prossima modifica.",
+  "research.report.preview": "Anteprima del report",
+  "research.report.stations": "Per stazione",
+  "research.report.quality": "Qualità delle posizioni", // glifo-ok: testo
+  "research.report.objects": "Oggetti",
+  "research.report.notes": "Da sapere",
+  "research.report.none": "Niente in questo periodo.",
+  "research.report.nights": "Notti",
+  "research.report.confirmed": "Confermate",
+  "research.report.provisional": "Provvisorie",
+  "research.report.rejected": "Rifiutate",
+  "research.report.positions": "Posizioni",
+  "research.report.rms": "Scarto quadratico medio",
+  "research.report.total": "Totale",
+  "research.report.count.nights.one": "1 notte",
+  "research.report.count.nights": "{n} notti",
+  "research.report.count.confirmed.one": "1 già confermata dagli enti", // glifo-ok: testo
+  "research.report.count.confirmed": "{n} già confermate dagli enti", // glifo-ok: testo
+  "research.report.sentence": "{notti}, {oggetti}, {misure}: {confermate}.",
+  "research.report.circulars.one": "Una MPEC con le nostre misure: {quali}.",
+  "research.report.circulars": "{n} MPEC con le nostre misure: {quali}.",
+  "research.report.waiting.one": "Una misura aspetta ancora l’ente.", // glifo-ok: testo
+  "research.report.waiting": "{n} misure aspettano ancora l’ente.", // glifo-ok: testo
+  "research.report.clock": "L’orologio di {dove} non è a posto: ritardo {ritardo}.", // glifo-ok: testo
+  "research.report.sources": "Stati dal Minor Planet Center, orbite dal JPL · fatto con AstroLog", // glifo-ok: testo
   "research.rank": "Il tuo posto fra gli altri",
   "research.rank.what": "MPEC del {anno} in cui compare il codice della stazione",
   "research.rank.where": "Dove",

@@ -3,8 +3,9 @@ became of it, what the agencies said lately, the last nights."""
 
 import sqlite3
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from . import objects
 from .published import State
@@ -17,7 +18,8 @@ _MPEC = "MPEC"
 
 # The measures of what the user did not take out of the counts.
 _COUNTED = f"""
-SELECT m.id, m.object_id, o.name, m.station, m.at_utc, m.state, m.published_in, m.state_at, m.unread
+SELECT m.id, m.object_id, o.name, o.kind, m.station, m.at_utc, m.state, m.published_in,
+  m.state_at, m.unread
 FROM register_measures m JOIN register_objects o ON o.id = m.object_id
 WHERE {AT_STATION} ORDER BY m.at_utc, m.id
 """  # noqa: S608 - constant text
@@ -103,20 +105,33 @@ def _nights(rows: Sequence[tuple[str | None, sqlite3.Row]]) -> list[MeasuredNigh
     ]
 
 
+def counted(
+    conn: sqlite3.Connection, seen: Sequence[objects.Seen], station: str | None = None
+) -> list[tuple[str | None, sqlite3.Row]]:
+    """The measures from a station or from all with the night of each, the first first; not those of
+    an object the user took out of the counts. `seen`: the objects."""
+    out = {o.id for o in seen if o.words.uncounted}
+    where, home = objects.zones(conn)
+    rows = conn.execute(_COUNTED, {"station": station})
+    return [(objects.night(r, where, home), r) for r in rows if r["object_id"] not in out]
+
+
+def is_circular(r: sqlite3.Row | Mapping[str, Any]) -> bool:
+    """Whether a measure came out in a circular of its object alone."""
+    return r["state"] == State.CONFIRMED and str(r["published_in"]).startswith(_MPEC)
+
+
 def overview(conn: sqlite3.Connection, station: str | None = None) -> Overview:
     """The register at a glance, from a station or from all; what the user took out of the counts is
     in none of it but the ones to watch."""
     seen = objects.listed(conn, station)
-    out = {o.id for o in seen if o.words.uncounted}
-    rows = [r for r in conn.execute(_COUNTED, {"station": station}) if r["object_id"] not in out]
-    where, home = objects.zones(conn)
-    nights = [(objects.night(r, where, home), r) for r in rows]
+    nights = counted(conn, seen, station)
+    rows = [r for _, r in nights]
     states = Counter(r["state"] for r in rows)
-    published = {r["published_in"] for r in rows if r["state"] == State.CONFIRMED}
     counts = RegisterCounts(
         len(rows), states[State.CONFIRMED], states[State.PROVISIONAL], states[State.REJECTED],
         len({r["object_id"] for r in rows}), len({n for n, _ in nights if n is not None}),
-        sum(where.startswith(_MPEC) for where in published),
+        len({r["published_in"] for r in rows if is_circular(r)}),
     )  # fmt: skip
     watched = [o for o in seen if o.words.watched and not o.words.archived]
     return Overview(

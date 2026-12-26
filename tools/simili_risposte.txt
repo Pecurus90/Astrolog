@@ -12698,3 +12698,313 @@ backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/spine/night_cal
 backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' se un perielio cade in un intervallo
 backend/astrolog/research/elements.py _perihelion_jd -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' il prossimo perielio
 backend/astrolog/research/elements.py _date -> backend/astrolog/clock.py parse_iso: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/api/research_report.py read_report -> backend/astrolog/research/period_report.py report: diversa perche' la rotta del report di un periodo
+backend/astrolog/api/research_report.py read_report -> frontend/src/api/registro.ts useReport: diversa perche' la rotta del report di un periodo
+backend/astrolog/api/research_report.py read_report -> backend/astrolog/research/period_report.py StationReport: diversa perche' la rotta del report di un periodo
+backend/astrolog/api/research_report.py read_report -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' la rotta del report di un periodo
+backend/astrolog/api/research_report.py read_report -> backend/astrolog/research/overview.py counted: diversa perche' la rotta del report di un periodo
+backend/astrolog/api/research_report.py read_periods -> frontend/src/api/registro.ts usePeriodi: diversa perche' la rotta dei periodi pronti
+backend/astrolog/api/research_report.py read_periods -> backend/astrolog/research/period_report.py PeriodName: diversa perche' la rotta dei periodi pronti
+backend/astrolog/api/research_report.py read_periods -> backend/astrolog/research/period_report.py periods: diversa perche' la rotta dei periodi pronti
+backend/astrolog/api/research_report.py read_periods -> frontend/src/api/registro.ts Report: diversa perche' la rotta dei periodi pronti
+backend/astrolog/api/research_report.py read_periods -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' la rotta dei periodi pronti
+backend/astrolog/api/research_report.py read_template -> backend/astrolog/research/report_template.py read: diversa perche' la rotta dell'aspetto del report
+backend/astrolog/api/research_report.py read_template -> frontend/src/api/registro.ts Modello: diversa perche' la rotta dell'aspetto del report
+backend/astrolog/api/research_report.py read_template -> frontend/src/api/registro.ts Report: diversa perche' la rotta dell'aspetto del report
+backend/astrolog/api/research_report.py read_template -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' la rotta dell'aspetto del report
+backend/astrolog/api/research_report.py read_template -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' la rotta dell'aspetto del report
+backend/astrolog/api/research_report.py write_template -> backend/astrolog/research/report_template.py write: diversa perche' scrive l'aspetto del report
+backend/astrolog/api/research_report.py write_template -> backend/astrolog/research/report_template.py from_backup: diversa perche' scrive l'aspetto del report
+backend/astrolog/api/research_report.py write_template -> backend/astrolog/research/report_template.py small: diversa perche' scrive l'aspetto del report
+backend/astrolog/api/research_report.py write_template -> backend/astrolog/research/report_template.py _kept: diversa perche' scrive l'aspetto del report
+backend/astrolog/api/research_report.py write_template -> backend/astrolog/api/research_report.py read_template: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/overview.py counted -> backend/astrolog/research/objects.py listed: diversa perche' le misure contate con la loro notte, tolta da overview
+backend/astrolog/research/overview.py counted -> backend/astrolog/api/research_register.py read_objects: diversa perche' le misure contate con la loro notte, tolta da overview
+backend/astrolog/research/overview.py counted -> backend/astrolog/research/period_report.py report: diversa perche' le misure contate con la loro notte, tolta da overview
+backend/astrolog/research/overview.py counted -> backend/astrolog/research/overview.py MeasuredNight: diversa perche' le misure contate con la loro notte, tolta da overview
+backend/astrolog/research/overview.py counted -> backend/astrolog/api/research_overview.py read_overview: diversa perche' le misure contate con la loro notte, tolta da overview
+backend/astrolog/research/overview.py is_circular -> backend/astrolog/spine/planner_list.py _ra_within: diversa perche' se una misura e' uscita in una MPEC
+backend/astrolog/research/overview.py is_circular -> backend/astrolog/research/ranking.py RankedStation: diversa perche' se una misura e' uscita in una MPEC
+backend/astrolog/research/overview.py is_circular -> backend/astrolog/api/research_sent.py SentMeasure: diversa perche' se una misura e' uscita in una MPEC
+backend/astrolog/research/overview.py is_circular -> backend/astrolog/api/research_sent.py PublishedIn: diversa perche' se una misura e' uscita in una MPEC
+backend/astrolog/research/overview.py is_circular -> backend/astrolog/api/models_selection_view.py AsideFolderOut: diversa perche' se una misura e' uscita in una MPEC
+backend/astrolog/research/overview.py overview -> backend/astrolog/research/period_report.py _counts: diversa perche' era li', usa counted
+backend/astrolog/research/overview.py overview -> backend/astrolog/research/overview.py counted: diversa perche' era li', usa counted
+backend/astrolog/research/period_report.py PeriodName -> backend/astrolog/api/research_report.py read_periods: diversa perche' i nomi dei periodi pronti
+backend/astrolog/research/period_report.py PeriodName -> backend/astrolog/research/period_report.py periods: diversa perche' i nomi dei periodi pronti
+backend/astrolog/research/period_report.py PeriodName -> frontend/src/api/registro.ts usePeriodi: diversa perche' i nomi dei periodi pronti
+backend/astrolog/research/period_report.py PeriodName -> backend/astrolog/research/period_report.py _months_before: diversa perche' i nomi dei periodi pronti
+backend/astrolog/research/period_report.py PeriodName -> backend/astrolog/spine/project_ahead.py _last_passed: diversa perche' i nomi dei periodi pronti
+backend/astrolog/research/period_report.py Period -> frontend/src/TuttoDellOggetto.tsx periodo: diversa perche' da una notte a un'altra
+backend/astrolog/research/period_report.py Period -> backend/astrolog/research/elements.py _period_d: diversa perche' da una notte a un'altra
+backend/astrolog/research/period_report.py Period -> backend/astrolog/research/exoplanets.py _planet: diversa perche' da una notte a un'altra
+backend/astrolog/research/period_report.py Period -> backend/astrolog/research/elements.py _perihelion_jd: diversa perche' da una notte a un'altra
+backend/astrolog/research/period_report.py Period -> backend/astrolog/research/binaries.py Elements: diversa perche' da una notte a un'altra
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/research/period_report.py ObjectReport: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/research/overview.py RegisterCounts: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/research/period_report.py _object: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/research/period_report.py StationReport: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> frontend/src/api/registro.ts ContiDelReport: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/api/research_register.py RegisterStates: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py ReportCounts -> backend/astrolog/research/published.py State: diversa perche' i conti di un periodo, senza circolari
+backend/astrolog/research/period_report.py StationReport -> backend/astrolog/research/period_report.py report: diversa perche' una stazione nel report
+backend/astrolog/research/period_report.py StationReport -> frontend/src/api/registro.ts useReport: diversa perche' una stazione nel report
+backend/astrolog/research/period_report.py StationReport -> backend/astrolog/api/research_report.py read_report: diversa perche' una stazione nel report
+backend/astrolog/research/period_report.py StationReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' una stazione nel report
+backend/astrolog/research/period_report.py StationReport -> backend/astrolog/api/research_register.py RegisterStation: diversa perche' una stazione nel report
+backend/astrolog/research/period_report.py ObjectReport -> backend/astrolog/research/period_report.py _object: diversa perche' un oggetto nel report
+backend/astrolog/research/period_report.py ObjectReport -> backend/astrolog/research/period_report.py ReportCounts: diversa perche' un oggetto nel report
+backend/astrolog/research/period_report.py ObjectReport -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' un oggetto nel report
+backend/astrolog/research/period_report.py ObjectReport -> frontend/src/api/registro.ts ContiDelReport: diversa perche' un oggetto nel report
+backend/astrolog/research/period_report.py ObjectReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' un oggetto nel report
+backend/astrolog/research/period_report.py PeriodReport -> frontend/src/api/registro.ts Report: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py PeriodReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py PeriodReport -> frontend/src/api/registro.ts ContiDelReport: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py PeriodReport -> backend/astrolog/research/register.py put: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py PeriodReport -> backend/astrolog/research/period_report.py ObjectReport: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py _counts -> backend/astrolog/research/period_report.py _object: diversa perche' conta le misure di un periodo
+backend/astrolog/research/period_report.py _counts -> backend/astrolog/research/objects.py state_of: diversa perche' conta le misure di un periodo
+backend/astrolog/research/period_report.py _counts -> backend/astrolog/research/overview.py overview: diversa perche' conta le misure di un periodo
+backend/astrolog/research/period_report.py _counts -> backend/astrolog/research/sent.py _sending: diversa perche' conta le misure di un periodo
+backend/astrolog/research/period_report.py _counts -> backend/astrolog/api/research_register.py RegisterStates: diversa perche' conta le misure di un periodo
+backend/astrolog/research/period_report.py report -> backend/astrolog/research/period_report.py StationReport: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py report -> backend/astrolog/api/research_report.py read_report: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py report -> backend/astrolog/research/overview.py _nights: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py report -> backend/astrolog/research/objects.py listed: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py report -> backend/astrolog/research/overview.py MeasuredNight: diversa perche' il report fra due notti
+backend/astrolog/research/period_report.py _object -> backend/astrolog/research/period_report.py ObjectReport: diversa perche' un oggetto del report
+backend/astrolog/research/period_report.py _object -> backend/astrolog/research/period_report.py _counts: diversa perche' un oggetto del report
+backend/astrolog/research/period_report.py _object -> backend/astrolog/research/period_report.py ReportCounts: diversa perche' un oggetto del report
+backend/astrolog/research/period_report.py _object -> backend/astrolog/api/research_register.py _found: diversa perche' un oggetto del report
+backend/astrolog/research/period_report.py _object -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' un oggetto del report
+backend/astrolog/research/period_report.py periods -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' i periodi pronti a stanotte
+backend/astrolog/research/period_report.py periods -> backend/astrolog/spine/year.py of: diversa perche' i periodi pronti a stanotte
+backend/astrolog/research/period_report.py periods -> backend/astrolog/research/period_report.py PeriodName: diversa perche' i periodi pronti a stanotte
+backend/astrolog/research/period_report.py periods -> backend/astrolog/spine/year.py _same_day_before: diversa perche' i periodi pronti a stanotte
+backend/astrolog/research/period_report.py periods -> backend/astrolog/api/research_report.py read_periods: diversa perche' i periodi pronti a stanotte
+backend/astrolog/research/period_report.py _months_before -> backend/astrolog/pipeline/site_sky.py _month_index: diversa perche' lo stesso giorno mesi prima
+backend/astrolog/research/period_report.py _months_before -> backend/astrolog/spine/search.py _day: diversa perche' lo stesso giorno mesi prima
+backend/astrolog/research/period_report.py _months_before -> backend/astrolog/spine/search.py _readings: diversa perche' lo stesso giorno mesi prima
+backend/astrolog/research/period_report.py _months_before -> backend/astrolog/research/statistics.py _month_counts: diversa perche' lo stesso giorno mesi prima
+backend/astrolog/research/period_report.py _months_before -> backend/astrolog/spine/year.py _same_day_before: diversa perche' lo stesso giorno mesi prima
+backend/astrolog/research/report_template.py Letters -> backend/astrolog/research/report_template.py read: diversa perche' i caratteri ammessi nel report
+backend/astrolog/research/report_template.py Letters -> backend/astrolog/pipeline/rewrite.py _calibration_letters: diversa perche' i caratteri ammessi nel report
+backend/astrolog/research/report_template.py Letters -> backend/astrolog/research/report_template.py ReportTemplate: diversa perche' i caratteri ammessi nel report
+backend/astrolog/research/report_template.py Letters -> backend/astrolog/spine/archive.py like_escaped: diversa perche' i caratteri ammessi nel report
+backend/astrolog/research/report_template.py Letters -> frontend/src/RicercaReport.tsx Aperto: diversa perche' i caratteri ammessi nel report
+backend/astrolog/research/report_template.py ReportTemplate -> backend/astrolog/research/report_template.py read: diversa perche' l'aspetto del report
+backend/astrolog/research/report_template.py ReportTemplate -> backend/astrolog/research/report_template.py write: diversa perche' l'aspetto del report
+backend/astrolog/research/report_template.py ReportTemplate -> frontend/src/RicercaReport.tsx Aperto: diversa perche' l'aspetto del report
+backend/astrolog/research/report_template.py ReportTemplate -> backend/astrolog/api/research_report.py read_template: diversa perche' l'aspetto del report
+backend/astrolog/research/report_template.py ReportTemplate -> backend/astrolog/api/research_report.py write_template: diversa perche' l'aspetto del report
+backend/astrolog/research/report_template.py read -> backend/astrolog/api/research_report.py read_template: diversa perche' legge l'aspetto del report
+backend/astrolog/research/report_template.py read -> backend/astrolog/pipeline/rewrite.py _calibration_letters: diversa perche' legge l'aspetto del report
+backend/astrolog/research/report_template.py read -> backend/astrolog/research/report_template.py ReportTemplate: diversa perche' legge l'aspetto del report
+backend/astrolog/research/report_template.py read -> frontend/src/api/registro.ts Report: diversa perche' legge l'aspetto del report
+backend/astrolog/research/report_template.py read -> backend/astrolog/research/report_template.py Letters: diversa perche' legge l'aspetto del report
+backend/astrolog/research/report_template.py write -> backend/astrolog/api/research_report.py write_template: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/report_template.py write -> backend/astrolog/research/report_template.py _kept: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/report_template.py write -> backend/astrolog/research/report_template.py from_backup: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/report_template.py write -> backend/astrolog/research/report_template.py ReportTemplate: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/report_template.py write -> frontend/src/RicercaReport.tsx Aperto: diversa perche' scrive l'aspetto del report
+backend/astrolog/research/report_template.py _kept -> backend/astrolog/research/report_template.py write: diversa perche' il logo come si tiene
+backend/astrolog/research/report_template.py _kept -> backend/astrolog/research/report_template.py from_backup: diversa perche' il logo come si tiene
+backend/astrolog/research/report_template.py _kept -> backend/astrolog/api/research_report.py write_template: diversa perche' il logo come si tiene
+backend/astrolog/research/report_template.py _kept -> backend/astrolog/research/report_template.py small: diversa perche' il logo come si tiene
+backend/astrolog/research/report_template.py _kept -> frontend/src/RicercaReport.tsx useLogo: diversa perche' il logo come si tiene
+backend/astrolog/research/report_template.py _bytes -> backend/astrolog/catalog/sesame.py _number: diversa perche' i byte di un testo base64
+backend/astrolog/research/report_template.py _bytes -> backend/astrolog/pipeline/frame_row.py _text: diversa perche' i byte di un testo base64
+backend/astrolog/research/report_template.py _bytes -> backend/astrolog/spine/signature.py _text: diversa perche' i byte di un testo base64
+backend/astrolog/research/report_template.py _bytes -> backend/astrolog/frame_previews.py read: diversa perche' i byte di un testo base64
+backend/astrolog/research/report_template.py _bytes -> backend/astrolog/spine/backup.py load: diversa perche' i byte di un testo base64
+backend/astrolog/research/report_template.py small -> backend/astrolog/api/research_report.py write_template: diversa perche' il logo rifatto piccolo e trasparente, non JPEG
+backend/astrolog/research/report_template.py small -> backend/astrolog/research/report_template.py _kept: diversa perche' il logo rifatto piccolo e trasparente, non JPEG
+backend/astrolog/research/report_template.py small -> backend/astrolog/spine/previews.py shrink: diversa perche' il logo rifatto piccolo e trasparente, non JPEG
+backend/astrolog/research/report_template.py small -> backend/astrolog/api/previews.py put_preview: diversa perche' il logo rifatto piccolo e trasparente, non JPEG
+backend/astrolog/research/report_template.py small -> backend/astrolog/research/report_template.py write: diversa perche' il logo rifatto piccolo e trasparente, non JPEG
+backend/astrolog/research/report_template.py from_backup -> backend/astrolog/research/report_template.py _kept: diversa perche' il modello di un backup, controllato
+backend/astrolog/research/report_template.py from_backup -> backend/astrolog/research/report_template.py write: diversa perche' il modello di un backup, controllato
+backend/astrolog/research/report_template.py from_backup -> backend/astrolog/api/research_report.py write_template: diversa perche' il modello di un backup, controllato
+backend/astrolog/research/report_template.py from_backup -> backend/astrolog/spine/backup.py BackupError: diversa perche' il modello di un backup, controllato
+backend/astrolog/research/report_template.py from_backup -> backend/astrolog/spine/backup.py load: diversa perche' il modello di un backup, controllato
+frontend/src/api/registro.ts Report -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts Report -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts Report -> frontend/src/api/registro.ts ContiDelReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts Report -> backend/astrolog/research/register.py put: diversa perche' alias dell'API
+frontend/src/api/registro.ts Report -> frontend/src/api/registro.ts Modello: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneNelReport -> frontend/src/api/registro.ts Report: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneNelReport -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneNelReport -> frontend/src/api/registro.ts ContiDelReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneNelReport -> frontend/src/RicercaReport.tsx IlReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneNelReport -> frontend/src/RicercaReportDati.ts nomeDellaStazione: diversa perche' alias dell'API
+frontend/src/api/registro.ts ContiDelReport -> frontend/src/api/registro.ts Report: diversa perche' alias dell'API
+frontend/src/api/registro.ts ContiDelReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts ContiDelReport -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts ContiDelReport -> frontend/src/RicercaReportDati.ts conti: diversa perche' alias dell'API
+frontend/src/api/registro.ts ContiDelReport -> frontend/src/RicercaReportDati.ts frase: diversa perche' alias dell'API
+frontend/src/api/registro.ts Modello -> frontend/src/api/registro.ts useModello: diversa perche' alias dell'API
+frontend/src/api/registro.ts Modello -> backend/astrolog/api/research_report.py read_template: diversa perche' alias dell'API
+frontend/src/api/registro.ts Modello -> frontend/src/api/registro.ts Report: diversa perche' alias dell'API
+frontend/src/api/registro.ts Modello -> frontend/src/api/registro.ts useScriviModello: diversa perche' alias dell'API
+frontend/src/api/registro.ts Modello -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' alias dell'API
+frontend/src/api/registro.ts useReport -> frontend/src/api/registro.ts useInvii: diversa perche' legge il report di un periodo
+frontend/src/api/registro.ts useReport -> frontend/src/api/registro.ts useOggettiMisurati: diversa perche' legge il report di un periodo
+frontend/src/api/registro.ts useReport -> frontend/src/api/registro.ts usePanoramica: diversa perche' legge il report di un periodo
+frontend/src/api/registro.ts useReport -> frontend/src/api/registro.ts useStatistiche: diversa perche' legge il report di un periodo
+frontend/src/api/registro.ts useReport -> frontend/src/api/registro.ts usePosto: diversa perche' legge il report di un periodo
+frontend/src/api/registro.ts usePeriodi -> backend/astrolog/api/research_report.py read_periods: diversa perche' legge i periodi pronti
+frontend/src/api/registro.ts usePeriodi -> frontend/src/api/registro.ts useModello: diversa perche' legge i periodi pronti
+frontend/src/api/registro.ts usePeriodi -> frontend/src/api/registro.ts useReport: diversa perche' legge i periodi pronti
+frontend/src/api/registro.ts usePeriodi -> backend/astrolog/research/period_report.py PeriodName: diversa perche' legge i periodi pronti
+frontend/src/api/registro.ts usePeriodi -> frontend/src/api/registro.ts useFileLetti: diversa perche' legge i periodi pronti
+frontend/src/api/registro.ts useModello -> frontend/src/api/registro.ts useScriviModello: diversa perche' legge l'aspetto del report
+frontend/src/api/registro.ts useModello -> frontend/src/api/registro.ts Modello: diversa perche' legge l'aspetto del report
+frontend/src/api/registro.ts useModello -> frontend/src/api/registro.ts useReport: diversa perche' legge l'aspetto del report
+frontend/src/api/registro.ts useModello -> frontend/src/api/ricerca.ts useInMoto: diversa perche' legge l'aspetto del report
+frontend/src/api/registro.ts useModello -> frontend/src/api/registro.ts usePeriodi: diversa perche' legge l'aspetto del report
+frontend/src/api/registro.ts ModelloRifiutato -> frontend/src/api/registro.ts useScriviModello: diversa perche' l'errore di un modello rifiutato
+frontend/src/api/registro.ts ModelloRifiutato -> frontend/src/api/registro.ts useModello: diversa perche' l'errore di un modello rifiutato
+frontend/src/api/registro.ts ModelloRifiutato -> frontend/src/api/registro.ts Modello: diversa perche' l'errore di un modello rifiutato
+frontend/src/api/registro.ts ModelloRifiutato -> frontend/src/RicercaReportModello.ts colNuovo: diversa perche' l'errore di un modello rifiutato
+frontend/src/api/registro.ts ModelloRifiutato -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' l'errore di un modello rifiutato
+frontend/src/api/registro.ts useScriviModello -> frontend/src/api/registro.ts useModello: diversa perche' scrive l'aspetto del report
+frontend/src/api/registro.ts useScriviModello -> frontend/src/api/registro.ts Modello: diversa perche' scrive l'aspetto del report
+frontend/src/api/registro.ts useScriviModello -> frontend/src/api/registro.ts ModelloRifiutato: diversa perche' scrive l'aspetto del report
+frontend/src/api/registro.ts useScriviModello -> frontend/src/RicercaReportModello.ts colNuovo: diversa perche' scrive l'aspetto del report
+frontend/src/api/registro.ts useScriviModello -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' scrive l'aspetto del report
+frontend/src/RicercaReport.tsx Notti -> frontend/src/pagine.tsx Notti: diversa perche' due date
+frontend/src/RicercaReport.tsx Notti -> frontend/src/Domanda.tsx righeDelleNotti: diversa perche' due date
+frontend/src/RicercaReport.tsx Notti -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' due date
+frontend/src/RicercaReport.tsx Notti -> frontend/src/ProgettiDati.ts nottiNonTrovate: diversa perche' due date
+frontend/src/RicercaReport.tsx Notti -> frontend/src/RicercaReport.tsx IlReport: diversa perche' due date
+frontend/src/RicercaReport.tsx IlReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' la carta del report
+frontend/src/RicercaReport.tsx IlReport -> frontend/src/RicercaReport.tsx FinestraReport: diversa perche' la carta del report
+frontend/src/RicercaReport.tsx IlReport -> frontend/src/api/registro.ts Report: diversa perche' la carta del report
+frontend/src/RicercaReport.tsx IlReport -> frontend/src/RicercaReport.tsx Periodo: diversa perche' la carta del report
+frontend/src/RicercaReport.tsx IlReport -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' la carta del report
+frontend/src/RicercaReport.tsx Periodo -> frontend/src/RicercaReport.tsx IlReport: diversa perche' la scelta del periodo
+frontend/src/RicercaReport.tsx Periodo -> frontend/src/RicercaImporta.tsx FileImportati: diversa perche' la scelta del periodo
+frontend/src/RicercaReport.tsx Periodo -> frontend/src/api/registro.ts usePeriodi: diversa perche' la scelta del periodo
+frontend/src/RicercaReport.tsx Periodo -> frontend/src/RicercaNotte.tsx EditorDelBlocco: diversa perche' la scelta del periodo
+frontend/src/RicercaReport.tsx Periodo -> frontend/src/api/registro.ts Report: diversa perche' la scelta del periodo
+frontend/src/RicercaReport.tsx FinestraReport -> frontend/src/RicercaReport.tsx IlReport: diversa perche' la finestra del report
+frontend/src/RicercaReport.tsx FinestraReport -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' la finestra del report
+frontend/src/RicercaReport.tsx FinestraReport -> frontend/src/RicercaReport.tsx Aperto: diversa perche' la finestra del report
+frontend/src/RicercaReport.tsx FinestraReport -> frontend/src/PlannerInquadraSalva.tsx Salvato: diversa perche' la finestra del report
+frontend/src/RicercaReport.tsx FinestraReport -> frontend/src/api/registro.ts Report: diversa perche' la finestra del report
+frontend/src/RicercaReport.tsx Aperto -> frontend/src/RicercaReport.tsx Foglio: diversa perche' i campi e l'anteprima
+frontend/src/RicercaReport.tsx Aperto -> frontend/src/api/registro.ts Report: diversa perche' i campi e l'anteprima
+frontend/src/RicercaReport.tsx Aperto -> frontend/src/RicercaReportDati.ts frase: diversa perche' i campi e l'anteprima
+frontend/src/RicercaReport.tsx Aperto -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' i campi e l'anteprima
+frontend/src/RicercaReport.tsx Aperto -> frontend/src/RicercaReport.tsx IlReport: diversa perche' i campi e l'anteprima
+frontend/src/RicercaReport.tsx stampa -> frontend/src/RicercaDati.ts nomeDi: diversa perche' apre la stampa del browser
+frontend/src/RicercaReport.tsx stampa -> frontend/src/componenti/Finestra.tsx useApertura: diversa perche' apre la stampa del browser
+frontend/src/RicercaReport.tsx stampa -> frontend/src/componenti/menuAperto.ts useMenuAperto: diversa perche' apre la stampa del browser
+frontend/src/RicercaReport.tsx stampa -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' apre la stampa del browser
+frontend/src/RicercaReport.tsx stampa -> backend/astrolog/spine/rig_card.py title_of: diversa perche' apre la stampa del browser
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/RicercaOrbita.tsx Passo: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/componenti/Tema.tsx VesteSalvata: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/SelezioneFile.tsx BarraSelezione: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/PlannerInquadraTelefonoRighello.tsx BottoneMini: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/componenti/Finestra.tsx GestiDellaFinestra: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Scegli -> frontend/src/api/registro.ts manda: diversa perche' un tasto che chiede un file
+frontend/src/RicercaReport.tsx Scegli -> frontend/src/api/registro.ts FileLetto: diversa perche' un tasto che chiede un file
+frontend/src/RicercaReport.tsx Scegli -> backend/astrolog/api/research_register.py delete_file: diversa perche' un tasto che chiede un file
+frontend/src/RicercaReport.tsx Scegli -> frontend/src/componenti/Modulo.tsx Tipi: diversa perche' un tasto che chiede un file
+frontend/src/RicercaReport.tsx Scegli -> frontend/src/api/registro.ts useTogliFile: diversa perche' un tasto che chiede un file
+frontend/src/RicercaReport.tsx Foglio -> frontend/src/RicercaReport.tsx Tabella: diversa perche' la pagina del report
+frontend/src/RicercaReport.tsx Foglio -> frontend/src/RicercaReport.tsx Aperto: diversa perche' la pagina del report
+frontend/src/RicercaReport.tsx Foglio -> frontend/src/RicercaStatistiche.tsx Barra: diversa perche' la pagina del report
+frontend/src/RicercaReport.tsx Foglio -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' la pagina del report
+frontend/src/RicercaReport.tsx Foglio -> frontend/src/RicercaReport.tsx Parte: diversa perche' la pagina del report
+frontend/src/RicercaReport.tsx useLogo -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' l'indirizzo di un logo in memoria
+frontend/src/RicercaReport.tsx useLogo -> frontend/src/PaginaRicerca.tsx useFiltro: diversa perche' l'indirizzo di un logo in memoria
+frontend/src/RicercaReport.tsx useLogo -> frontend/src/ImpostazioniSiti.tsx useSitoScelto: diversa perche' l'indirizzo di un logo in memoria
+frontend/src/RicercaReport.tsx useLogo -> backend/astrolog/research/report_template.py _kept: diversa perche' l'indirizzo di un logo in memoria
+frontend/src/RicercaReport.tsx useLogo -> frontend/src/pagine.tsx paginaDi: diversa perche' l'indirizzo di un logo in memoria
+frontend/src/RicercaReport.tsx Parte -> frontend/src/RicercaCurva.tsx VoceDiLegenda: diversa perche' una parte della pagina col titolo
+frontend/src/RicercaReport.tsx Parte -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' una parte della pagina col titolo
+frontend/src/RicercaReport.tsx Parte -> frontend/src/componenti/Modulo.tsx BloccoSenzaTitolo: diversa perche' una parte della pagina col titolo
+frontend/src/RicercaReport.tsx Parte -> frontend/src/ImpostazioniScansioni.tsx Testa: diversa perche' una parte della pagina col titolo
+frontend/src/RicercaReport.tsx Parte -> frontend/src/PianoDellaNotteRiquadro.tsx RiquadroDelBlocco: diversa perche' una parte della pagina col titolo
+frontend/src/RicercaReport.tsx Tabella -> frontend/src/RicercaReport.tsx Foglio: diversa perche' una tabella della pagina
+frontend/src/RicercaReport.tsx Tabella -> frontend/src/RicercaMisure.tsx Elenco: diversa perche' una tabella della pagina
+frontend/src/RicercaReport.tsx Tabella -> frontend/src/RicercaPosto.tsx Classifica: diversa perche' una tabella della pagina
+frontend/src/RicercaReport.tsx Tabella -> frontend/src/RicercaPanoramica.tsx UltimeNotti: diversa perche' una tabella della pagina
+frontend/src/RicercaReport.tsx Tabella -> frontend/src/RicercaOggetti.tsx Tabella: diversa perche' una tabella della pagina
+frontend/src/RicercaReportDati.ts nomeDellaStazione -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' sito e codice
+frontend/src/RicercaReportDati.ts nomeDellaStazione -> frontend/src/api/registro.ts Stazione: diversa perche' sito e codice
+frontend/src/RicercaReportDati.ts nomeDellaStazione -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' sito e codice
+frontend/src/RicercaReportDati.ts nomeDellaStazione -> frontend/src/RicercaStatistiche.tsx Contenuto: diversa perche' sito e codice
+frontend/src/RicercaReportDati.ts nomeDellaStazione -> frontend/src/MeteoMisure.tsx fattori: diversa perche' sito e codice
+frontend/src/RicercaReportDati.ts frase -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' il report in una frase
+frontend/src/RicercaReportDati.ts frase -> frontend/src/api/registro.ts Report: diversa perche' il report in una frase
+frontend/src/RicercaReportDati.ts frase -> frontend/src/api/registro.ts ContiDelReport: diversa perche' il report in una frase
+frontend/src/RicercaReportDati.ts frase -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' il report in una frase
+frontend/src/RicercaReportDati.ts frase -> backend/astrolog/research/register.py put: diversa perche' il report in una frase
+frontend/src/RicercaReportDati.ts conti -> frontend/src/api/registro.ts ContiDelReport: diversa perche' i numeri di una riga
+frontend/src/RicercaReportDati.ts conti -> frontend/src/Backup.tsx Conti: diversa perche' i numeri di una riga
+frontend/src/RicercaReportDati.ts conti -> frontend/src/RicercaReportDati.ts frase: diversa perche' i numeri di una riga
+frontend/src/RicercaReportDati.ts conti -> frontend/src/contiDelSetup.ts contiDelSetup: diversa perche' i numeri di una riga
+frontend/src/RicercaReportDati.ts conti -> frontend/src/RicercaReportDati.ts righeDelleStazioni: diversa perche' i numeri di una riga
+frontend/src/RicercaReportDati.ts righeDelleStazioni -> frontend/src/api/registro.ts ContiDelReport: diversa perche' righe delle stazioni e totale
+frontend/src/RicercaReportDati.ts righeDelleStazioni -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' righe delle stazioni e totale
+frontend/src/RicercaReportDati.ts righeDelleStazioni -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' righe delle stazioni e totale
+frontend/src/RicercaReportDati.ts righeDelleStazioni -> frontend/src/RicercaReportDati.ts conti: diversa perche' righe delle stazioni e totale
+frontend/src/RicercaReportDati.ts righeDelleStazioni -> frontend/src/RicercaRegistro.tsx Stazioni: diversa perche' righe delle stazioni e totale
+frontend/src/RicercaReportDati.ts righeDellaQualita -> frontend/src/RicercaOggettiDati.ts qualitaDetta: diversa perche' righe della qualita' per stazione
+frontend/src/RicercaReportDati.ts righeDellaQualita -> frontend/src/api/registro.ts QualitaDeiPosti: diversa perche' righe della qualita' per stazione
+frontend/src/RicercaReportDati.ts righeDellaQualita -> frontend/src/RicercaOggettiDati.ts orologio: diversa perche' righe della qualita' per stazione
+frontend/src/RicercaReportDati.ts righeDellaQualita -> frontend/src/RicercaOggettiDati.ts Colonna: diversa perche' righe della qualita' per stazione
+frontend/src/RicercaReportDati.ts righeDellaQualita -> frontend/src/RicercaReportDati.ts daSapere: diversa perche' righe della qualita' per stazione
+frontend/src/RicercaReportDati.ts righeDegliOggetti -> frontend/src/Soggetti.tsx provaDegliOggetti: diversa perche' righe degli oggetti del report
+frontend/src/RicercaReportDati.ts righeDegliOggetti -> frontend/src/NottiDati.ts oggettiInFila: diversa perche' righe degli oggetti del report
+frontend/src/RicercaReportDati.ts righeDegliOggetti -> backend/astrolog/api/research_register.py RegisterObjects: diversa perche' righe degli oggetti del report
+frontend/src/RicercaReportDati.ts righeDegliOggetti -> frontend/src/RicercaOggetti.tsx Elenco: diversa perche' righe degli oggetti del report
+frontend/src/RicercaReportDati.ts righeDegliOggetti -> frontend/src/RicercaOggetti.tsx RicercaOggetti: diversa perche' righe degli oggetti del report
+frontend/src/RicercaReportDati.ts daSapere -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' le note del report
+frontend/src/RicercaReportDati.ts daSapere -> frontend/src/RicercaOggettiDati.ts orologio: diversa perche' le note del report
+frontend/src/RicercaReportDati.ts daSapere -> frontend/src/api/registro.ts StazioneNelReport: diversa perche' le note del report
+frontend/src/RicercaReportDati.ts daSapere -> frontend/src/RicercaReportDati.ts frase: diversa perche' le note del report
+frontend/src/RicercaReportDati.ts daSapere -> frontend/src/api/registro.ts Report: diversa perche' le note del report
+frontend/src/RicercaReportDati.ts inBase64 -> frontend/src/api/registro.ts manda: diversa perche' da file a testo base64
+frontend/src/RicercaReportDati.ts inBase64 -> backend/astrolog/api/models.py FileNotRead: diversa perche' da file a testo base64
+frontend/src/RicercaReportDati.ts inBase64 -> frontend/src/api/registro.ts FileLetto: diversa perche' da file a testo base64
+frontend/src/RicercaReportDati.ts inBase64 -> backend/astrolog/api/research_register.py RegisterFileIn: diversa perche' da file a testo base64
+frontend/src/RicercaReportDati.ts inBase64 -> backend/astrolog/api/research_register.py delete_file: diversa perche' da file a testo base64
+frontend/src/RicercaReportDati.ts daBase64 -> backend/astrolog/research/report_template.py _bytes: diversa perche' da testo base64 a figura
+frontend/src/RicercaReportDati.ts daBase64 -> backend/astrolog/research/report_template.py small: diversa perche' da testo base64 a figura
+frontend/src/RicercaReportDati.ts daBase64 -> backend/astrolog/selection/trash.py _StatFs: diversa perche' da testo base64 a figura
+frontend/src/RicercaReportDati.ts daBase64 -> frontend/src/SelezioneAnteprima.tsx leggi: diversa perche' da testo base64 a figura
+frontend/src/RicercaReportDati.ts daBase64 -> frontend/src/csv.ts csv: diversa perche' da testo base64 a figura
+frontend/src/RicercaReportDati.ts giornoDetto -> frontend/src/DashboardLuna.tsx GiornoDetto: diversa perche' una data dell'indirizzo, se lo e'
+frontend/src/RicercaReportDati.ts giornoDetto -> frontend/src/DashboardLuna.tsx eventoDetto: diversa perche' una data dell'indirizzo, se lo e'
+frontend/src/RicercaReportDati.ts giornoDetto -> frontend/src/DashboardLuna.tsx giornoDi: diversa perche' una data dell'indirizzo, se lo e'
+frontend/src/RicercaReportDati.ts giornoDetto -> frontend/src/RicercaMisureDati.ts genereDetto: diversa perche' una data dell'indirizzo, se lo e'
+frontend/src/RicercaReportDati.ts giornoDetto -> frontend/src/componenti/CalendarioNotti.tsx GiornoCliccabile: diversa perche' una data dell'indirizzo, se lo e'
+frontend/src/RicercaReportDati.ts modelloLetto -> frontend/src/api/registro.ts FileLetto: diversa perche' un modello da un file di chiunque
+frontend/src/RicercaReportDati.ts modelloLetto -> frontend/src/ImpostazioniSitiBordi.tsx letto: diversa perche' un modello da un file di chiunque
+frontend/src/RicercaReportDati.ts modelloLetto -> frontend/src/RicercaReport.tsx Aperto: diversa perche' un modello da un file di chiunque
+frontend/src/RicercaReportDati.ts modelloLetto -> frontend/src/RicercaReportModello.ts colNuovo: diversa perche' un modello da un file di chiunque
+frontend/src/RicercaReportDati.ts modelloLetto -> frontend/src/ImpostazioniNinaNotte.tsx letto: diversa perche' un modello da un file di chiunque
+frontend/src/RicercaReportModello.ts uguali -> frontend/src/componenti/formato.ts griglia: diversa perche' due modelli uguali
+frontend/src/RicercaReportModello.ts uguali -> frontend/src/api/registro.ts Modello: diversa perche' due modelli uguali
+frontend/src/RicercaReportModello.ts uguali -> frontend/src/api/registro.ts useScriviModello: diversa perche' due modelli uguali
+frontend/src/RicercaReportModello.ts uguali -> frontend/src/RicercaReportModello.ts colNuovo: diversa perche' due modelli uguali
+frontend/src/RicercaReportModello.ts uguali -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' due modelli uguali
+frontend/src/RicercaReportModello.ts colNuovo -> frontend/src/api/registro.ts useScriviModello: diversa perche' unisce il modello nuovo con cio' che si cambia
+frontend/src/RicercaReportModello.ts colNuovo -> frontend/src/api/registro.ts Modello: diversa perche' unisce il modello nuovo con cio' che si cambia
+frontend/src/RicercaReportModello.ts colNuovo -> frontend/src/api/registro.ts useModello: diversa perche' unisce il modello nuovo con cio' che si cambia
+frontend/src/RicercaReportModello.ts colNuovo -> frontend/src/Meteo.tsx testaDelMeteo: diversa perche' unisce il modello nuovo con cio' che si cambia
+frontend/src/RicercaReportModello.ts colNuovo -> frontend/src/api/registro.ts ModelloRifiutato: diversa perche' unisce il modello nuovo con cio' che si cambia
+frontend/src/RicercaReportModello.ts Mancato -> frontend/src/RicercaReportModello.ts useModelloVivo: diversa perche' perche' una scelta non e' salvata
+frontend/src/RicercaReportModello.ts Mancato -> frontend/src/api/registro.ts ModelloRifiutato: diversa perche' perche' una scelta non e' salvata
+frontend/src/RicercaReportModello.ts Mancato -> frontend/src/PlannerCerca.tsx useDopo: diversa perche' perche' una scelta non e' salvata
+frontend/src/RicercaReportModello.ts Mancato -> backend/astrolog/selection/rewrite.py _state: diversa perche' perche' una scelta non e' salvata
+frontend/src/RicercaReportModello.ts Mancato -> backend/astrolog/api/models_weather.py WeatherRefreshOut: diversa perche' perche' una scelta non e' salvata
+frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/RicercaReportModello.ts Mancato: diversa perche' il modello mentre si cambia
+frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/RicercaReportModello.ts colNuovo: diversa perche' il modello mentre si cambia
+frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/api/registro.ts ModelloRifiutato: diversa perche' il modello mentre si cambia
+frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/ImpostazioniLuna.tsx useRigaMobili: diversa perche' il modello mentre si cambia
+frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/WizardSite.tsx useSitoDelPasso: diversa perche' il modello mentre si cambia
+frontend/src/RicercaStatistiche.tsx Contenuto -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' era li', con la carta del report

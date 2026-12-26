@@ -981,6 +981,12 @@ in quell'anno, e a che posto sei nel tuo paese e nel mondo. I conteggi li fa MPE
 notte. AstroLog scarica l'elenco di tutte le stazioni: il tuo codice non esce dal computer. Per le stelle
 variabili un elenco leggibile non c'è.
 
+Il **report del periodo** mette tutto in una pagina da dare ad altri. Scegli un periodo pronto o due date e premi
+*Apri il report*: trovi i conti stazione per stazione, la qualità delle posizioni, gli oggetti e le circolari.
+Sopra scegli il nome in testa, i colori, il carattere e il logo: l'anteprima cambia subito, e AstroLog se li
+ricorda. *Salva in PDF* apre la stampa del browser: come stampante scegli *Salva come PDF*. *Salva modello*
+mette le tue scelte in un file, da dare a chi fa lo stesso report; lui lo carica con *Importa modello*.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

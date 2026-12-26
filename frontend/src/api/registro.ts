@@ -49,6 +49,14 @@ export type Segni = OggettoMisurato["marks"]
 export type Statistiche = components["schemas"]["RegisterStatistics"]
 /** How the residuals go with a factor. */
 export type Dipendenza = Statistiche["quality"][number]
+/** The report of a period. */
+export type Report = components["schemas"]["PeriodReport"]
+/** What was measured from a station, in a report. */
+export type StazioneNelReport = Report["stations"][number]
+/** What was measured, counted. */
+export type ContiDelReport = Report["total"]
+/** How the user's report looks. */
+export type Modello = components["schemas"]["ReportTemplate"]
 /** Where the user's stations stand in a year. */
 export type Classificati = components["schemas"]["Standing"]
 /** A station and its place among the others. */
@@ -349,6 +357,77 @@ export function useUnisci(object_id: number, apri: (id: number) => void) {
     },
     onSuccess: apri,
     onSettled: rileggi,
+  })
+}
+
+/** What was measured from a night to another, from a station or from all. */
+export function useReport(station: string | null, first: string, last: string) {
+  return useQuery({
+    queryKey: [...REGISTRO, "report", station, first, last],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/report", {
+        params: { query: { first, last, ...(station === null ? {} : { station }) } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** The periods a report is asked of without writing the dates. */
+export function usePeriodi() {
+  return useQuery({
+    queryKey: [...REGISTRO, "report-periods"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/report/periods")
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+// How the report looks, in the cache.
+const MODELLO = ["research-report-template"]
+
+/** How the user's report looks. */
+export function useModello() {
+  return useQuery({
+    queryKey: MODELLO,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/report/template")
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** The service does not take a template: a colour or a logo is not one. */
+export class ModelloRifiutato extends Error {}
+
+/** Writes how the report looks. */
+export function useScriviModello() {
+  const memoria = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: Modello) => {
+      const { data, error, response } = await api.PUT("/api/v1/research/report/template", {
+        body,
+      })
+      if (response.status === 422) throw new ModelloRifiutato()
+      if (error || !data) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    // a window opened again before the answer starts from what was chosen
+    onMutate: (body) => {
+      const prima = memoria.getQueryData<Modello>(MODELLO)
+      memoria.setQueryData(MODELLO, body)
+      return prima
+    },
+    onSuccess: (data) => memoria.setQueryData(MODELLO, data),
+    // what was not taken is not there: neither here, nor for a window opened later
+    onError: (_, __, prima) => {
+      memoria.setQueryData(MODELLO, prima)
+      void memoria.invalidateQueries({ queryKey: MODELLO })
+    },
   })
 }
 

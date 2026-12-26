@@ -1635,6 +1635,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Report
+         * @description What was measured from a night to another, from a station or from all: counts by station and
+         *     in all, how good the places are, the objects, the circulars. An object out of the counts is in
+         *     none. 422 `backwards`: it ends before it begins.
+         */
+        get: operations["read_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/report/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Periods
+         * @description The periods a report is asked of without writing the dates, as they are tonight at home.
+         */
+        get: operations["read_periods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/report/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Template
+         * @description How the user's report looks; the factory's until they change it.
+         */
+        get: operations["read_template"];
+        /**
+         * Write Template
+         * @description The template in place of the one there was, with its logo made small. 422 `not_a_logo`: it is
+         *     not a PNG or a JPEG, or is too large.
+         */
+        put: operations["write_template"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/sent": {
         parameters: {
             query?: never;
@@ -6835,6 +6902,12 @@ export interface components {
             count: number;
         };
         /**
+         * Letters
+         * @description The letters a report is written in: those the app carries, and the reader's own serif.
+         * @enum {string}
+         */
+        Letters: "outfit" | "jakarta" | "serif";
+        /**
          * LightCurve
          * @description The magnitudes of an object in a band.
          */
@@ -9378,6 +9451,20 @@ export interface components {
             orbit: components["schemas"]["OrbitSaid"] | null;
         };
         /**
+         * ObjectReport
+         * @description What was measured of an object.
+         */
+        ObjectReport: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["astrolog__research__register__Kind"];
+            /** Nights */
+            nights: number;
+            /** Measures */
+            measures: number;
+            state: components["schemas"]["State"];
+        };
+        /**
          * ObjectRig
          * @description A setup of the row: the Night's, and whether it is a finished project (tavola v83).
          */
@@ -9992,6 +10079,40 @@ export interface components {
         PathProbe: {
             /** Root Path */
             root_path: string;
+        };
+        /**
+         * Period
+         * @description From a night to another, both counted.
+         */
+        Period: {
+            name: components["schemas"]["PeriodName"];
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+        };
+        /**
+         * PeriodName
+         * @description The periods a report is asked of without writing the dates.
+         * @enum {string}
+         */
+        PeriodName: "last_month" | "three_months" | "this_year" | "last_year";
+        /**
+         * PeriodReport
+         * @description The report between two nights.
+         */
+        PeriodReport: {
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            total: components["schemas"]["ReportCounts"];
+            /** Stations */
+            stations: components["schemas"]["StationReport"][];
+            /** Objects */
+            objects: components["schemas"]["ObjectReport"][];
+            /** Circulars */
+            circulars: string[];
         };
         /**
          * PieceInRig
@@ -11914,6 +12035,49 @@ export interface components {
             total_frames: number;
             /** Not Measured */
             not_measured: number;
+        };
+        /**
+         * ReportCounts
+         * @description What was measured, and what became of it.
+         */
+        ReportCounts: {
+            /** Nights */
+            nights: number;
+            /** Objects */
+            objects: number;
+            /** Measures */
+            measures: number;
+            /** Confirmed */
+            confirmed: number;
+            /** Provisional */
+            provisional: number;
+            /** Rejected */
+            rejected: number;
+        };
+        /**
+         * ReportTemplate
+         * @description How a report looks.
+         */
+        ReportTemplate: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Heading
+             * @default #1e3a6e
+             */
+            heading: string;
+            /**
+             * Accent
+             * @default #f2a93b
+             */
+            accent: string;
+            /** @default outfit */
+            letters: components["schemas"]["Letters"];
+            /** Logo */
+            logo?: string | null;
         };
         /**
          * ResearchAsk
@@ -14480,6 +14644,18 @@ export interface components {
          * @enum {string}
          */
         State: "provisional" | "confirmed" | "rejected";
+        /**
+         * StationReport
+         * @description What was measured from a station.
+         */
+        StationReport: {
+            /** Code */
+            code: string;
+            /** Site */
+            site: string | null;
+            counts: components["schemas"]["ReportCounts"];
+            quality: components["schemas"]["ResidualsSummary"] | null;
+        };
         /**
          * Subject
          * @description An object the sky found in the frames of a group, and in how many.
@@ -18870,6 +19046,114 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_report: {
+        parameters: {
+            query: {
+                /** @description The first night, counted. */
+                first: string;
+                /** @description The last night, counted. */
+                last: string;
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_periods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Period"][];
+                };
+            };
+        };
+    };
+    read_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTemplate"];
+                };
+            };
+        };
+    };
+    write_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTemplate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTemplate"];
+                };
             };
             /** @description Validation Error */
             422: {

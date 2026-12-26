@@ -72,7 +72,10 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Da cosa dipende la qualita'.** App: anche l'altezza; fasce ai valori dell'utente, e la frase solo se la differenza e' sicura.
 - **Il tuo posto.** Tavola: anche le variabili, e «Italia». App: solo asteroidi e comete, «Nel tuo paese». Perche': l'AAVSO
   rifiuta i programmi; il nome del paese la fonte lo da' in inglese.
-- **Report.** App: assente fino al 44.6.1.8.
+- **Report.** Tavola: setup, usate/al limite/scartate, «meglio di 7 su 10», caratteri Outfit, Space Grotesk, Work Sans, carta da 5
+  colonne. App: senza, Outfit, Plus Jakarta Sans e uno con le grazie, carta intera, e il nome in testa si scrive. Perche': un file di
+  misure non dice il setup, nessuna fonte da' la qualita' degli altri, i caratteri sono quelli che l'app ha gia'.
+  Foglio: `al-stampa`, `al-ric__logo` e le regole di stampa sono nostre, nella tavola e nell'app.
 
 ## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 

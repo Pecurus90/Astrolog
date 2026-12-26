@@ -243,3 +243,6 @@ astrolog.ephemeris.minor.x_heliocentric__mutmut_21 cc5ecf4e87 no instant is the 
 astrolog.ephemeris.minor.x_heliocentric__mutmut_22 cc5ecf4e87 no instant is the ephemeris's last to the last bit
 astrolog.ephemeris.minor.x_heliocentric__mutmut_24 cc5ecf4e87 no span is the limit to the last bit
 astrolog.ephemeris.bodies.x_heliocentric__mutmut_11 f605647473 the kernel reads a name whatever its capitals
+astrolog.research.report_template.x_small__mutmut_13 9fa2596d4a Pillow reads the name of a format whatever its capitals
+astrolog.research.report_template.x_small__mutmut_15 9fa2596d4a Pillow reads the name of a format whatever its capitals
+astrolog.research.report_template.x_small__mutmut_25 9fa2596d4a Pillow reads the name of a format whatever its capitals

@@ -4196,3 +4196,19 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-colore { color: var(--colore, revert-layer); }
 .al-opacita { opacity: var(--opacita, revert-layer); }
 }
+/* Research report · logo · three centimetres on paper */
+.al-ric__logo { max-width: var(--z-160); max-height: var(--z-72); object-fit: contain; }
+/* Research report · figures on one line, whatever the letters */
+.al-carattere { font-variant-numeric: lining-nums; }
+/* Research report · the copy for the paper · hidden on screen */
+.al-stampa { display: none; }
+/* Research report · the copy for the paper · alone on the printed page */
+@media print {
+  @page report { size: A4; }
+  body:has(> .al-stampa) { background: none; }
+  body:has(> .al-stampa) > :not(.al-stampa) { display: none; }
+  .al-stampa { page: report; display: block; print-color-adjust: exact; }
+  .al-stampa .al-c-carta__blocco-1 { box-shadow: none; padding: 0; }
+  .al-stampa tr { break-inside: avoid; }
+  .al-stampa h3 { break-after: avoid; }
+}

@@ -91,6 +91,20 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   nessun posto. Il paese e' quello della stazione piu' nominata.
 - **Variabili**: niente. I totali dell'AAVSO stanno su un sito che rifiuta i programmi.
 
+## Il report (passo 44.6.1.8)
+
+`RicercaReport.tsx`, `RicercaReportDati.ts`; `research/period_report.py`, `research/report_template.py`; `GET /research/report`,
+`/periods`, `GET` e `PUT /template`; tabella `report_template`, nel backup. Prove: `backend/tests/test_research_period.py`,
+`frontend/tests/ricerca-report.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Da una notte a un'altra**, comprese; quattro periodi pronti. Conti per stazione e in tutto, qualita' delle posizioni come nelle
+  Statistiche, oggetti, MPEC, cosa aspetta l'ente, orologi fuori posto. Chi e' fuori dalle statistiche non c'e'.
+- **Il PDF lo fa il browser**, dalla sua finestra di stampa: anteprima e carta sono la stessa pagina, senza librerie.
+  Sempre chiaro, A4. Il nome del file e' il titolo della pagina.
+- **Modello**: nome in testa, due colori, carattere, logo. Si salva da se', una scrittura alla volta e anche chiudendo; «Salva modello» lo scarica in JSON, «Importa modello» lo
+  rilegge. Puo' venire da un altro: entrano solo colori `#rrggbb`, tre caratteri, un logo rifatto in PNG di 900 x 300 al massimo.
+  Vale anche per un backup: un logo che non si legge resta fuori.
+
 ## Oggetti (passo 44.6.1.3)
 
 `RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;

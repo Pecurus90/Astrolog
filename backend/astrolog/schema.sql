@@ -896,6 +896,17 @@ CREATE TABLE register_checks (
   next_at      TEXT NOT NULL
 ) STRICT, WITHOUT ROWID;
 
+-- DICHIARATO. L'aspetto del report della Ricerca (`astrolog.research.report_template`), una riga sola. I vincoli
+-- fermano anche il backup di un altro: niente che non sia un colore, un carattere noto, un PNG in base64.
+CREATE TABLE report_template (
+  id      INTEGER PRIMARY KEY CHECK (id = 1),
+  title   TEXT NOT NULL CHECK (length(title) <= 120),
+  heading TEXT NOT NULL CHECK (heading GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+  accent  TEXT NOT NULL CHECK (accent GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+  letters TEXT NOT NULL CHECK (letters IN ('outfit', 'jakarta', 'serif')),
+  logo    TEXT CHECK (logo GLOB 'iVBORw0KGgo*' AND NOT logo GLOB '*[^A-Za-z0-9+/=]*')  -- NULL: nessuno
+) STRICT;
+
 -- RILEVATO. Gli anni letti da MPEC Watch (`astrolog.research.ranking`, ricerca-registro.md).
 CREATE TABLE mpec_years (
   year       INTEGER PRIMARY KEY,

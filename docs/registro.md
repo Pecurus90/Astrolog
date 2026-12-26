@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 690; senza fonte: 0.
-Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; T tecnico: 210.
+Valori: 694; senza fonte: 0.
+Fonti: C norma: 310; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; T tecnico: 212.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1114,6 +1114,15 @@ Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; 
 | SAME_DEG | `1 / 3600` | C MPC OpticalObs: 0.01 s of time is 0.15 arcsec; an arcsecond holds it |
 | A_NIGHT | `timedelta(hours=12)` | C MPC OpticalObs: one name an object in the same message |
 | _LOOKED | `200` | T |
+
+### research/report_template.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LOGO_BYTES | `5_000_000` | T |
+| LOGO_MOST | `LOGO_BYTES * 4 // 3 + 4` | C RFC 4648, 4 |
+| LOGO_SIDES | `(900, 300)` | C 300 dots an inch for print: 7.6 by 2.5 cm |
+| TITLE_MOST | `120` | T |
 
 ### research/reports.py
 

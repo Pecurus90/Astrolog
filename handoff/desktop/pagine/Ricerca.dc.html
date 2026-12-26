@@ -195,13 +195,14 @@
 <div class="al-ric__dettaglio">
 <div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-riga al-a-capo al-spazio-4 al-testo al-testo--testo"><label class="al-riga al-spazio-2">Titoli {{ R.campo1 }}</label><label class="al-riga al-spazio-2">Evidenza {{ R.campo2 }}</label><label class="al-riga al-spazio-2">Carattere <select value="{{ R.font }}" onChange="{{ R.onF }}" class="al-tendina"><option>Outfit</option><option>Space Grotesk</option><option>Work Sans</option></select></label></span><span class="al-riga al-spazio-3"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Scegli il logo</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Importa modello</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Salva modello</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno">Salva in PDF</a></span></div>
 <div class="al-carattere" data-modo="chiaro" style="--carattere:{{ R.font }}"><dc-import name="componenti/Carta" etichetta="Anteprima del report" padding="s-7" gap="s-5" modo="chiaro" accento="{{ accento }}" hint-size="100%,700px">
-<div class="al-riga al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--titolo-grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">Associazione Astrofili Esempio</b><span class="al-testo al-testo--testo">Ricerca · {{ R.per }} · {{ R.dove }}</span></span><span class="al-testo al-testo--testo al-testo--tenue">il tuo logo</span></div>
+<div class="al-riga al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--titolo-grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">Associazione Astrofili Esempio</b><span class="al-testo al-testo--testo">Ricerca · {{ R.per }} · {{ R.dove }}</span></span><span class="al-ric__logo al-testo al-testo--testo al-testo--tenue">il tuo logo</span></div>
 <span class="al-barra al-sfondo" aria-hidden="true" style="--sfondo:{{ R.c2 }}"></span>
 <span class="al-testo al-testo--medio">{{ R.frase }}</span>
 <sc-for list="{{ R.parti }}" as="b" hint-placeholder-count="3"><div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">{{ b.t }}</b><table class="al-ric__tabella al-testo al-testo--piccolo"><thead><tr><sc-for list="{{ b.h }}" as="h" hint-placeholder-count="6"><th scope="col">{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ b.r }}" as="q" hint-placeholder-count="3"><tr><sc-for list="{{ q }}" as="c" hint-placeholder-count="6"><td>{{ c }}</td></sc-for></tr></sc-for></tbody></table></div></sc-for>
 <div class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte al-colore" style="--colore:{{ R.c1 }}">Da sapere</b><sc-for list="{{ R.note }}" as="n" hint-placeholder-count="3"><span class="al-testo al-testo--testo">{{ n }}</span></sc-for></div>
 <span class="al-testo al-testo--nota al-testo--tenue">Fonti: MPC, NEODyS, AstDyS, AAVSO, ExoClock · fatto con AstroLog</span>
 </dc-import></div>
+<!-- la stessa pagina, sola, sulla carta --><div class="al-stampa"></div>
 </div>
 </dc-import></sc-if>
 
