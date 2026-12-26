@@ -112,6 +112,13 @@ _RED = frozenset({Passband.R})
 PHOTOMETRIC: Order = (_V, _CLEAR, _GREEN, _RED)
 # Where light alone counts.
 CLEAR_FIRST: Order = (_CLEAR, _V, _GREEN, _RED)
+# What a colour camera's own pixels are filtered by.
+_COLOUR_CAMERA = frozenset({Passband.OSC, Passband.OSC_UVIR})
+# A red star: never without a filter, its colour spoils the measure; a colour camera has its green.
+# [C AAVSO Guide 2022 8.3; 3.4: V, then B, I, R]
+RED_STAR: Order = (
+    _V, _GREEN, _COLOUR_CAMERA, frozenset({Passband.B}), _I, _RED,
+)  # fmt: skip
 # A transit: its timing is the better the redder; green and blue are not for it.
 RED_FIRST: Order = (_RED, _CLEAR)  # [C ExoClock I 4.1: R or I, else luminance or clear]
 
@@ -148,11 +155,17 @@ def series_filter(
     names = rig_wheel.names(conn, rig_key, mine.mono is False, None) if wheel else None
     matrix = rig_wheel.matrix(conn, rig_key) if wheel and mine.mono is False else None
     if names is None and not mine.filters and matrix is None:
-        return Filter("", Passband.NO_FILTER)
+        bare = Filter("", Passband.NO_FILTER)  # maybe a colour camera: only a mono one is refused
+        return bare if order is not RED_STAR or mine.mono is not True else None
     filters = [f for f in mine.filters if names is None or f.key in names]
     if matrix is not None:  # shot through L or an empty place, even before its first frame
         filters.append(Filter(matrix, Passband.OSC))
-    ranked = [(k, f) for f in filters if (k := _rank(f, order)) is not None]
+    ranked = [
+        (k, f)
+        for f in filters
+        if (k := _rank(f, order)) is not None
+        and not (order[k] is _COLOUR_CAMERA and mine.mono)  # there it lets all the light through
+    ]
     return min(ranked, key=lambda x: x[0])[1] if ranked else None  # the first of equals
 
 

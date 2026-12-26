@@ -45,9 +45,9 @@ _TRANSIT_GAPS = {
 # The same for the pulsating variables.
 _VISIT_GAPS = {
     Gap.NO_LIST: "Manca l'elenco delle variabili: scaricalo in AstroLog, Ricerca.",
-    Gap.NO_FILTER: "Niente variabili: serve un filtro V, L, G o R nella ruota del setup.",
-    Gap.WAITING: "Niente variabili: serve un filtro V, L, G o R, e nella ruota c'e' un posto da"
-    " confermare in Attrezzatura.",
+    Gap.NO_FILTER: "Niente variabili: serve un filtro V, L, G, B, R o I nella ruota del setup.",
+    Gap.WAITING: "Niente variabili: serve un filtro V, L, G, B, R o I, e nella ruota c'e' un posto"
+    " da confermare in Attrezzatura.",
 }
 # The same for the campaigns.
 _CAMPAIGN_GAPS = {

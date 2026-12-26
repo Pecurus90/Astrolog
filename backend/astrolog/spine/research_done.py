@@ -26,10 +26,12 @@ HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
 _KINDS = (*research_events.KINDS, *research_plan.FREE)
 # A star of a list by its name.
 _STAR = "SELECT * FROM periodic_stars WHERE kind = ? AND name = ?"
-# A NEO or a comet by its name, one row per site.
+# A NEO or a comet by its name, one row per site; a fast variable, a campaign.
 _TARGETS = (
     "SELECT id FROM moving_targets WHERE kind = :kind AND name = :name"
     " UNION ALL SELECT id FROM periodic_stars WHERE kind = :kind AND name = :name"
+    " UNION ALL SELECT id FROM campaigns WHERE :kind = 'campagna'"
+    " AND name = :name"
 )
 # The frames of one series: same setup, object and night, by start; not those a wrong clock puts far
 # from their night.
@@ -100,10 +102,12 @@ def _event(
 
 
 def _visited(conn: sqlite3.Connection, kind: str, name: str, rounds: int) -> bool:
-    """Whether a campaign, a supernova or a slow variable has its few frames; a fast one is
-    followed over its whole cycle. `rounds`: the frames of the filter that has the most."""
-    few = kind in (research_campaigns.KIND, research_supernovae.KIND) or (
-        kind == research_visits.KIND and research_visits.slow(conn, name)
+    """Whether a campaign, a supernova or a slow variable has its few frames; a fast one, or a
+    campaign's series, is followed over its whole block. `rounds`: the most frames a filter has."""
+    few = (
+        kind == research_supernovae.KIND
+        or (kind == research_campaigns.KIND and research_campaigns.few(conn, name))
+        or (kind == research_visits.KIND and research_visits.slow(conn, name))
     )
     return few and rounds >= research_visits.FRAMES
 
@@ -112,7 +116,7 @@ def _followed(
     conn: sqlite3.Connection, setup_id: int | None, what: tuple[str, str, str],
     frames: Sequence[Span],
 ) -> bool:  # fmt: skip
-    """Whether a NEO's, a comet's or a fast variable's frames fill the block planned for that
+    """Whether a NEO's, a comet's or a long series' frames fill the block planned for that
     setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late."""
     kind, name, night = what
     ids = [r[0] for r in conn.execute(_TARGETS, {"kind": kind, "name": name})]

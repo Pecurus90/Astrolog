@@ -17,8 +17,9 @@ SLOW = (*RED, *CEPHEIDS, *RVT)
 PEAKED = ("RRAB", "RRC")
 # Every type shot in one long series, with the high amplitude delta Scuti and SX Phoenicis stars.
 FAST = ("HADS", "SXPHE", *PEAKED)
-# Days between two series of one: a maximum a month draws how the period drifts.
-FAST_DAYS = dict.fromkeys(FAST, 30)  # [T] no table says it
+# Days between two series of one: a time of maximum every few years says how the period drifts.
+# [C AAVSO, Short Period Pulsator section: so for those that do not change their own curve]
+FAST_DAYS = dict.fromkeys(FAST, 730)  # [T] two years for its "every few"
 # Days between two visits to a Mira, by its period up to so many days; then `MIRAS_LONGEST`.
 # [C AAVSO, Suggested Observing Cadences: 5-7 under 300 days, 7-10 to 400, 14 over]
 MIRAS_DAYS = ((300, 7), (400, 10))

@@ -166,10 +166,14 @@ describe("il blocco di una visita", () => {
       await screen.findByText("Delta Scuti di grande ampiezza · mag 4,4–4,9 · un ciclo in 2,9 ore"),
     ).toBeDefined()
     expect(
-      screen.getByText("Un ciclo intero ogni 30 giorni: dentro c’è almeno un massimo."), // glifo-ok: testo
+      screen.getByText(
+        "Un ciclo intero, con dentro un massimo: l’AAVSO lo chiede ogni qualche anno.",
+      ), // glifo-ok: testo
     ).toBeDefined()
     expect(screen.getByText("blocco 01:00–01:05, un ciclo intero · altezza 41°–42°")).toBeDefined()
-    expect(screen.getByText("Al massimo 187 s: oltre, la curva ha meno di 50 punti.")).toBeDefined()
+    expect(
+      screen.getByText("Al massimo 187 s: oltre, la curva ha troppo pochi punti."),
+    ).toBeDefined()
   })
 
   it("una RR Lyrae dice l'ora del massimo, e il blocco resta li'", async () => {
@@ -183,7 +187,9 @@ describe("il blocco di una visita", () => {
     expect(
       await screen.findByText("RR Lyrae · mag 4,4–11,0 · massimo verso le 01:40"),
     ).toBeDefined()
-    expect(screen.getByText(/^Una serie attorno al massimo ogni 30 giorni/)).toBeDefined()
+    expect(
+      screen.getByText(/^Una serie attorno al massimo, che l’AAVSO chiede ogni qualche anno/),
+    ).toBeDefined()
     expect(
       screen.getByText("blocco 01:00–01:05, attorno al massimo delle 01:40 · altezza 41°–42°"),
     ).toBeDefined()

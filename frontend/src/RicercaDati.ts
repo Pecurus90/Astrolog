@@ -296,7 +296,7 @@ export function noteDellaVariabile(v: DaVisitare): string[] {
   const n = numero(v.cadence_days)
   const note = [
     v.tonight === null
-      ? t(v.peak ? "research.visit.around" : "research.visit.cycle", { n })
+      ? t(v.peak ? "research.visit.around" : "research.visit.cycle")
       : t(v.cadence_days === 1 ? "research.visit.now.nightly" : "research.visit.now", {
           ...luminosita(v.tonight),
           n,
@@ -315,9 +315,15 @@ export const rigaDellaVisita = (b: Visita): string =>
       })
     : t("research.visit.editor", { ...bloccoEAltezza(b), ...luminosita(b.tonight) })
 
+// Followed for hours in one filter, not a few frames in each.
+const aSerie = (b: Libero): boolean => "series_h" in b && b.series_h !== null
+
 /** "blocco 21:05-21:15 / altezza 58-59", with the filters shot one after another. */
 export const rigaDellaCampagnaMessa = (b: Campagna | Supernova): string =>
-  t("research.campaign.editor", { ...bloccoEAltezza(b), filtri: b.bands.join(", ") })
+  t(aSerie(b) ? "research.campaign.editor.series" : "research.campaign.editor", {
+    ...bloccoEAltezza(b),
+    filtri: b.bands.join(", "),
+  })
 
 /** "ZAND+SR / mag 5,6-10,1 / in V, B": what a campaign is and how it is shot. */
 export function rigaDellaCampagna(c: CampagnaDaFare): string {
@@ -334,9 +340,10 @@ export function rigaDellaCampagna(c: CampagnaDaFare): string {
 /** How often it is wanted and anybody's last observation; wanted first; the user's last one. */
 export function noteDellaCampagna(c: CampagnaDaFare): string[] {
   const n = decimali(c.cadence_days, Number.isInteger(c.cadence_days) ? 0 : 1)
-  const ogni = t(c.cadence_days === 1 ? "research.campaign.nightly" : "research.campaign.every", {
-    n,
-  })
+  const ogni =
+    c.series_h === null
+      ? t(c.cadence_days === 1 ? "research.campaign.nightly" : "research.campaign.every", { n })
+      : t("research.campaign.series", { ore: decimali(c.series_h, 1) })
   const note = [
     c.lately === null
       ? ogni
@@ -380,6 +387,7 @@ export function massimoDellaPosa(b: Libero): string {
   const s = numero(b.exposure_most_s)
   if ("title" in b) return t("research.moving.most", { s })
   if (b.exposure_most_s === POSA_MASSIMA_S) return t("research.exposure.most", { s })
+  if (aSerie(b)) return t("research.visit.most.fast", { s })
   if (b.kind === "campagna" || b.kind === "supernova") return t("research.rounds.most", { s })
   return t(b.tonight === null ? "research.visit.most.fast" : "research.visit.most", { s })
 }

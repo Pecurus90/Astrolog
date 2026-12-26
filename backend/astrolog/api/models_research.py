@@ -253,6 +253,9 @@ class CampaignStar(BaseModel):
         description="The filters asked that the setup has."
     )
     cadence_days: float = Field(description="An observation wanted every so many days.")
+    series_h: float | None = Field(
+        description="Hours it is followed for, in one filter; null: a few frames in each."
+    )
     priority: bool = Field(description="The AAVSO wants it first.")
     lately: str | None = Field(description="Anybody's last observation, UTC; null: never.")
     last: str | None = Field(description="The night of the user's last visit; null: never.")

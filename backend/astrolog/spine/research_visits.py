@@ -17,9 +17,12 @@ from ..vocab.variables import FAST, PEAKED, RED, cadence_days
 from . import research_exposure
 from .night_compose import Rules
 from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
+from .planner_create import Filter
 from .research_events import (
     BASE_LEAST_D,
     BRANCH_D,
+    PHOTOMETRIC,
+    RED_STAR,
     Gap,
     Night,
     Rig,
@@ -30,7 +33,7 @@ from .research_events import (
     series_filter,
     stars,
 )
-from .research_exposure import FRAMES_LEAST, START_S, TYPICAL, Reach
+from .research_exposure import START_S, Reach
 
 KIND = "variabile"  # the blocks' kind, the plugin's word for it
 # Frames of a visit: one gone wrong shows beside the others.
@@ -67,18 +70,24 @@ def candidates(
     rows = stars(conn, KIND)
     if not rows:
         return (), Gap.NO_LIST
-    glass = series_filter(conn, *rig)
-    if glass is None:
+    glasses = {red: _glass(conn, rig, red) for red in (True, False)}
+    if not any(glasses.values()):
         return (), missing_filter(conn, rig)
     night = night_of(sky, site, rules)
     if night is None:
         return (), None
     last = lasts(conn, sky.frame.day)
-    due = [r for r in rows if _late(r, last.get(r["name"]), sky.frame.day) >= 1]
-    reach = research_exposure.reach(conn, rig[0], glass.name)
+    due = [
+        r
+        for r in rows
+        if glasses[r["type"] in RED] and _late(r, last.get(r["name"]), sky.frame.day) >= 1
+    ]
     out = []
     for s in over(night, due):
         r, ok = due[s.index], s.ok
+        mine = glasses[r["type"] in RED]
+        assert mine is not None  # who has none is not due
+        glass, reach = mine
         visit = _visit(r, last.get(r["name"]), sky, reach, rules)
         if visit is not None and r["type"] in PEAKED:
             visit, ok = _around(visit, ok, r, sky, s.alt)
@@ -92,6 +101,12 @@ def candidates(
             )
         )  # fmt: skip
     return _ordered(out), None
+
+
+def _glass(conn: sqlite3.Connection, rig: Rig, red: bool) -> tuple[Filter, Reach | None] | None:
+    """The setup's filter for a red star, or for the others, and how far it reaches through it."""
+    glass = series_filter(conn, *rig, order=RED_STAR if red else PHOTOMETRIC)
+    return glass and (glass, research_exposure.reach(conn, rig[0], glass.name))
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,7 +185,7 @@ def _visit(
     if fast:
         shot = _series_s(r)
     length = CELL * math.ceil(shot / CELL.total_seconds())
-    frames = FRAMES_LEAST if fast else FRAMES
+    frames = _points(r) if fast else FRAMES
     most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
     cadence = cadence_days(r["type"], r["period_d"])
     return Visit(
@@ -192,6 +207,12 @@ def _series_s(r: sqlite3.Row) -> float:
     if r["type"] in PEAKED:
         return (PEAK_BEFORE + PEAK_AFTER).total_seconds()
     return r["period_d"] * dt.timedelta(days=1).total_seconds()
+
+
+def _points(r: sqlite3.Row) -> int:
+    """The frames a fast one's series has at least."""
+    cycle_s = r["period_d"] * dt.timedelta(days=1).total_seconds()
+    return research_exposure.points(_series_s(r), cycle_s)
 
 
 def _around(
@@ -225,9 +246,9 @@ def _exposure(
     if now is not None:
         exposure = research_exposure.few_exposure(reach, now[0], now[1])
     else:
-        longest = START_S if reach is None else research_exposure.LONGEST_S
-        series_s = min(longest * FRAMES_LEAST, _series_s(r) - FRAMES_LEAST * download_s)
-        exposure = research_exposure.start_exposure(reach or TYPICAL, brightest, faintest, series_s)
+        exposure = research_exposure.series_exposure(
+            reach, brightest, faintest, _series_s(r), _points(r), download_s
+        )
     return None if exposure is None else float(exposure)
 
 

@@ -124,7 +124,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   `--tipo-exo`. Tavola: solo binarie. Perche': i dati sono altri (44.6.4).
 - **Variabili pulsanti**: riga con escursione, periodo, magnitudini fra cui sta stanotte, cadenza e ultima ripresa; blocco in
   `--tipo-var`, si trascina; editor con «Al massimo N s: oltre, nel blocco non ci stanno tre frame.» (veloci: «il ciclo
-  ha meno di 50 punti»). Tavola: solo binarie. Perche': i dati sono altri (44.6.5).
+  ha troppo pochi punti»). Tavola: solo binarie. Perche': i dati sono altri (44.6.5).
 - **Campagne AAVSO**: riga con filtri, cadenza, ultima osservazione di chiunque, nota e avviso; blocco in `--tipo-aavso`,
   si trascina. Senza chiave «Serve la chiave del Target Tool.» coi Servizi. In Impostazioni, Servizi, una carta in piu'.
   Tavola: solo binarie. Perche': i dati sono altri (44.6.6).

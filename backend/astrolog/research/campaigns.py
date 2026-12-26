@@ -38,6 +38,10 @@ _OLD = re.compile(
     r"\b\s*[:-]?\s*",
     re.IGNORECASE,
 )
+# Said of a star to be followed for hours, not measured once.
+_SERIES = re.compile(r"time.?series|light.?curve|cadence\s*<\s*\d+\s*min", re.IGNORECASE)
+# One measure a night is enough where it is said too: "nightly snapshot or time series".
+_ONCE = re.compile(r"snapshot", re.IGNORECASE)
 # Only these are shown as links: the text is written by hand, by anybody of the service.
 _OWN = re.compile(r"https?://(?:www\.)?aavso\.org/")
 
@@ -55,6 +59,8 @@ class Campaign:
     mag_max: float  # at its brightest
     mag_min: float | None  # None: not said
     cadence_d: float  # observations wanted every so many days
+    series: bool  # followed for hours, not measured once
+    period_d: float | None  # None: not said
     priority: bool
     note: str  # what the AAVSO writes of it, without its links
     notice: str | None  # the title of the notice that asks for it
@@ -128,7 +134,8 @@ def _campaign(rows: Sequence[Mapping[str, object]]) -> Campaign:
     note, title, url = _said(str(one["other_info"] or ""))
     others = dict.fromkeys(_name(r) for r in rows if _name(r) != name)
     note = " ".join([note, *(f"= {o}" for o in others if o.lower() not in note.lower())]).strip()
-    faint = one["min_mag"]
+    faint, period = one["min_mag"], one["period"]
+    cadence_d = min(float(str(r["obs_cadence"])) for r in rows)
     return Campaign(
         name=name,
         ra_deg=float(str(one["ra"])) % 360,
@@ -136,7 +143,9 @@ def _campaign(rows: Sequence[Mapping[str, object]]) -> Campaign:
         type=str(one["var_type"] or ""),
         mag_max=float(str(one["max_mag"])),
         mag_min=None if faint is None else float(str(faint)),
-        cadence_d=min(float(str(r["obs_cadence"])) for r in rows),
+        cadence_d=cadence_d,
+        series=cadence_d < 1 or (_SERIES.search(note) is not None and not _ONCE.search(note)),
+        period_d=float(str(period)) if period else None,
         priority=any(r["priority"] is True for r in rows),
         note=note,
         notice=title,
@@ -178,12 +187,13 @@ def _read(conn: sqlite3.Connection) -> list[Campaign]:
 
 # Writes one campaign; its id stays, a saved plan names it.
 _UPSERT = """
-INSERT INTO campaigns (name, ra_deg, dec_deg, type, mag_max, mag_min, cadence_d, priority, note,
-                       notice, notice_url)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO campaigns (name, ra_deg, dec_deg, type, mag_max, mag_min, cadence_d, series, period_d,
+                       priority, note, notice, notice_url)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (name) DO UPDATE SET ra_deg = excluded.ra_deg, dec_deg = excluded.dec_deg,
   type = excluded.type, mag_max = excluded.mag_max, mag_min = excluded.mag_min,
-  cadence_d = excluded.cadence_d, priority = excluded.priority, note = excluded.note,
+  cadence_d = excluded.cadence_d, series = excluded.series, period_d = excluded.period_d,
+  priority = excluded.priority, note = excluded.note,
   notice = excluded.notice, notice_url = excluded.notice_url
 """
 # Takes out those the service no longer asks for, their filters with them.
@@ -198,8 +208,8 @@ _FILTER = (
 def write(conn: sqlite3.Connection, found: Sequence[Campaign]) -> None:
     """The copy becomes the list. Caller's transaction."""
     rows = [
-        (c.name, c.ra_deg, c.dec_deg, c.type, c.mag_max, c.mag_min, c.cadence_d, c.priority,
-         c.note, c.notice, c.notice_url)
+        (c.name, c.ra_deg, c.dec_deg, c.type, c.mag_max, c.mag_min, c.cadence_d, c.series,
+         c.period_d, c.priority, c.note, c.notice, c.notice_url)
         for c in found
     ]  # fmt: skip
     conn.executemany(_UPSERT, rows)

@@ -124,8 +124,8 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 - **Posto**: i minimi tengono la loro ora; ogni oggetto prende l'ora libera in cui e' piu' alto, col
   cambio dai vicini e fuori dalla zona del flip. Si trascina intero. Un blocco salvato resta alla sua
   ora finche' il percorso di oggi lo permette; se un minimo gli cresce sopra, cade l'oggetto.
-- **«Gia' ripreso»** (Marco, 24/12/2026): un NEO o una cometa ripresi bene tornano, in fondo all'elenco, il
-  piu' vecchio per primo; un NEO esce del tutto quando lascia le liste dell'MPC. Bene: i frame annunciati
+- **«Gia' ripreso»** (Marco, 24/12/2026): un NEO o una cometa ripresi bene due notti (l'MPC ne chiede due; dopo la prima restano fra chi
+  serve misurare, dal giorno dopo) tornano in fondo all'elenco, il piu' vecchio per primo; un NEO esce del tutto quando lascia le liste dell'MPC. Bene: i frame annunciati
   sono almeno tre, senza un buco sopra un decimo, lunghi nove decimi del blocco che il piano di quella
   notte gli dava; l'ora non conta. Se il moto o il setup di oggi accorciano il blocco, la richiesta del
   plugin salva quello corto, che e' cio' che riprende. Ripreso, il piano di quella notte resta com'e'.
@@ -214,8 +214,8 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   (cammino casuale, Percy e Colivas 1999; il 3% di ciclo per ciclo e' una scelta, non una misura), piu' una magnitudine per
   parte. La posa non satura la stella al suo piu' luminoso di stanotte; si propone se si misura dove la mette la fase.
 - **Veloci**: Delta Scuti di grande ampiezza (HADS) e SX Phoenicis, fino a mag 13, almeno 0,3 di escursione. **Una
-  serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 50 punti
-  sul ciclo. Tornano dopo 30 giorni: nessuna tabella lo dice.
+  serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 100 punti
+  sul ciclo. Tornano dopo 2 anni.
 - **Posa**: la serie come i minimi; la visita di pochi frame prende la posa piu' corta con un errore di 0,01 magnitudini
   (manuale CCD dell'AAVSO, 2011: errore circa 1/(S/N)), senza saturare. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
   satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
@@ -229,15 +229,26 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   (`vari_rrlyrae`, VizieR I/358), col periodo del VSX finche' Gaia non lo smentisce di tre errori: contro le effemeridi 2027
   della Milwaukee Astronomical Society, 41 stelle, l'errore e' di 23 minuti in mediana e 1,4 ore nel 90% dei casi; col VSX da
   solo 58 minuti e 3,4 ore (25/12/2026). Il blocco copre 1,4 ore per parte, piu' un'ora di salita prima e mezz'ora dopo:
-  4 ore e 20. Sceglie il posto prima delle altre variabili e si trascina solo sul posto. Torna dopo 30 giorni. Chi Gaia non
+  4 ore e 20. Sceglie il posto prima delle altre variabili e si trascina solo sul posto. Torna dopo 2 anni. Chi Gaia non
   ha resta fuori. Al plugin e' una `variabile` come le altre.
 
-## Il metodo di ripresa lo dice l'ente
+## Il metodo di ripresa lo dice l'ente (passo 44.6.11)
 
 Marco, 26/12/2026, per tutti i tipi: cadenza, durata, filtri e posa sono quelli che chiede l'ente a cui vanno le misure. Una regola
-di Claude resta solo dove l'ente non dice niente, e si dice che e' sua. Passo 44.6.11: ogni tipo si confronta con la guida del suo ente.
-Nelle campagne lette il 25/12/2026, 5 stelle su 390 chiedono una misura ogni 0,1 giorni e una decina una serie o un ritmo nelle note:
-oggi hanno tre giri come le altre, e non basta.
+di Claude resta solo dove l'ente non dice niente. Fonti: *letta* = testo aperto, qui o dal plugin (ricerca del 14/12/2026
+nel suo repo); *estratto* = solo gli estratti della ricerca web, perche' aavso.org rifiuta i programmi.
+
+| Tipo | Cosa chiede l'ente | Fonte | Cosa fa AstroLog |
+|---|---|---|---|
+| Minimi | discesa e risalita, un'ora per ramo come minimo; V, o senza filtro se conta il tempo | AAVSO EB, estratto; Guide 2022 2.2, letta | uguale; le EA con 30-60 min di base |
+| Transiti | tutto il transito, da 30 a 60 min per lato; filtro rosso | ExoClock I 4.1 e Conti, letti | uguale |
+| Mire, semiregolari, RV Tauri | 5-14, 5-40 e 2-5 giorni; almeno 3 frame; mai senza filtro sulle rosse | tabella AAVSO, estratto; Guide 8.2-8.3, letta | uguale; le rosse solo in V, verde o a colori, B, I, R (prima anche in L) |
+| Cefeidi | nessuna cadenza trovata | -- | scelta di Claude: un trentesimo del periodo, fra 1 e 5 giorni |
+| RR Lyrae, HADS, SX Phe | un massimo ogni qualche anno; circa 100 punti a ciclo | AAVSO SPP, estratto; Guide 8.2, letta | tornano dopo 2 anni (prima 30 giorni); 100 punti a ciclo, mai meno di 50 (prima 50) |
+| RR Lyrae con effetto Blazhko | piu' volte a stagione, a tutte le fasi | AAVSO SPP, estratto | non si propongono: il loro massimo non ha un'ora prevedibile |
+| Campagne | `obs_cadence` in giorni, anche sotto il giorno; serie dove lo scrive | Target Tool, letto | tre giri, o una serie (sotto) |
+| Supernove | nessuna regola trovata | -- | scelta di Claude: 2 e 4 notti (Stahl et al. 2019) |
+| NEO, comete | almeno 3 posizioni in circa un'ora, meglio su due notti vicine | MPC, *Reporting Observations*, letta | uguale; ripreso una notte sola resta fra chi serve (prima andava in fondo) |
 
 ## Le campagne AAVSO (passo 44.6.6)
 
@@ -255,11 +266,17 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 - **«not active»** nelle note parla degli avvisi vecchi, scritti dopo quello che vale: si toglie. Resta se lo e' anche il
   primo avviso (b Per, SS Cyg, ASAS J190559-2109.4): l'AAVSO a quelle non da' priorita', quindi stanno gia' dietro.
 - **Filtri**: V per nome o il verde, B, R; I e U solo per nome (i filtri a colori valgono TB, TG, TR, AAVSO Guide 2022 p. 109).
-- **Blocco**: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
+- **Da seguire**: la cadenza sotto il giorno (5 stelle su 390 il 25/12/2026), o la nota che dice «time series», «light curve» o «cadence <10
+  min» e non «snapshot». Una serie sola nel primo filtro chiesto che la misura (V, B, I, R, U), con la guida: un ciclo se sta fra una e
+  cinque ore, se no 2,4 ore, la cadenza piu' corta del Target Tool. Un ciclo cosi' corto che cento
+  punti l'uno non ci stanno resta fuori. Un blocco salvato di tre giri di una stella che ora va seguita esce dal piano. «Gia' ripresa» a nove decimi del blocco senza un buco, come le veloci.
+- **Il ritmo nell'avviso**: alcune note dicono solo «see Alert Notice for cadence». aavso.org non si legge da programma: la riga
+  riporta la nota e porta all'avviso.
+- **Blocco** delle altre: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
   una per tutti, la piu' corta fra i filtri, come le visite alle variabili, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
 - **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
   luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
-- **Gia' ripresa**: 3 frame annunciati nello stesso filtro, cioe' tre giri; torna passata la sua cadenza.
+- **Gia' ripresa**, le altre: 3 frame annunciati nello stesso filtro, cioe' tre giri; torna passata la sua cadenza.
 - **Cercata per nome**, una stella che e' anche una binaria o un pianeta: risponde prima il suo minimo; se stanotte non si
   riprende si legge perche' e il prossimo, e la campagna, se aspetta, entra al suo posto.
 - **La pagina** riporta cio' che l'AAVSO scrive, in inglese, col collegamento all'avviso: solo indirizzi aavso.org.

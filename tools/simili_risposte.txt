@@ -13389,3 +13389,71 @@ frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/Notti.tsx righeDiStato: 
 frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/RicercaProposte.tsx Elenco: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
 frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/Notti.tsx Righe: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
 frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/ImpostazioniCartelle.tsx Sfoglia: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/api/models_research.py SupernovaStar: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/api/models_research.py CampaignStar -> backend/astrolog/api/research_register.py RegisterObject: diversa perche' cio' che una campagna dice di se'; Variable e' di una variabile pulsante
+backend/astrolog/research/campaigns.py write -> backend/astrolog/research/supernovae.py write: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/research/campaigns.py write -> backend/astrolog/spine/research_campaigns.py _campaign: diversa perche' scrive campagne e filtri; _write_stars scrive le stelle periodiche
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/research_view.py _campaign_block: diversa perche' scrive un blocco per N.I.N.A.; le altre per la pagina o ne sono la forma
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/spine/night_sky.py Candidate.free: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/spine/night_sky.py Visit: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/night_sky.py Campaign -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' cio' che chiede una campagna; Visit e' di una variabile, col periodo
+backend/astrolog/spine/research_campaigns.py _hours -> backend/astrolog/spine/research_exposure.py points: diversa perche' durata e ciclo della serie di una campagna
+backend/astrolog/spine/research_campaigns.py _hours -> backend/astrolog/spine/research_visits.py _points: diversa perche' durata e ciclo della serie di una campagna
+backend/astrolog/spine/research_campaigns.py _hours -> backend/astrolog/spine/research_visits.py _series_s: diversa perche' durata e ciclo della serie di una campagna
+backend/astrolog/spine/research_campaigns.py _hours -> backend/astrolog/spine/research_rounds.py series: diversa perche' durata e ciclo della serie di una campagna
+backend/astrolog/spine/research_campaigns.py _hours -> backend/astrolog/spine/research_events.py predicted: diversa perche' durata e ciclo della serie di una campagna
+backend/astrolog/spine/research_campaigns.py few -> backend/astrolog/spine/research_search.py search: diversa perche' dice se una campagna finisce con pochi frame, su un'altra tabella
+backend/astrolog/spine/research_campaigns.py few -> backend/astrolog/spine/research_done.py _visited: diversa perche' dice se una campagna finisce con pochi frame, su un'altra tabella
+backend/astrolog/spine/research_campaigns.py few -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' dice se una campagna finisce con pochi frame, su un'altra tabella
+backend/astrolog/spine/research_campaigns.py few -> backend/astrolog/spine/research_search.py _of_campaign: diversa perche' dice se una campagna finisce con pochi frame, su un'altra tabella
+backend/astrolog/spine/research_campaigns.py few -> backend/astrolog/spine/research_visits.py slow: diversa perche' dice se una campagna finisce con pochi frame, su un'altra tabella
+backend/astrolog/spine/research_campaigns.py _campaign -> backend/astrolog/spine/added_objects.py add: diversa perche' posa, durata e ritardo di una campagna; _visit di una variabile
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_campaigns.py few: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' conta i pochi frame di una lenta; _followed misura la durata del blocco
+backend/astrolog/spine/research_exposure.py points -> backend/astrolog/spine/research_campaigns.py _hours: diversa perche' quanti frame vuole una serie, dal ciclo
+backend/astrolog/spine/research_exposure.py points -> backend/astrolog/spine/research_visits.py _points: diversa perche' quanti frame vuole una serie, dal ciclo
+backend/astrolog/spine/research_exposure.py points -> backend/astrolog/spine/research_visits.py _series_s: diversa perche' quanti frame vuole una serie, dal ciclo
+backend/astrolog/spine/research_exposure.py points -> backend/astrolog/api/models_research.py VisitBlock: diversa perche' quanti frame vuole una serie, dal ciclo
+backend/astrolog/spine/research_exposure.py points -> backend/astrolog/spine/research_events.py predicted: diversa perche' quanti frame vuole una serie, dal ciclo
+backend/astrolog/spine/research_exposure.py series_exposure -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' posa di una curva da campionare, non di pochi frame
+backend/astrolog/spine/research_exposure.py series_exposure -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' posa di una curva da campionare, non di pochi frame
+backend/astrolog/spine/research_exposure.py series_exposure -> backend/astrolog/spine/research_rounds.py series: diversa perche' posa di una curva da campionare, non di pochi frame
+backend/astrolog/spine/research_exposure.py series_exposure -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' posa di una curva da campionare, non di pochi frame
+backend/astrolog/spine/research_exposure.py series_exposure -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' posa di una curva da campionare, non di pochi frame
+backend/astrolog/spine/research_moving.py candidates -> backend/astrolog/api/research.py _moving: diversa perche' compone i candidati in moto; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_campaigns.py _order: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_events.py order: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_visits.py _ordered: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_supernovae.py _order: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/research_rounds.py series: diversa perche' calcola posa e durata dal moto; le altre dalla magnitudine o dal progetto
+backend/astrolog/spine/research_moving.py held -> backend/astrolog/spine/research_campaigns.py few: diversa perche' riprova un blocco salvato sul percorso di oggi; le altre ritrovano tutto il piano
+backend/astrolog/spine/research_rounds.py Rounds -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' posa e durata di un blocco a giri; le altre hanno i dati della stella
+backend/astrolog/spine/research_rounds.py series -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' una riga sola lunga ore, non tre giri di filtri
+backend/astrolog/spine/research_rounds.py series -> backend/astrolog/spine/research_visits.py _visit: diversa perche' una riga sola lunga ore, non tre giri di filtri
+backend/astrolog/spine/research_rounds.py series -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' una riga sola lunga ore, non tre giri di filtri
+backend/astrolog/spine/research_rounds.py series -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' una riga sola lunga ore, non tre giri di filtri
+backend/astrolog/spine/research_rounds.py series -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' una riga sola lunga ore, non tre giri di filtri
+backend/astrolog/spine/research_rounds.py candidate -> backend/astrolog/spine/research_rounds.py Rounds: diversa perche' il candidato di campagne e supernove; le altre compongono altri tipi
+backend/astrolog/spine/research_view.py _of_campaign -> backend/astrolog/spine/research_campaigns.py _campaign: diversa perche' campi comuni di una campagna; _of_visit di una variabile
+backend/astrolog/spine/research_visits.py candidates -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' le variabili da riprendere; le altre sono NEO o eventi con un'ora loro
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/research_events.py one_row: diversa perche' il filtro per le stelle rosse o per le altre, con la portata
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/research_moving.py automatic: diversa perche' il filtro per le stelle rosse o per le altre, con la portata
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/frame_filter.py _served: diversa perche' il filtro per le stelle rosse o per le altre, con la portata
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/research_visits.py candidates: diversa perche' il filtro per le stelle rosse o per le altre, con la portata
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/rig_wheel.py Says: diversa perche' il filtro per le stelle rosse o per le altre, con la portata
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_rounds.py series: diversa perche' visita o ciclo intero; _moving fa i conti su moto e scia
+backend/astrolog/spine/research_visits.py _points -> backend/astrolog/spine/research_exposure.py points: diversa perche' i punti di una variabile veloce, chiama la regola comune
+backend/astrolog/spine/research_visits.py _points -> backend/astrolog/spine/research_campaigns.py _hours: diversa perche' i punti di una variabile veloce, chiama la regola comune
+backend/astrolog/spine/research_visits.py _points -> backend/astrolog/spine/research_visits.py _series_s: diversa perche' i punti di una variabile veloce, chiama la regola comune
+backend/astrolog/spine/research_visits.py _points -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' i punti di una variabile veloce, chiama la regola comune
+backend/astrolog/spine/research_visits.py _points -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' i punti di una variabile veloce, chiama la regola comune
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/research_rounds.py series: diversa perche' da' a start_exposure le magnitudini di una variabile; le altre calcolano la posa
+frontend/src/RicercaDati.ts noteDellaVariabile -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaDati.ts aSerie -> frontend/src/api/ricerca.ts Serie: diversa perche' dice se un blocco e' una serie lunga
+frontend/src/RicercaDati.ts aSerie -> frontend/src/RicercaDati.ts frameDellaSerie: diversa perche' dice se un blocco e' una serie lunga
+frontend/src/RicercaDati.ts aSerie -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' dice se un blocco e' una serie lunga
+frontend/src/RicercaDati.ts aSerie -> backend/astrolog/api/research_measures.py read_series: diversa perche' dice se un blocco e' una serie lunga
+frontend/src/RicercaDati.ts aSerie -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' dice se un blocco e' una serie lunga
+frontend/src/RicercaDati.ts noteDellaCampagna -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
+frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/research/statistics.py part: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene

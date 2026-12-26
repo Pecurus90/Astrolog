@@ -22,6 +22,10 @@ KIND = "campagna"  # the blocks' kind, the plugin's word for it
 ALIVE = dt.timedelta(days=365)  # [T] 221 of 409 have an observation in the last year
 # Over so many cadences without an observation, who waits more is not wanted more.
 LATEST = 10.0  # [T] a month, at the usual three days
+# A series lasts a cycle when it takes from one to the other; else as long as below.
+CYCLE_FITS = (dt.timedelta(hours=1), dt.timedelta(hours=5))  # [T] a fast variable's own range
+# The AAVSO's shortest cadence: from its first frame to its last a whole one goes by.
+SERIES = dt.timedelta(days=0.1)  # [P 26/12: the least `obs_cadence` of 1426 rows]
 # Every campaign with its filters, by name.
 _ALL = (
     "SELECT c.*, f.band, f.last_at FROM campaigns c JOIN campaign_filters f"
@@ -66,7 +70,11 @@ def candidates(
         r = a.row
         faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
         middle = (r["mag_max"] + faint) / 2  # nobody says where it is tonight
-        found = research_rounds.rounds(glasses, a.last, (middle, middle), rules)
+        between = (middle, middle)
+        if r["series"]:
+            found = research_rounds.series(glasses, a.last, between, *_hours(r), rules)
+        else:
+            found = research_rounds.rounds(glasses, a.last, between, rules)
         if found is None or not research_rounds.fits(s, found):
             continue
         one = research_rounds.candidate(r, s, glasses, found, KIND)
@@ -74,6 +82,21 @@ def candidates(
             replace(one, campaign=_campaign(a, found, mine.get(r["name"]), sky.frame.window_start))
         )
     return tuple(sorted(out, key=_order)), None
+
+
+def _hours(r: sqlite3.Row) -> tuple[float, float | None]:
+    """Seconds of a star's series, and of its cycle; None: not said, or longer than any night."""
+    if r["period_d"] is None:
+        return SERIES.total_seconds(), None
+    cycle = dt.timedelta(days=r["period_d"])
+    length = cycle if CYCLE_FITS[0] <= cycle <= CYCLE_FITS[1] else SERIES
+    return length.total_seconds(), cycle.total_seconds()
+
+
+def few(conn: sqlite3.Connection, name: str) -> bool:
+    """Whether a campaign is done with a few frames; one no longer listed was."""
+    row = conn.execute("SELECT series FROM campaigns WHERE name = ?", (name,)).fetchone()
+    return row is None or not row[0]
 
 
 def _asked(conn: sqlite3.Connection) -> list[_Asked]:
@@ -109,7 +132,7 @@ def _campaign(a: _Asked, found: Rounds, mine: str | None, now: dt.datetime) -> C
     return Campaign(
         r["type"], (r["mag_max"], r["mag_min"]), r["cadence_d"], bool(r["priority"]), late, lately,
         mine, found.bands, found.exposure_s, found.most_s, found.length, found.computed, r["note"],
-        r["notice"], r["notice_url"],
+        r["notice"], r["notice_url"], found.long,
     )  # fmt: skip
 
 

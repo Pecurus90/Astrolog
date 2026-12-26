@@ -58,6 +58,12 @@ class Gap(StrEnum):
     NOT_ASKED = "not_asked"  # the plugin wants other kinds tonight
 
 
+# Nights an object is wanted on before it counts as done.
+NIGHTS = 2  # [C MPC, Reporting Observations: two nights close to each other]
+# On how many nights each was shot well, on any setup.
+_NIGHTS = "SELECT kind, name, COUNT(DISTINCT night_date) FROM research_done GROUP BY kind, name"
+
+
 @dataclass(frozen=True, slots=True)
 class _Track:
     """A path on the night's grid; `known`: the instants the MPC gave positions around."""
@@ -95,6 +101,7 @@ def candidates(
     reach = research_exposure.reach(conn, rig[0], glass.name)
     moon_floor = config.moon_rule(rules.prefs).floor_deg
     shot = {kind: done(conn, kind) for kind in KINDS}
+    nights = {(kind, name): n for kind, name, n in conn.execute(_NIGHTS)}
     out = []
     for r in rows:
         track = _track(json.loads(r["path_json"]), sky.instants)
@@ -107,6 +114,9 @@ def candidates(
         ok = up & track.known & dark & far
         last = shot[r["kind"]].get(r["name"])
         moving = _moving(r, last, track, ok, setup, reach, rules) if ok.any() else None
+        if moving is not None and last is not None:
+            again = last < sky.frame.day and nights[r["kind"], r["name"]] < NIGHTS
+            moving = replace(moving, settled=not again)
         if moving is None or not _starts(ok, moving.length // _CELL).any():
             continue
         line = one_row(glass, moving.exposure_s, moving.length, research_exposure.binning(reach))
@@ -137,12 +147,13 @@ def candidates(
 
 
 def _order(c: Candidate) -> tuple[str, bool, int, int]:
-    """Those already shot last, the oldest before; then who needs observations (to confirm, or said
-    by the MPC), then who sets first."""
+    """Those already shot last, the oldest before; then who needs observations (to confirm, said by
+    the MPC, or shot on one night only), then who sets first."""
     m = c.moving
     assert m is not None  # `candidates` gives one to each
     last = int(np.flatnonzero(c.allowed[:, 0])[-1])
-    return m.done or "", not (m.source == "neocp" or m.wanted), last, c.project_id
+    needed = m.source == "neocp" or m.wanted or m.done is not None
+    return (m.done or "") if m.settled else "", not needed, last, c.project_id
 
 
 def _track(path: list[list], instants: Sequence[dt.datetime]) -> _Track:
@@ -204,7 +215,7 @@ def _moving(  # noqa: PLR0913
     wanted = None if r["wanted"] is None else bool(r["wanted"])
     return Moving(
         r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, length, mag,
-        wanted, reach is not None, shot, track.ra, track.dec,
+        wanted, reach is not None, shot, False, track.ra, track.dec,
     )  # fmt: skip
 
 
@@ -303,9 +314,11 @@ def clear(
 
 def held(sky: NightSky, c: Candidate, b: Block) -> Block | None:
     """A saved block on tonight's path: same hour, no longer than the object allows; None: there
-    it is no longer up, known or clear of the Moon."""
+    it is no longer up, known or clear of the Moon, or a few frames where a series is now wanted."""
     m = c.free
     assert m is not None  # `candidates` gives one to each
+    if c.campaign is not None and c.campaign.series and b.end - b.start < m.length:
+        return None
     end = min(b.end, b.start + m.length)
     usable = c.allowed[sky.index(b.start) : sky.index_from(end) + 1, 0]
     return replace(b, end=end) if usable.all() else None

@@ -150,8 +150,8 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
         ),
         (
             "campaigns",
-            "INSERT INTO campaigns(name, ra_deg, dec_deg, type, mag_max, cadence_d, priority, note)"
-            " VALUES(?, 0, 0, '', 9, 3, 0, '')",
+            "INSERT INTO campaigns(name, ra_deg, dec_deg, type, mag_max, cadence_d, series,"
+            " priority, note) VALUES(?, 0, 0, '', 9, 3, 0, 0, '')",
         ),
         (
             "supernovae",

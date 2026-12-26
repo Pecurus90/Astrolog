@@ -455,13 +455,134 @@ def test_the_page_says_what_the_aavso_asks(db):
     (c,), (b,) = p["campaigns"], p["campaign_blocks"]
     comune = {
         "kind": "campagna", "name": "CH Cyg", "type": "ZAND+SR", "mag_max": 10.0, "mag_min": 14.0,
-        "bands": ["V"], "cadence_days": 3.0, "priority": True, "last": None, "note": "in V",
+        "bands": ["V"], "cadence_days": 3.0, "series_h": None, "priority": True,
+        "last": None, "note": "in V",
         "lately": iso_z(MEZZOGIORNO - 6 * GIORNI),
         "notice": {"title": "Alert Notice 639", "url": "https://www.aavso.org/aavso-alert-notice-639"},
     }  # fmt: skip
     for x in (c, b):
         assert {k: x[k] for k in comune} == comune
     assert (c["planned"], c["room"], p["campaign_gap"]) == (True, False, None)
+
+
+@pytest.mark.parametrize(
+    "altro, serie",
+    [
+        ({"obs_cadence": 0.1}, True),
+        ({"obs_cadence": 1.0}, False),
+        ({"other_info": "time series S/N=75 or better"}, True),
+        ({"other_info": "Time-series - see Alert Notice"}, True),
+        ({"other_info": "1+ long light curve/month/observer"}, True),
+        ({"other_info": "cadence <10 min"}, True),
+        ({"other_info": "Nightly snapshot or time series"}, False),
+        ({"other_info": "see Alert Notice for cadence"}, False),
+        ({"other_info": None}, False),
+    ],
+)
+def test_who_wants_to_be_followed_for_hours(altro, serie):
+    (c,) = campaigns.campaigns({"targets": [_riga(**altro)]})
+    assert (c.series, c.period_d) == (serie, None)
+
+
+@pytest.mark.parametrize(
+    "periodo, minuti, massima",
+    [
+        (None, 145, 164),  # 0,1 giorni, 50 punti
+        (3 / 24, 180, 98),  # un ciclo, 100 punti
+        (1 / 24, 60, 26),  # i due estremi del ciclo intero
+        (5 / 24, 300, 170),
+        (0.5 / 24, 145, 8),  # troppo corto: ne entrano quasi cinque, cento punti l'uno
+        (5.1 / 24, 145, 164),
+        (300.0, 145, 164),
+    ],
+)
+def test_a_series_lasts_a_cycle_or_the_shortest_cadence(db, periodo, minuti, massima):
+    _, key = _setup(db, *RUOTA, download_s=10)
+    _elenco(db, _riga(obs_cadence=0.1, period=periodo), _riga(filtro="B"))
+    trovate = _notte(db, key).candidates
+    if massima < 10:  # nessuna posa sta sotto
+        assert trovate == ()
+        return
+    (c,) = trovate
+    x = c.campaign
+    assert (x.series, x.bands, x.length, x.most_s) == (True, ("V",), minuti * MIN, massima)
+    assert (len(c.lines), c.lines[0].to_shoot_s) == (1, minuti * 60)
+
+
+@pytest.mark.parametrize(
+    "filtri, usato",
+    [
+        (("R", "B"), "B"),
+        (("U", "R"), "R"),
+        (("I", "R", "U"), "I"),
+        (("B", "V"), "V"),
+        (("U",), "U"),
+    ],
+)
+def test_a_series_is_shot_in_the_best_filter_asked(db, filtri, usato):
+    ruota = (("V", "G"), ("B", "B"), ("R", "R"), ("Ic", "I"), ("U", "U"))
+    _, key = _setup(db, *ruota)
+    _elenco(db, *(_riga(filtro=f, obs_cadence=0.1) for f in filtri))
+    (c,) = _notte(db, key).candidates
+    assert c.campaign.bands == (usato,)
+
+
+def test_a_series_out_of_reach_or_too_long_for_the_night_stays_out(db):
+    _, key = _setup(db, *RUOTA)
+    _elenco(db, _riga(obs_cadence=0.1, max_mag=4.0, min_mag=5.0))
+    assert _nomi(db, key) == []
+
+
+def test_a_series_is_done_when_its_block_is_and_not_after_three_frames(db):
+    rig, key = _setup(db, *RUOTA)
+    _elenco(db, _riga(obs_cadence=0.1))
+    (b,) = night_plan.opened(db, _notte(db, key)).blocks
+    meta = {"block": "campagna", "object_name": "CH Cyg", "setup_id": rig, "exposure_s": 300.0}
+
+    def fatta():
+        return db.execute("SELECT COUNT(*) FROM research_done").fetchone()[0]
+
+    for k in range(26):  # 2 h 10 su 2 h 25: meno di nove decimi
+        announced_arrival.arrive(db, _posa(b.start + 5 * k * MIN, id=str(k), **meta))
+    assert fatta() == 0
+    announced_arrival.arrive(db, _posa(b.start + 130 * MIN, id="ultima", **meta))
+    assert fatta() == 1
+
+
+def test_a_saved_block_of_three_rounds_gives_way_when_a_series_is_wanted(db):
+    """L'AAVSO cambia la richiesta a piano gia' salvato: cinque minuti non sono una serie."""
+    _, key = _setup(db, *RUOTA)
+    _elenco(db, _riga())
+    piano = night_plan.opened(db, _notte(db, key))
+    _elenco(db, _riga(obs_cadence=0.1))
+    n = _notte(db, key)
+    vivi, tolti = night_plan.live(n, piano)
+    assert (vivi, [b.kind for b in tolti]) == ([], ["campagna"])
+    lunga = n.fill(n.automatic, [])
+    assert [b.end - b.start for b in lunga] == [145 * MIN]
+    saldo = replace(piano, blocks=tuple(lunga))
+    assert night_plan.live(n, saldo) == (lunga, [])
+    _elenco(db, _riga())
+    (corta,), via = night_plan.live(_notte(db, key), saldo)
+    assert (corta.end - corta.start, via) == (5 * MIN, [])
+
+
+def test_the_page_and_the_plugin_get_the_series(client_vuoto, db, monkeypatch):
+    for modulo in ("api", "spine"):
+        monkeypatch.setattr(f"astrolog.{modulo}.night_plan.now_iso", lambda: iso_z(ORA))
+    rig, _ = _setup(db, *RUOTA)
+    _elenco(db, _riga(obs_cadence=0.1, period=0.125), _riga(filtro="B"))
+    r = client_vuoto.post(RICERCA, json={"setup_id": rig, "night_id": GIORNO}).json()
+    (b,), (c,) = r["campaign_blocks"], r["campaigns"]
+    assert (b["series_h"], c["series_h"], b["bands"], b["frames"]) == (3.0, 3.0, ["V"], 180)
+    casa = {"lat": 45.5455, "lon": 11.5354}
+    chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
+    (v,) = client_vuoto.post(PIANO, json={**chiesta, "tipi": ["campagna"]}).json()["blocchi"]
+    assert (v["tipo"], v["guida"], v["flip"]) == ("campagna", True, False)
+    (fascia,) = v["fasce"]
+    assert [(r["filtro"], r["posa_s"], r["pose_per_giro"]) for r in fascia["righe"]] == [
+        ("V", 60, 1)
+    ]
 
 
 def test_the_words_for_the_campaigns(db):

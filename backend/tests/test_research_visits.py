@@ -23,7 +23,8 @@ from astrolog.spine import research_moving as events_moving
 from astrolog.spine.night_view import planned
 from group_bench import luogo
 from test_api_night_plan import PIANO
-from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _jd, _setup, _stella
+from test_research_events import CIRCOMPOLARE, GIORNO, MEZZANOTTE, _jd, _stella
+from test_research_events import _setup as _setup_con
 from test_research_tonight import _posa
 
 ORA = dt.timedelta(hours=1)
@@ -46,6 +47,11 @@ def client(client_vuoto, monkeypatch):
     for modulo in ("api", "spine"):
         monkeypatch.setattr(f"astrolog.{modulo}.night_plan.now_iso", lambda: "2026-12-24T16:00:00Z")
     return client_vuoto
+
+
+def _setup(db, *filtri, **notte):
+    """Il setup con un V: senza filtro una stella rossa non si misura."""
+    return _setup_con(db, *(filtri or (("V", "G"),)), **notte)
 
 
 def _mira(db, nome="R Leo", *, dove=CIRCOMPOLARE, periodo=320.0, fase=0.0, **altro):
@@ -203,22 +209,22 @@ VELOCE = {"type": "HADS", "period_d": 0.1, "mag_max": 10.0, "mag_min": 10.5}  # 
 
 
 def test_a_fast_one_asks_for_a_whole_cycle_with_the_guide(db):
-    """Un ciclo intero ha un massimo a qualunque ora cominci; 50 punti, quindi 172 s al massimo."""
+    """Un ciclo intero ha un massimo a qualunque ora cominci; 100 punti, quindi 87 s l'uno."""
     _, key = _setup(db, download_s=10)
     _mira(db, "veloce", **VELOCE)
     (c,) = _notte(db, key).candidates
     v = c.visit
-    assert (v.length, v.exposure_s, v.most_s) == (145 * MIN, 60, 164)
-    assert (v.tonight, v.cadence_days) == (None, 30)
+    assert (v.length, v.exposure_s, v.most_s) == (145 * MIN, 60, 77)
+    assert (v.tonight, v.cadence_days) == (None, 730)
     assert research_visits.guided(v, v.exposure_s)
 
 
 def test_a_slow_camera_shortens_the_frames_of_a_short_cycle(db):
-    """Cinquanta punti in 58 minuti: 69 s l'uno, 20 dei quali di scaricamento."""
+    """Cento punti in 58 minuti: 34 s l'uno, 20 dei quali di scaricamento."""
     _, key = _setup(db, download_s=20)
     _mira(db, "breve", **VELOCE | {"period_d": 0.04})
     (c,) = _notte(db, key).candidates
-    assert (c.visit.exposure_s, c.visit.most_s) == (45, 52)
+    assert (c.visit.exposure_s, c.visit.most_s) == (10, 16)
 
 
 def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
@@ -232,7 +238,7 @@ def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
     luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
     assert _visite(db, key) == []
-    assert chiesti == [(10.0, 10.5, 3000), (10.0, 10.5, pytest.approx(8640))]
+    assert chiesti == [(10.0, 10.5, 3000), (10.0, 10.5, pytest.approx(4320))]
 
 
 def test_a_fast_one_too_bright_for_a_common_telescope_stays_out(db):
@@ -241,6 +247,36 @@ def test_a_fast_one_too_bright_for_a_common_telescope_stays_out(db):
     _mira(db, "chiara", type="HADS", periodo=0.1, mag_max=7.0, mag_min=7.4)
     _mira(db, "giusta", type="HADS", periodo=0.1, mag_max=10.0, mag_min=10.5)
     assert [c.name for c in _notte(db, key).candidates] == ["giusta"]
+
+
+@pytest.mark.parametrize("periodo, secondi", [(0.6, 300), (0.3, 260), (0.25, 216)])
+def test_a_series_around_a_maximum_has_a_hundred_points_a_cycle_or_fifty(db, periodo, secondi):
+    """260 minuti: di un ciclo di 14 ore sono 30 punti: per un massimo se ne vogliono 50."""
+    _, key = _setup(db)
+    _rr(db, "RR", MEZZANOTTE, period_d=periodo)
+    (c,) = _notte(db, key).candidates
+    assert c.visit.most_s == secondi
+
+
+@pytest.mark.parametrize(
+    "ruota, attese",
+    [
+        (((("IR-Cut", "OSC_UVIR"),)), {"cefeide": "IR-Cut"}),
+        ((("IR-Cut", "OSC_UVIR"), ("B", "B")), {"cefeide": "IR-Cut", "Mira": "B", "SRB": "B"}),
+        ((("L", "L"),), {"cefeide": "L"}),
+        ((("L", "L"), ("B", "B")), {"cefeide": "L", "Mira": "B", "SRB": "B"}),
+        ((("L", "L"), ("G", "G"), ("B", "B")), {"cefeide": "L", "Mira": "G", "SRB": "G"}),
+        ((("L", "L"), ("V", "V")), {"cefeide": "V", "Mira": "V", "SRB": "V"}),
+        ((("L", "L"), ("R", "R"), ("Ic", "Ic")), {"cefeide": "L", "Mira": "Ic", "SRB": "Ic"}),
+    ],
+)
+def test_a_red_star_is_never_shot_without_a_filter(db, ruota, attese):
+    """AAVSO 8.3: su una stella rossa la luce intera da' una misura sbagliata."""
+    _, key = _setup(db, *ruota)
+    _mira(db, "Mira")
+    _mira(db, "SRB", type="SRB", periodo=100.0)
+    _mira(db, "cefeide", type="DCEP", period_d=5.4, mag_max=11.0, mag_min=11.8)
+    assert {c.name: c.lines[0].filter_name for c in _notte(db, key).candidates} == attese
 
 
 def test_slow_and_fast_come_in_turn(db):
@@ -293,7 +329,7 @@ def test_an_rr_lyrae_is_shot_around_its_maximum_and_nowhere_else(db):
     (c,) = n.candidates
     v = c.visit
     assert abs(v.peak - MEZZANOTTE) < dt.timedelta(seconds=1)
-    assert (v.tonight, v.cadence_days, v.length) == (None, 30, 260 * MIN)
+    assert (v.tonight, v.cadence_days, v.length) == (None, 730, 260 * MIN)
     (b,) = n.fill(n.automatic, [])
     assert b.start in (MEZZANOTTE - 145 * MIN, MEZZANOTTE - 144 * MIN)
     assert b.end >= MEZZANOTTE + 114 * MIN
@@ -415,7 +451,7 @@ def test_the_setup_s_own_frames_in_its_filter_give_the_exposure(db, monkeypatch)
     chiesti = []
     monkeypatch.setattr(events.research_exposure, "reach", lambda _, *cosa: chiesti.append(cosa))
     (c,) = _notte(db, key).candidates  # la prima non si fa, la seconda si'
-    assert chiesti == [(rig, "L")]
+    assert chiesti == [(rig, "V")] * 2  # per le rosse e per le altre
     assert c.visit.length == 10 * MIN  # tre volte 60 s piu' 45 di scaricamento
     luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
@@ -528,7 +564,7 @@ def test_the_words_for_the_variables(db):
     assert dice() == ["Manca l'elenco delle variabili: scaricalo in AstroLog, Ricerca."]
     assert dice(visit_gap=events.Gap.NOT_ASKED) == []
     assert dice(visit_gap=events.Gap.NO_FILTER) == [
-        "Niente variabili: serve un filtro V, L, G o R nella ruota del setup."
+        "Niente variabili: serve un filtro V, L, G, B, R o I nella ruota del setup."
     ]
     assert "da confermare in Attrezzatura" in dice(visit_gap=events.Gap.WAITING)[0]
     _mira(db)

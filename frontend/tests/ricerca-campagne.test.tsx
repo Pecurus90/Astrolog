@@ -26,6 +26,7 @@ const STELLA = {
   mag_min: 10.1,
   bands: ["V", "B"],
   cadence_days: 3,
+  series_h: null,
   priority: true,
   lately: "2026-12-14T21:00:00Z",
   last: "2026-12-05",
@@ -106,6 +107,22 @@ describe("le campagne proposte", () => {
     pulisci()
     await conCampagne({ campaigns: [], campaign_gap: "no_filter" })
     expect(await screen.findByText(/^Le campagne si riprendono in V, B, R, I o U/)).toBeDefined()
+  })
+})
+
+describe("una campagna da seguire per ore", () => {
+  it("lo dice nella proposta e nel blocco, in un filtro solo", async () => {
+    const seguita = { series_h: 2.4, cadence_days: 0.1, bands: ["V" as const] }
+    await conCampagne({
+      campaigns: [{ ...SOLA, ...seguita }],
+      campaign_blocks: [{ ...BLOCCO, ...seguita, filter: "V" }],
+    })
+    await screen.findByRole("button", { name: /^CH Cyg, .*01:00/ })
+    expect(screen.getByText(/^Una serie di 2,4 ore: l’AAVSO chiede di seguirla/)).toBeDefined() // glifo-ok: testo
+    expect(screen.getByText("blocco 01:00–01:10 · altezza 41°–43° · una serie in V")).toBeDefined() // glifo-ok: testo
+    expect(
+      screen.getByText("Al massimo 90 s: oltre, la curva ha troppo pochi punti."),
+    ).toBeDefined()
   })
 })
 

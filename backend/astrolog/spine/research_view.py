@@ -1,6 +1,7 @@
 """The Ricerca page's night (ricerca.md, "Stanotte"): the minima at their hour, the NEOs and the
 comets where there is room; numbers and instants, the page writes the words."""
 
+import datetime as dt
 from collections.abc import Sequence
 
 from . import (
@@ -232,6 +233,7 @@ def _of_campaign(c: Candidate) -> dict:
         "mag_min": x.magnitudes[1],
         "bands": list(x.bands),
         "cadence_days": x.cadence_d,
+        "series_h": x.length / dt.timedelta(hours=1) if x.series else None,
         "priority": x.priority,
         "lately": x.lately,
         "last": x.last,

@@ -328,7 +328,8 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
     if (
         p.cand.campaign is not None or p.cand.supernova is not None
     ):  # its few frames need the guide only when they are long
-        long = p.cand.lines[0].exposure_s > research_exposure.START_S
+        series = p.cand.campaign is not None and p.cand.campaign.series
+        long = series or p.cand.lines[0].exposure_s > research_exposure.START_S
         own = {"guida": long, "flip": False}
     if m is not None:
         own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}

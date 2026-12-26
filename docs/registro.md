@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 703; senza fonte: 0.
-Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; T tecnico: 218.
+Valori: 707; senza fonte: 0.
+Fonti: C norma: 313; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 65; T tecnico: 219.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1501,6 +1501,8 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; 
 |---|---|---|
 | ALIVE | `dt.timedelta(days=365)` | T |
 | LATEST | `10.0` | T |
+| CYCLE_FITS | `(dt.timedelta(hours=1), dt.timedelta(hours=5))` | T |
+| SERIES | `dt.timedelta(days=0.1)` | P 26/12: the least `obs_cadence` of 1426 rows |
 
 ### spine/research_done.py
 
@@ -1531,6 +1533,7 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; 
 | ENOUGH_MAG | `0.01` | C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, error 1/(S/N) |
 | _MAG | `2.5 / math.log(10)` | C Pogson: m = -2.5 log10 F |
 | FRAMES_LEAST | `50` | D piano-della-notte.md: enough points on both branches |
+| A_CYCLE | `100` | C AAVSO Guide 2022 8.2: one every hundredth of the period |
 | START_S | `60` | C ExoClock I, Kokori et al. 2020: 60 s the reference exposure |
 | STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more; D the usual dark lengths |
 | _FRAMES | `50` | T |
@@ -1551,6 +1554,7 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; 
 | SNR_LEAST | `5` | T |
 | START_MAG | `18.0` | T |
 | _GAP | `dt.timedelta(minutes=61)` | D research/moving.py: hourly rows at the widest |
+| NIGHTS | `2` | C MPC, Reporting Observations: two nights close to each other |
 
 ### spine/research_search.py
 
@@ -1663,7 +1667,7 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| FAST_DAYS | `dict.fromkeys(FAST, 30)` | T |
+| FAST_DAYS | `dict.fromkeys(FAST, 730)` | C AAVSO, Short Period Pulsator section: so for those that do not change their own curve; T |
 | MIRAS_DAYS | `((300, 7), (400, 10))` | C AAVSO, Suggested Observing Cadences: 5-7 under 300 days, 7-10 to 400, 14 over |
 | MIRAS_LONGEST | `14` | C the same table |
 | SEMIREGULAR_DAYS | `(5, 40)` | C the same table: 5-40 |

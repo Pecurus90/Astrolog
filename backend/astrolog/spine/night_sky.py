@@ -105,6 +105,7 @@ class Moving:
     wanted: bool | None  # the MPC asks for observations; None: it does not say
     computed: bool  # frame and limit come from the setup's own frames
     done: str | None  # the last night it was shot well, on any setup
+    settled: bool  # tonight already, or on two nights: another is worth less than a new object
     ra: np.ndarray  # per instant, degrees
     dec: np.ndarray
 
@@ -130,7 +131,8 @@ class Visit:
 
 @dataclass(frozen=True, slots=True)
 class Campaign:
-    """What a star the AAVSO asks for wants of its block: a few frames in each of its filters."""
+    """What a star the AAVSO asks for wants of its block: a few frames in each of its filters, or a
+    series of hours in one."""
 
     type: str  # the VSX's; "": not said
     magnitudes: tuple[float, float | None]  # its brightest and its faintest; None: not said
@@ -147,6 +149,7 @@ class Campaign:
     note: str  # what the AAVSO writes of it
     notice: str | None  # the title of the notice that asks for it
     notice_url: str | None
+    series: bool  # followed for hours, not measured once
 
 
 @dataclass(frozen=True, slots=True)

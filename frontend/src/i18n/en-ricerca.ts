@@ -117,14 +117,14 @@ export const enRicerca = {
   "research.visit.now": "Tonight between mag {chiara} and {debole} · a visit every {n} days", // glifo-ok: text
   "research.visit.last": "Last shot on {giorno}.",
   "research.visit.how":
-    "First those you already follow, the longest waiting, then those that change the most, each kind in turn.",
+    "First those you already follow, the longest waiting, then those that change the most, each kind in turn. Miras and semiregulars want a filter: with L alone they are not here.",
   "research.visit.none": "No pulsating variable is due tonight.",
   "research.visit.none.why": "Try another night.",
   "research.visit.missing": "The list of pulsating variables is missing.",
   "research.visit.missing.why":
     "It comes from the AAVSO’s VSX, then updates by itself every month.", // glifo-ok: text
   "research.visit.filterNeeded.why":
-    "Variables are shot in V, or in L, G, R. This rig’s wheel has none of them.", // glifo-ok: text
+    "Variables are shot in V, or in L, G, B, R, I. This rig’s wheel has none of them.", // glifo-ok: text
   "research.visit.credit": "List of {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: text
   "research.visit.editor":
     "block {blocco} · altitude {da}°–{a}° · tonight between mag {chiara} and {debole}", // glifo-ok: text
@@ -139,9 +139,10 @@ export const enRicerca = {
   "research.visit.hads": "High amplitude Delta Scuti",
   "research.visit.sxphe": "SX Phoenicis",
   "research.visit.fast": "{tipo} · mag {da}–{a} · a cycle in {ore} hours", // glifo-ok: text
-  "research.visit.cycle": "A whole cycle every {n} days: it holds at least one maximum.",
+  "research.visit.cycle":
+    "A whole cycle, with a maximum in it: the AAVSO asks for one every few years.",
   "research.visit.editor.fast": "block {blocco}, a whole cycle · altitude {da}°–{a}°", // glifo-ok: text
-  "research.visit.most.fast": "At most {s} s: over it the curve has fewer than 50 points.",
+  "research.visit.most.fast": "At most {s} s: over it the curve has too few points.",
   "research.visit.notUp": "The star cannot be shot at that hour: it is low, or it is not dark.",
   "research.visit.cepheid": "Cepheid",
   "research.visit.cepheid2": "population II Cepheid",
@@ -150,7 +151,7 @@ export const enRicerca = {
   "research.visit.rrLyrae": "RR Lyrae",
   "research.visit.peak": "{tipo} · mag {da}–{a} · maximum about {ora}", // glifo-ok: text
   "research.visit.around":
-    "A series around the maximum every {n} days: the hour may be off by an hour and a half.",
+    "A series around the maximum, which the AAVSO asks for every few years: its hour may be an hour and a half off.",
   "research.visit.editor.peak": "block {blocco}, around the maximum at {ora} · altitude {da}°–{a}°", // glifo-ok: text
   "research.visit.notPeak": "Its maximum is at another hour: the block stays there.",
   "research.kind.campaigns": "AAVSO campaigns",
@@ -158,6 +159,9 @@ export const enRicerca = {
   "research.campaign.bands": "in {filtri}",
   "research.campaign.every": "An observation every {n} days",
   "research.campaign.nightly": "An observation every night",
+  "research.campaign.series":
+    "A series of {ore} hours: the AAVSO asks to follow it, not for one measure",
+  "research.campaign.editor.series": "block {blocco} · altitude {da}°–{a}° · a series in {filtri}", // glifo-ok: text
   "research.campaign.lately": "anybody’s last on {giorno}", // glifo-ok: text
   "research.campaign.priority": "Asked with priority.",
   "research.campaign.note": "The AAVSO writes: “{testo}”", // glifo-ok: text

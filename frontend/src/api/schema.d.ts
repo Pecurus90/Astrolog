@@ -4353,6 +4353,11 @@ export interface components {
              */
             cadence_days: number;
             /**
+             * Series H
+             * @description Hours it is followed for, in one filter; null: a few frames in each.
+             */
+            series_h: number | null;
+            /**
              * Priority
              * @description The AAVSO wants it first.
              */
@@ -4416,6 +4421,11 @@ export interface components {
              * @description An observation wanted every so many days.
              */
             cadence_days: number;
+            /**
+             * Series H
+             * @description Hours it is followed for, in one filter; null: a few frames in each.
+             */
+            series_h: number | null;
             /**
              * Priority
              * @description The AAVSO wants it first.

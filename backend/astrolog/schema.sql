@@ -703,6 +703,8 @@ CREATE TABLE campaigns (
   mag_max    REAL NOT NULL,                         -- la piu' luminosa
   mag_min    REAL,                                  -- NULL: non detta
   cadence_d  REAL NOT NULL CHECK (cadence_d > 0),   -- un'osservazione ogni tanti giorni
+  series     INTEGER NOT NULL CHECK (series IN (0, 1)), -- 1: va seguita per ore
+  period_d   REAL CHECK (period_d > 0),             -- NULL: non detto
   priority   INTEGER NOT NULL CHECK (priority IN (0, 1)),
   note       TEXT NOT NULL,                         -- cio' che l'AAVSO ne scrive, senza i collegamenti
   notice     TEXT,                                  -- "Alert Notice 639"

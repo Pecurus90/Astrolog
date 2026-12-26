@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 208, tipi 547, regole 5599).
+Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 208, tipi 547, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -3350,8 +3350,10 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `_FILTER` costante: The filters of every campaign, written again whole.
 - `_LINK` costante: one is written without its slashes
 - `_OLD` costante: Said of the older notices linked after it, or on its line: not of the campaign.
+- `_ONCE` costante: One measure a night is enough where it is said too: "nightly snapshot or time series".
 - `_OWN` costante: Only these are shown as links: the text is written by hand, by anybody of the service.
 - `_PASSWORD` costante: The service's fixed password: the key is the user name.
+- `_SERIES` costante: Said of a star to be followed for hours, not measured once.
 - `_UPSERT` costante: Writes one campaign; its id stays, a saved plan names it.
 - `_asked` funzione: An answer of the service to a key.
 - `_campaign` funzione: One star from its rows, one a filter: the shortest cadence, wanted first if any row is. KeyError, TypeError or ValueError: a row without what a plan needs.
@@ -5679,7 +5681,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 
 ## backend/astrolog/spine/night_sky.py
 
-- `Campaign` classe: What a star the AAVSO asks for wants of its block: a few frames in each of its filters.
+- `Campaign` classe: What a star the AAVSO asks for wants of its block: a few frames in each of its filters, or a series of hours in one.
 - `Candidate` classe: A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event.
 - `Candidate.free` metodo: What it asks when its block may stand at any hour; None: it has an hour, or a project.
 - `Candidate.to_shoot_s` metodo: Every row's seconds still to shoot.
@@ -6426,8 +6428,10 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 ## backend/astrolog/spine/research_campaigns.py
 
 - `ALIVE` costante: 221 of 409 have an observation in the last year
+- `CYCLE_FITS` costante: a fast variable's own range
 - `KIND` costante: the blocks' kind, the plugin's word for it
 - `LATEST` costante: a month, at the usual three days
+- `SERIES` costante: The AAVSO's shortest cadence: from its first frame to its last a whole one goes by.
 - `_ALL` costante: Every campaign with its filters, by name.
 - `_ASKED` costante: Whether the list was ever downloaded.
 - `_Asked` classe: A campaign as read: its row, and anybody's last observation in each filter.
@@ -6437,9 +6441,11 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `_asked` funzione: Every campaign with its filters.
 - `_campaign` funzione: What it asks tonight, with its block.
 - `_days` funzione: Days since an instant; without end when there is none.
+- `_hours` funzione: Seconds of a star's series, and of its cycle; None: not said, or longer than any night.
 - `_order` funzione: Wanted first, then the latest, then the brightest.
 - `back` funzione: The night after `day` one already shot asks for more; None: it asks now.
 - `candidates` funzione: The campaigns alive, due for the user and within the setup's reach, in order.
+- `few` funzione: Whether a campaign is done with a few frames; one no longer listed was.
 - `named` funzione: Every campaign, for a search by name.
 
 ## backend/astrolog/spine/research_done.py
@@ -6450,12 +6456,12 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `_SERIES` costante: The frames of one series: same setup, object and night, by start; not those a wrong clock puts far from their night.
 - `_SHOT_BY` costante: The setups that shot the star that night, even in part.
 - `_STAR` costante: A star of a list by its name.
-- `_TARGETS` costante: A NEO or a comet by its name, one row per site.
+- `_TARGETS` costante: A NEO or a comet by its name, one row per site; a fast variable, a campaign.
 - `_WRITE` costante: One event, once: two setups on it write the same row.
 - `_event` funzione: Writes the events the frames cover. A minimum's star leaves the automatic plans already saved; a planet is wanted again, and stays.
-- `_followed` funzione: Whether a NEO's, a comet's or a fast variable's frames fill the block planned for that setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late.
+- `_followed` funzione: Whether a NEO's, a comet's or a long series' frames fill the block planned for that setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late.
 - `_keys` funzione: The setups' keys; None: one is unnamed or gone, and may be any.
-- `_visited` funzione: Whether a campaign, a supernova or a slow variable has its few frames; a fast one is followed over its whole cycle. `rounds`: the frames of the filter that has the most.
+- `_visited` funzione: Whether a campaign, a supernova or a slow variable has its few frames; a fast one, or a campaign's series, is followed over its whole block. `rounds`: the most frames a filter has.
 - `arrive` funzione: After a frame of a series is kept: its event, or its NEO or comet, is done once the series' frames cover it, a visit once it has its few. Caller's transaction.
 - `covered` funzione: Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too.
 
@@ -6476,11 +6482,13 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `Night` classe: What every star of the night is tried against.
 - `PHOTOMETRIC` costante: A series of a star's light, best first: V, clear, then the green and red of a colour set.
 - `RED_FIRST` costante: A transit: its timing is the better the redder; green and blue are not for it.
+- `RED_STAR` costante: A red star: never without a filter, its colour spoils the measure; a colour camera has its green.
 - `SIGMAS` costante: How much of the prediction's error the block holds, each side.
 - `TRANSIT` costante: A planet before its star.
 - `URGENT` costante: Priorities that pass before the minima.
 - `_APERTURE` costante: The telescope of a setup, millimetres.
 - `_CLEAR` costante: Passbands that let all the light through.
+- `_COLOUR_CAMERA` costante: What a colour camera's own pixels are filtered by.
 - `_DAY_MIN` costante: A day in minutes.
 - `_DAY_S` costante: A day in seconds.
 - `_DONE` costante: The last night each star's series was shot whole, on any setup (`research_done`).
@@ -6524,6 +6532,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 
 ## backend/astrolog/spine/research_exposure.py
 
+- `A_CYCLE` costante: Points on a whole cycle of a star that repeats.
 - `BINNED` costante: The most pixels put together on a side.
 - `ENOUGH_MAG` costante: A few frames need no longer than this error: only a curve is the better the longer they are.
 - `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
@@ -6544,7 +6553,9 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `binning` funzione: Pixels to put together on a side, by how wide the setup's stars are; one: not measured.
 - `few_exposure` funzione: Seconds of each of a few frames: the shortest whose error is small enough, or the longest that spares the pixels; None: out of the setup's reach, or a typical one's when not measured.
 - `longest_exposure` funzione: Seconds a frame may reach in a series: a point of the curve too wide says no hour.
+- `points` funzione: The frames a series has at least: so many a cycle, and enough for one maximum. `cycle_s` None: the star repeats nothing known.
 - `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
+- `series_exposure` funzione: Seconds of a frame of a series with at least `frames`; None: out of the setup's reach, or a typical one's when not measured.
 - `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
 
 ## backend/astrolog/spine/research_moving.py
@@ -6553,6 +6564,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `FIELD_PCT` costante: The part of the field the object may cross, unless the setup says another.
 - `Gap` classe: Why a setup has no moving object tonight, before looking at the sky.
 - `KINDS` costante: the blocks' kinds, the plugin's words for them
+- `NIGHTS` costante: Nights an object is wanted on before it counts as done.
 - `POSITIONS` costante: Positions a night needs of an object.
 - `SNR_LEAST` costante: a detection at five sigma
 - `START_MAG` costante: a small telescope with a minute's frame
@@ -6560,11 +6572,12 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `_ASKED` costante: whether the user ever asked
 - `_CELL` costante: of the grid blocks stand on
 - `_GAP` costante: Two rows of a path this far apart hold no position between them: the MPC left the hours out.
+- `_NIGHTS` costante: On how many nights each was shot well, on any setup.
 - `_TARGETS` costante: The site's targets, by name.
 - `_Track` classe: A path on the night's grid; `known`: the instants the MPC gave positions around.
 - `_known` funzione: The least of the values the MPC gives; None when it gives none.
 - `_moving` funzione: Its frame and its block at its fastest over the usable hours; None: too fast, too little known or too faint for the setup.
-- `_order` funzione: Those already shot last, the oldest before; then who needs observations (to confirm, or said by the MPC), then who sets first.
+- `_order` funzione: Those already shot last, the oldest before; then who needs observations (to confirm, said by the MPC, or shot on one night only), then who sets first.
 - `_placed` funzione: The object's block at its best free hour; None: no room for it.
 - `_starts` funzione: The cells a block of that length may start at, every one of its own usable, edges in.
 - `_streak_px` funzione: Pixels an object may trail when the setup says nothing: six arcseconds, or a star's own width when the measured frames show it smaller.
@@ -6574,7 +6587,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `candidates` funzione: The objects the setup can follow tonight: who needs observations first, then who sets first.
 - `clear` funzione: A change apart from every other block, and the flip's zone out of it, its change too.
 - `fill` funzione: Each object where it stands highest in what `kept` leaves free, a change on both sides and clear of the flip; first in the hours fit for it, then in the poor ones (rule 6).
-- `held` funzione: A saved block on tonight's path: same hour, no longer than the object allows; None: there it is no longer up, known or clear of the Moon.
+- `held` funzione: A saved block on tonight's path: same hour, no longer than the object allows; None: there it is no longer up, known or clear of the Moon, or a few frames where a series is now wanted.
 - `in_block` funzione: The candidate where it is at the middle of its block: the plugin reads one place.
 
 ## backend/astrolog/spine/research_plan.py
@@ -6587,11 +6600,13 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 
 - `Glasses` classe: The setup's filter for each band, and how far the setup reaches through it.
 - `Rounds` classe: One star's block: its bands in turn, the same exposure in each.
+- `SERIES_BANDS` costante: The filters a series is shot in, the best first.
 - `again` funzione: The night after `day` one shot on `last` asks for more; None: it asks now.
 - `candidate` funzione: A star of a list with its block, one row a filter; what it asks is the caller's.
 - `fits` funzione: Whether the star is up long enough for its block.
 - `glasses` funzione: What the setup has of `bands`; empty: none of them.
 - `rounds` funzione: The block of a star between two magnitudes, the bright one first; None: too bright or too faint for the setup in every filter asked.
+- `series` funzione: The block of a star followed for hours, in the first filter asked that measures it; None: too bright or too faint in every one.
 
 ## backend/astrolog/spine/research_search.py
 
@@ -6683,9 +6698,11 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `_TYPE` costante: A star's type, by its name.
 - `_around` funzione: The series on the night's maximum it can hold whole, the highest one, and the only cells its block may take; None: no maximum fits.
 - `_exposure` funzione: Seconds of a frame, for all the range a fast star runs through; a slow one must not fill the pixels at its brightest tonight, and is measured if it is where its cycle puts it.
+- `_glass` funzione: The setup's filter for a red star, or for the others, and how far it reaches through it.
 - `_late` funzione: Cadences passed since the last visit: due from one on; a star never visited is due.
 - `_order` funzione: The latest, then the most changing.
 - `_ordered` funzione: Who the user follows, the latest first; then who was never shot, the most changing first: a red one, a Cepheid or an RV Tauri, a fast one, an RR Lyrae in turn.
+- `_points` funzione: The frames a fast one's series has at least.
 - `_series_s` funzione: Seconds of a fast one's series: around its maximum, or a whole cycle, which has a maximum in it whatever hour it starts.
 - `_turn` funzione: A type's place when the kinds go in turn.
 - `_visit` funzione: What it asks tonight; None: too bright or too faint for the setup.
@@ -7301,7 +7318,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `CEPHEIDS` costante: Cepheids, classical and of population II.
 - `CEPHEID_DAYS` costante: no table says it
 - `FAST` costante: Every type shot in one long series, with the high amplitude delta Scuti and SX Phoenicis stars.
-- `FAST_DAYS` costante: no table says it
+- `FAST_DAYS` costante: two years for its "every few"
 - `MIRAS` costante: Mira stars, as the VSX writes them.
 - `MIRAS_DAYS` costante: Days between two visits to a Mira, by its period up to so many days; then `MIRAS_LONGEST`.
 - `MIRAS_LONGEST` costante: The same for the longest periods.
@@ -9540,6 +9557,7 @@ Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 20
 - `TIPO` costante: The kinds' names in a line.
 - `TIPO_DI_VARIABILE` costante: How the VSX's types are called.
 - `TUTTE` costante: Every family, in the page's order.
+- `aSerie` funzione: Followed for hours in one filter, not a few frames in each.
 - `bloccoEAltezza` funzione: The hours of a block and its altitude at the two ends.
 - `comeSiSegue` funzione: One of three: around its maximum, a whole cycle, a few frames.
 - `diceNelPiano` funzione: Whether the answer says "e' nel piano": already there, or free and going in at once.

@@ -21,6 +21,8 @@ ENOUGH_MAG = 0.01  # [C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, err
 _MAG = 2.5 / math.log(10)  # [C Pogson: m = -2.5 log10 F]
 # Frames over the event, both branches: the timing fits a curve, not two points.
 FRAMES_LEAST = 50  # [D piano-della-notte.md: enough points on both branches]
+# Points on a whole cycle of a star that repeats.
+A_CYCLE = 100  # [C AAVSO Guide 2022 8.2: one every hundredth of the period]
 # Without measured frames.
 START_S = 60  # [C ExoClock I, Kokori et al. 2020: 60 s the reference exposure]
 # A length the library of darks has; under the first the air's scintillation rules the error.
@@ -83,6 +85,22 @@ def binning(r: Reach | None) -> int:
 def longest_exposure(series_s: float) -> float:
     """Seconds a frame may reach in a series: a point of the curve too wide says no hour."""
     return min(LONGEST_S, series_s / FRAMES_LEAST)
+
+
+def points(length_s: float, cycle_s: float | None) -> int:
+    """The frames a series has at least: so many a cycle, and enough for one maximum. `cycle_s`
+    None: the star repeats nothing known."""
+    return max(FRAMES_LEAST, math.ceil(A_CYCLE * length_s / cycle_s) if cycle_s else 0)
+
+
+def series_exposure(  # noqa: PLR0913
+    r: Reach | None, brightest: float, faintest: float, length_s: float, frames: int,
+    download_s: float,
+) -> int | None:  # fmt: skip
+    """Seconds of a frame of a series with at least `frames`; None: out of the setup's reach, or a
+    typical one's when not measured."""
+    longest = min(START_S if r is None else LONGEST_S, length_s / frames - download_s)
+    return start_exposure(r or TYPICAL, brightest, faintest, longest * FRAMES_LEAST)
 
 
 def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:

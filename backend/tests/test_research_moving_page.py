@@ -254,11 +254,22 @@ def test_an_object_shot_well_goes_to_the_bottom_with_its_night(db, cometa):
     assert [(r["name"], r["done"]) for r in p["moving"]] == [("433", None), ("29P", GIORNO)]
 
 
+def test_one_shot_on_a_single_night_is_wanted_on_a_second(db):
+    """L'MPC vuole due notti vicine; la stessa notte pero' e' gia' fatto."""
+    _, key = _setup(db)
+    for nome, sera in (("29P", "2026-12-20"), ("433", GIORNO)):
+        _oggetto(db, nome)
+        db.execute("INSERT INTO research_done VALUES ('neo', ?, 'x', ?)", (nome, sera))
+    _oggetto(db, "2026 AB1")
+    assert [c.name for c in _notte(db, key).candidates] == ["29P", "2026 AB1", "433"]
+
+
 def test_among_those_already_shot_the_oldest_comes_first(db):
     _, key = _setup(db)
     for nome, sera in (("29P", "2026-12-20"), ("433", "2026-12-10")):
         _oggetto(db, nome, wanted=1)
-        db.execute("INSERT INTO research_done VALUES ('neo', ?, 'x', ?)", (nome, sera))
+        for k, notte in enumerate(("2026-12-01", sera)):
+            db.execute("INSERT INTO research_done VALUES ('neo', ?, ?, ?)", (nome, str(k), notte))
     _oggetto(db, "2026 AB1")
     assert [c.name for c in _notte(db, key).candidates] == ["2026 AB1", "433", "29P"]
 

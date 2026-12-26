@@ -169,10 +169,10 @@ def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
         ("SR", 300, 10),
         ("SRC", 835, 28),
         ("SRC", 3000, 40),
-        ("HADS", 0.1, 30),
-        ("SXPHE", 0.06, 30),
-        ("RRAB", 0.55, 30),
-        ("RRC", 0.3, 30),
+        ("HADS", 0.1, 730),
+        ("SXPHE", 0.06, 730),
+        ("RRAB", 0.55, 730),
+        ("RRC", 0.3, 730),
         ("DCEP", 5.4, 1),
         ("CWA", 44.0, 1),
         ("DCEP", 58.0, 2),
@@ -183,7 +183,8 @@ def test_a_page_that_is_not_the_list_is_refused(monkeypatch):
 )
 def test_each_type_asks_for_a_visit_at_its_pace(tipo, periodo, giorni):
     """AAVSO, Suggested Observing Cadences: Mire 5-7, 7-10 e 14 giorni; semiregolari 5-40; RV Tauri
-    2-5. Le Cefeidi non ci sono: trenta visite a ciclo, mai due la stessa notte."""
+    2-5. Le Cefeidi non ci sono: trenta visite a ciclo, mai due la stessa notte. Le veloci: un
+    massimo ogni qualche anno (sezione Short Period Pulsators)."""
     assert cadence_days(tipo, periodo) == giorni
 
 

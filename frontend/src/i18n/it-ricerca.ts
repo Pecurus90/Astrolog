@@ -120,13 +120,13 @@ export const itRicerca = {
   "research.visit.now": "Stanotte fra mag {chiara} e {debole} · una visita ogni {n} giorni", // glifo-ok: testo
   "research.visit.last": "Ultima ripresa il {giorno}.",
   "research.visit.how":
-    "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, i tipi a turno.", // glifo-ok: testo
+    "Prima chi segui già e aspetta da più tempo, poi chi cambia di più, i tipi a turno. Mire e semiregolari vogliono un filtro: solo con L non ci sono.", // glifo-ok: testo
   "research.visit.none": "Stanotte nessuna variabile pulsante è da riprendere.", // glifo-ok: testo
   "research.visit.none.why": "Prova un’altra notte.", // glifo-ok: testo
   "research.visit.missing": "Manca l’elenco delle variabili pulsanti.", // glifo-ok: testo
   "research.visit.missing.why": "Si scarica dal VSX dell’AAVSO, poi si aggiorna da solo ogni mese.", // glifo-ok: testo
   "research.visit.filterNeeded.why":
-    "Le variabili si riprendono in V, o in L, G, R. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
+    "Le variabili si riprendono in V, o in L, G, B, R, I. Nella ruota di questo setup non ce n’è nessuno.", // glifo-ok: testo
   "research.visit.credit": "Elenco del {giorno} · AAVSO VSX, Gaia, VizieR", // glifo-ok: testo
   "research.visit.editor":
     "blocco {blocco} · altezza {da}°–{a}° · stanotte fra mag {chiara} e {debole}", // glifo-ok: testo
@@ -144,9 +144,10 @@ export const itRicerca = {
   "research.visit.hads": "Delta Scuti di grande ampiezza",
   "research.visit.sxphe": "SX Phoenicis",
   "research.visit.fast": "{tipo} · mag {da}–{a} · un ciclo in {ore} ore", // glifo-ok: testo
-  "research.visit.cycle": "Un ciclo intero ogni {n} giorni: dentro c’è almeno un massimo.", // glifo-ok: testo
+  "research.visit.cycle":
+    "Un ciclo intero, con dentro un massimo: l’AAVSO lo chiede ogni qualche anno.", // glifo-ok: testo
   "research.visit.editor.fast": "blocco {blocco}, un ciclo intero · altezza {da}°–{a}°", // glifo-ok: testo
-  "research.visit.most.fast": "Al massimo {s} s: oltre, la curva ha meno di 50 punti.",
+  "research.visit.most.fast": "Al massimo {s} s: oltre, la curva ha troppo pochi punti.",
   "research.visit.notUp": "A quell’ora la stella non si riprende: è bassa o non c’è buio.", // glifo-ok: testo
   "research.visit.cepheid": "Cefeide",
   "research.visit.cepheid2": "Cefeide di popolazione II",
@@ -155,7 +156,7 @@ export const itRicerca = {
   "research.visit.rrLyrae": "RR Lyrae",
   "research.visit.peak": "{tipo} · mag {da}–{a} · massimo verso le {ora}", // glifo-ok: testo
   "research.visit.around":
-    "Una serie attorno al massimo ogni {n} giorni: l’ora può sbagliare di un’ora e mezza.", // glifo-ok: testo
+    "Una serie attorno al massimo, che l’AAVSO chiede ogni qualche anno: l’ora può sbagliare di un’ora e mezza.", // glifo-ok: testo
   "research.visit.editor.peak":
     "blocco {blocco}, attorno al massimo delle {ora} · altezza {da}°–{a}°", // glifo-ok: testo
   "research.visit.notPeak": "Il suo massimo è a un’altra ora: il blocco resta lì.", // glifo-ok: testo
@@ -164,6 +165,9 @@ export const itRicerca = {
   "research.campaign.bands": "in {filtri}",
   "research.campaign.every": "Un’osservazione ogni {n} giorni", // glifo-ok: testo
   "research.campaign.nightly": "Un’osservazione ogni notte", // glifo-ok: testo
+  "research.campaign.series":
+    "Una serie di {ore} ore: l’AAVSO chiede di seguirla, non una misura sola", // glifo-ok: testo
+  "research.campaign.editor.series": "blocco {blocco} · altezza {da}°–{a}° · una serie in {filtri}", // glifo-ok: testo
   "research.campaign.lately": "l’ultima di chiunque il {giorno}", // glifo-ok: testo
   "research.campaign.priority": "Chiesta con priorità.", // glifo-ok: testo
   "research.campaign.note": "L’AAVSO scrive: «{testo}»", // glifo-ok: testo
