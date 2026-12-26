@@ -8,8 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from ..db.transaction import transaction
 from ..research import period_report, report_issue, report_template
 from ..research.period_report import MeasuredMonth, Period, PeriodReport
-from ..research.report_issue import ReportIssue
-from ..research.report_pages import STARS_MOST
+from ..research.report_issue import STARS_MOST, ReportIssue
 from ..research.report_template import ReportTemplate
 from .deps import get_db
 

@@ -10,8 +10,9 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from .report_pages import STARS_MOST
-
+# How many objects may have a page of their own.
+STARS_MOST = 6  # [P ricerca-registro.md, "Il report"]
+# How long the words may be.
 WORDS_MOST = 2000  # [T] half a page
 # The longest name an object may have here.
 NAME_MOST = 100  # [T] no designation is half as long

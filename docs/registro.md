@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 702; senza fonte: 0.
-Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 63; T tecnico: 218.
+Valori: 703; senza fonte: 0.
+Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 64; T tecnico: 218.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1119,6 +1119,7 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 63; 
 
 | simbolo | valore | fonte |
 |---|---|---|
+| STARS_MOST | `6` | P ricerca-registro.md, "Il report" |
 | WORDS_MOST | `2000` | T |
 | NAME_MOST | `100` | T |
 
@@ -1126,7 +1127,7 @@ Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 63; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| (STARS_PROPOSED, STARS_MOST) | `4, 6` | P ricerca-registro.md, "Il report" |
+| STARS_PROPOSED | `4` | P ricerca-registro.md, "Il report" |
 | CALENDARS_MOST | `3` | T |
 | MONTHS_MOST | `24` | T |
 | NIGHTS_MOST | `62` | T |

@@ -3741,6 +3741,7 @@ Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 20
 
 - `NAME_MOST` costante: no designation is half as long
 - `ReportIssue` classe: The user's part of a period's report.
+- `STARS_MOST` costante: How many objects may have a page of their own.
 - `WORDS_MOST` costante: half a page
 - `_READ` costante: The words of a period; every station together is ''.
 - `_WRITE` costante: Writes them whole.
@@ -3760,8 +3761,7 @@ Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 20
 - `NIGHTS_MOST` costante: two months
 - `Precision` classe: How sure the places of the period are.
 - `ReportPages` classe: What a report draws.
-- `STARS_MOST` costante: How many objects have a page of their own when the user picks none, and at most.
-- `STARS_PROPOSED` costante: How many objects have a page of their own when the user picks none, and at most.
+- `STARS_PROPOSED` costante: How many objects have a page of their own when the user picks none.
 - `StarPage` classe: An object worth a page of its own.
 - `StarReason` classe: StarReason an object has a page of its own.
 - `WorkBar` classe: The measures of a night, of a month when `day` is null, of a year when `month` is too; and of the same a year before.

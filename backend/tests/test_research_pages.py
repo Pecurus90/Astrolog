@@ -15,7 +15,6 @@ from astrolog.research import (
     ranking,
     register,
     report_issue,
-    report_pages,
 )
 from astrolog.research.objects import Words
 from astrolog.research.ranking import Counted
@@ -373,4 +372,4 @@ def test_the_routes(client_vuoto, db):
     assert client_vuoto.get(f"{ROTTA}/issue", params=altra).json() == vuoto
     lungo = {"words": "x" * 2001, "stars": []}
     assert client_vuoto.put(f"{ROTTA}/issue", params=date, json=lungo).status_code == 422
-    assert report_pages.STARS_MOST == 6
+    assert report_issue.STARS_MOST == 6

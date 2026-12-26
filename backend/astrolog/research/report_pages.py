@@ -18,14 +18,15 @@ from .objects import LightCurve, Seen
 from .published import State
 from .ranking import Standing
 from .register import Kind
+from .report_issue import STARS_MOST
 from .residuals import Residual, ResidualsSummary
 from .statistics import Dependence, Factor, KindCount
 
 # A row of the register with the night it belongs to.
 type Measured = tuple[str, sqlite3.Row]
 
-# How many objects have a page of their own when the user picks none, and at most.
-STARS_PROPOSED, STARS_MOST = 4, 6  # [P ricerca-registro.md, "Il report"]
+# How many objects have a page of their own when the user picks none.
+STARS_PROPOSED = 4  # [P ricerca-registro.md, "Il report"]
 # How many years of calendar are drawn: more would be a page of dots.
 CALENDARS_MOST = 3  # [T]
 # How many months are drawn a bar each; a longer period, a bar a year.
