@@ -232,6 +232,13 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   4 ore e 20. Sceglie il posto prima delle altre variabili e si trascina solo sul posto. Torna dopo 30 giorni. Chi Gaia non
   ha resta fuori. Al plugin e' una `variabile` come le altre.
 
+## Il metodo di ripresa lo dice l'ente
+
+Marco, 26/12/2026, per tutti i tipi: cadenza, durata, filtri e posa sono quelli che chiede l'ente a cui vanno le misure. Una regola
+di Claude resta solo dove l'ente non dice niente, e si dice che e' sua. Passo 44.6.11: ogni tipo si confronta con la guida del suo ente.
+Nelle campagne lette il 25/12/2026, 5 stelle su 390 chiedono una misura ogni 0,1 giorni e una decina una serie o un ritmo nelle note:
+oggi hanno tre giri come le altre, e non basta.
+
 ## Le campagne AAVSO (passo 44.6.6)
 
 `research/campaigns.py`, `spine/research_campaigns.py`; tabelle `campaigns` e `campaign_filters`; `PUT

@@ -251,7 +251,7 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
 - **Campagna AAVSO**: Target Tool API con la chiave dell'utente; stella, filtro, cadenza («ogni 2
   min per 4 h» o «istantanea»), priorita', «ultima: 3 giorni fa», «Alert ↗».
 - **Supernova**: la lista di Rochester (Bright Supernova), senza chiave; nome, magnitudine col suo giorno, galassia ospite,
-  massimo. Fin dove arriva lo dice il setup, non un limite fisso (44.6.7, scelta di Claude: Marco la guarda con le schermate).
+  massimo. Fin dove arriva lo dice il setup, non un limite fisso (Marco, 26/12/2026).
 - Senza chiave dell'AAVSO: «Serve la chiave del Target Tool.». Vuoto: «Nessun oggetto di
   ricerca stanotte. Aggiungine uno per nome.».
 - Fuori: occultazioni asteroidali (tempo GPS, nessuna API pubblica), scoperta e segnalazione,
