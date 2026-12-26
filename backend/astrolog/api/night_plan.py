@@ -11,6 +11,7 @@ from ..clock import now_iso, parse_iso
 from ..db.transaction import transaction
 from ..site_of import Site, SiteMiss, home_site, known_sites, site_at
 from ..spine import (
+    asked_plan,
     night_answer,
     night_frame,
     night_plan,
@@ -147,6 +148,8 @@ def plugin_plan(
     if computer is not None and writable:
         nina_computers.uses(conn, computer, p.rig_key, site.id)
     names = rig_wheel.names(conn, p.rig_key, p.colour is True, filters)
+    with transaction(conn):
+        asked_plan.write(conn, p.id, n, saved, names, wheel, now_iso())
     return night_answer.plugin(n, saved, notes, names, wheel, p.cooled)
 
 

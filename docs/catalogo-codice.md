@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 208, tipi 547, regole 5599).
+Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 223, tipi 556, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -640,6 +640,18 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `SkyPointOut` classe: An instant of the night and how high the Moon was, in degrees above the horizon.
 - `TonightOut` classe: The night it refers to (`YYYY-MM-DD` in the site's time zone), the site, the Moon and the sky.
 
+## backend/astrolog/api/models_tower.py
+
+- `DiaryEntry` classe: A diary line with whose it is.
+- `Tower` classe: The page.
+- `TowerCard` classe: A setup's last night with news.
+- `TowerEntry` classe: A line of the diary, or a card's last error: the plugin's words as they came.
+- `TowerFrame` classe: A frame's measures as N.I.N.A. took them; null: it did not say.
+- `TowerHead` classe: The round mark in the frame.
+- `TowerNext` classe: What comes next.
+- `TowerPlan` classe: The block going on, as N.I.N.A. asked it.
+- `TowerRow` classe: A filter of the block going on.
+
 ## backend/astrolog/api/models_weather.py
 
 - `MeteoblueKeyIn` classe: Request with the Meteoblue key to try on the account and save; empty removes it.
@@ -1249,6 +1261,19 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `rebuild` funzione: The same two nights again, at once: what the Moon rule judged moves with it. Only this site's rows stay, so a former home site leaves nothing behind.
 - `sky_of` funzione: The route's reply minus what it reads (site, weather, next phases); phase at midnight, not noon. `None` when the zone composes no midnight: the computation would raise.
 - `step` funzione: Rewrites only when tonight or the next night is missing for where the site is now; True when it did. Without a site or a zone there is no sky to compute.
+
+## backend/astrolog/api/tower.py
+
+- `_card` funzione: A card for the page.
+- `_cards` funzione: The cards at this instant.
+- `_entry` funzione: An event for the page.
+- `_frame` funzione: A frame for the page; its band is the plan's for that name of the wheel.
+- `_local` funzione: An instant of the database in the card's zone.
+- `_plan` funzione: The block going on with its sums; None between blocks.
+- `_zone` funzione: The card's zone: its plan's site, else home.
+- `charts_of_card` funzione: The object's altitude all night, as computed when the plan was asked, and the measures of the night's frames, placed. 404 `setup_not_found`: no card for that setup.
+- `tower_head` funzione: The frame's round mark: whether to show it, and how many setups are shooting.
+- `tower_page` funzione: A card for every setup the plugin named, with its last night, and the diary of the latest of those nights. Not paged: a card per setup, a night of events. `silent` is not offline: the plugin sends no heartbeat, only frames and events.
 
 ## backend/astrolog/api/weather.py
 
@@ -4630,6 +4655,19 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `productions_of` funzione: As `productions.of`, by row key, read from what is written.
 - `write` funzione: Every table whole; the caller holds BEGIN IMMEDIATE and leaves the sign after.
 
+## backend/astrolog/spine/asked_plan.py
+
+- `AskedBlock` classe: A block as asked: instants in UTC, `start` with its change in; the object's altitude all night, as (instant, degrees).
+- `AskedPlan` classe: A setup's last plan.
+- `AskedRow` classe: A filter of a block, by its name in N.I.N.A.'s wheel, and the frames it should take.
+- `_ALL` costante: Every kept plan with its site.
+- `_WRITE` costante: The plan of a setup's last ask, written over the one before.
+- `_block` funzione: A planned block with its count of frames, its flip and its object's night.
+- `_read` funzione: A kept plan from its row.
+- `_rows` funzione: The block's filters with the frames that fit; without a wheel one row per exposure, as the plugin shoots them.
+- `every` funzione: The last plan of each setup that asked one.
+- `write` funzione: Caller's transaction. The plan just answered to the plugin, over the setup's last one.
+
 ## backend/astrolog/spine/backup.py
 
 - `BackupError` classe: The file is not a backup this app can read.
@@ -5420,7 +5458,6 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
 - `_measured` funzione: A transit's own fields: from when N.I.N.A. points and measures, never before the last block ends, the setup is ready, or a flip's zone it must stay clear of is over.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
-- `_on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
 - `_plugin_row` funzione: A row: `filtro` only on a setup with a wheel (par. 6).
@@ -5432,6 +5469,7 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
 - `confirm_places` funzione: The warning for wheel places whose filter waits for the user: with the name, because N.I.N.A. numbers its positions from 0.
 - `cooling_unknown` funzione: The warning for a camera nobody says cools: the plan leaves it warm.
+- `on_wheel` funzione: The block with each filter called as the profile's wheel calls it, character by character (the plugin compares exactly); one the wheel lacks keeps its own name.
 - `page` funzione: Everything the page shows; the page writes the words. With nothing to plan (no setup or no open project) no times are missing: nobody asks for them.
 - `plugin` funzione: The plan the plugin reads (par. 6): bands always, at least one row each; a block starts with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None.
 - `shared_view` funzione: What the Deep sky and the Ricerca page share: the night's ends, the timeline, the totals and the plan's stamps; `offered`: somebody to compose with.
@@ -7109,6 +7147,78 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `_next_sunset` funzione: First sunset written after now, tonight or later: a midnight sun skips its nights.
 - `shown` funzione: None when the night is not written yet (no site, no zone, round still to come).
 
+## backend/astrolog/spine/tower.py
+
+- `Card` classe: A setup's night.
+- `Card.altitude_deg` metodo: The object's altitude now, on the curve written with the plan.
+- `Card.block` metodo: The planned block going on now; None while its hours go to another object.
+- `Card.going` metodo: The night is still open: started or about to.
+- `Card.heard_at` metodo: The last thing the setup said tonight, frames, events and the plan's ask.
+- `Card.last` metodo: The last event of a level.
+- `Card.last_error` metodo: The night's last error.
+- `Card.last_warning` metodo: The night's last warning.
+- `Card.next` metodo: The flip of the block going on, the blocks to come, the night's end.
+- `Card.object_name` metodo: What it is shooting: the block's object, or the last frame's out of a block.
+- `Card.objects` metodo: The night's objects in the order they began.
+- `Card.rows` metodo: The block's filters with their frames announced since it began.
+- `Entry` classe: A line of the diary: the plugin's event with its words as they came, or an object begun.
+- `Frame` classe: A frame as N.I.N.A. announced it; None: not said.
+- `Next` classe: What comes: a flip, a block (`object_name`), the night's end.
+- `OBJECT` costante: A diary entry of the app's own: the first frame on an object.
+- `RowDone` classe: A filter of the block going on: the frames asked and those announced.
+- `RowDone.percent` metodo: Done of asked, 100 at most: a changed exposure may fit more frames.
+- `State` classe: How a setup's night goes, as far as what arrived can say.
+- `TowerObject` classe: An object of the night with its frames so far.
+- `_COMPLETE` costante: The outcome of a sequence that got to its end.
+- `_COMPUTERS` costante: Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
+- `_ENDED` costante: The kinds of event the state is read from, as the plugin writes them.
+- `_ERROR` costante: The plugin's levels a card keeps the last of.
+- `_EVENTS` costante: A setup's events of a night, in order.
+- `_FRAMES` costante: A setup's frames of a night, in order; one without its start is where it arrived.
+- `_MISSED` costante: No news for this many exposures is a silence.
+- `_NIGHTS` costante: Each setup's last night with news.
+- `_OVER` costante: The states of a night over, its plan with it.
+- `_QUIET_S` costante: a guard, not a rule
+- `_SAFE` costante: The kinds of event the state is read from, as the plugin writes them.
+- `_STARTED` costante: The kinds of event the state is read from, as the plugin writes them.
+- `_UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
+- `_WARNING` costante: The plugin's levels a card keeps the last of.
+- `_altitude` funzione: The curve at an instant, straight between its points; None outside it.
+- `_at` funzione: An instant the database holds.
+- `_card` funzione: A setup's card for one night, with the plan only if it is that night's.
+- `_diary` funzione: Events and objects begun, the latest first.
+- `_in` funzione: The block holds the instant.
+- `_of` funzione: The frame was shot in that block.
+- `_other` funzione: The frame was shot in the block's hours on another object.
+- `_silent` funzione: Nothing for `_MISSED` exposures, and never less than `_QUIET_S`.
+- `_state` funzione: The state, and since when for a pause or an end. A frame after the end is another start.
+- `_tally` funzione: Each frame in one row: by filter, by exposure if the row has none; a lone row takes all (a transit's exposure is measured on the spot).
+- `cards` funzione: Every living setup the plugin named, by name, each with its last night; a plan alone makes one only tonight, or it would hide the last night shot.
+- `connected` funzione: A computer with the plugin has its key, or one without a key (the NAS) has called.
+- `shooting` funzione: How many setups are shooting.
+
+## backend/astrolog/spine/tower_charts.py
+
+- `TowerChart` classe: A measure over the night, with its scale's ends.
+- `TowerCharts` classe: All of a card's; a chart with nothing to draw is None.
+- `TowerHour` classe: A whole hour of the axis, in the card's zone.
+- `TowerPoint` classe: A value at an instant; `y` from the top, None with no value: the line breaks.
+- `_Axis` classe: The night from left to right.
+- `_Axis.__init__` metodo: Its two ends.
+- `_Axis.inside` metodo: The same, None when it falls outside.
+- `_Axis.x` metodo: The instant's place, 0 the start and 1 the end; past them outside.
+- `_HOURS` costante: An hour of the axis every so many.
+- `_ROOM` costante: Room over and under the values, as a part of their range.
+- `_ZENITH_DEG` costante: The altitude chart goes from the horizon to the zenith.
+- `_altitude` funzione: The block's object all night, under the horizon at the floor.
+- `_axis` funzione: The plan's night; without it from the first frame's hour to the next one after the last.
+- `_chart` funzione: A measure on its own scale, or on one with `beside`, from zero when asked; None without a value on the axis.
+- `_hours` funzione: Every other whole hour of the clock inside the axis, each read in the zone: its offset may change overnight.
+- `_number` funzione: A measure of the frame as a number.
+- `_scaled` funzione: The points between the scale's ends.
+- `_shot` funzione: From the block's start to now.
+- `charts` funzione: A card's charts, the hours in its zone.
+
 ## backend/astrolog/spine/typeless.py
 
 - `ANSWERS` costante: The words live in `declarations`, because `stages` reads them too to know who is ready.
@@ -8555,8 +8665,10 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `PillolaDellaPagina` componente: A page's pill in the head; the open page's is lit.
 - `SUL_MAC` costante: Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 - `SaltaAlContenuto` componente: "Vai al contenuto" (WCAG 2.4.1): hidden until focused, then a full button (2.4.7). The sheet has no focus-revealed class: the focus swaps the delivery's classes. Desktop only.
+- `TORRE` costante: The control tower's address, opened from its round mark alone.
 - `TestaDesktop` componente: La testa del desktop, sopra il corpo nella colonna del telaio (Telaio.dc.html v139 17-38).
 - `TondoDelModo` componente: Il tondo del modo (Telaio v139 33): salva il modo opposto a quello indossato, che con Automatico smette di seguire il sito; un salvataggio fallito lo dice nel nome del tondo.
+- `TondoDellaTorre` componente: The control tower's round mark (Telaio 24/12): there while a computer has the plugin, its ring turning while a setup shoots; beside it Cerca is the lens alone.
 - `VoceColMenu` componente: Pianifica and Altro (Telaio 24/12): a pill that opens its menu of pages, lit when one of them is the open page.
 - `useComandi` funzione: Lo stato dei menu del telaio e i tasti della tavola (`componentDidMount`): Esc, frecce, Ctrl K, clic fuori, e il fuoco sulla prima voce di un menu appena aperto.
 
@@ -9581,7 +9693,7 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `DisegnoDellaCurva` componente: A band's magnitudes drawn: a dot each, grey where it was not seen.
 - `H` costante: Its height.
 - `Punto` tipo: A magnitude on the drawing.
-- `Scritta` componente: A word on the drawing, in the note's size.
+- `Scritta` componente: A word on a drawing, in the note's size.
 - `VoceDiLegenda` componente: A dot of the legend with its word.
 - `W` costante: A drawing's width in its own units, in the object's window (board `Ricerca`).
 - `X0` costante: Its left edge, past the magnitudes.
@@ -10368,6 +10480,72 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `TiltCurvatura` componente: Tilt e curvatura di campo: il sensore della scelta, grande, e uno piccolo per filtro.
 - `sensore` funzione: Il disegno del sensore di un insieme; null se le mediane degli angoli non ci sono.
 
+## frontend/src/Torre.tsx
+
+- `AvvisoDellaScheda` componente: A pause or a silence said in words, over the card's body.
+- `Diario` componente: The night's events of every setup, or of one, the latest on top.
+- `LOggetto` componente: What is being shot, with its block; once the night is over, what was.
+- `LaNotte` componente: Title, cards, diary; without a card, how to connect the plugin.
+- `SchedaDelSetup` componente: A setup's card: its state, the object with its block, the measures with a chart, what comes, the last error and warning.
+- `Torre` componente: The **control tower** (board `Torre di controllo`, contract `notte-col-plugin.md` par. 8): a card per setup, read again every few seconds, and under them the night's diary. It only looks: nothing here commands N.I.N.A. - **Out until the plugin sends them** (piano 44.7.3): the last frame's picture, focus, background, roof, mount, dew and disk. **Out until its step**: the phone (48).
+- `TorreDesktop` componente: The page while it is read, when it does not read, and full.
+- `alLavoro` funzione: "2 setup al lavoro", or that none is
+
+## frontend/src/TorreDati.ts
+
+- `ALTRO` costante: an event the app has no words for, by its level
+- `AVVIO` costante: glifo-ok: board sign
+- `CERCHIO` costante: glifo-ok: board sign
+- `CROCE` costante: glifo-ok: board sign
+- `FINE` costante: glifo-ok: board sign
+- `FRECCIA` costante: glifo-ok: board sign
+- `NIENTE` costante: glifo-ok: board text
+- `PAUSA` costante: glifo-ok: board sign
+- `PIENO` costante: glifo-ok: board sign
+- `PUNTO` costante: glifo-ok: board separator
+- `QualeGrafico` tipo: Which chart a tile opens.
+- `SCRITTE` costante: how each chart writes its values
+- `SEGNI` costante: the diary's signs by kind (board `SEG`)
+- `SPUNTA` costante: glifo-ok: board sign
+- `STATI` costante: each state's pill: the outcome and the sign (board `ST`)
+- `Serie` tipo: A line of a chart: its points, its ink, and its name when it is not alone.
+- `Tessera` tipo: A measure of a card, as its tile shows it.
+- `altezza` funzione: the object's altitude now, with its flip and its chart; out of a block none of them
+- `assiDellaGuida` funzione: under the guide's total its two axes, when the plugin says them
+- `chiave` funzione: a key of the dictionary, when the plugin's code has its words
+- `colSuo` funzione: the titles that need more than the event's kind: which instruction, which device, how it ended
+- `evento` funzione: An event in words: the title, and under it what N.I.N.A. said. A code not known keeps its own.
+- `fermata` funzione: the sequence stopped before its end
+- `filtriDelBlocco` funzione: The block's filters, a bar each: frames announced of those planned.
+- `misura` funzione: a measure of the last frame with its unit, or that N.I.N.A. did not say it; no frame yet: nothing
+- `nottePassata` funzione: The night is over: the card sums it up.
+- `oggettiDellaNotte` funzione: "NGC 7000, 36 frame, 3 h": a line per object.
+- `pixel` funzione: "1,87 px": the stars' HFR
+- `righeDiario` funzione: The diary's rows; `nomi` the setups' names, said when there is more than one.
+- `righeDopo` funzione: What comes: flip, next blocks, the night's end.
+- `segnoDi` funzione: the sign of an event the board does not name: its level's
+- `serieDi` funzione: The lines of the chart a tile opens: one, or the guide's two axes in PHD2's colours (board v92.2: RA blue, Dec red). None: nothing to draw.
+- `sommaDellaNotte` funzione: "2 oggetti, 3 h 10": the night's sum, or that nothing was shot.
+- `sopraLOggetto` funzione: The line over the object: now, now in Ricerca, the last news, or which night.
+- `statoDellaScheda` funzione: The card's pill: outcome, sign and word.
+- `tessere` funzione: The card's six measures (board `num`): altitude, HFR, stars, guiding, sensor, frames.
+- `ultimi` funzione: The card's last error and last warning, or that there was none.
+- `vesteDelGrafico` funzione: A chart's title and how it writes its values.
+- `voceDellaSerie` funzione: "ultimo 0,38, media 0,40", with the line's name when there are two; altitude has none.
+
+## frontend/src/TorreGrafico.tsx
+
+- `BASE` costante: The base line, over the hours.
+- `CIMA` costante: The room of the scale's top word.
+- `Disegno` componente: One chart of a card (board `grafico`): the night's hours, the scale, the line, the marks.
+- `GraficoDellaScheda` componente: The chart opened inside a card, under its measures: one at a time.
+- `H` costante: Its height, the hours under the base line.
+- `Linea` componente: The line of a chart; the altitude's stretch already shot is drawn over it, darker.
+- `Segno` componente: A vertical mark with its word: the flip, now.
+- `W` costante: the drawing's box: its words stay near their size in a card half the page or a third
+- `px` funzione: a point's place: x and y arrive from 0 to 1
+- `py` funzione: The same from the top.
+
 ## frontend/src/TrenoOttico.tsx
 
 - `TrenoOttico` componente: Il **treno ottico** del setup (tavola v139, 63-66 e `treno` 440): l'esploso a linee, le pillole coi nomi sopra e sotto legate allo strumento da un filo; strumento e pillola si accendono insieme e il tocco apre lo strumento fra i componenti. Sul telefono, o quando i nomi di una riga non entrano, le pillole portano il numero e sotto c'e' la legenda.
@@ -10695,6 +10873,20 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 ## frontend/src/api/token.ts
 
 - `tokenFromPage` funzione: La chiave di avvio, letta dalla pagina che il backend ha servito. "L'app si apre e basta" (Marco, 13/9/2026): e' il backend a mettere la chiave dentro la pagina, in un `<meta>`, a ogni richiesta. Qui si legge e basta -- nessuno la incolla, nessuno la salva, e non deve finire in un indirizzo ne' in una memoria del browser: vale per un avvio solo, e al prossimo la pagina ne ricevera' un'altra. Sul NAS la chiave non c'e' (la rete di casa e' fidata) e la pagina non ne porta nessuna: `null` vuol dire "non serve", non "non l'ho trovata" -- chi chiama non deve inventare un'intestazione vuota, che il backend rifiuterebbe.
+
+## frontend/src/api/torre.ts
+
+- `EventoTorre` tipo: An event as a card keeps it.
+- `GraficiTorre` tipo: A card's charts, placed.
+- `GraficoTorre` tipo: One of them.
+- `OGNI_MS` costante: how often the open page reads the night again
+- `RigaDiario` tipo: A line of the diary, with whose it is.
+- `SchedaTorre` tipo: A setup's night.
+- `TESTA_OGNI_MS` costante: how often the round mark does, on every page
+- `Torre` tipo: The control tower: a card per setup and the night's diary.
+- `useGraficiTorre` funzione: The charts of a card, asked when one is opened.
+- `useTestaDellaTorre` funzione: The round mark in the frame: whether to show it and how many setups are shooting.
+- `useTorre` funzione: The page, read again while it is in sight.
 
 ## frontend/src/apriOggetto.ts
 
@@ -11064,6 +11256,7 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 
 - `FORMA` costante: The tile's class: fixed without a press, else ringed as first or dashed as second choice.
 - `TesseraMisura` componente: The tile of one measure (board v139 `TesseraMisura`): name, value, line under, pill, tag and the night's small curve. Pressed it is chosen: `prima` ringed, `seconda` dashed.
+- `ruolo` funzione: What the tile is for who listens: a group, a button chosen or not, or one that opens a chart.
 
 ## frontend/src/componenti/VistaFrame.tsx
 
@@ -11312,6 +11505,10 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 
 - `enTelaio` costante: The **v76 frame**'s texts, translated from `it-telaio.ts`.
 
+## frontend/src/i18n/en-torre.ts
+
+- `enTorre` costante: The texts of the **control tower**, translated from `it-torre.ts`.
+
 ## frontend/src/i18n/en-wizard.ts
 
 - `enWizard` costante: I testi del **primo avvio**, inglesi. Stanno in un file loro perche' sono un terzo di tutto il dizionario: il primo avvio e' la schermata che parla di piu' -- ogni passo dice cosa chiede e perche' -- e chi va a correggere una di quelle frasi non deve scorrere i testi di tutte le altre pagine per trovarla.
@@ -11477,6 +11674,10 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 
 - `itTelaio` costante: I testi del **telaio v76** (`Layout.tsx`, `TelaioTelefono.tsx`, `Menu.tsx`, `Stanotte.tsx`, `PannelloDaConfermare.tsx`, `Scansiona.tsx`): le parole della tavola Telaio, Menu e DaConfermare, e le risposte di Marco del 10/11 (la riga della Luna, la scansione a riposo).
 
+## frontend/src/i18n/it-torre.ts
+
+- `itTorre` costante: I testi della **Torre di controllo** e del suo tondo nella testa (tavola `Torre di controllo`).
+
 ## frontend/src/i18n/it-wizard.ts
 
 - `itWizard` costante: I testi del **primo avvio**, italiani. Stanno in un file loro perche' sono un terzo di tutto il dizionario: il primo avvio e' la schermata che parla di piu' -- ogni passo dice cosa chiede e perche' -- e chi va a correggere una di quelle frasi non deve scorrere i testi di tutte le altre pagine per trovarla.
@@ -11531,6 +11732,7 @@ Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 2
 - `SCHEDE_TELEFONO` costante: The phone bubble's tabs, in its order (Telaio v76); the rest is in its Altro menu.
 - `Selezione` funzione: frame selection page, loaded on first open
 - `Sezione` tipo: Una sezione dentro una pagina: ha il suo indirizzo, come una pagina. Senza elemento non esiste: non e' una rotta e la navigazione a sezioni non la mostra.
+- `Torre` funzione: control tower page, loaded on first open
 - `paginaDi` funzione: La pagina a cui appartiene un indirizzo, **sezioni comprese**: la chiedono le rotte, il titolo del telefono e la voce accesa, e scritta tre volte divergerebbe.
 - `pagineAccese` funzione: The pages with an entry: one switched off in Impostazioni has none, except while it is open.
 - `pagineDi` funzione: Le pagine di un indirizzo dell'elenco, nell'ordine dato.

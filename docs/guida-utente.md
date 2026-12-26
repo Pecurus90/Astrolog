@@ -725,7 +725,7 @@ quel PC si e' fatto sentire.
 scollega o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
 log: il file `astrolog.log` nella cartella `log`, dentro la cartella dei dati (*Dove stanno i tuoi
 dati*). Cerca `N.I.N.A.:`; accanto trovi l'ora, l'istruzione o il dispositivo e il messaggio di
-N.I.N.A. Per ora si leggono solo li', non nelle pagine dell'app.
+N.I.N.A. Gli stessi errori e avvisi si leggono nella *Torre di controllo*.
 
 ## Piano della notte
 
@@ -817,6 +817,30 @@ mentre la notte va.
 **Quando non c'e' niente.** Senza un sito la pagina ti manda a sceglierlo; senza progetti aperti ti
 mostra la notte vuota, col setup scelto, e ti porta al *Planner*; se stanotte non c'e' buio, o nessun progetto sale
 abbastanza, lo dice.
+
+## Torre di controllo
+
+Mentre N.I.N.A. riprende, la **Torre di controllo** ti dice come va senza andare al telescopio. Si apre
+dal tondo in alto a destra, che compare quando un computer col plugin e' collegato (*Collegare
+N.I.N.A.*, nel capitolo Planner); un anello gli gira intorno mentre un setup riprende. La Torre guarda
+soltanto: da qui non si comanda niente.
+
+**Una scheda per setup.** In alto lo stato -- in corso, in pausa per la sicurezza, aspetta l'oggetto,
+sequenza finita -- e l'ora dell'ultima notizia. Sotto, l'oggetto di adesso e il blocco del piano: quanti
+frame sono fatti per ogni filtro e a che ora finisce. Il piano e' quello che N.I.N.A. ha chiesto: se
+dopo lo cambi in AstroLog, qui resta quello in corso finche' non rigeneri la sequenza. Poi l'altezza
+dell'oggetto, e dall'ultimo frame HFR, stelle, guida e temperatura del sensore; tocca una misura
+con la piccola curva accanto al nome per vedere come e' andata nella notte. La guida si legge in RA e Dec, se il plugin
+le manda; se no c'e' il totale. In fondo cosa viene dopo -- flip, prossimo oggetto, fine della notte
+-- e l'ultimo errore e l'ultimo avviso.
+
+**«Nessuna notizia da...».** Il plugin parla a ogni frame salvato e quando succede qualcosa. Se tace per
+tre frame, e per almeno un quarto d'ora, la scheda lo dice: controlla N.I.N.A. o la rete. Non vuol dire
+per forza che la sequenza e' ferma.
+
+**Il diario della notte.** Sotto le schede, dal piu' recente: sequenza avviata e finita, ogni oggetto
+che comincia, errori, pause. Con piu' setup lo restringi a uno. Di giorno la pagina mostra l'ultima
+notte di ogni setup.
 
 ## Ricerca
 

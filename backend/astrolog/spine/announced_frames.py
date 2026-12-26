@@ -38,6 +38,8 @@ class Shot:
     hfr_px: float | None
     star_count: int | None
     guide_rms_arcsec: float | None
+    guide_ra_arcsec: float | None
+    guide_dec_arcsec: float | None
     arrived_at: str
 
 

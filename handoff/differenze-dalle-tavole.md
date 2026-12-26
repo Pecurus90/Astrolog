@@ -35,8 +35,25 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   sull'altro. App: una colonna (`vecchio/telefono.css`). Perche': difetto della tavola corretto.
 - **Ricerca sul telefono.** Tavola: nessuna voce nel menu Altro del telefono. App: uguale, la pagina
   si apre dal suo indirizzo. Perche': il telefono e' il passo 48.
-- **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: niente tondo,
-  Cerca con la parola. Perche': arriva col passo 44.7.
+- **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: uguale; senza un
+  computer col plugin niente tondo e Cerca con la parola, come la tavola con `torre: false`.
+
+## Torre di controllo (passo 44.7.2, tavola `Torre di controllo.dc.html`, 26/12)
+
+- **Cio' che il plugin non manda ancora.** Tavola: miniatura dell'ultima posa, Fuoco con la curva, Fondo con
+  l'istogramma, blocco Attrezzatura, posa in corso, «stella persa». App: niente di questo. Perche': passo
+  44.7.3; l'istogramma non torna, N.I.N.A. non lo da' a 100 classi (chat del plugin 26/12).
+- **Le sei misure.** Tavola: Altezza, HFR, Stelle, Guida, Fuoco, Fondo. App: Sensore e Frame al posto
+  di Fuoco e Fondo.
+- **Guida.** Tavola: un punto per ogni stato, vento e pause segnati. App: un punto per frame, RA e Dec
+  (Marco 26/12); il totale finche' il plugin non dice gli assi.
+- **Fuori linea.** Tavola: «fuori linea da 14 min», «tutte fuori linea». App: «nessuna notizia da».
+  Perche': senza un battito non si sa se N.I.N.A. e' spenta o zitta.
+- **Setup.** Tavola: «postazione» con un nome suo. App: il setup, col suo sito (Marco 9/12).
+- **Avanzamento.** Tavola: anello «delle ore». App: «del blocco». Perche' sono i frame del blocco.
+- **Di giorno.** Tavola: «Buio alle 17:52». App: solo «Nessuna notte in corso.»; il buio lo dice Stanotte.
+- **Grafici.** Tavola: disegno largo 320. App: 440. Perche': con due schede le parole uscivano doppie.
+- **Sul telefono** la pagina dice che arriva: passo 48.
 
 ## Ricerca, la scheda Oggetti (passo 44.6.1.3, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 

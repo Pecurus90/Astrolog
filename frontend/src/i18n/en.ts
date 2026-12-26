@@ -26,6 +26,7 @@ import { enSito } from "./en-sito"
 import { enSolver } from "./en-solver"
 import { enStanotte } from "./en-stanotte"
 import { enTelaio } from "./en-telaio"
+import { enTorre } from "./en-torre"
 import { enWizard } from "./en-wizard"
 
 // English dictionary: every page's texts merged into one key-to-text map
@@ -53,6 +54,7 @@ export const en = {
   ...enPiano,
   ...enRicerca,
   ...enRegistro,
+  ...enTorre,
   "scan.start": "Scan",
   "scan.stop": "Stop",
   "scan.resume": "Resume",

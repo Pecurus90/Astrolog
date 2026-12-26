@@ -19,6 +19,7 @@ import { PannelloStanotte, usePastiglia } from "./Stanotte"
 import { type Aperto, type Comandi, titoloDi } from "./TelaioComune"
 import { CORPO_TELEFONO, COLONNA_TELEFONO, CodaTelefono, TestaTelefono } from "./TelaioTelefono"
 import { useRevisione } from "./api/revisione"
+import { useTestaDellaTorre } from "./api/torre"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
@@ -58,6 +59,9 @@ function SaltaAlContenuto({ tel }: { tel: boolean }) {
     </a>
   )
 }
+
+// The control tower's address, opened from its round mark alone.
+const TORRE = "/torre-di-controllo"
 
 // [T] Telaio.dc.html: Ctrl K (Cmd K on a Mac) is the key the Cerca button declares
 const SUL_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -198,6 +202,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
   const revisione = useRevisione().data
   const quante = revisione?.to_confirm ?? 0
   const scansione = statoDi(useStato().data)
+  const torre = useTestaDellaTorre().data
   const { aperto, tocca, segna } = comandi
   const nomeImp = nomeConScansione(t("nav.settings"), scansione)
   const pagine = pagineAccese(usePreferenze().data?.values, qui?.a)
@@ -227,6 +232,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
           <VoceColMenu tipo="altro" quale="altro" qui={qui} comandi={comandi} />
         </nav>
         <div className="al-c-telaio__riga-6">
+          {torre?.connected && <TondoDellaTorre lavorano={torre.working} qui={qui} />}
           <span className="al-c-telaio__notte-ancora" data-menu="1">
             <Pastiglia comandi={comandi} />
             {aperto === "notte" && <PannelloStanotte />}
@@ -275,7 +281,7 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
             aria-label={t("search.label")}
           >
             <Icona nome="lente" />
-            <span className="al-c-telaio__cerca-t">{t("search.open")}</span>
+            {!torre?.connected && <span className="al-c-telaio__cerca-t">{t("search.open")}</span>}
           </a>
           {aperto === "cerca" && (
             <Tema foglio="nuovo">
@@ -302,6 +308,26 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
         </div>
       </div>
     </header>
+  )
+}
+
+/** The control tower's round mark (Telaio 24/12): there while a computer has the plugin, its ring
+ *  turning while a setup shoots; beside it Cerca is the lens alone. */
+function TondoDellaTorre({ lavorano, qui }: { lavorano: number; qui: Pagina | undefined }) {
+  const nome = t("tower.head", {
+    stato: lavorano > 0 ? t("tower.working", { n: numero(lavorano) }) : t("tower.working.none"),
+  })
+  return (
+    <Link
+      className="al-bottone al-bottone--tenue al-bottone--icona al-c-telaio__tondo-4"
+      to={TORRE}
+      title={nome}
+      aria-label={nome}
+      aria-current={qui?.a === TORRE ? "page" : undefined}
+    >
+      <Icona nome="torre" />
+      {lavorano > 0 && <span aria-hidden="true" className="al-c-telaio__segno-giro" />}
+    </Link>
   )
 }
 

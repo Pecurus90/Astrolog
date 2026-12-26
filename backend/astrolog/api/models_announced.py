@@ -39,6 +39,8 @@ class AnnouncedFrame(BaseModel):
     hfr_px: Positive = Field(default=None, alias="hfr")
     star_count: Whole = Field(default=None, alias="stelle")
     guide_rms_arcsec: Positive = Field(default=None, alias="guida_rms_arcsec")
+    guide_ra_arcsec: Positive = Field(default=None, alias="guida_rms_ra_arcsec")
+    guide_dec_arcsec: Positive = Field(default=None, alias="guida_rms_dec_arcsec")
 
     def shot(self) -> Shot:
         """The row to keep, arrived now; its filter's key is still to tell."""
@@ -67,5 +69,7 @@ class AnnouncedFrame(BaseModel):
             hfr_px=self.hfr_px,
             star_count=self.star_count,
             guide_rms_arcsec=self.guide_rms_arcsec,
+            guide_ra_arcsec=self.guide_ra_arcsec,
+            guide_dec_arcsec=self.guide_dec_arcsec,
             arrived_at=now_iso(),
         )

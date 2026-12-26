@@ -26,6 +26,8 @@ const PaginaRicerca = pigra(() => import("./PaginaRicerca"), "PaginaRicerca")
 const Progetti = pigra(() => import("./Progetti"), "Progetti")
 // frame selection page, loaded on first open
 const Selezione = pigra(() => import("./Selezione"), "Selezione")
+// control tower page, loaded on first open
+const Torre = pigra(() => import("./Torre"), "Torre")
 
 /**
  * Le pagine dell'app in un posto solo: il telaio le legge da qui, e le rotte pure. Due elenchi
@@ -96,6 +98,8 @@ export const PAGINE: readonly Pagina[] = [
     elemento: <Attrezzatura />,
   },
   { a: "/da-confermare", chiave: "nav.review", posto: "suo", elemento: <Confermare /> },
+  // the round mark in the head opens it, when a computer has the plugin (navigazione.md)
+  { a: "/torre-di-controllo", chiave: "nav.tower", posto: "suo", elemento: <Torre /> },
   // Impostazioni e' una pagina con dentro le sue sezioni, ognuna col suo indirizzo
   // (`/impostazioni/cartelle`); sul desktop la apre l'ingranaggio.
   { a: "/impostazioni", chiave: "nav.settings", posto: "suo", elemento: <Impostazioni />, sezioni: SEZIONI },

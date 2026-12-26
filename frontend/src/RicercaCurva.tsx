@@ -45,20 +45,22 @@ function piede(misure: readonly Punto[]): { da: string; a: string; centro: strin
   return { da: notteDi(prima), a: notteDi(ultima), centro: "" }
 }
 
-// A word on the drawing, in the note's size.
-function Scritta({
+/** A word on a drawing, in the note's size. */
+export function Scritta({
   x,
   y,
-  dove,
+  dove = "start",
+  tinta = "var(--tenue)",
   children,
 }: {
   x: number
   y: number
-  dove: "start" | "end" | "middle"
-  children: string
+  dove?: "start" | "end" | "middle"
+  tinta?: string
+  children: string | undefined
 }) {
   return (
-    <text x={x} y={y} textAnchor={dove} className="al-testo al-testo--nota" fill="var(--tenue)">
+    <text x={x} y={y} textAnchor={dove} className="al-testo al-testo--nota" fill={tinta}>
       {children}
     </text>
   )

@@ -13635,3 +13635,671 @@ frontend/src/RicercaReportDati.ts precisioneDetta -> backend/astrolog/research/r
 frontend/src/RicercaReportDati.ts precisioneDetta -> backend/astrolog/research/report_pages.py Precision: diversa perche' la frase sulla precisione, con chi e' confrontata
 frontend/src/RicercaReportDati.ts precisioneDetta -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' la frase sulla precisione, con chi e' confrontata
 frontend/src/RicercaReportPagine.tsx QuantoPrecisi -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' bersaglio e fasce nel foglio
+backend/astrolog/api/models_announced.py AnnouncedFrame.shot -> backend/astrolog/api/tower.py _frame: diversa perche' traduce il corpo della posa nella riga da scrivere; le altre leggono o mostrano
+backend/astrolog/api/models_announced.py AnnouncedFrame.shot -> backend/astrolog/spine/tower.py Frame: diversa perche' traduce il corpo della posa nella riga da scrivere; le altre leggono o mostrano
+backend/astrolog/api/models_announced.py AnnouncedFrame.shot -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' traduce il corpo della posa nella riga da scrivere; le altre leggono o mostrano
+backend/astrolog/api/models_announced.py AnnouncedFrame.shot -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' traduce il corpo della posa nella riga da scrivere; le altre leggono o mostrano
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/spine/tower.py Entry: diversa perche' un evento nella risposta, nel fuso del sito; quello del dominio e' in UTC e porta l'arrivo
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/tower.py _entry: diversa perche' un evento nella risposta, nel fuso del sito; quello del dominio e' in UTC e porta l'arrivo
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' un evento nella risposta, nel fuso del sito; quello del dominio e' in UTC e porta l'arrivo
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_tower.py Tower: diversa perche' un evento nella risposta, nel fuso del sito; quello del dominio e' in UTC e porta l'arrivo
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' un evento nella risposta, nel fuso del sito; quello del dominio e' in UTC e porta l'arrivo
+backend/astrolog/api/models_tower.py DiaryEntry -> frontend/src/api/torre.ts RigaDiario: diversa perche' la riga del diario col suo setup; le altre non dicono di chi e'
+backend/astrolog/api/models_tower.py DiaryEntry -> frontend/src/Torre.tsx Diario: diversa perche' la riga del diario col suo setup; le altre non dicono di chi e'
+backend/astrolog/api/models_tower.py DiaryEntry -> backend/astrolog/api/tower.py tower_page: diversa perche' la riga del diario col suo setup; le altre non dicono di chi e'
+backend/astrolog/api/models_tower.py DiaryEntry -> backend/astrolog/api/models_tower.py Tower: diversa perche' la riga del diario col suo setup; le altre non dicono di chi e'
+backend/astrolog/api/models_tower.py DiaryEntry -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' la riga del diario col suo setup; le altre non dicono di chi e'
+backend/astrolog/api/models_tower.py TowerFrame -> backend/astrolog/spine/tower.py Frame: diversa perche' un frame nella risposta, nel fuso del sito; quello del dominio e' in UTC con blocco e arrivo
+backend/astrolog/api/models_tower.py TowerFrame -> backend/astrolog/api/tower.py _frame: diversa perche' un frame nella risposta, nel fuso del sito; quello del dominio e' in UTC con blocco e arrivo
+backend/astrolog/api/models_tower.py TowerFrame -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' un frame nella risposta, nel fuso del sito; quello del dominio e' in UTC con blocco e arrivo
+backend/astrolog/api/models_tower.py TowerFrame -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' un frame nella risposta, nel fuso del sito; quello del dominio e' in UTC con blocco e arrivo
+backend/astrolog/api/models_tower.py TowerFrame -> backend/astrolog/api/models_announced.py AnnouncedFrame.shot: diversa perche' un frame nella risposta, nel fuso del sito; quello del dominio e' in UTC con blocco e arrivo
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/spine/tower.py RowDone: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerRow -> backend/astrolog/spine/asked_plan.py AskedRow: diversa perche' un filtro del blocco con fatti e percentuale; le altre dicono il solo piano o un conto
+backend/astrolog/api/models_tower.py TowerPlan -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' il blocco in corso con le sue somme; le altre sono una riga, la scheda o il blocco del dominio
+backend/astrolog/api/models_tower.py TowerPlan -> backend/astrolog/api/tower.py _plan: diversa perche' il blocco in corso con le sue somme; le altre sono una riga, la scheda o il blocco del dominio
+backend/astrolog/api/models_tower.py TowerPlan -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' il blocco in corso con le sue somme; le altre sono una riga, la scheda o il blocco del dominio
+backend/astrolog/api/models_tower.py TowerPlan -> backend/astrolog/spine/tower.py Card.block: diversa perche' il blocco in corso con le sue somme; le altre sono una riga, la scheda o il blocco del dominio
+backend/astrolog/api/models_tower.py TowerPlan -> backend/astrolog/spine/tower.py RowDone: diversa perche' il blocco in corso con le sue somme; le altre sono una riga, la scheda o il blocco del dominio
+backend/astrolog/api/models_tower.py TowerNext -> backend/astrolog/spine/tower.py Next: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerNext -> frontend/src/TorreDati.ts righeDopo: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerNext -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerNext -> backend/astrolog/spine/tower.py Card.next: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerNext -> frontend/src/RicercaDati.ts prossimoDi: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerNext -> backend/astrolog/ephemeris/moon.py PhaseEvent: diversa perche' cio' che viene dopo, nel fuso del sito; le altre sono il dominio in UTC o altri eventi
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' la scheda di un setup; le altre ne sono parti o la pagina intera
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/models_tower.py Tower: diversa perche' la scheda di un setup; le altre ne sono parti o la pagina intera
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' la scheda di un setup; le altre ne sono parti o la pagina intera
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/models_tower.py TowerNext: diversa perche' la scheda di un setup; le altre ne sono parti o la pagina intera
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/research_overview.py NewsRead: diversa perche' la scheda di un setup; le altre ne sono parti o la pagina intera
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/tower.py tower_page: diversa perche' la pagina intera, schede e diario; le altre ne sono parti
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' la pagina intera, schede e diario; le altre ne sono parti
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' la pagina intera, schede e diario; le altre ne sono parti
+backend/astrolog/api/models_tower.py Tower -> frontend/src/api/torre.ts Torre: diversa perche' la pagina intera, schede e diario; le altre ne sono parti
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' la pagina intera, schede e diario; le altre ne sono parti
+backend/astrolog/api/models_tower.py TowerHead -> backend/astrolog/api/tower.py tower_head: diversa perche' il tondo nella testa, due soli campi
+backend/astrolog/api/models_tower.py TowerHead -> frontend/src/api/torre.ts useTestaDellaTorre: diversa perche' il tondo nella testa, due soli campi
+backend/astrolog/api/models_tower.py TowerHead -> backend/astrolog/api/models_tower.py Tower: diversa perche' il tondo nella testa, due soli campi
+backend/astrolog/api/models_tower.py TowerHead -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' il tondo nella testa, due soli campi
+backend/astrolog/api/models_tower.py TowerHead -> backend/astrolog/spine/tower.py connected: diversa perche' il tondo nella testa, due soli campi
+backend/astrolog/api/tower.py _cards -> backend/astrolog/spine/nina_computers.py _date: diversa perche' legge le schede a quest'ora nel fuso di casa; le altre leggono altro
+backend/astrolog/api/tower.py _cards -> backend/astrolog/research/published.py step: diversa perche' legge le schede a quest'ora nel fuso di casa; le altre leggono altro
+backend/astrolog/api/tower.py _cards -> backend/astrolog/research/residuals.py step: diversa perche' legge le schede a quest'ora nel fuso di casa; le altre leggono altro
+backend/astrolog/api/tower.py _cards -> backend/astrolog/research/ranking.py step: diversa perche' legge le schede a quest'ora nel fuso di casa; le altre leggono altro
+backend/astrolog/api/tower.py _cards -> backend/astrolog/research/lists.py step: diversa perche' legge le schede a quest'ora nel fuso di casa; le altre leggono altro
+backend/astrolog/api/tower.py _zone -> backend/astrolog/api/backup.py _home_zone: diversa perche' sceglie il fuso del sito del piano, se no quello di casa gia' letto
+backend/astrolog/api/tower.py _zone -> backend/astrolog/place.py timezone_of_frame: diversa perche' sceglie il fuso del sito del piano, se no quello di casa gia' letto
+backend/astrolog/api/tower.py _zone -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' sceglie il fuso del sito del piano, se no quello di casa gia' letto
+backend/astrolog/api/tower.py _zone -> backend/astrolog/pipeline/frame_row.py night_columns: diversa perche' sceglie il fuso del sito del piano, se no quello di casa gia' letto
+backend/astrolog/api/tower.py _zone -> backend/astrolog/site_of.py home_timezone: diversa perche' sceglie il fuso del sito del piano, se no quello di casa gia' letto
+backend/astrolog/api/tower.py _local -> backend/astrolog/clock.py local_iso: diversa perche' usa local_iso e rende sempre un testo, per i campi obbligatori
+backend/astrolog/api/tower.py _local -> backend/astrolog/api/tower.py _card: diversa perche' usa local_iso e rende sempre un testo, per i campi obbligatori
+backend/astrolog/api/tower.py _local -> backend/astrolog/pipeline/frame_row.py night_columns: diversa perche' usa local_iso e rende sempre un testo, per i campi obbligatori
+backend/astrolog/api/tower.py _local -> backend/astrolog/api/tower.py _zone: diversa perche' usa local_iso e rende sempre un testo, per i campi obbligatori
+backend/astrolog/api/tower.py _local -> backend/astrolog/spine/night_view.py at: diversa perche' usa local_iso e rende sempre un testo, per i campi obbligatori
+backend/astrolog/api/tower.py _entry -> backend/astrolog/catalog/load.py _entry_row: diversa perche' porta un evento nella risposta
+backend/astrolog/api/tower.py _entry -> backend/astrolog/spine/tower.py Entry: diversa perche' porta un evento nella risposta
+backend/astrolog/api/tower.py _entry -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' porta un evento nella risposta
+backend/astrolog/api/tower.py _entry -> frontend/src/TorreDati.ts colSuo: diversa perche' porta un evento nella risposta
+backend/astrolog/api/tower.py _entry -> backend/astrolog/pipeline/walk.py _kind: diversa perche' porta un evento nella risposta
+backend/astrolog/api/tower.py _frame -> backend/astrolog/spine/tower.py Frame: diversa perche' porta un frame nella risposta, con la banda del filtro del piano
+backend/astrolog/api/tower.py _frame -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' porta un frame nella risposta, con la banda del filtro del piano
+backend/astrolog/api/tower.py _frame -> backend/astrolog/api/models_announced.py AnnouncedFrame.shot: diversa perche' porta un frame nella risposta, con la banda del filtro del piano
+backend/astrolog/api/tower.py _frame -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' porta un frame nella risposta, con la banda del filtro del piano
+backend/astrolog/api/tower.py _frame -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' porta un frame nella risposta, con la banda del filtro del piano
+backend/astrolog/api/tower.py _plan -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' somma il blocco in corso per la risposta
+backend/astrolog/api/tower.py _plan -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' somma il blocco in corso per la risposta
+backend/astrolog/api/tower.py _plan -> backend/astrolog/spine/tower.py _tally: diversa perche' somma il blocco in corso per la risposta
+backend/astrolog/api/tower.py _plan -> backend/astrolog/spine/tower.py RowDone.percent: diversa perche' somma il blocco in corso per la risposta
+backend/astrolog/api/tower.py _plan -> backend/astrolog/spine/tower.py RowDone: diversa perche' somma il blocco in corso per la risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/api/tower.py _local: diversa perche' porta una scheda nella risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' porta una scheda nella risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/spine/night_view.py flip_view: diversa perche' porta una scheda nella risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/api/tower.py _zone: diversa perche' porta una scheda nella risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/spine/tower.py Card.last_warning: diversa perche' porta una scheda nella risposta
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/api/models_tower.py Tower: diversa perche' la rotta della pagina, unisce schede e diario
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/spine/tower.py _card: diversa perche' la rotta della pagina, unisce schede e diario
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' la rotta della pagina, unisce schede e diario
+backend/astrolog/api/tower.py tower_page -> frontend/src/api/torre.ts Torre: diversa perche' la rotta della pagina, unisce schede e diario
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/spine/tower.py cards: diversa perche' la rotta della pagina, unisce schede e diario
+backend/astrolog/api/tower.py tower_head -> backend/astrolog/api/models_tower.py TowerHead: diversa perche' la rotta del solo tondo
+backend/astrolog/api/tower.py tower_head -> frontend/src/api/torre.ts useTestaDellaTorre: diversa perche' la rotta del solo tondo
+backend/astrolog/api/tower.py tower_head -> backend/astrolog/spine/tower.py shooting: diversa perche' la rotta del solo tondo
+backend/astrolog/api/tower.py tower_head -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' la rotta del solo tondo
+backend/astrolog/api/tower.py tower_head -> frontend/src/TorreDati.ts tessere: diversa perche' la rotta del solo tondo
+backend/astrolog/api/tower.py charts_of_card -> frontend/src/api/torre.ts useGraficiTorre: diversa perche' la rotta dei grafici di una scheda
+backend/astrolog/api/tower.py charts_of_card -> frontend/src/api/torre.ts GraficiTorre: diversa perche' la rotta dei grafici di una scheda
+backend/astrolog/api/tower.py charts_of_card -> backend/astrolog/api/tower.py tower_page: diversa perche' la rotta dei grafici di una scheda
+backend/astrolog/api/tower.py charts_of_card -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' la rotta dei grafici di una scheda
+backend/astrolog/api/tower.py charts_of_card -> backend/astrolog/spine/tower_charts.py charts: diversa perche' la rotta dei grafici di una scheda
+backend/astrolog/spine/announced_frames.py Shot -> backend/astrolog/spine/tower.py Frame: diversa perche' la riga intera del frame annunciato, gia' esistente, con due campi in piu'
+backend/astrolog/spine/announced_frames.py Shot -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' la riga intera del frame annunciato, gia' esistente, con due campi in piu'
+backend/astrolog/spine/announced_frames.py Shot -> backend/astrolog/api/tower.py _frame: diversa perche' la riga intera del frame annunciato, gia' esistente, con due campi in piu'
+backend/astrolog/spine/asked_plan.py AskedRow -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' un filtro del piano congelato, col nome della ruota; le altre sono risposte o altre righe
+backend/astrolog/spine/asked_plan.py AskedRow -> backend/astrolog/spine/asked_plan.py _rows: diversa perche' un filtro del piano congelato, col nome della ruota; le altre sono risposte o altre righe
+backend/astrolog/spine/asked_plan.py AskedRow -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' un filtro del piano congelato, col nome della ruota; le altre sono risposte o altre righe
+backend/astrolog/spine/asked_plan.py AskedRow -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' un filtro del piano congelato, col nome della ruota; le altre sono risposte o altre righe
+backend/astrolog/spine/asked_plan.py AskedRow -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' un filtro del piano congelato, col nome della ruota; le altre sono risposte o altre righe
+backend/astrolog/spine/asked_plan.py AskedBlock -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' un blocco congelato alla richiesta, salvato in UTC; le altre lo calcolano o lo mostrano
+backend/astrolog/spine/asked_plan.py AskedBlock -> backend/astrolog/spine/asked_plan.py _block: diversa perche' un blocco congelato alla richiesta, salvato in UTC; le altre lo calcolano o lo mostrano
+backend/astrolog/spine/asked_plan.py AskedBlock -> backend/astrolog/spine/tower.py Next: diversa perche' un blocco congelato alla richiesta, salvato in UTC; le altre lo calcolano o lo mostrano
+backend/astrolog/spine/asked_plan.py AskedBlock -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' un blocco congelato alla richiesta, salvato in UTC; le altre lo calcolano o lo mostrano
+backend/astrolog/spine/asked_plan.py AskedBlock -> backend/astrolog/selection/view.py chosen: diversa perche' un blocco congelato alla richiesta, salvato in UTC; le altre lo calcolano o lo mostrano
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/spine/asked_plan.py _read: diversa perche' l'ultimo piano chiesto di un setup; le altre ne sono parti o altre notti
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/spine/asked_plan.py every: diversa perche' l'ultimo piano chiesto di un setup; le altre ne sono parti o altre notti
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/spine/asked_plan.py AskedBlock: diversa perche' l'ultimo piano chiesto di un setup; le altre ne sono parti o altre notti
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/selection/view.py chosen: diversa perche' l'ultimo piano chiesto di un setup; le altre ne sono parti o altre notti
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/api/research.py _night: diversa perche' l'ultimo piano chiesto di un setup; le altre ne sono parti o altre notti
+backend/astrolog/spine/asked_plan.py write -> backend/astrolog/spine/asked_plan.py _read: diversa perche' scrive il piano dato al plugin sopra l'ultimo; le altre scrivono altre tabelle
+backend/astrolog/spine/asked_plan.py write -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' scrive il piano dato al plugin sopra l'ultimo; le altre scrivono altre tabelle
+backend/astrolog/spine/asked_plan.py write -> backend/astrolog/spine/night_answer.py plugin: diversa perche' scrive il piano dato al plugin sopra l'ultimo; le altre scrivono altre tabelle
+backend/astrolog/spine/asked_plan.py write -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' scrive il piano dato al plugin sopra l'ultimo; le altre scrivono altre tabelle
+backend/astrolog/spine/asked_plan.py write -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' scrive il piano dato al plugin sopra l'ultimo; le altre scrivono altre tabelle
+backend/astrolog/spine/asked_plan.py _block -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/tower.py Next: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/night_view.py flip_view: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/asked_plan.py AskedBlock: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/asked_plan.py _rows -> backend/astrolog/spine/night_answer.py _plugin_rows: diversa perche' conta i frame totali che stanno nel blocco; le altre danno i frame per giro
+backend/astrolog/spine/asked_plan.py _rows -> backend/astrolog/spine/research_view.py _block: diversa perche' conta i frame totali che stanno nel blocco; le altre danno i frame per giro
+backend/astrolog/spine/asked_plan.py _rows -> backend/astrolog/spine/asked_plan.py AskedRow: diversa perche' conta i frame totali che stanno nel blocco; le altre danno i frame per giro
+backend/astrolog/spine/asked_plan.py _rows -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' conta i frame totali che stanno nel blocco; le altre danno i frame per giro
+backend/astrolog/spine/asked_plan.py _rows -> backend/astrolog/spine/night_answer.py _left_out: diversa perche' conta i frame totali che stanno nel blocco; le altre danno i frame per giro
+backend/astrolog/spine/asked_plan.py every -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' legge i piani chiesti di tutti i setup
+backend/astrolog/spine/asked_plan.py every -> backend/astrolog/selection/view.py chosen: diversa perche' legge i piani chiesti di tutti i setup
+backend/astrolog/spine/asked_plan.py every -> backend/astrolog/api/research.py _night: diversa perche' legge i piani chiesti di tutti i setup
+backend/astrolog/spine/asked_plan.py every -> backend/astrolog/spine/tower.py cards: diversa perche' legge i piani chiesti di tutti i setup
+backend/astrolog/spine/asked_plan.py every -> backend/astrolog/research/others.py _asked: diversa perche' legge i piani chiesti di tutti i setup
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' ricostruisce il piano dal JSON salvato
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/asked_plan.py write: diversa perche' ricostruisce il piano dal JSON salvato
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' ricostruisce il piano dal JSON salvato
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' ricostruisce il piano dal JSON salvato
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/tower_charts.py _altitude: diversa perche' ricostruisce il piano dal JSON salvato
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/asked_plan.py write: diversa perche' la risposta al plugin, gia' esistente, cambia solo il nome di on_wheel
+backend/astrolog/spine/night_answer.py on_wheel -> backend/astrolog/spine/night_setup.py Plannable.wheel: diversa perche' gia' esistente, resa pubblica perche' la usa anche il piano congelato
+backend/astrolog/spine/night_answer.py on_wheel -> backend/astrolog/spine/night_setup.py wheel_piece: diversa perche' gia' esistente, resa pubblica perche' la usa anche il piano congelato
+backend/astrolog/spine/night_answer.py on_wheel -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' gia' esistente, resa pubblica perche' la usa anche il piano congelato
+backend/astrolog/spine/night_answer.py on_wheel -> backend/astrolog/spine/night_setup.py wheel_slots: diversa perche' gia' esistente, resa pubblica perche' la usa anche il piano congelato
+backend/astrolog/spine/night_answer.py on_wheel -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' gia' esistente, resa pubblica perche' la usa anche il piano congelato
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py Card.object_name: diversa perche' gli stati della notte di un setup; le altre sono altri vocabolari
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py _state: diversa perche' gli stati della notte di un setup; le altre sono altri vocabolari
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py shooting: diversa perche' gli stati della notte di un setup; le altre sono altri vocabolari
+backend/astrolog/spine/tower.py State -> frontend/src/TorreDati.ts nottePassata: diversa perche' gli stati della notte di un setup; le altre sono altri vocabolari
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' gli stati della notte di un setup; le altre sono altri vocabolari
+backend/astrolog/spine/tower.py Frame -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' la lettura di un frame annunciato per la scheda; le altre sono la riga, il corpo o la risposta
+backend/astrolog/spine/tower.py Frame -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' la lettura di un frame annunciato per la scheda; le altre sono la riga, il corpo o la risposta
+backend/astrolog/spine/tower.py Frame -> backend/astrolog/api/tower.py _frame: diversa perche' la lettura di un frame annunciato per la scheda; le altre sono la riga, il corpo o la risposta
+backend/astrolog/spine/tower.py Frame -> backend/astrolog/api/models_announced.py AnnouncedFrame.shot: diversa perche' la lettura di un frame annunciato per la scheda; le altre sono la riga, il corpo o la risposta
+backend/astrolog/spine/tower.py Frame -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' la lettura di un frame annunciato per la scheda; le altre sono la riga, il corpo o la risposta
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' una riga del diario, vale anche per un oggetto che comincia; le altre sono la riga o la risposta
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' una riga del diario, vale anche per un oggetto che comincia; le altre sono la riga o la risposta
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/api/tower.py _entry: diversa perche' una riga del diario, vale anche per un oggetto che comincia; le altre sono la riga o la risposta
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/spine/tower.py _diary: diversa perche' una riga del diario, vale anche per un oggetto che comincia; le altre sono la riga o la risposta
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' una riga del diario, vale anche per un oggetto che comincia; le altre sono la riga o la risposta
+backend/astrolog/spine/tower.py TowerObject -> frontend/src/TorreDati.ts oggettiDellaNotte: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/spine/tower_charts.py TowerChart: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/api/research_register.py read_object: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/spine/tower.py Card.objects: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/api/models_review_groups.py Subject: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py TowerObject -> backend/astrolog/api/models_nights.py FilterFrames: diversa perche' somma frame e secondi di un oggetto nella notte
+backend/astrolog/spine/tower.py RowDone -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' un filtro del blocco coi frame annunciati contati
+backend/astrolog/spine/tower.py RowDone -> backend/astrolog/api/tower.py _plan: diversa perche' un filtro del blocco coi frame annunciati contati
+backend/astrolog/spine/tower.py RowDone -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' un filtro del blocco coi frame annunciati contati
+backend/astrolog/spine/tower.py RowDone -> backend/astrolog/spine/tower.py Card.block: diversa perche' un filtro del blocco coi frame annunciati contati
+backend/astrolog/spine/tower.py RowDone -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' un filtro del blocco coi frame annunciati contati
+backend/astrolog/spine/tower.py RowDone.percent -> backend/astrolog/api/tower.py _plan: diversa perche' la percentuale di un filtro; le altre sono del blocco o di altro
+backend/astrolog/spine/tower.py RowDone.percent -> backend/astrolog/spine/tower.py _tally: diversa perche' la percentuale di un filtro; le altre sono del blocco o di altro
+backend/astrolog/spine/tower.py RowDone.percent -> backend/astrolog/spine/tower.py RowDone: diversa perche' la percentuale di un filtro; le altre sono del blocco o di altro
+backend/astrolog/spine/tower.py RowDone.percent -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' la percentuale di un filtro; le altre sono del blocco o di altro
+backend/astrolog/spine/tower.py RowDone.percent -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' la percentuale di un filtro; le altre sono del blocco o di altro
+backend/astrolog/spine/tower.py Next -> backend/astrolog/spine/tower.py Card.next: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Next -> backend/astrolog/api/models_tower.py TowerNext: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Next -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Next -> frontend/src/TorreDati.ts righeDopo: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Next -> backend/astrolog/spine/asked_plan.py _block: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Next -> backend/astrolog/ephemeris/moon.py PhaseEvent: diversa perche' cio' che viene dopo nel dominio, in UTC
+backend/astrolog/spine/tower.py Card -> backend/astrolog/spine/tower.py _card: diversa perche' la notte di un setup con le sue regole; le altre la costruiscono o la mostrano
+backend/astrolog/spine/tower.py Card -> backend/astrolog/api/research.py _night: diversa perche' la notte di un setup con le sue regole; le altre la costruiscono o la mostrano
+backend/astrolog/spine/tower.py Card -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' la notte di un setup con le sue regole; le altre la costruiscono o la mostrano
+backend/astrolog/spine/tower.py Card -> backend/astrolog/spine/tower.py _state: diversa perche' la notte di un setup con le sue regole; le altre la costruiscono o la mostrano
+backend/astrolog/spine/tower.py Card -> backend/astrolog/api/tower.py tower_page: diversa perche' la notte di un setup con le sue regole; le altre la costruiscono o la mostrano
+backend/astrolog/spine/tower.py Card.going -> backend/astrolog/research/residuals.py _check: diversa perche' se la notte e' ancora aperta, dallo stato
+backend/astrolog/spine/tower.py Card.going -> backend/astrolog/research/residuals.py _object: diversa perche' se la notte e' ancora aperta, dallo stato
+backend/astrolog/spine/tower.py Card.going -> backend/astrolog/spine/tower.py Card.block: diversa perche' se la notte e' ancora aperta, dallo stato
+backend/astrolog/spine/tower.py Card.going -> frontend/src/ImpostazioniScansioni.tsx quando: diversa perche' se la notte e' ancora aperta, dallo stato
+backend/astrolog/spine/tower.py Card.going -> backend/astrolog/api/models.py ScanStarted: diversa perche' se la notte e' ancora aperta, dallo stato
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/tower.py _card: diversa perche' l'ultima notizia fra frame, eventi e richiesta del piano
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/api/tower.py _card: diversa perche' l'ultima notizia fra frame, eventi e richiesta del piano
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/night_events.py NightEvent.said: diversa perche' l'ultima notizia fra frame, eventi e richiesta del piano
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' l'ultima notizia fra frame, eventi e richiesta del piano
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/asked_plan.py every: diversa perche' l'ultima notizia fra frame, eventi e richiesta del piano
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/spine/night_plan.py _find: diversa perche' il blocco del piano in corso adesso
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/research/residuals.py _check: diversa perche' il blocco del piano in corso adesso
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/spine/tower.py Card.next: diversa perche' il blocco del piano in corso adesso
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' il blocco del piano in corso adesso
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/spine/tower.py _other: diversa perche' il blocco del piano in corso adesso
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/tower.py _of: diversa perche' l'oggetto da dire sulla scheda, dal blocco o dall'ultimo frame
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/tower.py _other: diversa perche' l'oggetto da dire sulla scheda, dal blocco o dall'ultimo frame
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/tower.py Next: diversa perche' l'oggetto da dire sulla scheda, dal blocco o dall'ultimo frame
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/night_plan.py _find: diversa perche' l'oggetto da dire sulla scheda, dal blocco o dall'ultimo frame
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/research_events.py block_of: diversa perche' l'oggetto da dire sulla scheda, dal blocco o dall'ultimo frame
+backend/astrolog/spine/tower.py Card.last -> backend/astrolog/pipeline/site_sky.py rebuild: diversa perche' l'ultimo evento di un livello
+backend/astrolog/spine/tower.py Card.last -> backend/astrolog/spine/tower.py Card.last_error: diversa perche' l'ultimo evento di un livello
+backend/astrolog/spine/tower.py Card.last -> backend/astrolog/weather/events.py NightEvent: diversa perche' l'ultimo evento di un livello
+backend/astrolog/spine/tower.py Card.last -> backend/astrolog/api/night_events.py take_event: diversa perche' l'ultimo evento di un livello
+backend/astrolog/spine/tower.py Card.last -> backend/astrolog/api/tower.py _entry: diversa perche' l'ultimo evento di un livello
+backend/astrolog/spine/tower.py Card.last_error -> backend/astrolog/spine/tower.py Card.last_warning: diversa perche' l'ultimo errore, tramite last
+backend/astrolog/spine/tower.py Card.last_error -> backend/astrolog/api/weather.py _last_request: diversa perche' l'ultimo errore, tramite last
+backend/astrolog/spine/tower.py Card.last_error -> backend/astrolog/research/binaries.py _last_digits: diversa perche' l'ultimo errore, tramite last
+backend/astrolog/spine/tower.py Card.last_error -> backend/astrolog/spine/site_horizon.py LastPointsError: diversa perche' l'ultimo errore, tramite last
+backend/astrolog/spine/tower.py Card.last_error -> backend/astrolog/spine/tower.py Card.last: diversa perche' l'ultimo errore, tramite last
+backend/astrolog/spine/tower.py Card.last_warning -> backend/astrolog/spine/tower.py Card.last_error: diversa perche' l'ultimo avviso, tramite last
+backend/astrolog/spine/tower.py Card.last_warning -> backend/astrolog/api/tower.py _card: diversa perche' l'ultimo avviso, tramite last
+backend/astrolog/spine/tower.py Card.last_warning -> frontend/src/TorreDati.ts ultimi: diversa perche' l'ultimo avviso, tramite last
+backend/astrolog/spine/tower.py Card.last_warning -> backend/astrolog/api/weather.py _last_request: diversa perche' l'ultimo avviso, tramite last
+backend/astrolog/spine/tower.py Card.last_warning -> backend/astrolog/spine/tower.py Card.last: diversa perche' l'ultimo avviso, tramite last
+backend/astrolog/spine/tower.py Card.rows -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' i filtri del blocco in corso coi loro frame
+backend/astrolog/spine/tower.py Card.rows -> backend/astrolog/spine/tower.py RowDone: diversa perche' i filtri del blocco in corso coi loro frame
+backend/astrolog/spine/tower.py Card.rows -> backend/astrolog/api/models_projects.py NotFound: diversa perche' i filtri del blocco in corso coi loro frame
+backend/astrolog/spine/tower.py Card.rows -> backend/astrolog/spine/announced_frames.py star_frames: diversa perche' i filtri del blocco in corso coi loro frame
+backend/astrolog/spine/tower.py Card.rows -> backend/astrolog/spine/night_block.py Band: diversa perche' i filtri del blocco in corso coi loro frame
+backend/astrolog/spine/tower.py Card.altitude_deg -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' l'altezza adesso, letta sulla curva scritta col piano
+backend/astrolog/spine/tower.py Card.altitude_deg -> frontend/src/PlannerScheda.tsx Y: diversa perche' l'altezza adesso, letta sulla curva scritta col piano
+backend/astrolog/spine/tower.py Card.altitude_deg -> frontend/src/RicercaDati.ts bloccoEAltezza: diversa perche' l'altezza adesso, letta sulla curva scritta col piano
+backend/astrolog/spine/tower.py Card.altitude_deg -> backend/astrolog/spine/tower_charts.py _altitude: diversa perche' l'altezza adesso, letta sulla curva scritta col piano
+backend/astrolog/spine/tower.py Card.altitude_deg -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' l'altezza adesso, letta sulla curva scritta col piano
+backend/astrolog/spine/tower.py Card.objects -> backend/astrolog/spine/tower.py TowerObject: diversa perche' gli oggetti ripresi nella notte, nell'ordine
+backend/astrolog/spine/tower.py Card.objects -> frontend/src/TorreDati.ts sommaDellaNotte: diversa perche' gli oggetti ripresi nella notte, nell'ordine
+backend/astrolog/spine/tower.py Card.objects -> backend/astrolog/research/campaigns.py _stars: diversa perche' gli oggetti ripresi nella notte, nell'ordine
+backend/astrolog/spine/tower.py Card.objects -> backend/astrolog/api/models_review.py SettledObjects: diversa perche' gli oggetti ripresi nella notte, nell'ordine
+backend/astrolog/spine/tower.py Card.objects -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' gli oggetti ripresi nella notte, nell'ordine
+backend/astrolog/spine/tower.py Card.next -> backend/astrolog/spine/tower.py Next: diversa perche' flip, blocchi a venire e fine della notte
+backend/astrolog/spine/tower.py Card.next -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' flip, blocchi a venire e fine della notte
+backend/astrolog/spine/tower.py Card.next -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' flip, blocchi a venire e fine della notte
+backend/astrolog/spine/tower.py Card.next -> backend/astrolog/spine/night_view.py flip_view: diversa perche' flip, blocchi a venire e fine della notte
+backend/astrolog/spine/tower.py Card.next -> backend/astrolog/spine/tower.py Card.block: diversa perche' flip, blocchi a venire e fine della notte
+backend/astrolog/spine/tower.py _at -> backend/astrolog/api/plugin_values.py _instant: diversa perche' usa parse_iso e toglie il None, che un istante scritto da iso_z non ha
+backend/astrolog/spine/tower.py _at -> backend/astrolog/spine/tower.py _in: diversa perche' usa parse_iso e toglie il None, che un istante scritto da iso_z non ha
+backend/astrolog/spine/tower.py _at -> backend/astrolog/clock.py _in_zone: diversa perche' usa parse_iso e toglie il None, che un istante scritto da iso_z non ha
+backend/astrolog/spine/tower.py _at -> backend/astrolog/clock.py parse_iso: diversa perche' usa parse_iso e toglie il None, che un istante scritto da iso_z non ha
+backend/astrolog/spine/tower.py _at -> backend/astrolog/clock.py local_iso: diversa perche' usa parse_iso e toglie il None, che un istante scritto da iso_z non ha
+backend/astrolog/spine/tower.py _in -> backend/astrolog/spine/tower.py _at: diversa perche' se un istante cade nelle ore del blocco
+backend/astrolog/spine/tower.py _in -> backend/astrolog/spine/tower_charts.py _Axis.x: diversa perche' se un istante cade nelle ore del blocco
+backend/astrolog/spine/tower.py _in -> backend/astrolog/api/plugin_values.py _instant: diversa perche' se un istante cade nelle ore del blocco
+backend/astrolog/spine/tower.py _in -> backend/astrolog/clock.py _in_zone: diversa perche' se un istante cade nelle ore del blocco
+backend/astrolog/spine/tower.py _in -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' se un istante cade nelle ore del blocco
+backend/astrolog/spine/tower.py _of -> backend/astrolog/spine/tower.py _other: diversa perche' se un frame e' di quel blocco, per oggetto, tipo e ora
+backend/astrolog/spine/tower.py _of -> backend/astrolog/spine/tower.py Card.object_name: diversa perche' se un frame e' di quel blocco, per oggetto, tipo e ora
+backend/astrolog/spine/tower.py _of -> backend/astrolog/spine/night_plan.py _find: diversa perche' se un frame e' di quel blocco, per oggetto, tipo e ora
+backend/astrolog/spine/tower.py _of -> backend/astrolog/spine/research_events.py block_of: diversa perche' se un frame e' di quel blocco, per oggetto, tipo e ora
+backend/astrolog/spine/tower.py _of -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' se un frame e' di quel blocco, per oggetto, tipo e ora
+backend/astrolog/spine/tower.py _other -> backend/astrolog/spine/tower.py _of: diversa perche' se nelle ore del blocco si riprende un altro oggetto
+backend/astrolog/spine/tower.py _other -> backend/astrolog/spine/tower.py Card.object_name: diversa perche' se nelle ore del blocco si riprende un altro oggetto
+backend/astrolog/spine/tower.py _other -> backend/astrolog/spine/tower.py Card.block: diversa perche' se nelle ore del blocco si riprende un altro oggetto
+backend/astrolog/spine/tower.py _other -> backend/astrolog/spine/identify_store.py set_frame_object: diversa perche' se nelle ore del blocco si riprende un altro oggetto
+backend/astrolog/spine/tower.py _other -> backend/astrolog/spine/research_events.py done: diversa perche' se nelle ore del blocco si riprende un altro oggetto
+backend/astrolog/spine/tower.py _tally -> backend/astrolog/api/tower.py _plan: diversa perche' mette ogni frame in una riga sola del blocco
+backend/astrolog/spine/tower.py _tally -> backend/astrolog/spine/night_view.py _row: diversa perche' mette ogni frame in una riga sola del blocco
+backend/astrolog/spine/tower.py _tally -> backend/astrolog/group_key.py GroupKey.of: diversa perche' mette ogni frame in una riga sola del blocco
+backend/astrolog/spine/tower.py _tally -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' mette ogni frame in una riga sola del blocco
+backend/astrolog/spine/tower.py _tally -> backend/astrolog/spine/tower.py RowDone.percent: diversa perche' mette ogni frame in una riga sola del blocco
+backend/astrolog/spine/tower.py _altitude -> backend/astrolog/spine/tower_charts.py _Axis.x: diversa perche' interpola la curva salvata a un istante
+backend/astrolog/spine/tower.py _altitude -> backend/astrolog/spine/tower.py _in: diversa perche' interpola la curva salvata a un istante
+backend/astrolog/spine/tower.py _altitude -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' interpola la curva salvata a un istante
+backend/astrolog/spine/tower.py _altitude -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' interpola la curva salvata a un istante
+backend/astrolog/spine/tower.py _altitude -> backend/astrolog/spine/tower.py Card.altitude_deg: diversa perche' interpola la curva salvata a un istante
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py Card: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _state -> backend/astrolog/pipeline/board.py Board._finish: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py _card: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _state -> backend/astrolog/research/objects.py state_of: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _state -> backend/astrolog/api/pipeline.py _reading_cut_short: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/research_words.py _silent: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/api/tower.py _card: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/research_view.py _exposure_from: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py Entry: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/api/scan.py _discard_never_begun: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py Card: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py Card.objects: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower.py cards -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower.py cards -> backend/astrolog/api/research.py _night: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower.py cards -> backend/astrolog/spine/tower.py _card: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower.py cards -> backend/astrolog/spine/asked_plan.py every: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower.py cards -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower.py _card -> backend/astrolog/spine/tower.py Card: diversa perche' legge la notte di un setup e ne fa la scheda
+backend/astrolog/spine/tower.py _card -> backend/astrolog/spine/tower.py cards: diversa perche' legge la notte di un setup e ne fa la scheda
+backend/astrolog/spine/tower.py _card -> backend/astrolog/api/research.py _night: diversa perche' legge la notte di un setup e ne fa la scheda
+backend/astrolog/spine/tower.py _card -> backend/astrolog/api/tower.py tower_page: diversa perche' legge la notte di un setup e ne fa la scheda
+backend/astrolog/spine/tower.py _card -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' legge la notte di un setup e ne fa la scheda
+backend/astrolog/spine/tower.py shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' conta i setup che riprendono
+backend/astrolog/spine/tower.py shooting -> backend/astrolog/vocab/filters.py shooting: diversa perche' conta i setup che riprendono
+backend/astrolog/spine/tower.py shooting -> backend/astrolog/spine/project_read.py _nights: diversa perche' conta i setup che riprendono
+backend/astrolog/spine/tower.py shooting -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' conta i setup che riprendono
+backend/astrolog/spine/tower.py shooting -> backend/astrolog/api/tower.py tower_head: diversa perche' conta i setup che riprendono
+backend/astrolog/spine/tower.py connected -> backend/astrolog/api/nina_link.py NinaLink: diversa perche' se un computer col plugin puo' chiamare o ha chiamato
+backend/astrolog/spine/tower.py connected -> backend/astrolog/api/models_tower.py TowerHead: diversa perche' se un computer col plugin puo' chiamare o ha chiamato
+backend/astrolog/spine/tower.py connected -> backend/astrolog/api/access.py _computer: diversa perche' se un computer col plugin puo' chiamare o ha chiamato
+backend/astrolog/spine/tower.py connected -> backend/astrolog/spine/nina_computers.py renew: diversa perche' se un computer col plugin puo' chiamare o ha chiamato
+backend/astrolog/spine/tower.py connected -> backend/astrolog/api/nina_link.py switch_computer: diversa perche' se un computer col plugin puo' chiamare o ha chiamato
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/spine/tower_charts.py TowerChart: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/spine/tower_charts.py _number: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/db/config.py write: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/research/reports.py _number: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerPoint -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' un punto gia' posto sul grafico della notte
+backend/astrolog/spine/tower_charts.py TowerChart -> backend/astrolog/spine/tower_charts.py _scaled: diversa perche' una misura nella notte con la sua scala
+backend/astrolog/spine/tower_charts.py TowerChart -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' una misura nella notte con la sua scala
+backend/astrolog/spine/tower_charts.py TowerChart -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' una misura nella notte con la sua scala
+backend/astrolog/spine/tower_charts.py TowerChart -> backend/astrolog/spine/tower.py TowerObject: diversa perche' una misura nella notte con la sua scala
+backend/astrolog/spine/tower_charts.py TowerChart -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' una misura nella notte con la sua scala
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/spine/tower_charts.py _hours: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/weather/nights.py HourSky: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/weather/events.py _next: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerHour -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' un'ora sotto il grafico
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/spine/tower_charts.py TowerChart: diversa perche' tutti i grafici di una scheda coi loro segni
+backend/astrolog/spine/tower_charts.py TowerCharts -> frontend/src/TorreDati.ts tessere: diversa perche' tutti i grafici di una scheda coi loro segni
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/spine/tower_charts.py charts: diversa perche' tutti i grafici di una scheda coi loro segni
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' tutti i grafici di una scheda coi loro segni
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' tutti i grafici di una scheda coi loro segni
+backend/astrolog/spine/tower_charts.py _Axis -> backend/astrolog/spine/asked_plan.py _read: diversa perche' la notte da sinistra a destra, da istante a posto
+backend/astrolog/spine/tower_charts.py _Axis -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' la notte da sinistra a destra, da istante a posto
+backend/astrolog/spine/tower_charts.py _Axis -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' la notte da sinistra a destra, da istante a posto
+backend/astrolog/spine/tower_charts.py _Axis -> frontend/src/MeteoDati.ts quota: diversa perche' la notte da sinistra a destra, da istante a posto
+backend/astrolog/spine/tower_charts.py _Axis -> backend/astrolog/spine/asked_plan.py write: diversa perche' la notte da sinistra a destra, da istante a posto
+backend/astrolog/spine/tower_charts.py _Axis.__init__ -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' tiene i due estremi dell'asse
+backend/astrolog/spine/tower_charts.py _Axis.__init__ -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' tiene i due estremi dell'asse
+backend/astrolog/spine/tower_charts.py _Axis.__init__ -> backend/astrolog/spine/announced_hours.py _end: diversa perche' tiene i due estremi dell'asse
+backend/astrolog/spine/tower_charts.py _Axis.__init__ -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' tiene i due estremi dell'asse
+backend/astrolog/spine/tower_charts.py _Axis.__init__ -> backend/astrolog/spine/tower_charts.py _Axis.x: diversa perche' tiene i due estremi dell'asse
+backend/astrolog/spine/tower_charts.py _Axis.x -> backend/astrolog/spine/tower.py _in: diversa perche' il posto di un istante sull'asse
+backend/astrolog/spine/tower_charts.py _Axis.x -> backend/astrolog/spine/tower.py _altitude: diversa perche' il posto di un istante sull'asse
+backend/astrolog/spine/tower_charts.py _Axis.x -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' il posto di un istante sull'asse
+backend/astrolog/spine/tower_charts.py _Axis.x -> backend/astrolog/api/plugin_values.py _instant: diversa perche' il posto di un istante sull'asse
+backend/astrolog/spine/tower_charts.py _Axis.x -> backend/astrolog/spine/tower.py _at: diversa perche' il posto di un istante sull'asse
+backend/astrolog/spine/tower_charts.py _Axis.inside -> backend/astrolog/spine/tower_charts.py _Axis.x: diversa perche' lo stesso, niente se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.inside -> backend/astrolog/clock.py _in_zone: diversa perche' lo stesso, niente se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.inside -> backend/astrolog/spine/tower.py _at: diversa perche' lo stesso, niente se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.inside -> backend/astrolog/api/plugin_values.py _instant: diversa perche' lo stesso, niente se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.inside -> backend/astrolog/spine/tower.py _in: diversa perche' lo stesso, niente se cade fuori
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/spine/tower_charts.py _hours: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/spine/asked_plan.py write: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/spine/asked_plan.py _read: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/weather/judge.py _axis: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/weather/judge.py MeasureNight: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/weather/judge.py _night: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/api/models_weather.py WeatherMeasureOut: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/spine/tower_charts.py _altitude: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/spine/tower_charts.py charts: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _scaled -> backend/astrolog/spine/tower_charts.py TowerChart: diversa perche' pone i punti fra gli estremi della scala
+backend/astrolog/spine/tower_charts.py _scaled -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' pone i punti fra gli estremi della scala
+backend/astrolog/spine/tower_charts.py _scaled -> backend/astrolog/api/sites.py _points: diversa perche' pone i punti fra gli estremi della scala
+backend/astrolog/spine/tower_charts.py _scaled -> backend/astrolog/api/site_horizon.py _last_points: diversa perche' pone i punti fra gli estremi della scala
+backend/astrolog/spine/tower_charts.py _scaled -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' pone i punti fra gli estremi della scala
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/spine/tower.py Card.altitude_deg: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/spine/asked_plan.py _read: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _shot -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' il tratto del blocco gia' ripreso
+backend/astrolog/spine/tower_charts.py _shot -> backend/astrolog/spine/tower_charts.py _altitude: diversa perche' il tratto del blocco gia' ripreso
+backend/astrolog/spine/tower_charts.py _shot -> backend/astrolog/spine/announced_hours.py _end: diversa perche' il tratto del blocco gia' ripreso
+backend/astrolog/spine/tower_charts.py _shot -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' il tratto del blocco gia' ripreso
+backend/astrolog/spine/tower_charts.py _shot -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' il tratto del blocco gia' ripreso
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py _axis: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/clock.py local_iso: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py charts: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/clock.py _in_zone: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower_charts.py _hours: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower_charts.py _altitude: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/api/tower.py charts_of_card: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower_charts.py _shot: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py _number -> backend/astrolog/measure_read.py Value: diversa perche' una misura del frame come numero
+backend/astrolog/spine/tower_charts.py _number -> backend/astrolog/selection/shots.py Shot.value: diversa perche' una misura del frame come numero
+backend/astrolog/spine/tower_charts.py _number -> backend/astrolog/measure_read.py _value: diversa perche' una misura del frame come numero
+backend/astrolog/spine/tower_charts.py _number -> backend/astrolog/selection/formula.py _measure: diversa perche' una misura del frame come numero
+backend/astrolog/spine/tower_charts.py _number -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' una misura del frame come numero
+frontend/src/api/torre.ts Torre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' tipo della pagina, dallo schema generato
+frontend/src/api/torre.ts Torre -> frontend/src/pagine.tsx Torre: diversa perche' tipo della pagina, dallo schema generato
+frontend/src/api/torre.ts Torre -> frontend/src/Torre.tsx LaNotte: diversa perche' tipo della pagina, dallo schema generato
+frontend/src/api/torre.ts Torre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' tipo della pagina, dallo schema generato
+frontend/src/api/torre.ts Torre -> frontend/src/api/torre.ts EventoTorre: diversa perche' tipo della pagina, dallo schema generato
+frontend/src/api/torre.ts SchedaTorre -> frontend/src/api/torre.ts Torre: diversa perche' tipo di una scheda, dallo schema generato
+frontend/src/api/torre.ts SchedaTorre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' tipo di una scheda, dallo schema generato
+frontend/src/api/torre.ts SchedaTorre -> frontend/src/Torre.tsx LaNotte: diversa perche' tipo di una scheda, dallo schema generato
+frontend/src/api/torre.ts SchedaTorre -> frontend/src/pagine.tsx Torre: diversa perche' tipo di una scheda, dallo schema generato
+frontend/src/api/torre.ts SchedaTorre -> frontend/src/api/torre.ts EventoTorre: diversa perche' tipo di una scheda, dallo schema generato
+frontend/src/api/torre.ts EventoTorre -> frontend/src/api/torre.ts Torre: diversa perche' tipo di un evento, dallo schema generato
+frontend/src/api/torre.ts EventoTorre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' tipo di un evento, dallo schema generato
+frontend/src/api/torre.ts EventoTorre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' tipo di un evento, dallo schema generato
+frontend/src/api/torre.ts EventoTorre -> frontend/src/pagine.tsx Torre: diversa perche' tipo di un evento, dallo schema generato
+frontend/src/api/torre.ts EventoTorre -> frontend/src/Torre.tsx LaNotte: diversa perche' tipo di un evento, dallo schema generato
+frontend/src/api/torre.ts RigaDiario -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' tipo di una riga del diario, dallo schema generato
+frontend/src/api/torre.ts RigaDiario -> frontend/src/Torre.tsx Diario: diversa perche' tipo di una riga del diario, dallo schema generato
+frontend/src/api/torre.ts RigaDiario -> frontend/src/TorreDati.ts righeDiario: diversa perche' tipo di una riga del diario, dallo schema generato
+frontend/src/api/torre.ts RigaDiario -> frontend/src/api/torre.ts Torre: diversa perche' tipo di una riga del diario, dallo schema generato
+frontend/src/api/torre.ts RigaDiario -> backend/astrolog/spine/tower.py Entry: diversa perche' tipo di una riga del diario, dallo schema generato
+frontend/src/api/torre.ts GraficiTorre -> frontend/src/api/torre.ts useGraficiTorre: diversa perche' tipo dei grafici, dallo schema generato
+frontend/src/api/torre.ts GraficiTorre -> backend/astrolog/api/tower.py charts_of_card: diversa perche' tipo dei grafici, dallo schema generato
+frontend/src/api/torre.ts GraficiTorre -> frontend/src/api/torre.ts Torre: diversa perche' tipo dei grafici, dallo schema generato
+frontend/src/api/torre.ts GraficiTorre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' tipo dei grafici, dallo schema generato
+frontend/src/api/torre.ts GraficiTorre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' tipo dei grafici, dallo schema generato
+frontend/src/api/torre.ts GraficoTorre -> frontend/src/api/torre.ts Torre: diversa perche' tipo di un grafico, dallo schema generato
+frontend/src/api/torre.ts GraficoTorre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' tipo di un grafico, dallo schema generato
+frontend/src/api/torre.ts GraficoTorre -> frontend/src/pagine.tsx Torre: diversa perche' tipo di un grafico, dallo schema generato
+frontend/src/api/torre.ts GraficoTorre -> frontend/src/api/torre.ts EventoTorre: diversa perche' tipo di un grafico, dallo schema generato
+frontend/src/api/torre.ts GraficoTorre -> frontend/src/Torre.tsx LaNotte: diversa perche' tipo di un grafico, dallo schema generato
+frontend/src/api/torre.ts useTorre -> frontend/src/api/torre.ts useTestaDellaTorre: diversa perche' chiede la pagina ogni 15 s; altra rotta e altro ritmo
+frontend/src/api/torre.ts useTorre -> frontend/src/api/torre.ts useGraficiTorre: diversa perche' chiede la pagina ogni 15 s; altra rotta e altro ritmo
+frontend/src/api/torre.ts useTorre -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede la pagina ogni 15 s; altra rotta e altro ritmo
+frontend/src/api/torre.ts useTorre -> frontend/src/Dashboard.tsx useCartelle: diversa perche' chiede la pagina ogni 15 s; altra rotta e altro ritmo
+frontend/src/api/torre.ts useTorre -> frontend/src/Dashboard.tsx useArchivio: diversa perche' chiede la pagina ogni 15 s; altra rotta e altro ritmo
+frontend/src/api/torre.ts useTestaDellaTorre -> frontend/src/api/torre.ts useTorre: diversa perche' chiede il solo tondo ogni 60 s, su ogni pagina
+frontend/src/api/torre.ts useTestaDellaTorre -> backend/astrolog/api/tower.py tower_head: diversa perche' chiede il solo tondo ogni 60 s, su ogni pagina
+frontend/src/api/torre.ts useTestaDellaTorre -> frontend/src/api/torre.ts useGraficiTorre: diversa perche' chiede il solo tondo ogni 60 s, su ogni pagina
+frontend/src/api/torre.ts useTestaDellaTorre -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede il solo tondo ogni 60 s, su ogni pagina
+frontend/src/api/torre.ts useTestaDellaTorre -> frontend/src/api/ricerca.ts useInMoto: diversa perche' chiede il solo tondo ogni 60 s, su ogni pagina
+frontend/src/api/torre.ts useGraficiTorre -> frontend/src/api/torre.ts useTorre: diversa perche' chiede i grafici di una scheda quando si aprono
+frontend/src/api/torre.ts useGraficiTorre -> frontend/src/api/torre.ts GraficiTorre: diversa perche' chiede i grafici di una scheda quando si aprono
+frontend/src/api/torre.ts useGraficiTorre -> frontend/src/api/torre.ts useTestaDellaTorre: diversa perche' chiede i grafici di una scheda quando si aprono
+frontend/src/api/torre.ts useGraficiTorre -> backend/astrolog/api/tower.py charts_of_card: diversa perche' chiede i grafici di una scheda quando si aprono
+frontend/src/api/torre.ts useGraficiTorre -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' chiede i grafici di una scheda quando si aprono
+frontend/src/componenti/Avanzamento.tsx Avanzamento -> frontend/src/componenti/RigaElenco.tsx Barra: diversa perche' pezzo gia' esistente, ha solo la variante a una riga per filtro
+frontend/src/componenti/Avanzamento.tsx Avanzamento -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' pezzo gia' esistente, ha solo la variante a una riga per filtro
+frontend/src/componenti/Eventi.tsx RigaEvento -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' gia' esistente, puo' portare un segno suo
+frontend/src/componenti/Eventi.tsx RigaEvento -> frontend/src/MeteoEventiDati.ts RigaDellEvento: diversa perche' gia' esistente, puo' portare un segno suo
+frontend/src/componenti/Eventi.tsx RigaEvento -> frontend/src/NottiDati.ts segnoDi: diversa perche' gia' esistente, puo' portare un segno suo
+frontend/src/componenti/Eventi.tsx RigaEvento -> frontend/src/MeteoEventiDati.ts Punto: diversa perche' gia' esistente, puo' portare un segno suo
+frontend/src/componenti/Eventi.tsx RigaEvento -> frontend/src/MeteoEventiDati.ts punto: diversa perche' gia' esistente, puo' portare un segno suo
+frontend/src/componenti/Eventi.tsx Eventi -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' gia' esistente, scrive il segno della riga se c'e'
+frontend/src/componenti/Eventi.tsx Eventi -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' gia' esistente, scrive il segno della riga se c'e'
+frontend/src/componenti/Eventi.tsx Eventi -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' gia' esistente, scrive il segno della riga se c'e'
+frontend/src/componenti/Eventi.tsx Eventi -> frontend/src/NottiTelefono.tsx ProtagonistaTelefono: diversa perche' gia' esistente, scrive il segno della riga se c'e'
+frontend/src/componenti/Eventi.tsx Eventi -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' gia' esistente, scrive il segno della riga se c'e'
+frontend/src/componenti/TesseraMisura.tsx ruolo -> frontend/src/PlannerInquadraTelefonoPagine.tsx PillolaDellePagine: diversa perche' il ruolo della tessera per chi ascolta
+frontend/src/componenti/TesseraMisura.tsx ruolo -> frontend/src/TelaioTelefono.tsx Bolla: diversa perche' il ruolo della tessera per chi ascolta
+frontend/src/componenti/TesseraMisura.tsx ruolo -> frontend/src/SelezioneProgetto.tsx TendinaProgetti: diversa perche' il ruolo della tessera per chi ascolta
+frontend/src/componenti/TesseraMisura.tsx ruolo -> frontend/src/componenti/PillolaScelta.tsx PillolaScelta: diversa perche' il ruolo della tessera per chi ascolta
+frontend/src/componenti/TesseraMisura.tsx ruolo -> frontend/src/ImpostazioniCartelle.tsx Riga: diversa perche' il ruolo della tessera per chi ascolta
+frontend/src/componenti/TesseraMisura.tsx TesseraMisura -> frontend/src/TorreDati.ts Tessera: diversa perche' gia' esistente, ha in piu' la misura piccola e il grafico da aprire
+frontend/src/componenti/TesseraMisura.tsx TesseraMisura -> frontend/src/componenti/RigaElenco.tsx Fine: diversa perche' gia' esistente, ha in piu' la misura piccola e il grafico da aprire
+frontend/src/Layout.tsx TondoDellaTorre -> frontend/src/Torre.tsx LaNotte: diversa perche' il tondo della Torre con l'anello mentre si riprende
+frontend/src/Layout.tsx TondoDellaTorre -> frontend/src/pagine.tsx Torre: diversa perche' il tondo della Torre con l'anello mentre si riprende
+frontend/src/Layout.tsx TondoDellaTorre -> frontend/src/api/torre.ts Torre: diversa perche' il tondo della Torre con l'anello mentre si riprende
+frontend/src/Layout.tsx TondoDellaTorre -> frontend/src/Layout.tsx TestaDesktop: diversa perche' il tondo della Torre con l'anello mentre si riprende
+frontend/src/Layout.tsx TondoDellaTorre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' il tondo della Torre con l'anello mentre si riprende
+frontend/src/pagine.tsx Torre -> frontend/src/api/torre.ts Torre: diversa perche' la pagina scaricata a richiesta
+frontend/src/pagine.tsx Torre -> frontend/src/Torre.tsx LaNotte: diversa perche' la pagina scaricata a richiesta
+frontend/src/pagine.tsx Torre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' la pagina scaricata a richiesta
+frontend/src/pagine.tsx Torre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' la pagina scaricata a richiesta
+frontend/src/pagine.tsx Torre -> frontend/src/api/torre.ts EventoTorre: diversa perche' la pagina scaricata a richiesta
+frontend/src/RicercaCurva.tsx Scritta -> frontend/src/TorreGrafico.tsx Segno: diversa perche' gia' esistente, ora condivisa coi grafici della Torre e con la tinta
+frontend/src/RicercaCurva.tsx Scritta -> frontend/src/RicercaReportPagine.tsx Riquadro: diversa perche' gia' esistente, ora condivisa coi grafici della Torre e con la tinta
+frontend/src/RicercaCurva.tsx Scritta -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' gia' esistente, ora condivisa coi grafici della Torre e con la tinta
+frontend/src/Torre.tsx Torre -> frontend/src/api/torre.ts Torre: diversa perche' la pagina, o l'annuncio sul telefono
+frontend/src/Torre.tsx Torre -> frontend/src/pagine.tsx Torre: diversa perche' la pagina, o l'annuncio sul telefono
+frontend/src/Torre.tsx Torre -> frontend/src/Torre.tsx LaNotte: diversa perche' la pagina, o l'annuncio sul telefono
+frontend/src/Torre.tsx Torre -> frontend/src/api/torre.ts GraficoTorre: diversa perche' la pagina, o l'annuncio sul telefono
+frontend/src/Torre.tsx Torre -> frontend/src/api/torre.ts SchedaTorre: diversa perche' la pagina, o l'annuncio sul telefono
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/Selezione.tsx Selezione: diversa perche' la pagina mentre si legge, quando non si legge e piena
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/Torre.tsx LaNotte: diversa perche' la pagina mentre si legge, quando non si legge e piena
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/pagine.tsx Torre: diversa perche' la pagina mentre si legge, quando non si legge e piena
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/PaginaRicerca.tsx RicercaDesktop: diversa perche' la pagina mentre si legge, quando non si legge e piena
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/SelezioneDati.ts letta: diversa perche' la pagina mentre si legge, quando non si legge e piena
+frontend/src/Torre.tsx alLavoro -> backend/astrolog/api/work.py after: diversa perche' la frase dei setup al lavoro
+frontend/src/Torre.tsx alLavoro -> backend/astrolog/api/tower.py tower_head: diversa perche' la frase dei setup al lavoro
+frontend/src/Torre.tsx alLavoro -> frontend/src/Ricerca.tsx notaDi: diversa perche' la frase dei setup al lavoro
+frontend/src/Torre.tsx alLavoro -> backend/astrolog/api/models_tower.py TowerHead: diversa perche' la frase dei setup al lavoro
+frontend/src/Torre.tsx alLavoro -> frontend/src/Torre.tsx LaNotte: diversa perche' la frase dei setup al lavoro
+frontend/src/Torre.tsx LaNotte -> frontend/src/api/torre.ts Torre: diversa perche' titolo, schede e diario
+frontend/src/Torre.tsx LaNotte -> frontend/src/pagine.tsx Torre: diversa perche' titolo, schede e diario
+frontend/src/Torre.tsx LaNotte -> frontend/src/api/torre.ts SchedaTorre: diversa perche' titolo, schede e diario
+frontend/src/Torre.tsx LaNotte -> frontend/src/Torre.tsx Diario: diversa perche' titolo, schede e diario
+frontend/src/Torre.tsx LaNotte -> frontend/src/api/torre.ts GraficoTorre: diversa perche' titolo, schede e diario
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/TorreDati.ts statoDellaScheda: diversa perche' la pausa e il silenzio detti in parole
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/Torre.tsx LaNotte: diversa perche' la pausa e il silenzio detti in parole
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/api/torre.ts SchedaTorre: diversa perche' la pausa e il silenzio detti in parole
+frontend/src/Torre.tsx AvvisoDellaScheda -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' la pausa e il silenzio detti in parole
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/TorreDati.ts tessere: diversa perche' la pausa e il silenzio detti in parole
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' la scheda dal vivo di un setup
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' la scheda dal vivo di un setup
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/Torre.tsx LaNotte: diversa perche' la scheda dal vivo di un setup
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' la scheda dal vivo di un setup
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' la scheda dal vivo di un setup
+frontend/src/Torre.tsx LOggetto -> frontend/src/Torre.tsx LaNotte: diversa perche' l'oggetto in corso o la somma della notte
+frontend/src/Torre.tsx LOggetto -> frontend/src/componenti/Avanzamento.tsx Avanzamento: diversa perche' l'oggetto in corso o la somma della notte
+frontend/src/Torre.tsx LOggetto -> backend/astrolog/api/models_tower.py TowerPlan: diversa perche' l'oggetto in corso o la somma della notte
+frontend/src/Torre.tsx LOggetto -> frontend/src/TorreDati.ts oggettiDellaNotte: diversa perche' l'oggetto in corso o la somma della notte
+frontend/src/Torre.tsx LOggetto -> frontend/src/TorreDati.ts sopraLOggetto: diversa perche' l'oggetto in corso o la somma della notte
+frontend/src/Torre.tsx Diario -> frontend/src/api/torre.ts Torre: diversa perche' gli eventi della notte, per setup
+frontend/src/Torre.tsx Diario -> frontend/src/Torre.tsx LaNotte: diversa perche' gli eventi della notte, per setup
+frontend/src/Torre.tsx Diario -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' gli eventi della notte, per setup
+frontend/src/Torre.tsx Diario -> frontend/src/api/torre.ts RigaDiario: diversa perche' gli eventi della notte, per setup
+frontend/src/Torre.tsx Diario -> frontend/src/TorreDati.ts righeDiario: diversa perche' gli eventi della notte, per setup
+frontend/src/TorreDati.ts QualeGrafico -> frontend/src/TorreDati.ts vesteDelGrafico: diversa perche' quale dei quattro grafici della scheda
+frontend/src/TorreDati.ts QualeGrafico -> frontend/src/TorreDati.ts Tessera: diversa perche' quale dei quattro grafici della scheda
+frontend/src/TorreDati.ts QualeGrafico -> frontend/src/api/ricerca.ts QualeRicerca: diversa perche' quale dei quattro grafici della scheda
+frontend/src/TorreDati.ts QualeGrafico -> frontend/src/TorreDati.ts serieDi: diversa perche' quale dei quattro grafici della scheda
+frontend/src/TorreDati.ts QualeGrafico -> frontend/src/api/pianoDellaNotte.ts QualePiano: diversa perche' quale dei quattro grafici della scheda
+frontend/src/TorreDati.ts Serie -> frontend/src/TorreGrafico.tsx Linea: diversa perche' una linea di un grafico con tinta e nome
+frontend/src/TorreDati.ts Serie -> frontend/src/DashboardNotte.tsx Serie: diversa perche' una linea di un grafico con tinta e nome
+frontend/src/TorreDati.ts Serie -> frontend/src/TorreGrafico.tsx GraficoDellaScheda: diversa perche' una linea di un grafico con tinta e nome
+frontend/src/TorreDati.ts Serie -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' una linea di un grafico con tinta e nome
+frontend/src/TorreDati.ts Serie -> frontend/src/api/torre.ts GraficoTorre: diversa perche' una linea di un grafico con tinta e nome
+frontend/src/TorreDati.ts Tessera -> frontend/src/TorreDati.ts QualeGrafico: diversa perche' una misura della scheda gia' in parole
+frontend/src/TorreDati.ts Tessera -> frontend/src/componenti/TesseraMisura.tsx TesseraMisura: diversa perche' una misura della scheda gia' in parole
+frontend/src/TorreDati.ts Tessera -> frontend/src/MisureDati.ts Tessera: diversa perche' una misura della scheda gia' in parole
+frontend/src/TorreDati.ts Tessera -> frontend/src/FramePerFrame.tsx SottoIlGrafico: diversa perche' una misura della scheda gia' in parole
+frontend/src/TorreDati.ts Tessera -> frontend/src/TorreDati.ts vesteDelGrafico: diversa perche' una misura della scheda gia' in parole
+frontend/src/TorreDati.ts statoDellaScheda -> frontend/src/api/torre.ts SchedaTorre: diversa perche' lo stato in pillola
+frontend/src/TorreDati.ts statoDellaScheda -> frontend/src/Torre.tsx AvvisoDellaScheda: diversa perche' lo stato in pillola
+frontend/src/TorreDati.ts statoDellaScheda -> frontend/src/TelaioTelefono.tsx SegnoDellaScheda: diversa perche' lo stato in pillola
+frontend/src/TorreDati.ts statoDellaScheda -> frontend/src/RicercaRegistro.tsx useVaiAllaScheda: diversa perche' lo stato in pillola
+frontend/src/TorreDati.ts statoDellaScheda -> frontend/src/Torre.tsx SchedaDelSetup: diversa perche' lo stato in pillola
+frontend/src/TorreDati.ts nottePassata -> frontend/src/TorreDati.ts statoDellaScheda: diversa perche' se la scheda riassume una notte finita
+frontend/src/TorreDati.ts nottePassata -> frontend/src/api/torre.ts SchedaTorre: diversa perche' se la scheda riassume una notte finita
+frontend/src/TorreDati.ts nottePassata -> frontend/src/Torre.tsx LOggetto: diversa perche' se la scheda riassume una notte finita
+frontend/src/TorreDati.ts nottePassata -> frontend/src/TorreDati.ts sopraLOggetto: diversa perche' se la scheda riassume una notte finita
+frontend/src/TorreDati.ts nottePassata -> backend/astrolog/api/pipeline.py _reading_cut_short: diversa perche' se la scheda riassume una notte finita
+frontend/src/TorreDati.ts sommaDellaNotte -> frontend/src/TorreDati.ts oggettiDellaNotte: diversa perche' oggetti e ore in una frase
+frontend/src/TorreDati.ts sommaDellaNotte -> frontend/src/Torre.tsx LOggetto: diversa perche' oggetti e ore in una frase
+frontend/src/TorreDati.ts sommaDellaNotte -> frontend/src/NottiDati.ts oggetti: diversa perche' oggetti e ore in una frase
+frontend/src/TorreDati.ts sommaDellaNotte -> backend/astrolog/spine/tower.py Card.objects: diversa perche' oggetti e ore in una frase
+frontend/src/TorreDati.ts sommaDellaNotte -> frontend/src/NottiDati.ts OggettoDellaNotte: diversa perche' oggetti e ore in una frase
+frontend/src/TorreDati.ts oggettiDellaNotte -> frontend/src/TorreDati.ts sommaDellaNotte: diversa perche' una frase per oggetto ripreso
+frontend/src/TorreDati.ts oggettiDellaNotte -> backend/astrolog/spine/tower.py TowerObject: diversa perche' una frase per oggetto ripreso
+frontend/src/TorreDati.ts oggettiDellaNotte -> frontend/src/Torre.tsx LOggetto: diversa perche' una frase per oggetto ripreso
+frontend/src/TorreDati.ts oggettiDellaNotte -> frontend/src/Torre.tsx LaNotte: diversa perche' una frase per oggetto ripreso
+frontend/src/TorreDati.ts oggettiDellaNotte -> frontend/src/TorreDati.ts tessere: diversa perche' una frase per oggetto ripreso
+frontend/src/TorreDati.ts sopraLOggetto -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' la riga sopra l'oggetto
+frontend/src/TorreDati.ts sopraLOggetto -> frontend/src/Torre.tsx LaNotte: diversa perche' la riga sopra l'oggetto
+frontend/src/TorreDati.ts sopraLOggetto -> frontend/src/Torre.tsx LOggetto: diversa perche' la riga sopra l'oggetto
+frontend/src/TorreDati.ts sopraLOggetto -> frontend/src/api/torre.ts Torre: diversa perche' la riga sopra l'oggetto
+frontend/src/TorreDati.ts sopraLOggetto -> frontend/src/api/torre.ts SchedaTorre: diversa perche' la riga sopra l'oggetto
+frontend/src/TorreDati.ts filtriDelBlocco -> backend/astrolog/api/tower.py _plan: diversa perche' le barre dei filtri del blocco in corso
+frontend/src/TorreDati.ts filtriDelBlocco -> frontend/src/ProgettiDati.ts barreDelProgetto: diversa perche' le barre dei filtri del blocco in corso
+frontend/src/TorreDati.ts filtriDelBlocco -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' le barre dei filtri del blocco in corso
+frontend/src/TorreDati.ts filtriDelBlocco -> frontend/src/componenti/BarraFiltri.tsx BarraFiltri: diversa perche' le barre dei filtri del blocco in corso
+frontend/src/TorreDati.ts filtriDelBlocco -> frontend/src/Torre.tsx LOggetto: diversa perche' le barre dei filtri del blocco in corso
+frontend/src/TorreDati.ts misura -> frontend/src/componenti/RigaElenco.tsx Fine: diversa perche' una misura dell'ultimo frame o che N.I.N.A. non l'ha detta
+frontend/src/TorreDati.ts misura -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' una misura dell'ultimo frame o che N.I.N.A. non l'ha detta
+frontend/src/TorreDati.ts misura -> frontend/src/TorreDati.ts ultimi: diversa perche' una misura dell'ultimo frame o che N.I.N.A. non l'ha detta
+frontend/src/TorreDati.ts misura -> frontend/src/SelezioneDati.ts misuraDi: diversa perche' una misura dell'ultimo frame o che N.I.N.A. non l'ha detta
+frontend/src/TorreDati.ts misura -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' una misura dell'ultimo frame o che N.I.N.A. non l'ha detta
+frontend/src/TorreDati.ts pixel -> backend/astrolog/api/instrument_answer.py _pixel: diversa perche' un HFR in pixel
+frontend/src/TorreDati.ts pixel -> backend/astrolog/spine/rig_numbers.py _sensor_mm: diversa perche' un HFR in pixel
+frontend/src/TorreDati.ts pixel -> backend/astrolog/spine/camera_sky.py write: diversa perche' un HFR in pixel
+frontend/src/TorreDati.ts pixel -> backend/astrolog/api/instrument_answer.py merge: diversa perche' un HFR in pixel
+frontend/src/TorreDati.ts pixel -> frontend/src/contiDelSetup.ts PX: diversa perche' un HFR in pixel
+frontend/src/TorreDati.ts assiDellaGuida -> frontend/src/TorreDati.ts serieDi: diversa perche' RA e Dec dell'ultimo frame, o la nota del totale
+frontend/src/TorreDati.ts assiDellaGuida -> frontend/src/contiDelSetup.ts guida: diversa perche' RA e Dec dell'ultimo frame, o la nota del totale
+frontend/src/TorreDati.ts assiDellaGuida -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' RA e Dec dell'ultimo frame, o la nota del totale
+frontend/src/TorreDati.ts assiDellaGuida -> backend/astrolog/api/tower.py _frame: diversa perche' RA e Dec dell'ultimo frame, o la nota del totale
+frontend/src/TorreDati.ts assiDellaGuida -> backend/astrolog/spine/rig_numbers.py _guide_scale: diversa perche' RA e Dec dell'ultimo frame, o la nota del totale
+frontend/src/TorreDati.ts altezza -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' la tessera dell'altezza adesso, col flip
+frontend/src/TorreDati.ts altezza -> frontend/src/TorreDati.ts righeDopo: diversa perche' la tessera dell'altezza adesso, col flip
+frontend/src/TorreDati.ts altezza -> frontend/src/RicercaDati.ts bloccoEAltezza: diversa perche' la tessera dell'altezza adesso, col flip
+frontend/src/TorreDati.ts altezza -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' la tessera dell'altezza adesso, col flip
+frontend/src/TorreDati.ts altezza -> backend/astrolog/spine/tower.py Card.next: diversa perche' la tessera dell'altezza adesso, col flip
+frontend/src/TorreDati.ts tessere -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' le sei misure della scheda
+frontend/src/TorreDati.ts tessere -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' le sei misure della scheda
+frontend/src/TorreDati.ts tessere -> backend/astrolog/api/tower.py _frame: diversa perche' le sei misure della scheda
+frontend/src/TorreDati.ts tessere -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' le sei misure della scheda
+frontend/src/TorreDati.ts tessere -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' le sei misure della scheda
+frontend/src/TorreDati.ts righeDopo -> backend/astrolog/api/models_tower.py TowerNext: diversa perche' cio' che viene dopo in righe
+frontend/src/TorreDati.ts righeDopo -> backend/astrolog/spine/tower.py Next: diversa perche' cio' che viene dopo in righe
+frontend/src/TorreDati.ts righeDopo -> backend/astrolog/spine/tower.py Card.next: diversa perche' cio' che viene dopo in righe
+frontend/src/TorreDati.ts righeDopo -> frontend/src/TorreDati.ts altezza: diversa perche' cio' che viene dopo in righe
+frontend/src/TorreDati.ts righeDopo -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' cio' che viene dopo in righe
+frontend/src/TorreDati.ts chiave -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' se un codice del plugin ha le sue parole
+frontend/src/TorreDati.ts chiave -> frontend/src/MisureDati.ts chiaveDi: diversa perche' se un codice del plugin ha le sue parole
+frontend/src/TorreDati.ts chiave -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' se un codice del plugin ha le sue parole
+frontend/src/TorreDati.ts chiave -> frontend/src/ImpostazioniNinaNotte.tsx Riga: diversa perche' se un codice del plugin ha le sue parole
+frontend/src/TorreDati.ts chiave -> frontend/src/SezioneProgettiFiniti.tsx chiaveDi: diversa perche' se un codice del plugin ha le sue parole
+frontend/src/TorreDati.ts fermata -> frontend/src/api/torre.ts EventoTorre: diversa perche' se la sequenza si e' fermata prima della fine
+frontend/src/TorreDati.ts fermata -> frontend/src/TorreDati.ts colSuo: diversa perche' se la sequenza si e' fermata prima della fine
+frontend/src/TorreDati.ts fermata -> frontend/src/RicercaProposte.tsx diUnEvento: diversa perche' se la sequenza si e' fermata prima della fine
+frontend/src/TorreDati.ts fermata -> frontend/src/pagine.tsx Torre: diversa perche' se la sequenza si e' fermata prima della fine
+frontend/src/TorreDati.ts fermata -> frontend/src/TorreDati.ts segnoDi: diversa perche' se la sequenza si e' fermata prima della fine
+frontend/src/TorreDati.ts colSuo -> backend/astrolog/api/tower.py _entry: diversa perche' i titoli che nominano istruzione o dispositivo
+frontend/src/TorreDati.ts colSuo -> frontend/src/TorreDati.ts evento: diversa perche' i titoli che nominano istruzione o dispositivo
+frontend/src/TorreDati.ts colSuo -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' i titoli che nominano istruzione o dispositivo
+frontend/src/TorreDati.ts colSuo -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' i titoli che nominano istruzione o dispositivo
+frontend/src/TorreDati.ts colSuo -> frontend/src/TorreDati.ts fermata: diversa perche' i titoli che nominano istruzione o dispositivo
+frontend/src/TorreDati.ts evento -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' un evento del plugin in parole
+frontend/src/TorreDati.ts evento -> frontend/src/TorreDati.ts ultimi: diversa perche' un evento del plugin in parole
+frontend/src/TorreDati.ts evento -> frontend/src/api/torre.ts EventoTorre: diversa perche' un evento del plugin in parole
+frontend/src/TorreDati.ts evento -> frontend/src/RicercaProposte.tsx diUnEvento: diversa perche' un evento del plugin in parole
+frontend/src/TorreDati.ts evento -> frontend/src/TorreDati.ts righeDopo: diversa perche' un evento del plugin in parole
+frontend/src/TorreDati.ts ultimi -> frontend/src/TorreDati.ts righeDiario: diversa perche' ultimo errore e ultimo avviso in righe
+frontend/src/TorreDati.ts ultimi -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' ultimo errore e ultimo avviso in righe
+frontend/src/TorreDati.ts ultimi -> frontend/src/TorreDati.ts evento: diversa perche' ultimo errore e ultimo avviso in righe
+frontend/src/TorreDati.ts ultimi -> frontend/src/TorreDati.ts segnoDi: diversa perche' ultimo errore e ultimo avviso in righe
+frontend/src/TorreDati.ts ultimi -> frontend/src/componenti/Eventi.tsx RigaEvento: diversa perche' ultimo errore e ultimo avviso in righe
+frontend/src/TorreDati.ts segnoDi -> frontend/src/NottiDati.ts segnoDi: diversa perche' il segno di un evento del plugin nel diario
+frontend/src/TorreDati.ts segnoDi -> frontend/src/ImpostazioniRiconoscitore.tsx Esito: diversa perche' il segno di un evento del plugin nel diario
+frontend/src/TorreDati.ts segnoDi -> frontend/src/TorreDati.ts ultimi: diversa perche' il segno di un evento del plugin nel diario
+frontend/src/TorreDati.ts segnoDi -> frontend/src/TuttoDellOggetto.tsx esitiDelleNotti: diversa perche' il segno di un evento del plugin nel diario
+frontend/src/TorreDati.ts segnoDi -> frontend/src/componenti/Eventi.tsx RigaEvento: diversa perche' il segno di un evento del plugin nel diario
+frontend/src/TorreDati.ts righeDiario -> frontend/src/TorreDati.ts ultimi: diversa perche' il diario in righe
+frontend/src/TorreDati.ts righeDiario -> frontend/src/Torre.tsx Diario: diversa perche' il diario in righe
+frontend/src/TorreDati.ts righeDiario -> frontend/src/RicercaOggettiDati.ts nomiInBreve: diversa perche' il diario in righe
+frontend/src/TorreDati.ts righeDiario -> frontend/src/EliminaDelModulo.tsx inFila: diversa perche' il diario in righe
+frontend/src/TorreDati.ts righeDiario -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' il diario in righe
+frontend/src/TorreDati.ts vesteDelGrafico -> frontend/src/TorreDati.ts QualeGrafico: diversa perche' titolo e scrittura dei valori di un grafico
+frontend/src/TorreDati.ts vesteDelGrafico -> frontend/src/TorreGrafico.tsx GraficoDellaScheda: diversa perche' titolo e scrittura dei valori di un grafico
+frontend/src/TorreDati.ts vesteDelGrafico -> frontend/src/CieloLista.tsx titoloDellaLista: diversa perche' titolo e scrittura dei valori di un grafico
+frontend/src/TorreDati.ts vesteDelGrafico -> frontend/src/api/ricerca.ts QualeRicerca: diversa perche' titolo e scrittura dei valori di un grafico
+frontend/src/TorreDati.ts vesteDelGrafico -> frontend/src/api/pianoDellaNotte.ts QualePiano: diversa perche' titolo e scrittura dei valori di un grafico
+frontend/src/TorreDati.ts serieDi -> frontend/src/TorreDati.ts assiDellaGuida: diversa perche' le linee di un grafico, due per la guida
+frontend/src/TorreDati.ts serieDi -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' le linee di un grafico, due per la guida
+frontend/src/TorreDati.ts serieDi -> frontend/src/contiDelSetup.ts guida: diversa perche' le linee di un grafico, due per la guida
+frontend/src/TorreDati.ts serieDi -> backend/astrolog/spine/rig_numbers.py _guide_scale: diversa perche' le linee di un grafico, due per la guida
+frontend/src/TorreDati.ts serieDi -> frontend/src/TorreDati.ts QualeGrafico: diversa perche' le linee di un grafico, due per la guida
+frontend/src/TorreDati.ts voceDellaSerie -> frontend/src/TorreGrafico.tsx GraficoDellaScheda: diversa perche' ultimo e media di una linea
+frontend/src/TorreDati.ts voceDellaSerie -> frontend/src/TorreGrafico.tsx Disegno: diversa perche' ultimo e media di una linea
+frontend/src/TorreDati.ts voceDellaSerie -> frontend/src/TorreDati.ts Serie: diversa perche' ultimo e media di una linea
+frontend/src/TorreDati.ts voceDellaSerie -> frontend/src/ProgettiDati.ts Voce: diversa perche' ultimo e media di una linea
+frontend/src/TorreDati.ts voceDellaSerie -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' ultimo e media di una linea
+frontend/src/TorreGrafico.tsx px -> backend/astrolog/api/tonight_sky.py _sky_point: diversa perche' da 0-1 alla larghezza di questo disegno
+frontend/src/TorreGrafico.tsx px -> backend/astrolog/spine/site_horizon.py put_point: diversa perche' da 0-1 alla larghezza di questo disegno
+frontend/src/TorreGrafico.tsx px -> backend/astrolog/api/site_horizon.py _no_point: diversa perche' da 0-1 alla larghezza di questo disegno
+frontend/src/TorreGrafico.tsx px -> backend/astrolog/api/models.py FolderMove: diversa perche' da 0-1 alla larghezza di questo disegno
+frontend/src/TorreGrafico.tsx px -> backend/astrolog/api/site_horizon.py put_horizon_point: diversa perche' da 0-1 alla larghezza di questo disegno
+frontend/src/TorreGrafico.tsx py -> frontend/src/componenti/GraficoMisura.tsx BaseDelGrafico: diversa perche' da 0-1 all'altezza di questo disegno
+frontend/src/TorreGrafico.tsx py -> frontend/src/RicercaOrbita.tsx Y: diversa perche' da 0-1 all'altezza di questo disegno
+frontend/src/TorreGrafico.tsx py -> frontend/src/RicercaReportPagine.tsx Notti: diversa perche' da 0-1 all'altezza di questo disegno
+frontend/src/TorreGrafico.tsx py -> backend/astrolog/api/research_register.py RegisterJoinIn: diversa perche' da 0-1 all'altezza di questo disegno
+frontend/src/TorreGrafico.tsx py -> backend/astrolog/units.py most_frequent: diversa perche' da 0-1 all'altezza di questo disegno
+frontend/src/TorreGrafico.tsx Segno -> frontend/src/RicercaCurva.tsx Scritta: diversa perche' una linea verticale con la sua parola
+frontend/src/TorreGrafico.tsx Segno -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' una linea verticale con la sua parola
+frontend/src/TorreGrafico.tsx Segno -> frontend/src/TorreGrafico.tsx Disegno: diversa perche' una linea verticale con la sua parola
+frontend/src/TorreGrafico.tsx Segno -> frontend/src/componenti/BarraFiltri.tsx coloreDelFiltro: diversa perche' una linea verticale con la sua parola
+frontend/src/TorreGrafico.tsx Segno -> frontend/src/FramePerFrame.tsx Svg: diversa perche' una linea verticale con la sua parola
+frontend/src/TorreGrafico.tsx Linea -> frontend/src/TorreDati.ts Serie: diversa perche' la linea di una serie coi suoi punti
+frontend/src/TorreGrafico.tsx Linea -> frontend/src/TorreGrafico.tsx Disegno: diversa perche' la linea di una serie coi suoi punti
+frontend/src/TorreGrafico.tsx Linea -> frontend/src/DashboardNotte.tsx Serie: diversa perche' la linea di una serie coi suoi punti
+frontend/src/TorreGrafico.tsx Linea -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' la linea di una serie coi suoi punti
+frontend/src/TorreGrafico.tsx Linea -> frontend/src/TorreGrafico.tsx GraficoDellaScheda: diversa perche' la linea di una serie coi suoi punti
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/TorreGrafico.tsx Linea: diversa perche' un grafico della scheda coi suoi segni
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/TorreGrafico.tsx GraficoDellaScheda: diversa perche' un grafico della scheda coi suoi segni
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/TorreDati.ts voceDellaSerie: diversa perche' un grafico della scheda coi suoi segni
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' un grafico della scheda coi suoi segni
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/TorreDati.ts vesteDelGrafico: diversa perche' un grafico della scheda coi suoi segni
+frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreDati.ts vesteDelGrafico: diversa perche' il grafico aperto dentro la scheda
+frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreGrafico.tsx Disegno: diversa perche' il grafico aperto dentro la scheda
+frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreDati.ts voceDellaSerie: diversa perche' il grafico aperto dentro la scheda
+frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/RicercaInvii.tsx Contenuto: diversa perche' il grafico aperto dentro la scheda
+frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreGrafico.tsx Linea: diversa perche' il grafico aperto dentro la scheda

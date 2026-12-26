@@ -33,6 +33,7 @@ export function Avanzamento({
   titolo,
   filtri,
   intera = false,
+  riga = false,
   nota = "",
   formato = "desktop",
 }: {
@@ -52,6 +53,8 @@ export function Avanzamento({
   nota?: string
   /** The bars take the whole row of the page's grid. */
   intera?: boolean
+  /** One line per filter, name, bar, frames and exposure: the hours stay in the ring. */
+  riga?: boolean
   formato?: Formato
 }) {
   return (
@@ -71,7 +74,7 @@ export function Avanzamento({
         </span>
       </div>
       <div
-        className="al-colonna al-spazio-3 al-c-avanzamento__filtri"
+        className={`al-colonna al-spazio-3 al-c-avanzamento__filtri ${riga ? "al-c-avanzamento--riga" : ""}`.trim()}
         data-intera={intera ? "true" : undefined}
       >
         <span className="al-testo al-testo--piccolo al-testo--tenue">{titolo}</span>
@@ -79,7 +82,7 @@ export function Avanzamento({
           <div
             key={f.l}
             className="al-c-avanzamento__filtro"
-            data-frame={f.fr ? "true" : undefined}
+            data-frame={f.fr && !riga ? "true" : undefined}
           >
             <b className="al-testo al-testo--testo al-testo--forte">{f.l}</b>
             <span className="al-barra al-barra--spessa" aria-hidden="true">
@@ -88,10 +91,12 @@ export function Avanzamento({
                 style={{ "--barra-parte": f.w, "--barra-colore": f.c } as CSSProperties}
               />
             </span>
-            <b className="al-c-avanzamento__ore al-testo al-testo--piccolo al-testo--forte">
-              {f.fatte}
-              {f.ob}
-            </b>
+            {!riga && (
+              <b className="al-c-avanzamento__ore al-testo al-testo--piccolo al-testo--forte">
+                {f.fatte}
+                {f.ob}
+              </b>
+            )}
             {f.fr && (
               <span className="al-c-avanzamento__frame al-testo al-testo--piccolo al-testo--tenue">
                 {f.fr}

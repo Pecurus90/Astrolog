@@ -152,7 +152,26 @@ Mai le immagini. I campi stanno nell'accordo del plugin (docs/ACCORDO, `Pose ed 
 | cosa | rotta | serve a |
 |---|---|---|
 | ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato`. Un numero o un'ora che non si legge diventa null, come una posa oltre un giorno; solo senza `id` e' 422. Risposta 200 `{"id", "new"}`: lo stesso `id` di nuovo non cambia niente (`new` falso). Si scrive anche durante una scansione; database occupato = 5xx, il plugin riprova |
-| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | tenuti in `night_events`, uno per `id`, e scritti nel log del programma (`astrolog.log`, `event` coi campi) al loro `livello`: `info`, `avviso`, `errore`; un livello che non si conosce e' un avviso; risposta, valori illeggibili e database occupato come per i frame light. Per ora niente a schermo [M 22/12]; poi la Torre (44.7) e le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
+| errori e avvisi della notte | `POST /api/v1/stanotte/stato` | tenuti in `night_events`, uno per `id`, e scritti nel log del programma (`astrolog.log`, `event` coi campi) al loro `livello`: `info`, `avviso`, `errore`; un livello che non si conosce e' un avviso; risposta, valori illeggibili e database occupato come per i frame light. A schermo nella Torre di controllo, sotto; poi le notifiche push all'utente (44.7.1, niente Discord) [M 12/12] |
+
+In `pose` anche `guida_rms_ra_arcsec` e `guida_rms_dec_arcsec`, stesse regole del totale (accordo 26/12,
+M 26/12): finche' il plugin non li manda si mostra il totale.
+
+**La Torre di controllo** (`/torre-di-controllo`, `spine/tower.py`; tavola v92-v93; passo 44.7.2): una scheda
+per setup con la sua ultima notte, il diario, **solo lettura**. Si fa con cio' che il plugin manda gia':
+
+| regola | fonte | chi |
+|---|---|---|
+| Il piano della scheda e' quello dell'ultima richiesta, scritto com'era in `asked_plans` (blocchi, frame che ci stanno, flip, altezza per tutta la notte): N.I.N.A. esegue quello, anche se dopo in AstroLog cambia | §1, il piano si congela | AL |
+| Stati: `ready` (piano di stanotte chiesto, niente partito), `waiting` (prima del prossimo oggetto), `shooting`, `paused` (`non_sicuro` senza un `sicuro` dopo, contati dall'ultimo avvio o fine: a sequenza ferma il plugin non manda `sicuro`), `silent`, `closing` (finito l'ultimo blocco, prima della fine: flat e riscaldamento il plugin non li annuncia), `finished` e `stopped` (`sequenza_finita`, `completata` o no), `unclosed` (notte passata senza fine). Un frame dopo la fine e' una sequenza ripartita | [Ded] | AL |
+| `silent`: nessuna notizia per tre frame, mai prima di 15 minuti (flip, centratura e fuoco non dicono niente). Non e' «fuori linea»: il plugin non manda un battito | [T] tre invii mancati; [Ded] | AL |
+| Avanzamento del blocco: frame annunciati dentro le sue ore, per nome del filtro nella ruota; senza ruota, o in una riga senza filtro (N.I.N.A. usa quello montato, §6), per durata. Se il filtro montato e' anche di un'altra riga con la stessa durata, si riempie prima quella. Se dentro quelle ore l'ultimo frame e' su un altro oggetto, la scheda dice quell'oggetto, senza blocco ne' altezza | [Ded] | AL |
+| Un avviso non ferma la notte; un `tipo` che AstroLog non conosce si legge «altro avviso» o «altro errore» col suo codice | [T] v93.1 | AL |
+| Il tondo nella testa c'e' se un computer ha la chiave accesa o se il plugin ha gia' chiamato (NAS); l'anello gira mentre un setup riprende | [M 24/12] | AL |
+
+**Dal vivo (passo 44.7.3)**: campi concordati il 26/12 (ADR-003 del plugin, M 26/12; ACCORDO, «Stato dal vivo»): stato ogni 15 s, miniatura
+dell'ultimo frame, fuoco, fondo, attrezzatura. I nomi dei
+campi si scrivono qui col codice del passo.
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12]: gli orari del piano stanno gia' dentro la finestra.
 

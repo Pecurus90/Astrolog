@@ -2237,6 +2237,20 @@ CREATE TABLE night_plans (
   PRIMARY KEY (rig_key, site_id, night_date, kind)
 ) STRICT;
 
+-- RILEVATO. L'ultimo piano chiesto dal plugin per ogni setup, com'era alla richiesta: li' si congela
+-- (notte-col-plugin.md par. 1). Lo legge la Torre di controllo, senza rifare i conti.
+CREATE TABLE asked_plans (
+  setup_id         INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  site_id          INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
+  night_date       TEXT NOT NULL,  -- come `night_plans`
+  ends_at          TEXT,           -- la fine della notte, UTC; NULL: notte senza buio
+  axis_start       TEXT,           -- la notte dei grafici, UTC; NULL: niente da disegnare
+  axis_end         TEXT,
+  min_altitude_deg REAL NOT NULL,  -- la soglia del giorno della richiesta
+  blocks_json      TEXT NOT NULL CHECK (json_valid(blocks_json)),  -- `asked_plan.AskedBlock`
+  asked_at         TEXT NOT NULL
+) STRICT;
+
 -- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):
 -- stesso oggetto e setup, centro nel campo. Pannello 0: non mosaico, non risolto o campo ignoto.
 CREATE TABLE project_frames (
@@ -2285,7 +2299,9 @@ CREATE TABLE announced_frames (
   sensor_temp_c    REAL,
   hfr_px           REAL,             -- di N.I.N.A.
   star_count       INTEGER,
-  guide_rms_arcsec REAL,
+  guide_rms_arcsec REAL,             -- il totale
+  guide_ra_arcsec  REAL,             -- i due assi; NULL: il plugin non li dice
+  guide_dec_arcsec REAL,
   arrived_at       TEXT NOT NULL
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
@@ -2301,7 +2317,7 @@ CREATE TABLE research_done (
 ) STRICT, WITHOUT ROWID;
 
 -- DICHIARATO. Errori e avvisi della notte mandati dal plugin (notte-col-plugin.md par. 8), uno per
--- evento: `POST /stanotte/stato`. Li dice il log, non ancora una pagina; fuori dal backup.
+-- evento: `POST /stanotte/stato`. Li dicono il log e la Torre di controllo; fuori dal backup.
 CREATE TABLE night_events (
   id           TEXT PRIMARY KEY CHECK (id <> ''),  -- uuid del plugin: due volte, conta uno
   setup_id     INTEGER,          -- come `announced_frames`

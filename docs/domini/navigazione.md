@@ -55,9 +55,9 @@ fabbrica; spenta, l'indirizzo si apre lo stesso; [`ricerca.md`](ricerca.md)), Pr
 Meteo; in **Altro** Archivio, Statistiche, Selezione dei frame, Attrezzatura. Un menu e' acceso
 quando la pagina aperta e' sua. Da confermare ha la sua pillola, Impostazioni l'ingranaggio. La
 **Carta del cielo non e' una pagina**: vive nel Planner (Marco, 10/11/2026). La prima pagina si
-chiama **Dashboard** (glossario del disegno). La **Torre di controllo** sara' un tondo sempre in
+chiama **Dashboard** (glossario del disegno). La **Torre di controllo** e' un tondo sempre in
 vista nella testa, solo se un computer col plugin e' collegato, con l'anello che gira mentre un
-setup riprende (passo 44.7); accanto a lei Cerca restera' la sola lente. I **Crediti** sono una
+setup riprende (Marco 24/12); accanto a lei Cerca e' la sola lente. I **Crediti** sono una
 sezione di Impostazioni: solo cio' che l'app usa gia'.
 
 **Ogni voce si vede, anche senza la sua pagina** (Marco, 7/10/2026): apre una pagina che dice che

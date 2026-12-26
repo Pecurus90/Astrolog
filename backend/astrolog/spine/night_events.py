@@ -1,5 +1,5 @@
 """The errors and warnings of the night the N.I.N.A. plugin sends (notte-col-plugin.md par. 8), kept
-as they arrived. For now only the app's log says them."""
+as they arrived. The log and the control tower say them."""
 
 import sqlite3
 from dataclasses import asdict, dataclass, replace

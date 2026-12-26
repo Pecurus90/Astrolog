@@ -1,6 +1,5 @@
 """I frame annunciati dal plugin (notte-col-plugin.md par. 2, 8): `POST /stanotte/pose` li prende
-sempre, diventano ore provvisorie del progetto, la scansione che legge il file le toglie e quella
-che passa senza trovarlo le dice non trovate."""
+sempre, sono ore provvisorie finche' la scansione legge il file, o non trovate se non c'e'."""
 
 import json
 import os
@@ -69,6 +68,7 @@ def _corpo(rig, p, **altro):
         "binning": 1, "gain": 100, "offset": 50, "inizio_utc": INIZIO,
         "meta_posa_utc": "2026-12-12T21:02:30.123Z", "larghezza_px": 6248, "altezza_px": 4176,
         "temperatura_camera_c": -10.1, "hfr": 2.1, "stelle": 812, "guida_rms_arcsec": 0.55,
+        "guida_rms_ra_arcsec": 0.4, "guida_rms_dec_arcsec": 0.38,
         **altro,
     }  # fmt: skip
 
@@ -168,6 +168,8 @@ def test_every_field_is_kept_as_it_was_said(banco):
         "start_utc": INIZIO, "mid_utc": "2026-12-12T21:02:30.123Z", "width_px": 6248,
         "height_px": 4176, "sensor_temp_c": -10.1, "hfr_px": 2.1, "star_count": 812,
         "guide_rms_arcsec": 0.55,
+        "guide_ra_arcsec": 0.4,
+        "guide_dec_arcsec": 0.38,
     }  # fmt: skip
 
 
@@ -414,7 +416,7 @@ def test_a_whole_night_not_copied_yet_waits_until_a_later_one_is_read(banco):
 
 
 def test_a_later_night_of_the_project_read_lets_the_not_found_go(banco):
-    """Marco 23/12: chi cancella a mano i frame brutti non tiene l'avviso per sempre."""
+    """Chi cancella a mano i frame brutti non tiene l'avviso per sempre."""
     client, conn, rig, p = banco
     cartella = _due(client, conn, rig, p)
     _letta(conn, cartella, MATTINA)

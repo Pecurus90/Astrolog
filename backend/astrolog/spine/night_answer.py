@@ -201,7 +201,7 @@ def plugin(  # noqa: PLR0913
     """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
     with its change. No wheel: rows unfiltered. `wheel`: `frame_filter.wheel_names`, or None."""
     blocks, dropped = planned(n, saved)
-    blocks = [_on_wheel(p, wheel or {}) for p in blocks]
+    blocks = [on_wheel(p, wheel or {}) for p in blocks]
     f = n.sky.frame
     change = dt.timedelta(seconds=n.timing.change_s)
     out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
@@ -239,7 +239,7 @@ def plugin(  # noqa: PLR0913
     }
 
 
-def _on_wheel(p: Planned, wheel: Mapping[str, str]) -> Planned:
+def on_wheel(p: Planned, wheel: Mapping[str, str]) -> Planned:
     """The block with each filter called as the profile's wheel calls it, character by character
     (the plugin compares exactly); one the wheel lacks keeps its own name."""
     bands = []

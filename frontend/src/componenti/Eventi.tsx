@@ -12,6 +12,8 @@ export interface RigaEvento {
   tipo: "esito" | "punto" | "anello"
   /** The Sign's outcome; on a dot, its ink. */
   esito?: "ok" | "inc" | "no" | "ignoto"
+  /** The Sign's own mark instead of the outcome's. */
+  segno?: string
   /** A dot's own colour (Sun, Moon). */
   colore?: string
   forte?: boolean
@@ -78,7 +80,7 @@ export function Eventi({
                       className={`al-segno ${SEGNO_DI[e.esito ?? "ignoto"]}`}
                       aria-hidden="true"
                     >
-                      {SEGNI[e.esito ?? "ignoto"]}
+                      {e.segno ?? SEGNI[e.esito ?? "ignoto"]}
                     </span>
                   ) : (
                     <span

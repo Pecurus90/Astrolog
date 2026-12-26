@@ -23,6 +23,7 @@ import { itSito } from "./it-sito"
 import { itSolver } from "./it-solver"
 import { itStanotte } from "./it-stanotte"
 import { itTelaio } from "./it-telaio"
+import { itTorre } from "./it-torre"
 import { itWizard } from "./it-wizard"
 
 // Italian source dictionary: every page's texts merged into one key-to-text map
@@ -50,6 +51,7 @@ export const it = {
   ...itPiano,
   ...itRicerca,
   ...itRegistro,
+  ...itTorre,
   "scan.start": "Scansiona",
   "scan.stop": "Interrompi",
   "scan.resume": "Riprendi",

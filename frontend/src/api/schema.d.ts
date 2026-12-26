@@ -3293,6 +3293,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tower": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tower Page
+         * @description A card for every setup the plugin named, with its last night, and the diary of the latest
+         *     of those nights. Not paged: a card per setup, a night of events. `silent` is not offline: the
+         *     plugin sends no heartbeat, only frames and events.
+         */
+        get: operations["tower_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tower/head": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tower Head
+         * @description The frame's round mark: whether to show it, and how many setups are shooting.
+         */
+        get: operations["tower_head"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tower/{setup_id}/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Charts Of Card
+         * @description The object's altitude all night, as computed when the plan was asked, and the measures of
+         *     the night's frames, placed. 404 `setup_not_found`: no card for that setup.
+         */
+        get: operations["charts_of_card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/weather": {
         parameters: {
             query?: never;
@@ -3449,7 +3512,7 @@ export interface components {
             object_id: number;
             /** Name */
             name: string;
-            state: components["schemas"]["State"];
+            state: components["schemas"]["astrolog__research__published__State"];
             /** Published In */
             published_in: string | null;
             /** Count */
@@ -3547,6 +3610,10 @@ export interface components {
             stelle?: number | null;
             /** Guida Rms Arcsec */
             guida_rms_arcsec?: number | null;
+            /** Guida Rms Ra Arcsec */
+            guida_rms_ra_arcsec?: number | null;
+            /** Guida Rms Dec Arcsec */
+            guida_rms_dec_arcsec?: number | null;
         };
         /**
          * ArchiveChoice
@@ -5130,6 +5197,36 @@ export interface components {
             best: number | null;
             /** Worst */
             worst: number | null;
+        };
+        /**
+         * DiaryEntry
+         * @description A diary line with whose it is.
+         */
+        DiaryEntry: {
+            /** At */
+            at: string;
+            /**
+             * Kind
+             * @description The plugin's `tipo`, or `object`: a new one began.
+             */
+            kind: string | null;
+            /** Level */
+            level: string | null;
+            /** Object */
+            object: string | null;
+            /** Instruction */
+            instruction: string | null;
+            /**
+             * Reason
+             * @description N.I.N.A.'s own message.
+             */
+            reason: string | null;
+            /** Device */
+            device: string | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Setup Id */
+            setup_id: number;
         };
         /**
          * DirLeftOut
@@ -7040,7 +7137,7 @@ export interface components {
             brightest: number | null;
             /** Faintest */
             faintest: number | null;
-            state: components["schemas"]["State"];
+            state: components["schemas"]["astrolog__research__published__State"];
         };
         /**
          * ListName
@@ -9582,7 +9679,7 @@ export interface components {
             nights: number;
             /** Measures */
             measures: number;
-            state: components["schemas"]["State"];
+            state: components["schemas"]["astrolog__research__published__State"];
         };
         /**
          * ObjectRig
@@ -14851,12 +14948,6 @@ export interface components {
             n: number;
         };
         /**
-         * State
-         * @description Where a measure is, for who it was sent to.
-         * @enum {string}
-         */
-        State: "provisional" | "confirmed" | "rejected";
-        /**
          * StationReport
          * @description What was measured from a station.
          */
@@ -15333,6 +15424,309 @@ export interface components {
             free_s: number;
             /** Flat */
             flat: boolean;
+        };
+        /**
+         * Tower
+         * @description The page.
+         */
+        Tower: {
+            /** Now */
+            now: string;
+            /**
+             * Night
+             * @description The latest night told; null without cards.
+             */
+            night: string | null;
+            /**
+             * Tonight
+             * @description A card is tonight's.
+             */
+            tonight: boolean;
+            /** Shooting */
+            shooting: number;
+            /** Cards */
+            cards: components["schemas"]["TowerCard"][];
+            /**
+             * Diary
+             * @description Of `night`, all setups, the latest first.
+             */
+            diary: components["schemas"]["DiaryEntry"][];
+        };
+        /**
+         * TowerCard
+         * @description A setup's last night with news.
+         */
+        TowerCard: {
+            /** Setup Id */
+            setup_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Site
+             * @description Null: no plan asked for that night.
+             */
+            site: string | null;
+            /** Night */
+            night: string;
+            /** Tonight */
+            tonight: boolean;
+            state: components["schemas"]["astrolog__spine__tower__State"];
+            /**
+             * Since
+             * @description When it paused or ended; null in the other states.
+             */
+            since: string | null;
+            /**
+             * Heard At
+             * @description Its last news: a frame, an event, the plan's ask.
+             */
+            heard_at: string | null;
+            /**
+             * Silent Min
+             * @description Minutes without news; null unless `silent`.
+             */
+            silent_min: number | null;
+            /**
+             * Kind
+             * @description The `tipo` of the block going on.
+             */
+            kind: string | null;
+            /** Object */
+            object: string | null;
+            plan: components["schemas"]["TowerPlan"] | null;
+            /** Altitude Deg */
+            altitude_deg: number | null;
+            /**
+             * Flip At
+             * @description The flip of the block going on, if still to come.
+             */
+            flip_at: string | null;
+            /** Frames */
+            frames: number;
+            last_frame: components["schemas"]["TowerFrame"] | null;
+            /** Next */
+            next: components["schemas"]["TowerNext"][];
+            /** Objects */
+            objects: components["schemas"]["TowerObject"][];
+            /**
+             * Exposure S
+             * @description All the night's frames together.
+             */
+            exposure_s: number;
+            last_error: components["schemas"]["TowerEntry"] | null;
+            last_warning: components["schemas"]["TowerEntry"] | null;
+        };
+        /**
+         * TowerChart
+         * @description A measure over the night, with its scale's ends.
+         */
+        TowerChart: {
+            /** Points */
+            points: components["schemas"]["TowerPoint"][];
+            /** Top */
+            top: number;
+            /** Bottom */
+            bottom: number;
+            /** Last */
+            last: number | null;
+            /** Mean */
+            mean: number | null;
+        };
+        /**
+         * TowerCharts
+         * @description All of a card's; a chart with nothing to draw is None.
+         */
+        TowerCharts: {
+            altitude: components["schemas"]["TowerChart"] | null;
+            /** Limit Y */
+            limit_y: number | null;
+            /** Limit Deg */
+            limit_deg: number | null;
+            /** Shot From */
+            shot_from: number | null;
+            /** Shot To */
+            shot_to: number | null;
+            guide: components["schemas"]["TowerChart"] | null;
+            guide_ra: components["schemas"]["TowerChart"] | null;
+            guide_dec: components["schemas"]["TowerChart"] | null;
+            hfr: components["schemas"]["TowerChart"] | null;
+            stars: components["schemas"]["TowerChart"] | null;
+            /** Now X */
+            now_x: number | null;
+            /** Flip X */
+            flip_x: number | null;
+            /** Hours */
+            hours: components["schemas"]["TowerHour"][];
+        };
+        /**
+         * TowerEntry
+         * @description A line of the diary, or a card's last error: the plugin's words as they came.
+         */
+        TowerEntry: {
+            /** At */
+            at: string;
+            /**
+             * Kind
+             * @description The plugin's `tipo`, or `object`: a new one began.
+             */
+            kind: string | null;
+            /** Level */
+            level: string | null;
+            /** Object */
+            object: string | null;
+            /** Instruction */
+            instruction: string | null;
+            /**
+             * Reason
+             * @description N.I.N.A.'s own message.
+             */
+            reason: string | null;
+            /** Device */
+            device: string | null;
+            /** Outcome */
+            outcome: string | null;
+        };
+        /**
+         * TowerFrame
+         * @description A frame's measures as N.I.N.A. took them; null: it did not say.
+         */
+        TowerFrame: {
+            /** At */
+            at: string;
+            /** Filter */
+            filter: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Hfr Px */
+            hfr_px: number | null;
+            /** Star Count */
+            star_count: number | null;
+            /** Guide Rms Arcsec */
+            guide_rms_arcsec: number | null;
+            /** Guide Ra Arcsec */
+            guide_ra_arcsec: number | null;
+            /** Guide Dec Arcsec */
+            guide_dec_arcsec: number | null;
+            /** Sensor Temp C */
+            sensor_temp_c: number | null;
+        };
+        /**
+         * TowerHead
+         * @description The round mark in the frame.
+         */
+        TowerHead: {
+            /**
+             * Connected
+             * @description A computer with the plugin is on, or has called.
+             */
+            connected: boolean;
+            /**
+             * Working
+             * @description Setups shooting now.
+             */
+            working: number;
+        };
+        /**
+         * TowerHour
+         * @description A whole hour of the axis, in the card's zone.
+         */
+        TowerHour: {
+            /** At */
+            at: string;
+            /** X */
+            x: number;
+        };
+        /**
+         * TowerNext
+         * @description What comes next.
+         */
+        TowerNext: {
+            /** At */
+            at: string;
+            /**
+             * Kind
+             * @description `flip`, `block` or `end`.
+             */
+            kind: string;
+            /** Object */
+            object: string | null;
+        };
+        /**
+         * TowerObject
+         * @description An object of the night with its frames so far.
+         */
+        TowerObject: {
+            /** Name */
+            name: string | null;
+            /** Frames */
+            frames: number;
+            /** Exposure S */
+            exposure_s: number;
+        };
+        /**
+         * TowerPlan
+         * @description The block going on, as N.I.N.A. asked it.
+         */
+        TowerPlan: {
+            /** Ends At */
+            ends_at: string;
+            /** Rows */
+            rows: components["schemas"]["TowerRow"][];
+            /** Done S */
+            done_s: number;
+            /** Planned S */
+            planned_s: number;
+            /**
+             * Percent
+             * @description 0 to 100.
+             */
+            percent: number;
+        };
+        /**
+         * TowerPoint
+         * @description A value at an instant; `y` from the top, None with no value: the line breaks.
+         */
+        TowerPoint: {
+            /** At */
+            at: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number | null;
+            /** Value */
+            value: number | null;
+        };
+        /**
+         * TowerRow
+         * @description A filter of the block going on.
+         */
+        TowerRow: {
+            /**
+             * Filter
+             * @description Null: no wheel, or a row without its filter.
+             */
+            filter: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Exposure S */
+            exposure_s: number;
+            /**
+             * Done
+             * @description Frames announced since the block began.
+             */
+            done: number;
+            /**
+             * Frames
+             * @description Frames that fit the block.
+             */
+            frames: number;
+            /**
+             * Percent
+             * @description 0 to 100, done of `frames`.
+             */
+            percent: number;
         };
         /**
          * TrialIn
@@ -16849,6 +17243,12 @@ export interface components {
          */
         astrolog__ephemeris__edges__Edge: "low" | "high";
         /**
+         * State
+         * @description Where a measure is, for who it was sent to.
+         * @enum {string}
+         */
+        astrolog__research__published__State: "provisional" | "confirmed" | "rejected";
+        /**
          * Kind
          * @description What an object of the register is, as far as its files say.
          * @enum {string}
@@ -16895,6 +17295,12 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /**
+         * State
+         * @description How a setup's night goes, as far as what arrived can say.
+         * @enum {string}
+         */
+        astrolog__spine__tower__State: "ready" | "waiting" | "shooting" | "paused" | "silent" | "closing" | "finished" | "stopped" | "unclosed";
         /**
          * Shooting
          * @description A night's or a project's kind of shooting: broadband, narrowband, or both (#141).
@@ -21695,6 +22101,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TonightOut"];
+                };
+            };
+        };
+    };
+    tower_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tower"];
+                };
+            };
+        };
+    };
+    tower_head: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TowerHead"];
+                };
+            };
+        };
+    };
+    charts_of_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setup_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TowerCharts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
