@@ -98,7 +98,9 @@ export function ordinati(oggetti: readonly OggettoMisurato[], { colonna, giu }: 
 
 // A field of CSV: quoted when it holds a comma, a quote or a new line. [C RFC 4180]
 const campo = (v: string | number | null) => {
-  const s = v === null ? "" : String(v)
+  // a word that starts so would be a formula to a spreadsheet: a file may come from anybody
+  const testo = typeof v === "string" && /^\s*[=+\-@]/.test(v) ? `'${v}` : v
+  const s = testo === null ? "" : String(testo)
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

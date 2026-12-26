@@ -11170,3 +11170,11 @@ frontend/src/RicercaOggetto.tsx Unione -> frontend/src/RicercaImporta.tsx FileIm
 frontend/src/RicercaOggetto.tsx Unione -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' scelta dell'altro oggetto e conferma
 frontend/src/RicercaOggetto.tsx Unione -> frontend/src/api/registro.ts useUnisci: diversa perche' scelta dell'altro oggetto e conferma
 frontend/src/RicercaOggetto.tsx Unione -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' scelta dell'altro oggetto e conferma
+frontend/src/RicercaImporta.tsx FileImportati -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' file del registro con Togli; il Backup ne ha uno solo
+frontend/src/RicercaOggettiDati.ts campo -> backend/astrolog/selection/formula.py _Parser._joined: diversa perche' un campo di CSV
+frontend/src/RicercaOggettiDati.ts campo -> frontend/src/SelezioneSoglie.tsx CampoDellaFormula: diversa perche' un campo di CSV
+frontend/src/RicercaOggettiDati.ts campo -> backend/astrolog/selection/formula.py _Node: diversa perche' un campo di CSV
+frontend/src/RicercaOggetto.tsx FinestraOggetto -> frontend/src/RicercaImporta.tsx FinestraImporta: diversa perche' finestra di un oggetto misurato; quella dell'Archivio e' di uno ripreso
+frontend/src/RicercaOggetto.tsx Unione -> backend/astrolog/api/research_register.py RegisterJoinIn: diversa perche' scelta dell'altro oggetto e conferma
+frontend/src/RicercaOggetto.tsx Unione -> frontend/src/api/registro.ts OggettoMisurato: diversa perche' scelta dell'altro oggetto e conferma
+frontend/src/RicercaOggetto.tsx Unione -> frontend/src/PlannerDati.ts CampoAltro: diversa perche' scelta dell'altro oggetto e conferma

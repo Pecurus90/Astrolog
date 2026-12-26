@@ -604,6 +604,20 @@ describe("le parole", () => {
     expect(righe[0]?.split(",")).toHaveLength(11)
   })
 
+  it("nel CSV una parola non diventa una formula, un numero resta un numero", async () => {
+    const o = {
+      ...STELLA,
+      name: "=1+1",
+      own_names: "-x",
+      band: "+V",
+      note: " @SUM(A1)",
+      mag_min: -1.4,
+    }
+    expect((await letto(inCsv([o]))).split("\r\n")[1]).toBe(
+      "'=1+1,'-x,star,1,2026-12-21,2026-12-21,-1.4,6.124,'+V,provisional,' @SUM(A1)",
+    )
+  })
+
   it("una stella al VSX, un numerato senza parentesi", () => {
     expect(collegamenti(STELLA).map((c) => c.href)).toEqual([
       "https://vsx.aavso.org/index.php?view=results.get&ident=AR%20LAC",

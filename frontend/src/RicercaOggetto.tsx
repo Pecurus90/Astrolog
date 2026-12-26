@@ -9,7 +9,6 @@ import {
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Finestra } from "./componenti/Finestra"
-import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { t } from "./i18n"
 import { CurvaDiLuce } from "./RicercaCurva"
@@ -39,7 +38,7 @@ export function FinestraOggetto({
     return (
       <Finestra titolo={t("register.col.name")} onChiudi={chiudi}>
         {letto.isPending ? (
-          <span role="status">{t("register.loading")}</span>
+          <span aria-live="polite">{t("register.loading")}</span>
         ) : (
           <Avviso
             tipo="riga"
@@ -197,22 +196,15 @@ function Unione({
         </select>
       </div>
       {altro && (
-        <div className="al-riga al-a-capo al-spazio-3" role="status">
-          <span className="al-testo al-testo--piccolo al-flessibile">
-            {t("register.join.why", { uno: o.name, altro: altro.name })}
-          </span>
-          <a
-            href="#"
-            role="button"
-            aria-disabled={unisci.isPending ? "true" : undefined}
-            onClick={gesto(() => {
-              if (!unisci.isPending) unisci.mutate(altro.id)
-            })}
-            className="al-bottone al-bottone--contorno"
-          >
-            {t("register.join.do")}
-          </a>
-        </div>
+        <Avviso
+          tipo="riga"
+          segno="?"
+          titolo={t("register.join.why", { uno: o.name, altro: altro.name })}
+          azione={t("register.join.do")}
+          onAzione={() => {
+            if (!unisci.isPending) unisci.mutate(altro.id)
+          }}
+        />
       )}
       {unisci.isError && <Avviso tipo="riga" titolo={t("register.join.failed")} />}
     </div>

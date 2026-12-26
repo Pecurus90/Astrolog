@@ -138,7 +138,7 @@ function FileImportati() {
         </tbody>
       </table>
       {scelto && (
-        <div className="al-riga al-a-capo al-spazio-3" role="status">
+        <div className="al-riga al-a-capo al-spazio-3" aria-live="polite">
           <span className="al-testo al-testo--piccolo al-flessibile">
             {t("register.files.sure", { nome: scelto.name })}
           </span>

@@ -8,6 +8,7 @@ import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { scarica } from "./componenti/scarica"
+import { Scheletro } from "./componenti/Scheletro"
 import { type Chiave, notte, numero, t } from "./i18n"
 import { FinestraImporta } from "./RicercaImporta"
 import {
@@ -73,12 +74,7 @@ function useRegistro() {
 export function RicercaOggetti() {
   const { letti, attesa, stazione, oggetto, scrivi } = useRegistro()
   const [importa, setImporta] = useState(false)
-  if (attesa)
-    return (
-      <span role="status" className="al-testo al-testo--tenue">
-        {t("register.loading")}
-      </span>
-    )
+  if (attesa) return <Scheletro testo={t("register.loading")} />
   if (!letti.data)
     return (
       <Avviso
@@ -178,7 +174,7 @@ function Elenco({
   return (
     <Carta padding="s-7" gap="s-5" etichetta={t("research.tab.objects")}>
       <div className="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
-        <span className="al-riga al-riga--in-basso al-spazio-4" role="status">
+        <span className="al-riga al-riga--in-basso al-spazio-4" aria-live="polite">
           <span className="al-testo al-testo--numero-enorme">{numero(visti.length)}</span>
           <span className="al-testo al-testo--medio">
             {t(visti.length === 1 ? "register.count.one" : "register.count.many")}
