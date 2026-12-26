@@ -178,10 +178,9 @@ def import_file(body: RegisterFileIn, conn: sqlite3.Connection = Depends(get_db)
 
 def _object(o: objects.Seen) -> RegisterObject:
     """An object as the answers write it."""
-    states = RegisterStates.model_validate(o.states)
     row = {f.name: getattr(o, f.name) for f in fields(o)}
     row |= {"note": o.words.note, "own_names": o.words.names}
-    return RegisterObject.model_validate(row | {"state": o.state, "states": states})
+    return RegisterObject.model_validate(row | {"state": o.state})
 
 
 def _found(conn: sqlite3.Connection, object_id: int) -> RegisterObjectDetail:

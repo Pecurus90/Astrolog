@@ -3,6 +3,7 @@ parole dell'utente, due oggetti che sono uno. Righe inventate."""
 
 import pytest
 
+from astrolog.api import research_register
 from astrolog.db.connect import connect
 from astrolog.research import objects, register
 from astrolog.research.objects import Words
@@ -459,6 +460,19 @@ def test_the_routes(client_vuoto):
     assert (r["measures"][0]["station"], r["measures"][0]["fainter"]) == ("X99", False)
     ((g,), punti) = ([c["band"] for c in r["curves"]], r["curves"][0]["points"])
     assert (g, [p["x"] for p in punti]) == ("G", [0, 1])
+
+
+def test_the_words_have_a_limit_that_two_joined_stay_under(client_vuoto, db):
+    """La pagina si ferma a un decimo: due appunti uniti si salvano ancora."""
+    register.put(db, "a", _ades("3202 | |"))
+    db.commit()
+    rotta = f"{ROTTA}/{_id(db, '(3202)')}/words"
+    nota, sigle = research_register.NOTE_MOST, research_register.NAMES_MOST
+    assert (nota, sigle) == (10 * 4000, 10 * 300)
+    pieni = {"note": "n" * nota, "own_names": "s" * sigle}
+    assert client_vuoto.put(rotta, json=pieni).json()["object"]["note"] == "n" * nota
+    for campo in pieni:
+        assert client_vuoto.put(rotta, json=pieni | {campo: pieni[campo] + "x"}).status_code == 422
 
 
 def test_the_routes_refuse(client_vuoto, db):

@@ -11178,3 +11178,17 @@ frontend/src/RicercaOggetto.tsx FinestraOggetto -> frontend/src/RicercaImporta.t
 frontend/src/RicercaOggetto.tsx Unione -> backend/astrolog/api/research_register.py RegisterJoinIn: diversa perche' scelta dell'altro oggetto e conferma
 frontend/src/RicercaOggetto.tsx Unione -> frontend/src/api/registro.ts OggettoMisurato: diversa perche' scelta dell'altro oggetto e conferma
 frontend/src/RicercaOggetto.tsx Unione -> frontend/src/PlannerDati.ts CampoAltro: diversa perche' scelta dell'altro oggetto e conferma
+backend/astrolog/api/research_register.py _object -> backend/astrolog/research/objects.py write: diversa perche' traduce Seen nella risposta
+backend/astrolog/api/research_register.py _object -> backend/astrolog/api/research_register.py read_object: diversa perche' traduce Seen nella risposta
+backend/astrolog/api/research_register.py RegisterStates -> backend/astrolog/api/research_register.py RegisterJoinIn: diversa perche' quante misure per stato; nessun altro modello le conta
+backend/astrolog/api/research_register.py RegisterWordsIn -> backend/astrolog/api/research_register.py _object: diversa perche' appunti e sigle scritti dall'utente, coi loro limiti
+backend/astrolog/api/research_register.py _found -> backend/astrolog/api/research_register.py _object: diversa perche' compone la risposta di un oggetto o il 404; la usano le tre rotte
+backend/astrolog/api/research_register.py write_words -> backend/astrolog/api/research_register.py _object: diversa perche' rotta degli appunti; objects.write li scrive
+backend/astrolog/research/objects.py Words -> backend/astrolog/api/research_register.py _object: diversa perche' appunto e sigle dell'utente, solo qui
+backend/astrolog/research/objects.py _keys -> backend/astrolog/api/research_register.py _object: diversa perche' nomi sotto cui stanno gli appunti; register._called cerca di chi e' un nome
+backend/astrolog/research/objects.py write -> backend/astrolog/api/research_register.py _object: diversa perche' scrive gli appunti; register scrive cio' che dicono i file
+backend/astrolog/research/register.py _rank -> backend/astrolog/api/research_register.py _object: diversa perche' quanto e' sicuro il nome di un oggetto; nessun'altra lo pesa
+frontend/src/api/registro.ts useScriviParole -> frontend/src/api/registro.ts useImportaFile: diversa perche' scrive gli appunti
+frontend/src/RicercaOggettiDati.ts inCsv -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' CSV dell'elenco, il solo dell'app
+frontend/src/RicercaOggettiDati.ts datiDellOggetto -> frontend/src/api/registro.ts OggettoAperto: diversa perche' righe dei dati della finestra
+frontend/src/RicercaOggetto.tsx Appunti -> backend/astrolog/api/research_register.py _object: diversa perche' appunti di un oggetto misurato, salvati anche chiudendo
