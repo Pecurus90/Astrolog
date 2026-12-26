@@ -12410,3 +12410,287 @@ frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaPosto.tsx Conten
 frontend/src/RicercaPosto.tsx Classifica -> frontend/src/api/registro.ts StazioneInClassifica: diversa perche' la tabella della classifica
 frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' la tabella della classifica
 frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaInvii.tsx Enti: diversa perche' la tabella della classifica
+backend/astrolog/api/research_orbit.py _exists -> backend/astrolog/api/research_register.py _found: diversa perche' 404 di un oggetto del registro
+backend/astrolog/api/research_orbit.py _exists -> backend/astrolog/api/research_register.py read_object: diversa perche' 404 di un oggetto del registro
+backend/astrolog/api/research_orbit.py _exists -> backend/astrolog/api/research_register.py join_objects: diversa perche' 404 di un oggetto del registro
+backend/astrolog/api/research_orbit.py _exists -> backend/astrolog/api/projects.py _object_or_raise: diversa perche' 404 di un oggetto del registro
+backend/astrolog/api/research_orbit.py _exists -> backend/astrolog/research/objects.py one: diversa perche' 404 di un oggetto del registro
+backend/astrolog/api/research_orbit.py read_orbit -> frontend/src/api/registro.ts useOrbita: diversa perche' la rotta dell'orbita di un oggetto
+backend/astrolog/api/research_orbit.py read_orbit -> backend/astrolog/api/research_orbit.py ask_orbit: diversa perche' la rotta dell'orbita di un oggetto
+backend/astrolog/api/research_orbit.py read_orbit -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' la rotta dell'orbita di un oggetto
+backend/astrolog/api/research_orbit.py read_orbit -> backend/astrolog/research/elements.py of: diversa perche' la rotta dell'orbita di un oggetto
+backend/astrolog/api/research_orbit.py read_orbit -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' la rotta dell'orbita di un oggetto
+backend/astrolog/api/research_orbit.py ask_orbit -> backend/astrolog/research/elements.py ask_now: diversa perche' chiede l'orbita al JPL adesso
+backend/astrolog/api/research_orbit.py ask_orbit -> backend/astrolog/research/elements.py _ask: diversa perche' chiede l'orbita al JPL adesso
+backend/astrolog/api/research_orbit.py ask_orbit -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' chiede l'orbita al JPL adesso
+backend/astrolog/api/research_orbit.py ask_orbit -> backend/astrolog/api/research_orbit.py read_orbit: diversa perche' chiede l'orbita al JPL adesso
+backend/astrolog/api/research_orbit.py ask_orbit -> backend/astrolog/research/elements.py of: diversa perche' chiede l'orbita al JPL adesso
+backend/astrolog/ephemeris/bodies.py heliocentric -> backend/astrolog/ephemeris/minor.py _observers: diversa perche' posto e velocita' di un pianeta dal Sole
+backend/astrolog/ephemeris/bodies.py heliocentric -> backend/astrolog/ephemeris/many.py _motion: diversa perche' posto e velocita' di un pianeta dal Sole
+backend/astrolog/ephemeris/bodies.py heliocentric -> backend/astrolog/ephemeris/nbody.py _planets: diversa perche' posto e velocita' di un pianeta dal Sole
+backend/astrolog/ephemeris/bodies.py heliocentric -> backend/astrolog/ephemeris/in_field.py BodySeen: diversa perche' posto e velocita' di un pianeta dal Sole
+backend/astrolog/ephemeris/bodies.py heliocentric -> backend/astrolog/spine/project_sky.py Nights.sun_down: diversa perche' posto e velocita' di un pianeta dal Sole
+backend/astrolog/ephemeris/from_above.py Drawn -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' un corpo e la sua orbita visti dall'alto
+backend/astrolog/ephemeris/from_above.py Drawn -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' un corpo e la sua orbita visti dall'alto
+backend/astrolog/ephemeris/from_above.py Drawn -> backend/astrolog/ephemeris/from_above.py _drawn: diversa perche' un corpo e la sua orbita visti dall'alto
+backend/astrolog/ephemeris/from_above.py Drawn -> backend/astrolog/ephemeris/from_above.py FromAbove: diversa perche' un corpo e la sua orbita visti dall'alto
+backend/astrolog/ephemeris/from_above.py Drawn -> backend/astrolog/research/elements.py read: diversa perche' un corpo e la sua orbita visti dall'alto
+backend/astrolog/ephemeris/from_above.py FromAbove -> backend/astrolog/ephemeris/from_above.py seen: diversa perche' il Sistema solare a un istante
+backend/astrolog/ephemeris/from_above.py FromAbove -> backend/astrolog/ephemeris/bodies.py barycentre_au: diversa perche' il Sistema solare a un istante
+backend/astrolog/ephemeris/from_above.py FromAbove -> backend/astrolog/research/elements.py OrbitSaid: diversa perche' il Sistema solare a un istante
+backend/astrolog/ephemeris/from_above.py FromAbove -> backend/astrolog/ephemeris/from_above.py Drawn: diversa perche' il Sistema solare a un istante
+backend/astrolog/ephemeris/from_above.py FromAbove -> backend/astrolog/ephemeris/from_above.py _drawn: diversa perche' il Sistema solare a un istante
+backend/astrolog/ephemeris/from_above.py _flat -> backend/astrolog/ephemeris/moon.py _ecliptic_longitudes: diversa perche' dagli assi ICRS all'eclittica
+backend/astrolog/ephemeris/from_above.py _flat -> backend/astrolog/ephemeris/moon.py _offsets_and_elongations: diversa perche' dagli assi ICRS all'eclittica
+backend/astrolog/ephemeris/from_above.py _flat -> backend/astrolog/ephemeris/from_above.py _drawn: diversa perche' dagli assi ICRS all'eclittica
+backend/astrolog/ephemeris/from_above.py _flat -> backend/astrolog/ephemeris/frames.py directions: diversa perche' dagli assi ICRS all'eclittica
+backend/astrolog/ephemeris/from_above.py _flat -> backend/astrolog/spine/planner_frame.py Shape.axes_deg: diversa perche' dagli assi ICRS all'eclittica
+backend/astrolog/ephemeris/from_above.py conic -> backend/astrolog/ephemeris/minor.py perihelion_states: diversa perche' i punti di un'orbita da posto e velocita'
+backend/astrolog/ephemeris/from_above.py conic -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' i punti di un'orbita da posto e velocita'
+backend/astrolog/ephemeris/from_above.py conic -> backend/astrolog/site_of.py _line: diversa perche' i punti di un'orbita da posto e velocita'
+backend/astrolog/ephemeris/from_above.py conic -> backend/astrolog/api/sites.py _points: diversa perche' i punti di un'orbita da posto e velocita'
+backend/astrolog/ephemeris/from_above.py conic -> backend/astrolog/research/by_measure.py far: diversa perche' i punti di un'orbita da posto e velocita'
+backend/astrolog/ephemeris/from_above.py _aphelion -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' il punto piu' lontano di un'orbita
+backend/astrolog/ephemeris/from_above.py _aphelion -> backend/astrolog/research/elements.py of: diversa perche' il punto piu' lontano di un'orbita
+backend/astrolog/ephemeris/from_above.py _aphelion -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' il punto piu' lontano di un'orbita
+backend/astrolog/ephemeris/from_above.py _aphelion -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' il punto piu' lontano di un'orbita
+backend/astrolog/ephemeris/from_above.py _aphelion -> backend/astrolog/orbits/fetch.py worth_keeping: diversa perche' il punto piu' lontano di un'orbita
+backend/astrolog/ephemeris/from_above.py seen -> backend/astrolog/ephemeris/from_above.py FromAbove: diversa perche' il corpo fra i pianeti a un istante
+backend/astrolog/ephemeris/from_above.py seen -> backend/astrolog/ephemeris/minor.py _observers: diversa perche' il corpo fra i pianeti a un istante
+backend/astrolog/ephemeris/from_above.py seen -> backend/astrolog/orbits/fetch.py worth_keeping: diversa perche' il corpo fra i pianeti a un istante
+backend/astrolog/ephemeris/from_above.py seen -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' il corpo fra i pianeti a un istante
+backend/astrolog/ephemeris/from_above.py seen -> backend/astrolog/spine/research_events.py _seen_from_earth: diversa perche' il corpo fra i pianeti a un istante
+backend/astrolog/ephemeris/from_above.py _drawn -> backend/astrolog/ephemeris/from_above.py Drawn: diversa perche' un corpo nel riquadro
+backend/astrolog/ephemeris/from_above.py _drawn -> backend/astrolog/ephemeris/from_above.py FromAbove: diversa perche' un corpo nel riquadro
+backend/astrolog/ephemeris/from_above.py _drawn -> backend/astrolog/ephemeris/from_above.py seen: diversa perche' un corpo nel riquadro
+backend/astrolog/ephemeris/from_above.py _drawn -> backend/astrolog/spine/research_events.py eclipses_between: diversa perche' un corpo nel riquadro
+backend/astrolog/ephemeris/from_above.py _drawn -> backend/astrolog/ephemeris/from_above.py _flat: diversa perche' un corpo nel riquadro
+backend/astrolog/ephemeris/kepler.py period_d -> backend/astrolog/research/elements.py _period_d: diversa perche' la terza legge di Keplero, ora in una casa sola
+backend/astrolog/ephemeris/kepler.py period_d -> backend/astrolog/spine/planner_frame.py _inside: diversa perche' la terza legge di Keplero, ora in una casa sola
+backend/astrolog/ephemeris/kepler.py period_d -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' la terza legge di Keplero, ora in una casa sola
+backend/astrolog/ephemeris/kepler.py period_d -> backend/astrolog/ephemeris/edges.py _around: diversa perche' la terza legge di Keplero, ora in una casa sola
+backend/astrolog/ephemeris/kepler.py period_d -> backend/astrolog/ephemeris/from_above.py FromAbove: diversa perche' la terza legge di Keplero, ora in una casa sola
+backend/astrolog/ephemeris/minor.py perihelion_states -> backend/astrolog/pipeline/sqm.py Wcs.to_pixels: diversa perche' era li', cambia il nome della matrice
+backend/astrolog/ephemeris/minor.py perihelion_states -> backend/astrolog/spine/project_panels.py unshift: diversa perche' era li', cambia il nome della matrice
+backend/astrolog/ephemeris/minor.py perihelion_states -> backend/astrolog/pipeline/timeouts.py _t_cdf: diversa perche' era li', cambia il nome della matrice
+backend/astrolog/ephemeris/minor.py perihelion_states -> backend/astrolog/ephemeris/frames.py directions: diversa perche' era li', cambia il nome della matrice
+backend/astrolog/ephemeris/minor.py perihelion_states -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' era li', cambia il nome della matrice
+backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/research/elements.py _perihelion_jd: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/ephemeris/minor.py _apparition: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/research/elements.py of: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/ephemeris/minor.py valid: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/ephemeris/minor.py _passes -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/ephemeris/minor.py heliocentric -> backend/astrolog/ephemeris/minor.py _groups: diversa perche' un corpo solo a un istante, per il disegno
+backend/astrolog/ephemeris/minor.py heliocentric -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' un corpo solo a un istante, per il disegno
+backend/astrolog/ephemeris/minor.py heliocentric -> backend/astrolog/research/elements.py of: diversa perche' un corpo solo a un istante, per il disegno
+backend/astrolog/ephemeris/minor.py heliocentric -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' un corpo solo a un istante, per il disegno
+backend/astrolog/ephemeris/minor.py heliocentric -> backend/astrolog/ephemeris/minor.py valid: diversa perche' un corpo solo a un istante, per il disegno
+backend/astrolog/ephemeris/minor.py _apparition -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' era li', usa period_d
+backend/astrolog/ephemeris/minor.py _apparition -> backend/astrolog/ephemeris/minor.py valid: diversa perche' era li', usa period_d
+backend/astrolog/ephemeris/minor.py _apparition -> backend/astrolog/research/elements.py _perihelion_jd: diversa perche' era li', usa period_d
+backend/astrolog/ephemeris/minor.py _apparition -> backend/astrolog/research/elements.py of: diversa perche' era li', usa period_d
+backend/astrolog/ephemeris/minor.py _apparition -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' era li', usa period_d
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/spine/search.py _day: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/spine/search.py _readings: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/research/elements.py _date: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/api/models_search.py DateRead: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/api/models_year.py YearMonthOut: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/spine/nights.py _moons: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/ephemeris/moon.py phase: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/units.py median: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/pipeline/site_sky.py _annual -> frontend/src/DashboardLuna.tsx GiornoDetto: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/research/checks.py due -> backend/astrolog/research/ranking.py step: diversa perche' se e' ora di chiedere a un ente e c'e' una stazione; research/lists ha i suoi elenchi
+backend/astrolog/research/checks.py due -> backend/astrolog/spine/research_campaigns.py _Asked: diversa perche' se e' ora di chiedere a un ente e c'e' una stazione; research/lists ha i suoi elenchi
+backend/astrolog/research/checks.py due -> backend/astrolog/spine/research_campaigns.py _alive: diversa perche' se e' ora di chiedere a un ente e c'e' una stazione; research/lists ha i suoi elenchi
+backend/astrolog/research/elements.py Elements -> backend/astrolog/research/elements.py OrbitSaid: diversa perche' la riga del JPL, con classe, MOID e diametro
+backend/astrolog/research/elements.py Elements -> backend/astrolog/ephemeris/mpc.py Orbit: diversa perche' la riga del JPL, con classe, MOID e diametro
+backend/astrolog/research/elements.py Elements -> backend/astrolog/research/elements.py read: diversa perche' la riga del JPL, con classe, MOID e diametro
+backend/astrolog/research/elements.py Elements -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' la riga del JPL, con classe, MOID e diametro
+backend/astrolog/research/elements.py Elements -> backend/astrolog/research/elements.py of: diversa perche' la riga del JPL, con classe, MOID e diametro
+backend/astrolog/research/elements.py OrbitState -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' perche' un'orbita c'e' o manca
+backend/astrolog/research/elements.py OrbitState -> backend/astrolog/research/elements.py of: diversa perche' perche' un'orbita c'e' o manca
+backend/astrolog/research/elements.py OrbitState -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' perche' un'orbita c'e' o manca
+backend/astrolog/research/elements.py OrbitState -> backend/astrolog/research/elements.py read: diversa perche' perche' un'orbita c'e' o manca
+backend/astrolog/research/elements.py OrbitState -> frontend/src/RicercaOrbita.tsx Mancante: diversa perche' perche' un'orbita c'e' o manca
+backend/astrolog/research/elements.py OrbitSaid -> backend/astrolog/research/elements.py of: diversa perche' cosa si dice di un'orbita
+backend/astrolog/research/elements.py OrbitSaid -> backend/astrolog/research/elements.py Elements: diversa perche' cosa si dice di un'orbita
+backend/astrolog/research/elements.py OrbitSaid -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' cosa si dice di un'orbita
+backend/astrolog/research/elements.py OrbitSaid -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' cosa si dice di un'orbita
+backend/astrolog/research/elements.py OrbitSaid -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' cosa si dice di un'orbita
+backend/astrolog/research/elements.py ObjectOrbit -> backend/astrolog/research/elements.py of: diversa perche' se un oggetto ha la sua orbita
+backend/astrolog/research/elements.py ObjectOrbit -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' se un oggetto ha la sua orbita
+backend/astrolog/research/elements.py ObjectOrbit -> backend/astrolog/research/elements.py OrbitState: diversa perche' se un oggetto ha la sua orbita
+backend/astrolog/research/elements.py ObjectOrbit -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' se un oggetto ha la sua orbita
+backend/astrolog/research/elements.py ObjectOrbit -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' se un oggetto ha la sua orbita
+backend/astrolog/research/elements.py _number -> backend/astrolog/catalog/sesame.py _number: diversa perche' un numero che SBDB scrive come testo
+backend/astrolog/research/elements.py _number -> backend/astrolog/pipeline/frame_row.py _text: diversa perche' un numero che SBDB scrive come testo
+backend/astrolog/research/elements.py _number -> backend/astrolog/spine/signature.py _text: diversa perche' un numero che SBDB scrive come testo
+backend/astrolog/research/elements.py _number -> backend/astrolog/pipeline/card.py _word: diversa perche' un numero che SBDB scrive come testo
+backend/astrolog/research/elements.py _number -> backend/astrolog/pipeline/scanner.py _value: diversa perche' un numero che SBDB scrive come testo
+backend/astrolog/research/elements.py read -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' legge la risposta di SBDB
+backend/astrolog/research/elements.py read -> backend/astrolog/research/elements.py of: diversa perche' legge la risposta di SBDB
+backend/astrolog/research/elements.py read -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' legge la risposta di SBDB
+backend/astrolog/research/elements.py read -> backend/astrolog/research/elements.py OrbitState: diversa perche' legge la risposta di SBDB
+backend/astrolog/research/elements.py read -> backend/astrolog/research/elements.py OrbitSaid: diversa perche' legge la risposta di SBDB
+backend/astrolog/research/elements.py _ask -> backend/astrolog/research/residuals.py _ask: diversa perche' chiede un'orbita al JPL SBDB e la scrive
+backend/astrolog/research/elements.py _ask -> backend/astrolog/research/ranking.py refresh: diversa perche' chiede un'orbita al JPL SBDB e la scrive
+backend/astrolog/research/elements.py _ask -> backend/astrolog/research/elements.py ask_now: diversa perche' chiede un'orbita al JPL SBDB e la scrive
+backend/astrolog/research/elements.py _ask -> backend/astrolog/api/research_orbit.py ask_orbit: diversa perche' chiede un'orbita al JPL SBDB e la scrive
+backend/astrolog/research/elements.py _ask -> backend/astrolog/research/lists.py refresh: diversa perche' chiede un'orbita al JPL SBDB e la scrive
+backend/astrolog/research/elements.py _due -> backend/astrolog/selection/view.py chosen: diversa perche' quali orbite chiedere
+backend/astrolog/research/elements.py _due -> backend/astrolog/research/elements.py ask_now: diversa perche' quali orbite chiedere
+backend/astrolog/research/elements.py _due -> backend/astrolog/research/residuals.py asked_as: diversa perche' quali orbite chiedere
+backend/astrolog/research/elements.py _due -> backend/astrolog/research/objects.py _keys: diversa perche' quali orbite chiedere
+backend/astrolog/research/elements.py _due -> backend/astrolog/spine/research_campaigns.py _asked: diversa perche' quali orbite chiedere
+backend/astrolog/research/elements.py step -> backend/astrolog/research/elements.py ask_now: diversa perche' il giro di SBDB quando tocca
+backend/astrolog/research/elements.py step -> backend/astrolog/api/research_measures.py ask_residuals: diversa perche' il giro di SBDB quando tocca
+backend/astrolog/research/elements.py step -> backend/astrolog/research/published.py step: diversa perche' il giro di SBDB quando tocca
+backend/astrolog/research/elements.py step -> backend/astrolog/research/residuals.py step: diversa perche' il giro di SBDB quando tocca
+backend/astrolog/research/elements.py step -> backend/astrolog/research/ranking.py step: diversa perche' il giro di SBDB quando tocca
+backend/astrolog/research/elements.py ask_now -> backend/astrolog/research/elements.py step: diversa perche' un'orbita mai chiesta, subito
+backend/astrolog/research/elements.py ask_now -> backend/astrolog/api/research_measures.py ask_residuals: diversa perche' un'orbita mai chiesta, subito
+backend/astrolog/research/elements.py ask_now -> backend/astrolog/api/research_orbit.py ask_orbit: diversa perche' un'orbita mai chiesta, subito
+backend/astrolog/research/elements.py ask_now -> backend/astrolog/research/elements.py _ask: diversa perche' un'orbita mai chiesta, subito
+backend/astrolog/research/elements.py ask_now -> backend/astrolog/research/elements.py _due: diversa perche' un'orbita mai chiesta, subito
+backend/astrolog/research/elements.py _elements -> backend/astrolog/research/binaries.py elements: diversa perche' l'orbita tenuta
+backend/astrolog/research/elements.py _elements -> backend/astrolog/research/elements.py of: diversa perche' l'orbita tenuta
+backend/astrolog/research/elements.py _elements -> backend/astrolog/ephemeris/minor.py valid: diversa perche' l'orbita tenuta
+backend/astrolog/research/elements.py _elements -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' l'orbita tenuta
+backend/astrolog/research/elements.py _elements -> backend/astrolog/research/binaries.py Elements: diversa perche' l'orbita tenuta
+backend/astrolog/research/elements.py likely_km -> frontend/src/RicercaOrbitaDati.ts grandezza: diversa perche' la grandezza dalla luminosita'
+backend/astrolog/research/elements.py likely_km -> backend/astrolog/research/statistics.py _part: diversa perche' la grandezza dalla luminosita'
+backend/astrolog/research/elements.py likely_km -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' la grandezza dalla luminosita'
+backend/astrolog/research/elements.py likely_km -> backend/astrolog/pipeline/cores.py in_parts: diversa perche' la grandezza dalla luminosita'
+backend/astrolog/research/elements.py likely_km -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' la grandezza dalla luminosita'
+backend/astrolog/research/elements.py _period_d -> backend/astrolog/ephemeris/kepler.py period_d: diversa perche' il periodo, niente per un'orbita aperta
+backend/astrolog/research/elements.py _period_d -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' il periodo, niente per un'orbita aperta
+backend/astrolog/research/elements.py _period_d -> backend/astrolog/research/elements.py _perihelion_jd: diversa perche' il periodo, niente per un'orbita aperta
+backend/astrolog/research/elements.py _period_d -> backend/astrolog/research/binaries.py Elements: diversa perche' il periodo, niente per un'orbita aperta
+backend/astrolog/research/elements.py _period_d -> backend/astrolog/ephemeris/minor.py _apparition: diversa perche' il periodo, niente per un'orbita aperta
+backend/astrolog/research/elements.py _perihelion_jd -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _perihelion_jd -> backend/astrolog/ephemeris/minor.py _apparition: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _perihelion_jd -> backend/astrolog/research/elements.py _period_d: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _perihelion_jd -> backend/astrolog/research/elements.py of: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _perihelion_jd -> backend/astrolog/ephemeris/minor.py valid: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _date -> backend/astrolog/clock.py to_jd: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/research/elements.py _date -> backend/astrolog/clock.py instant: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/research/elements.py _date -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/research/elements.py _date -> backend/astrolog/clock.py _day_of: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/research/elements.py _date -> backend/astrolog/ephemeris/mpc.py julian_day: diversa perche' un giorno giuliano come istante, o niente
+backend/astrolog/research/elements.py of -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' l'orbita di un oggetto a un istante
+backend/astrolog/research/elements.py of -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' l'orbita di un oggetto a un istante
+backend/astrolog/research/elements.py of -> backend/astrolog/research/elements.py OrbitSaid: diversa perche' l'orbita di un oggetto a un istante
+backend/astrolog/research/elements.py of -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' l'orbita di un oggetto a un istante
+backend/astrolog/research/elements.py of -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' l'orbita di un oggetto a un istante
+backend/astrolog/research/residuals.py official_names -> backend/astrolog/research/objects.py _keys: diversa perche' i nomi ufficiali per oggetto
+backend/astrolog/research/residuals.py official_names -> backend/astrolog/research/residuals.py official: diversa perche' i nomi ufficiali per oggetto
+backend/astrolog/research/residuals.py official_names -> backend/astrolog/research/register.py _object: diversa perche' i nomi ufficiali per oggetto
+backend/astrolog/research/residuals.py official_names -> backend/astrolog/research/objects.py listed: diversa perche' i nomi ufficiali per oggetto
+backend/astrolog/research/residuals.py official_names -> backend/astrolog/spine/night_block.py _names: diversa perche' i nomi ufficiali per oggetto
+backend/astrolog/research/residuals.py official -> backend/astrolog/research/residuals.py official_names: diversa perche' il nome con cui il JPL conosce un oggetto
+backend/astrolog/research/residuals.py official -> backend/astrolog/research/residuals.py asked_as: diversa perche' il nome con cui il JPL conosce un oggetto
+backend/astrolog/research/residuals.py official -> backend/astrolog/research/reports.py _names_of: diversa perche' il nome con cui il JPL conosce un oggetto
+backend/astrolog/research/residuals.py official -> backend/astrolog/research/moving.py _bright_comets: diversa perche' il nome con cui il JPL conosce un oggetto
+backend/astrolog/research/residuals.py official -> backend/astrolog/research/register.py _object: diversa perche' il nome con cui il JPL conosce un oggetto
+backend/astrolog/research/residuals.py asked_as -> backend/astrolog/research/elements.py _due: diversa perche' come Horizons vuole un nome; l'MPC lo vuole diverso
+backend/astrolog/research/residuals.py asked_as -> backend/astrolog/research/residuals.py official: diversa perche' come Horizons vuole un nome; l'MPC lo vuole diverso
+backend/astrolog/research/residuals.py asked_as -> backend/astrolog/spine/night_sky.py _name: diversa perche' come Horizons vuole un nome; l'MPC lo vuole diverso
+backend/astrolog/research/residuals.py asked_as -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' come Horizons vuole un nome; l'MPC lo vuole diverso
+backend/astrolog/research/residuals.py check -> backend/astrolog/research/elements.py step: diversa perche' giro dei residui; quello di published chiede gli stati
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/elements.py step: diversa perche' il giro, gia' solo
+frontend/src/api/registro.ts OrbitaVista -> frontend/src/api/registro.ts OrbitaDellOggetto: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaVista -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaVista -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaVista -> frontend/src/api/registro.ts useOrbita: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaVista -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaDellOggetto -> frontend/src/api/registro.ts OrbitaVista: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaDellOggetto -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaDellOggetto -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaDellOggetto -> frontend/src/ArchivioProgetto.tsx SetupDellOggetto: diversa perche' alias dell'API
+frontend/src/api/registro.ts OrbitaDellOggetto -> frontend/src/RicercaOggetto.tsx Dati: diversa perche' alias dell'API
+frontend/src/api/registro.ts CorpoDallAlto -> frontend/src/ImpostazioniNinaNotte.tsx Corpo: diversa perche' alias dell'API
+frontend/src/api/registro.ts CorpoDallAlto -> frontend/src/RicercaOrbita.tsx tratto: diversa perche' alias dell'API
+frontend/src/api/registro.ts CorpoDallAlto -> frontend/src/ImpostazioniNinaNotte.tsx Numero: diversa perche' alias dell'API
+frontend/src/api/registro.ts CorpoDallAlto -> frontend/src/ImpostazioniSitiOrizzonte.tsx letturaAlto: diversa perche' alias dell'API
+frontend/src/api/registro.ts CorpoDallAlto -> frontend/src/DashboardNotte.tsx testaDelSole: diversa perche' alias dell'API
+frontend/src/api/registro.ts useOrbita -> frontend/src/api/registro.ts useOggettoMisurato: diversa perche' legge l'orbita
+frontend/src/api/registro.ts useOrbita -> backend/astrolog/api/research_orbit.py read_orbit: diversa perche' legge l'orbita
+frontend/src/api/registro.ts useOrbita -> frontend/src/api/registro.ts useChiediOrbita: diversa perche' legge l'orbita
+frontend/src/api/registro.ts useOrbita -> frontend/src/api/registro.ts useFileLetti: diversa perche' legge l'orbita
+frontend/src/api/registro.ts useOrbita -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge l'orbita
+frontend/src/api/registro.ts useChiediOrbita -> frontend/src/api/registro.ts useChiediResidui: diversa perche' chiede l'orbita adesso
+frontend/src/api/registro.ts useChiediOrbita -> frontend/src/api/registro.ts useUnisci: diversa perche' chiede l'orbita adesso
+frontend/src/api/registro.ts useChiediOrbita -> frontend/src/api/registro.ts useControllaEnte: diversa perche' chiede l'orbita adesso
+frontend/src/api/registro.ts useChiediOrbita -> frontend/src/api/registro.ts useScriviParole: diversa perche' chiede l'orbita adesso
+frontend/src/api/registro.ts useChiediOrbita -> frontend/src/api/registro.ts useTogliFile: diversa perche' chiede l'orbita adesso
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/api/registro.ts OrbitaDellOggetto: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/api/registro.ts OggettoAperto: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaOrbita.tsx X -> backend/astrolog/ephemeris/from_above.py Drawn: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx X -> frontend/src/RicercaCurva.tsx Punto: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx X -> frontend/src/disegnoDelTreno.ts P: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx X -> frontend/src/api/tipi.ts PlaceOut: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx X -> backend/astrolog/place.py Place: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx Y -> backend/astrolog/spine/declarations.py not_same_as: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx Y -> backend/astrolog/pipeline/behind.py Behind._same_job: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx Y -> backend/astrolog/selection/preview_read.py of: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx Y -> backend/astrolog/pipeline/preview_stage.py refresh_same: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx Y -> backend/astrolog/pipeline/preview.py Curve: diversa perche' dalle meta' del riquadro al disegno
+frontend/src/RicercaOrbita.tsx IlSistemaSolare -> frontend/src/componenti/Mesi.tsx Mesi: diversa perche' la carta dell'orbita
+frontend/src/RicercaOrbita.tsx IlSistemaSolare -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' la carta dell'orbita
+frontend/src/RicercaOrbita.tsx IlSistemaSolare -> frontend/src/RicercaOrbita.tsx Mancante: diversa perche' la carta dell'orbita
+frontend/src/RicercaOrbita.tsx IlSistemaSolare -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' la carta dell'orbita
+frontend/src/RicercaOrbita.tsx IlSistemaSolare -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' la carta dell'orbita
+frontend/src/RicercaOrbita.tsx Passo -> frontend/src/PlannerInquadraTelefonoRighello.tsx BottoneMini: diversa perche' un passo nel tempo
+frontend/src/RicercaOrbita.tsx Passo -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' un passo nel tempo
+frontend/src/RicercaOrbita.tsx Passo -> frontend/src/SelezioneFile.tsx BarraSelezione: diversa perche' un passo nel tempo
+frontend/src/RicercaOrbita.tsx Passo -> frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia: diversa perche' un passo nel tempo
+frontend/src/RicercaOrbita.tsx Passo -> frontend/src/componenti/Grafico.tsx passoDaiTasti: diversa perche' un passo nel tempo
+frontend/src/RicercaOrbita.tsx Mancante -> frontend/src/RicercaMisure.tsx Domanda: diversa perche' perche' manca l'orbita
+frontend/src/RicercaOrbita.tsx Mancante -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' perche' manca l'orbita
+frontend/src/RicercaOrbita.tsx Mancante -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' perche' manca l'orbita
+frontend/src/RicercaOrbita.tsx Mancante -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' perche' manca l'orbita
+frontend/src/RicercaOrbita.tsx Mancante -> frontend/src/api/registro.ts useChiediOrbita: diversa perche' perche' manca l'orbita
+frontend/src/RicercaOrbita.tsx tratto -> frontend/src/MeteoCielo.tsx area: diversa perche' un'orbita come tratto
+frontend/src/RicercaOrbita.tsx tratto -> frontend/src/api/registro.ts CorpoDallAlto: diversa perche' un'orbita come tratto
+frontend/src/RicercaOrbita.tsx tratto -> frontend/src/RicercaOrbita.tsx Punto: diversa perche' un'orbita come tratto
+frontend/src/RicercaOrbita.tsx tratto -> backend/astrolog/selection/files.py _File.path: diversa perche' un'orbita come tratto
+frontend/src/RicercaOrbita.tsx tratto -> backend/astrolog/api/backup.py rewrite: diversa perche' un'orbita come tratto
+frontend/src/RicercaOrbita.tsx Disegno -> frontend/src/FramePerFrame.tsx Svg: diversa perche' il Sistema solare disegnato
+frontend/src/RicercaOrbita.tsx Disegno -> frontend/src/RicercaProposte.tsx Pianeti: diversa perche' il Sistema solare disegnato
+frontend/src/RicercaOrbita.tsx Disegno -> frontend/src/TiltCurvatura.tsx Disegno: diversa perche' il Sistema solare disegnato
+frontend/src/RicercaOrbita.tsx Disegno -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' il Sistema solare disegnato
+frontend/src/RicercaOrbita.tsx Disegno -> frontend/src/ImpostazioniSitiOrizzonte.tsx Disegno: diversa perche' il Sistema solare disegnato
+frontend/src/RicercaOrbita.tsx Punto -> frontend/src/RicercaOrbita.tsx tratto: diversa perche' un corpo col suo nome
+frontend/src/RicercaOrbita.tsx Punto -> backend/astrolog/ephemeris/mpc.py _number: diversa perche' un corpo col suo nome
+frontend/src/RicercaOrbita.tsx Punto -> frontend/src/FramePerFrameDati.ts n1: diversa perche' un corpo col suo nome
+frontend/src/RicercaOrbita.tsx Punto -> frontend/src/componenti/disegno.ts puntoDellaLinea: diversa perche' un corpo col suo nome
+frontend/src/RicercaOrbita.tsx Punto -> frontend/src/DashboardNotte.tsx useCursore: diversa perche' un corpo col suo nome
+frontend/src/RicercaOrbitaDati.ts unite -> frontend/src/i18n/index.ts unite: diversa perche' le parti di una frase che ci sono
+frontend/src/RicercaOrbitaDati.ts unite -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' le parti di una frase che ci sono
+frontend/src/RicercaOrbitaDati.ts unite -> frontend/src/SelezioneScelta.tsx Partenza: diversa perche' le parti di una frase che ci sono
+frontend/src/RicercaOrbitaDati.ts unite -> frontend/src/SelezioneScelta.tsx PartiDa: diversa perche' le parti di una frase che ci sono
+frontend/src/RicercaOrbitaDati.ts unite -> frontend/src/RicercaDati.ts rigaDellOggetto: diversa perche' le parti di una frase che ci sono
+frontend/src/RicercaOrbitaDati.ts lungo -> frontend/src/MeteoTelefono.tsx LeNottiTelefono: diversa perche' chilometri o metri
+frontend/src/RicercaOrbitaDati.ts lungo -> frontend/src/RicercaOrbitaDati.ts grandezza: diversa perche' chilometri o metri
+frontend/src/RicercaOrbitaDati.ts lungo -> frontend/src/RicercaOggettiDati.ts magnitudine: diversa perche' chilometri o metri
+frontend/src/RicercaOrbitaDati.ts lungo -> backend/astrolog/weather/openmeteo.py _km: diversa perche' chilometri o metri
+frontend/src/RicercaOrbitaDati.ts lungo -> frontend/src/PianoDellaNotteDati.ts curvaDelBlocco: diversa perche' chilometri o metri
+frontend/src/RicercaOrbitaDati.ts grandezza -> backend/astrolog/research/elements.py likely_km: diversa perche' misurata o stimata
+frontend/src/RicercaOrbitaDati.ts grandezza -> backend/astrolog/research/elements.py OrbitSaid: diversa perche' misurata o stimata
+frontend/src/RicercaOrbitaDati.ts grandezza -> backend/astrolog/research/elements.py of: diversa perche' misurata o stimata
+frontend/src/RicercaOrbitaDati.ts grandezza -> frontend/src/RicercaOrbitaDati.ts lungo: diversa perche' misurata o stimata
+frontend/src/RicercaOrbitaDati.ts grandezza -> frontend/src/MeteoTelefono.tsx LeNottiTelefono: diversa perche' misurata o stimata
+frontend/src/RicercaOrbitaDati.ts tipo -> frontend/src/api/registro.ts OrbitaVista: diversa perche' il tipo di orbita a parole
+frontend/src/RicercaOrbitaDati.ts tipo -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' il tipo di orbita a parole
+frontend/src/RicercaOrbitaDati.ts tipo -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' il tipo di orbita a parole
+frontend/src/RicercaOrbitaDati.ts tipo -> frontend/src/api/registro.ts OrbitaDellOggetto: diversa perche' il tipo di orbita a parole
+frontend/src/RicercaOrbitaDati.ts tipo -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' il tipo di orbita a parole
+frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> backend/astrolog/research/elements.py of: diversa perche' le righe di un'orbita
+frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> backend/astrolog/ephemeris/minor.py _passes: diversa perche' le righe di un'orbita
+frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' le righe di un'orbita
+frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' le righe di un'orbita
+frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> frontend/src/RicercaOrbita.tsx Mancante: diversa perche' le righe di un'orbita

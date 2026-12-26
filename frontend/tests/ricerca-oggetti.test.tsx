@@ -263,6 +263,7 @@ describe("la finestra di un oggetto", () => {
     const f = within(await screen.findByRole("dialog", { name: "2026 XA912" }))
     expect(await f.findByText("12 misure in 3 notti, dal 4 dic 2026 all'8 dic 2026")).toBeDefined()
     expect(window.location.search).toContain("oggetto=1")
+    fireEvent.click(f.getByRole("tab", { name: "Curva di luce" }))
     // il filtro dell'ultima misura, i due punti di una notte con le ore sotto
     expect(f.getByRole("img", { name: "Magnitudine G, 2 misure: da 18,2 a 18,6" })).toBeDefined()
     expect(f.getByText("4 dic 2026, 01:12 UT: 18,2")).toBeDefined()

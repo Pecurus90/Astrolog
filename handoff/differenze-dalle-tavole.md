@@ -46,9 +46,11 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Misure.** Tavola: «3 minimi», «1 transito». App: il numero delle misure. Perche': come sopra.
 - **Qualita'.** App: solo per chi ha un'orbita e almeno 3 residui; per le stelle la casella resta vuota.
 - **Vuoto.** Tavola: «Vai a Stanotte». App: «Importa», anche accanto alla ricerca. Perche': un oggetto nasce da un file.
-- **Finestra, asteroidi e comete.** Tavola: il Sistema solare. App: la curva di luce, fino al 44.6.1.7. Il modello
+- **Finestra, asteroidi e comete.** Tavola: il Sistema solare, spostabile solo per le orbite chiuse, pianeti su cerchi. App:
+  per tutte, pianeti sulle orbite vere, e la curva di luce a un tocco. Il modello
   sotto i punti e i punti degli altri osservatori: assenti, nessuna fonte ancora.
-- **Finestra, dati.** Tavola: O-C, periodo, orbita. App: altri nomi, magnitudine, stato, dove pubblicate, perche' rifiutate.
+- **Finestra, dati.** Tavola: O-C, periodo, orbita. App: altri nomi, magnitudine, stato, dove pubblicate, perche' rifiutate; per
+  asteroidi e comete anche l'orbita.
 - **Unione.** Tavola: la propone lei. App: si sceglie l'altro oggetto da un elenco. Perche': nessuna fonte lo dice.
 - **Le sue misure, I suoi invii.** App: assenti; le schede hanno il loro filtro.
 - **Importa.** Tavola: anche residui, tabelle di testo, immagini. App: i quattro formati del registro, e i file gia'

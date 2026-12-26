@@ -34,7 +34,7 @@ def test_a_download_the_app_would_swallow_still_fails_the_test():
 
 
 # Le due porte verso fuori: una risposta (`net.fetch`) o un file (`net.download`, le orbite).
-PORTE = r"^_fetch = net\.fetch$|^_download = net\.download$"
+PORTE = r"^_fetch = (?:partial\()?net\.fetch\b|^_download = net\.download$"
 
 
 @pytest.mark.sorgente

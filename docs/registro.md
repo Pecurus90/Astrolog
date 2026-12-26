@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 677; senza fonte: 0.
-Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; T tecnico: 205.
+Valori: 690; senza fonte: 0.
+Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; T tecnico: 210.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -220,6 +220,13 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 |---|---|---|
 | asked(year=) | `Query(None, ge=1, le=9999)` | C ISO 8601: a year is four figures |
 
+### api/research_orbit.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MONTH | `timedelta(days=30)` | P the board's |
+| MONTHS_MOST | `600` | T |
+
 ### api/research_overview.py
 
 | simbolo | valore | fonte |
@@ -426,6 +433,17 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 | _ROUND | `2` | T |
 | _BESIDE_DEG | `0.01` | T |
 
+### ephemeris/from_above.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| POINTS | `120` | T |
+| (NEAREST_AU, FARTHEST_AU) | `1.9, 5.6` | P the board's |
+| MARGIN | `1.08` | P the board's |
+| BEYOND | `2.0` | T |
+| NAMED_FROM | `0.17` | P the board's: forty of its 235 units |
+| _MINUTES_A_DAY | `1440` | U |
+
 ### ephemeris/horizon.py
 
 | simbolo | valore | fonte |
@@ -457,6 +475,8 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 |---|---|---|
 | ACTIVE_AU | `2.808` | C Marsden, Sekanina & Yeomans 1973, AJ 78, 211: g(r), r0 = 2.808 au |
 | MEASURED_Q_AU | `0.29` | M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01' |
+| CLOSE_D | `3.0` | M 0.0005 au of error three days from it, 15 au a few hours from it |
+| FOLLOWED_D | `30 * JULIAN_YEAR_D` | T |
 | _HG | `((3.33, 0.63), (1.87, 1.22))` | C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function |
 
 ### ephemeris/moon.py
@@ -847,7 +867,6 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 | WINDOW_MONTHS | `12` | D ADR 0039 |
 | MIN_MONTHS | `4` | D ADR 0039: "6 months" skews up to 0.13 mag |
 | MAX_HOLE_MONTHS | `3` | D ADR 0039 |
-| YEAR_DAYS | `365.25` | C Shah et al. 2025, arXiv 2507.11343 App. F |
 
 ### pipeline/sky.py
 
@@ -1014,6 +1033,14 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _TILDE_FROM | `620_000` | C the same |
+
+### research/elements.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (KNOWN, UNKNOWN) | `timedelta(days=7), timedelta(days=1)` | T |
+| ALBEDOS | `(0.25, 0.05)` | C JPL CNEOS, Asteroid Size Estimator |
+| _SIZE_KM | `1329` | C Harris & Harris 1997: D = 1329 / sqrt(p) 10^(-H/5), km |
 
 ### research/exoplanets.py
 
@@ -1589,6 +1616,7 @@ Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; 
 |---|---|---|
 | ARCSEC_PER_RAD_PER_1000 | `206.265` | C 648000/pi |
 | SECONDS_PER_HOUR | `3600` | U |
+| JULIAN_YEAR_D | `365.25` | C IAU |
 | ARCSEC_PER_DEG | `3600` | U |
 | ARCMIN_PER_DEG | `60` | U |
 | MS_PER_S | `1000` | U |

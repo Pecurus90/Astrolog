@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from "react"
 
 import {
+  type OggettoAperto,
   type OggettoMisurato,
   type Parole,
   type Segni,
   useOggettoMisurato,
+  useOrbita,
   useScriviParole,
   useUnisci,
 } from "./api/registro"
@@ -22,9 +24,11 @@ import {
   qualitaDetta,
   rigaDellOggetto,
 } from "./RicercaOggettiDati"
+import { IlSistemaSolare } from "./RicercaOrbita"
+import { datiDellOrbita } from "./RicercaOrbitaDati"
 
-/** The window of an object of the register (board `Ricerca`, `D`): its light curve, its data, the
- *  user's words, and the union with another one. */
+/** The window of an object of the register (board `Ricerca`, `D`): its orbit or its light curve, its data,
+ *  the user's words, and the union with another one. */
 export function FinestraOggetto({
   id,
   altri,
@@ -37,6 +41,8 @@ export function FinestraOggetto({
   apri: (id: number | null) => void
 }) {
   const letto = useOggettoMisurato(id)
+  const stella = letto.data?.object.kind === "star"
+  const [luce, setLuce] = useState(false)
   const chiudi = () => apri(null)
   if (!letto.data)
     return (
@@ -69,31 +75,25 @@ export function FinestraOggetto({
             dimensione="piccola"
           />
         </span>
+        {!stella && (
+          <div className="al-riga">
+            <PillolaScelta
+              forma="segmentato"
+              etichetta={t("research.orbit.show")}
+              opzioni={[
+                { l: t("research.orbit"), sel: !luce, on: () => setLuce(false) },
+                { l: t("register.curve"), sel: luce, on: () => setLuce(true) },
+              ]}
+            />
+          </div>
+        )}
         <div className="al-stat__centro-1" data-formato="desktop">
-          <CurvaDiLuce key={o.id} curve={curves} banda={o.band} />
-          <Carta colonne={5} padding="s-6 s-5" gap="s-4" etichetta={t("register.data")}>
-            <dl className="al-ric__cit al-testo al-testo--testo">
-              {datiDellOggetto(letto.data).map(({ k, v }) => (
-                <Fragment key={k}>
-                  <dt>{t(k)}</dt>
-                  <dd>{v}</dd>
-                </Fragment>
-              ))}
-            </dl>
-            {o.quality && (
-              <div className="al-ric__blocco al-separato">
-                <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
-                  {t("research.quality.mine")}
-                </h3>
-                {qualitaDetta(o.quality).map((q) => (
-                  <div key={q.k} className="al-riga al-spazio-3">
-                    <Pillola esito={q.e} testo={t(q.k)} dimensione="piccola" />
-                    <span className="al-testo al-testo--piccolo">{q.v}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Carta>
+          {stella || luce ? (
+            <CurvaDiLuce key={o.id} curve={curves} banda={o.band} />
+          ) : (
+            <IlSistemaSolare key={o.id} id={o.id} nome={o.name} />
+          )}
+          <Dati aperto={letto.data} />
         </div>
         <Appunti key={`appunti-${o.id}`} o={o} />
         <Unione
@@ -117,6 +117,37 @@ export function FinestraOggetto({
         </div>
       </div>
     </Finestra>
+  )
+}
+
+// What is known of the object: the measures, its orbit today, how good its places are.
+function Dati({ aperto }: { aperto: OggettoAperto }) {
+  const o = aperto.object
+  const orbita = useOrbita(o.id, 0, o.kind !== "star")
+  return (
+    <Carta colonne={5} padding="s-6 s-5" gap="s-4" etichetta={t("register.data")}>
+      <dl className="al-ric__cit al-testo al-testo--testo">
+        {[...datiDellOggetto(aperto), ...datiDellOrbita(orbita.data?.orbit)].map(({ k, v }) => (
+          <Fragment key={k}>
+            <dt>{t(k)}</dt>
+            <dd>{v}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      {o.quality && (
+        <div className="al-ric__blocco al-separato">
+          <h2 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
+            {t("research.quality.mine")}
+          </h2>
+          {qualitaDetta(o.quality).map((q) => (
+            <div key={q.k} className="al-riga al-spazio-3">
+              <Pillola esito={q.e} testo={t(q.k)} dimensione="piccola" />
+              <span className="al-testo al-testo--piccolo">{q.v}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Carta>
   )
 }
 
@@ -161,9 +192,9 @@ function Appunti({ o }: { o: OggettoMisurato }) {
   useEffect(() => () => ultimo.current(), [])
   return (
     <div className="al-ric__blocco">
-      <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
+      <h2 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
         {t("register.words")}
-      </h3>
+      </h2>
       <div className="al-riga al-riga--estesa al-riga--in-alto al-spazio-3">
         <textarea
           rows={3}
@@ -224,9 +255,9 @@ function Unione({
   if (altri.length === 0) return null
   return (
     <div className="al-ric__blocco">
-      <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
+      <h2 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
         {t("register.join")}
-      </h3>
+      </h2>
       <div className="al-riga al-a-capo al-spazio-3">
         <select
           value={altro?.id ?? ""}

@@ -476,6 +476,7 @@ def test_a_word_without_words(db, wamo):
 def test_the_hourly_round_asks_when_it_is_due(db, wamo, monkeypatch, db_path):
     chiesti = []
     monkeypatch.setattr(orbits.ranking, "step", lambda *a: None)
+    monkeypatch.setattr(orbits.elements, "step", lambda *a: None)
     monkeypatch.setattr(orbits.fetch, "step", lambda *_, **__: None)
     monkeypatch.setattr(orbits.published, "step", lambda _, now: chiesti.append(now))
     orbits.round_once(SimpleNamespace(db_path=db_path))  # type: ignore[arg-type]

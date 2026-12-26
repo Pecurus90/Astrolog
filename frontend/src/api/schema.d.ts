@@ -1412,6 +1412,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/objects/{object_id}/orbit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Orbit
+         * @description The orbit of an asteroid or a comet, and the Solar system seen from the north of the ecliptic
+         *     now, or so many months of thirty days from now. `state` says why there is none; `view` is null
+         *     also where the planets are not known. 404 `object_not_found`.
+         */
+        get: operations["read_orbit"];
+        put?: never;
+        /**
+         * Ask Orbit
+         * @description Asks the JPL now for the orbit of an object never asked. 404 `object_not_found`; 503 with
+         *     why not: `refused`, `limited`, `unreachable`, `bad_answer`, `busy`: asked already.
+         */
+        post: operations["ask_orbit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/overview": {
         parameters: {
             query?: never;
@@ -5031,6 +5058,24 @@ export interface components {
             expression: components["schemas"]["ExpressionIn"] | null;
         };
         /**
+         * Drawn
+         * @description A body and its orbit, in halves of the frame from the Sun: x to the equinox, y north.
+         */
+        Drawn: {
+            /** Key */
+            key: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Named */
+            named: boolean;
+            /** Path */
+            path: number[][];
+            /** Closed */
+            closed: boolean;
+        };
+        /**
          * Edge
          * @description Which edge a point is on: the parapet below or the roof above.
          * @enum {string}
@@ -6002,6 +6047,23 @@ export interface components {
              * @default 20
              */
             overlap_pct: number;
+        };
+        /**
+         * FromAbove
+         * @description The Solar system at an instant around a body.
+         */
+        FromAbove: {
+            /** Half Au */
+            half_au: number;
+            body: components["schemas"]["Drawn"];
+            /** Planets */
+            planets: components["schemas"]["Drawn"][];
+            /** Sun Au */
+            sun_au: number;
+            /** Earth Au */
+            earth_au: number;
+            /** Sky Arcsec Min */
+            sky_arcsec_min: number;
         };
         /**
          * GearAnswer
@@ -9308,6 +9370,14 @@ export interface components {
             night: components["schemas"]["Night"];
         };
         /**
+         * ObjectOrbit
+         * @description Whether an object has its orbit, and which.
+         */
+        ObjectOrbit: {
+            state: components["schemas"]["OrbitState"];
+            orbit: components["schemas"]["OrbitSaid"] | null;
+        };
+        /**
          * ObjectRig
          * @description A setup of the row: the Night's, and whether it is a finished project (tavola v83).
          */
@@ -9543,6 +9613,47 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * OrbitSaid
+         * @description An orbit, and the Solar system around it on a day.
+         */
+        OrbitSaid: {
+            /** Read At */
+            read_at: string;
+            /** At */
+            at: string | null;
+            view: components["schemas"]["FromAbove"] | null;
+            /** Orbit Class */
+            orbit_class: string;
+            /** Hazardous */
+            hazardous: boolean;
+            /** Perihelion Au */
+            perihelion_au: number;
+            /** Perihelion At */
+            perihelion_at: string | null;
+            /** Period Y */
+            period_y: number | null;
+            /** Incl Deg */
+            incl_deg: number;
+            /** E */
+            e: number;
+            /** Moid Au */
+            moid_au: number | null;
+            /** H */
+            h: number | null;
+            /** Diameter Km */
+            diameter_km: number | null;
+            /** Likely From Km */
+            likely_from_km: number | null;
+            /** Likely To Km */
+            likely_to_km: number | null;
+        };
+        /**
+         * OrbitState
+         * @description Whether an object has its orbit.
+         * @enum {string}
+         */
+        OrbitState: "read" | "unread" | "unknown" | "unnamed";
         /**
          * OrbitsOut
          * @description The comet and asteroid orbits copy: auto download, last and next try, counts, source.
@@ -18387,6 +18498,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResidualsCheck"];
+                };
+            };
+        };
+    };
+    read_orbit: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path: {
+                object_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectOrbit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_orbit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                object_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectOrbit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

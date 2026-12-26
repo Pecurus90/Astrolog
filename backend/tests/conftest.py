@@ -37,9 +37,11 @@ from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.research import (
     binaries,
     campaigns,
+    elements,
     exoplanets,
     moving,
     published,
+    ranking,
     residuals,
     supernovae,
     variables,
@@ -76,6 +78,8 @@ SCARICANO = (
     exoplanets,
     variables,
     moving,
+    ranking,
+    elements,
 )
 
 

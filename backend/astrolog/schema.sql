@@ -865,9 +865,30 @@ CREATE TABLE register_orbit_asks (
   PRIMARY KEY (object_id, station)
 ) STRICT, WITHOUT ROWID;
 
+-- RILEVATO. L'orbita di un asteroide o di una cometa del registro, dal JPL SBDB
+-- (`astrolog.research.elements`): elementi osculanti, eclittica e equinozio J2000, tempi in giorni giuliani TDB.
+CREATE TABLE register_elements (
+  object_id  INTEGER PRIMARY KEY REFERENCES register_objects (id) ON DELETE CASCADE,
+  asked_at   TEXT NOT NULL,                         -- l'ultima domanda con una risposta, anche illeggibile
+  known      INTEGER,                               -- 0: il JPL non la conosce; NULL: mai capita una risposta
+  read_at    TEXT,                                  -- NULL: nessun elemento
+  class      TEXT,                                  -- il codice del JPL: 'APO', 'MBA', 'JFc'
+  hazardous  INTEGER,                               -- 1: potenzialmente pericoloso
+  epoch_jd   REAL,
+  q_au       REAL,
+  e          REAL,
+  incl_deg   REAL,
+  node_deg   REAL,
+  perihelion_arg_deg REAL,                                -- argomento del perielio
+  perihelion_jd REAL,
+  moid_au    REAL,                                  -- distanza minima fra la sua orbita e quella della Terra
+  h          REAL,
+  diameter_km REAL                                  -- misurato; NULL: mai
+) STRICT;
+
 -- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
 CREATE TABLE register_checks (
-  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch')),
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch', 'sbdb')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,

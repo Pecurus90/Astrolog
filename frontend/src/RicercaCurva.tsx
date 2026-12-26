@@ -6,8 +6,8 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { giornoIso, notte, numero, oraDelSito, t } from "./i18n"
 import { magnitudine } from "./RicercaOggettiDati"
 
-// The drawing's width in its own units (board `Ricerca`, `curva`).
-const W = 620
+/** A drawing's width in its own units, in the object's window (board `Ricerca`). */
+export const W = 620
 // Its height.
 const H = 340
 // Its left edge, past the magnitudes.
@@ -103,9 +103,9 @@ export function CurvaDiLuce({
   const sotto = piede(points)
   return (
     <Carta colonne={7} padding="s-6 s-5" gap="s-4" etichetta={titolo}>
-      <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
+      <h2 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
         {titolo}
-      </h3>
+      </h2>
       {curve.length > 1 && (
         <PillolaScelta
           misura="piccola"

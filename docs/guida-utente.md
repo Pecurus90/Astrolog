@@ -917,7 +917,12 @@ L'elenco dice per ogni oggetto quante misure hai, la prima e l'ultima notte, la 
 nessuna e' stata accettata. Si cerca per qualunque nome, si filtra per tipo e stato, si ordina toccando
 un titolo e si esporta in CSV. Se misuri da piu' stazioni, in alto scegli quale guardare.
 
-Toccando un nome si apre la sua finestra: la **curva di luce** delle tue misure, un filtro alla volta,
+Toccando un asteroide o una cometa vedi la sua **orbita**: il Sistema solare dall'alto, in scala, con i pianeti
+dove sono oggi. Coi pulsanti vai avanti e indietro di un mese. Accanto leggi quanto è lontano, quanto corre in
+cielo, quanto è grande e quando passa al perielio. L'orbita la dà il JPL: AstroLog la chiede da solo, un po'
+alla volta, o subito con *Chiedi ora*. Serve la sigla ufficiale. *Curva di luce* mostra le tue magnitudini.
+
+Per ogni oggetto, stelle comprese, la finestra ha la **curva di luce** delle tue misure, un filtro alla volta,
 con in grigio quando l'oggetto non si vedeva; dove sono state pubblicate; i tuoi **appunti** e le **altre
 sigle** con cui lo conosci, che restano anche se togli i file e tornano col backup. Se due oggetti
 dell'elenco sono lo stesso, scegli l'altro in *È lo stesso oggetto di…* e uniscili: tiene tutti e due i

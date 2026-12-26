@@ -1,6 +1,8 @@
 """Two-body motion around the Sun, vectorised over many bodies: one formula for ellipse,
 parabola and hyperbola (universal variable, Battin 1999, ch. 4.5). Days and au."""
 
+import math
+
 import numpy as np
 from numpy.typing import NDArray
 from skyfield.constants import AU_KM, GM_SUN_DE440_km3_s2
@@ -16,6 +18,11 @@ _LAGUERRE_N = 5
 _ITERATIONS = 60  # [T] cap; a solved body stops moving long before
 _TOLERANCE = 1e-13  # [T] relative step on the universal variable
 _SERIES_BELOW = 0.1  # [T] |z| where the closed forms lose digits to cancellation
+
+
+def period_d(a_au: float) -> float:
+    """The days of a turn around the Sun, from half the longest axis. [C Kepler's third law]"""
+    return 2 * math.pi * math.sqrt(a_au**3 / MU_SUN)
 
 
 def stumpff(z: NDArray[np.float64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:

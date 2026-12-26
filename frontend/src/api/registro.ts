@@ -9,6 +9,12 @@ import type { components, operations } from "./schema"
 export type OggettoMisurato = components["schemas"]["RegisterObject"]
 /** The same with its measures. */
 export type OggettoAperto = components["schemas"]["RegisterObjectDetail"]
+/** An orbit, with the Solar system around the object. */
+export type OrbitaVista = components["schemas"]["OrbitSaid"]
+/** Whether an object has its orbit, and which. */
+export type OrbitaDellOggetto = components["schemas"]["ObjectOrbit"]
+/** A planet or the object on its orbit, seen from above. */
+export type CorpoDallAlto = components["schemas"]["Drawn"]
 /** A measure of an object, as the newest file says. */
 export type Misura = components["schemas"]["RegisterMeasure"]
 /** The magnitudes of an object in a band, placed on their drawing. */
@@ -342,6 +348,36 @@ export function useUnisci(object_id: number, apri: (id: number) => void) {
       return data.object.id
     },
     onSuccess: apri,
+    onSettled: rileggi,
+  })
+}
+
+/** The orbit of an asteroid or a comet, and the Solar system so many months from today. */
+export function useOrbita(object_id: number, months: number, enabled = true) {
+  return useQuery({
+    queryKey: [...REGISTRO, "orbit", object_id, months],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/objects/{object_id}/orbit", {
+        params: { path: { object_id }, query: { months } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    enabled,
+    placeholderData: (prima) => prima,
+  })
+}
+
+/** Asks the JPL now for the orbit of an object never asked. */
+export function useChiediOrbita(object_id: number) {
+  const rileggi = useRileggi()
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await api.POST("/api/v1/research/register/objects/{object_id}/orbit", {
+        params: { path: { object_id } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+    },
     onSettled: rileggi,
   })
 }

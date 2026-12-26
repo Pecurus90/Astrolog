@@ -45,9 +45,9 @@ def record(conn: sqlite3.Connection, agency: str, now: datetime, done: Round) ->
     conn.execute(_RECORD, row)
 
 
-def due(conn: sqlite3.Connection, agency: str, now: datetime) -> bool:
-    """Whether a station is the user's and it is time to ask."""
-    if conn.execute(_MINE).fetchone() is None:
+def due(conn: sqlite3.Connection, agency: str, now: datetime, *, anybody: bool = False) -> bool:
+    """Whether it is time to ask, and a station is the user's; `anybody`: even if none is."""
+    if not anybody and conn.execute(_MINE).fetchone() is None:
         return False
     last = conn.execute(_READ, (agency,)).fetchone()
     return last is None or last["next_at"] <= iso_z(now)

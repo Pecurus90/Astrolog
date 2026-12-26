@@ -2,8 +2,9 @@
 planets' pull, light time, astrometric ICRS from the site like `in_field`."""
 
 import datetime as dt
+import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from numpy.typing import NDArray
@@ -11,6 +12,7 @@ from skyfield.api import wgs84
 from skyfield.constants import C_AUDAY
 from skyfield.data.spice import inertial_frames
 
+from ..units import JULIAN_YEAR_D
 from . import bodies, kepler, nbody
 from .frames import directions
 from .kepler import Vectors
@@ -21,11 +23,15 @@ from .mpc import Kind, Orbit
 ACTIVE_AU = 2.808
 # [M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01']
 MEASURED_Q_AU = 0.29  # closest perihelion the one-day N-body step was checked on, au
+# Steps of a day are too long also this near a perihelion below `MEASURED_Q_AU`.
+CLOSE_D = 3.0  # [M 0.0005 au of error three days from it, 15 au a few hours from it]
+# How far from its epoch a body is followed day by day for a drawing.
+FOLLOWED_D = 30 * JULIAN_YEAR_D  # [T] a second of work: only elements long abandoned are farther
 # Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
 # [C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function]
 _HG = ((3.33, 0.63), (1.87, 1.22))
 # MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
-_ECLIPTIC = np.asarray(inertial_frames["ECLIPJ2000"])
+ECLIPTIC = np.asarray(inertial_frames["ECLIPJ2000"])
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,7 +70,28 @@ def perihelion_states(orbits: Sequence[Orbit]) -> tuple[Vectors, Vectors]:
                    -np.sin(w) * np.sin(node) + np.cos(w) * np.cos(node) * np.cos(i),
                    np.cos(w) * np.sin(i)], axis=1)  # fmt: skip
     speed = np.sqrt(kepler.MU_SUN * (1 + e) / q)
-    return (q[:, None] * p) @ _ECLIPTIC, (speed[:, None] * qv) @ _ECLIPTIC
+    return (q[:, None] * p) @ ECLIPTIC, (speed[:, None] * qv) @ ECLIPTIC
+
+
+def _passes(orbit: Orbit, lo: float, hi: float) -> bool:
+    """Whether a perihelion, the elements' one or another turn's, falls between two instants."""
+    if orbit.e >= 1:
+        return lo < orbit.perihelion_jd < hi
+    period = kepler.period_d(orbit.q_au / (1 - orbit.e))
+    return math.ceil((lo - orbit.perihelion_jd) / period) * period + orbit.perihelion_jd < hi
+
+
+def heliocentric(orbit: Orbit, t_jd: float) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Place and speed of one body at a TT Julian day, ICRS axes: pulled by the planets, or
+    two-body where the one-day step or DE421 cannot follow it, enough for a drawing."""
+    first, last = (float(jd) for jd in bodies.as_times(list(bodies.covered())).tt)
+    lo, hi = sorted((t_jd, orbit.epoch_jd))
+    tight = orbit.q_au < MEASURED_Q_AU and _passes(orbit, lo - CLOSE_D, hi + CLOSE_D)
+    near = first <= lo and hi <= last and hi - lo <= FOLLOWED_D
+    pulled = orbit.perturbed and near and not tight
+    alone = replace(orbit, perturbed=pulled)
+    ((_, r, v),) = _states([alone], [0], np.array([t_jd]))
+    return r[0], v[0]
 
 
 def valid(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
@@ -85,7 +112,7 @@ def _apparition(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
     if orbit.e >= 1 or orbit.q_au >= ACTIVE_AU:
         return np.ones_like(t_jd, dtype=bool)
     a = orbit.q_au / (1 - orbit.e)
-    period = 2 * np.pi * np.sqrt(a**3 / kepler.MU_SUN)
+    period = kepler.period_d(a)
     cos_e = (1 - ACTIVE_AU / a) / orbit.e
     anomaly = np.arccos(np.clip(cos_e, -1, 1))
     active = (anomaly - orbit.e * np.sin(anomaly)) * period / (2 * np.pi)

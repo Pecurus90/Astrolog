@@ -14,6 +14,8 @@ import numpy as np
 ARCSEC_PER_RAD_PER_1000 = 206.265
 # Seconds in an hour. [U]
 SECONDS_PER_HOUR = 3600
+# Days in a Julian year. [C IAU]
+JULIAN_YEAR_D = 365.25
 # Arcseconds in a degree. [U]
 ARCSEC_PER_DEG = 3600
 # Arcminutes in a degree. [U]

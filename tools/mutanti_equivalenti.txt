@@ -213,7 +213,7 @@ astrolog.research.register.x__rank__mutmut_11 095c111a88 any number over a desig
 astrolog.research.objects.x_take_out__mutmut_19 66b8230888 writes again what was there: the same reading
 astrolog.research.residuals.x_of__mutmut_4 53aa599376 half a turn less is half a turn more
 astrolog.research.residuals.x__clock__mutmut_25 d2cf8a12ad a computed error never is one second to the last bit
-astrolog.research.residuals.x_check__mutmut_2 5e82a7ed65 None is as false
+astrolog.research.residuals.x_check__mutmut_2 f2d790edb7 None is as false
 astrolog.research.published.x__word__mutmut_7 052591221b neither is a line that reads
 astrolog.research.published.x__word__mutmut_26 052591221b the observation's id is written once
 astrolog.research.published.x_reached__mutmut_3 59d05db076 a submission's id has one underscore
@@ -225,3 +225,21 @@ astrolog.research.statistics.x__split__mutmut_14 e8fcb5ffb3 below sixteen no sec
 astrolog.research.by_measure.x_places__mutmut_6 9126f4d322 any limit below zero is none
 astrolog.research.ranking.x__wanted__mutmut_5 bf5a1f6e6a this year is in the set already
 astrolog.research.ranking.x__shown__mutmut_22 94a8bd1acd no row is at minus two
+astrolog.research.elements.x_step__mutmut_19 d980d74aa1 None is as false
+astrolog.research.elements.x_ask_now__mutmut_33 61e3100e45 None is as false
+astrolog.research.elements.x_of__mutmut_37 aab29788a3 the drawing does not read the name
+astrolog.research.elements.x_of__mutmut_38 aab29788a3 the drawing does not read the kind
+astrolog.research.elements.x_of__mutmut_62 aab29788a3 the drawing does not read the name
+astrolog.ephemeris.from_above.x_conic__mutmut_33 62d289c905 an eccentricity computed is never one to the last bit
+astrolog.ephemeris.from_above.x_conic__mutmut_38 62d289c905 a farthest point computed is never the reach to the last bit
+astrolog.ephemeris.from_above.x_seen__mutmut_49 5aa7253409 no planet is higher over the ecliptic than it is far along it
+astrolog.ephemeris.from_above.x_seen__mutmut_50 5aa7253409 no planet stands on the edge to the last bit
+astrolog.ephemeris.from_above.x__drawn__mutmut_24 9e4de7ee41 no distance computed is the limit to the last bit
+astrolog.ephemeris.minor.x__passes__mutmut_3 a00bbb5317 an instant is never a perihelion to the last bit
+astrolog.ephemeris.minor.x__passes__mutmut_4 a00bbb5317 an instant is never a perihelion to the last bit
+astrolog.ephemeris.minor.x__passes__mutmut_15 a00bbb5317 an instant is never a perihelion to the last bit
+astrolog.ephemeris.minor.x_heliocentric__mutmut_9 cc5ecf4e87 no comet has that perihelion to the last bit
+astrolog.ephemeris.minor.x_heliocentric__mutmut_21 cc5ecf4e87 no instant is the ephemeris's first to the last bit
+astrolog.ephemeris.minor.x_heliocentric__mutmut_22 cc5ecf4e87 no instant is the ephemeris's last to the last bit
+astrolog.ephemeris.minor.x_heliocentric__mutmut_24 cc5ecf4e87 no span is the limit to the last bit
+astrolog.ephemeris.bodies.x_heliocentric__mutmut_11 f605647473 the kernel reads a name whatever its capitals

@@ -138,6 +138,65 @@ export const itRegistro = {
     "Le misure migliori: {meglio}, {scarto}. Le peggiori: {peggio}, {altro}.",
   "research.stats.noDifference": "Qui non si vede una differenza sicura.",
   "research.stats.tooFew": "Servono più residui: almeno due notti da tre misure, o sedici misure.", // glifo-ok: testo
+  "research.orbit": "Orbita",
+  "research.orbit.show": "Cosa mostrare",
+  "research.orbit.on": "Il Sistema solare · {giorno}", // glifo-ok: testo
+  "research.orbit.aria": "Orbita di {nome} e dove si trova, vista dall’alto", // glifo-ok: testo
+  "research.orbit.before": "‹ Un mese prima", // glifo-ok: testo
+  "research.orbit.today": "Oggi",
+  "research.orbit.after": "Un mese dopo ›", // glifo-ok: testo
+  "research.orbit.source": "Orbita dal JPL, letta il {giorno}.",
+  "research.orbit.unread":
+    "L’orbita non c’è ancora: AstroLog la chiede al JPL da solo, un po’ alla volta.", // glifo-ok: testo
+  "research.orbit.ask": "Chiedi ora",
+  "research.orbit.asking": "Chiedo…", // glifo-ok: testo
+  "research.orbit.failed": "Adesso l’orbita non arriva. AstroLog riprova da solo, entro un giorno.", // glifo-ok: testo
+  "research.orbit.unknown":
+    "Il JPL non conosce ancora questo oggetto. AstroLog lo richiede ogni giorno.",
+  "research.orbit.unnamed":
+    "Questo oggetto ha solo il nome che gli hai dato tu: l’orbita arriva con la sigla ufficiale.", // glifo-ok: testo
+  "research.orbit.far": "Per questa data i pianeti non si calcolano.",
+  "research.orbit.kind": "Tipo di orbita",
+  "research.orbit.hazardous": "potenzialmente pericoloso",
+  "research.orbit.where": "{terra} dalla Terra, {sole} dal Sole",
+  "research.orbit.au": "{n} ua",
+  "research.orbit.speed": "Velocità in cielo", // glifo-ok: testo
+  "research.orbit.sizes": "Grandezza",
+  "research.orbit.size.likely": "fra {meno} e {piu}, stimata dalla luminosità", // glifo-ok: testo
+  "research.orbit.moid": "Distanza minima fra le orbite",
+  "research.orbit.perihelion": "Perielio",
+  "research.orbit.period": "periodo {n} anni",
+  "research.orbit.open": "aperta: non torna",
+  "research.orbit.incl": "inclinazione {n}°", // glifo-ok: testo
+  "research.orbit.ecc": "eccentricità {n}", // glifo-ok: testo
+  "research.orbit.class.IEO": "NEO, Atira",
+  "research.orbit.class.ATE": "NEO, Aten",
+  "research.orbit.class.APO": "NEO, Apollo",
+  "research.orbit.class.AMO": "NEO, Amor",
+  "research.orbit.class.MCA": "incrocia Marte",
+  "research.orbit.class.IMB": "fascia principale interna",
+  "research.orbit.class.MBA": "fascia principale",
+  "research.orbit.class.OMB": "fascia principale esterna",
+  "research.orbit.class.TJN": "troiano di Giove",
+  "research.orbit.class.CEN": "centauro",
+  "research.orbit.class.TNO": "transnettuniano",
+  "research.orbit.class.PAA": "asteroide parabolico",
+  "research.orbit.class.HYA": "asteroide iperbolico",
+  "research.orbit.class.ETc": "cometa di tipo Encke",
+  "research.orbit.class.JFc": "cometa della famiglia di Giove",
+  "research.orbit.class.HTC": "cometa di tipo Halley",
+  "research.orbit.class.CTc": "cometa di tipo Chirone",
+  "research.orbit.class.COM": "cometa",
+  "research.orbit.class.PAR": "cometa parabolica",
+  "research.orbit.class.HYP": "cometa iperbolica",
+  "research.planet.mercury": "Mercurio",
+  "research.planet.venus": "Venere",
+  "research.planet.earth": "Terra",
+  "research.planet.mars": "Marte",
+  "research.planet.jupiter": "Giove",
+  "research.planet.saturn": "Saturno",
+  "research.planet.uranus": "Urano",
+  "research.planet.neptune": "Nettuno",
   "research.rank": "Il tuo posto fra gli altri",
   "research.rank.what": "MPEC del {anno} in cui compare il codice della stazione",
   "research.rank.where": "Dove",

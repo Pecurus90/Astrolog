@@ -14,7 +14,7 @@ from ..db.replace_table import replace_rows
 from ..site_of import Site, known_sites, site_at
 from ..sqm_shots import SQM_SHOTS
 from ..twilight import ASTRO_DEG
-from ..units import hundredths, median_of
+from ..units import JULIAN_YEAR_D, hundredths, median_of
 
 # Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
 SKY_LOW_DEG = 30.0  # [C AAVSO, IRAF: airmass 2, 30 degrees]
@@ -25,8 +25,6 @@ WINDOW_MONTHS = 12  # Months back from the last one a site's sky level is read o
 # Enough to separate the level from the season [D ADR 0039: "6 months" skews up to 0.13 mag]
 MIN_MONTHS = 4
 MAX_HOLE_MONTHS = 3  # Longest run of months without frames the window allows. [D ADR 0039]
-# One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
-YEAR_DAYS = 365.25  # [C Shah et al. 2025, arXiv 2507.11343 App. F]
 
 # Frames that count: sky brightness with the bias, dark sky, not low (the sky is extended), the
 # shots SQM is for. Card of the measured file: the one that gave Sun and Moon.
@@ -99,7 +97,8 @@ def _annual(nights: dict[str, float]) -> float | None:
     """Least squares of level + one yearly wave, then the median of the nights without the wave
     (sito.md: the median of the nights; a cloudy night over town does not move it)."""
     days = [dt.date.fromisoformat(d).toordinal() for d in nights]
-    phase = 2 * math.pi * np.array(days) / YEAR_DAYS
+    # one wave a year, without the trend [C Shah et al. 2025, arXiv 2507.11343 App. F]
+    phase = 2 * math.pi * np.array(days) / JULIAN_YEAR_D
     y = np.array(list(nights.values()))
     design = np.column_stack([np.ones_like(phase), np.cos(phase), np.sin(phase)])
     (_, a, b), *_ = np.linalg.lstsq(design, y, rcond=None)

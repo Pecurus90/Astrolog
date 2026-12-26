@@ -84,6 +84,15 @@ def barycentre_au(instants: Sequence[dt.datetime]) -> np.ndarray:
     return -np.asarray(kernel()["earth"].at(as_times(instants)).position.au)
 
 
+def heliocentric(body: str, t_jd: float) -> tuple[np.ndarray, np.ndarray]:
+    """Place (au) and speed (au a day) of the Earth or of a planet from the Sun, ICRS axes."""
+    at = tt_times([t_jd])
+    here, sun = kernel()[_TARGET.get(body, body)].at(at), kernel()["sun"].at(at)  # pyright: ignore[reportAttributeAccessIssue]
+    place = np.asarray(here.position.au) - np.asarray(sun.position.au)
+    speed = np.asarray(here.velocity.au_per_d) - np.asarray(sun.velocity.au_per_d)
+    return place[:, 0], speed[:, 0]
+
+
 def tdb_ahead_s(instant: dt.datetime) -> float:
     """Seconds barycentric dynamical time is ahead of UTC: TDB - TT, then TT - UT1 and UT1 - UTC."""
     t = as_times([instant])

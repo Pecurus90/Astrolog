@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 208, tipi 532, regole 5584).
+Voci: 14725 (funzioni 4023, componenti 680, costanti 2717, classi 978, metodi 208, tipi 535, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -926,6 +926,14 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `read_places` funzione: The places measured with their distance from the orbit of JPL Horizons, and what those distances say together: how much they spread, where they lean, how late the clock is.
 - `read_series` funzione: The brightness measured, a series for each object, night and band.
 
+## backend/astrolog/api/research_orbit.py
+
+- `MONTH` costante: What a step in time is: the same number of days whatever the month.
+- `MONTHS_MOST` costante: fifty years
+- `_exists` funzione: 404 `object_not_found` when there is no such object.
+- `ask_orbit` funzione: Asks the JPL now for the orbit of an object never asked. 404 `object_not_found`; 503 with why not: `refused`, `limited`, `unreachable`, `bad_answer`, `busy`: asked already.
+- `read_orbit` funzione: The orbit of an asteroid or a comet, and the Solar system seen from the north of the ecliptic now, or so many months of thirty days from now. `state` says why there is none; `view` is null also where the planets are not known. 404 `object_not_found`.
+
 ## backend/astrolog/api/research_overview.py
 
 - `NewsRead` classe: Which news the user has seen.
@@ -1534,6 +1542,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `body_azimuths` funzione: Degrees east of north.
 - `covered` funzione: The span every DE421 segment holds, a day in from each edge for the light time. Outside it the kernel raises: a caller asks only inside.
 - `covers` funzione: A frame's date comes from its header, and a wrong clock says 1970 or 2099.
+- `heliocentric` funzione: Place (au) and speed (au a day) of the Earth or of a planet from the Sun, ICRS axes.
 - `kernel` funzione: DE421 from the skyfield-data wheel: no download, no folder. Path built by hand, since `get_skyfield_data_path` warns about a file of the wheel the app never reads.
 - `observed` funzione: Apparent: aberration and light bending in too. The call every altitude and phase goes through.
 - `sampled_night` funzione: The grid of a night and the body's altitude on it, in UTC: the one costly step.
@@ -1570,6 +1579,24 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_from_site` funzione: The Moon seen from the site (parallax nearly a degree). Separation without aberration on both sides: a catalogue star has none, and the Moon's light time is in.
 - `directions` funzione: Unit vectors on ICRS axes, (3, n); an unknown centre points anywhere, its answer is None.
 - `moon_and_sun` funzione: One per frame: its instant, its site (lat, lon East +), its centre (RA, Dec J2000). None: an instant outside DE421, a header's wrong clock, so one frame never sinks the others.
+
+## backend/astrolog/ephemeris/from_above.py
+
+- `BEYOND` costante: past the corners of a card half again as wide as high
+- `Drawn` classe: A body and its orbit, in halves of the frame from the Sun: x to the equinox, y north.
+- `FARTHEST_AU` costante: The frame never closes nearer than the orbit of Mars, nor for an orbit's sake farther than Jupiter's: a comet of ten thousand years would leave the planets on one dot.
+- `FromAbove` classe: The Solar system at an instant around a body.
+- `MARGIN` costante: What is left around them.
+- `NAMED_FROM` costante: A planet is named when its orbit is at least this part of the frame's half.
+- `NEAREST_AU` costante: The frame never closes nearer than the orbit of Mars, nor for an orbit's sake farther than Jupiter's: a comet of ten thousand years would leave the planets on one dot.
+- `PLANETS` costante: The planets, from the Sun outwards.
+- `POINTS` costante: a corner of three degrees, not seen at a card's width
+- `_MINUTES_A_DAY` costante: Minutes in a day.
+- `_aphelion` funzione: The farthest an orbit goes from the Sun; an open one, no end.
+- `_drawn` funzione: A body in the frame.
+- `_flat` funzione: From ICRS axes to the ecliptic's.
+- `conic` funzione: The points of the orbit of a body with this place and speed, (n, 3), as far as `reach_au`; and whether that is all of it.
+- `seen` funzione: The body of an orbit among the planets at an instant, a TT Julian day inside DE421.
 
 ## backend/astrolog/ephemeris/grid.py
 
@@ -1612,6 +1639,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_TOLERANCE` costante: relative step on the universal variable
 - `_start` funzione: Vallado's first guess for an ellipse; elsewhere the circular-speed one: Laguerre does the rest.
 - `hop` funzione: At most half a day: second order in the Sun's pull. The jerk term, the first left out, stays under 2" for a comet at 0.3 au (12k exact solves of `propagate` cost 200 s).
+- `period_d` funzione: The days of a turn around the Sun, from half the longest axis.
 - `propagate` funzione: Heliocentric state after `dt_days` (one per body, negative backwards).
 - `stumpff` funzione: C(z) and S(z): trigonometric for an ellipse, hyperbolic for a hyperbola, series near 0.
 
@@ -1638,10 +1666,12 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 ## backend/astrolog/ephemeris/minor.py
 
 - `ACTIVE_AU` costante: Water ice stops driving a comet beyond this distance: past it no jets push it off its orbit.
+- `CLOSE_D` costante: Steps of a day are too long also this near a perihelion below `MEASURED_Q_AU`.
 - `Cone` classe: A circle on the sky searched for comets and asteroids: centre and radius in degrees.
+- `ECLIPTIC` costante: MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
+- `FOLLOWED_D` costante: a second of work: only elements long abandoned are farther
 - `MEASURED_Q_AU` costante: closest perihelion the one-day N-body step was checked on, au
 - `MinorSeen` classe: A comet or asteroid inside a searched circle: designation, position and estimated magnitude.
-- `_ECLIPTIC` costante: MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
 - `_HG` costante: Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
 - `_Sky` classe: What one frame sees of a group's bodies at its instant.
 - `_Sky.__init__` metodo: Keeps orbits, times and observer positions; turns each circle into a centre vector and cosine.
@@ -1650,9 +1680,11 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_apparition` funzione: Per instant, whether a comet's elements still hold: own apparition, no perihelion crossed, or one crossed with the instant inside its active span. Far or unbound: always.
 - `_groups` funzione: Bodies sharing an epoch integrate together; a body valid at no frame is dropped.
 - `_observers` funzione: Heliocentric observer, (instants, 3): the Earth's centre, or the site on it.
+- `_passes` funzione: Whether a perihelion, the elements' one or another turn's, falls between two instants.
 - `_radec` funzione: RA in [0, 360): a tiny negative angle modulo 360 rounds to 360.0.
 - `_states` funzione: `(frame, r, v)` for the group at every frame instant: integrated from the epoch, or two-body for the MPC's unperturbed fits, which is how the MPC made them.
 - `comet_magnitude` funzione: Total magnitude as the MPC's H and K mean it: m = H + 5 log Delta + 2.5 K log r (B. Gray, Project Pluto; the BAA's K1 is 2.5 K). A forecast: comets miss it by magnitudes.
+- `heliocentric` funzione: Place and speed of one body at a TT Julian day, ICRS axes: pulled by the planets, or two-body where the one-day step or DE421 cannot follow it, enough for a drawing.
 - `magnitude_hg` funzione: Asteroid apparent magnitude from H and G, Sun and observer distances in au, with phase.
 - `minor_seen` funzione: One list per frame: the bodies inside its cone. A frame outside DE421 gets none.
 - `perihelion_states` funzione: Position and velocity at perihelion, ICRS axes.
@@ -2879,7 +2911,6 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `SKY_LOW_DEG` costante: Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
 - `SkyLevel` classe: A site's measured sky brightness: SQM over the nights and months counted, monthly marks.
 - `WINDOW_MONTHS` costante: Months back from the last one a site's sky level is read on.
-- `YEAR_DAYS` costante: One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
 - `_FRAMES` costante: SQM_SHOTS is a constant: nothing from outside in the text
 - `_annual` funzione: Least squares of level + one yearly wave, then the median of the nights without the wave (sito.md: the median of the nights; a cloudy night over town does not move it).
 - `_longest_hole` funzione: Empty months in a row, around the circle: the fit is periodic, December touches January.
@@ -3330,7 +3361,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_MINE` costante: Whether a station is the user's.
 - `_READ` costante: The same, read.
 - `_RECORD` costante: How a round went, one row an agency.
-- `due` funzione: Whether a station is the user's and it is time to ask.
+- `due` funzione: Whether it is time to ask, and a station is the user's; `anybody`: even if none is.
 - `record` funzione: Writes how a round went. Caller's transaction.
 - `state` funzione: How the last round went and when the next is; every field null when never asked.
 
@@ -3348,6 +3379,39 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_TILDE_FROM` costante: The first number that no longer fits a letter and four digits.
 - `permanent` funzione: '03202' is '(3202)', '0003I' is '3I'; None: not a number the Center gives.
 - `provisional` funzione: 'J98SA8Q' is '1998 SQ108'; with the letter of a comet's orbit 'J94P01b' is 'P/1994 P1-B'. None: a name the observer gave, or one packed in another way.
+
+## backend/astrolog/research/elements.py
+
+- `AGENCY` costante: its row in `register_checks`
+- `ALBEDOS` costante: The albedos an asteroid never measured is thought to have, the lightest first.
+- `BUSY` costante: A round is asking the JPL already: one question at a time.
+- `Elements` classe: An orbit as the JPL gives it, and what it knows of the body: ecliptic J2000, TDB.
+- `KNOWN` costante: the JPL makes one again with new data
+- `MORE` costante: the round of the app
+- `ObjectOrbit` classe: Whether an object has its orbit, and which.
+- `OrbitSaid` classe: An orbit, and the Solar system around it on a day.
+- `OrbitState` classe: Whether an object has its orbit.
+- `UNKNOWN` costante: the JPL makes one again with new data
+- `URL` costante: Who is asked.
+- `_COLUMNS` costante: Columns after `object_id`, `asked_at` and `read_at`; `class` is a word of Python's.
+- `_GARBLED` costante: Writes that an answer did not read: what was known stays.
+- `_KEEP` costante: Writes what it said of an object still there.
+- `_MOVING` costante: The asteroids and comets, the last measured first, and when the JPL was asked of each.
+- `_NOT_FOUND` costante: How it says it does not know a name.
+- `_SIZE_KM` costante: How wide a white asteroid of magnitude zero would be.
+- `_STORED` costante: The orbit kept of an object.
+- `_ask` funzione: One object asked and written: 'ok', or why not with what was there left as it was.
+- `_date` funzione: A Julian day as an instant; None: out of the calendar.
+- `_due` funzione: The objects to ask, each by its name: those never asked first.
+- `_elements` funzione: The orbit kept.
+- `_number` funzione: A number the JPL writes as text; None: it has none.
+- `_perihelion_jd` funzione: The next passage from an instant; of an open orbit, its only one.
+- `_period_d` funzione: The days of a turn around the Sun; None: an open orbit.
+- `ask_now` funzione: The orbit of an object never asked, asked at once: 'ok', or why not. After a refusal the JPL is left alone here too.
+- `likely_km` funzione: How large an asteroid may be for its brightness, the least and the most.
+- `of` funzione: The orbit of an object of the register, and where it is at an instant.
+- `read` funzione: An answer's orbit; None: the JPL does not know the object. ValueError: not its answer.
+- `step` funzione: A round when it is due, an object at a time; None: nothing to ask, or another is going.
 
 ## backend/astrolog/research/exoplanets.py
 
@@ -3685,6 +3749,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 
 - `AGAIN` costante: What is not found, or not new, is not asked again before.
 - `AGENCY` costante: The agency's row among the checks.
+- `ASKING` costante: One round at a time: the hourly one, and each page's own.
 - `AT_A_TIME` costante: four thousand characters, half of what servers commonly take
 - `BACK_OFF` costante: After a refusal it is left alone.
 - `CLOCK_OFF_S` costante: seconds: half of the above
@@ -3706,7 +3771,6 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `URL` costante: Where an orbit puts an object at given instants, seen from an observatory.
 - `YOUNG` costante: a month, one season
 - `_ASKED` costante: When an object was last asked of from a station.
-- `_ASKING` costante: One round at a time: the hourly one, and each page's own.
 - `_COMET` costante: "12P", "C/2024 S1", "73P-B".
 - `_DUE` costante: The places of the user's stations with no orbit's place at that instant yet, or a young one to read again, whose object was not asked of from there lately.
 - `_NAMES` costante: The official names of the objects.
@@ -3727,9 +3791,11 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `_object` funzione: The requests for an object from a station, as many as the round has left.
 - `_requests` funzione: The questions for an object from a station, each with the measures it is for.
 - `ask_now` funzione: The round before its time, for who asks; not while Horizons is left alone after a refusal.
-- `asked_as` funzione: How Horizons is asked for an object, by its number if it has one; None: by no name.
+- `asked_as` funzione: How Horizons is asked for an object; None: by no name.
 - `check` funzione: One round, a request at a time: 'ok', or why it stopped; what it learned before stays. None: another is going on.
 - `of` funzione: The residual of a measured place from the orbit's row.
+- `official` funzione: The one of an object's names the JPL knows it by: "433", "12P", "2026 XA91"; None: none.
+- `official_names` funzione: The names the Center gave each object; none, an empty list.
 - `read` funzione: The places of an answer, in time order; none: it does not know the object, or finds more than one. ValueError: not its answer, or not of so many instants.
 - `rms` funzione: The root mean square of some residuals.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
@@ -7012,6 +7078,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `EXPOSURE_MS` costante: SQL: exposure of frame `f` to the ms, a group key: two equal exposures stay equal.
 - `FOCAL_TOLERANCE` costante: A focal group spreads <= 5 % (max/min <= 1.05): it absorbs header jitter without chaining different optical setups.
 - `GARSTANG_OFFSET_MAG` costante: Luminance to sky brightness, V = offset - 2.5 log10(cd/m2); gives Falchi's 174 back as 22.00.
+- `JULIAN_YEAR_D` costante: Days in a Julian year.
 - `MAD_TO_SIGMA` costante: MAD to sigma on a normal law: 1/Phi^-1(3/4).
 - `MOON_DIAMETER_DEG` costante: The full Moon beside the rigs' fields, for scale.
 - `MS_PER_S` costante: Milliseconds in a second.
@@ -9346,7 +9413,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `Punto` tipo: A magnitude on the drawing.
 - `Scritta` componente: A word on the drawing, in the note's size.
 - `VoceDiLegenda` componente: A dot of the legend with its word.
-- `W` costante: The drawing's width in its own units (board `Ricerca`, `curva`).
+- `W` costante: A drawing's width in its own units, in the object's window (board `Ricerca`).
 - `X0` costante: Its left edge, past the magnitudes.
 - `X1` costante: Its right edge.
 - `Y0` costante: Its top edge, the brightest.
@@ -9537,9 +9604,33 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 ## frontend/src/RicercaOggetto.tsx
 
 - `Appunti` componente: The user's note and the names they know it by, saved on leaving the field and on closing. What is not being written follows the register: a union adds the other object's.
-- `FinestraOggetto` componente: The window of an object of the register (board `Ricerca`, `D`): its light curve, its data, the user's words, and the union with another one.
+- `Dati` componente: What is known of the object: the measures, its orbit today, how good its places are.
+- `FinestraOggetto` componente: The window of an object of the register (board `Ricerca`, `D`): its orbit or its light curve, its data, the user's words, and the union with another one.
 - `SEGNI` costante: The marks, in the board's order.
 - `Unione` componente: Two names, one object: first what happens, then the union.
+
+## frontend/src/RicercaOrbita.tsx
+
+- `Disegno` componente: The Sun in the middle, the planets and the object on their orbits.
+- `H` costante: The drawing's height: the frame's halves, up and down.
+- `INCHIOSTRO` costante: The object's ink: its orbit, its dot, its name.
+- `IlSistemaSolare` componente: The Solar system from above around an object (board `Ricerca`, `sistema`), a month at a time. Every place and orbit comes from the API, in halves of the frame.
+- `Mancante` componente: Why there is no orbit; one never asked can be asked at once.
+- `PIANETI` costante: Each planet with its name, its colour and the size of its dot.
+- `Passo` componente: A step in time.
+- `Punto` componente: A body with its name beside it; the object's stands higher, clear of a planet's.
+- `X` funzione: Where a place in halves of the frame falls on the drawing, across.
+- `Y` funzione: The same, up.
+- `tratto` funzione: The points of an orbit as the path of a drawing.
+
+## frontend/src/RicercaOrbitaDati.ts
+
+- `TIPI_DI_ORBITA` costante: What each of the JPL's codes means. A code not here is written as it is.
+- `datiDellOrbita` funzione: What is told of an orbit, a row each; none while there is none.
+- `grandezza` funzione: How large it is: measured, or between what its brightness allows.
+- `lungo` funzione: "16,8 km", or "43 m" under a kilometre.
+- `tipo` funzione: What kind of orbit it is, in words where the JPL's code has them.
+- `unite` funzione: The parts of a sentence that are there.
 
 ## frontend/src/RicercaPanoramica.tsx
 
@@ -10205,6 +10296,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 
 - `Bersaglio` tipo: A residual on the target.
 - `Classificati` tipo: Where the user's stations stand in a year.
+- `CorpoDallAlto` tipo: A planet or the object on its orbit, seen from above.
 - `Curva` tipo: The magnitudes of an object in a band, placed on their drawing.
 - `Dipendenza` tipo: How the residuals go with a factor.
 - `Domanda` tipo: What the page may ask of the measures.
@@ -10220,6 +10312,8 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `Novita` tipo: What an agency said of an object's measures in one go.
 - `OggettoAperto` tipo: The same with its measures.
 - `OggettoMisurato` tipo: An object of the register, with what its measures add up to.
+- `OrbitaDellOggetto` tipo: Whether an object has its orbit, and which.
+- `OrbitaVista` tipo: An orbit, with the Solar system around the object.
 - `Panoramica` tipo: The register at a glance.
 - `Parole` tipo: What the user writes on an object, as it is sent.
 - `QualiMisure` tipo: Which measures: a null, all.
@@ -10233,6 +10327,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `StazioneInClassifica` tipo: A station and its place among the others.
 - `domanda` funzione: The question without what it leaves open.
 - `manda` funzione: One file sent whole; one that is no report says so, and the others go on.
+- `useChiediOrbita` funzione: Asks the JPL now for the orbit of an object never asked.
 - `useChiediResidui` funzione: Asks JPL Horizons now for the residuals still missing.
 - `useControllaEnte` funzione: Asks the Minor Planet Center now what became of the measures.
 - `useFileLetti` funzione: The files imported, the newest first.
@@ -10242,6 +10337,7 @@ Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 20
 - `useMisureDellInvio` funzione: The measures of a sending to the Minor Planet Center: from a station, or from all.
 - `useOggettiMisurati` funzione: The objects measured, from a station or from all, and the stations.
 - `useOggettoMisurato` funzione: An object with its measures; `null`: no longer there.
+- `useOrbita` funzione: The orbit of an asteroid or a comet, and the Solar system so many months from today.
 - `usePanoramica` funzione: The register at a glance: from a station, or from all.
 - `usePosto` funzione: Where a station, or all the user's, stand in a year.
 - `useRileggi` funzione: Reads the whole register again after a change.

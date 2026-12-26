@@ -111,6 +111,22 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Curva**: una per filtro, le ultime 5000 misure; la scala mai sotto 0,2 magnitudini.
 - **Provato** con 60.000 misure inventate: l'elenco in 0,4 s, la finestra in 0,03 s.
 
+## L'orbita (passo 44.6.1.7)
+
+`RicercaOrbita.tsx`, `RicercaOrbitaDati.ts`; `research/elements.py`, `ephemeris/from_above.py`; `GET` e `POST
+/research/register/objects/{id}/orbit`; tabella `register_elements`. Prove: `backend/tests/test_research_elements.py`,
+`frontend/tests/ricerca-orbita.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Fonte**: JPL SBDB, per sigla esatta (`des`), di asteroidi e comete col nome ufficiale. Al JPL va solo la sigla. Al massimo 40 a
+  giro, una alla volta e mai insieme a Horizons; si rileggono ogni 7 giorni, le sconosciute e le illeggibili ogni giorno; dopo un rifiuto,
+  6 ore. Chi non e' mai stata chiesta si chiede anche dalla finestra, con le stesse 6 ore. Non serve il codice MPC di una stazione.
+- **Disegno**: dal nord dell'eclittica, in scala; pianeti veri sulle loro orbite vere (DE421), l'oggetto portato dagli elementi al giorno
+  con l'attrazione dei pianeti; a due corpi dove DE421 o il passo di un giorno non arrivano: un perielio sotto 0,29 ua
+  in mezzo, o piu' di 30 anni dagli elementi. Contro Horizons: 0,0003 ua a 9 ua.
+  Il riquadro va da Marte a Giove secondo l'afelio, e oltre se l'oggetto e' piu' lontano. Un passo e' di 30 giorni.
+- **Grandezza** mai misurata: dalla luminosita', albedo da 0,25 a 0,05 (JPL CNEOS). Il perielio e' il prossimo.
+- La **curva di luce** resta, a un tocco; una stella ha solo quella.
+
 ## Misure (passo 44.6.1.4)
 
 `RicercaMisure.tsx`, `RicercaBersaglio.tsx`, `RicercaRegistro.tsx` (cornice comune con Oggetti); `research/by_measure.py`;

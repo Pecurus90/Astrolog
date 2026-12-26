@@ -83,7 +83,7 @@ SELECT :object, :station, :now WHERE EXISTS (SELECT 1 FROM register_objects WHER
 
 _fetch = net.fetch
 # One round at a time: the hourly one, and each page's own.
-_ASKING = threading.Lock()  # [C JPL Fair Use: no simultaneous requests]
+ASKING = threading.Lock()  # [C JPL Fair Use: no simultaneous requests]
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,16 +103,35 @@ class _NoStationError(ValueError):
     """Horizons does not know the station."""
 
 
-def asked_as(names: Sequence[str]) -> str | None:
-    """How Horizons is asked for an object, by its number if it has one; None: by no name."""
+def official_names(conn: sqlite3.Connection) -> dict[int, list[str]]:
+    """The names the Center gave each object; none, an empty list."""
+    names: dict[int, list[str]] = defaultdict(list)
+    for r in conn.execute(_NAMES):
+        names[r["object_id"]].append(r["written"])
+    return names
+
+
+def official(names: Sequence[str]) -> str | None:
+    """The one of an object's names the JPL knows it by: "433", "12P", "2026 XA91"; None: none."""
     for n in names:
         if m := _NUMBER.fullmatch(n):
-            return f"{m[1]};"  # "DES=433;" would be the comet 433P
+            return m[1]
     comets = [n for n in names if _COMET.fullmatch(n)]
     if comets:
-        name = min(comets)  # "12P" before "P/1812 O1": figures come first
+        return min(comets)  # "12P" before "P/1812 O1": figures come first
+    return next((n for n in names if _PROVISIONAL.fullmatch(n)), None)
+
+
+def asked_as(names: Sequence[str]) -> str | None:
+    """How Horizons is asked for an object; None: by no name."""
+    name = official(names)
+    if name is None:
+        return None
+    if name.isdigit():
+        return f"{name};"  # "DES=433;" would be the comet 433P
+    if _COMET.fullmatch(name):
         return f"DES={name};CAP;" + ("" if "-" in name else "NOFRAG;")
-    return next((f"DES={n};" for n in names if _PROVISIONAL.fullmatch(n)), None)
+    return f"DES={name};"
 
 
 def _address(name: str, station: str, instants: Sequence[datetime]) -> str:
@@ -233,19 +252,17 @@ class _Round:
 def check(conn: sqlite3.Connection, now: datetime) -> str | None:
     """One round, a request at a time: 'ok', or why it stopped; what it learned before stays. None:
     another is going on."""
-    if not _ASKING.acquire(blocking=False):
+    if not ASKING.acquire(blocking=False):
         return None
     try:
         return _check(conn, now)
     finally:
-        _ASKING.release()
+        ASKING.release()
 
 
 def _check(conn: sqlite3.Connection, now: datetime) -> str:
     """`check`, alone."""
-    names: dict[int, list[str]] = defaultdict(list)
-    for r in conn.execute(_NAMES):
-        names[r["object_id"]].append(r["written"])
+    names = official_names(conn)
     going = _Round(now, ROUND_MOST)
     for (object_id, station), instants in _due(conn, now).items():
         name = asked_as(names[object_id])

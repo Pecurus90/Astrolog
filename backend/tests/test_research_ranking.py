@@ -272,6 +272,7 @@ def test_nothing_read_or_not_known(db):
 def test_the_hourly_round_asks_too(db, db_path, monkeypatch):
     chiesto = []
     monkeypatch.setattr(orbits.ranking, "step", lambda conn, now: chiesto.append(now.tzinfo))
+    monkeypatch.setattr(orbits.elements, "step", lambda *a: None)
     monkeypatch.setattr(orbits.fetch, "step", lambda *a, **k: False)
     monkeypatch.setattr(orbits.residuals, "step", lambda *a: None)
     monkeypatch.setattr(orbits.published, "step", lambda *a: None)
