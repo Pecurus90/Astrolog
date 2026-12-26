@@ -16289,7 +16289,10 @@ export interface components {
             count: number;
             /** Rms */
             rms: number;
-            /** Share */
+            /**
+             * Share
+             * @default 1
+             */
             share: number;
         };
         /**
