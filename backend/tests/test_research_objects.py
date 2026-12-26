@@ -448,7 +448,7 @@ def test_the_routes(client_vuoto):
     vero, mio = r["objects"]
     assert vero == {
         "id": vero["id"], "kind": "asteroid", "name": "(3202)", "names": [], "note": "",
-        "own_names": "", "marks": SEGNI, "measures": 1, "state": "provisional",
+        "own_names": "", "marks": SEGNI, "quality": None, "measures": 1, "state": "provisional",
         "states": {"provisional": 1, "confirmed": 0, "rejected": 0},
         "nights": 1, "first_night": "2026-12-13",
         "last_night": "2026-12-13", "mag_min": 18.2, "mag_max": 18.2, "band": "G",

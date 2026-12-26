@@ -2,7 +2,7 @@
  * The words of the **register** (Ricerca, tab Oggetti): counts, nights and magnitudes come from the
  * API, here they become a sentence, a row or a line of CSV. Searching and sorting are the reader's.
  */
-import type { OggettoAperto, OggettoMisurato, StatoMisura } from "./api/registro"
+import type { OggettoAperto, OggettoMisurato, QualitaDeiPosti, StatoMisura } from "./api/registro"
 import type { Esito } from "./componenti/Pillola"
 import { csv } from "./csv"
 import { type Chiave, decimali, notte, numero, t } from "./i18n"
@@ -17,6 +17,47 @@ export const ESITO_DELLO_STATO: Record<StatoMisura, Esito> = {
   provisional: "incerta",
   rejected: "non adatta",
 }
+
+/** `0,31` with its sign for arcseconds. */
+export const secondi = (v: number): string => `${decimali(v, 2)}\u2033`
+/** The look of how good some places are. */
+export const ESITO_DELLA_QUALITA: Record<QualitaDeiPosti["grade"], Esito> = {
+  good: "buona",
+  fair: "incerta",
+  poor: "non adatta",
+}
+
+/** A number with its plus written: it leans one way or the other. */
+export const conSegno = (v: number, scritto: (n: number) => string): string =>
+  (v > 0 ? "+" : "") + scritto(v)
+
+/** How late the clock is, with its own error; or that what was measured is too slow to tell. */
+export const ritardoDetto = (q: QualitaDeiPosti): string =>
+  q.clock_s === null || q.clock_unsure_s === null
+    ? t("research.measures.clock.slow")
+    : t("research.measures.clock.value", {
+        ritardo: conSegno(q.clock_s, (n) => decimali(n, 1)),
+        errore: decimali(q.clock_unsure_s, 1),
+      })
+
+// The look of the clock, and what goes with how late it is.
+function orologio(q: QualitaDeiPosti): { e: Esito; v: string } {
+  const ritardo = ritardoDetto(q)
+  if (q.clock_s === null) return { e: "neutra", v: ritardo }
+  return q.clock_off
+    ? { e: "incerta", v: t("research.quality.clock.off", { ritardo }) }
+    : { e: "buona", v: t("research.quality.clock.fine", { ritardo }) }
+}
+
+/** What the places of an object say of their quality, a sentence each with its look. */
+export const qualitaDetta = (q: QualitaDeiPosti): { e: Esito; k: Chiave; v: string }[] => [
+  {
+    e: ESITO_DELLA_QUALITA[q.grade],
+    k: "research.measures.residuals",
+    v: t("research.quality.residuals.value", { scarto: secondi(q.rms), n: numero(q.count) }),
+  },
+  { k: "research.quality.clock", ...orologio(q) },
+]
 
 /** What the list is looked at by: words, kind and state; null: any. */
 export interface Criteri {
@@ -35,7 +76,7 @@ export const nomiInBreve = (nomi: readonly string[]): string =>
   (nomi.length > 3 ? ` ${t("research.sent.more", { n: numero(nomi.slice(3).length) })}` : "")
 
 /** The columns that sort the list. */
-export type Colonna = "name" | "kind" | "measures" | "first" | "last" | "mag" | "state"
+export type Colonna = "name" | "kind" | "measures" | "first" | "last" | "mag" | "quality" | "state"
 /** The column that sorts, and which way. */
 export interface Ordine {
   colonna: Colonna
@@ -89,6 +130,7 @@ const CHIAVE: Record<Colonna, (o: OggettoMisurato) => string | number | null> = 
   first: (o) => o.first_night,
   last: (o) => o.last_night,
   mag: (o) => o.mag_min,
+  quality: (o) => o.quality?.rms ?? null,
   state: (o) => o.state,
 }
 

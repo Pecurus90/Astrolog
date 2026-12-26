@@ -115,6 +115,35 @@ export const itRegistro = {
   "register.mark.archived": "Archiviato",
   "register.mark.uncounted": "Fuori dalle statistiche",
   "register.archived.show": "Mostra gli archiviati",
+  "research.tab.stats": "Statistiche",
+  "research.stats.none": "Nessuna statistica, ancora.",
+  "research.stats.none.why": "I conteggi nascono con la prima misura importata.",
+  "research.stats.byMonth": "Misure per mese",
+  "research.stats.byMonth.aria": "Misure per mese nel {anno}: {n} in tutto",
+  "research.stats.against": "{n} contro {prima} nello stesso periodo del {anno}",
+  "research.stats.byKind": "Per tipo",
+  "research.stats.byKind.what": "{n} misure in tutto",
+  "research.stats.objects.one": "1 oggetto",
+  "research.stats.objects": "{n} oggetti",
+  "research.stats.quality": "Da cosa dipende la qualità", // glifo-ok: testo
+  "research.stats.quality.what": "scarto quadratico medio dei residui, in secondi d’arco", // glifo-ok: testo
+  "research.stats.factor.magnitude": "Magnitudine",
+  "research.stats.factor.altitude": "Altezza",
+  "research.stats.factor.speed": "Velocità", // glifo-ok: testo
+  "research.stats.factor.night": "Notte",
+  "research.stats.unit.magnitude": "mag {fascia}",
+  "research.stats.unit.altitude": "{fascia}°", // glifo-ok: testo
+  "research.stats.unit.speed": "{fascia}″/min", // glifo-ok: testo
+  "research.stats.difference":
+    "Le misure migliori: {meglio}, {scarto}. Le peggiori: {peggio}, {altro}.",
+  "research.stats.noDifference": "Qui non si vede una differenza sicura.",
+  "research.stats.tooFew": "Servono più residui: almeno due notti da tre misure, o sedici misure.", // glifo-ok: testo
+  "research.quality": "Qualità", // glifo-ok: testo
+  "research.quality.mine": "Qualità delle tue misure", // glifo-ok: testo
+  "research.quality.residuals.value": "scarto quadratico medio {scarto}, su {n} misure",
+  "research.quality.clock": "Orologio",
+  "research.quality.clock.fine": "ritardo {ritardo}: a posto",
+  "research.quality.clock.off": "ritardo {ritardo}: controlla l’ora del computer", // glifo-ok: testo
   "register.none": "Nessun oggetto di ricerca, ancora.",
   "register.none.why": "Un oggetto compare qui con la prima misura importata.",
   "register.import": "Importa",

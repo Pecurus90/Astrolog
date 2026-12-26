@@ -26,7 +26,8 @@ TANTI = " Matching small-bodies: \n    Record #  Epoch-yr\n    90000744    2006 
 def _testo(istanti, ar=157.5, dec=-0.5, incerto="0.009"):
     """Le righe di Horizons: 84,69131 e 30,94969 secondi d'arco all'ora."""
     righe = "".join(
-        f" 2026-Dec-09 02:08:09.600,*, , {ar},  {dec},  84.69131,  30.94969,  {incerto},  0.011,\n"
+        f" 2026-Dec-09 02:08:09.600,*, , {ar},  {dec},  84.69131,  30.94969,  111.07,  50.3,"
+        f"  {incerto},  0.011,\n"
         for _ in istanti
     )
     return f"Target\n***\n$$SOE\n{righe}$$EOE\n***\nColumn meaning"
@@ -83,7 +84,7 @@ def test_it_asks_of_a_station_at_the_instants_measured(db, jpl):
     assert abs(istanti[0] - vero) < dt.timedelta(milliseconds=2)
     assert {k: v for k, v in jpl["ultima"].items() if k not in ("COMMAND", "CENTER", "TLIST")} == {
         "format": "json", "EPHEM_TYPE": "OBSERVER", "TLIST_TYPE": "JD", "TIME_TYPE": "UT",
-        "QUANTITIES": "1,3,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES", "CSV_FORMAT": "YES",
+        "QUANTITIES": "1,3,4,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES", "CSV_FORMAT": "YES",
         "OBJ_DATA": "NO",
     }  # fmt: skip
     assert [(r[1], r[2], r[3]) for r in _messi(db)] == [
@@ -105,15 +106,17 @@ def test_each_instant_keeps_its_own_place(db, jpl):
 
     jpl["dice"] = lambda q, istanti: {
         "result": "$$SOE\n" + "".join(
-            f" x,*, , {ora(t)}.5, -0.5, 1, 1, n.a., 0.0{ora(t)},\n" for t in istanti) + "$$EOE"
+            f" x,*, , {ora(t)}.5, -0.5, 1, 1, 200, 4{ora(t)}, n.a., 0.0{ora(t)},\n"
+            for t in istanti) + "$$EOE"
     }  # fmt: skip
     residuals.check(db, ORA)
     detto = db.execute(
-        "SELECT m.at_utc, p.at_utc, p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.dec_unsure"
+        "SELECT m.at_utc, p.at_utc, p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.dec_unsure,"
+        " p.altitude_deg"
         " FROM register_orbits p JOIN register_measures m ON m.id = p.measure_id ORDER BY 1"
     ).fetchall()
     assert [(r[0][11:13], r[1] == r[0], *tuple(r)[2:]) for r in detto] == [
-        (f"0{h}", True, h + 0.5, -0.5, 1, 1, h / 100) for h in (2, 3, 5)
+        (f"0{h}", True, h + 0.5, -0.5, 1, 1, h / 100, 40 + h) for h in (2, 3, 5)
     ]
 
 
@@ -388,6 +391,26 @@ def test_the_averages_leave_out_where_the_orbit_is_not_sure():
     assert residuals.summary(tre[:2]) is None
 
 
+@pytest.mark.parametrize(
+    "scarto, voto", [(0.2, "good"), (0.5, "good"), (0.51, "fair"), (1, "fair"), (1.01, "poor")]
+)
+def test_how_good_they_are_by_the_rings(scarto, voto):
+    s = residuals.summary([_r(scarto, 0)] * 4)
+    assert s is not None and s.grade == voto
+
+
+@pytest.mark.parametrize("detto", [NON_TROVATO, TANTI])
+def test_an_object_not_known_or_not_one_has_no_places(detto):
+    assert residuals.read({"result": detto}, 1) == []
+
+
+def test_a_station_without_horizon_has_no_altitude():
+    """Il centro della Terra: azimut e altezza «n.a.», il resto c'e'."""
+    riga = "$$SOE\n x,*, , 10.5, -0.5, 1, 1, n.a., n.a., 0.1, 0.1,\n$$EOE"
+    (p,) = residuals.read({"result": riga}, 1)
+    assert (p.ra_deg, p.altitude_deg, p.ra_unsure) == (10.5, None, 0.1)
+
+
 def test_a_late_clock_shows_on_the_fast_ones():
     """Due secondi avanti lungo il moto; il lento, fuori posto per altro, non pesa."""
     veloci = [_r(0, 0, v, 2 * v) for v in (0.5, 1.0, 2.0)]
@@ -396,8 +419,20 @@ def test_a_late_clock_shows_on_the_fast_ones():
     assert (s.clock_s, s.clock_unsure_s) == pytest.approx(
         (2, math.sqrt(0.0025 / 3 / 5.25)), abs=1e-3
     )
+    assert s.clock_off
     s = residuals.summary([_r(0, 0, 0.1, x) for x in (0.2, -0.2, 0.2)])
-    assert s is not None and s.clock_s is None  # incerto di piu' di un secondo
+    assert s is not None and s.clock_s is None and not s.clock_off  # incerto di piu' di un secondo
+
+
+@pytest.mark.parametrize(
+    "ritardo, incerto, fuori",
+    [
+        (0.5, 0.2, True), (-0.5, 0.2, True), (0.49, 0.01, False), (0.8, 0.4, False),
+        (0.81, 0.4, True), (None, None, False), (0.8, None, False),
+    ],
+)  # fmt: skip
+def test_a_clock_is_off_when_surely_and_by_enough(ritardo, incerto, fuori):
+    assert residuals._is_off(ritardo, incerto) is fuori
 
 
 def test_the_hourly_round_asks_too(db, db_path, jpl, monkeypatch):

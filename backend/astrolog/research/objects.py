@@ -161,7 +161,9 @@ def zones(conn: sqlite3.Connection) -> tuple[dict[str, str | None], str | None]:
     return {r["mpc_code"]: r["timezone"] for r in conn.execute(_ZONES)}, home_timezone(conn)
 
 
-def night(r: sqlite3.Row, where: Mapping[str, str | None], home: str | None) -> str | None:
+def night(
+    r: sqlite3.Row | Mapping[str, Any], where: Mapping[str, str | None], home: str | None
+) -> str | None:
     """The night of a measure, noon to noon at its station; None: out of the calendar."""
     return night_date(r["at_utc"], where.get(r["station"], home))
 

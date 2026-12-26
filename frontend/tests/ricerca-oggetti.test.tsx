@@ -174,6 +174,7 @@ describe("la Ricerca, Oggetti", () => {
       "4 dic 2026",
       "8 dic 2026",
       "18,2–18,6 G",
+      "",
       "✓ confermata",
     ])
     expect(nomi()).toEqual(["AR LAC", "2026 XA912", "C/2026 X99"]) // l'ultima notte in cima

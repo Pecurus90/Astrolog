@@ -4,7 +4,8 @@
  */
 import type { LuogoMisurato, Medie, SerieDiLuce } from "./api/registro"
 import { csv } from "./csv"
-import { type Chiave, decimali, giorno, giornoIso, notte, numero, t } from "./i18n"
+import { type Chiave, giorno, giornoIso, notte, numero, t } from "./i18n"
+import { conSegno, ritardoDetto, secondi } from "./RicercaOggettiDati"
 
 /** What the tab shows, in the order of its bar. */
 export const GENERI = ["astrometria", "curve", "file"] as const
@@ -13,11 +14,6 @@ export type Genere = (typeof GENERI)[number]
 /** The genre an address says; the first when it says none. */
 export const genereDetto = (s: string | null): Genere => GENERI.find((g) => g === s) ?? GENERI[0]
 
-/** `0,31` with its sign for arcseconds. */
-export const secondi = (v: number): string => `${decimali(v, 2)}\u2033`
-// The same, its plus written: an average leans one way or the other.
-const conSegno = (v: number, scritto: (n: number) => string) => (v > 0 ? "+" : "") + scritto(v)
-
 /** `9 dic 2026, 02:08:11`: an instant as it was measured, to the second, in universal time. */
 export const istante = (iso: string): string => `${notte(giornoIso(iso))}, ${iso.slice(11, 19)}`
 
@@ -25,16 +21,7 @@ export const istante = (iso: string): string => `${notte(giornoIso(iso))}, ${iso
 export const righeDelleMedie = (m: Medie): { k: Chiave; v: string }[] => [
   { k: "research.measures.mean.ra", v: conSegno(m.ra, secondi) },
   { k: "research.measures.mean.dec", v: conSegno(m.dec, secondi) },
-  {
-    k: "research.measures.clock",
-    v:
-      m.clock_s === null || m.clock_unsure_s === null
-        ? t("research.measures.clock.slow")
-        : t("research.measures.clock.value", {
-            ritardo: conSegno(m.clock_s, (n) => decimali(n, 1)),
-            errore: decimali(m.clock_unsure_s, 1),
-          }),
-  },
+  { k: "research.measures.clock", v: ritardoDetto(m) },
 ]
 
 /** The places as CSV. */

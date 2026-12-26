@@ -63,6 +63,21 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   che arriva intanto. Vale anche per le piu' vecchie, oltre le 12.
 - **Ultime notti**: 10, una riga per stazione. `/ricerca` senza scheda apre Stanotte.
 
+## Statistiche (passo 44.6.1.6)
+
+`RicercaStatistiche.tsx`; `research/statistics.py`; `GET /research/register/statistics`; l'altezza in `register_orbits`. Prove:
+`backend/tests/test_research_statistics.py`, `frontend/tests/ricerca-statistiche.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Un anno alla volta**, in `?anno=`: l'ultimo misurato, se non si sceglie. Per mese accanto all'anno prima, per tipo coi suoi oggetti;
+  un anno non finito si confronta con lo stesso periodo di quello prima.
+  Chi e' fuori dalle statistiche non c'e' in niente.
+- **Da cosa dipende la qualita'**: scarto quadratico medio dei residui per magnitudine, altezza, velocita', notte. Valgono i residui
+  giudicati nella scheda Misure. Fasce di uguale numero, ai valori dell'utente: al massimo 4, di almeno 8 misure, i valori uguali insieme; notti: le ultime 6 con
+  almeno 3. Migliore e peggiore si dicono solo oltre 2 sigma della loro differenza; se no «non si vede una differenza sicura».
+- **Altezza**: dal JPL (quantita' 4 di Horizons), sull'orizzonte della stazione, senza rifrazione; una stazione senza orizzonte non ne ha.
+- **Qualita' di un oggetto**, in elenco e finestra, da 3 residui: buona fino a 0,5 secondi d'arco, discreta fino a 1, i due cerchi del
+  bersaglio. L'orologio e' fuori da mezzo secondo in su, e oltre 2 sigma.
+
 ## Oggetti (passo 44.6.1.3)
 
 `RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;

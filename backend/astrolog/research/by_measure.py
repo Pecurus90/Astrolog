@@ -30,7 +30,7 @@ WHERE {AT_STATION} AND (:object IS NULL OR m.object_id = :object)
 _PLACES = f"""
 SELECT m.id, m.object_id, o.name, m.station, m.at_utc, m.state, m.published_in,
   s.ra_deg AS seen_ra, s.dec_deg AS seen_dec, s.mag, s.mag_err, s.band,
-  p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.ra_unsure, p.dec_unsure
+  p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.ra_unsure, p.dec_unsure, p.altitude_deg
 FROM register_measures m
 LEFT JOIN register_orbits p ON p.measure_id = m.id AND p.at_utc = m.at_utc
 {_WHERE} AND {PLACE}
@@ -93,20 +93,26 @@ def years(conn: sqlite3.Connection) -> list[int]:
     return [r[0] for r in conn.execute(_YEARS)]
 
 
-def places(conn: sqlite3.Connection, asked: Asked) -> list[tuple[dict[str, Any], Residual | None]]:
-    """The places measured, the newest first, each with its residual; None: no orbit there yet."""
-    rows = conn.execute(_PLACES, asked.row() | {"most": objects.MEASURES_MOST})
+def places(
+    conn: sqlite3.Connection, asked: Asked, every: bool = False
+) -> list[tuple[dict[str, Any], Residual | None]]:
+    """The places measured, the newest first, each with its residual; None: no orbit there yet.
+    `every`: for a count, not only as many as a screen draws."""
+    most = -1 if every else objects.MEASURES_MOST  # [C sqlite.org/lang_select: below 0, no limit]
+    rows = conn.execute(_PLACES, asked.row() | {"most": most})
     return [
         (dict(r), None if r["ra_deg"] is None else residuals.of((r["seen_ra"], r["seen_dec"]), r))
         for r in rows
     ]
 
 
-def judged(rows: Iterable[tuple[dict[str, Any], Residual | None]]) -> list[tuple[int, Residual]]:
+def judged(
+    rows: Iterable[tuple[dict[str, Any], Residual | None]],
+) -> list[tuple[dict[str, Any], Residual]]:
     """The residuals that tell of the measures: not those the Center refused, nor those of an orbit
     not sure."""
     return [
-        (r["id"], x)
+        (r, x)
         for r, x in rows
         if x is not None and r["state"] != State.REJECTED and x.unsure <= residuals.UNSURE
     ]
@@ -122,9 +128,9 @@ def _edge(v: float) -> float:
     return max(-SHOWN, min(SHOWN, v))
 
 
-def target(good: Iterable[tuple[int, Residual]]) -> list[TargetDot]:
+def target(good: Iterable[tuple[dict[str, Any], Residual]]) -> list[TargetDot]:
     """The residuals as the target draws them."""
-    return [TargetDot(i, _edge(x.ra), _edge(x.dec), far(x)) for i, x in good]
+    return [TargetDot(r["id"], _edge(x.ra), _edge(x.dec), far(x)) for r, x in good]
 
 
 def series(conn: sqlite3.Connection, asked: Asked) -> list[LightSeries]:

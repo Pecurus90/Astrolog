@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
-from ..research import checks, objects, published, register
+from ..research import checks, objects, published, register, residuals, statistics
 from .deps import get_db
 
 router = APIRouter(prefix="/api/v1/research/register", tags=["research"])
@@ -89,6 +89,9 @@ class RegisterObject(BaseModel):
     own_names: str = Field(description="Other names the user wrote; empty: none.")
     marks: ObjectMarks
     measures: int
+    quality: residuals.ResidualsSummary | None = Field(
+        None, description="Of its places; null: too few residuals to tell."
+    )
     state: StateName = Field(description="Provisional while a measure is, else the best.")
     states: RegisterStates
     nights: int = Field(description="Each noon to noon at its station, else at home.")
@@ -187,12 +190,14 @@ def import_file(body: RegisterFileIn, conn: sqlite3.Connection = Depends(get_db)
     )  # fmt: skip
 
 
-def object_out(o: objects.Seen) -> RegisterObject:
+def object_out(
+    o: objects.Seen, quality: residuals.ResidualsSummary | None = None
+) -> RegisterObject:
     """An object as the answers write it."""
     row = {f.name: getattr(o, f.name) for f in fields(o)}
     marks = {mark: getattr(o.words, mark) for mark in objects.MARKS}
     row |= {"note": o.words.note, "own_names": o.words.names, "marks": marks}
-    return RegisterObject.model_validate(row | {"state": o.state})
+    return RegisterObject.model_validate(row | {"state": o.state, "quality": quality})
 
 
 def _found(conn: sqlite3.Connection, object_id: int) -> RegisterObjectDetail:
@@ -202,7 +207,7 @@ def _found(conn: sqlite3.Connection, object_id: int) -> RegisterObjectDetail:
         raise HTTPException(status_code=404, detail={"code": "object_not_found"})
     rows = objects.measures(conn, object_id)
     return RegisterObjectDetail(
-        object=object_out(seen),
+        object=object_out(seen, statistics.qualities(conn, object_id=object_id).get(object_id)),
         measures=[RegisterMeasure.model_validate(r) for r in rows],
         curves=objects.curves(rows),
     )
@@ -214,8 +219,9 @@ def read_objects(
 ) -> RegisterObjects:
     """The objects measured, the last measured first, and the stations to tell them by. With a
     `station`, its measures alone count."""
+    good = statistics.qualities(conn, station)
     return RegisterObjects(
-        objects=[object_out(o) for o in objects.listed(conn, station)],
+        objects=[object_out(o, good.get(o.id)) for o in objects.listed(conn, station)],
         stations=[RegisterStation.model_validate(dict(r)) for r in objects.stations(conn)],
     )
 

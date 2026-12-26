@@ -852,6 +852,7 @@ CREATE TABLE register_orbits (
   dec_rate   REAL NOT NULL,
   ra_unsure  REAL,                                  -- secondi d'arco, 3 sigma; NULL: non detto
   dec_unsure REAL,
+  altitude_deg REAL,                                -- sull'orizzonte della stazione, senza rifrazione; NULL: non ne ha
   read_at    TEXT NOT NULL
 ) STRICT;
 

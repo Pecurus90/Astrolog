@@ -31,8 +31,8 @@ def _ades(tre, *ore, giorno=9, stazione="X99", anno=2026):
 def _orbita(db, ora, ar=0.0, dec=0.0, incerta=0.0):
     """L'orbita mette l'oggetto cosi' lontano, in secondi d'arco: il residuo e' ar, dec."""
     db.execute(
-        "INSERT INTO register_orbits SELECT id, at_utc, 30 - ?, 0 - ?, 3600, 0, ?, 0, '2026-12-20'"
-        " FROM register_measures WHERE substr(at_utc, 12, 2) = ?",
+        "INSERT INTO register_orbits SELECT id, at_utc, 30 - ?, 0 - ?, 3600, 0, ?, 0, 45,"
+        " '2026-12-20' FROM register_measures WHERE substr(at_utc, 12, 2) = ?",
         (ar * ARCSEC, dec * ARCSEC, incerta, ora),
     )
 
@@ -109,8 +109,8 @@ def test_only_what_tells_of_the_measures_is_judged_and_drawn(db):
         (pytest.approx(0.6, abs=1e-6), pytest.approx(-0.8, abs=1e-6), punti[3].far),
     ]
     limite = residuals.Residual(0.6, 0.8, 0, 0, 0), residuals.Residual(0.61, 0.8, 0, 0, 1)
-    assert [p.far for p in by_measure.target(enumerate(limite))] == [False, True]
-    assert by_measure.target([(7, limite[0])]) == [TargetDot(7, 0.6, 0.8, False)]
+    assert [p.far for p in by_measure.target([({"id": 1}, x) for x in limite])] == [False, True]
+    assert by_measure.target([({"id": 7}, limite[0])]) == [TargetDot(7, 0.6, 0.8, False)]
 
 
 def _serie(db, **campi):

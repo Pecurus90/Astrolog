@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
 from ..research import checks, overview, published
+from ..research.statistics import qualities
 from .deps import get_db
 from .research_register import RegisterObject, object_out
 
@@ -36,7 +37,7 @@ def read_overview(
         news=list(seen.news),
         checked_at=checks.state(conn, published.AGENCY)["attempted_at"],
         nights=list(seen.nights),
-        watched=[object_out(o) for o in seen.watched],
+        watched=[object_out(o, qualities(conn, station, o.id).get(o.id)) for o in seen.watched],
     )
 
 

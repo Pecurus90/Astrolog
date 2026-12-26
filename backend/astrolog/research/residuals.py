@@ -11,6 +11,7 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from enum import StrEnum
 from typing import Any
 
 from .. import net
@@ -69,8 +70,9 @@ _NAMES = "SELECT object_id, written FROM register_names WHERE official = 1 ORDER
 # The orbit's place for a measure still there.
 _PLACE = """
 INSERT OR REPLACE INTO register_orbits
-  (measure_id, at_utc, ra_deg, dec_deg, ra_rate, dec_rate, ra_unsure, dec_unsure, read_at)
-SELECT :id, :at, :ra, :dec, :ra_rate, :dec_rate, :ra_unsure, :dec_unsure, :now
+  (measure_id, at_utc, ra_deg, dec_deg, ra_rate, dec_rate, ra_unsure, dec_unsure, altitude_deg,
+   read_at)
+SELECT :id, :at, :ra, :dec, :ra_rate, :dec_rate, :ra_unsure, :dec_unsure, :altitude, :now
 WHERE EXISTS (SELECT 1 FROM register_measures WHERE id = :id)
 """
 # When an object was last asked of from a station.
@@ -92,6 +94,7 @@ class Place:
     dec_deg: float
     ra_rate: float  # arcseconds an hour, along the sky
     dec_rate: float
+    altitude_deg: float | None  # over the station's horizon, no refraction; None: it has none
     ra_unsure: float | None  # arcseconds, three sigma; None: not said
     dec_unsure: float | None
 
@@ -117,7 +120,7 @@ def _address(name: str, station: str, instants: Sequence[datetime]) -> str:
     asked = {
         "COMMAND": name, "CENTER": f"{station}@399", "EPHEM_TYPE": "OBSERVER",
         "TLIST": " ".join(f"{to_jd(t):.8f}" for t in instants), "TLIST_TYPE": "JD",
-        "TIME_TYPE": "UT", "QUANTITIES": "1,3,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES",
+        "TIME_TYPE": "UT", "QUANTITIES": "1,3,4,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES",
         "CSV_FORMAT": "YES", "OBJ_DATA": "NO",
     }  # fmt: skip
     quoted = {k: f"'{v}'" for k, v in asked.items()}
@@ -147,10 +150,10 @@ def read(answer: object, count: int) -> list[Place]:
         raise ValueError
     out = []
     for line in rows[1].splitlines():
-        _, _, _, ra, dec, ra_rate, dec_rate, ra_unsure, dec_unsure, *_ = line.split(",")
+        _, _, _, ra, dec, ra_rate, dec_rate, _, up, ra_unsure, dec_unsure, *_ = line.split(",")
         out.append(
             Place(
-                float(ra), float(dec), float(ra_rate), float(dec_rate),
+                float(ra), float(dec), float(ra_rate), float(dec_rate), _number(up),
                 _number(ra_unsure), _number(dec_unsure),
             )
         )  # fmt: skip
@@ -183,7 +186,7 @@ def _keep(
         {
             "id": i, "at": iso_z(at), "ra": p.ra_deg, "dec": p.dec_deg, "ra_rate": p.ra_rate,
             "dec_rate": p.dec_rate, "ra_unsure": p.ra_unsure, "dec_unsure": p.dec_unsure,
-            "now": iso_z(now),
+            "altitude": p.altitude_deg, "now": iso_z(now),
         }
         for (at, its), p in zip(sorted(ids.items()), places, strict=True)
         for i in its
@@ -337,6 +340,22 @@ UNSURE = 1.0  # [T] arcseconds, three sigma: as much as the widest ring of the d
 FEWEST = 3  # [T] two give no spread
 # A clock is not judged when its error could be this much or more.
 CLOCK_UNSURE_S = 1.0  # [T] seconds: what a clock set by hand is off
+# From how late a clock is told to be off, when it is so beyond two sigmas.
+CLOCK_OFF_S = 0.5  # [T] seconds: half of the above
+# How many times its own error a clock must be late.
+CLOCK_SIGMAS = 2  # [C 95 in a hundred, of a normal scatter]
+
+
+class Grade(StrEnum):
+    """How good some places are."""
+
+    GOOD = "good"
+    FAIR = "fair"
+    POOR = "poor"
+
+
+# Up to how much their root mean square is good, and fair: the two rings of the target.
+GOOD_TO, FAIR_TO = 0.5, 1.0  # [T] arcseconds
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +368,13 @@ class ResidualsSummary:
     dec: float
     clock_s: float | None  # how late the times written are; None: too slow to tell
     clock_unsure_s: float | None
+    clock_off: bool  # surely, and by enough to matter
+    grade: Grade
+
+
+def rms(some: Sequence[Residual]) -> float:
+    """The root mean square of some residuals."""
+    return math.sqrt(sum(x.size**2 for x in some) / len(some))
 
 
 def summary(residuals: Sequence[Residual]) -> ResidualsSummary | None:
@@ -357,11 +383,20 @@ def summary(residuals: Sequence[Residual]) -> ResidualsSummary | None:
     n = len(good)
     if n < FEWEST:
         return None
-    rms = math.sqrt(sum(r.size**2 for r in good) / n)
+    spread = rms(good)
     late, unsure = _clock(good)
     return ResidualsSummary(
-        n, rms, sum(r.ra for r in good) / n, sum(r.dec for r in good) / n, late, unsure,
+        n, spread, sum(r.ra for r in good) / n, sum(r.dec for r in good) / n, late, unsure,
+        _is_off(late, unsure),
+        Grade.GOOD if spread <= GOOD_TO else Grade.FAIR if spread <= FAIR_TO else Grade.POOR,
     )  # fmt: skip
+
+
+def _is_off(late: float | None, unsure: float | None) -> bool:
+    """Whether a clock is surely late, or early, by enough to matter."""
+    if late is None or unsure is None:
+        return False
+    return abs(late) >= CLOCK_OFF_S and abs(late) > CLOCK_SIGMAS * unsure
 
 
 def _clock(good: Sequence[Residual]) -> tuple[float | None, float | None]:

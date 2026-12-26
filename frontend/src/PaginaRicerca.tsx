@@ -28,6 +28,7 @@ import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
 import { RicercaOggetti } from "./RicercaOggetti"
 import { RicercaPanoramica } from "./RicercaPanoramica"
 import { useVaiAllaScheda } from "./RicercaRegistro"
+import { RicercaStatistiche } from "./RicercaStatistiche"
 import { RicercaProposte } from "./RicercaProposte"
 
 /**
@@ -37,7 +38,7 @@ import { RicercaProposte } from "./RicercaProposte"
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
- * - **Out until their step**: the tab Statistiche (44.6.1.6), the phone (48).
+ * - **Out until their step**: the phone (48).
  */
 export function PaginaRicerca() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.research" /> : <RicercaDesktop />
@@ -62,6 +63,7 @@ const DEL_REGISTRO: Record<string, { l: Chiave; contenuto: ReactNode }> = {
   oggetti: { l: "research.tab.objects", contenuto: <RicercaOggetti /> },
   misure: { l: "research.tab.measures", contenuto: <RicercaMisure /> },
   invii: { l: "research.tab.sent", contenuto: <RicercaInvii /> },
+  statistiche: { l: "research.tab.stats", contenuto: <RicercaStatistiche /> },
 }
 
 // The tabs of the section, the open one in the address; the section's filters go along.

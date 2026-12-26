@@ -39,6 +39,12 @@ export type Novita = Panoramica["news"][number]
 export type Parole = components["schemas"]["RegisterWordsIn"]
 /** What the user marks an object as. */
 export type Segni = OggettoMisurato["marks"]
+/** The register of a year by numbers. */
+export type Statistiche = components["schemas"]["RegisterStatistics"]
+/** How the residuals go with a factor. */
+export type Dipendenza = Statistiche["quality"][number]
+/** How good the places of an object are. */
+export type QualitaDeiPosti = NonNullable<OggettoMisurato["quality"]>
 /** What was sent, and the agencies asked of it. */
 export type Invii = components["schemas"]["Sendings"]
 /** Some measures sent together. */
@@ -146,6 +152,22 @@ export function usePanoramica(station: string | null) {
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
+  })
+}
+
+/** The numbers of a year, the last one if null: from a station, or from all. */
+export function useStatistiche(station: string | null, year: number | null) {
+  return useQuery({
+    queryKey: [...REGISTRO, "statistics", station, year],
+    queryFn: async () => {
+      const query = { ...(station === null ? {} : { station }), ...(year === null ? {} : { year }) }
+      const { data, error } = await api.GET("/api/v1/research/register/statistics", {
+        params: { query },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    placeholderData: keepPreviousData,
   })
 }
 

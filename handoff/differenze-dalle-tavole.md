@@ -44,7 +44,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   non dice con quale setup sono fatte.
 - **Tipi.** Tavola: sei. App: Asteroidi, Comete, Stelle. Perche': un file AAVSO non dice che stella e'.
 - **Misure.** Tavola: «3 minimi», «1 transito». App: il numero delle misure. Perche': come sopra.
-- **Colonna Qualita' e «Qualita' delle tue misure».** App: assenti fino alle Statistiche (44.6.1.6): si giudicano insieme.
+- **Qualita'.** App: solo per chi ha un'orbita e almeno 3 residui; per le stelle la casella resta vuota.
 - **Vuoto.** Tavola: «Vai a Stanotte». App: «Importa», anche accanto alla ricerca. Perche': un oggetto nasce da un file.
 - **Finestra, asteroidi e comete.** Tavola: il Sistema solare. App: la curva di luce, fino al 44.6.1.7. Il modello
   sotto i punti e i punti degli altri osservatori: assenti, nessuna fonte ancora.
@@ -63,6 +63,12 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   stanotte si calcola nella scheda Stanotte, solo per i suoi elenchi.
 - **Ultime notti.** Tavola: il setup, e il nome apre Notti. App: la stazione. Perche': un file di misure non dice il setup.
 - **In piu'**: «Mostra gli archiviati» in Oggetti.
+
+## Ricerca, la scheda Statistiche (passo 44.6.1.6, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
+
+- **Per tipo.** App: Asteroidi, Comete, Stelle, coi loro oggetti. Perche': un file AAVSO non dice che stella e'.
+- **Da cosa dipende la qualita'.** App: anche l'altezza; fasce ai valori dell'utente, e la frase solo se la differenza e' sicura.
+- **Il tuo posto, Report.** App: assenti; il primo e' ancora da fare, il secondo e' il 44.6.1.8.
 
 ## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 
@@ -87,8 +93,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 ## Ricerca, la scheda Stanotte (passo 44.6.3, tavola `Ricerca.dc.html` righe 24-90)
 
-- **Le sei linguette e «vale per tutte le schede e per il report».** App: tutte tranne Statistiche, senza la frase.
-  Perche': tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
+- **Le sei linguette e «vale per tutte le schede e per il report».** App: tutte, senza la frase.
+  Perche': la stazione si sceglie scheda per scheda.
 - **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
   pulsanti, Campagne AAVSO, Supernove, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
   fonte, e ogni tipo ha una regola d'ordine sua.

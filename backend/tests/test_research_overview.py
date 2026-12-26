@@ -164,6 +164,18 @@ def test_the_marks_are_kept_and_joined(db):
     assert db.execute("SELECT COUNT(*) FROM register_notes").fetchone()[0] == 0
 
 
+def test_the_watched_say_how_good_their_places_are(client_vuoto, db):
+    register.put(db, "a", _ades("3202 | |", "20:00", "20:10", "20:20"))
+    objects.write(db, 1, Words(watched=True))
+    db.execute(
+        "INSERT INTO register_orbits SELECT m.id, m.at_utc, s.ra_deg, s.dec_deg, 9, 0, 0, 0, 40, ''"
+        " FROM register_measures m JOIN register_sources s ON s.measure_id = m.id"
+    )
+    db.commit()
+    (o,) = client_vuoto.get("/api/v1/research/register/overview").json()["watched"]
+    assert (o["quality"]["count"], o["quality"]["grade"]) == (3, "good")
+
+
 def test_a_star_marked_by_hand_is_news_of_when_it_was(db):
     a = register.put(db, "a", aavso(STELLA))
     register.mark(db, a.file_id, SERA)

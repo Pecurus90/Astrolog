@@ -11,6 +11,7 @@ import { type Chiave, notte, numero, t } from "./i18n"
 import {
   type Colonna,
   type Criteri,
+  ESITO_DELLA_QUALITA,
   ESITO_DELLO_STATO,
   filtrati,
   inCsv,
@@ -20,6 +21,7 @@ import {
   ordinati,
   STATI,
   TIPI,
+  secondi,
 } from "./RicercaOggettiDati"
 import { Registro } from "./RicercaRegistro"
 
@@ -34,6 +36,7 @@ const COLONNE: readonly { k: Colonna; l: Chiave }[] = [
   { k: "first", l: "register.col.first" },
   { k: "last", l: "register.col.last" },
   { k: "mag", l: "register.col.mag" },
+  { k: "quality", l: "research.quality" },
   { k: "state", l: "register.state" },
 ]
 
@@ -231,6 +234,15 @@ function Tabella({
             <td>{o.first_night && notte(o.first_night)}</td>
             <td>{o.last_night && notte(o.last_night)}</td>
             <td>{magnitudini(o)}</td>
+            <td>
+              {o.quality && (
+                <Pillola
+                  esito={ESITO_DELLA_QUALITA[o.quality.grade]}
+                  testo={secondi(o.quality.rms)}
+                  dimensione="piccola"
+                />
+              )}
+            </td>
             <td>
               <Pillola
                 esito={ESITO_DELLO_STATO[o.state]}

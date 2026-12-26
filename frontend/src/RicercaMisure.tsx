@@ -30,11 +30,10 @@ import {
   luoghiInCsv,
   quanteGiudicate,
   righeDelleMedie,
-  secondi,
   serieInCsv,
 } from "./RicercaMisureDati"
 import { RIGHE } from "./RicercaOggetti"
-import { ESITO_DELLO_STATO, magnitudine } from "./RicercaOggettiDati"
+import { ESITO_DELLO_STATO, magnitudine, secondi } from "./RicercaOggettiDati"
 import { Registro, type RegistroAperto, useSparito } from "./RicercaRegistro"
 
 // The name of each genre in the bar.

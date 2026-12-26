@@ -67,6 +67,8 @@ const MEDIE: Medie = {
   dec: -0.03,
   clock_s: 0.24,
   clock_unsure_s: 0.31,
+  clock_off: false,
+  grade: "good",
 }
 const LETTI: LuoghiMisurati = {
   years: [2026, 2025],

@@ -927,6 +927,11 @@ Sotto gli appunti ci sono quattro interruttori. *Da osservare* lo mette nella Pa
 porta in cima. *Archiviato* lo toglie dall'elenco: torna con *Mostra gli archiviati*. *Fuori dalle
 statistiche* lo toglie dai conti, senza cancellare niente.
 
+La **qualità** dice quanto sono vicine all'orbita le tue posizioni di quell'oggetto, tutte insieme (è lo
+scarto quadratico medio dei residui): verde fino a
+mezzo secondo d'arco, gialla fino a uno, rossa oltre. Nella finestra c'è anche l'orologio: se le misure
+arrivano tardi o presto di mezzo secondo o più, ti dice di controllare l'ora del computer.
+
 ### Misure
 
 **Le stesse misure una per una, e quanto sono buone.** In *Astrometria* ogni posizione ha il suo
@@ -955,6 +960,16 @@ lo dice.
 Le **stelle variabili** non si possono controllare da sole: quando l'AAVSO ha accettato un file, premi
 *Segna pubblicata*. *Togli il segno* lo riporta indietro. Se togli il file dal registro, si perde anche il
 segno.
+
+### Statistiche
+
+**Quanto hai misurato, e da cosa dipende la qualità.** Scegli l'anno: vedi le misure mese per mese, col
+tratteggio dell'anno prima e il confronto a pari periodo, e quante sono di asteroidi, comete e stelle.
+
+Sotto, *Da cosa dipende la qualità* confronta i residui delle posizioni per magnitudine, altezza
+sull'orizzonte, velocità dell'oggetto e notte. AstroLog divide le tue misure in gruppi di uguale numero e
+dice quale va meglio e quale peggio, ma solo quando la differenza è più grande del caso. Se le misure sono
+ancora poche, te lo dice. Un oggetto *fuori dalle statistiche* qui non conta.
 
 ## Meteo
 

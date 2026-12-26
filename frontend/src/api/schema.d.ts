@@ -1671,6 +1671,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Statistics
+         * @description The numbers of a year, the last measured if none is asked, from a station or from all: the
+         *     measures by month beside those of the year before, by kind, and how the residuals go with the
+         *     magnitude, the altitude, the speed and the night. An object out of the counts is in none.
+         */
+        get: operations["read_statistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -3862,18 +3884,6 @@ export interface components {
             written_day: ("today" | "yesterday") | null;
         };
         /**
-         * Band
-         * @description A stretch of a block where the same rows shoot.
-         */
-        Band: {
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /** Rows */
-            rows: components["schemas"]["Row"][];
-        };
-        /**
          * BandIn
          * @description A band written on a filter's card, with its width in nm if the maker gives it.
          */
@@ -3961,7 +3971,7 @@ export interface components {
              */
             transit: string | null;
             /** Bands */
-            bands: components["schemas"]["Band"][];
+            bands: components["schemas"]["astrolog__api__models_night_plan__Band"][];
             count: components["schemas"]["Count"];
             /** Why */
             why: components["schemas"]["Why"][];
@@ -4899,6 +4909,19 @@ export interface components {
             forever: number;
         };
         /**
+         * Dependence
+         * @description How the residuals go with a factor.
+         */
+        Dependence: {
+            factor: components["schemas"]["Factor"];
+            /** Bands */
+            bands: components["schemas"]["astrolog__research__statistics__Band"][];
+            /** Best */
+            best: number | null;
+            /** Worst */
+            worst: number | null;
+        };
+        /**
          * DirLeftOut
          * @description A subfolder a scan did not enter, because unreadable or hidden.
          */
@@ -5028,6 +5051,12 @@ export interface components {
             enabled: boolean;
             origin: components["schemas"]["Origin"];
         };
+        /**
+         * Factor
+         * @description What a residual may depend on.
+         * @enum {string}
+         */
+        Factor: "magnitude" | "altitude" | "speed" | "night";
         /**
          * Failure
          * @description Why a file move on the disk failed: a file in the way, other disk, read only, in use,
@@ -6179,6 +6208,12 @@ export interface components {
             binning: number | null;
         };
         /**
+         * Grade
+         * @description How good some places are.
+         * @enum {string}
+         */
+        Grade: "good" | "fair" | "poor";
+        /**
          * Group
          * @description The brief's groups (handoff/design-v59.md, 1.1), the tiles' among them.
          * @enum {string}
@@ -6619,7 +6654,20 @@ export interface components {
          * @description How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
          * @enum {string}
          */
-        Kind: "relative" | "value";
+        "Kind-Input": "relative" | "value";
+        /**
+         * KindCount
+         * @description How many objects of a kind.
+         */
+        KindCount: {
+            kind: components["schemas"]["astrolog__research__register__Kind"];
+            /** Objects */
+            objects: number;
+            /** Measures */
+            measures: number;
+            /** Share */
+            share: number;
+        };
         /**
          * Lack
          * @description What a project lacks for the plan: goal hours or framing (it stays out), or a filter on a
@@ -7336,6 +7384,21 @@ export interface components {
             /** Planned */
             planned: boolean;
             clash: components["schemas"]["Clash"] | null;
+        };
+        /**
+         * MonthCount
+         * @description The measures of a month and of the same a year before, each also as a part of the fullest.
+         */
+        MonthCount: {
+            /** Count */
+            count: number;
+            /** Before */
+            before: number;
+            /** Share */
+            share: number;
+            /** Share Before */
+            share_before: number;
+            when: components["schemas"]["When"];
         };
         /**
          * MonthSum
@@ -11517,6 +11580,8 @@ export interface components {
             marks: components["schemas"]["ObjectMarks"];
             /** Measures */
             measures: number;
+            /** @description Of its places; null: too few residuals to tell. */
+            quality?: components["schemas"]["ResidualsSummary"] | null;
             /**
              * State
              * @description Provisional while a measure is, else the best.
@@ -11638,6 +11703,30 @@ export interface components {
             site: string | null;
             /** Measures */
             measures: number;
+        };
+        /**
+         * RegisterStatistics
+         * @description The register of a year by numbers.
+         */
+        RegisterStatistics: {
+            /** Years */
+            years: number[];
+            /** Year */
+            year: number | null;
+            /** Months */
+            months: components["schemas"]["MonthCount"][];
+            /** Measures */
+            measures: number;
+            /** Measures Before */
+            measures_before: number;
+            /** Measures Same Period */
+            measures_same_period: number;
+            /** Change */
+            change: number;
+            /** Kinds */
+            kinds: components["schemas"]["KindCount"][];
+            /** Quality */
+            quality: components["schemas"]["Dependence"][];
         };
         /**
          * RegisterWordsIn
@@ -11960,6 +12049,9 @@ export interface components {
             clock_s: number | null;
             /** Clock Unsure S */
             clock_unsure_s: number | null;
+            /** Clock Off */
+            clock_off: boolean;
+            grade: components["schemas"]["Grade"];
         };
         /**
          * Resolver
@@ -12493,7 +12585,7 @@ export interface components {
             measure: components["schemas"]["Measure"];
             /** Enabled */
             enabled: boolean;
-            kind: components["schemas"]["Kind"];
+            kind: components["schemas"]["Kind-Input"];
             comparison: components["schemas"]["Comparison"];
             /** Amount */
             amount: number;
@@ -12506,7 +12598,7 @@ export interface components {
             measure: components["schemas"]["Measure"];
             /** Enabled */
             enabled: boolean;
-            kind: components["schemas"]["Kind"];
+            kind: components["schemas"]["astrolog__selection__rules__Kind"];
             comparison: components["schemas"]["Comparison"];
             /**
              * Amount
@@ -12546,7 +12638,7 @@ export interface components {
         RuleStartOut: {
             /** Enabled */
             enabled: boolean;
-            kind: components["schemas"]["Kind"];
+            kind: components["schemas"]["astrolog__selection__rules__Kind"];
             comparison: components["schemas"]["Comparison"];
             /** Amount */
             amount: number;
@@ -14151,7 +14243,7 @@ export interface components {
             measure: components["schemas"]["Measure"];
             /** Enabled */
             enabled: boolean;
-            kind: components["schemas"]["Kind"];
+            kind: components["schemas"]["astrolog__selection__rules__Kind"];
             comparison: components["schemas"]["Comparison"];
             /**
              * Amount
@@ -15839,6 +15931,12 @@ export interface components {
             name: string;
         };
         /**
+         * When
+         * @description Where a month is from today.
+         * @enum {string}
+         */
+        When: "past" | "current" | "future";
+        /**
          * Where
          * @description Where a missing datum is written: a piece's card, the setup, its night in Impostazioni.
          * @enum {string}
@@ -16116,6 +16214,18 @@ export interface components {
             field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
         };
         /**
+         * Band
+         * @description A stretch of a block where the same rows shoot.
+         */
+        astrolog__api__models_night_plan__Band: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Rows */
+            rows: components["schemas"]["Row"][];
+        };
+        /**
          * Edge
          * @description One end of the night: the event asked, the one used (null: the window's edge).
          */
@@ -16158,6 +16268,36 @@ export interface components {
          * @enum {string}
          */
         astrolog__ephemeris__edges__Edge: "low" | "high";
+        /**
+         * Kind
+         * @description What an object of the register is, as far as its files say.
+         * @enum {string}
+         */
+        astrolog__research__register__Kind: "asteroid" | "comet" | "star";
+        /**
+         * Band
+         * @description The residuals of the measures alike in something.
+         */
+        astrolog__research__statistics__Band: {
+            /** Low */
+            low: number | null;
+            /** High */
+            high: number | null;
+            /** Night */
+            night: string | null;
+            /** Count */
+            count: number;
+            /** Rms */
+            rms: number;
+            /** Share */
+            share: number;
+        };
+        /**
+         * Kind
+         * @description How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
+         * @enum {string}
+         */
+        astrolog__selection__rules__Kind: "relative" | "value";
         /**
          * Missing
          * @description One datum no plan can count on: a field of a piece's card or of the setup's night, or what
@@ -18594,6 +18734,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_statistics: {
+        parameters: {
+            query?: {
+                station?: string | null;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterStatistics"];
+                };
             };
             /** @description Validation Error */
             422: {

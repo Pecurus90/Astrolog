@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 662; senza fonte: 0.
-Fonti: C norma: 301; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 197.
+Valori: 670; senza fonte: 0.
+Fonti: C norma: 304; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 201.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -243,6 +243,12 @@ Fonti: C norma: 301; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | mark_published@router.put | `router.put("/files/{file_id}/published", status_code=204)` | C RFC 9110: no content |
+
+### api/research_statistics.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| read_statistics(year=) | `Query(None, ge=1, le=9999)` | C ISO 8601: a year is four figures |
 
 ### api/review.py
 
@@ -1088,6 +1094,18 @@ Fonti: C norma: 301; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | BACK_OFF | `timedelta(hours=6)` | C JPL Fair Use: back off |
 | (YOUNG, SETTLED) | `timedelta(days=30), timedelta(days=90)` | T |
 | FEWEST | `3` | T |
+| CLOCK_OFF_S | `0.5` | T |
+| CLOCK_SIGMAS | `2` | C 95 in a hundred, of a normal scatter |
+| (GOOD_TO, FAIR_TO) | `0.5, 1.0` | T |
+
+### research/statistics.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (BANDS_MOST, BAND_FEWEST) | `4, 8` | T |
+| NIGHTS_MOST | `6` | T |
+| SIGMAS | `2` | C 95 in a hundred, of a normal scatter |
+| _VALUE | `Factor.SPEED: lambda _, x: x.speed * 60,` | U 60 minutes an hour |
 
 ### research/supernovae.py
 

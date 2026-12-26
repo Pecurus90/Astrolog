@@ -19,6 +19,7 @@ import {
   collegamenti,
   datiDellOggetto,
   ESITO_DELLO_STATO,
+  qualitaDetta,
   rigaDellOggetto,
 } from "./RicercaOggettiDati"
 
@@ -79,6 +80,19 @@ export function FinestraOggetto({
                 </Fragment>
               ))}
             </dl>
+            {o.quality && (
+              <div className="al-ric__blocco al-separato">
+                <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
+                  {t("research.quality.mine")}
+                </h3>
+                {qualitaDetta(o.quality).map((q) => (
+                  <div key={q.k} className="al-riga al-spazio-3">
+                    <Pillola esito={q.e} testo={t(q.k)} dimensione="piccola" />
+                    <span className="al-testo al-testo--piccolo">{q.v}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </Carta>
         </div>
         <Appunti key={`appunti-${o.id}`} o={o} />
