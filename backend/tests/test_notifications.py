@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from py_vapid import Vapid
 
+from astrolog.api import notifications as api_notifications
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.db.transaction import transaction
@@ -87,6 +88,14 @@ def test_the_same_address_is_the_same_device_with_its_new_keys(client_vuoto, db)
     )
     (d,) = devices.every(db)
     assert (d.p256dh, d.auth, d.browser, d.system) == ("P2", "A2", None, None)
+
+
+@pytest.mark.parametrize("campo", ["endpoint", "p256dh", "auth"])
+@pytest.mark.parametrize("lungo, stato", [(0, 422), (api_notifications._LONGEST, 200), (2001, 422)])
+def test_what_a_browser_gives_is_never_empty_nor_endless(client_vuoto, campo, lungo, stato):
+    corpo = {"endpoint": FCM, "p256dh": "P", "auth": "A"}
+    corpo[campo] = (corpo[campo] + "x" * 2001)[:lungo]
+    assert client_vuoto.post(f"{VIA}/devices", json=corpo).status_code == stato
 
 
 def test_a_device_is_taken_off(client_vuoto):
