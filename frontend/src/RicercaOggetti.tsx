@@ -68,7 +68,7 @@ function Elenco({
   }
   const visti = ordinati(filtrati(oggetti, criteri), ordine)
   const quanti = (c: Partial<Criteri>) =>
-    numero(filtrati(oggetti, { ...NESSUN_CRITERIO, ...c }).length)
+    numero(filtrati(oggetti, { ...NESSUN_CRITERIO, archiviati: criteri.archiviati, ...c }).length)
   return (
     <Carta padding="s-7" gap="s-5" etichetta={t("research.tab.objects")}>
       <div className="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
@@ -132,12 +132,31 @@ function Elenco({
           ]}
         />
       </div>
+      {oggetti.some((o) => o.marks.archived) && (
+        <PillolaScelta
+          forma="interruttore"
+          etichetta={t("register.archived.show")}
+          opzioni={[
+            {
+              l: t("register.archived.show"),
+              titolo: t("register.archived.show"),
+              sel: criteri.archiviati,
+              on: () => cerca({ archiviati: !criteri.archiviati }),
+            },
+          ]}
+        />
+      )}
       {visti.length === 0 ? (
         <Avviso
           segno="?"
           titolo={t("archive.nothing")}
           azione={t("ui.filters.clear")}
-          onAzione={() => cerca(NESSUN_CRITERIO)}
+          onAzione={() =>
+            cerca({
+              ...NESSUN_CRITERIO,
+              archiviati: criteri.archiviati || oggetti.every((o) => o.marks.archived),
+            })
+          }
         />
       ) : (
         <>

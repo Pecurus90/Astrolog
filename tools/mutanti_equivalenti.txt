@@ -193,13 +193,13 @@ astrolog.research.published.x__sent_then__mutmut_15 12d379f45f a sending is neve
 astrolog.research.published.x__matched__mutmut_16 807e0d6067 nothing asked is sixty characters long: names are under, lines over
 astrolog.research.register.x_near__mutmut_8 22fc5dcdef computed degrees never meet the limit to the last bit
 astrolog.research.register.x_near__mutmut_13 22fc5dcdef computed degrees never meet the limit to the last bit
-astrolog.research.objects.x_listed__mutmut_29 1283639521 every object's names instead of one's: slower, the same answer
-astrolog.research.objects.x_listed__mutmut_31 1283639521 None is the default
+astrolog.research.objects.x_listed__mutmut_29 29ce1ea4b9 every object's names instead of one's: slower, the same answer
+astrolog.research.objects.x_listed__mutmut_31 29ce1ea4b9 None is the default
 astrolog.research.objects.x__curve__mutmut_69 d9388b1823 the instants are made one a row: never of another length
 astrolog.research.objects.x__curve__mutmut_72 d9388b1823 the instants are made one a row: never of another length
 astrolog.research.objects.x__curve__mutmut_73 d9388b1823 the instants are made one a row: never of another length
-astrolog.research.objects.x_write__mutmut_3 4cea17e0d5 every object's names instead of one's: slower, the same answer
-astrolog.research.objects.x_write__mutmut_5 4cea17e0d5 None is the default
+astrolog.research.objects.x_write__mutmut_3 248ec7df8a every object's names instead of one's: slower, the same answer
+astrolog.research.objects.x_write__mutmut_5 248ec7df8a None is the default
 astrolog.research.register.x__apart__mutmut_4 2eb5f12bd5 the same for all: two of a kind both have a place or neither
 astrolog.research.register.x__apart__mutmut_5 2eb5f12bd5 two of a kind both have a whole place or none
 astrolog.research.register.x__apart__mutmut_6 2eb5f12bd5 two of a kind both have a whole place or none

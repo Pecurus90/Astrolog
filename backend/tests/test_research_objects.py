@@ -11,6 +11,7 @@ from astrolog.spine import backup
 from test_research_reports import COLONNE, STELLA, aavso, riga80
 
 ROTTA = "/api/v1/research/register/objects"
+SEGNI = {"watched": False, "priority": False, "archived": False, "uncounted": False}
 
 
 @pytest.fixture
@@ -246,12 +247,13 @@ def test_words_taken_away_leave_nothing(db):
 
 def test_the_words_go_in_the_backup(db):
     register.put(db, "a", _ades("3202 | |"))
-    objects.write(db, _id(db, "(3202)"), Words("nota", "sigla"))
+    parole = Words("nota", "sigla", watched=True, archived=True)
+    objects.write(db, _id(db, "(3202)"), parole)
     dati = backup.collect(db, this_machine=False)
     assert backup.has_answers(dati) and backup.summary(dati)["answers"] == 1
     db.execute("DELETE FROM register_notes")
     backup.restore(db, dati, this_machine=False)
-    assert objects.listed(db)[0].words == Words("nota", "sigla")
+    assert objects.listed(db)[0].words == parole
 
 
 def test_two_joined_are_one_under_the_official_name(db):
@@ -446,13 +448,15 @@ def test_the_routes(client_vuoto):
     vero, mio = r["objects"]
     assert vero == {
         "id": vero["id"], "kind": "asteroid", "name": "(3202)", "names": [], "note": "",
-        "own_names": "", "measures": 1, "state": "provisional",
+        "own_names": "", "marks": SEGNI, "measures": 1, "state": "provisional",
         "states": {"provisional": 1, "confirmed": 0, "rejected": 0},
         "nights": 1, "first_night": "2026-12-13",
         "last_night": "2026-12-13", "mag_min": 18.2, "mag_max": 18.2, "band": "G",
     }  # fmt: skip
     qui = f"{ROTTA}/{vero['id']}"
-    r = client_vuoto.put(f"{qui}/words", json={"note": " nota ", "own_names": " sigla "}).json()
+    r = client_vuoto.put(
+        f"{qui}/words", json={"note": " nota ", "own_names": " sigla ", "marks": SEGNI}
+    ).json()
     assert (r["object"]["note"], r["object"]["own_names"]) == ("nota", "sigla")
     r = client_vuoto.post(f"{ROTTA}/{mio['id']}/join", json={"other_id": vero["id"]}).json()
     assert (r["object"]["id"], len(r["measures"])) == (vero["id"], 2)
@@ -469,9 +473,9 @@ def test_the_words_have_a_limit_that_two_joined_stay_under(client_vuoto, db):
     rotta = f"{ROTTA}/{_id(db, '(3202)')}/words"
     nota, sigle = research_register.NOTE_MOST, research_register.NAMES_MOST
     assert (nota, sigle) == (10 * 4000, 10 * 300)
-    pieni = {"note": "n" * nota, "own_names": "s" * sigle}
+    pieni = {"note": "n" * nota, "own_names": "s" * sigle, "marks": SEGNI}
     assert client_vuoto.put(rotta, json=pieni).json()["object"]["note"] == "n" * nota
-    for campo in pieni:
+    for campo in ("note", "own_names"):
         assert client_vuoto.put(rotta, json=pieni | {campo: pieni[campo] + "x"}).status_code == 422
 
 
@@ -480,7 +484,7 @@ def test_the_routes_refuse(client_vuoto, db):
     register.put(db, "b", _ades("3202 | |"))
     db.commit()
     uno, due = (o.id for o in objects.listed(db))
-    parole = {"note": "", "own_names": ""}
+    parole = {"note": "", "own_names": "", "marks": SEGNI}
     for r in (
         client_vuoto.get(f"{ROTTA}/99"),
         client_vuoto.put(f"{ROTTA}/99/words", json=parole),

@@ -69,6 +69,15 @@ class RegisterStates(BaseModel):
     rejected: int = 0
 
 
+class ObjectMarks(BaseModel):
+    """What the user marks an object as."""
+
+    watched: bool = Field(description="To be observed.")
+    priority: bool = Field(description="Before the others to be observed.")
+    archived: bool = Field(description="Out of the list, unless asked for.")
+    uncounted: bool = Field(description="Out of the counts and the statistics.")
+
+
 class RegisterObject(BaseModel):
     """An object measured, with what its measures add up to."""
 
@@ -78,6 +87,7 @@ class RegisterObject(BaseModel):
     names: list[str] = Field(description="The others in its files, the official first.")
     note: str = Field(description="What the user wrote on it; empty: nothing.")
     own_names: str = Field(description="Other names the user wrote; empty: none.")
+    marks: ObjectMarks
     measures: int
     state: StateName = Field(description="Provisional while a measure is, else the best.")
     states: RegisterStates
@@ -136,6 +146,7 @@ class RegisterWordsIn(BaseModel):
 
     note: str = Field(max_length=NOTE_MOST)
     own_names: str = Field(max_length=NAMES_MOST)
+    marks: ObjectMarks
 
 
 class RegisterJoinIn(BaseModel):
@@ -176,10 +187,11 @@ def import_file(body: RegisterFileIn, conn: sqlite3.Connection = Depends(get_db)
     )  # fmt: skip
 
 
-def _object(o: objects.Seen) -> RegisterObject:
+def object_out(o: objects.Seen) -> RegisterObject:
     """An object as the answers write it."""
     row = {f.name: getattr(o, f.name) for f in fields(o)}
-    row |= {"note": o.words.note, "own_names": o.words.names}
+    marks = {mark: getattr(o.words, mark) for mark in objects.MARKS}
+    row |= {"note": o.words.note, "own_names": o.words.names, "marks": marks}
     return RegisterObject.model_validate(row | {"state": o.state})
 
 
@@ -190,7 +202,7 @@ def _found(conn: sqlite3.Connection, object_id: int) -> RegisterObjectDetail:
         raise HTTPException(status_code=404, detail={"code": "object_not_found"})
     rows = objects.measures(conn, object_id)
     return RegisterObjectDetail(
-        object=_object(seen),
+        object=object_out(seen),
         measures=[RegisterMeasure.model_validate(r) for r in rows],
         curves=objects.curves(rows),
     )
@@ -203,7 +215,7 @@ def read_objects(
     """The objects measured, the last measured first, and the stations to tell them by. With a
     `station`, its measures alone count."""
     return RegisterObjects(
-        objects=[_object(o) for o in objects.listed(conn, station)],
+        objects=[object_out(o) for o in objects.listed(conn, station)],
         stations=[RegisterStation.model_validate(dict(r)) for r in objects.stations(conn)],
     )
 
@@ -218,10 +230,11 @@ def read_object(object_id: int, conn: sqlite3.Connection = Depends(get_db)) -> R
 def write_words(
     object_id: int, body: RegisterWordsIn, conn: sqlite3.Connection = Depends(get_db)
 ) -> RegisterObjectDetail:
-    """The user's note on an object and the other names they know it by; empty takes them away. They
-    outlive its files, and go in the backup. 404 `object_not_found`."""
+    """The user's note on an object, the other names they know it by and what they mark it as; empty
+    takes them away. They outlive its files, and go in the backup. 404 `object_not_found`."""
     with transaction(conn):
-        objects.write(conn, object_id, objects.Words(body.note.strip(), body.own_names.strip()))
+        words = objects.Words(body.note.strip(), body.own_names.strip(), **body.marks.model_dump())
+        objects.write(conn, object_id, words)
     return _found(conn, object_id)
 
 

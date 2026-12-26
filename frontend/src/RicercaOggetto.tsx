@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from "react"
 
 import {
   type OggettoMisurato,
+  type Parole,
+  type Segni,
   useOggettoMisurato,
   useScriviParole,
   useUnisci,
@@ -10,6 +12,7 @@ import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Finestra } from "./componenti/Finestra"
 import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { t } from "./i18n"
 import { CurvaDiLuce } from "./RicercaCurva"
 import {
@@ -103,30 +106,43 @@ export function FinestraOggetto({
   )
 }
 
+// The marks, in the board's order.
+const SEGNI = ["watched", "priority", "archived", "uncounted"] as const
+
 // The user's note and the names they know it by, saved on leaving the field and on closing. What is
 // not being written follows the register: a union adds the other object's.
 function Appunti({ o }: { o: OggettoMisurato }) {
   const scrivi = useScriviParole(o.id)
-  const [scritto, setScritto] = useState<{ note?: string; own_names?: string }>({})
+  const [scritto, setScritto] = useState<Partial<Parole>>({})
   const mandato = useRef<string | null>(null)
-  const salva = () => {
-    const parole = {
+  const salva = (scritto: Partial<Parole>) => {
+    const parole: Parole = {
       note: (scritto.note ?? o.note).trim(),
       own_names: (scritto.own_names ?? o.own_names).trim(),
+      marks: scritto.marks ?? o.marks,
     }
     const firma = JSON.stringify(parole)
-    const uguale = parole.note === o.note && parole.own_names === o.own_names
-    if (uguale || firma === mandato.current) return
+    // what is on its way counts as written: a mark put on and off again must go off
+    const { note, own_names, marks } = o
+    if (firma === (mandato.current ?? JSON.stringify({ note, own_names, marks }))) return
     mandato.current = firma
     scrivi.mutate(parole, {
       onSuccess: () => setScritto((ora) => (ora === scritto ? {} : ora)),
-      onSettled: () => (mandato.current = null),
+      onSettled: () => {
+        if (mandato.current === firma) mandato.current = null
+      },
     })
   }
-  const ultimo = useRef(salva)
+  const ultimo = useRef(() => salva(scritto))
   useEffect(() => {
-    ultimo.current = salva
+    ultimo.current = () => salva(scritto)
   })
+  const segna = (k: keyof Segni) => {
+    const marks = scritto.marks ?? o.marks
+    const nuovo = { ...scritto, marks: { ...marks, [k]: !marks[k] } }
+    setScritto(nuovo)
+    salva(nuovo)
+  }
   // Esc takes the window away without a blur
   useEffect(() => () => ultimo.current(), [])
   return (
@@ -139,7 +155,7 @@ function Appunti({ o }: { o: OggettoMisurato }) {
           rows={3}
           value={scritto.note ?? o.note}
           onChange={(e) => setScritto({ ...scritto, note: e.target.value })}
-          onBlur={salva}
+          onBlur={() => salva(scritto)}
           aria-label={t("register.words.note")}
           placeholder={t("register.words.note")}
           maxLength={4000}
@@ -148,13 +164,30 @@ function Appunti({ o }: { o: OggettoMisurato }) {
         <input
           value={scritto.own_names ?? o.own_names}
           onChange={(e) => setScritto({ ...scritto, own_names: e.target.value })}
-          onBlur={salva}
-          onKeyDown={(e) => e.key === "Enter" && salva()}
+          onBlur={() => salva(scritto)}
+          onKeyDown={(e) => e.key === "Enter" && salva(scritto)}
           aria-label={t("register.words.names")}
           placeholder={t("register.words.names")}
           maxLength={300}
           className="al-campo"
         />
+      </div>
+      <div className="al-riga al-a-capo al-spazio-5">
+        {SEGNI.map((k) => (
+          <PillolaScelta
+            key={k}
+            forma="interruttore"
+            etichetta={t(`register.mark.${k}`)}
+            opzioni={[
+              {
+                l: t(`register.mark.${k}`),
+                titolo: t(`register.mark.${k}`),
+                sel: (scritto.marks ?? o.marks)[k],
+                on: () => segna(k),
+              },
+            ]}
+          />
+        ))}
       </div>
       {scrivi.isError && <Avviso tipo="riga" titolo={t("register.words.failed")} />}
     </div>

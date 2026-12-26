@@ -896,6 +896,14 @@ scegli quanto lontano dalla Luna deve stare (di fabbrica 20 gradi).
 
 **In N.I.N.A.** il piano si legge col pulsante *Genera sequenza Ricerca* del plugin.
 
+### Panoramica
+
+**Le tue misure in un colpo d'occhio.** Quante sono confermate, quante aspettano l'ente, quante sono state
+rifiutate, su quanti oggetti e in quante notti. Toccando un numero vai alla scheda che lo spiega. Le
+**novita' dai controlli** dicono cosa e' stato pubblicato o rifiutato; quelle che non hai ancora visto sono
+segnate *nuova*, e *Segna come lette* le toglie. **Da osservare** elenca gli oggetti che vuoi riprendere: li
+scegli tu, dalla loro finestra.
+
 ### Oggetti
 
 **Tutto cio' che hai misurato, oggetto per oggetto.** AstroLog non misura: lo fai col tuo programma, poi
@@ -914,6 +922,10 @@ con in grigio quando l'oggetto non si vedeva; dove sono state pubblicate; i tuoi
 sigle** con cui lo conosci, che restano anche se togli i file e tornano col backup. Se due oggetti
 dell'elenco sono lo stesso, scegli l'altro in *È lo stesso oggetto di…* e uniscili: tiene tutti e due i
 nomi, e non si torna indietro.
+
+Sotto gli appunti ci sono quattro interruttori. *Da osservare* lo mette nella Panoramica, *Priorita' alta* lo
+porta in cima. *Archiviato* lo toglie dall'elenco: torna con *Mostra gli archiviati*. *Fuori dalle
+statistiche* lo toglie dai conti, senza cancellare niente.
 
 ### Misure
 

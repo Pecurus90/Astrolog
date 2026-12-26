@@ -31,6 +31,7 @@ const NEO: OggettoMisurato = {
   names: ["AL0012"],
   note: "veloce",
   own_names: "il mio NEO",
+  marks: { watched: false, priority: false, archived: false, uncounted: false },
   measures: 12,
   state: "confirmed",
   states: { provisional: 0, confirmed: 11, rejected: 1 },
@@ -318,7 +319,9 @@ describe("la finestra di un oggetto", () => {
     scrivi(note, "lento")
     fireEvent.blur(note)
     await waitFor(() =>
-      expect(scritture().map((s) => s.corpo)).toEqual([{ note: "lento", own_names: "il mio NEO" }]),
+      expect(scritture().map((s) => s.corpo)).toEqual([
+        { note: "lento", own_names: "il mio NEO", marks: NEO.marks },
+      ]),
     )
   })
 
@@ -365,7 +368,7 @@ describe("gli appunti non si perdono", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     await waitFor(() =>
       expect(scritture().map((s) => s.corpo)).toEqual([
-        { note: "appena scritta", own_names: "il mio NEO" },
+        { note: "appena scritta", own_names: "il mio NEO", marks: NEO.marks },
       ]),
     )
   })

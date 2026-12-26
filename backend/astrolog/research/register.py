@@ -111,7 +111,8 @@ _STANDS = (
 # A corrected place is a measure nobody has judged yet.
 _AGAIN = (
     "UPDATE register_measures SET state = 'provisional', published_in = NULL, said = NULL,"
-    " submission = NULL, said_ra_deg = NULL, said_dec_deg = NULL WHERE id = ?"
+    " state_at = NULL, unread = 0, submission = NULL, said_ra_deg = NULL, said_dec_deg = NULL"
+    " WHERE id = ?"
 )
 # The measures no file holds any more.
 _ALONE = "DELETE FROM register_measures WHERE id NOT IN (SELECT measure_id FROM register_sources)"
@@ -144,8 +145,9 @@ FROM register_measures WHERE id = ?
 # What was said of a measure goes to its twin.
 _WORD_ALONG = """
 UPDATE register_measures
-SET (state, published_in, said, submission, unknown_at, said_ra_deg, said_dec_deg) = (
-  SELECT state, published_in, said, submission, NULL, said_ra_deg, said_dec_deg
+SET (state, state_at, unread, published_in, said, submission, unknown_at, said_ra_deg,
+  said_dec_deg) = (
+  SELECT state, state_at, unread, published_in, said, submission, NULL, said_ra_deg, said_dec_deg
   FROM register_measures WHERE id = :id)
 WHERE id = :twin
 """
@@ -153,8 +155,9 @@ WHERE id = :twin
 _MARK = "UPDATE register_files SET published_at = ? WHERE id = ? AND format = 'aavso'"
 # A brightness is published when a file that holds it is.
 _BY_HAND = f"""
-UPDATE register_measures AS m SET (state, published_in) = (
+UPDATE register_measures AS m SET (state, state_at, published_in) = (
   SELECT CASE WHEN COUNT(f.published_at) THEN 'confirmed' ELSE 'provisional' END,
+         MIN(f.published_at),
          CASE WHEN COUNT(f.published_at) THEN 'AAVSO' END
   FROM register_sources s JOIN register_files f ON f.id = s.file_id WHERE s.measure_id = m.id)
 WHERE NOT {PLACE}

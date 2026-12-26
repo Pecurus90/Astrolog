@@ -21,6 +21,20 @@ export interface RegistroAperto {
   importa: () => void
 }
 
+// What in the address belongs to one tab: station, site, setup and night are the section's.
+const SUOI = ["scheda", "oggetto", "misurato", "anno", "genere"]
+
+/** How to go to another tab of the section, Stanotte without a name: its filters go along. */
+export function useVaiAllaScheda() {
+  const [, cambia] = useSearchParams()
+  return (scheda: string | null) => () =>
+    cambia((p) => {
+      for (const k of SUOI) p.delete(k)
+      if (scheda) p.set("scheda", scheda)
+      return p
+    })
+}
+
 /** Takes a filter out of the address once what it chose is no longer there: it would go on filtering
  *  unseen. */
 export function useSparito(sparito: boolean, togli: () => void) {

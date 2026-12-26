@@ -416,6 +416,30 @@ def test_one_corrected_while_the_center_answers_was_not_asked_of(db, wamo, monke
     assert _ignote(db) == []
 
 
+def test_it_is_said_when_the_word_changed(db, wamo):
+    """Non quando si e' chiesto: la stessa parola il giorno dopo non e' una novita'."""
+    register.put(db, "a", _ades())
+
+    def quando():
+        return tuple(db.execute("SELECT state_at, unread FROM register_measures").fetchone())
+
+    wamo["found"] = {"mio1 X99": [_esito(None, "is in the processing queue.", None)]}
+    published.check(db, ORA)
+    assert quando() == (None, 0)
+    wamo["found"] = {"mio1 X99": [_esito(**NO)]}
+    published.check(db, ORA)
+    assert quando()[1] == 1
+    db.execute("UPDATE register_measures SET unread = 0")
+    published.check(db, ORA + dt.timedelta(days=1))
+    assert quando() == ("2026-12-20T07:00:00.000Z", 0)
+    wamo["found"] = {"mio1 X99": [_esito(None, "is in the processing queue.", None)]}
+    published.check(db, ORA + dt.timedelta(days=2))
+    assert quando() == (None, 0)
+    wamo["found"] = {"mio1 X99": [_esito(riga80("03202"))]}
+    published.check(db, ORA + dt.timedelta(days=3))
+    assert quando() == ("2026-12-23T07:00:00.000Z", 1)
+
+
 def test_it_keeps_what_the_center_calls_the_sending(db, wamo):
     """Quello della parola tenuta; senza nome, niente."""
     register.put(db, "a", _ades())

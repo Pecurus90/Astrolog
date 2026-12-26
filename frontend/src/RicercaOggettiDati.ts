@@ -23,9 +23,16 @@ export interface Criteri {
   testo: string
   tipo: OggettoMisurato["kind"] | null
   stato: StatoMisura | null
+  /** With the ones the user put away. */
+  archiviati: boolean
 }
 /** No criterion at all. */
-export const NESSUN_CRITERIO: Criteri = { testo: "", tipo: null, stato: null }
+export const NESSUN_CRITERIO: Criteri = { testo: "", tipo: null, stato: null, archiviati: false }
+
+/** Three names, and how many more. */
+export const nomiInBreve = (nomi: readonly string[]): string =>
+  nomi.slice(0, 3).join(", ") +
+  (nomi.length > 3 ? ` ${t("research.sent.more", { n: numero(nomi.slice(3).length) })}` : "")
 
 /** The columns that sort the list. */
 export type Colonna = "name" | "kind" | "measures" | "first" | "last" | "mag" | "state"
@@ -67,6 +74,7 @@ export function filtrati(oggetti: readonly OggettoMisurato[], c: Criteri): Ogget
   const testo = cercato(c.testo)
   return oggetti.filter(
     (o) =>
+      (c.archiviati || !o.marks.archived) &&
       (c.tipo === null || o.kind === c.tipo) &&
       (c.stato === null || o.state === c.stato) &&
       [o.name, ...o.names, o.own_names].some((n) => cercato(n).includes(testo)),

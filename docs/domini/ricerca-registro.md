@@ -47,6 +47,22 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Le confermate** non si richiedono da sole, ma contano per capire quale notte era in un invio.
 - `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
 
+## Panoramica e segni (passo 44.6.1.6)
+
+`RicercaPanoramica.tsx`; `research/overview.py`; `GET /research/register/overview`, `PUT /news/read`; colonne
+`state_at` e `unread` di `register_measures`. Prove: `backend/tests/test_research_overview.py`,
+`frontend/tests/ricerca-panoramica.test.tsx`. Regole scelte da Claude il 26/12/2026; i quattro segni sono di Marco (24/12).
+
+- **Segni di un oggetto**, dalla sua finestra, accanto agli appunti e con la stessa vita: **da osservare**; **priorita' alta**, in cima
+  a quelli; **archiviato**, via dall'elenco degli oggetti finche' non si chiede; **fuori dalle statistiche**, via dai conti, dalle
+  novita' e dalle notti. Due oggetti uniti: vale il si' di uno dei due.
+- **Conti** di tutto il registro, non dell'anno: il 1 gennaio sarebbero vuoti. Le MPEC sono circolari diverse, contate una volta.
+- **Novita'**: misure confermate o rifiutate, insieme per oggetto e controllo, le ultime 12. L'istante e' quando la parola e'
+  cambiata, non quando si e' chiesto; per una stella, quando si e' segnata, e non e' mai nuova: l'ha detto l'utente. Nuova
+  finche' non si preme «Segna come lette», che vale per cio' che la pagina mostrava: non per un'altra stazione, ne' per cio'
+  che arriva intanto. Vale anche per le piu' vecchie, oltre le 12.
+- **Ultime notti**: 10, una riga per stazione. `/ricerca` senza scheda apre Stanotte.
+
 ## Oggetti (passo 44.6.1.3)
 
 `RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;

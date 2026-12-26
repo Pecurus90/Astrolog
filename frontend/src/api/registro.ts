@@ -31,6 +31,14 @@ export type SerieDiLuce = components["schemas"]["MeasuredSeries"]["series"][numb
 type Domanda = NonNullable<operations["read_places"]["parameters"]["query"]>
 /** Which measures: a null, all. */
 export type QualiMisure = { [K in keyof Domanda]-?: NonNullable<Domanda[K]> | null }
+/** The register at a glance. */
+export type Panoramica = components["schemas"]["RegisterOverview"]
+/** What an agency said of an object's measures in one go. */
+export type Novita = Panoramica["news"][number]
+/** What the user writes on an object, as it is sent. */
+export type Parole = components["schemas"]["RegisterWordsIn"]
+/** What the user marks an object as. */
+export type Segni = OggettoMisurato["marks"]
 /** What was sent, and the agencies asked of it. */
 export type Invii = components["schemas"]["Sendings"]
 /** Some measures sent together. */
@@ -122,6 +130,32 @@ export function useChiediResidui() {
       const { data, error } = await api.POST("/api/v1/research/register/measures/residuals")
       if (error) throw new Error(t("state.serviceFailed"))
       return data
+    },
+    onSettled: rileggi,
+  })
+}
+
+/** The register at a glance: from a station, or from all. */
+export function usePanoramica(station: string | null) {
+  return useQuery({
+    queryKey: [...REGISTRO, "overview", station],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/overview", {
+        params: { query: station === null ? {} : { station } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** The user has seen the news shown: up to when, and of which station. */
+export function useSegnaLette() {
+  const rileggi = useRileggi()
+  return useMutation({
+    mutationFn: async (visto: components["schemas"]["NewsRead"]) => {
+      const { error } = await api.PUT("/api/v1/research/register/news/read", { body: visto })
+      if (error) throw new Error(t("state.serviceFailed"))
     },
     onSettled: rileggi,
   })
@@ -237,11 +271,12 @@ export function useTogliFile() {
   })
 }
 
-/** Writes the user's note and names on an object. */
+/** Writes the user's note, names and marks on an object, one writing after the other. */
 export function useScriviParole(object_id: number) {
   const rileggi = useRileggi()
   return useMutation({
-    mutationFn: async (parole: components["schemas"]["RegisterWordsIn"]) => {
+    scope: { id: `words.${object_id}` },
+    mutationFn: async (parole: Parole) => {
       const { error } = await api.PUT("/api/v1/research/register/objects/{object_id}/words", {
         params: { path: { object_id } },
         body: parole,

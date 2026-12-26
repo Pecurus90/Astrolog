@@ -1412,6 +1412,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Overview
+         * @description How much was measured from a station or from all and what became of it, the agencies' news,
+         *     the last nights, the objects to be observed. What the user took out of the counts is
+         *     left out, but of the last.
+         */
+        get: operations["read_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/news/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Read News
+         * @description The user has seen the news shown: what came meanwhile, or from another station, stays new.
+         */
+        put: operations["read_news"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/files": {
         parameters: {
             query?: never;
@@ -1488,8 +1530,8 @@ export interface paths {
         get?: never;
         /**
          * Write Words
-         * @description The user's note on an object and the other names they know it by; empty takes them away. They
-         *     outlive its files, and go in the backup. 404 `object_not_found`.
+         * @description The user's note on an object, the other names they know it by and what they mark it as; empty
+         *     takes them away. They outlive its files, and go in the backup. 404 `object_not_found`.
          */
         put: operations["write_words"];
         post?: never;
@@ -3201,6 +3243,25 @@ export interface components {
             attempted_at: string | null;
             /** Status */
             status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+        };
+        /**
+         * AgencyNews
+         * @description What an agency said of an object's measures in one go.
+         */
+        AgencyNews: {
+            /** Object Id */
+            object_id: number;
+            /** Name */
+            name: string;
+            state: components["schemas"]["State"];
+            /** Published In */
+            published_in: string | null;
+            /** Count */
+            count: number;
+            /** At */
+            at: string;
+            /** Fresh */
+            fresh: boolean;
         };
         /**
          * AltitudePoint
@@ -7092,6 +7153,20 @@ export interface components {
             pending: number;
         };
         /**
+         * MeasuredNight
+         * @description A night of measures from a station.
+         */
+        MeasuredNight: {
+            /** Night */
+            night: string;
+            /** Station */
+            station: string;
+            /** Objects */
+            objects: string[];
+            /** Count */
+            count: number;
+        };
+        /**
          * MeasuredPlace
          * @description A place measured, and how far it is from where the orbit puts the object.
          */
@@ -7925,6 +8000,22 @@ export interface components {
          * @enum {string}
          */
         Network: "home" | "other" | "tailscale" | "here";
+        /**
+         * NewsRead
+         * @description Which news the user has seen.
+         */
+        NewsRead: {
+            /**
+             * Up To
+             * @description The `at` of the last one shown.
+             */
+            up_to: string;
+            /**
+             * Station
+             * @description The station they were of; null: all.
+             */
+            station: string | null;
+        };
         /**
          * NextGoodNightOut
          * @description A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the
@@ -9050,6 +9141,32 @@ export interface components {
              * @default false
              */
             online: boolean;
+        };
+        /**
+         * ObjectMarks
+         * @description What the user marks an object as.
+         */
+        ObjectMarks: {
+            /**
+             * Watched
+             * @description To be observed.
+             */
+            watched: boolean;
+            /**
+             * Priority
+             * @description Before the others to be observed.
+             */
+            priority: boolean;
+            /**
+             * Archived
+             * @description Out of the list, unless asked for.
+             */
+            archived: boolean;
+            /**
+             * Uncounted
+             * @description Out of the counts and the statistics.
+             */
+            uncounted: boolean;
         };
         /**
          * ObjectMeasures
@@ -11225,6 +11342,26 @@ export interface components {
             next_at: string | null;
         };
         /**
+         * RegisterCounts
+         * @description How much was measured.
+         */
+        RegisterCounts: {
+            /** Measures */
+            measures: number;
+            /** Confirmed */
+            confirmed: number;
+            /** Provisional */
+            provisional: number;
+            /** Rejected */
+            rejected: number;
+            /** Objects */
+            objects: number;
+            /** Nights */
+            nights: number;
+            /** Circulars */
+            circulars: number;
+        };
+        /**
          * RegisterFile
          * @description A file of the register.
          */
@@ -11377,6 +11514,7 @@ export interface components {
              * @description Other names the user wrote; empty: none.
              */
             own_names: string;
+            marks: components["schemas"]["ObjectMarks"];
             /** Measures */
             measures: number;
             /**
@@ -11439,6 +11577,33 @@ export interface components {
             stations: components["schemas"]["RegisterStation"][];
         };
         /**
+         * RegisterOverview
+         * @description The register at a glance.
+         */
+        RegisterOverview: {
+            counts: components["schemas"]["RegisterCounts"];
+            /**
+             * News
+             * @description The last first.
+             */
+            news: components["schemas"]["AgencyNews"][];
+            /**
+             * Checked At
+             * @description The last question to the Center; null: never.
+             */
+            checked_at: string | null;
+            /**
+             * Nights
+             * @description The last first, a row a station.
+             */
+            nights: components["schemas"]["MeasuredNight"][];
+            /**
+             * Watched
+             * @description To be observed, the pressing first.
+             */
+            watched: components["schemas"]["RegisterObject"][];
+        };
+        /**
          * RegisterStates
          * @description How many measures of an object are in each state.
          */
@@ -11483,6 +11648,7 @@ export interface components {
             note: string;
             /** Own Names */
             own_names: string;
+            marks: components["schemas"]["ObjectMarks"];
         };
         /**
          * RemainOut
@@ -18024,6 +18190,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResidualsCheck"];
+                };
+            };
+        };
+    };
+    read_overview: {
+        parameters: {
+            query?: {
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_news: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsRead"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

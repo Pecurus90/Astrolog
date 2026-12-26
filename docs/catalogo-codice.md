@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 208, tipi 523, regole 5584).
+Voci: 14556 (funzioni 3959, componenti 665, costanti 2652, classi 961, metodi 208, tipi 527, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -926,11 +926,19 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `read_places` funzione: The places measured with their distance from the orbit of JPL Horizons, and what those distances say together: how much they spread, where they lean, how late the clock is.
 - `read_series` funzione: The brightness measured, a series for each object, night and band.
 
+## backend/astrolog/api/research_overview.py
+
+- `NewsRead` classe: Which news the user has seen.
+- `RegisterOverview` classe: The register at a glance.
+- `read_news` funzione: The user has seen the news shown: what came meanwhile, or from another station, stays new.
+- `read_overview` funzione: How much was measured from a station or from all and what became of it, the agencies' news, the last nights, the objects to be observed. What the user took out of the counts is left out, but of the last.
+
 ## backend/astrolog/api/research_register.py
 
 - `LINE_SHOWN` costante: a line of any of the formats, whole
 - `NAMES_MOST` costante: a hundred names
 - `NOTE_MOST` costante: twenty pages
+- `ObjectMarks` classe: What the user marks an object as.
 - `RegisterCheck` classe: The last question to the Minor Planet Center about the user's measures.
 - `RegisterFile` classe: A file of the register.
 - `RegisterFileIn` classe: A file to import: its name and its whole text.
@@ -946,16 +954,16 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `TEXT_MOST` costante: a year of time series is under a tenth of it
 - `UNREAD_SHOWN` costante: enough to see what they have in common
 - `_found` funzione: An object with its measures; 404: not there.
-- `_object` funzione: An object as the answers write it.
 - `check_now` funzione: Asks the Center now of the measures not confirmed yet of the user's stations: 200 also when it does not answer, `status` says why.
 - `delete_file` funzione: Takes a file out with its measures, but those another file holds too. 404: not there.
 - `import_file` funzione: Imports a file of measures: the Minor Planet Center's 80 columns, ADES as XML or with pipes, the AAVSO's extended format, told apart by itself. 422 `not_measures`: none reads.
 - `join_objects` funzione: Two objects that are one: measures and names go under the one with a number, then with a designation, else the first; the answer is that one. 404 `object_not_found`; 422 `different_kinds`: a star with an asteroid or a comet.
+- `object_out` funzione: An object as the answers write it.
 - `read_check` funzione: How the last question to the Minor Planet Center went, and when the next is.
 - `read_files` funzione: Every file imported, the newest first.
 - `read_object` funzione: An object with its measures from every station. 404 `object_not_found`.
 - `read_objects` funzione: The objects measured, the last measured first, and the stations to tell them by. With a `station`, its measures alone count.
-- `write_words` funzione: The user's note on an object and the other names they know it by; empty takes them away. They outlive its files, and go in the backup. 404 `object_not_found`.
+- `write_words` funzione: The user's note on an object, the other names they know it by and what they mark it as; empty takes them away. They outlive its files, and go in the backup. 404 `object_not_found`.
 
 ## backend/astrolog/api/research_sent.py
 
@@ -3456,6 +3464,7 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 
 - `CurvePoint` classe: A magnitude on its curve.
 - `LightCurve` classe: The magnitudes of an object in a band.
+- `MARKS` costante: What the user marks an object as.
 - `MEASURES_MOST` costante: a point a pixel, on a screen of five thousand
 - `SCALE_LEAST` costante: ten times a good error, or the noise would look like a change
 - `Seen` classe: An object with what its measures add up to.
@@ -3468,6 +3477,7 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `_WORDS` costante: The words the user wrote.
 - `_WRITE` costante: The same, written.
 - `_ZONES` costante: Where each station of the user's is.
+- `_all_words` funzione: Everything the user wrote, by the name it is kept under.
 - `_curve` funzione: The curve of a band.
 - `_keys` funzione: The names the user's words of each object may be under, the one to write them by first.
 - `_magnitudes` funzione: The brightest and the faintest in the band of the last measure that saw it, and the band.
@@ -3485,6 +3495,22 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `take_out` funzione: Forgets a file, as the register does; the words on an object still there stay on it, even without the measure they were kept by. False: no such file. Caller's transaction.
 - `write` funzione: The user's words on an object in place of those it had; False: not there. Caller's transaction.
 - `zones` funzione: The time zone of each station of the user's, and home's for the others.
+
+## backend/astrolog/research/overview.py
+
+- `AgencyNews` classe: What an agency said of an object's measures in one go.
+- `MeasuredNight` classe: A night of measures from a station.
+- `NEWS_MOST` costante: a card without scrolling
+- `NIGHTS_MOST` costante: a card without scrolling
+- `Overview` classe: The register at a glance.
+- `RegisterCounts` classe: How much was measured.
+- `_COUNTED` costante: The measures of what the user did not take out of the counts.
+- `_MPEC` costante: How a circular of a single object is called: the others come out once a month.
+- `_SEEN` costante: The user has seen what was said up to an instant, from a station or from all.
+- `_news` funzione: What was confirmed or refused lately, each object's of a time together, the last first.
+- `_nights` funzione: The last nights measured, a row a station.
+- `news_read` funzione: The user has seen the news up to an instant, from a station or from all: not those of another one, nor what came while they were reading. Caller's transaction.
+- `overview` funzione: The register at a glance, from a station or from all; what the user took out of the counts is in none of it but the ones to watch.
 
 ## backend/astrolog/research/published.py
 
@@ -8652,9 +8678,8 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `DEL_REGISTRO` costante: The tabs of the register, by their name in the address; without one it is Stanotte.
 - `DaConfermareNellaRuota` componente: "Da confermare nella ruota: posto 3 (V).": a filter still asked may be the one for photometry.
 - `Filtro` componente: The section's filter: station and setup, each a dropdown (board `filtro`).
-- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact: Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), Invii (`?scheda=invii`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the other two tabs (44.6.1.6), the phone (48).
+- `PaginaRicerca` componente: The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact: Panoramica (`?scheda=panoramica`), Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), Invii (`?scheda=invii`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and comets, and its plan. - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the section's one filter, that the other tabs will keep. - **Out until their step**: the tab Statistiche (44.6.1.6), the phone (48).
 - `RicercaDesktop` componente: The page's desktop frame.
-- `SUOI` costante: What in the address belongs to one tab: station, site, setup and night are the section's.
 - `Schede` componente: The tabs of the section, the open one in the address; the section's filters go along.
 - `Stanotte` componente: The night opened, with its states: no site, no setup, no list, no filter.
 - `Vuoto` componente: A card with what is missing and the way to it.
@@ -9345,7 +9370,6 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `NOMI` costante: The agencies' names, not translated.
 - `PER` costante: What each agency asked is asked for.
 - `RicercaInvii` componente: The tab **Invii** of Ricerca (board `Ricerca`, `inv`): the agencies asked, and what was sent to each with what became of it. The user sends, from their own program.
-- `oggetti` funzione: What a sending holds, three names and how many more.
 - `quando` funzione: The day a sending reached its agency, or its file came in.
 - `quante` funzione: "12 di 14".
 
@@ -9428,6 +9452,7 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `inCsv` funzione: The objects as CSV.
 - `magnitudine` funzione: A magnitude as it was measured: up to three decimals, the zeros at the end not written.
 - `magnitudini` funzione: "17,9-18,4 G", "18,2 G": the brightest and the faintest in the last band; null: never seen.
+- `nomiInBreve` funzione: Three names, and how many more.
 - `ordinati` funzione: The objects by a column; who has nothing there stays last, both ways.
 - `rigaDellOggetto` funzione: "8 misure in 2 notti, dal 2 nov al 18 nov": the window's first line.
 
@@ -9435,7 +9460,19 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 
 - `Appunti` componente: The user's note and the names they know it by, saved on leaving the field and on closing. What is not being written follows the register: a union adds the other object's.
 - `FinestraOggetto` componente: The window of an object of the register (board `Ricerca`, `D`): its light curve, its data, the user's words, and the union with another one.
+- `SEGNI` costante: The marks, in the board's order.
 - `Unione` componente: Two names, one object: first what happens, then the union.
+
+## frontend/src/RicercaPanoramica.tsx
+
+- `Contenuto` componente: The four cards, once read.
+- `Conti` componente: How many measures are confirmed, and the tiles that lead to the tab of each count.
+- `DaOsservare` componente: The objects the user marked, the pressing first, with the last night of each.
+- `ICONE` costante: The icon of each kind, from the delivery's sprite.
+- `NovitaDagliEnti` componente: What the agencies said lately, the unread marked.
+- `RicercaPanoramica` componente: The tab **Panoramica** of Ricerca (board `Ricerca`, `pan`): how much was measured and what became of it, what the agencies said, the objects to be observed, the last nights.
+- `UltimeNotti` componente: The last nights measured, a row a station.
+- `cosa` funzione: "5 misure confermate, MPEC 2026-Y914", "1 misura rifiutata".
 
 ## frontend/src/RicercaProposte.tsx
 
@@ -9467,9 +9504,11 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 
 - `Registro` componente: What the tabs of the register share (board `Ricerca`): the station above, the window of an object, the import, and what is said while it is read, when it does not read, when it is empty.
 - `RegistroAperto` tipo: What a tab of the register gets: what was measured, and the two windows to open.
+- `SUOI` costante: What in the address belongs to one tab: station, site, setup and night are the section's.
 - `Stazioni` componente: The station whose measures alone count; a site's name beside its code.
 - `useRegistro` funzione: The register of the station in the address, and how the address changes. A station whose last file was taken out is no longer there to choose: it leaves the address.
 - `useSparito` funzione: Takes a filter out of the address once what it chose is no longer there: it would go on filtering unseen.
+- `useVaiAllaScheda` funzione: How to go to another tab of the section, Stanotte without a name: its filters go along.
 
 ## frontend/src/RicevutaScansione.tsx
 
@@ -10080,10 +10119,14 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `LuogoMisurato` tipo: A place measured, with its residual.
 - `Medie` tipo: What some residuals say together.
 - `Misura` tipo: A measure of an object, as the newest file says.
+- `Novita` tipo: What an agency said of an object's measures in one go.
 - `OggettoAperto` tipo: The same with its measures.
 - `OggettoMisurato` tipo: An object of the register, with what its measures add up to.
+- `Panoramica` tipo: The register at a glance.
+- `Parole` tipo: What the user writes on an object, as it is sent.
 - `QualiMisure` tipo: Which measures: a null, all.
 - `REGISTRO` costante: The cache key of the register: every change in it reads all of it again.
+- `Segni` tipo: What the user marks an object as.
 - `SerieDiLuce` tipo: The brightness of an object in a night, in a band.
 - `StatoMisura` tipo: What became of a measure.
 - `Stazione` tipo: A station measured from.
@@ -10098,8 +10141,10 @@ Voci: 14520 (funzioni 3948, componenti 659, costanti 2644, classi 954, metodi 20
 - `useMisureDellInvio` funzione: The measures of a sending to the Minor Planet Center: from a station, or from all.
 - `useOggettiMisurati` funzione: The objects measured, from a station or from all, and the stations.
 - `useOggettoMisurato` funzione: An object with its measures; `null`: no longer there.
+- `usePanoramica` funzione: The register at a glance: from a station, or from all.
 - `useRileggi` funzione: Reads the whole register again after a change.
-- `useScriviParole` funzione: Writes the user's note and names on an object.
+- `useScriviParole` funzione: Writes the user's note, names and marks on an object, one writing after the other.
+- `useSegnaLette` funzione: The user has seen the news shown: up to when, and of which station.
 - `useSegnaPubblicato` funzione: Marks a file of the AAVSO's as published, or takes that back.
 - `useSerieDiLuce` funzione: The brightness measured, by series. `attiva` false: only what was read already.
 - `useTogliFile` funzione: Takes a file out, with the measures no other file holds.

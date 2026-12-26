@@ -68,7 +68,9 @@ ORDER BY m.id
 # What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 _SAID = """
 UPDATE register_measures
-SET state = :state, published_in = :in, said = :said, submission = :submission, unknown_at = NULL,
+SET state_at = CASE WHEN state = :state THEN state_at WHEN :state <> 'provisional' THEN :now END,
+  unread = CASE WHEN state = :state THEN unread ELSE :state <> 'provisional' END,
+  state = :state, published_in = :in, said = :said, submission = :submission, unknown_at = NULL,
   said_ra_deg = :ra, said_dec_deg = :dec
 WHERE id = :id AND at_utc = :at AND (:ra, :dec) = (
   SELECT ra_deg, dec_deg FROM register_sources WHERE measure_id = :id ORDER BY file_id DESC LIMIT 1)
@@ -231,7 +233,7 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
         said = [
             {"state": w.state, "in": w.published_in, "said": w.said,
              "submission": w.submission, "id": r.id, "at": iso_z(r.at),
-             "ra": r.ra_deg, "dec": r.dec_deg}
+             "ra": r.ra_deg, "dec": r.dec_deg, "now": iso_z(now)}
             for r, w in best.values()
         ]  # fmt: skip
         conn.executemany(_SAID, said)

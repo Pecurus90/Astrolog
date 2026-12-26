@@ -772,7 +772,11 @@ CREATE TABLE register_notes (
   key   TEXT PRIMARY KEY,                           -- nome ufficiale, o "nome stazione istante"
   note  TEXT NOT NULL,
   names TEXT NOT NULL,                              -- altre sigle, come le scrive l'utente
-  CHECK (note <> '' OR names <> '')
+  watched   INTEGER NOT NULL DEFAULT 0 CHECK (watched IN (0, 1)),    -- da osservare
+  priority  INTEGER NOT NULL DEFAULT 0 CHECK (priority IN (0, 1)),   -- in cima a quelli
+  archived  INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),   -- via dall'elenco
+  uncounted INTEGER NOT NULL DEFAULT 0 CHECK (uncounted IN (0, 1)),  -- fuori dalle statistiche
+  CHECK (note <> '' OR names <> '' OR watched + priority + archived + uncounted > 0)
 ) STRICT, WITHOUT ROWID;
 
 -- DICHIARATO. I file importati nel registro.
@@ -801,6 +805,8 @@ CREATE TABLE register_measures (
   published_in TEXT,                                -- "MPS 145016", una MPEC
   said         TEXT,                                -- le parole dell'ente, in inglese
   submission   TEXT,                                -- l'invio come lo chiama l'MPC; NULL: non detto
+  state_at     TEXT,                                -- quando l'ente l'ha confermata o rifiutata
+  unread       INTEGER NOT NULL DEFAULT 0 CHECK (unread IN (0, 1)),  -- l'utente non l'ha ancora vista
   unknown_at   TEXT,                                -- quando l'MPC, chiesto, non la conosceva
   -- di quale posto l'ha detto: se un file nuovo lo corregge, la misura e' da giudicare di nuovo
   said_ra_deg  REAL,

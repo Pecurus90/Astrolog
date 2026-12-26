@@ -393,7 +393,7 @@ _SELECTION: Final = (
     # the filters of the setup's wheel (attrezzatura.md)
     ("rig_filters", rig_filters.COLUMNS),
     # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca-registro.md)
-    ("register_notes", ("key", "note", "names")),
+    ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
 )  # fmt: skip
 
 

@@ -18,6 +18,7 @@ import { type Esito, Pillola } from "./componenti/Pillola"
 import { type Chiave, giorno, giornoIso, minuscola, notte, numero, orario, t } from "./i18n"
 import { Attesa, Stato } from "./RicercaMisure"
 import { istante } from "./RicercaMisureDati"
+import { nomiInBreve } from "./RicercaOggettiDati"
 import { Registro } from "./RicercaRegistro"
 
 // The agencies' names, not translated.
@@ -42,10 +43,6 @@ const ESITI: Record<Invio["outcome"], Esito> = {
 // "12 di 14".
 const quante = (i: Invio) =>
   t("research.sent.count", { n: numero(i.confirmed), tutte: numero(i.count) })
-// What a sending holds, three names and how many more.
-const oggetti = (nomi: readonly string[]) =>
-  nomi.slice(0, 3).join(", ") +
-  (nomi.length > 3 ? ` ${t("research.sent.more", { n: numero(nomi.slice(3).length) })}` : "")
 // The day a sending reached its agency, or its file came in.
 const quando = (i: Invio) => (i.at === null ? "\u2014" : notte(giornoIso(i.at)))
 
@@ -178,7 +175,7 @@ function Inviate({ letti, stazione }: { letti: Invii; stazione: string | null })
           segno="?"
           titolo={t("research.sent.unsent", {
             n: numero(unsent.count),
-            oggetti: oggetti(unsent.objects),
+            oggetti: nomiInBreve(unsent.objects),
           })}
           testo={t("research.sent.unsent.why")}
         />
@@ -216,7 +213,7 @@ function Inviate({ letti, stazione }: { letti: Invii; stazione: string | null })
                   )}
                 </td>
                 <td>{NOMI[i.agency]}</td>
-                <td>{oggetti(i.objects)}</td>
+                <td>{nomiInBreve(i.objects)}</td>
                 <td>{quante(i)}</td>
                 <td>{i.published_in.join(", ") || "\u2014"}</td>
                 <td>
@@ -264,7 +261,7 @@ function FinestraInvio({
   return (
     <Finestra
       titolo={t("research.sent.of", { giorno: quando(invio) })}
-      sottotitolo={`${NOMI[invio.agency]} \u00b7 ${oggetti(invio.objects)}`}
+      sottotitolo={`${NOMI[invio.agency]} \u00b7 ${nomiInBreve(invio.objects)}`}
       onChiudi={onChiudi}
     >
       <div className="al-ric__dettaglio">

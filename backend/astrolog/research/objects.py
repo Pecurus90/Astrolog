@@ -4,7 +4,7 @@ when, and the words the user writes on it. The words outlive the files: they are
 import sqlite3
 from collections import Counter, defaultdict
 from collections.abc import Container, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from datetime import datetime
 from typing import Any
 
@@ -49,17 +49,24 @@ WHERE s.own IS NOT NULL AND (:object IS NULL OR m.object_id = :object)
 ORDER BY s.at_utc, 2
 """
 # The words the user wrote.
-_WORDS = "SELECT key, note, names FROM register_notes"
+_WORDS = "SELECT key, note, names, watched, priority, archived, uncounted FROM register_notes"
 # The same, written.
-_WRITE = "INSERT INTO register_notes (key, note, names) VALUES (?, ?, ?)"
+_WRITE = (
+    "INSERT INTO register_notes (key, note, names, watched, priority, archived, uncounted)"
+    " VALUES (?, ?, ?, ?, ?, ?, ?)"
+)
 
 
 @dataclass(frozen=True, slots=True)
 class Words:
     """What the user wrote on an object."""
 
-    note: str
-    names: str
+    note: str = ""
+    names: str = ""
+    watched: bool = False  # to be observed
+    priority: bool = False  # before the others of those
+    archived: bool = False  # out of the list
+    uncounted: bool = False  # out of the counts
 
 
 def state_of(states: Container[str]) -> State:
@@ -128,12 +135,25 @@ def _keys(conn: sqlite3.Connection, object_id: int | None = None) -> dict[int, l
     return out
 
 
+# What the user marks an object as.
+MARKS = ("watched", "priority", "archived", "uncounted")
+
+
+def _all_words(conn: sqlite3.Connection) -> dict[str, Words]:
+    """Everything the user wrote, by the name it is kept under."""
+    return {
+        r["key"]: Words(r["note"], r["names"], **{mark: bool(r[mark]) for mark in MARKS})
+        for r in conn.execute(_WORDS)
+    }
+
+
 def _words(keys: Iterable[str], written: Mapping[str, Words]) -> Words:
     """The user's words under any of those names: two objects made one keep both."""
     found = [written[k] for k in keys if k in written]
     return Words(
-        "\n".join(w.note for w in found if w.note), ", ".join(w.names for w in found if w.names)
-    )
+        "\n".join(w.note for w in found if w.note), ", ".join(w.names for w in found if w.names),
+        **{mark: any(getattr(w, mark) for w in found) for mark in MARKS},
+    )  # fmt: skip
 
 
 def zones(conn: sqlite3.Connection) -> tuple[dict[str, str | None], str | None]:
@@ -175,7 +195,7 @@ def listed(
     for r in conn.execute(_NAMES, {"object": object_id}):
         names[r["object_id"]].append(r["written"])
     keys = _keys(conn, object_id)
-    written = {r["key"]: Words(r["note"], r["names"]) for r in conn.execute(_WORDS)}
+    written = _all_words(conn)
     where, home = zones(conn)
     out = []
     for o in conn.execute("SELECT id, kind, name FROM register_objects"):
@@ -247,14 +267,14 @@ def write(conn: sqlite3.Connection, object_id: int, words: Words) -> bool:
     if not keys:
         return False
     conn.executemany("DELETE FROM register_notes WHERE key = ?", [(k,) for k in keys])
-    if words.note or words.names:
-        conn.execute(_WRITE, (keys[0], words.note, words.names))
+    if words != Words():
+        conn.execute(_WRITE, (keys[0], *astuple(words)))
     return True
 
 
 def _written(conn: sqlite3.Connection) -> dict[int, tuple[list[str], Words]]:
     """The objects the user wrote on: under which names, and what."""
-    written = {r["key"]: Words(r["note"], r["names"]) for r in conn.execute(_WORDS)}
+    written = _all_words(conn)
     found = {i: [k for k in keys if k in written] for i, keys in _keys(conn).items()}
     return {i: (keys, _words(keys, written)) for i, keys in found.items() if keys}
 

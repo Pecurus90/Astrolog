@@ -84,6 +84,37 @@ export const itRegistro = {
   "research.sent.markFailed": "Segno non salvato: riprova.",
   "research.sent.of": "Invio del {giorno}",
   "research.sent.number": "Numero dell’ente", // glifo-ok: testo
+  "research.tab.overview": "Panoramica",
+  "research.overview.none": "Nessuna misura di ricerca, ancora.",
+  "research.overview.confirmed.one": "misura confermata",
+  "research.overview.confirmed.many": "misure confermate",
+  "research.overview.of": "su {n} fatte",
+  "research.overview.circulars": "in {n} MPEC",
+  "research.overview.waiting": "aspettano l’ente", // glifo-ok: testo
+  "research.overview.rejected": "da rivedere",
+  "research.overview.objects": "misurati",
+  "research.overview.nights": "di ricerca",
+  "research.news": "Novità dai controlli", // glifo-ok: testo
+  "research.news.never": "non ancora controllato",
+  "research.news.checked": "ultimo controllo il {giorno}, alle {ora}",
+  "research.news.read": "Segna come lette",
+  "research.news.none": "Nessuna novità dagli enti.", // glifo-ok: testo
+  "research.news.fresh": "nuova",
+  "research.news.confirmed.one": "1 misura confermata, {dove}",
+  "research.news.confirmed": "{n} misure confermate, {dove}",
+  "research.news.rejected.one": "1 misura rifiutata",
+  "research.news.rejected": "{n} misure rifiutate",
+  "research.watched": "Da osservare",
+  "research.watched.what": "quelli che hai segnato tu",
+  "research.watched.none": "Segna un oggetto dalla sua finestra: comparirà qui.", // glifo-ok: testo
+  "research.watched.priority": "priorità alta", // glifo-ok: testo
+  "research.watched.last": "ultima notte",
+  "research.lastNights": "Ultime notti",
+  "register.mark.watched": "Da osservare",
+  "register.mark.priority": "Priorità alta", // glifo-ok: testo
+  "register.mark.archived": "Archiviato",
+  "register.mark.uncounted": "Fuori dalle statistiche",
+  "register.archived.show": "Mostra gli archiviati",
   "register.none": "Nessun oggetto di ricerca, ancora.",
   "register.none.why": "Un oggetto compare qui con la prima misura importata.",
   "register.import": "Importa",

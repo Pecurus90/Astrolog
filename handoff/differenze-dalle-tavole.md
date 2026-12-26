@@ -50,10 +50,19 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   sotto i punti e i punti degli altri osservatori: assenti, nessuna fonte ancora.
 - **Finestra, dati.** Tavola: O-C, periodo, orbita. App: altri nomi, magnitudine, stato, dove pubblicate, perche' rifiutate.
 - **Unione.** Tavola: la propone lei. App: si sceglie l'altro oggetto da un elenco. Perche': nessuna fonte lo dice.
-- **Da osservare, Priorita' alta, Archiviato, Fuori dalle statistiche; Le sue misure, I suoi invii.** App: assenti
-  finche' non c'e' cio' che comandano o aprono (44.6.1.4-44.6.1.6).
+- **Le sue misure, I suoi invii.** App: assenti; le schede hanno il loro filtro.
 - **Importa.** Tavola: anche residui, tabelle di testo, immagini. App: i quattro formati del registro, e i file gia'
   importati con «Togli».
+
+## Ricerca, la scheda Panoramica (passo 44.6.1.6, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
+
+- **Scheda che si apre.** Tavola: Panoramica. App: Stanotte, con Panoramica prima fra le linguette. Perche': vi portano il menu
+  e il Piano della notte, che parlano di stanotte.
+- **«Fatte nel 2026», «ripresi nel 2026».** App: tutto il registro. Perche': il 1 gennaio la carta sarebbe vuota.
+- **Da osservare.** Tavola: quando si vede stanotte, o il prossimo minimo. App: l'ultima notte misurata. Perche': il cielo di
+  stanotte si calcola nella scheda Stanotte, solo per i suoi elenchi.
+- **Ultime notti.** Tavola: il setup, e il nome apre Notti. App: la stazione. Perche': un file di misure non dice il setup.
+- **In piu'**: «Mostra gli archiviati» in Oggetti.
 
 ## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 
@@ -78,7 +87,7 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 ## Ricerca, la scheda Stanotte (passo 44.6.3, tavola `Ricerca.dc.html` righe 24-90)
 
-- **Le sei linguette e «vale per tutte le schede e per il report».** App: Stanotte, Oggetti, Misure e Invii, senza la frase.
+- **Le sei linguette e «vale per tutte le schede e per il report».** App: tutte tranne Statistiche, senza la frase.
   Perche': tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
 - **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
   pulsanti, Campagne AAVSO, Supernove, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una

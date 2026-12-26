@@ -92,7 +92,8 @@ const CURVA: SerieDiLuce = {
   state: "provisional",
 }
 const OGGETTO = {
-  id: 7, kind: "asteroid", name: "2026 XA912", names: [], note: "", own_names: "", measures: 3,
+  id: 7, kind: "asteroid", name: "2026 XA912", names: [], note: "", own_names: "",
+  marks: { watched: false, priority: false, archived: false, uncounted: false }, measures: 3,
   state: "confirmed", states: { provisional: 0, confirmed: 3, rejected: 0 }, nights: 1,
   first_night: "2026-12-08", last_night: "2026-12-08", mag_min: 18.4, mag_max: 18.4, band: "G",
 } // prettier-ignore
